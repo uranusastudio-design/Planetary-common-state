@@ -17,12 +17,21 @@ test("mobility and mass-gathering endpoints feed the existing panel", () => {
   assert.match(source, /normalizeMobilityRows/);
 });
 
-test("Batch 1 panel does not render risk or inferred attendance fields", () => {
+test("Human Mass Concentration distinguishes observed, estimated and unknown attendance without risk", () => {
   const scaleFunction = source.match(/function populationEventScale\(row\) \{[\s\S]*?\n\}/)?.[0] || "";
-  assert.doesNotMatch(scaleFunction, /risk_index|estimated_attendance|crowd_density/);
-  assert.match(scaleFunction, /row\.attendance/);
+  assert.doesNotMatch(scaleFunction, /risk_index|crowd_density|danger|threat/);
+  assert.match(scaleFunction, /attendance_observed/);
+  assert.match(scaleFunction, /attendance_estimated/);
   assert.match(scaleFunction, /Attendance UNKNOWN/);
-  assert.match(source, /attendance is null unless explicitly supplied/);
+  assert.match(source, /analysis_status/);
+});
+
+test("existing panel exposes Human Mass Concentration event types without a religion module", async () => {
+  const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(html, /id="pcs-mass-gatherings"/);
+  assert.match(html, /id="population-event-type-filter"/);
+  for (const type of ["RELIGIOUS", "PILGRIMAGE", "SPORTS", "MUSIC", "FESTIVAL", "POLITICAL", "PARADE", "CIVIC", "OTHER"]) assert.match(html, new RegExp(`>${type}<`));
+  assert.doesNotMatch(html, /religion-news|religious-news/i);
 });
 
 test("globe markers require provider coordinates", () => {

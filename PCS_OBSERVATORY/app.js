@@ -455,6 +455,7 @@ const selectors = {
   populationRegionFilter: document.querySelector("#population-region-filter"),
   populationTimeFilter: document.querySelector("#population-time-filter"),
   populationSourceFilter: document.querySelector("#population-source-filter"),
+  populationEventTypeFilter: document.querySelector("#population-event-type-filter"),
   populationScaleFilter: document.querySelector("#population-scale-filter"),
   evidenceLedgerList: document.querySelector("#evidence-ledger-list"),
   pcsApiStatus: document.querySelector("#pcs-api-status"),
@@ -5294,12 +5295,13 @@ function populationEventKind(row) {
 function populationEventScale(row) {
   const values = [];
   const hasNumber = (value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
-  if (hasNumber(row.attendance)) values.push(`Attendance ${Number(row.attendance).toLocaleString()}`);
+  if (hasNumber(row.attendance_observed)) values.push(`Attendance OBSERVED ${Number(row.attendance_observed).toLocaleString()}`);
+  else if (hasNumber(row.attendance_estimated)) values.push(`Attendance ESTIMATED ${Number(row.attendance_estimated).toLocaleString()}`);
   if (hasNumber(row.volume)) values.push(`Official volume ${Number(row.volume).toLocaleString()}`);
   if (hasNumber(row.occupancy)) values.push(`Official occupancy ${Number(row.occupancy).toFixed(2)}`);
   if (hasNumber(row.traffic_measure?.value)) values.push(`${row.traffic_measure.measure || "Traffic measure"} ${Number(row.traffic_measure.value).toFixed(2)} ${row.traffic_measure.unit || ""}`);
   if (values.length) return values.join(" · ");
-  if (row.record_type === "event") return "Attendance UNKNOWN · provider did not supply";
+  if (row.record_type === "event") return "Attendance UNKNOWN";
   return "DATA PENDING";
 }
 
@@ -5327,13 +5329,14 @@ function createPopulationEventRow(row) {
   item.dataset.populationSource = row.source || "";
   item.dataset.populationTimeState = row.start_time ? "reported" : "pending";
   item.dataset.populationScaleState = populationEventScale(row) === "DATA PENDING" ? "pending" : "reported";
+  if (row.record_type === "event" && row.attendance_observed == null && row.attendance_estimated == null && !row.expected_scale) item.dataset.populationScaleState = "pending";
   const location = [row.city, row.region, row.country].filter(Boolean).join(", ") || "DATA PENDING";
   const source = row.source || row.provider || "DATA PENDING";
   const confidence = row.confidence !== null && row.confidence !== undefined && row.confidence !== "" && Number.isFinite(Number(row.confidence)) ? `Confidence ${Number(row.confidence).toFixed(2)}` : "Confidence DATA PENDING";
-  const status = row.data_status ? pcsStatusLabel(row.data_status) : "DATA PENDING";
+  const status = row.event_status || (row.data_status ? pcsStatusLabel(row.data_status) : "DATA PENDING");
   item.append(
     createPopulationField("TIME / LOCATION", row.start_time ? formatPcsTime(row.start_time) : "DATA PENDING", location),
-    createPopulationField("EVENT / MOBILITY TYPE", row.event_name || row.route || row.station || "DATA PENDING", row.event_category || row.mode || "DATA PENDING"),
+    createPopulationField("EVENT / MOBILITY TYPE", row.event_name || row.route || row.station || "DATA PENDING", row.event_type || row.event_category || row.mode || "DATA PENDING"),
     createPopulationField("SCALE", populationEventScale(row)),
     createPopulationField("SOURCE / CONFIDENCE", source, confidence),
     createPopulationField("STATUS", status, row.source_limitations || ""),
@@ -5360,10 +5363,12 @@ function applyPopulationEventView() {
   const source = selectors.populationSourceFilter?.value || "all";
   const time = selectors.populationTimeFilter?.value || "all";
   const scale = selectors.populationScaleFilter?.value || "all";
+  const eventType = selectors.populationEventTypeFilter?.value || "all";
   const visibleRows = massGatheringRows.filter((row) => {
     if (kind !== "all" && populationEventKind(row) !== kind) return false;
     if (region !== "all" && (row.region || row.country || "") !== region) return false;
     if (source !== "all" && (row.source || "") !== source) return false;
+    if (eventType !== "all" && row.event_type !== eventType) return false;
     if (time !== "all" && (row.start_time ? "reported" : "pending") !== time) return false;
     if (scale !== "all" && (populationEventScale(row) === "DATA PENDING" ? "pending" : "reported") !== scale) return false;
     return true;
@@ -5376,7 +5381,7 @@ function applyPopulationEventView() {
   } else {
     selectors.massGatheringList.replaceChildren(...visibleRows.map(createPopulationEventRow));
   }
-  updateText(selectors.massGatheringCount, kind === "all" && region === "all" && source === "all" && time === "all" && scale === "all" ? `${massGatheringRows.length} EVENTS` : `${visibleRows.length} / ${massGatheringRows.length} EVENTS`);
+  updateText(selectors.massGatheringCount, kind === "all" && region === "all" && source === "all" && time === "all" && scale === "all" && eventType === "all" ? `${massGatheringRows.length} EVENTS` : `${visibleRows.length} / ${massGatheringRows.length} EVENTS`);
 }
 
 function renderMassGatherings(rows) {
@@ -5388,8 +5393,9 @@ function renderMassGatherings(rows) {
 
 function normalizeTicketmasterRows(rows) {
   return (Array.isArray(rows) ? rows : []).map((row) => ({
-    ...row, record_type: "event", event_category: row.category, region: row.city || row.country,
-    source: row.provider, data_status: row.status, source_limitations: "Scheduled/public event candidate; attendance is null unless explicitly supplied by the provider.",
+    ...row, record_type: "event", event_category: row.event_type || row.category, region: row.city || row.country,
+    source: row.provider, data_status: row.event_status || row.status,
+    source_limitations: `Attendance ${row.attendance_quality || "UNKNOWN"}; analysis ${row.analysis_status || "NOT_ENABLED"}.`,
   }));
 }
 
@@ -5486,7 +5492,7 @@ function initializePopulationEventFeed() {
     });
     applyPopulationEventView();
   }));
-  [selectors.populationRegionFilter, selectors.populationTimeFilter, selectors.populationSourceFilter, selectors.populationScaleFilter].forEach((select) => select?.addEventListener("change", applyPopulationEventView));
+  [selectors.populationRegionFilter, selectors.populationTimeFilter, selectors.populationSourceFilter, selectors.populationEventTypeFilter, selectors.populationScaleFilter].forEach((select) => select?.addEventListener("change", applyPopulationEventView));
 }
 
 function evidenceParameters() {
