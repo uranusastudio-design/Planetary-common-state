@@ -5290,7 +5290,9 @@ function populationEventScale(row) {
   if (hasNumber(row.volume)) values.push(`Official volume ${Number(row.volume).toLocaleString()}`);
   if (hasNumber(row.occupancy)) values.push(`Official occupancy ${Number(row.occupancy).toFixed(2)}`);
   if (hasNumber(row.traffic_measure?.value)) values.push(`${row.traffic_measure.measure || "Traffic measure"} ${Number(row.traffic_measure.value).toFixed(2)} ${row.traffic_measure.unit || ""}`);
-  return values.join(" · ") || "DATA PENDING";
+  if (values.length) return values.join(" · ");
+  if (row.record_type === "event") return "Attendance UNKNOWN · provider did not supply";
+  return "DATA PENDING";
 }
 
 function createPopulationField(label, primary, secondary = "") {
