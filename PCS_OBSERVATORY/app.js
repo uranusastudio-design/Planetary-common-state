@@ -4273,7 +4273,7 @@ class CesiumLayerRuntimeController {
       maximumLevel = WEATHER_TILE_MAX_ZOOM;
     } else if (config.kind === "external_raster") {
       url = `${WEATHER_PROXY_BASE}/tiles/sentinel/${config.path}/{z}/{x}/{y}.png`;
-      await validateImageResource(url.replace("{z}", "2").replace("{x}", "3").replace("{y}", "1"), `${config.label} CDSE tile`);
+      await validateImageResource(url.replace("{z}", "6").replace("{x}", "53").replace("{y}", "27"), `${config.label} CDSE tile`);
       const satellite = await fetch(`${WEATHER_PROXY_BASE}/api/satellite`).then((response) => response.ok ? response.json() : null);
       timestamps = { observationTime: satellite?.latest_acquisition || null, retrievalTime: satellite?.retrieved_at || null };
       credit = `Copernicus Data Space · ${config.label}`;
