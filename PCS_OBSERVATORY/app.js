@@ -4428,7 +4428,7 @@ class CesiumLayerRuntimeController {
   }
 
   async createEntry(config, viewer) {
-    if (["weather", "gibs_wmts"].includes(config.kind)) return this.createImageryEntry(config, viewer);
+    if (["weather", "gibs_wmts", "marine_wmts"].includes(config.kind)) return this.createImageryEntry(config, viewer);
     if (config.kind === "station") return this.createStationEntry(config, viewer);
     if (config.kind === "tropical_cyclones") return this.createCycloneEntry(config, viewer);
     if (config.kind === "fire_detections") return this.createFireEntry(config, viewer);
