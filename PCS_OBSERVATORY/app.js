@@ -70,6 +70,10 @@ const WEATHER_LAYER_CONFIG = {
   rain: { id: "rain", capabilityId: "rain", kind: "weather", label: "Rain", path: "rain", opacity: 0.6, order: 20, legend: ["Light", "Moderate", "Heavy"] },
   temp: { id: "temp", capabilityId: "temperature", kind: "weather", label: "Temperature", path: "temperature", opacity: 0.6, order: 30, legend: ["Cold", "Temperate", "Hot"] },
   wind: { id: "wind", capabilityId: "wind", kind: "weather", label: "Wind", path: "wind", opacity: 0.6, order: 40, legend: ["Low", "Moderate", "High"] },
+  "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", opacity: 0.85, order: 45, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
+  "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", opacity: 0.75, order: 46, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
+  "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
+  "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "ANALYSIS / FORECAST"] },
 };
 
 const regionConfig = {
@@ -434,6 +438,7 @@ const selectors = {
   weatherTileError: document.querySelector("#weather-tile-error"),
   weatherOpacityControls: document.querySelectorAll("[data-weather-opacity]"),
   weatherLegends: document.querySelector("#weather-legends"),
+  copernicusLayerStatus: document.querySelector("#copernicus-layer-status"),
   weatherLayerMetadata: document.querySelectorAll("[data-weather-metadata]"),
   domainGrid: document.querySelector("#domain-readiness-grid"),
   domainReadinessStatus: document.querySelector("#domain-readiness-status"),
@@ -3250,7 +3255,7 @@ async function setPcsSystemMode(mode) {
         await earthLayerRuntime?.activate(item.layerId);
       }
     }
-    await Promise.allSettled([loadLatestState(), loadRegionalObservation(activeRegionId), loadPcsEvidencePanels()]);
+    await Promise.allSettled([loadLatestState(), loadRegionalObservation(activeRegionId), loadPcsEvidencePanels(), loadBatch3LayerStatus()]);
     renderClock(); return;
   }
   setReplayLayerControls(new Set());
@@ -4266,6 +4271,25 @@ class CesiumLayerRuntimeController {
       url = buildWeatherTileUrl(config.path);
       credit = "Weather data · OpenWeather";
       maximumLevel = WEATHER_TILE_MAX_ZOOM;
+    } else if (config.kind === "external_raster") {
+      url = `${WEATHER_PROXY_BASE}/tiles/sentinel/${config.path}/{z}/{x}/{y}.png`;
+      await validateImageResource(url.replace("{z}", "2").replace("{x}", "3").replace("{y}", "1"), `${config.label} CDSE tile`);
+      const satellite = await fetch(`${WEATHER_PROXY_BASE}/api/satellite`).then((response) => response.ok ? response.json() : null);
+      timestamps = { observationTime: satellite?.latest_acquisition || null, retrievalTime: satellite?.retrieved_at || null };
+      credit = `Copernicus Data Space · ${config.label}`;
+      maximumLevel = config.maximumLevel;
+    } else if (config.kind === "marine_wmts") {
+      const ocean = await fetch(`${WEATHER_PROXY_BASE}/api/ocean`).then((response) => response.ok ? response.json() : null);
+      const dataset = ocean?.datasets?.find((item) => item.id === "marine-sst");
+      if (!dataset?.wmts || !dataset.valid_time) throw new Error("Copernicus Marine SST WMTS metadata is unavailable.");
+      const provider = new Cesium.WebMapTileServiceImageryProvider({
+        url: dataset.wmts.url, layer: dataset.wmts.layer, style: dataset.wmts.style, format: dataset.wmts.format,
+        tileMatrixSetID: dataset.wmts.tile_matrix_set, tilingScheme: new Cesium.GeographicTilingScheme(),
+        minimumLevel: 0, maximumLevel: config.maximumLevel, tileWidth: 256, tileHeight: 256,
+        dimensions: { time: dataset.valid_time }, credit: "Copernicus Marine Service", enablePickFeatures: false,
+      });
+      const layer = viewer.imageryLayers.addImageryProvider(provider);
+      return { kind: "imagery", layer, provider, timestamps: { observationTime: dataset.valid_time, retrievalTime: ocean.retrieved_at } };
     } else {
       timestamps = await resolveGibsDefinition(config);
       const encodedTime = encodeURIComponent(timestamps.observationTime);
@@ -5576,6 +5600,27 @@ function initializeLayerSnapshotRuntime() {
   if (layerSnapshotTimer) clearInterval(layerSnapshotTimer);
   layerSnapshotTimer = setInterval(() => { void loadLayerCapabilitySnapshot(); }, LAYER_SNAPSHOT_INTERVAL_MS);
   refreshAnimationStatus();
+}
+
+async function loadBatch3LayerStatus() {
+  const endpoints = ["climate", "satellite", "ocean", "population-baseline"];
+  try {
+    const responses = await Promise.all(endpoints.map((endpoint) => fetch(`${WEATHER_PROXY_BASE}/api/${endpoint}`)));
+    const payloads = await Promise.all(responses.map((response) => response.ok ? response.json() : null));
+    const [climate, satellite, ocean, population] = payloads;
+    updateText(selectors.copernicusLayerStatus,
+      `ERA5 REANALYSIS ${climate?.status || "UNAVAILABLE"} · SENTINEL ${satellite?.status || "UNAVAILABLE"} · OCEAN ${ocean?.status || "UNAVAILABLE"} · POPULATION BASELINE ${population?.status || "UNAVAILABLE"}`);
+    const sentinelReady = satellite?.status === "LIVE";
+    ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2"].forEach((id) => {
+      const control = earthLayerControl(id); if (control) control.disabled = !sentinelReady;
+    });
+    const marineReady = ocean?.datasets?.some((dataset) => dataset.id === "marine-sst" && dataset.wmts && dataset.valid_time);
+    const marineControl = earthLayerControl("marine-sst"); if (marineControl) marineControl.disabled = !marineReady;
+    return { climate, satellite, ocean, population };
+  } catch (error) {
+    updateText(selectors.copernicusLayerStatus, `COPERNICUS / WORLDPOP METADATA UNAVAILABLE · ${error?.message || "request failed"}`);
+    return null;
+  }
 }
 
 async function loadPcsEvidencePanels() {

@@ -522,7 +522,14 @@
                   <input class="weather-opacity-input" aria-label="Wind opacity" type="range" min="0" max="1" step="0.05" value="0.6" data-weather-opacity="wind" disabled>
                   <span><strong>Wind</strong><small>OpenWeather · Live via proxy</small></span>
                 </label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="sentinel-true-color"><input class="weather-opacity-input" aria-label="Sentinel true color opacity" type="range" min="0" max="1" step="0.05" value="0.85" data-weather-opacity="sentinel-true-color" disabled><span><strong>Sentinel-2 True Color</strong><small>Observed remote sensing · lazy raster</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="sentinel-ndvi"><input class="weather-opacity-input" aria-label="Sentinel NDVI opacity" type="range" min="0" max="1" step="0.05" value="0.75" data-weather-opacity="sentinel-ndvi" disabled><span><strong>Sentinel-2 NDVI</strong><small>DERIVED FROM SENTINEL-2 · lazy raster</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="sentinel-no2"><input class="weather-opacity-input" aria-label="Sentinel NO2 opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="sentinel-no2" disabled><span><strong>Sentinel-5P NO₂</strong><small>Observed remote sensing · lazy raster</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="marine-sst"><input class="weather-opacity-input" aria-label="Marine SST opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="marine-sst" disabled><span><strong>Copernicus Marine SST</strong><small>Analysis / forecast · lazy WMTS</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" disabled data-batch3-metadata-layer="era5-temperature"><span><strong>ERA5 Temperature / Precipitation / Wind</strong><small>ERA5 REANALYSIS · raster derivative pending</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" disabled data-batch3-metadata-layer="population-baseline"><span><strong>Population Baseline</strong><small>WorldPop Global2 · ESTIMATED / MODELLED · raster derivative pending</small></span></label>
               </div>
+              <p id="copernicus-layer-status" class="framework-status">ERA5 REANALYSIS · SENTINEL · OCEAN · POPULATION BASELINE: DATA PENDING</p>
               <div id="weather-legends" class="weather-legends" aria-live="polite"></div>
               <div class="weather-status-block">
                 <p id="weather-proxy-status" class="framework-status" role="status" aria-live="polite">Weather proxy: checking...</p>
