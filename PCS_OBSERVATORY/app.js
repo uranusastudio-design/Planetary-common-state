@@ -70,8 +70,8 @@ const WEATHER_LAYER_CONFIG = {
   rain: { id: "rain", capabilityId: "rain", kind: "weather", label: "Rain", path: "rain", opacity: 0.6, order: 20, legend: ["Light", "Moderate", "Heavy"] },
   temp: { id: "temp", capabilityId: "temperature", kind: "weather", label: "Temperature", path: "temperature", opacity: 0.6, order: 30, legend: ["Cold", "Temperate", "Hot"] },
   wind: { id: "wind", capabilityId: "wind", kind: "weather", label: "Wind", path: "wind", opacity: 0.6, order: 40, legend: ["Low", "Moderate", "High"] },
-  "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", opacity: 0.85, order: 45, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
-  "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", opacity: 0.75, order: 46, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
+  "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", opacity: 0.85, order: 45, minimumLevel: 7, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
+  "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", opacity: 0.75, order: 46, minimumLevel: 7, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
   "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
   "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "ANALYSIS / FORECAST"] },
 };
@@ -4273,7 +4273,8 @@ class CesiumLayerRuntimeController {
       maximumLevel = WEATHER_TILE_MAX_ZOOM;
     } else if (config.kind === "external_raster") {
       url = `${WEATHER_PROXY_BASE}/tiles/sentinel/${config.path}/{z}/{x}/{y}.png`;
-      await validateImageResource(url.replace("{z}", "6").replace("{x}", "53").replace("{y}", "27"), `${config.label} CDSE tile`);
+      const probe = config.path === "no2" ? ["2", "3", "1"] : ["7", "107", "55"];
+      await validateImageResource(url.replace("{z}", probe[0]).replace("{x}", probe[1]).replace("{y}", probe[2]), `${config.label} CDSE tile`);
       const satellite = await fetch(`${WEATHER_PROXY_BASE}/api/satellite`).then((response) => response.ok ? response.json() : null);
       timestamps = { observationTime: satellite?.latest_acquisition || null, retrievalTime: satellite?.retrieved_at || null };
       credit = `Copernicus Data Space · ${config.label}`;
@@ -4299,7 +4300,7 @@ class CesiumLayerRuntimeController {
       maximumLevel = config.maximumLevel;
     }
     const provider = new Cesium.UrlTemplateImageryProvider({
-      url, tilingScheme: new Cesium.WebMercatorTilingScheme(), credit, minimumLevel: 0, maximumLevel,
+      url, tilingScheme: new Cesium.WebMercatorTilingScheme(), credit, minimumLevel: config.minimumLevel || 0, maximumLevel,
       tileWidth: 256, tileHeight: 256, enablePickFeatures: false,
     });
     const layer = viewer.imageryLayers.addImageryProvider(provider);
