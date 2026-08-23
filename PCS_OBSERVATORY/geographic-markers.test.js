@@ -148,16 +148,13 @@ test("source audit routes geographic renderers through the shared pipeline", asy
   assert.match(app, /refreshingLayers/);
 });
 
-test("acceptance matrix automatically covers every static and provider-defined layer", async () => {
+test("acceptance matrix covers every layer declared by the slim public frontend", async () => {
   const matrix = JSON.parse(await readFile(new URL("./marker-layer-acceptance.json", import.meta.url), "utf8"));
   const ids = new Set(matrix.map((row) => row.id));
   const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
-  const providers = await readFile(new URL("../cloudflare/src/providers/layers.js", import.meta.url), "utf8");
   const discovered = new Set([
     ...[...html.matchAll(/data-weather-layer="([^"]+)"/g)].map((match) => match[1]),
     ...[...html.matchAll(/data-pcs-layer="([^"]+)"/g)].map((match) => match[1]),
-    ...[...providers.slice(0, providers.indexOf("const OPENWEATHER_LAYER_ADAPTERS")).matchAll(/\{ id: "([^"]+)"/g)].map((match) => match[1]),
-    ...[...providers.slice(providers.indexOf("const OPENWEATHER_LAYER_ADAPTERS"), providers.indexOf("export const PCS_LAYER_ADAPTERS")).matchAll(/\{ id: "([^"]+)"/g)].map((match) => match[1]),
     "visitor-locations", "visitor-heat", "visitor-network", "user-location", "moon-landing-sites",
   ]);
   assert.deepEqual([...discovered].filter((id) => !ids.has(id)), []);

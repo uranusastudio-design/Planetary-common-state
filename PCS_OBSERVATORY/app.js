@@ -273,6 +273,8 @@ let visitorDataSource = null;
 let visitorHeatDataSource = null;
 let visitorNetworkDataSource = null;
 let dataConnectionDataSource = null;
+let aviationPrimitiveCollection = null;
+let maritimePrimitiveCollection = null;
 let earthRenderContextActive = true;
 let earthRenderContextGeneration = 0;
 let visitorLocationByEntityId = new Map();
@@ -445,6 +447,10 @@ const selectors = {
   moreIntelligenceList: document.querySelector("#more-intelligence-list"),
   massGatheringList: document.querySelector("#mass-gathering-list"),
   massGatheringCount: document.querySelector("#mass-gathering-count"),
+  aviationList: document.querySelector("#aviation-list"),
+  aviationCount: document.querySelector("#aviation-count"),
+  maritimeList: document.querySelector("#maritime-list"),
+  maritimeCount: document.querySelector("#maritime-count"),
   populationFilters: document.querySelectorAll("[data-population-filter]"),
   populationRegionFilter: document.querySelector("#population-region-filter"),
   populationTimeFilter: document.querySelector("#population-time-filter"),
@@ -3518,6 +3524,8 @@ function updateVisitorLayerVisibility() {
   if (visitorHeatDataSource) visitorHeatDataSource.show = isEarth && heatEnabled;
   if (visitorNetworkDataSource) visitorNetworkDataSource.show = isEarth && networkEnabled;
   if (dataConnectionDataSource) dataConnectionDataSource.show = isEarth;
+  if (aviationPrimitiveCollection) aviationPrimitiveCollection.show = isEarth;
+  if (maritimePrimitiveCollection) maritimePrimitiveCollection.show = isEarth;
 }
 
 function deactivateEarthRenderingForDeepSpace() {
@@ -5415,6 +5423,60 @@ function renderDataConnectionMarkers(rows) {
   dataConnectionDataSource.show = activeCelestialTargetId === "earth" && earthRenderContextActive;
 }
 
+function createTransportObservationRow(row, mode) {
+  const item = document.createElement("article"); item.className = "population-event-row";
+  const position = row.coordinates ? `${Number(row.coordinates.latitude).toFixed(4)}, ${Number(row.coordinates.longitude).toFixed(4)}` : "NO PROVIDER COORDINATES";
+  const identity = mode === "aviation" ? row.callsign || row.hex : row.vessel_name || row.mmsi;
+  const secondaryIdentity = mode === "aviation" ? `HEX ${row.hex || "UNKNOWN"}` : `MMSI ${row.mmsi || "UNKNOWN"}`;
+  const observed = mode === "aviation"
+    ? [`Altitude ${row.altitude ?? "UNKNOWN"} ${row.altitude_unit || ""}`, `Speed ${row.ground_speed ?? "UNKNOWN"} ${row.ground_speed_unit || ""}`, `Track ${row.track ?? "UNKNOWN"}°`, `Latency ${row.latency_seconds ?? "UNKNOWN"} s`].join(" · ")
+    : [`SOG ${row.speed_over_ground ?? "UNKNOWN"} ${row.speed_over_ground_unit || ""}`, `COG ${row.course_over_ground ?? "UNKNOWN"}°`, `Heading ${row.true_heading ?? "UNKNOWN"}°`, `Nav ${row.navigational_status ?? "UNKNOWN"}`].join(" · ");
+  const providerNote = mode === "aviation" ? `${row.provider} · ${row.coverage_region || "multi-region sample"}` : `${row.provider} · periodic WebSocket snapshot`;
+  item.append(
+    createPopulationField("TIME / POSITION", formatPcsTime(row.timestamp), position),
+    createPopulationField(mode === "aviation" ? "AIRCRAFT" : "VESSEL", identity || "UNKNOWN", secondaryIdentity),
+    createPopulationField("OBSERVED STATE", observed),
+    createPopulationField("PROVIDER", providerNote, row.source || ""),
+    createPopulationField("STATUS", row.quality || row.snapshot_semantics || "PROVIDER DATA", row.destination ? `Provider destination: ${row.destination}` : "No destination inference"),
+  );
+  return item;
+}
+
+function renderTransportObservationLists(aviation, maritime) {
+  const aircraft = Array.isArray(aviation?.data) ? aviation.data : [];
+  const vessels = Array.isArray(maritime?.data) ? maritime.data : [];
+  updateText(selectors.aviationCount, `${aviation?.aircraft_count ?? aircraft.length} AIRCRAFT · ${aviation?.status || "UNAVAILABLE"}`);
+  updateText(selectors.maritimeCount, `${maritime?.vessel_count ?? vessels.length} VESSELS · ${maritime?.status || "UNAVAILABLE"}`);
+  selectors.aviationList?.replaceChildren(...(aircraft.length ? aircraft.slice(0, 40).map((row) => createTransportObservationRow(row, "aviation")) : [Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: aviation?.error || "DATA PENDING" })]));
+  selectors.maritimeList?.replaceChildren(...(vessels.length ? vessels.slice(0, 40).map((row) => createTransportObservationRow(row, "maritime")) : [Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: maritime?.error || "DATA PENDING" })]));
+}
+
+function replaceTransportPrimitiveCollection(existing, rows, options) {
+  if (!cesiumViewer || !window.Cesium) return existing;
+  if (existing) cesiumViewer.scene.primitives.remove(existing);
+  const collection = new Cesium.PointPrimitiveCollection();
+  rows.forEach((row) => {
+    const latitude = Number(row.coordinates?.latitude ?? row.latitude); const longitude = Number(row.coordinates?.longitude ?? row.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return;
+    collection.add({
+      position: Cesium.Cartesian3.fromDegrees(longitude, latitude), color: options.color, pixelSize: options.pixelSize,
+      outlineColor: Cesium.Color.BLACK.withAlpha(0.6), outlineWidth: 1,
+      scaleByDistance: new Cesium.NearFarScalar(5.0e5, 1.25, 2.5e7, 0.45),
+      distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3.0e7),
+      id: { layerId: options.layerId, type: options.type, record: row },
+    });
+  });
+  collection.show = activeCelestialTargetId === "earth" && earthRenderContextActive;
+  cesiumViewer.scene.primitives.add(collection);
+  return collection;
+}
+
+function renderGlobalTransportPrimitives(aviation, maritime) {
+  if (!cesiumViewer || !window.Cesium) return;
+  aviationPrimitiveCollection = replaceTransportPrimitiveCollection(aviationPrimitiveCollection, aviation?.data || [], { layerId: "aviation", type: "aircraft-position", color: Cesium.Color.fromCssColorString("#facc15").withAlpha(0.82), pixelSize: 5 });
+  maritimePrimitiveCollection = replaceTransportPrimitiveCollection(maritimePrimitiveCollection, maritime?.data || [], { layerId: "maritime", type: "vessel-position", color: Cesium.Color.fromCssColorString("#22d3ee").withAlpha(0.78), pixelSize: 4 });
+}
+
 function initializePopulationEventFeed() {
   selectors.populationFilters.forEach((button) => button.addEventListener("click", () => {
     selectors.populationFilters.forEach((candidate) => {
@@ -5513,17 +5575,19 @@ function initializeLayerSnapshotRuntime() {
 async function loadPcsEvidencePanels() {
   updateText(selectors.pcsApiStatus, t("loading"));
   try {
-    const [readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, briefResponse, systemResponse] = await Promise.all([
+    const [readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, aviationResponse, maritimeResponse, briefResponse, systemResponse] = await Promise.all([
       fetch(`${WEATHER_PROXY_BASE}/api/domain-readiness`),
       fetch(`${WEATHER_PROXY_BASE}/api/events?limit=20`),
       fetch(`${WEATHER_PROXY_BASE}/api/evidence-ledger`),
       fetch(`${WEATHER_PROXY_BASE}/api/mass-gatherings`),
       fetch(`${WEATHER_PROXY_BASE}/api/human-mobility`),
+      fetch(`${WEATHER_PROXY_BASE}/api/aviation`),
+      fetch(`${WEATHER_PROXY_BASE}/api/maritime`),
       fetch(`${WEATHER_PROXY_BASE}/api/daily-brief`),
       fetch(`${WEATHER_PROXY_BASE}/api/system-status`),
     ]);
-    if (![readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, briefResponse, systemResponse].every((response) => response.ok)) throw new Error("pcs_api_unavailable");
-    const [readiness, eventList, ledger, gatherings, mobility, brief, system] = await Promise.all([readinessResponse.json(), eventsResponse.json(), ledgerResponse.json(), gatheringsResponse.json(), mobilityResponse.json(), briefResponse.json(), systemResponse.json()]);
+    if (![readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, aviationResponse, maritimeResponse, briefResponse, systemResponse].every((response) => response.ok)) throw new Error("pcs_api_unavailable");
+    const [readiness, eventList, ledger, gatherings, mobility, aviation, maritime, brief, system] = await Promise.all([readinessResponse.json(), eventsResponse.json(), ledgerResponse.json(), gatheringsResponse.json(), mobilityResponse.json(), aviationResponse.json(), maritimeResponse.json(), briefResponse.json(), systemResponse.json()]);
     const eventDetails = await Promise.all((eventList.events || []).map(async (event) => {
       const response = await fetch(`${WEATHER_PROXY_BASE}/api/events/${encodeURIComponent(event.id)}`);
       return response.ok ? response.json() : event;
@@ -5536,6 +5600,8 @@ async function loadPcsEvidencePanels() {
     const dataConnectionRows = [...normalizeTicketmasterRows(gatherings.data), ...normalizeMobilityRows(mobility.data)];
     renderMassGatherings(dataConnectionRows);
     renderDataConnectionMarkers(dataConnectionRows);
+    renderTransportObservationLists(aviation, maritime);
+    renderGlobalTransportPrimitives(aviation, maritime);
     updateText(selectors.pcsApiStatus, `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}`);
     refreshAnimationStatus();
   } catch (error) {
