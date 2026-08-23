@@ -73,7 +73,8 @@ const WEATHER_LAYER_CONFIG = {
   "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", opacity: 0.85, order: 45, minimumLevel: 7, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
   "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", opacity: 0.75, order: 46, minimumLevel: 7, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
   "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
-  "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "ANALYSIS / FORECAST"] },
+  "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
+  "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
 };
 
 const regionConfig = {
@@ -4281,8 +4282,8 @@ class CesiumLayerRuntimeController {
       maximumLevel = config.maximumLevel;
     } else if (config.kind === "marine_wmts") {
       const ocean = await fetch(`${WEATHER_PROXY_BASE}/api/ocean`).then((response) => response.ok ? response.json() : null);
-      const dataset = ocean?.datasets?.find((item) => item.id === "marine-sst");
-      if (!dataset?.wmts || !dataset.valid_time) throw new Error("Copernicus Marine SST WMTS metadata is unavailable.");
+      const dataset = ocean?.datasets?.find((item) => item.id === config.datasetId);
+      if (!dataset?.wmts || !dataset.valid_time) throw new Error(`${config.label} WMTS metadata is unavailable.`);
       const provider = new Cesium.WebMapTileServiceImageryProvider({
         url: dataset.wmts.url, layer: dataset.wmts.layer, style: dataset.wmts.style, format: dataset.wmts.format,
         tileMatrixSetID: dataset.wmts.tile_matrix_set, tilingScheme: new Cesium.GeographicTilingScheme(),
@@ -5615,8 +5616,10 @@ async function loadBatch3LayerStatus() {
     ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2"].forEach((id) => {
       const control = earthLayerControl(id); if (control) control.disabled = !sentinelReady;
     });
-    const marineReady = ocean?.datasets?.some((dataset) => dataset.id === "marine-sst" && dataset.wmts && dataset.valid_time);
-    const marineControl = earthLayerControl("marine-sst"); if (marineControl) marineControl.disabled = !marineReady;
+    ["marine-sst", "marine-sea-level"].forEach((id) => {
+      const marineReady = ocean?.datasets?.some((dataset) => dataset.id === id && dataset.wmts && dataset.valid_time);
+      const marineControl = earthLayerControl(id); if (marineControl) marineControl.disabled = !marineReady;
+    });
     return { climate, satellite, ocean, population };
   } catch (error) {
     updateText(selectors.copernicusLayerStatus, `COPERNICUS / WORLDPOP METADATA UNAVAILABLE · ${error?.message || "request failed"}`);

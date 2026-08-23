@@ -13,11 +13,12 @@ test("Batch 3 endpoints remain independent cached data connections", () => {
 });
 
 test("Sentinel and Marine use lazy imagery without global grid entities", () => {
-  for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2", "marine-sst"]) assert.match(html, new RegExp(`data-weather-layer="${id}"`));
+  for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2", "marine-sst", "marine-sea-level"]) assert.match(html, new RegExp(`data-weather-layer="${id}"`));
   assert.match(app, /UrlTemplateImageryProvider/);
   assert.match(app, /WebMapTileServiceImageryProvider/);
   assert.match(app, /GeographicTilingScheme/);
   assert.match(app, /\["weather", "gibs_wmts", "marine_wmts"\]\.includes\(config\.kind\)/);
+  assert.match(app, /datasetId: "marine-sea-level"/);
   const batch3 = app.slice(app.indexOf('"sentinel-true-color"'), app.indexOf("const celestialTargetConfig"));
   assert.doesNotMatch(batch3, /Entity|PointPrimitive/);
 });
