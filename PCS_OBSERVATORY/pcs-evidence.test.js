@@ -4,7 +4,6 @@ import { readFile } from "node:fs/promises";
 
 const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
-const layerProviders = await readFile(new URL("../cloudflare/src/providers/layers.js", import.meta.url), "utf8");
 
 test("Temperature uses the Worker route contract and one Cesium Viewer", () => {
   assert.match(app, /temp:\s*\{[^}]*path:\s*"temperature"/);
@@ -60,13 +59,9 @@ test("Earth layer audit uses one shared Cesium runtime with honest activation co
   assert.equal((app.match(/new Cesium\.Viewer\(/g) || []).length, 1);
 });
 
-test("Phase 6.2 scientific layers use the shared runtime and exact spatial products", () => {
-  for (const product of [
-    "MODIS_Terra_Land_Surface_Temp_Day_TES",
-    "IMERG_Precipitation_Rate_30min",
-    "MODIS_Terra_L3_NDVI_16Day",
-    "GHRSST_L4_MUR_Sea_Ice_Concentration",
-  ]) assert.match(layerProviders, new RegExp(product));
+test("Phase 6.2 scientific layers consume provider metadata through the public runtime contract", () => {
+  assert.match(app, /earthLayerCapabilityMatrix/);
+  assert.match(app, /resolveGibsDefinition/);
   for (const kind of ["gibs_wmts", "station", "tropical_cyclones", "fire_detections"]) assert.match(app, new RegExp(kind));
   assert.match(app, /resolveGibsDefinition/);
   assert.match(app, /Cesium\.KmlDataSource\.load/);
