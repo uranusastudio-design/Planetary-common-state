@@ -272,6 +272,7 @@ let activeSolarObservationPayload = null;
 let visitorDataSource = null;
 let visitorHeatDataSource = null;
 let visitorNetworkDataSource = null;
+let dataConnectionDataSource = null;
 let earthRenderContextActive = true;
 let earthRenderContextGeneration = 0;
 let visitorLocationByEntityId = new Map();
@@ -900,10 +901,20 @@ function renderRegionalWeather(payload) {
   if (!selectors.regionalWeather) return;
   const heading = document.createElement("h3"); heading.textContent = "Weather · OBSERVED vs FORECAST";
   const observed = payload.weather?.observed || []; const forecast = payload.weather?.forecast || [];
-  const observedStatus = regionalStatusLine("OBSERVED", observed.length ? "AVAILABLE" : "UNAVAILABLE", observed.length ? `${observed.length} variables` : "No station observation adapter is configured; model output is not relabeled as observed.");
+  const observedStatus = regionalStatusLine("OBSERVED", observed.length ? "AVAILABLE" : "UNAVAILABLE", observed.length ? `${observed.length} CWA official station records` : "No official station observations are currently cached; model output is not relabeled as observed.");
   const point = payload.weather?.observation_point;
   const forecastStatus = regionalStatusLine("FORECAST", forecast.some((item) => item.status === "AVAILABLE") ? "AVAILABLE" : "UNAVAILABLE", `Open-Meteo weather and CAMS air-quality grids · ${point?.name || "profile center"} (${point?.lat ?? "?"}, ${point?.lon ?? "?"})`);
   const grid = document.createElement("dl"); grid.className = "regional-data-grid";
+  observed.slice(0, 20).forEach((item) => {
+    const wrap = document.createElement("div"); const dt = document.createElement("dt"); const dd = document.createElement("dd");
+    dt.textContent = `${item.station?.name || item.station?.id || "CWA station"} · OBSERVED`;
+    const metrics = [["Temperature", item.temperature], ["RH", item.relative_humidity], ["Wind", item.wind_speed], ["Pressure", item.pressure], ["Rain", item.rainfall]]
+      .filter(([, metric]) => metric?.value !== null && metric?.value !== undefined)
+      .map(([label, metric]) => `${label} ${metric.value} ${metric.unit || ""}`);
+    dd.textContent = metrics.join(" · ") || "Measurements unavailable";
+    const meta = document.createElement("small"); meta.textContent = `Provider: ${item.provider} · Dataset: ${item.dataset} · Station: ${item.station?.id || "—"} · Observed: ${formatPcsTime(item.observation_time)} · Retrieved: ${formatPcsTime(item.retrieved_at)} · Quality: ${item.quality}`;
+    dd.append(document.createElement("br"), meta); wrap.append(dt, dd); grid.append(wrap);
+  });
   forecast.forEach((item) => {
     const wrap = document.createElement("div"); const dt = document.createElement("dt"); const dd = document.createElement("dd");
     dt.textContent = `${item.label} · ${item.data_class}`;
@@ -3506,6 +3517,7 @@ function updateVisitorLayerVisibility() {
   if (visitorDataSource) visitorDataSource.show = isEarth;
   if (visitorHeatDataSource) visitorHeatDataSource.show = isEarth && heatEnabled;
   if (visitorNetworkDataSource) visitorNetworkDataSource.show = isEarth && networkEnabled;
+  if (dataConnectionDataSource) dataConnectionDataSource.show = isEarth;
 }
 
 function deactivateEarthRenderingForDeepSpace() {
@@ -5261,7 +5273,8 @@ function renderEvidenceLedger(entries) {
 let massGatheringRows = [];
 
 function populationEventKind(row) {
-  const category = String(row.event_category || "").toLowerCase();
+  if (row.record_type === "mobility") return "transport";
+  const category = String(row.event_category || row.category || "").toLowerCase();
   if (category.includes("population")) return "population";
   if (category.includes("transport")) return "transport";
   if (category.includes("urban")) return "urban";
@@ -5273,9 +5286,10 @@ function populationEventKind(row) {
 function populationEventScale(row) {
   const values = [];
   const hasNumber = (value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
-  if (hasNumber(row.estimated_attendance)) values.push(`Attendance ${Number(row.estimated_attendance).toLocaleString()}`);
-  if (hasNumber(row.crowd_density)) values.push(`Density ${row.crowd_density}`);
-  if (hasNumber(row.risk_index)) values.push(`Risk index ${Number(row.risk_index).toFixed(2)}`);
+  if (hasNumber(row.attendance)) values.push(`Attendance ${Number(row.attendance).toLocaleString()}`);
+  if (hasNumber(row.volume)) values.push(`Official volume ${Number(row.volume).toLocaleString()}`);
+  if (hasNumber(row.occupancy)) values.push(`Official occupancy ${Number(row.occupancy).toFixed(2)}`);
+  if (hasNumber(row.traffic_measure?.value)) values.push(`${row.traffic_measure.measure || "Traffic measure"} ${Number(row.traffic_measure.value).toFixed(2)} ${row.traffic_measure.unit || ""}`);
   return values.join(" · ") || "DATA PENDING";
 }
 
@@ -5304,12 +5318,12 @@ function createPopulationEventRow(row) {
   item.dataset.populationTimeState = row.start_time ? "reported" : "pending";
   item.dataset.populationScaleState = populationEventScale(row) === "DATA PENDING" ? "pending" : "reported";
   const location = [row.city, row.region, row.country].filter(Boolean).join(", ") || "DATA PENDING";
-  const source = row.source || "DATA PENDING";
+  const source = row.source || row.provider || "DATA PENDING";
   const confidence = row.confidence !== null && row.confidence !== undefined && row.confidence !== "" && Number.isFinite(Number(row.confidence)) ? `Confidence ${Number(row.confidence).toFixed(2)}` : "Confidence DATA PENDING";
   const status = row.data_status ? pcsStatusLabel(row.data_status) : "DATA PENDING";
   item.append(
     createPopulationField("TIME / LOCATION", row.start_time ? formatPcsTime(row.start_time) : "DATA PENDING", location),
-    createPopulationField("EVENT TYPE", row.event_name || "DATA PENDING", row.event_category || "DATA PENDING"),
+    createPopulationField("EVENT / MOBILITY TYPE", row.event_name || row.route || row.station || "DATA PENDING", row.event_category || row.mode || "DATA PENDING"),
     createPopulationField("SCALE", populationEventScale(row)),
     createPopulationField("SOURCE / CONFIDENCE", source, confidence),
     createPopulationField("STATUS", status, row.source_limitations || ""),
@@ -5360,6 +5374,43 @@ function renderMassGatherings(rows) {
   replaceFilterOptions(selectors.populationRegionFilter, massGatheringRows.map((row) => row.region || row.country), "ALL REGIONS");
   replaceFilterOptions(selectors.populationSourceFilter, massGatheringRows.map((row) => row.source), "ALL SOURCES");
   applyPopulationEventView();
+}
+
+function normalizeTicketmasterRows(rows) {
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    ...row, record_type: "event", event_category: row.category, region: row.city || row.country,
+    source: row.provider, data_status: row.status, source_limitations: "Scheduled/public event candidate; attendance is null unless explicitly supplied by the provider.",
+  }));
+}
+
+function normalizeMobilityRows(rows) {
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    ...row, record_type: "mobility", event_name: row.route || row.station || row.route_system,
+    event_category: row.mode, start_time: row.timestamp, city: row.region, source: `${row.provider} · ${row.dataset}`,
+    data_status: row.status, source_limitations: "Official aggregate service/traffic data; no passenger count is inferred.",
+  }));
+}
+
+function renderDataConnectionMarkers(rows) {
+  if (!cesiumViewer || !window.Cesium) return;
+  if (!dataConnectionDataSource) {
+    dataConnectionDataSource = new Cesium.CustomDataSource("dataConnectionDataSource");
+    cesiumViewer.dataSources.add(dataConnectionDataSource);
+  }
+  const activeMarkerIds = new Set();
+  rows.forEach((row) => {
+    const coordinates = row.coordinates || (row.latitude !== null && row.latitude !== undefined && row.longitude !== null && row.longitude !== undefined ? { latitude: row.latitude, longitude: row.longitude } : null);
+    if (!coordinates) return;
+    const markerId = row.id || `${row.provider}|${row.dataset || row.event_id}|${coordinates.latitude}|${coordinates.longitude}`;
+    const entity = upsertGeographicEntity({
+      collection: dataConnectionDataSource.entities, layerId: "data-connection", markerId, canonicalRegionId: "global", coordinates,
+      type: row.record_type === "event" ? "event-point" : "transport-point", metadata: row,
+      entityOptions: { name: row.event_name || row.route || row.station || row.provider, point: { pixelSize: 8, color: row.record_type === "event" ? Cesium.Color.ORANGE : Cesium.Color.CYAN, outlineColor: Cesium.Color.WHITE, outlineWidth: 1, heightReference: Cesium.HeightReference.NONE } },
+    });
+    if (entity) activeMarkerIds.add(markerId);
+  });
+  geographicMarkers.reconcileLayer("data-connection", activeMarkerIds);
+  dataConnectionDataSource.show = activeCelestialTargetId === "earth" && earthRenderContextActive;
 }
 
 function initializePopulationEventFeed() {
@@ -5460,16 +5511,17 @@ function initializeLayerSnapshotRuntime() {
 async function loadPcsEvidencePanels() {
   updateText(selectors.pcsApiStatus, t("loading"));
   try {
-    const [readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, briefResponse, systemResponse] = await Promise.all([
+    const [readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, briefResponse, systemResponse] = await Promise.all([
       fetch(`${WEATHER_PROXY_BASE}/api/domain-readiness`),
       fetch(`${WEATHER_PROXY_BASE}/api/events?limit=20`),
       fetch(`${WEATHER_PROXY_BASE}/api/evidence-ledger`),
       fetch(`${WEATHER_PROXY_BASE}/api/mass-gatherings`),
+      fetch(`${WEATHER_PROXY_BASE}/api/human-mobility`),
       fetch(`${WEATHER_PROXY_BASE}/api/daily-brief`),
       fetch(`${WEATHER_PROXY_BASE}/api/system-status`),
     ]);
-    if (![readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, briefResponse, systemResponse].every((response) => response.ok)) throw new Error("pcs_api_unavailable");
-    const [readiness, eventList, ledger, gatherings, brief, system] = await Promise.all([readinessResponse.json(), eventsResponse.json(), ledgerResponse.json(), gatheringsResponse.json(), briefResponse.json(), systemResponse.json()]);
+    if (![readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, briefResponse, systemResponse].every((response) => response.ok)) throw new Error("pcs_api_unavailable");
+    const [readiness, eventList, ledger, gatherings, mobility, brief, system] = await Promise.all([readinessResponse.json(), eventsResponse.json(), ledgerResponse.json(), gatheringsResponse.json(), mobilityResponse.json(), briefResponse.json(), systemResponse.json()]);
     const eventDetails = await Promise.all((eventList.events || []).map(async (event) => {
       const response = await fetch(`${WEATHER_PROXY_BASE}/api/events/${encodeURIComponent(event.id)}`);
       return response.ok ? response.json() : event;
@@ -5479,7 +5531,9 @@ async function loadPcsEvidencePanels() {
     renderDailyBriefPayload(brief, eventDetails);
     renderSystemStatus(system);
     renderEvidenceLedger(ledger.entries || []);
-    renderMassGatherings(gatherings.data || []);
+    const dataConnectionRows = [...normalizeTicketmasterRows(gatherings.data), ...normalizeMobilityRows(mobility.data)];
+    renderMassGatherings(dataConnectionRows);
+    renderDataConnectionMarkers(dataConnectionRows);
     updateText(selectors.pcsApiStatus, `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}`);
     refreshAnimationStatus();
   } catch (error) {
