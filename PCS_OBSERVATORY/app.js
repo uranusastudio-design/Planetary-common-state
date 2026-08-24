@@ -281,6 +281,7 @@ let visitorNetworkDataSource = null;
 let dataConnectionDataSource = null;
 let aviationPrimitiveCollection = null;
 let maritimePrimitiveCollection = null;
+let latestAviationSnapshot = null;
 let earthRenderContextActive = true;
 let earthRenderContextGeneration = 0;
 let visitorLocationByEntityId = new Map();
@@ -4401,6 +4402,18 @@ class CesiumLayerRuntimeController {
     };
   }
 
+  createBatchedPositionEntry(config, viewer) {
+    const rows = (latestAviationSnapshot?.data || []).filter(validTransportCoordinates);
+    if (!rows.length || latestAviationSnapshot?.mock_count !== 0) {
+      const error = new Error("No verified geolocated aircraft records are available.");
+      error.runtimeStatus = "UNAVAILABLE";
+      throw error;
+    }
+    aviationPrimitiveCollection = replaceTransportPrimitiveCollection(aviationPrimitiveCollection, rows, { layerId: "aviation", type: "aircraft-position", color: Cesium.Color.fromCssColorString("#facc15").withAlpha(config.opacity), pixelSize: 5 });
+    const points = Array.from({ length: aviationPrimitiveCollection.length }, (_, index) => aviationPrimitiveCollection.get(index));
+    return { kind: "primitives", primitiveCollection: aviationPrimitiveCollection, points, entities: [], dataSources: [], timestamps: { observationTime: latestAviationSnapshot.latest_timestamp, retrievalTime: latestAviationSnapshot.retrieved_at } };
+  }
+
   async regionalPayload() {
     if (activeRegionalObservation?.profile_id === activeRegionId) return activeRegionalObservation;
     const result = await loadRegionalObservation(activeRegionId);
@@ -4442,6 +4455,7 @@ class CesiumLayerRuntimeController {
     if (config.kind === "station") return this.createStationEntry(config, viewer);
     if (config.kind === "tropical_cyclones") return this.createCycloneEntry(config, viewer);
     if (config.kind === "fire_detections") return this.createFireEntry(config, viewer);
+    if (config.kind === "batched_position") return this.createBatchedPositionEntry(config, viewer);
     if (config.kind === "regional_earthquakes") return this.createRegionalEarthquakeEntry(config, viewer);
     if (config.kind === "regional_coastal") return this.createRegionalCoastalEntry(config, viewer);
     throw new Error(`Unsupported Cesium layer kind: ${config.kind}`);
@@ -4866,16 +4880,53 @@ function scientificLayerConfig(layer, index) {
     station: ["Station observation", visualization.units || layer.unit || "units unavailable"],
     tropical_cyclones: ["Depression", "Tropical storm", "Hurricane / Typhoon / Cyclone", "NHC forecast uncertainty"],
     fire_detections: ["VIIRS active-fire detection", "confidence in feature details"],
+    batched_position: ["Verified aircraft position", "STALE indicates last-good provider state"],
   };
   const colors = { "sea-level": "#29b6f6", co2: "#ab47bc", "tropical-cyclones": "#ef5350", wildfire: "#ff6d00" };
   return {
     id: layer.id, capabilityId: layer.id, kind: visualization.kind, label: layerDisplayName(layer.id), record: layer,
     opacity: 0.65, order: 100 + index, color: colors[layer.id] || "#00acc1",
     legend: legends[visualization.kind] || [visualization.units || "Provider color scale", visualization.product || layer.dataset],
-    legendUrl: visualization.legend_url || null, availableStatus: layer.runtime_status === "DELAYED" ? "DELAYED" : "AVAILABLE",
+    legendUrl: visualization.legend_url || null, availableStatus: ["DELAYED", "STALE", "STALE_LAST_GOOD"].includes(layer.runtime_status) ? layer.runtime_status : "AVAILABLE",
     capabilitiesUrl: visualization.capabilities_url, tileBaseUrl: visualization.tile_base_url, gibsLayer: visualization.layer,
     matrixSet: visualization.matrix_set, maximumLevel: visualization.maximum_level, compositeDays: visualization.composite_days || null, product: visualization.product || layer.dataset,
   };
+}
+
+function validTransportCoordinates(row) {
+  const latitude = Number(row?.coordinates?.latitude ?? row?.latitude);
+  const longitude = Number(row?.coordinates?.longitude ?? row?.longitude);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+}
+
+function alignCurrentAviationCapability(layers) {
+  return layers.map((layer) => {
+    if (layer.id !== "aviation" || !latestAviationSnapshot) return layer;
+    const snapshot = latestAviationSnapshot;
+    const records = Array.isArray(snapshot.data) ? snapshot.data.filter(validTransportCoordinates) : [];
+    const renderable = records.length > 0 && snapshot.mock_count === 0;
+    const stale = snapshot.status === "STALE" || snapshot.cache_status === "STALE_LAST_SUCCESS";
+    return {
+      ...layer,
+      provider: snapshot.provider || layer.provider,
+      dataset: "Verified aircraft position snapshot",
+      endpoint: `${WEATHER_PROXY_BASE}/api/aviation`, data_endpoint: `${WEATHER_PROXY_BASE}/api/aviation`,
+      license: "OpenSky Network terms + ADSB.lol provider terms", source_type: "multi_provider_json_position_snapshot",
+      authentication_requirement: "OpenSky OAuth is handled server-side; ADSB.lol remains a regional fallback.", planned_adapter_interface: null,
+      data_state: "LIVE_POSITION", retrieval_status: snapshot.status,
+      runtime_status: renderable ? (stale ? "STALE_LAST_GOOD" : "AVAILABLE") : "UPSTREAM_BLOCKED",
+      value: snapshot.aircraft_count ?? records.length, unit: "verified aircraft positions",
+      observation_time: snapshot.latest_timestamp, latest_observation_time: snapshot.latest_timestamp,
+      retrieved_at: snapshot.retrieved_at, latest_retrieval_time: snapshot.retrieved_at,
+      spatial_data_available: renderable, time_series_available: false,
+      cesium_renderer_available: renderable, checkbox_connected: renderable,
+      legend_available: renderable, opacity_control_available: renderable,
+      visualization_type: renderable ? "batched_position" : "metadata_only",
+      visualization: renderable ? { kind: "batched_position", product: "Provider-reported aircraft positions", units: "position", renderer: "PointPrimitiveCollection" } : null,
+      failure_reason: renderable ? (stale ? `Last-good verified aircraft remain viewable; current refresh is unavailable or rate-limited. ${snapshot.error || ""}`.trim() : null) : snapshot.error || "No verified geolocated aircraft records are available.",
+      details: { provider_status: snapshot.status, source_status: snapshot.source_status, freshness: stale ? "STALE_LAST_GOOD" : "CURRENT", verified_aircraft_records: snapshot.aircraft_count ?? records.length, geolocated_aircraft: snapshot.geolocated_count ?? records.length, coverage: snapshot.coverage, coverage_limitation: snapshot.coverage_limitation, mock_count: snapshot.mock_count, passenger_count_inferred: snapshot.passenger_count_inferred, destination_inferred: snapshot.destination_inferred, risk_inferred: snapshot.risk_inferred },
+    };
+  });
 }
 
 function compactLayerDetails(layer) {
@@ -4902,7 +4953,7 @@ function createRuntimeMetadataRow(label, dataAttribute, value) {
 
 function renderPcsLayers(payload) {
   if (!selectors.pcsLayerList) return;
-  const layers = (Array.isArray(payload.layers) ? payload.layers : []).map((layer) => {
+  const layers = alignCurrentAviationCapability(Array.isArray(payload.layers) ? payload.layers : []).map((layer) => {
     const activeEntry = activeEarthLayers.get(layer.id);
     if (!activeEntry) return layer;
     return {
@@ -5516,7 +5567,7 @@ function replaceTransportPrimitiveCollection(existing, rows, options) {
 
 function renderGlobalTransportPrimitives(aviation, maritime) {
   if (!cesiumViewer || !window.Cesium) return;
-  aviationPrimitiveCollection = replaceTransportPrimitiveCollection(aviationPrimitiveCollection, aviation?.data || [], { layerId: "aviation", type: "aircraft-position", color: Cesium.Color.fromCssColorString("#facc15").withAlpha(0.82), pixelSize: 5 });
+  latestAviationSnapshot = aviation;
   maritimePrimitiveCollection = replaceTransportPrimitiveCollection(maritimePrimitiveCollection, maritime?.data || [], { layerId: "maritime", type: "vessel-position", color: Cesium.Color.fromCssColorString("#22d3ee").withAlpha(0.78), pixelSize: 4 });
 }
 
@@ -5661,6 +5712,7 @@ async function loadPcsEvidencePanels() {
       const response = await fetch(`${WEATHER_PROXY_BASE}/api/events/${encodeURIComponent(event.id)}`);
       return response.ok ? response.json() : event;
     }));
+    latestAviationSnapshot = aviation;
     renderDomainReadiness(readiness);
     renderPcsLayers({ generated_at: system.generated_at, layers: system.observation?.variables || [] });
     renderDailyBriefPayload(brief, eventDetails);
