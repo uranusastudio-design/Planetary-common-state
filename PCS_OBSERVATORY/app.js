@@ -5720,7 +5720,6 @@ async function loadPcsEvidencePanels() {
     renderEvidenceLedger(ledger.entries || []);
     const dataConnectionRows = [...normalizeTicketmasterRows(gatherings.data), ...normalizeMobilityRows(mobility.data)];
     renderMassGatherings(dataConnectionRows);
-    renderDataConnectionMarkers(dataConnectionRows);
     renderTransportObservationLists(aviation, maritime);
     renderGlobalTransportPrimitives(aviation, maritime);
     updateText(selectors.pcsApiStatus, `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}`);
