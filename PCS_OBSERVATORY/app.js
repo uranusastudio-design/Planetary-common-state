@@ -4295,7 +4295,7 @@ class CesiumLayerRuntimeController {
       return { kind: "imagery", layer, provider, timestamps: { observationTime: dataset.valid_time, retrievalTime: ocean.retrieved_at } };
     } else if (config.kind === "population_raster") {
       const population = await fetch(`${WEATHER_PROXY_BASE}/api/population-baseline`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null);
-      if (population?.status !== "LIVE" || population?.renderer_status !== "LIVE_CESIUM_IMAGERY" || population?.reference_year !== 2025) throw new Error("Validated WorldPop population imagery is unavailable.");
+      if (population?.status !== "LIVE" || population?.artifact_status !== "PASS" || population?.renderer_status !== "PASS" || population?.reference_year !== 2025) throw new Error("Validated WorldPop population imagery is unavailable.");
       url = `${WEATHER_PROXY_BASE}${population.tile_metadata.url_template}`;
       await validateImageResource(url.replace("{z}", "7").replace("{x}", "107").replace("{y}", "55"), "WorldPop Taipei population tile");
       timestamps = { observationTime: `${population.reference_year}-01-01T00:00:00Z`, retrievalTime: population.retrieved_at };
@@ -4662,6 +4662,8 @@ class CesiumLayerRuntimeController {
 
 async function checkWeatherProxyHealth() {
   if (!selectors.weatherProxyStatus) return { ok: false, error: "Weather controls unavailable" };
+  const openWeatherLayerIds = new Set(["clouds", "rain", "temp", "wind"]);
+  const openWeatherControls = [...selectors.weatherLayerControls].filter((control) => openWeatherLayerIds.has(control.dataset.weatherLayer));
   setWeatherProxyStatus("Weather proxy: checking...");
   try {
     const response = await fetch(`${WEATHER_PROXY_BASE}/health/openweather`, { cache: "no-store" });
@@ -4669,21 +4671,21 @@ async function checkWeatherProxyHealth() {
     if (!response.ok || payload.key_configured === false || payload.upstream_ok === false) {
       const authRequired = payload.key_configured === false;
       const reason = authRequired ? "OPENWEATHER_API_KEY is not configured" : payload.error_message || `HTTP ${response.status}`;
-      selectors.weatherLayerControls.forEach((control) => { control.disabled = true; control.checked = false; });
-      Object.keys(WEATHER_LAYER_CONFIG).forEach((layerId) => updateLayerCapabilityRuntime(layerId, authRequired ? "AUTH_REQUIRED" : "ERROR", reason));
+      openWeatherControls.forEach((control) => { control.disabled = true; control.checked = false; });
+      openWeatherLayerIds.forEach((layerId) => updateLayerCapabilityRuntime(layerId, authRequired ? "AUTH_REQUIRED" : "ERROR", reason));
       setWeatherProxyStatus(`Weather proxy: ${authRequired ? "authentication required" : "unavailable"} (${reason})`);
       return { ok: false, error: reason };
     }
-    selectors.weatherLayerControls.forEach((control) => { control.disabled = false; });
-    Object.keys(WEATHER_LAYER_CONFIG).forEach((layerId) => {
+    openWeatherControls.forEach((control) => { control.disabled = false; });
+    openWeatherLayerIds.forEach((layerId) => {
       if (!activeEarthLayers.has(layerId)) updateLayerCapabilityRuntime(layerId, "AVAILABLE");
     });
     setWeatherProxyStatus("Weather proxy: connected");
     return { ok: true };
   } catch (error) {
     const reason = error?.message || "Weather health request failed";
-    selectors.weatherLayerControls.forEach((control) => { control.disabled = true; control.checked = false; });
-    Object.keys(WEATHER_LAYER_CONFIG).forEach((layerId) => updateLayerCapabilityRuntime(layerId, "ERROR", reason));
+    openWeatherControls.forEach((control) => { control.disabled = true; control.checked = false; });
+    openWeatherLayerIds.forEach((layerId) => updateLayerCapabilityRuntime(layerId, "ERROR", reason));
     setWeatherProxyStatus(`Weather proxy: unavailable (${reason})`);
     return { ok: false, error: reason };
   }
@@ -5629,7 +5631,7 @@ async function loadBatch3LayerStatus() {
       const marineReady = ocean?.datasets?.some((dataset) => dataset.id === id && dataset.wmts && dataset.valid_time);
       const marineControl = earthLayerControl(id); if (marineControl) marineControl.disabled = !marineReady;
     });
-    const populationReady = population?.status === "LIVE" && population?.renderer_status === "LIVE_CESIUM_IMAGERY" && population?.mock_count === 0;
+    const populationReady = population?.status === "LIVE" && population?.artifact_status === "PASS" && population?.renderer_status === "PASS" && population?.mock_count === 0;
     const populationControl = earthLayerControl("population-baseline");
     if (populationControl) populationControl.disabled = !populationReady;
     return { climate, satellite, ocean, population };
