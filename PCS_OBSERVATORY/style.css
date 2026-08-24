@@ -2283,6 +2283,11 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
   align-items: start;
 }
 
+.population-event-row[role="button"] { cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease; }
+.population-event-row[role="button"]:hover,
+.population-event-row[role="button"]:focus-visible { border-color: rgba(82, 210, 235, 0.62); outline: none; }
+.population-event-row.is-selected { border-color: rgba(250, 166, 55, 0.78); background: rgba(250, 166, 55, 0.08); }
+
 .population-event-columns {
   position: sticky;
   top: 0;

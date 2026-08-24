@@ -279,6 +279,7 @@ let visitorDataSource = null;
 let visitorHeatDataSource = null;
 let visitorNetworkDataSource = null;
 let dataConnectionDataSource = null;
+let selectedPopulationRecordId = null;
 let aviationPrimitiveCollection = null;
 let maritimePrimitiveCollection = null;
 let latestAviationSnapshot = null;
@@ -5412,6 +5413,12 @@ function createPopulationField(label, primary, secondary = "") {
 function createPopulationEventRow(row) {
   const item = document.createElement("article");
   item.className = "population-event-row";
+  const recordId = populationRecordIdentifier(row);
+  item.dataset.populationRecordId = recordId;
+  item.tabIndex = 0;
+  item.setAttribute("role", "button");
+  item.setAttribute("aria-pressed", String(selectedPopulationRecordId === recordId));
+  item.classList.toggle("is-selected", selectedPopulationRecordId === recordId);
   item.dataset.populationKind = populationEventKind(row);
   item.dataset.populationRegion = row.region || row.country || "";
   item.dataset.populationSource = row.source || "";
@@ -5429,7 +5436,72 @@ function createPopulationEventRow(row) {
     createPopulationField("SOURCE / CONFIDENCE", source, confidence),
     createPopulationField("STATUS", status, row.source_limitations || ""),
   );
+  const toggleSelection = () => selectPopulationEventLocation(row, item);
+  item.addEventListener("click", toggleSelection);
+  item.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggleSelection();
+  });
   return item;
+}
+
+function populationRecordIdentifier(row) {
+  const coordinates = row.coordinates || {};
+  return String(row.id || `${row.provider || row.source}|${row.dataset || row.event_id || row.event_name || row.route || row.station}|${coordinates.latitude ?? row.latitude ?? ""}|${coordinates.longitude ?? row.longitude ?? ""}`);
+}
+
+function verifiedPopulationCoordinates(row) {
+  const coordinates = row.coordinates || (row.latitude !== null && row.latitude !== undefined && row.longitude !== null && row.longitude !== undefined ? { latitude: row.latitude, longitude: row.longitude } : null);
+  const latitude = Number(coordinates?.latitude);
+  const longitude = Number(coordinates?.longitude);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180 ? { latitude, longitude } : null;
+}
+
+function clearSelectedPopulationLocation() {
+  selectedPopulationRecordId = null;
+  selectors.massGatheringList?.querySelectorAll(".population-event-row.is-selected").forEach((item) => {
+    item.classList.remove("is-selected");
+    item.setAttribute("aria-pressed", "false");
+  });
+  if (dataConnectionDataSource) {
+    dataConnectionDataSource.entities.removeAll();
+    dataConnectionDataSource.show = false;
+  }
+  geographicMarkers.reconcileLayer("selected-data-connection", new Set());
+}
+
+function selectPopulationEventLocation(row, item) {
+  const recordId = populationRecordIdentifier(row);
+  if (selectedPopulationRecordId === recordId) {
+    clearSelectedPopulationLocation();
+    updateText(selectors.layerControlMessage, "Event location cleared.");
+    return;
+  }
+  clearSelectedPopulationLocation();
+  const coordinates = verifiedPopulationCoordinates(row);
+  if (!coordinates) {
+    updateText(selectors.layerControlMessage, "This event has no verified location to display.");
+    return;
+  }
+  if (!dataConnectionDataSource) {
+    dataConnectionDataSource = new Cesium.CustomDataSource("selectedDataConnectionLocation");
+    cesiumViewer.dataSources.add(dataConnectionDataSource);
+  }
+  const eventMarker = row.record_type === "event";
+  const entity = upsertGeographicEntity({
+    collection: dataConnectionDataSource.entities, layerId: "selected-data-connection", markerId: recordId, canonicalRegionId: "global", coordinates,
+    type: eventMarker ? "event-point" : "transport-point", metadata: row,
+    entityOptions: { name: row.event_name || row.route || row.station || row.provider, point: { pixelSize: 10, color: eventMarker ? Cesium.Color.ORANGE : Cesium.Color.CYAN, outlineColor: Cesium.Color.WHITE, outlineWidth: 2, heightReference: Cesium.HeightReference.NONE } },
+  });
+  if (!entity) return;
+  selectedPopulationRecordId = recordId;
+  item.classList.add("is-selected");
+  item.setAttribute("aria-pressed", "true");
+  dataConnectionDataSource.show = activeCelestialTargetId === "earth" && earthRenderContextActive;
+  geographicMarkers.reconcileLayer("selected-data-connection", new Set([recordId]));
+  cesiumViewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(coordinates.longitude, coordinates.latitude, 1_500_000), duration: 0.8 });
+  updateText(selectors.layerControlMessage, `${eventMarker ? "Event" : "Mobility"} location selected.`);
 }
 
 function activePopulationFilter() {
@@ -5446,6 +5518,7 @@ function replaceFilterOptions(select, values, allLabel) {
 
 function applyPopulationEventView() {
   if (!selectors.massGatheringList) return;
+  clearSelectedPopulationLocation();
   const kind = activePopulationFilter();
   const region = selectors.populationRegionFilter?.value || "all";
   const source = selectors.populationSourceFilter?.value || "all";
@@ -5493,28 +5566,6 @@ function normalizeMobilityRows(rows) {
     event_category: row.mode, start_time: row.timestamp, city: row.region, source: `${row.provider} · ${row.dataset}`,
     data_status: row.status, source_limitations: "Official aggregate service/traffic data; no passenger count is inferred.",
   }));
-}
-
-function renderDataConnectionMarkers(rows) {
-  if (!cesiumViewer || !window.Cesium) return;
-  if (!dataConnectionDataSource) {
-    dataConnectionDataSource = new Cesium.CustomDataSource("dataConnectionDataSource");
-    cesiumViewer.dataSources.add(dataConnectionDataSource);
-  }
-  const activeMarkerIds = new Set();
-  rows.forEach((row) => {
-    const coordinates = row.coordinates || (row.latitude !== null && row.latitude !== undefined && row.longitude !== null && row.longitude !== undefined ? { latitude: row.latitude, longitude: row.longitude } : null);
-    if (!coordinates) return;
-    const markerId = row.id || `${row.provider}|${row.dataset || row.event_id}|${coordinates.latitude}|${coordinates.longitude}`;
-    const entity = upsertGeographicEntity({
-      collection: dataConnectionDataSource.entities, layerId: "data-connection", markerId, canonicalRegionId: "global", coordinates,
-      type: row.record_type === "event" ? "event-point" : "transport-point", metadata: row,
-      entityOptions: { name: row.event_name || row.route || row.station || row.provider, point: { pixelSize: 8, color: row.record_type === "event" ? Cesium.Color.ORANGE : Cesium.Color.CYAN, outlineColor: Cesium.Color.WHITE, outlineWidth: 1, heightReference: Cesium.HeightReference.NONE } },
-    });
-    if (entity) activeMarkerIds.add(markerId);
-  });
-  geographicMarkers.reconcileLayer("data-connection", activeMarkerIds);
-  dataConnectionDataSource.show = activeCelestialTargetId === "earth" && earthRenderContextActive;
 }
 
 function createTransportObservationRow(row, mode) {
