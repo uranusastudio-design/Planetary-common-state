@@ -75,6 +75,7 @@ const WEATHER_LAYER_CONFIG = {
   "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
   "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
   "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
+  "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["SPARSE", "DENSE", "MODELLED · 2025 · LOG SCALE"] },
 };
 
 const regionConfig = {
@@ -4292,6 +4293,14 @@ class CesiumLayerRuntimeController {
       });
       const layer = viewer.imageryLayers.addImageryProvider(provider);
       return { kind: "imagery", layer, provider, timestamps: { observationTime: dataset.valid_time, retrievalTime: ocean.retrieved_at } };
+    } else if (config.kind === "population_raster") {
+      const population = await fetch(`${WEATHER_PROXY_BASE}/api/population-baseline`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null);
+      if (population?.status !== "LIVE" || population?.renderer_status !== "LIVE_CESIUM_IMAGERY" || population?.reference_year !== 2025) throw new Error("Validated WorldPop population imagery is unavailable.");
+      url = `${WEATHER_PROXY_BASE}${population.tile_metadata.url_template}`;
+      await validateImageResource(url.replace("{z}", "7").replace("{x}", "107").replace("{y}", "55"), "WorldPop Taipei population tile");
+      timestamps = { observationTime: `${population.reference_year}-01-01T00:00:00Z`, retrievalTime: population.retrieved_at };
+      credit = "WorldPop Global2 · R2025A v1 · modelled population estimate";
+      maximumLevel = population.tile_metadata.maximum_zoom;
     } else {
       timestamps = await resolveGibsDefinition(config);
       const encodedTime = encodeURIComponent(timestamps.observationTime);
@@ -4429,7 +4438,7 @@ class CesiumLayerRuntimeController {
   }
 
   async createEntry(config, viewer) {
-    if (["weather", "gibs_wmts", "marine_wmts"].includes(config.kind)) return this.createImageryEntry(config, viewer);
+    if (["weather", "gibs_wmts", "marine_wmts", "population_raster"].includes(config.kind)) return this.createImageryEntry(config, viewer);
     if (config.kind === "station") return this.createStationEntry(config, viewer);
     if (config.kind === "tropical_cyclones") return this.createCycloneEntry(config, viewer);
     if (config.kind === "fire_detections") return this.createFireEntry(config, viewer);
@@ -5620,6 +5629,9 @@ async function loadBatch3LayerStatus() {
       const marineReady = ocean?.datasets?.some((dataset) => dataset.id === id && dataset.wmts && dataset.valid_time);
       const marineControl = earthLayerControl(id); if (marineControl) marineControl.disabled = !marineReady;
     });
+    const populationReady = population?.status === "LIVE" && population?.renderer_status === "LIVE_CESIUM_IMAGERY" && population?.mock_count === 0;
+    const populationControl = earthLayerControl("population-baseline");
+    if (populationControl) populationControl.disabled = !populationReady;
     return { climate, satellite, ocean, population };
   } catch (error) {
     updateText(selectors.copernicusLayerStatus, `COPERNICUS / WORLDPOP METADATA UNAVAILABLE · ${error?.message || "request failed"}`);

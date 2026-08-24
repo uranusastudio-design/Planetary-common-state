@@ -12,20 +12,22 @@ test("Batch 3 endpoints remain independent cached data connections", () => {
   assert.doesNotMatch(app, /combined.?risk|climate.?residual|temperature.*firms.*correlation/i);
 });
 
-test("Sentinel and Marine use lazy imagery without global grid entities", () => {
-  for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2", "marine-sst", "marine-sea-level"]) assert.match(html, new RegExp(`data-weather-layer="${id}"`));
+test("Sentinel, Marine, and WorldPop use lazy imagery without global grid entities", () => {
+  for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2", "marine-sst", "marine-sea-level", "population-baseline"]) assert.match(html, new RegExp(`data-weather-layer="${id}"`));
   assert.match(app, /UrlTemplateImageryProvider/);
   assert.match(app, /WebMapTileServiceImageryProvider/);
   assert.match(app, /GeographicTilingScheme/);
-  assert.match(app, /\["weather", "gibs_wmts", "marine_wmts"\]\.includes\(config\.kind\)/);
+  assert.match(app, /\["weather", "gibs_wmts", "marine_wmts", "population_raster"\]\.includes\(config\.kind\)/);
   assert.match(app, /datasetId: "marine-sea-level"/);
   const batch3 = app.slice(app.indexOf('"sentinel-true-color"'), app.indexOf("const celestialTargetConfig"));
   assert.doesNotMatch(batch3, /Entity|PointPrimitive/);
 });
 
-test("ERA5 and population baseline expose honest pending renderer semantics", () => {
+test("ERA5 stays pending while population baseline exposes modelled raster semantics", () => {
   assert.match(html, /ERA5 REANALYSIS · raster derivative pending/);
-  assert.match(html, /WorldPop Global2 · ESTIMATED \/ MODELLED · raster derivative pending/);
-  assert.match(html, /data-batch3-metadata-layer="population-baseline"/);
-  assert.doesNotMatch(html, /CURRENT PEOPLE|OBSERVED_REALTIME|LIVE POPULATION/i);
+  assert.match(html, /Dataset: WorldPop Global2 · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED POPULATION ESTIMATE/);
+  assert.match(app, /kind: "population_raster"/);
+  assert.match(app, /SPARSE.*DENSE.*MODELLED · 2025 · LOG SCALE/);
+  assert.match(app, /LIVE_CESIUM_IMAGERY/);
+  assert.doesNotMatch(`${html}\n${app}`, /LIVE POPULATION|CURRENT PEOPLE|CURRENT CROWD/i);
 });
