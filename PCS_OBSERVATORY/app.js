@@ -75,7 +75,7 @@ const WEATHER_LAYER_CONFIG = {
   "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
   "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
   "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
-  "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["SPARSE", "DENSE", "MODELLED · 2025 · LOG SCALE"] },
+  "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["Estimated resident population distribution", "SPARSE → DENSE", "Visual scale: LOG", "Reference year: 2025", "Dataset: WorldPop Global2 Population Counts", "Data class: MODELLED POPULATION ESTIMATE"] },
 };
 
 const regionConfig = {
@@ -3945,7 +3945,7 @@ function updateLayerCapabilityRuntime(layerId, runtimeStatus, failureReason = nu
 }
 
 function renderWeatherLegend(config, visible) {
-  const host = config.kind === "weather"
+  const host = ["weather", "population_raster"].includes(config.kind)
     ? selectors.weatherLegends
     : config.kind.startsWith("regional_")
       ? selectors.regionalLegends

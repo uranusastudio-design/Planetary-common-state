@@ -25,10 +25,19 @@ test("Sentinel, Marine, and WorldPop use lazy imagery without global grid entiti
 
 test("ERA5 stays pending while population baseline exposes modelled raster semantics", () => {
   assert.match(html, /ERA5 REANALYSIS · raster derivative pending/);
-  assert.match(html, /Dataset: WorldPop Global2 · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED POPULATION ESTIMATE/);
+  assert.match(html, /Dataset: WorldPop Global2 Population Counts · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED Population Estimate/i);
   assert.match(app, /kind: "population_raster"/);
-  assert.match(app, /SPARSE.*DENSE.*MODELLED · 2025 · LOG SCALE/);
+  assert.match(app, /Estimated resident population distribution.*SPARSE → DENSE.*Visual scale: LOG.*Reference year: 2025.*Dataset: WorldPop Global2 Population Counts.*Data class: MODELLED POPULATION ESTIMATE/);
+  assert.match(app, /\["weather", "population_raster"\]\.includes\(config\.kind\)\s*\? selectors\.weatherLegends/);
   assert.match(app, /artifact_status !== "PASS"/);
   assert.match(app, /renderer_status !== "PASS"/);
   assert.doesNotMatch(`${html}\n${app}`, /LIVE POPULATION|CURRENT PEOPLE|CURRENT CROWD/i);
+});
+
+test("Population remains lazy Cesium imagery with a dedicated legend and no entity grid", () => {
+  const populationConfig = app.slice(app.indexOf('"population-baseline"'), app.indexOf("const regionConfig"));
+  assert.match(populationConfig, /kind: "population_raster"/);
+  assert.doesNotMatch(populationConfig, /Entity|PointPrimitive/);
+  assert.match(app, /activeEarthLayers\.set\(layerId, entry\)/);
+  assert.doesNotMatch(app, /config\.kind === "population_raster" && code === 404/);
 });
