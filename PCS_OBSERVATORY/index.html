@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./style.css?v=zero-dead-space-3">
     <link rel="stylesheet" href="./intro-screen.css">
     <link rel="stylesheet" href="./pcs-analysis-core.css">
+    <link rel="stylesheet" href="./pcs-scale-controller.css">
     <script>
       window.CESIUM_BASE_URL = "https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/";
     </script>
@@ -464,17 +465,18 @@
               <span id="pcs-core-mode-badge" class="status-pill status-cyan">OBSERVATION MODE</span>
             </div>
 
-            <!-- Scale strip (kept compact; existing app.js IDs preserved) -->
+            <!-- Scale strip (kept compact; existing runtime IDs preserved) -->
             <div class="pcs-scale-strip">
               <span class="pcs-scale-label">SCALE</span>
               <div id="monitoring-scale-controls" class="framework-control-grid compact" role="group" aria-label="Observatory mode options">
-                <button type="button" class="framework-button is-active" data-observatory-mode="planet">Planet</button>
-                <button type="button" class="framework-button" data-observatory-mode="continent" disabled aria-disabled="true">Continent</button>
-                <button type="button" class="framework-button" data-observatory-mode="country" disabled aria-disabled="true">Country</button>
-                <button type="button" class="framework-button" data-observatory-mode="city" disabled aria-disabled="true">City</button>
-                <button type="button" class="framework-button" data-observatory-mode="satellite-view" disabled aria-disabled="true">Satellite</button>
+                <button type="button" class="framework-button is-active" data-observatory-mode="planet" aria-pressed="true">Planet</button>
+                <button type="button" class="framework-button" data-observatory-mode="continent" aria-pressed="false">Continent</button>
+                <button type="button" class="framework-button" data-observatory-mode="country" aria-pressed="false">Country</button>
+                <button type="button" class="framework-button" data-observatory-mode="city" aria-pressed="false">City</button>
+                <button type="button" class="framework-button" data-observatory-mode="satellite-view" aria-pressed="false">Satellite View</button>
               </div>
-              <p id="monitoring-scale-status" class="pcs-scale-pending" role="status" aria-live="polite">REGIONAL DATA PENDING</p>
+              <p id="monitoring-scale-status" class="pcs-scale-pending" role="status" aria-live="polite">Planet / Earth</p>
+              <div id="pcs-geographic-controls" class="geo-region-selector" aria-live="polite"></div>
             </div>
 
             <!-- PCS State Sphere -->
@@ -576,7 +578,7 @@
               </div>
             </div>
 
-            <!-- Kept for existing app.js (still updates this text) -->
+            <!-- Kept for the existing runtime, which still updates this text -->
             <p id="observatory-mode-status" class="framework-status" role="status" aria-live="polite" style="font-size:0.6rem;opacity:0.5">
               Planet mode active. Regional data integration pending.
             </p>
@@ -1193,7 +1195,9 @@
     <script src="./observable-universe-layer.js?v=phase-4e"></script>
     <script src="./deep-space.js?v=solar-long-horizon-public-20000-1"></script>
     <script src="./main-panel-layout.js?v=zero-dead-space-1"></script>
-    <script src="./app.js?v=20260801-release-center-1"></script>
+    <script src="./pcs-geographic-registry.js"></script>
+    <script src="./app.js?v=20260826-monitoring-scale-phase2"></script>
+    <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
     <script type="module" src="./pcs-analysis-core.js"></script>
   </body>

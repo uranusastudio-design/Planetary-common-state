@@ -34,6 +34,18 @@
     uk:        { iso2: "GB", iso3: "GBR", continent: "europe",        bounds: { n:  60.9, s:  49.9, e:   1.8, w:  -8.6 } },
   });
 
+  /** Offline city search fallback. Bounds are deliberately city-scale. */
+  const FALLBACK_CITIES = Object.freeze([
+    { id: "taipei", name: "Taipei", country: "Taiwan", countryId: "taiwan", lat: 25.0330, lon: 121.5654, bounds: { n: 25.210, s: 24.790, e: 121.730, w: 121.430 }, radiusKm: 25 },
+    { id: "tokyo", name: "Tokyo", country: "Japan", countryId: "japan", lat: 35.6762, lon: 139.6503, bounds: { n: 35.898, s: 35.528, e: 139.922, w: 139.562 }, radiusKm: 30 },
+    { id: "seoul", name: "Seoul", country: "South Korea", countryId: "korea", lat: 37.5665, lon: 126.9780, bounds: { n: 37.701, s: 37.428, e: 127.183, w: 126.764 }, radiusKm: 25 },
+    { id: "singapore-city", name: "Singapore", country: "Singapore", countryId: "singapore", lat: 1.3521, lon: 103.8198, bounds: { n: 1.470, s: 1.240, e: 104.030, w: 103.610 }, radiusKm: 25 },
+    { id: "london", name: "London", country: "United Kingdom", countryId: "uk", lat: 51.5074, lon: -0.1278, bounds: { n: 51.691, s: 51.286, e: 0.334, w: -0.510 }, radiusKm: 30 },
+    { id: "new-york", name: "New York", country: "United States", countryId: "usa", lat: 40.7128, lon: -74.0060, bounds: { n: 40.917, s: 40.477, e: -73.700, w: -74.259 }, radiusKm: 30 },
+    { id: "toronto", name: "Toronto", country: "Canada", countryId: "canada", lat: 43.6532, lon: -79.3832, bounds: { n: 43.855, s: 43.581, e: -79.116, w: -79.639 }, radiusKm: 25 },
+    { id: "dubai-city", name: "Dubai", country: "United Arab Emirates", countryId: "dubai", lat: 25.2048, lon: 55.2708, bounds: { n: 25.358, s: 24.792, e: 55.565, w: 54.890 }, radiusKm: 35 },
+  ]);
+
   /**
    * Satellite sources actually connected in app.js layer registry.
    * Audited from the LAYER_CONFIG in app.js (sentinel-*, marine-*).
@@ -82,5 +94,5 @@
     },
   ]);
 
-  window.PCS_GEO = Object.freeze({ CONTINENTS, COUNTRY_META, SATELLITE_SOURCES });
+  window.PCS_GEO = Object.freeze({ CONTINENTS, COUNTRY_META, FALLBACK_CITIES, SATELLITE_SOURCES });
 })();

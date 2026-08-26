@@ -9,6 +9,7 @@ const ENGINE_STATE_URL = "../PCS_ENGINE/output/latest_state.json";
 
 // ── Internal state ──────────────────────────────────────────────────────────
 let domainStatus = {}; // { atmosphere: "LIVE", ocean: "PARTIAL", ... }
+let geographicContext = window.pcsGeoState || { scale: "planet", label: "Earth" };
 let selectedItem = null; // { type, domain, label, source, ... } | null
 let animFrame = null;
 let sphereAngle = 0;
@@ -66,6 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     lvec: document.getElementById("pipeline-lvec"),
     lt: document.getElementById("pipeline-lt"),
   };
+  renderGeographicContext();
 
   // Render initial pipeline (all unknown/unavailable)
   updatePipelineUI();
@@ -104,6 +106,18 @@ window.addEventListener("pcs:domain-readiness", (e) => {
 window.addEventListener("pcs:observation-selected", (e) => selectPCSObservation(e.detail));
 window.addEventListener("pcs:event-selected", (e) => selectPCSEvent(e.detail));
 window.addEventListener("pcs:domain-selected", (e) => selectPCSDomain(e.detail?.id || e.detail));
+window.addEventListener("pcs:geographic-context", (e) => {
+  geographicContext = { ...geographicContext, ...(e.detail || {}) };
+  renderGeographicContext();
+  renderDomainNodes();
+});
+
+function renderGeographicContext() {
+  const scale = document.getElementById("pcs-context-scale");
+  const region = document.getElementById("pcs-context-region");
+  if (scale) scale.textContent = geographicContext.scale === "satellite-view" ? "Satellite View" : geographicContext.scale[0].toUpperCase() + geographicContext.scale.slice(1);
+  if (region) region.textContent = geographicContext.label || "Earth";
+}
 
 // ── Engine state fetch ────────────────────────────────────────────────────────
 async function loadEngineState() {
@@ -180,7 +194,9 @@ function renderDomainNodes() {
   PCS_DOMAINS.forEach((domain) => {
     const statusEl = document.getElementById(`pcs-domain-status-${domain.id}`);
     const nodeBtn = document.getElementById(`domain-node-${domain.id.replace("_", "-")}`);
-    const status = domainStatus[domain.id] || "—";
+    const globalStatus = domainStatus[domain.id] || "—";
+    const isRegional = !["planet", "satellite-view"].includes(geographicContext.scale);
+    const status = isRegional && globalStatus !== "UNAVAILABLE" ? "NO REGIONAL DATA" : globalStatus;
     if (statusEl) statusEl.textContent = status;
     if (nodeBtn) {
       nodeBtn.dataset.status = status;

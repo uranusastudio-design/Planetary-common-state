@@ -1034,6 +1034,46 @@ function setCesiumCameraForRegion(regionId) {
   }
 }
 
+// Monitoring Scale Phase 2 bridge. This exposes the existing regional runtime
+// without creating a second Cesium Viewer or a parallel country camera system.
+window._pcsRegionConfig = regionConfig;
+window._pcsGeoRuntime = Object.freeze({
+  countries: () => Object.entries(window.PCS_GEO?.COUNTRY_META || {}).map(([id, meta]) => ({
+    id,
+    name: regionLabel(id),
+    center: { lat: regionConfig[id]?.lat, lon: regionConfig[id]?.lon },
+    height: regionConfig[id]?.altitude,
+    ...meta,
+  })),
+  setPlanet() {
+    writeStorageValue(REGION_STORAGE_KEY, "global");
+    regionalObservationGeneration += 1;
+    regionalObservationAbortController?.abort();
+    updateRegionContext("global");
+    if (selectors.regionSelector) selectors.regionSelector.value = "global";
+    setCesiumCameraForRegion("global");
+  },
+  setCountry(regionId) {
+    if (!regionConfig[regionId] || regionId === "global") return false;
+    writeStorageValue(REGION_STORAGE_KEY, regionId);
+    earthLayerRuntime?.deactivate("regional-earthquakes");
+    earthLayerRuntime?.deactivate("regional-coastal");
+    updateRegionContext(regionId);
+    if (selectors.regionSelector) selectors.regionSelector.value = regionId;
+    setCesiumCameraForRegion(regionId);
+    if (pcsSystemMode === "LIVE") void loadRegionalObservation(regionId);
+    return true;
+  },
+  flyTo(lat, lon, height = 2500000) {
+    if (!cesiumViewer || !window.Cesium || activeCelestialTargetId !== "earth") return false;
+    flyToWithRuntime({ destination: Cesium.Cartesian3.fromDegrees(lon, lat, height), duration: 1.2 });
+    return true;
+  },
+  isEarth: () => activeCelestialTargetId === "earth",
+});
+window._pcsGeoFlyTo = (lat, lon, height) => window._pcsGeoRuntime.flyTo(lat, lon, height);
+window._pcsSetRegion = (regionId) => window._pcsGeoRuntime.setCountry(regionId);
+
 function resizeEarthViewer() {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!cesiumViewer || cesiumViewer.isDestroyed()) return;
