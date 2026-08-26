@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("./style.css", import.meta.url), "utf8");
+const runtime = await readFile(new URL("./history-replay-runtime.js", import.meta.url), "utf8");
 
 test("LIVE, REPLAY and ARCHIVED are visible modes in the existing timeline", () => {
   assert.match(html, /id="history-mode-indicator"/);
@@ -32,6 +33,15 @@ test("rapid date and region switching aborts obsolete replay requests", () => {
   assert.match(app, /historyAbortController\?\.abort/);
   assert.match(app, /generation !== historyRequestGeneration/);
   assert.match(app, /void loadSelectedHistoryFrame\(\)/);
+});
+
+test("pause aborts an in-flight frame and playback never stacks frame loads", () => {
+  assert.match(html, /history-replay-runtime\.js/);
+  assert.match(app, /historyFrameLoadPending/);
+  assert.match(app, /historyAbortController\?\.abort\(\); historyAbortController = null; historyRequestGeneration \+= 1/);
+  assert.match(app, /if \(historyFrameLoadPending\) return/);
+  assert.match(runtime, /STOPPED_AT_MISSING_FRAME/);
+  assert.match(runtime, /MISSING_FRAME_SKIPPED/);
 });
 
 test("shared Cesium runtime owns a separate replay resource scope", () => {
