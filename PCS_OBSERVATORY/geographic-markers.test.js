@@ -163,3 +163,13 @@ test("acceptance matrix covers every layer declared by the slim public frontend"
     for (const field of ["enable", "rotate180", "zoom", "regionChange", "reenable", "refresh"]) assert.ok(row[field], `${row.id}.${field}`);
   }
 });
+
+test("acceptance registry matches current transport and global-mean renderer capability", async () => {
+  const matrix = JSON.parse(await readFile(new URL("./marker-layer-acceptance.json", import.meta.url), "utf8"));
+  const byId = new Map(matrix.map((row) => [row.id, row]));
+  assert.equal(byId.get("aviation").control, "dynamic-checkbox");
+  assert.equal(byId.get("aviation").renderer, "batched-position");
+  assert.equal(byId.get("sea-level").control, "disabled-metadata");
+  assert.equal(byId.get("shipping").result, "UPSTREAM_BLOCKED_ZERO_VERIFIED_AIS_POSITIONS");
+  assert.equal(byId.get("satellite-observations").refresh, "worker-http-403");
+});

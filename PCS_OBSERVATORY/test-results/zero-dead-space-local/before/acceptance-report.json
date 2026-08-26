@@ -1,0 +1,2920 @@
+{
+  "generatedAt": "2026-08-20T12:35:21.049Z",
+  "phase": "before",
+  "url": "http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/?v=zero-dead-space",
+  "checkpoint": "ffee5e9241fa6a8c7217a45ce3c9fc4b537669dc",
+  "webgl": {
+    "canvas": true,
+    "context": true,
+    "errorPanel": false
+  },
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "audit": {
+        "documentHeight": 7804,
+        "overflow": false,
+        "canvasCount": 1,
+        "viewerCount": 1,
+        "sphere": {
+          "left": 459.78125,
+          "right": 1013.21875,
+          "top": 3721.515625,
+          "bottom": 4274.953125,
+          "width": 553.4375,
+          "height": 553.4375
+        },
+        "mappingViewport": {
+          "left": 97,
+          "right": 1376,
+          "top": 3693.34375,
+          "bottom": 4406.140625,
+          "width": 1279,
+          "height": 712.796875
+        },
+        "emptyStates": [
+          {
+            "label": "queue-empty",
+            "height": 88,
+            "text": "No research selected."
+          },
+          {
+            "label": "event-empty-state",
+            "height": 420,
+            "text": "UNAVAILABLENo validated event feed is connected to this panel."
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          }
+        ],
+        "stackGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "data-message",
+              "gap": 14
+            },
+            {
+              "after": "data-message",
+              "before": "panel source-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel source-panel",
+              "before": "panel research-input-panel",
+              "gap": 14
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            }
+          ],
+          "bottomPrimary": [
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            }
+          ],
+          "bottomSecondary": []
+        },
+        "sampledGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "panel source-panel",
+              "gap": 67.09375
+            },
+            {
+              "after": "panel source-panel",
+              "before": "panel research-input-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel research-input-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 245
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel audio-panel",
+              "gap": 189.390625
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel audio-panel",
+              "gap": 189.390625
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "pcs-daily-brief",
+              "gap": 1731.90625
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-evidence-ledger",
+              "gap": 1011.296875
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel animation-panel",
+              "gap": 545.53125
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ]
+        },
+        "population": {
+          "panel": {
+            "left": 80,
+            "right": 1345.84375,
+            "top": 6079.3125,
+            "bottom": 6748.90625,
+            "width": 1265.84375,
+            "height": 669.59375
+          },
+          "feed": {
+            "left": 81,
+            "right": 1344.84375,
+            "top": 6080.3125,
+            "bottom": 6747.90625,
+            "width": 1263.84375,
+            "height": 667.59375
+          },
+          "style": {
+            "height": "667.594px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "daily": {
+          "panel": {
+            "left": 1359.84375,
+            "right": 1840,
+            "top": 4463.21875,
+            "bottom": 5068.015625,
+            "width": 480.15625,
+            "height": 604.796875
+          },
+          "feed": {
+            "left": 1360.84375,
+            "right": 1839,
+            "top": 4464.21875,
+            "bottom": 5067.015625,
+            "width": 478.15625,
+            "height": 602.796875
+          },
+          "style": {
+            "height": "602.797px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "analysis": {
+          "panel": {
+            "left": 80,
+            "right": 1345.84375,
+            "top": 4585.28125,
+            "bottom": 6065.3125,
+            "width": 1265.84375,
+            "height": 1480.03125
+          },
+          "stream": {
+            "left": 115,
+            "right": 1310.84375,
+            "top": 4841,
+            "bottom": 5261,
+            "width": 1195.84375,
+            "height": 420
+          },
+          "empty": {
+            "left": 115,
+            "right": 1310.84375,
+            "top": 4841,
+            "bottom": 5261,
+            "width": 1195.84375,
+            "height": 420
+          }
+        }
+      }
+    },
+    {
+      "width": 1728,
+      "height": 1117,
+      "audit": {
+        "documentHeight": 7833,
+        "overflow": false,
+        "canvasCount": 1,
+        "viewerCount": 1,
+        "sphere": {
+          "left": 376.4375,
+          "right": 950.140625,
+          "top": 3705.5625,
+          "bottom": 4279.265625,
+          "width": 573.703125,
+          "height": 573.703125
+        },
+        "mappingViewport": {
+          "left": 92.203125,
+          "right": 1234.390625,
+          "top": 3675.3125,
+          "bottom": 4412.53125,
+          "width": 1142.1875,
+          "height": 737.21875
+        },
+        "emptyStates": [
+          {
+            "label": "queue-empty",
+            "height": 88,
+            "text": "No research selected."
+          },
+          {
+            "label": "event-empty-state",
+            "height": 420,
+            "text": "UNAVAILABLENo validated event feed is connected to this panel."
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          }
+        ],
+        "stackGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "data-message",
+              "gap": 14
+            },
+            {
+              "after": "data-message",
+              "before": "panel source-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel source-panel",
+              "before": "panel research-input-panel",
+              "gap": 14
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            }
+          ],
+          "bottomPrimary": [
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            }
+          ],
+          "bottomSecondary": []
+        },
+        "sampledGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "panel source-panel",
+              "gap": 67.09375
+            },
+            {
+              "after": "panel source-panel",
+              "before": "panel research-input-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel research-input-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 255.6875
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel audio-panel",
+              "gap": 189.390625
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel audio-panel",
+              "gap": 189.390625
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "pcs-daily-brief",
+              "gap": 1780.015625
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-evidence-ledger",
+              "gap": 996.09375
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel animation-panel",
+              "gap": 568.46875
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ]
+        },
+        "population": {
+          "panel": {
+            "left": 75.203125,
+            "right": 1208.796875,
+            "top": 6085.703125,
+            "bottom": 6778.234375,
+            "width": 1133.59375,
+            "height": 692.53125
+          },
+          "feed": {
+            "left": 76.203125,
+            "right": 1207.796875,
+            "top": 6086.703125,
+            "bottom": 6777.234375,
+            "width": 1131.59375,
+            "height": 690.53125
+          },
+          "style": {
+            "height": "690.531px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "daily": {
+          "panel": {
+            "left": 1222.796875,
+            "right": 1652.796875,
+            "top": 4469.609375,
+            "bottom": 5089.609375,
+            "width": 430,
+            "height": 620
+          },
+          "feed": {
+            "left": 1223.796875,
+            "right": 1651.796875,
+            "top": 4470.609375,
+            "bottom": 5088.609375,
+            "width": 428,
+            "height": 618
+          },
+          "style": {
+            "height": "618px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "analysis": {
+          "panel": {
+            "left": 75.203125,
+            "right": 1208.796875,
+            "top": 4591.671875,
+            "bottom": 6071.703125,
+            "width": 1133.59375,
+            "height": 1480.03125
+          },
+          "stream": {
+            "left": 110.203125,
+            "right": 1173.796875,
+            "top": 4847.390625,
+            "bottom": 5267.390625,
+            "width": 1063.59375,
+            "height": 420
+          },
+          "empty": {
+            "left": 110.203125,
+            "right": 1173.796875,
+            "top": 4847.390625,
+            "bottom": 5267.390625,
+            "width": 1063.59375,
+            "height": 420
+          }
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "audit": {
+        "documentHeight": 7447,
+        "overflow": false,
+        "canvasCount": 1,
+        "viewerCount": 1,
+        "sphere": {
+          "left": 325.28125,
+          "right": 780.109375,
+          "top": 3547.375,
+          "bottom": 4002.203125,
+          "width": 454.828125,
+          "height": 454.828125
+        },
+        "mappingViewport": {
+          "left": 81.796875,
+          "right": 1023.59375,
+          "top": 3529.28125,
+          "bottom": 4123.28125,
+          "width": 941.796875,
+          "height": 594
+        },
+        "emptyStates": [
+          {
+            "label": "queue-empty",
+            "height": 88,
+            "text": "No research selected."
+          },
+          {
+            "label": "event-empty-state",
+            "height": 420,
+            "text": "UNAVAILABLENo validated event feed is connected to this panel."
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          }
+        ],
+        "stackGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "data-message",
+              "gap": 14
+            },
+            {
+              "after": "data-message",
+              "before": "panel source-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel source-panel",
+              "before": "panel research-input-panel",
+              "gap": 14
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            }
+          ],
+          "bottomPrimary": [
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            }
+          ],
+          "bottomSecondary": []
+        },
+        "sampledGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "panel source-panel",
+              "gap": 67.09375
+            },
+            {
+              "after": "panel source-panel",
+              "before": "panel research-input-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel research-input-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 84.15625
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel audio-panel",
+              "gap": 233.390625
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel audio-panel",
+              "gap": 233.390625
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "pcs-daily-brief",
+              "gap": 1429.671875
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-evidence-ledger",
+              "gap": 1105.40625
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel animation-panel",
+              "gap": 437.28125
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ]
+        },
+        "population": {
+          "panel": {
+            "left": 64.796875,
+            "right": 1004.6875,
+            "top": 5789.765625,
+            "bottom": 6347.765625,
+            "width": 939.890625,
+            "height": 558
+          },
+          "feed": {
+            "left": 65.796875,
+            "right": 1003.6875,
+            "top": 5790.765625,
+            "bottom": 6346.765625,
+            "width": 937.890625,
+            "height": 556
+          },
+          "style": {
+            "height": "556px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "daily": {
+          "panel": {
+            "left": 1018.6875,
+            "right": 1375.203125,
+            "top": 4180.359375,
+            "bottom": 4684.359375,
+            "width": 356.515625,
+            "height": 504
+          },
+          "feed": {
+            "left": 1019.6875,
+            "right": 1374.203125,
+            "top": 4181.359375,
+            "bottom": 4683.359375,
+            "width": 354.515625,
+            "height": 502
+          },
+          "style": {
+            "height": "502px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "analysis": {
+          "panel": {
+            "left": 64.796875,
+            "right": 1004.6875,
+            "top": 4299.078125,
+            "bottom": 5775.765625,
+            "width": 939.890625,
+            "height": 1476.6875
+          },
+          "stream": {
+            "left": 99.796875,
+            "right": 969.6875,
+            "top": 4551.453125,
+            "bottom": 4971.453125,
+            "width": 869.890625,
+            "height": 420
+          },
+          "empty": {
+            "left": 99.796875,
+            "right": 969.6875,
+            "top": 4551.453125,
+            "bottom": 4971.453125,
+            "width": 869.890625,
+            "height": 420
+          }
+        }
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "audit": {
+        "documentHeight": 7395,
+        "overflow": false,
+        "canvasCount": 1,
+        "viewerCount": 1,
+        "sphere": {
+          "left": 309.109375,
+          "right": 739.109375,
+          "top": 3512.5,
+          "bottom": 3942.5,
+          "width": 430,
+          "height": 430
+        },
+        "mappingViewport": {
+          "left": 78.46875,
+          "right": 969.765625,
+          "top": 3499,
+          "bottom": 4059,
+          "width": 891.296875,
+          "height": 560
+        },
+        "emptyStates": [
+          {
+            "label": "queue-empty",
+            "height": 88,
+            "text": "No research selected."
+          },
+          {
+            "label": "event-empty-state",
+            "height": 420,
+            "text": "UNAVAILABLENo validated event feed is connected to this panel."
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          }
+        ],
+        "stackGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "data-message",
+              "gap": 14
+            },
+            {
+              "after": "data-message",
+              "before": "panel source-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel source-panel",
+              "before": "panel research-input-panel",
+              "gap": 14
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            }
+          ],
+          "bottomPrimary": [
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            }
+          ],
+          "bottomSecondary": []
+        },
+        "sampledGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "panel source-panel",
+              "gap": 67.09375
+            },
+            {
+              "after": "panel source-panel",
+              "before": "panel research-input-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel research-input-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 45.203125
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel audio-panel",
+              "gap": 266.9375
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel audio-panel",
+              "gap": 266.9375
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "pcs-daily-brief",
+              "gap": 1372.171875
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-evidence-ledger",
+              "gap": 1196.59375
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel animation-panel",
+              "gap": 400.421875
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ]
+        },
+        "population": {
+          "panel": {
+            "left": 61.46875,
+            "right": 952.53125,
+            "top": 5742.75,
+            "bottom": 6262.75,
+            "width": 891.0625,
+            "height": 520
+          },
+          "feed": {
+            "left": 62.46875,
+            "right": 951.53125,
+            "top": 5743.75,
+            "bottom": 6261.75,
+            "width": 889.0625,
+            "height": 518
+          },
+          "style": {
+            "height": "518px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "daily": {
+          "panel": {
+            "left": 966.53125,
+            "right": 1304.53125,
+            "top": 4116.078125,
+            "bottom": 4546.15625,
+            "width": 338,
+            "height": 430.078125
+          },
+          "feed": {
+            "left": 967.53125,
+            "right": 1303.53125,
+            "top": 4117.078125,
+            "bottom": 4545.15625,
+            "width": 336,
+            "height": 428.078125
+          },
+          "style": {
+            "height": "428.078px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "analysis": {
+          "panel": {
+            "left": 61.46875,
+            "right": 952.53125,
+            "top": 4233.65625,
+            "bottom": 5728.75,
+            "width": 891.0625,
+            "height": 1495.09375
+          },
+          "stream": {
+            "left": 96.46875,
+            "right": 917.53125,
+            "top": 4504.4375,
+            "bottom": 4924.4375,
+            "width": 821.0625,
+            "height": 420
+          },
+          "empty": {
+            "left": 96.46875,
+            "right": 917.53125,
+            "top": 4504.4375,
+            "bottom": 4924.4375,
+            "width": 821.0625,
+            "height": 420
+          }
+        }
+      }
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "audit": {
+        "documentHeight": 12721,
+        "overflow": false,
+        "canvasCount": 1,
+        "viewerCount": 1,
+        "sphere": {
+          "left": 296.984375,
+          "right": 726.984375,
+          "top": 5303.265625,
+          "bottom": 5733.265625,
+          "width": 430,
+          "height": 430
+        },
+        "mappingViewport": {
+          "left": 63.0625,
+          "right": 960.921875,
+          "top": 5289.765625,
+          "bottom": 5849.765625,
+          "width": 897.859375,
+          "height": 560
+        },
+        "emptyStates": [
+          {
+            "label": "event-empty-state",
+            "height": 420,
+            "text": "UNAVAILABLENo validated event feed is connected to this panel."
+          },
+          {
+            "label": "queue-empty",
+            "height": 88,
+            "text": "No research selected."
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          }
+        ],
+        "stackGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": -98.546875
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "data-message",
+              "gap": -255.03125
+            },
+            {
+              "after": "data-message",
+              "before": "panel source-panel",
+              "gap": 14
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": -191.09375
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            }
+          ],
+          "bottomPrimary": [],
+          "bottomSecondary": []
+        },
+        "sampledGaps": {
+          "left": [
+            {
+              "after": "panel research-input-panel",
+              "before": "panel globe-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "panel hero-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "panel source-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel source-panel",
+              "before": "regional-observation-panel",
+              "gap": 14
+            },
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "pcs-daily-brief",
+              "gap": 14
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "pcs-evidence-ledger",
+              "gap": 14
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel animation-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel audio-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel audio-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ],
+          "center": [
+            {
+              "after": "panel research-input-panel",
+              "before": "panel globe-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "panel hero-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "regional-observation-panel",
+              "gap": 399.03125
+            },
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 319.1875
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "pcs-daily-brief",
+              "gap": 14
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "pcs-evidence-ledger",
+              "gap": 14
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel animation-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel audio-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel audio-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ],
+          "right": [
+            {
+              "after": "panel research-input-panel",
+              "before": "panel globe-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "panel hero-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "regional-observation-panel",
+              "gap": 399.03125
+            },
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 114.09375
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "pcs-daily-brief",
+              "gap": 14
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "pcs-evidence-ledger",
+              "gap": 14
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel animation-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel audio-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel audio-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ]
+        },
+        "population": {
+          "panel": {
+            "left": 46.0625,
+            "right": 977.921875,
+            "top": 10464.734375,
+            "bottom": 10984.734375,
+            "width": 931.859375,
+            "height": 520
+          },
+          "feed": {
+            "left": 47.0625,
+            "right": 976.921875,
+            "top": 10465.734375,
+            "bottom": 10983.734375,
+            "width": 929.859375,
+            "height": 518
+          },
+          "style": {
+            "height": "518px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "daily": {
+          "panel": {
+            "left": 46.0625,
+            "right": 977.921875,
+            "top": 10020.65625,
+            "bottom": 10450.734375,
+            "width": 931.859375,
+            "height": 430.078125
+          },
+          "feed": {
+            "left": 47.0625,
+            "right": 976.921875,
+            "top": 10021.65625,
+            "bottom": 10449.734375,
+            "width": 929.859375,
+            "height": 428.078125
+          },
+          "style": {
+            "height": "428.078px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "analysis": {
+          "panel": {
+            "left": 46.0625,
+            "right": 977.921875,
+            "top": 5906.84375,
+            "bottom": 7426.359375,
+            "width": 931.859375,
+            "height": 1519.515625
+          },
+          "stream": {
+            "left": 81.0625,
+            "right": 942.921875,
+            "top": 6202.046875,
+            "bottom": 6622.046875,
+            "width": 861.859375,
+            "height": 420
+          },
+          "empty": {
+            "left": 81.0625,
+            "right": 942.921875,
+            "top": 6202.046875,
+            "bottom": 6622.046875,
+            "width": 861.859375,
+            "height": 420
+          }
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "audit": {
+        "documentHeight": 16316,
+        "overflow": false,
+        "canvasCount": 1,
+        "viewerCount": 1,
+        "sphere": {
+          "left": 55.796875,
+          "right": 334.1875,
+          "top": 6833.828125,
+          "bottom": 7112.21875,
+          "width": 278.390625,
+          "height": 278.390625
+        },
+        "mappingViewport": {
+          "left": 27,
+          "right": 363,
+          "top": 6799.9375,
+          "bottom": 7264.125,
+          "width": 336,
+          "height": 464.1875
+        },
+        "emptyStates": [
+          {
+            "label": "event-empty-state",
+            "height": 300,
+            "text": "UNAVAILABLENo validated event feed is connected to this panel."
+          },
+          {
+            "label": "queue-empty",
+            "height": 88,
+            "text": "No research selected."
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          },
+          {
+            "label": "feed-empty-state",
+            "height": 120,
+            "text": "DATA PENDING"
+          }
+        ],
+        "stackGaps": {
+          "left": [
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "data-message",
+              "gap": 14
+            },
+            {
+              "after": "data-message",
+              "before": "panel source-panel",
+              "gap": 14
+            }
+          ],
+          "center": [
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            }
+          ],
+          "right": [
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            }
+          ],
+          "bottomPrimary": [],
+          "bottomSecondary": []
+        },
+        "sampledGaps": {
+          "left": [
+            {
+              "after": "panel research-input-panel",
+              "before": "panel globe-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "panel hero-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "panel source-panel",
+              "gap": 67.09375
+            },
+            {
+              "after": "panel source-panel",
+              "before": "regional-observation-panel",
+              "gap": 14
+            },
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "pcs-daily-brief",
+              "gap": 14
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "pcs-evidence-ledger",
+              "gap": 14
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel animation-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel audio-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel audio-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ],
+          "center": [
+            {
+              "after": "panel research-input-panel",
+              "before": "panel globe-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "panel hero-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "panel source-panel",
+              "gap": 67.09375
+            },
+            {
+              "after": "panel source-panel",
+              "before": "regional-observation-panel",
+              "gap": 14
+            },
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "pcs-daily-brief",
+              "gap": 14
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "pcs-evidence-ledger",
+              "gap": 14
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel animation-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel audio-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel audio-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ],
+          "right": [
+            {
+              "after": "panel research-input-panel",
+              "before": "panel globe-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel globe-panel",
+              "before": "panel solar-system-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel solar-system-panel",
+              "before": "panel observatory-mode-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel observatory-mode-panel",
+              "before": "location-panel",
+              "gap": 14
+            },
+            {
+              "after": "location-panel",
+              "before": "panel layer-control-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel layer-control-panel",
+              "before": "panel timeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel timeline-panel",
+              "before": "panel model-mapping-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel model-mapping-panel",
+              "before": "panel event-analysis-center",
+              "gap": 14
+            },
+            {
+              "after": "panel event-analysis-center",
+              "before": "panel hero-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel hero-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel compact-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel compact-panel",
+              "before": "panel telemetry-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel telemetry-panel",
+              "before": "panel source-panel",
+              "gap": 67.09375
+            },
+            {
+              "after": "panel source-panel",
+              "before": "regional-observation-panel",
+              "gap": 14
+            },
+            {
+              "after": "regional-observation-panel",
+              "before": "panel domain-values-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domain-values-panel",
+              "before": "panel alert-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel alert-panel",
+              "before": "panel health-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel health-panel",
+              "before": "panel ai-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel ai-panel",
+              "before": "panel visitor-network-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel visitor-network-panel",
+              "before": "panel domains-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel domains-panel",
+              "before": "pcs-daily-brief",
+              "gap": 14
+            },
+            {
+              "after": "pcs-daily-brief",
+              "before": "pcs-mass-gatherings",
+              "gap": 14
+            },
+            {
+              "after": "pcs-mass-gatherings",
+              "before": "pcs-evidence-ledger",
+              "gap": 14
+            },
+            {
+              "after": "pcs-evidence-ledger",
+              "before": "panel pipeline-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel pipeline-panel",
+              "before": "panel animation-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel animation-panel",
+              "before": "panel audio-panel",
+              "gap": 14
+            },
+            {
+              "after": "panel audio-panel",
+              "before": "panel evidence-panel",
+              "gap": 14
+            }
+          ]
+        },
+        "population": {
+          "panel": {
+            "left": 10,
+            "right": 380,
+            "top": 13631.578125,
+            "bottom": 14188.609375,
+            "width": 370,
+            "height": 557.03125
+          },
+          "feed": {
+            "left": 11,
+            "right": 379,
+            "top": 13632.578125,
+            "bottom": 14187.609375,
+            "width": 368,
+            "height": 555.03125
+          },
+          "style": {
+            "height": "555.031px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "daily": {
+          "panel": {
+            "left": 10,
+            "right": 380,
+            "top": 13128.0625,
+            "bottom": 13617.578125,
+            "width": 370,
+            "height": 489.515625
+          },
+          "feed": {
+            "left": 11,
+            "right": 379,
+            "top": 13129.0625,
+            "bottom": 13616.578125,
+            "width": 368,
+            "height": 487.515625
+          },
+          "style": {
+            "height": "487.516px",
+            "minHeight": "0px",
+            "maxHeight": "none",
+            "overflowY": "auto",
+            "position": "static"
+          }
+        },
+        "analysis": {
+          "panel": {
+            "left": 10,
+            "right": 380,
+            "top": 7353.359375,
+            "bottom": 10150.96875,
+            "width": 370,
+            "height": 2797.609375
+          },
+          "stream": {
+            "left": 45,
+            "right": 345,
+            "top": 7885.65625,
+            "bottom": 8185.65625,
+            "width": 300,
+            "height": 300
+          },
+          "empty": {
+            "left": 45,
+            "right": 345,
+            "top": 7885.65625,
+            "bottom": 8185.65625,
+            "width": 300,
+            "height": 300
+          }
+        }
+      }
+    }
+  ],
+  "scrollInteraction": null,
+  "unexpectedRuntimeErrors": [],
+  "optionalRuntimeErrors": [
+    "[PCS_OBSERVATORY] historical status initialization failed: TypeError: Failed to fetch\n    at loadHistoryStatus (http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:3106:26)\n    at runSafeAsync (http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:3820:11)\n    at initializeHistoricalMode (http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:3256:8)\n    at runSafe (http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:3812:5)\n    at initializeApp (http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:5499:3)",
+    "[PCS_OBSERVATORY] Evidence Explorer event loading failed: TypeError: Failed to fetch\n    at loadEvidenceExplorer (http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:5396:26)\n    at http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:5504:63\n    at runSafeAsync (http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:3820:11)\n    at initializeApp (http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/app.js?v=20260801-release-center-1:5504:9)"
+  ],
+  "optionalResourceErrors": [
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/regional/observation?region=global"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/health/openweather"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/history/status"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/layers"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/register"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/locations"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/analytics?range=24h"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-explorer"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/locations"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/locations"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    }
+  ],
+  "unexpectedResourceErrors": []
+}

@@ -26,19 +26,25 @@ test("camera history is transactional and contains complete restore state", () =
   assert.doesNotMatch(manager, /const snapshot=cameraHistory\.pop\(\)/);
 });
 
-test("blank-space return filters drill picks and rejects gestures", () => {
+test("blank-space clicks are non-destructive and gestures use device-aware movement tolerance", () => {
   assert.match(manager, /scene\.drillPick\(position,12,3,3\)/);
   assert.match(manager, /function selectablePick\(picked\)/);
-  assert.match(manager, /if\(!selection\)\{const restored=restoreCameraHistory\(\)/);
+  assert.match(manager, /if\(!selection\)\{cameraPerformance\.blankNoActions\+=1/);
+  assert.doesNotMatch(manager, /if\(!selection\)\{const restored=restoreCameraHistory\(\)/);
   assert.match(manager, /moved\|\|pinchState\|\|performance\.now\(\)<suppressBlankUntil/);
-  assert.match(manager, /Math\.hypot\([\s\S]{0,140}>6/);
+  assert.match(manager, /PointerNavigation\.pointerMovementThreshold\(pointerType\)/);
+  assert.match(manager, /event\.isPrimary===false\|\|event\.button!==0/);
   assert.match(manager, /handleSceneClick\(\{position:new Cesium\.Cartesian2\(event\.clientX-rect\.left,event\.clientY-rect\.top\)\}\)/);
+  assert.match(manager, /data-ds-viewport-back/);
   assert.doesNotMatch(manager, /new Cesium\.ScreenSpaceEventHandler/);
 });
 
-test("wheel and pinch avoid GPU picking and interrupt flights cleanly", () => {
+test("mouse wheel, trackpad scroll, and pinch avoid GPU picking and interrupt flights cleanly", () => {
   assert.match(manager, /PointerNavigation\.viewPlaneAnchor/);
-  assert.match(manager, /event\.ctrlKey\?"trackpad-pinch":"mouse-wheel"/);
+  assert.match(manager, /PointerNavigation\.wheelGesture\(wheelGestureState,event\)/);
+  assert.match(manager, /mouseWheelEvents/);
+  assert.match(manager, /trackpadScrollEvents/);
+  assert.match(manager, /trackpadPinchEvents/);
   assert.match(manager, /interruptCameraFlight\("mobile-pinch"\)/);
   assert.match(manager, /viewer\.camera\.cancelFlight\(\)/);
   const navigation = manager.match(/function navigationAnchor\([\s\S]*?\n  \}/)?.[0] || "";
@@ -53,4 +59,15 @@ test("camera hot path and lifecycle remain bounded", () => {
   assert.match(manager, /new ResizeObserver\(scheduleViewportResize\)/);
   assert.match(manager, /stopViewportResize\(\)/);
   assert.doesNotMatch(manager, /new Cesium\.Viewer|createElement\(["']canvas/);
+});
+
+test("human-facing controls expose visible guidance, grab feedback, and 44 px Back targets", () => {
+  const css = read("deep-space.css");
+  assert.match(manager, /data-ds-input-hint/);
+  assert.match(manager, /data-ds-viewport-back/);
+  assert.match(manager, /announcePointerHint\("blank",true\)/);
+  assert.match(css, /deep-space-viewport-back\{[\s\S]*?min-height:2\.75rem/);
+  assert.match(css, /deep-space-viewport canvas\{cursor:grab\}/);
+  assert.match(css, /is-pointer-dragging canvas\{cursor:grabbing\}/);
+  assert.match(css, /deep-space-input-hint/);
 });

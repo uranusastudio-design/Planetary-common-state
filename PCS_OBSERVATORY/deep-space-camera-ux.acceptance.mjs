@@ -30,14 +30,16 @@ async function completeFlight(){await evaluate("cesiumViewer.camera.completeFlig
 async function finishRestore(expectedDepth=0){await waitFor(`!cesiumViewer.camera._currentFlight&&PCSDeepSpaceManager.debug().cameraHistoryDepth===${expectedDepth}`,3000);await settle(20);}
 async function blankPoint(){return evaluate(`(()=>{const canvas=cesiumViewer.scene.canvas,rect=canvas.getBoundingClientRect(),selectable=c=>{const v=c?.id||c?.primitive?.id;return Boolean(v?.nearbyStar||v?.smallBody||v?.phase3Object||v?.phase4Object||v?.phase3Reconstruction||v?.properties?.deepSpaceBodyId||v?.properties?.smallBodySpkid||v?.properties?.interstellarId);};for(const fy of [.12,.2,.3,.7,.82,.9])for(const fx of [.08,.16,.28,.72,.84,.92]){const x=rect.left+rect.width*fx,y=rect.top+rect.height*fy;if(document.elementFromPoint(x,y)!==canvas)continue;const local=new Cesium.Cartesian2(canvas.clientWidth*fx,canvas.clientHeight*fy),picks=cesiumViewer.scene.drillPick(local,12,3,3);if(!picks.some(selectable))return{x,y,localX:local.x,localY:local.y};}return null;})()`);}
 async function clickBlank(){const point=await blankPoint();assert(point,"blank astronomy coordinate exists");await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:point.x,y:point.y});await send("Input.dispatchMouseEvent",{type:"mousePressed",x:point.x,y:point.y,button:"left",clickCount:1});await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:point.x,y:point.y,button:"left",clickCount:1});await wait(30);return point;}
+async function clickBack(){const point=await evaluate(`(()=>{const button=document.querySelector('[data-ds-viewport-back]'),rect=button?.getBoundingClientRect();return button&&!button.hidden&&!button.disabled&&rect?.width&&rect?.height?{x:rect.left+rect.width/2,y:rect.top+rect.height/2,width:rect.width,height:rect.height}:null;})()`);assert(point,"visible viewport Back control exists");assert(point.width>=44&&point.height>=44,"Back target is at least 44 × 44 CSS px");await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:point.x,y:point.y});await send("Input.dispatchMouseEvent",{type:"mousePressed",x:point.x,y:point.y,button:"left",clickCount:1});await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:point.x,y:point.y,button:"left",clickCount:1});await wait(30);return point;}
 const vectorDistance=(a,b)=>Math.hypot(...a.map((value,index)=>value-b[index]));
 
 const runtime=()=>evaluate(`({manager:PCSDeepSpaceManager.debug(),viewer:document.querySelectorAll('.cesium-viewer').length,cesiumCanvas:document.querySelectorAll('.cesium-widget canvas').length,totalCanvas:document.querySelectorAll('canvas').length,primitives:cesiumViewer.scene.primitives.length,dataSources:cesiumViewer.dataSources.length,listeners:{changed:cesiumViewer.camera.changed.numberOfListeners,moveStart:cesiumViewer.camera.moveStart.numberOfListeners,moveEnd:cesiumViewer.camera.moveEnd.numberOfListeners,postRender:cesiumViewer.scene.postRender.numberOfListeners,preRender:cesiumViewer.scene.preRender.numberOfListeners}})`);
 const camera=()=>evaluate(`({position:[cesiumViewer.camera.positionWC.x,cesiumViewer.camera.positionWC.y,cesiumViewer.camera.positionWC.z],direction:[cesiumViewer.camera.directionWC.x,cesiumViewer.camera.directionWC.y,cesiumViewer.camera.directionWC.z],up:[cesiumViewer.camera.upWC.x,cesiumViewer.camera.upWC.y,cesiumViewer.camera.upWC.z],right:[cesiumViewer.camera.rightWC.x,cesiumViewer.camera.rightWC.y,cesiumViewer.camera.rightWC.z],transform:Array.from(cesiumViewer.camera.transform),frustum:{near:cesiumViewer.camera.frustum.near,far:cesiumViewer.camera.frustum.far,fov:cesiumViewer.camera.frustum.fov??null,fovy:cesiumViewer.camera.frustum.fovy??null,aspectRatio:cesiumViewer.camera.frustum.aspectRatio??null,xOffset:cesiumViewer.camera.frustum.xOffset??null,yOffset:cesiumViewer.camera.frustum.yOffset??null}})`);
 const focusEvidence=id=>evaluate(`(()=>{const canvas=cesiumViewer.scene.canvas,canvasRect=canvas.getBoundingClientRect(),viewportRect=document.querySelector('[data-ds-viewport]').getBoundingClientRect(),controlsRect=document.querySelector('[data-ds-controls]').getBoundingClientRect(),overlayRect=document.querySelector('.deep-space-overlay').getBoundingClientRect();let target=null;for(const collection of cesiumViewer.scene.primitives._primitives||[]){if(collection.show===false||typeof collection.get!=='function')continue;for(let index=0;index<(collection.length||0);index++){const primitive=collection.get(index),record=primitive?.id?.phase3Object||primitive?.id?.phase4Object,recordId=record?.id||record?.sourceId;if(recordId!==${JSON.stringify(id)}||!primitive.position)continue;const point=Cesium.SceneTransforms.worldToWindowCoordinates(cesiumViewer.scene,primitive.position);if(point)target={x:point.x,y:point.y,pixelSize:primitive.pixelSize??null,show:primitive.show!==false};}}const usable=PCSDeepSpaceManager.debug().usableViewport||{left:0,top:0,width:canvas.clientWidth,height:canvas.clientHeight,centerX:canvas.clientWidth/2,centerY:canvas.clientHeight/2};return{target,usable,delta:target?{x:target.x-usable.centerX,y:target.y-usable.centerY,normalizedX:(target.x-usable.centerX)/usable.width,normalizedY:(target.y-usable.centerY)/usable.height}:null,canvas:{width:canvas.clientWidth,height:canvas.clientHeight,rect:canvasRect.toJSON()},viewport:viewportRect.toJSON(),controls:controlsRect.toJSON(),overlay:overlayRect.toJSON(),historyDepth:PCSDeepSpaceManager.debug().cameraHistoryDepth};})()`);
 const wheelTiming=async(count=100)=>evaluate(`new Promise(resolve=>{const canvas=cesiumViewer.scene.canvas,rect=canvas.getBoundingClientRect(),started=performance.now(),durations=[],frames=[],cameraEvents={changed:0,moveStart:0,moveEnd:0},removers=[cesiumViewer.camera.changed.addEventListener(()=>cameraEvents.changed++),cesiumViewer.camera.moveStart.addEventListener(()=>cameraEvents.moveStart++),cesiumViewer.camera.moveEnd.addEventListener(()=>cameraEvents.moveEnd++)];let last=performance.now(),raf=0;function sample(now){frames.push(now-last);last=now;if(raf<25){raf++;requestAnimationFrame(sample);}}requestAnimationFrame(sample);for(let index=0;index<${count};index++){const before=performance.now();canvas.dispatchEvent(new WheelEvent('wheel',{clientX:rect.left+rect.width*.43,clientY:rect.top+rect.height*.47,deltaY:index%2?18:-18,bubbles:true,cancelable:true}));durations.push(performance.now()-before);}setTimeout(()=>{removers.forEach(remove=>remove());resolve({count:${count},elapsedMs:performance.now()-started,dispatchTotalMs:durations.reduce((a,b)=>a+b,0),dispatchMeanMs:durations.reduce((a,b)=>a+b,0)/durations.length,dispatchMaxMs:Math.max(...durations),frameMeanMs:frames.length?frames.reduce((a,b)=>a+b,0)/frames.length:null,frameMaxMs:frames.length?Math.max(...frames):null,cameraEvents});},550);})`);
+const inputProfiles=()=>evaluate(`(()=>{const canvas=cesiumViewer.scene.canvas,rect=canvas.getBoundingClientRect(),fire=(deltaY,options={})=>canvas.dispatchEvent(new WheelEvent('wheel',{clientX:rect.left+rect.width*.43,clientY:rect.top+rect.height*.47,deltaY,deltaMode:options.deltaMode||0,ctrlKey:Boolean(options.ctrlKey),bubbles:true,cancelable:true}));fire(120);for(const delta of [22,16,10,6,3])fire(delta);fire(-4,{ctrlKey:true});return{performance:PCSDeepSpaceManager.debug().cameraPerformance,hint:document.querySelector('[data-ds-input-hint]').textContent,inputKind:document.querySelector('[data-ds-input-hint]').dataset.inputKind,cursor:getComputedStyle(canvas).cursor};})()`);
 async function focusPhase3(term,id){await evaluate(`PCSDeepSpaceManager.searchPhase3(${JSON.stringify(term)});PCSDeepSpaceManager.focusSelectedObject()`);await completeFlight();const evidence=await focusEvidence(id);assert(evidence.target&&evidence.target.show,`${term} target visible`);assert(Math.abs(evidence.delta.normalizedX)<=.05&&Math.abs(evidence.delta.normalizedY)<=.05,`${term} centered in usable viewport`);return evidence;}
-async function focusReturnLoop(count,useBlank=true){let passed=0;for(let index=0;index<count;index++){const before=await camera();await evaluate(`PCSDeepSpaceManager.searchPhase3(${JSON.stringify(index%2?"M33":"M31")});PCSDeepSpaceManager.focusSelectedObject()`);await completeFlight();assert(await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth>0"),`history created ${index}`);if(useBlank)await clickBlank();else assert(await evaluate("PCSDeepSpaceManager.restoreCameraHistory()"),`Back starts ${index}`);await finishRestore();const after=await camera(),depth=await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth");assert(depth===0,`history popped after successful restore ${index}`);assert(vectorDistance(before.position,after.position)<=Math.max(1,Math.hypot(...before.position)*1e-11),`camera restored ${index}`);passed++;}return{attempts:count,passed};}
+async function focusReturnLoop(count,verifyBlank=true){let passed=0,blankProtected=0;for(let index=0;index<count;index++){const before=await camera();await evaluate(`PCSDeepSpaceManager.searchPhase3(${JSON.stringify(index%2?"M33":"M31")});PCSDeepSpaceManager.focusSelectedObject()`);await completeFlight();assert(await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth>0"),`history created ${index}`);if(verifyBlank){const focused=await camera();await clickBlank();const afterBlank=await camera(),depthAfterBlank=await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth");assert(depthAfterBlank===1,`blank click preserves history ${index}`);assert(vectorDistance(focused.position,afterBlank.position)<=Math.max(1,Math.hypot(...focused.position)*1e-12),`blank click preserves camera ${index}`);blankProtected++;}await clickBack();await finishRestore();const after=await camera(),depth=await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth");assert(depth===0,`history popped after successful Back ${index}`);assert(vectorDistance(before.position,after.position)<=Math.max(1,Math.hypot(...before.position)*1e-11),`camera restored ${index}`);passed++;}return{attempts:count,passed,blankProtected};}
 
 try{
   await Promise.all([send("Runtime.enable"),send("Network.enable"),send("Page.enable"),send("Performance.enable")]);
@@ -69,23 +71,34 @@ try{
   const m31Evidence=await focusPhase3("M31","mcconnachie2012:029:Andromeda");
   const m31={evidence:await focusEvidence("mcconnachie2012:029:Andromeda"),camera:await camera(),screenshot:await screenshot("03-m31-focus.png")};
   const m31History=await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth");
-  const blankReturnPoint=await clickBlank();
-  await finishRestore();
-  const blankReturnScreenshot=await screenshot("04-blank-space-return.png");
-  const m31Return=await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth");
+  const blankNoActionPoint=await clickBlank();
+  const blankNoActionScreenshot=await screenshot("04-blank-space-protected.png");
+  const m31AfterBlank=await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth");
   const blankDebug=await evaluate("PCSDeepSpaceManager.debug().cameraPerformance");
+  const afterBlank=await camera();
+  assert(m31History===1&&m31AfterBlank===1,`blank-space click preserves history (${m31History} -> ${m31AfterBlank}; ${JSON.stringify(blankDebug)})`);
+  assert(vectorDistance(m31.camera.position,afterBlank.position)<=Math.max(1,Math.hypot(...m31.camera.position)*1e-12),"blank-space click preserves focused camera");
+  const backTarget=await clickBack();
+  await finishRestore();
+  const m31Return=await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth");
   const afterM31Return=await camera();
-  assert(m31History===1&&m31Return===0,`blank-space return pops exactly once after success (${m31History} -> ${m31Return}; ${JSON.stringify(blankDebug)})`);
-  assert(vectorDistance(beforeM31.position,afterM31Return.position)<=Math.max(1,Math.hypot(...beforeM31.position)*1e-11),"blank-space return restores exact camera");
+  assert(m31Return===0,"explicit Back pops exactly once after success");
+  assert(vectorDistance(beforeM31.position,afterM31Return.position)<=Math.max(1,Math.hypot(...beforeM31.position)*1e-11),"explicit Back restores exact camera");
 
   const m33Evidence=await focusPhase3("M33","mcconnachie2012:054:Triangulum");
   const m33={evidence:m33Evidence,camera:await camera(),screenshot:await screenshot("05-m33-focus.png")};
-  assert(await evaluate("PCSDeepSpaceManager.restoreCameraHistory()"),"M33 Back starts");
+  await clickBack();
   await finishRestore();
 
   const timing=await wheelTiming(100);
   assert(timing.dispatchMaxMs<16,"100 wheel inputs remain below one 60 Hz frame each");
   assert((await evaluate("PCSDeepSpaceManager.debug().cameraPerformance.scenePickCalls"))===1,"zoom hot path performs no additional scene picks");
+  const profileEvidence=await inputProfiles();
+  assert(profileEvidence.performance.mouseWheelEvents>=1,"mouse wheel classified");
+  assert(profileEvidence.performance.trackpadScrollEvents>=1,"trackpad scroll classified");
+  assert(profileEvidence.performance.trackpadPinchEvents>=1,"trackpad pinch classified");
+  assert(profileEvidence.inputKind==="trackpad-pinch","visible hint reports current input mode");
+  assert(profileEvidence.cursor==="grab","canvas exposes drag affordance");
 
   const desktop=[];
   for(const [width,height] of [[1920,1080],[2560,1440],[3840,2160],[5120,2160]]){
@@ -97,16 +110,16 @@ try{
     assert(Math.abs(mw.delta.normalizedX)<=.05&&Math.abs(mw.delta.normalizedY)<=.05,`Milky Way centered ${width}`);
     assert(await evaluate("PCSDeepSpaceManager.enterLocalGroup()"),`Local Group ${width}`);await settle(180);
     const m31AtSize=await focusPhase3("M31","mcconnachie2012:029:Andromeda");
-    await evaluate("PCSDeepSpaceManager.restoreCameraHistory()");await finishRestore();
+    await clickBack();await finishRestore();
     const m33AtSize=await focusPhase3("M33","mcconnachie2012:054:Triangulum");
-    await evaluate("PCSDeepSpaceManager.restoreCameraHistory()");await finishRestore();
+    await clickBack();await finishRestore();
     desktop.push({width,height,milkyWay:mw,m31:m31AtSize,m33:m33AtSize,localGroupCamera:await camera()});
     if(width===1920)await screenshot("06-1920x1080-local-group.png");
   }
 
   await setViewport(1920,1080);
   await evaluate("PCSDeepSpaceManager.enterLocalGroup()");await settle(180);
-  const blankRepeat=await focusReturnLoop(50,true);
+  const blankProtectedRepeat=await focusReturnLoop(50,true);
   const backRepeat=await focusReturnLoop(50,false);
 
   let dragInterruptPassed=0;
@@ -116,8 +129,8 @@ try{
     await send("Input.dispatchMouseEvent",{type:"mousePressed",x:point.x,y:point.y,button:"left",clickCount:1});
     await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:point.x+18,y:point.y+12,button:"left",buttons:1});
     await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:point.x+18,y:point.y+12,button:"left",clickCount:1});
-    await wait(20);assert((await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth"))===1,`drag does not blank-return ${index}`);
-    await evaluate("PCSDeepSpaceManager.restoreCameraHistory()");await finishRestore();dragInterruptPassed++;
+    await wait(20);assert((await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth"))===1,`drag does not activate Back ${index}`);
+    await clickBack();await finishRestore();dragInterruptPassed++;
   }
 
   let zoomInterruptPassed=0;
@@ -125,12 +138,12 @@ try{
     await evaluate("PCSDeepSpaceManager.searchPhase3('M33');PCSDeepSpaceManager.focusSelectedObject()");
     await evaluate(`(()=>{const canvas=cesiumViewer.scene.canvas,rect=canvas.getBoundingClientRect();canvas.dispatchEvent(new WheelEvent('wheel',{clientX:rect.left+rect.width*.4,clientY:rect.top+rect.height*.4,deltaY:12,bubbles:true,cancelable:true}));})()`);
     await wait(20);const state=await evaluate("PCSDeepSpaceManager.debug()");assert(!state.cameraFlight&&state.cameraHistoryDepth===1,`zoom cleanly interrupts ${index}`);
-    await evaluate("PCSDeepSpaceManager.restoreCameraHistory()");await finishRestore();zoomInterruptPassed++;
+    await clickBack();await finishRestore();zoomInterruptPassed++;
   }
 
   let scaleTransitionPassed=0;
   for(let index=0;index<30;index++){
-    await evaluate("PCSDeepSpaceManager.enterMilkyWay()");await settle(30);await evaluate("PCSDeepSpaceManager.searchPhase3('Milky Way')");await completeFlight();await evaluate("PCSDeepSpaceManager.restoreCameraHistory()");await finishRestore();
+    await evaluate("PCSDeepSpaceManager.enterMilkyWay()");await settle(30);await evaluate("PCSDeepSpaceManager.searchPhase3('Milky Way')");await completeFlight();await clickBack();await finishRestore();
     assert((await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth"))===0,`scale transition restore ${index}`);scaleTransitionPassed++;
   }
 
@@ -140,8 +153,10 @@ try{
   await send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:mobileRect.left+105,y:mobileRect.top+270,id:1},{x:mobileRect.left+275,y:mobileRect.top+290,id:2}]});
   await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await wait(450);
   assert((await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth"))===1,"mobile pinch does not trigger blank return");
-  const mobileBlankPoint=await clickBlank();await finishRestore();
-  assert((await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth"))===0,"mobile blank tap returns");
+  const mobileBlankPoint=await clickBlank();
+  assert((await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth"))===1,"mobile blank tap preserves view");
+  await clickBack();await finishRestore();
+  assert((await evaluate("PCSDeepSpaceManager.debug().cameraHistoryDepth"))===0,"mobile explicit Back returns");
   const mobileAfter=await camera();
   const mobile={m31:mobileM31,before:mobileBefore,after:mobileAfter,blankPoint:mobileBlankPoint,screenshot:await screenshot("07-390x844-mobile-return.png")};
 
@@ -154,7 +169,7 @@ try{
   const requiredNetworkFailures=networkFailures.filter(item=>item.url.startsWith(new URL(url).origin));
   const baselinePath=path.join(process.cwd(),"PCS_OBSERVATORY","test-results","deep-space-camera-ux-local","before","acceptance-report.json");
   const baseline=fs.existsSync(baselinePath)?JSON.parse(fs.readFileSync(baselinePath,"utf8")):null;
-  const report={generatedAt:new Date().toISOString(),phase,url,initial,milkyWay,localGroup,m31,m33,m31History,m31Return,beforeM31,afterM31Return,blankReturnPoint,blankReturnScreenshot,timing,performanceComparison:{before:baseline?.timing||null,after:timing},desktop,mobile,repeatability:{blankReturn:blankRepeat,backReturn:backRepeat,dragInterrupt:{attempts:30,passed:dragInterruptPassed},zoomInterrupt:{attempts:30,passed:zoomInterruptPassed},scaleTransition:{attempts:30,passed:scaleTransitionPassed}},lifecycle:{beforeClose:lifecycleBeforeClose,closed,reopened},final:await runtime(),consoleErrors,networkFailures,requiredNetworkFailures,screenshots:fs.readdirSync(outputDir).filter(name=>name.endsWith('.png')).sort()};
+  const report={generatedAt:new Date().toISOString(),phase,url,initial,milkyWay,localGroup,m31,m33,m31History,m31AfterBlank,m31Return,beforeM31,afterM31Return,blankNoActionPoint,blankNoActionScreenshot,backTarget,timing,profileEvidence,performanceComparison:{before:baseline?.timing||null,after:timing},desktop,mobile,repeatability:{blankProtected:blankProtectedRepeat,backReturn:backRepeat,dragInterrupt:{attempts:30,passed:dragInterruptPassed},zoomInterrupt:{attempts:30,passed:zoomInterruptPassed},scaleTransition:{attempts:30,passed:scaleTransitionPassed}},lifecycle:{beforeClose:lifecycleBeforeClose,closed,reopened},final:await runtime(),consoleErrors,networkFailures,requiredNetworkFailures,screenshots:fs.readdirSync(outputDir).filter(name=>name.endsWith('.png')).sort()};
 
   fs.writeFileSync(path.join(outputDir,"acceptance-report.json"),`${JSON.stringify(report,null,2)}\n`);
   console.log(JSON.stringify({phase,milkyWay:milkyWay.evidence,m31:m31Evidence,m33:m33Evidence,m31History,m31Return,timing,repeatability:report.repeatability,lifecycle:{before:lifecycleBeforeClose.listeners,after:reopened.listeners},consoleErrors:consoleErrors.length,networkFailures:networkFailures.length,requiredNetworkFailures:requiredNetworkFailures.length,outputDir},null,2));

@@ -17,7 +17,7 @@ test("Sentinel, Marine, and WorldPop use lazy imagery without global grid entiti
   assert.match(app, /UrlTemplateImageryProvider/);
   assert.match(app, /WebMapTileServiceImageryProvider/);
   assert.match(app, /GeographicTilingScheme/);
-  assert.match(app, /\["weather", "gibs_wmts", "marine_wmts", "population_raster"\]\.includes\(config\.kind\)/);
+  assert.match(app, /\["weather", "gibs_wmts", "external_raster", "marine_wmts", "population_raster"\]\.includes\(config\.kind\)/);
   assert.match(app, /datasetId: "marine-sea-level"/);
   const batch3 = app.slice(app.indexOf('"sentinel-true-color"'), app.indexOf("const celestialTargetConfig"));
   assert.doesNotMatch(batch3, /Entity|PointPrimitive/);
