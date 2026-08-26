@@ -1,26 +1,6 @@
 (function initializePanelLayoutCorrection(global) {
   "use strict";
 
-  const queue = [];
-  const supportedPaperExtensions = ["pdf", "txt", "md"];
-  const supportedModelExtensions = ["txt", "md", "json", "csv"];
-
-  const elements = {
-    paperFile: document.querySelector("#research-paper-file"),
-    modelFile: document.querySelector("#research-model-file"),
-    paperReference: document.querySelector("#research-paper-reference"),
-    modelReference: document.querySelector("#research-model-reference"),
-    queueList: document.querySelector("#compare-queue-list"),
-    queueCount: document.querySelector("#compare-queue-count"),
-    queueStatus: document.querySelector("#compare-queue-status"),
-    clearQueue: document.querySelector("#compare-queue-clear"),
-    analyzeQueue: document.querySelector("#compare-queue-analyze"),
-    searchQuery: document.querySelector("#external-research-query"),
-    searchButton: document.querySelector("#external-research-search"),
-    mappingReset: document.querySelector("#mapping-reset"),
-    mappingView: document.querySelector("#mapping-view"),
-    mappingMode: document.querySelector("#mapping-mode")
-  };
   const responsiveLayout = global.matchMedia("(max-width: 1100px)");
   const dashboard = document.querySelector("[data-pcs-correction-layout]");
   const leftColumn = dashboard?.querySelector(".left-column");
@@ -48,6 +28,13 @@
     bottomGrid.hidden = true;
   }
 
+  // Research behavior moved to research-workspace-runtime.js. This legacy shell is
+  // retained inert for layout history only and must never attach duplicate handlers.
+  if (false) {
+  const queue = [];
+  const supportedPaperExtensions = ["pdf", "txt", "md"];
+  const supportedModelExtensions = ["txt", "md", "json", "csv"];
+  const elements = {};
   function extensionOf(filename) {
     return String(filename || "").split(".").pop().toLowerCase();
   }
@@ -139,7 +126,7 @@
       elements.searchQuery?.focus();
       return;
     }
-    global.open(`https://scholar.google.com/scholar?q=${encodeURIComponent(query)}`, "_blank", "noopener,noreferrer");
+    global.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, "_blank", "noopener,noreferrer");
   });
 
   elements.searchQuery?.addEventListener("keydown", (event) => {
@@ -154,6 +141,8 @@
     if (elements.mappingMode) elements.mappingMode.selectedIndex = 0;
     global.dispatchEvent(new Event("resize"));
   });
+
+  }
 
   function applyResponsiveZoneOrder() {
     if (!dashboard || !primaryWorkspace || !leftColumn || !centerColumn || !rightColumn || !blueZone || !yellowZone || !populationFeed) return;
@@ -177,13 +166,13 @@
     });
   });
 
-  renderQueue();
-
   global.PCSResearchInputContract = Object.freeze({
-    version: "panel-correction-1",
-    paper: Object.freeze({ files: Object.freeze([...supportedPaperExtensions]), references: Object.freeze(["doi", "arxiv-url", "paper-url"]) }),
-    model: Object.freeze({ files: Object.freeze([...supportedModelExtensions]), inputs: Object.freeze(["equation", "parameters", "description", "simulation-definition", "model-url"]) }),
-    comparison: Object.freeze({ acceptedKinds: Object.freeze(["pcs-paper", "uploaded-paper", "external-paper", "pcs-model", "uploaded-model", "external-model"]), backend: "NOT CONNECTED" })
+    version: "research-workspace-operational-v1",
+    paper: Object.freeze({ files: Object.freeze(["pdf", "txt", "md"]), references: Object.freeze(["doi", "arxiv", "web-url"]) }),
+    model: Object.freeze({ files: Object.freeze(["txt", "md", "json", "csv"]), parser: "DETERMINISTIC" }),
+    graph: "pcs-research-graph-v1",
+    persistence: "IndexedDB",
+    externalAiCalls: 0
   });
 
   global.PCSMainPanelLayoutAudit = Object.freeze({
@@ -193,7 +182,7 @@
       const title = document.querySelector(".pcs-brand-area strong")?.getBoundingClientRect();
       const support = document.querySelector(".pcs-brand-area .support-button")?.getBoundingClientRect();
       return {
-        queueLength: queue.length,
+        queueLength: global.PCSResearchRuntime?.state?.items?.length || 0,
         existingModuleRelocation: "layout-wrapper-only",
         responsiveZoneOrder: responsiveLayout.matches,
         brandCenterDelta: brand && title && support ? {

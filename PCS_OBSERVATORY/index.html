@@ -233,12 +233,12 @@
           <section class="panel research-input-panel" aria-labelledby="research-input-title" data-layout-zone="blue">
             <div class="panel-heading">
               <div>
-                <span class="panel-label">Research Input &amp; Comparison</span>
-                <h2 id="research-input-title">Paper / Model Input</h2>
+                <span class="panel-label">Research Workspace</span>
+                <h2 id="research-input-title">Paper / Model / URL Input</h2>
               </div>
-              <span class="status-pill status-attention">PIPELINE PENDING</span>
+              <span class="status-pill status-cyan">OPERATIONAL · ZERO AI TOKENS</span>
             </div>
-            <p class="panel-note">Send verified research inputs into a comparison queue. No document or model analysis is performed in this UI-only phase.</p>
+            <p class="panel-note">Import, deterministically analyze, compare, inspect evidence, and export research context. Uploaded content is treated as data and is never executed.</p>
 
             <section class="research-input-block" aria-labelledby="upload-paper-title">
               <h3 id="upload-paper-title">UPLOAD PAPER</h3>
@@ -251,7 +251,7 @@
                 <input id="research-paper-reference" type="text" inputmode="url" placeholder="10.xxxx/... or https://arxiv.org/...">
               </label>
               <button class="framework-button" type="button" data-queue-reference="paper">ADD PAPER TO QUEUE</button>
-              <p class="research-connection-state">ANALYSIS PIPELINE PENDING</p>
+              <p class="research-connection-state">PDF TEXT LAYER · TXT · MARKDOWN</p>
             </section>
 
             <section class="research-input-block" aria-labelledby="upload-model-title">
@@ -265,7 +265,7 @@
                 <textarea id="research-model-reference" rows="3" placeholder="Equation, parameter set, model description, or URL"></textarea>
               </label>
               <button class="framework-button" type="button" data-queue-reference="model">ADD MODEL TO QUEUE</button>
-              <p class="research-connection-state">MODEL PARSER PENDING</p>
+              <p class="research-connection-state">SAFE PARSER · UPLOADED CODE IS NEVER EXECUTED</p>
             </section>
 
             <section class="research-input-block" aria-labelledby="pcs-research-title">
@@ -278,26 +278,27 @@
             </section>
 
             <section class="research-input-block" aria-labelledby="external-research-title">
-              <h3 id="external-research-title">SEARCH EXTERNAL RESEARCH</h3>
+              <h3 id="external-research-title">SEARCH RESEARCH</h3>
               <div class="research-search-row">
-                <input id="external-research-query" type="search" placeholder="Search papers, models, DOI, topic..." aria-label="Search papers, models, DOI, or topic">
-                <button class="framework-button" type="button" id="external-research-search">SEARCH</button>
+                <input id="external-research-query" type="search" placeholder="Search papers, models, DOI, topic, author..." aria-label="Search papers, models, DOI, topic, or author">
+                <button class="framework-button" type="button" id="external-research-search">GOOGLE SEARCH</button>
               </div>
-              <p class="panel-note">Search opens Google Scholar in a new tab. No scraping or search-result ingestion occurs here.</p>
-              <p class="research-connection-state">SEARCH CONNECTOR NOT CONNECTED</p>
+              <p class="panel-note">Opens standard Google Web Search in a new tab. PCS does not scrape or embed Google results.</p>
+              <p class="research-connection-state">STANDARD WEB SEARCH · NO API KEY</p>
             </section>
 
             <section class="research-input-block compare-queue-block" aria-labelledby="compare-queue-title">
               <div class="queue-heading">
-                <h3 id="compare-queue-title">COMPARE QUEUE</h3>
+                <h3 id="compare-queue-title">RESEARCH QUEUE</h3>
                 <span id="compare-queue-count">0 ITEMS</span>
               </div>
               <ol id="compare-queue-list" class="compare-queue-list"><li class="queue-empty">No research selected.</li></ol>
               <div class="queue-actions">
                 <button class="framework-button" type="button" id="compare-queue-clear" disabled>CLEAR</button>
                 <button class="framework-button" type="button" id="compare-queue-analyze" disabled>ANALYZE</button>
+                <button class="framework-button" type="button" id="research-queue-compare" disabled>COMPARE</button>
               </div>
-              <p id="compare-queue-status" class="framework-status" role="status" aria-live="polite">ANALYSIS PIPELINE PENDING</p>
+              <p id="compare-queue-status" class="framework-status" role="status" aria-live="polite">IDLE · EXTERNAL AI CALLS: 0</p>
             </section>
           </section>
         </aside>
@@ -718,33 +719,30 @@
           <section class="panel model-mapping-panel" aria-labelledby="model-mapping-title" data-layout-zone="red" data-mapping-state="neutral">
             <div class="panel-heading">
               <div>
-                <span class="panel-label">Model Mapping Stage</span>
+                <span class="panel-label">PCS Research Graph Visualization Engine</span>
                 <h2 id="model-mapping-title">Generic Model Space</h2>
               </div>
-              <span class="status-pill status-muted" id="mapping-state-label">NO MODEL LOADED</span>
+              <span class="status-pill status-muted" id="mapping-state-label">NO ARTIFACT</span>
             </div>
             <div class="mapping-toolbar" role="toolbar" aria-label="Model mapping controls">
-              <label><span>VIEW</span><select id="mapping-view"><option>Original</option><option>PCS Mapping</option><option>Model A</option><option>Model B</option><option>Difference</option></select></label>
-              <label><span>MODE</span><select id="mapping-mode"><option>Neutral sphere</option><option>Field</option><option>Network</option><option>Phase space</option><option>Orbital / deep space</option></select></label>
-              <label><span>TIME</span><select id="mapping-time" disabled><option>UNAVAILABLE</option></select></label>
-              <label><span>LAYER</span><select id="mapping-layer" disabled><option>UNAVAILABLE</option></select></label>
-              <label><span>MODEL</span><select id="mapping-model" disabled><option>NOT CONNECTED</option></select></label>
+              <label><span>VIEW</span><select id="mapping-view"><option value="Original">Original</option><option value="Normalized" selected>Normalized</option><option value="Comparison">Comparison</option></select></label>
+              <label><span>MODE</span><select id="mapping-mode"><option value="Neutral Sphere">Neutral Sphere</option><option value="Network">Network</option><option value="Comparison">Comparison</option></select></label>
+              <label><span>TIME</span><select id="mapping-time" disabled><option>NOT AVAILABLE FOR THIS ARTIFACT</option></select></label>
+              <label><span>LAYER</span><select id="mapping-layer" disabled><option>ALL AVAILABLE</option></select></label>
+              <label><span>ARTIFACT</span><select id="mapping-artifact" disabled><option>NO ARTIFACT</option></select></label>
               <button class="framework-button" type="button" id="mapping-reset">RESET</button>
               <button class="framework-button" type="button" id="mapping-compare" disabled>COMPARE</button>
             </div>
-            <div class="mapping-viewport" aria-describedby="mapping-stage-instruction">
-              <div class="neutral-sphere" role="img" aria-label="Empty neutral model sphere">
-                <span class="neutral-sphere-axis neutral-sphere-axis-x"></span>
-                <span class="neutral-sphere-axis neutral-sphere-axis-y"></span>
-                <span class="neutral-sphere-axis neutral-sphere-axis-z"></span>
-              </div>
-              <div class="mapping-empty-state">
-                <strong>No model loaded.</strong>
-                <p id="mapping-stage-instruction">Upload or select a paper/model to begin mapping.</p>
-                <span>NO VALIDATED SPATIAL MAPPING</span>
-              </div>
+            <div id="mapping-viewport" class="mapping-viewport" aria-describedby="mapping-stage-instruction">
+              <div class="mapping-empty-state"><strong>NO ARTIFACT LOADED</strong><p id="mapping-stage-instruction">Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span></div>
             </div>
-            <p class="mapping-scope-note">Sphere, field, graph, network, phase-space, and orbital views are reserved visualization modes. PCS will not force non-spatial research into an Earth mapping.</p>
+            <p id="mapping-graph-summary" class="mapping-scope-note">Structural visualization · not physical scale</p>
+            <section id="research-evidence-inspector" class="research-evidence-inspector" hidden aria-live="polite"><h3>EVIDENCE INSPECTOR</h3><dl></dl></section>
+            <section id="research-export-panel" class="research-export-panel" hidden>
+              <div class="queue-heading"><h3>EXPORT FOR AI</h3><span id="research-export-status">NOT READY</span></div>
+              <p class="panel-note">Exports deterministic PCS Research Graph context for use in your own AI. PCS does not call an AI API.</p>
+              <div class="research-export-actions"><button class="framework-button" type="button" data-research-export="copy">COPY FOR AI</button><button class="framework-button" type="button" data-research-export="markdown">DOWNLOAD MARKDOWN</button><button class="framework-button" type="button" data-research-export="json">DOWNLOAD JSON</button></div>
+            </section>
           </section>
         </section>
 
@@ -1202,9 +1200,12 @@
     <script src="./cosmic-web-layer.js?v=phase-4d"></script>
     <script src="./observable-universe-layer.js?v=phase-4e"></script>
     <script src="./deep-space.js?v=solar-long-horizon-public-20000-1"></script>
-    <script src="./main-panel-layout.js?v=zero-dead-space-1"></script>
+    <script src="./main-panel-layout.js?v=research-operational-v1"></script>
     <script src="./history-replay-runtime.js?v=observation-timeline-1"></script>
     <script src="./pcs-geographic-registry.js"></script>
+    <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
+    <script src="./research-workspace.js?v=operational-v1-1"></script>
+    <script src="./research-workspace-runtime.js?v=operational-v1-4"></script>
     <script src="./app.js?v=20260826-monitoring-scale-phase2"></script>
     <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>

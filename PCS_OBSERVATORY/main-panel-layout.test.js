@@ -22,19 +22,19 @@ test("BLUE provides honest paper, model, external-search, and queue inputs", () 
   }
   assert.match(html, /PDF · TXT · MARKDOWN/);
   assert.match(html, /EQUATIONS · JSON · CSV · MODEL DESCRIPTION/);
-  assert.match(html, /ANALYSIS PIPELINE PENDING/);
-  assert.match(html, /SEARCH CONNECTOR NOT CONNECTED/);
-  assert.match(layout, /scholar\.google\.com\/scholar\?q=/);
+  assert.match(html, /OPERATIONAL · ZERO AI TOKENS/);
+  assert.match(html, /STANDARD WEB SEARCH · NO API KEY/);
+  assert.doesNotMatch(layout, /scholar\.google\.com/);
   assert.doesNotMatch(layout, /fetch\(/);
   assert.match(layout, /PCSResearchInputContract/);
 });
 
-test("RED is a neutral model mapping stage below existing controls", () => {
+test("RED is an operational research graph stage below existing controls", () => {
   assert.match(html, /data-layout-zone="red" data-mapping-state="neutral"/);
-  assert.match(html, /class="neutral-sphere"/);
-  assert.match(html, /No model loaded\./);
+  assert.match(html, /id="mapping-viewport"/);
+  assert.match(html, /NO ARTIFACT LOADED/);
   assert.match(html, /NO VALIDATED SPATIAL MAPPING/);
-  for (const control of ["VIEW", "MODE", "TIME", "LAYER", "MODEL", "RESET", "COMPARE"]) assert.match(html, new RegExp(`>${control}<`));
+  for (const control of ["VIEW", "MODE", "TIME", "LAYER", "ARTIFACT", "RESET", "COMPARE"]) assert.match(html, new RegExp(`>${control}<`));
   assert.ok(html.indexOf("timeline-panel") < html.indexOf("data-layout-zone=\"red\""), "mapping stage must remain below current controls");
   assert.match(css, /\.model-mapping-panel\s*\{[^}]*width:\s*calc\(150% \+ 14px\)[^}]*margin-left:\s*calc\(-50% - 14px\)/s);
 });
@@ -83,7 +83,7 @@ test("visual panels scale proportionally without changing their locations", () =
   assert.match(css, /--pcs-panel-gap:\s*14px/);
   assert.match(css, /\.cesium-globe\s*\{[^}]*height:\s*clamp\(560px, 64vh, 820px\)/s);
   assert.match(css, /\.mapping-viewport\s*\{[^}]*height:\s*clamp\(560px, 66vh, 820px\)/s);
-  assert.match(css, /\.neutral-sphere\s*\{[^}]*width:\s*clamp\(430px, 83cqh, 620px\)[^}]*aspect-ratio:\s*1/s);
+  assert.match(css, /\.research-graph-svg\s*\{[^}]*position:\s*absolute/s);
   assert.ok(html.indexOf('class="panel globe-panel"') < html.indexOf('class="panel timeline-panel"'));
   assert.ok(html.indexOf('class="panel timeline-panel"') < html.indexOf('class="panel model-mapping-panel"'));
 });

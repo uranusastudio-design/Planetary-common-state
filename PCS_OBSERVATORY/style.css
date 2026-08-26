@@ -18,6 +18,14 @@
   --pcs-panel-gap: 14px;
 }
 
+@media (max-width: 520px) {
+  .queue-actions, .research-export-actions { grid-template-columns: 1fr; }
+  .research-evidence-inspector dl { grid-template-columns: 1fr; }
+  .research-queue-item { flex-direction: column; }
+  .queue-item-actions { flex-direction: row; justify-content: flex-start; }
+  .research-graph-node text { font-size: 13px; }
+}
+
 *,
 *::before,
 *::after {
@@ -898,7 +906,15 @@ h3 {
 .compare-queue-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid rgba(91, 164, 255, 0.18); border-radius: 6px; color: var(--muted); font-size: 0.72rem; background: rgba(255, 255, 255, 0.025); }
 .compare-queue-list li span { min-width: 0; overflow-wrap: anywhere; }
 .compare-queue-list button { border: 0; color: #8fcbff; background: transparent; font-size: 0.62rem; font-weight: 850; cursor: pointer; }
-.queue-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.queue-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.research-queue-item { align-items: stretch !important; }
+.queue-item-meta { display: grid; gap: 2px; flex: 1; }
+.queue-item-meta b { color: var(--cyan); font-size: 0.6rem; letter-spacing: 0.08em; }
+.queue-item-meta > span { color: var(--text); font-weight: 760; }
+.queue-item-meta small { color: var(--muted); }
+.queue-item-meta em { color: var(--green); font-size: 0.62rem; font-style: normal; font-weight: 850; }
+.queue-item-actions { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+#compare-queue-status[data-status="error"] { color: var(--red); }
 
 .panel.model-mapping-panel {
   width: calc(150% + 14px);
@@ -933,6 +949,25 @@ h3 {
 .mapping-empty-state p { margin: 5px 0; color: var(--muted); font-size: 0.78rem; }
 .mapping-empty-state span, .mapping-scope-note { color: var(--muted); font-size: 0.67rem; font-weight: 800; }
 .mapping-scope-note { margin: 10px 0 0; line-height: 1.5; }
+.research-graph-svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: none; user-select: none; }
+.research-graph-edge { stroke: rgba(99, 176, 232, 0.35); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.research-graph-edge.is-comparison { stroke: var(--amber); stroke-dasharray: 7 5; }
+.research-graph-edge.is-related { stroke: var(--cyan); stroke-width: 3; }
+.research-graph-node { cursor: pointer; outline: none; }
+.research-graph-node circle { fill: #071a2c; stroke: #5ba4ff; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.research-graph-node text { fill: #c9dded; font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: #020711; stroke-width: 3px; stroke-linejoin: round; }
+.research-graph-node.node-document circle, .research-graph-node.node-model circle { fill: #073445; stroke: var(--cyan); }
+.research-graph-node.node-equation circle { fill: #2b1c06; stroke: var(--amber); }
+.research-graph-node.node-reference circle { fill: #22122e; stroke: #c686f3; }
+.research-graph-node.is-related circle { stroke: #d8f5ff; stroke-width: 3; }
+.research-graph-node.is-selected circle { fill: #0a5363; stroke: #fff; stroke-width: 4; }
+.research-evidence-inspector, .research-export-panel { margin-top: 12px; padding: 12px; border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 8px; background: rgba(3, 12, 23, 0.84); }
+.research-evidence-inspector h3, .research-export-panel h3 { color: var(--cyan); letter-spacing: 0.06em; }
+.research-evidence-inspector dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 10px 0 0; }
+.research-evidence-inspector dl > div { padding: 7px; border: 1px solid rgba(91, 164, 255, 0.14); border-radius: 5px; overflow-wrap: anywhere; }
+.research-evidence-inspector dt { color: var(--muted); font-size: 0.59rem; font-weight: 850; letter-spacing: 0.06em; }
+.research-evidence-inspector dd { margin: 4px 0 0; color: var(--text); font-size: 0.72rem; line-height: 1.45; }
+.research-export-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
 
 .event-analysis-center { min-height: 0; padding: 18px; border-color: rgba(250, 214, 75, 0.58); background: linear-gradient(180deg, rgba(25, 27, 27, 0.97), rgba(8, 15, 24, 0.97)); }
 .event-analysis-center > .panel-note { margin: 0 0 14px; }
