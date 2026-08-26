@@ -7,6 +7,9 @@
 
   const GRAPH_SCHEMA = "pcs-research-graph-v1";
   const EXPORT_SCHEMA = "pcs-research-export-v1";
+  const DETECTOR_VERSION = "pcs-deterministic-v2.1";
+  const PROFILE_STATUSES = new Set(["EXPLICIT", "STRONG_PATTERN", "MIXED", "UNKNOWN", "HUMAN_REVIEW"]);
+  const STRUCTURAL_TYPES = ["definition", "lemma", "theorem", "proposition", "corollary", "proof", "conjecture", "hypothesis", "assumption"];
   const DETECTION_METHODS = new Set(["EXACT", "METADATA", "PARSER", "PATTERN_MATCH", "USER_PROVIDED", "TERM_MATCH", "POSSIBLE_MAPPING", "HUMAN_VALIDATION_REQUIRED"]);
   const MAX_GRAPH_NODES = 180;
 
@@ -59,16 +62,19 @@
     const lines = splitLines(text);
     const sections = [];
     let current = null;
+    let offset = 0;
     lines.forEach((raw, index) => {
       const line = raw.trim();
+      const numberedHeading = /^\d+(?:\.\d+)*[.)]?\s+[A-Z][^.!?]{2,90}$/.test(line) && !/^\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}$/i.test(line);
       const heading = line.length > 1 && line.length < 100 && (
-        /^(?:\d+(?:\.\d+)*[.)]?\s+)?(?:abstract|introduction|background|methods?|methodology|materials|data|results?|discussion|conclusions?|limitations?|references|bibliography|appendix)\b/i.test(line) ||
-        (/^[A-Z][A-Z\s\d:&/()-]{3,70}$/.test(line) && /[A-Z]/.test(line))
+        /^(?:\d+(?:\.\d+)*[.)]?\s+)?(?:abstract|introduction|background|methods?|methodology|materials(?: and methods)?|data(?: and methods)?|results?|discussion|conclusions?|limitations?|references|bibliography|appendix|data and code availability)\s*[:.]?$/i.test(line) ||
+        numberedHeading
       );
       if (heading) {
-        current = { title: line, line: index + 1, page: pageForOffset(text, text.indexOf(raw), pages), text: "" };
+        current = { title: line, line: index + 1, offset, page: pageForOffset(text, offset, pages), text: "" };
         sections.push(current);
       } else if (current && line) current.text += `${line}\n`;
+      offset += raw.length + 1;
     });
     return sections.slice(0, 60);
   }
@@ -114,15 +120,19 @@
 
   function detectVariables(text) {
     const source = String(text || "");
-    const found = new Set();
+    const found = new Map();
     const explicit = /\b(?:variable|parameter|where|let)\s+([A-Za-zΑ-ωρλΛ][A-Za-z0-9_ρλΛ]*)\b/gi;
     let match;
-    while ((match = explicit.exec(source))) found.add(match[1]);
+    while ((match = explicit.exec(source))) found.set(match[1], { symbol: match[1], status: "EXPLICIT", detectionMethod: "PATTERN_MATCH", sourceKind: "EXPLICIT_VARIABLE", context: contextFor(source, match, 70) });
     const equationSymbols = detectEquations(source).flatMap((equation) => equation.text.match(/\b[A-Za-zρλΛ][A-Za-z0-9_ρλΛ]*\b/g) || []);
-    const stop = new Set(["and", "the", "where", "for", "with", "from", "sin", "cos", "exp", "log"]);
-    equationSymbols.forEach((symbol) => { if (!stop.has(symbol.toLowerCase()) && symbol.length <= 14) found.add(symbol); });
-    (source.match(/(?:CO₂|CO2|ρ|λ|Λ|∆|Δ)/g) || []).forEach((symbol) => found.add(symbol));
-    return Array.from(found).slice(0, 80).map((symbol) => ({ symbol, status: "DETECTED", detectionMethod: "PATTERN_MATCH" }));
+    const stop = new Set(["and", "the", "where", "for", "with", "from", "into", "that", "this", "then", "than", "raw", "corresponds", "using", "under", "over", "such", "only", "each", "sin", "cos", "exp", "log"]);
+    equationSymbols.forEach((symbol) => {
+      if (!found.has(symbol) && !stop.has(symbol.toLowerCase()) && symbol.length <= 14) found.set(symbol, { symbol, status: "WEAK CANDIDATE", detectionMethod: "PATTERN_MATCH", sourceKind: "EQUATION_TOKEN" });
+    });
+    (source.match(/(?:CO₂|CO2|ρ|λ|Λ|∆|Δ)/g) || []).forEach((symbol) => {
+      if (!found.has(symbol)) found.set(symbol, { symbol, status: "DETECTED", detectionMethod: "PATTERN_MATCH", sourceKind: "EXPLICIT_SYMBOL" });
+    });
+    return Array.from(found.values()).sort((a, b) => (a.status === "EXPLICIT" ? -1 : 0) - (b.status === "EXPLICIT" ? -1 : 0)).slice(0, 80);
   }
 
   function detectUnits(text) {
@@ -139,6 +149,146 @@
       page: pageForOffset(String(text || ""), String(text || "").indexOf(item.line), pages),
       detectionMethod: "PARSER"
     }));
+  }
+
+  function structuralLabel(type, number) {
+    return `${type[0].toUpperCase()}${type.slice(1)}${number ? ` ${number}` : ""}`;
+  }
+
+  function detectStructuralBlocks(text, pages, sections) {
+    const source = String(text || "");
+    const found = [];
+    const add = (type, number, index, matched, method) => {
+      if (!STRUCTURAL_TYPES.includes(type) || found.some((item) => item.type === type && Math.abs(item.offset - index) < 3)) return;
+      const section = [...(sections || [])].reverse().find((item) => Number.isFinite(item.offset) && item.offset <= index);
+      found.push({
+        type, label: structuralLabel(type, number), number: number || null, offset: index,
+        textRange: { start: index, end: index + matched.length }, page: pageForOffset(source, index, pages),
+        section: section ? section.title : null, context: contextFor(source, { index, 0: matched }, 130),
+        detectionMethod: method, status: method === "EXACT" ? "EXPLICIT" : "STRONG_PATTERN"
+      });
+    };
+    let cursor = 0;
+    splitLines(source).forEach((raw) => {
+      const leading = raw.search(/\S|$/); const line = raw.trim();
+      const match = line.match(/^(Definition|Lemma|Theorem|Proposition|Corollary|Proof|Conjecture|Hypothesis|Assumption)(?:\s+(\d+(?:\.\d+)*))?(?:\s*[.:)]|\s*$)/);
+      if (match) add(match[1].toLowerCase(), match[2], cursor + leading, match[0], "EXACT");
+      cursor += raw.length + 1;
+    });
+    const numbered = /\b(Definition|Lemma|Theorem|Proposition|Corollary|Conjecture|Hypothesis|Assumption)\s+(\d+(?:\.\d+)*)(?=\s*[.:)]|\s)/g;
+    let match;
+    while ((match = numbered.exec(source))) add(match[1].toLowerCase(), match[2], match.index, match[0], "PATTERN_MATCH");
+    const proofs = /\bProof\s*[.:](?=\s)/g;
+    while ((match = proofs.exec(source))) add("proof", null, match.index, match[0], "PATTERN_MATCH");
+    return found.sort((a, b) => a.offset - b.offset).slice(0, 120);
+  }
+
+  function evidenceMatch(text, pages, regex, value, status) {
+    const match = regex.exec(String(text || ""));
+    if (!match) return null;
+    return { value, status: status || "EXPLICIT", evidence: [{ page: pageForOffset(String(text || ""), match.index, pages), originalText: contextFor(String(text || ""), match, 100), detectionMethod: status === "STRONG_PATTERN" ? "PATTERN_MATCH" : "EXACT" }] };
+  }
+
+  function evidenceMatchCapture(text, pages, regex, fallback, status) {
+    const match = regex.exec(String(text || ""));
+    if (!match) return null;
+    return { value: String(match[1] || fallback || "UNKNOWN").replace(/\s+/g, " ").trim(), status: status || "EXPLICIT", evidence: [{ page: pageForOffset(String(text || ""), match.index, pages), originalText: contextFor(String(text || ""), match, 100), detectionMethod: status === "STRONG_PATTERN" ? "PATTERN_MATCH" : "EXACT" }] };
+  }
+
+  function profileField(value, status, evidence) {
+    const safeStatus = PROFILE_STATUSES.has(status) ? status : "UNKNOWN";
+    return { value: value == null || value === "" ? "UNKNOWN" : value, status: safeStatus, evidence: Array.isArray(evidence) ? evidence : [] };
+  }
+
+  function buildResearchProfile(artifact) {
+    const text = String(artifact.text || artifact.rawData || ""); const pages = artifact.pages || null;
+    const blocks = artifact.structuralBlocks || []; const count = (type) => blocks.filter((item) => item.type === type).length;
+    const blockEvidence = (types) => blocks.filter((item) => types.includes(item.type)).slice(0, 5).map((item) => ({ page: item.page, section: item.section, originalText: item.context, detectionMethod: item.detectionMethod }));
+    const theoremLike = count("theorem") + count("lemma") + count("proposition") + count("corollary") + count("definition");
+    let structuralStyle = profileField("UNKNOWN", "UNKNOWN", []);
+    if ((theoremLike >= 2 && count("proof") >= 1) || theoremLike >= 3) structuralStyle = profileField("Mathematical-style", "EXPLICIT", blockEvidence(STRUCTURAL_TYPES));
+    else if (artifact.type === "model" && (artifact.inputs || []).length && (artifact.outputs || []).length) structuralStyle = profileField("Model dependency", "EXPLICIT", [{ originalText: "Explicit model inputs and outputs", detectionMethod: "EXACT" }]);
+    else {
+      const physical = evidenceMatch(text, pages, /\b(observational|measurement|physical quantit(?:y|ies)|Earth-system observations?)\b/i, "Physical-model style", "STRONG_PATTERN");
+      const validation = /\b(validation|prediction|results?|simulation|model)\b/i.test(text);
+      if (physical && validation && (artifact.equations || []).length >= 2) structuralStyle = profileField(physical.value, physical.status, physical.evidence);
+      else if ((artifact.sections || []).some((item) => item.title && /method/i.test(item.title)) && (artifact.sections || []).some((item) => /results?/i.test(item.title))) {
+        structuralStyle = profileField("Research flow", "STRONG_PATTERN", (artifact.sections || []).filter((item) => /method|result/i.test(item.title)).slice(0, 4).map((item) => ({ page: item.page, section: item.title, originalText: item.title, detectionMethod: "PARSER" })));
+      }
+    }
+
+    let object = evidenceMatch(text, pages, /\bRiemann zeta function\b/i, "Riemann zeta function", "EXPLICIT") || evidenceMatch(text, pages, /\bRiemann Hypothesis\b/i, "Riemann Hypothesis", "EXPLICIT");
+    if (!object) {
+      const match = /\b(?:The object studied here is|research object\s*:\s*|we (?:study|investigate|examine|analy[sz]e|consider))\s+(?:the\s+)?([^.;\n]{3,160})/i.exec(text);
+      if (match) object = { value: match[1].replace(/\s+/g, " ").trim(), status: "EXPLICIT", evidence: [{ page: pageForOffset(text, match.index, pages), originalText: contextFor(text, match, 100), detectionMethod: "EXACT" }] };
+    }
+
+    const explicitAngle = evidenceMatchCapture(text, pages, /\bResearch angle\s*:\s*([^.;\n]{3,100})/i, "UNKNOWN", "EXPLICIT");
+    const angles = [];
+    const anglePatterns = {
+      structural: /\bstructural (?:reduction|analysis|framework|approach|mapping|perspective|completeness)\b/i,
+      dynamical: /\bdynamical (?:analysis|model|approach|system|structure)\b/i,
+      statistical: /\bstatistical (?:analysis|method|model|diagnostic|scale|terms?)\b/i,
+      geometrical: /\bgeometrical (?:analysis|model|approach|structure)\b/i,
+      thermodynamic: /\bthermodynamic (?:analysis|model|approach|framework)\b/i,
+      energetic: /\benergetic (?:analysis|model|approach|balance)\b/i,
+      causal: /\bcausal (?:analysis|model|approach|inference)\b/i,
+      observational: /\bobservational (?:analysis|data|study|framework|Earth-system|measurement)\b/i,
+      computational: /\bcomputational (?:analysis|method|model|approach|experiment)\b/i,
+      comparative: /\bcomparative (?:analysis|method|study|approach)\b/i,
+      empirical: /\bempirical (?:analysis|model|state|terms?|observables?|representation)\b/i,
+      theoretical: /\btheoretical (?:analysis|model|study|framework|approach)\b/i,
+      predictive: /\bpredictive (?:analysis|model|study|framework|approach)\b/i,
+      descriptive: /\bdescriptive (?:analysis|model|study|framework|approach)\b/i,
+      mechanistic: /\bmechanistic (?:analysis|model|study|framework|approach)\b/i
+    };
+    Object.entries(anglePatterns).forEach(([angle, regex]) => { const hit = evidenceMatch(text, pages, regex, angle, "EXPLICIT"); if (hit) angles.push(hit); });
+    const angleEvidence = angles.slice(0, 3).flatMap((item) => item.evidence);
+    const researchAngle = explicitAngle ? profileField(explicitAngle.value, explicitAngle.status, explicitAngle.evidence) : angles.length ? profileField(angles.slice(0, 3).map((item) => item.value).join(" / "), angles.length > 1 ? "MIXED" : "EXPLICIT", angleEvidence) : profileField("UNKNOWN", "UNKNOWN", []);
+
+    const methods = [];
+    const explicitMethod = evidenceMatchCapture(text, pages, /\bMethodology\s*:\s*([^.;\n]{3,120})/i, "UNKNOWN", "EXPLICIT");
+    const addMethod = (regex, value) => { const hit = evidenceMatch(text, pages, regex, value, "STRONG_PATTERN"); if (hit && !methods.some((item) => item.value === value)) methods.push(hit); };
+    if (count("proof") || count("theorem") || count("proposition")) methods.push({ value: "theorem / proof", status: "EXPLICIT", evidence: blockEvidence(["theorem", "lemma", "proposition", "corollary", "proof"]) });
+    addMethod(/\b(argument principle|analytical derivation|we derive)\b/i, "analytical derivation");
+    addMethod(/\b(numerical simulations?|computational simulation)\b/i, "numerical simulation");
+    addMethod(/\b(observational measurements?|measurement data|observational data)\b/i, "observational measurement");
+    addMethod(/\b(statistical analysis|principal[- ]component analysis|correlation diagnostics?)\b/i, "statistical analysis");
+    addMethod(/\bexperiment(?:al)?\b/i, "experiment"); addMethod(/\bremote sensing\b/i, "remote sensing");
+    addMethod(/\bmodel comparison\b/i, "model comparison"); addMethod(/\bdata assimilation\b/i, "data assimilation");
+    addMethod(/\bcase study\b/i, "case study"); addMethod(/\b(systematic review|literature review|review and synthesis|research synthesis)\b/i, "review / synthesis");
+    const methodology = explicitMethod ? profileField(explicitMethod.value, explicitMethod.status, explicitMethod.evidence) : methods.length ? profileField(methods.map((item) => item.value).join(" / "), methods.length > 1 ? "MIXED" : methods[0].status, methods.flatMap((item) => item.evidence).slice(0, 6)) : profileField("UNKNOWN", "UNKNOWN", []);
+
+    const modelType = structuralStyle.value === "Mathematical-style" ? null : evidenceMatchCapture(text, pages, /\b(residual[- ]state representation|state vector|physical model|statistical model|dynamical model)\b/i, "model", "EXPLICIT");
+    let reasoningType = profileField("UNKNOWN", "UNKNOWN", []);
+    if (blocks.length) reasoningType = profileField(Array.from(new Set(blocks.map((item) => structuralLabel(item.type)))).join(" → "), "EXPLICIT", blockEvidence(STRUCTURAL_TYPES));
+    else {
+      const steps = [];
+      [[/\bobservations?\b/i, "Observation"], [/\b(?:methods?|analysis)\b/i, "Method"], [/\bresults?\b/i, "Result"], [/\bvalidation\b/i, "Validation"]].forEach(([regex, value]) => { const hit = evidenceMatch(text, pages, regex, value, "STRONG_PATTERN"); if (hit) steps.push(hit); });
+      if (steps.length >= 3) reasoningType = profileField(steps.map((item) => item.value).join(" → "), "STRONG_PATTERN", steps.flatMap((item) => item.evidence));
+    }
+
+    const evidenceKinds = [];
+    if ((artifact.equations || []).length) evidenceKinds.push({ value: "equation", evidence: (artifact.equations || []).slice(0, 2).map((item) => ({ page: item.page, originalText: item.context || item.text, detectionMethod: item.detectionMethod })) });
+    if (count("proof")) evidenceKinds.push({ value: "proof", evidence: blockEvidence(["proof"]) });
+    [[/\bdatasets?|data products?\b/i, "dataset"], [/\bsimulation output\b/i, "simulation output"], [/\b(?:statistical estimate|explained variance|confidence interval)\b/i, "statistical estimate"], [/\bFigure\s+\d+/i, "figure"], [/\bTable\s+\d+/i, "table"]].forEach(([regex, value]) => { const hit = evidenceMatch(text, pages, regex, value, "EXPLICIT"); if (hit) evidenceKinds.push({ value, evidence: hit.evidence }); });
+    if ((artifact.references || []).length) evidenceKinds.push({ value: "citation", evidence: artifact.references.slice(0, 2).map((item) => ({ page: item.page, originalText: item.text, detectionMethod: item.detectionMethod })) });
+    const evidenceType = evidenceKinds.length ? profileField(Array.from(new Set(evidenceKinds.map((item) => item.value))).join(" / "), evidenceKinds.length > 1 ? "MIXED" : "EXPLICIT", evidenceKinds.flatMap((item) => item.evidence).slice(0, 6)) : profileField("UNKNOWN", "UNKNOWN", []);
+
+    const scale = evidenceMatchCapture(text, pages, /\b(global|Earth-system|planetary|monthly|critical line)\b/i, "UNKNOWN", "EXPLICIT") || profileField("UNKNOWN", "UNKNOWN", []);
+    const temporalCharacter = evidenceMatchCapture(text, pages, /\b(time series|monthly|longitudinal|static|historical)\b/i, "UNKNOWN", "EXPLICIT") || profileField("UNKNOWN", "UNKNOWN", []);
+    let validationMode = evidenceMatchCapture(text, pages, /\b(held-out one-step forecast|leave-one-domain-out|validation|robustness testing|model comparison)\b/i, "validation", "EXPLICIT");
+    if (!validationMode && count("proof")) validationMode = profileField("proof-based", "EXPLICIT", blockEvidence(["proof"]));
+    return {
+      schema_version: "pcs-research-profile-v1",
+      artifact_type: profileField(artifact.type, "EXPLICIT", [{ originalText: `${artifact.type}: ${artifact.title}`, detectionMethod: "METADATA" }]),
+      structural_style: structuralStyle, research_object: object ? profileField(object.value, object.status, object.evidence) : profileField("UNKNOWN", "UNKNOWN", []),
+      research_angle: researchAngle, methodology, model_type: modelType ? profileField(modelType.value, modelType.status, modelType.evidence) : profileField("UNKNOWN", "UNKNOWN", []),
+      reasoning_type: reasoningType, evidence_type: evidenceType,
+      scale: scale.value ? profileField(scale.value, scale.status, scale.evidence) : scale,
+      temporal_character: temporalCharacter.value ? profileField(temporalCharacter.value, temporalCharacter.status, temporalCharacter.evidence) : temporalCharacter,
+      validation_mode: validationMode ? profileField(validationMode.value, validationMode.status, validationMode.evidence) : profileField("UNKNOWN", "UNKNOWN", [])
+    };
   }
 
   function parseCsv(text) {
@@ -182,15 +332,20 @@
 
   async function normalizeTextArtifact(input) {
     const text = String(input.text || "");
-    return {
+    const sections = detectSections(text, input.pages);
+    const artifact = {
       id: input.id || stableId("paper", input.name || input.title || text.slice(0, 80), Date.now()),
       hash: await sha256(text), type: "paper", title: input.title || input.name || "Untitled paper", authors: input.authors || null,
       year: input.year || null, doi: input.doi || null, arxivId: input.arxivId || null, url: input.url || null,
-      source: input.source || "USER_UPLOAD", text, pages: input.pages || null, sections: detectSections(text, input.pages),
+      source: input.source || "USER_UPLOAD", text, pages: input.pages || null, sections,
+      structuralBlocks: detectStructuralBlocks(text, input.pages, sections),
       equations: detectEquations(text, input.pages), variables: detectVariables(text), units: detectUnits(text), references: detectReferences(text, input.pages),
       metadata: input.metadata || {}, importedAt: input.importedAt || new Date().toISOString(),
       provenance: input.provenance || { method: "USER_PROVIDED", filename: input.name || null }
     };
+    artifact.detectorVersion = DETECTOR_VERSION;
+    artifact.researchProfile = buildResearchProfile(artifact);
+    return artifact;
   }
 
   async function normalizeModelArtifact(input) {
@@ -205,7 +360,7 @@
       content.variables = detectVariables(raw);
       content.equations = detectEquations(raw);
     }
-    return {
+    const artifact = {
       id: input.id || stableId("model", input.name || input.title || String(raw).slice(0, 80), Date.now()), hash: await sha256(typeof raw === "string" ? raw : JSON.stringify(raw)),
       type: "model", title: input.title || input.name || "Untitled model", format,
       variables: content.variables, parameters: content.parameters, relations: content.relations, equations: content.equations,
@@ -213,18 +368,39 @@
       metadata: input.metadata || {}, importedAt: input.importedAt || new Date().toISOString(),
       provenance: input.provenance || { method: "USER_PROVIDED", filename: input.name || null }
     };
+    artifact.structuralBlocks = [];
+    artifact.detectorVersion = DETECTOR_VERSION;
+    artifact.researchProfile = buildResearchProfile(artifact);
+    return artifact;
+  }
+
+  function enrichArtifact(artifact) {
+    if (!artifact || artifact.detectorVersion === DETECTOR_VERSION) return artifact;
+    if (artifact.type === "paper") {
+      const text = String(artifact.text || "");
+      artifact.sections = detectSections(text, artifact.pages);
+      artifact.structuralBlocks = detectStructuralBlocks(text, artifact.pages, artifact.sections);
+      artifact.equations = detectEquations(text, artifact.pages);
+      artifact.variables = detectVariables(text);
+      artifact.units = detectUnits(text);
+      artifact.references = detectReferences(text, artifact.pages);
+    } else if (!Array.isArray(artifact.structuralBlocks)) artifact.structuralBlocks = [];
+    artifact.detectorVersion = DETECTOR_VERSION;
+    artifact.researchProfile = buildResearchProfile(artifact);
+    return artifact;
   }
 
   function evidenceFor(artifact, source, type, index) {
     return {
       id: stableId("evidence", `${artifact.id}:${type}:${JSON.stringify(source)}`, index), artifactId: artifact.id,
       sourceUrl: artifact.url || null, page: source.page || null, section: source.section || null, paragraph: source.paragraph || null,
-      equation: type === "equation" ? (source.text || null) : null, originalText: source.context || source.text || source.symbol || source.unit || null,
+      equation: type === "equation" ? (source.text || null) : null, originalText: source.originalText || source.context || source.text || source.symbol || source.unit || null,
       detectionMethod: DETECTION_METHODS.has(source.detectionMethod) ? source.detectionMethod : "PARSER", status: source.status || "DETECTED"
     };
   }
 
   function buildResearchGraph(artifact) {
+    enrichArtifact(artifact);
     const nodes = [], edges = [], evidence = [];
     const rootId = stableId(artifact.type === "model" ? "model" : "document", artifact.id, 0);
     nodes.push({ id: rootId, type: artifact.type === "model" ? "model" : "document", label: artifact.title, artifactId: artifact.id, evidenceIds: [] });
@@ -233,11 +409,14 @@
       const nodeId = stableId(type, `${artifact.id}:${label}`, index);
       const ev = evidenceFor(artifact, source || {}, type, index);
       evidence.push(ev);
-      nodes.push({ id: nodeId, type, label: String(label).slice(0, 180), artifactId: artifact.id, evidenceIds: [ev.id], status: source && source.status || "DETECTED" });
+      const node = { id: nodeId, type, label: String(label).slice(0, 180), artifactId: artifact.id, evidenceIds: [ev.id], status: source && source.status || "DETECTED" };
+      if (source && (source.page || source.section || source.textRange || source.sourceKind)) node.sourceLocation = { page: source.page || null, section: source.section || null, textRange: source.textRange || null, sourceKind: source.sourceKind || null };
+      nodes.push(node);
       edges.push({ id: stableId("edge", `${rootId}:${nodeId}`, index), source: rootId, target: nodeId, type: relation || "contains", evidenceIds: [ev.id] });
+      return node;
     };
-    (artifact.sections || []).forEach((item, i) => add(sectionNodeType(item.title), item.title, { ...item, detectionMethod: "PARSER" }, i));
-    (artifact.variables || []).forEach((item, i) => add("variable", item.symbol || item.name, item, i));
+    (artifact.sections || []).forEach((item, i) => add(sectionNodeType(item.title), item.title, { ...item, originalText: `${item.title}${item.text ? `\n${item.text}` : ""}`, detectionMethod: "PARSER" }, i));
+    (artifact.structuralBlocks || []).forEach((item, i) => add(item.type, item.label, item, i));
     (artifact.parameters || []).forEach((item, i) => add("parameter", item.symbol || item.name || JSON.stringify(item), { ...item, detectionMethod: "PARSER" }, i));
     (artifact.equations || []).forEach((item, i) => add("equation", item.text || String(item), item, i));
     (artifact.references || []).forEach((item, i) => add("reference", item.text, item, i, "references"));
@@ -247,66 +426,130 @@
       const label = typeof relation === "string" ? relation : relation.label || relation.type || JSON.stringify(relation);
       add("unknown", label, { originalText: label, detectionMethod: "PARSER", status: "EXPLICIT RELATION" }, i, "contains");
     });
+    (artifact.variables || []).forEach((item, i) => add("variable", item.symbol || item.name, item, i));
+    const profile = {};
+    Object.entries(artifact.researchProfile || buildResearchProfile(artifact)).forEach(([field, entry]) => {
+      if (field === "schema_version") { profile[field] = entry; return; }
+      const evidenceIds = (entry.evidence || []).map((source, index) => {
+        const ev = evidenceFor(artifact, { ...source, status: entry.status }, `profile-${field}`, index);
+        if (!evidence.some((candidate) => candidate.id === ev.id)) evidence.push(ev);
+        return ev.id;
+      });
+      profile[field] = { value: entry.value, status: entry.status, evidenceIds };
+    });
+    const analysisState = determineAnalysisState(artifact, { nodes, edges, evidence });
     return {
-      schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence,
-      analysis: { method: "DETERMINISTIC", externalAiCalls: 0, nodeLimit: MAX_GRAPH_NODES, truncated: nodes.length >= MAX_GRAPH_NODES },
-      provenance: { generatedAt: new Date().toISOString(), artifactHash: artifact.hash, detectorVersion: "pcs-deterministic-v1" }
+      schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile,
+      analysis: { method: "DETERMINISTIC", externalAiCalls: 0, state: analysisState, nodeLimit: MAX_GRAPH_NODES, truncated: nodes.length >= MAX_GRAPH_NODES },
+      provenance: { generatedAt: new Date().toISOString(), artifactHash: artifact.hash, detectorVersion: DETECTOR_VERSION }
     };
+  }
+
+  function determineAnalysisState(artifact, partialGraph) {
+    const text = String(artifact && (artifact.text || artifact.rawData) || "").trim();
+    const provenanceMethod = String(artifact && artifact.provenance && artifact.provenance.method || "").toUpperCase();
+    if (provenanceMethod === "METADATA" || /METADATA/.test(String(artifact && artifact.source || ""))) return "METADATA_ONLY";
+    if ((partialGraph.nodes || []).length <= 1) return text.length >= 1200 ? "INSUFFICIENT_STRUCTURE" : "METADATA_ONLY";
+    return "STRUCTURE_AVAILABLE";
   }
 
   function classifyResearchStructure(graph) {
     const nodes = Array.isArray(graph && graph.nodes) ? graph.nodes : [];
-    const THEOREM_RE = /theorem|lemma|proposition|corollary|definition|proof/i;
-    let theoremCount = 0, equationCount = 0, variableCount = 0, methodCount = 0;
+    const profile = graph && graph.profile || {};
+    let theoremCount = 0, lemmaCount = 0, propositionCount = 0, definitionCount = 0, corollaryCount = 0, proofCount = 0, conjectureCount = 0, hypothesisCount = 0, assumptionCount = 0;
+    let equationCount = 0, variableCount = 0, methodCount = 0;
     let resultCount = 0, inputCount = 0, outputCount = 0, referenceCount = 0, sectionCount = 0;
     nodes.forEach((node) => {
-      if (node.type === "unknown" && THEOREM_RE.test(node.label)) theoremCount++;
+      if (node.type === "theorem") theoremCount++;
+      if (node.type === "lemma") lemmaCount++;
+      if (node.type === "proposition") propositionCount++;
+      if (node.type === "definition") definitionCount++;
+      if (node.type === "corollary") corollaryCount++;
+      if (node.type === "proof") proofCount++;
+      if (node.type === "conjecture") conjectureCount++;
+      if (node.type === "hypothesis") hypothesisCount++;
+      if (node.type === "assumption") assumptionCount++;
+      if (node.type === "unknown") {
+        const marker = String(node.label || "").match(/^(Theorem|Lemma|Proposition|Definition|Corollary|Proof|Conjecture|Hypothesis|Assumption)\b/i);
+        if (marker) {
+          const legacyType = marker[1].toLowerCase();
+          if (legacyType === "theorem") theoremCount++;
+          if (legacyType === "lemma") lemmaCount++;
+          if (legacyType === "proposition") propositionCount++;
+          if (legacyType === "definition") definitionCount++;
+          if (legacyType === "corollary") corollaryCount++;
+          if (legacyType === "proof") proofCount++;
+          if (legacyType === "conjecture") conjectureCount++;
+          if (legacyType === "hypothesis") hypothesisCount++;
+          if (legacyType === "assumption") assumptionCount++;
+        }
+      }
       if (node.type === "equation") equationCount++;
       if (node.type === "variable" || node.type === "parameter") variableCount++;
-      if (node.type === "method") methodCount++;
+      if (node.type === "method" || node.type === "validation") methodCount++;
       if (node.type === "result" || node.type === "limitation") resultCount++;
       if (node.type === "input") inputCount++;
       if (node.type === "output") outputCount++;
       if (node.type === "reference") referenceCount++;
       if (node.type === "unknown") sectionCount++;
     });
-    const signals = { theoremCount, equationCount, variableCount, methodCount, resultCount, inputCount, outputCount, referenceCount, sectionCount };
-    if (theoremCount >= 2 || (theoremCount >= 1 && equationCount >= 2)) {
-      return { type: "MATHEMATICAL_STRUCTURE", label: "Mathematical-style", confidence: "HIGH", signals };
+    const signals = { theoremCount, lemmaCount, propositionCount, definitionCount, corollaryCount, proofCount, conjectureCount, hypothesisCount, assumptionCount, equationCount, variableCount, methodCount, resultCount, inputCount, outputCount, referenceCount, sectionCount };
+    if (graph && graph.analysis && graph.analysis.state === "METADATA_ONLY") return { type: "GENERIC_NETWORK", label: "Metadata only", status: "UNKNOWN", analysisState: "METADATA_ONLY", signals, evidenceIds: [] };
+    if (graph && graph.analysis && graph.analysis.state === "INSUFFICIENT_STRUCTURE") return { type: "GENERIC_NETWORK", label: "Insufficient structure for visualization", status: "HUMAN_REVIEW", analysisState: "INSUFFICIENT_STRUCTURE", signals, evidenceIds: [] };
+    const explicitMathCount = theoremCount + lemmaCount + propositionCount + definitionCount + corollaryCount;
+    const profileMath = profile.structural_style && profile.structural_style.value === "Mathematical-style" && profile.structural_style.evidenceIds && profile.structural_style.evidenceIds.length;
+    if (profileMath || (explicitMathCount >= 2 && (proofCount >= 1 || equationCount >= 2)) || explicitMathCount >= 3) {
+      return { type: "MATHEMATICAL_STRUCTURE", label: "Mathematical-style", status: profileMath ? profile.structural_style.status : "STRONG_PATTERN", signals, evidenceIds: profile.structural_style && profile.structural_style.evidenceIds || [] };
     }
-    if (equationCount >= 3 && resultCount >= 1 && methodCount >= 1 && inputCount === 0 && outputCount === 0) {
-      return { type: "PHYSICAL_MODEL", label: "Physical-model", confidence: resultCount >= 2 ? "HIGH" : "MEDIUM", signals };
+    const profilePhysical = profile.structural_style && profile.structural_style.value === "Physical-model style" && profile.structural_style.evidenceIds && profile.structural_style.evidenceIds.length;
+    if (profilePhysical || (equationCount >= 3 && resultCount >= 1 && methodCount >= 1 && inputCount === 0 && outputCount === 0)) {
+      return { type: "PHYSICAL_MODEL", label: "Physical-model style", status: profilePhysical ? profile.structural_style.status : "STRONG_PATTERN", signals, evidenceIds: profile.structural_style && profile.structural_style.evidenceIds || [] };
     }
     if (inputCount >= 1 && outputCount >= 1) {
-      return { type: "MODEL_DEPENDENCY", label: "Model dependency", confidence: (inputCount >= 2 && outputCount >= 2) ? "HIGH" : "MEDIUM", signals };
+      return { type: "MODEL_DEPENDENCY", label: "Model dependency", status: "EXPLICIT", signals, evidenceIds: profile.structural_style && profile.structural_style.evidenceIds || [] };
     }
     if (methodCount >= 1 && resultCount >= 1 && referenceCount >= 2) {
-      return { type: "RESEARCH_FLOW", label: "Research flow", confidence: "MEDIUM", signals };
+      return { type: "RESEARCH_FLOW", label: "Research flow", status: "STRONG_PATTERN", signals, evidenceIds: profile.structural_style && profile.structural_style.evidenceIds || [] };
     }
     let partialMatches = 0;
     if (theoremCount >= 1 || equationCount >= 2) partialMatches++;
     if (equationCount >= 2 && resultCount >= 1) partialMatches++;
     if ((inputCount >= 1 || outputCount >= 1) && equationCount >= 1) partialMatches++;
     if (partialMatches >= 2) {
-      return { type: "MIXED_STRUCTURE", label: "Mixed", confidence: "LOW", signals };
+      return { type: "MIXED_STRUCTURE", label: "Mixed", status: "HUMAN_REVIEW", signals, evidenceIds: [] };
     }
-    return { type: "GENERIC_NETWORK", label: "Generic network", confidence: "LOW", signals };
+    return { type: "GENERIC_NETWORK", label: "Generic network", status: "UNKNOWN", signals, evidenceIds: [] };
   }
 
   function nodeVisualPriority(node) {
-    const TIER1_RE = /theorem|lemma|proposition|research question/i;
-    if (node.type === "document" || node.type === "model" || TIER1_RE.test(node.label || "")) return 1;
-    if (node.type === "equation" || node.type === "method" || node.type === "result" || node.type === "input" || node.type === "output") return 2;
-    if (node.type === "variable" || node.type === "parameter" || node.type === "dataset" || node.type === "definition" || node.type === "limitation") return 3;
+    if (node.type === "document" || node.type === "model" || ["theorem", "lemma", "proposition", "corollary"].includes(node.type)) return 1;
+    if (["equation", "proof", "method", "result", "validation", "input", "output", "observation"].includes(node.type)) return 2;
+    if (node.type === "variable" && /WEAK|CANDIDATE/i.test(node.status || "")) return 4;
+    if (["variable", "parameter", "dataset", "definition", "limitation", "conjecture", "hypothesis", "assumption"].includes(node.type)) return 3;
     return 4;
+  }
+
+  function selectResearchLayout(structure) {
+    if (!structure) return "Network";
+    if (structure.type === "MATHEMATICAL_STRUCTURE" || structure.type === "PHYSICAL_MODEL" || structure.type === "RESEARCH_FLOW") return "FLOW";
+    if (structure.type === "MODEL_DEPENDENCY") return "DEPENDENCY";
+    if (structure.type === "MIXED_STRUCTURE") return "CLUSTER";
+    return "Network";
+  }
+
+  async function normalizePdfPages(input) {
+    const pages = Array.isArray(input.pages) ? input.pages.map((page, index) => ({ page: page.page || index + 1, text: String(page.text || "") })) : [];
+    return normalizeTextArtifact({ ...input, text: pages.map((page) => page.text).join("\n"), pages, source: input.source || "PDF UPLOAD", provenance: input.provenance || { method: "PARSER", filename: input.name || null, pageCount: pages.length } });
   }
 
   function sectionNodeType(title) {
     const value = String(title || "").toLowerCase();
-    if (/method/.test(value)) return "method";
+    if (/validation/.test(value)) return "validation";
+    if (/method|pipeline|analysis/.test(value)) return "method";
     if (/result/.test(value)) return "result";
     if (/limitation/.test(value)) return "limitation";
     if (/data/.test(value)) return "dataset";
+    if (/observation/.test(value)) return "observation";
     return "unknown";
   }
 
@@ -335,7 +578,21 @@
       shared.push(...matches);
       differences.push(...leftOnly.map((term) => ({ artifactId: graphs[i].artifact.id, term })), ...rightOnly.map((term) => ({ artifactId: graphs[j].artifact.id, term })));
     }
-    return { schema_version: "pcs-research-comparison-v1", artifacts: graphs.map((graph) => graph.artifact), pairs, shared, differences, method: "EXACT STRING MATCH", humanValidationRequired: true, scientificEquivalenceAsserted: false };
+    const profileComparisons = [];
+    for (let i = 0; i < graphs.length; i += 1) for (let j = i + 1; j < graphs.length; j += 1) {
+      const left = graphs[i].profile || {}, right = graphs[j].profile || {};
+      const leftObject = left.research_object && left.research_object.value, rightObject = right.research_object && right.research_object.value;
+      const leftAngle = left.research_angle && left.research_angle.value, rightAngle = right.research_angle && right.research_angle.value;
+      const leftMethods = String(left.methodology && left.methodology.value || "").split(/\s*\/\s*/).filter((value) => value && value !== "UNKNOWN");
+      const rightMethods = new Set(String(right.methodology && right.methodology.value || "").split(/\s*\/\s*/).filter((value) => value && value !== "UNKNOWN"));
+      profileComparisons.push({
+        leftArtifact: graphs[i].artifact.id, rightArtifact: graphs[j].artifact.id,
+        commonObject: leftObject && leftObject !== "UNKNOWN" && leftObject === rightObject ? leftObject : null,
+        differentAngles: leftAngle && rightAngle && leftAngle !== "UNKNOWN" && rightAngle !== "UNKNOWN" && leftAngle !== rightAngle ? { left: leftAngle, right: rightAngle } : null,
+        sharedMethodologies: leftMethods.filter((value) => rightMethods.has(value)), scientificEquivalenceAsserted: false
+      });
+    }
+    return { schema_version: "pcs-research-comparison-v1", artifacts: graphs.map((graph) => graph.artifact), pairs, shared, differences, profileComparisons, method: "EXACT STRING MATCH + EVIDENCE-BACKED PROFILE FIELDS", humanValidationRequired: true, scientificEquivalenceAsserted: false };
   }
 
   function createExport(graph, comparison) {
@@ -353,5 +610,5 @@
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, parseCsv, extractJsonModel, normalizeTextArtifact, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, determineAnalysisState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });

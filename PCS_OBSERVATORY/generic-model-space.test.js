@@ -109,6 +109,8 @@ test("node tier classes are applied in renderGraph", () => {
 });
 
 test("comparison preserves both artifact structures", () => {
+  assert.match(html, /mapping-comparison-artifact/);
   assert.match(runtime, /allGraphs/);
+  assert.match(runtime, /comparisonItems/);
   assert.match(runtime, /classifyResearchStructure|structure/);
 });

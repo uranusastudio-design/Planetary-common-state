@@ -930,7 +930,7 @@ h3 {
 
 .mapping-toolbar {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) auto auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) auto auto;
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -971,12 +971,25 @@ h3 {
 .research-graph-svg.has-selection .research-graph-node:not(.is-selected):not(.is-related) { opacity: 0.52; }
 .research-graph-node.is-selected text, .research-graph-node.is-related text { fill: #fff; font-weight: 900; }
 .mapping-structure-badge { font-size: 11px; letter-spacing: 0.08em; color: #7bc3ef; padding: 3px 10px; background: rgba(123, 195, 239, 0.08); border-left: 2px solid rgba(123, 195, 239, 0.35); margin: 4px 0 0 0; }
+.mapping-research-profile { margin: 8px 0 12px; padding: 10px; border: 1px solid rgba(123, 195, 239, 0.2); border-radius: 7px; background: rgba(3, 12, 23, 0.72); }
+.mapping-research-profile h3 { margin: 0; color: var(--cyan); font-size: 0.72rem; letter-spacing: 0.08em; }
+.mapping-research-profile > p { margin: 4px 0 8px; color: var(--muted); font-size: 0.66rem; }
+.mapping-research-profile dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin: 0; }
+.mapping-research-profile dl > div { min-width: 0; padding: 7px; border: 1px solid rgba(91, 164, 255, 0.12); border-radius: 5px; }
+.mapping-research-profile dl > .research-profile-artifact { border-color: rgba(255, 196, 92, 0.32); background: rgba(255, 196, 92, 0.05); }
+.mapping-research-profile dt { color: var(--muted); font-size: 0.56rem; font-weight: 850; letter-spacing: 0.05em; }
+.mapping-research-profile dd { margin: 4px 0; color: var(--text); font-size: 0.72rem; overflow-wrap: anywhere; }
+.mapping-research-profile small { display: block; margin-top: 5px; color: var(--muted); font-size: 0.59rem; line-height: 1.35; overflow-wrap: anywhere; }
+.research-profile-status { display: inline-block; padding: 2px 5px; border: 1px solid rgba(123, 195, 239, 0.3); border-radius: 999px; color: #7bc3ef; font-size: 0.53rem; font-weight: 850; }
 .research-graph-node.node-tier-1 circle { fill: rgba(123, 195, 239, 0.18); stroke: #7bc3ef; stroke-width: 2; }
 .research-graph-node.node-tier-2 circle { fill: rgba(123, 195, 239, 0.10); stroke: rgba(123, 195, 239, 0.7); stroke-width: 1.5; }
 .research-graph-node.node-tier-3 circle { fill: rgba(123, 195, 239, 0.06); stroke: rgba(123, 195, 239, 0.45); stroke-width: 1; }
 .research-graph-node.node-tier-4 circle { fill: rgba(123, 195, 239, 0.03); stroke: rgba(123, 195, 239, 0.25); stroke-width: 0.8; }
 .research-graph-edge.is-flow { stroke: rgba(123, 195, 239, 0.45); stroke-dasharray: none; }
 .research-graph-edge.is-dependency { stroke: rgba(123, 195, 239, 0.5); }
+.research-graph-node.node-theorem circle, .research-graph-node.node-proposition circle, .research-graph-node.node-lemma circle, .research-graph-node.node-corollary circle { fill: #153d57; stroke: #a8e4ff; stroke-width: 3; }
+.research-graph-node.node-definition circle, .research-graph-node.node-assumption circle, .research-graph-node.node-hypothesis circle, .research-graph-node.node-conjecture circle { fill: #243955; stroke: #9db8dc; stroke-dasharray: 4 2; }
+.research-graph-node.node-proof circle { fill: #3f3520; stroke: #f3cc75; stroke-width: 2.4; }
 .research-evidence-inspector, .research-export-panel { margin-top: 12px; padding: 12px; border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 8px; background: rgba(3, 12, 23, 0.84); }
 .research-evidence-inspector h3, .research-export-panel h3 { color: var(--cyan); letter-spacing: 0.06em; }
 .research-evidence-inspector dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 10px 0 0; }
@@ -2795,6 +2808,8 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .mapping-research-profile dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .layer-list {
     grid-template-columns: 1fr;
   }
@@ -2856,6 +2871,7 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
   }
 
   .mapping-viewport { height: clamp(360px, 55vh, 560px); min-height: 360px; }
+  .mapping-research-profile dl { grid-template-columns: 1fr; }
   .event-table-head { display: none; }
   .event-stream-list { max-height: clamp(300px, 48vh, 520px); }
   .event-empty-state { min-height: 64px; }
