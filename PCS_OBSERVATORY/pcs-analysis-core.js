@@ -113,10 +113,27 @@ window.addEventListener("pcs:geographic-context", (e) => {
 });
 
 function renderGeographicContext() {
-  const scale = document.getElementById("pcs-context-scale");
-  const region = document.getElementById("pcs-context-region");
-  if (scale) scale.textContent = geographicContext.scale === "satellite-view" ? "Satellite View" : geographicContext.scale[0].toUpperCase() + geographicContext.scale.slice(1);
-  if (region) region.textContent = geographicContext.label || "Earth";
+  const scaleEl  = document.getElementById("pcs-context-scale");
+  const regionEl = document.getElementById("pcs-context-region");
+  const { scale, continent, country, city } = geographicContext;
+
+  if (scaleEl) {
+    const SCALE_LABELS = { planet: "Planet", continent: "Continent", country: "Country", city: "City", "satellite-view": "Satellite View" };
+    scaleEl.textContent = SCALE_LABELS[scale] || scale;
+  }
+
+  if (regionEl) {
+    let label = "Earth";
+    if (city)      label = city;
+    else if (country) {
+      const COUNTRY_LABELS = { taiwan: "Taiwan", japan: "Japan", korea: "South Korea", china: "China", singapore: "Singapore", dubai: "UAE", usa: "United States", canada: "Canada", uk: "United Kingdom" };
+      label = COUNTRY_LABELS[country] || country;
+    } else if (continent) {
+      const c = window.PCS_GEO?.CONTINENTS?.[continent];
+      label = c ? c.name : continent;
+    }
+    regionEl.textContent = label;
+  }
 }
 
 // ── Engine state fetch ────────────────────────────────────────────────────────
