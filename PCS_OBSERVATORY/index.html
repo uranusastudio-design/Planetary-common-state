@@ -726,13 +726,14 @@
             </div>
             <div class="mapping-toolbar" role="toolbar" aria-label="Model mapping controls">
               <label><span>VIEW</span><select id="mapping-view"><option value="Original">Original</option><option value="Normalized" selected>Normalized</option><option value="Comparison">Comparison</option></select></label>
-              <label><span>MODE</span><select id="mapping-mode"><option value="Neutral Sphere">Neutral Sphere</option><option value="Network">Network</option><option value="Comparison">Comparison</option></select></label>
+              <label><span>MODE</span><select id="mapping-mode"><option value="AUTO" selected>AUTO</option><option value="Neutral Sphere">Neutral Sphere</option><option value="Network">Network</option><option value="FLOW">Flow</option><option value="DEPENDENCY">Dependency</option><option value="CLUSTER">Cluster</option><option value="Comparison">Comparison</option></select></label>
               <label><span>TIME</span><select id="mapping-time" disabled><option>NOT AVAILABLE FOR THIS ARTIFACT</option></select></label>
               <label><span>LAYER</span><select id="mapping-layer" disabled><option>ALL AVAILABLE</option></select></label>
               <label><span>ARTIFACT</span><select id="mapping-artifact" disabled><option>NO ARTIFACT</option></select></label>
               <button class="framework-button" type="button" id="mapping-reset">RESET</button>
               <button class="framework-button" type="button" id="mapping-compare" disabled>COMPARE</button>
             </div>
+            <div id="mapping-structure-badge" class="mapping-structure-badge" hidden></div>
             <div id="mapping-viewport" class="mapping-viewport" aria-describedby="mapping-stage-instruction">
               <div class="mapping-empty-state"><strong>NO ARTIFACT LOADED</strong><p id="mapping-stage-instruction">Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span></div>
             </div>

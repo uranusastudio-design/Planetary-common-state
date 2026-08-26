@@ -218,9 +218,102 @@
     time.textContent = ""; time.append(new Option("NOT AVAILABLE FOR THIS ARTIFACT", "")); time.disabled = true;
   }
 
-  function graphLayout(nodes, mode, width, height) {
+  function selectAutoLayout(nodes, structure) {
+    if (!structure) return "Neutral Sphere";
+    switch (structure.type) {
+      case "MATHEMATICAL_STRUCTURE": return "FLOW";
+      case "PHYSICAL_MODEL": return "FLOW";
+      case "MODEL_DEPENDENCY": return "DEPENDENCY";
+      case "RESEARCH_FLOW": return "FLOW";
+      case "MIXED_STRUCTURE": return "CLUSTER";
+      default: return "Network";
+    }
+  }
+
+  function graphLayout(nodes, mode, width, height, structure) {
     const center = { x: width / 2, y: height / 2 };
-    if (mode === "Network") return nodes.map((node, index) => ({ ...node, x: 80 + (index % 8) * ((width - 160) / 7), y: 70 + Math.floor(index / 8) * 90 }));
+    const effectiveMode = mode === "AUTO" ? selectAutoLayout(nodes, structure) : mode;
+
+    if (effectiveMode === "Network") return nodes.map((node, index) => ({ ...node, x: 80 + (index % 8) * ((width - 160) / 7), y: 70 + Math.floor(index / 8) * 90 }));
+
+    if (effectiveMode === "FLOW") {
+      const THEOREM_RE = /theorem|lemma|proposition|corollary|definition/i;
+      const tierFor = (node) => {
+        if (node.type === "document" || node.type === "model") return 0;
+        if (node.type === "unknown" && THEOREM_RE.test(node.label)) return 1;
+        if (node.type === "equation") return 2;
+        if (node.type === "method" || node.type === "result") return 3;
+        return 4;
+      };
+      const tiers = [[], [], [], [], []];
+      nodes.forEach((node) => tiers[tierFor(node)].push(node));
+      const tierY = [60, 160, 280, 400, 520];
+      const output = [];
+      tiers.forEach((group, tier) => {
+        const count = group.length;
+        group.forEach((node, i) => {
+          const x = count === 1 ? center.x : center.x - ((count - 1) * 90) / 2 + i * 90;
+          output.push({ ...node, x, y: tierY[tier] });
+        });
+      });
+      return output;
+    }
+
+    if (effectiveMode === "DEPENDENCY") {
+      const colFor = (node) => {
+        if (node.type === "input") return 0;
+        if (node.type === "variable" || node.type === "parameter") return 1;
+        if (node.type === "document" || node.type === "model" || node.type === "equation") return 2;
+        if (node.type === "method" || node.type === "result") return 3;
+        if (node.type === "output") return 4;
+        return 2;
+      };
+      const colX = [100, 280, 500, 720, 900];
+      const cols = [[], [], [], [], []];
+      nodes.forEach((node) => cols[colFor(node)].push(node));
+      const output = [];
+      cols.forEach((group, col) => {
+        const count = group.length;
+        group.forEach((node, i) => {
+          const y = count === 1 ? center.y : center.y - ((count - 1) * 80) / 2 + i * 80;
+          output.push({ ...node, x: colX[col], y });
+        });
+      });
+      return output;
+    }
+
+    if (effectiveMode === "CLUSTER") {
+      const clusterAngle = { variable: 270, equation: 30, method: 150, result: 210, reference: 330 };
+      const clusterR = 220, subR = 55;
+      const clusters = {};
+      const rootNodes = [];
+      nodes.forEach((node) => {
+        if (node.type === "document" || node.type === "model") { rootNodes.push(node); return; }
+        const key = clusterAngle[node.type] != null ? node.type : null;
+        if (key) { if (!clusters[key]) clusters[key] = []; clusters[key].push(node); }
+        else { if (!clusters._misc) clusters._misc = []; clusters._misc.push(node); }
+      });
+      const output = [];
+      rootNodes.forEach((node) => output.push({ ...node, x: center.x, y: center.y }));
+      Object.entries(clusterAngle).forEach(([type, angleDeg]) => {
+        const group = clusters[type] || [];
+        const rad = (angleDeg * Math.PI) / 180;
+        const cx = center.x + Math.cos(rad) * clusterR;
+        const cy = center.y + Math.sin(rad) * clusterR;
+        group.forEach((node, i) => {
+          const a = (Math.PI * 2 * i) / Math.max(1, group.length);
+          const r = group.length === 1 ? 0 : subR;
+          output.push({ ...node, x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+        });
+      });
+      (clusters._misc || []).forEach((node, i) => {
+        const a = (Math.PI * 2 * i) / Math.max(1, (clusters._misc || []).length);
+        output.push({ ...node, x: center.x + Math.cos(a) * (clusterR * 0.5), y: center.y + Math.sin(a) * (clusterR * 0.5) });
+      });
+      return output;
+    }
+
+    // Neutral Sphere (radial/orbit) — default
     const bands = { document: 0, model: 0, variable: 1, input: 1, parameter: 1, equation: 2, method: 2, unknown: 2, result: 3, output: 3, reference: 3, limitation: 3, dataset: 2 };
     const grouped = new Map(); nodes.forEach((node) => { const band = bands[node.type] ?? 2; if (!grouped.has(band)) grouped.set(band, []); grouped.get(band).push(node); });
     const output = [];
@@ -267,24 +360,71 @@
       const empty = document.createElement("div"); empty.className = "mapping-empty-state"; empty.innerHTML = "<strong>NO ARTIFACT LOADED</strong><p>Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span>"; viewport.append(empty); updateGraphStatus(null); return;
     }
     const selectedLayer = $("mapping-layer").value || "all", mode = $("mapping-mode").value;
+    const isComparisonMode = state.comparison && $("mapping-view").value === "Comparison";
+    const structure = (!isComparisonMode && Core.classifyResearchStructure && item.graph) ? Core.classifyResearchStructure(item.graph) : null;
     let nodes = graph.nodes.filter((node) => selectedLayer === "all" || node.type === selectedLayer || node.id === graph.nodes[0].id);
     let edges = graph.edges.filter((edge) => nodes.some((node) => node.id === edge.source) && nodes.some((node) => node.id === edge.target));
-    if (state.comparison && $("mapping-view").value === "Comparison") {
-      const allGraphs = analyzedItems().map((entry) => entry.graph); nodes = allGraphs.flatMap((g) => g.nodes.slice(0, 35)); edges = allGraphs.flatMap((g) => g.edges.slice(0, 34));
+    const totalNodeCount = graph.nodes.length;
+    let autoFilteredCount = nodes.length;
+    let autoViewActive = false;
+    if (mode === "AUTO" && !isComparisonMode && totalNodeCount >= 20) {
+      autoViewActive = true;
+      nodes = nodes.filter((node) => (Core.nodeVisualPriority ? Core.nodeVisualPriority(node) : 4) <= 3);
+      edges = edges.filter((edge) => nodes.some((n) => n.id === edge.source) && nodes.some((n) => n.id === edge.target));
+      autoFilteredCount = nodes.length;
+    }
+    if (isComparisonMode) {
+      const allGraphs = analyzedItems().map((entry) => entry.graph);
+      const halfW = 250;
+      const allNodes = [], allEdges = [];
+      allGraphs.forEach((g, gi) => {
+        const structure_g = Core.classifyResearchStructure ? Core.classifyResearchStructure(g) : null;
+        const positioned_g = graphLayout(g.nodes.slice(0, 35), mode === "Comparison" ? "Neutral Sphere" : mode, 500, 720, structure_g);
+        positioned_g.forEach((n) => allNodes.push({ ...n, x: gi === 0 ? n.x - halfW : n.x + halfW }));
+        allEdges.push(...g.edges.slice(0, 34));
+      });
+      nodes = allNodes; edges = allEdges;
       state.comparison.shared.forEach((match, index) => edges.push({ id: `comparison-${index}`, source: match.leftNode, target: match.rightNode, type: "EXACT MATCH", comparison: true }));
     }
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.classList.add("research-graph-svg"); svg.setAttribute("viewBox", "0 0 1000 720"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${item.artifact.type} research graph`);
+    const effectiveLayout = mode === "AUTO" ? selectAutoLayout(nodes, structure) : mode;
+    const useArrows = effectiveLayout === "FLOW" || effectiveLayout === "DEPENDENCY";
+    if (useArrows) {
+      const defs = document.createElementNS(svg.namespaceURI, "defs");
+      const marker = document.createElementNS(svg.namespaceURI, "marker");
+      marker.setAttribute("id", "pcs-arrow"); marker.setAttribute("markerWidth", "8"); marker.setAttribute("markerHeight", "8"); marker.setAttribute("refX", "7"); marker.setAttribute("refY", "3"); marker.setAttribute("orient", "auto");
+      const path = document.createElementNS(svg.namespaceURI, "path"); path.setAttribute("d", "M0,0 L0,6 L8,3 z"); path.setAttribute("fill", "rgba(123,195,239,0.6)");
+      marker.append(path); defs.append(marker); svg.append(defs);
+    }
     const scene = document.createElementNS(svg.namespaceURI, "g"); scene.setAttribute("transform", `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); svg.append(scene);
-    const positioned = graphLayout(nodes, mode, 1000, 720), byId = new Map(positioned.map((node) => [node.id, node]));
-    edges.forEach((edge) => { const a = byId.get(edge.source), b = byId.get(edge.target); if (!a || !b) return; const line = document.createElementNS(svg.namespaceURI, "line"); line.setAttribute("x1", a.x); line.setAttribute("y1", a.y); line.setAttribute("x2", b.x); line.setAttribute("y2", b.y); line.dataset.source = edge.source; line.dataset.target = edge.target; line.classList.add("research-graph-edge"); if (edge.comparison) line.classList.add("is-comparison"); scene.append(line); });
+    const positioned = isComparisonMode ? nodes : graphLayout(nodes, mode, 1000, 720, structure);
+    const byId = new Map(positioned.map((node) => [node.id, node]));
+    edges.forEach((edge) => {
+      const a = byId.get(edge.source), b = byId.get(edge.target); if (!a || !b) return;
+      const line = document.createElementNS(svg.namespaceURI, "line"); line.setAttribute("x1", a.x); line.setAttribute("y1", a.y); line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+      line.dataset.source = edge.source; line.dataset.target = edge.target; line.classList.add("research-graph-edge");
+      if (edge.comparison) line.classList.add("is-comparison");
+      if (useArrows && !edge.comparison) { line.classList.add(effectiveLayout === "FLOW" ? "is-flow" : "is-dependency"); line.setAttribute("marker-end", "url(#pcs-arrow)"); }
+      scene.append(line);
+    });
     const typeCounts = new Map();
+    const showAllLabels = totalNodeCount < 25;
     positioned.forEach((node) => {
       const typeIndex = typeCounts.get(node.type) || 0; typeCounts.set(node.type, typeIndex + 1);
       const isRoot = node.type === "document" || node.type === "model";
+      const tier = Core.nodeVisualPriority ? Core.nodeVisualPriority(node) : 4;
       const showLabel = isRoot || node.type === "equation" || node.type === "method" || node.type === "result" || node.type === "limitation" || ((node.type === "variable" || node.type === "parameter" || node.type === "input" || node.type === "output") && typeIndex < 10) || ((node.type === "reference" || node.type === "unknown" || node.type === "dataset") && typeIndex < 6);
-      const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`); if (showLabel) group.classList.add("is-label-visible"); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
-      const circle = document.createElementNS(svg.namespaceURI, "circle"); circle.setAttribute("r", isRoot ? "38" : node.type === "equation" ? "25" : node.type === "variable" || node.type === "parameter" ? "23" : "21");
-      const label = document.createElementNS(svg.namespaceURI, "text"); label.setAttribute("y", isRoot ? "57" : node.type === "equation" ? "43" : "39"); label.textContent = graphDisplayLabel(node, typeIndex);
+      const effectiveLabelVisible = (mode === "AUTO" && !showAllLabels && !isComparisonMode) ? (tier <= 2) : showLabel;
+      const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`, `node-tier-${tier}`); if (effectiveLabelVisible) group.classList.add("is-label-visible"); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
+      let r, labelY;
+      if (isComparisonMode) {
+        r = isRoot ? 38 : node.type === "equation" ? 25 : node.type === "variable" || node.type === "parameter" ? 23 : 21;
+      } else {
+        r = tier === 1 ? 40 : tier === 2 ? 28 : tier === 3 ? 22 : 16;
+      }
+      labelY = r + 17;
+      const circle = document.createElementNS(svg.namespaceURI, "circle"); circle.setAttribute("r", String(r));
+      const label = document.createElementNS(svg.namespaceURI, "text"); label.setAttribute("y", String(labelY)); label.textContent = graphDisplayLabel(node, typeIndex);
       const title = document.createElementNS(svg.namespaceURI, "title"); title.textContent = `${node.type}: ${node.label}`;
       group.append(circle, label, title); const select = () => selectNode(node, graph, svg); group.addEventListener("click", select); group.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") select(); }); scene.append(group);
     });
@@ -292,7 +432,7 @@
     svg.addEventListener("wheel", (event) => { event.preventDefault(); state.viewport.scale = Math.max(0.5, Math.min(2.5, state.viewport.scale * (event.deltaY > 0 ? 0.9 : 1.1))); renderGraph(); }, { passive: false });
     svg.addEventListener("pointerdown", (event) => { if (event.target.closest(".research-graph-node")) return; dragging = true; last = { x: event.clientX, y: event.clientY }; svg.setPointerCapture(event.pointerId); });
     svg.addEventListener("pointermove", (event) => { if (!dragging) return; state.viewport.x += event.clientX - last.x; state.viewport.y += event.clientY - last.y; last = { x: event.clientX, y: event.clientY }; scene.setAttribute("transform", `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); });
-    svg.addEventListener("pointerup", () => { dragging = false; }); viewport.append(svg); updateGraphStatus({ graph, visibleNodes: nodes.length, visibleEdges: edges.length, item });
+    svg.addEventListener("pointerup", () => { dragging = false; }); viewport.append(svg); updateGraphStatus({ graph, visibleNodes: autoFilteredCount, visibleEdges: edges.length, item, structure, autoViewActive, totalNodeCount });
   }
 
   function selectNode(node, graph, svg) {
@@ -312,11 +452,29 @@
 
   function updateGraphStatus(data) {
     const label = $("mapping-state-label"), summary = $("mapping-graph-summary");
-    if (!data) { label.textContent = "NO ARTIFACT"; label.className = "status-pill status-muted"; summary.textContent = "Structural visualization · not physical scale"; return; }
+    const badge = $("mapping-structure-badge");
+    if (!data) {
+      label.textContent = "NO ARTIFACT"; label.className = "status-pill status-muted";
+      summary.textContent = "Structural visualization · not physical scale";
+      if (badge) { badge.hidden = true; badge.textContent = ""; }
+      return;
+    }
     const comparison = state.comparison && $("mapping-view").value === "Comparison";
     label.textContent = comparison ? "COMPARISON" : `${data.item.artifact.type.toUpperCase()} LOADED`;
     label.className = "status-pill status-cyan";
-    summary.textContent = `${data.graph.nodes.length} nodes · ${data.graph.edges.length} relations · ${data.graph.evidence.length} evidence links · showing ${data.visibleNodes}/${data.visibleEdges} · STRUCTURAL VISUALIZATION — NOT PHYSICAL SCALE`;
+    const visibleNodes = data.visibleNodes, totalNodes = data.totalNodeCount || data.graph.nodes.length;
+    let autoViewPart = "";
+    if (data.autoViewActive) autoViewPart = ` · AUTO VIEW: showing ${visibleNodes}/${totalNodes} nodes`;
+    summary.textContent = `${data.graph.nodes.length} nodes · ${data.graph.edges.length} relations · ${data.graph.evidence.length} evidence links${autoViewPart} · STRUCTURAL VISUALIZATION — NOT PHYSICAL SCALE`;
+    if (badge) {
+      if (data.structure && !comparison) {
+        const autoLabel = data.autoViewActive ? " · AUTO VIEW" : "";
+        badge.textContent = `STRUCTURE: ${data.structure.label}${autoLabel}`;
+        badge.hidden = false;
+      } else {
+        badge.hidden = true; badge.textContent = "";
+      }
+    }
   }
 
   function renderExport() {

@@ -970,6 +970,13 @@ h3 {
 .research-graph-node.is-selected circle { fill: #0f92a8; stroke: #fff; stroke-width: 4.5; filter: drop-shadow(0 0 13px rgba(103, 232, 249, 0.95)); }
 .research-graph-svg.has-selection .research-graph-node:not(.is-selected):not(.is-related) { opacity: 0.52; }
 .research-graph-node.is-selected text, .research-graph-node.is-related text { fill: #fff; font-weight: 900; }
+.mapping-structure-badge { font-size: 11px; letter-spacing: 0.08em; color: #7bc3ef; padding: 3px 10px; background: rgba(123, 195, 239, 0.08); border-left: 2px solid rgba(123, 195, 239, 0.35); margin: 4px 0 0 0; }
+.research-graph-node.node-tier-1 circle { fill: rgba(123, 195, 239, 0.18); stroke: #7bc3ef; stroke-width: 2; }
+.research-graph-node.node-tier-2 circle { fill: rgba(123, 195, 239, 0.10); stroke: rgba(123, 195, 239, 0.7); stroke-width: 1.5; }
+.research-graph-node.node-tier-3 circle { fill: rgba(123, 195, 239, 0.06); stroke: rgba(123, 195, 239, 0.45); stroke-width: 1; }
+.research-graph-node.node-tier-4 circle { fill: rgba(123, 195, 239, 0.03); stroke: rgba(123, 195, 239, 0.25); stroke-width: 0.8; }
+.research-graph-edge.is-flow { stroke: rgba(123, 195, 239, 0.45); stroke-dasharray: none; }
+.research-graph-edge.is-dependency { stroke: rgba(123, 195, 239, 0.5); }
 .research-evidence-inspector, .research-export-panel { margin-top: 12px; padding: 12px; border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 8px; background: rgba(3, 12, 23, 0.84); }
 .research-evidence-inspector h3, .research-export-panel h3 { color: var(--cyan); letter-spacing: 0.06em; }
 .research-evidence-inspector dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 10px 0 0; }

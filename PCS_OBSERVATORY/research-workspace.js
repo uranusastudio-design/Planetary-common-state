@@ -254,6 +254,53 @@
     };
   }
 
+  function classifyResearchStructure(graph) {
+    const nodes = Array.isArray(graph && graph.nodes) ? graph.nodes : [];
+    const THEOREM_RE = /theorem|lemma|proposition|corollary|definition|proof/i;
+    let theoremCount = 0, equationCount = 0, variableCount = 0, methodCount = 0;
+    let resultCount = 0, inputCount = 0, outputCount = 0, referenceCount = 0, sectionCount = 0;
+    nodes.forEach((node) => {
+      if (node.type === "unknown" && THEOREM_RE.test(node.label)) theoremCount++;
+      if (node.type === "equation") equationCount++;
+      if (node.type === "variable" || node.type === "parameter") variableCount++;
+      if (node.type === "method") methodCount++;
+      if (node.type === "result" || node.type === "limitation") resultCount++;
+      if (node.type === "input") inputCount++;
+      if (node.type === "output") outputCount++;
+      if (node.type === "reference") referenceCount++;
+      if (node.type === "unknown") sectionCount++;
+    });
+    const signals = { theoremCount, equationCount, variableCount, methodCount, resultCount, inputCount, outputCount, referenceCount, sectionCount };
+    if (theoremCount >= 2 || (theoremCount >= 1 && equationCount >= 2)) {
+      return { type: "MATHEMATICAL_STRUCTURE", label: "Mathematical-style", confidence: "HIGH", signals };
+    }
+    if (equationCount >= 3 && resultCount >= 1 && methodCount >= 1 && inputCount === 0 && outputCount === 0) {
+      return { type: "PHYSICAL_MODEL", label: "Physical-model", confidence: resultCount >= 2 ? "HIGH" : "MEDIUM", signals };
+    }
+    if (inputCount >= 1 && outputCount >= 1) {
+      return { type: "MODEL_DEPENDENCY", label: "Model dependency", confidence: (inputCount >= 2 && outputCount >= 2) ? "HIGH" : "MEDIUM", signals };
+    }
+    if (methodCount >= 1 && resultCount >= 1 && referenceCount >= 2) {
+      return { type: "RESEARCH_FLOW", label: "Research flow", confidence: "MEDIUM", signals };
+    }
+    let partialMatches = 0;
+    if (theoremCount >= 1 || equationCount >= 2) partialMatches++;
+    if (equationCount >= 2 && resultCount >= 1) partialMatches++;
+    if ((inputCount >= 1 || outputCount >= 1) && equationCount >= 1) partialMatches++;
+    if (partialMatches >= 2) {
+      return { type: "MIXED_STRUCTURE", label: "Mixed", confidence: "LOW", signals };
+    }
+    return { type: "GENERIC_NETWORK", label: "Generic network", confidence: "LOW", signals };
+  }
+
+  function nodeVisualPriority(node) {
+    const TIER1_RE = /theorem|lemma|proposition|research question/i;
+    if (node.type === "document" || node.type === "model" || TIER1_RE.test(node.label || "")) return 1;
+    if (node.type === "equation" || node.type === "method" || node.type === "result" || node.type === "input" || node.type === "output") return 2;
+    if (node.type === "variable" || node.type === "parameter" || node.type === "dataset" || node.type === "definition" || node.type === "limitation") return 3;
+    return 4;
+  }
+
   function sectionNodeType(title) {
     const value = String(title || "").toLowerCase();
     if (/method/.test(value)) return "method";
@@ -306,5 +353,5 @@
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, parseCsv, extractJsonModel, normalizeTextArtifact, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, parseCsv, extractJsonModel, normalizeTextArtifact, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority };
 });
