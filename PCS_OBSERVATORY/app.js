@@ -5256,6 +5256,8 @@ function renderDomainReadiness(payload) {
       return item;
     }));
   }
+  // Notify PCS Analysis Core of domain readiness update
+  window.dispatchEvent(new CustomEvent("pcs:domain-readiness", { detail: payload }));
 }
 
 function appendRetrospectiveField(list, labelKey, value, status = null) {

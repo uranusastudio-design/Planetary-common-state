@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css">
     <link rel="stylesheet" href="./style.css?v=zero-dead-space-3">
     <link rel="stylesheet" href="./intro-screen.css">
+    <link rel="stylesheet" href="./pcs-analysis-core.css">
     <script>
       window.CESIUM_BASE_URL = "https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/";
     </script>
@@ -454,22 +455,129 @@
             </section>
           </article>
 
-          <article class="panel observatory-mode-panel" aria-labelledby="observatory-mode-title">
+          <article class="panel observatory-mode-panel" aria-labelledby="pcs-core-title">
             <div class="panel-heading">
               <div>
-                <span class="panel-label">Observatory Mode Switch</span>
-                <h2 id="observatory-mode-title">Monitoring Scale</h2>
+                <span class="panel-label">PCS ANALYSIS CORE</span>
+                <h2 id="pcs-core-title" data-i18n="pcs_analysis_core">Planetary Common State</h2>
               </div>
-              <span id="monitoring-scale-status" class="status-pill status-cyan">Planet active</span>
+              <span id="pcs-core-mode-badge" class="status-pill status-cyan">OBSERVATION MODE</span>
             </div>
-            <div id="monitoring-scale-controls" class="framework-control-grid compact" role="group" aria-label="Observatory mode options">
-              <button type="button" class="framework-button is-active" data-observatory-mode="planet">Planet</button>
-              <button type="button" class="framework-button" data-observatory-mode="continent">Continent</button>
-              <button type="button" class="framework-button" data-observatory-mode="country">Country</button>
-              <button type="button" class="framework-button" data-observatory-mode="city">City</button>
-              <button type="button" class="framework-button" data-observatory-mode="satellite-view">Satellite View</button>
+
+            <!-- Scale strip (kept compact; existing app.js IDs preserved) -->
+            <div class="pcs-scale-strip">
+              <span class="pcs-scale-label">SCALE</span>
+              <div id="monitoring-scale-controls" class="framework-control-grid compact" role="group" aria-label="Observatory mode options">
+                <button type="button" class="framework-button is-active" data-observatory-mode="planet">Planet</button>
+                <button type="button" class="framework-button" data-observatory-mode="continent" disabled aria-disabled="true">Continent</button>
+                <button type="button" class="framework-button" data-observatory-mode="country" disabled aria-disabled="true">Country</button>
+                <button type="button" class="framework-button" data-observatory-mode="city" disabled aria-disabled="true">City</button>
+                <button type="button" class="framework-button" data-observatory-mode="satellite-view" disabled aria-disabled="true">Satellite</button>
+              </div>
+              <p id="monitoring-scale-status" class="pcs-scale-pending" role="status" aria-live="polite">REGIONAL DATA PENDING</p>
             </div>
-            <p id="observatory-mode-status" class="framework-status" role="status" aria-live="polite">
+
+            <!-- PCS State Sphere -->
+            <div class="pcs-sphere-area">
+              <div class="pcs-sphere-wrap">
+                <canvas id="pcs-state-sphere" width="200" height="200" aria-label="PCS State Sphere — abstract system activity visualization. Not a globe."></canvas>
+                <div class="pcs-domain-ring" role="group" aria-label="PCS System Domains">
+                  <button class="pcs-domain-node" id="domain-node-atmosphere" data-domain="atmosphere" aria-label="Atmosphere domain" style="transform:translate(-50%,-50%) rotate(270deg) translateX(95px) rotate(-270deg)">
+                    <span class="pcs-domain-label">ATMOSPHERE</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-atmosphere">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-ocean" data-domain="ocean" aria-label="Ocean domain" style="transform:translate(-50%,-50%) rotate(321deg) translateX(95px) rotate(-321deg)">
+                    <span class="pcs-domain-label">OCEAN</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-ocean">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-land" data-domain="land" aria-label="Land domain" style="transform:translate(-50%,-50%) rotate(13deg) translateX(95px) rotate(-13deg)">
+                    <span class="pcs-domain-label">LAND</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-land">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-cryosphere" data-domain="cryosphere" aria-label="Cryosphere domain" style="transform:translate(-50%,-50%) rotate(64deg) translateX(95px) rotate(-64deg)">
+                    <span class="pcs-domain-label">CRYOSPHERE</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-cryosphere">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-biosphere" data-domain="biosphere" aria-label="Biosphere domain" style="transform:translate(-50%,-50%) rotate(116deg) translateX(95px) rotate(-116deg)">
+                    <span class="pcs-domain-label">BIOSPHERE</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-biosphere">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-human-activity" data-domain="human_activity" aria-label="Human Activity domain" style="transform:translate(-50%,-50%) rotate(167deg) translateX(95px) rotate(-167deg)">
+                    <span class="pcs-domain-label">HUMAN ACTIVITY</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-human_activity">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-space" data-domain="space" aria-label="Space domain" style="transform:translate(-50%,-50%) rotate(219deg) translateX(95px) rotate(-219deg)">
+                    <span class="pcs-domain-label">SPACE</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-space">—</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Default state -->
+            <div id="pcs-global-state-msg" class="pcs-global-state-msg">
+              <span class="pcs-global-state-label">GLOBAL OBSERVATION STATE</span>
+              <p class="pcs-global-state-hint">Select an event, observation, dataset, or domain<br>to inspect its PCS state path.</p>
+            </div>
+
+            <!-- Selected observation panel -->
+            <div id="pcs-selected-panel" class="pcs-selected-panel" hidden>
+              <div class="pcs-selected-header">
+                <span class="pcs-selected-tag">SELECTED OBSERVATION</span>
+                <button id="pcs-clear-selection" class="pcs-clear-btn" aria-label="Clear PCS selection">&#x2715; CLEAR</button>
+              </div>
+              <dl class="pcs-selected-fields">
+                <div><dt>Domain</dt><dd id="pcs-sel-domain">—</dd></div>
+                <div><dt>Variable</dt><dd id="pcs-sel-variable">—</dd></div>
+                <div><dt>Value</dt><dd id="pcs-sel-value">—</dd></div>
+                <div><dt>Source</dt><dd id="pcs-sel-source">—</dd></div>
+                <div><dt>Observed</dt><dd id="pcs-sel-observed">—</dd></div>
+                <div><dt>Retrieved</dt><dd id="pcs-sel-retrieved">—</dd></div>
+                <div><dt>Coverage</dt><dd id="pcs-sel-coverage">—</dd></div>
+                <div><dt>Status</dt><dd id="pcs-sel-status">—</dd></div>
+                <div><dt>Evidence</dt><dd id="pcs-sel-evidence">—</dd></div>
+                <div><dt>Residual</dt><dd id="pcs-sel-residual">NOT CONFIGURED</dd></div>
+                <div><dt>L(t)</dt><dd id="pcs-sel-lt">UNAVAILABLE</dd></div>
+              </dl>
+            </div>
+
+            <!-- PCS Pipeline -->
+            <div class="pcs-pipeline" aria-label="PCS Analysis Pipeline">
+              <div class="pcs-pipeline-chain">
+                <div class="pcs-pipeline-step" data-stage="observations">
+                  <span class="pcs-step-label">Observations</span>
+                  <span class="pcs-step-value" id="pipeline-observations">—</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="st">
+                  <span class="pcs-step-label">S(t)</span>
+                  <span class="pcs-step-value" id="pipeline-st">—</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="rt">
+                  <span class="pcs-step-label">R(t)</span>
+                  <span class="pcs-step-value" id="pipeline-rt">NOT CONFIGURED</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="lambda">
+                  <span class="pcs-step-label">&#x39B;(t)</span>
+                  <span class="pcs-step-value" id="pipeline-lambda">UNAVAILABLE</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="lvec">
+                  <span class="pcs-step-label">L&#x20d7;(t)</span>
+                  <span class="pcs-step-value" id="pipeline-lvec">UNAVAILABLE</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="lt">
+                  <span class="pcs-step-label">L(t) <span class="pcs-step-optional">optional</span></span>
+                  <span class="pcs-step-value" id="pipeline-lt">UNAVAILABLE</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kept for existing app.js (still updates this text) -->
+            <p id="observatory-mode-status" class="framework-status" role="status" aria-live="polite" style="font-size:0.6rem;opacity:0.5">
               Planet mode active. Regional data integration pending.
             </p>
           </article>
@@ -1087,5 +1195,6 @@
     <script src="./main-panel-layout.js?v=zero-dead-space-1"></script>
     <script src="./app.js?v=20260801-release-center-1"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
+    <script type="module" src="./pcs-analysis-core.js"></script>
   </body>
 </html>
