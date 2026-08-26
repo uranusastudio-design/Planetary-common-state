@@ -12,8 +12,13 @@ const IS_LOCAL_DEVELOPMENT = ["localhost", "127.0.0.1"].includes(window.location
 const MARKER_DEBUG_ENABLED = IS_LOCAL_DEVELOPMENT && new URLSearchParams(window.location.search).get("markerDebug") === "1";
 const geographicMarkers = window.PCSGeographicMarkers;
 if (!geographicMarkers) throw new Error("PCS geographic marker pipeline failed to load.");
+const historyReplayRuntime = window.PCSHistoryReplayRuntime;
+if (!historyReplayRuntime) throw new Error("PCS history replay runtime failed to load.");
 geographicMarkers.setDebugEnabled(MARKER_DEBUG_ENABLED);
-const USE_LOCAL_BACKEND = IS_LOCAL_DEVELOPMENT && new URLSearchParams(window.location.search).get("backend") !== "production";
+// The Observatory is normally served by a static localhost server. Use the
+// production Worker unless a developer explicitly starts a local Worker and
+// opts in with ?backend=local.
+const USE_LOCAL_BACKEND = IS_LOCAL_DEVELOPMENT && new URLSearchParams(window.location.search).get("backend") === "local";
 const WEATHER_PROXY_BASE = USE_LOCAL_BACKEND
   ? "http://127.0.0.1:8787"
   : "https://pcs-backend.uranusastudio.workers.dev";
@@ -326,6 +331,9 @@ let historyStatus = null;
 let historyDays = [];
 let historyTimelineFrames = [];
 let historyFrameIndex = 0;
+let historyAppliedFrameIndex = 0;
+let historyFrameLoadPending = false;
+let historyGapThresholdSeconds = 21600;
 let historyCurrentFrame = null;
 let historyRequestGeneration = 0;
 let historyAbortController = null;
@@ -3159,7 +3167,11 @@ async function loadHistoryTimeline(date) {
   }
   const timeline = await response.json();
   if (generation !== historyRequestGeneration) return null;
-  historyTimelineFrames = timeline.available_frame_timestamps || [];
+  historyTimelineFrames = (timeline.frames?.length
+    ? timeline.frames
+    : (timeline.available_frame_timestamps || []).map((timestamp) => ({ timestamp, availability: "AVAILABLE" })))
+    .map((frame) => typeof frame === "string" ? { timestamp: frame, availability: "AVAILABLE" } : frame);
+  historyGapThresholdSeconds = Number(timeline.gap_threshold_seconds) || 21600;
   historyFrameIndex = Math.max(0, Math.min(historyFrameIndex, historyTimelineFrames.length - 1));
   updateText(selectors.historyMissingFrame, timeline.gaps?.length ? `${timeline.gaps.length} · ${selectors.historyGapPolicy?.value || "stop"}` : t("none"));
   return timeline;
@@ -3194,9 +3206,12 @@ async function loadSelectedHistoryFrame(timestamp = null) {
   if (!date) return;
   const generation = ++historyRequestGeneration;
   historyAbortController?.abort(); historyAbortController = new AbortController();
-  const selectedTimestamp = timestamp || historyTimelineFrames[historyFrameIndex] || `${date}T23:59:59.999Z`;
+  const selectedEntry = historyTimelineFrames[historyFrameIndex] || null;
+  const selectedTimestamp = timestamp || selectedEntry?.timestamp || `${date}T23:59:59.999Z`;
+  historyFrameLoadPending = true;
   setHistoryPlaybackStatus("FRAME_LOADING", `${t("frame_loading")} · ${selectedTimestamp}`);
   const parameters = new URLSearchParams({ date, timestamp: selectedTimestamp, region: activeRegionId });
+  if (selectedEntry?.frame_id && selectedEntry.timestamp === selectedTimestamp) parameters.set("frame_id", selectedEntry.frame_id);
   if (replaySelectionInitialized) parameters.set("layers", replaySelectedLayers.size ? [...replaySelectedLayers].join(",") : "__none__");
   try {
     const response = await fetch(`${WEATHER_PROXY_BASE}/api/history/replay/frame?${parameters}`, { cache: "no-store", signal: historyAbortController.signal });
@@ -3212,17 +3227,22 @@ async function loadSelectedHistoryFrame(timestamp = null) {
     setReplayLayerControls(availableLayers);
     const applied = await earthLayerRuntime.applyReplayFrame(payload, generation);
     if (generation !== historyRequestGeneration || applied.stale) return;
+    historyAppliedFrameIndex = historyFrameIndex;
     renderHistoryPanel(payload, false);
     updateText(selectors.historyUtcTime, payload.frame_timestamp_utc);
     updateText(selectors.historyLocalTime, historyLocalTimestamp(payload.frame_timestamp_utc));
     updateText(selectors.historyMissingFrame, payload.missing_frame ? t("frame_unavailable") : t("none"));
-    setHistoryPlaybackStatus(payload.playback_status, `${payload.playback_status} · ${historyFrameIndex + 1}/${Math.max(1, historyTimelineFrames.length)} · ${payload.frame_timestamp_utc} · ${applied.layer_count || 0} ${t("active_layer_count")}`);
+    const regionalDetail = payload.regional_status === "NO_REGIONAL_HISTORICAL_DATA_GLOBAL_FRAME_AVAILABLE"
+      ? " · NO REGIONAL HISTORICAL DATA · GLOBAL FRAME AVAILABLE" : "";
+    setHistoryPlaybackStatus(payload.playback_status, `${payload.playback_status} · ${historyFrameIndex + 1}/${Math.max(1, historyTimelineFrames.length)} · ${payload.frame_timestamp_utc} · ${applied.layer_count || 0} ${t("active_layer_count")}${regionalDetail}`);
     renderClock();
   } catch (error) {
     if (error?.name === "AbortError") return;
     if (generation !== historyRequestGeneration) return;
     earthLayerRuntime?.clearReplayFrame();
     setHistoryPlaybackStatus("FRAME_UNAVAILABLE", `${t("frame_unavailable")} · ${error.message}`);
+  } finally {
+    if (generation === historyRequestGeneration) historyFrameLoadPending = false;
   }
 }
 
@@ -3245,7 +3265,7 @@ async function setPcsSystemMode(mode) {
   updateText(selectors.historyModeIndicator, requested);
   selectors.historyPanel.hidden = requested === "LIVE";
   if (requested === "LIVE") {
-    historyCurrentFrame = null; historyTimelineFrames = []; historyFrameIndex = 0;
+    historyCurrentFrame = null; historyTimelineFrames = []; historyFrameIndex = 0; historyAppliedFrameIndex = 0; historyFrameLoadPending = false;
     replaySelectionInitialized = false; replaySelectedLayers.clear();
     earthLayerRuntime?.clearReplayFrame();
     earthLayerRuntime?.registry.forEach((_, layerId) => earthLayerRuntime.synchronizeControl(layerId, false));
@@ -3263,11 +3283,16 @@ async function setPcsSystemMode(mode) {
     renderClock(); return;
   }
   setReplayLayerControls(new Set());
-  await loadHistoryStatus();
+  setHistoryPlaybackStatus("LOADING HISTORY", t("frame_loading"));
+  try { await loadHistoryStatus(); } catch (error) {
+    setHistoryPlaybackStatus("HISTORY SERVICE UNAVAILABLE", error.message);
+    return;
+  }
   if (requested === "ARCHIVED") { await loadArchivedDay(); return; }
   replaySelectionInitialized = false; replaySelectedLayers.clear();
   await loadHistoryTimeline(selectors.historyDate.value);
   historyFrameIndex = 0;
+  historyAppliedFrameIndex = 0;
   await loadSelectedHistoryFrame();
 }
 
@@ -3334,36 +3359,43 @@ function initializeFrameworkControls() {
       if (pcsSystemMode === "ARCHIVED") { setHistoryPlaybackStatus("ARCHIVED", t("archived_no_playback")); return; }
       if (pcsSystemMode === "REPLAY") {
         if (!historyTimelineFrames.length) { setHistoryPlaybackStatus("FRAME_UNAVAILABLE", t("missing_frames")); return; }
-        const loadAtIndex = () => loadSelectedHistoryFrame(historyTimelineFrames[historyFrameIndex]);
+        const frameTimestamp = (index) => historyReplayRuntime.timestamp(historyTimelineFrames[index]);
+        const loadAtIndex = () => loadSelectedHistoryFrame(frameTimestamp(historyFrameIndex));
         if (action === "pause") {
           clearInterval(timelinePlaybackTimer); timelinePlaybackTimer = null;
-          setHistoryPlaybackStatus("PAUSED", `${t("pause")} · ${historyTimelineFrames[historyFrameIndex]}`); return;
+          historyAbortController?.abort(); historyAbortController = null; historyRequestGeneration += 1;
+          historyFrameLoadPending = false; historyFrameIndex = historyAppliedFrameIndex;
+          setHistoryPlaybackStatus("PAUSED", `${t("pause")} · ${frameTimestamp(historyFrameIndex)}`); return;
         }
-        if (action === "step-back") historyFrameIndex = Math.max(0, historyFrameIndex - 1);
+        if (action === "step-back") historyFrameIndex = historyReplayRuntime.previous(historyFrameIndex);
         if (action === "step-forward") {
-          if (historyFrameIndex >= historyTimelineFrames.length - 1) { setHistoryPlaybackStatus("END_OF_ARCHIVE", t("end_of_archive")); return; }
-          const current = new Date(historyTimelineFrames[historyFrameIndex]).getTime();
-          const next = new Date(historyTimelineFrames[historyFrameIndex + 1]).getTime();
-          if (next - current > 21600000 && selectors.historyGapPolicy?.value === "stop") { setHistoryPlaybackStatus("PAUSED", t("stopped_at_missing_frame")); return; }
-          historyFrameIndex += 1;
+          const transition = historyReplayRuntime.next({ frames: historyTimelineFrames, index: historyFrameIndex,
+            gapThresholdSeconds: historyGapThresholdSeconds, gapPolicy: selectors.historyGapPolicy?.value });
+          if (transition.state === "END_OF_ARCHIVE") { setHistoryPlaybackStatus(transition.state, t("end_of_archive")); return; }
+          if (transition.state === "STOPPED_AT_MISSING_FRAME") { setHistoryPlaybackStatus(transition.state, t("stopped_at_missing_frame")); return; }
+          historyFrameIndex = transition.index;
+          if (transition.state === "MISSING_FRAME_SKIPPED") setHistoryPlaybackStatus(transition.state, t("missing_frame_skipped"));
         }
         if (action === "play") {
           clearInterval(timelinePlaybackTimer);
           const speed = Math.max(0.5, Number(selectors.timelineSpeed?.value) || 1);
           setHistoryPlaybackStatus("PLAYING", `${t("play")} · ${speed}`);
           timelinePlaybackTimer = setInterval(() => {
+            if (historyFrameLoadPending) return;
             if (historyFrameIndex >= historyTimelineFrames.length - 1) {
               clearInterval(timelinePlaybackTimer); timelinePlaybackTimer = null;
               setHistoryPlaybackStatus("END_OF_ARCHIVE", t("end_of_archive")); return;
             }
-            const current = new Date(historyTimelineFrames[historyFrameIndex]).getTime();
-            const next = new Date(historyTimelineFrames[historyFrameIndex + 1]).getTime();
-            if (next - current > 21600000 && selectors.historyGapPolicy?.value === "stop") {
+            const transition = historyReplayRuntime.next({ frames: historyTimelineFrames, index: historyFrameIndex,
+              gapThresholdSeconds: historyGapThresholdSeconds, gapPolicy: selectors.historyGapPolicy?.value });
+            if (transition.state === "STOPPED_AT_MISSING_FRAME") {
               clearInterval(timelinePlaybackTimer); timelinePlaybackTimer = null;
-              setHistoryPlaybackStatus("PAUSED", t("stopped_at_missing_frame")); return;
+              setHistoryPlaybackStatus("STOPPED_AT_MISSING_FRAME", t("stopped_at_missing_frame")); return;
             }
-            historyFrameIndex += 1; void loadAtIndex();
-          }, 1000 / speed);
+            historyFrameIndex = transition.index;
+            if (transition.state === "MISSING_FRAME_SKIPPED") setHistoryPlaybackStatus(transition.state, t("missing_frame_skipped"));
+            void loadAtIndex();
+          }, historyReplayRuntime.delayMs(speed));
           return;
         }
         void loadAtIndex(); return;
@@ -3386,7 +3418,11 @@ function initializeFrameworkControls() {
   });
 
   selectors.timelineSpeed?.addEventListener("change", () => {
-    updateText(selectors.timelineStatus, timelineFrames.length ? `${t("timeline_speed")}: ${selectors.timelineSpeed.value}×` : `${pcsStatusLabel("waiting_for_time_series")}. ${t("validated_timeline_unavailable")}`);
+    if (pcsSystemMode === "REPLAY" && timelinePlaybackTimer) {
+      document.querySelector('[data-timeline-action="play"]')?.click();
+      return;
+    }
+    updateText(selectors.timelineStatus, `${t("timeline_speed")}: ${selectors.timelineSpeed.value}×`);
   });
 
   selectors.soundToggle?.addEventListener("change", () => {
@@ -5869,7 +5905,13 @@ setInterval(() => {
   }
 }, VISITOR_ANALYTICS_REFRESH_INTERVAL_MS);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
+  if (document.visibilityState !== "visible") {
+    if (pcsSystemMode === "REPLAY" && timelinePlaybackTimer) {
+      clearInterval(timelinePlaybackTimer); timelinePlaybackTimer = null;
+      setHistoryPlaybackStatus("PAUSED", `${t("pause")} · tab hidden`);
+    }
+    return;
+  }
   void runSafeAsync("visitor visibility stats refresh", refreshVisitorStats);
   void runSafeAsync("visitor visibility locations refresh", refreshVisitorLocations);
   if (Date.now() - latestVisitorAnalyticsAt > VISITOR_ANALYTICS_REFRESH_INTERVAL_MS) {
