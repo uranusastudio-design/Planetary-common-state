@@ -224,10 +224,40 @@
     const bands = { document: 0, model: 0, variable: 1, input: 1, parameter: 1, equation: 2, method: 2, unknown: 2, result: 3, output: 3, reference: 3, limitation: 3, dataset: 2 };
     const grouped = new Map(); nodes.forEach((node) => { const band = bands[node.type] ?? 2; if (!grouped.has(band)) grouped.set(band, []); grouped.get(band).push(node); });
     const output = [];
-    grouped.forEach((group, band) => group.forEach((node, index) => {
-      if (band === 0) output.push({ ...node, ...center });
-      else { const radius = Math.min(width, height) * (0.13 + band * 0.105); const angle = (Math.PI * 2 * index / group.length) - Math.PI / 2; output.push({ ...node, x: center.x + Math.cos(angle) * radius, y: center.y + Math.sin(angle) * radius }); }
-    })); return output;
+    (grouped.get(0) || []).forEach((node) => output.push({ ...node, ...center }));
+    let radius = 105;
+    [1, 2, 3].forEach((band) => {
+      const remaining = [...(grouped.get(band) || [])];
+      while (remaining.length) {
+        const capacity = Math.max(8, Math.floor((Math.PI * 2 * radius) / 58));
+        const ring = remaining.splice(0, capacity);
+        ring.forEach((node, index) => {
+          const angle = (Math.PI * 2 * index / ring.length) - Math.PI / 2;
+          output.push({ ...node, x: center.x + Math.cos(angle) * radius, y: center.y + Math.sin(angle) * radius });
+        });
+        radius = Math.min(Math.min(width, height) * 0.455, radius + 57);
+      }
+      radius = Math.min(Math.min(width, height) * 0.455, radius + 24);
+    });
+    return output;
+  }
+
+  function graphDisplayLabel(node, typeIndex) {
+    const source = String(node.label || "").replace(/\s+/g, " ").trim();
+    const number = typeIndex + 1;
+    if (node.type === "equation") return `Eq. ${number} candidate`;
+    if (node.type === "reference") {
+      const author = source.match(/^\s*(?:\[?\d+\]?\s*)?([A-Z][A-Za-z'’-]+)/)?.[1] || null;
+      const year = source.match(/\b(?:18|19|20)\d{2}\b/)?.[0] || null;
+      return author && year ? `${author} · ${year}` : year ? `Reference · ${year}` : `Reference ${number}`;
+    }
+    if (node.type === "variable" || node.type === "parameter" || node.type === "input" || node.type === "output") {
+      return source.length <= 16 ? source : `${node.type[0].toUpperCase()}${node.type.slice(1)} ${number}`;
+    }
+    if (node.type === "document" || node.type === "model") return source.length > 34 ? `${source.slice(0, 33)}…` : source;
+    if (source.length <= 24) return source;
+    const typeName = node.type === "unknown" ? "Structure" : `${node.type[0].toUpperCase()}${node.type.slice(1)}`;
+    return `${typeName} ${number}`;
   }
 
   function renderGraph() {
@@ -243,15 +273,20 @@
       const allGraphs = analyzedItems().map((entry) => entry.graph); nodes = allGraphs.flatMap((g) => g.nodes.slice(0, 35)); edges = allGraphs.flatMap((g) => g.edges.slice(0, 34));
       state.comparison.shared.forEach((match, index) => edges.push({ id: `comparison-${index}`, source: match.leftNode, target: match.rightNode, type: "EXACT MATCH", comparison: true }));
     }
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.classList.add("research-graph-svg"); svg.setAttribute("viewBox", "0 0 1000 620"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${item.artifact.type} research graph`);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.classList.add("research-graph-svg"); svg.setAttribute("viewBox", "0 0 1000 720"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${item.artifact.type} research graph`);
     const scene = document.createElementNS(svg.namespaceURI, "g"); scene.setAttribute("transform", `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); svg.append(scene);
-    const positioned = graphLayout(nodes, mode, 1000, 620), byId = new Map(positioned.map((node) => [node.id, node]));
+    const positioned = graphLayout(nodes, mode, 1000, 720), byId = new Map(positioned.map((node) => [node.id, node]));
     edges.forEach((edge) => { const a = byId.get(edge.source), b = byId.get(edge.target); if (!a || !b) return; const line = document.createElementNS(svg.namespaceURI, "line"); line.setAttribute("x1", a.x); line.setAttribute("y1", a.y); line.setAttribute("x2", b.x); line.setAttribute("y2", b.y); line.dataset.source = edge.source; line.dataset.target = edge.target; line.classList.add("research-graph-edge"); if (edge.comparison) line.classList.add("is-comparison"); scene.append(line); });
+    const typeCounts = new Map();
     positioned.forEach((node) => {
-      const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
-      const circle = document.createElementNS(svg.namespaceURI, "circle"); circle.setAttribute("r", node.type === "document" || node.type === "model" ? "31" : "20");
-      const label = document.createElementNS(svg.namespaceURI, "text"); label.setAttribute("y", node.type === "document" || node.type === "model" ? "47" : "35"); label.textContent = node.label.length > 28 ? `${node.label.slice(0, 27)}…` : node.label;
-      group.append(circle, label); const select = () => selectNode(node, graph, svg); group.addEventListener("click", select); group.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") select(); }); scene.append(group);
+      const typeIndex = typeCounts.get(node.type) || 0; typeCounts.set(node.type, typeIndex + 1);
+      const isRoot = node.type === "document" || node.type === "model";
+      const showLabel = isRoot || node.type === "equation" || node.type === "method" || node.type === "result" || node.type === "limitation" || ((node.type === "variable" || node.type === "parameter" || node.type === "input" || node.type === "output") && typeIndex < 10) || ((node.type === "reference" || node.type === "unknown" || node.type === "dataset") && typeIndex < 6);
+      const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`); if (showLabel) group.classList.add("is-label-visible"); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
+      const circle = document.createElementNS(svg.namespaceURI, "circle"); circle.setAttribute("r", isRoot ? "38" : node.type === "equation" ? "25" : node.type === "variable" || node.type === "parameter" ? "23" : "21");
+      const label = document.createElementNS(svg.namespaceURI, "text"); label.setAttribute("y", isRoot ? "57" : node.type === "equation" ? "43" : "39"); label.textContent = graphDisplayLabel(node, typeIndex);
+      const title = document.createElementNS(svg.namespaceURI, "title"); title.textContent = `${node.type}: ${node.label}`;
+      group.append(circle, label, title); const select = () => selectNode(node, graph, svg); group.addEventListener("click", select); group.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") select(); }); scene.append(group);
     });
     let dragging = false, last = null;
     svg.addEventListener("wheel", (event) => { event.preventDefault(); state.viewport.scale = Math.max(0.5, Math.min(2.5, state.viewport.scale * (event.deltaY > 0 ? 0.9 : 1.1))); renderGraph(); }, { passive: false });
@@ -262,6 +297,7 @@
 
   function selectNode(node, graph, svg) {
     svg.querySelectorAll(".is-selected,.is-related").forEach((element) => element.classList.remove("is-selected", "is-related"));
+    svg.classList.add("has-selection");
     svg.querySelector(`[data-node-id="${CSS.escape(node.id)}"]`)?.classList.add("is-selected");
     svg.querySelectorAll(`line[data-source="${CSS.escape(node.id)}"],line[data-target="${CSS.escape(node.id)}"]`).forEach((line) => { line.classList.add("is-related"); const other = line.dataset.source === node.id ? line.dataset.target : line.dataset.source; svg.querySelector(`[data-node-id="${CSS.escape(other)}"]`)?.classList.add("is-related"); });
     const evidence = graph.evidence.find((item) => node.evidenceIds?.includes(item.id)); renderEvidence(node, evidence, graph.artifact);
