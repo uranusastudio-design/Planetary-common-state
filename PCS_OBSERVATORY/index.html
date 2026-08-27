@@ -1234,6 +1234,15 @@
                 <!-- MATHEMATICAL view (3D/4D/5D renderer) -->
                 <div id="pcs-gms-math-panel">
                   <canvas id="pcs-gms-canvas" aria-label="Mathematical space visualization. Drag to orbit, scroll to zoom."></canvas>
+                  <div class="pcs-gms-camera-pad" role="group" aria-label="模型旋轉與縮放控制" hidden>
+                    <button type="button" class="pcs-gms-camera-button pcs-gms-camera-up" data-gms-action="orbit-up" aria-label="向上翻轉模型">▲</button>
+                    <button type="button" class="pcs-gms-camera-button pcs-gms-camera-left" data-gms-action="orbit-left" aria-label="向左旋轉模型">◀</button>
+                    <button type="button" class="pcs-gms-camera-button pcs-gms-camera-reset" data-gms-action="reset-camera" aria-label="重設模型視角">●</button>
+                    <button type="button" class="pcs-gms-camera-button pcs-gms-camera-right" data-gms-action="orbit-right" aria-label="向右旋轉模型">▶</button>
+                    <button type="button" class="pcs-gms-camera-button pcs-gms-camera-down" data-gms-action="orbit-down" aria-label="向下翻轉模型">▼</button>
+                    <button type="button" class="pcs-gms-camera-button pcs-gms-camera-zoom-in" data-gms-action="zoom-in" aria-label="放大模型">＋</button>
+                    <button type="button" class="pcs-gms-camera-button pcs-gms-camera-zoom-out" data-gms-action="zoom-out" aria-label="縮小模型">−</button>
+                  </div>
                   <p id="pcs-gms-math-status" class="pcs-gms-math-status" role="status" aria-live="polite">Initializing mathematical renderer…</p>
                 </div>
 

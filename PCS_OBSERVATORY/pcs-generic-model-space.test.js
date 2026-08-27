@@ -70,6 +70,29 @@ test("Camera reset and fit actions exist", () => {
   assert.match(html, /data-gms-action="fit-camera"/);
 });
 
+test("Visible camera pad exposes four-way orbit and zoom controls", () => {
+  for (const action of ["orbit-up", "orbit-down", "orbit-left", "orbit-right", "zoom-in", "zoom-out"]) {
+    assert.match(html, new RegExp(`data-gms-action="${action}"`));
+  }
+  assert.match(gmsCSS, /\.pcs-gms-camera-pad/);
+  assert.match(gmsCSS, /width:\s*44px/);
+});
+
+test("Camera pad actions call renderer orbit and zoom without changing scientific state", () => {
+  assert.match(gms, /renderer3D\.orbitBy\(-0\.16, 0\)/);
+  assert.match(gms, /renderer3D\.orbitBy\(0\.16, 0\)/);
+  assert.match(gms, /renderer3D\.orbitBy\(0, -0\.14\)/);
+  assert.match(gms, /renderer3D\.orbitBy\(0, 0\.14\)/);
+  assert.match(gms, /renderer3D\.zoomBy\(0\.82\)/);
+  assert.match(gms, /renderer3D\.zoomBy\(1\.22\)/);
+});
+
+test("Camera pad is unavailable when no interactive mathematical renderer exists", () => {
+  assert.match(gms, /setCameraControlsAvailable\(false\)/);
+  assert.match(gms, /setCameraControlsAvailable\(true\)/);
+  assert.match(gmsCSS, /\.pcs-gms-camera-pad\[hidden\]\s*\{\s*display:\s*none/);
+});
+
 // ── Artifact selector ─────────────────────────────────────────────────────────
 
 test("Artifact selector element exists", () => {

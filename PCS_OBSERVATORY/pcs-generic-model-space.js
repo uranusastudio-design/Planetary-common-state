@@ -263,6 +263,7 @@ function renderCurrentView(profile) {
 
 function renderProductionView() {
   destroyRenderer();
+  setCameraControlsAvailable(false);
   const graph = productionState?.graph;
   const availability = SecondaryWorkspace?.secondaryViewAvailability(activeView, graph) || { available: false, reason: "PRODUCTION VIEW UNAVAILABLE" };
   const controls = document.getElementById("pcs-gms-nd-controls");
@@ -297,6 +298,7 @@ function renderMathView(profile) {
   if (!canvas) return;
 
   destroyRenderer();
+  setCameraControlsAvailable(false);
   syncCanvasSize();
 
   const insufficient = insufficientDataSummary(profile);
@@ -305,6 +307,7 @@ function renderMathView(profile) {
   if (!insufficient) {
     try {
       renderer3D = createRenderer(canvas, profile);
+      setCameraControlsAvailable(true);
     } catch (e) {
       showMathError(e.message);
       return;
@@ -314,6 +317,11 @@ function renderMathView(profile) {
   // Build nD controls
   const mapping = new DimensionMapping(profile);
   buildNdControls(profile, mapping);
+}
+
+function setCameraControlsAvailable(available) {
+  const controls = document.querySelector(".pcs-gms-camera-pad");
+  if (controls) controls.hidden = !available;
 }
 
 function buildNdControls(profile, mapping) {
@@ -825,6 +833,12 @@ function handleAction(action) {
   else if (action === "popout")   openPopout();
   else if (action === "reset-camera" && renderer3D)  renderer3D.resetView();
   else if (action === "fit-camera" && renderer3D)     renderer3D.fitView();
+  else if (action === "orbit-left" && renderer3D)     renderer3D.orbitBy(-0.16, 0);
+  else if (action === "orbit-right" && renderer3D)    renderer3D.orbitBy(0.16, 0);
+  else if (action === "orbit-up" && renderer3D)       renderer3D.orbitBy(0, -0.14);
+  else if (action === "orbit-down" && renderer3D)     renderer3D.orbitBy(0, 0.14);
+  else if (action === "zoom-in" && renderer3D)        renderer3D.zoomBy(0.82);
+  else if (action === "zoom-out" && renderer3D)       renderer3D.zoomBy(1.22);
 }
 
 function setMode(nextMode) {

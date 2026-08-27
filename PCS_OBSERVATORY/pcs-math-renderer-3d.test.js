@@ -83,6 +83,12 @@ test("zoomCamera changes radius", () => {
   assert.equal(zoomed.theta, cam.theta, "zoom must not change theta");
 });
 
+test("interactive renderer exposes button-callable orbit and zoom methods", () => {
+  assert.match(src, /function orbitBy\(deltaTheta, deltaPhi\)/);
+  assert.match(src, /function zoomBy\(factor\)/);
+  assert.match(src, /Object\.freeze\(\{ resetView, fitView, orbitBy, zoomBy, destroy \}\)/);
+});
+
 test("zoomCamera clamps radius to [0.5, 40]", () => {
   const cam = makeCamera();
   const tooClose = zoomCamera(cam, 0.001);

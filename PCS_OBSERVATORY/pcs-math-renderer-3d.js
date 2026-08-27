@@ -336,6 +336,16 @@ export function createRenderer(canvas, profile) {
     state.camera = makeCamera({ radius: 4.5 });
   }
 
+  function orbitBy(deltaTheta, deltaPhi) {
+    state.camera = orbitCamera(state.camera, deltaTheta, deltaPhi);
+    draw();
+  }
+
+  function zoomBy(factor) {
+    state.camera = zoomCamera(state.camera, factor);
+    draw();
+  }
+
   function destroy() {
     state.destroyed = true;
     if (state.animFrame) { cancelAnimationFrame(state.animFrame); state.animFrame = null; }
@@ -348,7 +358,7 @@ export function createRenderer(canvas, profile) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
-  return Object.freeze({ resetView, fitView, destroy });
+  return Object.freeze({ resetView, fitView, orbitBy, zoomBy, destroy });
 }
 
 // ── Canvas drawing helpers ────────────────────────────────────────────────────
