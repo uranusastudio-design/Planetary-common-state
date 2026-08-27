@@ -41,6 +41,11 @@
       selectedPhenomena: { ...(state.selectedPhenomena || {}) },
       selectedNodes: { ...(state.selectedNodes || {}) },
       linkedEvidenceKeys: [...(state.linkedEvidenceKeys || [])],
+      structureSpace: state.structureSpace ? {
+        active: Boolean(state.structureSpace.active),
+        inspection: state.structureSpace.inspection || "ALL",
+        camera: { ...(state.structureSpace.camera || {}) }
+      } : null,
       view: controls.view || "Structure",
       layout: controls.layout || "AUTO",
       layer: controls.layer || "all",
@@ -58,7 +63,12 @@
       compareTargetId: !incoming.compareTargetId || known.has(incoming.compareTargetId) ? incoming.compareTargetId : state.compareTargetId,
       selectedPhenomena: { ...(state.selectedPhenomena || {}), ...(incoming.selectedPhenomena || {}) },
       selectedNodes: { ...(state.selectedNodes || {}), ...(incoming.selectedNodes || {}) },
-      linkedEvidenceKeys: Array.isArray(incoming.linkedEvidenceKeys) ? [...incoming.linkedEvidenceKeys] : [...(state.linkedEvidenceKeys || [])]
+      linkedEvidenceKeys: Array.isArray(incoming.linkedEvidenceKeys) ? [...incoming.linkedEvidenceKeys] : [...(state.linkedEvidenceKeys || [])],
+      structureSpace: incoming.structureSpace ? {
+        active: Boolean(incoming.structureSpace.active),
+        inspection: ["ALL", "1-HOP", "2-HOP"].includes(incoming.structureSpace.inspection) ? incoming.structureSpace.inspection : "ALL",
+        camera: { ...(incoming.structureSpace.camera || {}) }
+      } : state.structureSpace
     };
   }
 
