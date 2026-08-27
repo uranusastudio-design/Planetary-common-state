@@ -725,7 +725,7 @@
               <span class="status-pill status-muted" id="mapping-state-label">NO ARTIFACT</span>
             </div>
             <div class="mapping-toolbar" role="toolbar" aria-label="Model mapping controls">
-              <label><span>VIEW</span><select id="mapping-view"><option value="Original">Original</option><option value="Normalized" selected>Normalized</option><option value="Comparison">Comparison</option></select></label>
+              <label><span>VIEW</span><select id="mapping-view"><option value="Structure" selected>Structure</option><option value="Phenomenon">Phenomenon</option><option value="Comparison">Comparison</option></select></label>
               <label><span>MODE</span><select id="mapping-mode"><option value="AUTO" selected>AUTO</option><option value="Neutral Sphere">Neutral Sphere</option><option value="Network">Network</option><option value="FLOW">Flow</option><option value="DEPENDENCY">Dependency</option><option value="CLUSTER">Cluster</option><option value="Comparison">Comparison</option></select></label>
               <label><span>TIME</span><select id="mapping-time" disabled><option>NOT AVAILABLE FOR THIS ARTIFACT</option></select></label>
               <label><span>LAYER</span><select id="mapping-layer" disabled><option>ALL AVAILABLE</option></select></label>
@@ -735,6 +735,13 @@
               <button class="framework-button" type="button" id="mapping-compare" disabled>COMPARE</button>
             </div>
             <div id="mapping-structure-badge" class="mapping-structure-badge" hidden></div>
+            <section id="mapping-phenomenon-controls" class="mapping-phenomenon-controls" hidden aria-live="polite">
+              <label><span>PHENOMENON</span><select id="mapping-phenomenon" disabled><option value="">PHENOMENON VIEW UNAVAILABLE</option></select></label>
+              <div><span>CARRIER</span><strong id="mapping-phenomenon-carrier">UNKNOWN</strong></div>
+              <div><span>SOURCE STATUS</span><strong id="mapping-phenomenon-representation">UNKNOWN</strong></div>
+              <div><span>EVIDENCE</span><strong id="mapping-phenomenon-evidence">UNAVAILABLE</strong></div>
+              <button class="framework-button" type="button" id="mapping-map-earth" hidden>CONCEPTUAL EARTH VIEW</button>
+            </section>
             <section id="mapping-research-profile" class="mapping-research-profile" hidden aria-live="polite">
               <h3>RESEARCH PROFILE</h3>
               <p>Deterministic source profile. UNKNOWN means the imported source does not support a field.</p>
