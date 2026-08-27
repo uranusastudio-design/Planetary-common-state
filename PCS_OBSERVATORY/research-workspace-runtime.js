@@ -680,7 +680,7 @@
     const comparison = state.comparison && $("mapping-view").value === "Comparison";
     const graphs = comparison ? comparisonItems().map((item) => item.graph) : [graph];
     panel.hidden = !graphs.some((candidate) => candidate?.profile); list.textContent = "";
-    if (panel.hidden) return;
+    if (panel.hidden) { renderMathematicalProfile(graph); return; }
     const labels = { structural_style: "STRUCTURE", research_object: "RESEARCH OBJECT", research_angle: "RESEARCH ANGLE", methodology: "METHODOLOGY", model_type: "MODEL TYPE", reasoning_type: "REASONING", evidence_type: "EVIDENCE TYPE", scale: "SCALE", temporal_character: "TEMPORAL", validation_mode: "VALIDATION" };
     graphs.forEach((candidate) => {
       if (!candidate?.profile) return;
@@ -697,6 +697,55 @@
         wrapper.append(dt, dd, status, evidence); list.append(wrapper);
       });
     });
+    renderMathematicalProfile(graph);
+  }
+
+  function renderMathematicalProfile(graph) {
+    const panel = $("mapping-mathematical-profile"), list = panel?.querySelector("dl"), statusLabel = $("mapping-mathematical-status");
+    if (!panel || !list) return;
+    const comparison = state.comparison && $("mapping-view").value === "Comparison";
+    const graphs = comparison ? comparisonItems().map((item) => item.graph) : [graph];
+    panel.hidden = !graphs.some((candidate) => candidate?.mathematicalRepresentation); list.textContent = "";
+    if (panel.hidden) return;
+    const renderEntry = (candidate, label, entries, extraClass) => {
+      const values = (Array.isArray(entries) ? entries : [entries]).filter(Boolean);
+      if (!values.length) return;
+      const wrapper = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      if (extraClass) wrapper.className = extraClass;
+      dt.textContent = label;
+      values.forEach((entry, index) => {
+        const value = entry.representation || entry.value || "UNKNOWN";
+        const button = document.createElement("button"); button.type = "button"; button.className = "mathematical-profile-value"; button.textContent = value;
+        button.title = entry.evidenceIds?.length ? `Inspect source evidence for ${value}` : `No source evidence available for ${value}`;
+        button.setAttribute("aria-label", button.title); button.disabled = !entry.evidenceIds?.length;
+        if (entry.evidenceIds?.length) button.addEventListener("click", () => {
+          const evidence = candidate.evidence.find((item) => entry.evidenceIds.includes(item.id));
+          state.linkedEvidenceKeys = evidence ? [evidenceKey(evidence)] : [];
+          renderEvidence({ label: value, type: "mathematical representation", status: entry.status, evidenceIds: entry.evidenceIds }, evidence, candidate.artifact);
+          document.querySelectorAll(".mathematical-profile-value.is-selected").forEach((element) => element.classList.remove("is-selected")); button.classList.add("is-selected");
+        });
+        dd.append(button);
+        if (index < values.length - 1) dd.append(document.createTextNode(" · "));
+      });
+      const meta = document.createElement("small");
+      const first = values[0]; meta.textContent = `${first.status || "UNKNOWN"}${first.rationale ? ` · ${first.rationale}` : ""}`;
+      wrapper.append(dt, dd, meta); list.append(wrapper);
+    };
+    graphs.forEach((candidate) => {
+      const profile = candidate?.mathematicalRepresentation; if (!profile) return;
+      if (comparison) renderEntry(candidate, "ARTIFACT", [{ value: candidate.artifact.title, status: "IDENTITY", evidenceIds: [] }], "mathematical-profile-artifact");
+      renderEntry(candidate, "PRIMARY", profile.primary_representation, "mathematical-profile-primary");
+      renderEntry(candidate, "OBJECTS", profile.mathematical_objects?.slice(0, 8));
+      renderEntry(candidate, "SPACE", profile.spaces?.slice(0, 5));
+      renderEntry(candidate, "DIMENSION", profile.dimensionality);
+      renderEntry(candidate, "DYNAMICS", profile.dynamics?.slice(0, 5));
+      renderEntry(candidate, "TOPOLOGY", profile.topology?.slice(0, 5));
+      renderEntry(candidate, "SECONDARY", profile.representation_candidates?.slice(1, 5));
+      renderEntry(candidate, "DOMAIN HINT", profile.domain_hints?.slice(0, 3));
+      renderEntry(candidate, "RENDERER", [{ value: profile.renderer_capability || "NOT_IMPLEMENTED", status: "CAPABILITY REGISTRY", evidenceIds: [] }], "mathematical-profile-renderer");
+    });
+    const currentProfile = graphs[0]?.mathematicalRepresentation;
+    if (statusLabel) statusLabel.textContent = currentProfile?.status || "UNKNOWN";
   }
 
   function selectNode(node, graph, svg) {
@@ -724,6 +773,7 @@
       summary.textContent = "Structural visualization · not physical scale";
       if (badge) { badge.hidden = true; badge.textContent = ""; }
       const profile = $("mapping-research-profile"); if (profile) profile.hidden = true;
+      const mathematical = $("mapping-mathematical-profile"); if (mathematical) mathematical.hidden = true;
       return;
     }
     const comparison = state.comparison && $("mapping-view").value === "Comparison";
