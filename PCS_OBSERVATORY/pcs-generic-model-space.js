@@ -1,0 +1,835 @@
+/**
+ * pcs-generic-model-space.js — Generic Model Space
+ *
+ * Panel hosting three view modes for loaded research artifacts:
+ *
+ *   STRUCTURE    — 2D research graph (nodes/edges/concepts)
+ *   MATHEMATICAL — true nD mathematical renderer (3D/4D/5D)
+ *   PHENOMENON   — Phenomenon Profile V2 inspector (Stage 3)
+ *
+ * Workspace infrastructure reused:
+ *   PIN, MAXIMIZE (embedded full-screen), POP OUT (new window)
+ *   Each mode triggers renderer cleanup + re-init on resize.
+ *
+ * Scientific integrity:
+ *   - Mathematical view is always separate from Structure view.
+ *   - Phenomenon view does not share math canvas.
+ *   - Renderer is destroyed on artifact/mode change before re-creation.
+ *   - No coordinates are invented; profile drives all geometry decisions.
+ *   - Phenomenon profiles are evidence-backed; UNKNOWN is never fabricated.
+ */
+
+import {
+  BUILT_IN_PROFILES,
+  DimensionMapping,
+  canRender3D,
+  canRender4D,
+  canRender5D,
+  insufficientDataSummary,
+} from "./pcs-math-profile.js";
+import {
+  BUILT_IN_PHENOMENON_PROFILES,
+  PHENOMENON_FAMILY,
+  SOURCE_STATUS,
+  buildPhenomenonProfilesV2,
+  insufficientPhenomenonSummary,
+} from "./pcs-phenomenon-profile.js";
+import {
+  BUILT_IN_BEHAVIOR_PROFILES,
+  BEHAVIOR_FAMILY,
+  buildDynamicBehaviorProfilesV1,
+  insufficientBehaviorSummary,
+} from "./pcs-dynamic-behavior-profile.js";
+import { createRenderer } from "./pcs-math-renderer-3d.js";
+import {
+  createD4Controller,
+  createD5Controller,
+  buildDimensionMappingUI,
+  buildD4UI,
+  buildD5UI,
+  renderModeLabel,
+  d4Label,
+  d5Label,
+} from "./pcs-math-renderer-nd.js";
+
+// ── View mode constants ───────────────────────────────────────────────────────
+
+const VIEW = Object.freeze({ STRUCTURE: "STRUCTURE", MATHEMATICAL: "MATHEMATICAL", PHENOMENON: "PHENOMENON", BEHAVIOR: "BEHAVIOR" });
+const MODE = Object.freeze({ NORMAL: "normal", PINNED: "pinned", MAXIMIZED: "maximized" });
+
+// ── Module state ─────────────────────────────────────────────────────────────
+
+let shell = null;
+let canvas = null;
+let activeView = VIEW.MATHEMATICAL;
+let shellMode = MODE.NORMAL;
+let activeProfileId = null;
+let activePhenomenonProfiles = null;
+let activePhenomenonIdx = 0;
+let activeBehaviorProfiles = null;
+let activeBehaviorIdx = 0;
+let renderer3D = null;
+let d4Controller = null;
+let d5Controller = null;
+let d4UIDispose = null;
+let d5UIDispose = null;
+let dimMappingDispose = null;
+let resizeObserver = null;
+let popoutWindow = null;
+let escHandler = null;
+let previousBodyOverflow = "";
+
+// ── Initialization ────────────────────────────────────────────────────────────
+
+document.addEventListener("DOMContentLoaded", () => {
+  shell = document.getElementById("pcs-gms-shell");
+  canvas = document.getElementById("pcs-gms-canvas");
+  if (!shell || !canvas) return;
+
+  // View tab buttons
+  document.querySelectorAll("[data-gms-view]").forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.gmsView));
+  });
+
+  // Window mode buttons
+  document.querySelectorAll("[data-gms-action]").forEach((btn) => {
+    btn.addEventListener("click", () => handleAction(btn.dataset.gmsAction));
+  });
+
+  // Artifact selector
+  const artifactSel = document.getElementById("pcs-gms-artifact-select");
+  if (artifactSel) {
+    artifactSel.addEventListener("change", () => loadProfile(artifactSel.value));
+    populateArtifactSelector(artifactSel);
+  }
+
+  // Resize observer for canvas
+  if (window.ResizeObserver) {
+    resizeObserver = new ResizeObserver(() => syncCanvasSize());
+    resizeObserver.observe(shell);
+  }
+
+  // Load default artifact
+  const defaultId = Object.keys(BUILT_IN_PROFILES)[0];
+  if (defaultId) loadProfile(defaultId);
+});
+
+// Cleanup on page hide
+window.addEventListener("pagehide", () => { destroyRenderer(); }, { once: true });
+
+// ── Artifact loading ──────────────────────────────────────────────────────────
+
+function populateArtifactSelector(sel) {
+  sel.replaceChildren();
+  for (const [id, profile] of Object.entries(BUILT_IN_PROFILES)) {
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = profile.label;
+    sel.append(opt);
+  }
+}
+
+function loadProfile(profileId) {
+  const profile = BUILT_IN_PROFILES[profileId];
+  if (!profile) return;
+  if (activeProfileId === profileId) return;
+
+  destroyRenderer();
+  activeProfileId = profileId;
+  activePhenomenonIdx = 0;
+  activeBehaviorIdx = 0;
+
+  // Load phenomenon profiles: prefer built-in, fallback to detection
+  activePhenomenonProfiles = BUILT_IN_PHENOMENON_PROFILES[profileId]
+    || buildPhenomenonProfilesV2({ id: profileId, title: profile.label, text: profile.label });
+
+  // Stage 4: derive dynamic behavior from the SAME S3 phenomenon identity.
+  // Prefer curated built-ins; otherwise consume the S3 profiles just built
+  // (never a parallel re-parse of the paper).
+  activeBehaviorProfiles = BUILT_IN_BEHAVIOR_PROFILES[profileId]
+    || buildDynamicBehaviorProfilesV1({ id: profileId, title: profile.label, text: profile.label }, activePhenomenonProfiles);
+
+  updateInfoPanel(profile);
+  renderCurrentView(profile);
+}
+
+// ── View switching ────────────────────────────────────────────────────────────
+
+function switchView(view) {
+  if (!(view in VIEW)) return;
+  activeView = view;
+  document.querySelectorAll("[data-gms-view]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.gmsView === view));
+  });
+  const profile = BUILT_IN_PROFILES[activeProfileId];
+  if (profile) renderCurrentView(profile);
+}
+
+function renderCurrentView(profile) {
+  destroyNdControllers();
+
+  const structPanel = document.getElementById("pcs-gms-structure-panel");
+  const mathPanel = document.getElementById("pcs-gms-math-panel");
+  const phenPanel = document.getElementById("pcs-gms-phenomenon-panel");
+  const behPanel = document.getElementById("pcs-gms-behavior-panel");
+
+  if (structPanel) structPanel.hidden = activeView !== VIEW.STRUCTURE;
+  if (mathPanel) mathPanel.hidden = activeView !== VIEW.MATHEMATICAL;
+  if (phenPanel) phenPanel.hidden = activeView !== VIEW.PHENOMENON;
+  if (behPanel) behPanel.hidden = activeView !== VIEW.BEHAVIOR;
+
+  if (activeView === VIEW.MATHEMATICAL) {
+    renderMathView(profile);
+  } else if (activeView === VIEW.STRUCTURE) {
+    renderStructureView(profile);
+  } else if (activeView === VIEW.PHENOMENON) {
+    renderPhenomenonView();
+  } else if (activeView === VIEW.BEHAVIOR) {
+    renderBehaviorView();
+  }
+}
+
+// ── Mathematical view ─────────────────────────────────────────────────────────
+
+function renderMathView(profile) {
+  if (!canvas) return;
+
+  destroyRenderer();
+  syncCanvasSize();
+
+  const insufficient = insufficientDataSummary(profile);
+  updateMathStatusBar(profile, insufficient);
+
+  if (!insufficient) {
+    try {
+      renderer3D = createRenderer(canvas, profile);
+    } catch (e) {
+      showMathError(e.message);
+      return;
+    }
+  }
+
+  // Build nD controls
+  const mapping = new DimensionMapping(profile);
+  buildNdControls(profile, mapping);
+}
+
+function buildNdControls(profile, mapping) {
+  const controlZone = document.getElementById("pcs-gms-nd-controls");
+  if (!controlZone) return;
+  controlZone.replaceChildren();
+
+  // Dimension mapping panel (always shown when ≥3 dims)
+  if (mapping.dimensions.length >= 3) {
+    const { el, dispose } = buildDimensionMappingUI(mapping, {
+      onAxisChange: () => { if (renderer3D) { /* re-render triggered by RAF */ } },
+      onEncodingChange: () => { if (renderer3D) { /* re-render triggered by RAF */ } },
+    });
+    if (el) { controlZone.append(el); dimMappingDispose = dispose; }
+  }
+
+  // D4 controls
+  if (canRender4D(profile)) {
+    const d4Dim = profile.dimensions[3];
+    d4Controller = createD4Controller(d4Dim);
+    const { el, dispose } = buildD4UI(d4Controller, () => {});
+    if (el) { controlZone.append(el); d4UIDispose = dispose; }
+  } else if (profile.dimensions.length < 4) {
+    const note = document.createElement("p");
+    note.className = "pcs-gms-nd-note";
+    note.textContent = "D4: source does not define a fourth dimension";
+    controlZone.append(note);
+  }
+
+  // D5 controls
+  if (canRender5D(profile)) {
+    const d5Dim = profile.dimensions[4];
+    d5Controller = createD5Controller(d5Dim);
+    const { el, dispose } = buildD5UI(d5Controller, () => {});
+    if (el) { controlZone.append(el); d5UIDispose = dispose; }
+  }
+
+  // Label
+  const modeTag = document.getElementById("pcs-gms-mode-tag");
+  if (modeTag) modeTag.textContent = renderModeLabel(profile);
+
+  const d4tag = document.getElementById("pcs-gms-d4-tag");
+  if (d4tag) d4tag.textContent = d4Label(mapping) ?? "D4: not defined";
+
+  const d5tag = document.getElementById("pcs-gms-d5-tag");
+  if (d5tag) d5tag.textContent = d5Label(mapping) ?? "D5: not defined";
+}
+
+// ── Structure view (placeholder for research graph) ───────────────────────────
+
+function renderStructureView(profile) {
+  const panel = document.getElementById("pcs-gms-structure-panel");
+  if (!panel) return;
+  const info = panel.querySelector(".pcs-gms-struct-info");
+  if (info) {
+    info.innerHTML = `
+      <p class="pcs-gms-struct-note">STRUCTURE VIEW — 2D Research Graph</p>
+      <p class="pcs-gms-struct-note">Artifact: <strong>${escHtml(profile.label)}</strong></p>
+      <p class="pcs-gms-struct-note">Geometry: ${profile.geometry.dimensionality}D — ${profile.objects.length} mathematical object(s)</p>
+      <p class="pcs-gms-struct-note pcs-gms-struct-pending">Graph renderer: NOT YET IMPLEMENTED — use MATHEMATICAL view.</p>
+    `;
+  }
+}
+
+// ── Phenomenon view (V2 inspector) ───────────────────────────────────────────
+
+function renderPhenomenonView() {
+  const panel = document.getElementById("pcs-gms-phenomenon-panel");
+  if (!panel) return;
+  panel.replaceChildren();
+
+  const profiles = activePhenomenonProfiles;
+  const insufficient = insufficientPhenomenonSummary(profiles);
+  if (insufficient) {
+    renderPhenomenonUnavailable(panel, insufficient);
+    return;
+  }
+
+  const displayProfiles = profiles.filter(
+    (p) => p.phenomenon_family.value !== PHENOMENON_FAMILY.PHENOMENON_UNAVAILABLE
+  );
+  if (displayProfiles.length === 0) {
+    renderPhenomenonUnavailable(panel, "PHENOMENON UNAVAILABLE — NO SOURCE SIGNAL");
+    return;
+  }
+
+  // Multi-phenomenon tabs when >1 detected
+  if (displayProfiles.length > 1) {
+    const tabBar = document.createElement("div");
+    tabBar.className = "pcs-phen-tabs";
+    displayProfiles.forEach((ph, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "pcs-phen-tab";
+      btn.textContent = ph.phenomenon_family.value.replace(/_/g, " ");
+      btn.setAttribute("aria-pressed", String(idx === activePhenomenonIdx));
+      btn.addEventListener("click", () => {
+        activePhenomenonIdx = idx;
+        renderPhenomenonView();
+      });
+      tabBar.append(btn);
+    });
+    panel.append(tabBar);
+  }
+
+  const ph = displayProfiles[Math.min(activePhenomenonIdx, displayProfiles.length - 1)];
+  renderPhenomenonInspector(panel, ph);
+}
+
+function renderPhenomenonUnavailable(panel, message) {
+  const div = document.createElement("div");
+  div.className = "pcs-phen-unavailable";
+  const code = document.createElement("div");
+  code.className = "pcs-phen-unavailable-code";
+  code.textContent = "PHENOMENON UNAVAILABLE";
+  const reason = document.createElement("div");
+  reason.className = "pcs-phen-unavailable-reason";
+  reason.textContent = message;
+  div.append(code, reason);
+  panel.append(div);
+}
+
+function renderPhenomenonInspector(panel, ph) {
+  const wrap = document.createElement("div");
+  wrap.className = "pcs-phen-inspector";
+
+  // Header
+  const header = document.createElement("div");
+  header.className = "pcs-phen-header";
+  const badge = document.createElement("span");
+  badge.className = "pcs-phen-family-badge";
+  badge.dataset.family = ph.phenomenon_family.value;
+  badge.textContent = ph.phenomenon_family.value.replace(/_/g, " ");
+  const label = document.createElement("span");
+  label.className = "pcs-phen-label";
+  label.textContent = ph.label;
+  header.append(badge, label);
+  wrap.append(header);
+
+  // Core fields
+  const fields = [
+    ["PHENOMENON",     ph.phenomenon_family.value, ph.phenomenon_family.sourceStatus],
+    ["CARRIER",        ph.carrier_type.value,      ph.carrier_type.sourceStatus],
+    ["SPATIAL DOMAIN", ph.spatial_domain.value,    ph.spatial_domain.sourceStatus],
+    ["TEMPORAL",       ph.temporal_requirement.value, ph.temporal_requirement.sourceStatus],
+    ["SOURCE STATUS",  ph.source_status.value,     ph.source_status.sourceStatus],
+    ["REPRESENTATION", ph.representation_status.value, ph.representation_status.sourceStatus],
+    ...(ph.scale ? [["SCALE", ph.scale.value, ph.scale.sourceStatus]] : []),
+    ...(ph.mathematical_basis ? [["MATH BASIS", ph.mathematical_basis, SOURCE_STATUS.UNKNOWN]] : []),
+  ];
+  const grid = document.createElement("div");
+  grid.className = "pcs-phen-fields";
+  fields.forEach(([key, val, status]) => {
+    const k = document.createElement("div");
+    k.className = "pcs-phen-key";
+    k.textContent = key;
+    const v = document.createElement("div");
+    v.className = "pcs-phen-val";
+    v.dataset.status = status || SOURCE_STATUS.UNKNOWN;
+    v.textContent = val || "UNKNOWN";
+    grid.append(k, v);
+  });
+  wrap.append(grid);
+
+  // Quantities
+  if (ph.quantities && ph.quantities.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "pcs-phen-section";
+    sec.textContent = "QUANTITIES";
+    wrap.append(sec);
+    const ul = document.createElement("ul");
+    ul.className = "pcs-phen-qty-list";
+    ph.quantities.forEach((q) => {
+      const li = document.createElement("li");
+      li.className = "pcs-phen-qty-item";
+      const sym = document.createElement("span");
+      sym.className = "pcs-phen-qty-sym";
+      sym.textContent = q.symbol;
+      const meaning = document.createElement("span");
+      meaning.className = "pcs-phen-qty-meaning";
+      meaning.textContent = q.meaning;
+      const unit = document.createElement("span");
+      unit.className = "pcs-phen-qty-unit";
+      unit.textContent = q.unit ? `[${q.unit}]` : "";
+      li.append(sym, meaning, unit);
+      if (q.evidenceRef) {
+        const ev = document.createElement("span");
+        ev.className = "pcs-phen-qty-evidence";
+        ev.textContent = q.evidenceRef.slice(0, 40);
+        ev.title = q.evidenceRef;
+        li.append(ev);
+      }
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Observable variables
+  if (ph.observable_variables && ph.observable_variables.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "pcs-phen-section";
+    sec.textContent = "OBSERVABLE VARIABLES (REQUIREMENTS)";
+    wrap.append(sec);
+    const ul = document.createElement("ul");
+    ul.className = "pcs-phen-obs-list";
+    ph.observable_variables.forEach((ov) => {
+      const li = document.createElement("li");
+      li.className = "pcs-phen-obs-item";
+      const req = document.createElement("span");
+      req.className = "pcs-phen-obs-req";
+      req.dataset.required = String(ov.required);
+      req.textContent = ov.required ? "REQ" : "OPT";
+      const name = document.createElement("span");
+      name.className = "pcs-phen-obs-name";
+      name.textContent = ov.name;
+      const desc = document.createElement("span");
+      desc.className = "pcs-phen-obs-desc";
+      desc.textContent = ov.description;
+      li.append(req, name, desc);
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Renderer requirements
+  if (ph.renderer_requirements && ph.renderer_requirements.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "pcs-phen-section";
+    sec.textContent = "RENDERER REQUIREMENTS (NOT YET IMPLEMENTED)";
+    wrap.append(sec);
+    ph.renderer_requirements.forEach((rr) => {
+      const div = document.createElement("div");
+      div.className = "pcs-phen-renderer";
+      const name = document.createElement("div");
+      name.className = "pcs-phen-renderer-name";
+      name.textContent = rr.renderer;
+      const inputs = document.createElement("div");
+      inputs.className = "pcs-phen-renderer-inputs";
+      inputs.textContent = `REQ: ${rr.requiredInputs.join(", ") || "—"}  OPT: ${rr.optionalInputs.join(", ") || "—"}`;
+      div.append(name, inputs);
+      wrap.append(div);
+    });
+  }
+
+  // Evidence
+  if (ph.evidence_refs && ph.evidence_refs.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "pcs-phen-section";
+    sec.textContent = "EVIDENCE";
+    wrap.append(sec);
+    const ul = document.createElement("ul");
+    ul.className = "pcs-phen-evidence-list";
+    ph.evidence_refs.forEach((ref) => {
+      const li = document.createElement("li");
+      li.className = "pcs-phen-evidence-item";
+      li.textContent = ref;
+      li.title = ref;
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Confidence footer
+  const conf = document.createElement("div");
+  conf.className = "pcs-phen-confidence";
+  conf.textContent = ph.confidence_status;
+  wrap.append(conf);
+
+  panel.append(wrap);
+}
+
+// ── Behavior view (Stage 4 semantic inspector) ───────────────────────────────
+//
+// Read-only. No animation canvas, no decorative motion — S4 describes behavior;
+// S5/S6 decide how it is drawn.
+
+function renderBehaviorView() {
+  const panel = document.getElementById("pcs-gms-behavior-panel");
+  if (!panel) return;
+  panel.replaceChildren();
+
+  const profiles = activeBehaviorProfiles;
+  const insufficient = insufficientBehaviorSummary(profiles);
+  if (insufficient) {
+    renderBehaviorUnavailable(panel, insufficient);
+    return;
+  }
+
+  const displayProfiles = profiles.filter(
+    (b) => !(b.behavior_family.value === BEHAVIOR_FAMILY.UNKNOWN && b.status === "UNAVAILABLE")
+  );
+  if (displayProfiles.length === 0) {
+    renderBehaviorUnavailable(panel, "DYNAMIC BEHAVIOR UNAVAILABLE — NO SOURCE SIGNAL");
+    return;
+  }
+
+  if (displayProfiles.length > 1) {
+    const tabBar = document.createElement("div");
+    tabBar.className = "pcs-beh-tabs";
+    displayProfiles.forEach((b, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "pcs-beh-tab";
+      btn.textContent = b.behavior_family.value.replace(/_/g, " ");
+      btn.setAttribute("aria-pressed", String(idx === activeBehaviorIdx));
+      btn.addEventListener("click", () => { activeBehaviorIdx = idx; renderBehaviorView(); });
+      tabBar.append(btn);
+    });
+    panel.append(tabBar);
+  }
+
+  const b = displayProfiles[Math.min(activeBehaviorIdx, displayProfiles.length - 1)];
+  renderBehaviorInspector(panel, b);
+}
+
+function renderBehaviorUnavailable(panel, message) {
+  const div = document.createElement("div");
+  div.className = "pcs-beh-unavailable";
+  const code = document.createElement("div");
+  code.className = "pcs-beh-unavailable-code";
+  code.textContent = "DYNAMIC BEHAVIOR UNAVAILABLE";
+  const reason = document.createElement("div");
+  reason.className = "pcs-beh-unavailable-reason";
+  reason.textContent = message;
+  div.append(code, reason);
+  panel.append(div);
+}
+
+function behSection(wrap, title) {
+  const sec = document.createElement("div");
+  sec.className = "pcs-beh-section";
+  sec.textContent = title;
+  wrap.append(sec);
+}
+
+function renderBehaviorInspector(panel, b) {
+  const wrap = document.createElement("div");
+  wrap.className = "pcs-beh-inspector";
+
+  // Header
+  const header = document.createElement("div");
+  header.className = "pcs-beh-header";
+  const badge = document.createElement("span");
+  badge.className = "pcs-beh-family-badge";
+  badge.textContent = b.behavior_family.value.replace(/_/g, " ");
+  const label = document.createElement("span");
+  label.className = "pcs-beh-label";
+  label.textContent = b.behavior_type ? b.behavior_type.value : b.status;
+  header.append(badge, label);
+  wrap.append(header);
+
+  // Core fields
+  const status = b.source_status.value;
+  const fields = [
+    ["BEHAVIOR",       b.behavior_family.value],
+    ["DYNAMIC DOMAIN", b.dynamic_domain.value],
+    ["TEMPORAL MODE",  b.temporal_mode.join(", ") || "UNKNOWN"],
+    ["DIRECTION",      b.directionality.value],
+    ...(b.trajectory_kind ? [["TRAJECTORY KIND", b.trajectory_kind]] : []),
+    ...(b.rotation_kind ? [["ROTATION KIND", b.rotation_kind]] : []),
+    ...(b.periodicity ? [["PERIODICITY", b.periodicity.value]] : []),
+    ...(b.convergence_target ? [["CONVERGENCE", b.convergence_target]] : []),
+    ["SOURCE STATUS",  status],
+  ];
+  const grid = document.createElement("div");
+  grid.className = "pcs-beh-fields";
+  fields.forEach(([key, val]) => {
+    const k = document.createElement("div");
+    k.className = "pcs-beh-key";
+    k.textContent = key;
+    const v = document.createElement("div");
+    v.className = "pcs-beh-val";
+    v.dataset.status = status;
+    v.textContent = val || "UNKNOWN";
+    grid.append(k, v);
+  });
+  wrap.append(grid);
+
+  // State change
+  if (b.state_transition && (b.state_transition.from_state || b.state_transition.trigger)) {
+    behSection(wrap, "STATE CHANGE");
+    const div = document.createElement("div");
+    div.className = "pcs-beh-chain";
+    const st = b.state_transition;
+    div.textContent = st.from_state
+      ? `${st.from_state} → ${st.to_state || "?"}${st.reversibility !== "UNKNOWN" ? ` (${st.reversibility})` : ""}`
+      : `trigger: ${st.trigger}${st.condition ? ` — ${st.condition}` : ""}`;
+    wrap.append(div);
+  }
+
+  // Behavior chain
+  if (b.behavior_chain && b.behavior_chain.length > 0) {
+    behSection(wrap, "BEHAVIOR CHAIN");
+    const div = document.createElement("div");
+    div.className = "pcs-beh-chain";
+    div.textContent = b.behavior_chain.join("  →  ");
+    wrap.append(div);
+  }
+
+  // Driver / response
+  if (b.driver) {
+    behSection(wrap, "DRIVER / RESPONSE");
+    const div = document.createElement("div");
+    div.className = "pcs-beh-chain";
+    div.textContent = `${b.driver.driver} → ${b.driver.response}  [${b.driver.relation}]`;
+    wrap.append(div);
+  }
+
+  // Observable requirements
+  if (b.observable_requirements && b.observable_requirements.length > 0) {
+    behSection(wrap, "OBSERVABLE REQUIREMENTS");
+    const ul = document.createElement("ul");
+    ul.className = "pcs-beh-list";
+    b.observable_requirements.forEach((o) => {
+      const li = document.createElement("li");
+      li.className = "pcs-beh-item";
+      const req = document.createElement("span");
+      req.className = "pcs-beh-tag pcs-beh-obs-req";
+      req.dataset.required = String(o.required);
+      req.textContent = o.required ? "REQ" : "OPT";
+      const name = document.createElement("span");
+      name.textContent = `${o.name} — ${o.description}`;
+      li.append(req, name);
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Motion requirements (requirements only — not implemented)
+  if (b.renderer_motion_requirements && b.renderer_motion_requirements.length > 0) {
+    behSection(wrap, "MOTION REQUIREMENTS (NOT YET IMPLEMENTED)");
+    const ul = document.createElement("ul");
+    ul.className = "pcs-beh-list";
+    b.renderer_motion_requirements.forEach((m) => {
+      const li = document.createElement("li");
+      li.className = "pcs-beh-item";
+      const tag = document.createElement("span");
+      tag.className = "pcs-beh-tag";
+      tag.textContent = m;
+      li.append(tag);
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Evidence
+  if (b.evidence_refs && b.evidence_refs.length > 0) {
+    behSection(wrap, "EVIDENCE");
+    const ul = document.createElement("ul");
+    ul.className = "pcs-beh-list";
+    b.evidence_refs.forEach((ref) => {
+      const li = document.createElement("li");
+      li.className = "pcs-beh-item pcs-beh-evidence-item";
+      li.textContent = ref;
+      li.title = ref;
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Confidence footer
+  const conf = document.createElement("div");
+  conf.className = "pcs-beh-confidence";
+  conf.textContent = b.confidence_status;
+  wrap.append(conf);
+
+  panel.append(wrap);
+}
+
+// ── Info panel ────────────────────────────────────────────────────────────────
+
+function updateInfoPanel(profile) {
+  setTextById("pcs-gms-artifact-label", profile.label);
+  setTextById("pcs-gms-artifact-dim", `${profile.geometry.dimensionality}D`);
+  setTextById("pcs-gms-artifact-spaces",
+    profile.geometry.spaces.map((s) => s.label).join("; ") || "—");
+  setTextById("pcs-gms-artifact-objects",
+    profile.objects.map((o) => o.label).join("; ") || "—");
+  // Surface each object's evidenceRef so evidence chain is accessible from the panel
+  const evidenceLines = profile.objects
+    .filter((o) => o.evidenceRef)
+    .map((o) => `${o.label}: ${o.evidenceRef}`)
+    .join("\n");
+  const evidenceEl = document.getElementById("pcs-gms-evidence-refs");
+  if (evidenceEl) evidenceEl.title = evidenceLines;
+}
+
+function updateMathStatusBar(profile, insufficient) {
+  const bar = document.getElementById("pcs-gms-math-status");
+  if (!bar) return;
+  if (insufficient) {
+    bar.textContent = insufficient;
+    bar.dataset.status = "insufficient";
+  } else {
+    bar.textContent = `${renderModeLabel(profile)} — ${profile.label}`;
+    bar.dataset.status = "ok";
+  }
+}
+
+function showMathError(msg) {
+  const bar = document.getElementById("pcs-gms-math-status");
+  if (bar) { bar.textContent = `RENDERER ERROR: ${msg}`; bar.dataset.status = "error"; }
+}
+
+// ── Window mode (PIN / MAXIMIZE / POPOUT / RESTORE) ──────────────────────────
+
+function handleAction(action) {
+  if (action === "pin")      setMode(MODE.PINNED);
+  else if (action === "maximize") setMode(MODE.MAXIMIZED);
+  else if (action === "restore")  setMode(MODE.NORMAL);
+  else if (action === "popout")   openPopout();
+  else if (action === "reset-camera" && renderer3D)  renderer3D.resetView();
+  else if (action === "fit-camera" && renderer3D)     renderer3D.fitView();
+}
+
+function setMode(nextMode) {
+  if (!shell || !(nextMode in MODE)) return;
+  shellMode = nextMode;
+  shell.dataset.gmsMode = nextMode;
+
+  if (nextMode === MODE.MAXIMIZED) {
+    previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    escHandler = (e) => { if (e.key === "Escape") setMode(MODE.NORMAL); };
+    document.addEventListener("keydown", escHandler);
+  } else {
+    document.body.style.overflow = previousBodyOverflow;
+    if (escHandler) { document.removeEventListener("keydown", escHandler); escHandler = null; }
+  }
+
+  updateModeButtons();
+  syncCanvasSize();
+}
+
+function updateModeButtons() {
+  document.querySelectorAll("[data-gms-action]").forEach((btn) => {
+    const action = btn.dataset.gmsAction;
+    btn.hidden = (action === "pin"      && shellMode !== MODE.NORMAL)
+              || (action === "restore"  && shellMode === MODE.NORMAL)
+              || (action === "maximize" && shellMode === MODE.MAXIMIZED);
+    if (action === "pin") btn.setAttribute("aria-pressed", String(shellMode === MODE.PINNED));
+    if (action === "maximize") btn.setAttribute("aria-pressed", String(shellMode === MODE.MAXIMIZED));
+  });
+}
+
+function openPopout() {
+  if (popoutWindow && !popoutWindow.closed) { popoutWindow.focus(); return; }
+  const profile = BUILT_IN_PROFILES[activeProfileId];
+  if (!profile) return;
+  const w = window.open("", "pcs-gms-popout",
+    "width=760,height=560,menubar=no,toolbar=no,location=no,status=no");
+  if (!w) return;
+  popoutWindow = w;
+  w.document.write(`<!doctype html><html><head><title>${escHtml(profile.label)} — Mathematical View</title>
+  <style>body{margin:0;background:#030712;color:#fff;font-family:monospace;}
+  canvas{width:100%;height:100%;display:block;}
+  .info{position:fixed;top:8px;left:8px;font-size:9px;color:rgba(255,255,255,0.4);pointer-events:none;}</style>
+  </head><body>
+  <canvas id="popout-canvas" width="760" height="520"></canvas>
+  <div class="info">POPOUT — ${escHtml(profile.label)} — MATHEMATICAL VIEW<br>Drag to orbit · Scroll to zoom</div>
+  </body></html>`);
+  w.document.close();
+  w.addEventListener("load", () => {
+    const c = w.document.getElementById("popout-canvas");
+    if (!c) return;
+    try {
+      const r = createRenderer(c, profile);
+      w.addEventListener("unload", () => { r.destroy(); popoutWindow = null; });
+    } catch {}
+  });
+}
+
+// ── Cleanup ───────────────────────────────────────────────────────────────────
+
+function destroyRenderer() {
+  if (renderer3D) { renderer3D.destroy(); renderer3D = null; }
+}
+
+function destroyNdControllers() {
+  if (d4UIDispose)      { d4UIDispose(); d4UIDispose = null; }
+  if (d5UIDispose)      { d5UIDispose(); d5UIDispose = null; }
+  if (dimMappingDispose){ dimMappingDispose(); dimMappingDispose = null; }
+  if (d4Controller)     { d4Controller.destroy(); d4Controller = null; }
+  if (d5Controller)     { d5Controller.destroy(); d5Controller = null; }
+}
+
+// ── Canvas resize ─────────────────────────────────────────────────────────────
+
+function syncCanvasSize() {
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.round(rect.width * dpr);
+  const h = Math.round(rect.height * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+
+function setTextById(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text ?? "—";
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// ── Public API ────────────────────────────────────────────────────────────────
+
+window.PCSGenericModelSpace = Object.freeze({
+  loadProfile,
+  switchView,
+  setMode,
+});

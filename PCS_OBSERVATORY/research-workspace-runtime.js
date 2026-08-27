@@ -2,6 +2,7 @@
   "use strict";
   const Core = window.PCSResearchWorkspace;
   const Workspace = window.PCSGenericModelWorkspace;
+  const StructureSpace = window.PCSStructureSpace;
   if (!Core) return;
 
   const DB_NAME = "pcs-research-workspace";
@@ -9,7 +10,7 @@
   const IS_POPOUT = new URLSearchParams(window.location.search).get("workspace") === "generic-model-space";
   const WORKSPACE_CHANNEL = "pcs-generic-model-space-v1";
   const INSTANCE_ID = `gms-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const state = { items: [], selectedId: null, compareTargetId: null, comparison: null, selectedPhenomena: {}, selectedNodes: {}, userEarthMappings: {}, linkedEvidenceKeys: [], viewport: { scale: 1, x: 0, y: 0 }, workspaceMode: IS_POPOUT ? "POPOUT" : "EMBEDDED", restoreWorkspaceMode: "EMBEDDED", db: null };
+  const state = { items: [], selectedId: null, compareTargetId: null, comparison: null, selectedPhenomena: {}, selectedNodes: {}, userEarthMappings: {}, linkedEvidenceKeys: [], viewport: { scale: 1, x: 0, y: 0 }, structureSpace: { active: false, inspection: "ALL", camera: StructureSpace ? StructureSpace.createCamera() : null }, workspaceMode: IS_POPOUT ? "POPOUT" : "EMBEDDED", restoreWorkspaceMode: "EMBEDDED", db: null };
   const $ = (id) => document.getElementById(id);
   let workspaceChannel = null, popoutWindow = null, viewportObserver = null, resizeFrame = null, suppressWorkspaceBroadcast = false;
 
@@ -108,6 +109,7 @@
       if ((payload.selectedId && !state.items.some((item) => item.id === payload.selectedId)) || (payload.compareTargetId && !state.items.some((item) => item.id === payload.compareTargetId))) await loadPersisted();
       const merged = Workspace.mergeSnapshot(state, payload, state.items.map((item) => item.id));
       state.selectedId = merged.selectedId; state.compareTargetId = merged.compareTargetId; state.selectedPhenomena = merged.selectedPhenomena; state.selectedNodes = merged.selectedNodes; state.linkedEvidenceKeys = merged.linkedEvidenceKeys;
+      if (merged.structureSpace && StructureSpace) state.structureSpace = { active: merged.structureSpace.active, inspection: merged.structureSpace.inspection, camera: StructureSpace.createCamera(merged.structureSpace.camera) };
       if ($("mapping-view") && [...$("mapping-view").options].some((option) => option.value === payload.view)) $("mapping-view").value = payload.view;
       if ($("mapping-mode") && [...$("mapping-mode").options].some((option) => option.value === payload.layout)) $("mapping-mode").value = payload.layout;
       if ($("mapping-layer") && [...$("mapping-layer").options].some((option) => option.value === payload.layer)) $("mapping-layer").value = payload.layer;
@@ -137,8 +139,45 @@
   }
 
   function fitWorkspace(render) {
-    state.viewport = { scale: 1, x: 0, y: 0 };
+    if (state.structureSpace.active && StructureSpace) {
+      const viewport = $("mapping-viewport"), item = currentItem(), graph = item?.graph;
+      if (viewport && graph) {
+        const bounds = workspaceBounds(viewport), structure = Core.classifyResearchStructure?.(graph);
+        const selectedLayer = $("mapping-layer")?.value || "all";
+        let nodes = graph.nodes.filter((node) => selectedLayer === "all" || node.type === selectedLayer || node.id === graph.nodes[0]?.id);
+        if (state.structureSpace.inspection !== "ALL" && state.selectedNodes[item.id]) {
+          const hops = state.structureSpace.inspection === "2-HOP" ? 2 : 1;
+          const visibleIds = StructureSpace.neighborhood(graph.edges, state.selectedNodes[item.id], hops);
+          nodes = nodes.filter((node) => visibleIds.has(node.id));
+        }
+        const positioned = graphLayout(nodes, $("mapping-mode")?.value || "AUTO", bounds.width, bounds.height, structure);
+        const projected = StructureSpace.projectNodes(positioned, bounds.width, bounds.height, state.structureSpace.camera);
+        StructureSpace.fitCamera(state.structureSpace.camera, projected, bounds.width, bounds.height, 92);
+      }
+    } else state.viewport = { scale: 1, x: 0, y: 0 };
     if (render !== false) renderGraph();
+  }
+
+  function ensureStructureSpaceControls() {
+    const toolbar = document.querySelector(".mapping-toolbar"); if (!toolbar || $("mapping-structure-space-toggle")) return;
+    const toggle = document.createElement("button"); toggle.type = "button"; toggle.id = "mapping-structure-space-toggle"; toggle.className = "framework-button"; toggle.textContent = "STRUCTURE SPACE"; toggle.setAttribute("aria-pressed", "false");
+    const inspect = document.createElement("select"); inspect.id = "mapping-structure-inspection"; inspect.setAttribute("aria-label", "Structure relation inspection depth");
+    [["ALL","ALL"],["1-HOP","1-HOP"],["2-HOP","2-HOP"]].forEach(([label,value]) => inspect.append(new Option(label,value)));
+    const label = document.createElement("label"); label.className = "structure-space-inspection-control"; const span = document.createElement("span"); span.textContent = "INSPECT"; label.append(span, inspect);
+    toolbar.append(toggle, label);
+    const panel = document.createElement("aside"); panel.id = "mapping-structure-space-safety"; panel.className = "structure-space-safety"; panel.hidden = true;
+    ["STRUCTURE SPACE", "LAYOUT DEPTH — NOT SCIENTIFIC DIMENSION", "NODES = RESEARCH ELEMENTS", "EDGES = RESEARCH RELATIONS", "NODE SIZE = TYPE / TIER PRIORITY", "RELATION WEIGHT NOT YET AVAILABLE"].forEach((text) => { const line = document.createElement("span"); line.textContent = text; panel.append(line); });
+    $("mapping-viewport")?.before(panel);
+    toggle.addEventListener("click", () => { state.structureSpace.active = !state.structureSpace.active; if (state.structureSpace.active && StructureSpace && !state.structureSpace.camera) state.structureSpace.camera = StructureSpace.createCamera(); updateStructureSpaceControls(); fitWorkspace(true); broadcastWorkspaceState(); });
+    inspect.addEventListener("change", () => { state.structureSpace.inspection = inspect.value; renderGraph(); broadcastWorkspaceState(); });
+  }
+
+  function updateStructureSpaceControls() {
+    const structureView = $("mapping-view")?.value === "Structure", active = structureView && state.structureSpace.active;
+    const toggle = $("mapping-structure-space-toggle"), inspect = $("mapping-structure-inspection"), safety = $("mapping-structure-space-safety");
+    if (toggle) { toggle.hidden = !structureView; toggle.setAttribute("aria-pressed", String(active)); toggle.textContent = active ? "EXIT STRUCTURE SPACE" : "STRUCTURE SPACE"; }
+    if (inspect) { inspect.closest("label").hidden = !active; inspect.value = state.structureSpace.inspection; inspect.disabled = !state.selectedNodes[state.selectedId]; }
+    if (safety) safety.hidden = !active;
   }
 
   function updateWorkspaceControls() {
@@ -702,6 +741,8 @@
 
   function renderGraph() {
     const viewport = $("mapping-viewport"), item = currentItem(), graph = item?.graph;
+    const structureOrbitActive = state.structureSpace.active && $("mapping-view")?.value === "Structure";
+    updateStructureSpaceControls();
     if ($("mapping-view").value !== "Phenomenon") $("mapping-phenomenon-controls").hidden = true;
     viewport.textContent = ""; viewport.dataset.graphState = graph ? (state.comparison && $("mapping-view").value === "Comparison" ? "comparison" : item.artifact.type) : "empty";
     if (!graph) {
@@ -726,10 +767,17 @@
     let totalNodeCount = graph.nodes.length;
     let autoFilteredCount = nodes.length;
     let autoViewActive = false;
-    if (mode === "AUTO" && !isComparisonMode && totalNodeCount >= 20) {
+    if (mode === "AUTO" && !isComparisonMode && !structureOrbitActive && totalNodeCount >= 20) {
       autoViewActive = true;
       nodes = autoMeaningfulNodes(nodes);
       edges = edges.filter((edge) => nodes.some((n) => n.id === edge.source) && nodes.some((n) => n.id === edge.target));
+      autoFilteredCount = nodes.length;
+    }
+    if (structureOrbitActive && !isComparisonMode && state.selectedNodes[item.id] && state.structureSpace.inspection !== "ALL" && StructureSpace) {
+      const hops = state.structureSpace.inspection === "2-HOP" ? 2 : 1;
+      const visibleIds = StructureSpace.neighborhood(graph.edges, state.selectedNodes[item.id], hops);
+      nodes = nodes.filter((node) => visibleIds.has(node.id));
+      edges = edges.filter((edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target));
       autoFilteredCount = nodes.length;
     }
     if (isComparisonMode) {
@@ -761,8 +809,9 @@
       const path = document.createElementNS(svg.namespaceURI, "path"); path.setAttribute("d", "M0,0 L0,6 L8,3 z"); path.setAttribute("fill", "rgba(123,195,239,0.6)");
       marker.append(path); defs.append(marker); svg.append(defs);
     }
-    const scene = document.createElementNS(svg.namespaceURI, "g"); scene.setAttribute("transform", `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); svg.append(scene);
-    const positioned = isComparisonMode ? nodes : graphLayout(nodes, mode, canvasWidth, canvasHeight, structure);
+    const scene = document.createElementNS(svg.namespaceURI, "g"); scene.setAttribute("transform", structureOrbitActive ? "translate(0 0) scale(1)" : `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); svg.append(scene);
+    let positioned = isComparisonMode ? nodes : graphLayout(nodes, mode, canvasWidth, canvasHeight, structure);
+    if (structureOrbitActive && !isComparisonMode && StructureSpace) positioned = StructureSpace.projectNodes(positioned, canvasWidth, canvasHeight, state.structureSpace.camera).sort((a, b) => a.layoutDepth - b.layoutDepth);
     const byId = new Map(positioned.map((node) => [node.id, node]));
     edges.forEach((edge) => {
       const a = byId.get(edge.source), b = byId.get(edge.target); if (!a || !b) return;
@@ -781,7 +830,7 @@
       const showLabel = isRoot || node.type === "equation" || node.type === "method" || node.type === "result" || node.type === "limitation" || ((node.type === "variable" || node.type === "parameter" || node.type === "input" || node.type === "output") && typeIndex < 10) || ((node.type === "reference" || node.type === "unknown" || node.type === "dataset") && typeIndex < 6);
       const comparisonLabel = isRoot || tier <= 1 || ["observation", "dataset", "method", "validation", "result", "proof"].includes(node.type) || (node.type === "equation" && typeIndex < 1);
       const effectiveLabelVisible = isComparisonMode ? comparisonLabel : (mode === "AUTO" && !showAllLabels) ? (tier <= 2) : showLabel;
-      const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`, `node-tier-${tier}`); if (effectiveLabelVisible) group.classList.add("is-label-visible"); if (state.selectedNodes[item.id] === node.id) group.classList.add("is-selected"); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
+      const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`, `node-tier-${tier}`); if (effectiveLabelVisible) group.classList.add("is-label-visible"); if (state.selectedNodes[item.id] === node.id) group.classList.add("is-selected"); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})${structureOrbitActive ? ` scale(${Math.max(0.72, Math.min(1.22, node.perspective || 1))})` : ""}`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
       const nodeEvidenceKeys = (node.evidenceIds || []).map((id) => evidenceKey(graph.evidence.find((entry) => entry.id === id))).filter(Boolean);
       if (state.linkedEvidenceKeys.some((key) => nodeEvidenceKeys.includes(key))) group.classList.add("is-cross-linked");
       let r, labelY;
@@ -798,10 +847,17 @@
       group.append(circle, label, title); const select = () => selectNode(node, graph, svg); group.addEventListener("click", select); group.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") select(); }); scene.append(group);
     });
     let dragging = false, last = null;
-    svg.addEventListener("wheel", (event) => { event.preventDefault(); state.viewport.scale = Math.max(0.5, Math.min(2.5, state.viewport.scale * (event.deltaY > 0 ? 0.9 : 1.1))); renderGraph(); }, { passive: false });
-    svg.addEventListener("pointerdown", (event) => { if (event.target.closest(".research-graph-node")) return; dragging = true; last = { x: event.clientX, y: event.clientY }; svg.setPointerCapture(event.pointerId); });
-    svg.addEventListener("pointermove", (event) => { if (!dragging) return; state.viewport.x += event.clientX - last.x; state.viewport.y += event.clientY - last.y; last = { x: event.clientX, y: event.clientY }; scene.setAttribute("transform", `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); });
-    svg.addEventListener("pointerup", () => { dragging = false; }); viewport.append(svg);
+    svg.addEventListener("wheel", (event) => { event.preventDefault(); if (structureOrbitActive && StructureSpace) StructureSpace.zoomCamera(state.structureSpace.camera, event.deltaY); else state.viewport.scale = Math.max(0.5, Math.min(2.5, state.viewport.scale * (event.deltaY > 0 ? 0.9 : 1.1))); renderGraph(); broadcastWorkspaceState(); }, { passive: false });
+    svg.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".research-graph-node")) return; dragging = true; last = { x: event.clientX, y: event.clientY };
+      if (structureOrbitActive && StructureSpace) {
+        const orbitMove = (moveEvent) => { if (!dragging) return; const dx = moveEvent.clientX - last.x, dy = moveEvent.clientY - last.y; last = { x: moveEvent.clientX, y: moveEvent.clientY }; if (moveEvent.shiftKey) StructureSpace.panCamera(state.structureSpace.camera, dx, dy); else StructureSpace.rotateCamera(state.structureSpace.camera, dx, dy); renderGraph(); };
+        const orbitEnd = () => { dragging = false; window.removeEventListener("pointermove", orbitMove); broadcastWorkspaceState(); };
+        window.addEventListener("pointermove", orbitMove); window.addEventListener("pointerup", orbitEnd, { once: true });
+      } else svg.setPointerCapture(event.pointerId);
+    });
+    svg.addEventListener("pointermove", (event) => { if (!dragging || structureOrbitActive) return; const dx = event.clientX - last.x, dy = event.clientY - last.y; last = { x: event.clientX, y: event.clientY }; state.viewport.x += dx; state.viewport.y += dy; scene.setAttribute("transform", `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); });
+    svg.addEventListener("pointerup", () => { dragging = false; broadcastWorkspaceState(); }); viewport.append(svg);
     const selectedNode = graph.nodes.find((node) => node.id === state.selectedNodes[item.id]);
     if (selectedNode && svg.querySelector(`[data-node-id="${CSS.escape(selectedNode.id)}"]`)) {
       svg.classList.add("has-selection");
@@ -894,6 +950,8 @@
     const selectedItem = state.items.find((item) => item.artifact.id === node.artifactId) || currentItem(); if (selectedItem) state.selectedNodes[selectedItem.id] = node.id;
     state.linkedEvidenceKeys = evidence ? [evidenceKey(evidence)] : [];
     renderEvidence(node, evidence, graph.artifact);
+    updateStructureSpaceControls();
+    if (state.structureSpace.active && state.structureSpace.inspection !== "ALL") renderGraph();
     if (shouldBroadcast !== false) broadcastWorkspaceState();
   }
 
@@ -968,7 +1026,7 @@
     ["mapping-mode", "mapping-layer"].forEach((id) => $(id)?.addEventListener("change", () => { fitWorkspace(false); renderGraph(); broadcastWorkspaceState(); }));
     $("mapping-phenomenon")?.addEventListener("change", (event) => { const item = currentItem(); if (item) { state.selectedPhenomena[item.id] = event.target.value; state.linkedEvidenceKeys = []; fitWorkspace(false); renderAll(); broadcastWorkspaceState(); } });
     $("mapping-map-earth")?.addEventListener("click", () => { const item = currentItem(), profile = currentPhenomenon(item); if (!item || !profile || !Core.isEarthMappingEligible?.(profile)) return; state.userEarthMappings[`${item.id}:${profile.id}`] = true; renderAll(); });
-    $("mapping-reset")?.addEventListener("click", () => { state.viewport = { scale: 1, x: 0, y: 0 }; $("mapping-layer").value = "all"; renderGraph(); broadcastWorkspaceState(); });
+    $("mapping-reset")?.addEventListener("click", () => { if (state.structureSpace.active && StructureSpace) { StructureSpace.resetCamera(state.structureSpace.camera); state.structureSpace.inspection = "ALL"; } else state.viewport = { scale: 1, x: 0, y: 0 }; $("mapping-layer").value = "all"; renderGraph(); broadcastWorkspaceState(); });
     $("mapping-fit")?.addEventListener("click", () => fitWorkspace(true));
     $("mapping-pin")?.addEventListener("click", () => setWorkspaceMode("PIN"));
     $("mapping-popout")?.addEventListener("click", openPopoutWorkspace);
@@ -978,7 +1036,7 @@
   }
 
   async function init() {
-    state.db = await openDb(); await loadPersisted(); configurePopoutShell(); bind(); initializeWorkspaceChannel(); updateWorkspaceControls(); renderAll(); initializeWorkspaceResize();
+    state.db = await openDb(); await loadPersisted(); configurePopoutShell(); ensureStructureSpaceControls(); bind(); initializeWorkspaceChannel(); updateWorkspaceControls(); updateStructureSpaceControls(); renderAll(); initializeWorkspaceResize();
     if (state.items.length) setStatus(`RESTORED — ${state.items.length} persisted artifact(s).`);
     window.addEventListener("beforeunload", () => { viewportObserver?.disconnect(); viewportObserver = null; if (resizeFrame) cancelAnimationFrame(resizeFrame); workspaceChannel?.close(); workspaceChannel = null; }, { once: true });
   }
