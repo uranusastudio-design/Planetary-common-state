@@ -8,11 +8,26 @@
   const GRAPH_SCHEMA = "pcs-research-graph-v1";
   const EXPORT_SCHEMA = "pcs-research-export-v1";
   const PHENOMENON_SCHEMA = "pcs-phenomenon-profile-v1";
-  const DETECTOR_VERSION = "pcs-deterministic-v3.0";
-  const PROFILE_STATUSES = new Set(["EXPLICIT", "STRONG_PATTERN", "MIXED", "UNKNOWN", "HUMAN_REVIEW"]);
+  const MATHEMATICAL_SCHEMA = "pcs-mathematical-representation-profile-v1";
+  const DETECTOR_VERSION = "pcs-deterministic-v4.0";
+  const PROFILE_STATUSES = new Set(["EXPLICIT", "STRONG_PATTERN", "MIXED", "UNKNOWN", "HUMAN_REVIEW", "PROVIDER_METADATA"]);
   const STRUCTURAL_TYPES = ["definition", "lemma", "theorem", "proposition", "corollary", "proof", "conjecture", "hypothesis", "assumption"];
   const DETECTION_METHODS = new Set(["EXACT", "METADATA", "PARSER", "PATTERN_MATCH", "USER_PROVIDED", "TERM_MATCH", "POSSIBLE_MAPPING", "HUMAN_VALIDATION_REQUIRED"]);
   const MAX_GRAPH_NODES = 180;
+  const MATHEMATICAL_RENDERER_CAPABILITIES = Object.freeze({
+    GRAPH: "AVAILABLE", NETWORK: "AVAILABLE",
+    POINT: "NOT_IMPLEMENTED", LINE: "NOT_IMPLEMENTED", LINE_SEGMENT: "NOT_IMPLEMENTED", LINE_SEGMENT_FAMILY: "NOT_IMPLEMENTED",
+    CURVE: "NOT_IMPLEMENTED", PLANE: "NOT_IMPLEMENTED", SET_GEOMETRY: "NOT_IMPLEMENTED", SURFACE: "NOT_IMPLEMENTED",
+    SPHERE: "NOT_IMPLEMENTED", BALL: "NOT_IMPLEMENTED", MANIFOLD: "NOT_IMPLEMENTED", COMPLEX_PLANE: "NOT_IMPLEMENTED",
+    REAL_LINE: "NOT_IMPLEMENTED", REAL_PLANE: "NOT_IMPLEMENTED", REAL_SPACE: "NOT_IMPLEMENTED", EUCLIDEAN_SPACE: "NOT_IMPLEMENTED",
+    VECTOR_SPACE: "NOT_IMPLEMENTED", HILBERT_SPACE: "NOT_IMPLEMENTED", FUNCTION_SPACE: "NOT_IMPLEMENTED", PHASE_SPACE: "NOT_IMPLEMENTED",
+    STATE_SPACE: "NOT_IMPLEMENTED", PARAMETER_SPACE: "NOT_IMPLEMENTED", PROBABILITY_SPACE: "NOT_IMPLEMENTED", CONFIGURATION_SPACE: "NOT_IMPLEMENTED",
+    MANIFOLD_SPACE: "NOT_IMPLEMENTED", GRAPH_SPACE: "NOT_IMPLEMENTED", ABSTRACT_DOMAIN: "NOT_IMPLEMENTED",
+    FIELD: "NOT_IMPLEMENTED", SCALAR_FIELD: "NOT_IMPLEMENTED", VECTOR_FIELD: "NOT_IMPLEMENTED", TENSOR_FIELD: "NOT_IMPLEMENTED",
+    DISTRIBUTION: "NOT_IMPLEMENTED", TRAJECTORY: "NOT_IMPLEMENTED", ORBIT: "NOT_IMPLEMENTED", FUNCTION: "NOT_IMPLEMENTED",
+    OPERATOR: "NOT_IMPLEMENTED", ZERO_SET: "NOT_IMPLEMENTED", CRITICAL_LINE: "NOT_IMPLEMENTED", TOPOLOGY: "NOT_IMPLEMENTED",
+    UNKNOWN: "NOT_IMPLEMENTED"
+  });
 
   function slug(value) {
     return String(value || "artifact").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "artifact";
@@ -219,6 +234,234 @@
         detectionMethod: status === "STRONG_PATTERN" ? "PATTERN_MATCH" : "EXACT",
         textRange: { start: absoluteIndex, end: absoluteIndex + match[0].length }
       }]
+    };
+  }
+
+  function mathematicalRendererCapability(representation) {
+    return MATHEMATICAL_RENDERER_CAPABILITIES[String(representation || "UNKNOWN").toUpperCase()] || "NOT_IMPLEMENTED";
+  }
+
+  function buildMathematicalRepresentationProfile(artifact) {
+    const sourceData = artifact && (artifact.text != null ? artifact.text : artifact.rawData);
+    const text = typeof sourceData === "string" ? sourceData : sourceData && typeof sourceData === "object" ? JSON.stringify(sourceData) : String(sourceData || "");
+    const pages = artifact && artifact.pages || null;
+    const artifactId = artifact && artifact.id || "UNKNOWN";
+    const lists = {
+      mathematical_objects: [], spaces: [], geometry: [], quantities: [], dynamics: [], transformations: [], topology: [],
+      coordinates: [], constraints: [], boundaries: [], domains: [], equations: [], domain_hints: []
+    };
+    const seen = Object.fromEntries(Object.keys(lists).map((key) => [key, new Set()]));
+    const decorateEvidence = (items) => (items || []).map((entry) => ({ ...entry, artifactId }));
+    const add = (field, value, regex, status, rationale) => {
+      if (seen[field].has(value)) return null;
+      const hit = literalEvidence(text, pages, regex, value, status || "EXPLICIT");
+      if (!hit) return null;
+      const entry = { value, status: hit.status, evidence: decorateEvidence(hit.evidence), detection_method: hit.evidence[0] && hit.evidence[0].detectionMethod, rationale: rationale || `Source explicitly supports ${value}.` };
+      lists[field].push(entry); seen[field].add(value); return entry;
+    };
+    const addMetadataHint = (value, sourceText) => {
+      if (!value || seen.domain_hints.has(value)) return;
+      lists.domain_hints.push({ value, status: "PROVIDER_METADATA", evidence: [{ artifactId, page: null, section: null, originalText: sourceText, detectionMethod: "METADATA" }], detection_method: "METADATA", rationale: "Provider or user metadata is a routing hint only; document evidence remains required." });
+      seen.domain_hints.add(value);
+    };
+
+    const metadata = artifact && artifact.metadata || {};
+    const metadataText = [metadata.subject, metadata.category, metadata.containerTitle, ...(Array.isArray(metadata.categories) ? metadata.categories : []), ...(Array.isArray(metadata.concepts) ? metadata.concepts.map((item) => item && (item.display_name || item.name || item)) : [])].filter(Boolean).join(" · ");
+    if (/math\.DG|differential geometry|geometry/i.test(metadataText)) addMetadataHint("GEOMETRY", metadataText);
+    if (/physics\.flu-dyn|fluid dynamics/i.test(metadataText)) addMetadataHint("FLUID_DYNAMICS", metadataText);
+    if (/astro-ph|astronomy|astrophysics/i.test(metadataText)) addMetadataHint("ASTRONOMY", metadataText);
+    if (/probability|statistics|math\.PR|stat\./i.test(metadataText)) addMetadataHint("PROBABILITY_STATISTICS", metadataText);
+
+    const objectRules = [
+      ["POINT", /\b(?:point in|point on|point of|data point|fixed point|critical point)\b/i],
+      ["LINE_SEGMENT", /\b(?:line segments?|unit segments?|straight segments?|rigid segments?)\b/i],
+      ["LINE", /\b(?:critical line|real line|straight line|affine line|line in\s+(?:R|ℝ)\s*\^?\s*[23n])\b/i],
+      ["CURVE", /\b(?:parametric|algebraic|smooth|closed|continuous|differentiable|integral) curves?\b|\bcurve\s+\w+\s*[:=]/i],
+      ["PLANE", /\b(?:real|complex|Euclidean|coordinate|affine|projective) plane\b|(?:R|ℝ)\s*\^\s*2\b/i],
+      ["SURFACE", /\b(?:smooth|closed|open|curved|parametric|Riemannian|two-dimensional|2D) surfaces?\b|\bsurface\s+\w+\s*[:=]/i],
+      ["VOLUME", /\b(?:bounded|finite|three-dimensional|3D) volume\b|\bvolume\s+(?:of|in)\b/i],
+      ["SPHERE", /\b(?:unit|round|three-dimensional|3D|n-dimensional|n-) spheres?\b|\bsphere\s+S\s*\^\s*\d+|\bS\s*\^\s*[23n]\b/i],
+      ["BALL", /\b(?:open|closed|unit|Euclidean) balls?\b|\bball\s+B\s*\(/i],
+      ["MANIFOLD", /\b(?:smooth|closed|open|compact|Riemannian|differentiable|topological|three-dimensional|3-) manifolds?\b/i],
+      ["SET", /\b(?:Kakeya|measurable|closed|open|compact|zero|level|convex) sets?\b|\bsubset\s+of\s+(?:R|ℝ|C|ℂ)/i],
+      ["GRAPH", /\bgraph\s+G\s*=|\bgraph with\s+\d*\s*(?:vertices|nodes)|\bvertices?\s+and\s+edges?\b|\badjacency (?:matrix|operator)\b/i],
+      ["NETWORK", /\bnetwork\s+(?:of|with)\s+(?:nodes|vertices)|\bnetwork edges?\b/i],
+      ["MATRIX", /\b(?:matrix|matrices)\s+(?:A|M|representation|form|with|of)\b|\badjacency matrix\b/i],
+      ["VECTOR", /\b(?:state|residual|position|velocity|normal|tangent|eigen) vectors?\b|\bvector\s+[A-Za-z]\b/i],
+      ["TENSOR", /\b(?:metric|stress|curvature|rank[- ]?\d+|second[- ]order) tensors?\b|\btensor field\b/i],
+      ["FUNCTION", /\b(?:continuous|analytic|holomorphic|meromorphic|differentiable|scalar-valued|vector-valued|zeta) functions?\b|\bfunction\s+[A-Za-zζ]\s*\(/i],
+      ["OPERATOR", /\b(?:linear|differential|self[- ]adjoint|bounded|unbounded|Hermitian|unitary|Hamiltonian) operators?\b|\boperator\s+[A-Za-z]\b/i],
+      ["SEQUENCE", /\b(?:convergent|bounded|Cauchy|infinite|discrete) sequences?\b/i],
+      ["SERIES", /\b(?:Fourier|Taylor|Laurent|power|convergent|infinite) series\b/i],
+      ["DISTRIBUTION", /\b(?:probability|Gaussian|normal|statistical|sampling) distributions?\b|\bdistribution function\b/i],
+      ["SCALAR_FIELD", /\bscalar fields?\b|\b(?:temperature|pressure|density) field\s+[A-Za-zρ]?\b/i],
+      ["VECTOR_FIELD", /\bvector fields?\b|\bvelocity field\s+[A-Za-z]?\b|\bfield of (?:tangent|velocity) vectors\b/i],
+      ["TENSOR_FIELD", /\btensor fields?\b|\b(?:stress|metric|curvature) tensor field\b/i],
+      ["FIELD", /\bfield\s+(?:F|K|over\s+(?:R|ℝ|C|ℂ))\b|\bmathematical field\b/i],
+      ["TRAJECTORY", /\b(?:state|solution|phase-space|reconstructed|parametric) trajectories?\b|\btrajectory\s+[A-Za-zγ]\s*[:=]/i],
+      ["ORBIT", /\b(?:periodic|closed|elliptic|hyperbolic|dynamical|group) orbits?\b|\borbit\s+(?:of|under)\b/i]
+    ];
+    objectRules.forEach(([value, regex]) => add("mathematical_objects", value, regex, "EXPLICIT"));
+
+    const spaceRules = [
+      ["COMPLEX_PLANE", /\bcomplex plane\b|\bcomplex variable\b|\breal (?:and|&) imaginary parts?\b|\bRe\s*\([^)]*\)\s*(?:and|,)\s*Im\s*\(|ℂ/iu],
+      ["REAL_LINE", /\breal line\b|ℝ\s*(?!\^)/u],
+      ["REAL_PLANE", /\breal plane\b|(?:R|ℝ)\s*\^\s*2\b/iu],
+      ["REAL_SPACE", /\breal (?:coordinate )?space\s+(?:R|ℝ)?\s*\^?\s*[3n]|(?:R|ℝ)\s*\^\s*(?:3|n)\b/iu],
+      ["EUCLIDEAN_SPACE", /\bEuclidean space\b|\bEuclidean\s+(?:R|ℝ)\s*\^/iu],
+      ["VECTOR_SPACE", /\bvector spaces?\b/i],
+      ["HILBERT_SPACE", /\bHilbert spaces?\b/i],
+      ["FUNCTION_SPACE", /\bfunction spaces?\b|\bspace of (?:continuous|smooth|square-integrable|holomorphic) functions\b/i],
+      ["PHASE_SPACE", /\bphase spaces?\b/i],
+      ["STATE_SPACE", /\bstate spaces?\b/i],
+      ["PARAMETER_SPACE", /\bparameter spaces?\b/i],
+      ["PROBABILITY_SPACE", /\bprobability spaces?\b/i],
+      ["CONFIGURATION_SPACE", /\bconfiguration spaces?\b/i],
+      ["MANIFOLD_SPACE", /\bspace (?:is|forms?) (?:a|the) (?:smooth|topological|Riemannian) manifold\b/i],
+      ["GRAPH_SPACE", /\bspace of graphs\b|\bgraph space\b/i],
+      ["ABSTRACT_DOMAIN", /\b(?:mathematical domain|domain of (?:a|the) (?:function|operator|equation))\b/i]
+    ];
+    spaceRules.forEach(([value, regex]) => add("spaces", value, regex, "EXPLICIT"));
+
+    const geometryRules = [
+      ["EUCLIDEAN", /\bEuclidean (?:geometry|metric|distance|space|plane)\b/i], ["SPHERICAL", /\bspherical (?:geometry|coordinates|surface|metric)\b/i],
+      ["CURVED", /\bcurved (?:geometry|space|surface)\b/i], ["MANIFOLD", /\b(?:Riemannian|differential) geometry\b|\bmanifold geometry\b/i],
+      ["TOPOLOGICAL", /\btopological (?:space|structure|property|equivalence|invariant)\b/i], ["PROJECTIVE", /\bprojective (?:geometry|space|plane|transformation)\b/i],
+      ["AFFINE", /\baffine (?:geometry|space|plane|transformation)\b/i], ["DISCRETE", /\bdiscrete (?:geometry|space|structure|state)\b/i],
+      ["CONTINUOUS", /\bcontinuous (?:geometry|space|domain|state)\b/i], ["PERIODIC", /\bperiodic (?:geometry|domain|boundary|structure)\b/i],
+      ["LAYERED", /\blayered (?:geometry|domain|structure|surface)\b/i], ["BOUNDARY_DEFINED", /\b(?:domain|region)\s+(?:with|having)\s+(?:a\s+)?(?:defined|specified|smooth|piecewise) boundary\b/i]
+    ];
+    geometryRules.forEach(([value, regex]) => add("geometry", value, regex, "EXPLICIT"));
+
+    const quantityRules = [
+      ["SCALAR", /\bscalar (?:quantity|variable|value|function)\b/i], ["VECTOR", /\bvector (?:quantity|variable|value|state)\b/i],
+      ["TENSOR", /\btensor (?:quantity|variable|component)\b/i], ["MATRIX", /\bmatrix (?:quantity|variable|representation)\b/i],
+      ["PROBABILITY", /\bprobability (?:measure|density|value|function|distribution)\b/i], ["DENSITY", /\b(?:probability|mass|number) density\b/i],
+      ["FUNCTION", /\b(?:scalar|vector)[- ]valued function\b|\bfunction\s+[A-Za-zζ]\s*\(/i], ["OPERATOR", /\b(?:linear|differential|Hermitian|unitary) operator\b/i],
+      ["DISCRETE_STATE", /\bdiscrete states?\b/i], ["CONTINUOUS_STATE", /\bcontinuous states?\b/i]
+    ];
+    quantityRules.forEach(([value, regex]) => add("quantities", value, regex, "EXPLICIT"));
+    [["temperature T", /\btemperature\s+(?:field\s+)?T\b/i], ["velocity u", /\bvelocity\s+(?:field\s+)?u\b/i], ["pressure p", /\bpressure\s+(?:field\s+)?p\b/i], ["density ρ", /\bdensity\s+(?:field\s+)?(?:ρ|rho)\b/i]].forEach(([value, regex]) => add("quantities", value, regex, "EXPLICIT", "Named quantity and symbol are explicitly paired in the source."));
+
+    const dynamicRules = [
+      ["STATIC", /\bstatic (?:model|solution|configuration|representation)\b/i], ["ITERATIVE", /\biterative (?:method|process|scheme|update)\b/i],
+      ["CONTINUOUS_TIME", /\bcontinuous[- ]time (?:system|dynamics|model|evolution)\b/i], ["DISCRETE_TIME", /\bdiscrete[- ]time (?:system|dynamics|model|evolution)\b/i],
+      ["EVOLUTION", /\b(?:time evolution|evolves? (?:over|in|with) time|evolution equation)\b/i], ["TRAJECTORY", /\btrajectory\s+[A-Za-zγ]\s*[:=]|\bstate trajectory\b/i],
+      ["OSCILLATORY", /\boscillatory (?:solution|behavior|dynamics|motion)\b/i], ["PERIODIC", /\bperiodic (?:solution|orbit|behavior|dynamics|motion)\b/i],
+      ["STOCHASTIC", /\bstochastic (?:process|dynamics|differential equation|model)\b/i], ["STEADY_STATE", /\bsteady[- ]state (?:solution|regime|condition)\b/i],
+      ["TRANSIENT", /\btransient (?:solution|response|regime|dynamics)\b/i]
+    ];
+    dynamicRules.forEach(([value, regex]) => add("dynamics", value, regex, "EXPLICIT"));
+
+    const transformationRules = [
+      ["MAPPING", /\b(?:mapping|map)\s+(?:from|between|into|to)\b|\b[A-Za-z]\s*:\s*[^\n]{1,50}\s*(?:→|->)\s*/i], ["PROJECTION", /\bprojection\s+(?:onto|to|from|operator)\b/i],
+      ["ROTATION", /\brotation\s+(?:of|by|through|matrix|operator)\b|\brotates?\s+(?:through|by|in)\b/i], ["TRANSLATION", /\btranslation\s+(?:by|of|operator|transformation)\b/i],
+      ["SCALING", /\bscaling\s+(?:by|transformation|operation)\b|\brescaling\b/i], ["DEFORMATION", /\bdeformation\s+(?:of|from|through|retract)\b/i],
+      ["DIFFEOMORPHISM", /\bdiffeomorphisms?\b/i], ["HOMEOMORPHISM", /\bhomeomorphisms?\b/i], ["FOURIER_TRANSFORM", /\bFourier transforms?\b/i],
+      ["LAPLACE_TRANSFORM", /\bLaplace transforms?\b/i], ["COORDINATE_TRANSFORM", /\bcoordinate (?:transform|transformation|change of coordinates)\b/i],
+      ["OPTIMIZATION_STEP", /\boptimization (?:step|update|iteration)\b/i], ["STATE_TRANSITION", /\bstate transitions?\b/i]
+    ];
+    transformationRules.forEach(([value, regex]) => add("transformations", value, regex, "EXPLICIT"));
+
+    const topologyRules = [
+      ["CONNECTED", /\bconnected (?:space|set|manifold|component)\b/i], ["SIMPLY_CONNECTED", /\bsimply connected\b/i], ["CLOSED", /\bclosed (?:set|space|manifold|surface|curve)\b/i],
+      ["OPEN", /\bopen (?:set|space|manifold|surface|ball)\b/i], ["BOUNDARY", /\btopological boundary\b|\bboundary of (?:the )?(?:set|space|manifold|domain|region)\b/i],
+      ["COMPACT", /\bcompact (?:simply connected |connected )?(?:set|space|manifold|surface)\b/i], ["LOOP", /\b(?:closed|fundamental) loops?\b/i], ["HOLE", /\btopological holes?\b|\bholes? in (?:the )?(?:space|surface|manifold)\b/i],
+      ["CONTINUITY", /\bcontinuity of\b|\bcontinuous maps?\b/i], ["HOMEOMORPHISM", /\bhomeomorphisms?\b/i], ["TOPOLOGICAL_EQUIVALENCE", /\btopological(?:ly)? equivalent\b/i]
+    ];
+    topologyRules.forEach(([value, regex]) => add("topology", value, regex, "EXPLICIT"));
+
+    const boundaryRules = [
+      ["INITIAL_CONDITION", /\binitial conditions?\b/i], ["BOUNDARY_CONDITION", /\bboundary conditions?\b/i], ["PERIODIC_BOUNDARY", /\bperiodic boundary(?: conditions?)?\b/i],
+      ["CLOSED_SYSTEM", /\bclosed systems?\b/i], ["OPEN_SYSTEM", /\bopen systems?\b/i], ["BOUNDED_REGION", /\bbounded (?:region|domain|set|volume)\b/i],
+      ["UNBOUNDED_DOMAIN", /\bunbounded domain\b/i], ["BOUNDARY", /\bboundary of (?:the )?(?:domain|region|set|manifold)\b/i]
+    ];
+    boundaryRules.forEach(([value, regex]) => add("boundaries", value, regex, "EXPLICIT"));
+    [["SPATIAL_DOMAIN", /\bspatial domain\b/i], ["FINITE_DOMAIN", /\bfinite domain\b/i], ["DOMAIN", /\bdomain\s+(?:Ω|Ω|D)\s*(?:⊂|=)|\bdomain of (?:the )?(?:function|operator|equation)\b/i]].forEach(([value, regex]) => add("domains", value, regex, "EXPLICIT"));
+    [["CARTESIAN", /\bCartesian coordinates?\b/i], ["SPHERICAL", /\bspherical coordinates?\b/i], ["POLAR", /\bpolar coordinates?\b/i], ["COMPLEX", /\b(?:real and imaginary parts?|complex coordinates?)\b/i]].forEach(([value, regex]) => add("coordinates", value, regex, "EXPLICIT"));
+    [["NORMALIZATION", /\bnormaliz(?:ed|ation)\s+(?:condition|constraint|such that|to)\b/i], ["CONSERVATION", /\bconservation (?:law|constraint|condition)\b/i], ["UNIT_LENGTH", /\bunit (?:length|segment|vector)\b/i]].forEach(([value, regex]) => add("constraints", value, regex, "EXPLICIT"));
+
+    (artifact && artifact.equations || []).slice(0, 30).forEach((equation) => {
+      const value = equation.text || String(equation);
+      if (!value || seen.equations.has(value)) return;
+      lists.equations.push({ value, status: equation.status === "EQUATION CANDIDATE" ? "STRONG_PATTERN" : "EXPLICIT", evidence: decorateEvidence([{ page: equation.page || null, section: equation.section || null, originalText: equation.context || value, detectionMethod: equation.detectionMethod || "PARSER" }]), detection_method: equation.detectionMethod || "PARSER", rationale: "Equation candidate retained from the parser; mathematical meaning is not inferred from symbols alone." });
+      seen.equations.add(value);
+    });
+
+    let dimensionality = profileField("UNKNOWN", "UNKNOWN", []);
+    const dimensions = [
+      ["infinite-dimensional", /\binfinite[- ]dimensional\b/i], ["nD", /\bn[- ]dimensional\b|(?:R|ℝ)\s*\^\s*n\b/iu],
+      ["3D", /\bthree[- ]dimensional\b|\b3D\b|(?:R|ℝ)\s*\^\s*3\b/iu], ["2D", /\btwo[- ]dimensional\b|\b2D\b|(?:R|ℝ)\s*\^\s*2\b/iu],
+      ["1D", /\bone[- ]dimensional\b|\b1D\b/i], ["0D", /\bzero[- ]dimensional\b|\b0D\b/i]
+    ];
+    for (const [value, regex] of dimensions) {
+      const hit = literalEvidence(text, pages, regex, value, "EXPLICIT");
+      if (hit) { dimensionality = profileField(value, hit.status, decorateEvidence(hit.evidence)); break; }
+    }
+
+    const candidates = [];
+    const candidateSeen = new Set();
+    const addCandidate = (representation, score, sourceEntry, rationale, status) => {
+      if (!sourceEntry || candidateSeen.has(representation)) return;
+      candidates.push({ representation, score, status: status || sourceEntry.status, evidence: sourceEntry.evidence, detection_method: sourceEntry.detection_method, rationale, renderer_status: mathematicalRendererCapability(representation) });
+      candidateSeen.add(representation);
+    };
+    const find = (field, value) => lists[field].find((entry) => entry.value === value);
+    const lineSegment = find("mathematical_objects", "LINE_SEGMENT");
+    const directionContext = literalEvidence(text, pages, /\b(?:segment|needle)[^\n.]{0,100}\b(?:every|all) directions?\b|\bdirectional presence\b/i, "DIRECTION_FAMILY", "EXPLICIT");
+    if (lineSegment && directionContext) addCandidate("LINE_SEGMENT_FAMILY", 110, { ...lineSegment, evidence: [...lineSegment.evidence, ...decorateEvidence(directionContext.evidence)] }, "Explicit line segments occur across a stated family of directions; a future geometric renderer would need segment position and orientation, not research-graph edges.");
+    const setEntry = find("mathematical_objects", "SET");
+    const setGeometryContext = literalEvidence(text, pages, /\b(?:Kakeya|measurable) set\b[^\n.]{0,150}\b(?:direction|dimension|measure|geometry)\b|\bgeometric measure theory\b/i, "SET_GEOMETRY", "EXPLICIT");
+    if (setEntry && setGeometryContext) addCandidate("SET_GEOMETRY", 106, { ...setEntry, evidence: [...setEntry.evidence, ...decorateEvidence(setGeometryContext.evidence)] }, "The source explicitly couples a mathematical set to direction, dimension, measure, or geometry.");
+    const priorities = [
+      ["spaces", "COMPLEX_PLANE", 108], ["mathematical_objects", "VECTOR_FIELD", 107], ["mathematical_objects", "TENSOR_FIELD", 106], ["mathematical_objects", "SCALAR_FIELD", 105],
+      ["spaces", "PHASE_SPACE", 104], ["spaces", "STATE_SPACE", 103], ["mathematical_objects", "MANIFOLD", 102], ["mathematical_objects", "SPHERE", 101],
+      ["spaces", "HILBERT_SPACE", 100], ["spaces", "FUNCTION_SPACE", 99], ["mathematical_objects", "SURFACE", 96], ["mathematical_objects", "CURVE", 95],
+      ["mathematical_objects", "PLANE", 94], ["spaces", "REAL_PLANE", 94], ["spaces", "REAL_SPACE", 93], ["mathematical_objects", "TRAJECTORY", 92],
+      ["mathematical_objects", "ORBIT", 92], ["mathematical_objects", "DISTRIBUTION", 91], ["spaces", "PROBABILITY_SPACE", 90], ["spaces", "PARAMETER_SPACE", 89],
+      ["spaces", "CONFIGURATION_SPACE", 88], ["mathematical_objects", "OPERATOR", 87], ["mathematical_objects", "FUNCTION", 86], ["mathematical_objects", "GRAPH", 85],
+      ["mathematical_objects", "NETWORK", 84], ["mathematical_objects", "LINE_SEGMENT", 83], ["mathematical_objects", "LINE", 82], ["mathematical_objects", "SET", 81],
+      ["spaces", "VECTOR_SPACE", 80], ["spaces", "EUCLIDEAN_SPACE", 79], ["spaces", "REAL_LINE", 78], ["spaces", "ABSTRACT_DOMAIN", 60]
+    ];
+    priorities.forEach(([field, value, score]) => addCandidate(value, score, find(field, value), `Source evidence identifies ${value}; renderer availability is reported separately.`));
+    const criticalLine = literalEvidence(text, pages, /\bcritical line\b/i, "CRITICAL_LINE", "EXPLICIT");
+    if (criticalLine) addCandidate("CRITICAL_LINE", 86, { status: criticalLine.status, evidence: decorateEvidence(criticalLine.evidence), detection_method: criticalLine.evidence[0].detectionMethod }, "The source explicitly names a critical line.");
+    const zeroSet = literalEvidence(text, pages, /\bzero set\b|\bzeros? (?:of|lie|lies)\b/i, "ZERO_SET", "EXPLICIT");
+    if (zeroSet) addCandidate("ZERO_SET", 85, { status: zeroSet.status, evidence: decorateEvidence(zeroSet.evidence), detection_method: zeroSet.evidence[0].detectionMethod }, "The source explicitly describes mathematical zeros or a zero set.");
+    if (lists.topology.length) addCandidate("TOPOLOGY", 97, lists.topology[0], "Explicit topological properties require a topology-aware future representation.", lists.topology.length > 1 ? "MIXED" : lists.topology[0].status);
+    candidates.sort((a, b) => b.score - a.score || a.representation.localeCompare(b.representation));
+    candidates.forEach((candidate, index) => { candidate.rank = index + 1; delete candidate.score; });
+
+    const primary = candidates[0] || null;
+    const primaryRepresentation = primary ? profileField(primary.representation, primary.status, primary.evidence) : profileField("UNKNOWN", "UNKNOWN", []);
+    const evidenceRefs = [];
+    const evidenceKeys = new Set();
+    [...Object.values(lists).flat(), ...candidates].flatMap((entry) => entry.evidence || []).forEach((entry) => {
+      const key = JSON.stringify([entry.artifactId, entry.page, entry.section, entry.originalText, entry.detectionMethod]);
+      if (!evidenceKeys.has(key)) { evidenceKeys.add(key); evidenceRefs.push(entry); }
+    });
+    return {
+      schema_version: MATHEMATICAL_SCHEMA,
+      artifact_id: artifactId,
+      primary_representation: primaryRepresentation,
+      mathematical_objects: lists.mathematical_objects,
+      spaces: lists.spaces,
+      geometry: lists.geometry,
+      dimensionality,
+      quantities: lists.quantities,
+      dynamics: lists.dynamics,
+      transformations: lists.transformations,
+      topology: lists.topology,
+      coordinates: lists.coordinates,
+      constraints: lists.constraints,
+      boundaries: lists.boundaries,
+      domains: lists.domains,
+      equations: lists.equations,
+      representation_candidates: candidates,
+      domain_hints: lists.domain_hints,
+      renderer_capability: mathematicalRendererCapability(primaryRepresentation.value),
+      evidence_refs: evidenceRefs,
+      status: primary ? primary.status : "UNKNOWN"
     };
   }
 
@@ -580,6 +823,7 @@
     };
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
+    artifact.mathematicalRepresentationProfile = buildMathematicalRepresentationProfile(artifact);
     artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
     return artifact;
   }
@@ -607,6 +851,7 @@
     artifact.structuralBlocks = [];
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
+    artifact.mathematicalRepresentationProfile = buildMathematicalRepresentationProfile(artifact);
     artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
     return artifact;
   }
@@ -624,6 +869,7 @@
     } else if (!Array.isArray(artifact.structuralBlocks)) artifact.structuralBlocks = [];
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
+    artifact.mathematicalRepresentationProfile = buildMathematicalRepresentationProfile(artifact);
     artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
     return artifact;
   }
@@ -675,6 +921,37 @@
       });
       profile[field] = { value: entry.value, status: entry.status, evidenceIds };
     });
+    const rawMathematical = artifact.mathematicalRepresentationProfile || buildMathematicalRepresentationProfile(artifact);
+    const mathematicalRepresentation = {
+      schema_version: rawMathematical.schema_version,
+      artifact_id: rawMathematical.artifact_id,
+      renderer_capability: rawMathematical.renderer_capability,
+      status: rawMathematical.status
+    };
+    const mapMathematicalEvidence = (entry, field, entryIndex) => {
+      const evidenceIds = (entry && entry.evidence || []).map((source, index) => {
+        const ev = evidenceFor(artifact, { ...source, status: entry.status }, `mathematical-${field}-${entryIndex || 0}`, index);
+        if (!evidence.some((candidate) => candidate.id === ev.id)) evidence.push(ev);
+        return ev.id;
+      });
+      return { value: entry && entry.value || "UNKNOWN", status: entry && entry.status || "UNKNOWN", evidenceIds, detectionMethod: entry && (entry.detection_method || entry.evidence?.[0]?.detectionMethod) || null, rationale: entry && entry.rationale || null };
+    };
+    mathematicalRepresentation.primary_representation = mapMathematicalEvidence(rawMathematical.primary_representation, "primary-representation", 0);
+    mathematicalRepresentation.dimensionality = mapMathematicalEvidence(rawMathematical.dimensionality, "dimensionality", 0);
+    ["mathematical_objects", "spaces", "geometry", "quantities", "dynamics", "transformations", "topology", "coordinates", "constraints", "boundaries", "domains", "equations", "domain_hints"].forEach((field) => {
+      mathematicalRepresentation[field] = (rawMathematical[field] || []).map((entry, index) => mapMathematicalEvidence(entry, field, index));
+    });
+    mathematicalRepresentation.representation_candidates = (rawMathematical.representation_candidates || []).map((entry, index) => ({
+      ...mapMathematicalEvidence({ ...entry, value: entry.representation }, "representation-candidate", index),
+      rank: entry.rank,
+      representation: entry.representation,
+      renderer_status: entry.renderer_status
+    }));
+    mathematicalRepresentation.evidenceIds = Array.from(new Set([
+      ...mathematicalRepresentation.primary_representation.evidenceIds,
+      ...mathematicalRepresentation.dimensionality.evidenceIds,
+      ...Object.values(mathematicalRepresentation).flatMap((entry) => Array.isArray(entry) ? entry.flatMap((item) => item.evidenceIds || []) : [])
+    ]));
     const phenomena = (artifact.phenomenonProfiles || buildPhenomenonProfiles(artifact)).map((phenomenon, phenomenonIndex) => {
       const mapped = {
         schema_version: phenomenon.schema_version,
@@ -706,7 +983,7 @@
     });
     const analysisState = determineAnalysisState(artifact, { nodes, edges, evidence });
     return {
-      schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile, phenomena,
+      schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile, mathematicalRepresentation, phenomena,
       analysis: { method: "DETERMINISTIC", externalAiCalls: 0, state: analysisState, nodeLimit: MAX_GRAPH_NODES, truncated: nodes.length >= MAX_GRAPH_NODES },
       provenance: { generatedAt: new Date().toISOString(), artifactHash: artifact.hash, detectorVersion: DETECTOR_VERSION }
     };
@@ -863,7 +1140,7 @@
   }
 
   function createExport(graph, comparison) {
-    return { schema_version: EXPORT_SCHEMA, artifact: graph.artifact, graph, phenomena: graph.phenomena || [], comparison: comparison || null, evidence: graph.evidence, validation: { status: "NOT_SCIENTIFICALLY_VALIDATED", externalAiCalls: 0 } };
+    return { schema_version: EXPORT_SCHEMA, artifact: graph.artifact, graph, mathematicalRepresentation: graph.mathematicalRepresentation || null, phenomena: graph.phenomena || [], comparison: comparison || null, evidence: graph.evidence, validation: { status: "NOT_SCIENTIFICALLY_VALIDATED", externalAiCalls: 0 } };
   }
 
   function exportMarkdown(graph, comparison) {
@@ -877,5 +1154,5 @@
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });

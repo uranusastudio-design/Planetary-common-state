@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Generic Model Space | PCS Observatory</title>
+    <link rel="icon" href="./assets/uranus-a-studio-logo.jpeg">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body class="generic-model-space-popout">
+    <section class="panel model-mapping-panel is-popout-workspace" aria-labelledby="model-mapping-title" data-layout-zone="red" data-mapping-state="neutral">
+      <div class="panel-heading">
+        <div><span class="panel-label">PCS Research Graph Visualization Engine</span><h2 id="model-mapping-title">Generic Model Space</h2></div>
+        <div class="mapping-workspace-header-actions">
+          <span class="status-pill status-muted" id="mapping-workspace-mode">POPOUT</span>
+          <span class="status-pill status-muted" id="mapping-state-label">NO ARTIFACT</span>
+          <div class="mapping-workspace-controls" role="toolbar" aria-label="Generic Model Space viewport controls">
+            <button class="framework-button" type="button" id="mapping-pin" title="Pin Generic Model Space as a dedicated workspace" aria-label="Pin Generic Model Space">PIN</button>
+            <button class="framework-button" type="button" id="mapping-popout" title="This is the independent Generic Model Space window" aria-label="Popout workspace active" disabled>POPOUT ACTIVE</button>
+            <button class="framework-button" type="button" id="mapping-maximize" title="Maximize Generic Model Space in this window" aria-label="Maximize Generic Model Space">MAXIMIZE</button>
+          </div>
+        </div>
+      </div>
+      <div class="mapping-toolbar" role="toolbar" aria-label="Model mapping controls">
+        <label><span>VIEW</span><select id="mapping-view"><option value="Structure" selected>Structure</option><option value="Phenomenon">Phenomenon</option><option value="Comparison">Comparison</option></select></label>
+        <label><span>MODE</span><select id="mapping-mode"><option value="AUTO" selected>AUTO</option><option value="Neutral Sphere">Neutral Sphere</option><option value="Network">Network</option><option value="FLOW">Flow</option><option value="DEPENDENCY">Dependency</option><option value="CLUSTER">Cluster</option><option value="Comparison">Comparison</option></select></label>
+        <label><span>TIME</span><select id="mapping-time" disabled><option>NOT AVAILABLE FOR THIS ARTIFACT</option></select></label>
+        <label><span>LAYER</span><select id="mapping-layer" disabled><option>ALL AVAILABLE</option></select></label>
+        <label><span>ARTIFACT</span><select id="mapping-artifact" disabled><option>NO ARTIFACT</option></select></label>
+        <label><span>COMPARE WITH</span><select id="mapping-comparison-artifact" disabled><option>NO SECOND ARTIFACT</option></select></label>
+        <button class="framework-button" type="button" id="mapping-reset">RESET</button>
+        <button class="framework-button" type="button" id="mapping-fit" title="Fit the current visualization to the available canvas" aria-label="Fit visualization to view">FIT</button>
+        <button class="framework-button" type="button" id="mapping-compare" disabled>COMPARE</button>
+      </div>
+      <div id="mapping-structure-badge" class="mapping-structure-badge" hidden></div>
+      <section id="mapping-phenomenon-controls" class="mapping-phenomenon-controls" hidden aria-live="polite">
+        <label><span>PHENOMENON</span><select id="mapping-phenomenon" disabled><option value="">PHENOMENON VIEW UNAVAILABLE</option></select></label>
+        <div><span>CARRIER</span><strong id="mapping-phenomenon-carrier">UNKNOWN</strong></div>
+        <div><span>SOURCE STATUS</span><strong id="mapping-phenomenon-representation">UNKNOWN</strong></div>
+        <div><span>EVIDENCE</span><strong id="mapping-phenomenon-evidence">UNAVAILABLE</strong></div>
+        <button class="framework-button" type="button" id="mapping-map-earth" hidden>CONCEPTUAL EARTH VIEW</button>
+      </section>
+      <section id="mapping-research-profile" class="mapping-research-profile" hidden aria-live="polite">
+        <h3>RESEARCH PROFILE</h3><p>Deterministic source profile. UNKNOWN means the imported source does not support a field.</p><dl></dl>
+      </section>
+      <section id="mapping-mathematical-profile" class="mapping-mathematical-profile" hidden aria-live="polite">
+        <div class="mathematical-profile-heading"><div><h3>MATHEMATICAL REPRESENTATION</h3><p>Evidence-backed mathematical form. Detection does not imply renderer availability.</p></div><span id="mapping-mathematical-status" class="research-profile-status">UNKNOWN</span></div><dl></dl>
+      </section>
+      <div id="mapping-viewport" class="mapping-viewport" aria-describedby="mapping-stage-instruction">
+        <div class="mapping-empty-state"><strong>NO ARTIFACT LOADED</strong><p id="mapping-stage-instruction">Open this workspace from PCS Observatory to synchronize an active artifact.</p><span>NO VALIDATED SPATIAL MAPPING</span></div>
+      </div>
+      <p id="mapping-graph-summary" class="mapping-scope-note">Structural visualization · not physical scale</p>
+      <section id="research-evidence-inspector" class="research-evidence-inspector" hidden aria-live="polite"><h3>EVIDENCE INSPECTOR</h3><dl></dl></section>
+      <section id="research-export-panel" class="research-export-panel" hidden>
+        <div class="queue-heading"><h3>EXPORT FOR AI</h3><span id="research-export-status">NOT READY</span></div>
+        <p class="panel-note">Exports deterministic PCS Research Graph context for use in your own AI. PCS does not call an AI API.</p>
+        <div class="research-export-actions"><button class="framework-button" type="button" data-research-export="copy">COPY FOR AI</button><button class="framework-button" type="button" data-research-export="markdown">DOWNLOAD MARKDOWN</button><button class="framework-button" type="button" data-research-export="json">DOWNLOAD JSON</button></div>
+      </section>
+    </section>
+    <div hidden aria-hidden="true">
+      <p id="compare-queue-status"></p><span id="compare-queue-count"></span><ul id="compare-queue-list"></ul>
+      <button id="compare-queue-clear" type="button"></button><button id="compare-queue-analyze" type="button"></button><button id="research-queue-compare" type="button"></button>
+    </div>
+    <script src="./research-workspace.js?v=mathematical-profile-v1"></script>
+    <script src="./generic-model-workspace.js?v=detachable-workspace-1"></script>
+    <script src="./research-workspace-runtime.js?v=detachable-workspace-1"></script>
+  </body>
+</html>

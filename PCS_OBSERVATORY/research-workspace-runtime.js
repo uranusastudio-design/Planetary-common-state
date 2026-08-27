@@ -1,12 +1,17 @@
 (function () {
   "use strict";
   const Core = window.PCSResearchWorkspace;
+  const Workspace = window.PCSGenericModelWorkspace;
   if (!Core) return;
 
   const DB_NAME = "pcs-research-workspace";
   const STORE = "artifacts";
-  const state = { items: [], selectedId: null, compareTargetId: null, comparison: null, selectedPhenomena: {}, userEarthMappings: {}, linkedEvidenceKeys: [], viewport: { scale: 1, x: 0, y: 0 }, db: null };
+  const IS_POPOUT = new URLSearchParams(window.location.search).get("workspace") === "generic-model-space";
+  const WORKSPACE_CHANNEL = "pcs-generic-model-space-v1";
+  const INSTANCE_ID = `gms-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const state = { items: [], selectedId: null, compareTargetId: null, comparison: null, selectedPhenomena: {}, selectedNodes: {}, userEarthMappings: {}, linkedEvidenceKeys: [], viewport: { scale: 1, x: 0, y: 0 }, workspaceMode: IS_POPOUT ? "POPOUT" : "EMBEDDED", restoreWorkspaceMode: "EMBEDDED", db: null };
   const $ = (id) => document.getElementById(id);
+  let workspaceChannel = null, popoutWindow = null, viewportObserver = null, resizeFrame = null, suppressWorkspaceBroadcast = false;
 
   function openDb() {
     if (!window.indexedDB) return Promise.resolve(null);
@@ -68,10 +73,126 @@
     return [evidence.artifactId || "", evidence.page || "", evidence.section || "", evidence.originalText || evidence.equation || ""].join("|");
   }
 
+  function restoreEvidenceContext() {
+    const item = currentItem(), graph = item?.graph; if (!graph || !state.linkedEvidenceKeys.length) return;
+    const evidence = graph.evidence.find((entry) => state.linkedEvidenceKeys.includes(evidenceKey(entry))); if (!evidence) return;
+    const node = graph.nodes.find((entry) => entry.evidenceIds?.includes(evidence.id)) || { label: "Synchronized evidence", type: "evidence", status: evidence.status, evidenceIds: [evidence.id] };
+    renderEvidence(node, evidence, graph.artifact);
+  }
+
   function currentPhenomenon(item) {
     const phenomena = item?.graph?.phenomena || [];
     const selected = state.selectedPhenomena[item?.id];
     return phenomena.find((profile) => profile.id === selected) || phenomena[0] || null;
+  }
+
+  function workspaceSnapshot() {
+    if (!Workspace) return null;
+    return Workspace.snapshot(state, {
+      view: $("mapping-view")?.value || "Structure",
+      layout: $("mapping-mode")?.value || "AUTO",
+      layer: $("mapping-layer")?.value || "all"
+    });
+  }
+
+  function broadcastWorkspaceState() {
+    if (suppressWorkspaceBroadcast || !workspaceChannel) return;
+    const payload = workspaceSnapshot();
+    if (payload) workspaceChannel.postMessage({ type: "STATE", source: INSTANCE_ID, payload });
+  }
+
+  async function applyWorkspaceState(payload) {
+    if (!Workspace || !payload) return;
+    suppressWorkspaceBroadcast = true;
+    try {
+      if ((payload.selectedId && !state.items.some((item) => item.id === payload.selectedId)) || (payload.compareTargetId && !state.items.some((item) => item.id === payload.compareTargetId))) await loadPersisted();
+      const merged = Workspace.mergeSnapshot(state, payload, state.items.map((item) => item.id));
+      state.selectedId = merged.selectedId; state.compareTargetId = merged.compareTargetId; state.selectedPhenomena = merged.selectedPhenomena; state.selectedNodes = merged.selectedNodes; state.linkedEvidenceKeys = merged.linkedEvidenceKeys;
+      if ($("mapping-view") && [...$("mapping-view").options].some((option) => option.value === payload.view)) $("mapping-view").value = payload.view;
+      if ($("mapping-mode") && [...$("mapping-mode").options].some((option) => option.value === payload.layout)) $("mapping-mode").value = payload.layout;
+      if ($("mapping-layer") && [...$("mapping-layer").options].some((option) => option.value === payload.layer)) $("mapping-layer").value = payload.layer;
+      if (payload.comparisonActive) {
+        const selected = state.items.find((item) => item.id === state.selectedId)?.graph;
+        const target = state.items.find((item) => item.id === state.compareTargetId)?.graph;
+        state.comparison = selected && target ? Core.compareGraphs([selected, target]) : null;
+      } else state.comparison = null;
+      state.viewport = { scale: 1, x: 0, y: 0 };
+      renderAll(); restoreEvidenceContext();
+    } finally { suppressWorkspaceBroadcast = false; }
+  }
+
+  function initializeWorkspaceChannel() {
+    if (!Workspace || typeof BroadcastChannel !== "function" || workspaceChannel) return;
+    workspaceChannel = new BroadcastChannel(WORKSPACE_CHANNEL);
+    workspaceChannel.addEventListener("message", async (event) => {
+      const message = event.data || {}; if (message.source === INSTANCE_ID) return;
+      if (message.type === "REQUEST_STATE" && !IS_POPOUT) { broadcastWorkspaceState(); return; }
+      if (message.type === "STATE") await applyWorkspaceState(message.payload);
+    });
+    if (IS_POPOUT) workspaceChannel.postMessage({ type: "REQUEST_STATE", source: INSTANCE_ID });
+  }
+
+  function workspaceBounds(viewport) {
+    return Workspace ? Workspace.calculateCanvasBounds(viewport?.clientWidth, viewport?.clientHeight) : { width: 1000, height: 720 };
+  }
+
+  function fitWorkspace(render) {
+    state.viewport = { scale: 1, x: 0, y: 0 };
+    if (render !== false) renderGraph();
+  }
+
+  function updateWorkspaceControls() {
+    const panel = document.querySelector(".model-mapping-panel"), mode = state.workspaceMode;
+    if (!panel) return;
+    panel.classList.toggle("is-pinned", mode === "PINNED");
+    panel.classList.toggle("is-maximized", mode === "MAXIMIZED");
+    panel.classList.toggle("is-popout-workspace", mode === "POPOUT");
+    const modeLabel = $("mapping-workspace-mode"); if (modeLabel) modeLabel.textContent = mode;
+    const pin = $("mapping-pin"); if (pin) { pin.textContent = mode === "PINNED" ? "UNPIN" : "PIN"; pin.setAttribute("aria-label", mode === "PINNED" ? "Unpin Generic Model Space" : "Pin Generic Model Space"); pin.hidden = IS_POPOUT; }
+    const maximize = $("mapping-maximize"); if (maximize) { maximize.textContent = mode === "MAXIMIZED" ? "RESTORE" : "MAXIMIZE"; maximize.setAttribute("aria-label", mode === "MAXIMIZED" ? "Restore Generic Model Space" : "Maximize Generic Model Space"); }
+    const popout = $("mapping-popout"); if (popout && IS_POPOUT) { popout.textContent = "POPOUT ACTIVE"; popout.disabled = true; }
+    document.body.classList.toggle("generic-model-space-overlay-active", mode === "PINNED" || mode === "MAXIMIZED");
+  }
+
+  function setWorkspaceMode(action) {
+    if (!Workspace) return;
+    const before = state.items.map((item) => Workspace.scientificFingerprint(item));
+    if (action === "MAXIMIZE" && state.workspaceMode !== "MAXIMIZED") state.restoreWorkspaceMode = state.workspaceMode === "PINNED" ? "PINNED" : state.workspaceMode === "POPOUT" ? "POPOUT" : "EMBEDDED";
+    state.workspaceMode = Workspace.transitionWorkspace(state.workspaceMode, action, state.restoreWorkspaceMode);
+    updateWorkspaceControls();
+    requestAnimationFrame(() => fitWorkspace(true));
+    const after = state.items.map((item) => Workspace.scientificFingerprint(item));
+    if (before.some((value, index) => value !== after[index])) setStatus("VIEWPORT ERROR — scientific state changed unexpectedly.", true);
+  }
+
+  function openPopoutWorkspace() {
+    if (IS_POPOUT) return;
+    if (popoutWindow && !popoutWindow.closed) { popoutWindow.focus(); broadcastWorkspaceState(); return; }
+    const url = new URL("./generic-model-space.html", window.location.href); url.searchParams.set("workspace", "generic-model-space");
+    popoutWindow = window.open(url.href, "pcs-generic-model-space", "popup=yes,width=1440,height=900,resizable=yes,scrollbars=yes");
+    if (!popoutWindow) { setStatus("POP OUT BLOCKED — allow popups for localhost.", true); return; }
+    const closed = () => { popoutWindow = null; setStatus("POPOUT CLOSED — main workspace preserved."); };
+    try { popoutWindow.addEventListener("beforeunload", closed, { once: true }); } catch (_) {}
+    setTimeout(broadcastWorkspaceState, 500);
+  }
+
+  function configurePopoutShell() {
+    if (!IS_POPOUT) return;
+    const panel = document.querySelector(".model-mapping-panel"); if (!panel) return;
+    document.body.classList.add("generic-model-space-popout"); document.body.append(panel);
+    document.title = "Generic Model Space | PCS Observatory";
+    state.workspaceMode = "POPOUT"; state.restoreWorkspaceMode = "POPOUT"; updateWorkspaceControls();
+  }
+
+  function initializeWorkspaceResize() {
+    const viewport = $("mapping-viewport"); if (!viewport || typeof ResizeObserver !== "function" || viewportObserver) return;
+    let previous = workspaceBounds(viewport);
+    viewportObserver = new ResizeObserver(() => {
+      const next = workspaceBounds(viewport); if (Math.abs(next.width - previous.width) < 2 && Math.abs(next.height - previous.height) < 2) return; previous = next;
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => { resizeFrame = null; fitWorkspace(true); });
+    });
+    viewportObserver.observe(viewport);
   }
 
   function renderQueue() {
@@ -90,7 +211,7 @@
       const status = document.createElement("em"); status.textContent = item.status;
       meta.append(type, title, source, status);
       const actions = document.createElement("span"); actions.className = "queue-item-actions";
-      const open = document.createElement("button"); open.type = "button"; open.textContent = "OPEN"; open.addEventListener("click", () => { state.selectedId = item.id; renderAll(); });
+      const open = document.createElement("button"); open.type = "button"; open.textContent = "OPEN"; open.addEventListener("click", () => { state.selectedId = item.id; fitWorkspace(false); renderAll(); broadcastWorkspaceState(); });
       const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "REMOVE"; remove.addEventListener("click", () => removeItem(item.id));
       actions.append(open, remove); li.append(meta, actions); list.appendChild(li);
     });
@@ -228,7 +349,7 @@
     const graphs = pair.map((item) => item.graph);
     if (graphs.length < 2) return;
     state.comparison = Core.compareGraphs(graphs); $("mapping-view").value = "Comparison"; $("mapping-mode").value = "Comparison";
-    renderGraph(); setStatus(`COMPARISON READY — ${state.comparison.shared.length} exact matches; human validation required.`);
+    fitWorkspace(false); renderGraph(); broadcastWorkspaceState(); setStatus(`COMPARISON READY — ${state.comparison.shared.length} exact matches; human validation required.`);
   }
 
   function populateSelectors() {
@@ -287,7 +408,12 @@
     const center = { x: width / 2, y: height / 2 };
     const effectiveMode = mode === "AUTO" ? selectAutoLayout(nodes, structure) : mode;
 
-    if (effectiveMode === "Network") return nodes.map((node, index) => ({ ...node, x: 80 + (index % 8) * ((width - 160) / 7), y: 70 + Math.floor(index / 8) * 90 }));
+    if (effectiveMode === "Network") {
+      const columns = Math.max(3, Math.min(12, Math.floor((width - 80) / 105)));
+      const rows = Math.max(1, Math.ceil(nodes.length / columns));
+      const gapX = columns === 1 ? 0 : (width - 100) / (columns - 1), gapY = rows === 1 ? 0 : Math.min(100, (height - 100) / (rows - 1));
+      return nodes.map((node, index) => ({ ...node, x: columns === 1 ? center.x : 50 + (index % columns) * gapX, y: rows === 1 ? center.y : 50 + Math.floor(index / columns) * gapY }));
+    }
 
     if (effectiveMode === "FLOW") {
       const tierFor = (node) => {
@@ -299,7 +425,7 @@
       };
       const tiers = [[], [], [], [], []];
       nodes.forEach((node) => tiers[tierFor(node)].push(node));
-      const tierY = [60, 150, 245, 350, 610];
+      const tierY = [0.09, 0.25, 0.42, 0.61, 0.84].map((ratio) => height * ratio);
       const output = [];
       tiers.forEach((group, tier) => {
         const capacity = tier === 0 ? 1 : Math.min(8, Math.max(3, Math.floor((width - 80) / 90)));
@@ -322,7 +448,7 @@
         if (node.type === "output") return 4;
         return 2;
       };
-      const colX = [100, 280, 500, 720, 900];
+      const colX = [0.08, 0.27, 0.5, 0.73, 0.92].map((ratio) => width * ratio);
       const cols = [[], [], [], [], []];
       nodes.forEach((node) => cols[colFor(node)].push(node));
       const output = [];
@@ -425,6 +551,7 @@
     state.linkedEvidenceKeys = phenomenonEvidenceKeys(component, graph);
     const evidence = graph.evidence.find((item) => component.evidenceIds?.includes(item.id));
     renderEvidence({ label: component.label, type: `phenomenon ${component.type}`, status: component.status, evidenceIds: component.evidenceIds }, evidence, graph.artifact);
+    broadcastWorkspaceState();
   }
 
   function addPhenomenonComponent(svg, scene, component, graph, x, y, width) {
@@ -581,6 +708,7 @@
       const empty = document.createElement("div"); empty.className = "mapping-empty-state"; empty.innerHTML = "<strong>NO ARTIFACT LOADED</strong><p>Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span>"; viewport.append(empty); updateGraphStatus(null); return;
     }
     if ($("mapping-view").value === "Phenomenon") { renderPhenomenonView(viewport, item, graph); return; }
+    const canvas = workspaceBounds(viewport), canvasWidth = canvas.width, canvasHeight = canvas.height;
     if (graph.analysis?.state === "METADATA_ONLY" || graph.analysis?.state === "INSUFFICIENT_STRUCTURE") {
       const empty = document.createElement("div"); empty.className = "mapping-empty-state";
       const metadataOnly = graph.analysis.state === "METADATA_ONLY";
@@ -607,12 +735,14 @@
     if (isComparisonMode) {
       const allGraphs = comparisonItems().map((entry) => entry.graph);
       const allNodes = [], allEdges = [];
+      const regions = Workspace ? Workspace.comparisonRegions(canvasWidth, canvasHeight) : [{ x: 0, width: canvasWidth / 2 - 20, height: canvasHeight }, { x: canvasWidth / 2 + 20, width: canvasWidth / 2 - 20, height: canvasHeight }];
       allGraphs.forEach((g, gi) => {
         const structure_g = Core.classifyResearchStructure ? Core.classifyResearchStructure(g) : null;
         const comparisonLayout = mode === "Comparison" ? "AUTO" : mode;
         const visible = autoMeaningfulNodes(g.nodes).slice(0, 35);
-        const positioned_g = graphLayout(visible.length ? visible : g.nodes.slice(0, 35), comparisonLayout, 450, 720, structure_g);
-        positioned_g.forEach((n) => allNodes.push({ ...n, x: n.x + (gi === 0 ? 25 : 525) }));
+        const region = regions[gi] || regions[0];
+        const positioned_g = graphLayout(visible.length ? visible : g.nodes.slice(0, 35), comparisonLayout, region.width, region.height, structure_g);
+        positioned_g.forEach((n) => allNodes.push({ ...n, x: n.x + region.x }));
         allEdges.push(...g.edges.slice(0, 34));
       });
       nodes = allNodes; edges = allEdges;
@@ -620,7 +750,7 @@
       autoFilteredCount = nodes.length;
       state.comparison.shared.forEach((match, index) => edges.push({ id: `comparison-${index}`, source: match.leftNode, target: match.rightNode, type: "EXACT MATCH", comparison: true }));
     }
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.classList.add("research-graph-svg"); svg.setAttribute("viewBox", "0 0 1000 720"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${item.artifact.type} research graph`);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.classList.add("research-graph-svg"); svg.setAttribute("viewBox", `0 0 ${canvasWidth} ${canvasHeight}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `${item.artifact.type} research graph`); svg.dataset.canvasWidth = String(canvasWidth); svg.dataset.canvasHeight = String(canvasHeight);
     const effectiveLayout = mode === "AUTO" ? selectAutoLayout(nodes, structure) : mode;
     const directionalRelations = new Set(["depends_on", "derived_from", "measures", "input_to", "output_of", "supports", "proves"]);
     const useArrows = edges.some((edge) => directionalRelations.has(edge.type));
@@ -632,7 +762,7 @@
       marker.append(path); defs.append(marker); svg.append(defs);
     }
     const scene = document.createElementNS(svg.namespaceURI, "g"); scene.setAttribute("transform", `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); svg.append(scene);
-    const positioned = isComparisonMode ? nodes : graphLayout(nodes, mode, 1000, 720, structure);
+    const positioned = isComparisonMode ? nodes : graphLayout(nodes, mode, canvasWidth, canvasHeight, structure);
     const byId = new Map(positioned.map((node) => [node.id, node]));
     edges.forEach((edge) => {
       const a = byId.get(edge.source), b = byId.get(edge.target); if (!a || !b) return;
@@ -651,7 +781,7 @@
       const showLabel = isRoot || node.type === "equation" || node.type === "method" || node.type === "result" || node.type === "limitation" || ((node.type === "variable" || node.type === "parameter" || node.type === "input" || node.type === "output") && typeIndex < 10) || ((node.type === "reference" || node.type === "unknown" || node.type === "dataset") && typeIndex < 6);
       const comparisonLabel = isRoot || tier <= 1 || ["observation", "dataset", "method", "validation", "result", "proof"].includes(node.type) || (node.type === "equation" && typeIndex < 1);
       const effectiveLabelVisible = isComparisonMode ? comparisonLabel : (mode === "AUTO" && !showAllLabels) ? (tier <= 2) : showLabel;
-      const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`, `node-tier-${tier}`); if (effectiveLabelVisible) group.classList.add("is-label-visible"); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
+      const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`, `node-tier-${tier}`); if (effectiveLabelVisible) group.classList.add("is-label-visible"); if (state.selectedNodes[item.id] === node.id) group.classList.add("is-selected"); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
       const nodeEvidenceKeys = (node.evidenceIds || []).map((id) => evidenceKey(graph.evidence.find((entry) => entry.id === id))).filter(Boolean);
       if (state.linkedEvidenceKeys.some((key) => nodeEvidenceKeys.includes(key))) group.classList.add("is-cross-linked");
       let r, labelY;
@@ -671,7 +801,13 @@
     svg.addEventListener("wheel", (event) => { event.preventDefault(); state.viewport.scale = Math.max(0.5, Math.min(2.5, state.viewport.scale * (event.deltaY > 0 ? 0.9 : 1.1))); renderGraph(); }, { passive: false });
     svg.addEventListener("pointerdown", (event) => { if (event.target.closest(".research-graph-node")) return; dragging = true; last = { x: event.clientX, y: event.clientY }; svg.setPointerCapture(event.pointerId); });
     svg.addEventListener("pointermove", (event) => { if (!dragging) return; state.viewport.x += event.clientX - last.x; state.viewport.y += event.clientY - last.y; last = { x: event.clientX, y: event.clientY }; scene.setAttribute("transform", `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); });
-    svg.addEventListener("pointerup", () => { dragging = false; }); viewport.append(svg); updateGraphStatus({ graph, visibleNodes: autoFilteredCount, visibleEdges: edges.length, item, structure, autoViewActive, totalNodeCount }); renderResearchProfile(graph);
+    svg.addEventListener("pointerup", () => { dragging = false; }); viewport.append(svg);
+    const selectedNode = graph.nodes.find((node) => node.id === state.selectedNodes[item.id]);
+    if (selectedNode && svg.querySelector(`[data-node-id="${CSS.escape(selectedNode.id)}"]`)) {
+      svg.classList.add("has-selection");
+      svg.querySelectorAll(`line[data-source="${CSS.escape(selectedNode.id)}"],line[data-target="${CSS.escape(selectedNode.id)}"]`).forEach((line) => { line.classList.add("is-related"); const other = line.dataset.source === selectedNode.id ? line.dataset.target : line.dataset.source; svg.querySelector(`[data-node-id="${CSS.escape(other)}"]`)?.classList.add("is-related"); });
+    }
+    updateGraphStatus({ graph, visibleNodes: autoFilteredCount, visibleEdges: edges.length, item, structure, autoViewActive, totalNodeCount }); renderResearchProfile(graph);
   }
 
   function renderResearchProfile(graph) {
@@ -680,7 +816,7 @@
     const comparison = state.comparison && $("mapping-view").value === "Comparison";
     const graphs = comparison ? comparisonItems().map((item) => item.graph) : [graph];
     panel.hidden = !graphs.some((candidate) => candidate?.profile); list.textContent = "";
-    if (panel.hidden) return;
+    if (panel.hidden) { renderMathematicalProfile(graph); return; }
     const labels = { structural_style: "STRUCTURE", research_object: "RESEARCH OBJECT", research_angle: "RESEARCH ANGLE", methodology: "METHODOLOGY", model_type: "MODEL TYPE", reasoning_type: "REASONING", evidence_type: "EVIDENCE TYPE", scale: "SCALE", temporal_character: "TEMPORAL", validation_mode: "VALIDATION" };
     graphs.forEach((candidate) => {
       if (!candidate?.profile) return;
@@ -697,16 +833,68 @@
         wrapper.append(dt, dd, status, evidence); list.append(wrapper);
       });
     });
+    renderMathematicalProfile(graph);
   }
 
-  function selectNode(node, graph, svg) {
+  function renderMathematicalProfile(graph) {
+    const panel = $("mapping-mathematical-profile"), list = panel?.querySelector("dl"), statusLabel = $("mapping-mathematical-status");
+    if (!panel || !list) return;
+    const comparison = state.comparison && $("mapping-view").value === "Comparison";
+    const graphs = comparison ? comparisonItems().map((item) => item.graph) : [graph];
+    panel.hidden = !graphs.some((candidate) => candidate?.mathematicalRepresentation); list.textContent = "";
+    if (panel.hidden) return;
+    const renderEntry = (candidate, label, entries, extraClass) => {
+      const values = (Array.isArray(entries) ? entries : [entries]).filter(Boolean);
+      if (!values.length) return;
+      const wrapper = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      if (extraClass) wrapper.className = extraClass;
+      dt.textContent = label;
+      values.forEach((entry, index) => {
+        const value = entry.representation || entry.value || "UNKNOWN";
+        const button = document.createElement("button"); button.type = "button"; button.className = "mathematical-profile-value"; button.textContent = value;
+        button.title = entry.evidenceIds?.length ? `Inspect source evidence for ${value}` : `No source evidence available for ${value}`;
+        button.setAttribute("aria-label", button.title); button.disabled = !entry.evidenceIds?.length;
+        if (entry.evidenceIds?.length) button.addEventListener("click", () => {
+          const evidence = candidate.evidence.find((item) => entry.evidenceIds.includes(item.id));
+          state.linkedEvidenceKeys = evidence ? [evidenceKey(evidence)] : [];
+          renderEvidence({ label: value, type: "mathematical representation", status: entry.status, evidenceIds: entry.evidenceIds }, evidence, candidate.artifact);
+          document.querySelectorAll(".mathematical-profile-value.is-selected").forEach((element) => element.classList.remove("is-selected")); button.classList.add("is-selected");
+          broadcastWorkspaceState();
+        });
+        dd.append(button);
+        if (index < values.length - 1) dd.append(document.createTextNode(" · "));
+      });
+      const meta = document.createElement("small");
+      const first = values[0]; meta.textContent = `${first.status || "UNKNOWN"}${first.rationale ? ` · ${first.rationale}` : ""}`;
+      wrapper.append(dt, dd, meta); list.append(wrapper);
+    };
+    graphs.forEach((candidate) => {
+      const profile = candidate?.mathematicalRepresentation; if (!profile) return;
+      if (comparison) renderEntry(candidate, "ARTIFACT", [{ value: candidate.artifact.title, status: "IDENTITY", evidenceIds: [] }], "mathematical-profile-artifact");
+      renderEntry(candidate, "PRIMARY", profile.primary_representation, "mathematical-profile-primary");
+      renderEntry(candidate, "OBJECTS", profile.mathematical_objects?.slice(0, 8));
+      renderEntry(candidate, "SPACE", profile.spaces?.slice(0, 5));
+      renderEntry(candidate, "DIMENSION", profile.dimensionality);
+      renderEntry(candidate, "DYNAMICS", profile.dynamics?.slice(0, 5));
+      renderEntry(candidate, "TOPOLOGY", profile.topology?.slice(0, 5));
+      renderEntry(candidate, "SECONDARY", profile.representation_candidates?.slice(1, 5));
+      renderEntry(candidate, "DOMAIN HINT", profile.domain_hints?.slice(0, 3));
+      renderEntry(candidate, "RENDERER", [{ value: profile.renderer_capability || "NOT_IMPLEMENTED", status: "CAPABILITY REGISTRY", evidenceIds: [] }], "mathematical-profile-renderer");
+    });
+    const currentProfile = graphs[0]?.mathematicalRepresentation;
+    if (statusLabel) statusLabel.textContent = currentProfile?.status || "UNKNOWN";
+  }
+
+  function selectNode(node, graph, svg, shouldBroadcast) {
     svg.querySelectorAll(".is-selected,.is-related").forEach((element) => element.classList.remove("is-selected", "is-related"));
     svg.classList.add("has-selection");
     svg.querySelector(`[data-node-id="${CSS.escape(node.id)}"]`)?.classList.add("is-selected");
     svg.querySelectorAll(`line[data-source="${CSS.escape(node.id)}"],line[data-target="${CSS.escape(node.id)}"]`).forEach((line) => { line.classList.add("is-related"); const other = line.dataset.source === node.id ? line.dataset.target : line.dataset.source; svg.querySelector(`[data-node-id="${CSS.escape(other)}"]`)?.classList.add("is-related"); });
     const evidence = graph.evidence.find((item) => node.evidenceIds?.includes(item.id));
+    const selectedItem = state.items.find((item) => item.artifact.id === node.artifactId) || currentItem(); if (selectedItem) state.selectedNodes[selectedItem.id] = node.id;
     state.linkedEvidenceKeys = evidence ? [evidenceKey(evidence)] : [];
     renderEvidence(node, evidence, graph.artifact);
+    if (shouldBroadcast !== false) broadcastWorkspaceState();
   }
 
   function renderEvidence(node, evidence, artifact) {
@@ -724,6 +912,7 @@
       summary.textContent = "Structural visualization · not physical scale";
       if (badge) { badge.hidden = true; badge.textContent = ""; }
       const profile = $("mapping-research-profile"); if (profile) profile.hidden = true;
+      const mathematical = $("mapping-mathematical-profile"); if (mathematical) mathematical.hidden = true;
       return;
     }
     const comparison = state.comparison && $("mapping-view").value === "Comparison";
@@ -773,17 +962,26 @@
     $("external-research-search")?.addEventListener("click", () => { const query = $("external-research-query").value.trim(); if (query) window.open(Core.googleSearchUrl(query), "_blank", "noopener,noreferrer"); });
     $("external-research-query")?.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); $("external-research-search").click(); } });
     $("compare-queue-clear")?.addEventListener("click", clearQueue); $("compare-queue-analyze")?.addEventListener("click", analyze); $("research-queue-compare")?.addEventListener("click", compare); $("mapping-compare")?.addEventListener("click", compare);
-    $("mapping-artifact")?.addEventListener("change", (event) => { state.selectedId = event.target.value; if (state.compareTargetId === state.selectedId) state.compareTargetId = null; state.comparison = null; renderAll(); });
-    $("mapping-comparison-artifact")?.addEventListener("change", (event) => { state.compareTargetId = event.target.value || null; state.comparison = null; });
-    $("mapping-view")?.addEventListener("change", renderAll);
-    ["mapping-mode", "mapping-layer"].forEach((id) => $(id)?.addEventListener("change", renderGraph));
-    $("mapping-phenomenon")?.addEventListener("change", (event) => { const item = currentItem(); if (item) { state.selectedPhenomena[item.id] = event.target.value; state.linkedEvidenceKeys = []; renderAll(); } });
+    $("mapping-artifact")?.addEventListener("change", (event) => { state.selectedId = event.target.value; if (state.compareTargetId === state.selectedId) state.compareTargetId = null; state.comparison = null; fitWorkspace(false); renderAll(); broadcastWorkspaceState(); });
+    $("mapping-comparison-artifact")?.addEventListener("change", (event) => { state.compareTargetId = event.target.value || null; state.comparison = null; fitWorkspace(false); renderGraph(); broadcastWorkspaceState(); });
+    $("mapping-view")?.addEventListener("change", () => { fitWorkspace(false); renderAll(); broadcastWorkspaceState(); });
+    ["mapping-mode", "mapping-layer"].forEach((id) => $(id)?.addEventListener("change", () => { fitWorkspace(false); renderGraph(); broadcastWorkspaceState(); }));
+    $("mapping-phenomenon")?.addEventListener("change", (event) => { const item = currentItem(); if (item) { state.selectedPhenomena[item.id] = event.target.value; state.linkedEvidenceKeys = []; fitWorkspace(false); renderAll(); broadcastWorkspaceState(); } });
     $("mapping-map-earth")?.addEventListener("click", () => { const item = currentItem(), profile = currentPhenomenon(item); if (!item || !profile || !Core.isEarthMappingEligible?.(profile)) return; state.userEarthMappings[`${item.id}:${profile.id}`] = true; renderAll(); });
-    $("mapping-reset")?.addEventListener("click", () => { state.viewport = { scale: 1, x: 0, y: 0 }; $("mapping-layer").value = "all"; renderGraph(); });
+    $("mapping-reset")?.addEventListener("click", () => { state.viewport = { scale: 1, x: 0, y: 0 }; $("mapping-layer").value = "all"; renderGraph(); broadcastWorkspaceState(); });
+    $("mapping-fit")?.addEventListener("click", () => fitWorkspace(true));
+    $("mapping-pin")?.addEventListener("click", () => setWorkspaceMode("PIN"));
+    $("mapping-popout")?.addEventListener("click", openPopoutWorkspace);
+    $("mapping-maximize")?.addEventListener("click", () => setWorkspaceMode(state.workspaceMode === "MAXIMIZED" ? "RESTORE" : "MAXIMIZE"));
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && state.workspaceMode === "MAXIMIZED") { event.preventDefault(); setWorkspaceMode("RESTORE"); } });
     document.querySelectorAll("[data-research-export]").forEach((button) => button.addEventListener("click", () => exportAction(button.dataset.researchExport)));
   }
 
-  async function init() { state.db = await openDb(); await loadPersisted(); bind(); renderAll(); if (state.items.length) setStatus(`RESTORED — ${state.items.length} persisted artifact(s).`); }
+  async function init() {
+    state.db = await openDb(); await loadPersisted(); configurePopoutShell(); bind(); initializeWorkspaceChannel(); updateWorkspaceControls(); renderAll(); initializeWorkspaceResize();
+    if (state.items.length) setStatus(`RESTORED — ${state.items.length} persisted artifact(s).`);
+    window.addEventListener("beforeunload", () => { viewportObserver?.disconnect(); viewportObserver = null; if (resizeFrame) cancelAnimationFrame(resizeFrame); workspaceChannel?.close(); workspaceChannel = null; }, { once: true });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true }); else init();
-  window.PCSResearchRuntime = { state, analyze, compare, renderAll };
+  window.PCSResearchRuntime = { state, analyze, compare, renderAll, fitWorkspace, setWorkspaceMode, openPopoutWorkspace, workspaceSnapshot, applyWorkspaceState };
 })();
