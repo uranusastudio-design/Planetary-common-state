@@ -34,6 +34,12 @@ import {
   buildPhenomenonProfilesV2,
   insufficientPhenomenonSummary,
 } from "./pcs-phenomenon-profile.js";
+import {
+  BUILT_IN_BEHAVIOR_PROFILES,
+  BEHAVIOR_FAMILY,
+  buildDynamicBehaviorProfilesV1,
+  insufficientBehaviorSummary,
+} from "./pcs-dynamic-behavior-profile.js";
 import { createRenderer } from "./pcs-math-renderer-3d.js";
 import {
   createD4Controller,
@@ -48,7 +54,7 @@ import {
 
 // ── View mode constants ───────────────────────────────────────────────────────
 
-const VIEW = Object.freeze({ STRUCTURE: "STRUCTURE", MATHEMATICAL: "MATHEMATICAL", PHENOMENON: "PHENOMENON" });
+const VIEW = Object.freeze({ STRUCTURE: "STRUCTURE", MATHEMATICAL: "MATHEMATICAL", PHENOMENON: "PHENOMENON", BEHAVIOR: "BEHAVIOR" });
 const MODE = Object.freeze({ NORMAL: "normal", PINNED: "pinned", MAXIMIZED: "maximized" });
 
 // ── Module state ─────────────────────────────────────────────────────────────
@@ -60,6 +66,8 @@ let shellMode = MODE.NORMAL;
 let activeProfileId = null;
 let activePhenomenonProfiles = null;
 let activePhenomenonIdx = 0;
+let activeBehaviorProfiles = null;
+let activeBehaviorIdx = 0;
 let renderer3D = null;
 let d4Controller = null;
 let d5Controller = null;
@@ -129,10 +137,17 @@ function loadProfile(profileId) {
   destroyRenderer();
   activeProfileId = profileId;
   activePhenomenonIdx = 0;
+  activeBehaviorIdx = 0;
 
   // Load phenomenon profiles: prefer built-in, fallback to detection
   activePhenomenonProfiles = BUILT_IN_PHENOMENON_PROFILES[profileId]
     || buildPhenomenonProfilesV2({ id: profileId, title: profile.label, text: profile.label });
+
+  // Stage 4: derive dynamic behavior from the SAME S3 phenomenon identity.
+  // Prefer curated built-ins; otherwise consume the S3 profiles just built
+  // (never a parallel re-parse of the paper).
+  activeBehaviorProfiles = BUILT_IN_BEHAVIOR_PROFILES[profileId]
+    || buildDynamicBehaviorProfilesV1({ id: profileId, title: profile.label, text: profile.label }, activePhenomenonProfiles);
 
   updateInfoPanel(profile);
   renderCurrentView(profile);
@@ -156,10 +171,12 @@ function renderCurrentView(profile) {
   const structPanel = document.getElementById("pcs-gms-structure-panel");
   const mathPanel = document.getElementById("pcs-gms-math-panel");
   const phenPanel = document.getElementById("pcs-gms-phenomenon-panel");
+  const behPanel = document.getElementById("pcs-gms-behavior-panel");
 
   if (structPanel) structPanel.hidden = activeView !== VIEW.STRUCTURE;
   if (mathPanel) mathPanel.hidden = activeView !== VIEW.MATHEMATICAL;
   if (phenPanel) phenPanel.hidden = activeView !== VIEW.PHENOMENON;
+  if (behPanel) behPanel.hidden = activeView !== VIEW.BEHAVIOR;
 
   if (activeView === VIEW.MATHEMATICAL) {
     renderMathView(profile);
@@ -167,6 +184,8 @@ function renderCurrentView(profile) {
     renderStructureView(profile);
   } else if (activeView === VIEW.PHENOMENON) {
     renderPhenomenonView();
+  } else if (activeView === VIEW.BEHAVIOR) {
+    renderBehaviorView();
   }
 }
 
@@ -458,6 +477,203 @@ function renderPhenomenonInspector(panel, ph) {
   const conf = document.createElement("div");
   conf.className = "pcs-phen-confidence";
   conf.textContent = ph.confidence_status;
+  wrap.append(conf);
+
+  panel.append(wrap);
+}
+
+// ── Behavior view (Stage 4 semantic inspector) ───────────────────────────────
+//
+// Read-only. No animation canvas, no decorative motion — S4 describes behavior;
+// S5/S6 decide how it is drawn.
+
+function renderBehaviorView() {
+  const panel = document.getElementById("pcs-gms-behavior-panel");
+  if (!panel) return;
+  panel.replaceChildren();
+
+  const profiles = activeBehaviorProfiles;
+  const insufficient = insufficientBehaviorSummary(profiles);
+  if (insufficient) {
+    renderBehaviorUnavailable(panel, insufficient);
+    return;
+  }
+
+  const displayProfiles = profiles.filter(
+    (b) => !(b.behavior_family.value === BEHAVIOR_FAMILY.UNKNOWN && b.status === "UNAVAILABLE")
+  );
+  if (displayProfiles.length === 0) {
+    renderBehaviorUnavailable(panel, "DYNAMIC BEHAVIOR UNAVAILABLE — NO SOURCE SIGNAL");
+    return;
+  }
+
+  if (displayProfiles.length > 1) {
+    const tabBar = document.createElement("div");
+    tabBar.className = "pcs-beh-tabs";
+    displayProfiles.forEach((b, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "pcs-beh-tab";
+      btn.textContent = b.behavior_family.value.replace(/_/g, " ");
+      btn.setAttribute("aria-pressed", String(idx === activeBehaviorIdx));
+      btn.addEventListener("click", () => { activeBehaviorIdx = idx; renderBehaviorView(); });
+      tabBar.append(btn);
+    });
+    panel.append(tabBar);
+  }
+
+  const b = displayProfiles[Math.min(activeBehaviorIdx, displayProfiles.length - 1)];
+  renderBehaviorInspector(panel, b);
+}
+
+function renderBehaviorUnavailable(panel, message) {
+  const div = document.createElement("div");
+  div.className = "pcs-beh-unavailable";
+  const code = document.createElement("div");
+  code.className = "pcs-beh-unavailable-code";
+  code.textContent = "DYNAMIC BEHAVIOR UNAVAILABLE";
+  const reason = document.createElement("div");
+  reason.className = "pcs-beh-unavailable-reason";
+  reason.textContent = message;
+  div.append(code, reason);
+  panel.append(div);
+}
+
+function behSection(wrap, title) {
+  const sec = document.createElement("div");
+  sec.className = "pcs-beh-section";
+  sec.textContent = title;
+  wrap.append(sec);
+}
+
+function renderBehaviorInspector(panel, b) {
+  const wrap = document.createElement("div");
+  wrap.className = "pcs-beh-inspector";
+
+  // Header
+  const header = document.createElement("div");
+  header.className = "pcs-beh-header";
+  const badge = document.createElement("span");
+  badge.className = "pcs-beh-family-badge";
+  badge.textContent = b.behavior_family.value.replace(/_/g, " ");
+  const label = document.createElement("span");
+  label.className = "pcs-beh-label";
+  label.textContent = b.behavior_type ? b.behavior_type.value : b.status;
+  header.append(badge, label);
+  wrap.append(header);
+
+  // Core fields
+  const status = b.source_status.value;
+  const fields = [
+    ["BEHAVIOR",       b.behavior_family.value],
+    ["DYNAMIC DOMAIN", b.dynamic_domain.value],
+    ["TEMPORAL MODE",  b.temporal_mode.join(", ") || "UNKNOWN"],
+    ["DIRECTION",      b.directionality.value],
+    ...(b.trajectory_kind ? [["TRAJECTORY KIND", b.trajectory_kind]] : []),
+    ...(b.rotation_kind ? [["ROTATION KIND", b.rotation_kind]] : []),
+    ...(b.periodicity ? [["PERIODICITY", b.periodicity.value]] : []),
+    ...(b.convergence_target ? [["CONVERGENCE", b.convergence_target]] : []),
+    ["SOURCE STATUS",  status],
+  ];
+  const grid = document.createElement("div");
+  grid.className = "pcs-beh-fields";
+  fields.forEach(([key, val]) => {
+    const k = document.createElement("div");
+    k.className = "pcs-beh-key";
+    k.textContent = key;
+    const v = document.createElement("div");
+    v.className = "pcs-beh-val";
+    v.dataset.status = status;
+    v.textContent = val || "UNKNOWN";
+    grid.append(k, v);
+  });
+  wrap.append(grid);
+
+  // State change
+  if (b.state_transition && (b.state_transition.from_state || b.state_transition.trigger)) {
+    behSection(wrap, "STATE CHANGE");
+    const div = document.createElement("div");
+    div.className = "pcs-beh-chain";
+    const st = b.state_transition;
+    div.textContent = st.from_state
+      ? `${st.from_state} → ${st.to_state || "?"}${st.reversibility !== "UNKNOWN" ? ` (${st.reversibility})` : ""}`
+      : `trigger: ${st.trigger}${st.condition ? ` — ${st.condition}` : ""}`;
+    wrap.append(div);
+  }
+
+  // Behavior chain
+  if (b.behavior_chain && b.behavior_chain.length > 0) {
+    behSection(wrap, "BEHAVIOR CHAIN");
+    const div = document.createElement("div");
+    div.className = "pcs-beh-chain";
+    div.textContent = b.behavior_chain.join("  →  ");
+    wrap.append(div);
+  }
+
+  // Driver / response
+  if (b.driver) {
+    behSection(wrap, "DRIVER / RESPONSE");
+    const div = document.createElement("div");
+    div.className = "pcs-beh-chain";
+    div.textContent = `${b.driver.driver} → ${b.driver.response}  [${b.driver.relation}]`;
+    wrap.append(div);
+  }
+
+  // Observable requirements
+  if (b.observable_requirements && b.observable_requirements.length > 0) {
+    behSection(wrap, "OBSERVABLE REQUIREMENTS");
+    const ul = document.createElement("ul");
+    ul.className = "pcs-beh-list";
+    b.observable_requirements.forEach((o) => {
+      const li = document.createElement("li");
+      li.className = "pcs-beh-item";
+      const req = document.createElement("span");
+      req.className = "pcs-beh-tag pcs-beh-obs-req";
+      req.dataset.required = String(o.required);
+      req.textContent = o.required ? "REQ" : "OPT";
+      const name = document.createElement("span");
+      name.textContent = `${o.name} — ${o.description}`;
+      li.append(req, name);
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Motion requirements (requirements only — not implemented)
+  if (b.renderer_motion_requirements && b.renderer_motion_requirements.length > 0) {
+    behSection(wrap, "MOTION REQUIREMENTS (NOT YET IMPLEMENTED)");
+    const ul = document.createElement("ul");
+    ul.className = "pcs-beh-list";
+    b.renderer_motion_requirements.forEach((m) => {
+      const li = document.createElement("li");
+      li.className = "pcs-beh-item";
+      const tag = document.createElement("span");
+      tag.className = "pcs-beh-tag";
+      tag.textContent = m;
+      li.append(tag);
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Evidence
+  if (b.evidence_refs && b.evidence_refs.length > 0) {
+    behSection(wrap, "EVIDENCE");
+    const ul = document.createElement("ul");
+    ul.className = "pcs-beh-list";
+    b.evidence_refs.forEach((ref) => {
+      const li = document.createElement("li");
+      li.className = "pcs-beh-item pcs-beh-evidence-item";
+      li.textContent = ref;
+      li.title = ref;
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Confidence footer
+  const conf = document.createElement("div");
+  conf.className = "pcs-beh-confidence";
+  conf.textContent = b.confidence_status;
   wrap.append(conf);
 
   panel.append(wrap);

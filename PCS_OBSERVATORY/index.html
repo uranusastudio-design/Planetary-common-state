@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="./pcs-scale-controller.css">
     <link rel="stylesheet" href="./pcs-generic-model-space.css">
     <link rel="stylesheet" href="./pcs-phenomenon-inspector.css">
+    <link rel="stylesheet" href="./pcs-dynamic-behavior-inspector.css">
     <script>
       window.CESIUM_BASE_URL = "https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/";
     </script>
@@ -1188,11 +1189,12 @@
             <div class="pcs-gms-header">
               <span class="pcs-gms-title">Generic Model Space</span>
 
-              <!-- View tabs: STRUCTURE / MATHEMATICAL / PHENOMENON -->
+              <!-- View tabs: STRUCTURE / MATHEMATICAL / PHENOMENON / BEHAVIOR -->
               <div class="pcs-gms-view-tabs" role="group" aria-label="Model space view">
                 <button type="button" data-gms-view="STRUCTURE" aria-pressed="false">STRUCTURE</button>
                 <button type="button" data-gms-view="MATHEMATICAL" aria-pressed="true">MATHEMATICAL</button>
                 <button type="button" data-gms-view="PHENOMENON" aria-pressed="false">PHENOMENON</button>
+                <button type="button" data-gms-view="BEHAVIOR" aria-pressed="false">BEHAVIOR</button>
               </div>
 
               <div class="pcs-gms-header-spacer"></div>
@@ -1238,6 +1240,11 @@
                 <!-- PHENOMENON view (existing prototype — not replaced) -->
                 <div id="pcs-gms-phenomenon-panel" hidden>
                   <!-- Phenomenon Profile V2 inspector rendered dynamically by pcs-generic-model-space.js -->
+                </div>
+
+                <!-- BEHAVIOR view (Stage 4 semantic inspector) -->
+                <div id="pcs-gms-behavior-panel" hidden>
+                  <!-- Dynamic Behavior Profile V1 inspector rendered dynamically by pcs-generic-model-space.js -->
                 </div>
               </div>
 
