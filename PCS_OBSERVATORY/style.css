@@ -971,6 +971,47 @@ h3 {
 .research-graph-svg.has-selection .research-graph-node:not(.is-selected):not(.is-related) { opacity: 0.52; }
 .research-graph-node.is-selected text, .research-graph-node.is-related text { fill: #fff; font-weight: 900; }
 .mapping-structure-badge { font-size: 11px; letter-spacing: 0.08em; color: #7bc3ef; padding: 3px 10px; background: rgba(123, 195, 239, 0.08); border-left: 2px solid rgba(123, 195, 239, 0.35); margin: 4px 0 0 0; }
+.mapping-phenomenon-controls { display: grid; grid-template-columns: minmax(180px, 1.4fr) repeat(3, minmax(130px, 1fr)) auto; gap: 8px; align-items: end; margin: 8px 0 12px; padding: 10px; border: 1px solid rgba(123, 195, 239, 0.22); border-radius: 7px; background: rgba(3, 12, 23, 0.78); }
+.mapping-phenomenon-controls[hidden] { display: none; }
+.mapping-phenomenon-controls label, .mapping-phenomenon-controls > div { display: grid; gap: 5px; min-width: 0; }
+.mapping-phenomenon-controls span { color: var(--muted); font-size: 0.56rem; font-weight: 850; letter-spacing: 0.06em; }
+.mapping-phenomenon-controls strong { min-height: 31px; padding: 8px 9px; border: 1px solid rgba(91, 164, 255, 0.14); border-radius: 5px; color: var(--text); font-size: 0.67rem; overflow-wrap: anywhere; }
+.phenomenon-svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; user-select: none; }
+.phenomenon-title { fill: #e8f6ff; font-size: 22px; font-weight: 820; letter-spacing: 0.02em; }
+.phenomenon-subtitle, .phenomenon-data-status { fill: #88a7bd; font-size: 12px; font-weight: 760; letter-spacing: 0.07em; }
+.phenomenon-region-label { fill: #b9d5e8; font-size: 12px; font-weight: 820; letter-spacing: 0.08em; }
+.phenomenon-flow-domain, .phenomenon-field-domain { fill: rgba(19, 58, 82, 0.24); stroke: rgba(133, 191, 225, 0.48); stroke-width: 2; }
+.phenomenon-streamline, .phenomenon-vector { fill: none; stroke: #8ac8e8; stroke-width: 2.6; opacity: 0.82; }
+.phenomenon-streamline.is-unstable { stroke: #d8a960; stroke-dasharray: 8 6; }
+.phenomenon-transition-boundary, .phenomenon-boundary-axis { stroke: rgba(231, 186, 112, 0.7); stroke-width: 2; stroke-dasharray: 7 7; }
+.phenomenon-arrow-head { fill: #9fd6ef; }
+.phenomenon-surface-body { fill: rgba(23, 67, 91, 0.32); stroke: #91cbe6; stroke-width: 2.5; }
+.phenomenon-surface-grid, .phenomenon-earth-grid { fill: none; stroke: rgba(139, 198, 226, 0.28); stroke-width: 1.2; }
+.phenomenon-deformation-outline { fill: none; stroke: rgba(230, 184, 108, 0.72); stroke-width: 2.2; stroke-dasharray: 9 7; }
+.phenomenon-local-patch { fill: rgba(95, 178, 214, 0.2); stroke: #9bd7ef; stroke-width: 2; }
+.phenomenon-state-region { stroke-width: 2; }
+.phenomenon-state-region.is-ordered { fill: rgba(42, 101, 126, 0.24); stroke: #82c8df; }
+.phenomenon-state-region.is-transition { fill: rgba(144, 113, 55, 0.15); stroke: #d1a760; stroke-dasharray: 7 5; }
+.phenomenon-state-region.is-disordered { fill: rgba(95, 70, 73, 0.18); stroke: #bb8d90; }
+.phenomenon-order-line, .phenomenon-transition-curve, .phenomenon-contour-line { fill: none; stroke: #83c5df; stroke-width: 2; }
+.phenomenon-transition-curve { stroke: #d1a760; stroke-dasharray: 6 5; }
+.phenomenon-disorder-point { fill: #c49a9d; }
+.phenomenon-earth-body { fill: rgba(22, 76, 100, 0.26); stroke: #85c5df; stroke-width: 2.5; }
+.phenomenon-callout-line { stroke: rgba(139, 198, 226, 0.55); stroke-width: 1.5; }
+.phenomenon-variable-label { fill: #d8edf7; font-size: 13px; font-weight: 790; }
+.phenomenon-shell-layer { fill: rgba(29, 77, 102, 0.06); stroke: rgba(127, 191, 219, 0.75); stroke-width: 2; }
+.phenomenon-shell-layer.layer-1, .phenomenon-shell-layer.layer-3 { stroke-dasharray: 8 5; }
+.phenomenon-contour-line { stroke: rgba(134, 197, 222, 0.66); }
+.phenomenon-wave-axis { stroke: rgba(136, 168, 189, 0.45); stroke-width: 1.5; }
+.phenomenon-wave-path, .phenomenon-trajectory-path { fill: none; stroke: #8ac8e8; stroke-width: 3; }
+.phenomenon-trajectory-state { fill: #16466a; stroke: #a5daef; stroke-width: 2; }
+.phenomenon-component { cursor: pointer; outline: none; }
+.phenomenon-component rect { fill: rgba(3, 15, 27, 0.94); stroke: rgba(125, 190, 220, 0.48); stroke-width: 1.5; }
+.phenomenon-component:hover rect, .phenomenon-component:focus-visible rect, .phenomenon-component.is-selected rect, .phenomenon-component.is-cross-linked rect { stroke: #dff7ff; stroke-width: 2.6; }
+.phenomenon-component.is-selected rect { fill: rgba(19, 95, 118, 0.9); }
+.phenomenon-component-label { fill: #edf9ff; font-size: 12px; font-weight: 800; text-anchor: middle; }
+.phenomenon-component-status { fill: #82a5ba; font-size: 8px; font-weight: 760; letter-spacing: 0.04em; text-anchor: middle; }
+.research-graph-node.is-cross-linked circle { stroke: #fff0b5; stroke-width: 4; }
 .mapping-research-profile { margin: 8px 0 12px; padding: 10px; border: 1px solid rgba(123, 195, 239, 0.2); border-radius: 7px; background: rgba(3, 12, 23, 0.72); }
 .mapping-research-profile h3 { margin: 0; color: var(--cyan); font-size: 0.72rem; letter-spacing: 0.08em; }
 .mapping-research-profile > p { margin: 4px 0 8px; color: var(--muted); font-size: 0.66rem; }
@@ -2676,6 +2717,7 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
   .event-filter-bar {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .mapping-phenomenon-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (min-width: 1321px) and (max-width: 1399px) {
@@ -2809,6 +2851,7 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
   }
 
   .mapping-research-profile dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mapping-phenomenon-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .layer-list {
     grid-template-columns: 1fr;
@@ -2872,6 +2915,9 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
 
   .mapping-viewport { height: clamp(360px, 55vh, 560px); min-height: 360px; }
   .mapping-research-profile dl { grid-template-columns: 1fr; }
+  .mapping-phenomenon-controls { grid-template-columns: 1fr; }
+  .phenomenon-title { font-size: 19px; }
+  .phenomenon-component-label { font-size: 11px; }
   .event-table-head { display: none; }
   .event-stream-list { max-height: clamp(300px, 48vh, 520px); }
   .event-empty-state { min-height: 64px; }

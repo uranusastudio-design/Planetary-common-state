@@ -5,7 +5,7 @@
 
   const DB_NAME = "pcs-research-workspace";
   const STORE = "artifacts";
-  const state = { items: [], selectedId: null, compareTargetId: null, comparison: null, viewport: { scale: 1, x: 0, y: 0 }, db: null };
+  const state = { items: [], selectedId: null, compareTargetId: null, comparison: null, selectedPhenomena: {}, userEarthMappings: {}, linkedEvidenceKeys: [], viewport: { scale: 1, x: 0, y: 0 }, db: null };
   const $ = (id) => document.getElementById(id);
 
   function openDb() {
@@ -61,6 +61,17 @@
   function comparisonItems() {
     if (!state.comparison) return [];
     return (state.comparison.artifacts || []).map((artifact) => analyzedItems().find((item) => item.artifact.id === artifact.id)).filter(Boolean).slice(0, 2);
+  }
+
+  function evidenceKey(evidence) {
+    if (!evidence) return "";
+    return [evidence.artifactId || "", evidence.page || "", evidence.section || "", evidence.originalText || evidence.equation || ""].join("|");
+  }
+
+  function currentPhenomenon(item) {
+    const phenomena = item?.graph?.phenomena || [];
+    const selected = state.selectedPhenomena[item?.id];
+    return phenomena.find((profile) => profile.id === selected) || phenomena[0] || null;
   }
 
   function renderQueue() {
@@ -236,9 +247,26 @@
     }
     const item = currentItem(), types = item?.graph ? Array.from(new Set(item.graph.nodes.map((node) => node.type))) : [];
     layer.textContent = ""; layer.append(new Option("ALL AVAILABLE", "all")); types.forEach((type) => layer.append(new Option(type.toUpperCase(), type)));
-    layer.disabled = !types.length;
+    const phenomenonView = view.value === "Phenomenon";
+    layer.disabled = !types.length || phenomenonView;
+    $("mapping-mode").disabled = phenomenonView;
     view.querySelector('option[value="Comparison"]').disabled = analyzedItems().length < 2;
-    time.textContent = ""; time.append(new Option("NOT AVAILABLE FOR THIS ARTIFACT", "")); time.disabled = true;
+    const phenomenonSelect = $("mapping-phenomenon"), phenomena = item?.graph?.phenomena || [];
+    if (phenomenonSelect) {
+      phenomenonSelect.textContent = "";
+      if (!phenomena.length) phenomenonSelect.append(new Option("PHENOMENON VIEW UNAVAILABLE", ""));
+      phenomena.forEach((profile) => phenomenonSelect.append(new Option(profile.label, profile.id)));
+      const selected = currentPhenomenon(item);
+      if (selected) { state.selectedPhenomena[item.id] = selected.id; phenomenonSelect.value = selected.id; }
+      phenomenonSelect.disabled = !phenomena.length;
+    }
+    const phenomenon = currentPhenomenon(item), temporal = phenomenon?.temporal_behavior;
+    time.textContent = "";
+    if (phenomenonView && temporal && temporal.value !== "UNKNOWN" && temporal.evidenceIds?.length) {
+      time.append(new Option(temporal.value, temporal.value)); time.disabled = false;
+    } else {
+      time.append(new Option("NOT AVAILABLE FOR THIS ARTIFACT", "")); time.disabled = true;
+    }
   }
 
   function selectAutoLayout(nodes, structure) {
@@ -380,12 +408,179 @@
     return `${typeName} ${number}`;
   }
 
+  function svgElement(name, attrs, text) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    Object.entries(attrs || {}).forEach(([key, value]) => element.setAttribute(key, String(value)));
+    if (text != null) element.textContent = String(text);
+    return element;
+  }
+
+  function phenomenonEvidenceKeys(component, graph) {
+    return (component?.evidenceIds || []).map((id) => evidenceKey(graph.evidence.find((item) => item.id === id))).filter(Boolean);
+  }
+
+  function selectPhenomenonComponent(component, profile, graph, svg) {
+    svg.querySelectorAll(".is-selected").forEach((element) => element.classList.remove("is-selected"));
+    svg.querySelector(`[data-phenomenon-component="${CSS.escape(component.id)}"]`)?.classList.add("is-selected");
+    state.linkedEvidenceKeys = phenomenonEvidenceKeys(component, graph);
+    const evidence = graph.evidence.find((item) => component.evidenceIds?.includes(item.id));
+    renderEvidence({ label: component.label, type: `phenomenon ${component.type}`, status: component.status, evidenceIds: component.evidenceIds }, evidence, graph.artifact);
+  }
+
+  function addPhenomenonComponent(svg, scene, component, graph, x, y, width) {
+    const group = svgElement("g", { class: "phenomenon-component", transform: `translate(${x} ${y})`, tabindex: "0", role: "button", "aria-label": `${component.type}: ${component.label}`, "data-phenomenon-component": component.id });
+    const keys = phenomenonEvidenceKeys(component, graph);
+    if (state.linkedEvidenceKeys.some((key) => keys.includes(key))) group.classList.add("is-cross-linked");
+    group.append(svgElement("rect", { x: -(width || 170) / 2, y: -28, width: width || 170, height: 56, rx: 7 }), svgElement("text", { y: -2, class: "phenomenon-component-label" }, component.label), svgElement("text", { y: 16, class: "phenomenon-component-status" }, `${component.status} · EVIDENCE LINKED`));
+    const select = () => selectPhenomenonComponent(component, currentPhenomenon(currentItem()), graph, svg);
+    group.addEventListener("click", select);
+    group.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); } });
+    scene.append(group);
+  }
+
+  function drawFlowPhenomenon(svg, scene, profile) {
+    const hasTransition = profile.state_transition?.value !== "UNKNOWN" || profile.components.some((component) => component.type === "transition");
+    scene.append(svgElement("rect", { x: 74, y: 170, width: 852, height: 345, rx: 18, class: "phenomenon-flow-domain" }));
+    if (hasTransition) scene.append(svgElement("line", { x1: 655, y1: 190, x2: 655, y2: 495, class: "phenomenon-transition-boundary" }));
+    [230, 285, 340, 395, 450].forEach((y, index) => {
+      const bend = index % 2 ? 14 : -14;
+      const stateClass = hasTransition ? (index < 3 ? " is-smooth" : " is-unstable") : "";
+      scene.append(svgElement("path", { d: `M 115 ${y} C 285 ${y + bend}, 470 ${y - bend}, 620 ${y} S 790 ${y + 70 - index * 20}, 875 ${y + (index - 2) * 18}`, class: `phenomenon-streamline${stateClass}`, "marker-end": "url(#phenomenon-arrow)" }));
+    });
+    if (profile.renderer_type === "VECTOR_FIELD") {
+      [[210,255],[335,320],[460,410],[725,260],[800,390]].forEach(([x,y]) => scene.append(svgElement("line", { x1:x, y1:y, x2:x+54, y2:y-12, class:"phenomenon-vector", "marker-end":"url(#phenomenon-arrow)" })));
+    }
+    scene.append(svgElement("text", { x: 210, y: 205, class: "phenomenon-region-label" }, hasTransition ? "SOURCE-DESCRIBED SMOOTH FLOW" : "CONCEPTUAL FLOW DOMAIN"));
+    if (hasTransition) scene.append(svgElement("text", { x: 700, y: 205, class: "phenomenon-region-label" }, "SOURCE-DESCRIBED INSTABILITY / LIMIT"));
+  }
+
+  function drawSurfacePhenomenon(svg, scene, profile) {
+    const hasLocalGlobal = profile.components.some((component) => component.type === "surface") && profile.components.some((component) => component.type === "region");
+    const hasDeformation = profile.state_transition?.value !== "UNKNOWN" && /deformation|topology change/i.test(profile.state_transition.value);
+    scene.append(svgElement("ellipse", { cx: 500, cy: 345, rx: 255, ry: 205, class: "phenomenon-surface-body" }));
+    [-105, -52, 0, 52, 105].forEach((offset) => scene.append(svgElement("ellipse", { cx: 500, cy: 345, rx: Math.max(70, 255 - Math.abs(offset) * 0.55), ry: Math.max(22, 205 - Math.abs(offset) * 1.45), class: "phenomenon-surface-grid", transform: `rotate(${offset / 7} 500 345)` })));
+    if (hasDeformation) scene.append(svgElement("path", { d: "M335 255 C420 190 555 205 645 272 C705 318 692 407 625 458 C530 530 388 491 322 410 C280 359 291 297 335 255Z", class: "phenomenon-deformation-outline" }));
+    if (hasLocalGlobal) {
+      scene.append(svgElement("path", { d: "M360 280 C395 245 438 245 465 278 C485 304 475 340 440 355 C400 372 356 348 345 316Z", class: "phenomenon-local-patch" }));
+      scene.append(svgElement("path", { d: "M585 372 C618 344 666 350 683 386 C697 417 668 446 628 448 C593 449 566 416 585 372Z", class: "phenomenon-local-patch" }));
+    }
+    scene.append(svgElement("text", { x: 500, y: 116, class: "phenomenon-region-label", "text-anchor": "middle" }, profile.carrier_type.value === "SPHERE" ? "CONCEPTUAL CLOSED SPHERICAL SURFACE" : "CONCEPTUAL GLOBAL FORM / MANIFOLD"));
+    scene.append(svgElement("text", { x: 500, y: 574, class: "phenomenon-region-label", "text-anchor": "middle" }, hasLocalGlobal ? "SOURCE-DESCRIBED LOCAL / GLOBAL RELATION" : "NO SOURCE COORDINATES OR METRIC"));
+  }
+
+  function drawStateSpacePhenomenon(svg, scene, profile) {
+    const types = new Set(profile.components.map((component) => component.id.split("-").pop()));
+    const regions = [[85, types.has("order") ? "SOURCE-DESCRIBED ORDER" : "SCHEMATIC STATE A", "ordered"], [365, types.has("transition") ? "SOURCE-DESCRIBED RELATION" : "SCHEMATIC RELATION", "transition"], [645, types.has("disorder") ? "SOURCE-DESCRIBED DISORDER" : "SCHEMATIC STATE B", "disordered"]];
+    regions.forEach(([x, label, kind]) => {
+      scene.append(svgElement("rect", { x, y: 190, width: 270, height: 330, rx: 14, class: `phenomenon-state-region is-${kind}` }));
+      scene.append(svgElement("text", { x: x + 135, y: 220, class: "phenomenon-region-label", "text-anchor": "middle" }, label));
+    });
+    [0,1,2,3,4].forEach((index) => scene.append(svgElement("path", { d: `M115 ${285 + index * 42} C170 ${260 + index * 45}, 245 ${310 + index * 36}, 325 ${280 + index * 43}`, class: "phenomenon-order-line" })));
+    [[690,278],[745,315],[820,270],[870,365],[710,420],[785,455],[855,440],[670,360]].forEach(([cx,cy], index) => scene.append(svgElement("circle", { cx, cy, r: 5 + index % 3, class: "phenomenon-disorder-point" })));
+    scene.append(svgElement("path", { d: "M390 455 C430 285 520 270 610 455", class: "phenomenon-transition-curve" }));
+    scene.append(svgElement("text", { x:500, y:125, class:"phenomenon-region-label", "text-anchor":"middle" }, "CONCEPTUAL STATE RELATION · NOT PHASE-SPACE DATA"));
+  }
+
+  function drawEarthPhenomenon(svg, scene, profile) {
+    scene.append(svgElement("circle", { cx: 430, cy: 350, r: 215, class: "phenomenon-earth-body" }));
+    [-120,-60,0,60,120].forEach((offset) => scene.append(svgElement("ellipse", { cx:430, cy:350, rx:Math.max(35,215-Math.abs(offset)*0.95), ry:215, class:"phenomenon-earth-grid", transform:`rotate(${offset / 4} 430 350)` })));
+    [-90,-45,0,45,90].forEach((offset) => scene.append(svgElement("ellipse", { cx:430, cy:350+offset, rx:Math.sqrt(Math.max(0,215*215-offset*offset)), ry:Math.max(18,42-Math.abs(offset)/4), class:"phenomenon-earth-grid" })));
+    const variables = String(profile.observable_variables.value || "UNKNOWN").split(" / ").filter((value) => value !== "UNKNOWN").slice(0,5);
+    variables.forEach((value,index) => { scene.append(svgElement("line", { x1:650, y1:245+index*62, x2:710, y2:245+index*62, class:"phenomenon-callout-line" })); scene.append(svgElement("text", { x:725, y:250+index*62, class:"phenomenon-variable-label" }, value.toUpperCase())); });
+    scene.append(svgElement("text", { x:430, y:105, class:"phenomenon-region-label", "text-anchor":"middle" }, "CONCEPTUAL EARTH DOMAIN · NOT GEOGRAPHIC MAPPING"));
+  }
+
+  function drawLayeredPhenomenon(svg, scene) {
+    [230,190,150,110].forEach((radius,index) => scene.append(svgElement("circle", { cx:500, cy:350, r:radius, class:`phenomenon-shell-layer layer-${index}` })));
+    scene.append(svgElement("line", { x1:500, y1:120, x2:500, y2:580, class:"phenomenon-boundary-axis" }));
+    scene.append(svgElement("text", { x:500, y:90, class:"phenomenon-region-label", "text-anchor":"middle" }, "CONCEPTUAL LAYER SCHEMATIC · COUNT NOT TO SCALE"));
+  }
+
+  function drawFieldPhenomenon(svg, scene) {
+    scene.append(svgElement("rect", { x:125, y:175, width:750, height:360, rx:12, class:"phenomenon-field-domain" }));
+    [0,1,2,3,4,5].forEach((index) => scene.append(svgElement("path", { d:`M165 ${235+index*48} C300 ${185+index*55}, 470 ${285+index*32}, 835 ${215+index*52}`, class:"phenomenon-contour-line" })));
+    scene.append(svgElement("text", { x:500, y:125, class:"phenomenon-region-label", "text-anchor":"middle" }, "CONCEPTUAL FIELD · NO FABRICATED VALUES"));
+  }
+
+  function drawWavePhenomenon(svg, scene) {
+    scene.append(svgElement("line", { x1:100, y1:360, x2:900, y2:360, class:"phenomenon-wave-axis" }));
+    scene.append(svgElement("path", { d:"M100 360 C150 210 200 210 250 360 S350 510 400 360 S500 210 550 360 S650 510 700 360 S800 210 900 360", class:"phenomenon-wave-path" }));
+    scene.append(svgElement("text", { x:500, y:125, class:"phenomenon-region-label", "text-anchor":"middle" }, "CONCEPTUAL WAVEFORM · NOT SOURCE PARAMETERS"));
+  }
+
+  function drawTrajectoryPhenomenon(svg, scene) {
+    scene.append(svgElement("path", { d:"M130 500 C230 160 480 600 610 260 S830 135 895 345", class:"phenomenon-trajectory-path", "marker-end":"url(#phenomenon-arrow)" }));
+    [[130,500],[335,345],[610,260],[895,345]].forEach(([cx,cy],index) => { scene.append(svgElement("circle", { cx, cy, r:12, class:"phenomenon-trajectory-state" })); scene.append(svgElement("text", { x:cx, y:cy+32, class:"phenomenon-region-label", "text-anchor":"middle" }, `SCHEMATIC ${index+1}`)); });
+    scene.append(svgElement("text", { x:500, y:125, class:"phenomenon-region-label", "text-anchor":"middle" }, "CONCEPTUAL PATH · NOT SOURCE COORDINATES"));
+  }
+
+  function renderPhenomenonControls(item, profile) {
+    const controls = $("mapping-phenomenon-controls");
+    if (!controls) return;
+    const isView = $("mapping-view").value === "Phenomenon";
+    controls.hidden = !isView;
+    if (!isView) return;
+    $("mapping-phenomenon-carrier").textContent = profile?.carrier_type?.value || "UNKNOWN";
+    const earthKey = profile ? `${item.id}:${profile.id}` : "";
+    const userMapped = Boolean(state.userEarthMappings[earthKey]);
+    $("mapping-phenomenon-representation").textContent = userMapped ? "USER-MAPPED" : profile?.representation?.value || "UNKNOWN";
+    $("mapping-phenomenon-evidence").textContent = profile?.evidenceIds?.length ? `${profile.evidenceIds.length} LINK${profile.evidenceIds.length === 1 ? "" : "S"}` : "UNAVAILABLE";
+    const mapButton = $("mapping-map-earth");
+    const eligible = Boolean(profile && Core.isEarthMappingEligible?.(profile) && profile.carrier_type.value !== "EARTH");
+    mapButton.hidden = !eligible || userMapped;
+  }
+
+  function renderPhenomenonView(viewport, item, graph) {
+    const profile = currentPhenomenon(item);
+    renderPhenomenonControls(item, profile);
+    if (!profile) {
+      const empty = document.createElement("div"); empty.className = "mapping-empty-state";
+      empty.innerHTML = "<strong>PHENOMENON VIEW UNAVAILABLE</strong><p>The source does not contain enough explicit spatial, physical, field, flow, trajectory, wave, layer, or topology structure.</p><span>NO PHYSICAL REPRESENTATION WAS INVENTED</span>";
+      viewport.append(empty); updatePhenomenonStatus(item, graph, null, "UNAVAILABLE"); renderResearchProfile(graph); return;
+    }
+    const earthKey = `${item.id}:${profile.id}`, userEarthMapping = Boolean(state.userEarthMappings[earthKey]);
+    const renderer = Core.selectPhenomenonRenderer(profile, { userEarthMapping });
+    const svg = svgElement("svg", { class: "phenomenon-svg", viewBox: "0 0 1000 720", role: "img", "aria-label": `${profile.label} ${renderer.toLowerCase()} phenomenon view`, "data-phenomenon-renderer": renderer });
+    const defs = svgElement("defs");
+    const marker = svgElement("marker", { id:"phenomenon-arrow", markerWidth:8, markerHeight:8, refX:7, refY:3, orient:"auto" }); marker.append(svgElement("path", { d:"M0,0 L0,6 L8,3 z", class:"phenomenon-arrow-head" })); defs.append(marker); svg.append(defs);
+    const scene = svgElement("g", { class: "phenomenon-scene" }); svg.append(scene);
+    scene.append(svgElement("text", { x:50, y:55, class:"phenomenon-title" }, `${profile.label} · ${renderer.replace(/_/g," ")}`));
+    scene.append(svgElement("text", { x:50, y:82, class:"phenomenon-subtitle" }, `CONCEPTUAL SCHEMATIC · SOURCE STATUS: ${userEarthMapping ? "USER-MAPPED" : profile.representation.value} · ${profile.status} · NOT VERIFIED FACT`));
+    if (renderer === "FLOW" || renderer === "VECTOR_FIELD") drawFlowPhenomenon(svg, scene, profile);
+    else if (renderer === "SURFACE" || renderer === "SPHERE") drawSurfacePhenomenon(svg, scene, profile);
+    else if (renderer === "STATE_SPACE") drawStateSpacePhenomenon(svg, scene, profile);
+    else if (renderer === "EARTH") drawEarthPhenomenon(svg, scene, profile);
+    else if (renderer === "LAYERED_SHELL") drawLayeredPhenomenon(svg, scene);
+    else if (renderer === "FIELD") drawFieldPhenomenon(svg, scene);
+    else if (renderer === "WAVE") drawWavePhenomenon(svg, scene);
+    else if (renderer === "TRAJECTORY") drawTrajectoryPhenomenon(svg, scene);
+    else drawFieldPhenomenon(svg, scene);
+    const positions = profile.components.length <= 3 ? [[220,625],[500,625],[780,625]] : [[150,610],[385,610],[620,610],[850,610]];
+    profile.components.slice(0,4).forEach((component,index) => addPhenomenonComponent(svg, scene, component, graph, positions[index]?.[0] || 500, positions[index]?.[1] || 625, profile.components.length <= 3 ? 210 : 190));
+    scene.append(svgElement("text", { x:950, y:690, class:"phenomenon-data-status", "text-anchor":"end" }, profile.data_availability.value));
+    viewport.append(svg); updatePhenomenonStatus(item, graph, profile, renderer); renderResearchProfile(graph);
+  }
+
+  function updatePhenomenonStatus(item, graph, profile, renderer) {
+    const label = $("mapping-state-label"), badge = $("mapping-structure-badge"), summary = $("mapping-graph-summary");
+    label.textContent = profile ? "PHENOMENON" : "PHENOMENON UNAVAILABLE"; label.className = profile ? "status-pill status-cyan" : "status-pill status-muted";
+    if (profile) {
+      badge.hidden = false; badge.textContent = `PHENOMENON: ${profile.label} · ${profile.phenomenon_type.value} · ${profile.status}`;
+      summary.textContent = `${renderer.replace(/_/g," ")} · carrier: ${profile.carrier_type.value} · ${profile.representation.value} · ${profile.data_availability.value} · ${profile.evidenceIds.length} evidence links`;
+    } else {
+      badge.hidden = false; badge.textContent = "PHENOMENON VIEW UNAVAILABLE · UNKNOWN";
+      summary.textContent = `${graph.nodes.length} structural nodes remain available · no defensible phenomenon renderer selected`;
+    }
+  }
+
   function renderGraph() {
     const viewport = $("mapping-viewport"), item = currentItem(), graph = item?.graph;
+    if ($("mapping-view").value !== "Phenomenon") $("mapping-phenomenon-controls").hidden = true;
     viewport.textContent = ""; viewport.dataset.graphState = graph ? (state.comparison && $("mapping-view").value === "Comparison" ? "comparison" : item.artifact.type) : "empty";
     if (!graph) {
       const empty = document.createElement("div"); empty.className = "mapping-empty-state"; empty.innerHTML = "<strong>NO ARTIFACT LOADED</strong><p>Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span>"; viewport.append(empty); updateGraphStatus(null); return;
     }
+    if ($("mapping-view").value === "Phenomenon") { renderPhenomenonView(viewport, item, graph); return; }
     if (graph.analysis?.state === "METADATA_ONLY" || graph.analysis?.state === "INSUFFICIENT_STRUCTURE") {
       const empty = document.createElement("div"); empty.className = "mapping-empty-state";
       const metadataOnly = graph.analysis.state === "METADATA_ONLY";
@@ -457,6 +652,8 @@
       const comparisonLabel = isRoot || tier <= 1 || ["observation", "dataset", "method", "validation", "result", "proof"].includes(node.type) || (node.type === "equation" && typeIndex < 1);
       const effectiveLabelVisible = isComparisonMode ? comparisonLabel : (mode === "AUTO" && !showAllLabels) ? (tier <= 2) : showLabel;
       const group = document.createElementNS(svg.namespaceURI, "g"); group.classList.add("research-graph-node", `node-${node.type}`, `node-tier-${tier}`); if (effectiveLabelVisible) group.classList.add("is-label-visible"); group.dataset.nodeId = node.id; group.setAttribute("transform", `translate(${node.x} ${node.y})`); group.setAttribute("tabindex", "0"); group.setAttribute("role", "button"); group.setAttribute("aria-label", `${node.type}: ${node.label}`);
+      const nodeEvidenceKeys = (node.evidenceIds || []).map((id) => evidenceKey(graph.evidence.find((entry) => entry.id === id))).filter(Boolean);
+      if (state.linkedEvidenceKeys.some((key) => nodeEvidenceKeys.includes(key))) group.classList.add("is-cross-linked");
       let r, labelY;
       if (isComparisonMode) {
         r = isRoot ? 38 : node.type === "equation" ? 25 : node.type === "variable" || node.type === "parameter" ? 23 : 21;
@@ -507,7 +704,9 @@
     svg.classList.add("has-selection");
     svg.querySelector(`[data-node-id="${CSS.escape(node.id)}"]`)?.classList.add("is-selected");
     svg.querySelectorAll(`line[data-source="${CSS.escape(node.id)}"],line[data-target="${CSS.escape(node.id)}"]`).forEach((line) => { line.classList.add("is-related"); const other = line.dataset.source === node.id ? line.dataset.target : line.dataset.source; svg.querySelector(`[data-node-id="${CSS.escape(other)}"]`)?.classList.add("is-related"); });
-    const evidence = graph.evidence.find((item) => node.evidenceIds?.includes(item.id)); renderEvidence(node, evidence, graph.artifact);
+    const evidence = graph.evidence.find((item) => node.evidenceIds?.includes(item.id));
+    state.linkedEvidenceKeys = evidence ? [evidenceKey(evidence)] : [];
+    renderEvidence(node, evidence, graph.artifact);
   }
 
   function renderEvidence(node, evidence, artifact) {
@@ -576,7 +775,10 @@
     $("compare-queue-clear")?.addEventListener("click", clearQueue); $("compare-queue-analyze")?.addEventListener("click", analyze); $("research-queue-compare")?.addEventListener("click", compare); $("mapping-compare")?.addEventListener("click", compare);
     $("mapping-artifact")?.addEventListener("change", (event) => { state.selectedId = event.target.value; if (state.compareTargetId === state.selectedId) state.compareTargetId = null; state.comparison = null; renderAll(); });
     $("mapping-comparison-artifact")?.addEventListener("change", (event) => { state.compareTargetId = event.target.value || null; state.comparison = null; });
-    ["mapping-view", "mapping-mode", "mapping-layer"].forEach((id) => $(id)?.addEventListener("change", renderGraph));
+    $("mapping-view")?.addEventListener("change", renderAll);
+    ["mapping-mode", "mapping-layer"].forEach((id) => $(id)?.addEventListener("change", renderGraph));
+    $("mapping-phenomenon")?.addEventListener("change", (event) => { const item = currentItem(); if (item) { state.selectedPhenomena[item.id] = event.target.value; state.linkedEvidenceKeys = []; renderAll(); } });
+    $("mapping-map-earth")?.addEventListener("click", () => { const item = currentItem(), profile = currentPhenomenon(item); if (!item || !profile || !Core.isEarthMappingEligible?.(profile)) return; state.userEarthMappings[`${item.id}:${profile.id}`] = true; renderAll(); });
     $("mapping-reset")?.addEventListener("click", () => { state.viewport = { scale: 1, x: 0, y: 0 }; $("mapping-layer").value = "all"; renderGraph(); });
     document.querySelectorAll("[data-research-export]").forEach((button) => button.addEventListener("click", () => exportAction(button.dataset.researchExport)));
   }

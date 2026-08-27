@@ -7,7 +7,8 @@
 
   const GRAPH_SCHEMA = "pcs-research-graph-v1";
   const EXPORT_SCHEMA = "pcs-research-export-v1";
-  const DETECTOR_VERSION = "pcs-deterministic-v2.1";
+  const PHENOMENON_SCHEMA = "pcs-phenomenon-profile-v1";
+  const DETECTOR_VERSION = "pcs-deterministic-v3.0";
   const PROFILE_STATUSES = new Set(["EXPLICIT", "STRONG_PATTERN", "MIXED", "UNKNOWN", "HUMAN_REVIEW"]);
   const STRUCTURAL_TYPES = ["definition", "lemma", "theorem", "proposition", "corollary", "proof", "conjecture", "hypothesis", "assumption"];
   const DETECTION_METHODS = new Set(["EXACT", "METADATA", "PARSER", "PATTERN_MATCH", "USER_PROVIDED", "TERM_MATCH", "POSSIBLE_MAPPING", "HUMAN_VALIDATION_REQUIRED"]);
@@ -200,6 +201,240 @@
     return { value: value == null || value === "" ? "UNKNOWN" : value, status: safeStatus, evidence: Array.isArray(evidence) ? evidence : [] };
   }
 
+  function literalEvidence(text, pages, regex, value, status, offset, end) {
+    const source = String(text || "");
+    const regionOffset = Number.isFinite(offset) ? offset : 0;
+    const regionEnd = Number.isFinite(end) ? Math.max(regionOffset, end) : source.length;
+    const region = source.slice(regionOffset, regionEnd);
+    const pattern = new RegExp(regex.source, regex.flags.replace("g", ""));
+    const match = pattern.exec(region);
+    if (!match) return null;
+    const absoluteIndex = regionOffset + match.index;
+    return {
+      value,
+      status: status || "EXPLICIT",
+      evidence: [{
+        page: pageForOffset(source, absoluteIndex, pages),
+        originalText: contextFor(source, { index: absoluteIndex, 0: match[0] }, 115),
+        detectionMethod: status === "STRONG_PATTERN" ? "PATTERN_MATCH" : "EXACT",
+        textRange: { start: absoluteIndex, end: absoluteIndex + match[0].length }
+      }]
+    };
+  }
+
+  const NAMED_PHENOMENA = [
+    { id: "p-vs-np", label: "P vs NP", regex: /\bP\s*(?:versus|vs\.?|=\?)\s*NP\b/i },
+    { id: "navier-stokes", label: "Navier–Stokes", regex: /\bNavier[–—-]?Stokes\b/i },
+    { id: "riemann", label: "Riemann", regex: /\bRiemann(?:\s+Hypothesis|\s+zeta)?\b/i },
+    { id: "yang-mills", label: "Yang–Mills", regex: /\bYang[–—-]?Mills\b/i },
+    { id: "hodge", label: "Hodge", regex: /\bHodge(?:\s+Conjecture)?\b/i },
+    { id: "bsd", label: "Birch–Swinnerton-Dyer", regex: /\b(?:Birch(?:\s+and\s+|[–—-])Swinnerton[–—-]Dyer|BSD)(?:\s+Conjecture)?\b/i },
+    { id: "poincare", label: "Poincaré", regex: /\bPoincar[eé](?:\s+Conjecture)?\b/i }
+  ];
+
+  function phenomenonHeadingCandidates(text, descriptor) {
+    const source = String(text || "");
+    const candidates = [];
+    let cursor = 0;
+    splitLines(source).forEach((raw) => {
+      const line = raw.replace(/[\u200b-\u200d\ufeff]/g, "").trim();
+      if (descriptor.regex.test(line) && line.length <= 180) {
+        const headingLike = /^(?:#{1,6}\s*)?(?:\d+(?:\.\d+)*[.)]?\s+)?/.test(line);
+        if (headingLike) {
+          const headingRank = /^(?:#{1,6}\s*)?\d+(?:\.\d+)+[.)]?\s+/.test(line) ? 20 : /^(?:#{1,6}\s*)/.test(line) ? 8 : 0;
+          candidates.push({ index: cursor, line, headingRank });
+        }
+      }
+      cursor += raw.length + 1;
+    });
+    return candidates;
+  }
+
+  function nextSectionOffset(text, start) {
+    const source = String(text || "");
+    const tail = source.slice(start + 1);
+    const match = /\n[\u200b-\u200d\ufeff \t]*(?:#{1,6}[ \t]*)?(?:\d+(?:\.\d+){1,3}[.)]?[ \t]+)[^\n]{3,150}/g.exec(tail);
+    return match ? start + 1 + match.index : Math.min(source.length, start + 7000);
+  }
+
+  function phenomenonSignalScore(value) {
+    const source = String(value || "");
+    const patterns = [/\bfluid|flow|velocity|turbulen|singularit/i, /\bsphere|manifold|topolog|geometr|surface/i, /\btemperature|pressure|density|concentration|potential|radiation/i, /\bwave|oscillat|trajectory|orbit|circulation|atmospher|ocean|Earth\b/i, /\border|disorder|randomness|transition|instability|boundary/i];
+    return patterns.reduce((score, pattern) => score + (pattern.test(source) ? 1 : 0), 0);
+  }
+
+  function extractPhenomenonSegments(artifact) {
+    const text = String(artifact && (artifact.text || artifact.rawData) || "");
+    const named = [];
+    NAMED_PHENOMENA.forEach((descriptor) => {
+      const candidates = phenomenonHeadingCandidates(text, descriptor);
+      let best = null;
+      candidates.forEach((candidate) => {
+        const end = nextSectionOffset(text, candidate.index);
+        const segmentText = text.slice(candidate.index, end);
+        const score = candidate.headingRank + phenomenonSignalScore(segmentText) + Math.min(3, Math.floor(segmentText.length / 900));
+        if (!best || score > best.score) best = { id: descriptor.id, label: descriptor.label, offset: candidate.index, end, text: segmentText, score };
+      });
+      if (!best) {
+        const match = descriptor.regex.exec(text);
+        if (match) {
+          const start = Math.max(0, match.index - 120);
+          best = { id: descriptor.id, label: descriptor.label, offset: start, end: Math.min(text.length, match.index + 2400), text: text.slice(start, match.index + 2400), score: 0 };
+        }
+      }
+      if (best) named.push(best);
+    });
+    if (named.length >= 2) return named.sort((a, b) => a.offset - b.offset);
+    const sections = (artifact && artifact.sections || []).filter((section) => phenomenonSignalScore(`${section.title || ""}\n${section.text || ""}`) > 0).slice(0, 12).map((section, index) => ({ id: `section-${index}`, label: section.title, offset: section.offset || 0, end: (section.offset || 0) + String(section.text || "").length, text: `${section.title || ""}\n${section.text || ""}` }));
+    if (sections.length) return sections;
+    return phenomenonSignalScore(text) > 0 ? [{ id: "artifact-phenomenon", label: artifact.title || "Detected phenomenon", offset: 0, end: text.length, text }] : [];
+  }
+
+  function buildPhenomenonProfiles(artifact) {
+    const text = String(artifact && (artifact.text || artifact.rawData) || "");
+    const pages = artifact && artifact.pages || null;
+    const unknown = () => profileField("UNKNOWN", "UNKNOWN", []);
+    const segments = extractPhenomenonSegments(artifact);
+    const profiles = [];
+    const addHit = (segment, regex, value, status) => literalEvidence(text, pages, regex, value, status || "EXPLICIT", segment.offset, segment.end);
+    segments.forEach((segment) => {
+      const region = segment.text;
+      const namedDomain = NAMED_PHENOMENA.some((descriptor) => descriptor.id === segment.id);
+      const isFlow = segment.id === "navier-stokes" || (!namedDomain && /\b(?:fluid(?:\s+flow)?|flow dynamics?|smooth flow|laminar flow|turbulent flow|turbulence|velocity field|circulation|flux)\b/i.test(region));
+      const hasVector = isFlow && /\b(?:velocity|vector field|directional transport|circulation|flux)\b/i.test(region);
+      const isTopology = ["hodge", "poincare"].includes(segment.id) || (!namedDomain && /\b(?:three-dimensional sphere|3-sphere|sphere|manifold|topolog(?:y|ical)|closed body|local geometry|global geometry)\b/i.test(region));
+      const hasLocalGlobal = /\blocal\b/i.test(region) && /\bglobal\b/i.test(region);
+      const isOrderField = /\b(?:order|ordered|disorder|disordered|randomness|chaos|instability|transition zone)\b/i.test(region) && /\b(?:Riemann|state|region|field|structure)\b/i.test(region);
+      const isWave = /\b(?:wave dynamics?|wave equation|oscillation|oscillatory|wavelength)\b/i.test(region);
+      const isTrajectory = /\b(?:trajectory|orbital path|orbit|path through state space)\b/i.test(region);
+      const isLayered = /\b(?:layered atmosphere|atmospheric layers?|shell|stratosphere|troposphere|ionosphere)\b/i.test(region);
+      const scalarMatch = region.match(/\b(?:temperature|pressure|density|concentration|energy|potential|radiation|humidity|salinity)\b/gi) || [];
+      const hasScalarField = scalarMatch.length > 0 && /\b(?:field|spatial|surface|global|regional|distribution|gradient|atmospher|ocean|Earth)\b/i.test(region);
+      if (namedDomain && !["navier-stokes", "riemann", "hodge", "poincare"].includes(segment.id)) return;
+      const earthHit = addHit(segment, /\b(?:Earth-system|terrestrial|atmospher(?:e|ic)|ocean(?:ic)?|climate|geophysical|planetary surface|Earth observations?)\b/i, "EARTH", "EXPLICIT");
+      const earthMappingHit = addHit(segment, /\b(?:map(?:ped|ping)? to Earth|Earth mapping|appl(?:y|ied) to Earth)\b/i, "EARTH", "EXPLICIT");
+      const empiricalHit = addHit(segment, /\b(?:observational (?:data|measurements?|data products?|flow residual)|Earth(?:-system)? observations?|measured dataset|satellite observations?|in[- ]situ measurements?|remote sensing data|monthly anomaly data product|observing system|observational uncertainty)\b/i, "EMPIRICAL", "EXPLICIT");
+      const modelHit = addHit(segment, /\b(?:simulation output|model output|numerical simulation|model-derived)\b/i, "MODEL-DERIVED", "EXPLICIT");
+      let type = null, renderer = null;
+      if (segment.id === "navier-stokes") { type = hasVector ? "DIRECTIONAL_FLOW" : "FLUID_FLOW"; renderer = hasVector ? "VECTOR_FIELD" : "FLOW"; }
+      else if (isTopology) { type = hasLocalGlobal ? "LOCAL_GLOBAL_GEOMETRY" : "TOPOLOGICAL_GEOMETRY"; renderer = "SURFACE"; }
+      else if (isOrderField) { type = "ORDER_DISORDER_STATE"; renderer = "STATE_SPACE"; }
+      else if (isFlow && hasVector) { type = "DIRECTIONAL_FLOW"; renderer = "VECTOR_FIELD"; }
+      else if (isFlow) { type = "FLUID_FLOW"; renderer = "FLOW"; }
+      else if (isLayered) { type = "LAYERED_PHYSICAL_SYSTEM"; renderer = "LAYERED_SHELL"; }
+      else if (isWave) { type = "WAVE_OR_OSCILLATION"; renderer = "WAVE"; }
+      else if (isTrajectory) { type = "TRAJECTORY"; renderer = "TRAJECTORY"; }
+      else if (hasScalarField) { type = "SCALAR_FIELD"; renderer = earthHit ? "EARTH" : "FIELD"; }
+      if (!type) return;
+
+      const typeRegex = renderer === "FLOW" || renderer === "VECTOR_FIELD" ? /\b(?:fluid(?:\s+flow)?|flow dynamics?|smooth flow|laminar flow|turbulent flow|Navier[–—-]?Stokes|velocity|circulation|flux)\b/i
+        : renderer === "SURFACE" ? /\b(?:three-dimensional sphere|3-sphere|sphere|manifold|topolog(?:y|ical)|local geometry|global (?:geometry|structure))\b/i
+          : renderer === "LAYERED_SHELL" ? /\b(?:layered atmosphere|atmospheric layers?|shell|stratosphere|troposphere|ionosphere)\b/i
+            : renderer === "WAVE" ? /\b(?:wave dynamics?|wave equation|oscillation|oscillatory|wavelength)\b/i
+              : renderer === "TRAJECTORY" ? /\b(?:trajectory|orbital path|orbit|path through state space)\b/i
+                : renderer === "STATE_SPACE" ? /\b(?:order|ordered|disorder|disordered|randomness|chaos|instability|transition zone)\b/i
+                  : /\b(?:temperature|pressure|density|concentration|energy|potential|radiation|humidity|salinity)\b/i;
+      const typeHit = addHit(segment, typeRegex, type, "EXPLICIT");
+      if (!typeHit) return;
+
+      let carrier = "FIELD_DOMAIN";
+      let carrierEvidence = typeHit.evidence;
+      if (earthHit) { carrier = "EARTH"; carrierEvidence = earthHit.evidence; }
+      else if (renderer === "SURFACE") { carrier = /\bmanifold\b/i.test(region) ? "MANIFOLD" : /\bsphere\b/i.test(region) ? "SPHERE" : "SURFACE"; }
+      else if (renderer === "FLOW" || renderer === "VECTOR_FIELD") carrier = "VOLUME";
+      else if (renderer === "TRAJECTORY") carrier = "TRAJECTORY_SPACE";
+      else if (renderer === "STATE_SPACE") carrier = "ABSTRACT_SPACE";
+      else if (renderer === "LAYERED_SHELL") carrier = earthHit ? "ATMOSPHERE" : "SHELL";
+
+      const spatial = hasLocalGlobal ? addHit(segment, /\b(?:local|global)\b/i, "LOCAL / GLOBAL", "EXPLICIT") : earthHit ? earthHit : isTopology ? typeHit : unknown();
+      const geometry = renderer === "SURFACE" ? profileField(carrier === "SPHERE" ? "CLOSED SPHERICAL SURFACE" : carrier === "MANIFOLD" ? "MANIFOLD / SURFACE" : "SURFACE", "EXPLICIT", typeHit.evidence) : renderer === "LAYERED_SHELL" ? profileField("CONCENTRIC LAYERS", "STRONG_PATTERN", typeHit.evidence) : unknown();
+      const fieldType = renderer === "VECTOR_FIELD" ? profileField("VECTOR", "EXPLICIT", typeHit.evidence) : (renderer === "FIELD" || renderer === "EARTH") ? profileField("SCALAR / QUALITATIVE", "STRONG_PATTERN", typeHit.evidence) : renderer === "STATE_SPACE" ? profileField("QUALITATIVE STATE FIELD", "STRONG_PATTERN", typeHit.evidence) : unknown();
+      const flowType = isFlow ? profileField(hasVector ? "DIRECTIONAL FLOW" : /\bturbulen/i.test(region) && /\bsmooth|laminar/i.test(region) ? "SMOOTH → UNSTABLE / TURBULENT" : "FLOW", "EXPLICIT", typeHit.evidence) : unknown();
+      const boundaryHit = addHit(segment, /\b(?:boundary|closed|simply connected|singularit(?:y|ies)|discontinuit(?:y|ies))\b/i, "EXPLICIT BOUNDARY / LIMIT", "EXPLICIT");
+      const dimensionHit = addHit(segment, /\b(?:three-dimensional|3-dimensional|3D|two-dimensional|2D|four-dimensional|4D)\b/i, (region.match(/\b(?:three-dimensional|3-dimensional|3D|two-dimensional|2D|four-dimensional|4D)\b/i) || ["UNKNOWN"])[0], "EXPLICIT");
+      const scaleHit = addHit(segment, /\b(?:global|planetary|Earth-system|regional|local|cellular|microscopic|macroscopic)\b/i, (region.match(/\b(?:global|planetary|Earth-system|regional|local|cellular|microscopic|macroscopic)\b/i) || ["UNKNOWN"])[0], "EXPLICIT");
+      let temporal = unknown();
+      const temporalHit = addHit(segment, /\b(?:transient|periodic|evolution|evolves?|trajectory|historical|forecast|for all time|finite time)\b/i, "EVOLUTION / TIME-DEPENDENT", "EXPLICIT");
+      if (temporalHit) temporal = temporalHit;
+      const transitionHit = addHit(segment, /\b(?:transition from [^.;\n]{3,90}|smooth[^.;\n]{0,45}(?:turbulent|singular)|order[^.;\n]{0,45}disorder|instability|deformation|topology changes?)\b/i, "SOURCE-DESCRIBED TRANSITION", "EXPLICIT");
+
+      const variables = [];
+      const variablePatterns = ["temperature", "pressure", "density", "concentration", "energy", "potential", "radiation", "humidity", "salinity", "velocity", "flux", "circulation"];
+      variablePatterns.forEach((name) => {
+        const hit = addHit(segment, new RegExp(`\\b${name}\\b`, "i"), name, "EXPLICIT");
+        if (hit) variables.push(hit);
+      });
+      const representationHit = empiricalHit || modelHit || typeHit;
+      const representationValue = empiricalHit ? "EMPIRICAL" : modelHit ? "MODEL-DERIVED" : "SOURCE-DESCRIBED / CONCEPTUAL";
+      const declaredSpatialData = Boolean(artifact && artifact.type === "model" && artifact.parsedData && variables.length && (artifact.layers || []).length);
+      const dataAvailability = declaredSpatialData
+        ? profileField("SOURCE DATA DECLARED · NOT VALIDATED FOR RENDERING", "HUMAN_REVIEW", representationHit.evidence)
+        : profileField("NO RENDERABLE SPATIAL DATA", "EXPLICIT", typeHit.evidence);
+      const components = [];
+      const addComponent = (id, label, componentType, regex) => {
+        const hit = addHit(segment, regex, label, "EXPLICIT");
+        if (hit) components.push({ id: `${segment.id}-${id}`, label, type: componentType, status: hit.status, evidence: hit.evidence });
+      };
+      if (isFlow) {
+        addComponent("flow-domain", "Flow domain", "domain", /\b(?:fluid flow|flow dynamics?|Navier[–—-]?Stokes)\b/i);
+        addComponent("smooth", "Smooth-flow state", "state", /\b(?:smooth|laminar) flow\b/i);
+        addComponent("unstable", "Instability / singularity state", "transition", /\b(?:instability|singularit(?:y|ies)|turbulent flow|turbulence|discontinuit(?:y|ies))\b/i);
+        if (hasVector) addComponent("direction", "Directional quantity", "vector", /\b(?:velocity|vector field|circulation|flux)\b/i);
+      } else if (isTopology) {
+        addComponent("global", "Global form", "surface", /\b(?:global (?:structure|geometry)|three-dimensional sphere|3-sphere|manifold)\b/i);
+        addComponent("local", "Local structure", "region", /\blocal (?:properties|geometry|structure|patch)\b/i);
+        addComponent("identity", "Topology / identity relation", "relation", /\b(?:topology determine identity|topology \(structure\)|topology changes?|deformation)\b/i);
+      } else if (isOrderField) {
+        addComponent("order", "Ordered state", "region", /\b(?:hidden order|ordered|order beneath)\b/i);
+        addComponent("transition", "Order / disorder relation", "transition", /\b(?:randomness|chaos|relationship between apparent randomness and hidden order)\b/i);
+        addComponent("disorder", "Disordered state", "region", /\b(?:disorder|disordered|chaotic)\b/i);
+      } else {
+        addComponent("carrier", carrier === "EARTH" ? "Earth-supported domain" : `${carrier.replace(/_/g, " ").toLowerCase()} domain`, "domain", typeRegex);
+        variables.slice(0, 4).forEach((variable, index) => components.push({ id: `${segment.id}-variable-${index}`, label: variable.value, type: "observable", status: variable.status, evidence: variable.evidence }));
+      }
+      if (!components.length) components.push({ id: `${segment.id}-source`, label: segment.label, type: "source", status: typeHit.status, evidence: typeHit.evidence });
+
+      profiles.push({
+        schema_version: PHENOMENON_SCHEMA,
+        id: `phenomenon-${segment.id}`,
+        label: segment.label,
+        phenomenon_type: profileField(type, typeHit.status, typeHit.evidence),
+        carrier_type: profileField(carrier, carrier === "EARTH" ? earthHit.status : "STRONG_PATTERN", carrierEvidence),
+        spatial_domain: spatial.value ? profileField(spatial.value, spatial.status, spatial.evidence) : spatial,
+        geometry,
+        field_type: fieldType,
+        flow_type: flowType,
+        boundary_type: boundaryHit ? profileField(boundaryHit.value, boundaryHit.status, boundaryHit.evidence) : unknown(),
+        dimensionality: dimensionHit ? profileField(dimensionHit.value, dimensionHit.status, dimensionHit.evidence) : unknown(),
+        scale: scaleHit ? profileField(scaleHit.value, scaleHit.status, scaleHit.evidence) : unknown(),
+        temporal_behavior: temporal.value ? profileField(temporal.value, temporal.status, temporal.evidence) : temporal,
+        state_transition: transitionHit ? profileField(transitionHit.value, transitionHit.status, transitionHit.evidence) : unknown(),
+        observable_variables: variables.length ? profileField(variables.map((item) => item.value).join(" / "), variables.length > 1 ? "MIXED" : "EXPLICIT", variables.flatMap((item) => item.evidence)) : unknown(),
+        mapping_target: earthHit || earthMappingHit ? profileField("EARTH", "EXPLICIT", (earthHit || earthMappingHit).evidence) : profileField(carrier, "STRONG_PATTERN", carrierEvidence),
+        representation: profileField(representationValue, representationValue === "EMPIRICAL" || representationValue === "MODEL-DERIVED" ? "EXPLICIT" : "STRONG_PATTERN", representationHit.evidence),
+        data_availability: dataAvailability,
+        renderer_type: renderer,
+        earth_mapping_eligible: Boolean(earthHit || earthMappingHit),
+        components,
+        status: typeHit.status,
+        evidence_refs: Array.from(new Set([typeHit, earthHit, earthMappingHit, empiricalHit, modelHit, transitionHit].filter(Boolean).flatMap((item) => item.evidence)))
+      });
+    });
+    const profileRank = (profile) => (profile.representation.value === "EMPIRICAL" ? 4 : profile.representation.value === "MODEL-DERIVED" ? 3 : 0) + (profile.carrier_type.value === "EARTH" ? 2 : 0) + (["EARTH", "LAYERED_SHELL"].includes(profile.renderer_type) ? 2 : 0) - (/^(?:Abstract|Introduction|\d+\. Introduction)$/i.test(profile.label) ? 3 : 0);
+    return profiles.sort((a, b) => profileRank(b) - profileRank(a)).slice(0, 16);
+  }
+
+  function selectPhenomenonRenderer(profile, options) {
+    if (!profile || !profile.renderer_type || profile.phenomenon_type && profile.phenomenon_type.value === "UNKNOWN") return "UNAVAILABLE";
+    if (options && options.userEarthMapping && profile.earth_mapping_eligible) return "EARTH";
+    return profile.renderer_type;
+  }
+
+  function isEarthMappingEligible(profile) {
+    if (!profile || !profile.earth_mapping_eligible || !profile.mapping_target || profile.mapping_target.value !== "EARTH") return false;
+    return Boolean((profile.mapping_target.evidenceIds || profile.mapping_target.evidence || []).length);
+  }
+
   function buildResearchProfile(artifact) {
     const text = String(artifact.text || artifact.rawData || ""); const pages = artifact.pages || null;
     const blocks = artifact.structuralBlocks || []; const count = (type) => blocks.filter((item) => item.type === type).length;
@@ -345,6 +580,7 @@
     };
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
+    artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
     return artifact;
   }
 
@@ -371,6 +607,7 @@
     artifact.structuralBlocks = [];
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
+    artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
     return artifact;
   }
 
@@ -387,6 +624,7 @@
     } else if (!Array.isArray(artifact.structuralBlocks)) artifact.structuralBlocks = [];
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
+    artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
     return artifact;
   }
 
@@ -437,9 +675,38 @@
       });
       profile[field] = { value: entry.value, status: entry.status, evidenceIds };
     });
+    const phenomena = (artifact.phenomenonProfiles || buildPhenomenonProfiles(artifact)).map((phenomenon, phenomenonIndex) => {
+      const mapped = {
+        schema_version: phenomenon.schema_version,
+        id: phenomenon.id,
+        label: phenomenon.label,
+        renderer_type: phenomenon.renderer_type,
+        earth_mapping_eligible: phenomenon.earth_mapping_eligible,
+        status: phenomenon.status
+      };
+      ["phenomenon_type", "carrier_type", "spatial_domain", "geometry", "field_type", "flow_type", "boundary_type", "dimensionality", "scale", "temporal_behavior", "state_transition", "observable_variables", "mapping_target", "representation", "data_availability"].forEach((field) => {
+        const entry = phenomenon[field] || profileField("UNKNOWN", "UNKNOWN", []);
+        const evidenceIds = (entry.evidence || []).map((source, index) => {
+          const ev = evidenceFor(artifact, { ...source, status: entry.status }, `phenomenon-${phenomenonIndex}-${field}`, index);
+          if (!evidence.some((candidate) => candidate.id === ev.id)) evidence.push(ev);
+          return ev.id;
+        });
+        mapped[field] = { value: entry.value, status: entry.status, evidenceIds };
+      });
+      mapped.components = (phenomenon.components || []).map((component, componentIndex) => {
+        const evidenceIds = (component.evidence || []).map((source, index) => {
+          const ev = evidenceFor(artifact, { ...source, status: component.status }, `phenomenon-${phenomenonIndex}-component-${componentIndex}`, index);
+          if (!evidence.some((candidate) => candidate.id === ev.id)) evidence.push(ev);
+          return ev.id;
+        });
+        return { id: component.id, label: component.label, type: component.type, status: component.status, evidenceIds };
+      });
+      mapped.evidenceIds = Array.from(new Set(Object.values(mapped).flatMap((entry) => entry && Array.isArray(entry.evidenceIds) ? entry.evidenceIds : []))).concat(mapped.components.flatMap((component) => component.evidenceIds));
+      return mapped;
+    });
     const analysisState = determineAnalysisState(artifact, { nodes, edges, evidence });
     return {
-      schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile,
+      schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile, phenomena,
       analysis: { method: "DETERMINISTIC", externalAiCalls: 0, state: analysisState, nodeLimit: MAX_GRAPH_NODES, truncated: nodes.length >= MAX_GRAPH_NODES },
       provenance: { generatedAt: new Date().toISOString(), artifactHash: artifact.hash, detectorVersion: DETECTOR_VERSION }
     };
@@ -596,7 +863,7 @@
   }
 
   function createExport(graph, comparison) {
-    return { schema_version: EXPORT_SCHEMA, artifact: graph.artifact, graph, comparison: comparison || null, evidence: graph.evidence, validation: { status: "NOT_SCIENTIFICALLY_VALIDATED", externalAiCalls: 0 } };
+    return { schema_version: EXPORT_SCHEMA, artifact: graph.artifact, graph, phenomena: graph.phenomena || [], comparison: comparison || null, evidence: graph.evidence, validation: { status: "NOT_SCIENTIFICALLY_VALIDATED", externalAiCalls: 0 } };
   }
 
   function exportMarkdown(graph, comparison) {
@@ -610,5 +877,5 @@
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, determineAnalysisState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });
