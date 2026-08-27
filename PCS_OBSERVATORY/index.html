@@ -768,6 +768,15 @@
             </section>
             <div id="mapping-viewport" class="mapping-viewport" aria-describedby="mapping-stage-instruction">
               <div class="mapping-empty-state"><strong>NO ARTIFACT LOADED</strong><p id="mapping-stage-instruction">Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span></div>
+              <div id="mapping-camera-pad" class="pcs-gms-camera-pad mapping-camera-pad" role="group" aria-label="研究結構模型旋轉與縮放控制">
+                <button type="button" class="pcs-gms-camera-button pcs-gms-camera-up" data-mapping-camera-action="orbit-up" aria-label="向上翻轉研究結構模型" disabled>▲</button>
+                <button type="button" class="pcs-gms-camera-button pcs-gms-camera-left" data-mapping-camera-action="orbit-left" aria-label="向左旋轉研究結構模型" disabled>◀</button>
+                <button type="button" class="pcs-gms-camera-button pcs-gms-camera-reset" data-mapping-camera-action="reset-camera" aria-label="重設研究結構模型視角" disabled>●</button>
+                <button type="button" class="pcs-gms-camera-button pcs-gms-camera-right" data-mapping-camera-action="orbit-right" aria-label="向右旋轉研究結構模型" disabled>▶</button>
+                <button type="button" class="pcs-gms-camera-button pcs-gms-camera-down" data-mapping-camera-action="orbit-down" aria-label="向下翻轉研究結構模型" disabled>▼</button>
+                <button type="button" class="pcs-gms-camera-button pcs-gms-camera-zoom-in" data-mapping-camera-action="zoom-in" aria-label="放大研究結構模型" disabled>＋</button>
+                <button type="button" class="pcs-gms-camera-button pcs-gms-camera-zoom-out" data-mapping-camera-action="zoom-out" aria-label="縮小研究結構模型" disabled>−</button>
+              </div>
             </div>
             <p id="mapping-graph-summary" class="mapping-scope-note">Structural visualization · not physical scale</p>
             <section id="research-evidence-inspector" class="research-evidence-inspector" hidden aria-live="polite"><h3>EVIDENCE INSPECTOR</h3><dl></dl></section>

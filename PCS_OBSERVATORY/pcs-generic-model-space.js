@@ -320,7 +320,7 @@ function renderMathView(profile) {
 }
 
 function setCameraControlsAvailable(available) {
-  const controls = document.querySelector(".pcs-gms-camera-pad");
+  const controls = shell?.querySelector(".pcs-gms-camera-pad");
   if (controls) controls.hidden = !available;
 }
 

@@ -57,6 +57,17 @@ test("production runtime wires orbit, zoom, Shift-pan, FIT, RESET and selection 
   assert.match(css, /has-selection \.research-graph-edge:not\(\.is-related\)/); assert.match(css, /has-selection \.research-graph-node:not\(\.is-selected\):not\(\.is-related\)/);
 });
 
+test("Primary Model Space exposes a bottom-right four-way camera pad", () => {
+  for (const action of ["orbit-up", "orbit-down", "orbit-left", "orbit-right", "zoom-in", "zoom-out", "reset-camera"]) {
+    assert.match(index, new RegExp(`data-mapping-camera-action="${action}"`));
+  }
+  assert.match(runtime, /function operateStructureCamera\(action\)/);
+  assert.match(runtime, /button\.dataset\.mappingCameraAction/);
+  assert.match(runtime, /const cameraPad = \$\("mapping-camera-pad"\)/);
+  assert.match(runtime, /if \(cameraPad\) viewport\.append\(cameraPad\)/);
+  assert.match(css, /\.mapping-camera-pad\s*\{\s*z-index:\s*5/);
+});
+
 test("persistent safety labels and honest neutral weights are production-wired", () => {
   for (const label of ["STRUCTURE SPACE", "LAYOUT DEPTH — NOT SCIENTIFIC DIMENSION", "NODES = RESEARCH ELEMENTS", "EDGES = RESEARCH RELATIONS", "RELATION WEIGHT NOT YET AVAILABLE"]) assert.match(runtime, new RegExp(label));
   assert.match(runtime, /NODE SIZE = TYPE \/ TIER PRIORITY/);

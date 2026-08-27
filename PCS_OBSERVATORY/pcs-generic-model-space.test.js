@@ -76,6 +76,8 @@ test("Visible camera pad exposes four-way orbit and zoom controls", () => {
   }
   assert.match(gmsCSS, /\.pcs-gms-camera-pad/);
   assert.match(gmsCSS, /width:\s*44px/);
+  assert.match(gmsCSS, /\.pcs-gms-camera-pad\s*\{[\s\S]*?right:\s*14px/);
+  assert.doesNotMatch(gmsCSS, /\.pcs-gms-camera-pad\s*\{[\s\S]*?left:\s*14px/);
 });
 
 test("Camera pad actions call renderer orbit and zoom without changing scientific state", () => {
@@ -90,6 +92,8 @@ test("Camera pad actions call renderer orbit and zoom without changing scientifi
 test("Camera pad is unavailable when no interactive mathematical renderer exists", () => {
   assert.match(gms, /setCameraControlsAvailable\(false\)/);
   assert.match(gms, /setCameraControlsAvailable\(true\)/);
+  assert.match(gms, /shell\?\.querySelector\("\.pcs-gms-camera-pad"\)/);
+  assert.doesNotMatch(gms, /document\.querySelector\("\.pcs-gms-camera-pad"\)/);
   assert.match(gmsCSS, /\.pcs-gms-camera-pad\[hidden\]\s*\{\s*display:\s*none/);
 });
 

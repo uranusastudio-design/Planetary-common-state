@@ -970,6 +970,8 @@ body.generic-model-space-popout > .panel.model-mapping-panel.is-maximized { posi
 
 .mapping-toolbar label { display: grid; gap: 5px; color: var(--muted); font-size: 0.64rem; font-weight: 850; }
 .mapping-viewport { container-type: size; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; width: 100%; height: clamp(560px, 66vh, 820px); min-height: 560px; padding: 22px; overflow: hidden; border: 1px solid rgba(239, 84, 58, 0.3); border-radius: 8px; background: radial-gradient(circle at 50% 46%, rgba(31, 94, 137, 0.2), transparent 42%), linear-gradient(180deg, #061321, #030b16); }
+.mapping-camera-pad { z-index: 5; }
+.mapping-camera-pad .pcs-gms-camera-button:disabled { cursor: not-allowed; opacity: 0.38; }
 .mapping-viewport::before { content: ""; position: absolute; inset: 0; opacity: 0.36; background-image: linear-gradient(rgba(89, 138, 176, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(89, 138, 176, 0.08) 1px, transparent 1px); background-size: 42px 42px; mask-image: radial-gradient(circle, #000, transparent 70%); }
 .neutral-sphere { position: relative; width: min(70%, 620px); width: clamp(430px, 83cqh, 620px); aspect-ratio: 1; flex: 0 0 auto; border: 1px solid rgba(158, 188, 214, 0.7); border-radius: 50%; background: radial-gradient(circle at 36% 31%, rgba(183, 211, 233, 0.2), rgba(65, 95, 122, 0.13) 32%, rgba(7, 17, 29, 0.82) 70%); box-shadow: inset -28px -20px 54px rgba(0, 0, 0, 0.72), 0 0 60px rgba(104, 158, 194, 0.12); }
 .neutral-sphere::before, .neutral-sphere::after { content: ""; position: absolute; inset: 13%; border: 1px solid rgba(158, 188, 214, 0.27); border-radius: 50%; }

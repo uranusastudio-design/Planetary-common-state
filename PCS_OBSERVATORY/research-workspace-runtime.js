@@ -184,6 +184,24 @@
     if (toggle) { toggle.hidden = !structureView; toggle.setAttribute("aria-pressed", String(active)); toggle.textContent = active ? "EXIT STRUCTURE SPACE" : "STRUCTURE SPACE"; }
     if (inspect) { inspect.closest("label").hidden = !active; inspect.value = state.structureSpace.inspection; inspect.disabled = !state.selectedNodes[state.selectedId]; }
     if (safety) safety.hidden = !active;
+    const cameraAvailable = Boolean(structureView && currentItem()?.graph && StructureSpace);
+    document.querySelectorAll("[data-mapping-camera-action]").forEach((button) => { button.disabled = !cameraAvailable; });
+  }
+
+  function operateStructureCamera(action) {
+    if ($("mapping-view")?.value !== "Structure" || !currentItem()?.graph || !StructureSpace) return;
+    if (!state.structureSpace.camera) state.structureSpace.camera = StructureSpace.createCamera();
+    state.structureSpace.active = true;
+    if (action === "orbit-left") StructureSpace.rotateCamera(state.structureSpace.camera, -20, 0);
+    else if (action === "orbit-right") StructureSpace.rotateCamera(state.structureSpace.camera, 20, 0);
+    else if (action === "orbit-up") StructureSpace.rotateCamera(state.structureSpace.camera, 0, -18);
+    else if (action === "orbit-down") StructureSpace.rotateCamera(state.structureSpace.camera, 0, 18);
+    else if (action === "zoom-in") StructureSpace.zoomCamera(state.structureSpace.camera, -1);
+    else if (action === "zoom-out") StructureSpace.zoomCamera(state.structureSpace.camera, 1);
+    else if (action === "reset-camera") StructureSpace.resetCamera(state.structureSpace.camera);
+    updateStructureSpaceControls();
+    renderGraph();
+    broadcastWorkspaceState();
   }
 
   function updateWorkspaceControls() {
@@ -748,10 +766,13 @@
 
   function renderGraph() {
     const viewport = $("mapping-viewport"), item = currentItem(), graph = item?.graph;
+    const cameraPad = $("mapping-camera-pad");
     const structureOrbitActive = state.structureSpace.active && $("mapping-view")?.value === "Structure";
     updateStructureSpaceControls();
     if ($("mapping-view").value !== "Phenomenon") $("mapping-phenomenon-controls").hidden = true;
-    viewport.textContent = ""; viewport.dataset.graphState = graph ? (state.comparison && $("mapping-view").value === "Comparison" ? "comparison" : item.artifact.type) : "empty";
+    viewport.textContent = "";
+    if (cameraPad) viewport.append(cameraPad);
+    viewport.dataset.graphState = graph ? (state.comparison && $("mapping-view").value === "Comparison" ? "comparison" : item.artifact.type) : "empty";
     if (!graph) {
       const empty = document.createElement("div"); empty.className = "mapping-empty-state"; empty.innerHTML = "<strong>NO ARTIFACT LOADED</strong><p>Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span>"; viewport.append(empty); updateGraphStatus(null); return;
     }
@@ -1087,6 +1108,7 @@
     $("mapping-pin")?.addEventListener("click", () => setWorkspaceMode("PIN"));
     $("mapping-popout")?.addEventListener("click", openPopoutWorkspace);
     $("mapping-maximize")?.addEventListener("click", () => setWorkspaceMode(state.workspaceMode === "MAXIMIZED" ? "RESTORE" : "MAXIMIZE"));
+    document.querySelectorAll("[data-mapping-camera-action]").forEach((button) => button.addEventListener("click", () => operateStructureCamera(button.dataset.mappingCameraAction)));
     document.addEventListener("keydown", (event) => { if (event.key === "Escape" && state.workspaceMode === "MAXIMIZED") { event.preventDefault(); setWorkspaceMode("RESTORE"); } });
     document.querySelectorAll("[data-research-export]").forEach((button) => button.addEventListener("click", () => exportAction(button.dataset.researchExport)));
   }

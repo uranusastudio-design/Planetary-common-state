@@ -170,7 +170,7 @@ body.pcs-secondary-popout{margin:0;background:#030712;overflow:hidden}body.pcs-s
 /* Visible camera controls for the interactive mathematical renderer. */
 .pcs-gms-camera-pad {
   position: absolute;
-  left: 14px;
+  right: 14px;
   bottom: 34px;
   z-index: 4;
   display: grid;
@@ -220,7 +220,7 @@ body.pcs-secondary-popout{margin:0;background:#030712;overflow:hidden}body.pcs-s
 
 @media (max-width: 520px) {
   .pcs-gms-camera-pad {
-    left: 8px;
+    right: 8px;
     bottom: 32px;
     grid-template-columns: repeat(5, 40px);
     grid-template-rows: repeat(3, 40px);
