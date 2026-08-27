@@ -6,8 +6,25 @@ const Core = require("./research-workspace.js");
 
 async function parse(title, text, extra = {}) {
   const artifact = await Core.normalizeTextArtifact({ title, text, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: `${title}.pdf` }, ...extra });
-  const graph = Core.buildResearchGraph(artifact);
-  return { artifact, graph, phenomena: graph.phenomena };
+  // Historical V1 fixture coverage only. Production no longer calls this
+  // classifier; production V2 coverage lives in pcs-production-unification.test.js.
+  const evidence = [];
+  const phenomena = Core.buildPhenomenonProfiles(artifact).map((profile, profileIndex) => {
+    const mapped = { ...profile };
+    const addEvidence = (sources, key) => (sources || []).map((source, sourceIndex) => {
+      const id = `legacy-evidence-${profileIndex}-${key}-${sourceIndex}`;
+      evidence.push({ id, artifactId: artifact.id, originalText: source.originalText || source.context || null });
+      return id;
+    });
+    ["phenomenon_type", "carrier_type", "spatial_domain", "geometry", "field_type", "flow_type", "boundary_type", "dimensionality", "scale", "temporal_behavior", "state_transition", "observable_variables", "mapping_target", "representation", "data_availability"].forEach((field) => {
+      if (profile[field]) mapped[field] = { ...profile[field], evidenceIds: addEvidence(profile[field].evidence, field) };
+    });
+    mapped.components = (profile.components || []).map((component, index) => ({ ...component, evidenceIds: addEvidence(component.evidence, `component-${index}`) }));
+    mapped.evidenceIds = [...new Set(Object.values(mapped).flatMap((entry) => entry?.evidenceIds || []).concat(mapped.components.flatMap((entry) => entry.evidenceIds)))];
+    return mapped;
+  });
+  const graph = { artifact: { id: artifact.id }, phenomena, evidence };
+  return { artifact, graph, phenomena };
 }
 
 const millenniumExcerpt = `

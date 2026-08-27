@@ -18,7 +18,7 @@ test("graph readability uses concise visual labels without changing graph data",
   assert.match(runtime, /Eq\. \$\{number\} candidate/);
   assert.match(runtime, /title\.textContent = `\$\{node\.type\}: \$\{node\.label\}`/);
   assert.doesNotMatch(runtime, /node\.label\.slice\(0, 27\)/);
-  assert.match(css, /\.research-graph-node text\s*\{[^}]*fill:\s*#f4fbff;[^}]*font-size:\s*13px/s);
+  assert.match(css, /\.research-graph-node text\s*\{[^}]*fill:\s*var\(--pcs-structure-label,\s*#f4fbff\);[^}]*font-size:\s*13px/s);
   assert.match(css, /\.research-graph-edge\s*\{[^}]*rgba\(123, 195, 239, 0\.62\)[^}]*stroke-width:\s*1\.8/s);
   assert.match(css, /\.research-graph-node\.is-selected circle\s*\{[^}]*stroke:\s*#fff;[^}]*stroke-width:\s*4\.5/s);
   assert.match(css, /\.research-graph-svg\.has-selection \.research-graph-edge:not\(\.is-related\)/);

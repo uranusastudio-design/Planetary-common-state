@@ -16,6 +16,17 @@
   const state = { items: [], selectedId: null, compareTargetId: null, comparison: null, selectedPhenomena: {}, selectedNodes: {}, userEarthMappings: {}, linkedEvidenceKeys: [], viewport: { scale: 1, x: 0, y: 0 }, structureSpace: { active: false, inspection: "ALL", camera: StructureSpace ? StructureSpace.createCamera() : null }, workspaceMode: IS_POPOUT ? "POPOUT" : "EMBEDDED", restoreWorkspaceMode: "EMBEDDED", db: null };
   const $ = (id) => document.getElementById(id);
   let workspaceChannel = null, popoutWindow = null, viewportObserver = null, resizeFrame = null, suppressWorkspaceBroadcast = false;
+  let productionPipelinePromise = null;
+
+  function productionPipeline() {
+    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js");
+    return productionPipelinePromise;
+  }
+
+  async function buildUnifiedGraph(artifact) {
+    const pipeline = await productionPipeline();
+    return pipeline.buildUnifiedProductionGraph(artifact, Core.buildResearchGraph);
+  }
 
   function openDb() {
     if (!window.indexedDB) return Promise.resolve(null);
@@ -47,9 +58,9 @@
       const items = await tx("readonly", (store) => store.getAll());
       state.items = Array.isArray(items) ? items : [];
       for (const item of state.items) {
-        if (item.artifact && (!item.graph || item.graph.provenance?.detectorVersion !== Core.DETECTOR_VERSION)) {
+        if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v1")) {
           Core.enrichArtifact?.(item.artifact);
-          item.graph = Core.buildResearchGraph(item.artifact);
+          item.graph = await buildUnifiedGraph(item.artifact);
           item.status = "ANALYZED";
           await persist(item);
         }
@@ -87,7 +98,26 @@
   function currentPhenomenon(item) {
     const phenomena = item?.graph?.phenomena || [];
     const selected = state.selectedPhenomena[item?.id];
-    return phenomena.find((profile) => profile.id === selected) || phenomena[0] || null;
+    return phenomena.find((profile) => (profile.phenomenon_id || profile.id) === selected) || phenomena[0] || null;
+  }
+
+  function phenomenonDisplayProfile(profile, graph) {
+    if (!profile || profile.schema_version !== "pcs-phenomenon-profile-v2") return profile;
+    const requirement = profile.renderer_requirements?.[0]?.renderer || "NOT_APPLICABLE";
+    const rendererMap = { VECTOR_FIELD:"VECTOR_FIELD", FLOW:"FLOW", FIELD:"FIELD", SPHERE:"SPHERE", SURFACE_MANIFOLD:"SURFACE", STATE_SPACE:"STATE_SPACE", TRAJECTORY_ORBIT:"TRAJECTORY", LAYER_CROSS_SECTION:"LAYERED_SHELL", WAVE_OSCILLATION:"WAVE" };
+    const capability = graph?.rendererCapabilities?.records?.find((entry) => entry.source_phenomenon_id === profile.phenomenon_id);
+    const components = [profile.phenomenon_family, profile.carrier_type, profile.spatial_domain].filter((field) => field?.value && field.value !== "UNKNOWN").map((field,index) => ({ id:`${profile.phenomenon_id}-display-${index}`, label:field.value.replace(/_/g," "), type:index===0?"phenomenon":index===1?"carrier":"domain", status:field.sourceStatus||"SOURCE_DESCRIBED", evidenceIds:field.evidenceIds||profile.evidenceIds||[] }));
+    return {
+      id: profile.phenomenon_id, label: profile.label, schema_version: profile.schema_version,
+      renderer_type: rendererMap[requirement] || "FIELD", status: profile.confidence_status || "UNKNOWN",
+      phenomenon_type: profile.phenomenon_type, carrier_type: profile.carrier_type,
+      spatial_domain: profile.spatial_domain, state_transition: profile.state_transition || { value:"UNKNOWN", evidenceIds:[] },
+      temporal_behavior: profile.temporal_requirement || { value:"UNKNOWN", evidenceIds:[] },
+      observable_variables: { value:(profile.observable_variables||[]).map((entry)=>entry.name||entry.value).filter(Boolean).join(" / ")||"UNKNOWN", evidenceIds:profile.evidenceIds||[] },
+      representation: profile.representation_status || profile.source_status || { value:"UNKNOWN", evidenceIds:[] },
+      data_availability: { value:capability?.status||"NOT_RENDERABLE_FROM_SOURCE", evidenceIds:capability?.evidenceIds||[] },
+      components, evidenceIds:profile.evidenceIds||[], earth_mapping_eligible:false,
+    };
   }
 
   function workspaceSnapshot() {
@@ -404,8 +434,8 @@
 
   async function analyze() {
     setStatus("ANALYZING — deterministic parser; external AI calls: 0");
-    for (const item of state.items) if ((!item.graph || item.graph.provenance?.detectorVersion !== Core.DETECTOR_VERSION) && item.status !== "ERROR") {
-      item.status = "ANALYZED"; item.graph = Core.buildResearchGraph(item.artifact); await persist(item);
+    for (const item of state.items) if ((!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v1") && item.status !== "ERROR") {
+      item.status = "ANALYZED"; item.graph = await buildUnifiedGraph(item.artifact); await persist(item);
     }
     state.selectedId = analyzedItems()[0]?.id || state.selectedId; renderAll(); setStatus(`ANALYZED — ${analyzedItems().length} graph(s); external AI calls: 0`);
   }
@@ -444,12 +474,12 @@
     if (phenomenonSelect) {
       phenomenonSelect.textContent = "";
       if (!phenomena.length) phenomenonSelect.append(new Option("PHENOMENON VIEW UNAVAILABLE", ""));
-      phenomena.forEach((profile) => phenomenonSelect.append(new Option(profile.label, profile.id)));
+      phenomena.forEach((profile) => phenomenonSelect.append(new Option(profile.label, profile.phenomenon_id || profile.id)));
       const selected = currentPhenomenon(item);
-      if (selected) { state.selectedPhenomena[item.id] = selected.id; phenomenonSelect.value = selected.id; }
+      if (selected) { const selectedId=selected.phenomenon_id||selected.id;state.selectedPhenomena[item.id] = selectedId; phenomenonSelect.value = selectedId; }
       phenomenonSelect.disabled = !phenomena.length;
     }
-    const phenomenon = currentPhenomenon(item), temporal = phenomenon?.temporal_behavior;
+    const phenomenon = currentPhenomenon(item), temporal = phenomenon?.temporal_requirement || phenomenon?.temporal_behavior;
     time.textContent = "";
     if (phenomenonView && temporal && temporal.value !== "UNKNOWN" && temporal.evidenceIds?.length) {
       time.append(new Option(temporal.value, temporal.value)); time.disabled = false;
@@ -727,7 +757,7 @@
   }
 
   function renderPhenomenonView(viewport, item, graph) {
-    const profile = currentPhenomenon(item);
+    const profile = phenomenonDisplayProfile(currentPhenomenon(item), graph);
     renderPhenomenonControls(item, profile);
     if (!profile) {
       const empty = document.createElement("div"); empty.className = "mapping-empty-state";
@@ -1109,7 +1139,7 @@
     $("mapping-view")?.addEventListener("change", () => { fitWorkspace(false); renderAll(); broadcastWorkspaceState(); });
     ["mapping-mode", "mapping-layer"].forEach((id) => $(id)?.addEventListener("change", () => { fitWorkspace(false); renderGraph(); broadcastWorkspaceState(); }));
     $("mapping-phenomenon")?.addEventListener("change", (event) => { const item = currentItem(); if (item) { state.selectedPhenomena[item.id] = event.target.value; state.linkedEvidenceKeys = []; fitWorkspace(false); renderAll(); broadcastWorkspaceState(); } });
-    $("mapping-map-earth")?.addEventListener("click", () => { const item = currentItem(), profile = currentPhenomenon(item); if (!item || !profile || !Core.isEarthMappingEligible?.(profile)) return; state.userEarthMappings[`${item.id}:${profile.id}`] = true; renderAll(); });
+    $("mapping-map-earth")?.addEventListener("click", () => { const item = currentItem(), rawProfile = currentPhenomenon(item), profile = phenomenonDisplayProfile(rawProfile, item?.graph); if (!item || !profile || !Core.isEarthMappingEligible?.(profile)) return; state.userEarthMappings[`${item.id}:${profile.id}`] = true; renderAll(); });
     $("mapping-reset")?.addEventListener("click", () => { if (state.structureSpace.active && StructureSpace) { StructureSpace.resetCamera(state.structureSpace.camera); state.structureSpace.inspection = "ALL"; } else state.viewport = { scale: 1, x: 0, y: 0 }; $("mapping-layer").value = "all"; renderGraph(); broadcastWorkspaceState(); });
     $("mapping-fit")?.addEventListener("click", () => fitWorkspace(true));
     $("mapping-pin")?.addEventListener("click", () => setWorkspaceMode("PIN"));
