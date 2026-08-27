@@ -86,7 +86,7 @@ test("zoomCamera changes radius", () => {
 test("interactive renderer exposes button-callable orbit and zoom methods", () => {
   assert.match(src, /function orbitBy\(deltaTheta, deltaPhi\)/);
   assert.match(src, /function zoomBy\(factor\)/);
-  assert.match(src, /Object\.freeze\(\{ resetView, fitView, orbitBy, zoomBy, destroy \}\)/);
+  assert.match(src, /Object\.freeze\(\{ resetView, fitView, orbitBy, zoomBy, setPalette, destroy \}\)/);
 });
 
 test("zoomCamera clamps radius to [0.5, 40]", () => {
@@ -276,6 +276,11 @@ test("pcs-math-renderer-3d.js does not produce fake L(t) numeric values", () => 
 test("createRenderer is exported as a function", () => {
   // We can only test the export exists (DOM not available in Node.js)
   assert.match(src, /export function createRenderer/);
+});
+
+test("interactive renderer exposes palette updates without rebuilding camera state", () => {
+  assert.match(src, /function setPalette\(nextPalette\)/);
+  assert.match(src, /Object\.freeze\(\{ resetView, fitView, orbitBy, zoomBy, setPalette, destroy \}\)/);
 });
 
 test("createRenderer contains destroy() with cancelAnimationFrame and disconnect", () => {

@@ -171,6 +171,11 @@
     [["ALL","ALL"],["1-HOP","1-HOP"],["2-HOP","2-HOP"]].forEach(([label,value]) => inspect.append(new Option(label,value)));
     const label = document.createElement("label"); label.className = "structure-space-inspection-control"; const span = document.createElement("span"); span.textContent = "INSPECT"; label.append(span, inspect);
     toolbar.append(toggle, label);
+    const Palette = window.PCSVisualizationPalette;
+    if (Palette && !toolbar.querySelector('[data-palette-view="structure"]')) {
+      const editor = Palette.createEditor("structure", { onChange: (value) => { Palette.applyStructure($("mapping-viewport"), value); renderGraph(); } });
+      if (editor) toolbar.append(editor);
+    }
     const panel = document.createElement("aside"); panel.id = "mapping-structure-space-safety"; panel.className = "structure-space-safety"; panel.hidden = true;
     ["STRUCTURE SPACE", "LAYOUT DEPTH — NOT SCIENTIFIC DIMENSION", "NODES = RESEARCH ELEMENTS", "EDGES = RESEARCH RELATIONS", "NODE SIZE = TYPE / TIER PRIORITY", "RELATION WEIGHT NOT YET AVAILABLE"].forEach((text) => { const line = document.createElement("span"); line.textContent = text; panel.append(line); });
     $("mapping-viewport")?.before(panel);
@@ -766,6 +771,8 @@
 
   function renderGraph() {
     const viewport = $("mapping-viewport"), item = currentItem(), graph = item?.graph;
+    const Palette = window.PCSVisualizationPalette;
+    if (Palette) Palette.applyStructure(viewport, Palette.load("structure"));
     const cameraPad = $("mapping-camera-pad");
     const structureOrbitActive = state.structureSpace.active && $("mapping-view")?.value === "Structure";
     updateStructureSpaceControls();
@@ -834,7 +841,7 @@
       const defs = document.createElementNS(svg.namespaceURI, "defs");
       const marker = document.createElementNS(svg.namespaceURI, "marker");
       marker.setAttribute("id", "pcs-arrow"); marker.setAttribute("markerWidth", "8"); marker.setAttribute("markerHeight", "8"); marker.setAttribute("refX", "7"); marker.setAttribute("refY", "3"); marker.setAttribute("orient", "auto");
-      const path = document.createElementNS(svg.namespaceURI, "path"); path.setAttribute("d", "M0,0 L0,6 L8,3 z"); path.setAttribute("fill", "rgba(123,195,239,0.6)");
+      const path = document.createElementNS(svg.namespaceURI, "path"); path.setAttribute("d", "M0,0 L0,6 L8,3 z"); path.setAttribute("fill", Palette ? Palette.hexToRgba(Palette.load("structure").edge, 0.6) : "rgba(123,195,239,0.6)");
       marker.append(path); defs.append(marker); svg.append(defs);
     }
     const scene = document.createElementNS(svg.namespaceURI, "g"); scene.setAttribute("transform", structureOrbitActive ? "translate(0 0) scale(1)" : `translate(${state.viewport.x} ${state.viewport.y}) scale(${state.viewport.scale})`); svg.append(scene);

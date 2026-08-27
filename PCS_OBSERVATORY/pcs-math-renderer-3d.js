@@ -213,7 +213,7 @@ if (typeof window !== "undefined") {
  *
  * All cleanup is deterministic — call destroy() on mode/artifact changes.
  */
-export function createRenderer(canvas, profile) {
+export function createRenderer(canvas, profile, options = {}) {
   if (!canvas || typeof canvas.getContext !== "function")
     throw new TypeError("canvas must be a <canvas> element");
 
@@ -222,6 +222,7 @@ export function createRenderer(canvas, profile) {
 
   const state = {
     camera: makeCamera(),
+    palette: { ...(options.palette || {}) },
     animFrame: null,
     resizeObserver: null,
     pointerStart: null,
@@ -254,10 +255,10 @@ export function createRenderer(canvas, profile) {
 
     // Draw in back-to-front order based on rough depth
     composition.forEach((obj) => {
-      if (obj.kind === "GRID") drawGrid(ctx, obj.data, cam, cx, cy, scale);
-      else if (obj.kind === "AXES") drawAxes(ctx, obj.data, cam, cx, cy, scale, profile3D);
-      else if (obj.kind === "SPHERE_POINTS") drawSpherePoints(ctx, obj, cam, cx, cy, scale);
-      else if (obj.kind === "TRAJECTORY") drawTrajectory(ctx, obj, cam, cx, cy, scale);
+      if (obj.kind === "GRID") drawGrid(ctx, obj.data, cam, cx, cy, scale, state.palette);
+      else if (obj.kind === "AXES") drawAxes(ctx, obj.data, cam, cx, cy, scale, profile3D, state.palette);
+      else if (obj.kind === "SPHERE_POINTS") drawSpherePoints(ctx, obj, cam, cx, cy, scale, state.palette);
+      else if (obj.kind === "TRAJECTORY") drawTrajectory(ctx, obj, cam, cx, cy, scale, state.palette);
     });
 
     drawHUD(ctx, W, H, profile3D, composition);
@@ -346,6 +347,11 @@ export function createRenderer(canvas, profile) {
     draw();
   }
 
+  function setPalette(nextPalette) {
+    state.palette = { ...(nextPalette || {}) };
+    draw();
+  }
+
   function destroy() {
     state.destroyed = true;
     if (state.animFrame) { cancelAnimationFrame(state.animFrame); state.animFrame = null; }
@@ -358,7 +364,7 @@ export function createRenderer(canvas, profile) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
-  return Object.freeze({ resetView, fitView, orbitBy, zoomBy, destroy });
+  return Object.freeze({ resetView, fitView, orbitBy, zoomBy, setPalette, destroy });
 }
 
 // ── Canvas drawing helpers ────────────────────────────────────────────────────
@@ -378,8 +384,8 @@ function drawInsufficientData(ctx, W, H, message) {
   });
 }
 
-function drawGrid(ctx, gridLines, cam, cx, cy, scale) {
-  ctx.strokeStyle = "rgba(31,77,120,0.3)";
+function drawGrid(ctx, gridLines, cam, cx, cy, scale, palette = {}) {
+  ctx.strokeStyle = colorWithAlpha(palette.grid || "#1f4d78", 0.3);
   ctx.lineWidth = 0.5;
   for (const [a, b] of gridLines) {
     const pa = project(a, cam, cx, cy, scale);
@@ -391,12 +397,12 @@ function drawGrid(ctx, gridLines, cam, cx, cy, scale) {
   }
 }
 
-function drawAxes(ctx, axes, cam, cx, cy, scale, profile) {
+function drawAxes(ctx, axes, cam, cx, cy, scale, profile, palette = {}) {
   const dims = profile.dimensions;
   const axisData = [
-    { line: [axes.xAxis[0], axes.xAxis[1]], neg: [axes.xAxis[0], axes.xNeg[1]], color: "rgba(239,68,68,0.85)", label: dims[0]?.symbol ?? "x" },
-    { line: [axes.yAxis[0], axes.yAxis[1]], neg: [axes.yAxis[0], axes.yNeg[1]], color: "rgba(34,197,94,0.85)", label: dims[1]?.symbol ?? "y" },
-    { line: [axes.zAxis[0], axes.zAxis[1]], neg: [axes.zAxis[0], axes.zNeg[1]], color: "rgba(59,130,246,0.85)", label: dims[2]?.symbol ?? "z" },
+    { line: [axes.xAxis[0], axes.xAxis[1]], neg: [axes.xAxis[0], axes.xNeg[1]], color: colorWithAlpha(palette.axisX || "#ef4444", 0.85), label: dims[0]?.symbol ?? "x" },
+    { line: [axes.yAxis[0], axes.yAxis[1]], neg: [axes.yAxis[0], axes.yNeg[1]], color: colorWithAlpha(palette.axisY || "#22c55e", 0.85), label: dims[1]?.symbol ?? "y" },
+    { line: [axes.zAxis[0], axes.zAxis[1]], neg: [axes.zAxis[0], axes.zNeg[1]], color: colorWithAlpha(palette.axisZ || "#3b82f6", 0.85), label: dims[2]?.symbol ?? "z" },
   ];
   axisData.forEach(({ line, neg, color, label }) => {
     const p0 = project(line[0], cam, cx, cy, scale);
@@ -405,7 +411,7 @@ function drawAxes(ctx, axes, cam, cx, cy, scale, profile) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-    ctx.strokeStyle = color.replace("0.85", "0.3");
+    ctx.strokeStyle = color.replace(/,[\d.]+\)$/, ",0.3)");
     ctx.lineWidth = 0.8;
     ctx.setLineDash([3, 4]);
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(pn.x, pn.y); ctx.stroke();
@@ -418,26 +424,24 @@ function drawAxes(ctx, axes, cam, cx, cy, scale, profile) {
   });
 }
 
-function drawSpherePoints(ctx, obj, cam, cx, cy, scale) {
+function drawSpherePoints(ctx, obj, cam, cx, cy, scale, palette = {}) {
   const pts = obj.data;
   const projPts = pts.map((p) => project(p, cam, cx, cy, scale));
   // Sort back-to-front by depth
   projPts.sort((a, b) => b.depth - a.depth);
   projPts.forEach(({ x, y, depth }) => {
     const fade = Math.max(0, Math.min(1, (depth + 1) / (cam.radius * 2)));
-    ctx.fillStyle = depth > 0
-      ? `rgba(34,211,238,${0.15 + fade * 0.45})`
-      : `rgba(34,211,238,${0.05 + fade * 0.15})`;
+    ctx.fillStyle = colorWithAlpha(palette.object || "#22d3ee", depth > 0 ? 0.15 + fade * 0.45 : 0.05 + fade * 0.15);
     ctx.beginPath();
     ctx.arc(x, y, obj.pointRadius ?? 1.5, 0, Math.PI * 2);
     ctx.fill();
   });
 }
 
-function drawTrajectory(ctx, obj, cam, cx, cy, scale) {
+function drawTrajectory(ctx, obj, cam, cx, cy, scale, palette = {}) {
   if (!obj.data || obj.data.length < 2) return;
   const proj = obj.data.map((p) => project(p, cam, cx, cy, scale));
-  ctx.strokeStyle = obj.color ?? "rgba(249,115,22,0.9)";
+  ctx.strokeStyle = colorWithAlpha(palette.trajectory || "#f97316", 0.9);
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(proj[0].x, proj[0].y);
@@ -445,9 +449,15 @@ function drawTrajectory(ctx, obj, cam, cx, cy, scale) {
   ctx.stroke();
   // Draw endpoints
   proj.forEach(({ x, y }, i) => {
-    ctx.fillStyle = i === 0 ? "rgba(34,211,238,0.9)" : "rgba(249,115,22,0.9)";
+    ctx.fillStyle = colorWithAlpha(i === 0 ? (palette.object || "#22d3ee") : (palette.trajectory || "#f97316"), 0.9);
     ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
   });
+}
+
+function colorWithAlpha(hex, alpha) {
+  const value = /^#[0-9a-f]{6}$/i.test(hex) ? hex.slice(1) : "000000";
+  const channels = [0, 2, 4].map((offset) => parseInt(value.slice(offset, offset + 2), 16));
+  return `rgba(${channels[0]},${channels[1]},${channels[2]},${alpha})`;
 }
 
 function drawHUD(ctx, W, H, profile, composition) {

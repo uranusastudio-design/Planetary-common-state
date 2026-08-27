@@ -1,0 +1,8 @@
+const test=require("node:test");const assert=require("node:assert/strict");const Palette=require("./visualization-palette.js");
+const fs=require("node:fs");
+const memoryStorage=()=>{const values=new Map();return{getItem:(key)=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:(key)=>values.delete(key)}};
+test("view palettes have independent defaults",()=>{assert.equal(Palette.defaults("structure").nodeFill,"#16466a");assert.equal(Palette.defaults("mathematical").object,"#22d3ee");assert.equal("object" in Palette.defaults("structure"),false);});
+test("palette persists and rejects invalid colors",()=>{const storage=memoryStorage();Palette.save("structure",{nodeFill:"#ABCDEF",edge:"invalid"},storage);const loaded=Palette.load("structure",storage);assert.equal(loaded.nodeFill,"#abcdef");assert.equal(loaded.edge,"#7bc3ef");});
+test("reset restores defaults",()=>{const storage=memoryStorage();Palette.save("mathematical",{object:"#112233"},storage);Palette.reset("mathematical",storage);assert.deepEqual(Palette.load("mathematical",storage),Palette.defaults("mathematical"));});
+test("hex conversion preserves alpha",()=>assert.equal(Palette.hexToRgba("#22d3ee",.5),"rgba(34,211,238,0.5)"));
+test("production S1 and Mathematical View both wire the shared palette",()=>{const runtime=fs.readFileSync(`${__dirname}/research-workspace-runtime.js`,"utf8"),math=fs.readFileSync(`${__dirname}/pcs-generic-model-space.js`,"utf8"),html=fs.readFileSync(`${__dirname}/index.html`,"utf8");assert.match(runtime,/createEditor\("structure"/);assert.match(runtime,/applyStructure\(viewport/);assert.match(math,/createEditor\("mathematical"/);assert.match(math,/setPalette\(value\)/);assert.match(html,/visualization-palette\.js/);});

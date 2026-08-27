@@ -306,7 +306,7 @@ function renderMathView(profile) {
 
   if (!insufficient) {
     try {
-      renderer3D = createRenderer(canvas, profile);
+      renderer3D = createRenderer(canvas, profile, { palette: window.PCSVisualizationPalette?.load("mathematical") || {} });
       setCameraControlsAvailable(true);
     } catch (e) {
       showMathError(e.message);
@@ -328,6 +328,12 @@ function buildNdControls(profile, mapping) {
   const controlZone = document.getElementById("pcs-gms-nd-controls");
   if (!controlZone) return;
   controlZone.replaceChildren();
+
+  const Palette = window.PCSVisualizationPalette;
+  if (Palette) {
+    const editor = Palette.createEditor("mathematical", { onChange: (value) => renderer3D?.setPalette(value) });
+    if (editor) controlZone.append(editor);
+  }
 
   // Dimension mapping panel (always shown when ≥3 dims)
   if (mapping.dimensions.length >= 3) {
