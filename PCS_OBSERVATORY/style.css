@@ -927,10 +927,43 @@ h3 {
   border-color: rgba(239, 84, 58, 0.5);
   background: linear-gradient(180deg, rgba(12, 24, 40, 0.98), rgba(3, 9, 19, 0.97));
 }
+.mapping-workspace-header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
+.mapping-workspace-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.mapping-workspace-controls .framework-button { min-height: 34px; padding: 7px 10px; font-size: 0.61rem; }
+body.generic-model-space-overlay-active { overflow: hidden; }
+.panel.model-mapping-panel.is-pinned,
+.panel.model-mapping-panel.is-maximized {
+  position: fixed;
+  inset: 14px;
+  z-index: 10020;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.72);
+}
+.panel.model-mapping-panel.is-pinned { inset: 42px; border-color: rgba(123, 195, 239, 0.62); }
+.panel.model-mapping-panel.is-maximized { inset: 8px; border-color: rgba(214, 180, 255, 0.66); }
+.panel.model-mapping-panel.is-pinned .mapping-research-profile,
+.panel.model-mapping-panel.is-pinned .mapping-mathematical-profile,
+.panel.model-mapping-panel.is-maximized .mapping-research-profile,
+.panel.model-mapping-panel.is-maximized .mapping-mathematical-profile,
+.panel.model-mapping-panel.is-popout-workspace .mapping-research-profile,
+.panel.model-mapping-panel.is-popout-workspace .mapping-mathematical-profile { max-height: 132px; overflow: auto; }
+.panel.model-mapping-panel.is-pinned .mapping-viewport,
+.panel.model-mapping-panel.is-maximized .mapping-viewport,
+.panel.model-mapping-panel.is-popout-workspace .mapping-viewport { height: max(68vh, 600px); min-height: 600px; }
+body.generic-model-space-popout { min-width: 0; margin: 0; padding: 12px; overflow: auto; background: #020812; }
+body.generic-model-space-popout > :not(.model-mapping-panel) { display: none !important; }
+body.generic-model-space-popout > .panel.model-mapping-panel { position: relative; inset: auto; width: 100%; max-width: none; min-height: calc(100vh - 24px); margin: 0; }
+body.generic-model-space-popout > .panel.model-mapping-panel.is-maximized { position: fixed; inset: 8px; width: auto; min-height: 0; }
 
 .mapping-toolbar {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr)) auto auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) auto auto auto;
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -2927,6 +2960,16 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
   .queue-actions {
     grid-template-columns: 1fr;
   }
+  .mapping-workspace-header-actions { width: 100%; justify-content: flex-start; }
+  .mapping-workspace-controls { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #mapping-popout { display: none; }
+  .panel.model-mapping-panel.is-pinned,
+  .panel.model-mapping-panel.is-maximized { inset: 0; width: 100%; max-width: 100%; padding: 10px; border-radius: 0; }
+  .panel.model-mapping-panel.is-pinned .mapping-viewport,
+  .panel.model-mapping-panel.is-maximized .mapping-viewport,
+  .panel.model-mapping-panel.is-popout-workspace .mapping-viewport { height: 62vh; min-height: 420px; padding: 8px; }
+  body.generic-model-space-popout { padding: 0; }
+  body.generic-model-space-popout > .panel.model-mapping-panel { min-height: 100vh; border-radius: 0; }
 
   .mapping-viewport { height: clamp(360px, 55vh, 560px); min-height: 360px; }
   .mapping-research-profile dl, .mapping-mathematical-profile dl { grid-template-columns: 1fr; }

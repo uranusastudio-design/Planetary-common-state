@@ -722,7 +722,15 @@
                 <span class="panel-label">PCS Research Graph Visualization Engine</span>
                 <h2 id="model-mapping-title">Generic Model Space</h2>
               </div>
-              <span class="status-pill status-muted" id="mapping-state-label">NO ARTIFACT</span>
+              <div class="mapping-workspace-header-actions">
+                <span class="status-pill status-muted" id="mapping-workspace-mode">EMBEDDED</span>
+                <span class="status-pill status-muted" id="mapping-state-label">NO ARTIFACT</span>
+                <div class="mapping-workspace-controls" role="toolbar" aria-label="Generic Model Space viewport controls">
+                  <button class="framework-button" type="button" id="mapping-pin" title="Pin Generic Model Space as a dedicated workspace" aria-label="Pin Generic Model Space">PIN</button>
+                  <button class="framework-button" type="button" id="mapping-popout" title="Open Generic Model Space in an independent browser window" aria-label="Pop out Generic Model Space">POP OUT</button>
+                  <button class="framework-button" type="button" id="mapping-maximize" title="Maximize Generic Model Space in this window" aria-label="Maximize Generic Model Space">MAXIMIZE</button>
+                </div>
+              </div>
             </div>
             <div class="mapping-toolbar" role="toolbar" aria-label="Model mapping controls">
               <label><span>VIEW</span><select id="mapping-view"><option value="Structure" selected>Structure</option><option value="Phenomenon">Phenomenon</option><option value="Comparison">Comparison</option></select></label>
@@ -732,6 +740,7 @@
               <label><span>ARTIFACT</span><select id="mapping-artifact" disabled><option>NO ARTIFACT</option></select></label>
               <label><span>COMPARE WITH</span><select id="mapping-comparison-artifact" disabled><option>NO SECOND ARTIFACT</option></select></label>
               <button class="framework-button" type="button" id="mapping-reset">RESET</button>
+              <button class="framework-button" type="button" id="mapping-fit" title="Fit the current visualization to the available canvas" aria-label="Fit visualization to view">FIT</button>
               <button class="framework-button" type="button" id="mapping-compare" disabled>COMPARE</button>
             </div>
             <div id="mapping-structure-badge" class="mapping-structure-badge" hidden></div>
@@ -1228,6 +1237,7 @@
     <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
     <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
     <script src="./research-workspace.js?v=operational-v1-1"></script>
+    <script src="./generic-model-workspace.js?v=detachable-workspace-1"></script>
     <script src="./research-workspace-runtime.js?v=graph-readability-2"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
     <script type="module" src="./pcs-analysis-core.js"></script>
