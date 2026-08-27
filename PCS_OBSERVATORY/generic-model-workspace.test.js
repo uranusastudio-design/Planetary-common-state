@@ -101,12 +101,13 @@ test("secondary production mode uses the authoritative artifact and never demo f
   assert.match(secondary, /NO DEMO FALLBACK · NO SECOND ANALYSIS/);
 });
 
-test("production view availability respects persisted shapes and honest S4 gap", () => {
-  const graph = { nodes: [{ id: "n" }], edges: [], phenomena: [{ id: "p" }], mathematicalRepresentation: { primary_representation: { value: "NETWORK" }, representation_candidates: [] } };
+test("production view availability consumes unified S3 and S4 shapes", () => {
+  const graph = { nodes: [{ id: "n" }], edges: [], phenomena: [{ phenomenon_id: "p", schema_version: "pcs-phenomenon-profile-v2" }], behaviors: [{ behavior_id: "b", schema_version: "pcs-dynamic-behavior-profile-v1" }], mathematicalRepresentation: { primary_representation: { value: "NETWORK" }, representation_candidates: [] } };
   assert.equal(Workspace.secondaryViewAvailability("STRUCTURE", graph).available, true);
   assert.equal(Workspace.secondaryViewAvailability("MATHEMATICAL", graph).available, true);
   assert.equal(Workspace.secondaryViewAvailability("PHENOMENON", graph).available, true);
-  assert.deepEqual(Workspace.secondaryViewAvailability("BEHAVIOR", graph), { available: false, reason: "S4 DYNAMIC BEHAVIOR NOT IN PRODUCTION PIPELINE", gap: "S4_INTEGRATION_PENDING" });
+  assert.deepEqual(Workspace.secondaryViewAvailability("PHENOMENON", graph), { available: true, reason: null, schema: "pcs-phenomenon-profile-v2" });
+  assert.deepEqual(Workspace.secondaryViewAvailability("BEHAVIOR", graph), { available: true, reason: null, schema: "pcs-dynamic-behavior-profile-v1" });
 });
 
 test("shared artifact and selection bridge reuses one channel without parsing", () => {

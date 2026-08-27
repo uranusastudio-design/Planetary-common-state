@@ -79,6 +79,8 @@
       researchProfile: item.graph.profile,
       mathematicalRepresentation: item.graph.mathematicalRepresentation,
       phenomena: item.graph.phenomena,
+      behaviors: item.graph.behaviors,
+      rendererCapabilities: item.graph.rendererCapabilities,
       nodes: item.graph.nodes,
       edges: item.graph.edges,
       evidence: item.graph.evidence
@@ -89,9 +91,7 @@
   //
   // The Secondary model space consumes the SAME authoritative production artifact
   // as Primary. It renders production analysis only — never demo/built-in data for
-  // a real uploaded artifact. Views for which production data does not yet exist
-  // (S3 Phenomenon Profile V2, S4 Dynamic Behavior) report an honest unavailable
-  // state; they are NOT re-computed inside Secondary (no second analysis).
+  // a real uploaded artifact. S3/S4/S5 are never re-computed inside Secondary.
 
   const SECONDARY_MODE = Object.freeze({ PRODUCTION: "PRODUCTION", DEMO: "DEMO" });
 
@@ -119,14 +119,13 @@
           : { available: false, reason: "NO MATHEMATICAL REPRESENTATION IN ARTIFACT" };
       }
       case "PHENOMENON":
-        // Production persists v1 phenomena. Surface them read-only; the S3 V2
-        // unification is a known integration gap (reported, not faked).
         return (graph.phenomena && graph.phenomena.length)
-          ? { available: true, reason: null, schema: "pcs-phenomenon-profile-v1", gap: "S3_V2_UNIFICATION_PENDING" }
+          ? { available: true, reason: null, schema: "pcs-phenomenon-profile-v2" }
           : { available: false, reason: "NO PHENOMENON PROFILE IN ARTIFACT" };
       case "BEHAVIOR":
-        // Production pipeline has no Dynamic Behavior (S4) output yet.
-        return { available: false, reason: "S4 DYNAMIC BEHAVIOR NOT IN PRODUCTION PIPELINE", gap: "S4_INTEGRATION_PENDING" };
+        return (graph.behaviors && graph.behaviors.length)
+          ? { available: true, reason: null, schema: "pcs-dynamic-behavior-profile-v1" }
+          : { available: false, reason: "NO DYNAMIC BEHAVIOR PROFILE IN ARTIFACT" };
       default:
         return { available: false, reason: "UNKNOWN VIEW" };
     }

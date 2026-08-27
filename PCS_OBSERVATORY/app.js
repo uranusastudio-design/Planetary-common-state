@@ -5986,6 +5986,10 @@ async function initializeApp() {
 }
 
 window.addEventListener("error", (event) => {
+  // Chromium reports this benign ResizeObserver delivery condition as a global
+  // error even though the observer retries on the next frame. Do not mislabel
+  // it as a PCS runtime failure in acceptance telemetry.
+  if (/ResizeObserver loop (?:limit exceeded|completed with undelivered notifications)/i.test(String(event.message || event.error?.message || ""))) return;
   reportStartupError("runtime error", event.error ?? new Error(String(event.message)));
 });
 window.addEventListener("unhandledrejection", (event) => {

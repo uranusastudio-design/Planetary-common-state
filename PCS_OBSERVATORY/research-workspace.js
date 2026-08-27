@@ -9,7 +9,7 @@
   const EXPORT_SCHEMA = "pcs-research-export-v1";
   const PHENOMENON_SCHEMA = "pcs-phenomenon-profile-v1";
   const MATHEMATICAL_SCHEMA = "pcs-mathematical-representation-profile-v1";
-  const DETECTOR_VERSION = "pcs-deterministic-v4.0";
+  const DETECTOR_VERSION = "pcs-deterministic-v5.0-production-unified";
   const PROFILE_STATUSES = new Set(["EXPLICIT", "STRONG_PATTERN", "MIXED", "UNKNOWN", "HUMAN_REVIEW", "PROVIDER_METADATA"]);
   const STRUCTURAL_TYPES = ["definition", "lemma", "theorem", "proposition", "corollary", "proof", "conjecture", "hypothesis", "assumption"];
   const DETECTION_METHODS = new Set(["EXACT", "METADATA", "PARSER", "PATTERN_MATCH", "USER_PROVIDED", "TERM_MATCH", "POSSIBLE_MAPPING", "HUMAN_VALIDATION_REQUIRED"]);
@@ -824,7 +824,10 @@
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
     artifact.mathematicalRepresentationProfile = buildMathematicalRepresentationProfile(artifact);
-    artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
+    // S3 is attached once by pcs-production-unification.js during ANALYZE.
+    // The legacy V1 classifier remains exported for historical fixture tests,
+    // but is no longer an active production classifier.
+    delete artifact.phenomenonProfiles;
     return artifact;
   }
 
@@ -852,7 +855,7 @@
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
     artifact.mathematicalRepresentationProfile = buildMathematicalRepresentationProfile(artifact);
-    artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
+    delete artifact.phenomenonProfiles;
     return artifact;
   }
 
@@ -870,7 +873,7 @@
     artifact.detectorVersion = DETECTOR_VERSION;
     artifact.researchProfile = buildResearchProfile(artifact);
     artifact.mathematicalRepresentationProfile = buildMathematicalRepresentationProfile(artifact);
-    artifact.phenomenonProfiles = buildPhenomenonProfiles(artifact);
+    delete artifact.phenomenonProfiles;
     return artifact;
   }
 
@@ -952,35 +955,10 @@
       ...mathematicalRepresentation.dimensionality.evidenceIds,
       ...Object.values(mathematicalRepresentation).flatMap((entry) => Array.isArray(entry) ? entry.flatMap((item) => item.evidenceIds || []) : [])
     ]));
-    const phenomena = (artifact.phenomenonProfiles || buildPhenomenonProfiles(artifact)).map((phenomenon, phenomenonIndex) => {
-      const mapped = {
-        schema_version: phenomenon.schema_version,
-        id: phenomenon.id,
-        label: phenomenon.label,
-        renderer_type: phenomenon.renderer_type,
-        earth_mapping_eligible: phenomenon.earth_mapping_eligible,
-        status: phenomenon.status
-      };
-      ["phenomenon_type", "carrier_type", "spatial_domain", "geometry", "field_type", "flow_type", "boundary_type", "dimensionality", "scale", "temporal_behavior", "state_transition", "observable_variables", "mapping_target", "representation", "data_availability"].forEach((field) => {
-        const entry = phenomenon[field] || profileField("UNKNOWN", "UNKNOWN", []);
-        const evidenceIds = (entry.evidence || []).map((source, index) => {
-          const ev = evidenceFor(artifact, { ...source, status: entry.status }, `phenomenon-${phenomenonIndex}-${field}`, index);
-          if (!evidence.some((candidate) => candidate.id === ev.id)) evidence.push(ev);
-          return ev.id;
-        });
-        mapped[field] = { value: entry.value, status: entry.status, evidenceIds };
-      });
-      mapped.components = (phenomenon.components || []).map((component, componentIndex) => {
-        const evidenceIds = (component.evidence || []).map((source, index) => {
-          const ev = evidenceFor(artifact, { ...source, status: component.status }, `phenomenon-${phenomenonIndex}-component-${componentIndex}`, index);
-          if (!evidence.some((candidate) => candidate.id === ev.id)) evidence.push(ev);
-          return ev.id;
-        });
-        return { id: component.id, label: component.label, type: component.type, status: component.status, evidenceIds };
-      });
-      mapped.evidenceIds = Array.from(new Set(Object.values(mapped).flatMap((entry) => entry && Array.isArray(entry.evidenceIds) ? entry.evidenceIds : []))).concat(mapped.components.flatMap((component) => component.evidenceIds));
-      return mapped;
-    });
+    // S3/S4/S5 are deliberately absent from the base graph. The single
+    // production unification pass attaches V2 phenomena, V1 behaviors and
+    // renderer capabilities after this structural graph is built.
+    const phenomena = [];
     const analysisState = determineAnalysisState(artifact, { nodes, edges, evidence });
     return {
       schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile, mathematicalRepresentation, phenomena,
@@ -1140,7 +1118,7 @@
   }
 
   function createExport(graph, comparison) {
-    return { schema_version: EXPORT_SCHEMA, artifact: graph.artifact, graph, mathematicalRepresentation: graph.mathematicalRepresentation || null, phenomena: graph.phenomena || [], comparison: comparison || null, evidence: graph.evidence, validation: { status: "NOT_SCIENTIFICALLY_VALIDATED", externalAiCalls: 0 } };
+    return { schema_version: EXPORT_SCHEMA, artifact: graph.artifact, graph, mathematicalRepresentation: graph.mathematicalRepresentation || null, phenomena: graph.phenomena || [], behaviors: graph.behaviors || [], rendererCapabilities: graph.rendererCapabilities || null, comparison: comparison || null, evidence: graph.evidence, validation: { status: "NOT_SCIENTIFICALLY_VALIDATED", externalAiCalls: 0 } };
   }
 
   function exportMarkdown(graph, comparison) {

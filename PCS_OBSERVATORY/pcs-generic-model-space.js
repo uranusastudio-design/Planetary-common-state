@@ -271,8 +271,9 @@ function renderProductionView() {
   setTextById("pcs-gms-mode-tag", "PRODUCTION · SYNCHRONIZED"); setTextById("pcs-gms-d4-tag", "D4: source-defined only"); setTextById("pcs-gms-d5-tag", "D5: source-defined only");
   if (!availability.available) { renderProductionUnavailable(activeView, availability.reason); return; }
   if (activeView === VIEW.STRUCTURE) renderProductionStructure(graph);
-  else if (activeView === VIEW.MATHEMATICAL) renderProductionMathematical(graph.mathematicalRepresentation);
+  else if (activeView === VIEW.MATHEMATICAL) renderProductionMathematical(graph);
   else if (activeView === VIEW.PHENOMENON) renderProductionPhenomena(graph.phenomena, graph.evidence);
+  else if (activeView === VIEW.BEHAVIOR) renderProductionBehaviors(graph.behaviors, graph.evidence);
 }
 
 function productionPanel(view) { return document.getElementById(view === VIEW.MATHEMATICAL ? "pcs-gms-math-panel" : view === VIEW.STRUCTURE ? "pcs-gms-structure-panel" : view === VIEW.PHENOMENON ? "pcs-gms-phenomenon-panel" : "pcs-gms-behavior-panel"); }
@@ -287,10 +288,27 @@ function renderProductionStructure(graph) {
   const list = document.createElement("div"); list.className = "pcs-gms-production-node-list";
   graph.nodes.slice(0, 80).forEach((node) => { const button=document.createElement("button");button.type="button";button.className="pcs-gms-production-node";button.dataset.selected=String(node.id===productionState?.selectedNodeId);button.textContent=`${node.type || "ELEMENT"} · ${node.label}`;button.addEventListener("click",()=>syncChannel?.postMessage({type:"SELECT_NODE",source:"secondary-model-space",nodeId:node.id}));list.append(button); }); info.append(list);
 }
-function profileValue(value) { return value == null ? "UNKNOWN" : Array.isArray(value) ? value.map(profileValue).join(" · ") : typeof value === "object" ? (value.value ?? value.label ?? value.type ?? "UNKNOWN") : String(value); }
+function profileValue(value) { return value == null ? "UNKNOWN" : Array.isArray(value) ? value.map(profileValue).join(" · ") : typeof value === "object" ? (value.value ?? value.label ?? value.type ?? value.name ?? value.symbol ?? value.renderer ?? value.description ?? "UNKNOWN") : String(value); }
 function renderDefinitionList(panel, rows) { panel.replaceChildren(); const dl=document.createElement("dl");dl.className="pcs-gms-production-profile";rows.forEach(([key,value])=>{const wrap=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=key;dd.textContent=profileValue(value);wrap.append(dt,dd);dl.append(wrap);});panel.append(dl); }
-function renderProductionMathematical(profile) { const panel=productionPanel(VIEW.MATHEMATICAL);if(!panel)return;canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);let inspector=panel.querySelector(".pcs-gms-production-math");if(!inspector){inspector=document.createElement("div");inspector.className="pcs-gms-production-math";panel.prepend(inspector);}renderDefinitionList(inspector,[["PRIMARY",profile.primary_representation],["OBJECTS",profile.mathematical_objects],["SPACES",profile.spaces],["DIMENSIONALITY",profile.dimensionality],["DYNAMICS",profile.dynamics],["CANDIDATES",profile.representation_candidates],["RENDERER",profile.renderer_capability||"NOT IMPLEMENTED"]]);setTextById("pcs-gms-math-status","PRODUCTION MATHEMATICAL PROFILE · SEMANTIC INSPECTION ONLY"); }
-function renderProductionPhenomena(phenomena,evidence) { const panel=productionPanel(VIEW.PHENOMENON);if(!panel)return;renderDefinitionList(panel,(phenomena||[]).flatMap((p,i)=>[[`PHENOMENON ${i+1}`,p.label||p.type||p.id],["TYPE",p.type],["CARRIER",p.carrier],["SOURCE STATUS",p.status],["EVIDENCE",(p.evidenceIds||[]).map(id=>(evidence||[]).find(e=>e.id===id)?.originalText||id)]])); }
+function renderProductionMathematical(graph) {
+  const panel=productionPanel(VIEW.MATHEMATICAL);if(!panel)return;
+  const profile=graph.mathematicalRepresentation, rendererProfile=graph.mathematicalRendererProfile;
+  canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
+  let inspector=panel.querySelector(".pcs-gms-production-math");if(!inspector){inspector=document.createElement("div");inspector.className="pcs-gms-production-math";panel.prepend(inspector);}
+  renderDefinitionList(inspector,[["PRIMARY",profile.primary_representation],["OBJECTS",profile.mathematical_objects],["SPACES",profile.spaces],["DIMENSIONALITY",profile.dimensionality],["DYNAMICS",profile.dynamics],["CANDIDATES",profile.representation_candidates],["ROUTING",graph.rendererCapabilities?.records?.filter((entry)=>entry.family==="MATHEMATICAL")||[]]]);
+  if (rendererProfile && canRender3D(rendererProfile)) {
+    syncCanvasSize();
+    renderer3D=createRenderer(canvas,rendererProfile,{palette:window.PCSVisualizationPalette?.load("mathematical")||{}});
+    setCameraControlsAvailable(true);
+    const mapping=new DimensionMapping(rendererProfile);buildNdControls(rendererProfile,mapping);
+    setTextById("pcs-gms-math-status","PRODUCTION MATHEMATICAL PROFILE · RENDERER ADAPTER ACTIVE");
+  } else {
+    setTextById("pcs-gms-math-status",rendererProfile?.insufficientDataMessage||"PRODUCTION MATHEMATICAL PROFILE · NOT RENDERABLE FROM SOURCE");
+  }
+}
+function evidenceText(ids,evidence){return(ids||[]).map(id=>(evidence||[]).find(e=>e.id===id)?.originalText||id);}
+function renderProductionPhenomena(phenomena,evidence) { const panel=productionPanel(VIEW.PHENOMENON);if(!panel)return;renderDefinitionList(panel,(phenomena||[]).flatMap((p,i)=>[[`PHENOMENON ${i+1}`,p.label||p.phenomenon_id],["FAMILY",p.phenomenon_family],["TYPE",p.phenomenon_type],["CARRIER",p.carrier_type],["SPATIAL DOMAIN",p.spatial_domain],["QUANTITIES",p.quantities],["OBSERVABLE VARIABLES",p.observable_variables],["RENDERER REQUIREMENTS",p.renderer_requirements],["SOURCE STATUS",p.source_status],["EVIDENCE",evidenceText(p.evidenceIds,evidence)]])); }
+function renderProductionBehaviors(behaviors,evidence) { const panel=productionPanel(VIEW.BEHAVIOR);if(!panel)return;renderDefinitionList(panel,(behaviors||[]).flatMap((b,i)=>[[`BEHAVIOR ${i+1}`,b.behavior_family],["SOURCE PHENOMENON",b.source_phenomenon_id||"NONE"],["TYPE",b.behavior_type],["TEMPORAL MODE",b.temporal_mode],["DOMAIN",b.dynamic_domain],["DIRECTIONALITY",b.directionality],["STATE TRANSITION",b.state_transition],["OBSERVABLE REQUIREMENTS",b.observable_requirements],["MOTION REQUIREMENTS",b.renderer_motion_requirements],["EVIDENCE",evidenceText(b.evidenceIds,evidence)]])); }
 
 // ── Mathematical view ─────────────────────────────────────────────────────────
 
