@@ -191,9 +191,15 @@ test("Structure panel and Mathematical panel are completely separate DOM element
     "canvas must be inside math-panel, not structure-panel");
 });
 
-test("Phenomenon panel has a placeholder note, not a real renderer", () => {
-  assert.match(html, /pcs-gms-phen-placeholder/);
-  assert.match(html, /Not implemented in this stage/);
+test("Phenomenon panel is a semantic inspector container, not a final renderer", () => {
+  // Stage 3: the phenomenon panel hosts the Phenomenon Profile V2 inspector,
+  // rendered dynamically into the panel container by pcs-generic-model-space.js.
+  // It must remain a profile/semantic inspector — never a final phenomenon
+  // renderer or drawing canvas (imagery is deferred to later stages).
+  assert.match(html, /id="pcs-gms-phenomenon-panel"/);
+  assert.doesNotMatch(html, /pcs-gms-phen-placeholder/);
+  assert.match(gms, /renderPhenomenonInspector/);
+  assert.doesNotMatch(gms, /phenomenon-canvas|createRenderer\([^)]*phenomenon/i);
 });
 
 test("Structure panel note says graph renderer not yet implemented", () => {

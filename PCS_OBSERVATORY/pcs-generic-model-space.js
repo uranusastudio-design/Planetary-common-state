@@ -3,9 +3,9 @@
  *
  * Panel hosting three view modes for loaded research artifacts:
  *
- *   STRUCTURE   — 2D research graph (nodes/edges/concepts)
+ *   STRUCTURE    — 2D research graph (nodes/edges/concepts)
  *   MATHEMATICAL — true nD mathematical renderer (3D/4D/5D)
- *   PHENOMENON  — phenomenon view (future work; prototype placeholder)
+ *   PHENOMENON   — Phenomenon Profile V2 inspector (Stage 3)
  *
  * Workspace infrastructure reused:
  *   PIN, MAXIMIZE (embedded full-screen), POP OUT (new window)
@@ -16,6 +16,7 @@
  *   - Phenomenon view does not share math canvas.
  *   - Renderer is destroyed on artifact/mode change before re-creation.
  *   - No coordinates are invented; profile drives all geometry decisions.
+ *   - Phenomenon profiles are evidence-backed; UNKNOWN is never fabricated.
  */
 
 import {
@@ -26,6 +27,13 @@ import {
   canRender5D,
   insufficientDataSummary,
 } from "./pcs-math-profile.js";
+import {
+  BUILT_IN_PHENOMENON_PROFILES,
+  PHENOMENON_FAMILY,
+  SOURCE_STATUS,
+  buildPhenomenonProfilesV2,
+  insufficientPhenomenonSummary,
+} from "./pcs-phenomenon-profile.js";
 import { createRenderer } from "./pcs-math-renderer-3d.js";
 import {
   createD4Controller,
@@ -50,6 +58,8 @@ let canvas = null;
 let activeView = VIEW.MATHEMATICAL;
 let shellMode = MODE.NORMAL;
 let activeProfileId = null;
+let activePhenomenonProfiles = null;
+let activePhenomenonIdx = 0;
 let renderer3D = null;
 let d4Controller = null;
 let d5Controller = null;
@@ -118,6 +128,11 @@ function loadProfile(profileId) {
 
   destroyRenderer();
   activeProfileId = profileId;
+  activePhenomenonIdx = 0;
+
+  // Load phenomenon profiles: prefer built-in, fallback to detection
+  activePhenomenonProfiles = BUILT_IN_PHENOMENON_PROFILES[profileId]
+    || buildPhenomenonProfilesV2({ id: profileId, title: profile.label, text: profile.label });
 
   updateInfoPanel(profile);
   renderCurrentView(profile);
@@ -150,8 +165,9 @@ function renderCurrentView(profile) {
     renderMathView(profile);
   } else if (activeView === VIEW.STRUCTURE) {
     renderStructureView(profile);
+  } else if (activeView === VIEW.PHENOMENON) {
+    renderPhenomenonView();
   }
-  // PHENOMENON: leave existing prototype content unchanged
 }
 
 // ── Mathematical view ─────────────────────────────────────────────────────────
@@ -239,6 +255,212 @@ function renderStructureView(profile) {
       <p class="pcs-gms-struct-note pcs-gms-struct-pending">Graph renderer: NOT YET IMPLEMENTED — use MATHEMATICAL view.</p>
     `;
   }
+}
+
+// ── Phenomenon view (V2 inspector) ───────────────────────────────────────────
+
+function renderPhenomenonView() {
+  const panel = document.getElementById("pcs-gms-phenomenon-panel");
+  if (!panel) return;
+  panel.replaceChildren();
+
+  const profiles = activePhenomenonProfiles;
+  const insufficient = insufficientPhenomenonSummary(profiles);
+  if (insufficient) {
+    renderPhenomenonUnavailable(panel, insufficient);
+    return;
+  }
+
+  const displayProfiles = profiles.filter(
+    (p) => p.phenomenon_family.value !== PHENOMENON_FAMILY.PHENOMENON_UNAVAILABLE
+  );
+  if (displayProfiles.length === 0) {
+    renderPhenomenonUnavailable(panel, "PHENOMENON UNAVAILABLE — NO SOURCE SIGNAL");
+    return;
+  }
+
+  // Multi-phenomenon tabs when >1 detected
+  if (displayProfiles.length > 1) {
+    const tabBar = document.createElement("div");
+    tabBar.className = "pcs-phen-tabs";
+    displayProfiles.forEach((ph, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "pcs-phen-tab";
+      btn.textContent = ph.phenomenon_family.value.replace(/_/g, " ");
+      btn.setAttribute("aria-pressed", String(idx === activePhenomenonIdx));
+      btn.addEventListener("click", () => {
+        activePhenomenonIdx = idx;
+        renderPhenomenonView();
+      });
+      tabBar.append(btn);
+    });
+    panel.append(tabBar);
+  }
+
+  const ph = displayProfiles[Math.min(activePhenomenonIdx, displayProfiles.length - 1)];
+  renderPhenomenonInspector(panel, ph);
+}
+
+function renderPhenomenonUnavailable(panel, message) {
+  const div = document.createElement("div");
+  div.className = "pcs-phen-unavailable";
+  const code = document.createElement("div");
+  code.className = "pcs-phen-unavailable-code";
+  code.textContent = "PHENOMENON UNAVAILABLE";
+  const reason = document.createElement("div");
+  reason.className = "pcs-phen-unavailable-reason";
+  reason.textContent = message;
+  div.append(code, reason);
+  panel.append(div);
+}
+
+function renderPhenomenonInspector(panel, ph) {
+  const wrap = document.createElement("div");
+  wrap.className = "pcs-phen-inspector";
+
+  // Header
+  const header = document.createElement("div");
+  header.className = "pcs-phen-header";
+  const badge = document.createElement("span");
+  badge.className = "pcs-phen-family-badge";
+  badge.dataset.family = ph.phenomenon_family.value;
+  badge.textContent = ph.phenomenon_family.value.replace(/_/g, " ");
+  const label = document.createElement("span");
+  label.className = "pcs-phen-label";
+  label.textContent = ph.label;
+  header.append(badge, label);
+  wrap.append(header);
+
+  // Core fields
+  const fields = [
+    ["PHENOMENON",     ph.phenomenon_family.value, ph.phenomenon_family.sourceStatus],
+    ["CARRIER",        ph.carrier_type.value,      ph.carrier_type.sourceStatus],
+    ["SPATIAL DOMAIN", ph.spatial_domain.value,    ph.spatial_domain.sourceStatus],
+    ["TEMPORAL",       ph.temporal_requirement.value, ph.temporal_requirement.sourceStatus],
+    ["SOURCE STATUS",  ph.source_status.value,     ph.source_status.sourceStatus],
+    ["REPRESENTATION", ph.representation_status.value, ph.representation_status.sourceStatus],
+    ...(ph.scale ? [["SCALE", ph.scale.value, ph.scale.sourceStatus]] : []),
+    ...(ph.mathematical_basis ? [["MATH BASIS", ph.mathematical_basis, SOURCE_STATUS.UNKNOWN]] : []),
+  ];
+  const grid = document.createElement("div");
+  grid.className = "pcs-phen-fields";
+  fields.forEach(([key, val, status]) => {
+    const k = document.createElement("div");
+    k.className = "pcs-phen-key";
+    k.textContent = key;
+    const v = document.createElement("div");
+    v.className = "pcs-phen-val";
+    v.dataset.status = status || SOURCE_STATUS.UNKNOWN;
+    v.textContent = val || "UNKNOWN";
+    grid.append(k, v);
+  });
+  wrap.append(grid);
+
+  // Quantities
+  if (ph.quantities && ph.quantities.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "pcs-phen-section";
+    sec.textContent = "QUANTITIES";
+    wrap.append(sec);
+    const ul = document.createElement("ul");
+    ul.className = "pcs-phen-qty-list";
+    ph.quantities.forEach((q) => {
+      const li = document.createElement("li");
+      li.className = "pcs-phen-qty-item";
+      const sym = document.createElement("span");
+      sym.className = "pcs-phen-qty-sym";
+      sym.textContent = q.symbol;
+      const meaning = document.createElement("span");
+      meaning.className = "pcs-phen-qty-meaning";
+      meaning.textContent = q.meaning;
+      const unit = document.createElement("span");
+      unit.className = "pcs-phen-qty-unit";
+      unit.textContent = q.unit ? `[${q.unit}]` : "";
+      li.append(sym, meaning, unit);
+      if (q.evidenceRef) {
+        const ev = document.createElement("span");
+        ev.className = "pcs-phen-qty-evidence";
+        ev.textContent = q.evidenceRef.slice(0, 40);
+        ev.title = q.evidenceRef;
+        li.append(ev);
+      }
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Observable variables
+  if (ph.observable_variables && ph.observable_variables.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "pcs-phen-section";
+    sec.textContent = "OBSERVABLE VARIABLES (REQUIREMENTS)";
+    wrap.append(sec);
+    const ul = document.createElement("ul");
+    ul.className = "pcs-phen-obs-list";
+    ph.observable_variables.forEach((ov) => {
+      const li = document.createElement("li");
+      li.className = "pcs-phen-obs-item";
+      const req = document.createElement("span");
+      req.className = "pcs-phen-obs-req";
+      req.dataset.required = String(ov.required);
+      req.textContent = ov.required ? "REQ" : "OPT";
+      const name = document.createElement("span");
+      name.className = "pcs-phen-obs-name";
+      name.textContent = ov.name;
+      const desc = document.createElement("span");
+      desc.className = "pcs-phen-obs-desc";
+      desc.textContent = ov.description;
+      li.append(req, name, desc);
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Renderer requirements
+  if (ph.renderer_requirements && ph.renderer_requirements.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "pcs-phen-section";
+    sec.textContent = "RENDERER REQUIREMENTS (NOT YET IMPLEMENTED)";
+    wrap.append(sec);
+    ph.renderer_requirements.forEach((rr) => {
+      const div = document.createElement("div");
+      div.className = "pcs-phen-renderer";
+      const name = document.createElement("div");
+      name.className = "pcs-phen-renderer-name";
+      name.textContent = rr.renderer;
+      const inputs = document.createElement("div");
+      inputs.className = "pcs-phen-renderer-inputs";
+      inputs.textContent = `REQ: ${rr.requiredInputs.join(", ") || "—"}  OPT: ${rr.optionalInputs.join(", ") || "—"}`;
+      div.append(name, inputs);
+      wrap.append(div);
+    });
+  }
+
+  // Evidence
+  if (ph.evidence_refs && ph.evidence_refs.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "pcs-phen-section";
+    sec.textContent = "EVIDENCE";
+    wrap.append(sec);
+    const ul = document.createElement("ul");
+    ul.className = "pcs-phen-evidence-list";
+    ph.evidence_refs.forEach((ref) => {
+      const li = document.createElement("li");
+      li.className = "pcs-phen-evidence-item";
+      li.textContent = ref;
+      li.title = ref;
+      ul.append(li);
+    });
+    wrap.append(ul);
+  }
+
+  // Confidence footer
+  const conf = document.createElement("div");
+  conf.className = "pcs-phen-confidence";
+  conf.textContent = ph.confidence_status;
+  wrap.append(conf);
+
+  panel.append(wrap);
 }
 
 // ── Info panel ────────────────────────────────────────────────────────────────
