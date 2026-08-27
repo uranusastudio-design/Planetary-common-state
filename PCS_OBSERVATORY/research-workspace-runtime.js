@@ -7,7 +7,10 @@
 
   const DB_NAME = "pcs-research-workspace";
   const STORE = "artifacts";
-  const IS_POPOUT = new URLSearchParams(window.location.search).get("workspace") === "generic-model-space";
+  const WORKSPACE_KIND = new URLSearchParams(window.location.search).get("workspace");
+  const IS_POPOUT = WORKSPACE_KIND === "generic-model-space";
+  const IS_SECONDARY_POPOUT = WORKSPACE_KIND === "secondary-model-space";
+  const IS_SCIENTIFIC_AUTHORITY = !IS_POPOUT && !IS_SECONDARY_POPOUT;
   const WORKSPACE_CHANNEL = "pcs-generic-model-space-v1";
   const INSTANCE_ID = `gms-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const state = { items: [], selectedId: null, compareTargetId: null, comparison: null, selectedPhenomena: {}, selectedNodes: {}, userEarthMappings: {}, linkedEvidenceKeys: [], viewport: { scale: 1, x: 0, y: 0 }, structureSpace: { active: false, inspection: "ALL", camera: StructureSpace ? StructureSpace.createCamera() : null }, workspaceMode: IS_POPOUT ? "POPOUT" : "EMBEDDED", restoreWorkspaceMode: "EMBEDDED", db: null };
@@ -129,6 +132,9 @@
     workspaceChannel.addEventListener("message", async (event) => {
       const message = event.data || {}; if (message.source === INSTANCE_ID) return;
       if (message.type === "REQUEST_STATE" && !IS_POPOUT) { broadcastWorkspaceState(); return; }
+      if (message.type === "REQUEST_SCIENTIFIC_STATE" && IS_SCIENTIFIC_AUTHORITY) { lastScientificRevision = null; emitSharedScientificState(); return; }
+      if (message.type === "SELECT_ARTIFACT" && IS_SCIENTIFIC_AUTHORITY && state.items.some((item) => item.id === message.artifactId)) { state.selectedId = message.artifactId; state.compareTargetId = state.compareTargetId === state.selectedId ? null : state.compareTargetId; state.comparison = null; fitWorkspace(false); renderAll(); broadcastWorkspaceState(); return; }
+      if (message.type === "SELECT_NODE" && IS_SCIENTIFIC_AUTHORITY) { const item = currentItem(), node = item?.graph?.nodes?.find((entry) => entry.id === message.nodeId); if (item && node) { state.selectedNodes[item.id] = node.id; const evidence = item.graph.evidence.find((entry) => node.evidenceIds?.includes(entry.id)); state.linkedEvidenceKeys = evidence ? [evidenceKey(evidence)] : []; renderAll(); restoreEvidenceContext(); broadcastWorkspaceState(); } return; }
       if (message.type === "STATE") await applyWorkspaceState(message.payload);
     });
     if (IS_POPOUT) workspaceChannel.postMessage({ type: "REQUEST_STATE", source: INSTANCE_ID });
@@ -588,6 +594,7 @@
     svg.querySelectorAll(".is-selected").forEach((element) => element.classList.remove("is-selected"));
     svg.querySelector(`[data-phenomenon-component="${CSS.escape(component.id)}"]`)?.classList.add("is-selected");
     state.linkedEvidenceKeys = phenomenonEvidenceKeys(component, graph);
+    emitSharedScientificState();
     const evidence = graph.evidence.find((item) => component.evidenceIds?.includes(item.id));
     renderEvidence({ label: component.label, type: `phenomenon ${component.type}`, status: component.status, evidenceIds: component.evidenceIds }, evidence, graph.artifact);
     broadcastWorkspaceState();
@@ -953,6 +960,7 @@
     updateStructureSpaceControls();
     if (state.structureSpace.active && state.structureSpace.inspection !== "ALL") renderGraph();
     if (shouldBroadcast !== false) broadcastWorkspaceState();
+    emitSharedScientificState();
   }
 
   function renderEvidence(node, evidence, artifact) {
@@ -996,7 +1004,55 @@
     if (item?.graph) $("research-export-status").textContent = `READY · ${item.graph.nodes.length} nodes · deterministic context`;
   }
 
-  function renderAll() { renderQueue(); populateSelectors(); renderGraph(); renderExport(); }
+  // ── Shared scientific-state bridge (authoritative → Secondary consumers) ──────
+  //
+  // Additive: exposes the SINGLE authoritative production artifact + selection so
+  // same-page consumers (Secondary model space) and pop-out windows can render
+  // the SAME analysis. It never re-parses or re-analyzes — it forwards the
+  // already-persisted production `graph`. Camera/view state is NOT included here.
+  const SCIENTIFIC_STATE_TYPE = "SCIENTIFIC_STATE";
+  let lastScientificRevision = null;
+
+  function buildSharedScientificState() {
+    const item = currentItem();
+    const graph = item?.graph || null;
+    return {
+      schema_version: "pcs-shared-scientific-state-v1",
+      artifactId: state.selectedId || null,
+      compareTargetId: state.compareTargetId || null,
+      selectedNodeId: item ? (state.selectedNodes[item.id] || null) : null,
+      selectedPhenomenonId: item ? (state.selectedPhenomena[item.id] || null) : null,
+      linkedEvidenceKeys: [...(state.linkedEvidenceKeys || [])],
+      artifact: graph?.artifact || (item?.artifact ? { id: item.artifact.id, title: item.artifact.title } : null),
+      graph,
+      availableArtifacts: state.items.map((entry) => ({ id: entry.id, title: entry.artifact?.title || entry.id, status: entry.status })),
+      hasProductionArtifact: Boolean(item),
+    };
+  }
+
+  function scientificRevision(shared) {
+    return JSON.stringify([
+      shared.artifactId, shared.compareTargetId, shared.selectedNodeId,
+      shared.selectedPhenomenonId, shared.linkedEvidenceKeys,
+      shared.graph ? shared.graph.artifact?.id : null,
+    ]);
+  }
+
+  function emitSharedScientificState() {
+    if (!IS_SCIENTIFIC_AUTHORITY) return; // pop-outs consume; they never become scientific authorities
+    const shared = buildSharedScientificState();
+    const rev = scientificRevision(shared);
+    if (rev === lastScientificRevision) return; // only emit on real scientific change
+    lastScientificRevision = rev;
+    try { window.PCSActiveArtifact = shared; } catch (_) {}
+    try { window.dispatchEvent(new CustomEvent("pcs:scientific-state", { detail: shared })); } catch (_) {}
+    // Reuse the existing workspace channel for cross-window (pop-out) delivery.
+    if (workspaceChannel) {
+      try { workspaceChannel.postMessage({ type: SCIENTIFIC_STATE_TYPE, source: INSTANCE_ID, payload: shared }); } catch (_) {}
+    }
+  }
+
+  function renderAll() { renderQueue(); populateSelectors(); renderGraph(); renderExport(); emitSharedScientificState(); }
 
   function download(name, type, content) {
     const url = URL.createObjectURL(new Blob([content], { type }));

@@ -78,6 +78,18 @@ let resizeObserver = null;
 let popoutWindow = null;
 let escHandler = null;
 let previousBodyOverflow = "";
+let restoreShellMode = MODE.NORMAL;
+let scientificStateHandler = null;
+
+// ── Synchronized production-artifact state (Secondary consumes Primary) ────────
+// Secondary renders the SAME authoritative production artifact as Primary. It
+// never re-parses or re-analyzes; it forwards the persisted production `graph`.
+const SYNC_CHANNEL = "pcs-generic-model-space-v1";
+const IS_SECONDARY_POPOUT = new URLSearchParams(window.location.search).get("workspace") === "secondary-model-space";
+let productionState = null;    // last shared scientific state from Primary
+let productionMode = false;    // true when an uploaded production artifact is active
+let syncChannel = null;
+const SecondaryWorkspace = (typeof window !== "undefined" && window.PCSGenericModelWorkspace) || null;
 
 // ── Initialization ────────────────────────────────────────────────────────────
 
@@ -99,7 +111,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // Artifact selector
   const artifactSel = document.getElementById("pcs-gms-artifact-select");
   if (artifactSel) {
-    artifactSel.addEventListener("change", () => loadProfile(artifactSel.value));
+    artifactSel.addEventListener("change", () => productionMode
+      ? syncChannel?.postMessage({ type: "SELECT_ARTIFACT", source: "secondary-model-space", artifactId: artifactSel.value })
+      : loadProfile(artifactSel.value));
     populateArtifactSelector(artifactSel);
   }
 
@@ -109,13 +123,69 @@ document.addEventListener("DOMContentLoaded", () => {
     resizeObserver.observe(shell);
   }
 
-  // Load default artifact
-  const defaultId = Object.keys(BUILT_IN_PROFILES)[0];
-  if (defaultId) loadProfile(defaultId);
+  // Subscribe to the authoritative production scientific state (same page).
+  scientificStateHandler = (e) => applyProductionState(e.detail);
+  window.addEventListener("pcs:scientific-state", scientificStateHandler);
+
+  // Cross-window sync (pop-out) reuses the existing workspace channel.
+  if (typeof BroadcastChannel === "function") {
+    syncChannel = new BroadcastChannel(SYNC_CHANNEL);
+    syncChannel.addEventListener("message", (event) => {
+      const msg = event.data || {};
+      if (msg.type === "SCIENTIFIC_STATE") applyProductionState(msg.payload);
+    });
+    if (IS_SECONDARY_POPOUT) syncChannel.postMessage({ type: "REQUEST_SCIENTIFIC_STATE", source: "secondary-popout" });
+  }
+
+  // If Primary already published an artifact before this module initialized,
+  // adopt it immediately; otherwise fall back to the DEMO built-ins.
+  if (window.PCSActiveArtifact && window.PCSActiveArtifact.hasProductionArtifact) {
+    applyProductionState(window.PCSActiveArtifact);
+  } else {
+    const defaultId = Object.keys(BUILT_IN_PROFILES)[0];
+    if (defaultId) loadProfile(defaultId);
+  }
+  configureSecondaryWorkspace();
 });
 
+// ── Production-artifact synchronization ───────────────────────────────────────
+
+function applyProductionState(shared) {
+  productionState = shared || null;
+  const wasProduction = productionMode;
+  productionMode = Boolean(shared && shared.hasProductionArtifact && shared.artifactId);
+
+  if (productionMode) {
+    // Tear down any demo renderer/controllers so they never remain authoritative.
+    destroyRenderer();
+    destroyNdControllers();
+    reflectProductionArtifact(shared);
+    renderCurrentView(null);
+  } else if (wasProduction) {
+    // Production artifact cleared — return to explicit DEMO fixtures.
+    const defaultId = Object.keys(BUILT_IN_PROFILES)[0];
+    if (defaultId) loadProfile(defaultId);
+  }
+}
+
+function reflectProductionArtifact(shared) {
+  const sel = document.getElementById("pcs-gms-artifact-select");
+  if (sel) {
+    const label = shared.artifact?.title || shared.artifactId;
+    sel.replaceChildren();
+    const available = shared.availableArtifacts?.length ? shared.availableArtifacts : [{ id: shared.artifactId, title: label }];
+    available.forEach((entry) => { const opt = document.createElement("option"); opt.value = entry.id; opt.textContent = entry.title; sel.append(opt); });
+    sel.value = shared.artifactId;
+  }
+  const graph = shared.graph;
+  setTextById("pcs-gms-artifact-label", shared.artifact?.title || shared.artifactId || "—");
+  setTextById("pcs-gms-artifact-dim", graph?.mathematicalRepresentation?.dimensionality?.value || "—");
+  setTextById("pcs-gms-artifact-spaces", (graph?.mathematicalRepresentation?.spaces || []).map((s) => s.value).join("; ") || "—");
+  setTextById("pcs-gms-artifact-objects", `${graph?.nodes?.length || 0} node(s) · ${graph?.edges?.length || 0} relation(s)`);
+}
+
 // Cleanup on page hide
-window.addEventListener("pagehide", () => { destroyRenderer(); }, { once: true });
+window.addEventListener("pagehide", () => { destroyRenderer(); resizeObserver?.disconnect(); syncChannel?.close(); if (scientificStateHandler) window.removeEventListener("pcs:scientific-state", scientificStateHandler); }, { once: true });
 
 // ── Artifact loading ──────────────────────────────────────────────────────────
 
@@ -162,7 +232,7 @@ function switchView(view) {
     btn.setAttribute("aria-pressed", String(btn.dataset.gmsView === view));
   });
   const profile = BUILT_IN_PROFILES[activeProfileId];
-  if (profile) renderCurrentView(profile);
+  if (productionMode || profile) renderCurrentView(profile || null);
 }
 
 function renderCurrentView(profile) {
@@ -178,7 +248,9 @@ function renderCurrentView(profile) {
   if (phenPanel) phenPanel.hidden = activeView !== VIEW.PHENOMENON;
   if (behPanel) behPanel.hidden = activeView !== VIEW.BEHAVIOR;
 
-  if (activeView === VIEW.MATHEMATICAL) {
+  if (productionMode) {
+    renderProductionView();
+  } else if (activeView === VIEW.MATHEMATICAL) {
     renderMathView(profile);
   } else if (activeView === VIEW.STRUCTURE) {
     renderStructureView(profile);
@@ -188,6 +260,36 @@ function renderCurrentView(profile) {
     renderBehaviorView();
   }
 }
+
+function renderProductionView() {
+  destroyRenderer();
+  const graph = productionState?.graph;
+  const availability = SecondaryWorkspace?.secondaryViewAvailability(activeView, graph) || { available: false, reason: "PRODUCTION VIEW UNAVAILABLE" };
+  const controls = document.getElementById("pcs-gms-nd-controls");
+  if (controls) { controls.replaceChildren(); const note = document.createElement("p"); note.className = "pcs-gms-nd-note"; note.textContent = "PRODUCTION ANALYSIS · SHARED SCIENTIFIC STATE · LOCAL VIEW"; controls.append(note); }
+  setTextById("pcs-gms-mode-tag", "PRODUCTION · SYNCHRONIZED"); setTextById("pcs-gms-d4-tag", "D4: source-defined only"); setTextById("pcs-gms-d5-tag", "D5: source-defined only");
+  if (!availability.available) { renderProductionUnavailable(activeView, availability.reason); return; }
+  if (activeView === VIEW.STRUCTURE) renderProductionStructure(graph);
+  else if (activeView === VIEW.MATHEMATICAL) renderProductionMathematical(graph.mathematicalRepresentation);
+  else if (activeView === VIEW.PHENOMENON) renderProductionPhenomena(graph.phenomena, graph.evidence);
+}
+
+function productionPanel(view) { return document.getElementById(view === VIEW.MATHEMATICAL ? "pcs-gms-math-panel" : view === VIEW.STRUCTURE ? "pcs-gms-structure-panel" : view === VIEW.PHENOMENON ? "pcs-gms-phenomenon-panel" : "pcs-gms-behavior-panel"); }
+function renderProductionUnavailable(view, reason) {
+  const panel = productionPanel(view); if (!panel) return;
+  if (view === VIEW.MATHEMATICAL) { panel.querySelector(".pcs-gms-production-math")?.remove(); setTextById("pcs-gms-math-status", `${view} UNAVAILABLE FOR THIS PRODUCTION ARTIFACT · ${reason}`); canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height); }
+  else panel.innerHTML = `<div class="pcs-gms-production-unavailable"><strong>${escHtml(view)} UNAVAILABLE FOR THIS PRODUCTION ARTIFACT</strong><p>${escHtml(reason)}</p><span>NO DEMO FALLBACK · NO SECOND ANALYSIS</span></div>`;
+}
+function renderProductionStructure(graph) {
+  const info = document.querySelector("#pcs-gms-structure-panel .pcs-gms-struct-info"); if (!info) return; info.replaceChildren();
+  const heading = document.createElement("p"); heading.className = "pcs-gms-struct-note"; heading.textContent = `STRUCTURE VIEW · ${graph.nodes.length} RESEARCH ELEMENTS · ${graph.edges.length} RELATIONS`; info.append(heading);
+  const list = document.createElement("div"); list.className = "pcs-gms-production-node-list";
+  graph.nodes.slice(0, 80).forEach((node) => { const button=document.createElement("button");button.type="button";button.className="pcs-gms-production-node";button.dataset.selected=String(node.id===productionState?.selectedNodeId);button.textContent=`${node.type || "ELEMENT"} · ${node.label}`;button.addEventListener("click",()=>syncChannel?.postMessage({type:"SELECT_NODE",source:"secondary-model-space",nodeId:node.id}));list.append(button); }); info.append(list);
+}
+function profileValue(value) { return value == null ? "UNKNOWN" : Array.isArray(value) ? value.map(profileValue).join(" · ") : typeof value === "object" ? (value.value ?? value.label ?? value.type ?? "UNKNOWN") : String(value); }
+function renderDefinitionList(panel, rows) { panel.replaceChildren(); const dl=document.createElement("dl");dl.className="pcs-gms-production-profile";rows.forEach(([key,value])=>{const wrap=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=key;dd.textContent=profileValue(value);wrap.append(dt,dd);dl.append(wrap);});panel.append(dl); }
+function renderProductionMathematical(profile) { const panel=productionPanel(VIEW.MATHEMATICAL);if(!panel)return;canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);let inspector=panel.querySelector(".pcs-gms-production-math");if(!inspector){inspector=document.createElement("div");inspector.className="pcs-gms-production-math";panel.prepend(inspector);}renderDefinitionList(inspector,[["PRIMARY",profile.primary_representation],["OBJECTS",profile.mathematical_objects],["SPACES",profile.spaces],["DIMENSIONALITY",profile.dimensionality],["DYNAMICS",profile.dynamics],["CANDIDATES",profile.representation_candidates],["RENDERER",profile.renderer_capability||"NOT IMPLEMENTED"]]);setTextById("pcs-gms-math-status","PRODUCTION MATHEMATICAL PROFILE · SEMANTIC INSPECTION ONLY"); }
+function renderProductionPhenomena(phenomena,evidence) { const panel=productionPanel(VIEW.PHENOMENON);if(!panel)return;renderDefinitionList(panel,(phenomena||[]).flatMap((p,i)=>[[`PHENOMENON ${i+1}`,p.label||p.type||p.id],["TYPE",p.type],["CARRIER",p.carrier],["SOURCE STATUS",p.status],["EVIDENCE",(p.evidenceIds||[]).map(id=>(evidence||[]).find(e=>e.id===id)?.originalText||id)]])); }
 
 // ── Mathematical view ─────────────────────────────────────────────────────────
 
@@ -717,16 +819,16 @@ function showMathError(msg) {
 // ── Window mode (PIN / MAXIMIZE / POPOUT / RESTORE) ──────────────────────────
 
 function handleAction(action) {
-  if (action === "pin")      setMode(MODE.PINNED);
-  else if (action === "maximize") setMode(MODE.MAXIMIZED);
-  else if (action === "restore")  setMode(MODE.NORMAL);
+  if (action === "pin")      setMode(shellMode === MODE.PINNED ? MODE.NORMAL : MODE.PINNED);
+  else if (action === "maximize") { if (shellMode !== MODE.MAXIMIZED) restoreShellMode = shellMode; setMode(MODE.MAXIMIZED); }
+  else if (action === "restore")  setMode(shellMode === MODE.MAXIMIZED ? restoreShellMode : MODE.NORMAL);
   else if (action === "popout")   openPopout();
   else if (action === "reset-camera" && renderer3D)  renderer3D.resetView();
   else if (action === "fit-camera" && renderer3D)     renderer3D.fitView();
 }
 
 function setMode(nextMode) {
-  if (!shell || !(nextMode in MODE)) return;
+  if (!shell || !Object.values(MODE).includes(nextMode)) return;
   shellMode = nextMode;
   shell.dataset.gmsMode = nextMode;
 
@@ -747,16 +849,21 @@ function setMode(nextMode) {
 function updateModeButtons() {
   document.querySelectorAll("[data-gms-action]").forEach((btn) => {
     const action = btn.dataset.gmsAction;
-    btn.hidden = (action === "pin"      && shellMode !== MODE.NORMAL)
-              || (action === "restore"  && shellMode === MODE.NORMAL)
+    btn.hidden = (action === "pin"      && shellMode === MODE.MAXIMIZED)
+              || (action === "restore"  && shellMode !== MODE.MAXIMIZED)
               || (action === "maximize" && shellMode === MODE.MAXIMIZED);
-    if (action === "pin") btn.setAttribute("aria-pressed", String(shellMode === MODE.PINNED));
+    if (action === "pin") { btn.setAttribute("aria-pressed", String(shellMode === MODE.PINNED)); btn.textContent = shellMode === MODE.PINNED ? "Unpin" : "Pin"; }
     if (action === "maximize") btn.setAttribute("aria-pressed", String(shellMode === MODE.MAXIMIZED));
   });
 }
 
 function openPopout() {
   if (popoutWindow && !popoutWindow.closed) { popoutWindow.focus(); return; }
+  if (productionMode) {
+    const url = new URL(window.location.href); url.searchParams.set("workspace", "secondary-model-space");
+    popoutWindow = window.open(url.href, "pcs-secondary-model-space", "popup=yes,width=1200,height=820,resizable=yes,scrollbars=yes");
+    setTimeout(() => syncChannel?.postMessage({ type: "REQUEST_SCIENTIFIC_STATE", source: "secondary-model-space" }), 400); return;
+  }
   const profile = BUILT_IN_PROFILES[activeProfileId];
   if (!profile) return;
   const w = window.open("", "pcs-gms-popout",
@@ -780,6 +887,14 @@ function openPopout() {
       w.addEventListener("unload", () => { r.destroy(); popoutWindow = null; });
     } catch {}
   });
+}
+
+function configureSecondaryWorkspace() {
+  const section = shell?.closest("section.dashboard-layout"), primaryPanel = document.querySelector(".model-mapping-panel");
+  if (section) section.classList.add("secondary-model-space-section");
+  if (section && primaryPanel && !IS_SECONDARY_POPOUT) primaryPanel.after(section);
+  if (shell && !shell.querySelector(".pcs-gms-sync-label")) { const label=document.createElement("div");label.className="pcs-gms-sync-label";label.innerHTML="<strong>SYNCHRONIZED ANALYSIS VIEW</strong><span>SAME ARTIFACT · INDEPENDENT VIEW</span>";shell.prepend(label); }
+  if (IS_SECONDARY_POPOUT && shell) { document.body.classList.add("pcs-secondary-popout"); document.body.replaceChildren(shell); shellMode=MODE.NORMAL; shell.dataset.gmsMode="normal"; }
 }
 
 // ── Cleanup ───────────────────────────────────────────────────────────────────
@@ -832,4 +947,5 @@ window.PCSGenericModelSpace = Object.freeze({
   loadProfile,
   switchView,
   setMode,
+  applyProductionState,
 });

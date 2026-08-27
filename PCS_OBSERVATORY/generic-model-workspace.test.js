@@ -7,6 +7,7 @@ const Workspace = require("./generic-model-workspace.js");
 const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const runtime = fs.readFileSync(path.join(__dirname, "research-workspace-runtime.js"), "utf8");
 const css = fs.readFileSync(path.join(__dirname, "style.css"), "utf8");
+const secondary = fs.readFileSync(path.join(__dirname, "pcs-generic-model-space.js"), "utf8");
 
 test("PIN and UNPIN transition without changing scientific state", () => {
   assert.equal(Workspace.transitionWorkspace("EMBEDDED", "PIN"), "PINNED");
@@ -91,4 +92,41 @@ test("dedicated popout shows Model Space as a direct workspace instead of the da
   assert.match(popout, /research-workspace-runtime\.js/);
   assert.match(runtime, /document\.body\.append\(panel\)/);
   assert.match(css, /body\.generic-model-space-popout\s*>\s*:not\(\.model-mapping-panel\)\s*\{\s*display:\s*none\s*!important/);
+});
+
+test("secondary production mode uses the authoritative artifact and never demo fallback", () => {
+  assert.equal(Workspace.deriveSecondaryMode({ hasProductionArtifact: true, artifactId: "paper-1" }), "PRODUCTION");
+  assert.equal(Workspace.deriveSecondaryMode(null), "DEMO");
+  assert.match(secondary, /if \(productionMode\) \{[\s\S]*renderProductionView\(\)/);
+  assert.match(secondary, /NO DEMO FALLBACK · NO SECOND ANALYSIS/);
+});
+
+test("production view availability respects persisted shapes and honest S4 gap", () => {
+  const graph = { nodes: [{ id: "n" }], edges: [], phenomena: [{ id: "p" }], mathematicalRepresentation: { primary_representation: { value: "NETWORK" }, representation_candidates: [] } };
+  assert.equal(Workspace.secondaryViewAvailability("STRUCTURE", graph).available, true);
+  assert.equal(Workspace.secondaryViewAvailability("MATHEMATICAL", graph).available, true);
+  assert.equal(Workspace.secondaryViewAvailability("PHENOMENON", graph).available, true);
+  assert.deepEqual(Workspace.secondaryViewAvailability("BEHAVIOR", graph), { available: false, reason: "S4 DYNAMIC BEHAVIOR NOT IN PRODUCTION PIPELINE", gap: "S4_INTEGRATION_PENDING" });
+});
+
+test("shared artifact and selection bridge reuses one channel without parsing", () => {
+  assert.match(runtime, /availableArtifacts: state\.items\.map/);
+  assert.match(runtime, /message\.type === "SELECT_ARTIFACT"/);
+  assert.match(runtime, /message\.type === "SELECT_NODE"/);
+  assert.match(secondary, /const SYNC_CHANNEL = "pcs-generic-model-space-v1"/);
+  assert.doesNotMatch(secondary, /readPaperFile|buildResearchGraph|pdfjsLib/);
+});
+
+test("secondary placement and local presentation state are independent", () => {
+  assert.match(secondary, /primaryPanel\.after\(section\)/);
+  assert.match(secondary, /SYNCHRONIZED ANALYSIS VIEW/);
+  assert.match(secondary, /SAME ARTIFACT · INDEPENDENT VIEW/);
+  assert.match(secondary, /restoreShellMode/);
+  assert.doesNotMatch(secondary, /productionState\.(?:camera|zoom|pan|orbit)\s*=/);
+});
+
+test("secondary popout remains a scientific-state consumer", () => {
+  assert.match(runtime, /IS_SCIENTIFIC_AUTHORITY = !IS_POPOUT && !IS_SECONDARY_POPOUT/);
+  assert.match(secondary, /workspace", "secondary-model-space"/);
+  assert.match(secondary, /REQUEST_SCIENTIFIC_STATE/);
 });

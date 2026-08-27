@@ -85,5 +85,52 @@
     });
   }
 
-  return { WORKSPACE_SCHEMA, MODES, transitionWorkspace, calculateCanvasBounds, comparisonRegions, snapshot, mergeSnapshot, scientificFingerprint };
+  // ── Secondary synchronized-view logic ────────────────────────────────────────
+  //
+  // The Secondary model space consumes the SAME authoritative production artifact
+  // as Primary. It renders production analysis only — never demo/built-in data for
+  // a real uploaded artifact. Views for which production data does not yet exist
+  // (S3 Phenomenon Profile V2, S4 Dynamic Behavior) report an honest unavailable
+  // state; they are NOT re-computed inside Secondary (no second analysis).
+
+  const SECONDARY_MODE = Object.freeze({ PRODUCTION: "PRODUCTION", DEMO: "DEMO" });
+
+  function deriveSecondaryMode(shared) {
+    return shared && shared.hasProductionArtifact && shared.artifactId
+      ? SECONDARY_MODE.PRODUCTION : SECONDARY_MODE.DEMO;
+  }
+
+  // What each Secondary view can show for the current production artifact.
+  // graph = production research graph (nodes/edges/evidence/profile/
+  // mathematicalRepresentation/phenomena). Returns { available, reason }.
+  function secondaryViewAvailability(view, graph) {
+    if (!graph) return { available: false, reason: "NO ACTIVE ARTIFACT" };
+    switch (view) {
+      case "STRUCTURE":
+        return (graph.nodes && graph.nodes.length)
+          ? { available: true, reason: null }
+          : { available: false, reason: "NO RESEARCH STRUCTURE IN ARTIFACT" };
+      case "MATHEMATICAL": {
+        const mr = graph.mathematicalRepresentation;
+        const hasPrimary = mr && mr.primary_representation && mr.primary_representation.value && mr.primary_representation.value !== "UNKNOWN";
+        const hasObjects = mr && ((mr.mathematical_objects || []).length || (mr.representation_candidates || []).length);
+        return (hasPrimary || hasObjects)
+          ? { available: true, reason: null }
+          : { available: false, reason: "NO MATHEMATICAL REPRESENTATION IN ARTIFACT" };
+      }
+      case "PHENOMENON":
+        // Production persists v1 phenomena. Surface them read-only; the S3 V2
+        // unification is a known integration gap (reported, not faked).
+        return (graph.phenomena && graph.phenomena.length)
+          ? { available: true, reason: null, schema: "pcs-phenomenon-profile-v1", gap: "S3_V2_UNIFICATION_PENDING" }
+          : { available: false, reason: "NO PHENOMENON PROFILE IN ARTIFACT" };
+      case "BEHAVIOR":
+        // Production pipeline has no Dynamic Behavior (S4) output yet.
+        return { available: false, reason: "S4 DYNAMIC BEHAVIOR NOT IN PRODUCTION PIPELINE", gap: "S4_INTEGRATION_PENDING" };
+      default:
+        return { available: false, reason: "UNKNOWN VIEW" };
+    }
+  }
+
+  return { WORKSPACE_SCHEMA, MODES, SECONDARY_MODE, transitionWorkspace, calculateCanvasBounds, comparisonRegions, snapshot, mergeSnapshot, scientificFingerprint, deriveSecondaryMode, secondaryViewAvailability };
 });
