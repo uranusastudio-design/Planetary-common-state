@@ -52,6 +52,7 @@ import {
   d5Label,
 } from "./pcs-math-renderer-nd.js";
 import { createIntegratedModelView } from "./pcs-integrated-visual-model-view.js";
+import { createBehaviorMapView } from "./pcs-dynamic-behavior-map-view.js";
 
 // ── View mode constants ───────────────────────────────────────────────────────
 
@@ -82,6 +83,8 @@ let previousBodyOverflow = "";
 let restoreShellMode = MODE.NORMAL;
 let scientificStateHandler = null;
 let integratedView = null;
+let behaviorMapView = null;
+let activeProductionBehaviorId = null;
 
 // ── Synchronized production-artifact state (Secondary consumes Primary) ────────
 // Secondary renders the SAME authoritative production artifact as Primary. It
@@ -153,6 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ── Production-artifact synchronization ───────────────────────────────────────
 
 function applyProductionState(shared) {
+  if (productionState?.artifactId !== shared?.artifactId) activeProductionBehaviorId = null;
   productionState = shared || null;
   const wasProduction = productionMode;
   productionMode = Boolean(shared && shared.hasProductionArtifact && shared.artifactId);
@@ -188,7 +192,7 @@ function reflectProductionArtifact(shared) {
 }
 
 // Cleanup on page hide
-window.addEventListener("pagehide", () => { destroyRenderer(); integratedView?.destroy(); integratedView=null; resizeObserver?.disconnect(); syncChannel?.close(); if (scientificStateHandler) window.removeEventListener("pcs:scientific-state", scientificStateHandler); }, { once: true });
+window.addEventListener("pagehide", () => { destroyRenderer(); integratedView?.destroy(); integratedView=null; behaviorMapView?.destroy(); behaviorMapView=null; resizeObserver?.disconnect(); syncChannel?.close(); if (scientificStateHandler) window.removeEventListener("pcs:scientific-state", scientificStateHandler); }, { once: true });
 
 // ── Artifact loading ──────────────────────────────────────────────────────────
 
@@ -231,6 +235,7 @@ function loadProfile(profileId) {
 function switchView(view) {
   if (!(view in VIEW)) return;
   if (view !== VIEW.INTEGRATED) { integratedView?.destroy(); integratedView = null; }
+  if (view !== VIEW.BEHAVIOR) { behaviorMapView?.destroy(); behaviorMapView = null; }
   activeView = view;
   document.querySelectorAll("[data-gms-view]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.gmsView === view));
@@ -317,7 +322,19 @@ function renderProductionMathematical(graph) {
 }
 function evidenceText(ids,evidence){return(ids||[]).map(id=>(evidence||[]).find(e=>e.id===id)?.originalText||id);}
 function renderProductionPhenomena(phenomena,evidence) { const panel=productionPanel(VIEW.PHENOMENON);if(!panel)return;renderDefinitionList(panel,(phenomena||[]).flatMap((p,i)=>[[`PHENOMENON ${i+1}`,p.label||p.phenomenon_id],["FAMILY",p.phenomenon_family],["TYPE",p.phenomenon_type],["CARRIER",p.carrier_type],["SPATIAL DOMAIN",p.spatial_domain],["QUANTITIES",p.quantities],["OBSERVABLE VARIABLES",p.observable_variables],["RENDERER REQUIREMENTS",p.renderer_requirements],["SOURCE STATUS",p.source_status],["EVIDENCE",evidenceText(p.evidenceIds,evidence)]])); }
-function renderProductionBehaviors(behaviors,evidence) { const panel=productionPanel(VIEW.BEHAVIOR);if(!panel)return;renderDefinitionList(panel,(behaviors||[]).flatMap((b,i)=>[[`BEHAVIOR ${i+1}`,b.behavior_family],["SOURCE PHENOMENON",b.source_phenomenon_id||"NONE"],["TYPE",b.behavior_type],["TEMPORAL MODE",b.temporal_mode],["DOMAIN",b.dynamic_domain],["DIRECTIONALITY",b.directionality],["STATE TRANSITION",b.state_transition],["OBSERVABLE REQUIREMENTS",b.observable_requirements],["MOTION REQUIREMENTS",b.renderer_motion_requirements],["EVIDENCE",evidenceText(b.evidenceIds,evidence)]])); }
+function renderProductionBehaviors(behaviors,evidence) {
+  const panel=productionPanel(VIEW.BEHAVIOR);if(!panel)return;
+  behaviorMapView?.destroy();behaviorMapView=null;panel.replaceChildren();
+  const profiles=(behaviors||[]).filter((b)=>!(b.behavior_family?.value==="UNKNOWN"&&b.status==="UNAVAILABLE"));
+  if(!profiles.length){renderBehaviorUnavailable(panel,"DYNAMIC BEHAVIOR UNAVAILABLE — NO SOURCE SIGNAL");return;}
+  const workspace=document.createElement("div");workspace.className="pcs-beh-workspace";
+  const map=document.createElement("div");map.className="pcs-beh-workspace-map";
+  const inspector=document.createElement("aside");inspector.className="pcs-beh-workspace-inspector";inspector.setAttribute("aria-label","Evidence-backed behavior inspector");workspace.append(map,inspector);panel.append(workspace);
+  const show=(behavior)=>{activeProductionBehaviorId=behavior.behavior_id;inspector.replaceChildren();renderBehaviorInspector(inspector,behavior,evidence);};
+  const select=(behavior)=>{show(behavior);syncChannel?.postMessage({type:"SELECT_S4_BEHAVIOR",source:"secondary-model-space",artifactId:productionState.graph.artifact.id,behaviorId:behavior.behavior_id,behaviorFamily:behavior.behavior_family?.value,nodeIds:behavior.source_structure_node_ids||[],phenomenonId:behavior.source_phenomenon_id,evidenceIds:behavior.evidenceIds||[],confidenceStatus:behavior.confidence_status,sourceStatus:behavior.source_status?.value});};
+  const selected=profiles.find((behavior)=>behavior.behavior_id===activeProductionBehaviorId)||profiles[0];
+  behaviorMapView=createBehaviorMapView(map,profiles,{selectedBehaviorId:selected.behavior_id,onSelectBehavior:select});show(selected);
+}
 function renderProductionIntegrated(graph) {
   const panel=productionPanel(VIEW.INTEGRATED);if(!panel)return;
   integratedView?.destroy();integratedView=null;
@@ -694,7 +711,7 @@ function behSection(wrap, title) {
   wrap.append(sec);
 }
 
-function renderBehaviorInspector(panel, b) {
+function renderBehaviorInspector(panel, b, productionEvidence = null) {
   const wrap = document.createElement("div");
   wrap.className = "pcs-beh-inspector";
 
@@ -817,6 +834,12 @@ function renderBehaviorInspector(panel, b) {
       ul.append(li);
     });
     wrap.append(ul);
+  }
+
+  if (productionEvidence && b.evidenceIds?.length) {
+    behSection(wrap, "EVIDENCE-BACKED CONTEXT");
+    const ul=document.createElement("ul");ul.className="pcs-beh-list";
+    b.evidenceIds.forEach((id)=>{const evidence=productionEvidence.find((entry)=>entry.id===id);if(!evidence)return;const li=document.createElement("li");li.className="pcs-beh-item pcs-beh-evidence-item";li.textContent=`${evidence.page?`PAGE ${evidence.page} · `:""}${evidence.originalText||evidence.equation||id}`;li.title=evidence.originalText||id;ul.append(li);});wrap.append(ul);
   }
 
   // Confidence footer

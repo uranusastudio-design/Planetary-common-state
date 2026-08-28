@@ -1,0 +1,108 @@
+{
+  "schema_version": "pcs-s4-dynamic-behavior-map-browser-acceptance-v1",
+  "scientific": {
+    "artifactId": "paper-1gljini",
+    "behaviorNodes": 6,
+    "behaviorRelations": 10,
+    "selections": [
+      {
+        "id": "paper-1gljini-bh0-diffusion",
+        "inspector": "DIFFUSIONdiffusionBEHAVIORDIFFUSIONDYNAMIC DOMAINUNKNOWNTEMPORAL MODEPERIODIC, ITERATIVE, TIME_DEPENDENT, SEQUENTIAL, STOCHASTICDIRECTIONUNDIRECTEDSOURCE STATUSMODEL_DERIVEDDRIVER / RESPONSEchange in the initial key → great change in the ciphertext  [CAUSAL]OBSERVABLE REQUIREMENTSREQconcentration/density — field valuesREQspace — spatial coordinatesREQtime — timeMOTION REQUIREMENTS (NOT YET IMPLEMENTED)FIELD_EVOLUTIONTIME_SLIDEREVIDENCE-BACKED CONTEXTPAGE 17 · \"…ing a synchronous permutation diffusion technique. Opt. Lasers Eng.…\"PAGE 17 · \"…ryption using a synchronous permutation diffusion technique. Opt. Lasers Eng. 90 , 14…\"PAGE 1 · \"…as a simple structure and can generate multiple rings and multiple w…\"DETECTED — LITERAL MATCH — diffusion terminology",
+        "primaryEvidence": "EVIDENCE INSPECTORSOURCEPDF UPLOADARTIFACTs41598-023-50661-9PAGE17SECTIONReferencesEQUATIONUNAVAILABLEORIGINAL TEXT\"…ing a synchronous permutation diffusion technique. Opt. Lasers Eng.…\"DETECTION METHODTERM_MATCHSTATUSSOURCE_DESCRIBEDBEHAVIOR IDpaper-1gljini-bh0-diffusionSOURCE PHENOMENONpaper-1gljini-ph1-diffusionCONFIDENCE STATUSDETECTED — LITERAL MATCH — diffusion terminology",
+        "related": 0,
+        "unrelated": 5,
+        "selectedNodes": null,
+        "linkedEvidence": 1
+      },
+      {
+        "id": "paper-1gljini-bh1-deformation",
+        "inspector": "DEFORMATIONshearBEHAVIORDEFORMATIONDYNAMIC DOMAINUNKNOWNTEMPORAL MODEPERIODIC, ITERATIVE, TIME_DEPENDENT, SEQUENTIAL, STOCHASTICDIRECTIONUNKNOWNSOURCE STATUSMODEL_DERIVEDDRIVER / RESPONSEchange in the initial key → great change in the ciphertext  [CAUSAL]OBSERVABLE REQUIREMENTSREQgeometry — reference geometryREQdisplacement/shape — displacement or shape statesMOTION REQUIREMENTS (NOT YET IMPLEMENTED)MORPHINTERPOLATIONEVIDENCE-BACKED CONTEXTPAGE 13 · \"…els well. Analysis of an anti‑shear attack To test the anti-cropp…\"PAGE 2 · \"…introduced the use of jagged patterns, rotation, and random arrangement to scramble ima…\"PAGE 1 · \"…as a simple structure and can generate multiple rings and multiple w…\"DETECTED — LITERAL MATCH — deformation terminology",
+        "primaryEvidence": "EVIDENCE INSPECTORSOURCEPDF UPLOADARTIFACTs41598-023-50661-9PAGE13SECTIONUNAVAILABLEEQUATIONUNAVAILABLEORIGINAL TEXT\"…els well. Analysis of an anti‑shear attack To test the anti-cropp…\"DETECTION METHODTERM_MATCHSTATUSSOURCE_DESCRIBEDBEHAVIOR IDpaper-1gljini-bh1-deformationSOURCE PHENOMENONpaper-1gljini-ph0-rotationCONFIDENCE STATUSDETECTED — LITERAL MATCH — deformation terminology",
+        "related": 4,
+        "unrelated": 1,
+        "selectedNodes": null,
+        "linkedEvidence": 1
+      },
+      {
+        "id": "paper-1gljini-bh2-rotation",
+        "inspector": "ROTATIONrotationBEHAVIORROTATIONDYNAMIC DOMAINUNKNOWNTEMPORAL MODEPERIODIC, ITERATIVE, TIME_DEPENDENT, SEQUENTIAL, STOCHASTICDIRECTIONCIRCULATORYROTATION KINDUNKNOWNSOURCE STATUSMODEL_DERIVEDDRIVER / RESPONSEchange in the initial key → great change in the ciphertext  [CAUSAL]OBSERVABLE REQUIREMENTSREQorientation — orientation / angleOPTaxis — rotation axisREQparameter/time — angle-driving variableMOTION REQUIREMENTS (NOT YET IMPLEMENTED)PHASE_CONTROLPARAMETER_SLIDEREVIDENCE-BACKED CONTEXTPAGE 2 · \"…d the use of jagged patterns, rotation, and random arrangement to sc…\"PAGE 2 · \"…introduced the use of jagged patterns, rotation, and random arrangement to scramble ima…\"PAGE 1 · \"…as a simple structure and can generate multiple rings and multiple w…\"DETECTED — LITERAL MATCH — rotation terminology",
+        "primaryEvidence": "EVIDENCE INSPECTORSOURCEPDF UPLOADARTIFACTs41598-023-50661-9PAGE2SECTIONUNAVAILABLEEQUATIONUNAVAILABLEORIGINAL TEXT\"…d the use of jagged patterns, rotation, and random arrangement to sc…\"DETECTION METHODTERM_MATCHSTATUSSOURCE_DESCRIBEDBEHAVIOR IDpaper-1gljini-bh2-rotationSOURCE PHENOMENONpaper-1gljini-ph0-rotationCONFIDENCE STATUSDETECTED — LITERAL MATCH — rotation terminology",
+        "related": 4,
+        "unrelated": 1,
+        "selectedNodes": null,
+        "linkedEvidence": 1
+      }
+    ]
+  },
+  "keyboard": {
+    "focused": true,
+    "role": "button",
+    "label": "DIFFUSION behavior. Select evidence-backed behavior details.",
+    "tabindex": "0"
+  },
+  "responsive": [
+    {
+      "width": 1920,
+      "documentOverflow": false,
+      "panelOverflow": false,
+      "nodes": 6,
+      "mapVisible": true,
+      "inspectorVisible": true,
+      "mobileOrder": true,
+      "unlabeled": 0
+    },
+    {
+      "width": 1440,
+      "documentOverflow": false,
+      "panelOverflow": false,
+      "nodes": 6,
+      "mapVisible": true,
+      "inspectorVisible": true,
+      "mobileOrder": true,
+      "unlabeled": 0
+    },
+    {
+      "width": 390,
+      "documentOverflow": false,
+      "panelOverflow": false,
+      "nodes": 6,
+      "mapVisible": true,
+      "inspectorVisible": true,
+      "mobileOrder": true,
+      "unlabeled": 0
+    }
+  ],
+  "s6Regression": "PASS",
+  "scientificFingerprintMutation": "NONE",
+  "quantum": {
+    "artifactId": "paper-ei66k5",
+    "ids": [
+      "paper-ei66k5-bh0-iteration",
+      "paper-ei66k5-bh1-convergence",
+      "paper-ei66k5-bh2-divergence",
+      "paper-ei66k5-bh3-dissipation",
+      "paper-ei66k5-bh4-transition",
+      "paper-ei66k5-bh5-fluctuation"
+    ],
+    "mapIds": [
+      "paper-ei66k5-bh0-iteration",
+      "paper-ei66k5-bh1-convergence",
+      "paper-ei66k5-bh2-divergence",
+      "paper-ei66k5-bh3-dissipation",
+      "paper-ei66k5-bh4-transition",
+      "paper-ei66k5-bh5-fluctuation"
+    ],
+    "physical": false,
+    "axes": false
+  },
+  "consoleErrors": [],
+  "networkErrors": [],
+  "screenshots": [
+    "behavior-1440.png",
+    "behavior-1920.png",
+    "behavior-390-inspector.png",
+    "behavior-390.png",
+    "quantum-behavior.png",
+    "scientific-1440-behavior.png"
+  ]
+}

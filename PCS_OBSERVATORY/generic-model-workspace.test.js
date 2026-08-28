@@ -119,6 +119,13 @@ test("secondary integrated view consumes the same production model", () => {
   assert.match(runtime,/if\(!node&&!evidence\)return/);
 });
 
+test("secondary behavior map selection shares evidence context without recomputing S4", () => {
+  assert.match(secondary,/createBehaviorMapView/);
+  assert.match(secondary,/SELECT_S4_BEHAVIOR/);
+  assert.match(runtime,/SELECT_S4_BEHAVIOR/);
+  assert.doesNotMatch(secondary,/renderProductionBehaviors[\s\S]{0,500}buildDynamicBehaviorProfilesV1/);
+});
+
 test("shared artifact and selection bridge reuses one channel without parsing", () => {
   assert.match(runtime, /availableArtifacts: state\.items\.map/);
   assert.match(runtime, /message\.type === "SELECT_ARTIFACT"/);
