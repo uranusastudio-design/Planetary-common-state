@@ -22,6 +22,7 @@ import {
 import { buildIntegratedVisualModelV1 } from "./pcs-integrated-visual-model.js";
 import { buildPhenomenonSignatureV1 } from "./pcs-phenomenon-signature.js";
 import { findInPcsV1 } from "./pcs-find-in-pcs.js";
+import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
 
 export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v1";
 export const RENDERER_REGISTRY_VERSION = "pcs-renderer-registry-v1";
@@ -281,6 +282,7 @@ export function buildUnifiedProductionGraph(artifact, buildBaseGraph) {
   graph.integratedVisualModel = buildIntegratedVisualModelV1(graph);
   graph.phenomenonSignature = buildPhenomenonSignatureV1(graph);
   graph.findInPcs = findInPcsV1(graph.phenomenonSignature);
+  graph.observationMatching = buildObservationMatchingV1({ signature:graph.phenomenonSignature, search:graph.findInPcs, candidate:graph.findInPcs.candidates[0] || null });
   graph.productionPipeline = { schema_version: PRODUCTION_PIPELINE_VERSION, s3Runs: 1, s4Runs: 1, s5AdapterRuns: 1, externalAiCalls: 0 };
   graph.provenance.detectorVersion = PRODUCTION_PIPELINE_VERSION;
   return graph;

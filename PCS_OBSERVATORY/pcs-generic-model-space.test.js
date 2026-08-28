@@ -19,6 +19,7 @@ test("Three view tabs exist: STRUCTURE, MATHEMATICAL, PHENOMENON", () => {
   assert.match(html, /data-gms-view="STRUCTURE"/);
   assert.match(html, /data-gms-view="MATHEMATICAL"/);
   assert.match(html, /data-gms-view="PHENOMENON"/);
+  assert.match(html, /data-gms-view="MATCHING"/);
 });
 
 test("MATHEMATICAL view is the default selected tab", () => {

@@ -29,6 +29,7 @@ test("normal production analysis attaches S3 V2, S4 V1 and S5 once", async () =>
   assert.equal(graph.integratedVisualModel.schema_version,"pcs-integrated-visual-model-v1");
   assert.equal(graph.phenomenonSignature.schema_version,"pcs-phenomenon-signature-v1");
   assert.equal(graph.findInPcs.schema_version,"pcs-find-in-pcs-v1");
+  assert.equal(graph.observationMatching.schema_version,"pcs-observation-matching-v1");
 });
 
 test("production semantic records use graph evidence IDs, never free-floating refs", async () => {

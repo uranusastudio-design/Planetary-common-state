@@ -84,6 +84,7 @@
       integratedVisualModel: item.graph.integratedVisualModel,
       phenomenonSignature: item.graph.phenomenonSignature,
       findInPcs: item.graph.findInPcs,
+      observationMatching: item.graph.observationMatching,
       nodes: item.graph.nodes,
       edges: item.graph.edges,
       evidence: item.graph.evidence
@@ -141,6 +142,10 @@
         return graph.findInPcs
           ? { available: true, reason: null, schema: "pcs-find-in-pcs-v1", status: graph.findInPcs.status }
           : { available: false, reason: "NO FIND IN PCS RESULT FOR ARTIFACT" };
+      case "MATCHING":
+        return graph.observationMatching
+          ? { available: true, reason: null, schema: "pcs-observation-matching-v1", status: graph.observationMatching.status }
+          : { available: false, reason: "NO OBSERVATION MATCHING RESULT FOR ARTIFACT" };
       default:
         return { available: false, reason: "UNKNOWN VIEW" };
     }

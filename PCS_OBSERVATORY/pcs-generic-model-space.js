@@ -55,10 +55,11 @@ import { createIntegratedModelView } from "./pcs-integrated-visual-model-view.js
 import { createBehaviorMapView } from "./pcs-dynamic-behavior-map-view.js";
 import { createPhenomenonSignatureView } from "./pcs-phenomenon-signature-view.js";
 import { createFindInPcsView } from "./pcs-find-in-pcs-view.js";
+import { createObservationMatchingView } from "./pcs-observation-matching-view.js";
 
 // ── View mode constants ───────────────────────────────────────────────────────
 
-const VIEW = Object.freeze({ STRUCTURE: "STRUCTURE", MATHEMATICAL: "MATHEMATICAL", PHENOMENON: "PHENOMENON", BEHAVIOR: "BEHAVIOR", INTEGRATED: "INTEGRATED", SIGNATURE: "SIGNATURE", FIND: "FIND" });
+const VIEW = Object.freeze({ STRUCTURE: "STRUCTURE", MATHEMATICAL: "MATHEMATICAL", PHENOMENON: "PHENOMENON", BEHAVIOR: "BEHAVIOR", INTEGRATED: "INTEGRATED", SIGNATURE: "SIGNATURE", FIND: "FIND", MATCHING: "MATCHING" });
 const MODE = Object.freeze({ NORMAL: "normal", PINNED: "pinned", MAXIMIZED: "maximized" });
 
 // ── Module state ─────────────────────────────────────────────────────────────
@@ -88,6 +89,7 @@ let integratedView = null;
 let behaviorMapView = null;
 let signatureView = null;
 let findView = null;
+let matchingView = null;
 let activeProductionBehaviorId = null;
 
 // ── Synchronized production-artifact state (Secondary consumes Primary) ────────
@@ -242,6 +244,7 @@ function switchView(view) {
   if (view !== VIEW.BEHAVIOR) { behaviorMapView?.destroy(); behaviorMapView = null; }
   if (view !== VIEW.SIGNATURE) { signatureView?.destroy(); signatureView = null; }
   if (view !== VIEW.FIND) { findView?.destroy(); findView = null; }
+  if (view !== VIEW.MATCHING) { matchingView?.destroy(); matchingView = null; }
   activeView = view;
   document.querySelectorAll("[data-gms-view]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.gmsView === view));
@@ -260,6 +263,7 @@ function renderCurrentView(profile) {
   const integratedPanel = document.getElementById("pcs-gms-integrated-panel");
   const signaturePanel = document.getElementById("pcs-gms-signature-panel");
   const findPanel = document.getElementById("pcs-gms-find-panel");
+  const matchingPanel = document.getElementById("pcs-gms-matching-panel");
 
   if (structPanel) structPanel.hidden = activeView !== VIEW.STRUCTURE;
   if (mathPanel) mathPanel.hidden = activeView !== VIEW.MATHEMATICAL;
@@ -268,6 +272,7 @@ function renderCurrentView(profile) {
   if (integratedPanel) integratedPanel.hidden = activeView !== VIEW.INTEGRATED;
   if (signaturePanel) signaturePanel.hidden = activeView !== VIEW.SIGNATURE;
   if (findPanel) findPanel.hidden = activeView !== VIEW.FIND;
+  if (matchingPanel) matchingPanel.hidden = activeView !== VIEW.MATCHING;
 
   if (productionMode) {
     renderProductionView();
@@ -285,6 +290,8 @@ function renderCurrentView(profile) {
     renderProductionUnavailable(VIEW.SIGNATURE, "PHENOMENON SIGNATURE REQUIRES A PRODUCTION ARTIFACT");
   } else if (activeView === VIEW.FIND) {
     renderProductionUnavailable(VIEW.FIND, "FIND IN PCS REQUIRES A PRODUCTION S7 SIGNATURE");
+  } else if (activeView === VIEW.MATCHING) {
+    renderProductionUnavailable(VIEW.MATCHING, "OBSERVATION MATCHING REQUIRES A PRODUCTION S8 RESULT");
   }
 }
 
@@ -304,9 +311,10 @@ function renderProductionView() {
   else if (activeView === VIEW.INTEGRATED) renderProductionIntegrated(graph);
   else if (activeView === VIEW.SIGNATURE) renderProductionSignature(graph);
   else if (activeView === VIEW.FIND) renderProductionFind(graph);
+  else if (activeView === VIEW.MATCHING) renderProductionMatching(graph);
 }
 
-function productionPanel(view) { return document.getElementById(view === VIEW.MATHEMATICAL ? "pcs-gms-math-panel" : view === VIEW.STRUCTURE ? "pcs-gms-structure-panel" : view === VIEW.PHENOMENON ? "pcs-gms-phenomenon-panel" : view === VIEW.BEHAVIOR ? "pcs-gms-behavior-panel" : view === VIEW.SIGNATURE ? "pcs-gms-signature-panel" : view === VIEW.FIND ? "pcs-gms-find-panel" : "pcs-gms-integrated-panel"); }
+function productionPanel(view) { return document.getElementById(view === VIEW.MATHEMATICAL ? "pcs-gms-math-panel" : view === VIEW.STRUCTURE ? "pcs-gms-structure-panel" : view === VIEW.PHENOMENON ? "pcs-gms-phenomenon-panel" : view === VIEW.BEHAVIOR ? "pcs-gms-behavior-panel" : view === VIEW.SIGNATURE ? "pcs-gms-signature-panel" : view === VIEW.FIND ? "pcs-gms-find-panel" : view === VIEW.MATCHING ? "pcs-gms-matching-panel" : "pcs-gms-integrated-panel"); }
 function renderProductionUnavailable(view, reason) {
   const panel = productionPanel(view); if (!panel) return;
   if (view === VIEW.MATHEMATICAL) { panel.querySelector(".pcs-gms-production-math")?.remove(); setTextById("pcs-gms-math-status", `${view} UNAVAILABLE FOR THIS PRODUCTION ARTIFACT · ${reason}`); canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height); }
@@ -366,8 +374,14 @@ function renderProductionSignature(graph) {
 function renderProductionFind(graph) {
   const panel=productionPanel(VIEW.FIND);if(!panel)return;
   findView?.destroy();findView=null;
-  findView=createFindInPcsView(panel,graph.findInPcs,{onSelectCandidate:(candidate)=>syncChannel?.postMessage({type:"SELECT_S8_CANDIDATE",source:"secondary-model-space",artifactId:graph.artifact.id,candidateId:candidate.candidate_id,datasetId:candidate.dataset_id,sourceId:candidate.source_id,candidateStatus:candidate.candidate_status})});
+  findView=createFindInPcsView(panel,graph.findInPcs,{onSelectCandidate:(candidate)=>syncChannel?.postMessage({type:"SELECT_S8_CANDIDATE",source:"secondary-model-space",artifactId:graph.artifact.id,candidateId:candidate.candidate_id,datasetId:candidate.dataset_id,sourceId:candidate.source_id,candidateStatus:candidate.candidate_status}),onOpenMatching:()=>switchView(VIEW.MATCHING)});
   setTextById("pcs-gms-mode-tag",`S8 · ${graph.findInPcs?.status||"SEARCH UNAVAILABLE"}`);
+}
+function renderProductionMatching(graph) {
+  const panel=productionPanel(VIEW.MATCHING);if(!panel)return;
+  matchingView?.destroy();matchingView=null;
+  matchingView=createObservationMatchingView(panel,graph.observationMatching,{onSelectComparison:(entry)=>syncChannel?.postMessage({type:"SELECT_S9_COMPARISON",source:"secondary-model-space",artifactId:graph.artifact.id,matchingId:graph.observationMatching.matching_id,kind:entry.kind,evidenceIds:entry.modelEvidenceIds,observationProvenance:entry.observationProvenance})});
+  setTextById("pcs-gms-mode-tag",`S9 · ${graph.observationMatching?.status||"NOT_APPLICABLE"}`);
 }
 
 // ── Mathematical view ─────────────────────────────────────────────────────────
