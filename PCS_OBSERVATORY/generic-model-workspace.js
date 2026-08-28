@@ -83,6 +83,7 @@
       rendererCapabilities: item.graph.rendererCapabilities,
       integratedVisualModel: item.graph.integratedVisualModel,
       phenomenonSignature: item.graph.phenomenonSignature,
+      findInPcs: item.graph.findInPcs,
       nodes: item.graph.nodes,
       edges: item.graph.edges,
       evidence: item.graph.evidence
@@ -136,6 +137,10 @@
         return graph.phenomenonSignature
           ? { available: true, reason: null, schema: "pcs-phenomenon-signature-v1", status: graph.phenomenonSignature.status }
           : { available: false, reason: "NO PHENOMENON SIGNATURE IN ARTIFACT" };
+      case "FIND":
+        return graph.findInPcs
+          ? { available: true, reason: null, schema: "pcs-find-in-pcs-v1", status: graph.findInPcs.status }
+          : { available: false, reason: "NO FIND IN PCS RESULT FOR ARTIFACT" };
       default:
         return { available: false, reason: "UNKNOWN VIEW" };
     }

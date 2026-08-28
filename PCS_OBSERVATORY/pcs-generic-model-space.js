@@ -54,10 +54,11 @@ import {
 import { createIntegratedModelView } from "./pcs-integrated-visual-model-view.js";
 import { createBehaviorMapView } from "./pcs-dynamic-behavior-map-view.js";
 import { createPhenomenonSignatureView } from "./pcs-phenomenon-signature-view.js";
+import { createFindInPcsView } from "./pcs-find-in-pcs-view.js";
 
 // ── View mode constants ───────────────────────────────────────────────────────
 
-const VIEW = Object.freeze({ STRUCTURE: "STRUCTURE", MATHEMATICAL: "MATHEMATICAL", PHENOMENON: "PHENOMENON", BEHAVIOR: "BEHAVIOR", INTEGRATED: "INTEGRATED", SIGNATURE: "SIGNATURE" });
+const VIEW = Object.freeze({ STRUCTURE: "STRUCTURE", MATHEMATICAL: "MATHEMATICAL", PHENOMENON: "PHENOMENON", BEHAVIOR: "BEHAVIOR", INTEGRATED: "INTEGRATED", SIGNATURE: "SIGNATURE", FIND: "FIND" });
 const MODE = Object.freeze({ NORMAL: "normal", PINNED: "pinned", MAXIMIZED: "maximized" });
 
 // ── Module state ─────────────────────────────────────────────────────────────
@@ -86,6 +87,7 @@ let scientificStateHandler = null;
 let integratedView = null;
 let behaviorMapView = null;
 let signatureView = null;
+let findView = null;
 let activeProductionBehaviorId = null;
 
 // ── Synchronized production-artifact state (Secondary consumes Primary) ────────
@@ -194,7 +196,7 @@ function reflectProductionArtifact(shared) {
 }
 
 // Cleanup on page hide
-window.addEventListener("pagehide", () => { destroyRenderer(); integratedView?.destroy(); integratedView=null; behaviorMapView?.destroy(); behaviorMapView=null; signatureView?.destroy(); signatureView=null; resizeObserver?.disconnect(); syncChannel?.close(); if (scientificStateHandler) window.removeEventListener("pcs:scientific-state", scientificStateHandler); }, { once: true });
+window.addEventListener("pagehide", () => { destroyRenderer(); integratedView?.destroy(); integratedView=null; behaviorMapView?.destroy(); behaviorMapView=null; signatureView?.destroy(); signatureView=null; findView?.destroy(); findView=null; resizeObserver?.disconnect(); syncChannel?.close(); if (scientificStateHandler) window.removeEventListener("pcs:scientific-state", scientificStateHandler); }, { once: true });
 
 // ── Artifact loading ──────────────────────────────────────────────────────────
 
@@ -239,6 +241,7 @@ function switchView(view) {
   if (view !== VIEW.INTEGRATED) { integratedView?.destroy(); integratedView = null; }
   if (view !== VIEW.BEHAVIOR) { behaviorMapView?.destroy(); behaviorMapView = null; }
   if (view !== VIEW.SIGNATURE) { signatureView?.destroy(); signatureView = null; }
+  if (view !== VIEW.FIND) { findView?.destroy(); findView = null; }
   activeView = view;
   document.querySelectorAll("[data-gms-view]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.gmsView === view));
@@ -256,6 +259,7 @@ function renderCurrentView(profile) {
   const behPanel = document.getElementById("pcs-gms-behavior-panel");
   const integratedPanel = document.getElementById("pcs-gms-integrated-panel");
   const signaturePanel = document.getElementById("pcs-gms-signature-panel");
+  const findPanel = document.getElementById("pcs-gms-find-panel");
 
   if (structPanel) structPanel.hidden = activeView !== VIEW.STRUCTURE;
   if (mathPanel) mathPanel.hidden = activeView !== VIEW.MATHEMATICAL;
@@ -263,6 +267,7 @@ function renderCurrentView(profile) {
   if (behPanel) behPanel.hidden = activeView !== VIEW.BEHAVIOR;
   if (integratedPanel) integratedPanel.hidden = activeView !== VIEW.INTEGRATED;
   if (signaturePanel) signaturePanel.hidden = activeView !== VIEW.SIGNATURE;
+  if (findPanel) findPanel.hidden = activeView !== VIEW.FIND;
 
   if (productionMode) {
     renderProductionView();
@@ -278,6 +283,8 @@ function renderCurrentView(profile) {
     renderProductionUnavailable(VIEW.INTEGRATED, "INTEGRATED MODEL REQUIRES A PRODUCTION ARTIFACT");
   } else if (activeView === VIEW.SIGNATURE) {
     renderProductionUnavailable(VIEW.SIGNATURE, "PHENOMENON SIGNATURE REQUIRES A PRODUCTION ARTIFACT");
+  } else if (activeView === VIEW.FIND) {
+    renderProductionUnavailable(VIEW.FIND, "FIND IN PCS REQUIRES A PRODUCTION S7 SIGNATURE");
   }
 }
 
@@ -296,9 +303,10 @@ function renderProductionView() {
   else if (activeView === VIEW.BEHAVIOR) renderProductionBehaviors(graph.behaviors, graph.evidence);
   else if (activeView === VIEW.INTEGRATED) renderProductionIntegrated(graph);
   else if (activeView === VIEW.SIGNATURE) renderProductionSignature(graph);
+  else if (activeView === VIEW.FIND) renderProductionFind(graph);
 }
 
-function productionPanel(view) { return document.getElementById(view === VIEW.MATHEMATICAL ? "pcs-gms-math-panel" : view === VIEW.STRUCTURE ? "pcs-gms-structure-panel" : view === VIEW.PHENOMENON ? "pcs-gms-phenomenon-panel" : view === VIEW.BEHAVIOR ? "pcs-gms-behavior-panel" : view === VIEW.SIGNATURE ? "pcs-gms-signature-panel" : "pcs-gms-integrated-panel"); }
+function productionPanel(view) { return document.getElementById(view === VIEW.MATHEMATICAL ? "pcs-gms-math-panel" : view === VIEW.STRUCTURE ? "pcs-gms-structure-panel" : view === VIEW.PHENOMENON ? "pcs-gms-phenomenon-panel" : view === VIEW.BEHAVIOR ? "pcs-gms-behavior-panel" : view === VIEW.SIGNATURE ? "pcs-gms-signature-panel" : view === VIEW.FIND ? "pcs-gms-find-panel" : "pcs-gms-integrated-panel"); }
 function renderProductionUnavailable(view, reason) {
   const panel = productionPanel(view); if (!panel) return;
   if (view === VIEW.MATHEMATICAL) { panel.querySelector(".pcs-gms-production-math")?.remove(); setTextById("pcs-gms-math-status", `${view} UNAVAILABLE FOR THIS PRODUCTION ARTIFACT · ${reason}`); canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height); }
@@ -354,6 +362,12 @@ function renderProductionSignature(graph) {
   signatureView?.destroy();signatureView=null;
   signatureView=createPhenomenonSignatureView(panel,graph.phenomenonSignature,graph.evidence,{onSelectEvidence:(entry)=>syncChannel?.postMessage({type:"SELECT_S7_EVIDENCE",source:"secondary-model-space",artifactId:graph.artifact.id,evidenceIds:[entry.id]})});
   setTextById("pcs-gms-mode-tag",`S7 · ${graph.phenomenonSignature?.status||"UNAVAILABLE"}`);
+}
+function renderProductionFind(graph) {
+  const panel=productionPanel(VIEW.FIND);if(!panel)return;
+  findView?.destroy();findView=null;
+  findView=createFindInPcsView(panel,graph.findInPcs,{onSelectCandidate:(candidate)=>syncChannel?.postMessage({type:"SELECT_S8_CANDIDATE",source:"secondary-model-space",artifactId:graph.artifact.id,candidateId:candidate.candidate_id,datasetId:candidate.dataset_id,sourceId:candidate.source_id,candidateStatus:candidate.candidate_status})});
+  setTextById("pcs-gms-mode-tag",`S8 · ${graph.findInPcs?.status||"SEARCH UNAVAILABLE"}`);
 }
 
 // ── Mathematical view ─────────────────────────────────────────────────────────

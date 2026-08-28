@@ -127,6 +127,15 @@ test("secondary signature view consumes S7 without rerunning scientific analysis
   assert.doesNotMatch(secondary,/renderProductionSignature[\s\S]{0,500}buildPhenomenonProfilesV2/);
 });
 
+test("secondary FIND view consumes S8 candidates without validation", () => {
+  const graph={findInPcs:{schema_version:"pcs-find-in-pcs-v1",status:"NO_CANDIDATES"}};
+  assert.deepEqual(Workspace.secondaryViewAvailability("FIND",graph),{available:true,reason:null,schema:"pcs-find-in-pcs-v1",status:"NO_CANDIDATES"});
+  assert.match(secondary,/createFindInPcsView/);
+  assert.match(secondary,/SELECT_S8_CANDIDATE/);
+  assert.match(runtime,/VALIDATION":"NOT PERFORMED"/);
+  assert.doesNotMatch(secondary,/renderProductionFind[\s\S]{0,500}(?:buildPhenomenon|buildDynamic|buildIntegrated|buildPhenomenonSignature|findInPcsV1)/);
+});
+
 test("secondary behavior map selection shares evidence context without recomputing S4", () => {
   assert.match(secondary,/createBehaviorMapView/);
   assert.match(secondary,/SELECT_S4_BEHAVIOR/);
