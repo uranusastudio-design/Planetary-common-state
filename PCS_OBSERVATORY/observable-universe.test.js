@@ -76,7 +76,7 @@ test("Phase 4E keeps the inner Phase 4D survey and unloads nested camera state i
 test("Phase 4E interface and scientific warning exist in all four runtime languages", () => {
   const manager = fs.readFileSync(path.join(root, "deep-space.js"), "utf8");
   const copy = manager.match(/const PHASE4E_COPY=Object\.freeze\(\{([\s\S]*?)\n  \}\);/)?.[1] || "";
-  for (const key of ["observableUniverse", "loading", "searchLabel", "notice", "catalog", "epochs", "horizons", "guides", "cmb", "coverage", "returnCosmicWeb"]) {
+  for (const key of ["observableUniverse", "loading", "searchLabel", "notice", "catalog", "epochs", "horizons", "guides", "cmb", "coverageGap", "coverage", "conclusion", "returnCosmicWeb"]) {
     assert.equal((copy.match(new RegExp(`${key}:`, "g")) || []).length, 4, `${key} must exist in four Phase 4E/4F dictionaries`);
   }
   assert.match(copy, /not an external view of the whole Universe/);

@@ -90,3 +90,33 @@ test("Phase 4F CMB unload aborts in-flight fetch and clears collection", () => {
   assert.match(runtime, /cmb: null/);
   assert.match(runtime, /cmbBundle = null/);
 });
+
+test("Phase 4F coverage gap layer exists with galactic coordinate conversion and reproducible seed", () => {
+  const runtime = fs.readFileSync(path.join(root, "observable-universe-layer.js"), "utf8");
+  assert.match(runtime, /_buildCoverageGapCollection/);
+  assert.match(runtime, /_applyCoverageGapVisibility/);
+  assert.match(runtime, /coverageGap: null/);
+  assert.match(runtime, /coverageGap: false/);
+  assert.match(runtime, /coverageGapLoaded:/);
+  // Galactic pole constants (Zone of Avoidance requires coordinate transform)
+  assert.match(runtime, /192\.85948/);
+  assert.match(runtime, /27\.12825/);
+  assert.match(runtime, /122\.93192/);
+  // Reproducible seeded LCG
+  assert.match(runtime, /0xDEAD5EED/);
+  assert.doesNotMatch(runtime, /Math\.random/);
+});
+
+test("Phase 4F coverage gap and conclusion exist in all four UI language dictionaries", () => {
+  const manager = fs.readFileSync(path.join(root, "deep-space.js"), "utf8");
+  assert.match(manager, /data-ds-observable-layer="coverageGap"/);
+  assert.match(manager, /data-p4e="conclusion"/);
+  const copy = manager.match(/const PHASE4E_COPY=Object\.freeze\(\{([\s\S]*?)\n  \}\);/)?.[1] || "";
+  assert.equal((copy.match(/coverageGap:/g) || []).length, 4, "coverageGap must exist in all four dictionaries");
+  assert.equal((copy.match(/conclusion:/g) || []).length, 4, "conclusion must exist in all four dictionaries");
+  assert.match(copy, /unexplored directions/);
+  assert.match(copy, /未探索方向/);
+  assert.match(copy, /望遠鏡還沒指向/);
+  assert.match(copy, /望遠鏡がまだ向いていない/);
+  assert.match(copy, /망원경이 아직 향하지 않은/);
+});

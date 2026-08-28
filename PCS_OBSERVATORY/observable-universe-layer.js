@@ -137,8 +137,8 @@
     constructor(viewer) {
       this.viewer = viewer;
       this.mode = "exhibition";
-      this.collections = { shells: null, guides: null, landmarks: null, labels: null, cmb: null };
-      this.flags = { epochs: true, horizons: true, catalog: true, guides: true, cmb: true };
+      this.collections = { shells: null, guides: null, landmarks: null, labels: null, cmb: null, coverageGap: null };
+      this.flags = { epochs: true, horizons: true, catalog: true, guides: true, cmb: true, coverageGap: false };
       this.shellEntries = [];
       this.landmarkEntries = [];
       this.scenePositions = new Map();
@@ -264,6 +264,60 @@
       }
     }
 
+    _buildCoverageGapCollection(mode) {
+      if (this.collections.coverageGap && !this.collections.coverageGap.isDestroyed?.()) {
+        this.viewer.scene.primitives.remove(this.collections.coverageGap);
+      }
+      const col = this.viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
+      const color = new Cesium.Color(0.32, 0.34, 0.42, 0.22);
+
+      // Galactic-to-ICRS constants (J2000): NGP and ascending node
+      const aNGP = 192.85948 * Math.PI / 180;
+      const dNGP = 27.12825 * Math.PI / 180;
+      const lNCP = 122.93192 * Math.PI / 180;
+      const sinDNGP = Math.sin(dNGP), cosDNGP = Math.cos(dNGP);
+
+      const galToCartesian = (lDeg, bDeg, distMpc) => {
+        const l = lDeg * Math.PI / 180, b = bDeg * Math.PI / 180;
+        const sinDec = Math.sin(b) * sinDNGP + Math.cos(b) * cosDNGP * Math.cos(l - lNCP);
+        const dec = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+        const ra = aNGP + Math.atan2(
+          Math.cos(b) * Math.sin(l - lNCP),
+          Math.sin(b) * cosDNGP - Math.cos(b) * sinDNGP * Math.cos(l - lNCP)
+        );
+        const r = mappedRadius(distMpc, mode);
+        return new Cesium.Cartesian3(r * Math.cos(dec) * Math.cos(ra), r * Math.cos(dec) * Math.sin(ra), r * Math.sin(dec));
+      };
+
+      // Seeded LCG for reproducible layout (same seed each load)
+      let s = 0xDEAD5EED >>> 0;
+      const lcg = () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; };
+
+      // Zone of Avoidance: galactic latitude |b| < 20°, all longitudes, SDSS survey depth
+      for (let i = 0; i < 700; i++) {
+        col.add({ position: galToCartesian(lcg() * 360, (lcg() * 2 - 1) * 20, 300 + lcg() * 2700), color, pixelSize: 2 });
+      }
+
+      // Southern sky gap: Dec < -20° (outside main SDSS/BOSS footprint)
+      for (let i = 0; i < 500; i++) {
+        const ra = lcg() * 2 * Math.PI;
+        const dec = (-20 - lcg() * 70) * Math.PI / 180;
+        const r = mappedRadius(300 + lcg() * 2700, mode);
+        col.add({ position: new Cesium.Cartesian3(r * Math.cos(dec) * Math.cos(ra), r * Math.cos(dec) * Math.sin(ra), r * Math.sin(dec)), color, pixelSize: 2 });
+      }
+
+      this.collections.coverageGap = col;
+      this._applyCoverageGapVisibility();
+      this.viewer.scene.requestRender();
+    }
+
+    _applyCoverageGapVisibility() {
+      if (this.collections.coverageGap) {
+        this.collections.coverageGap.show = this.flags.coverageGap;
+        this.viewer.scene.requestRender();
+      }
+    }
+
     updateLod() {
       if (!this.outerRadius) return;
       const ratio = Cesium.Cartesian3.magnitude(this.viewer.camera.positionWC) / this.outerRadius;
@@ -302,6 +356,7 @@
       if (this.collections.landmarks) this.collections.landmarks.show = this.flags.catalog;
       if (this.collections.guides) this.collections.guides.show = this.flags.guides;
       if (this.collections.cmb) this.collections.cmb.show = this.flags.cmb;
+      if (this.collections.coverageGap) this.collections.coverageGap.show = this.flags.coverageGap;
       this.viewer.scene.requestRender();
     }
 
@@ -310,6 +365,8 @@
       this.flags[name] = Boolean(visible);
       if (name === "cmb" && visible && !this.cmbBundle && this.mode) this._loadCmb(this.mode);
       else if (name === "cmb") this._applyCmbVisibility();
+      if (name === "coverageGap" && visible && !this.collections.coverageGap && this.mode) this._buildCoverageGapCollection(this.mode);
+      else if (name === "coverageGap") this._applyCoverageGapVisibility();
       this.updateVisibility();
       return this.flags[name];
     }
@@ -332,7 +389,7 @@
       for (const collection of Object.values(this.collections)) {
         if (collection && !collection.isDestroyed?.()) this.viewer.scene.primitives.remove(collection);
       }
-      this.collections = { shells: null, guides: null, landmarks: null, labels: null, cmb: null };
+      this.collections = { shells: null, guides: null, landmarks: null, labels: null, cmb: null, coverageGap: null };
       this.shellEntries = [];
       this.landmarkEntries = [];
       this.scenePositions = new Map();
@@ -359,6 +416,7 @@
         allSkyFill: false,
         cmbMapLoaded: Boolean(this.collections.cmb),
         cmbPoints: this.cmbBundle?.nPoints ?? 0,
+        coverageGapLoaded: Boolean(this.collections.coverageGap),
       };
     }
   }
