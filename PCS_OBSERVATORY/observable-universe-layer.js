@@ -5,6 +5,7 @@
   if (!Coordinates) return;
 
   const BASE = "./assets/deep-space/phase-4e/";
+  const BASE_4F = "./assets/deep-space/phase-4f/";
   const COLORS = Object.freeze({
     catalog: "#fff1a8",
     epoch: "#6ec8ff",
@@ -136,8 +137,8 @@
     constructor(viewer) {
       this.viewer = viewer;
       this.mode = "exhibition";
-      this.collections = { shells: null, guides: null, landmarks: null, labels: null };
-      this.flags = { epochs: true, horizons: true, catalog: true, guides: true };
+      this.collections = { shells: null, guides: null, landmarks: null, labels: null, cmb: null };
+      this.flags = { epochs: true, horizons: true, catalog: true, guides: true, cmb: true };
       this.shellEntries = [];
       this.landmarkEntries = [];
       this.scenePositions = new Map();
@@ -146,6 +147,8 @@
       this.previousCameraPercentageChanged = null;
       this.lodBlend = { innerSurvey: 1, epochs: 0.7, horizons: 1, catalog: 0.9 };
       this.outerRadius = 0;
+      this.cmbBundle = null;
+      this.cmbAbort = null;
     }
 
     addShell(record, kind, radius, colorName, baseAlpha, width) {
@@ -210,7 +213,55 @@
       this.cameraRemover = this.viewer.camera.changed.addEventListener(() => this.updateLod());
       this.updateVisibility();
       this.updateLod();
+      // Phase 4F: kick off CMB load asynchronously (non-blocking, appears after main layer)
+      if (this.flags.cmb) this._loadCmb(mode);
       return this;
+    }
+
+    async _loadCmb(mode) {
+      if (this.cmbBundle) { this._applyCmbVisibility(); return; }
+      this.cmbAbort?.abort();
+      this.cmbAbort = new AbortController();
+      const signal = this.cmbAbort.signal;
+      try {
+        const response = await fetch(`${BASE_4F}cmb-map.json`, { cache: "force-cache", signal });
+        if (!response.ok || signal.aborted) return;
+        const bundle = await response.json();
+        if (signal.aborted || bundle.schemaVersion !== "pcs-deep-space-phase4f-v1") return;
+        this.cmbBundle = bundle;
+        this._buildCmbCollection(mode);
+        this._applyCmbVisibility();
+        this.viewer.scene.requestRender();
+      } catch (error) {
+        if (error.name !== "AbortError") console.warn("Phase 4F CMB load failed:", error.message);
+      }
+    }
+
+    _buildCmbCollection(mode) {
+      if (this.collections.cmb && !this.collections.cmb.isDestroyed?.()) {
+        this.viewer.scene.primitives.remove(this.collections.cmb);
+      }
+      const r = mappedRadius(this.cmbBundle.lastScatteringComovingMpc, mode);
+      const col = this.viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
+      const { xyz, rgb, nPoints } = this.cmbBundle;
+      for (let i = 0; i < nPoints; i++) {
+        const bi = i * 3;
+        col.add({
+          position: new Cesium.Cartesian3(xyz[bi] * r, xyz[bi + 1] * r, xyz[bi + 2] * r),
+          pixelSize: 4,
+          color: Cesium.Color.fromBytes(rgb[bi], rgb[bi + 1], rgb[bi + 2], 190),
+          scaleByDistance: new Cesium.NearFarScalar(0, 1.3, r * 2.5, 0.55),
+          translucencyByDistance: new Cesium.NearFarScalar(r * 0.03, 0.92, r * 3, 0.2),
+        });
+      }
+      this.collections.cmb = col;
+    }
+
+    _applyCmbVisibility() {
+      if (this.collections.cmb) {
+        this.collections.cmb.show = this.flags.cmb;
+        this.viewer.scene.requestRender();
+      }
     }
 
     updateLod() {
@@ -250,12 +301,15 @@
       }
       if (this.collections.landmarks) this.collections.landmarks.show = this.flags.catalog;
       if (this.collections.guides) this.collections.guides.show = this.flags.guides;
+      if (this.collections.cmb) this.collections.cmb.show = this.flags.cmb;
       this.viewer.scene.requestRender();
     }
 
     setLayer(name, visible) {
       if (!(name in this.flags)) return false;
       this.flags[name] = Boolean(visible);
+      if (name === "cmb" && visible && !this.cmbBundle && this.mode) this._loadCmb(this.mode);
+      else if (name === "cmb") this._applyCmbVisibility();
       this.updateVisibility();
       return this.flags[name];
     }
@@ -271,18 +325,21 @@
     unload() {
       this.cameraRemover?.();
       this.cameraRemover = null;
+      this.cmbAbort?.abort();
+      this.cmbAbort = null;
       if (this.previousCameraPercentageChanged != null) this.viewer.camera.percentageChanged = this.previousCameraPercentageChanged;
       this.previousCameraPercentageChanged = null;
       for (const collection of Object.values(this.collections)) {
         if (collection && !collection.isDestroyed?.()) this.viewer.scene.primitives.remove(collection);
       }
-      this.collections = { shells: null, guides: null, landmarks: null, labels: null };
+      this.collections = { shells: null, guides: null, landmarks: null, labels: null, cmb: null };
       this.shellEntries = [];
       this.landmarkEntries = [];
       this.scenePositions = new Map();
       this.selectedId = null;
       this.outerRadius = 0;
       this.lodBlend = { innerSurvey: 1, epochs: 0.7, horizons: 1, catalog: 0.9 };
+      this.cmbBundle = null;
     }
 
     dispose() { this.unload(); }
@@ -300,7 +357,8 @@
         lodBlend: { ...this.lodBlend },
         transformVersion: "pcs-observable-universe-planck18-table-v1",
         allSkyFill: false,
-        cmbMapLoaded: false,
+        cmbMapLoaded: Boolean(this.collections.cmb),
+        cmbPoints: this.cmbBundle?.nPoints ?? 0,
       };
     }
   }

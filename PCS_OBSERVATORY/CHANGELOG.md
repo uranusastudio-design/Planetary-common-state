@@ -121,11 +121,22 @@ Stable baseline: v2.1.0 — Stable / Frozen
 - Local and production acceptance retained Viewer 1, Cesium canvas 1, primitive/DataSource growth 0, restored camera sensitivity, required Console 0 and required Network failures 0.
 - Production commit `4baf7d8` and GitHub Pages run `31460095702` passed. Runtime/data hashes matched, production screenshots were manually inspected, and the Phase 4E contract is frozen.
 
+### Deep Space Phase 4F — CMB Full Sky Representative Visualization
+
+- Added a reproducible synthetic CMB temperature representative dataset (3,072 points, fibonacci-sphere distribution, isotropic Gaussian random field with 2.5° correlation scale, RMS normalized to Planck18 CMB ≈ 110 μK, seed-locked for reproducibility).
+- Added Phase 4F point-cloud CMB layer to ObservableUniverseLayer: color-coded blue–cyan–white–yellow–red temperature map at the last-scattering surface (comovingMpc 13,884.382, z ≈ 1089.8), toggleable via `data-ds-observable-layer="cmb"` control.
+- CMB layer loads asynchronously after main Phase 4E layer; abort controller prevents stale data from loading after unload.
+- Updated four-language PHASE4E_COPY: added `cmb` key in all four languages and updated notice strings to disclose Phase 4F synthetic CMB.
+- The CMB spatial pattern is explicitly labeled a synthetic representative realization, not measured data; temperature amplitude represents Planck18 best-fit ΛCDM RMS.
+- Fixed missing `setScaleControls()` hidden conditions for `data-ds-return-local-group` (galaxy-groups context) and `data-ds-return-galaxy-groups` (virgo context); inward navigation chain is now complete for all five Phase 4 scale contexts.
+- Passed 765/765 Node tests (758 prior + 7 Phase 4F regression). Phase 4F is pending human acceptance.
+
 ### Current Boundary
 
 - Solar System SS-02 is accepted under the latest human-approved production state.
-- Deep Space Phase 4A–4E are implemented, deployed, production-verified, and frozen through commit `4baf7d8`; Phase 4F CMB Full Sky is active.
-- v2.2.0 remains Preview; Foundation physical gesture evidence is still open, and Phase 4E is the next active Deep Space phase.
+- Deep Space Phase 4A–4E are implemented, deployed, production-verified, and frozen through commit `4baf7d8`.
+- Deep Space Phase 4F CMB Full Sky is implemented locally and pending human acceptance before the Phase 4E→4F boundary is frozen.
+- v2.2.0 remains Preview; Foundation physical gesture evidence is still open.
 
 ## [v2.1.0] — 2026-08-01
 
