@@ -194,7 +194,7 @@ export function adaptProductionMathematicalRepresentation(math, artifact) {
 
   // Numeric dimensionality alone does not identify axes. Only canonical 3D
   // objects may use canonical x/y/z; source-defined nD axes remain unavailable.
-  const canonical3D = adaptedObjects.some((entry) => entry.sourceStatus === DIM_STATUS.CANONICAL && [OBJECT_TYPE.SPHERE, OBJECT_TYPE.BALL, OBJECT_TYPE.COORDINATE_SPACE_3D].includes(entry.type));
+  const canonical3D = adaptedObjects.some((entry) => entry.sourceStatus === DIM_STATUS.CANONICAL && [OBJECT_TYPE.SPHERE, OBJECT_TYPE.COORDINATE_SPACE_3D].includes(entry.type));
   const dimensions = canonical3D ? ["x", "y", "z"].map((symbol, index) => makeDimension({
     id: `${artifact.id}-canonical-${symbol}`, index, symbol, label: symbol.toUpperCase(), meaning: "CANONICAL AXIS", unit: "UNKNOWN", domain: "ℝ", evidenceRef: math.evidenceIds?.[0] || "CANONICAL", sourceStatus: DIM_STATUS.CANONICAL,
   })) : [];
@@ -206,7 +206,9 @@ export function adaptProductionMathematicalRepresentation(math, artifact) {
   const insufficient = dimensions.length >= 3 ? null : `${count || "n"}D MATHEMATICAL STRUCTURE DETECTED\nINSUFFICIENT DATA FOR GEOMETRIC PROJECTION\nNo explicit source axes or canonical 3D object available.`;
   const rendererCapability = {};
   adaptedObjects.forEach((entry) => {
-    rendererCapability[entry.type] = entry.sourceStatus === DIM_STATUS.CANONICAL ? "CANONICAL" : RENDERER_CAPABILITY.NOT_RENDERABLE_FROM_SOURCE;
+    rendererCapability[entry.type] = entry.type === OBJECT_TYPE.SPHERE && entry.sourceStatus === DIM_STATUS.CANONICAL
+      ? "CANONICAL"
+      : RENDERER_CAPABILITY.NOT_RENDERABLE_FROM_SOURCE;
   });
   return makeProfile({
     id: artifact.id,
@@ -244,12 +246,13 @@ function hasRequiredSourceData(requirement, math) {
 export function routeRendererCapabilities(graph, rendererProfile) {
   const records = [{ component_id: graph.artifact.id, renderer: "RESEARCH_GRAPH", family: "STRUCTURE", status: CAPABILITY_STATUS.AVAILABLE, requiredInputs: ["graph.nodes", "graph.edges"], evidenceIds: [] }];
   rendererProfile.objects.forEach((object, index) => {
-    const canonical = object.sourceStatus === DIM_STATUS.CANONICAL;
+    const objectCapability = rendererProfile.rendererCapability[object.type];
+    const canonical = object.sourceStatus === DIM_STATUS.CANONICAL && objectCapability === "CANONICAL";
     records.push({
       component_id: `${graph.artifact.id}-math-${index}`,
       renderer: object.type,
       family: "MATHEMATICAL",
-      status: canonical ? CAPABILITY_STATUS.CANONICAL : CAPABILITY_STATUS.NOT_RENDERABLE_FROM_SOURCE,
+      status: canonical ? CAPABILITY_STATUS.CANONICAL : objectCapability === RENDERER_CAPABILITY.NOT_IMPLEMENTED ? CAPABILITY_STATUS.NOT_IMPLEMENTED : CAPABILITY_STATUS.NOT_RENDERABLE_FROM_SOURCE,
       requiredInputs: canonical ? ["canonical object identity"] : ["source coordinates/function/structured model data"],
       evidenceIds: object.evidenceRef && object.evidenceRef !== "UNKNOWN" ? [object.evidenceRef] : [],
     });

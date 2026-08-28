@@ -474,9 +474,15 @@ export const BUILT_IN_PROFILES = Object.freeze({
 
 /** True when profile has enough geometric data to attempt 3D rendering. */
 export function canRender3D(profile) {
+  const hasCanonicalSphere = profile.objects.some((object) =>
+    object.type === OBJECT_TYPE.SPHERE &&
+    object.sourceStatus === DIM_STATUS.CANONICAL &&
+    profile.rendererCapability[object.type] !== RENDERER_CAPABILITY.NOT_IMPLEMENTED &&
+    profile.rendererCapability[object.type] !== RENDERER_CAPABILITY.NOT_RENDERABLE_FROM_SOURCE
+  );
   return profile.dimensions.length >= 3 &&
-    profile.geometry.dimensionality >= 3 &&
-    !profile.insufficientDataMessage;
+    !profile.insufficientDataMessage &&
+    (profile.geometry.dimensionality >= 3 || hasCanonicalSphere);
 }
 
 /** True when profile has an explicit D4 with known identity. */

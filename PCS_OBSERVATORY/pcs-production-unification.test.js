@@ -6,7 +6,10 @@ import {
   PRODUCTION_PIPELINE_VERSION,
   adaptProductionMathematicalRepresentation,
   buildUnifiedProductionGraph,
+  routeRendererCapabilities,
 } from "./pcs-production-unification.js";
+import { canRender3D } from "./pcs-math-profile.js";
+import { resolveComposition } from "./pcs-math-renderer-3d.js";
 import { hasNonPhysicalMotionViolation } from "./pcs-dynamic-behavior-profile.js";
 
 const require = createRequire(import.meta.url);
@@ -79,6 +82,25 @@ test("canonical sphere adapter is labeled canonical rather than source coordinat
   assert.ok(sphere);
   assert.equal(sphere.sourceStatus, "CANONICAL");
   assert.match(sphere.representationType, /CANONICAL/);
+});
+
+test("production canonical sphere reaches the existing visible renderer without inventing source dimensionality", async () => {
+  const { artifact, graph } = await productionGraph("sphere-render-prod", "Sphere theorem", "The theorem explicitly concerns a unit sphere and its surface topology.");
+  const profile = adaptProductionMathematicalRepresentation(graph.mathematicalRepresentation, artifact);
+  assert.equal(profile.geometry.dimensionality, 0, "unknown source dimensionality must remain unknown");
+  assert.equal(profile.dimensions.length, 3);
+  assert.ok(profile.dimensions.every((dimension) => dimension.sourceStatus === "CANONICAL"));
+  assert.equal(canRender3D(profile), true, "canonical sphere must pass the production renderer mount gate");
+  assert.ok(resolveComposition(profile).some((entry) => entry.kind === "SPHERE_POINTS"));
+});
+
+test("canonical ball is not advertised as renderable when no ball adapter exists", async () => {
+  const { artifact, graph } = await productionGraph("ball-render-prod", "Ball theorem", "The theorem concerns a closed unit ball and its boundary.");
+  const profile = adaptProductionMathematicalRepresentation(graph.mathematicalRepresentation, artifact);
+  const route = routeRendererCapabilities(graph, profile).records.find((entry) => entry.renderer === "BALL");
+  assert.equal(profile.dimensions.length, 0);
+  assert.equal(canRender3D(profile), false);
+  assert.equal(route.status, "NOT_RENDERABLE_FROM_SOURCE");
 });
 
 test("source-figure readiness is empty and does not invent figure records", async () => {

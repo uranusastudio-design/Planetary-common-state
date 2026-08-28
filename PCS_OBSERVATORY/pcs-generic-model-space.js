@@ -317,7 +317,7 @@ function renderProductionView() {
 function productionPanel(view) { return document.getElementById(view === VIEW.MATHEMATICAL ? "pcs-gms-math-panel" : view === VIEW.STRUCTURE ? "pcs-gms-structure-panel" : view === VIEW.PHENOMENON ? "pcs-gms-phenomenon-panel" : view === VIEW.BEHAVIOR ? "pcs-gms-behavior-panel" : view === VIEW.SIGNATURE ? "pcs-gms-signature-panel" : view === VIEW.FIND ? "pcs-gms-find-panel" : view === VIEW.MATCHING ? "pcs-gms-matching-panel" : "pcs-gms-integrated-panel"); }
 function renderProductionUnavailable(view, reason) {
   const panel = productionPanel(view); if (!panel) return;
-  if (view === VIEW.MATHEMATICAL) { panel.querySelector(".pcs-gms-production-math")?.remove(); setTextById("pcs-gms-math-status", `${view} UNAVAILABLE FOR THIS PRODUCTION ARTIFACT · ${reason}`); canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height); }
+  if (view === VIEW.MATHEMATICAL) { panel.classList.remove("is-production-math"); panel.querySelector(".pcs-gms-production-math")?.remove(); setTextById("pcs-gms-math-status", `${view} UNAVAILABLE FOR THIS PRODUCTION ARTIFACT · ${reason}`); canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height); }
   else panel.innerHTML = `<div class="pcs-gms-production-unavailable"><strong>${escHtml(view)} UNAVAILABLE FOR THIS PRODUCTION ARTIFACT</strong><p>${escHtml(reason)}</p><span>NO DEMO FALLBACK · NO SECOND ANALYSIS</span></div>`;
 }
 function renderProductionStructure(graph) {
@@ -330,6 +330,7 @@ function profileValue(value) { return value == null ? "UNKNOWN" : Array.isArray(
 function renderDefinitionList(panel, rows) { panel.replaceChildren(); const dl=document.createElement("dl");dl.className="pcs-gms-production-profile";rows.forEach(([key,value])=>{const wrap=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=key;dd.textContent=profileValue(value);wrap.append(dt,dd);dl.append(wrap);});panel.append(dl); }
 function renderProductionMathematical(graph) {
   const panel=productionPanel(VIEW.MATHEMATICAL);if(!panel)return;
+  panel.classList.add("is-production-math");
   const profile=graph.mathematicalRepresentation, rendererProfile=graph.mathematicalRendererProfile;
   canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
   let inspector=panel.querySelector(".pcs-gms-production-math");if(!inspector){inspector=document.createElement("div");inspector.className="pcs-gms-production-math";panel.prepend(inspector);}
@@ -388,6 +389,7 @@ function renderProductionMatching(graph) {
 
 function renderMathView(profile) {
   if (!canvas) return;
+  productionPanel(VIEW.MATHEMATICAL)?.classList.remove("is-production-math");
 
   destroyRenderer();
   setCameraControlsAvailable(false);
