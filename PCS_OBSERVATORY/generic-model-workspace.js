@@ -82,6 +82,7 @@
       behaviors: item.graph.behaviors,
       rendererCapabilities: item.graph.rendererCapabilities,
       integratedVisualModel: item.graph.integratedVisualModel,
+      phenomenonSignature: item.graph.phenomenonSignature,
       nodes: item.graph.nodes,
       edges: item.graph.edges,
       evidence: item.graph.evidence
@@ -131,6 +132,10 @@
         return graph.integratedVisualModel
           ? { available: true, reason: null, schema: "pcs-integrated-visual-model-v1", status: graph.integratedVisualModel.status }
           : { available: false, reason: "NO INTEGRATED VISUAL MODEL IN ARTIFACT" };
+      case "SIGNATURE":
+        return graph.phenomenonSignature
+          ? { available: true, reason: null, schema: "pcs-phenomenon-signature-v1", status: graph.phenomenonSignature.status }
+          : { available: false, reason: "NO PHENOMENON SIGNATURE IN ARTIFACT" };
       default:
         return { available: false, reason: "UNKNOWN VIEW" };
     }

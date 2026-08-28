@@ -27,6 +27,7 @@ test("normal production analysis attaches S3 V2, S4 V1 and S5 once", async () =>
   assert.deepEqual([graph.productionPipeline.s3Runs, graph.productionPipeline.s4Runs, graph.productionPipeline.s5AdapterRuns], [1, 1, 1]);
   assert.ok(graph.rendererCapabilities.records.length > 0);
   assert.equal(graph.integratedVisualModel.schema_version,"pcs-integrated-visual-model-v1");
+  assert.equal(graph.phenomenonSignature.schema_version,"pcs-phenomenon-signature-v1");
 });
 
 test("production semantic records use graph evidence IDs, never free-floating refs", async () => {

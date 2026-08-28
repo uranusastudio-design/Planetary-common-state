@@ -1198,13 +1198,14 @@
             <div class="pcs-gms-header">
               <span class="pcs-gms-title">Generic Model Space</span>
 
-              <!-- View tabs: STRUCTURE / MATHEMATICAL / PHENOMENON / BEHAVIOR -->
+              <!-- Production scientific views S1–S7 -->
               <div class="pcs-gms-view-tabs" role="group" aria-label="Model space view">
                 <button type="button" data-gms-view="STRUCTURE" aria-pressed="false">STRUCTURE</button>
                 <button type="button" data-gms-view="MATHEMATICAL" aria-pressed="true">MATHEMATICAL</button>
                 <button type="button" data-gms-view="PHENOMENON" aria-pressed="false">PHENOMENON</button>
                 <button type="button" data-gms-view="BEHAVIOR" aria-pressed="false">BEHAVIOR</button>
                 <button type="button" data-gms-view="INTEGRATED" aria-pressed="false">INTEGRATED MODEL</button>
+                <button type="button" data-gms-view="SIGNATURE" aria-pressed="false">PHENOMENON SIGNATURE</button>
               </div>
 
               <div class="pcs-gms-header-spacer"></div>
@@ -1268,6 +1269,9 @@
 
                 <!-- S6 Integrated Visual Model -->
                 <div id="pcs-gms-integrated-panel" hidden aria-label="Evidence-linked integrated visual model"></div>
+
+                <!-- S7 evidence-backed normalized signature -->
+                <div id="pcs-gms-signature-panel" hidden aria-label="Evidence-backed phenomenon signature"></div>
               </div>
 
               <!-- Side panel: artifact info + nD controls -->

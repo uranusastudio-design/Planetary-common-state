@@ -119,6 +119,14 @@ test("secondary integrated view consumes the same production model", () => {
   assert.match(runtime,/if\(!node&&!evidence\)return/);
 });
 
+test("secondary signature view consumes S7 without rerunning scientific analysis", () => {
+  const graph={phenomenonSignature:{schema_version:"pcs-phenomenon-signature-v1",status:"PARTIAL"}};
+  assert.deepEqual(Workspace.secondaryViewAvailability("SIGNATURE",graph),{available:true,reason:null,schema:"pcs-phenomenon-signature-v1",status:"PARTIAL"});
+  assert.match(secondary,/createPhenomenonSignatureView/);
+  assert.match(secondary,/SELECT_S7_EVIDENCE/);
+  assert.doesNotMatch(secondary,/renderProductionSignature[\s\S]{0,500}buildPhenomenonProfilesV2/);
+});
+
 test("secondary behavior map selection shares evidence context without recomputing S4", () => {
   assert.match(secondary,/createBehaviorMapView/);
   assert.match(secondary,/SELECT_S4_BEHAVIOR/);
