@@ -33,7 +33,7 @@ test("catalog observations and model-derived quantities remain distinct", () => 
   assert.match(bundle.context.visualizationStatus, /not an external view/);
 });
 
-test("Phase 4E renderer uses representative geometry without fabricated all-sky matter or CMB", () => {
+test("Phase 4E/4F renderer uses representative geometry without fabricated all-sky matter", () => {
   const runtime = fs.readFileSync(path.join(root, "observable-universe-layer.js"), "utf8");
   assert.match(runtime, /PolylineCollection/);
   assert.match(runtime, /PointPrimitiveCollection/);
@@ -41,7 +41,8 @@ test("Phase 4E renderer uses representative geometry without fabricated all-sky 
   assert.match(runtime, /camera\.changed\.addEventListener/);
   assert.match(runtime, /this\.cameraRemover\?\.\(\)/);
   assert.match(runtime, /allSkyFill: false/);
-  assert.match(runtime, /cmbMapLoaded: false/);
+  assert.match(runtime, /cmbMapLoaded:/);
+  // Phase 4F adds synthetic CMB points via PointPrimitiveCollection; no random fabrication
   assert.doesNotMatch(runtime, /Math\.random|new Cesium\.Viewer|createElement\(["']canvas|requestAnimationFrame|SingleTileImageryProvider|ImageMaterialProperty/);
 });
 
@@ -75,10 +76,10 @@ test("Phase 4E keeps the inner Phase 4D survey and unloads nested camera state i
 test("Phase 4E interface and scientific warning exist in all four runtime languages", () => {
   const manager = fs.readFileSync(path.join(root, "deep-space.js"), "utf8");
   const copy = manager.match(/const PHASE4E_COPY=Object\.freeze\(\{([\s\S]*?)\n  \}\);/)?.[1] || "";
-  for (const key of ["observableUniverse", "loading", "searchLabel", "notice", "catalog", "epochs", "horizons", "guides", "coverage", "returnCosmicWeb"]) {
-    assert.equal((copy.match(new RegExp(`${key}:`, "g")) || []).length, 4, `${key} must exist in four Phase 4E dictionaries`);
+  for (const key of ["observableUniverse", "loading", "searchLabel", "notice", "catalog", "epochs", "horizons", "guides", "cmb", "coverageGap", "coverage", "conclusion", "returnCosmicWeb"]) {
+    assert.equal((copy.match(new RegExp(`${key}:`, "g")) || []).length, 4, `${key} must exist in four Phase 4E/4F dictionaries`);
   }
   assert.match(copy, /not an external view of the whole Universe/);
   assert.match(copy, /未觀測方向保持空白/);
-  assert.match(copy, /Phase 4E は CMB マップ/);
+  assert.match(copy, /Phase 4F/);
 });
