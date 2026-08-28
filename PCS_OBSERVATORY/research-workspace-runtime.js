@@ -165,6 +165,7 @@
       if (message.type === "REQUEST_SCIENTIFIC_STATE" && IS_SCIENTIFIC_AUTHORITY) { lastScientificRevision = null; emitSharedScientificState(); return; }
       if (message.type === "SELECT_ARTIFACT" && IS_SCIENTIFIC_AUTHORITY && state.items.some((item) => item.id === message.artifactId)) { state.selectedId = message.artifactId; state.compareTargetId = state.compareTargetId === state.selectedId ? null : state.compareTargetId; state.comparison = null; fitWorkspace(false); renderAll(); broadcastWorkspaceState(); return; }
       if (message.type === "SELECT_NODE" && IS_SCIENTIFIC_AUTHORITY) { const item = currentItem(), node = item?.graph?.nodes?.find((entry) => entry.id === message.nodeId); if (item && node) { state.selectedNodes[item.id] = node.id; const evidence = item.graph.evidence.find((entry) => node.evidenceIds?.includes(entry.id)); state.linkedEvidenceKeys = evidence ? [evidenceKey(evidence)] : []; renderAll(); restoreEvidenceContext(); broadcastWorkspaceState(); } return; }
+      if (message.type === "SELECT_S6_COMPONENT" && IS_SCIENTIFIC_AUTHORITY) { const item=currentItem();if(!item||message.artifactId!==item.id)return;const node=(message.nodeIds||[]).map((id)=>item.graph.nodes.find((entry)=>entry.id===id)).find(Boolean);const evidence=(message.evidenceIds||[]).map((id)=>item.graph.evidence.find((entry)=>entry.id===id)).find(Boolean);if(!node&&!evidence)return;if(node)state.selectedNodes[item.id]=node.id;state.linkedEvidenceKeys=evidence?[evidenceKey(evidence)]:[];renderAll();if(evidence)renderEvidence(node||{label:message.componentLabel||"Integrated visual component",type:message.componentType||"S6 component",status:evidence.status,evidenceIds:[evidence.id]},evidence,item.graph.artifact,{"VISUAL SOURCE":message.visualSource,"RENDERER FAMILY":message.rendererFamily,"REPRESENTATION STATUS":message.representationStatus,"CONFIDENCE STATUS":message.confidenceStatus});broadcastWorkspaceState();return; }
       if (message.type === "STATE") await applyWorkspaceState(message.payload);
     });
     if (IS_POPOUT) workspaceChannel.postMessage({ type: "REQUEST_STATE", source: INSTANCE_ID });
@@ -1021,9 +1022,9 @@
     emitSharedScientificState();
   }
 
-  function renderEvidence(node, evidence, artifact) {
+  function renderEvidence(node, evidence, artifact, provenance = null) {
     const inspector = $("research-evidence-inspector"); inspector.hidden = false;
-    const values = { SOURCE: evidence?.sourceUrl || artifact.source || null, ARTIFACT: artifact.title, PAGE: evidence?.page, SECTION: evidence?.section, EQUATION: evidence?.equation, "ORIGINAL TEXT": evidence?.originalText, "DETECTION METHOD": evidence?.detectionMethod, STATUS: evidence?.status || node.status };
+    const values = { SOURCE: evidence?.sourceUrl || artifact.source || null, ARTIFACT: artifact.title, PAGE: evidence?.page, SECTION: evidence?.section, EQUATION: evidence?.equation, "ORIGINAL TEXT": evidence?.originalText, "DETECTION METHOD": evidence?.detectionMethod, STATUS: evidence?.status || node.status, ...(provenance || {}) };
     inspector.querySelector("dl").textContent = "";
     Object.entries(values).forEach(([key, value]) => { const wrapper = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = key; dd.textContent = value == null || value === "" ? "UNAVAILABLE" : Array.isArray(value) ? value.join(", ") : String(value); wrapper.append(dt, dd); inspector.querySelector("dl").append(wrapper); });
   }

@@ -110,6 +110,15 @@ test("production view availability consumes unified S3 and S4 shapes", () => {
   assert.deepEqual(Workspace.secondaryViewAvailability("BEHAVIOR", graph), { available: true, reason: null, schema: "pcs-dynamic-behavior-profile-v1" });
 });
 
+test("secondary integrated view consumes the same production model", () => {
+  const graph={integratedVisualModel:{schema_version:"pcs-integrated-visual-model-v1",status:"PARTIAL"}};
+  assert.deepEqual(Workspace.secondaryViewAvailability("INTEGRATED",graph),{available:true,reason:null,schema:"pcs-integrated-visual-model-v1",status:"PARTIAL"});
+  assert.match(secondary,/SELECT_S6_COMPONENT/);
+  assert.match(runtime,/SELECT_S6_COMPONENT/);
+  assert.match(runtime,/VISUAL SOURCE/);
+  assert.match(runtime,/if\(!node&&!evidence\)return/);
+});
+
 test("shared artifact and selection bridge reuses one channel without parsing", () => {
   assert.match(runtime, /availableArtifacts: state\.items\.map/);
   assert.match(runtime, /message\.type === "SELECT_ARTIFACT"/);

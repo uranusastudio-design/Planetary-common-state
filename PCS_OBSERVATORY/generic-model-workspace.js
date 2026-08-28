@@ -81,6 +81,7 @@
       phenomena: item.graph.phenomena,
       behaviors: item.graph.behaviors,
       rendererCapabilities: item.graph.rendererCapabilities,
+      integratedVisualModel: item.graph.integratedVisualModel,
       nodes: item.graph.nodes,
       edges: item.graph.edges,
       evidence: item.graph.evidence
@@ -126,6 +127,10 @@
         return (graph.behaviors && graph.behaviors.length)
           ? { available: true, reason: null, schema: "pcs-dynamic-behavior-profile-v1" }
           : { available: false, reason: "NO DYNAMIC BEHAVIOR PROFILE IN ARTIFACT" };
+      case "INTEGRATED":
+        return graph.integratedVisualModel
+          ? { available: true, reason: null, schema: "pcs-integrated-visual-model-v1", status: graph.integratedVisualModel.status }
+          : { available: false, reason: "NO INTEGRATED VISUAL MODEL IN ARTIFACT" };
       default:
         return { available: false, reason: "UNKNOWN VIEW" };
     }
