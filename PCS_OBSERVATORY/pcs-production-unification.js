@@ -23,9 +23,10 @@ import { buildIntegratedVisualModelV1 } from "./pcs-integrated-visual-model.js";
 import { buildPhenomenonSignatureV1 } from "./pcs-phenomenon-signature.js";
 import { findInPcsV1 } from "./pcs-find-in-pcs.js";
 import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
-import { buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
+import { buildDataScientificFiguresV1, buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
+import { extractSourceNumericDatasets } from "./pcs-source-numeric-data.js?v=source-section-offset-v1";
 
-export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v1";
+export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v2";
 export const RENDERER_REGISTRY_VERSION = "pcs-renderer-registry-v1";
 
 export const CAPABILITY_STATUS = Object.freeze({
@@ -255,6 +256,18 @@ function hasRequiredSourceData(requirement, math) {
   });
 }
 
+function datasetsForRenderer(graph, renderer) {
+  const accepted = {
+    VECTOR_FIELD: ["VECTOR_FIELD_SAMPLES"], FIELD: ["SCALAR_FIELD_SAMPLES", "VECTOR_FIELD_SAMPLES"],
+    SCALAR_FIELD: ["SCALAR_FIELD_SAMPLES"], FLOW: ["VECTOR_FIELD_SAMPLES", "TRAJECTORY"],
+    WAVE_OSCILLATION: ["TIME_SERIES", "XY_SERIES"], TRAJECTORY_ORBIT: ["TRAJECTORY", "XYZ_SERIES"],
+    STATE_SPACE: ["STATE_SPACE_SAMPLES"], PHASE_SPACE: ["STATE_SPACE_SAMPLES"],
+    PARAMETER_SPACE: ["PARAMETER_SPACE_SAMPLES"], FUNCTION: ["TIME_SERIES", "XY_SERIES"],
+    MATRIX: ["MATRIX"], ITERATION_SYSTEM: ["XY_SERIES", "TABULAR_NUMERIC_DATA"],
+  }[renderer] || [];
+  return (graph.numericDatasets || []).filter((dataset) => dataset.source_status === "SOURCE_DEFINED" && accepted.includes(dataset.dataset_type));
+}
+
 export function routeRendererCapabilities(graph, rendererProfile) {
   const records = [{ component_id: graph.artifact.id, renderer: "RESEARCH_GRAPH", family: "STRUCTURE", status: CAPABILITY_STATUS.AVAILABLE, requiredInputs: ["graph.nodes", "graph.edges"], evidenceIds: [] }];
   rendererProfile.objects.forEach((object, index) => {
@@ -275,11 +288,16 @@ export function routeRendererCapabilities(graph, rendererProfile) {
     (profile.renderer_requirements || []).forEach((requirement, index) => {
       const renderer = requirement.renderer || requirement.type || "NOT_APPLICABLE";
       const registry = RENDERER_REGISTRY[renderer];
+      const sourceDatasets = datasetsForRenderer(graph, renderer);
       let status = CAPABILITY_STATUS.NOT_IMPLEMENTED;
-      if (registry?.implementation === "PROTOTYPE") status = hasRequiredSourceData(requirement, graph.mathematicalRepresentation) ? CAPABILITY_STATUS.PROTOTYPE : CAPABILITY_STATUS.NOT_RENDERABLE_FROM_SOURCE;
+      if (sourceDatasets.length) status = CAPABILITY_STATUS.AVAILABLE;
+      else if (registry?.implementation === "PROTOTYPE") status = hasRequiredSourceData(requirement, graph.mathematicalRepresentation) ? CAPABILITY_STATUS.PROTOTYPE : CAPABILITY_STATUS.NOT_RENDERABLE_FROM_SOURCE;
       else if (registry?.implementation === "AVAILABLE") status = hasRequiredSourceData(requirement, graph.mathematicalRepresentation) ? CAPABILITY_STATUS.AVAILABLE : CAPABILITY_STATUS.NOT_RENDERABLE_FROM_SOURCE;
-      records.push({ component_id: `${profile.phenomenon_id}-renderer-${index}`, source_phenomenon_id: profile.phenomenon_id, renderer, family: registry?.family || "PHENOMENON", status, requiredInputs: requirement.requiredInputs || [], optionalInputs: requirement.optionalInputs || [], evidenceIds: profile.evidenceIds || [] });
+      records.push({ component_id: `${profile.phenomenon_id}-renderer-${index}`, source_phenomenon_id: profile.phenomenon_id, renderer, family: registry?.family || "PHENOMENON", status, render_status: sourceDatasets.length ? "DATA_RENDER" : undefined, dataset_ids: sourceDatasets.map((dataset) => dataset.dataset_id), requiredInputs: requirement.requiredInputs || [], optionalInputs: requirement.optionalInputs || [], evidenceIds: [...new Set([...(profile.evidenceIds || []), ...sourceDatasets.map((dataset) => dataset.source_evidence_id)])] });
     });
+  });
+  (graph.numericDatasets || []).filter((dataset) => dataset.source_status === "SOURCE_DEFINED").forEach((dataset) => {
+    records.push({ component_id: `${graph.artifact.id}-dataset-${dataset.dataset_id}`, renderer: dataset.dataset_type, family: "SOURCE_DATA", status: CAPABILITY_STATUS.AVAILABLE, render_status: "DATA_RENDER", dataset_ids: [dataset.dataset_id], requiredInputs: ["source numeric values", "source provenance"], evidenceIds: [dataset.source_evidence_id] });
   });
   return { schema_version: RENDERER_REGISTRY_VERSION, artifact_id: graph.artifact.id, records };
 }
@@ -287,6 +305,7 @@ export function routeRendererCapabilities(graph, rendererProfile) {
 /** Run exactly once from the normal production analysis pass. */
 export function buildUnifiedProductionGraph(artifact, buildBaseGraph) {
   if (!artifact || typeof buildBaseGraph !== "function") throw new TypeError("artifact and buildBaseGraph are required");
+  artifact.numericDatasets = extractSourceNumericDatasets(artifact);
   const graph = buildBaseGraph(artifact);
   const preliminaryMath = adaptProductionMathematicalRepresentation(graph.mathematicalRepresentation, artifact);
   const rawPhenomena = buildPhenomenonProfilesV2(artifact, preliminaryMath);
@@ -295,8 +314,10 @@ export function buildUnifiedProductionGraph(artifact, buildBaseGraph) {
   graph.behaviors = rawBehaviors.map((profile) => finalizeBehavior(profile, graph, artifact));
   graph.mathematicalRendererProfile = preliminaryMath;
   graph.structuralScientificFigures = buildStructuralScientificFiguresV1(graph);
+  graph.dataScientificFigures = buildDataScientificFiguresV1(graph);
+  graph.s5ScientificFigures = Object.freeze([...graph.structuralScientificFigures, ...graph.dataScientificFigures]);
   graph.rendererCapabilities = routeRendererCapabilities(graph, preliminaryMath);
-  graph.sourceFigures = { schema_version: "pcs-source-figure-readiness-v1", artifact_id: artifact.id, status: "NOT_EXTRACTED", figures: [] };
+  graph.sourceFigures = { schema_version: "pcs-source-figure-readiness-v1", artifact_id: artifact.id, status: graph.dataScientificFigures.length ? "DATA_RENDER_AVAILABLE" : "NOT_EXTRACTED", figures: graph.dataScientificFigures };
   graph.integratedVisualModel = buildIntegratedVisualModelV1(graph);
   graph.phenomenonSignature = buildPhenomenonSignatureV1(graph);
   graph.findInPcs = findInPcsV1(graph.phenomenonSignature);

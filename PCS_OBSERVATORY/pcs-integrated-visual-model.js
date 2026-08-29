@@ -109,6 +109,19 @@ export function buildIntegratedVisualModelV1(graph) {
     }));
   }
 
+  const sourceFigureBindings = [];
+  for (const figure of graph.dataScientificFigures || []) {
+    const component = makeComponent({
+      graph, id: `${figure.figure_id}-integrated`, type: "SOURCE_DATA_FIGURE",
+      label: figure.title, concept: figure.figure_type, rendererFamily: figure.figure_type,
+      representationStatus: "DATA_RENDER", evidenceIds: figure.evidence_ids,
+      visualSource: VISUAL_SOURCE.SOURCE_DATA, confidence: "SOURCE_DEFINED",
+      binding: { dataset_id: figure.dataset_id, render_status: "DATA_RENDER", interpolation: "NONE" },
+    });
+    components.push(component);
+    sourceFigureBindings.push({ component_id: component.component_id, figure_id: figure.figure_id, dataset_id: figure.dataset_id, render_status: "DATA_RENDER", evidence_ids: figure.evidence_ids });
+  }
+
   const unavailable = [];
   for (const capability of graph.rendererCapabilities?.records || []) {
     if (["NOT_RENDERABLE_FROM_SOURCE", "NOT_IMPLEMENTED"].includes(capability.status)) unavailable.push({ renderer: capability.renderer, status: capability.status, required_inputs: capability.requiredInputs || [], source_phenomenon_id: capability.source_phenomenon_id || null });
@@ -139,7 +152,7 @@ export function buildIntegratedVisualModelV1(graph) {
       const control = family === "TRANSITION" ? "APPLY_STATE" : family === "OSCILLATION" ? "PHASE_STEP" : "STEP";
       return { component_id: entry.component_id, behavior_id: entry.source_behavior_id, behavior_family: family, mode: "DISCRETE_STEP", control, interpolation: "NONE", evidence_ids: entry.evidence_ids };
     }),
-    source_figure_bindings: [],
+    source_figure_bindings: sourceFigureBindings,
     renderer_bindings: components.map((entry) => ({ component_id: entry.component_id, renderer_family: entry.renderer_family, visual_source: entry.visual_source, capability_status: entry.data_binding?.capability_status || (entry.type === "BEHAVIOR_PROCESS" ? "AVAILABLE" : "CONCEPTUAL") })),
     evidence_bindings: components.map((entry) => ({ component_id: entry.component_id, evidence_ids: entry.evidence_ids, structure_node_ids: entry.source_structure_node_ids })),
     camera_defaults: null,

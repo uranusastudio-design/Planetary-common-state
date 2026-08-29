@@ -109,3 +109,25 @@ test("source-figure readiness is empty and does not invent figure records", asyn
   assert.equal(graph.sourceFigures.status, "NOT_EXTRACTED");
   assert.deepEqual(graph.sourceFigures.figures, []);
 });
+
+test("source numeric data survives artifact state into S5 DATA_RENDER with provenance", async () => {
+  const text = "PCS_DATASET_BEGIN\ndataset_id: trajectory_source\ntype: TRAJECTORY\ncoordinate_system: CARTESIAN_2D\ntime_unit: s\nposition_unit: m\ncolumns: t,x,y\n0,0,0\n1,.5,.8\nPCS_DATASET_END";
+  const { artifact, graph } = await productionGraph("numeric-prod", "Numeric trajectory", text);
+  assert.equal(artifact.numericDatasets.length, 1);
+  assert.equal(graph.numericDatasets[0].values[1].y, 0.8);
+  assert.equal(graph.sourceFigures.status, "DATA_RENDER_AVAILABLE");
+  assert.equal(graph.dataScientificFigures[0].render_status, "DATA_RENDER");
+  assert.equal(graph.dataScientificFigures[0].payload.interpolation, "NONE");
+  const evidenceId = graph.numericDatasets[0].source_evidence_id;
+  assert.ok(graph.evidence.some((entry) => entry.id === evidenceId && entry.page === 1));
+  assert.ok(graph.nodes.some((node) => node.type === "dataset" && node.evidenceIds.includes(evidenceId)));
+  assert.ok(graph.integratedVisualModel.source_figure_bindings.some((entry) => entry.dataset_id === "trajectory_source"));
+  assert.equal(graph.productionPipeline.externalAiCalls, 0);
+});
+
+test("semantic trajectory without samples remains non-numeric and cannot become DATA_RENDER", async () => {
+  const { graph } = await productionGraph("semantic-trajectory", "Trajectory semantics", "The trajectory passes through state space, but no coordinates or numeric samples are supplied.");
+  assert.deepEqual(graph.numericDatasets, []);
+  assert.deepEqual(graph.dataScientificFigures, []);
+  assert.equal(graph.sourceFigures.status, "NOT_EXTRACTED");
+});

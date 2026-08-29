@@ -907,6 +907,19 @@
     (artifact.parameters || []).forEach((item, i) => add("parameter", item.symbol || item.name || JSON.stringify(item), { ...item, detectionMethod: "PARSER" }, i));
     (artifact.equations || []).forEach((item, i) => add("equation", item.text || String(item), item, i));
     (artifact.references || []).forEach((item, i) => add("reference", item.text, item, i, "references"));
+    (artifact.numericDatasets || []).forEach((dataset, i) => {
+      const evidenceRecord = {
+        id: dataset.source_evidence_id, artifactId: artifact.id, sourceUrl: artifact.url || null,
+        page: dataset.source_page || null, section: dataset.source_section || null, paragraph: null,
+        equation: null, originalText: dataset.provenance?.source_text || dataset.dataset_id,
+        detectionMethod: dataset.extraction_method || "PARSER", status: dataset.source_status || "UNKNOWN"
+      };
+      if (!evidence.some((candidate) => candidate.id === evidenceRecord.id)) evidence.push(evidenceRecord);
+      if (nodes.length >= MAX_GRAPH_NODES) return;
+      const nodeId = stableId("dataset", `${artifact.id}:${dataset.dataset_id}`, i);
+      nodes.push({ id: nodeId, type: "dataset", label: dataset.dataset_id, artifactId: artifact.id, evidenceIds: [dataset.source_evidence_id], status: dataset.source_status, sourceLocation: { page: dataset.source_page || null, section: dataset.source_section || null, textRange: null, sourceKind: "SOURCE_NUMERIC_DATASET" } });
+      edges.push({ id: stableId("edge", `${rootId}:${nodeId}`, i), source: rootId, target: nodeId, type: "contains_numeric_data", evidenceIds: [dataset.source_evidence_id] });
+    });
     (artifact.inputs || []).forEach((item, i) => add("input", item.name || item.symbol || String(item), { detectionMethod: "PARSER" }, i, "input_to"));
     (artifact.outputs || []).forEach((item, i) => add("output", item.name || item.symbol || String(item), { detectionMethod: "PARSER" }, i, "output_of"));
     (artifact.relations || []).forEach((relation, i) => {
@@ -961,7 +974,7 @@
     const phenomena = [];
     const analysisState = determineAnalysisState(artifact, { nodes, edges, evidence });
     return {
-      schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile, mathematicalRepresentation, phenomena,
+      schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile, mathematicalRepresentation, numericDatasets: artifact.numericDatasets || [], phenomena,
       analysis: { method: "DETERMINISTIC", externalAiCalls: 0, state: analysisState, nodeLimit: MAX_GRAPH_NODES, truncated: nodes.length >= MAX_GRAPH_NODES },
       provenance: { generatedAt: new Date().toISOString(), artifactHash: artifact.hash, detectorVersion: DETECTOR_VERSION }
     };

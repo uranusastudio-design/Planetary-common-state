@@ -339,11 +339,13 @@ function renderProductionMathematical(graph) {
   renderDefinitionList(inspector,[["PRIMARY",profile.primary_representation],["OBJECTS",profile.mathematical_objects],["SPACES",profile.spaces],["DIMENSIONALITY",profile.dimensionality],["DYNAMICS",profile.dynamics],["CANDIDATES",profile.representation_candidates],["ROUTING",graph.rendererCapabilities?.records?.filter((entry)=>entry.family==="MATHEMATICAL")||[]]]);
   structuralFiguresView?.destroy();structuralFiguresView=null;
   let structuralHost=panel.querySelector(".pcs-s5-structural-host");
-  if((graph.structuralScientificFigures||[]).length){
+  const s5Figures=graph.s5ScientificFigures||graph.structuralScientificFigures||[];
+  if(s5Figures.length){
     if(!structuralHost){structuralHost=document.createElement("div");structuralHost.className="pcs-s5-structural-host";panel.append(structuralHost);}
     canvas.hidden=true;
-    structuralFiguresView=createStructuralScientificFiguresView(structuralHost,graph.structuralScientificFigures,{onSelectEvidence:(entry)=>syncChannel?.postMessage({type:"SELECT_S5_EVIDENCE",source:"secondary-model-space",artifactId:graph.artifact.id,evidenceIds:[entry.id]})});
-    setTextById("pcs-gms-math-status",`STRUCTURAL_RENDER · ${graph.structuralScientificFigures.length} SOURCE-SUPPORTED FIGURE${graph.structuralScientificFigures.length===1?"":"S"} · NUMERICAL SOLUTION NOT IMPLIED`);
+    structuralFiguresView=createStructuralScientificFiguresView(structuralHost,s5Figures,{onSelectEvidence:(entry)=>syncChannel?.postMessage({type:"SELECT_S5_EVIDENCE",source:"secondary-model-space",artifactId:graph.artifact.id,evidenceIds:[entry.id]})});
+    const structuralCount=(graph.structuralScientificFigures||[]).length,dataCount=(graph.dataScientificFigures||[]).length;
+    setTextById("pcs-gms-math-status",`S5 · STRUCTURAL_RENDER ${structuralCount} · DATA_RENDER ${dataCount} · SOURCE-SUPPORTED ONLY`);
   } else if (rendererProfile && canRender3D(rendererProfile)) {
     structuralHost?.remove();canvas.hidden=false;
     syncCanvasSize();

@@ -68,7 +68,71 @@ function renderIteration(figure) {
   svgText(svg, 500, 78, "SOURCE-SUPPORTED BEHAVIOR RELATIONS", "pcs-s5-heading", "middle"); svgText(svg, 500, 510, "DISCRETE STRUCTURAL SEQUENCE · NO INTERPOLATED PHYSICAL PATH", "pcs-s5-warning", "middle"); return svg;
 }
 
+function numericColumns(figure) {
+  return (figure.payload.variables || []).map((entry) => entry.name).filter((name) => figure.payload.values.some((row) => typeof row[name] === "number" && Number.isFinite(row[name])));
+}
+function scale(values, start, end) {
+  const finite = values.filter((value) => typeof value === "number" && Number.isFinite(value));
+  const min = Math.min(...finite), max = Math.max(...finite), span = max - min || 1;
+  return (value) => start + ((value - min) / span) * (end - start);
+}
+function dataPoint(svg, x, y, figure, className = "pcs-s5-data-point", radius = 5) {
+  svg.append(el("circle", { cx: x, cy: y, r: radius, class: className, "data-source-evidence-id": figure.evidence_ids[0] }));
+}
+function dataAxes(svg, xLabel, yLabel) {
+  line(svg, 105, 500, 925, 500, "pcs-s5-axis"); line(svg, 105, 500, 105, 80, "pcs-s5-axis");
+  svgText(svg, 925, 535, xLabel, "pcs-s5-axis-label", "end"); svgText(svg, 80, 85, yLabel, "pcs-s5-axis-label", "end");
+}
+function renderSeriesData(figure, forcedAxes = null) {
+  const svg = baseSvg(figure.title); const columns = numericColumns(figure);
+  const xName = forcedAxes?.[0] || figure.payload.independent_variable || columns[0];
+  const yNames = forcedAxes?.slice(1) || columns.filter((name) => name !== xName).slice(0, 4);
+  const rows = figure.payload.values.filter((row) => typeof row[xName] === "number");
+  dataAxes(svg, `${xName} [${figure.payload.units[xName] || "UNKNOWN"}]`, yNames.map((name) => `${name} [${figure.payload.units[name] || "UNKNOWN"}]`).join(" · "));
+  const sx = scale(rows.map((row) => row[xName]), 125, 900);
+  const allY = rows.flatMap((row) => yNames.map((name) => row[name])).filter((value) => typeof value === "number");
+  const sy = scale(allY, 475, 105); const colors = ["series-a", "series-b", "series-c", "series-d"];
+  yNames.forEach((name, seriesIndex) => {
+    const points = rows.filter((row) => typeof row[name] === "number").map((row) => [sx(row[xName]), sy(row[name])]);
+    if (points.length > 1) svg.append(el("polyline", { points: points.map((point) => point.join(",")).join(" "), class: `pcs-s5-data-line ${colors[seriesIndex]}`, fill: "none", "data-source-evidence-id": figure.evidence_ids[0] }));
+    points.forEach(([x, y]) => dataPoint(svg, x, y, figure, `pcs-s5-data-point ${colors[seriesIndex]}`));
+    svgText(svg, 135 + seriesIndex * 190, 62, name, `pcs-s5-data-legend ${colors[seriesIndex]}`);
+  });
+  svgText(svg, 500, 565, "SOURCE SAMPLES · INTERPOLATION NONE · SMOOTHING NONE", "pcs-s5-warning", "middle"); return svg;
+}
+function renderTrajectoryData(figure) {
+  const columns = numericColumns(figure), x = columns.find((name) => /^x$/i.test(name)) || columns[0], y = columns.find((name) => /^y$/i.test(name)) || columns[1];
+  return renderSeriesData(figure, [x, y]);
+}
+function renderScalarFieldData(figure) {
+  const svg = baseSvg(figure.title), columns = numericColumns(figure);
+  const x = columns.find((name) => /^x$/i.test(name)) || columns[0], y = columns.find((name) => /^y$/i.test(name)) || columns[1], value = columns.find((name) => ![x, y].includes(name)) || columns[2];
+  const rows = figure.payload.values.filter((row) => [row[x], row[y], row[value]].every(Number.isFinite));
+  dataAxes(svg, `${x} [${figure.payload.units[x] || "UNKNOWN"}]`, `${y} [${figure.payload.units[y] || "UNKNOWN"}]`);
+  const sx = scale(rows.map((row) => row[x]), 145, 875), sy = scale(rows.map((row) => row[y]), 465, 115), values = rows.map((row) => row[value]), min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
+  rows.forEach((row) => { const ratio = (row[value] - min) / span; const node = el("circle", { cx: sx(row[x]), cy: sy(row[y]), r: 18, class: "pcs-s5-scalar-sample", fill: `hsl(${210 - ratio * 180} 80% ${38 + ratio * 22}%)`, "data-source-evidence-id": figure.evidence_ids[0] }); node.append(el("title")); node.firstChild.textContent = `${x}=${row[x]}, ${y}=${row[y]}, ${value}=${row[value]}`; svg.append(node); });
+  svgText(svg, 500, 65, `${value} · SOURCE SAMPLES ONLY · NO GRID INTERPOLATION`, "pcs-s5-heading", "middle"); return svg;
+}
+function renderVectorFieldData(figure) {
+  const svg = baseSvg(figure.title), columns = numericColumns(figure);
+  const x = columns.find((name) => /^x$/i.test(name)) || columns[0], y = columns.find((name) => /^y$/i.test(name)) || columns[1];
+  const vectorColumns = columns.filter((name) => ![x, y].includes(name)), u = vectorColumns[0], v = vectorColumns[1];
+  const rows = figure.payload.values.filter((row) => [row[x], row[y], row[u], row[v]].every(Number.isFinite));
+  dataAxes(svg, `${x} [${figure.payload.units[x] || "UNKNOWN"}]`, `${y} [${figure.payload.units[y] || "UNKNOWN"}]`);
+  const sx = scale(rows.map((row) => row[x]), 165, 835), sy = scale(rows.map((row) => row[y]), 450, 120), magnitude = Math.max(...rows.map((row) => Math.hypot(row[u], row[v]))) || 1;
+  rows.forEach((row) => { const px = sx(row[x]), py = sy(row[y]), factor = 46 / magnitude; svg.append(el("line", { x1: px, y1: py, x2: px + row[u] * factor, y2: py - row[v] * factor, class: "pcs-s5-vector-sample", "marker-end": "url(#pcs-s5-arrow)", "data-source-evidence-id": figure.evidence_ids[0] })); dataPoint(svg, px, py, figure, "pcs-s5-vector-origin", 3); });
+  svgText(svg, 500, 65, `${u}, ${v} · SOURCE-SUPPORTED COORDINATES · NO INTERPOLATION`, "pcs-s5-heading", "middle"); return svg;
+}
+
+function renderDataFigure(figure) {
+  if (figure.figure_type === "DATA_VECTOR_FIELD") return renderVectorFieldData(figure);
+  if (figure.figure_type === "DATA_SCALAR_FIELD") return renderScalarFieldData(figure);
+  if (figure.figure_type === "DATA_TRAJECTORY" || figure.figure_type === "DATA_STATE_SPACE" || figure.figure_type === "DATA_PARAMETER_SPACE" || figure.figure_type === "DATA_XY_SERIES" || figure.figure_type === "DATA_XYZ_SERIES") return renderTrajectoryData(figure);
+  return renderSeriesData(figure);
+}
+
 function figureSvg(figure) {
+  if (figure.render_status === "DATA_RENDER") return renderDataFigure(figure);
   if (figure.figure_type === "FUNCTION_EQUATION_SYSTEM") return renderFunction(figure);
   if (figure.figure_type === "MATRIX_TRANSFORMATION") return renderMatrix(figure);
   if (figure.figure_type === "MATHEMATICAL_PLANE") return renderPlane(figure);
@@ -78,7 +142,7 @@ function figureSvg(figure) {
 
 export function createStructuralScientificFiguresView(container, figures, options = {}) {
   container.replaceChildren(); const root = html("section", "pcs-s5-structural-view"); root.setAttribute("aria-label", "S5 structural scientific figures");
-  const header = html("header", "pcs-s5-structural-header"); header.append(html("strong", "", "STRUCTURAL SCIENTIFIC FIGURE"), html("span", "", "SOURCE-SUPPORTED · NO NUMERICAL SOLUTION IMPLIED"));
+  const header = html("header", "pcs-s5-structural-header"); header.append(html("strong", "", "S5 SCIENTIFIC FIGURES"), html("span", "", "SOURCE-SUPPORTED · STRUCTURAL AND DATA RENDERING KEPT DISTINCT"));
   const tabs = html("div", "pcs-s5-figure-tabs"); tabs.setAttribute("role", "tablist"); const stage = html("div", "pcs-s5-figure-stage"); const provenance = html("aside", "pcs-s5-figure-provenance"); provenance.setAttribute("aria-label", "Figure evidence and provenance"); root.append(header, tabs, stage, provenance); container.append(root);
   let active = 0;
   const render = () => {
@@ -89,7 +153,7 @@ export function createStructuralScientificFiguresView(container, figures, option
     if (!figure.provenance.length) provenance.append(html("p", "pcs-s5-warning", "SOURCE EVIDENCE RECORD UNAVAILABLE"));
     [...tabs.children].forEach((tab, index) => { tab.setAttribute("aria-selected", String(index === active)); tab.tabIndex = index === active ? 0 : -1; });
   };
-  figures.forEach((figure, index) => { const button = html("button", "pcs-s5-figure-tab", figure.figure_type.replace(/_/g, " ")); button.type = "button"; button.setAttribute("role", "tab"); button.addEventListener("click", () => { active = index; render(); }); tabs.append(button); });
+  figures.forEach((figure, index) => { const button = html("button", "pcs-s5-figure-tab", (figure.dataset_id || figure.figure_type).replace(/_/g, " ")); button.type = "button"; button.dataset.figureId = figure.figure_id; button.dataset.datasetId = figure.dataset_id || ""; button.dataset.renderStatus = figure.render_status; button.setAttribute("role", "tab"); button.addEventListener("click", () => { active = index; render(); }); tabs.append(button); });
   render();
   return Object.freeze({ destroy() { container.replaceChildren(); } });
 }

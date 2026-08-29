@@ -142,4 +142,55 @@ export function buildStructuralScientificFiguresV1(graph) {
   return Object.freeze(figures);
 }
 
-if (typeof window !== "undefined") window.PCSStructuralScientificFigures = Object.freeze({ buildStructuralScientificFiguresV1, STRUCTURAL_FIGURE_SCHEMA, FIGURE_STATUS });
+const DATA_FIGURE_TYPES = Object.freeze({
+  TIME_SERIES: "DATA_TIME_SERIES", XY_SERIES: "DATA_XY_SERIES", XYZ_SERIES: "DATA_XYZ_SERIES",
+  TRAJECTORY: "DATA_TRAJECTORY", STATE_SPACE_SAMPLES: "DATA_STATE_SPACE",
+  PARAMETER_SPACE_SAMPLES: "DATA_PARAMETER_SPACE", SCALAR_FIELD_SAMPLES: "DATA_SCALAR_FIELD",
+  VECTOR_FIELD_SAMPLES: "DATA_VECTOR_FIELD", MATRIX: "DATA_MATRIX", TABULAR_NUMERIC_DATA: "DATA_TABLE",
+});
+
+function numericDatasetFigure(graph, dataset) {
+  const type = DATA_FIGURE_TYPES[dataset.dataset_type];
+  if (!type || dataset.source_status !== "SOURCE_DEFINED" || !dataset.values?.length || !dataset.source_evidence_id) return null;
+  const evidence = graph.evidence?.find((entry) => entry.id === dataset.source_evidence_id);
+  const provenance = evidence ? [{
+    id: evidence.id, page: evidence.page || dataset.source_page || null,
+    section: evidence.section || dataset.source_section || null, equation: null,
+    excerpt: clean(evidence.originalText || dataset.provenance?.source_text),
+    source_status: evidence.status || dataset.source_status,
+  }] : [];
+  if (!provenance.length) return null;
+  return Object.freeze({
+    schema_version: "pcs-s5-data-render-bridge-v1",
+    artifact_id: graph.artifact.id,
+    dataset_id: dataset.dataset_id,
+    figure_id: `${graph.artifact.id}-s5-data-${dataset.dataset_id}`,
+    figure_type: type,
+    title: `${dataset.dataset_type.replace(/_/g, " ")} · ${dataset.dataset_id}`,
+    render_status: FIGURE_STATUS.DATA_RENDER,
+    data_render_status: "AVAILABLE",
+    numerical_solution_status: "NOT_REQUESTED",
+    payload: Object.freeze({
+      variables: dataset.variables,
+      independent_variable: dataset.independent_variable,
+      values: dataset.values,
+      units: dataset.units,
+      coordinate_system: dataset.coordinate_system,
+      spatial_support: dataset.spatial_support,
+      temporal_support: dataset.temporal_support,
+      uncertainty: dataset.uncertainty,
+      interpolation: "NONE",
+      smoothing: "NONE",
+    }),
+    evidence_ids: Object.freeze([dataset.source_evidence_id]),
+    provenance: Object.freeze(provenance),
+  });
+}
+
+/** Build DATA_RENDER figures only from valid source numeric datasets. */
+export function buildDataScientificFiguresV1(graph) {
+  if (!graph?.artifact?.id) return Object.freeze([]);
+  return Object.freeze((graph.numericDatasets || []).map((dataset) => numericDatasetFigure(graph, dataset)).filter(Boolean));
+}
+
+if (typeof window !== "undefined") window.PCSStructuralScientificFigures = Object.freeze({ buildStructuralScientificFiguresV1, buildDataScientificFiguresV1, STRUCTURAL_FIGURE_SCHEMA, FIGURE_STATUS });

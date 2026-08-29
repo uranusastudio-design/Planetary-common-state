@@ -19,7 +19,7 @@
   let productionPipelinePromise = null;
 
   function productionPipeline() {
-    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js");
+    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=s5-source-numeric-data-bridge-v1");
     return productionPipelinePromise;
   }
 
@@ -58,7 +58,7 @@
       const items = await tx("readonly", (store) => store.getAll());
       state.items = Array.isArray(items) ? items : [];
       for (const item of state.items) {
-        if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v1")) {
+        if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v2")) {
           Core.enrichArtifact?.(item.artifact);
           item.graph = await buildUnifiedGraph(item.artifact);
           item.status = "ANALYZED";
@@ -439,7 +439,7 @@
 
   async function analyze() {
     setStatus("ANALYZING — deterministic parser; external AI calls: 0");
-    for (const item of state.items) if ((!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v1") && item.status !== "ERROR") {
+    for (const item of state.items) if ((!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v2") && item.status !== "ERROR") {
       item.status = "ANALYZED"; item.graph = await buildUnifiedGraph(item.artifact); await persist(item);
     }
     state.selectedId = analyzedItems()[0]?.id || state.selectedId; renderAll(); setStatus(`ANALYZED — ${analyzedItems().length} graph(s); external AI calls: 0`);

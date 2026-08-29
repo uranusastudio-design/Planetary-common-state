@@ -1,0 +1,384 @@
+{
+  "schema_version": "pcs-s5-source-numeric-data-bridge-browser-acceptance-v1",
+  "chain": {
+    "artifactId": "paper-v43rr0",
+    "datasets": [
+      {
+        "id": "velocity_field_t0",
+        "type": "VECTOR_FIELD_SAMPLES",
+        "rows": 25,
+        "page": 4,
+        "section": "3.1 Vector field samples at t = 0 s",
+        "evidence": "evidence-1gdn9z0",
+        "status": "SOURCE_DEFINED",
+        "units": {
+          "x": "m",
+          "y": "m",
+          "u": "m/s",
+          "v": "m/s"
+        },
+        "uncertainty": {
+          "type": "BENCHMARK_TOLERANCE",
+          "u_uncertainty": {
+            "value": 0.005,
+            "unit": "m/s"
+          },
+          "v_uncertainty": {
+            "value": 0.005,
+            "unit": "m/s"
+          }
+        }
+      },
+      {
+        "id": "scalar_vorticity_t0",
+        "type": "SCALAR_FIELD_SAMPLES",
+        "rows": 25,
+        "page": 4,
+        "section": "3.2 Scalar vorticity samples at t = 0 s",
+        "evidence": "evidence-1uenoig",
+        "status": "SOURCE_DEFINED",
+        "units": {
+          "x": "m",
+          "y": "m",
+          "omega": "1/s"
+        },
+        "uncertainty": {
+          "type": "BENCHMARK_TOLERANCE",
+          "omega_uncertainty": {
+            "value": 0.005,
+            "unit": "1/s"
+          }
+        }
+      },
+      {
+        "id": "diagnostics_time_series",
+        "type": "TIME_SERIES",
+        "rows": 9,
+        "page": 5,
+        "section": "3.3 Diagnostic time series",
+        "evidence": "evidence-ordoff",
+        "status": "SOURCE_DEFINED",
+        "units": {
+          "t": "s",
+          "K": "arbitrary_energy_proxy",
+          "D": "arbitrary_dissipation_proxy",
+          "R_K": "dimensionless"
+        },
+        "uncertainty": {
+          "type": "BENCHMARK_TOLERANCE",
+          "K_uncertainty": {
+            "value": 0.005,
+            "unit": "arbitrary_energy_proxy"
+          },
+          "D_uncertainty": {
+            "value": 0.005,
+            "unit": "arbitrary_dissipation_proxy"
+          }
+        }
+      },
+      {
+        "id": "damped_oscillation_q",
+        "type": "TIME_SERIES",
+        "rows": 11,
+        "page": 5,
+        "section": "3.4 Oscillation samples",
+        "evidence": "evidence-g0a7g8",
+        "status": "SOURCE_DEFINED",
+        "units": {
+          "t": "s",
+          "q": "dimensionless"
+        },
+        "uncertainty": {}
+      },
+      {
+        "id": "trajectory_01",
+        "type": "TRAJECTORY",
+        "rows": 9,
+        "page": 5,
+        "section": "3.5 Source-defined trajectory samples",
+        "evidence": "evidence-1cg0ouy",
+        "status": "SOURCE_DEFINED",
+        "units": {
+          "t": "s",
+          "x": "m",
+          "y": "m"
+        },
+        "uncertainty": {}
+      },
+      {
+        "id": "parameter_space_cases",
+        "type": "PARAMETER_SPACE_SAMPLES",
+        "rows": 6,
+        "page": 5,
+        "section": "3.6 Parameter-space cases",
+        "evidence": "evidence-zbcoxy",
+        "status": "SOURCE_DEFINED",
+        "units": {
+          "case_id": null,
+          "A": "1/s",
+          "L": "m",
+          "gamma": "1/s",
+          "response": "dimensionless"
+        },
+        "uncertainty": {}
+      },
+      {
+        "id": "state_space_K_D",
+        "type": "STATE_SPACE_SAMPLES",
+        "rows": 9,
+        "page": 6,
+        "section": "3.7 State-space samples",
+        "evidence": "evidence-3hyduy",
+        "status": "SOURCE_DEFINED",
+        "units": {
+          "state_id": null,
+          "K": "arbitrary_energy_proxy",
+          "D": "arbitrary_dissipation_proxy"
+        },
+        "uncertainty": {}
+      },
+      {
+        "id": "convergence_sequence",
+        "type": "XY_SERIES",
+        "rows": 9,
+        "page": 6,
+        "section": "3.8 Convergence sequence",
+        "evidence": "evidence-11qvfx4",
+        "status": "SOURCE_DEFINED",
+        "units": {
+          "n": "count",
+          "error": "dimensionless"
+        },
+        "uncertainty": {}
+      }
+    ],
+    "figures": [
+      {
+        "id": "paper-v43rr0-s5-data-velocity_field_t0",
+        "datasetId": "velocity_field_t0",
+        "type": "DATA_VECTOR_FIELD",
+        "status": "DATA_RENDER",
+        "evidence": [
+          "evidence-1gdn9z0"
+        ]
+      },
+      {
+        "id": "paper-v43rr0-s5-data-scalar_vorticity_t0",
+        "datasetId": "scalar_vorticity_t0",
+        "type": "DATA_SCALAR_FIELD",
+        "status": "DATA_RENDER",
+        "evidence": [
+          "evidence-1uenoig"
+        ]
+      },
+      {
+        "id": "paper-v43rr0-s5-data-diagnostics_time_series",
+        "datasetId": "diagnostics_time_series",
+        "type": "DATA_TIME_SERIES",
+        "status": "DATA_RENDER",
+        "evidence": [
+          "evidence-ordoff"
+        ]
+      },
+      {
+        "id": "paper-v43rr0-s5-data-damped_oscillation_q",
+        "datasetId": "damped_oscillation_q",
+        "type": "DATA_TIME_SERIES",
+        "status": "DATA_RENDER",
+        "evidence": [
+          "evidence-g0a7g8"
+        ]
+      },
+      {
+        "id": "paper-v43rr0-s5-data-trajectory_01",
+        "datasetId": "trajectory_01",
+        "type": "DATA_TRAJECTORY",
+        "status": "DATA_RENDER",
+        "evidence": [
+          "evidence-1cg0ouy"
+        ]
+      },
+      {
+        "id": "paper-v43rr0-s5-data-parameter_space_cases",
+        "datasetId": "parameter_space_cases",
+        "type": "DATA_PARAMETER_SPACE",
+        "status": "DATA_RENDER",
+        "evidence": [
+          "evidence-zbcoxy"
+        ]
+      },
+      {
+        "id": "paper-v43rr0-s5-data-state_space_K_D",
+        "datasetId": "state_space_K_D",
+        "type": "DATA_STATE_SPACE",
+        "status": "DATA_RENDER",
+        "evidence": [
+          "evidence-3hyduy"
+        ]
+      },
+      {
+        "id": "paper-v43rr0-s5-data-convergence_sequence",
+        "datasetId": "convergence_sequence",
+        "type": "DATA_XY_SERIES",
+        "status": "DATA_RENDER",
+        "evidence": [
+          "evidence-11qvfx4"
+        ]
+      }
+    ],
+    "s1": {
+      "nodes": 66,
+      "datasetNodes": 8
+    },
+    "s3": [
+      "FLOW",
+      "FIELD",
+      "OSCILLATION",
+      "TRAJECTORY",
+      "ROTATION",
+      "FLUX",
+      "INSTABILITY",
+      "TRANSITION",
+      "DISSIPATION"
+    ],
+    "s4": [
+      "OSCILLATION",
+      "PROPAGATION",
+      "CIRCULATION",
+      "ROTATION",
+      "TRAJECTORY",
+      "ITERATION",
+      "CONVERGENCE",
+      "DISSIPATION",
+      "TRANSITION",
+      "DECAY"
+    ],
+    "s6": {
+      "status": "PARTIAL",
+      "bindings": 8
+    },
+    "s7": "pcs-phenomenon-signature-v1",
+    "s8": {
+      "status": "NOT_APPLICABLE"
+    },
+    "s9": "NOT_APPLICABLE",
+    "pipeline": {
+      "schema_version": "pcs-production-s3-s5-v2",
+      "s3Runs": 1,
+      "s4Runs": 1,
+      "s5AdapterRuns": 1,
+      "externalAiCalls": 0
+    },
+    "sourceFigures": "DATA_RENDER_AVAILABLE"
+  },
+  "responsive": [
+    {
+      "width": 1920,
+      "actualWidth": 1920,
+      "documentOverflow": false,
+      "shellOverflow": false,
+      "shellScrollWidth": 1306,
+      "shellClientWidth": 1306,
+      "figureVisible": true,
+      "tabsScrollable": true,
+      "offenders": [
+        {
+          "tag": "DIV",
+          "className": "pcs-s5-figure-tabs",
+          "scrollWidth": 1705,
+          "clientWidth": 630
+        },
+        {
+          "tag": "text",
+          "className": "pcs-s5-axis-label",
+          "scrollWidth": 300,
+          "clientWidth": 80
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "actualWidth": 1440,
+      "documentOverflow": false,
+      "shellOverflow": false,
+      "shellScrollWidth": 968,
+      "shellClientWidth": 968,
+      "figureVisible": true,
+      "tabsScrollable": true,
+      "offenders": [
+        {
+          "tag": "DIV",
+          "className": "pcs-s5-figure-tabs",
+          "scrollWidth": 1705,
+          "clientWidth": 434
+        },
+        {
+          "tag": "text",
+          "className": "pcs-s5-axis-label",
+          "scrollWidth": 300,
+          "clientWidth": 80
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "actualWidth": 390,
+      "documentOverflow": false,
+      "shellOverflow": false,
+      "shellScrollWidth": 366,
+      "shellClientWidth": 366,
+      "figureVisible": true,
+      "tabsScrollable": true,
+      "offenders": [
+        {
+          "tag": "DIV",
+          "className": "pcs-gms-view-tabs",
+          "scrollWidth": 969,
+          "clientWidth": 342
+        },
+        {
+          "tag": "P",
+          "className": "pcs-gms-math-status",
+          "scrollWidth": 402,
+          "clientWidth": 366
+        },
+        {
+          "tag": "DIV",
+          "className": "pcs-s5-figure-tabs",
+          "scrollWidth": 1705,
+          "clientWidth": 366
+        },
+        {
+          "tag": "DIV",
+          "className": "pcs-s5-figure-stage",
+          "scrollWidth": 688,
+          "clientWidth": 366
+        },
+        {
+          "tag": "text",
+          "className": "pcs-s5-axis-label",
+          "scrollWidth": 300,
+          "clientWidth": 80
+        }
+      ]
+    }
+  ],
+  "scientificFingerprintMutation": "NONE",
+  "scientificFabrication": 0,
+  "externalAiCalls": 0,
+  "consoleErrors": [],
+  "networkErrors": [],
+  "screenshots": [
+    "velocity_field_t0-1440.png",
+    "scalar_vorticity_t0-1440.png",
+    "diagnostics_time_series-1440.png",
+    "damped_oscillation_q-1440.png",
+    "trajectory_01-1440.png",
+    "parameter_space_cases-1440.png",
+    "state_space_K_D-1440.png",
+    "convergence_sequence-1440.png",
+    "trajectory-1920.png",
+    "trajectory-1440.png",
+    "trajectory-390.png"
+  ]
+}
