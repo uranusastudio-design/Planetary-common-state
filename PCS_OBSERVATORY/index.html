@@ -274,10 +274,14 @@
             <section class="research-input-block" aria-labelledby="pcs-research-title">
               <h3 id="pcs-research-title">PCS PAPERS / PCS MODELS</h3>
               <div class="research-library-grid">
-                <label><span>PCS PAPERS</span><select id="pcs-paper-selector" disabled><option>REGISTRY NOT CONNECTED</option></select></label>
-                <label><span>PCS MODELS</span><select id="pcs-model-selector" disabled><option>REGISTRY NOT CONNECTED</option></select></label>
+                <label><span>PCS PAPERS</span><select id="pcs-paper-selector" disabled><option>NO REGISTERED PAPERS</option></select></label>
+                <label><span>PCS MODELS</span><select id="pcs-model-selector" disabled><option>NO REGISTERED MODELS</option></select></label>
               </div>
-              <p class="research-connection-state">COMING / DATA PENDING</p>
+              <div class="research-registry-details" aria-live="polite">
+                <p id="pcs-paper-registry-detail">Select a registered paper to inspect its local artifact reference.</p>
+                <p id="pcs-model-registry-detail">Models require source equations and evidence.</p>
+              </div>
+              <p class="research-connection-state" id="pcs-registry-connection-state">LOCAL · INDEXEDDB · CONNECTING</p>
             </section>
 
             <section class="research-input-block" aria-labelledby="external-research-title">
@@ -1374,6 +1378,7 @@
     <script src="./structure-space.js?v=structure-space-orbit-1"></script>
     <script src="./visualization-palette.js?v=visual-palette-1"></script>
     <script src="./research-workspace-runtime.js?v=s5-source-numeric-data-bridge-v1"></script>
+    <script src="./pcs-papers-models-registry.js?v=pcs-registry-v1-1"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
     <script type="module" src="./pcs-analysis-core.js?v=s5-source-numeric-data-bridge-v1"></script>
     <script type="module" src="./pcs-generic-model-space.js?v=s5-source-numeric-data-bridge-v1"></script>

@@ -1115,7 +1115,10 @@
     }
   }
 
-  function renderAll() { renderQueue(); populateSelectors(); renderGraph(); renderExport(); emitSharedScientificState(); }
+  function renderAll() {
+    renderQueue(); populateSelectors(); renderGraph(); renderExport(); emitSharedScientificState();
+    document.dispatchEvent(new CustomEvent("pcs:research-artifacts-changed", { detail: { items: state.items } }));
+  }
 
   function download(name, type, content) {
     const url = URL.createObjectURL(new Blob([content], { type }));

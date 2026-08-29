@@ -1,0 +1,252 @@
+{
+  "schema_version": "pcs-papers-models-registry-browser-acceptance-v1",
+  "persistence_scope": "LOCAL",
+  "browser_restart": "PASS",
+  "refresh": "PASS",
+  "selection": {
+    "paper": "TITLE: PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2 · STATUS: ANALYZED · ARTIFACT: paper-1lpait8 · MODELS: 1",
+    "model": "MODEL: PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2 — source equation model · SOURCE PAPER: PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2 · STATUS: STRUCTURED · RENDERER: FUNCTION, MATHEMATICAL_PLANE, PHASE_SPACE",
+    "connection": "LOCAL · INDEXEDDB · CONNECTED · 2 PAPERS · 1 MODEL",
+    "placeholder": false
+  },
+  "papers": [
+    {
+      "schema_version": "pcs-paper-registry-record-v1",
+      "paper_id": "paper-8how1d",
+      "artifact_id": "paper-12qmkmy",
+      "title": "registry-no-model-paper",
+      "authors": null,
+      "doi": null,
+      "source_type": "TXT UPLOAD",
+      "source_filename": "registry-no-model-paper.txt",
+      "source_fingerprint": "968791b79fe9f1225e69b4a91dcbdee34393afb51e7f98591a4b8e3f5fb86f96",
+      "uploaded_at": "2026-08-29T08:50:21.956Z",
+      "analyzed_at": "2026-08-29T08:50:21.959Z",
+      "analysis_status": "ANALYZED",
+      "s1_s9_status": {
+        "s1": "AVAILABLE",
+        "s2": "AVAILABLE",
+        "s3": "AVAILABLE",
+        "s4": "AVAILABLE",
+        "s5": "AVAILABLE",
+        "s6": "PARTIAL",
+        "s7": "PARTIAL",
+        "s8": "NO_CANDIDATES",
+        "s9": "NO_CANDIDATE"
+      },
+      "numeric_dataset_count": 0,
+      "figure_count": 0,
+      "model_count": 0,
+      "provenance": {
+        "artifact_id": "paper-12qmkmy",
+        "source_fingerprint": "968791b79fe9f1225e69b4a91dcbdee34393afb51e7f98591a4b8e3f5fb86f96",
+        "source": "TXT UPLOAD",
+        "filename": "registry-no-model-paper.txt",
+        "persistence_scope": "LOCAL"
+      },
+      "version": 1
+    },
+    {
+      "schema_version": "pcs-paper-registry-record-v1",
+      "paper_id": "paper-1i59web",
+      "artifact_id": "paper-1lpait8",
+      "title": "PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2",
+      "authors": null,
+      "doi": null,
+      "source_type": "PDF UPLOAD",
+      "source_filename": "PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2.pdf",
+      "source_fingerprint": "635164e173b90a7ec6ed0cb017edb1d6801541ab7be8a9f74ce03b33bac305b8",
+      "uploaded_at": "2026-08-29T08:50:20.951Z",
+      "analyzed_at": "2026-08-29T08:50:21.030Z",
+      "analysis_status": "ANALYZED",
+      "s1_s9_status": {
+        "s1": "AVAILABLE",
+        "s2": "AVAILABLE",
+        "s3": "AVAILABLE",
+        "s4": "AVAILABLE",
+        "s5": "AVAILABLE",
+        "s6": "PARTIAL",
+        "s7": "PARTIAL",
+        "s8": "NOT_APPLICABLE",
+        "s9": "NOT_APPLICABLE"
+      },
+      "numeric_dataset_count": 8,
+      "figure_count": 12,
+      "model_count": 1,
+      "provenance": {
+        "artifact_id": "paper-1lpait8",
+        "source_fingerprint": "635164e173b90a7ec6ed0cb017edb1d6801541ab7be8a9f74ce03b33bac305b8",
+        "source": "PDF UPLOAD",
+        "filename": "PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2.pdf",
+        "persistence_scope": "LOCAL"
+      },
+      "version": 1
+    }
+  ],
+  "models": [
+    {
+      "schema_version": "pcs-model-registry-record-v1",
+      "model_id": "model-1sqdg4n",
+      "paper_id": "paper-1i59web",
+      "artifact_id": "paper-1lpait8",
+      "name": "PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2 — source equation model",
+      "source_section": null,
+      "source_equation_ids": [
+        "equation-1os6m2e",
+        "equation-9zjwte",
+        "equation-as1q59",
+        "equation-1bcurpm",
+        "equation-lllf6q",
+        "equation-1hvsozt",
+        "equation-1c42e33"
+      ],
+      "variables": [
+        {
+          "name": "cases",
+          "kind": "variable",
+          "evidence_ids": [
+            "evidence-1ldvgib"
+          ]
+        },
+        {
+          "name": "space",
+          "kind": "variable",
+          "evidence_ids": [
+            "evidence-xmftue"
+          ]
+        }
+      ],
+      "units": [
+        "s",
+        "K",
+        "m"
+      ],
+      "mathematical_objects": [
+        "PLANE",
+        "VECTOR",
+        "SCALAR_FIELD",
+        "VECTOR_FIELD"
+      ],
+      "spaces": [
+        "REAL_PLANE",
+        "STATE_SPACE",
+        "PARAMETER_SPACE"
+      ],
+      "dimensionality": "2D",
+      "behaviors": [
+        "OSCILLATION",
+        "PROPAGATION",
+        "CIRCULATION",
+        "ROTATION",
+        "TRAJECTORY",
+        "ITERATION",
+        "CONVERGENCE",
+        "DISSIPATION",
+        "TRANSITION",
+        "DECAY"
+      ],
+      "renderer_compatibility": [
+        "FUNCTION",
+        "MATHEMATICAL_PLANE",
+        "PHASE_SPACE"
+      ],
+      "source_evidence_ids": [
+        "evidence-1jr68dp",
+        "evidence-rud5wr",
+        "evidence-33mbcq",
+        "evidence-1q5i9r0",
+        "evidence-5m3b4w",
+        "evidence-ev1xla",
+        "evidence-i9m5br",
+        "evidence-k4q45z",
+        "evidence-1fkpirp",
+        "evidence-zc3nyy",
+        "evidence-1qa4tmv",
+        "evidence-1ljidkc",
+        "evidence-o4uzg5",
+        "evidence-y8wxvy",
+        "evidence-105lsnx",
+        "evidence-1k8j36x",
+        "evidence-1tkdgka",
+        "evidence-1rn0ekj",
+        "evidence-z5zf0y",
+        "evidence-3bf5rt",
+        "evidence-1clga39",
+        "evidence-1i0u9uq",
+        "evidence-cl2mcs",
+        "evidence-1au5iha",
+        "evidence-max4hq",
+        "evidence-16tfkj",
+        "evidence-1q9yeoa",
+        "evidence-yq0go3",
+        "evidence-1sad4yk",
+        "evidence-gbx76y"
+      ],
+      "provenance": {
+        "artifact_id": "paper-1lpait8",
+        "paper_id": "paper-1i59web",
+        "source_fingerprint": "635164e173b90a7ec6ed0cb017edb1d6801541ab7be8a9f74ce03b33bac305b8",
+        "evidence_ids": [
+          "evidence-1jr68dp",
+          "evidence-rud5wr",
+          "evidence-33mbcq",
+          "evidence-1q5i9r0",
+          "evidence-5m3b4w",
+          "evidence-ev1xla",
+          "evidence-i9m5br",
+          "evidence-k4q45z",
+          "evidence-1fkpirp",
+          "evidence-zc3nyy",
+          "evidence-1qa4tmv",
+          "evidence-1ljidkc",
+          "evidence-o4uzg5",
+          "evidence-y8wxvy",
+          "evidence-105lsnx",
+          "evidence-1k8j36x",
+          "evidence-1tkdgka",
+          "evidence-1rn0ekj",
+          "evidence-z5zf0y",
+          "evidence-3bf5rt",
+          "evidence-1clga39",
+          "evidence-1i0u9uq",
+          "evidence-cl2mcs",
+          "evidence-1au5iha",
+          "evidence-max4hq",
+          "evidence-16tfkj",
+          "evidence-1q9yeoa",
+          "evidence-yq0go3",
+          "evidence-1sad4yk",
+          "evidence-gbx76y"
+        ],
+        "extraction_method": "DETERMINISTIC_EQUATION_GRAPH_PROJECTION"
+      },
+      "status": "STRUCTURED",
+      "version": 1
+    }
+  ],
+  "provenance": "PASS",
+  "duplicate_prevention": "PASS",
+  "no_model_negative": "PASS",
+  "scientific_fabrication": 0,
+  "external_ai_calls": 0,
+  "scientific_fingerprint_mutation": "NONE",
+  "s5_mutation": "NONE",
+  "responsive": [
+    {
+      "width": 1440,
+      "actual": 1440,
+      "documentOverflow": false,
+      "paperVisible": true,
+      "modelVisible": true
+    },
+    {
+      "width": 390,
+      "actual": 390,
+      "documentOverflow": false,
+      "paperVisible": true,
+      "modelVisible": true
+    }
+  ],
+  "consoleErrors": [],
+  "networkErrors": []
+}
