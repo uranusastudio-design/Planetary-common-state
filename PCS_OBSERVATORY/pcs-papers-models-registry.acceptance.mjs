@@ -65,7 +65,7 @@ if (mode === "seed") {
   const beforeRefresh = await scientific();
   assert(beforeRefresh && JSON.parse(beforeRefresh.s5).length > 0, "V2 S5 baseline unavailable before refresh");
   await send("Page.reload", { ignoreCache: true });
-  await wait("document.readyState==='complete'&&typeof window.PCSGenericModelWorkspace?.scientificFingerprint==='function'&&PCSResearchRuntime.state.items.filter((item)=>item.artifact.type==='paper').every((item)=>item.graph)&&window.PCSPapersModelsRegistry?.controller?.getRegistry().papers.length===2");
+  await wait("(()=>{try{const item=window.PCSResearchRuntime?.state?.items?.find((entry)=>entry.artifact.title==='PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2');return document.readyState==='complete'&&window.PCSPapersModelsRegistry?.controller?.getRegistry().papers.length===2&&Boolean(window.PCSGenericModelWorkspace?.scientificFingerprint(item))&&Boolean(JSON.stringify(item.graph.s5ScientificFigures))}catch(_error){return false}})()");
   const afterRefresh = await scientific();
   assert(afterRefresh?.fingerprint === beforeRefresh.fingerprint && afterRefresh.s5 === beforeRefresh.s5 && afterRefresh.s1s9 === beforeRefresh.s1s9, "Refresh mutated frozen scientific state");
   const refreshRegistry = await registry();
