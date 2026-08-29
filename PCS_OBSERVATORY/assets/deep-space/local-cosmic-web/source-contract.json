@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "pcs-source-contract-v1",
+  "adapter": "local-cosmic-web-cf4-multisource",
+  "sourceFrame": "Supergalactic Cartesian; source ICRS/Galactic retained",
+  "sourceEpoch": "J2000 where angular coordinates apply",
+  "distanceConvention": {
+    "directDistance": "CF4 luminosity distance from source distance modulus",
+    "redshift": "Observed source velocity divided by c; stored independently",
+    "redshiftContext": "2MRS cz/74.6 representative Hubble-law display coordinate only",
+    "watershed": "Mpc/h in source reconstruction grid",
+    "velocity": "CF4 grouped reconstruction, source grid values multiplied by published factor 52"
+  },
+  "redshiftConvention": "Observed z/cz distinct from direct distance and peculiar velocity",
+  "cosmologyAssumption": "CF4 H0=74.6 km/s/Mpc; watershed units remain Mpc/h; 2MRS display-only coordinate uses H0=74.6",
+  "transformVersion": "pcs-local-cosmic-web-v1",
+  "sourceChecksums": {
+    "2mrs-ReadMe": "b4fc43f8e6c91c835c68f02a98255cbd0ea7ef570edd1094bf12d28057d54590",
+    "2mrs-table3.dat.gz": "14a40e14dea131afbc2ff525e42b39fdc4094cf9d06d9a43952257eff80f1790",
+    "CF4_new_128-z008_watersheds-fits.zip": "9056733ac715cb59622039703afeda096e88a54c6bb977d8c17166eb4ae1c5cc",
+    "CF4gp_new_64-z008_delta.fits": "fe954d85dd21a4f99bd0157fb9f06c3329aa5940f6446d6a07e2d42de0b573f8",
+    "CF4gp_new_64-z008_velocity.fits": "f51e2687fb4cb25ef3dbbacb9209f105daca7e516faf0f76c7ffb63804c88c5f",
+    "cf4-ReadMe": "2cfed1418147d5a626dee1fa37c47252124477c9828490508d9bbe511d34edb4",
+    "cf4-table2.dat.gz": "01da4042b02c737ffdda39aeb97c8ccc7e2e992fc5f7821c0891f9e4e4c8ad79",
+    "cf4-table4.dat.gz": "be91d4fae6fa01552ab3bc85db695411fca3249eeae08b566a712e6ea790bd99"
+  },
+  "qualityStatus": "locally validated; pending human scientific acceptance",
+  "knownLimitations": [
+    "Approximately uniform to 8,000 km/s; distant 6dF and SDSS FP patches are anisotropic and less constrained",
+    "Ks≤11.75, |b|≥5° (≥8° toward bulge), 91% sky, 97.6% complete within stated limits",
+    "Unfilled; Milky Way extinction and source selection preserved",
+    "CF4 reconstruction resolution is 7.8125 Mpc/h; boundary samples are deterministic surface-voxel samples, not exact physical shells.",
+    "Wall and void reference anchors without machine-readable boundaries are not rendered as complete geometry."
+  ]
+}

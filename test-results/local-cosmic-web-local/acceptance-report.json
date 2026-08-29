@@ -1,0 +1,1779 @@
+{
+  "generatedAt": "2026-08-29T13:10:38.832Z",
+  "url": "http://127.0.0.1:8765/projects/Planetary-common-state/PCS_OBSERVATORY/?v=local-cosmic-web-v1",
+  "initial": {
+    "state": {
+      "initialized": true,
+      "viewerCount": 1,
+      "canvasCount": 4,
+      "cesiumCanvasCount": 1,
+      "active": true,
+      "scaleContext": "solar",
+      "scientificFidelity": {
+        "level": "A",
+        "canonicalName": "Precision Ephemeris",
+        "label": "精密星曆",
+        "heading": "科學忠實度",
+        "categoryKey": "referenceAnchor",
+        "category": "量測／採用的參考錨點",
+        "disclaimer": "位置與時間行為源自權威星曆或已驗證軌道資料。",
+        "scaleContext": "solar",
+        "contract": {
+          "id": "solar",
+          "distanceScale": "kilometres to hundreds of AU",
+          "defaultLevel": "A",
+          "datasets": [
+            "NASA/JPL ephemerides",
+            "NASA/JPL SBDB"
+          ],
+          "visibleObjectClasses": [
+            "Solar System bodies",
+            "small bodies",
+            "interstellar objects"
+          ],
+          "lod": "solid body → disc → point; orbit/trajectory by source contract",
+          "coordinateFrame": "ICRF/J2000 heliocentric or parent-relative",
+          "cameraLimits": "km–AU astronomical camera scale",
+          "precisionDisclaimer": "precisionNotice"
+        }
+      },
+      "cameraScaleName": "SOLAR SYSTEM",
+      "cameraScaleIntent": null,
+      "cameraHistoryDepth": 0,
+      "cameraHistoryTop": null,
+      "cameraFlight": null,
+      "focusMode": "overview",
+      "usableViewport": {
+        "left": 0,
+        "top": 0,
+        "right": 1547,
+        "bottom": 1078,
+        "width": 1547,
+        "height": 1078,
+        "centerX": 773.5,
+        "centerY": 539,
+        "canvasWidth": 1547,
+        "canvasHeight": 1078
+      },
+      "cameraPerformance": {
+        "wheelEvents": 0,
+        "mouseWheelEvents": 0,
+        "trackpadScrollEvents": 0,
+        "trackpadPinchEvents": 0,
+        "pinchEvents": 0,
+        "pointerDowns": 0,
+        "pointerUps": 0,
+        "sceneClicks": 0,
+        "blankReturns": 0,
+        "blankNoActions": 0,
+        "selectionClicks": 0,
+        "suppressedClicks": 0,
+        "scenePickCalls": 0,
+        "anchorComputations": 0,
+        "flightInterruptions": 0,
+        "zoomTotalMs": 0,
+        "zoomMaxMs": 0,
+        "zoomMeanMs": 0
+      },
+      "viewportResizeObserverActive": true,
+      "screenSpaceHandlerActive": false,
+      "lastOrbitFit": null,
+      "milkyWayView": "face-on",
+      "milkyWayCameraAnchor": null,
+      "frustum": {
+        "near": 1626273.3129829762,
+        "far": 162627331.2982976,
+        "aspectRatio": 1.4350649350649352
+      },
+      "mode": "exhibition",
+      "epoch": "2026-08-29T19:22:53.787Z",
+      "playbackDaysPerSecond": 1,
+      "playbackRange": {
+        "start": "-013200-05-06T00:00:00.000Z",
+        "end": "+020000-01-01T00:00:00.000Z"
+      },
+      "publicLongHorizon": {
+        "minYear": -13199,
+        "maxYear": 20000,
+        "authoritative": {
+          "start": "-013200-05-06T00:00:00.000Z",
+          "end": "+017191-03-15T00:00:00.000Z"
+        },
+        "numerical": {
+          "start": "+017191-03-15T00:00:00.000Z",
+          "end": "+020000-01-01T00:00:00.000Z"
+        }
+      },
+      "researchLongHorizon": {
+        "maxYear": 100000,
+        "label": "EXPERIMENTAL LONG-HORIZON RECONSTRUCTION",
+        "numerical": {
+          "start": "+017191-03-15T00:00:00.000Z",
+          "end": "+100000-01-01T00:00:00.000Z"
+        }
+      },
+      "paused": false,
+      "longHorizon": {
+        "provider": "AUTHORITATIVE_EPHEMERIS",
+        "segmentId": "jpl-de441-long-term-ephemeris",
+        "displayJdTdb": 2461282.308367704,
+        "anchorJdTdb": 2461041.5,
+        "propagationDaysFromAnchor": 240.8083677040413,
+        "integrator": "REBOUND 5.1.1 WHFast corrector 11 for checkpoints; velocity-Verlet max 4 d for bounded browser interpolation",
+        "referenceFrame": "Solar-System barycentric ICRF/J2000 ecliptic scientific state; heliocentric display transform",
+        "timeScale": "TDB",
+        "modelVersion": "PCS-SS-LH-2026.08",
+        "publicMaxYear": 20000,
+        "experimentalResearchMaxYear": 100000,
+        "experimentalResearchLabel": "EXPERIMENTAL LONG-HORIZON RECONSTRUCTION"
+      },
+      "solarTime": {
+        "displayEpoch": "2026-08-29T19:22:53.787Z",
+        "displayTimeScale": "UTC",
+        "ephemerisTimeScale": "TDB",
+        "revision": 2,
+        "reason": "playback"
+      },
+      "cosmicTime": {
+        "offsetMyr": 0,
+        "playing": false,
+        "multiplier": 1,
+        "baseRateMyrPerSecond": 0.02,
+        "modelRateMyrPerSecond": 0.02,
+        "positionMode": "static-observation",
+        "scientificLabel": "Observation Epoch",
+        "revision": 0,
+        "listenerCount": 1,
+        "presets": [
+          0,
+          1,
+          10,
+          50,
+          100
+        ],
+        "multipliers": [
+          1,
+          10,
+          100,
+          1000,
+          10000
+        ]
+      },
+      "solarSolution": {
+        "id": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+        "displayEpoch": "2026-08-29T19:22:53.787Z",
+        "displayTimeScale": "UTC",
+        "ephemerisTimeScale": "TDB",
+        "source": "NASA/JPL Horizons API",
+        "catalogEphemeris": "JPL DE441 / satellite source reported per target",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0 (IAU76/80)",
+        "referenceFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+        "positionMode": "Cached ephemeris · cubic Hermite state",
+        "orbitMode": "Cached ephemeris states from the same promoted solution",
+        "lastDataUpdate": "2026-08-09T02:59:51.822Z",
+        "qualityStatus": "Validated local cache · validated",
+        "uncertainty": "No covariance supplied by Horizons VECTORS; interpolation error is validated per object class",
+        "validity": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "coverage": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "bodyIds": [
+          "mercury",
+          "venus",
+          "earth",
+          "mars",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "coherent": true,
+        "authoritative": true,
+        "provider": "AUTHORITATIVE_EPHEMERIS",
+        "providerSubtype": null,
+        "fidelityLabel": null,
+        "fidelityDetail": null,
+        "integrator": null,
+        "modelVersion": null,
+        "diagnostics": null,
+        "stale": false,
+        "notice": "Every eligible major planet is resolved from the same promoted Horizons dataset and requested Display Epoch."
+      },
+      "solarSyncStatus": {
+        "schemaVersion": 1,
+        "pipelineId": "pcs-solar-system-ss02f",
+        "generatedAt": "2026-08-09T03:04:34.082Z",
+        "state": "validated",
+        "lastSuccessfulSynchronization": "2026-08-09T03:04:34.082Z",
+        "failedAt": null,
+        "lastError": null,
+        "updatePolicy": "Periodic catalog synchronization",
+        "fallbackPolicy": "Retain last validated deployed artifacts when ingestion or validation fails",
+        "datasets": [
+          {
+            "file": "data/solar-system/ephemeris-manifest.json",
+            "datasetId": "pcs-ss02b-horizons-de441-2025-2028",
+            "lastSuccessfulSynchronization": "2026-08-09T02:59:51.822Z",
+            "validatedAt": "2026-08-09T03:03:09.953Z",
+            "source": "NASA/JPL Horizons API",
+            "recordCount": 19,
+            "validationComparisons": 46
+          },
+          {
+            "file": "data/solar-system/small-body-manifest.json",
+            "datasetId": "pcs-ss02c-sbdb-small-bodies",
+            "lastSuccessfulSynchronization": "2026-08-09T03:03:09.996Z",
+            "validatedAt": "2026-08-09T03:03:44.027Z",
+            "source": "NASA/JPL SBDB and Horizons APIs",
+            "recordCount": 5365,
+            "validationComparisons": 27
+          },
+          {
+            "file": "data/solar-system/tno-manifest.json",
+            "datasetId": "pcs-ss02d-sbdb-tno",
+            "lastSuccessfulSynchronization": "2026-08-09T03:03:44.088Z",
+            "validatedAt": "2026-08-09T03:04:00.637Z",
+            "source": "NASA/JPL SBDB Query API",
+            "recordCount": 7155,
+            "validationComparisons": 16
+          },
+          {
+            "file": "data/solar-system/comet-manifest.json",
+            "datasetId": "pcs-ss02e-sbdb-priority-comets",
+            "lastSuccessfulSynchronization": "2026-08-09T03:04:00.677Z",
+            "validatedAt": "2026-08-09T03:04:34.008Z",
+            "source": "NASA/JPL SBDB and Horizons APIs",
+            "recordCount": 9,
+            "validationComparisons": 18
+          }
+        ]
+      },
+      "orbitCacheEntries": 8,
+      "tickListenerActive": true,
+      "cameraScaleListenerActive": true,
+      "pointerNavigationActive": true,
+      "nativeZoomEnabled": false,
+      "lastPointerZoom": null,
+      "lastObjectFocus": null,
+      "objectCardId": "sun",
+      "selected": "sun",
+      "smallBodySelected": null,
+      "meteorSelected": null,
+      "dwarfPlanetVisibleCount": 5,
+      "mainBelt": {
+        "datasetId": "pcs-ss02c-sbdb-small-bodies",
+        "catalogRecords": 5365,
+        "pointCount": 5365,
+        "visibleCount": 256,
+        "lod": "far",
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "epochUpdatePending": false,
+        "epochUpdateCursor": 0,
+        "completedEpochUpdates": 0,
+        "selection": {
+          "orbitClass": "MBA",
+          "absoluteMagnitude": "H < 13",
+          "sort": "H,pdes",
+          "deterministic": true
+        },
+        "upstreamMatchCount": 5366
+      },
+      "tno": {
+        "datasetId": "pcs-ss02d-sbdb-tno",
+        "knownCatalogRecords": 7155,
+        "pointCount": 7155,
+        "visibleCount": 256,
+        "lod": "far",
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "epochUpdatePending": false,
+        "epochUpdateCursor": 0,
+        "completedEpochUpdates": 0,
+        "selection": {
+          "orbitClass": "TNO",
+          "sort": "H,pdes",
+          "deterministic": true,
+          "normalizedSort": "defined H ascending, then pdes; undefined H last"
+        },
+        "representativePopulation": {
+          "status": "unavailable",
+          "notice": "No synthetic Kuiper Belt population or solid ring is generated."
+        }
+      },
+      "comets": {
+        "datasetId": "pcs-ss02e-sbdb-priority-comets",
+        "catalogRecords": 9,
+        "pointCount": 9,
+        "visibleCount": 9,
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "selection": {
+          "type": "curated priority periodic/scientifically important comet subset",
+          "designations": [
+            "1P",
+            "2P",
+            "8P",
+            "21P",
+            "55P",
+            "67P",
+            "96P",
+            "109P",
+            "C/1861 G1"
+          ],
+          "deterministic": true,
+          "completeCatalog": false
+        },
+        "positionMode": "Cached Horizons vectors · cubic Hermite state; SBDB element fallback is disclosed two-body propagation"
+      },
+      "meteorShowers": {
+        "datasetId": "pcs-ss02e-iau-imo-meteor-showers",
+        "records": 9,
+        "classification": "observational/event relationship layer"
+      },
+      "nearbyActive": false,
+      "nearbyTier": "10pc",
+      "nearbySelected": null,
+      "nearbySelectedMetadata": null,
+      "phase3Selected": null,
+      "phase4Selected": null,
+      "nearby": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "guides": 0,
+        "motion": 0,
+        "lod": "far",
+        "visible": false
+      },
+      "milkyWay": {
+        "records": 0,
+        "realHmsfrCount": 0,
+        "realNearbyCatalogCount": 0,
+        "realSatelliteCount": 0,
+        "keplerDatabaseCount": 0,
+        "keplerUpstreamCount": 0,
+        "keplerRendered": {
+          "ordinary": 0,
+          "confirmedHosts": 0,
+          "candidateHosts": 0
+        },
+        "keplerScientificCounts": null,
+        "representativeTracerCount": 0,
+        "visiblePointCount": 0,
+        "catalogPoints": 0,
+        "nearbyPoints": 0,
+        "densityPoints": 0,
+        "armPoints": 0,
+        "armGuidePoints": 0,
+        "satellitePoints": 0,
+        "keplerFootprintLines": 0,
+        "dynamicsDiagnostics": [],
+        "labels": 0,
+        "planeLines": 0,
+        "primitiveCollections": 0,
+        "layerAudit": null,
+        "syntheticDecorativeVisibleCount": 0,
+        "modelVersion": null,
+        "dynamicsModelId": null,
+        "dynamicsModelVersion": null,
+        "modelTimeMyr": 0,
+        "motionStats": null,
+        "seed": null,
+        "mobile": false,
+        "visible": false,
+        "catalogVisible": true,
+        "gaiaVisible": true,
+        "hmsfrVisible": true,
+        "reconstructionVisible": true,
+        "localArmVisible": true,
+        "spiralArmVisible": true,
+        "densityVisible": true,
+        "haloVisible": true,
+        "keplerFieldVisible": false,
+        "keplerTargetsVisible": false,
+        "keplerHostsVisible": false,
+        "keplerCandidatesVisible": false,
+        "diagnosticsVisible": false,
+        "planeVisible": false,
+        "mode": "exhibition"
+      },
+      "localGroup": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "uncertainties": 0,
+        "boundary": 0,
+        "boundaryStatus": "No rigid Local Group boundary is rendered",
+        "lod": "far",
+        "mode": "exhibition",
+        "visible": false
+      },
+      "galaxyGroups": {
+        "groups": 0,
+        "groupPoints": 0,
+        "memberPoints": 0,
+        "labels": 0,
+        "selectedGroupId": null,
+        "mode": "exhibition",
+        "visible": false
+      },
+      "virgo": {
+        "clusterPoints": 0,
+        "majorPoints": 0,
+        "catalogPoints": 0,
+        "labels": 0,
+        "lod": "far",
+        "selectedId": null,
+        "cameraListenerActive": false,
+        "catalogVisible": true
+      },
+      "laniakea": {
+        "points": 0,
+        "vectors": 0,
+        "selectedId": null,
+        "catalogVisible": true,
+        "vectorsVisible": true
+      },
+      "cosmicWeb": {
+        "density": 0,
+        "galaxies": 0,
+        "groups": 0,
+        "filaments": 0,
+        "walls": 0,
+        "wallStatus": "Unavailable — no separately validated wall geometry is deployed",
+        "voids": 0,
+        "lod": "survey",
+        "lodRange": null,
+        "lodBlend": {
+          "galaxies": 0,
+          "groups": 0.45,
+          "density": 1,
+          "filaments": 0.65,
+          "voids": 1
+        },
+        "selectedId": null,
+        "flags": {
+          "density": true,
+          "galaxies": true,
+          "groups": true,
+          "filaments": true,
+          "walls": false,
+          "voids": true
+        },
+        "cameraListener": false,
+        "cameraMoveEndListener": false,
+        "lodMetrics": {
+          "hotPathUpdates": 0,
+          "visualUpdates": 0,
+          "hotPathTotalMs": 0,
+          "visualTotalMs": 0,
+          "maximumMs": 0
+        },
+        "cameraPercentageChanged": 0.5
+      },
+      "observableUniverse": {
+        "loaded": false,
+        "epochMarkers": 0,
+        "horizons": 0,
+        "shellPolylines": 0,
+        "catalogLandmarks": 0,
+        "flags": {
+          "epochs": true,
+          "horizons": true,
+          "catalog": true,
+          "guides": true,
+          "cmb": true,
+          "coverageGap": false
+        },
+        "selectedId": null,
+        "listenerActive": false,
+        "lodBlend": {
+          "innerSurvey": 1,
+          "epochs": 0.7,
+          "horizons": 1,
+          "catalog": 0.9
+        },
+        "transformVersion": "pcs-observable-universe-planck18-table-v1",
+        "allSkyFill": false,
+        "cmbMapLoaded": false,
+        "cmbPoints": 0,
+        "coverageGapLoaded": false
+      }
+    },
+    "phaseObjects": 0,
+    "viewer": 1,
+    "canvas": 1,
+    "overflow": false,
+    "card": "sun",
+    "controls": [
+      [
+        "galaxies",
+        true,
+        false
+      ],
+      [
+        "groups",
+        true,
+        false
+      ],
+      [
+        "clusters",
+        true,
+        false
+      ],
+      [
+        "watersheds",
+        true,
+        false
+      ],
+      [
+        "velocity",
+        true,
+        false
+      ],
+      [
+        "walls",
+        true,
+        false
+      ],
+      [
+        "voids",
+        true,
+        false
+      ],
+      [
+        "repellers",
+        true,
+        false
+      ],
+      [
+        "unknown",
+        true,
+        false
+      ]
+    ]
+  },
+  "overview": {
+    "state": {
+      "initialized": true,
+      "viewerCount": 1,
+      "canvasCount": 4,
+      "cesiumCanvasCount": 1,
+      "active": true,
+      "scaleContext": "local-cosmic-web",
+      "scientificFidelity": {
+        "level": "C",
+        "canonicalName": "Observation-Derived Reconstruction",
+        "label": "觀測推導重建",
+        "heading": "科學忠實度",
+        "categoryKey": "reconstructedStructure",
+        "category": "重建結構",
+        "disclaimer": "大尺度結構結合觀測與科學重建；代表性示蹤點不是逐一量測的恆星。",
+        "scaleContext": "local-cosmic-web",
+        "contract": {
+          "id": "local-cosmic-web",
+          "distanceScale": "local Universe to z≈0.1",
+          "defaultLevel": "C",
+          "datasets": [
+            "Cosmicflows-4 direct distances and velocity-field reconstruction",
+            "2MRS redshift context",
+            "published watershed, wall, filament, void, and repeller references"
+          ],
+          "visibleObjectClasses": [
+            "catalog galaxies",
+            "groups",
+            "clusters",
+            "watershed basins",
+            "velocity vectors",
+            "walls and filaments",
+            "voids",
+            "repellers",
+            "unknown coverage"
+          ],
+          "lod": "deterministic source-preserving render samples and surface voxels",
+          "coordinateFrame": "Supergalactic Cartesian",
+          "cameraLimits": "up to 500 Mpc/h reconstruction context",
+          "precisionDisclaimer": "reconstructionNotice"
+        }
+      },
+      "cameraScaleName": "GALACTIC",
+      "cameraScaleIntent": null,
+      "cameraHistoryDepth": 0,
+      "cameraHistoryTop": null,
+      "cameraFlight": null,
+      "focusMode": "overview",
+      "usableViewport": {
+        "left": 0,
+        "top": 0,
+        "right": 1547,
+        "bottom": 1078,
+        "width": 1547,
+        "height": 1078,
+        "centerX": 773.5,
+        "centerY": 539,
+        "canvasWidth": 1547,
+        "canvasHeight": 1078
+      },
+      "cameraPerformance": {
+        "wheelEvents": 0,
+        "mouseWheelEvents": 0,
+        "trackpadScrollEvents": 0,
+        "trackpadPinchEvents": 0,
+        "pinchEvents": 0,
+        "pointerDowns": 0,
+        "pointerUps": 0,
+        "sceneClicks": 0,
+        "blankReturns": 0,
+        "blankNoActions": 0,
+        "selectionClicks": 0,
+        "suppressedClicks": 0,
+        "scenePickCalls": 0,
+        "anchorComputations": 0,
+        "flightInterruptions": 0,
+        "zoomTotalMs": 0,
+        "zoomMaxMs": 0,
+        "zoomMeanMs": 0
+      },
+      "viewportResizeObserverActive": true,
+      "screenSpaceHandlerActive": false,
+      "lastOrbitFit": null,
+      "milkyWayView": "face-on",
+      "milkyWayCameraAnchor": null,
+      "frustum": {
+        "near": 1626273.3129829762,
+        "far": 162627331.2982976,
+        "aspectRatio": 1.4350649350649352
+      },
+      "mode": "exhibition",
+      "epoch": "2026-09-08T04:44:21.130Z",
+      "playbackDaysPerSecond": 1,
+      "playbackRange": {
+        "start": "-013200-05-06T00:00:00.000Z",
+        "end": "+020000-01-01T00:00:00.000Z"
+      },
+      "publicLongHorizon": {
+        "minYear": -13199,
+        "maxYear": 20000,
+        "authoritative": {
+          "start": "-013200-05-06T00:00:00.000Z",
+          "end": "+017191-03-15T00:00:00.000Z"
+        },
+        "numerical": {
+          "start": "+017191-03-15T00:00:00.000Z",
+          "end": "+020000-01-01T00:00:00.000Z"
+        }
+      },
+      "researchLongHorizon": {
+        "maxYear": 100000,
+        "label": "EXPERIMENTAL LONG-HORIZON RECONSTRUCTION",
+        "numerical": {
+          "start": "+017191-03-15T00:00:00.000Z",
+          "end": "+100000-01-01T00:00:00.000Z"
+        }
+      },
+      "paused": false,
+      "longHorizon": {
+        "provider": "AUTHORITATIVE_EPHEMERIS",
+        "segmentId": "jpl-de441-long-term-ephemeris",
+        "displayJdTdb": 2461291.698267506,
+        "anchorJdTdb": 2461041.5,
+        "propagationDaysFromAnchor": 250.19826750596985,
+        "integrator": "REBOUND 5.1.1 WHFast corrector 11 for checkpoints; velocity-Verlet max 4 d for bounded browser interpolation",
+        "referenceFrame": "Solar-System barycentric ICRF/J2000 ecliptic scientific state; heliocentric display transform",
+        "timeScale": "TDB",
+        "modelVersion": "PCS-SS-LH-2026.08",
+        "publicMaxYear": 20000,
+        "experimentalResearchMaxYear": 100000,
+        "experimentalResearchLabel": "EXPERIMENTAL LONG-HORIZON RECONSTRUCTION"
+      },
+      "solarTime": {
+        "displayEpoch": "2026-09-08T04:44:21.130Z",
+        "displayTimeScale": "UTC",
+        "ephemerisTimeScale": "TDB",
+        "revision": 36,
+        "reason": "playback"
+      },
+      "cosmicTime": {
+        "offsetMyr": 0,
+        "playing": false,
+        "multiplier": 1,
+        "baseRateMyrPerSecond": 0.02,
+        "modelRateMyrPerSecond": 0.02,
+        "positionMode": "static-observation",
+        "scientificLabel": "Observation Epoch",
+        "revision": 0,
+        "listenerCount": 1,
+        "presets": [
+          0,
+          1,
+          10,
+          50,
+          100
+        ],
+        "multipliers": [
+          1,
+          10,
+          100,
+          1000,
+          10000
+        ]
+      },
+      "solarSolution": {
+        "id": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+        "displayEpoch": "2026-09-01T05:25:58.106Z",
+        "displayTimeScale": "UTC",
+        "ephemerisTimeScale": "TDB",
+        "source": "NASA/JPL Horizons API",
+        "catalogEphemeris": "JPL DE441 / satellite source reported per target",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0 (IAU76/80)",
+        "referenceFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+        "positionMode": "Cached ephemeris · cubic Hermite state",
+        "orbitMode": "Cached ephemeris states from the same promoted solution",
+        "lastDataUpdate": "2026-08-09T02:59:51.822Z",
+        "qualityStatus": "Validated local cache · validated",
+        "uncertainty": "No covariance supplied by Horizons VECTORS; interpolation error is validated per object class",
+        "validity": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "coverage": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "bodyIds": [
+          "mercury",
+          "venus",
+          "earth",
+          "mars",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "coherent": true,
+        "authoritative": true,
+        "provider": "AUTHORITATIVE_EPHEMERIS",
+        "providerSubtype": null,
+        "fidelityLabel": null,
+        "fidelityDetail": null,
+        "integrator": null,
+        "modelVersion": null,
+        "diagnostics": null,
+        "stale": false,
+        "notice": "Every eligible major planet is resolved from the same promoted Horizons dataset and requested Display Epoch."
+      },
+      "solarSyncStatus": {
+        "schemaVersion": 1,
+        "pipelineId": "pcs-solar-system-ss02f",
+        "generatedAt": "2026-08-09T03:04:34.082Z",
+        "state": "validated",
+        "lastSuccessfulSynchronization": "2026-08-09T03:04:34.082Z",
+        "failedAt": null,
+        "lastError": null,
+        "updatePolicy": "Periodic catalog synchronization",
+        "fallbackPolicy": "Retain last validated deployed artifacts when ingestion or validation fails",
+        "datasets": [
+          {
+            "file": "data/solar-system/ephemeris-manifest.json",
+            "datasetId": "pcs-ss02b-horizons-de441-2025-2028",
+            "lastSuccessfulSynchronization": "2026-08-09T02:59:51.822Z",
+            "validatedAt": "2026-08-09T03:03:09.953Z",
+            "source": "NASA/JPL Horizons API",
+            "recordCount": 19,
+            "validationComparisons": 46
+          },
+          {
+            "file": "data/solar-system/small-body-manifest.json",
+            "datasetId": "pcs-ss02c-sbdb-small-bodies",
+            "lastSuccessfulSynchronization": "2026-08-09T03:03:09.996Z",
+            "validatedAt": "2026-08-09T03:03:44.027Z",
+            "source": "NASA/JPL SBDB and Horizons APIs",
+            "recordCount": 5365,
+            "validationComparisons": 27
+          },
+          {
+            "file": "data/solar-system/tno-manifest.json",
+            "datasetId": "pcs-ss02d-sbdb-tno",
+            "lastSuccessfulSynchronization": "2026-08-09T03:03:44.088Z",
+            "validatedAt": "2026-08-09T03:04:00.637Z",
+            "source": "NASA/JPL SBDB Query API",
+            "recordCount": 7155,
+            "validationComparisons": 16
+          },
+          {
+            "file": "data/solar-system/comet-manifest.json",
+            "datasetId": "pcs-ss02e-sbdb-priority-comets",
+            "lastSuccessfulSynchronization": "2026-08-09T03:04:00.677Z",
+            "validatedAt": "2026-08-09T03:04:34.008Z",
+            "source": "NASA/JPL SBDB and Horizons APIs",
+            "recordCount": 9,
+            "validationComparisons": 18
+          }
+        ]
+      },
+      "orbitCacheEntries": 8,
+      "tickListenerActive": true,
+      "cameraScaleListenerActive": true,
+      "pointerNavigationActive": true,
+      "nativeZoomEnabled": false,
+      "lastPointerZoom": null,
+      "lastObjectFocus": null,
+      "objectCardId": "pcs:local-cosmic-web:context",
+      "selected": "sun",
+      "smallBodySelected": null,
+      "meteorSelected": null,
+      "dwarfPlanetVisibleCount": 0,
+      "mainBelt": {
+        "datasetId": "pcs-ss02c-sbdb-small-bodies",
+        "catalogRecords": 0,
+        "pointCount": 0,
+        "visibleCount": 0,
+        "lod": "far",
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "epochUpdatePending": false,
+        "epochUpdateCursor": 0,
+        "completedEpochUpdates": 0,
+        "selection": {
+          "orbitClass": "MBA",
+          "absoluteMagnitude": "H < 13",
+          "sort": "H,pdes",
+          "deterministic": true
+        },
+        "upstreamMatchCount": 5366
+      },
+      "tno": {
+        "datasetId": "pcs-ss02d-sbdb-tno",
+        "knownCatalogRecords": 0,
+        "pointCount": 0,
+        "visibleCount": 0,
+        "lod": "far",
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "epochUpdatePending": false,
+        "epochUpdateCursor": 0,
+        "completedEpochUpdates": 0,
+        "selection": {
+          "orbitClass": "TNO",
+          "sort": "H,pdes",
+          "deterministic": true,
+          "normalizedSort": "defined H ascending, then pdes; undefined H last"
+        },
+        "representativePopulation": {
+          "status": "unavailable",
+          "notice": "No synthetic Kuiper Belt population or solid ring is generated."
+        }
+      },
+      "comets": {
+        "datasetId": "pcs-ss02e-sbdb-priority-comets",
+        "catalogRecords": 0,
+        "pointCount": 0,
+        "visibleCount": 0,
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "selection": {
+          "type": "curated priority periodic/scientifically important comet subset",
+          "designations": [
+            "1P",
+            "2P",
+            "8P",
+            "21P",
+            "55P",
+            "67P",
+            "96P",
+            "109P",
+            "C/1861 G1"
+          ],
+          "deterministic": true,
+          "completeCatalog": false
+        },
+        "positionMode": "Cached Horizons vectors · cubic Hermite state; SBDB element fallback is disclosed two-body propagation"
+      },
+      "meteorShowers": {
+        "datasetId": "pcs-ss02e-iau-imo-meteor-showers",
+        "records": 9,
+        "classification": "observational/event relationship layer"
+      },
+      "nearbyActive": false,
+      "nearbyTier": "10pc",
+      "nearbySelected": null,
+      "nearbySelectedMetadata": null,
+      "phase3Selected": null,
+      "phase4Selected": "Local Cosmic Web",
+      "nearby": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "guides": 0,
+        "motion": 0,
+        "lod": "far",
+        "visible": false
+      },
+      "milkyWay": {
+        "records": 0,
+        "realHmsfrCount": 0,
+        "realNearbyCatalogCount": 0,
+        "realSatelliteCount": 0,
+        "keplerDatabaseCount": 0,
+        "keplerUpstreamCount": 0,
+        "keplerRendered": {
+          "ordinary": 0,
+          "confirmedHosts": 0,
+          "candidateHosts": 0
+        },
+        "keplerScientificCounts": null,
+        "representativeTracerCount": 0,
+        "visiblePointCount": 0,
+        "catalogPoints": 0,
+        "nearbyPoints": 0,
+        "densityPoints": 0,
+        "armPoints": 0,
+        "armGuidePoints": 0,
+        "satellitePoints": 0,
+        "keplerFootprintLines": 0,
+        "dynamicsDiagnostics": [],
+        "labels": 0,
+        "planeLines": 0,
+        "primitiveCollections": 0,
+        "layerAudit": null,
+        "syntheticDecorativeVisibleCount": 0,
+        "modelVersion": null,
+        "dynamicsModelId": null,
+        "dynamicsModelVersion": null,
+        "modelTimeMyr": 0,
+        "motionStats": null,
+        "seed": null,
+        "mobile": false,
+        "visible": false,
+        "catalogVisible": true,
+        "gaiaVisible": true,
+        "hmsfrVisible": true,
+        "reconstructionVisible": true,
+        "localArmVisible": true,
+        "spiralArmVisible": true,
+        "densityVisible": true,
+        "haloVisible": true,
+        "keplerFieldVisible": false,
+        "keplerTargetsVisible": false,
+        "keplerHostsVisible": false,
+        "keplerCandidatesVisible": false,
+        "diagnosticsVisible": false,
+        "planeVisible": false,
+        "mode": "exhibition"
+      },
+      "localGroup": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "uncertainties": 0,
+        "boundary": 0,
+        "boundaryStatus": "No rigid Local Group boundary is rendered",
+        "lod": "far",
+        "mode": "exhibition",
+        "visible": false
+      },
+      "galaxyGroups": {
+        "groups": 0,
+        "groupPoints": 0,
+        "memberPoints": 0,
+        "labels": 0,
+        "selectedGroupId": null,
+        "mode": "exhibition",
+        "visible": false
+      },
+      "virgo": {
+        "clusterPoints": 0,
+        "majorPoints": 0,
+        "catalogPoints": 0,
+        "labels": 0,
+        "lod": "far",
+        "selectedId": null,
+        "cameraListenerActive": false,
+        "catalogVisible": true
+      },
+      "laniakea": {
+        "points": 0,
+        "vectors": 0,
+        "selectedId": null,
+        "catalogVisible": true,
+        "vectorsVisible": true
+      },
+      "cosmicWeb": {
+        "density": 0,
+        "galaxies": 0,
+        "groups": 0,
+        "filaments": 0,
+        "walls": 0,
+        "wallStatus": "Unavailable — no separately validated wall geometry is deployed",
+        "voids": 0,
+        "lod": "survey",
+        "lodRange": null,
+        "lodBlend": {
+          "galaxies": 0,
+          "groups": 0.45,
+          "density": 1,
+          "filaments": 0.65,
+          "voids": 1
+        },
+        "selectedId": null,
+        "flags": {
+          "density": true,
+          "galaxies": true,
+          "groups": true,
+          "filaments": true,
+          "walls": false,
+          "voids": true
+        },
+        "cameraListener": false,
+        "cameraMoveEndListener": false,
+        "lodMetrics": {
+          "hotPathUpdates": 0,
+          "visualUpdates": 0,
+          "hotPathTotalMs": 0,
+          "visualTotalMs": 0,
+          "maximumMs": 0
+        },
+        "cameraPercentageChanged": 0.5
+      },
+      "observableUniverse": {
+        "loaded": false,
+        "epochMarkers": 0,
+        "horizons": 0,
+        "shellPolylines": 0,
+        "catalogLandmarks": 0,
+        "flags": {
+          "epochs": true,
+          "horizons": true,
+          "catalog": true,
+          "guides": true,
+          "cmb": true,
+          "coverageGap": false
+        },
+        "selectedId": null,
+        "listenerActive": false,
+        "lodBlend": {
+          "innerSurvey": 1,
+          "epochs": 0.7,
+          "horizons": 1,
+          "catalog": 0.9
+        },
+        "transformVersion": "pcs-observable-universe-planck18-table-v1",
+        "allSkyFill": false,
+        "cmbMapLoaded": false,
+        "cmbPoints": 0,
+        "coverageGapLoaded": false
+      }
+    },
+    "phaseObjects": 28436,
+    "viewer": 1,
+    "canvas": 1,
+    "overflow": false,
+    "card": "pcs:local-cosmic-web:context",
+    "controls": [
+      [
+        "galaxies",
+        true,
+        true
+      ],
+      [
+        "groups",
+        true,
+        true
+      ],
+      [
+        "clusters",
+        true,
+        true
+      ],
+      [
+        "watersheds",
+        true,
+        true
+      ],
+      [
+        "velocity",
+        true,
+        true
+      ],
+      [
+        "walls",
+        true,
+        true
+      ],
+      [
+        "voids",
+        true,
+        true
+      ],
+      [
+        "repellers",
+        true,
+        true
+      ],
+      [
+        "unknown",
+        true,
+        true
+      ]
+    ]
+  },
+  "transitions": 30,
+  "transitionResourceState": {
+    "p": 14,
+    "d": 4,
+    "moveEnd": 5,
+    "viewer": 1,
+    "canvas": 1
+  },
+  "mobile": {
+    "state": {
+      "initialized": true,
+      "viewerCount": 1,
+      "canvasCount": 4,
+      "cesiumCanvasCount": 1,
+      "active": true,
+      "scaleContext": "local-cosmic-web",
+      "scientificFidelity": {
+        "level": "C",
+        "canonicalName": "Observation-Derived Reconstruction",
+        "label": "觀測推導重建",
+        "heading": "科學忠實度",
+        "categoryKey": "referenceAnchor",
+        "category": "量測／採用的參考錨點",
+        "disclaimer": "大尺度結構結合觀測與科學重建；代表性示蹤點不是逐一量測的恆星。",
+        "scaleContext": "local-cosmic-web",
+        "contract": {
+          "id": "local-cosmic-web",
+          "distanceScale": "local Universe to z≈0.1",
+          "defaultLevel": "C",
+          "datasets": [
+            "Cosmicflows-4 direct distances and velocity-field reconstruction",
+            "2MRS redshift context",
+            "published watershed, wall, filament, void, and repeller references"
+          ],
+          "visibleObjectClasses": [
+            "catalog galaxies",
+            "groups",
+            "clusters",
+            "watershed basins",
+            "velocity vectors",
+            "walls and filaments",
+            "voids",
+            "repellers",
+            "unknown coverage"
+          ],
+          "lod": "deterministic source-preserving render samples and surface voxels",
+          "coordinateFrame": "Supergalactic Cartesian",
+          "cameraLimits": "up to 500 Mpc/h reconstruction context",
+          "precisionDisclaimer": "reconstructionNotice"
+        }
+      },
+      "cameraScaleName": "GALACTIC",
+      "cameraScaleIntent": null,
+      "cameraHistoryDepth": 11,
+      "cameraHistoryTop": {
+        "id": 65,
+        "reason": "focus:unknown",
+        "context": "local-cosmic-web"
+      },
+      "cameraFlight": null,
+      "focusMode": "manual",
+      "usableViewport": {
+        "left": 0,
+        "top": 0,
+        "right": 388,
+        "bottom": 441,
+        "width": 388,
+        "height": 441,
+        "centerX": 194,
+        "centerY": 220.5,
+        "canvasWidth": 388,
+        "canvasHeight": 441
+      },
+      "cameraPerformance": {
+        "wheelEvents": 0,
+        "mouseWheelEvents": 0,
+        "trackpadScrollEvents": 0,
+        "trackpadPinchEvents": 0,
+        "pinchEvents": 0,
+        "pointerDowns": 0,
+        "pointerUps": 0,
+        "sceneClicks": 0,
+        "blankReturns": 0,
+        "blankNoActions": 0,
+        "selectionClicks": 0,
+        "suppressedClicks": 0,
+        "scenePickCalls": 0,
+        "anchorComputations": 0,
+        "flightInterruptions": 0,
+        "zoomTotalMs": 0,
+        "zoomMaxMs": 0,
+        "zoomMeanMs": 0
+      },
+      "viewportResizeObserverActive": true,
+      "screenSpaceHandlerActive": false,
+      "lastOrbitFit": null,
+      "milkyWayView": "face-on",
+      "milkyWayCameraAnchor": null,
+      "frustum": {
+        "near": 2104019.454957675,
+        "far": 210401945.49576753,
+        "aspectRatio": 0.8798185941043084
+      },
+      "mode": "exhibition",
+      "epoch": "2027-03-13T01:08:20.813Z",
+      "playbackDaysPerSecond": 1,
+      "playbackRange": {
+        "start": "-013200-05-06T00:00:00.000Z",
+        "end": "+020000-01-01T00:00:00.000Z"
+      },
+      "publicLongHorizon": {
+        "minYear": -13199,
+        "maxYear": 20000,
+        "authoritative": {
+          "start": "-013200-05-06T00:00:00.000Z",
+          "end": "+017191-03-15T00:00:00.000Z"
+        },
+        "numerical": {
+          "start": "+017191-03-15T00:00:00.000Z",
+          "end": "+020000-01-01T00:00:00.000Z"
+        }
+      },
+      "researchLongHorizon": {
+        "maxYear": 100000,
+        "label": "EXPERIMENTAL LONG-HORIZON RECONSTRUCTION",
+        "numerical": {
+          "start": "+017191-03-15T00:00:00.000Z",
+          "end": "+100000-01-01T00:00:00.000Z"
+        }
+      },
+      "paused": false,
+      "longHorizon": {
+        "provider": "AUTHORITATIVE_EPHEMERIS",
+        "segmentId": "jpl-de441-long-term-ephemeris",
+        "displayJdTdb": 2461477.5474631134,
+        "anchorJdTdb": 2461785,
+        "propagationDaysFromAnchor": -307.45253688655794,
+        "integrator": "REBOUND 5.1.1 WHFast corrector 11 for checkpoints; velocity-Verlet max 4 d for bounded browser interpolation",
+        "referenceFrame": "Solar-System barycentric ICRF/J2000 ecliptic scientific state; heliocentric display transform",
+        "timeScale": "TDB",
+        "modelVersion": "PCS-SS-LH-2026.08",
+        "publicMaxYear": 20000,
+        "experimentalResearchMaxYear": 100000,
+        "experimentalResearchLabel": "EXPERIMENTAL LONG-HORIZON RECONSTRUCTION"
+      },
+      "solarTime": {
+        "displayEpoch": "2027-03-13T01:08:20.813Z",
+        "displayTimeScale": "UTC",
+        "ephemerisTimeScale": "TDB",
+        "revision": 828,
+        "reason": "playback"
+      },
+      "cosmicTime": {
+        "offsetMyr": 0,
+        "playing": false,
+        "multiplier": 1,
+        "baseRateMyrPerSecond": 0.02,
+        "modelRateMyrPerSecond": 0.02,
+        "positionMode": "static-observation",
+        "scientificLabel": "Observation Epoch",
+        "revision": 0,
+        "listenerCount": 1,
+        "presets": [
+          0,
+          1,
+          10,
+          50,
+          100
+        ],
+        "multipliers": [
+          1,
+          10,
+          100,
+          1000,
+          10000
+        ]
+      },
+      "solarSolution": {
+        "id": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+        "displayEpoch": "2026-09-01T05:25:58.106Z",
+        "displayTimeScale": "UTC",
+        "ephemerisTimeScale": "TDB",
+        "source": "NASA/JPL Horizons API",
+        "catalogEphemeris": "JPL DE441 / satellite source reported per target",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0 (IAU76/80)",
+        "referenceFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+        "positionMode": "Cached ephemeris · cubic Hermite state",
+        "orbitMode": "Cached ephemeris states from the same promoted solution",
+        "lastDataUpdate": "2026-08-09T02:59:51.822Z",
+        "qualityStatus": "Validated local cache · validated",
+        "uncertainty": "No covariance supplied by Horizons VECTORS; interpolation error is validated per object class",
+        "validity": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "coverage": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "bodyIds": [
+          "mercury",
+          "venus",
+          "earth",
+          "mars",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "coherent": true,
+        "authoritative": true,
+        "provider": "AUTHORITATIVE_EPHEMERIS",
+        "providerSubtype": null,
+        "fidelityLabel": null,
+        "fidelityDetail": null,
+        "integrator": null,
+        "modelVersion": null,
+        "diagnostics": null,
+        "stale": false,
+        "notice": "Every eligible major planet is resolved from the same promoted Horizons dataset and requested Display Epoch."
+      },
+      "solarSyncStatus": {
+        "schemaVersion": 1,
+        "pipelineId": "pcs-solar-system-ss02f",
+        "generatedAt": "2026-08-09T03:04:34.082Z",
+        "state": "validated",
+        "lastSuccessfulSynchronization": "2026-08-09T03:04:34.082Z",
+        "failedAt": null,
+        "lastError": null,
+        "updatePolicy": "Periodic catalog synchronization",
+        "fallbackPolicy": "Retain last validated deployed artifacts when ingestion or validation fails",
+        "datasets": [
+          {
+            "file": "data/solar-system/ephemeris-manifest.json",
+            "datasetId": "pcs-ss02b-horizons-de441-2025-2028",
+            "lastSuccessfulSynchronization": "2026-08-09T02:59:51.822Z",
+            "validatedAt": "2026-08-09T03:03:09.953Z",
+            "source": "NASA/JPL Horizons API",
+            "recordCount": 19,
+            "validationComparisons": 46
+          },
+          {
+            "file": "data/solar-system/small-body-manifest.json",
+            "datasetId": "pcs-ss02c-sbdb-small-bodies",
+            "lastSuccessfulSynchronization": "2026-08-09T03:03:09.996Z",
+            "validatedAt": "2026-08-09T03:03:44.027Z",
+            "source": "NASA/JPL SBDB and Horizons APIs",
+            "recordCount": 5365,
+            "validationComparisons": 27
+          },
+          {
+            "file": "data/solar-system/tno-manifest.json",
+            "datasetId": "pcs-ss02d-sbdb-tno",
+            "lastSuccessfulSynchronization": "2026-08-09T03:03:44.088Z",
+            "validatedAt": "2026-08-09T03:04:00.637Z",
+            "source": "NASA/JPL SBDB Query API",
+            "recordCount": 7155,
+            "validationComparisons": 16
+          },
+          {
+            "file": "data/solar-system/comet-manifest.json",
+            "datasetId": "pcs-ss02e-sbdb-priority-comets",
+            "lastSuccessfulSynchronization": "2026-08-09T03:04:00.677Z",
+            "validatedAt": "2026-08-09T03:04:34.008Z",
+            "source": "NASA/JPL SBDB and Horizons APIs",
+            "recordCount": 9,
+            "validationComparisons": 18
+          }
+        ]
+      },
+      "orbitCacheEntries": 8,
+      "tickListenerActive": true,
+      "cameraScaleListenerActive": true,
+      "pointerNavigationActive": true,
+      "nativeZoomEnabled": false,
+      "lastPointerZoom": null,
+      "lastObjectFocus": null,
+      "objectCardId": "pcs:cluster:coma-local-web",
+      "selected": "sun",
+      "smallBodySelected": null,
+      "meteorSelected": null,
+      "dwarfPlanetVisibleCount": 0,
+      "mainBelt": {
+        "datasetId": "pcs-ss02c-sbdb-small-bodies",
+        "catalogRecords": 0,
+        "pointCount": 0,
+        "visibleCount": 0,
+        "lod": "far",
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "epochUpdatePending": false,
+        "epochUpdateCursor": 0,
+        "completedEpochUpdates": 0,
+        "selection": {
+          "orbitClass": "MBA",
+          "absoluteMagnitude": "H < 13",
+          "sort": "H,pdes",
+          "deterministic": true
+        },
+        "upstreamMatchCount": 5366
+      },
+      "tno": {
+        "datasetId": "pcs-ss02d-sbdb-tno",
+        "knownCatalogRecords": 0,
+        "pointCount": 0,
+        "visibleCount": 0,
+        "lod": "far",
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "epochUpdatePending": false,
+        "epochUpdateCursor": 0,
+        "completedEpochUpdates": 0,
+        "selection": {
+          "orbitClass": "TNO",
+          "sort": "H,pdes",
+          "deterministic": true,
+          "normalizedSort": "defined H ascending, then pdes; undefined H last"
+        },
+        "representativePopulation": {
+          "status": "unavailable",
+          "notice": "No synthetic Kuiper Belt population or solid ring is generated."
+        }
+      },
+      "comets": {
+        "datasetId": "pcs-ss02e-sbdb-priority-comets",
+        "catalogRecords": 0,
+        "pointCount": 0,
+        "visibleCount": 0,
+        "epochSupported": true,
+        "deployedEpochRange": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z"
+        },
+        "deterministic": true,
+        "selection": {
+          "type": "curated priority periodic/scientifically important comet subset",
+          "designations": [
+            "1P",
+            "2P",
+            "8P",
+            "21P",
+            "55P",
+            "67P",
+            "96P",
+            "109P",
+            "C/1861 G1"
+          ],
+          "deterministic": true,
+          "completeCatalog": false
+        },
+        "positionMode": "Cached Horizons vectors · cubic Hermite state; SBDB element fallback is disclosed two-body propagation"
+      },
+      "meteorShowers": {
+        "datasetId": "pcs-ss02e-iau-imo-meteor-showers",
+        "records": 9,
+        "classification": "observational/event relationship layer"
+      },
+      "nearbyActive": false,
+      "nearbyTier": "10pc",
+      "nearbySelected": null,
+      "nearbySelectedMetadata": null,
+      "phase3Selected": null,
+      "phase4Selected": "Coma Cluster",
+      "nearby": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "guides": 0,
+        "motion": 0,
+        "lod": "far",
+        "visible": false
+      },
+      "milkyWay": {
+        "records": 0,
+        "realHmsfrCount": 0,
+        "realNearbyCatalogCount": 0,
+        "realSatelliteCount": 0,
+        "keplerDatabaseCount": 0,
+        "keplerUpstreamCount": 0,
+        "keplerRendered": {
+          "ordinary": 0,
+          "confirmedHosts": 0,
+          "candidateHosts": 0
+        },
+        "keplerScientificCounts": null,
+        "representativeTracerCount": 0,
+        "visiblePointCount": 0,
+        "catalogPoints": 0,
+        "nearbyPoints": 0,
+        "densityPoints": 0,
+        "armPoints": 0,
+        "armGuidePoints": 0,
+        "satellitePoints": 0,
+        "keplerFootprintLines": 0,
+        "dynamicsDiagnostics": [],
+        "labels": 0,
+        "planeLines": 0,
+        "primitiveCollections": 0,
+        "layerAudit": null,
+        "syntheticDecorativeVisibleCount": 0,
+        "modelVersion": null,
+        "dynamicsModelId": null,
+        "dynamicsModelVersion": null,
+        "modelTimeMyr": 0,
+        "motionStats": null,
+        "seed": null,
+        "mobile": false,
+        "visible": false,
+        "catalogVisible": true,
+        "gaiaVisible": true,
+        "hmsfrVisible": true,
+        "reconstructionVisible": true,
+        "localArmVisible": true,
+        "spiralArmVisible": true,
+        "densityVisible": true,
+        "haloVisible": true,
+        "keplerFieldVisible": false,
+        "keplerTargetsVisible": false,
+        "keplerHostsVisible": false,
+        "keplerCandidatesVisible": false,
+        "diagnosticsVisible": false,
+        "planeVisible": false,
+        "mode": "exhibition"
+      },
+      "localGroup": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "uncertainties": 0,
+        "boundary": 0,
+        "boundaryStatus": "No rigid Local Group boundary is rendered",
+        "lod": "far",
+        "mode": "exhibition",
+        "visible": false
+      },
+      "galaxyGroups": {
+        "groups": 0,
+        "groupPoints": 0,
+        "memberPoints": 0,
+        "labels": 0,
+        "selectedGroupId": null,
+        "mode": "exhibition",
+        "visible": false
+      },
+      "virgo": {
+        "clusterPoints": 0,
+        "majorPoints": 0,
+        "catalogPoints": 0,
+        "labels": 0,
+        "lod": "far",
+        "selectedId": null,
+        "cameraListenerActive": false,
+        "catalogVisible": true
+      },
+      "laniakea": {
+        "points": 0,
+        "vectors": 0,
+        "selectedId": null,
+        "catalogVisible": true,
+        "vectorsVisible": true
+      },
+      "cosmicWeb": {
+        "density": 0,
+        "galaxies": 0,
+        "groups": 0,
+        "filaments": 0,
+        "walls": 0,
+        "wallStatus": "Unavailable — no separately validated wall geometry is deployed",
+        "voids": 0,
+        "lod": "survey",
+        "lodRange": null,
+        "lodBlend": {
+          "galaxies": 0,
+          "groups": 0.5,
+          "density": 1,
+          "filaments": 0.712,
+          "voids": 1
+        },
+        "selectedId": null,
+        "flags": {
+          "density": true,
+          "galaxies": true,
+          "groups": true,
+          "filaments": true,
+          "walls": false,
+          "voids": true
+        },
+        "cameraListener": false,
+        "cameraMoveEndListener": false,
+        "lodMetrics": {
+          "hotPathUpdates": 229,
+          "visualUpdates": 94,
+          "hotPathTotalMs": 3.600000023841858,
+          "visualTotalMs": 181.89999998360872,
+          "maximumMs": 16.599999994039536
+        },
+        "cameraPercentageChanged": 0.5
+      },
+      "observableUniverse": {
+        "loaded": false,
+        "epochMarkers": 0,
+        "horizons": 0,
+        "shellPolylines": 0,
+        "catalogLandmarks": 0,
+        "flags": {
+          "epochs": true,
+          "horizons": true,
+          "catalog": true,
+          "guides": true,
+          "cmb": true,
+          "coverageGap": false
+        },
+        "selectedId": null,
+        "listenerActive": false,
+        "lodBlend": {
+          "innerSurvey": 1,
+          "epochs": 0.7,
+          "horizons": 1,
+          "catalog": 0.9
+        },
+        "transformVersion": "pcs-observable-universe-planck18-table-v1",
+        "allSkyFill": false,
+        "cmbMapLoaded": false,
+        "cmbPoints": 0,
+        "coverageGapLoaded": false
+      }
+    },
+    "phaseObjects": 28436,
+    "viewer": 1,
+    "canvas": 1,
+    "overflow": false,
+    "card": "pcs:cluster:coma-local-web",
+    "controls": [
+      [
+        "galaxies",
+        true,
+        true
+      ],
+      [
+        "groups",
+        true,
+        true
+      ],
+      [
+        "clusters",
+        true,
+        true
+      ],
+      [
+        "watersheds",
+        true,
+        true
+      ],
+      [
+        "velocity",
+        true,
+        true
+      ],
+      [
+        "walls",
+        true,
+        true
+      ],
+      [
+        "voids",
+        true,
+        true
+      ],
+      [
+        "repellers",
+        true,
+        true
+      ],
+      [
+        "unknown",
+        true,
+        true
+      ]
+    ]
+  },
+  "performance": {
+    "initialLoadMs": 8925,
+    "focusTimeMs": 3301,
+    "lodTransitionMs": 500,
+    "frameSample": {
+      "frames": 90,
+      "elapsedMs": 33837.49999999703,
+      "averageFrameTimeMs": 375.97222222218926,
+      "maxFrameTimeMs": 4601.899999999994,
+      "minimumObservedFps": 0.21730154936004722,
+      "averageFps": 2.659770964167208,
+      "p95FrameTimeMs": 883.5,
+      "usedJsHeapBytes": 690495093
+    }
+  },
+  "requiredErrors": [],
+  "requiredFailures": [],
+  "consoleErrors": [],
+  "networkFailures": [],
+  "screenshots": [
+    "01-laniakea-before-transition.png",
+    "02-transition-local-cosmic-web.png",
+    "03-watershed-laniakea.png",
+    "04-watershed-apus.png",
+    "05-watershed-hercules.png",
+    "06-watershed-lepus.png",
+    "07-watershed-perseus-pisces.png",
+    "08-watershed-shapley.png",
+    "09-velocity-field.png",
+    "10-watersheds.png",
+    "11-walls-filaments.png",
+    "12-voids.png",
+    "13-repellers.png",
+    "14-coverage-unknown.png",
+    "15-combined-local-cosmic-web.png",
+    "16-local-cosmic-web-to-cosmic-web.png",
+    "17-desktop-1440.png",
+    "18-mobile-390x844.png"
+  ]
+}

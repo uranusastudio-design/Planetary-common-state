@@ -34,7 +34,7 @@
       if(kpc&&kpc<=24)return SCALE_NAMES.GALACTIC_DISK;
       return SCALE_NAMES.MILKY_WAY;
     }
-    if(["local-group","galaxy-groups","virgo","laniakea","cosmic-web","observable-universe","cmb"].includes(context))return SCALE_NAMES.GALACTIC;
+    if(["local-group","galaxy-groups","virgo","laniakea","local-cosmic-web","cosmic-web","observable-universe","cmb"].includes(context))return SCALE_NAMES.GALACTIC;
     if(context==="nearby")return SCALE_NAMES.INTERSTELLAR;
     const au=Math.max(0,Number(distanceAu)||0);
     if(au<.02)return SCALE_NAMES.PLANETARY;

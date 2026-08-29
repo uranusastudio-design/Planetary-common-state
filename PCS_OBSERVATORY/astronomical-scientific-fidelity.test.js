@@ -14,7 +14,7 @@ test("scientific fidelity defines immutable Levels A through E",()=>{
 });
 
 test("scale contracts cover the continuous PCS observation sequence",()=>{
-  assert.deepEqual(Object.keys(Fidelity.CONTRACTS),["solar","nearby","milky-way","local-group","galaxy-groups","virgo","laniakea","cosmic-web","observable-universe","cmb"]);
+  assert.deepEqual(Object.keys(Fidelity.CONTRACTS),["solar","nearby","milky-way","local-group","galaxy-groups","virgo","laniakea","local-cosmic-web","cosmic-web","observable-universe","cmb"]);
   assert.equal(Fidelity.classify({scaleContext:"solar"}).level,"A");
   assert.equal(Fidelity.classify({scaleContext:"nearby"}).level,"B");
   assert.equal(Fidelity.classify({scaleContext:"milky-way"}).level,"C");
