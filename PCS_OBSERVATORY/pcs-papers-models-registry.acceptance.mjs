@@ -28,7 +28,14 @@ const wait = async (expression, timeout = 150000) => { const start = Date.now();
 const assert = (value, message) => { if (!value) throw new Error(message); };
 const metrics = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, screenWidth: width, screenHeight: height, deviceScaleFactor: 2, mobile: false, dontSetVisibleSize: false });
 const registry = () => evaluate("PCSPapersModelsRegistry.controller.getRegistry()");
-const scientific = () => evaluate(`(()=>{const item=PCSResearchRuntime.state.items.find((entry)=>entry.artifact.title==='PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2');return item?{artifactId:item.id,fingerprint:PCSGenericModelWorkspace.scientificFingerprint(item),s5:JSON.stringify(item.graph.s5ScientificFigures),s1s9:JSON.stringify({nodes:item.graph.nodes,phenomena:item.graph.phenomena,behaviors:item.graph.behaviors,s6:item.graph.integratedVisualModel,s7:item.graph.phenomenonSignature,s8:item.graph.findInPcs,s9:item.graph.observationMatching})}:null})()`);
+const scientific = async () => {
+  let failure;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    try { return await evaluate(`(()=>{const item=window.PCSResearchRuntime.state.items.find((entry)=>entry.artifact.title==='PCS_S1-S9_Full-Chain_Acceptance_Benchmark_Paper_V2');return item?{artifactId:item.id,fingerprint:window.PCSGenericModelWorkspace.scientificFingerprint(item),s5:JSON.stringify(item.graph.s5ScientificFigures),s1s9:JSON.stringify({nodes:item.graph.nodes,phenomena:item.graph.phenomena,behaviors:item.graph.behaviors,s6:item.graph.integratedVisualModel,s7:item.graph.phenomenonSignature,s8:item.graph.findInPcs,s9:item.graph.observationMatching})}:null})()`); }
+    catch (error) { failure = error; await new Promise((resolve) => setTimeout(resolve, 250)); }
+  }
+  throw failure;
+};
 
 await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable"); await metrics(1440, 900);
 await wait("document.readyState==='complete'&&window.PCSResearchRuntime&&window.PCSPapersModelsRegistry?.controller");
