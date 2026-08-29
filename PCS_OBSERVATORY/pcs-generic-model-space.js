@@ -56,6 +56,7 @@ import { createBehaviorMapView } from "./pcs-dynamic-behavior-map-view.js";
 import { createPhenomenonSignatureView } from "./pcs-phenomenon-signature-view.js";
 import { createFindInPcsView } from "./pcs-find-in-pcs-view.js";
 import { createObservationMatchingView } from "./pcs-observation-matching-view.js";
+import { createStructuralScientificFiguresView } from "./pcs-structural-scientific-figures-view.js";
 
 // ── View mode constants ───────────────────────────────────────────────────────
 
@@ -90,6 +91,7 @@ let behaviorMapView = null;
 let signatureView = null;
 let findView = null;
 let matchingView = null;
+let structuralFiguresView = null;
 let activeProductionBehaviorId = null;
 
 // ── Synchronized production-artifact state (Secondary consumes Primary) ────────
@@ -335,13 +337,22 @@ function renderProductionMathematical(graph) {
   canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
   let inspector=panel.querySelector(".pcs-gms-production-math");if(!inspector){inspector=document.createElement("div");inspector.className="pcs-gms-production-math";panel.prepend(inspector);}
   renderDefinitionList(inspector,[["PRIMARY",profile.primary_representation],["OBJECTS",profile.mathematical_objects],["SPACES",profile.spaces],["DIMENSIONALITY",profile.dimensionality],["DYNAMICS",profile.dynamics],["CANDIDATES",profile.representation_candidates],["ROUTING",graph.rendererCapabilities?.records?.filter((entry)=>entry.family==="MATHEMATICAL")||[]]]);
-  if (rendererProfile && canRender3D(rendererProfile)) {
+  structuralFiguresView?.destroy();structuralFiguresView=null;
+  let structuralHost=panel.querySelector(".pcs-s5-structural-host");
+  if((graph.structuralScientificFigures||[]).length){
+    if(!structuralHost){structuralHost=document.createElement("div");structuralHost.className="pcs-s5-structural-host";panel.append(structuralHost);}
+    canvas.hidden=true;
+    structuralFiguresView=createStructuralScientificFiguresView(structuralHost,graph.structuralScientificFigures,{onSelectEvidence:(entry)=>syncChannel?.postMessage({type:"SELECT_S5_EVIDENCE",source:"secondary-model-space",artifactId:graph.artifact.id,evidenceIds:[entry.id]})});
+    setTextById("pcs-gms-math-status",`STRUCTURAL_RENDER · ${graph.structuralScientificFigures.length} SOURCE-SUPPORTED FIGURE${graph.structuralScientificFigures.length===1?"":"S"} · NUMERICAL SOLUTION NOT IMPLIED`);
+  } else if (rendererProfile && canRender3D(rendererProfile)) {
+    structuralHost?.remove();canvas.hidden=false;
     syncCanvasSize();
     renderer3D=createRenderer(canvas,rendererProfile,{palette:window.PCSVisualizationPalette?.load("mathematical")||{}});
     setCameraControlsAvailable(true);
     const mapping=new DimensionMapping(rendererProfile);buildNdControls(rendererProfile,mapping);
     setTextById("pcs-gms-math-status","PRODUCTION MATHEMATICAL PROFILE · RENDERER ADAPTER ACTIVE");
   } else {
+    structuralHost?.remove();canvas.hidden=false;
     setTextById("pcs-gms-math-status",rendererProfile?.insufficientDataMessage||"PRODUCTION MATHEMATICAL PROFILE · NOT RENDERABLE FROM SOURCE");
   }
 }
@@ -1021,6 +1032,7 @@ function configureSecondaryWorkspace() {
 
 function destroyRenderer() {
   if (renderer3D) { renderer3D.destroy(); renderer3D = null; }
+  if (structuralFiguresView) { structuralFiguresView.destroy(); structuralFiguresView = null; }
 }
 
 function destroyNdControllers() {

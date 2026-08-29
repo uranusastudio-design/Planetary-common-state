@@ -72,7 +72,8 @@ test("mathematical adapter does not manufacture axes from nD metadata", async ()
   const { artifact, graph } = await productionGraph("nd-prod", "State model", "An n-dimensional state space contains an operator and a distribution.");
   const profile = adaptProductionMathematicalRepresentation(graph.mathematicalRepresentation, artifact);
   assert.equal(profile.dimensions.length, 0);
-  assert.match(profile.insufficientDataMessage, /INSUFFICIENT DATA/);
+  assert.equal(profile.insufficientDataMessage, null, "source-defined state space has a structural render path without geometric axes");
+  assert.ok(graph.structuralScientificFigures.some((figure) => figure.figure_type === "STATE_PHASE_SPACE"));
 });
 
 test("canonical sphere adapter is labeled canonical rather than source coordinates", async () => {

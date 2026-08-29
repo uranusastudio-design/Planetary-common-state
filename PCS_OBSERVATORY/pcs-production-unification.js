@@ -23,6 +23,7 @@ import { buildIntegratedVisualModelV1 } from "./pcs-integrated-visual-model.js";
 import { buildPhenomenonSignatureV1 } from "./pcs-phenomenon-signature.js";
 import { findInPcsV1 } from "./pcs-find-in-pcs.js";
 import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
+import { buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
 
 export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v1";
 export const RENDERER_REGISTRY_VERSION = "pcs-renderer-registry-v1";
@@ -52,6 +53,10 @@ export const RENDERER_REGISTRY = Object.freeze({
   TRANSITION: Object.freeze({ family: "PHENOMENON", renderer: "TRANSITION", implementation: "PROTOTYPE" }),
   DIFFUSION: Object.freeze({ family: "PHENOMENON", renderer: "DIFFUSION", implementation: "NOT_IMPLEMENTED" }),
   DISTRIBUTION: Object.freeze({ family: "MATHEMATICAL", renderer: "DISTRIBUTION", implementation: "NOT_IMPLEMENTED" }),
+  FUNCTION: Object.freeze({ family: "MATHEMATICAL", renderer: "FUNCTION", implementation: "AVAILABLE" }),
+  MATRIX: Object.freeze({ family: "MATHEMATICAL", renderer: "MATRIX", implementation: "AVAILABLE" }),
+  MATHEMATICAL_PLANE: Object.freeze({ family: "MATHEMATICAL", renderer: "MATHEMATICAL_PLANE", implementation: "AVAILABLE" }),
+  ITERATION_SYSTEM: Object.freeze({ family: "MATHEMATICAL", renderer: "ITERATION_SYSTEM", implementation: "AVAILABLE" }),
 });
 
 function stableId(prefix, value) {
@@ -188,6 +193,10 @@ export function adaptProductionMathematicalRepresentation(math, artifact) {
   if (objects.has("BALL")) addObject(OBJECT_TYPE.BALL, "Canonical unit ball", firstEvidence(math.mathematical_objects, "BALL"), "CANONICAL MATHEMATICAL REPRESENTATION", DIM_STATUS.CANONICAL);
   if (objects.has("SURFACE")) addObject(OBJECT_TYPE.SURFACE, "Source-described surface", firstEvidence(math.mathematical_objects, "SURFACE"), "SOURCE_DESCRIBED");
   if (objects.has("MANIFOLD") || spaces.has("MANIFOLD_SPACE")) addObject(OBJECT_TYPE.MANIFOLD, "Source-described manifold", firstEvidence(math.mathematical_objects, "MANIFOLD"), "SOURCE_DESCRIBED");
+  if (objects.has("FUNCTION") || (math?.equations || []).length) addObject(OBJECT_TYPE.FUNCTION, "Source-defined function / equation system", firstEvidence(math.mathematical_objects, "FUNCTION") || math?.equations?.[0]?.evidenceIds?.[0], "STRUCTURAL_RENDER");
+  if (objects.has("MATRIX")) addObject(OBJECT_TYPE.MATRIX, "Source-defined matrix / operator structure", firstEvidence(math.mathematical_objects, "MATRIX"), "STRUCTURAL_RENDER");
+  if (objects.has("PLANE") || spaces.has("REAL_PLANE") || spaces.has("COMPLEX_PLANE")) addObject(OBJECT_TYPE.MATHEMATICAL_PLANE, "Source-defined mathematical plane", firstEvidence(math.mathematical_objects, "PLANE") || firstEvidence(math.spaces, "REAL_PLANE") || firstEvidence(math.spaces, "COMPLEX_PLANE"), "STRUCTURAL_RENDER");
+  if (spaces.has("PHASE_SPACE") || spaces.has("STATE_SPACE")) addObject(OBJECT_TYPE.PHASE_SPACE, "Source-defined state / phase space", firstEvidence(math.spaces, "PHASE_SPACE") || firstEvidence(math.spaces, "STATE_SPACE"), "STRUCTURAL_RENDER");
   if (count === 3 && (spaces.has("REAL_SPACE") || spaces.has("EUCLIDEAN_SPACE"))) addObject(OBJECT_TYPE.COORDINATE_SPACE_3D, "Canonical 3D coordinate space", math.dimensionality?.evidenceIds?.[0], "CANONICAL MATHEMATICAL REPRESENTATION", DIM_STATUS.CANONICAL);
   if (count === 3 && spaces.has("STATE_SPACE")) addObject(OBJECT_TYPE.STATE_SPACE_3D, "3D state space", math.dimensionality?.evidenceIds?.[0], "SOURCE_DESCRIBED");
   if (count === 3 && spaces.has("PARAMETER_SPACE")) addObject(OBJECT_TYPE.PARAMETER_SPACE_3D, "3D parameter space", math.dimensionality?.evidenceIds?.[0], "SOURCE_DESCRIBED");
@@ -203,12 +212,15 @@ export function adaptProductionMathematicalRepresentation(math, artifact) {
   if (spaces.has("PHASE_SPACE")) spacesOut.push({ type: SPACE_TYPE.PHASE_SPACE, label: "PHASE SPACE", dim: count || null });
   if (spaces.has("PARAMETER_SPACE")) spacesOut.push({ type: SPACE_TYPE.PARAMETER_SPACE, label: "PARAMETER SPACE", dim: count || null });
   if (spaces.has("REAL_SPACE") || spaces.has("EUCLIDEAN_SPACE")) spacesOut.push({ type: SPACE_TYPE.EUCLIDEAN, label: "EUCLIDEAN SPACE", dim: count || null });
-  const insufficient = dimensions.length >= 3 ? null : `${count || "n"}D MATHEMATICAL STRUCTURE DETECTED\nINSUFFICIENT DATA FOR GEOMETRIC PROJECTION\nNo explicit source axes or canonical 3D object available.`;
+  const hasStructuralRender = adaptedObjects.some((entry) => [OBJECT_TYPE.FUNCTION, OBJECT_TYPE.MATRIX, OBJECT_TYPE.MATHEMATICAL_PLANE, OBJECT_TYPE.PHASE_SPACE].includes(entry.type));
+  const insufficient = dimensions.length >= 3 || hasStructuralRender ? null : `${count || "n"}D MATHEMATICAL STRUCTURE DETECTED\nNOT RENDERABLE FROM SOURCE\nNo explicit geometric or structural representation available.`;
   const rendererCapability = {};
   adaptedObjects.forEach((entry) => {
     rendererCapability[entry.type] = entry.type === OBJECT_TYPE.SPHERE && entry.sourceStatus === DIM_STATUS.CANONICAL
       ? "CANONICAL"
-      : RENDERER_CAPABILITY.NOT_RENDERABLE_FROM_SOURCE;
+      : [OBJECT_TYPE.FUNCTION, OBJECT_TYPE.MATRIX, OBJECT_TYPE.MATHEMATICAL_PLANE, OBJECT_TYPE.PHASE_SPACE].includes(entry.type)
+        ? RENDERER_CAPABILITY.AVAILABLE
+        : RENDERER_CAPABILITY.NOT_RENDERABLE_FROM_SOURCE;
   });
   return makeProfile({
     id: artifact.id,
@@ -248,12 +260,14 @@ export function routeRendererCapabilities(graph, rendererProfile) {
   rendererProfile.objects.forEach((object, index) => {
     const objectCapability = rendererProfile.rendererCapability[object.type];
     const canonical = object.sourceStatus === DIM_STATUS.CANONICAL && objectCapability === "CANONICAL";
+    const structural = object.representationType === "STRUCTURAL_RENDER" && objectCapability === RENDERER_CAPABILITY.AVAILABLE;
     records.push({
       component_id: `${graph.artifact.id}-math-${index}`,
       renderer: object.type,
       family: "MATHEMATICAL",
-      status: canonical ? CAPABILITY_STATUS.CANONICAL : objectCapability === RENDERER_CAPABILITY.NOT_IMPLEMENTED ? CAPABILITY_STATUS.NOT_IMPLEMENTED : CAPABILITY_STATUS.NOT_RENDERABLE_FROM_SOURCE,
-      requiredInputs: canonical ? ["canonical object identity"] : ["source coordinates/function/structured model data"],
+      status: canonical ? CAPABILITY_STATUS.CANONICAL : structural ? CAPABILITY_STATUS.AVAILABLE : objectCapability === RENDERER_CAPABILITY.NOT_IMPLEMENTED ? CAPABILITY_STATUS.NOT_IMPLEMENTED : CAPABILITY_STATUS.NOT_RENDERABLE_FROM_SOURCE,
+      render_status: structural ? "STRUCTURAL_RENDER" : canonical ? "CANONICAL" : "UNAVAILABLE",
+      requiredInputs: canonical ? ["canonical object identity"] : structural ? ["source equations/variables/evidence"] : ["source coordinates/function/structured model data"],
       evidenceIds: object.evidenceRef && object.evidenceRef !== "UNKNOWN" ? [object.evidenceRef] : [],
     });
   });
@@ -280,6 +294,7 @@ export function buildUnifiedProductionGraph(artifact, buildBaseGraph) {
   const rawBehaviors = buildDynamicBehaviorProfilesV1(artifact, rawPhenomena);
   graph.behaviors = rawBehaviors.map((profile) => finalizeBehavior(profile, graph, artifact));
   graph.mathematicalRendererProfile = preliminaryMath;
+  graph.structuralScientificFigures = buildStructuralScientificFiguresV1(graph);
   graph.rendererCapabilities = routeRendererCapabilities(graph, preliminaryMath);
   graph.sourceFigures = { schema_version: "pcs-source-figure-readiness-v1", artifact_id: artifact.id, status: "NOT_EXTRACTED", figures: [] };
   graph.integratedVisualModel = buildIntegratedVisualModelV1(graph);

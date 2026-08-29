@@ -1,0 +1,83 @@
+{
+  "schema_version": "pcs-s5-structural-scientific-figures-browser-acceptance-v1",
+  "artifact": {
+    "artifactId": "paper-bh702p",
+    "primary": "FUNCTION",
+    "objects": [
+      "POINT",
+      "MATRIX",
+      "FUNCTION"
+    ],
+    "dimensionality": "nD",
+    "routes": [
+      {
+        "renderer": "FUNCTION",
+        "status": "AVAILABLE",
+        "renderStatus": "STRUCTURAL_RENDER"
+      },
+      {
+        "renderer": "MATRIX",
+        "status": "AVAILABLE",
+        "renderStatus": "STRUCTURAL_RENDER"
+      }
+    ],
+    "figures": [
+      {
+        "type": "FUNCTION_EQUATION_SYSTEM",
+        "status": "STRUCTURAL_RENDER",
+        "evidence": 13,
+        "numerical": "COMPUTE_REQUIRED"
+      },
+      {
+        "type": "MATRIX_TRANSFORMATION",
+        "status": "STRUCTURAL_RENDER",
+        "evidence": 1,
+        "numerical": "COMPUTE_REQUIRED"
+      },
+      {
+        "type": "ITERATION_CONVERGENCE",
+        "status": "STRUCTURAL_RENDER",
+        "evidence": 4,
+        "numerical": "COMPUTE_REQUIRED"
+      }
+    ],
+    "status": "STRUCTURAL_RENDER · 3 SOURCE-SUPPORTED FIGURES · NUMERICAL SOLUTION NOT IMPLIED"
+  },
+  "responsive": [
+    {
+      "width": 1920,
+      "documentOverflow": false,
+      "shellOverflow": false,
+      "figureVisible": true,
+      "statusVisible": true
+    },
+    {
+      "width": 1440,
+      "documentOverflow": false,
+      "shellOverflow": false,
+      "figureVisible": true,
+      "statusVisible": true
+    },
+    {
+      "width": 390,
+      "documentOverflow": false,
+      "shellOverflow": false,
+      "figureVisible": true,
+      "statusVisible": true
+    }
+  ],
+  "s6Compatibility": "PASS",
+  "scientificFingerprintMutation": "NONE",
+  "scientificFabrication": 0,
+  "aiCalls": 0,
+  "consoleErrors": [],
+  "networkErrors": [],
+  "screenshots": [
+    "function-equation-system-1440.png",
+    "matrix-transformation-1440.png",
+    "iteration-convergence-1440.png",
+    "current-function-1920.png",
+    "current-function-1440.png",
+    "current-function-390.png"
+  ]
+}
