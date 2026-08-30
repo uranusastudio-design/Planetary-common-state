@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "pcs-roman-archive-manifest-v1",
+  "generatedAt": "2026-08-31T00:00:00Z",
+  "missionStateRef": "mission-state.json",
+  "discovery": {
+    "service": "Mast.Caom.Filtered",
+    "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+    "filter": { "obs_collection": ["Roman"] },
+    "queriedAt": "2026-08-31",
+    "status": "COMPLETE",
+    "recordCount": 0,
+    "products": []
+  },
+  "availableDevelopmentResources": [
+    {
+      "id": "roman-wfi-triplet",
+      "family": "WFI",
+      "classification": "GROUND_TEST",
+      "observedSky": false,
+      "format": "FITS",
+      "runtimePriority": "P0_PIPELINE_FIXTURE",
+      "source": "https://archive.stsci.edu/missions-and-data/roman/wfi-triplet-test-data",
+      "notes": "Ground-test detector data; useful for ingestion validation, never a Roman science observation."
+    },
+    {
+      "id": "roman-simulations",
+      "family": "WFI",
+      "classification": "SIMULATION",
+      "observedSky": false,
+      "format": "MIXED",
+      "runtimePriority": "P1_DEVELOPMENT",
+      "source": "https://roman-docs.stsci.edu/data-handbook/roman-research-nexus",
+      "notes": "Cloud-adjacent simulation and analysis resources in the Roman Research Nexus."
+    }
+  ],
+  "productLevels": [
+    { "level": "L0", "classification": "RAW_PACKETIZED", "public": false },
+    { "level": "L1", "classification": "RAW_UNCALIBRATED_OBSERVATION", "suffixes": ["_uncal.asdf", "_wcs.asdf", "_gw.asdf", "_face.asdf"] },
+    { "level": "L2", "classification": "CALIBRATED_OBSERVATION", "suffixes": ["_cal.asdf"] },
+    { "level": "L3", "classification": "PROCESSED_COADDED_OBSERVATION" },
+    { "level": "L4", "classification": "CATALOG_DERIVED", "examples": ["catalog", "segmentation", "1-D spectrum", "light curve"] },
+    { "level": "L5", "classification": "USER_OR_COMMUNITY_PRODUCT" }
+  ],
+  "publicationTargets": {
+    "notGuarantees": true,
+    "L1": "approximately 24 hours after acquisition",
+    "L2": "approximately 48 hours after acquisition",
+    "promptL3": "approximately 5 days after required observations",
+    "promptL4": "approximately 7 days after required observations"
+  },
+  "storagePolicy": {
+    "authoritative": "MAST/IPAC and archive-adjacent cloud storage",
+    "git": ["schemas", "code", "manifests", "checksums", "small fixtures", "candidate reports"],
+    "pcsRuntime": ["indexes", "selected validated products", "derived tiles", "on-demand cache"],
+    "forbidden": ["automatic full archive mirror", "raw science files committed blindly", "automatic production promotion"]
+  }
+}
