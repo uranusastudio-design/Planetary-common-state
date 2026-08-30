@@ -10,3 +10,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 .wrangler/
+# Immutable Planck source cache and local pipeline environment; never deploy or commit.
+PCS_OBSERVATORY/.planck-cache/
+PCS_OBSERVATORY/.planck-venv/
