@@ -2046,8 +2046,8 @@ async function initializeCesiumGlobe() {
       assertNoDrift: (toleranceMeters = 0.01) => geographicMarkers.verifyNoDrift({ toleranceMeters, CesiumApi: Cesium }),
     });
 
-    await setEarthImageryMode();
     window.PCSDeepSpaceManager?.initialize({ viewer: cesiumViewer, host: selectors.cesiumGlobe });
+    await setEarthImageryMode();
   } catch (error) {
     showCesiumFallback("3D Earth unavailable. PCS data display remains operational.");
   }

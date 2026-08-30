@@ -31,6 +31,10 @@ test("Deep Space preserves the single existing Cesium Viewer and adds no animati
   assert.match(manager, /viewer\.camera\.setView\(\{destination:saved\.camera\.position/);
 });
 
+test("Deep Space initialization does not depend on Earth imagery success", () => {
+  assert.ok(app.indexOf("PCSDeepSpaceManager?.initialize") < app.indexOf("await setEarthImageryMode()"));
+});
+
 test("Earth-owned marker lifecycle has a mode contract and async generation guards", () => {
   const geographic = read("geographic-markers.js");
   assert.match(app, /earthRenderContextActive/);
