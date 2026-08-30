@@ -6,8 +6,10 @@
     <title>PCS Observatory | Uranus A Studio</title>
     <link rel="icon" href="./assets/uranus-a-studio-logo.jpeg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css">
-    <link rel="stylesheet" href="./style.css?v=2.1.0-release-banner">
+    <link rel="stylesheet" href="./style.css?v=graph-readability-5">
     <link rel="stylesheet" href="./intro-screen.css">
+    <link rel="stylesheet" href="./pcs-analysis-core.css">
+    <link rel="stylesheet" href="./pcs-scale-controller.css">
     <script>
       window.CESIUM_BASE_URL = "https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/";
     </script>
@@ -44,9 +46,10 @@
     </main>
 
     <nav class="global-nav" aria-label="PCS Observatory global navigation" data-observatory-content inert aria-hidden="true">
-      <div class="nav-brand">
+      <div class="nav-brand pcs-brand-area">
         <strong data-i18n="pcs_observatory">PCS Observatory</strong>
         <span data-i18n="app_title">Planetary Common State</span>
+        <a class="support-button" href="https://www.paypal.com/ncp/payment/6ZVVA5WATVUF4" target="_blank" rel="noopener noreferrer" data-i18n="support_pcs" data-i18n-aria-label="support_pcs">Support PCS via PayPal</a>
       </div>
       <div class="nav-status" aria-label="Current region and time">
         <div class="history-mode-indicator">
@@ -187,8 +190,10 @@
         </script>
       </section>
 
-      <section class="dashboard-layout" aria-label="PCS planetary monitoring dashboard">
-        <aside class="column left-column" aria-label="PCS estimate and source status">
+      <section class="dashboard-layout" data-pcs-correction-layout aria-label="PCS planetary monitoring dashboard">
+        <div class="primary-workspace">
+          <div class="upper-workspace-grid">
+        <aside class="column left-column" aria-label="PCS estimate, source status, and research input">
           <article class="panel hero-panel" data-live-context>
             <span id="pcs-state-label" class="panel-label" data-i18n="prototype_pcs_estimate">Prototype PCS Estimate</span>
             <strong id="current-state" class="state-value">Loading</strong>
@@ -224,13 +229,85 @@
             <strong><span data-i18n="connected_datasets">Connected datasets</span>: <span id="connected-dataset-count">—</span></strong>
             <ul id="connected-dataset-list" class="status-list"><li data-i18n="loading">Loading</li></ul>
           </article>
+
+          <section class="panel research-input-panel" aria-labelledby="research-input-title" data-layout-zone="blue">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-label">Research Workspace</span>
+                <h2 id="research-input-title">Paper / Model / URL Input</h2>
+              </div>
+              <span class="status-pill status-cyan">OPERATIONAL · ZERO AI TOKENS</span>
+            </div>
+            <p class="panel-note">Import, deterministically analyze, compare, inspect evidence, and export research context. Uploaded content is treated as data and is never executed.</p>
+
+            <section class="research-input-block" aria-labelledby="upload-paper-title">
+              <h3 id="upload-paper-title">UPLOAD PAPER</h3>
+              <label class="research-file-drop">
+                <span>PDF · TXT · MARKDOWN</span>
+                <input id="research-paper-file" type="file" accept=".pdf,.txt,.md,text/plain,text/markdown,application/pdf">
+              </label>
+              <label class="research-field">
+                <span>DOI / arXiv URL / paper URL</span>
+                <input id="research-paper-reference" type="text" inputmode="url" placeholder="10.xxxx/... or https://arxiv.org/...">
+              </label>
+              <button class="framework-button" type="button" data-queue-reference="paper">ADD PAPER TO QUEUE</button>
+              <p class="research-connection-state">PDF TEXT LAYER · TXT · MARKDOWN</p>
+            </section>
+
+            <section class="research-input-block" aria-labelledby="upload-model-title">
+              <h3 id="upload-model-title">UPLOAD MODEL</h3>
+              <label class="research-file-drop">
+                <span>EQUATIONS · JSON · CSV · MODEL DESCRIPTION</span>
+                <input id="research-model-file" type="file" accept=".txt,.md,.json,.csv,text/plain,text/markdown,application/json,text/csv">
+              </label>
+              <label class="research-field">
+                <span>Equation / model reference</span>
+                <textarea id="research-model-reference" rows="3" placeholder="Equation, parameter set, model description, or URL"></textarea>
+              </label>
+              <button class="framework-button" type="button" data-queue-reference="model">ADD MODEL TO QUEUE</button>
+              <p class="research-connection-state">SAFE PARSER · UPLOADED CODE IS NEVER EXECUTED</p>
+            </section>
+
+            <section class="research-input-block" aria-labelledby="pcs-research-title">
+              <h3 id="pcs-research-title">PCS PAPERS / PCS MODELS</h3>
+              <div class="research-library-grid">
+                <label><span>PCS PAPERS</span><select id="pcs-paper-selector" disabled><option>REGISTRY NOT CONNECTED</option></select></label>
+                <label><span>PCS MODELS</span><select id="pcs-model-selector" disabled><option>REGISTRY NOT CONNECTED</option></select></label>
+              </div>
+              <p class="research-connection-state">COMING / DATA PENDING</p>
+            </section>
+
+            <section class="research-input-block" aria-labelledby="external-research-title">
+              <h3 id="external-research-title">SEARCH RESEARCH</h3>
+              <div class="research-search-row">
+                <input id="external-research-query" type="search" placeholder="Search papers, models, DOI, topic, author..." aria-label="Search papers, models, DOI, topic, or author">
+                <button class="framework-button" type="button" id="external-research-search">GOOGLE SEARCH</button>
+              </div>
+              <p class="panel-note">Opens standard Google Web Search in a new tab. PCS does not scrape or embed Google results.</p>
+              <p class="research-connection-state">STANDARD WEB SEARCH · NO API KEY</p>
+            </section>
+
+            <section class="research-input-block compare-queue-block" aria-labelledby="compare-queue-title">
+              <div class="queue-heading">
+                <h3 id="compare-queue-title">RESEARCH QUEUE</h3>
+                <span id="compare-queue-count">0 ITEMS</span>
+              </div>
+              <ol id="compare-queue-list" class="compare-queue-list"><li class="queue-empty">No research selected.</li></ol>
+              <div class="queue-actions">
+                <button class="framework-button" type="button" id="compare-queue-clear" disabled>CLEAR</button>
+                <button class="framework-button" type="button" id="compare-queue-analyze" disabled>ANALYZE</button>
+                <button class="framework-button" type="button" id="research-queue-compare" disabled>COMPARE</button>
+              </div>
+              <p id="compare-queue-status" class="framework-status" role="status" aria-live="polite">IDLE · EXTERNAL AI CALLS: 0</p>
+            </section>
+          </section>
         </aside>
 
-        <section class="column center-column" aria-label="3D Earth and layer controls">
+        <section class="column center-column" aria-label="3D Earth, model visualization, and layer controls">
           <article class="panel globe-panel">
             <div class="panel-heading">
               <div>
-                <span id="observatory-view-label" class="panel-label">3D Earth Observatory</span>
+                <span id="observatory-view-label" class="panel-label">Model / Globe Stage · 3D Earth Observatory</span>
                 <h2 id="observatory-view-title">Earth — Living Planet</h2>
               </div>
               <span class="status-pill status-cyan">Visualization only</span>
@@ -380,22 +457,138 @@
             </section>
           </article>
 
-          <article class="panel observatory-mode-panel" aria-labelledby="observatory-mode-title">
+          <article class="panel observatory-mode-panel" aria-labelledby="pcs-core-title">
             <div class="panel-heading">
               <div>
-                <span class="panel-label">Observatory Mode Switch</span>
-                <h2 id="observatory-mode-title">Monitoring Scale</h2>
+                <span class="panel-label">PCS ANALYSIS CORE</span>
+                <h2 id="pcs-core-title" data-i18n="pcs_analysis_core">Planetary Common State</h2>
               </div>
-              <span id="monitoring-scale-status" class="status-pill status-cyan">Planet active</span>
+              <span id="pcs-core-mode-badge" class="status-pill status-cyan">OBSERVATION MODE</span>
             </div>
-            <div id="monitoring-scale-controls" class="framework-control-grid compact" role="group" aria-label="Observatory mode options">
-              <button type="button" class="framework-button is-active" data-observatory-mode="planet">Planet</button>
-              <button type="button" class="framework-button" data-observatory-mode="continent">Continent</button>
-              <button type="button" class="framework-button" data-observatory-mode="country">Country</button>
-              <button type="button" class="framework-button" data-observatory-mode="city">City</button>
-              <button type="button" class="framework-button" data-observatory-mode="satellite-view">Satellite View</button>
+
+            <!-- Scale strip (kept compact; existing runtime IDs preserved) -->
+            <div class="pcs-scale-strip">
+              <span class="pcs-scale-label">SCALE</span>
+              <div id="monitoring-scale-controls" class="framework-control-grid compact" role="group" aria-label="Observatory mode options">
+                <button type="button" class="framework-button is-active" data-observatory-mode="planet" aria-pressed="true">Planet</button>
+                <button type="button" class="framework-button" data-observatory-mode="continent" aria-pressed="false">Continent</button>
+                <button type="button" class="framework-button" data-observatory-mode="country" aria-pressed="false">Country</button>
+                <button type="button" class="framework-button" data-observatory-mode="city" aria-pressed="false">City</button>
+                <button type="button" class="framework-button" data-observatory-mode="satellite-view" aria-pressed="false">Satellite View</button>
+              </div>
+              <p id="monitoring-scale-status" class="pcs-scale-pending" role="status" aria-live="polite">Planet / Earth</p>
+              <div id="pcs-geographic-controls" class="geo-region-selector" aria-live="polite"></div>
             </div>
-            <p id="observatory-mode-status" class="framework-status" role="status" aria-live="polite">
+
+            <!-- PCS State Sphere -->
+            <div class="pcs-sphere-area">
+              <div class="pcs-sphere-wrap">
+                <canvas id="pcs-state-sphere" width="200" height="200" aria-label="PCS State Sphere — abstract system activity visualization. Not a globe."></canvas>
+                <div class="pcs-domain-ring" role="group" aria-label="PCS System Domains">
+                  <button class="pcs-domain-node" id="domain-node-atmosphere" data-domain="atmosphere" aria-label="Atmosphere domain" style="transform:translate(-50%,-50%) rotate(270deg) translateX(95px) rotate(-270deg)">
+                    <span class="pcs-domain-label">ATMOSPHERE</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-atmosphere">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-ocean" data-domain="ocean" aria-label="Ocean domain" style="transform:translate(-50%,-50%) rotate(321deg) translateX(95px) rotate(-321deg)">
+                    <span class="pcs-domain-label">OCEAN</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-ocean">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-land" data-domain="land" aria-label="Land domain" style="transform:translate(-50%,-50%) rotate(13deg) translateX(95px) rotate(-13deg)">
+                    <span class="pcs-domain-label">LAND</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-land">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-cryosphere" data-domain="cryosphere" aria-label="Cryosphere domain" style="transform:translate(-50%,-50%) rotate(64deg) translateX(95px) rotate(-64deg)">
+                    <span class="pcs-domain-label">CRYOSPHERE</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-cryosphere">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-biosphere" data-domain="biosphere" aria-label="Biosphere domain" style="transform:translate(-50%,-50%) rotate(116deg) translateX(95px) rotate(-116deg)">
+                    <span class="pcs-domain-label">BIOSPHERE</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-biosphere">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-human-activity" data-domain="human_activity" aria-label="Human Activity domain" style="transform:translate(-50%,-50%) rotate(167deg) translateX(95px) rotate(-167deg)">
+                    <span class="pcs-domain-label">HUMAN ACTIVITY</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-human_activity">—</span>
+                  </button>
+                  <button class="pcs-domain-node" id="domain-node-space" data-domain="space" aria-label="Space domain" style="transform:translate(-50%,-50%) rotate(219deg) translateX(95px) rotate(-219deg)">
+                    <span class="pcs-domain-label">SPACE</span>
+                    <span class="pcs-domain-status" id="pcs-domain-status-space">—</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Default state -->
+            <div id="pcs-global-state-msg" class="pcs-global-state-msg">
+              <span class="pcs-global-state-label">GLOBAL OBSERVATION STATE</span>
+              <p class="pcs-global-state-hint">Select an event, observation, dataset, or domain<br>to inspect its PCS state path.</p>
+            </div>
+
+            <!-- Selected observation panel -->
+            <div id="pcs-selected-panel" class="pcs-selected-panel" hidden>
+              <div class="pcs-selected-header">
+                <span class="pcs-selected-tag">SELECTED OBSERVATION</span>
+                <button id="pcs-clear-selection" class="pcs-clear-btn" aria-label="Clear PCS selection">&#x2715; CLEAR</button>
+              </div>
+              <dl class="pcs-selected-fields">
+                <div><dt>Domain</dt><dd id="pcs-sel-domain">—</dd></div>
+                <div><dt>Variable</dt><dd id="pcs-sel-variable">—</dd></div>
+                <div><dt>Value</dt><dd id="pcs-sel-value">—</dd></div>
+                <div><dt>Source</dt><dd id="pcs-sel-source">—</dd></div>
+                <div><dt>Observed</dt><dd id="pcs-sel-observed">—</dd></div>
+                <div><dt>Retrieved</dt><dd id="pcs-sel-retrieved">—</dd></div>
+                <div><dt>Coverage</dt><dd id="pcs-sel-coverage">—</dd></div>
+                <div><dt>Status</dt><dd id="pcs-sel-status">—</dd></div>
+                <div><dt>Evidence</dt><dd id="pcs-sel-evidence">—</dd></div>
+                <div><dt>Residual</dt><dd id="pcs-sel-residual">NOT CONFIGURED</dd></div>
+                <div><dt>L(t)</dt><dd id="pcs-sel-lt">UNAVAILABLE</dd></div>
+              </dl>
+            </div>
+
+            <!-- Geographic context (updated by pcs-scale-controller.js via pcs:geographic-context) -->
+            <div class="pcs-geo-context-display" aria-live="polite" aria-label="Current monitoring scale">
+              <dl class="pcs-geo-context-fields">
+                <dt>SCALE</dt><dd id="pcs-context-scale">Planet</dd>
+                <dt>REGION</dt><dd id="pcs-context-region">Earth</dd>
+              </dl>
+            </div>
+
+            <!-- PCS Pipeline -->
+            <div class="pcs-pipeline" aria-label="PCS Analysis Pipeline">
+              <div class="pcs-pipeline-chain">
+                <div class="pcs-pipeline-step" data-stage="observations">
+                  <span class="pcs-step-label">Observations</span>
+                  <span class="pcs-step-value" id="pipeline-observations">—</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="st">
+                  <span class="pcs-step-label">S(t)</span>
+                  <span class="pcs-step-value" id="pipeline-st">—</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="rt">
+                  <span class="pcs-step-label">R(t)</span>
+                  <span class="pcs-step-value" id="pipeline-rt">NOT CONFIGURED</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="lambda">
+                  <span class="pcs-step-label">&#x39B;(t)</span>
+                  <span class="pcs-step-value" id="pipeline-lambda">UNAVAILABLE</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="lvec">
+                  <span class="pcs-step-label">L&#x20d7;(t)</span>
+                  <span class="pcs-step-value" id="pipeline-lvec">UNAVAILABLE</span>
+                </div>
+                <span class="pcs-step-arrow" aria-hidden="true">&#x2193;</span>
+                <div class="pcs-pipeline-step" data-stage="lt">
+                  <span class="pcs-step-label">L(t) <span class="pcs-step-optional">optional</span></span>
+                  <span class="pcs-step-value" id="pipeline-lt">UNAVAILABLE</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kept for the existing runtime, which still updates this text -->
+            <p id="observatory-mode-status" class="framework-status" role="status" aria-live="polite" style="font-size:0.6rem;opacity:0.5">
               Planet mode active. Regional data integration pending.
             </p>
           </article>
@@ -448,7 +641,15 @@
                   <input class="weather-opacity-input" aria-label="Wind opacity" type="range" min="0" max="1" step="0.05" value="0.6" data-weather-opacity="wind" disabled>
                   <span><strong>Wind</strong><small>OpenWeather · Live via proxy</small></span>
                 </label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="sentinel-true-color"><input class="weather-opacity-input" aria-label="Sentinel true color opacity" type="range" min="0" max="1" step="0.05" value="0.85" data-weather-opacity="sentinel-true-color" disabled><span><strong>Sentinel-2 True Color</strong><small>Observed remote sensing · lazy raster</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="sentinel-ndvi"><input class="weather-opacity-input" aria-label="Sentinel NDVI opacity" type="range" min="0" max="1" step="0.05" value="0.75" data-weather-opacity="sentinel-ndvi" disabled><span><strong>Sentinel-2 NDVI</strong><small>DERIVED FROM SENTINEL-2 · lazy raster</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="sentinel-no2"><input class="weather-opacity-input" aria-label="Sentinel NO2 opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="sentinel-no2" disabled><span><strong>Sentinel-5P NO₂</strong><small>Observed remote sensing · lazy raster</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="marine-sst"><input class="weather-opacity-input" aria-label="Marine SST opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="marine-sst" disabled><span><strong>Copernicus Marine SST</strong><small>Analysis / forecast · lazy WMTS</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="marine-sea-level"><input class="weather-opacity-input" aria-label="Marine sea level anomaly opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="marine-sea-level" disabled><span><strong>Copernicus Marine Sea Level Anomaly</strong><small>Reanalysis · lazy WMTS</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" disabled data-batch3-metadata-layer="era5-temperature"><span><strong>ERA5 Temperature / Precipitation / Wind</strong><small>ERA5 REANALYSIS · raster derivative pending</small></span></label>
+                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="population-baseline" disabled><input class="weather-opacity-input" aria-label="Population Baseline opacity" type="range" min="0" max="1" step="0.05" value="0.72" data-weather-opacity="population-baseline" disabled><span><strong>POPULATION BASELINE</strong><small>Dataset: WorldPop Global2 Population Counts · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED POPULATION ESTIMATE</small></span></label>
               </div>
+              <p id="copernicus-layer-status" class="framework-status">ERA5 REANALYSIS · SENTINEL · OCEAN · POPULATION BASELINE: DATA PENDING</p>
               <div id="weather-legends" class="weather-legends" aria-live="polite"></div>
               <div class="weather-status-block">
                 <p id="weather-proxy-status" class="framework-status" role="status" aria-live="polite">Weather proxy: checking...</p>
@@ -478,7 +679,7 @@
               </label>
               <label class="timeline-setting">
                 <span data-i18n="historical_day">Historical Day</span>
-                <input id="history-date" type="date" min="2026-07-01" aria-label="Historical day">
+                <input id="history-date" type="date" aria-label="Historical day">
               </label>
               <button type="button" class="framework-button" data-timeline-action="return-live" data-i18n="return_to_live">Return to LIVE</button>
             </div>
@@ -511,11 +712,74 @@
               <span data-i18n="missing_frames">Missing Frames</span><strong id="history-missing-frame">—</strong>
             </div>
             <p id="timeline-status" class="framework-status" role="status" aria-live="polite">
-              Timeline playback will activate after validated time-series data is available.
+              LIVE observation mode. Select an archived day to inspect or replay validated frames.
             </p>
           </article>
+
+          <section class="panel model-mapping-panel" aria-labelledby="model-mapping-title" data-layout-zone="red" data-mapping-state="neutral">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-label">PCS Research Graph Visualization Engine</span>
+                <h2 id="model-mapping-title">Generic Model Space</h2>
+              </div>
+              <div class="mapping-workspace-header-actions">
+                <span class="status-pill status-muted" id="mapping-workspace-mode">EMBEDDED</span>
+                <span class="status-pill status-muted" id="mapping-state-label">NO ARTIFACT</span>
+                <div class="mapping-workspace-controls" role="toolbar" aria-label="Generic Model Space viewport controls">
+                  <button class="framework-button" type="button" id="mapping-pin" title="Pin Generic Model Space as a dedicated workspace" aria-label="Pin Generic Model Space">PIN</button>
+                  <button class="framework-button" type="button" id="mapping-popout" title="Open Generic Model Space in an independent browser window" aria-label="Pop out Generic Model Space">POP OUT</button>
+                  <button class="framework-button" type="button" id="mapping-maximize" title="Maximize Generic Model Space in this window" aria-label="Maximize Generic Model Space">MAXIMIZE</button>
+                </div>
+              </div>
+            </div>
+            <div class="mapping-toolbar" role="toolbar" aria-label="Model mapping controls">
+              <label><span>VIEW</span><select id="mapping-view"><option value="Structure" selected>Structure</option><option value="Phenomenon">Phenomenon</option><option value="Comparison">Comparison</option></select></label>
+              <label><span>MODE</span><select id="mapping-mode"><option value="AUTO" selected>AUTO</option><option value="Neutral Sphere">Neutral Sphere</option><option value="Network">Network</option><option value="FLOW">Flow</option><option value="DEPENDENCY">Dependency</option><option value="CLUSTER">Cluster</option><option value="Comparison">Comparison</option></select></label>
+              <label><span>TIME</span><select id="mapping-time" disabled><option>NOT AVAILABLE FOR THIS ARTIFACT</option></select></label>
+              <label><span>LAYER</span><select id="mapping-layer" disabled><option>ALL AVAILABLE</option></select></label>
+              <label><span>ARTIFACT</span><select id="mapping-artifact" disabled><option>NO ARTIFACT</option></select></label>
+              <label><span>COMPARE WITH</span><select id="mapping-comparison-artifact" disabled><option>NO SECOND ARTIFACT</option></select></label>
+              <button class="framework-button" type="button" id="mapping-reset">RESET</button>
+              <button class="framework-button" type="button" id="mapping-fit" title="Fit the current visualization to the available canvas" aria-label="Fit visualization to view">FIT</button>
+              <button class="framework-button" type="button" id="mapping-compare" disabled>COMPARE</button>
+            </div>
+            <div id="mapping-structure-badge" class="mapping-structure-badge" hidden></div>
+            <section id="mapping-phenomenon-controls" class="mapping-phenomenon-controls" hidden aria-live="polite">
+              <label><span>PHENOMENON</span><select id="mapping-phenomenon" disabled><option value="">PHENOMENON VIEW UNAVAILABLE</option></select></label>
+              <div><span>CARRIER</span><strong id="mapping-phenomenon-carrier">UNKNOWN</strong></div>
+              <div><span>SOURCE STATUS</span><strong id="mapping-phenomenon-representation">UNKNOWN</strong></div>
+              <div><span>EVIDENCE</span><strong id="mapping-phenomenon-evidence">UNAVAILABLE</strong></div>
+              <button class="framework-button" type="button" id="mapping-map-earth" hidden>CONCEPTUAL EARTH VIEW</button>
+            </section>
+            <section id="mapping-research-profile" class="mapping-research-profile" hidden aria-live="polite">
+              <h3>RESEARCH PROFILE</h3>
+              <p>Deterministic source profile. UNKNOWN means the imported source does not support a field.</p>
+              <dl></dl>
+            </section>
+            <section id="mapping-mathematical-profile" class="mapping-mathematical-profile" hidden aria-live="polite">
+              <div class="mathematical-profile-heading">
+                <div><h3>MATHEMATICAL REPRESENTATION</h3><p>Evidence-backed mathematical form. Detection does not imply renderer availability.</p></div>
+                <span id="mapping-mathematical-status" class="research-profile-status">UNKNOWN</span>
+              </div>
+              <dl></dl>
+            </section>
+            <div id="mapping-viewport" class="mapping-viewport" aria-describedby="mapping-stage-instruction">
+              <div class="mapping-empty-state"><strong>NO ARTIFACT LOADED</strong><p id="mapping-stage-instruction">Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span></div>
+            </div>
+            <p id="mapping-graph-summary" class="mapping-scope-note">Structural visualization · not physical scale</p>
+            <section id="research-evidence-inspector" class="research-evidence-inspector" hidden aria-live="polite"><h3>EVIDENCE INSPECTOR</h3><dl></dl></section>
+            <section id="research-export-panel" class="research-export-panel" hidden>
+              <div class="queue-heading"><h3>EXPORT FOR AI</h3><span id="research-export-status">NOT READY</span></div>
+              <p class="panel-note">Exports deterministic PCS Research Graph context for use in your own AI. PCS does not call an AI API.</p>
+              <div class="research-export-actions"><button class="framework-button" type="button" data-research-export="copy">COPY FOR AI</button><button class="framework-button" type="button" data-research-export="markdown">DOWNLOAD MARKDOWN</button><button class="framework-button" type="button" data-research-export="json">DOWNLOAD JSON</button></div>
+            </section>
+          </section>
         </section>
 
+          </div>
+        </div>
+
+        <div class="secondary-workspace">
         <aside class="column right-column" aria-label="Body information, domain values, alerts, and health">
           <article id="regional-observation-panel" class="panel regional-observation-panel" aria-labelledby="regional-observation-title">
             <div class="panel-heading">
@@ -573,31 +837,31 @@
             <span class="panel-label" data-i18n="pcs_residual_status">PCS Residual Status</span>
             <div class="value-grid">
               <div class="value-card">
-                <span data-i18n="thermal_residual">Thermal Residual</span>
+                <span><b>L<sub>T</sub></b> · <span data-i18n="thermal_residual">Thermal Residual</span></span>
                 <strong id="projection-thermal">UNAVAILABLE</strong>
                 <small data-residual-reason="thermal">Formula and validation method are not configured.</small>
                 <div class="progress-track"><span id="progress-thermal" class="progress-fill"></span></div>
               </div>
               <div class="value-card">
-                <span data-i18n="chemical_residual">Chemical Residual</span>
+                <span><b>L<sub>C</sub></b> · <span data-i18n="chemical_residual">Chemical Residual</span></span>
                 <strong id="projection-chemical">UNAVAILABLE</strong>
                 <small data-residual-reason="chemical">Formula and validation method are not configured.</small>
                 <div class="progress-track"><span id="progress-chemical" class="progress-fill"></span></div>
               </div>
               <div class="value-card">
-                <span data-i18n="structural_residual">Structural Residual</span>
+                <span><b>L<sub>S</sub></b> · <span data-i18n="structural_residual">Structural Residual</span></span>
                 <strong id="projection-structural">UNAVAILABLE</strong>
                 <small data-residual-reason="structural">Formula and validation method are not configured.</small>
                 <div class="progress-track"><span id="progress-structural" class="progress-fill"></span></div>
               </div>
               <div class="value-card">
-                <span data-i18n="informational_residual">Informational Residual</span>
+                <span><b>L<sub>I</sub></b> · <span data-i18n="informational_residual">Informational Residual</span></span>
                 <strong id="projection-informational">UNAVAILABLE</strong>
                 <small data-residual-reason="informational">Formula and validation method are not configured.</small>
                 <div class="progress-track"><span id="progress-informational" class="progress-fill"></span></div>
               </div>
               <div class="value-card">
-                <span data-i18n="flow_residual">Flow Residual</span>
+                <span><b>L<sub>F</sub></b> · <span data-i18n="flow_residual">Flow Residual</span></span>
                 <strong id="projection-flow">UNAVAILABLE</strong>
                 <small data-residual-reason="flow">Formula and validation method are not configured.</small>
               </div>
@@ -607,15 +871,15 @@
 
           <article class="panel alert-panel" data-live-context>
             <span class="panel-label" data-i18n="alert_status">Alert Status</span>
-            <strong class="status-text">Current state: <span data-i18n="normal">Normal</span></strong>
-            <p>No validated alert model implemented yet.</p>
-            <div class="alert-levels" aria-label="Alert levels">
-              <span class="status-pill status-normal" data-i18n="normal">Normal</span>
-              <span class="status-pill status-notice" data-i18n="notice">Notice</span>
-              <span class="status-pill status-attention" data-i18n="attention">Attention</span>
-              <span class="status-pill status-warning" data-i18n="warning">Warning</span>
-              <span class="status-pill status-critical" data-i18n="critical">Critical</span>
+            <strong class="status-text">Alert evaluation: UNAVAILABLE</strong>
+            <p>No validated alert model is implemented; no alert determination is being asserted.</p>
+            <div class="alert-levels" aria-label="Planned alert severity vocabulary">
+              <span class="status-pill status-notice">INFO</span>
+              <span class="status-pill status-attention">WATCH</span>
+              <span class="status-pill status-warning">WARNING</span>
+              <span class="status-pill status-critical">CRITICAL</span>
             </div>
+            <details class="alert-schema"><summary>Required evidence for every future alert</summary><p>Trigger · Evidence · Source · Time · Confidence · Reason · Related model</p><strong>ANALYSIS PIPELINE PENDING</strong></details>
           </article>
 
           <article class="panel health-panel" data-live-context>
@@ -679,33 +943,171 @@
             </details>
           </article>
         </aside>
+
+        </div>
+
       </section>
 
       <section class="bottom-grid" aria-label="Domain panels and PCS pipeline">
-        <article class="panel domains-panel" data-live-context>
-          <div class="panel-heading">
-            <div>
-              <span class="panel-label" data-i18n="scientific_domain_panels">Scientific Domain Panels</span>
-              <h2>Domain Readiness</h2>
+        <div class="bottom-primary-column">
+          <article class="panel domains-panel" data-live-context>
+            <div class="panel-heading">
+              <div>
+                <span class="panel-label" data-i18n="scientific_domain_panels">Scientific Domain Panels</span>
+                <h2>Domain Readiness</h2>
+              </div>
             </div>
-          </div>
-          <p id="domain-readiness-status" class="framework-status" role="status" aria-live="polite" data-i18n="loading">Loading</p>
-          <div id="domain-readiness-grid" class="domain-grid" aria-live="polite"></div>
-        </article>
+            <p id="domain-readiness-status" class="framework-status" role="status" aria-live="polite" data-i18n="loading">Loading</p>
+            <div id="domain-readiness-grid" class="domain-grid" aria-live="polite"></div>
+          </article>
+
+          <section class="panel event-analysis-center" aria-labelledby="event-analysis-title" data-layout-zone="yellow">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-label">PCS Analysis &amp; Alert Center</span>
+                <h2 id="event-analysis-title">Event Interpretation Workspace</h2>
+              </div>
+              <span class="status-pill status-muted">NO VALIDATED EVENT SELECTED</span>
+            </div>
+            <p class="panel-note">Daily observations and research inputs appear only when their sources and validation states are available. Detailed sections expand when validated data is selected.</p>
+
+            <section class="event-stream-section" aria-labelledby="event-stream-title">
+              <div class="event-section-heading">
+                <div><span class="panel-label">Live / Recent Events</span><h3 id="event-stream-title">EVENT STREAM</h3></div>
+                <span id="event-stream-count">0 EVENTS</span>
+              </div>
+              <div class="event-filter-bar" role="search" aria-label="Event stream filters">
+                <input id="event-search" type="search" placeholder="Search events" aria-label="Search events">
+                <select id="event-category-filter" aria-label="Filter event category"><option value="all">ALL CATEGORIES</option><option>Earth system</option><option>Climate</option><option>Astronomy</option><option>Satellite</option><option>Research</option></select>
+                <select id="event-severity-filter" aria-label="Filter alert severity"><option value="all">ALL SEVERITIES</option><option>INFO</option><option>WATCH</option><option>WARNING</option><option>CRITICAL</option></select>
+                <select id="event-source-filter" aria-label="Filter event source"><option value="all">ALL SOURCES</option></select>
+                <label><span>FROM</span><input id="event-date-from" type="date"></label>
+                <label><span>TO</span><input id="event-date-to" type="date"></label>
+              </div>
+              <div class="event-table" role="table" aria-label="PCS event stream">
+                <div class="event-table-head" role="row">
+                  <span role="columnheader">TIME</span><span role="columnheader">CATEGORY</span><span role="columnheader">EVENT</span><span role="columnheader">SOURCE</span><span role="columnheader">STATUS</span><span role="columnheader">CONFIDENCE</span>
+                </div>
+                <div id="event-stream-list" class="event-stream-list" role="rowgroup">
+                  <div class="event-empty-state" role="row"><strong>UNAVAILABLE</strong><p>No validated event feed is connected to this panel.</p></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="selected-event-section" aria-labelledby="selected-event-title" data-state="empty">
+              <div class="event-section-heading">
+                <div><span class="panel-label">Selected Event</span><h3 id="selected-event-title">PCS ANALYSIS</h3></div>
+                <span>ANALYSIS UNAVAILABLE</span>
+              </div>
+              <p class="compact-empty-state">NO EVENT SELECTED · ANALYSIS UNAVAILABLE</p>
+              <dl class="selected-event-grid">
+                <div><dt>WHAT HAPPENED</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>WHY PCS FLAGGED IT</dt><dd>INSUFFICIENT EVIDENCE</dd></div>
+                <div><dt>OBSERVATION</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>MODEL</dt><dd>NOT CONNECTED</dd></div>
+                <div><dt>BASELINE</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>DEVIATION</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>RESIDUAL</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>TREND</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>PERSISTENCE</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>CONFIDENCE</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>RELATED PAPERS</dt><dd>NOT CONNECTED</dd></div>
+                <div><dt>RELATED EVENTS</dt><dd>UNAVAILABLE</dd></div>
+              </dl>
+            </section>
+
+            <section class="alert-evidence-section" aria-labelledby="alert-evidence-title" data-state="empty">
+              <div class="event-section-heading">
+                <div><span class="panel-label">Alert / Evidence / Related Research</span><h3 id="alert-evidence-title">ALERT EXPLANATION</h3></div>
+                <span>NO ALERT ASSERTED</span>
+              </div>
+              <p class="compact-empty-state">NO ALERT ASSERTED · INSUFFICIENT EVIDENCE</p>
+              <div class="alert-severity-key" aria-label="Reserved alert severities"><span>INFO</span><span>WATCH</span><span>WARNING</span><span>CRITICAL</span></div>
+              <dl class="alert-evidence-grid">
+                <div><dt>Trigger</dt><dd>UNAVAILABLE</dd></div><div><dt>Evidence</dt><dd>INSUFFICIENT EVIDENCE</dd></div>
+                <div><dt>Source</dt><dd>NOT CONNECTED</dd></div><div><dt>Timestamp</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>Confidence</dt><dd>UNAVAILABLE</dd></div><div><dt>Reason</dt><dd>ANALYSIS UNAVAILABLE</dd></div>
+                <div><dt>Related model</dt><dd>NOT CONNECTED</dd></div><div><dt>Related observations</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>Related literature</dt><dd>NOT CONNECTED</dd></div>
+              </dl>
+            </section>
+          </section>
+        </div>
 
         <article class="panel pcs-analysis-panel" id="pcs-daily-brief" data-live-context>
-          <span class="panel-label" data-i18n="daily_brief">Daily Brief</span>
-          <h2 data-i18n="retrospective_analysis">PCS Retrospective Analysis</h2>
-          <p id="daily-brief-status" class="framework-status" role="status" aria-live="polite"></p>
-          <div id="daily-brief-list" class="pcs-card-list"><p data-i18n="loading">Loading</p></div>
-          <details id="more-intelligence"><summary data-i18n="more_intelligence">More Intelligence</summary><div id="more-intelligence-list" class="pcs-card-list"></div></details>
+          <div class="daily-brief-feed pcs-scroll-feed" tabindex="0" aria-label="Scrollable PCS Daily Brief feed">
+            <header class="daily-brief-header pcs-feed-sticky-header">
+              <div class="feed-title-row">
+                <div>
+                  <span class="panel-label" data-i18n="daily_brief">Daily Brief</span>
+                  <h2 data-i18n="retrospective_analysis">PCS Retrospective Analysis</h2>
+                </div>
+                <span id="daily-brief-count" class="feed-count">0 ITEMS</span>
+              </div>
+              <p id="daily-brief-status" class="framework-status" role="status" aria-live="polite">PENDING</p>
+              <div class="daily-brief-filter-bar" aria-label="Daily Brief filters">
+                <div class="feed-filter-chips" role="group" aria-label="Daily Brief category">
+                  <button type="button" class="feed-filter-chip is-active" data-daily-brief-filter="all" aria-pressed="true">ALL</button>
+                  <button type="button" class="feed-filter-chip" data-daily-brief-filter="earth" aria-pressed="false">EARTH</button>
+                  <button type="button" class="feed-filter-chip" data-daily-brief-filter="climate" aria-pressed="false">CLIMATE</button>
+                  <button type="button" class="feed-filter-chip" data-daily-brief-filter="space" aria-pressed="false">SPACE</button>
+                  <button type="button" class="feed-filter-chip" data-daily-brief-filter="research" aria-pressed="false">RESEARCH</button>
+                  <button type="button" class="feed-filter-chip" data-daily-brief-filter="population" aria-pressed="false">POPULATION</button>
+                  <button type="button" class="feed-filter-chip" data-daily-brief-filter="alert" aria-pressed="false">ALERT</button>
+                </div>
+                <label class="feed-sort-control"><span>ORDER</span><select id="daily-brief-sort"><option value="newest">NEWEST</option><option value="oldest">OLDEST</option><option value="priority">PRIORITY / DATA PENDING</option></select></label>
+              </div>
+            </header>
+            <div id="daily-brief-list" class="pcs-card-list daily-brief-list"><p class="feed-empty-state">DATA PENDING</p></div>
+            <details id="more-intelligence"><summary data-i18n="more_intelligence">More Intelligence</summary><div id="more-intelligence-list" class="pcs-card-list"></div></details>
+          </div>
         </article>
 
         <article class="panel pcs-analysis-panel" id="pcs-mass-gatherings" data-live-context>
-          <span class="panel-label" data-i18n="human_mobility">Human Mobility &amp; Mass Gathering</span>
-          <h2>R<sub>gathering</sub>(c,t)</h2>
-          <p class="panel-note" data-i18n="aggregate_only">Public statistics and aggregate flows only; no personal identity data.</p>
-          <div id="mass-gathering-list" class="pcs-card-list"><p data-i18n="loading">Loading</p></div>
+          <div class="population-event-stream pcs-scroll-feed" tabindex="0" aria-label="Scrollable population concentration and large-scale gathering event feed">
+            <header class="population-event-stream-header pcs-feed-sticky-header">
+              <div class="feed-title-row">
+                <div>
+                  <span class="panel-label" data-i18n="human_mobility">Human Mobility &amp; Mass Gathering</span>
+                  <h2>Population / Large-scale Events</h2>
+                </div>
+                <span id="mass-gathering-count" class="feed-count">0 EVENTS</span>
+              </div>
+              <p class="panel-note" data-i18n="aggregate_only">Public statistics and aggregate flows only; no personal identity data.</p>
+              <div class="population-filter-bar" aria-label="Population and gathering event filters">
+                <div class="feed-filter-chips" role="group" aria-label="Population event type">
+                  <button type="button" class="feed-filter-chip is-active" data-population-filter="all" aria-pressed="true">ALL</button>
+                  <button type="button" class="feed-filter-chip" data-population-filter="population" aria-pressed="false">POPULATION</button>
+                  <button type="button" class="feed-filter-chip" data-population-filter="gathering" aria-pressed="false">GATHERING</button>
+                  <button type="button" class="feed-filter-chip" data-population-filter="transport" aria-pressed="false">TRANSPORT</button>
+                  <button type="button" class="feed-filter-chip" data-population-filter="urban" aria-pressed="false">URBAN</button>
+                  <button type="button" class="feed-filter-chip" data-population-filter="event" aria-pressed="false">EVENT</button>
+                  <button type="button" class="feed-filter-chip" data-population-filter="anomaly" aria-pressed="false">ANOMALY</button>
+                </div>
+                <div class="population-filter-selects">
+                  <label><span>REGION</span><select id="population-region-filter"><option value="all">ALL REGIONS</option></select></label>
+                  <label><span>TIME</span><select id="population-time-filter"><option value="all">ALL TIME</option><option value="reported">REPORTED TIME</option><option value="pending">TIME DATA PENDING</option></select></label>
+                  <label><span>SOURCE</span><select id="population-source-filter"><option value="all">ALL SOURCES</option></select></label>
+                  <label><span>EVENT TYPE</span><select id="population-event-type-filter"><option value="all">ALL EVENT TYPES</option><option>RELIGIOUS</option><option>PILGRIMAGE</option><option>SPORTS</option><option>MUSIC</option><option>FESTIVAL</option><option>POLITICAL</option><option>PARADE</option><option>CIVIC</option><option>OTHER</option></select></label>
+                  <label><span>SCALE</span><select id="population-scale-filter"><option value="all">ALL SCALE</option><option value="reported">REPORTED SCALE</option><option value="pending">SCALE DATA PENDING</option></select></label>
+                </div>
+              </div>
+              <button id="population-new-events" class="new-events-button" type="button" hidden>↑ 0 NEW EVENTS</button>
+            </header>
+            <div class="population-event-columns" aria-hidden="true"><span>TIME / LOCATION</span><span>EVENT TYPE</span><span>SCALE</span><span>SOURCE / CONFIDENCE</span><span>STATUS</span></div>
+            <div id="mass-gathering-list" class="pcs-card-list population-event-list" aria-live="polite"><p class="feed-empty-state">DATA PENDING</p></div>
+          </div>
+        </article>
+
+        <article class="panel pcs-analysis-panel" id="pcs-global-transport" data-live-context>
+          <span class="panel-label">AVIATION / MARITIME</span>
+          <h2>Global Transport Observations</h2>
+          <p class="panel-note">Provider positions and navigation states only. No passenger, cargo, risk, threat, or intent inference.</p>
+          <div class="population-event-columns" aria-hidden="true"><span>TIME / POSITION</span><span>IDENTIFIER</span><span>OBSERVED STATE</span><span>PROVIDER</span><span>STATUS</span></div>
+          <h3>AVIATION <span id="aviation-count" class="feed-count">0 AIRCRAFT</span></h3>
+          <div id="aviation-list" class="pcs-card-list population-event-list" aria-live="polite"><p class="feed-empty-state">DATA PENDING</p></div>
+          <h3>MARITIME <span id="maritime-count" class="feed-count">0 VESSELS</span></h3>
+          <div id="maritime-list" class="pcs-card-list population-event-list" aria-live="polite"><p class="feed-empty-state">DATA PENDING</p></div>
         </article>
 
         <article class="panel pcs-analysis-panel" id="pcs-evidence-ledger" data-live-context>
@@ -787,39 +1189,57 @@
     <script src="./i18n.js"></script>
     <script src="./intro-screen.js?v=responsive-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Cesium.js"></script>
-    <link rel="stylesheet" href="./deep-space.css?v=phase-4e">
+    <link rel="stylesheet" href="./deep-space.css?v=solar-long-horizon-public-20000-1">
     <script src="./moon-lighting.js"></script>
     <script src="./geographic-markers.js?v=20260722-marker-pipeline-1"></script>
     <script src="./mission-imagery-registry.js?v=20260717-mission-moon-textures"></script>
     <script src="./celestial-bodies.js?v=20260717-mission-moon-textures"></script>
     <script src="./deep-space-registry.js?v=phase-1"></script>
-    <script src="./solar-system-core.js?v=ss-02b"></script>
+    <script src="./solar-system-core.js?v=solar-long-horizon-public-20000-1"></script>
     <script src="./data/solar-system/normalized/major-bodies-horizons-de441.js?v=ss-02b"></script>
     <script src="./data/solar-system/normalized/small-bodies-sbdb.js?v=ss-02c"></script>
     <script src="./data/solar-system/normalized/tno-sbdb.js?v=ss-02d"></script>
     <script src="./data/solar-system/normalized/comets-sbdb.js?v=ss-02e"></script>
+    <script src="./data/solar-system/normalized/interstellar-objects-horizons.js?v=interstellar-1"></script>
     <script src="./data/solar-system/normalized/meteor-showers.js?v=ss-02e"></script>
     <script src="./data/solar-system/normalized/sync-status.js?v=ss-02f"></script>
     <script src="./deep-space-ephemeris-cache.js?v=phase-1"></script>
-    <script src="./deep-space-ephemeris.js?v=ss-02b"></script>
-    <script src="./small-body-catalog.js?v=ss-02c"></script>
-    <script src="./tno-catalog.js?v=ss-02d"></script>
-    <script src="./comet-catalog.js?v=ss-02e"></script>
-    <script src="./astronomical-camera-scale.js?v=full-orbit-view-1"></script>
+    <script src="./data/solar-system/normalized/major-bodies-long-horizon.js?v=pcs-ss-lh-2026-08"></script>
+    <script src="./solar-system-long-horizon.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./deep-space-ephemeris.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./small-body-catalog.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./tno-catalog.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./comet-catalog.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./interstellar-objects.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./astronomical-camera-scale.js?v=milky-way-scientific-scale-v2"></script>
+    <script src="./astronomical-scientific-fidelity.js?v=milky-way-scientific-anchor-2"></script>
     <script src="./pointer-anchored-navigation.js?v=2.2.0-foundation"></script>
-    <script src="./unified-object-card.js?v=phase-4e"></script>
+    <script src="./unified-object-card.js?v=solar-long-horizon-public-20000-1"></script>
     <script src="./nearby-stars.js?v=2.2.0-motion-removed"></script>
-    <script src="./phase3-coordinates.js?v=phase-3"></script>
+    <script src="./phase3-coordinates.js?v=milky-way-scientific-scale-v2"></script>
     <script src="./phase4-coordinates.js?v=phase-4a"></script>
-    <script src="./milky-way-layer.js?v=ss-02g-reopen-streak-cleanup"></script>
-    <script src="./local-group-layer.js?v=ss-02g-reopen-streak-cleanup"></script>
+    <script src="./cosmic-time.js?v=milky-way-human-reopen-1"></script>
+    <script src="./milky-way-scientific-model.js?v=milky-way-scientific-anchor-1"></script>
+    <script src="./milky-way-dynamics.js?v=milky-way-human-reopen-1"></script>
+    <script src="./milky-way-kepler.js?v=milky-way-dynamics-audit-1"></script>
+    <script src="./milky-way-layer.js?v=milky-way-dynamics-audit-1"></script>
+    <script src="./local-group-layer.js?v=milky-way-scientific-scale-v2"></script>
     <script src="./galaxy-groups-layer.js?v=phase-4a"></script>
     <script src="./virgo-cluster-layer.js?v=phase-4b"></script>
     <script src="./laniakea-layer.js?v=phase-4c"></script>
     <script src="./cosmic-web-layer.js?v=phase-4d"></script>
     <script src="./observable-universe-layer.js?v=phase-4e"></script>
-    <script src="./deep-space.js?v=full-orbit-view-1"></script>
-    <script src="./app.js?v=20260801-release-center-1"></script>
-    <script src="./release-center.js?v=2.1.0-release-banner"></script>
+    <script src="./deep-space.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./main-panel-layout.js?v=research-operational-v1"></script>
+    <script src="./history-replay-runtime.js?v=observation-timeline-1"></script>
+    <script src="./pcs-geographic-registry.js"></script>
+    <script src="./app.js?v=20260826-monitoring-scale-phase2"></script>
+    <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
+    <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
+    <script src="./research-workspace.js?v=operational-v1-1"></script>
+    <script src="./generic-model-workspace.js?v=detachable-workspace-1"></script>
+    <script src="./research-workspace-runtime.js?v=graph-readability-2"></script>
+    <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
+    <script type="module" src="./pcs-analysis-core.js"></script>
   </body>
 </html>

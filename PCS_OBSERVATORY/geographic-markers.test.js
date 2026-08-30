@@ -148,16 +148,13 @@ test("source audit routes geographic renderers through the shared pipeline", asy
   assert.match(app, /refreshingLayers/);
 });
 
-test("acceptance matrix automatically covers every static and provider-defined layer", async () => {
+test("acceptance matrix covers every layer declared by the slim public frontend", async () => {
   const matrix = JSON.parse(await readFile(new URL("./marker-layer-acceptance.json", import.meta.url), "utf8"));
   const ids = new Set(matrix.map((row) => row.id));
   const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
-  const providers = await readFile(new URL("../cloudflare/src/providers/layers.js", import.meta.url), "utf8");
   const discovered = new Set([
     ...[...html.matchAll(/data-weather-layer="([^"]+)"/g)].map((match) => match[1]),
     ...[...html.matchAll(/data-pcs-layer="([^"]+)"/g)].map((match) => match[1]),
-    ...[...providers.slice(0, providers.indexOf("const OPENWEATHER_LAYER_ADAPTERS")).matchAll(/\{ id: "([^"]+)"/g)].map((match) => match[1]),
-    ...[...providers.slice(providers.indexOf("const OPENWEATHER_LAYER_ADAPTERS"), providers.indexOf("export const PCS_LAYER_ADAPTERS")).matchAll(/\{ id: "([^"]+)"/g)].map((match) => match[1]),
     "visitor-locations", "visitor-heat", "visitor-network", "user-location", "moon-landing-sites",
   ]);
   assert.deepEqual([...discovered].filter((id) => !ids.has(id)), []);
@@ -165,4 +162,14 @@ test("acceptance matrix automatically covers every static and provider-defined l
     assert.ok(row.result, `${row.id} result`);
     for (const field of ["enable", "rotate180", "zoom", "regionChange", "reenable", "refresh"]) assert.ok(row[field], `${row.id}.${field}`);
   }
+});
+
+test("acceptance registry matches current transport and global-mean renderer capability", async () => {
+  const matrix = JSON.parse(await readFile(new URL("./marker-layer-acceptance.json", import.meta.url), "utf8"));
+  const byId = new Map(matrix.map((row) => [row.id, row]));
+  assert.equal(byId.get("aviation").control, "dynamic-checkbox");
+  assert.equal(byId.get("aviation").renderer, "batched-position");
+  assert.equal(byId.get("sea-level").control, "disabled-metadata");
+  assert.equal(byId.get("shipping").result, "UPSTREAM_BLOCKED_ZERO_VERIFIED_AIS_POSITIONS");
+  assert.equal(byId.get("satellite-observations").refresh, "worker-http-403");
 });

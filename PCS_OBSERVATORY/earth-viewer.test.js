@@ -5,16 +5,10 @@ import { readFile } from "node:fs/promises";
 const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("./style.css", import.meta.url), "utf8");
-const regional = await readFile(new URL("../cloudflare/src/regional.js", import.meta.url), "utf8");
-
-const productionRegions = [...regional.matchAll(/^\s{2}([a-z_]+): profile\(/gm)].map((match) => match[1]);
-
-test("production-derived region registry includes every Worker profile exactly once", () => {
-  assert.equal(productionRegions.length, 23);
-  assert.equal(new Set(productionRegions).size, productionRegions.length);
-  for (const regionId of productionRegions) assert.match(app, new RegExp(`\\b${regionId}: \\{`), regionId);
+test("public region registry remains normalized without importing private Worker source", () => {
   assert.match(app, /normalizedEarthRegionRegistry/);
   assert.match(app, /aliases: \[\]/);
+  assert.match(app, /Object\.values\(regionConfig\)/);
 });
 
 test("active production geographic renderers use shared altitude and normal depth pipeline", () => {

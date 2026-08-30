@@ -1,0 +1,1393 @@
+{
+  "generatedAt": "2026-08-08T10:24:21.956Z",
+  "url": "http://127.0.0.1:18765/PCS_OBSERVATORY/?v=micro-correction-acceptance-4",
+  "browser": "Headless Chrome CDP with SwiftShader WebGL",
+  "physicalGestureEvidence": false,
+  "visualRegression": {
+    "Long-line / barcode streak regression": "PASS",
+    "oldMaximumPx": 58,
+    "newMaximumPx": {
+      "subtle": 6,
+      "standard": 10,
+      "cinematic": 18
+    },
+    "activationThresholdPxPerFrameAt60Fps": 0.65,
+    "settlingMs": 120,
+    "defaultMode": "subtle",
+    "screenshots": [
+      "micro-100pc-wheel.png",
+      "micro-10pc-stationary.png",
+      "micro-10pc-wheel.png",
+      "micro-50pc-wheel.png",
+      "micro-diagonal-drag.png",
+      "micro-horizontal-drag.png",
+      "micro-local-group.png",
+      "micro-milky-way.png",
+      "micro-rotation.png",
+      "micro-vertical-drag.png",
+      "micro-wheel-in.png"
+    ]
+  },
+  "initial": {
+    "viewer": 1,
+    "cesiumCanvas": 1,
+    "canvas": 2,
+    "heap": 24547560,
+    "debug": {
+      "initialized": true,
+      "viewerCount": 1,
+      "canvasCount": 2,
+      "active": true,
+      "scaleContext": "solar",
+      "mode": "exhibition",
+      "epoch": "2026-08-08T10:22:26.939Z",
+      "tickListenerActive": true,
+      "pointerNavigationActive": true,
+      "nativeZoomEnabled": false,
+      "lastPointerZoom": null,
+      "lastObjectFocus": null,
+      "objectCardId": "sun",
+      "selected": "sun",
+      "nearbyActive": false,
+      "nearbyTier": "10pc",
+      "nearbySelected": null,
+      "phase3Selected": null,
+      "motionStreaks": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 0,
+        "streaks": 0,
+        "trailPercentage": 0,
+        "trackedScreens": 0,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "none",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      },
+      "nearby": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "guides": 0,
+        "motion": 0,
+        "lod": "far",
+        "visible": false
+      },
+      "milkyWay": {
+        "records": 0,
+        "points": 0,
+        "lines": 0,
+        "labels": 0,
+        "visible": false,
+        "mode": "exhibition",
+        "reconstruction": true
+      },
+      "localGroup": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "uncertainties": 0,
+        "boundary": 0,
+        "lod": "far",
+        "mode": "exhibition",
+        "visible": false
+      }
+    }
+  },
+  "scales": {
+    "10pc": {
+      "debug": {
+        "mode": "subtle",
+        "state": "settling",
+        "context": "nearby",
+        "candidates": 312,
+        "streaks": 48,
+        "trailPercentage": 15.384615384615385,
+        "trackedScreens": 48,
+        "visible": 46,
+        "meanDx": 16.476201446730354,
+        "meanDy": -75.37358511846769,
+        "directionCoherence": 0.7389367675514054,
+        "maxVelocity": 158.82545425287057,
+        "maxRenderedLength": 6,
+        "deadZone": 0.65,
+        "inputActive": true,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      },
+      "settled": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 312,
+        "streaks": 48,
+        "trailPercentage": 15.384615384615385,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    },
+    "25pc": {
+      "debug": {
+        "mode": "subtle",
+        "state": "settling",
+        "context": "nearby",
+        "candidates": 4910,
+        "streaks": 48,
+        "trailPercentage": 0.9775967413441956,
+        "trackedScreens": 48,
+        "visible": 47,
+        "meanDx": 1.7892742636909666,
+        "meanDy": -37.360435845513024,
+        "directionCoherence": 0.6943391720108986,
+        "maxVelocity": 25.380493436368575,
+        "maxRenderedLength": 6,
+        "deadZone": 0.65,
+        "inputActive": true,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      },
+      "settled": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 4910,
+        "streaks": 48,
+        "trailPercentage": 0.9775967413441956,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    },
+    "50pc": {
+      "debug": {
+        "mode": "subtle",
+        "state": "settling",
+        "context": "nearby",
+        "candidates": 8000,
+        "streaks": 48,
+        "trailPercentage": 0.6,
+        "trackedScreens": 48,
+        "visible": 46,
+        "meanDx": 15.0957257501314,
+        "meanDy": -99.23241988196757,
+        "directionCoherence": 0.7616915141403862,
+        "maxVelocity": 138.51915477768517,
+        "maxRenderedLength": 6,
+        "deadZone": 0.65,
+        "inputActive": true,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      },
+      "settled": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 8000,
+        "streaks": 48,
+        "trailPercentage": 0.6,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    },
+    "100pc": {
+      "debug": {
+        "mode": "subtle",
+        "state": "settling",
+        "context": "nearby",
+        "candidates": 10000,
+        "streaks": 48,
+        "trailPercentage": 0.48,
+        "trackedScreens": 48,
+        "visible": 46,
+        "meanDx": 7.156960747739977,
+        "meanDy": -45.052752219211655,
+        "directionCoherence": 0.786572651283937,
+        "maxVelocity": 23.046086972244265,
+        "maxRenderedLength": 5.444172543592672,
+        "deadZone": 0.65,
+        "inputActive": true,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      },
+      "settled": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 10000,
+        "streaks": 48,
+        "trailPercentage": 0.48,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    },
+    "milky-way": {
+      "debug": {
+        "mode": "subtle",
+        "state": "settling",
+        "context": "milky-way",
+        "candidates": 201,
+        "streaks": 48,
+        "trailPercentage": 23.88059701492537,
+        "trackedScreens": 48,
+        "visible": 41,
+        "meanDx": 6.1832748194482585,
+        "meanDy": 6.656780879440265,
+        "directionCoherence": 0.5566926035075654,
+        "maxVelocity": 8.408160698695292,
+        "maxRenderedLength": 1.0033040764022585,
+        "deadZone": 0.65,
+        "inputActive": true,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    },
+    "galactic-center": {
+      "debug": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "milky-way",
+        "candidates": 201,
+        "streaks": 48,
+        "trailPercentage": 23.88059701492537,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    },
+    "magellanic-system": {
+      "debug": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "local-group",
+        "candidates": 102,
+        "streaks": 48,
+        "trailPercentage": 47.05882352941176,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    },
+    "local-group": {
+      "debug": {
+        "mode": "subtle",
+        "state": "settling",
+        "context": "local-group",
+        "candidates": 102,
+        "streaks": 48,
+        "trailPercentage": 47.05882352941176,
+        "trackedScreens": 48,
+        "visible": 47,
+        "meanDx": 48.67969458464099,
+        "meanDy": 64.69350410149141,
+        "directionCoherence": 0.23469176093990604,
+        "maxVelocity": 279.1741990623242,
+        "maxRenderedLength": 2.88,
+        "deadZone": 0.65,
+        "inputActive": true,
+        "inputKind": "wheel",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    }
+  },
+  "directions": {
+    "panLeft": {
+      "mode": "subtle",
+      "state": "moving",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 2,
+      "meanDx": 2.376181842812173,
+      "meanDy": 4.547473508864641e-13,
+      "directionCoherence": 1,
+      "maxVelocity": 0.7633632649562996,
+      "maxRenderedLength": 0.8,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "acceptance-pan",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "panRight": {
+      "mode": "subtle",
+      "state": "starting",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 2,
+      "meanDx": -2.3762578794152205,
+      "meanDy": 1.7053025658242404e-12,
+      "directionCoherence": 1,
+      "maxVelocity": 0.7697695027159267,
+      "maxRenderedLength": 0.8,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "acceptance-pan",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "horizontalDrag": {
+      "mode": "subtle",
+      "state": "settling",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 47,
+      "meanDx": -3.504481285356758,
+      "meanDy": 6.138604861133989,
+      "directionCoherence": 0.15276367815074782,
+      "maxVelocity": 59.60298255119526,
+      "maxRenderedLength": 6,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "pointer-drag",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "verticalDrag": {
+      "mode": "subtle",
+      "state": "settling",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 47,
+      "meanDx": -1.82128302027696,
+      "meanDy": 19.740638114977504,
+      "directionCoherence": 0.5036219085678455,
+      "maxVelocity": 33.888459716327255,
+      "maxRenderedLength": 6,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "pointer-drag",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "diagonalDrag": {
+      "mode": "subtle",
+      "state": "settling",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 47,
+      "meanDx": -2.901091395912927,
+      "meanDy": 2.6565207265249127,
+      "directionCoherence": 0.13656416638205882,
+      "maxVelocity": 20.759484264619935,
+      "maxRenderedLength": 6,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "pointer-drag",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "rotation": {
+      "mode": "subtle",
+      "state": "settling",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 47,
+      "meanDx": 5.771684822119938,
+      "meanDy": 5.783273854578226,
+      "directionCoherence": 0.17853490963782834,
+      "maxVelocity": 34.73787420822505,
+      "maxRenderedLength": 6,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "pointer-drag",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "wheelIn": {
+      "mode": "subtle",
+      "state": "settling",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 47,
+      "meanDx": -3.102950098533986,
+      "meanDy": -28.462938941660052,
+      "directionCoherence": 0.06327939270750833,
+      "maxVelocity": 97.32773203924667,
+      "maxRenderedLength": 6,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "wheel",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "wheelOut": {
+      "mode": "subtle",
+      "state": "settling",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 47,
+      "meanDx": 3.119319351044589,
+      "meanDy": 28.336332876734033,
+      "directionCoherence": 0.06327939270748967,
+      "maxVelocity": 108.18446665947549,
+      "maxRenderedLength": 6,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "wheel",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "trackpadPath": {
+      "mode": "subtle",
+      "state": "settling",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 47,
+      "meanDx": 0.14654209830003653,
+      "meanDy": -18.412132304174595,
+      "directionCoherence": 0.0632793927074931,
+      "maxVelocity": 49.432023409421134,
+      "maxRenderedLength": 6,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "trackpad-pinch",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "mobilePinch": {
+      "mode": "subtle",
+      "state": "settling",
+      "context": "nearby",
+      "candidates": 303,
+      "streaks": 18,
+      "trailPercentage": 5.9405940594059405,
+      "trackedScreens": 18,
+      "visible": 17,
+      "meanDx": -7.062017989736548,
+      "meanDy": -43.944139347031744,
+      "directionCoherence": 0.9213210061806006,
+      "maxVelocity": 14.36071445099119,
+      "maxRenderedLength": 3.615535366182341,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "touch-release",
+      "mobile": true,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "drag": {
+      "mode": "subtle",
+      "state": "moving",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 47,
+      "meanDx": 0.43022451889371593,
+      "meanDy": 7.408537440891003,
+      "directionCoherence": 0.10778096278207765,
+      "maxVelocity": 98.63349566245489,
+      "maxRenderedLength": 6,
+      "deadZone": 0.65,
+      "inputActive": true,
+      "inputKind": "pointer-release",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "jitter": {
+      "before": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 312,
+        "streaks": 48,
+        "trailPercentage": 15.384615384615385,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "pointer-release",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      },
+      "after": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 312,
+        "streaks": 48,
+        "trailPercentage": 15.384615384615385,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "pointer-release",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      }
+    },
+    "keyboardFocus": {
+      "mode": "subtle",
+      "state": "idle",
+      "context": "nearby",
+      "candidates": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "trackedScreens": 48,
+      "visible": 0,
+      "meanDx": 0,
+      "meanDy": 0,
+      "directionCoherence": 0,
+      "maxVelocity": 0,
+      "maxRenderedLength": 0,
+      "deadZone": 0.65,
+      "inputActive": false,
+      "inputKind": "pointer-release",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    }
+  },
+  "objectCard": {
+    "before": {
+      "id": "proxima-centauri",
+      "selected": "Proxima Centauri",
+      "text": "Official nameProxima CentauriLocalized nameProxima CentauriAliasesGJ 551, Gaia DR3 5853498713190525696, HIP 70890Object typePM*Parent system / structureUnavailableCatalog IDGaia DR3 5853498713190525696CoordinatesRA 217.39232147200883°; Dec -62.67607511676666°Coordinate frameheliocentric ICRS CartesianDistance1.3019705311704333 pcUncertaintyParallax ± 0.049872905 masRedshiftUnavailableVelocityRadial -21.942726 km/sPhysical sizeUnavailableOrbital dataUnavailableEpochJ2016Data sourcesGaia DR3; name/type cross-checked with SIMBADData statusCatalog observationVisualization statusRepresentative visualizationResearch referencesUnavailableKnown limitationsUnavailable"
+    },
+    "after": {
+      "id": "proxima-centauri",
+      "selected": "Proxima Centauri",
+      "text": "Official nameProxima CentauriLocalized nameProxima CentauriAliasesGJ 551, Gaia DR3 5853498713190525696, HIP 70890Object typePM*Parent system / structureUnavailableCatalog IDGaia DR3 5853498713190525696CoordinatesRA 217.39232147200883°; Dec -62.67607511676666°Coordinate frameheliocentric ICRS CartesianDistance1.3019705311704333 pcUncertaintyParallax ± 0.049872905 masRedshiftUnavailableVelocityRadial -21.942726 km/sPhysical sizeUnavailableOrbital dataUnavailableEpochJ2016Data sourcesGaia DR3; name/type cross-checked with SIMBADData statusCatalog observationVisualization statusRepresentative visualizationResearch referencesUnavailableKnown limitationsUnavailable"
+    }
+  },
+  "languages": {
+    "en": {
+      "title": "Motion Streaks",
+      "options": [
+        "Off",
+        "Subtle",
+        "Standard",
+        "Cinematic"
+      ],
+      "help": "The streak effect visualizes apparent screen motion during navigation. Brightness and rendered prominence influence visual thickness; it does not represent physical stellar velocity."
+    },
+    "zh-TW": {
+      "title": "移動光軌",
+      "options": [
+        "關閉",
+        "微弱",
+        "標準",
+        "電影感"
+      ],
+      "help": "此光軌呈現導航期間的螢幕表觀位移。亮度與既有渲染顯著度只影響視覺粗細；不代表恆星的物理速度。"
+    },
+    "ja": {
+      "title": "移動光跡",
+      "options": [
+        "オフ",
+        "控えめ",
+        "標準",
+        "シネマティック"
+      ],
+      "help": "この光跡はナビゲーション中の画面上の見かけの動きを表します。明るさと既存の表示上の強調度は太さだけに影響し、恒星の物理速度を表すものではありません。"
+    },
+    "ko": {
+      "title": "이동 광궤적",
+      "options": [
+        "끄기",
+        "은은함",
+        "표준",
+        "시네마틱"
+      ],
+      "help": "이 광궤적은 탐색 중 화면에서 보이는 겉보기 움직임을 나타냅니다. 밝기와 기존 렌더링 강조도는 시각적 두께에만 영향을 주며 항성의 물리적 속도를 나타내지 않습니다."
+    }
+  },
+  "performance": {
+    "10pc": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "objects": 312,
+      "streaks": 48,
+      "trailPercentage": 15.384615384615385,
+      "peakVisible": 0,
+      "maxRenderedLength": 0,
+      "averageFps": 10.552451893312082,
+      "lowestObservedFps": 2.999400119975992,
+      "averageFrameMs": 101.07500000000027,
+      "maxFrameMs": 333.40000000000146,
+      "heapBefore": 40979692,
+      "heapAfter": 40987192,
+      "heapDeltaBytes": 7500
+    },
+    "50pc": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "objects": 8000,
+      "streaks": 48,
+      "trailPercentage": 0.6,
+      "peakVisible": 0,
+      "maxRenderedLength": 0,
+      "averageFps": 15.733736762481088,
+      "lowestObservedFps": 11.990407673860702,
+      "averageFrameMs": 64.66399999999994,
+      "maxFrameMs": 83.40000000000146,
+      "heapBefore": 53943100,
+      "heapAfter": 53993052,
+      "heapDeltaBytes": 49952
+    },
+    "100pc": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "objects": 10000,
+      "streaks": 48,
+      "trailPercentage": 0.48,
+      "peakVisible": 0,
+      "maxRenderedLength": 0,
+      "averageFps": 15.532774153463809,
+      "lowestObservedFps": 11.976047904191617,
+      "averageFrameMs": 65.29999999999988,
+      "maxFrameMs": 83.5,
+      "heapBefore": 57376908,
+      "heapAfter": 57393232,
+      "heapDeltaBytes": 16324
+    },
+    "mobile100pc": {
+      "viewport": [
+        390,
+        844
+      ],
+      "objects": 5000,
+      "streaks": 18,
+      "trailPercentage": 0.36,
+      "peakVisible": 0,
+      "maxRenderedLength": 0,
+      "averageFps": 21.060455897238676,
+      "lowestObservedFps": 11.990407673861748,
+      "averageFrameMs": 49,
+      "maxFrameMs": 83.39999999999418,
+      "heapBefore": 49086652,
+      "heapAfter": 49094676,
+      "heapDeltaBytes": 8024
+    }
+  },
+  "stability": {
+    "startStopCycles": 100,
+    "noVisibleTrailReturns": 100,
+    "idleStateReturns": 100,
+    "zoomPairs": 50,
+    "panPairs": 30,
+    "selections": 30,
+    "baseline": {
+      "initialized": true,
+      "viewerCount": 1,
+      "canvasCount": 2,
+      "active": true,
+      "scaleContext": "nearby",
+      "mode": "exhibition",
+      "epoch": "2026-08-08T10:22:36.337Z",
+      "tickListenerActive": true,
+      "pointerNavigationActive": true,
+      "nativeZoomEnabled": false,
+      "lastPointerZoom": {
+        "inputType": "mouse-wheel",
+        "anchorSource": "selected-object",
+        "scale": 0.835270211411272
+      },
+      "lastObjectFocus": "proxima-centauri",
+      "objectCardId": "sun",
+      "selected": "sun",
+      "nearbyActive": true,
+      "nearbyTier": "10pc",
+      "nearbySelected": "Sun",
+      "phase3Selected": null,
+      "motionStreaks": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 312,
+        "streaks": 48,
+        "trailPercentage": 15.384615384615385,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "acceptance-performance",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      },
+      "nearby": {
+        "records": 312,
+        "points": 312,
+        "labels": 21,
+        "guides": 6,
+        "motion": 21,
+        "lod": "near",
+        "visible": true
+      },
+      "milkyWay": {
+        "records": 0,
+        "points": 0,
+        "lines": 0,
+        "labels": 0,
+        "visible": false,
+        "mode": "exhibition",
+        "reconstruction": true
+      },
+      "localGroup": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "uncertainties": 0,
+        "boundary": 0,
+        "lod": "far",
+        "mode": "exhibition",
+        "visible": false
+      }
+    },
+    "after": {
+      "initialized": true,
+      "viewerCount": 1,
+      "canvasCount": 2,
+      "active": true,
+      "scaleContext": "nearby",
+      "mode": "exhibition",
+      "epoch": "2026-08-08T10:22:36.337Z",
+      "tickListenerActive": true,
+      "pointerNavigationActive": true,
+      "nativeZoomEnabled": false,
+      "lastPointerZoom": {
+        "inputType": "mouse-wheel",
+        "anchorSource": "picked-scene",
+        "scale": 1.1445367843513146
+      },
+      "lastObjectFocus": "proxima-centauri",
+      "objectCardId": "trappist-1",
+      "selected": "sun",
+      "nearbyActive": true,
+      "nearbyTier": "10pc",
+      "nearbySelected": "TRAPPIST-1",
+      "phase3Selected": null,
+      "motionStreaks": {
+        "mode": "subtle",
+        "state": "idle",
+        "context": "nearby",
+        "candidates": 312,
+        "streaks": 48,
+        "trailPercentage": 15.384615384615385,
+        "trackedScreens": 48,
+        "visible": 0,
+        "meanDx": 0,
+        "meanDy": 0,
+        "directionCoherence": 0,
+        "maxVelocity": 0,
+        "maxRenderedLength": 0,
+        "deadZone": 0.65,
+        "inputActive": false,
+        "inputKind": "acceptance-pan-cycle",
+        "mobile": false,
+        "reduced": false,
+        "listenerActive": true,
+        "inputListenersActive": true,
+        "independentAnimationLoop": false
+      },
+      "nearby": {
+        "records": 312,
+        "points": 312,
+        "labels": 21,
+        "guides": 6,
+        "motion": 21,
+        "lod": "near",
+        "visible": true
+      },
+      "milkyWay": {
+        "records": 0,
+        "points": 0,
+        "lines": 0,
+        "labels": 0,
+        "visible": false,
+        "mode": "exhibition",
+        "reconstruction": true
+      },
+      "localGroup": {
+        "records": 0,
+        "points": 0,
+        "labels": 0,
+        "uncertainties": 0,
+        "boundary": 0,
+        "lod": "far",
+        "mode": "exhibition",
+        "visible": false
+      }
+    }
+  },
+  "scaleChanges": [
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group",
+    "nearby",
+    "milky-way",
+    "local-group"
+  ],
+  "lifecycleCycles": 20,
+  "solidBody": {
+    "context": "solar",
+    "motion": {
+      "mode": "subtle",
+      "state": "idle",
+      "context": "nearby",
+      "candidates": 0,
+      "streaks": 0,
+      "trailPercentage": 0,
+      "trackedScreens": 0,
+      "visible": 0,
+      "meanDx": 0,
+      "meanDy": 0,
+      "directionCoherence": 0,
+      "maxVelocity": 0,
+      "maxRenderedLength": 0,
+      "deadZone": 0.65,
+      "inputActive": false,
+      "inputKind": "none",
+      "mobile": false,
+      "reduced": false,
+      "listenerActive": true,
+      "inputListenersActive": true,
+      "independentAnimationLoop": false
+    },
+    "earth": true,
+    "card": "earth"
+  },
+  "finalState": {
+    "viewer": 1,
+    "cesiumCanvas": 1,
+    "canvas": 2,
+    "active": false,
+    "motion": null,
+    "heap": 263651685
+  },
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ],
+  "requiredConsoleErrors": [],
+  "networkFailures": [
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/regional/observation?region=global"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/health/openweather"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/history/status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/layers"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/register"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/register"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/locations"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/analytics?range=24h"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-explorer"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/domain-readiness"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/events?limit=20"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/evidence-ledger"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/mass-gatherings"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/system-status"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/daily-brief"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/locations"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/ping"
+    },
+    {
+      "error": "net::ERR_CONNECTION_REFUSED",
+      "url": "http://127.0.0.1:8787/api/visitors/stats"
+    }
+  ],
+  "requiredNetworkFailures": [],
+  "notes": [
+    "Micro-trails require active user input and per-object screen displacement above the dead zone.",
+    "Original point primitives remain visible; trails never replace star cores.",
+    "Trackpad path is control-modified browser input, not physical Mac trackpad evidence.",
+    "Mobile pinch and 390 x 844 performance use browser emulation; they are not real-device gesture evidence.",
+    "Heap deltas are observations and do not prove either a leak or zero leakage."
+  ]
+}

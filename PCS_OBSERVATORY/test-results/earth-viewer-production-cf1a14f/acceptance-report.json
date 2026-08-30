@@ -1,0 +1,1843 @@
+{
+  "generatedAt": "2026-08-01T18:40:46.556Z",
+  "url": "https://uranusastudio-design.github.io/Planetary-common-state/PCS_OBSERVATORY/?v=earth-marker-cf1a14f",
+  "browser": "Chrome headless via CDP with SwiftShader WebGL",
+  "webglExecuted": true,
+  "webgl": {
+    "canvas": true,
+    "errorPanel": false,
+    "gl": true
+  },
+  "regions": [
+    {
+      "regionId": "global",
+      "regionLabel": "Global",
+      "regionType": "global",
+      "canonicalProfileId": "global",
+      "aliases": [],
+      "isFallback": false,
+      "cameraProfileId": "global",
+      "camera": {
+        "longitude": 120,
+        "latitude": 20,
+        "altitudeMeters": 30000000,
+        "headingRadians": 0,
+        "pitchRadians": -1.5707963267948966,
+        "rollRadians": 0
+      },
+      "availableLayers": [
+        "global-temperature",
+        "precipitation",
+        "tropical-cyclones",
+        "sea-ice"
+      ]
+    },
+    {
+      "regionId": "japan",
+      "regionLabel": "Japan",
+      "regionType": "country",
+      "canonicalProfileId": "japan",
+      "aliases": [],
+      "isFallback": false,
+      "cameraProfileId": "japan",
+      "camera": {
+        "longitude": 138.2529,
+        "latitude": 36.2048,
+        "altitudeMeters": 6000000,
+        "headingRadians": 0,
+        "pitchRadians": -1.5707963267948966,
+        "rollRadians": 0
+      },
+      "availableLayers": [
+        "regional-earthquakes",
+        "regional-coastal",
+        "precipitation",
+        "sea-ice"
+      ]
+    },
+    {
+      "regionId": "taiwan",
+      "regionLabel": "Taiwan",
+      "regionType": "country",
+      "canonicalProfileId": "taiwan",
+      "aliases": [],
+      "isFallback": false,
+      "cameraProfileId": "taiwan",
+      "camera": {
+        "longitude": 120.9605,
+        "latitude": 23.6978,
+        "altitudeMeters": 2500000,
+        "headingRadians": 0,
+        "pitchRadians": -1.5707963267948966,
+        "rollRadians": 0
+      },
+      "availableLayers": [
+        "regional-earthquakes",
+        "regional-coastal",
+        "precipitation",
+        "tropical-cyclones"
+      ]
+    },
+    {
+      "regionId": "new_zealand_glaciers",
+      "regionLabel": "New Zealand Glaciers",
+      "regionType": "regional-observation-profile",
+      "canonicalProfileId": "new_zealand_glaciers",
+      "aliases": [],
+      "isFallback": false,
+      "cameraProfileId": "new_zealand_glaciers",
+      "camera": {
+        "longitude": 170.2,
+        "latitude": -43.5,
+        "altitudeMeters": 2600000,
+        "headingRadians": 0,
+        "pitchRadians": -1.5707963267948966,
+        "rollRadians": 0
+      },
+      "availableLayers": [
+        "regional-earthquakes",
+        "sea-ice"
+      ]
+    }
+  ],
+  "allProductionRegionCount": 23,
+  "layers": [
+    {
+      "layerId": "regional-earthquakes",
+      "layerLabel": "Recent earthquakes",
+      "rendererType": "cesium-native",
+      "providerId": "regional_earthquakes",
+      "createsMarkers": true,
+      "regional": true,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "regional-coastal",
+      "layerLabel": "Coastal stations",
+      "rendererType": "cesium-native",
+      "providerId": "regional_coastal",
+      "createsMarkers": true,
+      "regional": true,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "sea-level",
+      "layerLabel": "Sea level · Honolulu station",
+      "rendererType": "cesium-native",
+      "providerId": "NOAA CO-OPS",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "tropical-cyclones",
+      "layerLabel": "Tropical cyclones",
+      "rendererType": "cesium-native+kml",
+      "providerId": "NOAA NHC",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "wildfire",
+      "layerLabel": "Wildfire detections",
+      "rendererType": "cesium-native",
+      "providerId": "NASA FIRMS",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": true
+    },
+    {
+      "layerId": "co2",
+      "layerLabel": "Atmospheric CO₂ · Mauna Loa station",
+      "rendererType": "cesium-native",
+      "providerId": "NOAA GML",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "visitor-locations",
+      "layerLabel": "Visitor locations",
+      "rendererType": "cesium-native",
+      "providerId": "visitor-api",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "visitor-heat",
+      "layerLabel": "Observation heat",
+      "rendererType": "cesium-native",
+      "providerId": "visitor-api",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "visitor-network",
+      "layerLabel": "Visitor network",
+      "rendererType": "cesium-polyline",
+      "providerId": "visitor-api",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "user-location",
+      "layerLabel": "User location",
+      "rendererType": "cesium-native",
+      "providerId": "browser-geolocation",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": false
+    },
+    {
+      "layerId": "moon-landing-sites",
+      "layerLabel": "Moon landing sites",
+      "rendererType": "cesium-native",
+      "providerId": "static-official-registry",
+      "createsMarkers": true,
+      "regional": false,
+      "requiresAuthorization": false
+    }
+  ],
+  "matrixPath": "region-layer-acceptance-matrix.json",
+  "manualEvidence": [
+    {
+      "regionId": "global",
+      "cameraBefore": {
+        "positionWC": {
+          "x": -17093307.503736794,
+          "y": 29606477.065870482,
+          "z": 12428301.087598817
+        },
+        "heading": 6.283185307179586,
+        "pitch": -1.5707963267948966,
+        "roll": 0,
+        "height": 30000000.000000007
+      },
+      "cameraAfter": {
+        "positionWC": {
+          "x": -17069830.488107707,
+          "y": 29565813.681990813,
+          "z": 12411116.241116922
+        },
+        "heading": 6.283185307179586,
+        "pitch": -1.5707933350736565,
+        "roll": 0,
+        "height": 29950000.079763517
+      },
+      "entityCountByLayer": {
+        "visitor-heat": 3,
+        "visitor-locations": 3,
+        "regional-earthquakes": 3
+      },
+      "viewerMode": "normal",
+      "viewerCount": 1,
+      "cesiumCanvasCount": 1,
+      "screenshots": [
+        "global-01-before.png",
+        "global-regional-earthquakes.png",
+        "global-regional-coastal.png",
+        "global-04-all-marker-layers.png",
+        "global-05-after-zoom.png"
+      ],
+      "layerRuns": [
+        {
+          "layerId": "regional-earthquakes",
+          "activation": {
+            "ok": true,
+            "stale": false,
+            "error": null,
+            "timestamps": {
+              "observationTime": "2026-07-28T07:27:15.512Z",
+              "retrievalTime": "2026-08-01T18:39:47.857Z"
+            },
+            "cameraPreservation": {
+              "layerId": "regional-earthquakes",
+              "operation": "activate",
+              "cameraPositionPreserved": true,
+              "cameraOrientationPreserved": true,
+              "cameraHeightPreserved": true,
+              "measuredAt": "2026-08-01T18:39:55.379Z"
+            }
+          },
+          "before": {
+            "positionWC": {
+              "x": -17093307.503736794,
+              "y": 29606477.065870482,
+              "z": 12428301.087598817
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 30000000.000000007
+          },
+          "after": {
+            "positionWC": {
+              "x": -17093307.503736794,
+              "y": 29606477.065870482,
+              "z": 12428301.087598817
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 30000000.000000007
+          },
+          "markerCount": 3
+        },
+        {
+          "layerId": "regional-coastal",
+          "activation": {
+            "ok": false,
+            "stale": false,
+            "error": "This regional profile has no configured coastal station positions.",
+            "timestamps": null,
+            "cameraPreservation": null
+          },
+          "before": {
+            "positionWC": {
+              "x": -17093307.503736794,
+              "y": 29606477.065870482,
+              "z": 12428301.087598817
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 30000000.000000007
+          },
+          "after": {
+            "positionWC": {
+              "x": -17093307.503736794,
+              "y": 29606477.065870482,
+              "z": 12428301.087598817
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 30000000.000000007
+          },
+          "markerCount": 0
+        }
+      ]
+    },
+    {
+      "regionId": "japan",
+      "cameraBefore": {
+        "positionWC": {
+          "x": -7456489.166397544,
+          "y": 6654493.004247543,
+          "z": 7290592.123207721
+        },
+        "heading": 6.283185307179586,
+        "pitch": -1.5707963267948966,
+        "roll": 0,
+        "height": 6000000.000000001
+      },
+      "cameraAfter": {
+        "positionWC": {
+          "x": -7426422.003272631,
+          "y": 6627659.769167693,
+          "z": 7260995.785651033
+        },
+        "heading": 6.283185307179586,
+        "pitch": -1.570783308841639,
+        "roll": 0,
+        "height": 5950000.060642948
+      },
+      "entityCountByLayer": {
+        "visitor-heat": 3,
+        "visitor-locations": 3,
+        "regional-earthquakes": 23,
+        "regional-coastal": 4
+      },
+      "viewerMode": "normal",
+      "viewerCount": 1,
+      "cesiumCanvasCount": 1,
+      "screenshots": [
+        "japan-01-before.png",
+        "japan-regional-earthquakes.png",
+        "japan-regional-coastal.png",
+        "japan-04-all-marker-layers.png",
+        "japan-05-after-zoom.png"
+      ],
+      "layerRuns": [
+        {
+          "layerId": "regional-earthquakes",
+          "activation": {
+            "ok": true,
+            "stale": false,
+            "error": null,
+            "timestamps": {
+              "observationTime": "2026-08-01T16:07:21.753Z",
+              "retrievalTime": "2026-08-01T18:40:03.211Z"
+            },
+            "cameraPreservation": {
+              "layerId": "regional-earthquakes",
+              "operation": "activate",
+              "cameraPositionPreserved": true,
+              "cameraOrientationPreserved": true,
+              "cameraHeightPreserved": true,
+              "measuredAt": "2026-08-01T18:40:08.408Z"
+            }
+          },
+          "before": {
+            "positionWC": {
+              "x": -7456489.166397544,
+              "y": 6654493.004247543,
+              "z": 7290592.123207721
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 6000000.000000001
+          },
+          "after": {
+            "positionWC": {
+              "x": -7456489.166397544,
+              "y": 6654493.004247543,
+              "z": 7290592.123207721
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 6000000.000000001
+          },
+          "markerCount": 23
+        },
+        {
+          "layerId": "regional-coastal",
+          "activation": {
+            "ok": true,
+            "stale": false,
+            "error": null,
+            "timestamps": {
+              "observationTime": "2026-08-01T19:00",
+              "retrievalTime": "2026-08-01T18:40:03.211Z"
+            },
+            "cameraPreservation": {
+              "layerId": "regional-coastal",
+              "operation": "activate",
+              "cameraPositionPreserved": true,
+              "cameraOrientationPreserved": true,
+              "cameraHeightPreserved": true,
+              "measuredAt": "2026-08-01T18:40:12.440Z"
+            }
+          },
+          "before": {
+            "positionWC": {
+              "x": -7456489.166397544,
+              "y": 6654493.004247543,
+              "z": 7290592.123207721
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 6000000.000000001
+          },
+          "after": {
+            "positionWC": {
+              "x": -7456489.166397544,
+              "y": 6654493.004247543,
+              "z": 7290592.123207721
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 6000000.000000001
+          },
+          "markerCount": 4
+        }
+      ]
+    },
+    {
+      "regionId": "taiwan",
+      "cameraBefore": {
+        "positionWC": {
+          "x": -4183830.5478577795,
+          "y": 6973949.343342327,
+          "z": 3552452.404134785
+        },
+        "heading": 6.283185307179586,
+        "pitch": -1.5707963267948966,
+        "roll": 0,
+        "height": 2499999.9999996712
+      },
+      "cameraAfter": {
+        "positionWC": {
+          "x": -4160284.3775304793,
+          "y": 6934700.669856642,
+          "z": 3532324.8237404134
+        },
+        "heading": 6.283185307179586,
+        "pitch": -1.5707822708999042,
+        "roll": 0,
+        "height": 2450000.0122468863
+      },
+      "entityCountByLayer": {
+        "visitor-heat": 3,
+        "visitor-locations": 3,
+        "regional-earthquakes": 3,
+        "regional-coastal": 5
+      },
+      "viewerMode": "normal",
+      "viewerCount": 1,
+      "cesiumCanvasCount": 1,
+      "screenshots": [
+        "taiwan-01-before.png",
+        "taiwan-regional-earthquakes.png",
+        "taiwan-regional-coastal.png",
+        "taiwan-04-all-marker-layers.png",
+        "taiwan-05-after-zoom.png"
+      ],
+      "layerRuns": [
+        {
+          "layerId": "regional-earthquakes",
+          "activation": {
+            "ok": true,
+            "stale": false,
+            "error": null,
+            "timestamps": {
+              "observationTime": "2026-07-30T16:58:35.880Z",
+              "retrievalTime": "2026-08-01T18:40:21.483Z"
+            },
+            "cameraPreservation": {
+              "layerId": "regional-earthquakes",
+              "operation": "activate",
+              "cameraPositionPreserved": true,
+              "cameraOrientationPreserved": true,
+              "cameraHeightPreserved": true,
+              "measuredAt": "2026-08-01T18:40:25.555Z"
+            }
+          },
+          "before": {
+            "positionWC": {
+              "x": -4183830.5478577795,
+              "y": 6973949.343342327,
+              "z": 3552452.404134785
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 2499999.9999996712
+          },
+          "after": {
+            "positionWC": {
+              "x": -4183830.5478577795,
+              "y": 6973949.343342327,
+              "z": 3552452.404134785
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 2499999.9999996712
+          },
+          "markerCount": 3
+        },
+        {
+          "layerId": "regional-coastal",
+          "activation": {
+            "ok": true,
+            "stale": false,
+            "error": null,
+            "timestamps": {
+              "observationTime": "2026-08-01T19:00",
+              "retrievalTime": "2026-08-01T18:40:21.483Z"
+            },
+            "cameraPreservation": {
+              "layerId": "regional-coastal",
+              "operation": "activate",
+              "cameraPositionPreserved": true,
+              "cameraOrientationPreserved": true,
+              "cameraHeightPreserved": true,
+              "measuredAt": "2026-08-01T18:40:27.459Z"
+            }
+          },
+          "before": {
+            "positionWC": {
+              "x": -4183830.5478577795,
+              "y": 6973949.343342327,
+              "z": 3552452.404134785
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 2499999.9999996712
+          },
+          "after": {
+            "positionWC": {
+              "x": -4183830.5478577795,
+              "y": 6973949.343342327,
+              "z": 3552452.404134785
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 2499999.9999996712
+          },
+          "markerCount": 5
+        }
+      ]
+    },
+    {
+      "regionId": "new_zealand_glaciers",
+      "cameraBefore": {
+        "positionWC": {
+          "x": -6424727.15458701,
+          "y": 1109743.0748663591,
+          "z": -6157683.66182934
+        },
+        "heading": 6.283185307179586,
+        "pitch": -1.5707963267948966,
+        "roll": 0,
+        "height": 2599999.999999141
+      },
+      "cameraAfter": {
+        "positionWC": {
+          "x": -6389020.673191879,
+          "y": 1103575.4945936622,
+          "z": -6123230.677343828
+        },
+        "heading": 8.881784197001252e-16,
+        "pitch": -1.570777517792743,
+        "roll": 0,
+        "height": 2550000.0237764553
+      },
+      "entityCountByLayer": {
+        "visitor-heat": 3,
+        "visitor-locations": 3,
+        "regional-earthquakes": 2
+      },
+      "viewerMode": "normal",
+      "viewerCount": 1,
+      "cesiumCanvasCount": 1,
+      "screenshots": [
+        "new_zealand_glaciers-01-before.png",
+        "new_zealand_glaciers-regional-earthquakes.png",
+        "new_zealand_glaciers-regional-coastal.png",
+        "new_zealand_glaciers-04-all-marker-layers.png",
+        "new_zealand_glaciers-05-after-zoom.png"
+      ],
+      "layerRuns": [
+        {
+          "layerId": "regional-earthquakes",
+          "activation": {
+            "ok": true,
+            "stale": false,
+            "error": null,
+            "timestamps": {
+              "observationTime": "2026-08-01T03:23:55.189Z",
+              "retrievalTime": "2026-08-01T18:40:31.770Z"
+            },
+            "cameraPreservation": {
+              "layerId": "regional-earthquakes",
+              "operation": "activate",
+              "cameraPositionPreserved": true,
+              "cameraOrientationPreserved": true,
+              "cameraHeightPreserved": true,
+              "measuredAt": "2026-08-01T18:40:35.385Z"
+            }
+          },
+          "before": {
+            "positionWC": {
+              "x": -6424727.15458701,
+              "y": 1109743.0748663591,
+              "z": -6157683.66182934
+            },
+            "heading": 6.283185307179586,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 2599999.999999141
+          },
+          "after": {
+            "positionWC": {
+              "x": -6424727.15458701,
+              "y": 1109743.0748663591,
+              "z": -6157683.66182934
+            },
+            "heading": 8.881784197001252e-16,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 2599999.999999141
+          },
+          "markerCount": 2
+        },
+        {
+          "layerId": "regional-coastal",
+          "activation": {
+            "ok": false,
+            "stale": false,
+            "error": "This regional profile has no configured coastal station positions.",
+            "timestamps": null,
+            "cameraPreservation": null
+          },
+          "before": {
+            "positionWC": {
+              "x": -6424727.15458701,
+              "y": 1109743.0748663591,
+              "z": -6157683.66182934
+            },
+            "heading": 8.881784197001252e-16,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 2599999.999999141
+          },
+          "after": {
+            "positionWC": {
+              "x": -6424727.15458701,
+              "y": 1109743.0748663591,
+              "z": -6157683.66182934
+            },
+            "heading": 8.881784197001252e-16,
+            "pitch": -1.5707963267948966,
+            "roll": 0,
+            "height": 2599999.999999141
+          },
+          "markerCount": 0
+        }
+      ]
+    }
+  ],
+  "toolbar": {
+    "pinned": {
+      "activeRegionId": "new_zealand_glaciers",
+      "viewerMode": "pinned",
+      "viewerCount": 1,
+      "cesiumCanvasCount": 1,
+      "camera": {
+        "positionWC": {
+          "x": -6389020.673191879,
+          "y": 1103575.4945936622,
+          "z": -6123230.677343828
+        },
+        "heading": 8.881784197001252e-16,
+        "pitch": -1.570777517792743,
+        "roll": 0,
+        "height": 2550000.0237764553
+      },
+      "cameraPreservationResults": [
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:47.810Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:47.810Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:55.379Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.173Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.173Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.174Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.174Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:08.408Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:12.440Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.413Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.414Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.417Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.417Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:25.555Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:27.459Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.734Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:35.385Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:42.671Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:42.672Z"
+        }
+      ],
+      "markers": [
+        {
+          "layerId": "visitor-heat",
+          "markerId": "24.99|121.3",
+          "canonicalRegionId": "global",
+          "longitude": 121.3,
+          "latitude": 24.99,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-heat",
+          "markerId": "25.05|121.53",
+          "canonicalRegionId": "global",
+          "longitude": 121.53,
+          "latitude": 25.05,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-heat",
+          "markerId": "25.77|-80.19",
+          "canonicalRegionId": "global",
+          "longitude": -80.19,
+          "latitude": 25.77,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": true
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "TW|Taiwan|Taoyuan|24.99|121.3",
+          "canonicalRegionId": "global",
+          "longitude": 121.3,
+          "latitude": 24.99,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "TW|Taiwan|Taipei|25.05|121.53",
+          "canonicalRegionId": "global",
+          "longitude": 121.53,
+          "latitude": 25.05,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "US|United States|Miami|25.77|-80.19",
+          "canonicalRegionId": "global",
+          "longitude": -80.19,
+          "latitude": 25.77,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": true
+        }
+      ],
+      "activeLayers": []
+    },
+    "expanded": {
+      "activeRegionId": "new_zealand_glaciers",
+      "viewerMode": "expanded",
+      "viewerCount": 1,
+      "cesiumCanvasCount": 1,
+      "camera": {
+        "positionWC": {
+          "x": -6389020.673191879,
+          "y": 1103575.4945936622,
+          "z": -6123230.677343828
+        },
+        "heading": 8.881784197001252e-16,
+        "pitch": -1.570777517792743,
+        "roll": 0,
+        "height": 2550000.0237764553
+      },
+      "cameraPreservationResults": [
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:47.810Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:47.810Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:55.379Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.173Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.173Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.174Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.174Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:08.408Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:12.440Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.413Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.414Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.417Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.417Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:25.555Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:27.459Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.734Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:35.385Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:42.671Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:42.672Z"
+        }
+      ],
+      "markers": [
+        {
+          "layerId": "visitor-heat",
+          "markerId": "24.99|121.3",
+          "canonicalRegionId": "global",
+          "longitude": 121.3,
+          "latitude": 24.99,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-heat",
+          "markerId": "25.05|121.53",
+          "canonicalRegionId": "global",
+          "longitude": 121.53,
+          "latitude": 25.05,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-heat",
+          "markerId": "25.77|-80.19",
+          "canonicalRegionId": "global",
+          "longitude": -80.19,
+          "latitude": 25.77,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": true
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "TW|Taiwan|Taoyuan|24.99|121.3",
+          "canonicalRegionId": "global",
+          "longitude": 121.3,
+          "latitude": 24.99,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "TW|Taiwan|Taipei|25.05|121.53",
+          "canonicalRegionId": "global",
+          "longitude": 121.53,
+          "latitude": 25.05,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "US|United States|Miami|25.77|-80.19",
+          "canonicalRegionId": "global",
+          "longitude": -80.19,
+          "latitude": 25.77,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": true
+        }
+      ],
+      "activeLayers": []
+    },
+    "restored": {
+      "activeRegionId": "new_zealand_glaciers",
+      "viewerMode": "normal",
+      "viewerCount": 1,
+      "cesiumCanvasCount": 1,
+      "camera": {
+        "positionWC": {
+          "x": -6389020.673191879,
+          "y": 1103575.4945936622,
+          "z": -6123230.677343828
+        },
+        "heading": 8.881784197001252e-16,
+        "pitch": -1.570777517792743,
+        "roll": 0,
+        "height": 2550000.0237764553
+      },
+      "cameraPreservationResults": [
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:47.810Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:47.810Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:39:55.379Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.173Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.173Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.174Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:03.174Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:08.408Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:12.440Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.413Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.414Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.417Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:21.417Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:25.555Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:27.459Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.734Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:31.735Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "activate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:35.385Z"
+        },
+        {
+          "layerId": "regional-earthquakes",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:42.671Z"
+        },
+        {
+          "layerId": "regional-coastal",
+          "operation": "deactivate",
+          "cameraPositionPreserved": true,
+          "cameraOrientationPreserved": true,
+          "cameraHeightPreserved": true,
+          "measuredAt": "2026-08-01T18:40:42.672Z"
+        }
+      ],
+      "markers": [
+        {
+          "layerId": "visitor-heat",
+          "markerId": "24.99|121.3",
+          "canonicalRegionId": "global",
+          "longitude": 121.3,
+          "latitude": 24.99,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-heat",
+          "markerId": "25.05|121.53",
+          "canonicalRegionId": "global",
+          "longitude": 121.53,
+          "latitude": 25.05,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-heat",
+          "markerId": "25.77|-80.19",
+          "canonicalRegionId": "global",
+          "longitude": -80.19,
+          "latitude": 25.77,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 3000,
+          "renderedHeight": 3000,
+          "markerImplementationType": "heat-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": true
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "TW|Taiwan|Taoyuan|24.99|121.3",
+          "canonicalRegionId": "global",
+          "longitude": 121.3,
+          "latitude": 24.99,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "TW|Taiwan|Taipei|25.05|121.53",
+          "canonicalRegionId": "global",
+          "longitude": 121.53,
+          "latitude": 25.05,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": false
+        },
+        {
+          "layerId": "visitor-locations",
+          "markerId": "US|United States|Miami|25.77|-80.19",
+          "canonicalRegionId": "global",
+          "longitude": -80.19,
+          "latitude": 25.77,
+          "observedAltitudeMeters": 0,
+          "visualOffsetMeters": 0,
+          "renderedHeight": 0,
+          "markerImplementationType": "visitor-point",
+          "rendererType": "cesium-native",
+          "frontFacing": false,
+          "insideCanvas": true
+        }
+      ],
+      "activeLayers": []
+    },
+    "mobile": {
+      "state": {
+        "activeRegionId": "new_zealand_glaciers",
+        "viewerMode": "pinned",
+        "viewerCount": 1,
+        "cesiumCanvasCount": 1,
+        "camera": {
+          "positionWC": {
+            "x": -6389020.673191879,
+            "y": 1103575.4945936622,
+            "z": -6123230.677343828
+          },
+          "heading": 8.881784197001252e-16,
+          "pitch": -1.570777517792743,
+          "roll": 0,
+          "height": 2550000.0237764553
+        },
+        "cameraPreservationResults": [
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:39:47.810Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:39:47.810Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "activate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:39:55.379Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:03.173Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:03.173Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:03.174Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:03.174Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "activate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:08.408Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "activate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:12.440Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:21.413Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:21.414Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:21.417Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:21.417Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "activate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:25.555Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "activate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:27.459Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:31.734Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:31.735Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:31.735Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:31.735Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "activate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:35.385Z"
+          },
+          {
+            "layerId": "regional-earthquakes",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:42.671Z"
+          },
+          {
+            "layerId": "regional-coastal",
+            "operation": "deactivate",
+            "cameraPositionPreserved": true,
+            "cameraOrientationPreserved": true,
+            "cameraHeightPreserved": true,
+            "measuredAt": "2026-08-01T18:40:42.672Z"
+          }
+        ],
+        "markers": [
+          {
+            "layerId": "visitor-heat",
+            "markerId": "24.99|121.3",
+            "canonicalRegionId": "global",
+            "longitude": 121.3,
+            "latitude": 24.99,
+            "observedAltitudeMeters": 0,
+            "visualOffsetMeters": 3000,
+            "renderedHeight": 3000,
+            "markerImplementationType": "heat-point",
+            "rendererType": "cesium-native",
+            "frontFacing": false,
+            "insideCanvas": false
+          },
+          {
+            "layerId": "visitor-heat",
+            "markerId": "25.05|121.53",
+            "canonicalRegionId": "global",
+            "longitude": 121.53,
+            "latitude": 25.05,
+            "observedAltitudeMeters": 0,
+            "visualOffsetMeters": 3000,
+            "renderedHeight": 3000,
+            "markerImplementationType": "heat-point",
+            "rendererType": "cesium-native",
+            "frontFacing": false,
+            "insideCanvas": false
+          },
+          {
+            "layerId": "visitor-heat",
+            "markerId": "25.77|-80.19",
+            "canonicalRegionId": "global",
+            "longitude": -80.19,
+            "latitude": 25.77,
+            "observedAltitudeMeters": 0,
+            "visualOffsetMeters": 3000,
+            "renderedHeight": 3000,
+            "markerImplementationType": "heat-point",
+            "rendererType": "cesium-native",
+            "frontFacing": false,
+            "insideCanvas": true
+          },
+          {
+            "layerId": "visitor-locations",
+            "markerId": "TW|Taiwan|Taoyuan|24.99|121.3",
+            "canonicalRegionId": "global",
+            "longitude": 121.3,
+            "latitude": 24.99,
+            "observedAltitudeMeters": 0,
+            "visualOffsetMeters": 0,
+            "renderedHeight": 0,
+            "markerImplementationType": "visitor-point",
+            "rendererType": "cesium-native",
+            "frontFacing": false,
+            "insideCanvas": false
+          },
+          {
+            "layerId": "visitor-locations",
+            "markerId": "TW|Taiwan|Taipei|25.05|121.53",
+            "canonicalRegionId": "global",
+            "longitude": 121.53,
+            "latitude": 25.05,
+            "observedAltitudeMeters": 0,
+            "visualOffsetMeters": 0,
+            "renderedHeight": 0,
+            "markerImplementationType": "visitor-point",
+            "rendererType": "cesium-native",
+            "frontFacing": false,
+            "insideCanvas": false
+          },
+          {
+            "layerId": "visitor-locations",
+            "markerId": "US|United States|Miami|25.77|-80.19",
+            "canonicalRegionId": "global",
+            "longitude": -80.19,
+            "latitude": 25.77,
+            "observedAltitudeMeters": 0,
+            "visualOffsetMeters": 0,
+            "renderedHeight": 0,
+            "markerImplementationType": "visitor-point",
+            "rendererType": "cesium-native",
+            "frontFacing": false,
+            "insideCanvas": true
+          }
+        ],
+        "activeLayers": []
+      },
+      "overflow": false,
+      "rect": {
+        "left": 8,
+        "right": 382,
+        "width": 374,
+        "height": 354.46875
+      }
+    }
+  },
+  "consoleErrors": [],
+  "networkFailures": []
+}

@@ -8,7 +8,7 @@ const window={};vm.runInNewContext(source,{window,Object,Number,String,Math});co
 
 test("the unified model preserves the complete reusable Phase 4 contract",()=>{
   const model=cards.normalize({id:"test",canonicalName:"Test",aliases:[],catalogIds:[],dataSources:[],references:[],knownLimitations:[]});
-  for(const key of ["id","canonicalName","localizedName","aliases","objectType","parentStructure","catalogIds","coordinates","coordinateFrame","distance","distanceType","distanceUncertainty","redshift","velocity","physicalSize","mass","memberCount","membership","survey","release","observationStatus","reconstructionStatus","orbitalData","epoch","astrometry","dataSources","dataStatus","visualizationStatus","references","knownLimitations"])assert.ok(Object.hasOwn(model,key),key);
+  for(const key of ["id","canonicalName","localizedName","aliases","objectType","parentStructure","catalogIds","coordinates","coordinateFrame","distance","distanceType","distanceUncertainty","redshift","velocity","physicalSize","mass","memberCount","membership","survey","release","observationStatus","reconstructionStatus","orbitalData","epoch","astrometry","scientificFidelity","dataSources","dataStatus","visualizationStatus","references","knownLimitations"])assert.ok(Object.hasOwn(model,key),key);
   assert.equal(model.redshift,null);
   assert.equal(model.dataStatus,"Unavailable");
 });
@@ -39,6 +39,14 @@ test("solar, nearby, Phase 3 and reconstruction adapters do not fabricate missin
   assert.equal(group.memberCount,41);
 });
 
+test("reconstructed Galactic coordinates disclose navigation anchors without false decimals",()=>{
+  const galaxy=cards.phase3({id:"milky-way:galaxy",canonicalName:"Milky Way",aliases:["MW"],objectType:"galaxy",scientificFidelityLevel:"C",galactocentricCartesianKpc:[0,0,0],dataStatus:"observation-derived",visualizationStatus:"model-derived structure"},"milky-way");
+  const sun=cards.phase3({id:"milky-way:sun",canonicalName:"Sun",aliases:["Sol"],objectType:"star",scientificFidelityLevel:"B",galactocentricCartesianKpc:[-8.178,0,0.0208],dataStatus:"adopted-reference measurement"},"milky-way");
+  assert.match(galaxy.coordinates,/navigation anchor ≈\[0\.00, 0\.00, 0\.00\] kpc/);
+  assert.match(sun.coordinates,/\[-8\.178, 0\.000, 0\.021\] kpc/);
+  assert.doesNotMatch(galaxy.coordinates,/0\.0000/);
+});
+
 test("all four languages expose exact card labels",()=>{
   const expected={en:["Official name","Focus","Close object card","Unavailable"],"zh-TW":["正式名稱","聚焦","關閉天體字卡","無資料"],ja:["正式名称","フォーカス","天体カードを閉じる","利用不可"],ko:["공식 명칭","초점 맞추기","천체 카드 닫기","사용 불가"]};
   for(const [language,values] of Object.entries(expected))assert.deepEqual([cards.COPY[language].name,cards.COPY[language].focus,cards.COPY[language].close,cards.COPY[language].unavailable],values);
@@ -57,10 +65,24 @@ test("the card reuses selection, language, focus, Escape, and safe links",()=>{
   assert.match(manager,/ObjectCard\.phase3/);
   assert.match(manager,/ObjectCard\.reconstruction/);
   assert.match(manager,/ObjectCard\.phase4/);
-  assert.match(manager,/function focusSelectedObject\(\)/);
+  assert.match(manager,/function focusSelectedObject\(options=\{\}\)/);
   assert.match(manager,/data-object-card-focus/);
   assert.match(manager,/event\.key==="Escape"[\s\S]*closeObjectCard/);
   assert.doesNotMatch(source,/fetch\(|XMLHttpRequest/);
   assert.match(source,/noopener noreferrer/);
   assert.doesNotMatch(manager,/objectSelectionStore|selectedObjectStore/);
+});
+
+test("Milky Way cards preserve motion evidence behind four compact information groups",()=>{
+  const base=cards.phase3({id:"milky-way:sun",canonicalName:"Sun",aliases:["Sol"],objectType:"star",scientificFidelityLevel:"B",galactocentricCartesianKpc:[-8.178,0,0.0208],dataStatus:"adopted-reference measurement"},"milky-way");
+  const motion={motionClass:"model-integrated",displayEpoch:"Observation Epoch + 10 Myr",velocitySource:"Eilers et al. 2019",integrationMethod:"axisymmetric-differential-circular-rotation",validityRange:"5–25 kpc",modelVersion:"1.0.0"};
+  const model=cards.withMotion(base,motion);
+  assert.deepEqual({...model.motion},motion);
+  for(const language of ["en","zh-TW","ja","ko"]){
+    const group=cards.GROUP_COPY[language];
+    for(const key of ["primary","scientific","provenance","limitations","motionClass","modelEpoch","velocitySource","integrationMethod","validityRange","modelVersion"])assert.ok(group[key],`${language}:${key}`);
+  }
+  assert.match(source,/appendGroup\(groupCopy\.primary,primary,true\)/);
+  assert.match(source,/appendGroup\(groupCopy\.scientific,scientific\)/);
+  assert.match(source,/details\.className="deep-space-card-group"/);
 });

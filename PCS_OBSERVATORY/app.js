@@ -12,8 +12,13 @@ const IS_LOCAL_DEVELOPMENT = ["localhost", "127.0.0.1"].includes(window.location
 const MARKER_DEBUG_ENABLED = IS_LOCAL_DEVELOPMENT && new URLSearchParams(window.location.search).get("markerDebug") === "1";
 const geographicMarkers = window.PCSGeographicMarkers;
 if (!geographicMarkers) throw new Error("PCS geographic marker pipeline failed to load.");
+const historyReplayRuntime = window.PCSHistoryReplayRuntime;
+if (!historyReplayRuntime) throw new Error("PCS history replay runtime failed to load.");
 geographicMarkers.setDebugEnabled(MARKER_DEBUG_ENABLED);
-const USE_LOCAL_BACKEND = IS_LOCAL_DEVELOPMENT && new URLSearchParams(window.location.search).get("backend") !== "production";
+// The Observatory is normally served by a static localhost server. Use the
+// production Worker unless a developer explicitly starts a local Worker and
+// opts in with ?backend=local.
+const USE_LOCAL_BACKEND = IS_LOCAL_DEVELOPMENT && new URLSearchParams(window.location.search).get("backend") === "local";
 const WEATHER_PROXY_BASE = USE_LOCAL_BACKEND
   ? "http://127.0.0.1:8787"
   : "https://pcs-backend.uranusastudio.workers.dev";
@@ -70,6 +75,12 @@ const WEATHER_LAYER_CONFIG = {
   rain: { id: "rain", capabilityId: "rain", kind: "weather", label: "Rain", path: "rain", opacity: 0.6, order: 20, legend: ["Light", "Moderate", "Heavy"] },
   temp: { id: "temp", capabilityId: "temperature", kind: "weather", label: "Temperature", path: "temperature", opacity: 0.6, order: 30, legend: ["Cold", "Temperate", "Hot"] },
   wind: { id: "wind", capabilityId: "wind", kind: "weather", label: "Wind", path: "wind", opacity: 0.6, order: 40, legend: ["Low", "Moderate", "High"] },
+  "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", opacity: 0.85, order: 45, minimumLevel: 7, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
+  "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", opacity: 0.75, order: 46, minimumLevel: 7, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
+  "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
+  "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
+  "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
+  "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["Estimated resident population distribution", "SPARSE → DENSE", "Visual scale: LOG", "Reference year: 2025", "Dataset: WorldPop Global2 Population Counts", "Data class: MODELLED POPULATION ESTIMATE"] },
 };
 
 const regionConfig = {
@@ -272,6 +283,12 @@ let activeSolarObservationPayload = null;
 let visitorDataSource = null;
 let visitorHeatDataSource = null;
 let visitorNetworkDataSource = null;
+let dataConnectionDataSource = null;
+let selectedPopulationRecordId = null;
+let aviationPrimitiveCollection = null;
+let maritimePrimitiveCollection = null;
+let latestAviationSnapshot = null;
+let latestMaritimeSnapshot = null;
 let earthRenderContextActive = true;
 let earthRenderContextGeneration = 0;
 let visitorLocationByEntityId = new Map();
@@ -315,6 +332,9 @@ let historyStatus = null;
 let historyDays = [];
 let historyTimelineFrames = [];
 let historyFrameIndex = 0;
+let historyAppliedFrameIndex = 0;
+let historyFrameLoadPending = false;
+let historyGapThresholdSeconds = 21600;
 let historyCurrentFrame = null;
 let historyRequestGeneration = 0;
 let historyAbortController = null;
@@ -431,6 +451,7 @@ const selectors = {
   weatherTileError: document.querySelector("#weather-tile-error"),
   weatherOpacityControls: document.querySelectorAll("[data-weather-opacity]"),
   weatherLegends: document.querySelector("#weather-legends"),
+  copernicusLayerStatus: document.querySelector("#copernicus-layer-status"),
   weatherLayerMetadata: document.querySelectorAll("[data-weather-metadata]"),
   domainGrid: document.querySelector("#domain-readiness-grid"),
   domainReadinessStatus: document.querySelector("#domain-readiness-status"),
@@ -438,8 +459,22 @@ const selectors = {
   connectedDatasetList: document.querySelector("#connected-dataset-list"),
   dailyBriefList: document.querySelector("#daily-brief-list"),
   dailyBriefStatus: document.querySelector("#daily-brief-status"),
+  dailyBriefCount: document.querySelector("#daily-brief-count"),
+  dailyBriefFilters: document.querySelectorAll("[data-daily-brief-filter]"),
+  dailyBriefSort: document.querySelector("#daily-brief-sort"),
   moreIntelligenceList: document.querySelector("#more-intelligence-list"),
   massGatheringList: document.querySelector("#mass-gathering-list"),
+  massGatheringCount: document.querySelector("#mass-gathering-count"),
+  aviationList: document.querySelector("#aviation-list"),
+  aviationCount: document.querySelector("#aviation-count"),
+  maritimeList: document.querySelector("#maritime-list"),
+  maritimeCount: document.querySelector("#maritime-count"),
+  populationFilters: document.querySelectorAll("[data-population-filter]"),
+  populationRegionFilter: document.querySelector("#population-region-filter"),
+  populationTimeFilter: document.querySelector("#population-time-filter"),
+  populationSourceFilter: document.querySelector("#population-source-filter"),
+  populationEventTypeFilter: document.querySelector("#population-event-type-filter"),
+  populationScaleFilter: document.querySelector("#population-scale-filter"),
   evidenceLedgerList: document.querySelector("#evidence-ledger-list"),
   pcsApiStatus: document.querySelector("#pcs-api-status"),
   systemModules: document.querySelectorAll("[data-system-module]"),
@@ -891,10 +926,20 @@ function renderRegionalWeather(payload) {
   if (!selectors.regionalWeather) return;
   const heading = document.createElement("h3"); heading.textContent = "Weather · OBSERVED vs FORECAST";
   const observed = payload.weather?.observed || []; const forecast = payload.weather?.forecast || [];
-  const observedStatus = regionalStatusLine("OBSERVED", observed.length ? "AVAILABLE" : "UNAVAILABLE", observed.length ? `${observed.length} variables` : "No station observation adapter is configured; model output is not relabeled as observed.");
+  const observedStatus = regionalStatusLine("OBSERVED", observed.length ? "AVAILABLE" : "UNAVAILABLE", observed.length ? `${observed.length} CWA official station records` : "No official station observations are currently cached; model output is not relabeled as observed.");
   const point = payload.weather?.observation_point;
   const forecastStatus = regionalStatusLine("FORECAST", forecast.some((item) => item.status === "AVAILABLE") ? "AVAILABLE" : "UNAVAILABLE", `Open-Meteo weather and CAMS air-quality grids · ${point?.name || "profile center"} (${point?.lat ?? "?"}, ${point?.lon ?? "?"})`);
   const grid = document.createElement("dl"); grid.className = "regional-data-grid";
+  observed.slice(0, 20).forEach((item) => {
+    const wrap = document.createElement("div"); const dt = document.createElement("dt"); const dd = document.createElement("dd");
+    dt.textContent = `${item.station?.name || item.station?.id || "CWA station"} · OBSERVED`;
+    const metrics = [["Temperature", item.temperature], ["RH", item.relative_humidity], ["Wind", item.wind_speed], ["Pressure", item.pressure], ["Rain", item.rainfall]]
+      .filter(([, metric]) => metric?.value !== null && metric?.value !== undefined)
+      .map(([label, metric]) => `${label} ${metric.value} ${metric.unit || ""}`);
+    dd.textContent = metrics.join(" · ") || "Measurements unavailable";
+    const meta = document.createElement("small"); meta.textContent = `Provider: ${item.provider} · Dataset: ${item.dataset} · Station: ${item.station?.id || "—"} · Observed: ${formatPcsTime(item.observation_time)} · Retrieved: ${formatPcsTime(item.retrieved_at)} · Quality: ${item.quality}`;
+    dd.append(document.createElement("br"), meta); wrap.append(dt, dd); grid.append(wrap);
+  });
   forecast.forEach((item) => {
     const wrap = document.createElement("div"); const dt = document.createElement("dt"); const dd = document.createElement("dd");
     dt.textContent = `${item.label} · ${item.data_class}`;
@@ -997,6 +1042,46 @@ function setCesiumCameraForRegion(regionId) {
     selectors.regionalModeStatus.dataset.lastFlyToLongitude = String(region.lon);
   }
 }
+
+// Monitoring Scale Phase 2 bridge. This exposes the existing regional runtime
+// without creating a second Cesium Viewer or a parallel country camera system.
+window._pcsRegionConfig = regionConfig;
+window._pcsGeoRuntime = Object.freeze({
+  countries: () => Object.entries(window.PCS_GEO?.COUNTRY_META || {}).map(([id, meta]) => ({
+    id,
+    name: regionLabel(id),
+    center: { lat: regionConfig[id]?.lat, lon: regionConfig[id]?.lon },
+    height: regionConfig[id]?.altitude,
+    ...meta,
+  })),
+  setPlanet() {
+    writeStorageValue(REGION_STORAGE_KEY, "global");
+    regionalObservationGeneration += 1;
+    regionalObservationAbortController?.abort();
+    updateRegionContext("global");
+    if (selectors.regionSelector) selectors.regionSelector.value = "global";
+    setCesiumCameraForRegion("global");
+  },
+  setCountry(regionId) {
+    if (!regionConfig[regionId] || regionId === "global") return false;
+    writeStorageValue(REGION_STORAGE_KEY, regionId);
+    earthLayerRuntime?.deactivate("regional-earthquakes");
+    earthLayerRuntime?.deactivate("regional-coastal");
+    updateRegionContext(regionId);
+    if (selectors.regionSelector) selectors.regionSelector.value = regionId;
+    setCesiumCameraForRegion(regionId);
+    if (pcsSystemMode === "LIVE") void loadRegionalObservation(regionId);
+    return true;
+  },
+  flyTo(lat, lon, height = 2500000) {
+    if (!cesiumViewer || !window.Cesium || activeCelestialTargetId !== "earth") return false;
+    flyToWithRuntime({ destination: Cesium.Cartesian3.fromDegrees(lon, lat, height), duration: 1.2 });
+    return true;
+  },
+  isEarth: () => activeCelestialTargetId === "earth",
+});
+window._pcsGeoFlyTo = (lat, lon, height) => window._pcsGeoRuntime.flyTo(lat, lon, height);
+window._pcsSetRegion = (regionId) => window._pcsGeoRuntime.setCountry(regionId);
 
 function resizeEarthViewer() {
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -3123,7 +3208,11 @@ async function loadHistoryTimeline(date) {
   }
   const timeline = await response.json();
   if (generation !== historyRequestGeneration) return null;
-  historyTimelineFrames = timeline.available_frame_timestamps || [];
+  historyTimelineFrames = (timeline.frames?.length
+    ? timeline.frames
+    : (timeline.available_frame_timestamps || []).map((timestamp) => ({ timestamp, availability: "AVAILABLE" })))
+    .map((frame) => typeof frame === "string" ? { timestamp: frame, availability: "AVAILABLE" } : frame);
+  historyGapThresholdSeconds = Number(timeline.gap_threshold_seconds) || 21600;
   historyFrameIndex = Math.max(0, Math.min(historyFrameIndex, historyTimelineFrames.length - 1));
   updateText(selectors.historyMissingFrame, timeline.gaps?.length ? `${timeline.gaps.length} · ${selectors.historyGapPolicy?.value || "stop"}` : t("none"));
   return timeline;
@@ -3158,9 +3247,12 @@ async function loadSelectedHistoryFrame(timestamp = null) {
   if (!date) return;
   const generation = ++historyRequestGeneration;
   historyAbortController?.abort(); historyAbortController = new AbortController();
-  const selectedTimestamp = timestamp || historyTimelineFrames[historyFrameIndex] || `${date}T23:59:59.999Z`;
+  const selectedEntry = historyTimelineFrames[historyFrameIndex] || null;
+  const selectedTimestamp = timestamp || selectedEntry?.timestamp || `${date}T23:59:59.999Z`;
+  historyFrameLoadPending = true;
   setHistoryPlaybackStatus("FRAME_LOADING", `${t("frame_loading")} · ${selectedTimestamp}`);
   const parameters = new URLSearchParams({ date, timestamp: selectedTimestamp, region: activeRegionId });
+  if (selectedEntry?.frame_id && selectedEntry.timestamp === selectedTimestamp) parameters.set("frame_id", selectedEntry.frame_id);
   if (replaySelectionInitialized) parameters.set("layers", replaySelectedLayers.size ? [...replaySelectedLayers].join(",") : "__none__");
   try {
     const response = await fetch(`${WEATHER_PROXY_BASE}/api/history/replay/frame?${parameters}`, { cache: "no-store", signal: historyAbortController.signal });
@@ -3176,17 +3268,22 @@ async function loadSelectedHistoryFrame(timestamp = null) {
     setReplayLayerControls(availableLayers);
     const applied = await earthLayerRuntime.applyReplayFrame(payload, generation);
     if (generation !== historyRequestGeneration || applied.stale) return;
+    historyAppliedFrameIndex = historyFrameIndex;
     renderHistoryPanel(payload, false);
     updateText(selectors.historyUtcTime, payload.frame_timestamp_utc);
     updateText(selectors.historyLocalTime, historyLocalTimestamp(payload.frame_timestamp_utc));
     updateText(selectors.historyMissingFrame, payload.missing_frame ? t("frame_unavailable") : t("none"));
-    setHistoryPlaybackStatus(payload.playback_status, `${payload.playback_status} · ${historyFrameIndex + 1}/${Math.max(1, historyTimelineFrames.length)} · ${payload.frame_timestamp_utc} · ${applied.layer_count || 0} ${t("active_layer_count")}`);
+    const regionalDetail = payload.regional_status === "NO_REGIONAL_HISTORICAL_DATA_GLOBAL_FRAME_AVAILABLE"
+      ? " · NO REGIONAL HISTORICAL DATA · GLOBAL FRAME AVAILABLE" : "";
+    setHistoryPlaybackStatus(payload.playback_status, `${payload.playback_status} · ${historyFrameIndex + 1}/${Math.max(1, historyTimelineFrames.length)} · ${payload.frame_timestamp_utc} · ${applied.layer_count || 0} ${t("active_layer_count")}${regionalDetail}`);
     renderClock();
   } catch (error) {
     if (error?.name === "AbortError") return;
     if (generation !== historyRequestGeneration) return;
     earthLayerRuntime?.clearReplayFrame();
     setHistoryPlaybackStatus("FRAME_UNAVAILABLE", `${t("frame_unavailable")} · ${error.message}`);
+  } finally {
+    if (generation === historyRequestGeneration) historyFrameLoadPending = false;
   }
 }
 
@@ -3209,7 +3306,7 @@ async function setPcsSystemMode(mode) {
   updateText(selectors.historyModeIndicator, requested);
   selectors.historyPanel.hidden = requested === "LIVE";
   if (requested === "LIVE") {
-    historyCurrentFrame = null; historyTimelineFrames = []; historyFrameIndex = 0;
+    historyCurrentFrame = null; historyTimelineFrames = []; historyFrameIndex = 0; historyAppliedFrameIndex = 0; historyFrameLoadPending = false;
     replaySelectionInitialized = false; replaySelectedLayers.clear();
     earthLayerRuntime?.clearReplayFrame();
     earthLayerRuntime?.registry.forEach((_, layerId) => earthLayerRuntime.synchronizeControl(layerId, false));
@@ -3223,15 +3320,20 @@ async function setPcsSystemMode(mode) {
         await earthLayerRuntime?.activate(item.layerId);
       }
     }
-    await Promise.allSettled([loadLatestState(), loadRegionalObservation(activeRegionId), loadPcsEvidencePanels()]);
+    await Promise.allSettled([loadLatestState(), loadRegionalObservation(activeRegionId), loadPcsEvidencePanels(), loadBatch3LayerStatus()]);
     renderClock(); return;
   }
   setReplayLayerControls(new Set());
-  await loadHistoryStatus();
+  setHistoryPlaybackStatus("LOADING HISTORY", t("frame_loading"));
+  try { await loadHistoryStatus(); } catch (error) {
+    setHistoryPlaybackStatus("HISTORY SERVICE UNAVAILABLE", error.message);
+    return;
+  }
   if (requested === "ARCHIVED") { await loadArchivedDay(); return; }
   replaySelectionInitialized = false; replaySelectedLayers.clear();
   await loadHistoryTimeline(selectors.historyDate.value);
   historyFrameIndex = 0;
+  historyAppliedFrameIndex = 0;
   await loadSelectedHistoryFrame();
 }
 
@@ -3298,36 +3400,43 @@ function initializeFrameworkControls() {
       if (pcsSystemMode === "ARCHIVED") { setHistoryPlaybackStatus("ARCHIVED", t("archived_no_playback")); return; }
       if (pcsSystemMode === "REPLAY") {
         if (!historyTimelineFrames.length) { setHistoryPlaybackStatus("FRAME_UNAVAILABLE", t("missing_frames")); return; }
-        const loadAtIndex = () => loadSelectedHistoryFrame(historyTimelineFrames[historyFrameIndex]);
+        const frameTimestamp = (index) => historyReplayRuntime.timestamp(historyTimelineFrames[index]);
+        const loadAtIndex = () => loadSelectedHistoryFrame(frameTimestamp(historyFrameIndex));
         if (action === "pause") {
           clearInterval(timelinePlaybackTimer); timelinePlaybackTimer = null;
-          setHistoryPlaybackStatus("PAUSED", `${t("pause")} · ${historyTimelineFrames[historyFrameIndex]}`); return;
+          historyAbortController?.abort(); historyAbortController = null; historyRequestGeneration += 1;
+          historyFrameLoadPending = false; historyFrameIndex = historyAppliedFrameIndex;
+          setHistoryPlaybackStatus("PAUSED", `${t("pause")} · ${frameTimestamp(historyFrameIndex)}`); return;
         }
-        if (action === "step-back") historyFrameIndex = Math.max(0, historyFrameIndex - 1);
+        if (action === "step-back") historyFrameIndex = historyReplayRuntime.previous(historyFrameIndex);
         if (action === "step-forward") {
-          if (historyFrameIndex >= historyTimelineFrames.length - 1) { setHistoryPlaybackStatus("END_OF_ARCHIVE", t("end_of_archive")); return; }
-          const current = new Date(historyTimelineFrames[historyFrameIndex]).getTime();
-          const next = new Date(historyTimelineFrames[historyFrameIndex + 1]).getTime();
-          if (next - current > 21600000 && selectors.historyGapPolicy?.value === "stop") { setHistoryPlaybackStatus("PAUSED", t("stopped_at_missing_frame")); return; }
-          historyFrameIndex += 1;
+          const transition = historyReplayRuntime.next({ frames: historyTimelineFrames, index: historyFrameIndex,
+            gapThresholdSeconds: historyGapThresholdSeconds, gapPolicy: selectors.historyGapPolicy?.value });
+          if (transition.state === "END_OF_ARCHIVE") { setHistoryPlaybackStatus(transition.state, t("end_of_archive")); return; }
+          if (transition.state === "STOPPED_AT_MISSING_FRAME") { setHistoryPlaybackStatus(transition.state, t("stopped_at_missing_frame")); return; }
+          historyFrameIndex = transition.index;
+          if (transition.state === "MISSING_FRAME_SKIPPED") setHistoryPlaybackStatus(transition.state, t("missing_frame_skipped"));
         }
         if (action === "play") {
           clearInterval(timelinePlaybackTimer);
           const speed = Math.max(0.5, Number(selectors.timelineSpeed?.value) || 1);
           setHistoryPlaybackStatus("PLAYING", `${t("play")} · ${speed}`);
           timelinePlaybackTimer = setInterval(() => {
+            if (historyFrameLoadPending) return;
             if (historyFrameIndex >= historyTimelineFrames.length - 1) {
               clearInterval(timelinePlaybackTimer); timelinePlaybackTimer = null;
               setHistoryPlaybackStatus("END_OF_ARCHIVE", t("end_of_archive")); return;
             }
-            const current = new Date(historyTimelineFrames[historyFrameIndex]).getTime();
-            const next = new Date(historyTimelineFrames[historyFrameIndex + 1]).getTime();
-            if (next - current > 21600000 && selectors.historyGapPolicy?.value === "stop") {
+            const transition = historyReplayRuntime.next({ frames: historyTimelineFrames, index: historyFrameIndex,
+              gapThresholdSeconds: historyGapThresholdSeconds, gapPolicy: selectors.historyGapPolicy?.value });
+            if (transition.state === "STOPPED_AT_MISSING_FRAME") {
               clearInterval(timelinePlaybackTimer); timelinePlaybackTimer = null;
-              setHistoryPlaybackStatus("PAUSED", t("stopped_at_missing_frame")); return;
+              setHistoryPlaybackStatus("STOPPED_AT_MISSING_FRAME", t("stopped_at_missing_frame")); return;
             }
-            historyFrameIndex += 1; void loadAtIndex();
-          }, 1000 / speed);
+            historyFrameIndex = transition.index;
+            if (transition.state === "MISSING_FRAME_SKIPPED") setHistoryPlaybackStatus(transition.state, t("missing_frame_skipped"));
+            void loadAtIndex();
+          }, historyReplayRuntime.delayMs(speed));
           return;
         }
         void loadAtIndex(); return;
@@ -3350,7 +3459,11 @@ function initializeFrameworkControls() {
   });
 
   selectors.timelineSpeed?.addEventListener("change", () => {
-    updateText(selectors.timelineStatus, timelineFrames.length ? `${t("timeline_speed")}: ${selectors.timelineSpeed.value}×` : `${pcsStatusLabel("waiting_for_time_series")}. ${t("validated_timeline_unavailable")}`);
+    if (pcsSystemMode === "REPLAY" && timelinePlaybackTimer) {
+      document.querySelector('[data-timeline-action="play"]')?.click();
+      return;
+    }
+    updateText(selectors.timelineStatus, `${t("timeline_speed")}: ${selectors.timelineSpeed.value}×`);
   });
 
   selectors.soundToggle?.addEventListener("change", () => {
@@ -3497,6 +3610,9 @@ function updateVisitorLayerVisibility() {
   if (visitorDataSource) visitorDataSource.show = isEarth;
   if (visitorHeatDataSource) visitorHeatDataSource.show = isEarth && heatEnabled;
   if (visitorNetworkDataSource) visitorNetworkDataSource.show = isEarth && networkEnabled;
+  if (dataConnectionDataSource) dataConnectionDataSource.show = isEarth;
+  if (aviationPrimitiveCollection) aviationPrimitiveCollection.show = isEarth;
+  if (maritimePrimitiveCollection) maritimePrimitiveCollection.show = isEarth;
 }
 
 function deactivateEarthRenderingForDeepSpace() {
@@ -3908,7 +4024,7 @@ function updateLayerCapabilityRuntime(layerId, runtimeStatus, failureReason = nu
 }
 
 function renderWeatherLegend(config, visible) {
-  const host = config.kind === "weather"
+  const host = ["weather", "population_raster"].includes(config.kind)
     ? selectors.weatherLegends
     : config.kind.startsWith("regional_")
       ? selectors.regionalLegends
@@ -4125,6 +4241,14 @@ function geographicCartesianPosition(coordinates, options = {}) {
 
 function applyEntityOpacity(entry, config, opacity) {
   const color = entityColor(config, opacity);
+  if (entry.points?.length) {
+    const outline = Cesium.Color.YELLOW.withAlpha(opacity);
+    entry.points.forEach((point) => {
+      if (!point) return;
+      point.color = color;
+      point.outlineColor = outline;
+    });
+  }
   [...(entry.entities || []), ...(entry.dataSources || []).flatMap((source) => source.entities?.values || [])].forEach((entity) => {
     if (entity.point) entity.point.color = color;
     if (entity.label) entity.label.fillColor = color;
@@ -4228,6 +4352,34 @@ class CesiumLayerRuntimeController {
       url = buildWeatherTileUrl(config.path);
       credit = "Weather data · OpenWeather";
       maximumLevel = WEATHER_TILE_MAX_ZOOM;
+    } else if (config.kind === "external_raster") {
+      url = `${WEATHER_PROXY_BASE}/tiles/sentinel/${config.path}/{z}/{x}/{y}.png`;
+      const probe = config.path === "no2" ? ["2", "3", "1"] : ["7", "107", "55"];
+      await validateImageResource(url.replace("{z}", probe[0]).replace("{x}", probe[1]).replace("{y}", probe[2]), `${config.label} CDSE tile`);
+      const satellite = await fetch(`${WEATHER_PROXY_BASE}/api/satellite`).then((response) => response.ok ? response.json() : null);
+      timestamps = { observationTime: satellite?.latest_acquisition || null, retrievalTime: satellite?.retrieved_at || null };
+      credit = `Copernicus Data Space · ${config.label}`;
+      maximumLevel = config.maximumLevel;
+    } else if (config.kind === "marine_wmts") {
+      const ocean = await fetch(`${WEATHER_PROXY_BASE}/api/ocean`).then((response) => response.ok ? response.json() : null);
+      const dataset = ocean?.datasets?.find((item) => item.id === config.datasetId);
+      if (!dataset?.wmts || !dataset.valid_time) throw new Error(`${config.label} WMTS metadata is unavailable.`);
+      const provider = new Cesium.WebMapTileServiceImageryProvider({
+        url: dataset.wmts.url, layer: dataset.wmts.layer, style: dataset.wmts.style, format: dataset.wmts.format,
+        tileMatrixSetID: dataset.wmts.tile_matrix_set, tilingScheme: new Cesium.GeographicTilingScheme(),
+        minimumLevel: 0, maximumLevel: config.maximumLevel, tileWidth: 256, tileHeight: 256,
+        dimensions: { time: dataset.valid_time }, credit: "Copernicus Marine Service", enablePickFeatures: false,
+      });
+      const layer = viewer.imageryLayers.addImageryProvider(provider);
+      return { kind: "imagery", layer, provider, timestamps: { observationTime: dataset.valid_time, retrievalTime: ocean.retrieved_at } };
+    } else if (config.kind === "population_raster") {
+      const population = await fetch(`${WEATHER_PROXY_BASE}/api/population-baseline`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null);
+      if (population?.status !== "LIVE" || population?.artifact_status !== "PASS" || population?.renderer_status !== "PASS" || population?.reference_year !== 2025) throw new Error("Validated WorldPop population imagery is unavailable.");
+      url = `${WEATHER_PROXY_BASE}${population.tile_metadata.url_template}`;
+      await validateImageResource(url.replace("{z}", "7").replace("{x}", "107").replace("{y}", "55"), "WorldPop Taipei population tile");
+      timestamps = { observationTime: `${population.reference_year}-01-01T00:00:00Z`, retrievalTime: population.retrieved_at };
+      credit = "WorldPop Global2 · R2025A v1 · modelled population estimate";
+      maximumLevel = population.tile_metadata.maximum_zoom;
     } else {
       timestamps = await resolveGibsDefinition(config);
       const encodedTime = encodeURIComponent(timestamps.observationTime);
@@ -4237,7 +4389,7 @@ class CesiumLayerRuntimeController {
       maximumLevel = config.maximumLevel;
     }
     const provider = new Cesium.UrlTemplateImageryProvider({
-      url, tilingScheme: new Cesium.WebMercatorTilingScheme(), credit, minimumLevel: 0, maximumLevel,
+      url, tilingScheme: new Cesium.WebMercatorTilingScheme(), credit, minimumLevel: config.minimumLevel || 0, maximumLevel,
       tileWidth: 256, tileHeight: 256, enablePickFeatures: false,
     });
     const layer = viewer.imageryLayers.addImageryProvider(provider);
@@ -4290,25 +4442,54 @@ class CesiumLayerRuntimeController {
   }
 
   createFireEntry(config, viewer) {
-    const detections = config.record.details?.detections || [];
+    const detections = (config.record.details?.detections || [])
+      .filter((detection) => Number.isFinite(detection.latitude) && Number.isFinite(detection.longitude));
     if (!detections.length) {
       const error = new Error("NASA FIRMS returned no usable fire detections.");
       error.runtimeStatus = config.record.runtime_status === "AUTH_REQUIRED" ? "AUTH_REQUIRED" : "UNAVAILABLE";
       throw error;
     }
-    const entities = detections.map((detection) => upsertGeographicEntity({
-      layerId: config.id,
-      markerId: [detection.satellite, detection.instrument, detection.observation_time, detection.latitude, detection.longitude].join("|"),
-      coordinates: detection,
-      type: "fire-point",
-      metadata: detection,
-      entityOptions: {
-        name: `${detection.satellite} ${detection.instrument} fire detection`,
-        point: { pixelSize: 6, color: entityColor(config, config.opacity), outlineColor: Cesium.Color.YELLOW, outlineWidth: 1, heightReference: Cesium.HeightReference.NONE },
+    // Global VIIRS detections can number in the thousands. Render as a single
+    // batched PointPrimitiveCollection instead of one Cesium Entity per point,
+    // so the globe stays responsive regardless of detection count.
+    const color = entityColor(config, config.opacity);
+    const collection = new Cesium.PointPrimitiveCollection();
+    const points = detections.map((detection) => collection.add({
+      position: Cesium.Cartesian3.fromDegrees(detection.longitude, detection.latitude),
+      color,
+      pixelSize: 6,
+      outlineColor: Cesium.Color.YELLOW.withAlpha(config.opacity),
+      outlineWidth: 1,
+      scaleByDistance: new Cesium.NearFarScalar(1.0e6, 1.4, 2.0e7, 0.55),
+      id: {
+        layerId: config.id,
+        type: "fire-point",
+        detection,
         description: layerEntityDescription([["Acquired", formatPcsTime(detection.observation_time)], ["Satellite", detection.satellite], ["Sensor", detection.instrument], ["Confidence", detection.confidence], ["Status", detection.status]]),
       },
-    })).filter(Boolean);
-    return { kind: "entities", entities, dataSources: [], timestamps: { observationTime: config.record.latest_observation_time, retrievalTime: config.record.latest_retrieval_time } };
+    }));
+    viewer.scene.primitives.add(collection);
+    return {
+      kind: "primitives",
+      primitiveCollection: collection,
+      points,
+      entities: [],
+      dataSources: [],
+      detectionCount: detections.length,
+      timestamps: { observationTime: config.record.latest_observation_time, retrievalTime: config.record.latest_retrieval_time },
+    };
+  }
+
+  createBatchedPositionEntry(config, viewer) {
+    const rows = (latestAviationSnapshot?.data || []).filter(validTransportCoordinates);
+    if (!rows.length || latestAviationSnapshot?.mock_count !== 0) {
+      const error = new Error("No verified geolocated aircraft records are available.");
+      error.runtimeStatus = "UNAVAILABLE";
+      throw error;
+    }
+    aviationPrimitiveCollection = replaceTransportPrimitiveCollection(aviationPrimitiveCollection, rows, { layerId: "aviation", type: "aircraft-position", color: Cesium.Color.fromCssColorString("#facc15").withAlpha(config.opacity), pixelSize: 5 });
+    const points = Array.from({ length: aviationPrimitiveCollection.length }, (_, index) => aviationPrimitiveCollection.get(index));
+    return { kind: "primitives", primitiveCollection: aviationPrimitiveCollection, points, entities: [], dataSources: [], timestamps: { observationTime: latestAviationSnapshot.latest_timestamp, retrievalTime: latestAviationSnapshot.retrieved_at } };
   }
 
   async regionalPayload() {
@@ -4348,10 +4529,11 @@ class CesiumLayerRuntimeController {
   }
 
   async createEntry(config, viewer) {
-    if (["weather", "gibs_wmts"].includes(config.kind)) return this.createImageryEntry(config, viewer);
+    if (["weather", "gibs_wmts", "external_raster", "marine_wmts", "population_raster"].includes(config.kind)) return this.createImageryEntry(config, viewer);
     if (config.kind === "station") return this.createStationEntry(config, viewer);
     if (config.kind === "tropical_cyclones") return this.createCycloneEntry(config, viewer);
     if (config.kind === "fire_detections") return this.createFireEntry(config, viewer);
+    if (config.kind === "batched_position") return this.createBatchedPositionEntry(config, viewer);
     if (config.kind === "regional_earthquakes") return this.createRegionalEarthquakeEntry(config, viewer);
     if (config.kind === "regional_coastal") return this.createRegionalCoastalEntry(config, viewer);
     throw new Error(`Unsupported Cesium layer kind: ${config.kind}`);
@@ -4377,6 +4559,7 @@ class CesiumLayerRuntimeController {
         if (entry.layer) viewer.imageryLayers.remove(entry.layer, true);
         (entry.entities || []).forEach((entity) => viewer.entities.remove(entity));
         (entry.dataSources || []).forEach((source) => viewer.dataSources.remove(source, true));
+        if (entry.primitiveCollection) viewer.scene.primitives.remove(entry.primitiveCollection);
         geographicMarkers.removeLayer(layerId);
         this.recordCameraPreservation(layerId, "activate-stale", cameraBefore, viewer);
         return { ok: false, stale: true, layerId };
@@ -4437,6 +4620,7 @@ class CesiumLayerRuntimeController {
         if (entry.layer) viewer.imageryLayers.remove(entry.layer, true);
         (entry.entities || []).forEach((entity) => viewer.entities.remove(entity));
         (entry.dataSources || []).forEach((source) => viewer.dataSources.remove(source, true));
+        if (entry.primitiveCollection) viewer.scene.primitives.remove(entry.primitiveCollection);
       }
       activeEarthLayers.delete(layerId);
     }
@@ -4570,6 +4754,8 @@ class CesiumLayerRuntimeController {
 
 async function checkWeatherProxyHealth() {
   if (!selectors.weatherProxyStatus) return { ok: false, error: "Weather controls unavailable" };
+  const openWeatherLayerIds = new Set(["clouds", "rain", "temp", "wind"]);
+  const openWeatherControls = [...selectors.weatherLayerControls].filter((control) => openWeatherLayerIds.has(control.dataset.weatherLayer));
   setWeatherProxyStatus("Weather proxy: checking...");
   try {
     const response = await fetch(`${WEATHER_PROXY_BASE}/health/openweather`, { cache: "no-store" });
@@ -4577,21 +4763,21 @@ async function checkWeatherProxyHealth() {
     if (!response.ok || payload.key_configured === false || payload.upstream_ok === false) {
       const authRequired = payload.key_configured === false;
       const reason = authRequired ? "OPENWEATHER_API_KEY is not configured" : payload.error_message || `HTTP ${response.status}`;
-      selectors.weatherLayerControls.forEach((control) => { control.disabled = true; control.checked = false; });
-      Object.keys(WEATHER_LAYER_CONFIG).forEach((layerId) => updateLayerCapabilityRuntime(layerId, authRequired ? "AUTH_REQUIRED" : "ERROR", reason));
+      openWeatherControls.forEach((control) => { control.disabled = true; control.checked = false; });
+      openWeatherLayerIds.forEach((layerId) => updateLayerCapabilityRuntime(layerId, authRequired ? "AUTH_REQUIRED" : "ERROR", reason));
       setWeatherProxyStatus(`Weather proxy: ${authRequired ? "authentication required" : "unavailable"} (${reason})`);
       return { ok: false, error: reason };
     }
-    selectors.weatherLayerControls.forEach((control) => { control.disabled = false; });
-    Object.keys(WEATHER_LAYER_CONFIG).forEach((layerId) => {
+    openWeatherControls.forEach((control) => { control.disabled = false; });
+    openWeatherLayerIds.forEach((layerId) => {
       if (!activeEarthLayers.has(layerId)) updateLayerCapabilityRuntime(layerId, "AVAILABLE");
     });
     setWeatherProxyStatus("Weather proxy: connected");
     return { ok: true };
   } catch (error) {
     const reason = error?.message || "Weather health request failed";
-    selectors.weatherLayerControls.forEach((control) => { control.disabled = true; control.checked = false; });
-    Object.keys(WEATHER_LAYER_CONFIG).forEach((layerId) => updateLayerCapabilityRuntime(layerId, "ERROR", reason));
+    openWeatherControls.forEach((control) => { control.disabled = true; control.checked = false; });
+    openWeatherLayerIds.forEach((layerId) => updateLayerCapabilityRuntime(layerId, "ERROR", reason));
     setWeatherProxyStatus(`Weather proxy: unavailable (${reason})`);
     return { ok: false, error: reason };
   }
@@ -4678,7 +4864,6 @@ function normalizedMarkerLayerRegistry() {
     requiresAuthorization: config.record?.runtime_status === "AUTH_REQUIRED",
   }));
   const automatic = [
-    ["sea-level", "Sea level · Honolulu station", "cesium-native", "NOAA CO-OPS", false, false],
     ["co2", "Atmospheric CO₂ · Mauna Loa station", "cesium-native", "NOAA GML", false, false],
     ["tropical-cyclones", "Tropical cyclones", "cesium-native+kml", "NOAA NHC", false, false],
     ["wildfire", "Wildfire detections", "cesium-native", "NASA FIRMS", false, true],
@@ -4724,7 +4909,7 @@ function installEarthViewerAuditApi() {
 
 function pcsStatusClass(status) {
   if (["connected", "live", "observed", "validated", "confirmed"].includes(status)) return "active";
-  if (["delayed", "partial", "inferred", "estimated", "partially_confirmed"].includes(status)) return "waiting";
+  if (["delayed", "partial", "stale", "stale_last_good", "inferred", "estimated", "partially_confirmed"].includes(status)) return "waiting";
   return "unavailable";
 }
 
@@ -4772,18 +4957,106 @@ function scientificLayerConfig(layer, index) {
     station: ["Station observation", visualization.units || layer.unit || "units unavailable"],
     tropical_cyclones: ["Depression", "Tropical storm", "Hurricane / Typhoon / Cyclone", "NHC forecast uncertainty"],
     fire_detections: ["VIIRS active-fire detection", "confidence in feature details"],
+    batched_position: ["Verified aircraft position", "STALE indicates last-good provider state"],
   };
   const colors = { "sea-level": "#29b6f6", co2: "#ab47bc", "tropical-cyclones": "#ef5350", wildfire: "#ff6d00" };
   return {
     id: layer.id, capabilityId: layer.id, kind: visualization.kind, label: layerDisplayName(layer.id), record: layer,
     opacity: 0.65, order: 100 + index, color: colors[layer.id] || "#00acc1",
     legend: legends[visualization.kind] || [visualization.units || "Provider color scale", visualization.product || layer.dataset],
-    legendUrl: visualization.legend_url || null, availableStatus: layer.runtime_status === "DELAYED" ? "DELAYED" : "AVAILABLE",
+    legendUrl: visualization.legend_url || null, availableStatus: ["DELAYED", "STALE", "STALE_LAST_GOOD"].includes(layer.runtime_status) ? layer.runtime_status : "AVAILABLE",
     capabilitiesUrl: visualization.capabilities_url, tileBaseUrl: visualization.tile_base_url, gibsLayer: visualization.layer,
     matrixSet: visualization.matrix_set, maximumLevel: visualization.maximum_level, compositeDays: visualization.composite_days || null, product: visualization.product || layer.dataset,
   };
 }
 
+function validTransportCoordinates(row) {
+  const latitude = Number(row?.coordinates?.latitude ?? row?.latitude);
+  const longitude = Number(row?.coordinates?.longitude ?? row?.longitude);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+}
+
+function alignCurrentTransportCapabilities(layers) {
+  return layers.map((layer) => {
+    if (layer.id === "aviation" && latestAviationSnapshot) {
+      const snapshot = latestAviationSnapshot;
+      const records = Array.isArray(snapshot.data) ? snapshot.data.filter(validTransportCoordinates) : [];
+      const renderable = records.length > 0 && snapshot.mock_count === 0;
+      const stale = snapshot.status === "STALE" || snapshot.cache_status === "STALE_LAST_SUCCESS";
+      return {
+        ...layer,
+        provider: snapshot.provider || layer.provider,
+        dataset: "Verified aircraft position snapshot",
+        endpoint: `${WEATHER_PROXY_BASE}/api/aviation`, data_endpoint: `${WEATHER_PROXY_BASE}/api/aviation`,
+        license: "OpenSky Network terms + ADSB.lol provider terms", source_type: "multi_provider_json_position_snapshot",
+        authentication_requirement: "OpenSky OAuth is handled server-side; ADSB.lol remains a regional fallback.", planned_adapter_interface: null,
+        data_state: "LIVE_POSITION", retrieval_status: snapshot.status,
+        runtime_status: renderable ? (stale ? "STALE_LAST_GOOD" : "AVAILABLE") : "UPSTREAM_BLOCKED",
+        value: snapshot.aircraft_count ?? records.length, unit: "verified aircraft positions",
+        observation_time: snapshot.latest_timestamp, latest_observation_time: snapshot.latest_timestamp,
+        retrieved_at: snapshot.retrieved_at, latest_retrieval_time: snapshot.retrieved_at,
+        spatial_data_available: renderable, time_series_available: false,
+        cesium_renderer_available: renderable, checkbox_connected: renderable,
+        legend_available: renderable, opacity_control_available: renderable,
+        visualization_type: renderable ? "batched_position" : "metadata_only",
+        visualization: renderable ? { kind: "batched_position", product: "Provider-reported aircraft positions", units: "position", renderer: "PointPrimitiveCollection" } : null,
+        failure_reason: renderable ? (stale ? `Last-good verified aircraft remain viewable; current refresh is unavailable or rate-limited. ${snapshot.error || ""}`.trim() : null) : snapshot.error || "No verified geolocated aircraft records are available.",
+        details: { provider_status: snapshot.status, source_status: snapshot.source_status, freshness: stale ? "STALE_LAST_GOOD" : "CURRENT", verified_aircraft_records: snapshot.aircraft_count ?? records.length, geolocated_aircraft: snapshot.geolocated_count ?? records.length, coverage: snapshot.coverage, coverage_limitation: snapshot.coverage_limitation, mock_count: snapshot.mock_count, passenger_count_inferred: snapshot.passenger_count_inferred, destination_inferred: snapshot.destination_inferred, risk_inferred: snapshot.risk_inferred },
+      };
+    }
+    if (layer.id === "shipping" && latestMaritimeSnapshot) {
+      const snapshot = latestMaritimeSnapshot;
+      return {
+        ...layer, provider: snapshot.provider || "AISstream", dataset: "AISstream vessel position snapshot",
+        endpoint: `${WEATHER_PROXY_BASE}/api/maritime`, data_endpoint: `${WEATHER_PROXY_BASE}/api/maritime`,
+        license: "AISstream provider terms", spatial_resolution: "provider-reported vessel positions", temporal_resolution: "periodic WebSocket snapshot",
+        data_state: "LIVE_POSITION", retrieval_status: snapshot.status, runtime_status: "UPSTREAM_BLOCKED",
+        value: snapshot.vessel_count ?? 0, unit: "verified vessel positions",
+        observation_time: snapshot.latest_timestamp, latest_observation_time: snapshot.latest_timestamp,
+        retrieved_at: snapshot.retrieved_at, latest_retrieval_time: snapshot.retrieved_at,
+        source_type: "authenticated_websocket_snapshot", visualization_type: "metadata_only",
+        spatial_data_available: false, time_series_available: false, cesium_renderer_available: false, checkbox_connected: false, legend_available: false, opacity_control_available: false,
+        failure_reason: "No verified geolocated AIS records are currently available from the upstream provider.",
+        authentication_requirement: snapshot.auth_status,
+        planned_adapter_interface: null,
+        details: { connector: "READY", upstream: "SILENT / BLOCKED", authentication: snapshot.auth_status, verified_vessel_records: snapshot.vessel_count ?? 0, geolocated_vessels: snapshot.geolocated_count ?? 0, visualization: "DISABLED", mock_count: snapshot.mock_count },
+      };
+    }
+    return layer;
+  });
+}
+
+// Compatibility entry point retained by the aviation connection contract.
+// Transport alignment also preserves the explicitly blocked maritime state.
+function alignCurrentAviationCapability(layers) {
+  return alignCurrentTransportCapabilities(layers);
+}
+
+function capabilityExplanationRows(layer) {
+  if (layer.id === "sea-level") return [
+    ["Indicator", "GLOBAL MEAN SEA LEVEL"],
+    ["Scientific meaning", "This value represents a global mean sea-level indicator."],
+    ["Spatial limitation", "It is NOT a spatial local sea-level raster. It does NOT mean every coastline experiences the same local sea-level change."],
+    ["Visualization", "DISABLED"],
+    ["Visualization reason", "Visualization unavailable because this source is a global mean indicator without validated local geometry."],
+  ];
+  if (layer.id === "shipping") return [
+    ["Connector", "READY"], ["Upstream", "SILENT / BLOCKED"], ["Authentication", latestMaritimeSnapshot?.auth_status || "NOT_CONFIRMED"],
+    ["Verified vessel records", latestMaritimeSnapshot?.vessel_count ?? 0], ["Geolocated vessels", latestMaritimeSnapshot?.geolocated_count ?? 0], ["Visualization", "DISABLED"],
+    ["Reason", "No verified geolocated AIS records are currently available from the upstream provider."],
+  ];
+  if (layer.id === "satellite-observations") return [
+    ["Provider availability", "AVAILABLE FROM NORMAL NETWORK"], ["Worker access", "BLOCKED"], ["Worker error", "HTTP 403"],
+    ["Cause class", "PROVIDER / EGRESS IP RESTRICTION"], ["Visualization", "DISABLED"], ["Cached orbital pipeline", "NOT YET ENABLED"],
+  ];
+  if (layer.id === "aviation") return [
+    ["Current provider", latestAviationSnapshot?.provider], ["Verified aircraft records", latestAviationSnapshot?.aircraft_count], ["Geolocated aircraft", latestAviationSnapshot?.geolocated_count],
+    ["Freshness", latestAviationSnapshot?.cache_status || latestAviationSnapshot?.status], ["Latest aircraft timestamp", formatPcsTime(latestAviationSnapshot?.latest_timestamp)],
+    ["Retrieved", formatPcsTime(latestAviationSnapshot?.retrieved_at)], ["Renderer", layer.cesium_renderer_available ? "BATCHED POSITION · PointPrimitiveCollection" : "DISABLED"],
+    ["Mock count", latestAviationSnapshot?.mock_count], ["Semantic boundary", "No passenger count, destination, risk, intent, or occupancy inference."],
+  ];
+  return [];
+}
 function compactLayerDetails(layer) {
   const details = layer.details || {};
   return Object.entries(details)
@@ -4808,7 +5081,7 @@ function createRuntimeMetadataRow(label, dataAttribute, value) {
 
 function renderPcsLayers(payload) {
   if (!selectors.pcsLayerList) return;
-  const layers = (Array.isArray(payload.layers) ? payload.layers : []).map((layer) => {
+  const layers = alignCurrentAviationCapability(Array.isArray(payload.layers) ? payload.layers : []).map((layer) => {
     const activeEntry = activeEarthLayers.get(layer.id);
     if (!activeEntry) return layer;
     return {
@@ -4890,6 +5163,7 @@ function renderPcsLayers(payload) {
       createRuntimeMetadataRow("Map retrieval time", "pcsMapRetrieval", layer.cesium_renderer_available ? "Resolved when loaded" : null),
       createDefinitionRow("Last successful request", formatPcsTime(layer.last_successful_request)), createDefinitionRow("Planned adapter interface", layer.planned_adapter_interface),
     );
+    capabilityExplanationRows(layer).forEach(([term, value]) => metadata.append(createDefinitionRow(term, value)));
     details.append(detailsSummary, metadata);
     if (config) {
       checkbox.addEventListener("change", async () => {
@@ -5064,6 +5338,8 @@ function renderDomainReadiness(payload) {
       return item;
     }));
   }
+  // Notify PCS Analysis Core of domain readiness update
+  window.dispatchEvent(new CustomEvent("pcs:domain-readiness", { detail: payload }));
 }
 
 function appendRetrospectiveField(list, labelKey, value, status = null) {
@@ -5085,6 +5361,8 @@ function renderDailyBrief(events, target = selectors.dailyBriefList) {
   const items = events.map((event) => {
     const details = document.createElement("details");
     details.className = "pcs-event-card";
+    details.dataset.feedCategory = normalizeFeedCategory(event.category || event.event_type);
+    details.dataset.feedTime = event.observed_event_time || event.published_at || "";
     const summary = document.createElement("summary");
     summary.textContent = `${event.title} · ${event.region}`;
     const meta = document.createElement("p");
@@ -5116,9 +5394,59 @@ function renderDailyBrief(events, target = selectors.dailyBriefList) {
   target.replaceChildren(...items);
 }
 
+function normalizeFeedCategory(value) {
+  const category = String(value || "").toLowerCase();
+  if (/population|mobility|gather|crowd|transport|urban/.test(category)) return "population";
+  if (/research|paper|journal|publication|model/.test(category)) return "research";
+  if (/space|solar|astronom|orbit|satellite/.test(category)) return "space";
+  if (/climate|weather|atmosphere|ocean/.test(category)) return "climate";
+  if (/alert|warning|critical|hazard/.test(category)) return "alert";
+  if (/earth|geolog|seismic|volcan/.test(category)) return "earth";
+  return "other";
+}
+
+function activeDailyBriefFilter() {
+  return [...selectors.dailyBriefFilters].find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.dailyBriefFilter || "all";
+}
+
+function applyDailyBriefView() {
+  const filter = activeDailyBriefFilter();
+  const containers = [selectors.dailyBriefList, selectors.moreIntelligenceList].filter(Boolean);
+  let visible = 0;
+  let total = 0;
+  containers.forEach((container) => {
+    const cards = [...container.children].filter((item) => item.matches(".brief-item, .pcs-event-card"));
+    cards.forEach((card) => {
+      total += 1;
+      const show = filter === "all" || card.dataset.feedCategory === filter;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (selectors.dailyBriefSort?.value !== "priority") {
+      const direction = selectors.dailyBriefSort?.value === "oldest" ? 1 : -1;
+      cards.sort((a, b) => direction * ((Date.parse(a.dataset.feedTime || "") || 0) - (Date.parse(b.dataset.feedTime || "") || 0))).forEach((card) => container.append(card));
+    }
+  });
+  updateText(selectors.dailyBriefCount, filter === "all" ? `${total} ITEMS` : `${visible} / ${total} ITEMS`);
+}
+
+function initializeDailyBriefFeed() {
+  selectors.dailyBriefFilters.forEach((button) => button.addEventListener("click", () => {
+    selectors.dailyBriefFilters.forEach((candidate) => {
+      const active = candidate === button;
+      candidate.classList.toggle("is-active", active);
+      candidate.setAttribute("aria-pressed", String(active));
+    });
+    applyDailyBriefView();
+  }));
+  selectors.dailyBriefSort?.addEventListener("change", applyDailyBriefView);
+}
+
 function createBriefCard(item) {
   const card = document.createElement("article");
   card.className = "pcs-ledger-entry brief-item";
+  card.dataset.feedCategory = normalizeFeedCategory(item.category || item.event_type);
+  card.dataset.feedTime = item.published_at || "";
   const title = document.createElement("strong"); title.textContent = item.title;
   const badge = document.createElement("span"); badge.className = "pcs-evidence-tag active"; badge.textContent = item.data_state || "PUBLICATION_METADATA";
   const summary = document.createElement("p"); summary.textContent = item.summary || t("summary_unavailable");
@@ -5143,6 +5471,7 @@ function renderDailyBriefPayload(payload, eventDetails) {
     renderDailyBrief(eventDetails || [], temporary);
     selectors.moreIntelligenceList.replaceChildren(...(payload.more_intelligence || []).map(createBriefCard), ...temporary.children);
   }
+  applyDailyBriefView();
 }
 
 function renderEvidenceLedger(entries) {
@@ -5169,21 +5498,296 @@ function renderEvidenceLedger(entries) {
   selectors.evidenceLedgerList.replaceChildren(...items);
 }
 
-function renderMassGatherings(rows) {
+let massGatheringRows = [];
+
+function populationEventKind(row) {
+  if (row.record_type === "mobility") return "transport";
+  const category = String(row.event_category || row.category || "").toLowerCase();
+  if (category.includes("population")) return "population";
+  if (category.includes("transport")) return "transport";
+  if (category.includes("urban")) return "urban";
+  if (category.includes("anomaly")) return "anomaly";
+  if (category.includes("event")) return "event";
+  return "gathering";
+}
+
+function populationEventScale(row) {
+  const values = [];
+  const hasNumber = (value) => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+  if (hasNumber(row.attendance_observed)) values.push(`Attendance OBSERVED ${Number(row.attendance_observed).toLocaleString()}`);
+  else if (hasNumber(row.attendance_estimated)) values.push(`Attendance ESTIMATED ${Number(row.attendance_estimated).toLocaleString()}`);
+  if (hasNumber(row.volume)) values.push(`Official volume ${Number(row.volume).toLocaleString()}`);
+  if (hasNumber(row.occupancy)) values.push(`Official occupancy ${Number(row.occupancy).toFixed(2)}`);
+  if (hasNumber(row.traffic_measure?.value)) values.push(`${row.traffic_measure.measure || "Traffic measure"} ${Number(row.traffic_measure.value).toFixed(2)} ${row.traffic_measure.unit || ""}`);
+  if (values.length) return values.join(" · ");
+  if (row.record_type === "event") return "Attendance UNKNOWN";
+  return "DATA PENDING";
+}
+
+function createPopulationField(label, primary, secondary = "") {
+  const field = document.createElement("dl");
+  field.className = "population-event-field";
+  const term = document.createElement("dt");
+  term.textContent = label;
+  const value = document.createElement("dd");
+  value.textContent = primary || "DATA PENDING";
+  field.append(term, value);
+  if (secondary) {
+    const extra = document.createElement("dd");
+    extra.textContent = secondary;
+    field.append(extra);
+  }
+  return field;
+}
+
+function createPopulationEventRow(row) {
+  const item = document.createElement("article");
+  item.className = "population-event-row";
+  const recordId = populationRecordIdentifier(row);
+  item.dataset.populationRecordId = recordId;
+  item.tabIndex = 0;
+  item.setAttribute("role", "button");
+  item.setAttribute("aria-pressed", String(selectedPopulationRecordId === recordId));
+  item.classList.toggle("is-selected", selectedPopulationRecordId === recordId);
+  item.dataset.populationKind = populationEventKind(row);
+  item.dataset.populationRegion = row.region || row.country || "";
+  item.dataset.populationSource = row.source || "";
+  item.dataset.populationTimeState = row.start_time ? "reported" : "pending";
+  item.dataset.populationScaleState = populationEventScale(row) === "DATA PENDING" ? "pending" : "reported";
+  if (row.record_type === "event" && row.attendance_observed == null && row.attendance_estimated == null && !row.expected_scale) item.dataset.populationScaleState = "pending";
+  const location = [row.city, row.region, row.country].filter(Boolean).join(", ") || "DATA PENDING";
+  const source = row.source || row.provider || "DATA PENDING";
+  const confidence = row.confidence !== null && row.confidence !== undefined && row.confidence !== "" && Number.isFinite(Number(row.confidence)) ? `Confidence ${Number(row.confidence).toFixed(2)}` : "Confidence DATA PENDING";
+  const status = row.event_status || (row.data_status ? pcsStatusLabel(row.data_status) : "DATA PENDING");
+  item.append(
+    createPopulationField("TIME / LOCATION", row.start_time ? formatPcsTime(row.start_time) : "DATA PENDING", location),
+    createPopulationField("EVENT / MOBILITY TYPE", row.event_name || row.route || row.station || "DATA PENDING", row.event_type || row.event_category || row.mode || "DATA PENDING"),
+    createPopulationField("SCALE", populationEventScale(row)),
+    createPopulationField("SOURCE / CONFIDENCE", source, confidence),
+    createPopulationField("STATUS", status, row.source_limitations || ""),
+  );
+  const toggleSelection = () => selectPopulationEventLocation(row, item);
+  item.addEventListener("click", toggleSelection);
+  item.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggleSelection();
+  });
+  return item;
+}
+
+function populationRecordIdentifier(row) {
+  const coordinates = row.coordinates || {};
+  return String(row.id || `${row.provider || row.source}|${row.dataset || row.event_id || row.event_name || row.route || row.station}|${coordinates.latitude ?? row.latitude ?? ""}|${coordinates.longitude ?? row.longitude ?? ""}`);
+}
+
+function verifiedPopulationCoordinates(row) {
+  const coordinates = row.coordinates || (row.latitude !== null && row.latitude !== undefined && row.longitude !== null && row.longitude !== undefined ? { latitude: row.latitude, longitude: row.longitude } : null);
+  const latitude = Number(coordinates?.latitude);
+  const longitude = Number(coordinates?.longitude);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180 ? { latitude, longitude } : null;
+}
+
+function clearSelectedPopulationLocation() {
+  selectedPopulationRecordId = null;
+  selectors.massGatheringList?.querySelectorAll(".population-event-row.is-selected").forEach((item) => {
+    item.classList.remove("is-selected");
+    item.setAttribute("aria-pressed", "false");
+  });
+  if (dataConnectionDataSource) {
+    dataConnectionDataSource.entities.removeAll();
+    dataConnectionDataSource.show = false;
+  }
+  geographicMarkers.reconcileLayer("selected-data-connection", new Set());
+}
+
+function selectPopulationEventLocation(row, item) {
+  const recordId = populationRecordIdentifier(row);
+  if (selectedPopulationRecordId === recordId) {
+    clearSelectedPopulationLocation();
+    updateText(selectors.layerControlMessage, "Event location cleared.");
+    return;
+  }
+  clearSelectedPopulationLocation();
+  const coordinates = verifiedPopulationCoordinates(row);
+  if (!coordinates) {
+    updateText(selectors.layerControlMessage, "This event has no verified location to display.");
+    return;
+  }
+  if (!dataConnectionDataSource) {
+    dataConnectionDataSource = new Cesium.CustomDataSource("selectedDataConnectionLocation");
+    cesiumViewer.dataSources.add(dataConnectionDataSource);
+  }
+  const eventMarker = row.record_type === "event";
+  const entity = upsertGeographicEntity({
+    collection: dataConnectionDataSource.entities, layerId: "selected-data-connection", markerId: recordId, canonicalRegionId: "global", coordinates,
+    type: eventMarker ? "event-point" : "transport-point", metadata: row,
+    entityOptions: { name: row.event_name || row.route || row.station || row.provider, point: { pixelSize: 10, color: eventMarker ? Cesium.Color.ORANGE : Cesium.Color.CYAN, outlineColor: Cesium.Color.WHITE, outlineWidth: 2, heightReference: Cesium.HeightReference.NONE } },
+  });
+  if (!entity) return;
+  selectedPopulationRecordId = recordId;
+  item.classList.add("is-selected");
+  item.setAttribute("aria-pressed", "true");
+  dataConnectionDataSource.show = activeCelestialTargetId === "earth" && earthRenderContextActive;
+  geographicMarkers.reconcileLayer("selected-data-connection", new Set([recordId]));
+  cesiumViewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(coordinates.longitude, coordinates.latitude, 1_500_000), duration: 0.8 });
+  updateText(selectors.layerControlMessage, `${eventMarker ? "Event" : "Mobility"} location selected.`);
+}
+
+function activePopulationFilter() {
+  return [...selectors.populationFilters].find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.populationFilter || "all";
+}
+
+function replaceFilterOptions(select, values, allLabel) {
+  if (!select) return;
+  const previous = select.value;
+  const options = [new Option(allLabel, "all"), ...[...new Set(values.filter(Boolean))].sort().map((value) => new Option(value, value))];
+  select.replaceChildren(...options);
+  select.value = options.some((option) => option.value === previous) ? previous : "all";
+}
+
+function applyPopulationEventView() {
   if (!selectors.massGatheringList) return;
-  selectors.massGatheringList.replaceChildren(...rows.map((row) => {
-    const item = document.createElement("article");
-    item.className = "pcs-ledger-entry";
-    const title = document.createElement("strong");
-    title.textContent = `${row.city} · ${row.event_name}`;
-    const badge = document.createElement("span");
-    badge.className = `pcs-evidence-tag ${pcsStatusClass(row.data_status)}`;
-    badge.textContent = pcsStatusLabel(row.data_status);
-    const note = document.createElement("p");
-    note.textContent = `${row.source} · ${row.source_limitations || ""}`;
-    item.append(title, badge, note);
-    return item;
+  clearSelectedPopulationLocation();
+  const kind = activePopulationFilter();
+  const region = selectors.populationRegionFilter?.value || "all";
+  const source = selectors.populationSourceFilter?.value || "all";
+  const time = selectors.populationTimeFilter?.value || "all";
+  const scale = selectors.populationScaleFilter?.value || "all";
+  const eventType = selectors.populationEventTypeFilter?.value || "all";
+  const visibleRows = massGatheringRows.filter((row) => {
+    if (kind !== "all" && populationEventKind(row) !== kind) return false;
+    if (region !== "all" && (row.region || row.country || "") !== region) return false;
+    if (source !== "all" && (row.source || "") !== source) return false;
+    if (eventType !== "all" && row.event_type !== eventType) return false;
+    if (time !== "all" && (row.start_time ? "reported" : "pending") !== time) return false;
+    if (scale !== "all" && (populationEventScale(row) === "DATA PENDING" ? "pending" : "reported") !== scale) return false;
+    return true;
+  });
+  if (!visibleRows.length) {
+    const empty = document.createElement("p");
+    empty.className = "feed-empty-state";
+    empty.textContent = massGatheringRows.length ? "NO MATCHING VERIFIED EVENTS" : "DATA PENDING";
+    selectors.massGatheringList.replaceChildren(empty);
+  } else {
+    selectors.massGatheringList.replaceChildren(...visibleRows.map(createPopulationEventRow));
+  }
+  updateText(selectors.massGatheringCount, kind === "all" && region === "all" && source === "all" && time === "all" && scale === "all" && eventType === "all" ? `${massGatheringRows.length} EVENTS` : `${visibleRows.length} / ${massGatheringRows.length} EVENTS`);
+}
+
+function renderMassGatherings(rows) {
+  massGatheringRows = Array.isArray(rows) ? rows : [];
+  replaceFilterOptions(selectors.populationRegionFilter, massGatheringRows.map((row) => row.region || row.country), "ALL REGIONS");
+  replaceFilterOptions(selectors.populationSourceFilter, massGatheringRows.map((row) => row.source), "ALL SOURCES");
+  applyPopulationEventView();
+}
+
+function normalizeTicketmasterRows(rows) {
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    ...row, record_type: "event", event_category: row.event_type || row.category, region: row.city || row.country,
+    source: row.provider, data_status: row.event_status || row.status,
+    source_limitations: `Attendance ${row.attendance_quality || "UNKNOWN"}; analysis ${row.analysis_status || "NOT_ENABLED"}.`,
   }));
+}
+
+function normalizeMobilityRows(rows) {
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    ...row, record_type: "mobility", event_name: row.route || row.station || row.route_system,
+    event_category: row.mode, start_time: row.timestamp, city: row.region, source: `${row.provider} · ${row.dataset}`,
+    data_status: row.status, source_limitations: "Official aggregate service/traffic data; no passenger count is inferred.",
+  }));
+}
+
+// Retained as a coordinate-gated renderer contract. Phase 2 event UX does not
+// call this bulk renderer; only explicit row selection places a visible marker.
+function renderDataConnectionMarkers(rows) {
+  if (!cesiumViewer || !window.Cesium) return;
+  if (!dataConnectionDataSource) {
+    dataConnectionDataSource = new Cesium.CustomDataSource("dataConnectionDataSource");
+    cesiumViewer.dataSources.add(dataConnectionDataSource);
+  }
+  const activeMarkerIds = new Set();
+  rows.forEach((row) => {
+    const coordinates = row.coordinates || (row.latitude !== null && row.latitude !== undefined && row.longitude !== null && row.longitude !== undefined ? { latitude: row.latitude, longitude: row.longitude } : null);
+    if (!coordinates) return;
+    const markerId = row.id || `${row.provider}|${row.dataset || row.event_id}|${coordinates.latitude}|${coordinates.longitude}`;
+    const entity = upsertGeographicEntity({
+      collection: dataConnectionDataSource.entities, layerId: "data-connection", markerId, canonicalRegionId: "global", coordinates,
+      type: row.record_type === "event" ? "event-point" : "transport-point", metadata: row,
+      entityOptions: { name: row.event_name || row.route || row.station || row.provider, point: { pixelSize: 8, color: row.record_type === "event" ? Cesium.Color.ORANGE : Cesium.Color.CYAN, outlineColor: Cesium.Color.WHITE, outlineWidth: 1, heightReference: Cesium.HeightReference.NONE } },
+    });
+    if (entity) activeMarkerIds.add(markerId);
+  });
+  geographicMarkers.reconcileLayer("data-connection", activeMarkerIds);
+  dataConnectionDataSource.show = activeCelestialTargetId === "earth" && earthRenderContextActive;
+}
+
+function createTransportObservationRow(row, mode) {
+  const item = document.createElement("article"); item.className = "population-event-row";
+  const position = row.coordinates ? `${Number(row.coordinates.latitude).toFixed(4)}, ${Number(row.coordinates.longitude).toFixed(4)}` : "NO PROVIDER COORDINATES";
+  const identity = mode === "aviation" ? row.callsign || row.hex : row.vessel_name || row.mmsi;
+  const secondaryIdentity = mode === "aviation" ? `HEX ${row.hex || "UNKNOWN"}` : `MMSI ${row.mmsi || "UNKNOWN"}`;
+  const observed = mode === "aviation"
+    ? [`Altitude ${row.altitude ?? "UNKNOWN"} ${row.altitude_unit || ""}`, `Speed ${row.ground_speed ?? "UNKNOWN"} ${row.ground_speed_unit || ""}`, `Track ${row.track ?? "UNKNOWN"}°`, `Latency ${row.latency_seconds ?? "UNKNOWN"} s`].join(" · ")
+    : [`SOG ${row.speed_over_ground ?? "UNKNOWN"} ${row.speed_over_ground_unit || ""}`, `COG ${row.course_over_ground ?? "UNKNOWN"}°`, `Heading ${row.true_heading ?? "UNKNOWN"}°`, `Nav ${row.navigational_status ?? "UNKNOWN"}`].join(" · ");
+  const providerNote = mode === "aviation" ? `${row.provider} · ${row.coverage_region || "multi-region sample"}` : `${row.provider} · periodic WebSocket snapshot`;
+  item.append(
+    createPopulationField("TIME / POSITION", formatPcsTime(row.timestamp), position),
+    createPopulationField(mode === "aviation" ? "AIRCRAFT" : "VESSEL", identity || "UNKNOWN", secondaryIdentity),
+    createPopulationField("OBSERVED STATE", observed),
+    createPopulationField("PROVIDER", providerNote, row.source || ""),
+    createPopulationField("STATUS", row.quality || row.snapshot_semantics || "PROVIDER DATA", row.destination ? `Provider destination: ${row.destination}` : "No destination inference"),
+  );
+  return item;
+}
+
+function renderTransportObservationLists(aviation, maritime) {
+  const aircraft = Array.isArray(aviation?.data) ? aviation.data : [];
+  const vessels = Array.isArray(maritime?.data) ? maritime.data : [];
+  updateText(selectors.aviationCount, `${aviation?.aircraft_count ?? aircraft.length} AIRCRAFT · ${aviation?.status || "UNAVAILABLE"}`);
+  updateText(selectors.maritimeCount, `${maritime?.vessel_count ?? vessels.length} VESSELS · ${maritime?.status || "UNAVAILABLE"}`);
+  selectors.aviationList?.replaceChildren(...(aircraft.length ? aircraft.slice(0, 40).map((row) => createTransportObservationRow(row, "aviation")) : [Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: aviation?.error || "DATA PENDING" })]));
+  selectors.maritimeList?.replaceChildren(...(vessels.length ? vessels.slice(0, 40).map((row) => createTransportObservationRow(row, "maritime")) : [Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: maritime?.error || "DATA PENDING" })]));
+}
+
+function replaceTransportPrimitiveCollection(existing, rows, options) {
+  if (!cesiumViewer || !window.Cesium) return existing;
+  if (existing) cesiumViewer.scene.primitives.remove(existing);
+  const collection = new Cesium.PointPrimitiveCollection();
+  rows.forEach((row) => {
+    const latitude = Number(row.coordinates?.latitude ?? row.latitude); const longitude = Number(row.coordinates?.longitude ?? row.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return;
+    collection.add({
+      position: Cesium.Cartesian3.fromDegrees(longitude, latitude), color: options.color, pixelSize: options.pixelSize,
+      outlineColor: Cesium.Color.BLACK.withAlpha(0.6), outlineWidth: 1,
+      scaleByDistance: new Cesium.NearFarScalar(5.0e5, 1.25, 2.5e7, 0.45),
+      distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3.0e7),
+      id: { layerId: options.layerId, type: options.type, record: row },
+    });
+  });
+  collection.show = activeCelestialTargetId === "earth" && earthRenderContextActive;
+  cesiumViewer.scene.primitives.add(collection);
+  return collection;
+}
+
+function renderGlobalTransportPrimitives(aviation, maritime) {
+  if (!cesiumViewer || !window.Cesium) return;
+  latestAviationSnapshot = aviation;
+  latestMaritimeSnapshot = maritime;
+  if (maritimePrimitiveCollection) cesiumViewer.scene.primitives.remove(maritimePrimitiveCollection);
+  maritimePrimitiveCollection = null;
+}
+
+function initializePopulationEventFeed() {
+  selectors.populationFilters.forEach((button) => button.addEventListener("click", () => {
+    selectors.populationFilters.forEach((candidate) => {
+      const active = candidate === button;
+      candidate.classList.toggle("is-active", active);
+      candidate.setAttribute("aria-pressed", String(active));
+    });
+    applyPopulationEventView();
+  }));
+  [selectors.populationRegionFilter, selectors.populationTimeFilter, selectors.populationSourceFilter, selectors.populationEventTypeFilter, selectors.populationScaleFilter].forEach((select) => select?.addEventListener("change", applyPopulationEventView));
 }
 
 function evidenceParameters() {
@@ -5269,32 +5873,71 @@ function initializeLayerSnapshotRuntime() {
   refreshAnimationStatus();
 }
 
+async function loadBatch3LayerStatus() {
+  const endpoints = ["climate", "satellite", "ocean", "population-baseline"];
+  try {
+    const responses = await Promise.all(endpoints.map((endpoint) => fetch(`${WEATHER_PROXY_BASE}/api/${endpoint}`)));
+    const payloads = await Promise.all(responses.map((response) => response.ok ? response.json() : null));
+    const [climate, satellite, ocean, population] = payloads;
+    updateText(selectors.copernicusLayerStatus,
+      `ERA5 REANALYSIS ${climate?.status || "UNAVAILABLE"} · SENTINEL ${satellite?.status || "UNAVAILABLE"} · OCEAN ${ocean?.status || "UNAVAILABLE"} · POPULATION BASELINE ${population?.status || "UNAVAILABLE"}`);
+    const sentinelReady = satellite?.status === "LIVE";
+    ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2"].forEach((id) => {
+      const control = earthLayerControl(id); if (control) control.disabled = !sentinelReady;
+    });
+    ["marine-sst", "marine-sea-level"].forEach((id) => {
+      const marineReady = ocean?.datasets?.some((dataset) => dataset.id === id && dataset.wmts && dataset.valid_time);
+      const marineControl = earthLayerControl(id); if (marineControl) marineControl.disabled = !marineReady;
+    });
+    const populationReady = population?.status === "LIVE" && population?.artifact_status === "PASS" && population?.renderer_status === "PASS" && population?.mock_count === 0;
+    const populationControl = earthLayerControl("population-baseline");
+    if (populationControl) populationControl.disabled = !populationReady;
+    return { climate, satellite, ocean, population };
+  } catch (error) {
+    updateText(selectors.copernicusLayerStatus, `COPERNICUS / WORLDPOP METADATA UNAVAILABLE · ${error?.message || "request failed"}`);
+    return null;
+  }
+}
+
 async function loadPcsEvidencePanels() {
   updateText(selectors.pcsApiStatus, t("loading"));
   try {
-    const [readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, briefResponse, systemResponse] = await Promise.all([
+    const [readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, aviationResponse, maritimeResponse, briefResponse, systemResponse] = await Promise.all([
       fetch(`${WEATHER_PROXY_BASE}/api/domain-readiness`),
       fetch(`${WEATHER_PROXY_BASE}/api/events?limit=20`),
       fetch(`${WEATHER_PROXY_BASE}/api/evidence-ledger`),
       fetch(`${WEATHER_PROXY_BASE}/api/mass-gatherings`),
+      fetch(`${WEATHER_PROXY_BASE}/api/human-mobility`),
+      fetch(`${WEATHER_PROXY_BASE}/api/aviation`),
+      fetch(`${WEATHER_PROXY_BASE}/api/maritime`),
       fetch(`${WEATHER_PROXY_BASE}/api/daily-brief`),
       fetch(`${WEATHER_PROXY_BASE}/api/system-status`),
     ]);
-    if (![readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, briefResponse, systemResponse].every((response) => response.ok)) throw new Error("pcs_api_unavailable");
-    const [readiness, eventList, ledger, gatherings, brief, system] = await Promise.all([readinessResponse.json(), eventsResponse.json(), ledgerResponse.json(), gatheringsResponse.json(), briefResponse.json(), systemResponse.json()]);
+    if (![readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, aviationResponse, maritimeResponse, briefResponse, systemResponse].every((response) => response.ok)) throw new Error("pcs_api_unavailable");
+    const [readiness, eventList, ledger, gatherings, mobility, aviation, maritime, brief, system] = await Promise.all([readinessResponse.json(), eventsResponse.json(), ledgerResponse.json(), gatheringsResponse.json(), mobilityResponse.json(), aviationResponse.json(), maritimeResponse.json(), briefResponse.json(), systemResponse.json()]);
     const eventDetails = await Promise.all((eventList.events || []).map(async (event) => {
       const response = await fetch(`${WEATHER_PROXY_BASE}/api/events/${encodeURIComponent(event.id)}`);
       return response.ok ? response.json() : event;
     }));
+    latestAviationSnapshot = aviation;
+    latestMaritimeSnapshot = maritime;
     renderDomainReadiness(readiness);
     renderPcsLayers({ generated_at: system.generated_at, layers: system.observation?.variables || [] });
     renderDailyBriefPayload(brief, eventDetails);
     renderSystemStatus(system);
     renderEvidenceLedger(ledger.entries || []);
-    renderMassGatherings(gatherings.data || []);
+    const dataConnectionRows = [...normalizeTicketmasterRows(gatherings.data), ...normalizeMobilityRows(mobility.data)];
+    renderMassGatherings(dataConnectionRows);
+    renderTransportObservationLists(aviation, maritime);
+    renderGlobalTransportPrimitives(aviation, maritime);
     updateText(selectors.pcsApiStatus, `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}`);
     refreshAnimationStatus();
   } catch (error) {
+    renderMassGatherings([]);
+    selectors.dailyBriefList?.replaceChildren(Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: "DATA PENDING" }));
+    selectors.moreIntelligenceList?.replaceChildren();
+    updateText(selectors.dailyBriefCount, "0 ITEMS");
+    updateText(selectors.dailyBriefStatus, "NOT CONNECTED");
     updateText(selectors.pcsApiStatus, t("pcs_api_unavailable"));
   }
 }
@@ -5324,6 +5967,8 @@ async function initializeApp() {
   runSafe("Earth viewer toolbar initialization", initializeEarthViewerToolbar);
   runSafe("animation status initialization", refreshAnimationStatus);
   runSafe("placeholder selector initialization", initializePlaceholderSelectors);
+  runSafe("Daily Brief feed initialization", initializeDailyBriefFeed);
+  runSafe("population event feed initialization", initializePopulationEventFeed);
   runSafe("framework controls initialization", initializeFrameworkControls);
   runSafe("layer controls initialization", initializeLayerControls);
   runSafe("Evidence Explorer initialization", initializeEvidenceExplorer);
@@ -5381,7 +6026,13 @@ setInterval(() => {
   }
 }, VISITOR_ANALYTICS_REFRESH_INTERVAL_MS);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
+  if (document.visibilityState !== "visible") {
+    if (pcsSystemMode === "REPLAY" && timelinePlaybackTimer) {
+      clearInterval(timelinePlaybackTimer); timelinePlaybackTimer = null;
+      setHistoryPlaybackStatus("PAUSED", `${t("pause")} · tab hidden`);
+    }
+    return;
+  }
   void runSafeAsync("visitor visibility stats refresh", refreshVisitorStats);
   void runSafeAsync("visitor visibility locations refresh", refreshVisitorLocations);
   if (Date.now() - latestVisitorAnalyticsAt > VISITOR_ANALYTICS_REFRESH_INTERVAL_MS) {

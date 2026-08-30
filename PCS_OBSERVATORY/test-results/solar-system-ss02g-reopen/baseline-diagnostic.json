@@ -1,0 +1,753 @@
+{
+  "generatedAt": "2026-08-09T04:12:25.381Z",
+  "url": "http://127.0.0.1:18765/PCS_OBSERVATORY/?v=ss-02g-reopen-after-runtime-6",
+  "screenshotPath": "/Users/alvin/.openclaw/workspace/projects/Planetary-common-state/PCS_OBSERVATORY/test-results/solar-system-ss02g-reopen/00-failed-overview-baseline.png",
+  "bodyAudit": {
+    "camera": {
+      "position": {
+        "x": 831403.9346371451,
+        "y": -3574999.999999474,
+        "z": 6499999.999999043
+      },
+      "direction": {
+        "x": -1.8318679906315083e-15,
+        "y": 0.4819187497721556,
+        "z": -0.8762159086766472
+      },
+      "canvas": {
+        "width": 1438,
+        "height": 898
+      }
+    },
+    "dataSources": 4,
+    "scenePrimitives": 4,
+    "bodies": [
+      {
+        "id": "sun",
+        "name": "Sun",
+        "registryType": "star",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "cameraDistance": 7464707.4626212865,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 695700,
+        "displayRadius": 90000,
+        "displayRadiusScale": 0.129366106080207,
+        "displayScaleMode": "Representative display scaling — radius visually compressed",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(247,185,75)",
+        "point": {
+          "show": true,
+          "pixelSize": 16,
+          "condition": {
+            "near": 58320000,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 90000,
+            "y": 90000,
+            "z": 90000
+          },
+          "condition": {
+            "near": 0,
+            "far": 7290000
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 15.108794162752929
+        },
+        "labelShow": true,
+        "window": {
+          "x": 579.4276565051636,
+          "y": 448.99999999999943
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-sun",
+        "scaleContext": "solar"
+      },
+      {
+        "id": "mercury",
+        "name": "Mercury",
+        "registryType": "planet",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": 327802.88291802007,
+          "y": 287229.27973075485,
+          "z": -6591.469379331308
+        },
+        "cameraDistance": 7583281.715582345,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 2439.7,
+        "displayRadius": 12539.717738111372,
+        "displayRadiusScale": 5.139860531258504,
+        "displayScaleMode": "Representative display scaling — radius visually enlarged",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(170,164,155)",
+        "point": {
+          "show": true,
+          "pixelSize": 13,
+          "condition": {
+            "near": 8125737.094296169,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 12539.717738111372,
+            "y": 12539.717738111372,
+            "z": 12539.717738111372
+          },
+          "condition": {
+            "near": 0,
+            "far": 1015717.1367870211
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 2.064972191294487
+        },
+        "labelShow": true,
+        "window": {
+          "x": 636.0697308324571,
+          "y": 408.07865600575707
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-orbit-mercury",
+        "scaleContext": "solar"
+      },
+      {
+        "id": "venus",
+        "name": "Venus",
+        "registryType": "planet",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": -12561.18859292625,
+          "y": -617595.8599298403,
+          "z": -7760.303362714586
+        },
+        "cameraDistance": 7197878.891933433,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 6051.8,
+        "displayRadius": 13995.625932479612,
+        "displayRadiusScale": 2.3126385426616234,
+        "displayScaleMode": "Representative display scaling — radius visually enlarged",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(210,166,107)",
+        "point": {
+          "show": true,
+          "pixelSize": 13,
+          "condition": {
+            "near": 9069165.604246788,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 13995.625932479612,
+            "y": 13995.625932479612,
+            "z": 13995.625932479612
+          },
+          "condition": {
+            "near": 0,
+            "far": 1133645.7005308485
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 2.44539367801508
+        },
+        "labelShow": true,
+        "window": {
+          "x": 571.5377152284111,
+          "y": 544.2057168671329
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-orbit-venus",
+        "scaleContext": "solar"
+      },
+      {
+        "id": "earth",
+        "name": "Earth",
+        "registryType": "planet",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": 515588.6998674696,
+          "y": -504393.4802940262,
+          "z": 25.380195750307994
+        },
+        "cameraDistance": 7195695.499356347,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 6371.0084,
+        "displayRadius": 14078.090470423898,
+        "displayRadiusScale": 2.209711490950773,
+        "displayScaleMode": "Representative display scaling — radius visually enlarged",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(66,141,212)",
+        "point": {
+          "show": true,
+          "pixelSize": 13,
+          "condition": {
+            "near": 9122602.624834687,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 14078.090470423898,
+            "y": 14078.090470423898,
+            "z": 14078.090470423898
+          },
+          "condition": {
+            "near": 0,
+            "far": 1140325.3281043358
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 2.4434386326651065
+        },
+        "labelShow": true,
+        "window": {
+          "x": 664.186092741654,
+          "y": 525.7054572904223
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-earth",
+        "scaleContext": "solar"
+      },
+      {
+        "id": "mars",
+        "name": "Mars",
+        "registryType": "planet",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": 465113.9061278602,
+          "y": 728034.2297850737,
+          "z": 3852.1679802065432
+        },
+        "cameraDistance": 7800654.371469477,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 3389.5,
+        "displayRadius": 13066.23566838748,
+        "displayRadiusScale": 3.854915376423508,
+        "displayScaleMode": "Representative display scaling — radius visually enlarged",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(183,91,66)",
+        "point": {
+          "show": true,
+          "pixelSize": 13,
+          "condition": {
+            "near": 8466920.713115089,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 13066.23566838748,
+            "y": 13066.23566838748,
+            "z": 13066.23566838748
+          },
+          "condition": {
+            "near": 0,
+            "far": 1058365.089139386
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 2.095352552545137
+        },
+        "labelShow": true,
+        "window": {
+          "x": 660.2603013073107,
+          "y": 346.40372804619915
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-orbit-mars",
+        "scaleContext": "solar"
+      },
+      {
+        "id": "jupiter",
+        "name": "Jupiter",
+        "registryType": "planet",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": -892244.1915135109,
+          "y": 1190510.5891353951,
+          "z": 15017.359881378561
+        },
+        "cameraDistance": 8230191.606552469,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 69911,
+        "displayRadius": 69911,
+        "displayRadiusScale": 1,
+        "displayScaleMode": "Physical radius",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(198,162,120)",
+        "point": {
+          "show": true,
+          "pixelSize": 13,
+          "condition": {
+            "near": 45302328,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 69911,
+            "y": 69911,
+            "z": 69911
+          },
+          "condition": {
+            "near": 0,
+            "far": 5662791
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 10.911780216078967
+        },
+        "labelShow": true,
+        "window": {
+          "x": 449.9712416871135,
+          "y": 285.05538915837724
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-jupiter",
+        "scaleContext": "solar"
+      },
+      {
+        "id": "saturn",
+        "name": "Saturn",
+        "registryType": "planet",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": 1805681.1526922763,
+          "y": 285284.7750085311,
+          "z": -76845.54445486741
+        },
+        "cameraDistance": 7688036.937826398,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 58232,
+        "displayRadius": 58232,
+        "displayRadiusScale": 1,
+        "displayScaleMode": "Physical radius",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(213,193,125)",
+        "point": {
+          "show": true,
+          "pixelSize": 13,
+          "condition": {
+            "near": 37734336,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 58232,
+            "y": 58232,
+            "z": 58232
+          },
+          "condition": {
+            "near": 0,
+            "far": 4716792
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 9.513070803811047
+        },
+        "labelShow": true,
+        "window": {
+          "x": 878.1627997990548,
+          "y": 414.213424074631
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-saturn",
+        "scaleContext": "solar"
+      },
+      {
+        "id": "uranus",
+        "name": "Uranus",
+        "registryType": "planet",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": 1069651.0717251508,
+          "y": 2015323.4353023814,
+          "z": -6384.609726267048
+        },
+        "cameraDistance": 8581463.657167474,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 25362,
+        "displayRadius": 25362,
+        "displayRadiusScale": 1,
+        "displayScaleMode": "Physical radius",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(135,206,216)",
+        "point": {
+          "show": true,
+          "pixelSize": 13,
+          "condition": {
+            "near": 16434576,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 25362,
+            "y": 25362,
+            "z": 25362
+          },
+          "condition": {
+            "near": 0,
+            "far": 2054322
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 3.762254833133966
+        },
+        "labelShow": true,
+        "window": {
+          "x": 754.3421040529043,
+          "y": 187.5051035298577
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-uranus",
+        "scaleContext": "solar"
+      },
+      {
+        "id": "neptune",
+        "name": "Neptune",
+        "registryType": "planet",
+        "computedPosition": true,
+        "entityCreated": true,
+        "entityShow": true,
+        "parentDataSourceShow": true,
+        "position": {
+          "x": 2556151.9807762397,
+          "y": 103765.05318944168,
+          "z": -61042.30783455871
+        },
+        "cameraDistance": 7717210.914858239,
+        "frustum": {
+          "near": 0.1,
+          "far": 10000000000
+        },
+        "physicalRadius": 24622,
+        "displayRadius": 24622,
+        "displayRadiusScale": 1,
+        "displayScaleMode": "Physical radius",
+        "primitiveType": {
+          "point": true,
+          "ellipsoid": true,
+          "billboard": true
+        },
+        "material": "rgb(83,123,196)",
+        "point": {
+          "show": true,
+          "pixelSize": 13,
+          "condition": {
+            "near": 15955056,
+            "far": 1.7976931348623157e+308
+          },
+          "distanceConditionActive": false
+        },
+        "sphere": {
+          "show": true,
+          "radii": {
+            "x": 24622,
+            "y": 24622,
+            "z": 24622
+          },
+          "condition": {
+            "near": 0,
+            "far": 1994382
+          },
+          "distanceConditionActive": false,
+          "projectedRadiusPx": 4.076558061772403
+        },
+        "labelShow": true,
+        "window": {
+          "x": 1004.559075299105,
+          "y": 438.81718815191
+        },
+        "onCanvas": true,
+        "pickedId": "deep-space-neptune",
+        "scaleContext": "solar"
+      }
+    ]
+  },
+  "motionAuditBefore": {
+    "globals": [
+      "renderSunLimbGlow"
+    ],
+    "dom": [],
+    "primitives": [
+      {
+        "index": 0,
+        "type": "ma",
+        "id": null,
+        "show": true,
+        "length": 5
+      },
+      {
+        "index": 1,
+        "type": "Du",
+        "id": null,
+        "show": true,
+        "length": 5365
+      },
+      {
+        "index": 2,
+        "type": "Du",
+        "id": null,
+        "show": true,
+        "length": 7155
+      },
+      {
+        "index": 3,
+        "type": "Du",
+        "id": null,
+        "show": true,
+        "length": 9
+      }
+    ],
+    "listeners": {
+      "cameraChanged": 5,
+      "moveStart": 0,
+      "moveEnd": 3,
+      "postRender": 2,
+      "preRender": 0
+    },
+    "properMotionControl": true,
+    "properMotionChecked": false
+  },
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ],
+  "networkFailures": [
+    {
+      "url": "http://127.0.0.1:8787/api/regional/observation?region=global",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/health/openweather",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/history/status",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/layers",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/visitors/register",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/visitors/register",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/visitors/stats",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/visitors/locations",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/visitors/analytics?range=24h",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/domain-readiness",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/events?limit=20",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/evidence-ledger",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/mass-gatherings",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/daily-brief",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/system-status",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/evidence-explorer",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/domain-readiness",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/events?limit=20",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/evidence-ledger",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/mass-gatherings",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/system-status",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/daily-brief",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/domain-readiness",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/events?limit=20",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/evidence-ledger",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/mass-gatherings",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/daily-brief",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/system-status",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/events?limit=20",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/domain-readiness",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/evidence-ledger",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/mass-gatherings",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/daily-brief",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "url": "http://127.0.0.1:8787/api/system-status",
+      "error": "net::ERR_CONNECTION_REFUSED"
+    }
+  ]
+}

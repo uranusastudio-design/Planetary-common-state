@@ -20,7 +20,9 @@ function loadDataRuntime() {
 test("Deep Space preserves the single existing Cesium Viewer and adds no animation loop", () => {
   assert.equal((app.match(/new Cesium\.Viewer\(/g) || []).length, 1);
   assert.equal((manager.match(/new Cesium\.Viewer\(/g) || []).length, 0);
-  assert.doesNotMatch(manager, /requestAnimationFrame|setInterval|setTimeout/);
+  assert.doesNotMatch(manager, /requestAnimationFrame|setInterval/);
+  assert.match(manager, /new ResizeObserver\(scheduleViewportResize\)/);
+  assert.match(manager, /viewportResizeObserver\?\.disconnect\(\)/);
   assert.match(manager, /viewer\.clock\.onTick\.addEventListener/);
   assert.match(manager, /tickRemover\(\)/);
   assert.match(manager, /PCSEarthRenderOwnership\?\.deactivateForDeepSpace/);
@@ -165,9 +167,44 @@ test("Phase 3 interface vocabulary is complete in all four existing languages", 
   assert.doesNotMatch(manager, /distanceKpc\?\?0/);
 });
 
+test("Milky Way scientific-scale controls and epistemic labels use the existing four-language runtime",()=>{
+  const copy=manager.match(/const MILKY_WAY_COPY=Object\.freeze\(\{([\s\S]*?)\n  \}\);/)?.[1]||"";
+  for(const key of ["milkyWay","galacticCenter","sgr","galacticPlane","local","orion","spiral","disk","bulge","stellarHalo","lmc","smc","representative","observationDerived","modelDerived","catalogStar","distanceUncertainty","modelEvolution","dynamicalReconstruction","observationEpoch","playEvolution","pauseEvolution","notExactFuture","modelRate","myr"]){
+    assert.equal((copy.match(new RegExp(`${key}:`,"g"))||[]).length,4,`${key} must exist in four Milky Way dictionaries`);
+  }
+  for(const token of ["data-ds-fit-milky-way","data-ds-focus-sun","data-ds-focus-galactic-center","data-ds-focus-local-arm","data-ds-fit-magellanic","data-ds-mw-view=\"face-on\"","data-ds-mw-view=\"edge-on\"","data-ds-galactic-plane"])assert.ok(manager.includes(token),token);
+  assert.match(manager,/searchPhase3\(term\)[\s\S]*scaleContext===\"milky-way\"[\s\S]*focusSelectedObject\(\)/);
+});
+
+test("Milky Way model evolution uses the one Deep Space clock and fixed scientific presets",()=>{
+  assert.match(manager,/CosmicTime\.PRESETS\.map\(value=>`<button type="button" data-ds-mw-time-preset=/);
+  assert.match(manager,/new CosmicTime\.CosmicTimeState\(\)/);
+  assert.match(manager,/cosmicTime\.subscribe\(applyMilkyWayModelTime\)/);
+  assert.match(manager,/function onTick\(\)[\s\S]*scaleContext==="milky-way"[\s\S]*cosmicTime\?\.tick/);
+  assert.match(manager,/milkyWayLayer\.setModelTime\(snapshot\.offsetMyr\)/);
+  assert.match(manager,/dynamicsContract:loaded\.dynamicsContract/);
+  assert.match(manager,/ObjectCard\.withMotion/);
+  assert.doesNotMatch(manager,/Exact Future|Guaranteed Prediction|rotate\(milkyWayRoot\)/);
+});
+
+test("Milky Way navigation extends the shared camera and camera-history systems",()=>{
+  assert.match(manager,/function setMilkyWayCamera\(/);
+  assert.match(manager,/function setMilkyWayCamera\([\s\S]*?viewer\.resize\(\)/);
+  assert.match(manager,/CameraScale\.fitDistance\(/);
+  assert.match(manager,/CameraScale\.clipPlanes\(/);
+  assert.match(manager,/beginFocusHistory\(`milky-way-view:/);
+  assert.match(manager,/function usableViewportBounds\(\)/);
+  assert.match(manager,/transform:Cesium\.Matrix4\.clone\(viewer\.camera\.transform\)/);
+  assert.match(manager,/rightWC:Cesium\.Cartesian3\.clone\(viewer\.camera\.rightWC\)/);
+  assert.match(manager,/const snapshot=cameraHistory\.at\(-1\)/);
+  assert.match(manager,/if\(cameraHistory\.at\(-1\)\?\.id===snapshot\.id\)cameraHistory\.pop\(\)/);
+  assert.doesNotMatch(manager,/\[\"solar\",\"milky-way\"\]\.includes\(scaleContext\)/);
+  assert.doesNotMatch(manager,/new Cesium\.Viewer|createElement\(["']canvas|requestAnimationFrame/);
+});
+
 test("runtime translation rerenders stable scale contexts instead of caching localized Phase 3 titles", () => {
   assert.match(manager, /function renderScaleTitle\(\)/);
-  assert.match(manager, /scaleContext==="milky-way"[\s\S]*p3\(\)\.milkyWay[\s\S]*p3\(\)\.galacticCenter/);
+  assert.match(manager, /scaleContext==="milky-way"[\s\S]*p3\(\)\.milkyWay/);
   assert.match(manager, /scaleContext==="local-group"[\s\S]*p3\(\)\.localGroup/);
   assert.match(manager, /function translate\(\)[\s\S]*renderScaleTitle\(\)/);
   assert.match(manager, /phase3Search\.placeholder=p3\(\)\.searchLabel/);
@@ -186,7 +223,7 @@ test("Phase 4A uses the same state, selection card, language store, and cleanup 
   assert.match(manager,/galaxyGroupsLayer\?\.unload\(\)/);
   assert.match(manager,/galaxyGroupsLayer\?\.dispose\(\)/);
   assert.match(manager,/ObjectCard\.phase4/);
-  assert.match(manager,/phase4=picked\?\.id\?\.phase4Object/);
+  assert.match(manager,/candidate\.phase4Object/);
   assert.match(manager,/data-ds-return-local-group/);
   const phase4Copy=manager.match(/const PHASE4_COPY=Object\.freeze\(\{([\s\S]*?)\n  \}\);/)?.[1]||"";
   for(const key of ["nearbyGroups","search","searchLabel","catalogObservation","derivedMeasurement","reconstruction","representative","notice","returnLocal"])assert.equal((phase4Copy.match(new RegExp(`${key}:`,"g"))||[]).length,4,`${key} must exist in four Phase 4 dictionaries`);

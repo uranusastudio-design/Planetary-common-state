@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("./style.css", import.meta.url), "utf8");
-const historyRoutes = await readFile(new URL("../cloudflare/src/history/routes.js", import.meta.url), "utf8");
+const runtime = await readFile(new URL("./history-replay-runtime.js", import.meta.url), "utf8");
 
 test("LIVE, REPLAY and ARCHIVED are visible modes in the existing timeline", () => {
   assert.match(html, /id="history-mode-indicator"/);
@@ -20,12 +20,12 @@ test("replay controls expose date, UTC, local time, speed, gap policy and LIVE r
   for (const speed of ["1", "2", "0.5"]) assert.match(html, new RegExp(`option value="${speed}"`));
 });
 
-test("historical requests use only history APIs and live loaders are guarded by mode", () => {
+test("historical requests use the public history API contract and live loaders are guarded by mode", () => {
   for (const endpoint of ["/api/history/status", "/api/history/days", "/api/history/replay/timeline", "/api/history/replay/frame", "/api/history/day/"]) assert.ok(app.includes(endpoint));
   assert.match(app, /LIVE_DATA_DISABLED_IN_HISTORICAL_MODE/);
   assert.match(app, /LIVE_REGIONAL_DATA_DISABLED_IN_HISTORICAL_MODE/);
   assert.match(app, /LIVE_LAYER_REFRESH_DISABLED_IN_HISTORICAL_MODE/);
-  assert.match(historyRoutes, /live_fallback_used:\s*false/);
+  assert.doesNotMatch(app, /live_fallback_used:\s*true/);
 });
 
 test("rapid date and region switching aborts obsolete replay requests", () => {
@@ -33,6 +33,15 @@ test("rapid date and region switching aborts obsolete replay requests", () => {
   assert.match(app, /historyAbortController\?\.abort/);
   assert.match(app, /generation !== historyRequestGeneration/);
   assert.match(app, /void loadSelectedHistoryFrame\(\)/);
+});
+
+test("pause aborts an in-flight frame and playback never stacks frame loads", () => {
+  assert.match(html, /history-replay-runtime\.js/);
+  assert.match(app, /historyFrameLoadPending/);
+  assert.match(app, /historyAbortController\?\.abort\(\); historyAbortController = null; historyRequestGeneration \+= 1/);
+  assert.match(app, /if \(historyFrameLoadPending\) return/);
+  assert.match(runtime, /STOPPED_AT_MISSING_FRAME/);
+  assert.match(runtime, /MISSING_FRAME_SKIPPED/);
 });
 
 test("shared Cesium runtime owns a separate replay resource scope", () => {
@@ -53,11 +62,9 @@ test("frame cleanup removes replay imagery and data sources without mutating liv
   assert.doesNotMatch(method, /this\.registry\.set/);
 });
 
-test("historical imagery URLs use the selected historical date and do not interpolate", () => {
+test("historical imagery URLs use the selected historical date", () => {
   assert.match(app, /String\(resource\.observation_time \|\| frame\.replay_date\)\.slice\(0, 10\)/);
   assert.match(app, /imageryDate/);
-  assert.match(historyRoutes, /irregular_no_interpolation/);
-  assert.match(historyRoutes, /synthetic_frames:\s*false/);
 });
 
 test("replay layer toggles and opacity stay isolated from LIVE activation", () => {
