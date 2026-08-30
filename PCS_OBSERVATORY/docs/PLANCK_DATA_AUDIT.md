@@ -11,7 +11,7 @@ Status: local candidate audit, 2026-08-30. Not deployed. Not frozen.
 - **MODEL-INFERRED:** cosmological parameters, always with model, likelihood, and data combination.
 - **REPRESENTATIVE / SYNTHETIC:** the pre-existing PCS Phase 4F CMB point field. It is retained and must never be relabelled as Planck observation.
 
-The authoritative source is the ESA Planck Legacy Archive (PLA). The IRSA Planck mirror is used only to audit public directory inventory and advertised byte scale when the ESA download endpoint omits `Content-Length`.
+The authoritative source is the ESA Planck Legacy Archive (PLA). The IRSA Planck mirror is used only to audit public directory inventory and advertised byte scale when the ESA download endpoint omits `Content-Length`. ESA/ESDC also published PR3 frequency maps as IVOA HiPS; the public CDS mirror supplies float32 FITS true-value tiles when the historical ESA HiPS master URL is unavailable.
 
 ## Storage findings
 
@@ -42,7 +42,9 @@ The machine-readable inventory is `assets/deep-space/planck/product-manifest.jso
 | P0 | PR4/NPIPE | `HFI_SkyMap_545_2048_R4.00_full.fits` | HFI 545 GHz | 576 MB | header audit pending | header audit pending | Galactic | ingest |
 | P0 | PR4/NPIPE | `HFI_SkyMap_857_2048_R4.00_full.fits` | HFI 857 GHz | 576 MB | header audit pending | header audit pending | Galactic | ingest |
 
-PR3 frequency maps remain P2 reference products because PR4/NPIPE supplies the selected full-frequency map family with a clear release identity. This does not make PR4 a blanket replacement for PR3 component, likelihood, or cosmology products.
+PR4/NPIPE full frequency maps remain the P0 archive-ingestion target. For the web candidate, all nine PR3 frequency products use ESA-created HiPS mirrored by CDS: the products have Galactic coordinates, FITS float32 numerical tiles, progressive LOD, and source-product identity. This avoids a multi-gigabyte initial download without presenting PR3 as PR4. The UI states `PR3`; it does not say “latest”.
+
+PCS caches a deterministic 1024×512 numerical CAR derivative, then samples that into Nside 64 NESTED scalar chunks. This resampled runtime is not the source master. The authoritative master remains the source-native HEALPix/HiPS product. Nine runtime layers total about 32 MiB and every pixel query reads scalar chunks, not PNG/RGB.
 
 ## CMB component separation
 
@@ -84,7 +86,8 @@ Raw P0 maps exceed 10 GB. The initial candidate target is a multi-resolution HEA
 
 ## Known audit limitations
 
-- ESA serves the tested FITS endpoints with chunked transfer and no reliable `Content-Length`; directory-advertised sizes above are inventory estimates until local download completes.
+- ESA serves the tested full-FITS endpoints with chunked transfer and no reliable `Content-Length`; directory-advertised sizes above are inventory estimates until local download completes.
+- The historical `skies.esac.esa.int` HiPS master URLs returned 404 during this audit. CDS public mirrors were reachable and expose FITS true-value tiles. Production uses cached PCS derivatives and does not depend on either service per visit.
 - Exact fields, beams, units, masks, ordering, and coordinate keywords remain `待核對` until FITS headers are parsed.
 - Free-free, CO, CIB, lensing, SZ, and chain filenames require product-family-specific ESA inventory verification before download.
 - No Planck layer is scientifically accepted merely because a rendered all-sky image resembles a CMB map.

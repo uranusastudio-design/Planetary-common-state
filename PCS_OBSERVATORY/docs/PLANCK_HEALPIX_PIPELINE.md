@@ -24,7 +24,7 @@ The lock currently selects Astropy 7.1.0, healpy 1.18.1, NumPy 2.3.2, and Pillow
 - Display representation: derived equirectangular preview for GPU upload. It is not the science lookup source.
 - Pixel queries: map sky direction to HEALPix pixel and read the numerical chunk; never sample RGB.
 
-Current candidate levels are Nside 16, 32, and 64. These are deliberately bounded initial LODs, not claims of native Nside 2048 browser resolution. Native NSIDE, ordering, coordinates, source checksum, units, and field identity remain in `layer.json`.
+The raw-FITS component pipeline can emit Nside 16, 32, and 64. The nine-frequency HiPS candidate currently deploys Nside 64 numerical chunks derived from a deterministic Galactic CAR FITS intermediate supplied by CDS hips2fits from ESA-created PR3 HiPS. This is deliberately bounded and is not a claim of native Nside 1024/2048 browser resolution. Native NSIDE, ordering, coordinates, source checksum, units, field identity, HiPS identity, and transformation method remain in `layer.json`.
 
 ## Masking and precision
 
