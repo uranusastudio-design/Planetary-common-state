@@ -134,8 +134,14 @@ def build_level(source: np.ndarray, native_nside: int, target_nside: int, output
     for start in range(0, len(values), CHUNK_PIXELS):
         stop = min(len(values), start + CHUNK_PIXELS)
         chunk_values = [None if not valid[index] else float(np.float32(values[index])) for index in range(start, stop)]
+        pixels = np.arange(start, stop)
+        vectors = np.asarray(hp.pix2vec(target_nside, pixels, nest=True)).T
         name = f"chunk-{start // CHUNK_PIXELS:04d}.json"
-        write_json(output / name, {"startPixel": start, "values": chunk_values})
+        write_json(output / name, {
+            "startPixel": start,
+            "values": chunk_values,
+            "unitVectorsGalactic": np.float32(vectors).reshape(-1).tolist(),
+        })
         chunks.append({"file": name, "startPixel": start, "count": stop - start})
     return {
         "nside": target_nside,
