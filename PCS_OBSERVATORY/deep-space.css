@@ -26,3 +26,26 @@
 .planck-observation-panel summary{cursor:pointer;font-weight:700;letter-spacing:.08em;color:#9edfff}
 .planck-observation-panel dl{display:grid;grid-template-columns:minmax(7rem,.6fr) 1.4fr;gap:.25rem .65rem;margin:.65rem 0 0}
 .planck-observation-panel dt{color:#8faabb}.planck-observation-panel dd{margin:0;overflow-wrap:anywhere}
+.kepler-k1-heading{margin:.85rem 0 .4rem;color:#f0d47a;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.kepler-subsection-heading{margin:.65rem 0 .25rem;color:#9cecff;font-size:.68rem;letter-spacing:.08em}
+.kepler-quarter-timeline{margin:.4rem 0 .55rem}
+.kepler-quarter-label{font-size:.65rem;color:#8faabb;margin-bottom:.35rem;letter-spacing:.05em}
+.kepler-quarter-cells{display:flex;flex-wrap:wrap;gap:.2rem}
+.kepler-quarter-cell{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.35rem;font-size:.52rem;border-radius:2px;border:1px solid;user-select:none;cursor:default}
+.kepler-quarter-cell--obs{border-color:#2d6578;background:#061e29;color:#7ecfea}
+.kepler-quarter-cell--miss{border-color:#2a2e32;background:#0a0c0f;color:#444b52;opacity:.55}
+.kepler-quarter-cell--signal{border-color:#f0c84a!important;background:#241c06!important;color:#ffe48c!important}
+.kepler-koi-card{margin:.3rem 0 .45rem;padding:.48rem .55rem;border-left:3px solid #2d6578;background:#030d17;font-size:.7rem}
+.kepler-koi-card--confirmed{border-left-color:#3de0a0}
+.kepler-koi-card--candidate{border-left-color:#f0c84a}
+.kepler-koi-card--fp{border-left-color:#d4566a}
+.kepler-koi-name{font-weight:700;color:#dff8ff;margin-bottom:.38rem;font-size:.72rem}
+.kepler-koi-card dl{display:grid;grid-template-columns:7.8rem 1fr;gap:.25rem;margin:0}
+.kepler-koi-card dt{color:#7caec0}.kepler-koi-card dd{margin:0;overflow-wrap:anywhere}
+.kepler-tce-list{display:grid;gap:.4rem;margin:.2rem 0}
+.kepler-tce-card{padding:.45rem .52rem;border:1px solid #1a3f52;background:#020b14}
+.kepler-tce-title{font-weight:700;color:#cbeeff;font-size:.7rem;margin-bottom:.32rem}
+.kepler-tce-card dl{display:grid;grid-template-columns:7.8rem 1fr;gap:.25rem;margin:0;font-size:.7rem}
+.kepler-tce-card dt{color:#7caec0}.kepler-tce-card dd{margin:0;overflow-wrap:anywhere}
+.kepler-tce-limitation{margin:.35rem 0;font-size:.65rem;color:#8a9ea8;line-height:1.4}
+.kepler-tce-none{font-size:.7rem;color:#6a7a82;margin:.35rem 0}
