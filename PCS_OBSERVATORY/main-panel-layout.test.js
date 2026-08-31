@@ -29,6 +29,17 @@ test("BLUE provides honest paper, model, external-search, and queue inputs", () 
   assert.match(layout, /PCSResearchInputContract/);
 });
 
+test("observation coverage is derived from current PCS component requirements", () => {
+  assert.match(html, /id="coverage-detail"/);
+  assert.match(html, /Latest PCS Data Year/);
+  assert.match(app, /function renderCurrentPcsCoverage\(payload\)/);
+  assert.match(app, /component\.missing_datasets/);
+  assert.match(app, /Missing inputs:/);
+  assert.match(app, /latestPcsSystemStatus/);
+  assert.match(app, /function datasetHasAvailableData\(dataset\)/);
+  assert.match(app, /dataset\?\.availability !== "unavailable"/);
+});
+
 test("RED is an operational research graph stage below existing controls", () => {
   assert.match(html, /data-layout-zone="red" data-mapping-state="neutral"/);
   assert.match(html, /id="mapping-viewport"/);
@@ -39,16 +50,20 @@ test("RED is an operational research graph stage below existing controls", () =>
   assert.match(css, /\.model-mapping-panel\s*\{[^}]*width:\s*calc\(150% \+ 14px\)[^}]*margin-left:\s*calc\(-50% - 14px\)/s);
 });
 
-test("YELLOW reserves a large event, analysis, and explainable-alert workspace", () => {
+test("YELLOW connects the event feed to analysis and explainable source evidence", () => {
   assert.match(html, /data-layout-zone="yellow"/);
   assert.match(css, /\.event-analysis-center\s*\{[^}]*min-height:\s*0/s);
-  assert.match(html, /NO EVENT SELECTED · ANALYSIS UNAVAILABLE/);
-  assert.match(html, /NO ALERT ASSERTED · INSUFFICIENT EVIDENCE/);
+  assert.match(html, /id="event-analysis-workspace-status"/);
+  assert.match(html, /SELECT AN EVENT TO INSPECT ITS OBSERVATION AND ANALYSIS EVIDENCE/);
+  assert.match(app, /function renderEventStream\(events\)/);
+  assert.match(app, /function renderSelectedEvent\(event\)/);
+  assert.match(app, /renderEventStream\(eventDetails\)/);
   for (const field of ["TIME", "CATEGORY", "EVENT", "SOURCE", "STATUS", "CONFIDENCE"]) assert.match(html, new RegExp(`>${field}<`));
   for (const field of ["WHAT HAPPENED", "WHY PCS FLAGGED IT", "OBSERVATION", "MODEL", "BASELINE", "DEVIATION", "RESIDUAL", "TREND", "PERSISTENCE", "RELATED PAPERS", "RELATED EVENTS"]) assert.match(html, new RegExp(`>${field}<`));
   for (const severity of ["INFO", "WATCH", "WARNING", "CRITICAL"]) assert.match(html, new RegExp(`>${severity}<`));
   for (const evidence of ["Trigger", "Evidence", "Source", "Timestamp", "Confidence", "Reason", "Related model", "Related observations", "Related literature"]) assert.match(html, new RegExp(`>${evidence}<`));
-  assert.match(html, /No validated event feed is connected/);
+  for (const field of ["summary", "reason", "observation", "model", "baseline", "deviation", "residual", "trend", "persistence", "confidence", "papers", "related"]) assert.match(html, new RegExp(`data-event-analysis-field="${field}"`));
+  for (const field of ["trigger", "evidence", "source", "timestamp", "confidence", "reason", "model", "observations", "literature"]) assert.match(html, new RegExp(`data-alert-evidence-field="${field}"`));
   assert.match(html, /INSUFFICIENT EVIDENCE/);
 });
 

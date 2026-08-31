@@ -324,6 +324,8 @@ const earthViewerEscapeHandler = (event) => {
 };
 let latestActiveAlertCount = 0;
 let latestRuntimeStatus = null;
+let latestPcsSystemStatus = null;
+let latestEventDetails = [];
 let timelineFrames = [];
 let timelineFrameIndex = 0;
 let timelinePlaybackTimer = null;
@@ -347,6 +349,7 @@ const selectors = {
   pcsStateLabel: document.querySelector("#pcs-state-label"),
   pcsStateNote: document.querySelector("#pcs-state-note"),
   coverage: document.querySelector("#coverage"),
+  coverageDetail: document.querySelector("#coverage-detail"),
   latestYear: document.querySelector("#latest-year"),
   lastJsonUpdate: document.querySelector("#last-json-update"),
   localBrowserTime: document.querySelector("#local-browser-time"),
@@ -462,6 +465,23 @@ const selectors = {
   dailyBriefCount: document.querySelector("#daily-brief-count"),
   dailyBriefFilters: document.querySelectorAll("[data-daily-brief-filter]"),
   dailyBriefSort: document.querySelector("#daily-brief-sort"),
+  eventStreamList: document.querySelector("#event-stream-list"),
+  eventStreamCount: document.querySelector("#event-stream-count"),
+  eventAnalysisWorkspaceStatus: document.querySelector("#event-analysis-workspace-status"),
+  eventSearch: document.querySelector("#event-search"),
+  eventCategoryFilter: document.querySelector("#event-category-filter"),
+  eventSeverityFilter: document.querySelector("#event-severity-filter"),
+  eventSourceFilter: document.querySelector("#event-source-filter"),
+  eventDateFrom: document.querySelector("#event-date-from"),
+  eventDateTo: document.querySelector("#event-date-to"),
+  selectedEventSection: document.querySelector(".selected-event-section"),
+  selectedEventStatus: document.querySelector("#selected-event-analysis-status"),
+  selectedEventEmpty: document.querySelector("#selected-event-empty"),
+  selectedEventFields: document.querySelectorAll("[data-event-analysis-field]"),
+  alertEvidenceSection: document.querySelector(".alert-evidence-section"),
+  alertEvidenceStatus: document.querySelector("#alert-evidence-status"),
+  alertEvidenceEmpty: document.querySelector("#alert-evidence-empty"),
+  alertEvidenceFields: document.querySelectorAll("[data-alert-evidence-field]"),
   moreIntelligenceList: document.querySelector("#more-intelligence-list"),
   massGatheringList: document.querySelector("#mass-gathering-list"),
   massGatheringCount: document.querySelector("#mass-gathering-count"),
@@ -759,6 +779,33 @@ function displayCoverage(element, value) {
   element?.classList.toggle("is-missing", isMissing);
 }
 
+function renderCurrentPcsCoverage(payload) {
+  const components = payload?.pcs_state?.components || [];
+  if (!components.length) return false;
+  const inputComplete = components.filter((component) => !(component.missing_datasets || []).length);
+  const incomplete = components.filter((component) => (component.missing_datasets || []).length);
+  updateText(selectors.coverage, `Input complete: ${inputComplete.length} / ${components.length}\nMissing inputs: ${incomplete.length} / ${components.length}`);
+  selectors.coverage?.classList.remove("is-missing");
+  const missing = incomplete.flatMap((component) => (component.missing_datasets || []).map((dataset) => `${component.component} → ${dataset.id}`));
+  const formulaPending = components.filter((component) => !component.formula_version).map((component) => component.component);
+  const detail = [
+    missing.length ? `Missing: ${missing.join("; ")}` : "All mandatory inputs connected",
+    formulaPending.length ? `Formula / validation pending: ${formulaPending.join(", ")}` : null,
+  ].filter(Boolean).join(" · ");
+  updateText(selectors.coverageDetail, detail);
+  if (selectors.coverage) selectors.coverage.title = detail;
+  const dates = [payload.generated_at, ...components.flatMap((component) => (component.connected_datasets || []).map((dataset) => dataset.observation_time))]
+    .map((value) => Date.parse(value || ""))
+    .filter(Number.isFinite);
+  const latest = dates.length ? new Date(Math.max(...dates)).toISOString() : payload.generated_at;
+  if (latest) {
+    displayValue(selectors.latestYear, new Date(latest).getUTCFullYear(), 0);
+    lastJsonUpdateValue = payload.generated_at || latest;
+    updateText(selectors.lastJsonUpdate, formatTimestamp(lastJsonUpdateValue));
+  }
+  return true;
+}
+
 function displayProgressBar(element, value) {
   if (!element) {
     return;
@@ -788,6 +835,7 @@ function renderState(state, source, fallbackToGlobal = false) {
   Object.values(selectors.progress).forEach((element) => displayProgressBar(element, null));
 
   updateText(selectors.lastJsonUpdate, formatTimestamp(lastJsonUpdateValue));
+  if (latestPcsSystemStatus) renderCurrentPcsCoverage(latestPcsSystemStatus);
   if (fallbackToGlobal) {
     updateText(selectors.dataMessage, `${t("regional_data_pending")}. Using global fallback from ${GLOBAL_STATE_SOURCE}`);
   } else {
@@ -5237,7 +5285,9 @@ function renderResidualState(state) {
 }
 
 function renderSystemStatus(payload) {
+  latestPcsSystemStatus = payload;
   latestRuntimeStatus = payload.runtime || null;
+  renderCurrentPcsCoverage(payload);
   selectors.systemModules.forEach((container) => {
     const module = container.dataset.systemModule;
     const list = document.createElement("ul"); list.className = "system-module-list";
@@ -5287,12 +5337,17 @@ function refreshAnimationStatus() {
   selectors.animationDetails.forEach((element) => updateText(element, details[element.dataset.animationDetail] || ""));
 }
 
+function datasetHasAvailableData(dataset) {
+  return ["connected", "live", "delayed", "partial"].includes(dataset?.status) && dataset?.availability !== "unavailable";
+}
+
 function renderDomainReadiness(payload) {
   if (!selectors.domainGrid) return;
   const cards = (payload.domains || []).map((domain) => {
     const card = document.createElement("article");
-    const statuses = domain.datasets.map((dataset) => dataset.status);
-    const status = statuses.includes("live") ? "live" : statuses.includes("delayed") ? "delayed" : domain.connected ? "partial" : "unavailable";
+    const availableDatasets = domain.datasets.filter(datasetHasAvailableData);
+    const statuses = availableDatasets.map((dataset) => dataset.status);
+    const status = statuses.includes("live") ? "live" : statuses.includes("delayed") ? "delayed" : availableDatasets.length ? "partial" : "unavailable";
     card.className = `domain-card ${pcsStatusClass(status)}`;
     card.title = domain.datasets.map((dataset) => `${dataset.provider}: ${dataset.dataset}`).join("\n");
     const heading = document.createElement("h3");
@@ -5300,7 +5355,7 @@ function renderDomainReadiness(payload) {
     const badge = document.createElement("span");
     badge.textContent = pcsStatusLabel(status);
     const count = document.createElement("strong");
-    count.textContent = `${domain.connected} / ${domain.total} ${t("datasets_connected")}`;
+    count.textContent = `${availableDatasets.length} / ${domain.total} ${t("datasets_connected")}`;
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     summary.textContent = t("dataset_list");
@@ -5328,11 +5383,11 @@ function renderDomainReadiness(payload) {
     return card;
   });
   selectors.domainGrid.replaceChildren(...cards);
-  const connected = (payload.datasets || []).filter((dataset) => ["connected", "live", "delayed", "partial"].includes(dataset.status)).length;
+  const connected = (payload.datasets || []).filter(datasetHasAvailableData).length;
   updateText(selectors.domainReadinessStatus, `${t("connected_datasets")}: ${connected} / ${(payload.datasets || []).length}`);
   updateText(selectors.connectedDatasetCount, `${connected} / ${(payload.datasets || []).length}`);
   if (selectors.connectedDatasetList) {
-    selectors.connectedDatasetList.replaceChildren(...(payload.datasets || []).filter((dataset) => ["connected", "live", "delayed", "partial"].includes(dataset.status)).map((dataset) => {
+    selectors.connectedDatasetList.replaceChildren(...(payload.datasets || []).filter(datasetHasAvailableData).map((dataset) => {
       const item = document.createElement("li");
       item.textContent = `${dataset.provider}: ${dataset.dataset} (${pcsStatusLabel(dataset.status)})`;
       return item;
@@ -5340,6 +5395,144 @@ function renderDomainReadiness(payload) {
   }
   // Notify PCS Analysis Core of domain readiness update
   window.dispatchEvent(new CustomEvent("pcs:domain-readiness", { detail: payload }));
+}
+
+function eventSeverity(event) {
+  const text = `${event?.title || ""} ${event?.why_it_matters || ""}`.toLowerCase();
+  if (/critical|extreme|emergency/.test(text)) return "CRITICAL";
+  if (/warning/.test(text)) return "WARNING";
+  if (/watch|advisory/.test(text)) return "WATCH";
+  return "INFO";
+}
+
+function eventTimestamp(event) {
+  return event?.observed_event_time || event?.published_at || event?.updated_at || null;
+}
+
+function evidenceText(value, fallback = "UNAVAILABLE") {
+  if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) return fallback;
+  if (Array.isArray(value)) return value.map((item) => typeof item === "string" ? item : JSON.stringify(item)).join(" · ");
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+function setEvidenceFields(elements, values) {
+  elements.forEach((element) => {
+    const key = element.dataset.eventAnalysisField || element.dataset.alertEvidenceField;
+    updateText(element, evidenceText(values[key]));
+    element.classList.toggle("is-missing", ["UNAVAILABLE", "NOT CONNECTED", "NOT REPORTED", "INSUFFICIENT EVIDENCE"].includes(element.textContent));
+  });
+}
+
+function renderSelectedEvent(event) {
+  if (!event) return;
+  const analysis = event.retrospective_analysis || {};
+  const severity = eventSeverity(event);
+  const observedAt = eventTimestamp(event);
+  const sourceEvidence = (event.evidence || []).length
+    ? `${event.evidence.length} explicit evidence record(s)`
+    : event.source_type
+      ? `${event.source_type} event record; no separate evidence bundle supplied`
+      : "INSUFFICIENT EVIDENCE";
+  selectors.selectedEventSection?.setAttribute("data-state", "connected");
+  selectors.alertEvidenceSection?.setAttribute("data-state", "connected");
+  selectors.selectedEventEmpty?.setAttribute("hidden", "");
+  selectors.alertEvidenceEmpty?.setAttribute("hidden", "");
+  updateText(selectors.selectedEventStatus, event.retrospective_analysis ? `ANALYSIS CONNECTED · ${analysis.validation_status || "UNVALIDATED"}` : "OBSERVATION CONNECTED · RETROSPECTIVE ANALYSIS NOT PROVIDED");
+  updateText(selectors.alertEvidenceStatus, `${severity} · SOURCE EVIDENCE CONNECTED`);
+  setEvidenceFields(selectors.selectedEventFields, {
+    summary: event.event_summary,
+    reason: event.why_it_matters || event.research_relevance,
+    observation: `${event.event_type || event.category || "event"} · ${event.region || "region not reported"} · ${formatPcsTime(observedAt)}`,
+    model: analysis.model || analysis.model_version || "NOT CONNECTED",
+    baseline: analysis.baseline || analysis.baseline_period || "UNAVAILABLE",
+    deviation: analysis.deviation || "UNAVAILABLE",
+    residual: analysis.residual || analysis.residuals || "UNAVAILABLE",
+    trend: analysis.trend || event.timeline || "UNAVAILABLE",
+    persistence: analysis.persistence || (event.published_at && event.observed_event_time ? `${formatPcsTime(event.published_at)} → ${formatPcsTime(event.observed_event_time)}` : "UNAVAILABLE"),
+    confidence: event.confidence ?? analysis.analyst_confidence ?? "NOT REPORTED",
+    papers: analysis.related_papers || "NOT CONNECTED",
+    related: event.cluster_id || analysis.related_events || "UNAVAILABLE",
+  });
+  setEvidenceFields(selectors.alertEvidenceFields, {
+    trigger: event.title,
+    evidence: sourceEvidence,
+    source: `${event.source_name || "UNKNOWN SOURCE"}${event.source_url ? ` · ${event.source_url}` : ""}`,
+    timestamp: formatPcsTime(observedAt),
+    confidence: event.confidence ?? analysis.analyst_confidence ?? "NOT REPORTED",
+    reason: event.research_relevance || event.why_it_matters || "INSUFFICIENT EVIDENCE",
+    model: analysis.model || analysis.model_version || "NOT CONNECTED",
+    observations: (event.sources || []).length ? event.sources : event.source_name || "UNAVAILABLE",
+    literature: analysis.related_literature || analysis.related_papers || "NOT CONNECTED",
+  });
+}
+
+function normalizedFilterValue(value) {
+  return String(value || "").toLowerCase().replaceAll("_", " ").trim();
+}
+
+function renderEventStream(events) {
+  latestEventDetails = [...(events || [])];
+  if (!selectors.eventStreamList) return;
+  const currentSource = selectors.eventSourceFilter?.value || "all";
+  if (selectors.eventSourceFilter) {
+    const sources = [...new Set(latestEventDetails.map((event) => event.source_name).filter(Boolean))].sort();
+    selectors.eventSourceFilter.replaceChildren(Object.assign(document.createElement("option"), { value: "all", textContent: "ALL SOURCES" }), ...sources.map((source) => Object.assign(document.createElement("option"), { value: source, textContent: source })));
+    selectors.eventSourceFilter.value = sources.includes(currentSource) ? currentSource : "all";
+  }
+  const search = selectors.eventSearch?.value.trim().toLowerCase() || "";
+  const category = normalizedFilterValue(selectors.eventCategoryFilter?.value || "all");
+  const severity = selectors.eventSeverityFilter?.value || "all";
+  const source = selectors.eventSourceFilter?.value || "all";
+  const from = selectors.eventDateFrom?.value ? Date.parse(`${selectors.eventDateFrom.value}T00:00:00Z`) : null;
+  const to = selectors.eventDateTo?.value ? Date.parse(`${selectors.eventDateTo.value}T23:59:59Z`) : null;
+  const filtered = latestEventDetails.filter((event) => {
+    const timestamp = Date.parse(eventTimestamp(event) || "");
+    const haystack = `${event.title || ""} ${event.event_summary || ""} ${event.region || ""} ${event.source_name || ""}`.toLowerCase();
+    return (!search || haystack.includes(search))
+      && (category === "all" || normalizedFilterValue(event.category).includes(category) || normalizedFilterValue(event.event_type).includes(category))
+      && (severity === "all" || eventSeverity(event) === severity)
+      && (source === "all" || event.source_name === source)
+      && (!from || (Number.isFinite(timestamp) && timestamp >= from))
+      && (!to || (Number.isFinite(timestamp) && timestamp <= to));
+  });
+  const rows = filtered.map((event) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "event-stream-row";
+    row.setAttribute("role", "row");
+    row.dataset.eventId = event.id;
+    const status = event.retrospective_analysis ? "ANALYZED" : "OBSERVED";
+    [formatPcsTime(eventTimestamp(event)), normalizedFilterValue(event.category || event.event_type).toUpperCase(), `${event.title || "UNTITLED EVENT"}${event.region ? ` · ${event.region}` : ""}`, event.source_name || "UNKNOWN", status, event.confidence ?? "NOT REPORTED"].forEach((value) => {
+      const cell = document.createElement("span");
+      cell.setAttribute("role", "cell");
+      cell.textContent = String(value);
+      row.append(cell);
+    });
+    row.addEventListener("click", () => {
+      selectors.eventStreamList.querySelectorAll(".event-stream-row").forEach((candidate) => candidate.setAttribute("aria-selected", String(candidate === row)));
+      renderSelectedEvent(event);
+    });
+    return row;
+  });
+  if (!rows.length) {
+    const empty = document.createElement("div");
+    empty.className = "event-empty-state";
+    empty.setAttribute("role", "row");
+    empty.innerHTML = `<strong>${latestEventDetails.length ? "NO MATCHING EVENTS" : "NOT CONNECTED"}</strong><p>${latestEventDetails.length ? "Adjust the event filters." : "The PCS event endpoint returned no records."}</p>`;
+    selectors.eventStreamList.replaceChildren(empty);
+    updateText(selectors.eventAnalysisWorkspaceStatus, latestEventDetails.length ? "EVENT FEED CONNECTED · NO FILTER MATCH" : "EVENT FEED NOT CONNECTED");
+  } else {
+    selectors.eventStreamList.replaceChildren(...rows);
+    updateText(selectors.eventAnalysisWorkspaceStatus, `EVENT FEED CONNECTED · ${latestEventDetails.length} RECORDS`);
+    rows[0].click();
+  }
+  updateText(selectors.eventStreamCount, `${filtered.length} / ${latestEventDetails.length} EVENTS`);
+}
+
+function initializeEventAnalysisWorkspace() {
+  [selectors.eventSearch, selectors.eventCategoryFilter, selectors.eventSeverityFilter, selectors.eventSourceFilter, selectors.eventDateFrom, selectors.eventDateTo]
+    .filter(Boolean)
+    .forEach((control) => control.addEventListener(control.tagName === "INPUT" && control.type === "search" ? "input" : "change", () => renderEventStream(latestEventDetails)));
 }
 
 function appendRetrospectiveField(list, labelKey, value, status = null) {
@@ -5924,6 +6117,7 @@ async function loadPcsEvidencePanels() {
     renderDomainReadiness(readiness);
     renderPcsLayers({ generated_at: system.generated_at, layers: system.observation?.variables || [] });
     renderDailyBriefPayload(brief, eventDetails);
+    renderEventStream(eventDetails);
     renderSystemStatus(system);
     renderEvidenceLedger(ledger.entries || []);
     const dataConnectionRows = [...normalizeTicketmasterRows(gatherings.data), ...normalizeMobilityRows(mobility.data)];
@@ -5933,6 +6127,8 @@ async function loadPcsEvidencePanels() {
     updateText(selectors.pcsApiStatus, `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}`);
     refreshAnimationStatus();
   } catch (error) {
+    latestEventDetails = [];
+    renderEventStream([]);
     renderMassGatherings([]);
     selectors.dailyBriefList?.replaceChildren(Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: "DATA PENDING" }));
     selectors.moreIntelligenceList?.replaceChildren();
@@ -5968,6 +6164,7 @@ async function initializeApp() {
   runSafe("animation status initialization", refreshAnimationStatus);
   runSafe("placeholder selector initialization", initializePlaceholderSelectors);
   runSafe("Daily Brief feed initialization", initializeDailyBriefFeed);
+  runSafe("event analysis workspace initialization", initializeEventAnalysisWorkspace);
   runSafe("population event feed initialization", initializePopulationEventFeed);
   runSafe("framework controls initialization", initializeFrameworkControls);
   runSafe("layer controls initialization", initializeLayerControls);

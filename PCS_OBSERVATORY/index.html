@@ -206,6 +206,7 @@
           <article class="panel compact-panel" data-live-context>
             <span class="panel-label" data-i18n="observation_coverage">Observation Coverage</span>
             <strong id="coverage" class="metric-value">Loading</strong>
+            <span id="coverage-detail" class="microcopy">Loading PCS component requirements</span>
           </article>
 
           <article class="panel compact-panel">
@@ -215,7 +216,7 @@
           </article>
 
           <article class="panel telemetry-panel" data-live-context>
-            <span class="panel-label">Latest Update Year</span>
+            <span class="panel-label">Latest PCS Data Year</span>
             <strong id="latest-year" class="metric-value">Loading</strong>
             <span class="panel-label" data-i18n="latest_update">Last JSON Update</span>
             <strong id="last-json-update" class="metric-value metric-date">Loading</strong>
@@ -983,7 +984,7 @@
                 <span class="panel-label">PCS Analysis &amp; Alert Center</span>
                 <h2 id="event-analysis-title">Event Interpretation Workspace</h2>
               </div>
-              <span class="status-pill status-muted">NO VALIDATED EVENT SELECTED</span>
+              <span id="event-analysis-workspace-status" class="status-pill status-muted">CONNECTING EVENT FEED</span>
             </div>
             <p class="panel-note">Daily observations and research inputs appear only when their sources and validation states are available. Detailed sections expand when validated data is selected.</p>
 
@@ -1005,7 +1006,7 @@
                   <span role="columnheader">TIME</span><span role="columnheader">CATEGORY</span><span role="columnheader">EVENT</span><span role="columnheader">SOURCE</span><span role="columnheader">STATUS</span><span role="columnheader">CONFIDENCE</span>
                 </div>
                 <div id="event-stream-list" class="event-stream-list" role="rowgroup">
-                  <div class="event-empty-state" role="row"><strong>UNAVAILABLE</strong><p>No validated event feed is connected to this panel.</p></div>
+                  <div class="event-empty-state" role="row"><strong>LOADING</strong><p>Connecting to the PCS event feed.</p></div>
                 </div>
               </div>
             </section>
@@ -1013,38 +1014,38 @@
             <section class="selected-event-section" aria-labelledby="selected-event-title" data-state="empty">
               <div class="event-section-heading">
                 <div><span class="panel-label">Selected Event</span><h3 id="selected-event-title">PCS ANALYSIS</h3></div>
-                <span>ANALYSIS UNAVAILABLE</span>
+                <span id="selected-event-analysis-status">WAITING FOR EVENT</span>
               </div>
-              <p class="compact-empty-state">NO EVENT SELECTED · ANALYSIS UNAVAILABLE</p>
+              <p id="selected-event-empty" class="compact-empty-state">SELECT AN EVENT TO INSPECT ITS OBSERVATION AND ANALYSIS EVIDENCE</p>
               <dl class="selected-event-grid">
-                <div><dt>WHAT HAPPENED</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>WHY PCS FLAGGED IT</dt><dd>INSUFFICIENT EVIDENCE</dd></div>
-                <div><dt>OBSERVATION</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>MODEL</dt><dd>NOT CONNECTED</dd></div>
-                <div><dt>BASELINE</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>DEVIATION</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>RESIDUAL</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>TREND</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>PERSISTENCE</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>CONFIDENCE</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>RELATED PAPERS</dt><dd>NOT CONNECTED</dd></div>
-                <div><dt>RELATED EVENTS</dt><dd>UNAVAILABLE</dd></div>
+                <div><dt>WHAT HAPPENED</dt><dd data-event-analysis-field="summary">UNAVAILABLE</dd></div>
+                <div><dt>WHY PCS FLAGGED IT</dt><dd data-event-analysis-field="reason">INSUFFICIENT EVIDENCE</dd></div>
+                <div><dt>OBSERVATION</dt><dd data-event-analysis-field="observation">UNAVAILABLE</dd></div>
+                <div><dt>MODEL</dt><dd data-event-analysis-field="model">NOT CONNECTED</dd></div>
+                <div><dt>BASELINE</dt><dd data-event-analysis-field="baseline">UNAVAILABLE</dd></div>
+                <div><dt>DEVIATION</dt><dd data-event-analysis-field="deviation">UNAVAILABLE</dd></div>
+                <div><dt>RESIDUAL</dt><dd data-event-analysis-field="residual">UNAVAILABLE</dd></div>
+                <div><dt>TREND</dt><dd data-event-analysis-field="trend">UNAVAILABLE</dd></div>
+                <div><dt>PERSISTENCE</dt><dd data-event-analysis-field="persistence">UNAVAILABLE</dd></div>
+                <div><dt>CONFIDENCE</dt><dd data-event-analysis-field="confidence">UNAVAILABLE</dd></div>
+                <div><dt>RELATED PAPERS</dt><dd data-event-analysis-field="papers">NOT CONNECTED</dd></div>
+                <div><dt>RELATED EVENTS</dt><dd data-event-analysis-field="related">UNAVAILABLE</dd></div>
               </dl>
             </section>
 
             <section class="alert-evidence-section" aria-labelledby="alert-evidence-title" data-state="empty">
               <div class="event-section-heading">
                 <div><span class="panel-label">Alert / Evidence / Related Research</span><h3 id="alert-evidence-title">ALERT EXPLANATION</h3></div>
-                <span>NO ALERT ASSERTED</span>
+                <span id="alert-evidence-status">NO ALERT ASSERTED</span>
               </div>
-              <p class="compact-empty-state">NO ALERT ASSERTED · INSUFFICIENT EVIDENCE</p>
+              <p id="alert-evidence-empty" class="compact-empty-state">SELECT AN EVENT TO INSPECT SOURCE EVIDENCE</p>
               <div class="alert-severity-key" aria-label="Reserved alert severities"><span>INFO</span><span>WATCH</span><span>WARNING</span><span>CRITICAL</span></div>
               <dl class="alert-evidence-grid">
-                <div><dt>Trigger</dt><dd>UNAVAILABLE</dd></div><div><dt>Evidence</dt><dd>INSUFFICIENT EVIDENCE</dd></div>
-                <div><dt>Source</dt><dd>NOT CONNECTED</dd></div><div><dt>Timestamp</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>Confidence</dt><dd>UNAVAILABLE</dd></div><div><dt>Reason</dt><dd>ANALYSIS UNAVAILABLE</dd></div>
-                <div><dt>Related model</dt><dd>NOT CONNECTED</dd></div><div><dt>Related observations</dt><dd>UNAVAILABLE</dd></div>
-                <div><dt>Related literature</dt><dd>NOT CONNECTED</dd></div>
+                <div><dt>Trigger</dt><dd data-alert-evidence-field="trigger">UNAVAILABLE</dd></div><div><dt>Evidence</dt><dd data-alert-evidence-field="evidence">INSUFFICIENT EVIDENCE</dd></div>
+                <div><dt>Source</dt><dd data-alert-evidence-field="source">NOT CONNECTED</dd></div><div><dt>Timestamp</dt><dd data-alert-evidence-field="timestamp">UNAVAILABLE</dd></div>
+                <div><dt>Confidence</dt><dd data-alert-evidence-field="confidence">UNAVAILABLE</dd></div><div><dt>Reason</dt><dd data-alert-evidence-field="reason">ANALYSIS UNAVAILABLE</dd></div>
+                <div><dt>Related model</dt><dd data-alert-evidence-field="model">NOT CONNECTED</dd></div><div><dt>Related observations</dt><dd data-alert-evidence-field="observations">UNAVAILABLE</dd></div>
+                <div><dt>Related literature</dt><dd data-alert-evidence-field="literature">NOT CONNECTED</dd></div>
               </dl>
             </section>
           </section>
