@@ -120,19 +120,124 @@
     );
   }
 
+  // ─── Supernovae ──────────────────────────────────────────────────────────────
+
+  // Approximate luminosity distance from redshift using Hubble flow (H0=70 km/s/Mpc)
+  // Valid for z < 0.3; good enough for visual positioning.
+  function zToDistanceMpc(z) {
+    if (z == null || z <= 0) return null;
+    const c = 299792.458; // km/s
+    const H0 = 70;
+    return (c * z) / H0;
+  }
+
+  function snYear(canonicalName) {
+    const m = String(canonicalName || "").match(/(\d{4})/);
+    return m ? parseInt(m[1]) : null;
+  }
+
+  function enrichSnBundle(bundle) {
+    const records = bundle.records.map(record => {
+      const year = snYear(record.canonicalName);
+      const distMpc = record.redshift != null ? zToDistanceMpc(record.redshift) : null;
+      return Object.freeze({
+        ...record,
+        discoveryYear: year,
+        luminosityDistanceMpc: distMpc,
+      });
+    });
+    return Object.freeze({ ...bundle, records: Object.freeze(records) });
+  }
+
+  function renderSnPartition(records) {
+    const historical = records.filter(r => r.sourceClass === "HISTORICAL");
+    const classic = records.filter(r => r.sourceClass === "SN_CLASSIC");
+    const modern = records.filter(r => r.sourceClass === "SN");
+    return Object.freeze({
+      historical: Object.freeze(historical),
+      classic: Object.freeze(classic),
+      modern: Object.freeze(modern),
+    });
+  }
+
+  // ─── FRBs ────────────────────────────────────────────────────────────────────
+
+  // DM excess above Milky Way foreground (NE2001 model stored in record)
+  function frbDmExcess(record) {
+    if (record.dispersionMeasure == null) return null;
+    const mw = record.dmExcessNE2001 ?? 0;
+    return record.dispersionMeasure - mw;
+  }
+
+  // Rough DM-to-redshift estimate using Macquart relation: DM_IGM ≈ 1000 * z
+  function dmToRedshift(dmExcess) {
+    if (dmExcess == null || dmExcess <= 0) return null;
+    return dmExcess / 1000;
+  }
+
+  function enrichFrbBundle(bundle) {
+    const records = bundle.records.map(record => {
+      const dmEx = frbDmExcess(record);
+      const zEst = dmToRedshift(dmEx);
+      const distMpc = zEst != null ? zToDistanceMpc(zEst) : null;
+      return Object.freeze({
+        ...record,
+        dmExcessIgm: dmEx,
+        redshiftEstimate: zEst,
+        distanceEstimateMpc: distMpc,
+      });
+    });
+    return Object.freeze({ ...bundle, records: Object.freeze(records) });
+  }
+
+  function renderFrbPartition(records) {
+    const repeaters = records.filter(r => r.sourceClass === "REPEATER");
+    const singles = records.filter(r => r.sourceClass !== "REPEATER");
+    return Object.freeze({
+      repeaters: Object.freeze(repeaters),
+      singles: Object.freeze(singles),
+    });
+  }
+
+  // ─── SNRs ────────────────────────────────────────────────────────────────────
+
+  function enrichSnrBundle(bundle) {
+    const records = bundle.records.map(record => Object.freeze({ ...record }));
+    return Object.freeze({ ...bundle, records: Object.freeze(records) });
+  }
+
+  function renderSnrPartition(records) {
+    const shell = records.filter(r => r.sourceClass.startsWith("SHELL"));
+    const composite = records.filter(r => r.sourceClass.startsWith("COMPOSITE"));
+    const filledCentre = records.filter(r => r.sourceClass.startsWith("FILLED"));
+    const uncertain = records.filter(r => r.sourceClass === "UNKNOWN");
+    return Object.freeze({
+      shell: Object.freeze(shell),
+      composite: Object.freeze(composite),
+      filledCentre: Object.freeze(filledCentre),
+      uncertain: Object.freeze(uncertain),
+    });
+  }
+
   // ─── Canonical type labels ───────────────────────────────────────────────────
 
   const SOURCE_TYPE_LABELS = Object.freeze({
-    PULSAR: { en: "Pulsar", "zh-TW": "脈衝星", ja: "パルサー", ko: "펄서" },
-    MSP: { en: "Millisecond Pulsar", "zh-TW": "毫秒脈衝星", ja: "ミリ秒パルサー", ko: "밀리초 펄서" },
-    MAGNETAR: { en: "Magnetar", "zh-TW": "磁星", ja: "マグネター", ko: "마그네타" },
-    GW_EVENT: { en: "Gravitational-Wave Event", "zh-TW": "重力波事件", ja: "重力波イベント", ko: "중력파 사건" },
-    GRB: { en: "Gamma-Ray Burst", "zh-TW": "伽馬射線暴", ja: "ガンマ線バースト", ko: "감마선 폭발" },
-    XRB: { en: "X-ray Binary", "zh-TW": "X射線雙星", ja: "X線連星", ko: "X선 쌍성" },
+    PULSAR:    { en: "Pulsar",                  "zh-TW": "脈衝星",        ja: "パルサー",           ko: "펄서" },
+    MSP:       { en: "Millisecond Pulsar",       "zh-TW": "毫秒脈衝星",    ja: "ミリ秒パルサー",     ko: "밀리초 펄서" },
+    MAGNETAR:  { en: "Magnetar",                 "zh-TW": "磁星",          ja: "マグネター",          ko: "마그네타" },
+    GW_EVENT:  { en: "Gravitational-Wave Event", "zh-TW": "重力波事件",    ja: "重力波イベント",      ko: "중력파 사건" },
+    GRB:       { en: "Gamma-Ray Burst",          "zh-TW": "伽馬射線暴",    ja: "ガンマ線バースト",    ko: "감마선 폭발" },
+    XRB:       { en: "X-ray Binary",             "zh-TW": "X射線雙星",     ja: "X線連星",            ko: "X선 쌍성" },
+    SUPERNOVA: { en: "Supernova",                "zh-TW": "超新星",         ja: "超新星",              ko: "초신성" },
+    FRB:       { en: "Fast Radio Burst",         "zh-TW": "快速射電暴",     ja: "高速電波バースト",    ko: "빠른 전파 폭발" },
+    REPEATER:  { en: "Repeating FRB",            "zh-TW": "重複快速射電暴", ja: "反復FRB",             ko: "반복 빠른 전파 폭발" },
+    SNR:       { en: "Supernova Remnant",        "zh-TW": "超新星遺跡",     ja: "超新星残骸",          ko: "초신성 잔해" },
   });
 
   function typeLabel(sourceType, sourceClass, lang = "en") {
-    const key = sourceClass === "MSP" || sourceClass === "MAGNETAR" ? sourceClass : sourceType;
+    let key = sourceType;
+    if (sourceClass === "MSP" || sourceClass === "MAGNETAR") key = sourceClass;
+    if (sourceType === "FRB" && sourceClass === "REPEATER") key = "REPEATER";
     return SOURCE_TYPE_LABELS[key]?.[lang] ?? SOURCE_TYPE_LABELS[key]?.en ?? sourceType;
   }
 
@@ -148,5 +253,13 @@
     findMultiMessengerLinks,
     typeLabel,
     MULTI_MESSENGER_LINKS,
+    enrichSnBundle,
+    renderSnPartition,
+    enrichFrbBundle,
+    renderFrbPartition,
+    enrichSnrBundle,
+    renderSnrPartition,
+    zToDistanceMpc,
+    frbDmExcess,
   });
 })(typeof window === "undefined" ? globalThis : window);

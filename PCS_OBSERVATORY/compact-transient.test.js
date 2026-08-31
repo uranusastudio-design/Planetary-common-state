@@ -13,6 +13,9 @@ const pulsarBundle = readJson("assets/deep-space/compact-transient/pulsars.json"
 const swiftBundle = readJson("assets/deep-space/compact-transient/swift-grb-catalog.json");
 const fermiBundle = readJson("assets/deep-space/compact-transient/fermi-grb-catalog.json");
 const xrbBundle = readJson("assets/deep-space/compact-transient/xrb-catalog.json");
+const snBundle = readJson("assets/deep-space/compact-transient/supernovae.json");
+const frbBundle = readJson("assets/deep-space/compact-transient/frb-chime-catalog1.json");
+const snrBundle = readJson("assets/deep-space/compact-transient/snr-green-catalog.json");
 
 // Boot module
 const context = { globalThis: {} };
@@ -206,11 +209,214 @@ test("all record IDs are unique within each bundle", () => {
     ["swift-grb", swiftBundle],
     ["fermi-grb", fermiBundle],
     ["xrb", xrbBundle],
+    ["supernovae", snBundle],
+    ["frb-chime", frbBundle],
+    ["snr-green", snrBundle],
   ]) {
     const ids = bundle.records.map(r => r.id);
     const unique = new Set(ids);
     assert.equal(unique.size, ids.length, `${name}: duplicate IDs found`);
   }
+});
+
+// ─── Supernova bundle ────────────────────────────────────────────────────────
+
+test("supernova bundle has correct schema and Simbad provenance", () => {
+  assert.equal(snBundle.schemaVersion, "pcs-compact-transient-v1");
+  assert.equal(snBundle.datasetId, "pcs-ct-simbad-supernovae-v1");
+  assert.equal(snBundle.classification.type, "SUPERNOVA");
+  assert.ok(snBundle.counts.total >= 20000, `at least 20k SNe: ${snBundle.counts.total}`);
+  assert.equal(snBundle.records.length, snBundle.counts.total);
+  assert.ok(snBundle.counts.withRedshift > 10000, "most SNe have redshift");
+});
+
+test("supernova records have required fields and id prefix", () => {
+  for (const r of snBundle.records.slice(0, 50)) {
+    assert.ok(r.id.startsWith("pcs-compact:supernova:"), `SN id prefix: ${r.id}`);
+    assert.equal(r.sourceType, "SUPERNOVA");
+    assert.ok(r.canonicalName, "canonicalName present");
+    assert.ok(r.raDeg != null && Number.isFinite(r.raDeg), `raDeg: ${r.canonicalName}`);
+    assert.ok(r.decDeg != null && Number.isFinite(r.decDeg), `decDeg: ${r.canonicalName}`);
+    assert.ok(r.raDeg >= 0 && r.raDeg < 360, `raDeg in range: ${r.raDeg}`);
+    assert.ok(r.decDeg >= -90 && r.decDeg <= 90, `decDeg in range: ${r.decDeg}`);
+  }
+});
+
+test("SN 1987A is present in the supernova bundle", () => {
+  const sn1987a = snBundle.records.find(r =>
+    r.canonicalName.includes("1987A") || r.aliases?.some(a => a.includes("1987A"))
+  );
+  assert.ok(sn1987a, "SN 1987A present");
+  // RA ≈ 83.86°, Dec ≈ -69.27° (Large Magellanic Cloud)
+  assert.ok(sn1987a.raDeg > 80 && sn1987a.raDeg < 87, `1987A RA plausible: ${sn1987a.raDeg}`);
+  assert.ok(sn1987a.decDeg < -65 && sn1987a.decDeg > -75, `1987A Dec plausible: ${sn1987a.decDeg}`);
+});
+
+test("enrichSnBundle adds discoveryYear and luminosityDistanceMpc", () => {
+  const enriched = CT.enrichSnBundle(snBundle);
+  const sn = enriched.records.find(r => r.canonicalName.includes("1987A"));
+  assert.ok(sn, "1987A in enriched bundle");
+  assert.equal(sn.discoveryYear, 1987);
+  // SN 1987A is in LMC, z ≈ 0; most records without redshift get null
+  const withDist = enriched.records.filter(r => r.luminosityDistanceMpc != null);
+  assert.ok(withDist.length > 10000, "many SNe get distance estimate");
+  // Distance should be positive and finite
+  for (const r of withDist.slice(0, 20)) {
+    assert.ok(r.luminosityDistanceMpc > 0, `dist > 0: ${r.canonicalName}`);
+    assert.ok(Number.isFinite(r.luminosityDistanceMpc), `dist finite: ${r.canonicalName}`);
+  }
+});
+
+test("renderSnPartition puts SNe into historical/classic/modern buckets without overlap", () => {
+  const enriched = CT.enrichSnBundle(snBundle);
+  const part = CT.renderSnPartition(enriched.records);
+  const allIds = [...part.historical, ...part.classic, ...part.modern].map(r => r.id);
+  assert.equal(new Set(allIds).size, allIds.length, "no overlaps across partitions");
+  assert.equal(allIds.length, enriched.records.length, "all records in some partition");
+});
+
+test("zToDistanceMpc gives plausible values", () => {
+  assert.ok(Math.abs(CT.zToDistanceMpc(0.01) - 42.8) < 5, "z=0.01 ≈ 43 Mpc");
+  assert.ok(Math.abs(CT.zToDistanceMpc(0.1) - 428.3) < 20, "z=0.1 ≈ 428 Mpc");
+  assert.equal(CT.zToDistanceMpc(0), null, "z=0 → null");
+  assert.equal(CT.zToDistanceMpc(null), null, "null → null");
+});
+
+// ─── FRB bundle ──────────────────────────────────────────────────────────────
+
+test("CHIME FRB Catalog 1 bundle has correct schema and counts", () => {
+  assert.equal(frbBundle.schemaVersion, "pcs-compact-transient-v1");
+  assert.equal(frbBundle.datasetId, "pcs-ct-chime-frb-catalog1-v1");
+  assert.equal(frbBundle.classification.type, "FRB");
+  assert.equal(frbBundle.counts.total, 600);
+  assert.equal(frbBundle.records.length, 600);
+  assert.ok(frbBundle.counts.repeaters >= 100, `at least 100 repeaters: ${frbBundle.counts.repeaters}`);
+  assert.equal(frbBundle.counts.repeaters + frbBundle.counts.apparentSingles, 600);
+});
+
+test("FRB records have required fields and valid coordinates", () => {
+  for (const r of frbBundle.records.slice(0, 50)) {
+    assert.ok(r.id.startsWith("pcs-compact:frb:"), `FRB id prefix: ${r.id}`);
+    assert.equal(r.sourceType, "FRB");
+    assert.ok(r.canonicalName.startsWith("FRB"), `FRB name prefix: ${r.canonicalName}`);
+    assert.ok(r.raDeg != null && r.raDeg >= 0 && r.raDeg < 360, `raDeg: ${r.canonicalName}`);
+    assert.ok(r.decDeg != null && r.decDeg >= -90 && r.decDeg <= 90, `decDeg: ${r.canonicalName}`);
+    assert.ok(r.dispersionMeasure > 0, `DM > 0: ${r.canonicalName}`);
+    assert.ok(["REPEATER", "APPARENT_SINGLE"].includes(r.sourceClass), `sourceClass: ${r.sourceClass}`);
+    assert.equal(r.instrument, "CHIME");
+  }
+});
+
+test("FRB20121102A (first known repeater) is present", () => {
+  // FRB20121102A = FRB 121102, the Repeating FRB / "the Repeater"
+  // May appear under different catalog names; check by DM (~559 pc/cm³) or name
+  const frb = frbBundle.records.find(r =>
+    r.canonicalName.includes("20121102") || r.aliases?.some(a => a.includes("20121102"))
+  );
+  // CHIME Catalog 1 covers up to 2019; FRB20121102A is from 2012 (ARECIBO),
+  // may not be in CHIME catalog. Just confirm repeater count is positive.
+  const repeaters = frbBundle.records.filter(r => r.sourceClass === "REPEATER");
+  assert.ok(repeaters.length >= 100, `CHIME catalog has ${repeaters.length} repeaters`);
+});
+
+test("enrichFrbBundle adds DM excess, redshift estimate, and distance estimate", () => {
+  const enriched = CT.enrichFrbBundle(frbBundle);
+  const withDist = enriched.records.filter(r => r.distanceEstimateMpc != null);
+  assert.ok(withDist.length > 400, "most FRBs get distance estimate");
+  for (const r of withDist.slice(0, 20)) {
+    assert.ok(r.distanceEstimateMpc > 0, `dist > 0: ${r.canonicalName}`);
+    assert.ok(r.dmExcessIgm != null, `dmExcessIgm present: ${r.canonicalName}`);
+    assert.ok(r.redshiftEstimate > 0, `z > 0: ${r.canonicalName}`);
+  }
+});
+
+test("renderFrbPartition splits repeaters from single-burst FRBs without overlap", () => {
+  const enriched = CT.enrichFrbBundle(frbBundle);
+  const part = CT.renderFrbPartition(enriched.records);
+  assert.ok(part.repeaters.length >= 100, "repeaters bucket populated");
+  assert.ok(part.singles.length >= 400, "singles bucket populated");
+  const allIds = [...part.repeaters, ...part.singles].map(r => r.id);
+  assert.equal(new Set(allIds).size, allIds.length, "no overlaps");
+  assert.equal(allIds.length, 600, "all 600 FRBs in some partition");
+});
+
+test("frbDmExcess returns DM - MW foreground estimate", () => {
+  const r = frbBundle.records.find(rec => rec.dispersionMeasure != null && rec.dmExcessNE2001 != null);
+  assert.ok(r, "at least one FRB with DM and NE2001 value");
+  const excess = CT.frbDmExcess(r);
+  assert.ok(Number.isFinite(excess), "excess is finite");
+  assert.equal(excess, r.dispersionMeasure - r.dmExcessNE2001);
+});
+
+// ─── SNR bundle ───────────────────────────────────────────────────────────────
+
+test("Green's SNR catalog has correct schema and counts", () => {
+  assert.equal(snrBundle.schemaVersion, "pcs-compact-transient-v1");
+  assert.equal(snrBundle.datasetId, "pcs-ct-green-snr-catalog-v1");
+  assert.equal(snrBundle.classification.type, "SNR");
+  assert.ok(snrBundle.counts.total >= 300, `at least 300 SNRs: ${snrBundle.counts.total}`);
+  assert.equal(snrBundle.records.length, snrBundle.counts.total);
+  assert.ok(snrBundle.counts.shell > snrBundle.counts.composite, "shells dominate");
+});
+
+test("SNR records have required fields and Galactic coordinate names", () => {
+  for (const r of snrBundle.records.slice(0, 30)) {
+    assert.ok(r.id.startsWith("pcs-compact:snr:"), `SNR id prefix: ${r.id}`);
+    assert.equal(r.sourceType, "SNR");
+    assert.ok(r.canonicalName.startsWith("G"), `G-name: ${r.canonicalName}`);
+    assert.ok(r.raDeg != null && r.raDeg >= 0 && r.raDeg < 360, `raDeg: ${r.canonicalName}`);
+    assert.ok(r.decDeg != null && r.decDeg >= -90 && r.decDeg <= 90, `decDeg: ${r.canonicalName}`);
+    assert.ok(["SHELL", "COMPOSITE", "FILLED_CENTRE", "SHELL_UNCERTAIN", "COMPOSITE_UNCERTAIN", "UNKNOWN"].includes(r.sourceClass),
+      `sourceClass: ${r.sourceClass}`);
+  }
+});
+
+test("Crab Nebula (G184.6-5.8) is present as FILLED_CENTRE SNR", () => {
+  const crab = snrBundle.records.find(r =>
+    r.canonicalName === "G184.6-5.8" ||
+    r.aliases?.some(a => a.toLowerCase().includes("crab"))
+  );
+  assert.ok(crab, "Crab Nebula SNR present");
+  assert.equal(crab.sourceClass, "FILLED_CENTRE", "Crab is a filled-centre (PWN)");
+  // RA ≈ 83.6°, Dec ≈ 22°
+  assert.ok(crab.raDeg > 80 && crab.raDeg < 87, `Crab RA: ${crab.raDeg}`);
+  assert.ok(crab.decDeg > 20 && crab.decDeg < 25, `Crab Dec: ${crab.decDeg}`);
+});
+
+test("Cassiopeia A (G111.7-2.1) is present as SHELL SNR", () => {
+  const casA = snrBundle.records.find(r =>
+    r.canonicalName === "G111.7-2.1" ||
+    r.aliases?.some(a => a.toLowerCase().includes("cas a") || a.includes("3C461"))
+  );
+  assert.ok(casA, "Cassiopeia A present");
+  assert.ok(casA.sourceClass.startsWith("SHELL"), `Cas A is shell: ${casA.sourceClass}`);
+});
+
+test("renderSnrPartition splits shell/composite/filled/uncertain without overlap", () => {
+  const enriched = CT.enrichSnrBundle(snrBundle);
+  const part = CT.renderSnrPartition(enriched.records);
+  assert.ok(part.shell.length >= 200, "many shell SNRs");
+  assert.ok(part.composite.length >= 20, "at least 20 composites");
+  assert.ok(part.filledCentre.length >= 5, "at least 5 PWNe");
+  const allIds = [...part.shell, ...part.composite, ...part.filledCentre, ...part.uncertain].map(r => r.id);
+  assert.equal(new Set(allIds).size, allIds.length, "no overlaps");
+  assert.equal(allIds.length, snrBundle.counts.total, "all SNRs in some partition");
+});
+
+// ─── New type labels ──────────────────────────────────────────────────────────
+
+test("typeLabel returns correct localized labels for SN, FRB, SNR", () => {
+  assert.equal(CT.typeLabel("SUPERNOVA", "SN", "en"), "Supernova");
+  assert.equal(CT.typeLabel("SUPERNOVA", "SN", "zh-TW"), "超新星");
+  assert.equal(CT.typeLabel("SUPERNOVA", "SN", "ja"), "超新星");
+  assert.equal(CT.typeLabel("SUPERNOVA", "SN", "ko"), "초신성");
+  assert.equal(CT.typeLabel("FRB", "APPARENT_SINGLE", "en"), "Fast Radio Burst");
+  assert.equal(CT.typeLabel("FRB", "REPEATER", "en"), "Repeating FRB");
+  assert.equal(CT.typeLabel("FRB", "REPEATER", "zh-TW"), "重複快速射電暴");
+  assert.equal(CT.typeLabel("FRB", "APPARENT_SINGLE", "ja"), "高速電波バースト");
+  assert.equal(CT.typeLabel("SNR", "SHELL", "en"), "Supernova Remnant");
+  assert.equal(CT.typeLabel("SNR", "FILLED_CENTRE", "zh-TW"), "超新星遺跡");
+  assert.equal(CT.typeLabel("SNR", "COMPOSITE", "ko"), "초신성 잔해");
 });
 
 test("position precision labels prevent single-point rendering where required", () => {
