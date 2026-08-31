@@ -28,6 +28,11 @@
 @media(max-width:700px){.deep-space-axis-panel>dl,.deep-space-routing-grid{grid-template-columns:1fr}.deep-space-axis-panel dt{margin-top:.2rem}}
 .planck-observation-panel dl{display:grid;grid-template-columns:minmax(7rem,.6fr) 1.4fr;gap:.25rem .65rem;margin:.65rem 0 0}
 .planck-observation-panel dt{color:#8faabb}.planck-observation-panel dd{margin:0;overflow-wrap:anywhere}
+.planck-observation-panel form{display:grid;gap:.5rem;margin:.8rem 0;padding:.65rem;border:1px solid rgba(110,200,255,.18);border-radius:6px}
+.planck-observation-panel input[type="number"]{width:min(9rem,100%)}
+.planck-observation-panel input[type="range"]{width:min(11rem,100%);vertical-align:middle}
+.planck-observation-panel [data-planck-card]{font-size:.82rem;line-height:1.35}
+@media(max-width:600px){.planck-observation-panel dl{grid-template-columns:1fr}.planck-observation-panel dt{margin-top:.4rem}.planck-observation-panel .deep-space-row{align-items:stretch}.planck-observation-panel input[type="number"],.planck-observation-panel input[type="range"]{width:100%}}
 .kepler-k1-heading{margin:.85rem 0 .4rem;color:#f0d47a;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
 .kepler-subsection-heading{margin:.65rem 0 .25rem;color:#9cecff;font-size:.68rem;letter-spacing:.08em}
 .kepler-quarter-timeline{margin:.4rem 0 .55rem}

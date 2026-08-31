@@ -15,11 +15,12 @@ test("manifest separates nine PR4 frequency channels and four PR3 CMB methods",(
   assert.deepEqual(manifest.products.filter(item=>item.family==="cmb").map(item=>item.method),["SMICA","Commander","NILC","SEVEM"]);
 });
 
-test("Planck runtime uses numerical HEALPix chunks rather than RGB lookup",()=>{
+test("Planck runtime uses numerical HEALPix arrays rather than RGB lookup",()=>{
   const runtime=read("planck-observation.js"),pipeline=read("scripts/planck/planck_pipeline.py"),html=read("index.html");
-  assert.match(runtime,/chunk\.values/);
-  assert.match(runtime,/unitVectorsGalactic/);
+  assert.match(runtime,/Float32Array/);
+  assert.match(runtime,/ang2pixNest/);
   assert.match(pipeline,/scienceLookup.*forbidden from RGBA/);
+  assert.match(pipeline,/temperature\.f32/);
   assert.match(html,/planck-observation\.js/);
 });
 
