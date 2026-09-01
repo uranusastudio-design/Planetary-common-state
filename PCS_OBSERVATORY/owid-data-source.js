@@ -7,12 +7,19 @@
     "CLIMATE", "ATMOSPHERE", "ENERGY", "POPULATION", "HEALTH",
     "FOOD", "LAND", "BIODIVERSITY", "ECONOMY", "HUMAN_ACTIVITY",
   ]);
+  const CATEGORY_CONFIG = Object.freeze([
+    ["POPULATION", "人口"], ["HEALTH", "健康"], ["CLIMATE", "氣候與 CO₂"],
+    ["ENERGY", "能源"], ["ECONOMY", "經濟"], ["FOOD", "糧食與農業"],
+    ["EDUCATION", "教育"], ["POVERTY_INEQUALITY", "貧窮與不平等"], ["ENVIRONMENT", "環境"],
+  ]);
   const state = {
     root: null,
     baseUrl: "",
     fetcher: null,
     payload: null,
     selectedDomain: "ALL",
+    selectedCategory: "POPULATION",
+    selectedDataset: "",
     details: new Map(),
     cards: new Map(),
   };
@@ -344,7 +351,10 @@
     identity.append(element(doc, "span", "owid-dataset-domain", domainLabel(model.domain)), element(doc, "h4", "", model.title));
     heading.append(identity, element(doc, "span", "owid-dataset-role", model.role));
     const metric = element(doc, "div", "owid-latest-observation");
-    metric.append(element(doc, "strong", "owid-latest-value", model.latestValue), element(doc, "span", "owid-latest-unit", model.unit), element(doc, "time", "owid-latest-time", model.latestTime));
+    const valueNode = element(doc, "strong", "owid-latest-value", model.latestValue);
+    const unitNode = element(doc, "span", "owid-latest-unit", model.unit);
+    const timeNode = element(doc, "time", "owid-latest-time", model.latestTime);
+    metric.append(valueNode, unitNode, timeNode);
     const states = element(doc, "div", "owid-dataset-states");
     states.append(statusBadge(doc, "availability", model.availability), statusBadge(doc, "validation", model.validation));
     const facts = element(doc, "dl", "owid-card-facts");
@@ -360,11 +370,54 @@
     details.append(summary, detailHost);
     item.append(details);
     groupList.append(item);
-    state.cards.set(model.slug, { dataset: model.raw, details, preview, detailHost });
+    state.cards.set(model.slug, { dataset: model.raw, details, preview, detailHost, valueNode, unitNode, timeNode });
     details.addEventListener("toggle", () => {
       if (details.open) hydrateDataset(model.slug);
     });
     return item;
+  }
+
+  function appendOption(doc, select, value, label, disabled) {
+    const option = element(doc, "option", "", label);
+    option.value = value;
+    option.disabled = disabled === true;
+    select.append(option);
+  }
+
+  function renderDataControls(doc, datasets) {
+    const availableCategories = CATEGORY_CONFIG.map(([value]) => value).filter((value) => datasets.some((item) => item.domain === value));
+    if (!availableCategories.includes(state.selectedCategory)) state.selectedCategory = availableCategories[0] || "POPULATION";
+    const candidates = datasets.filter((item) => item.domain === state.selectedCategory);
+    if (!candidates.some((item) => item.slug === state.selectedDataset)) state.selectedDataset = candidates[0]?.slug || datasets[0]?.slug || "";
+    const category = state.root?.querySelector("#owid-category-select");
+    const indicator = state.root?.querySelector("#owid-indicator-select");
+    const form = state.root?.querySelector("#owid-data-controls");
+    if (!category || !indicator || !form) return;
+    category.replaceChildren();
+    CATEGORY_CONFIG.forEach(([value, label]) => {
+      const count = datasets.filter((item) => item.domain === value).length;
+      appendOption(doc, category, value, label + (count ? ` (${count})` : " · 待新增"), !count);
+    });
+    category.value = state.selectedCategory;
+    indicator.replaceChildren();
+    candidates.forEach((item) => appendOption(doc, indicator, item.slug, item.title));
+    indicator.value = state.selectedDataset;
+    if (!form.dataset.bound) {
+      form.dataset.bound = "true";
+      category.addEventListener("change", () => {
+        state.selectedCategory = category.value;
+        state.selectedDataset = "";
+        render(state.payload, state.root);
+      });
+      indicator.addEventListener("change", () => {
+        state.selectedDataset = indicator.value;
+        render(state.payload, state.root);
+      });
+      form.addEventListener("submit", (event) => {
+        event?.preventDefault?.();
+        if (state.selectedDataset) void hydrateDataset(state.selectedDataset, true);
+      });
+    }
   }
 
   function renderFilters(doc, groups) {
@@ -435,11 +488,15 @@
     });
   }
 
-  async function hydrateDataset(slug) {
+  async function hydrateDataset(slug, force) {
     const card = state.cards.get(slug);
     if (!card || !slug || !state.fetcher) return null;
-    if (state.details.has(slug)) {
-      const cached = state.details.get(slug);
+    const geography = state.root?.querySelector("#owid-geography-select")?.value || latestObservation(card.dataset)?.entityCode || "OWID_WRL";
+    const start = state.root?.querySelector("#owid-start-year")?.value || "";
+    const end = state.root?.querySelector("#owid-end-year")?.value || "";
+    const selectionKey = [slug, geography, start, end].join(":");
+    if (!force && state.details.has(selectionKey)) {
+      const cached = state.details.get(selectionKey);
       card.preview.replaceChildren(sparkline(card.preview.ownerDocument || document, cached.model.observations, false));
       renderDetail(card.detailHost.ownerDocument || document, card.detailHost, cached.model);
       return cached.model;
@@ -452,17 +509,22 @@
         const metadataPayload = await metadataResponse.json();
         const timespan = metadataPayload?.metadata?.columns?.[0]?.timespan;
         const queryTimespan = typeof timespan === "string"
-          ? timespan.replace(/^(\d{4})-(\d{4})$/, "$1..$2")
+          ? timespan.replace(/^(-?\d+)-(-?\d+)$/, "$1..$2")
           : timespan;
         const latest = latestObservation(card.dataset);
         const params = new URLSearchParams({ csvType: "filtered" });
-        if (queryTimespan) params.set("time", queryTimespan);
-        if (latest?.entityCode) params.set("country", "~" + latest.entityCode);
+        const selectedTimespan = start || end ? (start || end) + ".." + (end || "latest") : queryTimespan;
+        if (selectedTimespan) params.set("time", selectedTimespan);
+        params.set("country", "~" + geography);
         const detailResponse = await state.fetcher(state.baseUrl + "/api/owid/datasets/" + encodeURIComponent(slug) + "?" + params.toString(), { cache: "no-store", headers: { accept: "application/json" } });
         if (!detailResponse.ok) throw new Error("OWID dataset route returned HTTP " + detailResponse.status);
         const detail = await detailResponse.json();
         const model = detailModel(card.dataset, detail, metadataPayload);
+        state.details.set(selectionKey, { model, metadataPayload, detail });
         state.details.set(slug, { model, metadataPayload, detail });
+        card.valueNode.textContent = model.latestValue;
+        card.unitNode.textContent = model.unit;
+        card.timeNode.textContent = model.latestTime;
         card.preview.replaceChildren(sparkline(card.preview.ownerDocument || document, model.observations, false));
         renderDetail(card.detailHost.ownerDocument || document, card.detailHost, model);
         updateSourceHealth();
@@ -489,7 +551,7 @@
     if (!host) return [];
     const model = panelModel(payload);
     updateSummary(model);
-    renderFilters(doc, model.groups);
+    renderDataControls(doc, model.datasets);
     host.replaceChildren();
     if (!model.datasets.length) {
       const empty = element(doc, "div", "owid-panel-state owid-panel-empty");
@@ -498,7 +560,9 @@
       updateSourceHealth();
       return [];
     }
-    const visibleGroups = state.selectedDomain === "ALL" ? model.groups : model.groups.filter((group) => group.domain === state.selectedDomain);
+    const visibleGroups = model.groups
+      .map((group) => ({ ...group, datasets: group.datasets.filter((dataset) => dataset.slug === state.selectedDataset) }))
+      .filter((group) => group.datasets.length);
     visibleGroups.forEach((group) => {
       const section = element(doc, "section", "owid-domain-group");
       section.dataset.owidDomain = group.domain;

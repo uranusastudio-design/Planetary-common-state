@@ -258,6 +258,22 @@ test("time-series normalization preserves historical order and latest point", ()
   assert.equal(series.at(-1).value, 73.1694);
 });
 
+test("BCE metadata ranges use Grapher's double-dot time syntax", async () => {
+  const OWID = createOWID();
+  const doc = new Document();
+  const population = { ...base, datasetSlug: "population", datasetTitle: "Population", pcsDomain: "POPULATION" };
+  const urls = [];
+  const fetcher = async (url) => {
+    urls.push(url);
+    if (url.endsWith("/api/owid/datasets")) return new Response(JSON.stringify({ ...payload, datasets: [population] }));
+    if (url.endsWith("/metadata")) return new Response(JSON.stringify({ metadata: { columns: [{ timespan: "-10000-2023" }] } }));
+    return new Response(JSON.stringify({ ...detailPayload, datasetSlug: "population" }));
+  };
+  await OWID.load({ baseUrl: "https://pcs.test", root: doc, fetcher });
+  await OWID.hydrateDataset("population");
+  assert.ok(urls.some((url) => url.includes("time=-10000..2023")));
+});
+
 test("empty registry state teaches that OWID is connected without inventing datasets", () => {
   const OWID = createOWID();
   const doc = new Document();

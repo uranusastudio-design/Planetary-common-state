@@ -923,7 +923,18 @@
               <div><dt data-i18n="owid_pcs_validation">PCS validation</dt><dd data-owid-summary="validation">—</dd></div>
             </dl>
             <p class="owid-scientific-boundary" data-i18n="owid_boundary">OWID availability and PCS scientific validation are independent. Observations are not PCS-derived analysis unless an explicit transformation is assigned.</p>
-            <nav id="owid-domain-filters" class="owid-domain-filters" aria-label="OWID dataset domains"></nav>
+            <form id="owid-data-controls" class="owid-data-controls" aria-label="OWID data selection">
+              <label><span>資料類別 / Category</span><select id="owid-category-select"></select></label>
+              <label><span>指標 / Indicator</span><select id="owid-indicator-select"></select></label>
+              <label><span>國家 / 地區</span><select id="owid-geography-select">
+                <option value="OWID_WRL">World</option><option value="TWN">Taiwan</option><option value="USA">United States</option>
+                <option value="CHN">China</option><option value="JPN">Japan</option><option value="OWID_EUR">Europe</option>
+              </select></label>
+              <label><span>開始年份</span><input id="owid-start-year" type="number" min="1500" max="2200" inputmode="numeric" placeholder="Start"></label>
+              <label><span>結束年份</span><input id="owid-end-year" type="number" min="1500" max="2200" inputmode="numeric" placeholder="Latest"></label>
+              <button id="owid-apply-filters" type="submit">更新資料 / Apply</button>
+            </form>
+            <nav id="owid-domain-filters" class="owid-domain-filters" aria-label="OWID dataset domains" hidden></nav>
             <div id="owid-dataset-list" class="owid-dataset-groups" aria-live="polite">Loading OWID observations…</div>
             <footer class="owid-source-health">
               <div class="owid-health-heading">

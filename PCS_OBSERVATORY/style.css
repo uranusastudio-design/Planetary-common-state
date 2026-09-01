@@ -1386,6 +1386,35 @@ body.generic-model-space-popout > .panel.model-mapping-panel.is-maximized { posi
   gap: 6px;
 }
 
+.owid-data-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid rgba(126, 231, 255, 0.18);
+  background: rgba(4, 18, 29, 0.58);
+}
+
+.owid-data-controls label { display: grid; gap: 5px; }
+.owid-data-controls label > span { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.05em; }
+.owid-data-controls select,
+.owid-data-controls input,
+.owid-data-controls button {
+  min-height: 42px;
+  width: 100%;
+  border: 1px solid rgba(126, 231, 255, 0.26);
+  border-radius: 6px;
+  background: rgba(4, 15, 25, 0.92);
+  color: var(--text);
+  padding: 8px 10px;
+  font: inherit;
+}
+.owid-data-controls button { align-self: end; cursor: pointer; color: #8feaff; font-weight: 700; }
+.owid-data-controls select:focus-visible,
+.owid-data-controls input:focus-visible,
+.owid-data-controls button:focus-visible { outline: 2px solid #78e6ff; outline-offset: 2px; }
+
 .owid-filter {
   min-height: 34px;
   padding: 6px 9px;
@@ -1862,6 +1891,7 @@ body.generic-model-space-popout > .panel.model-mapping-panel.is-maximized { posi
 .owid-health-item strong { margin-top: 2px; color: var(--text); }
 
 @media (max-width: 560px) {
+  .owid-data-controls { grid-template-columns: 1fr; }
   .owid-source-heading,
   .owid-dataset-heading,
   .owid-health-heading {

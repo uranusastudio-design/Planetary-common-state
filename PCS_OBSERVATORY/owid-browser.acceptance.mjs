@@ -45,6 +45,7 @@ const send = (method, params = {}) => new Promise((resolve, reject) => {
 
 const evaluate = async (expression) => {
   const result = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  if (result?.navigated || !result?.result) return undefined;
   if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
   return result.result.value;
 };
@@ -104,6 +105,10 @@ const languageBootstrap = await send("Page.addScriptToEvaluateOnNewDocument", { 
 
 await setViewport(1440, 900, false);
 await send("Page.navigate", { url });
+await waitFor(`document.querySelector('#owid-category-select option[value="HEALTH"]')`);
+await evaluate(`(()=>{const c=document.querySelector('#owid-category-select');c.value='HEALTH';c.dispatchEvent(new Event('change'));})()`);
+await waitFor(`document.querySelector('#owid-indicator-select option[value="life-expectancy"]')`);
+await evaluate(`(()=>{const i=document.querySelector('#owid-indicator-select');i.value='life-expectancy';i.dispatchEvent(new Event('change'));})()`);
 await waitFor(`document.querySelector('.owid-dataset-card')?.textContent.includes('AVAILABLE') && document.querySelector('.owid-dataset-card')?.textContent.includes('PENDING VALIDATION')`);
 await evaluate(`document.querySelector('#intro-enter')?.click()`);
 await waitFor(`!document.querySelector('#pcs-intro')`);
@@ -114,10 +119,20 @@ await new Promise((resolve) => setTimeout(resolve, 500));
 const desktop = await inspectPanel();
 await capture("owid-desktop-1440x900.png");
 
+const switchResults = await evaluate(`(async()=>{
+  const choose=async(category,indicator)=>{const c=document.querySelector('#owid-category-select');c.value=category;c.dispatchEvent(new Event('change'));const i=document.querySelector('#owid-indicator-select');i.value=indicator;i.dispatchEvent(new Event('change'));document.querySelector('#owid-geography-select').value=['ENERGY','ECONOMY'].includes(category)?'USA':'OWID_WRL';await window.PCSOWIDDataSource.hydrateDataset(indicator,true);return {slug:document.querySelector('.owid-dataset-card')?.dataset.datasetSlug,text:document.querySelector('.owid-dataset-card')?.textContent||''};};
+  return [await choose('POPULATION','population'),await choose('CLIMATE','annual-co2-emissions-per-country'),await choose('ENERGY','energy-consumption-per-capita'),await choose('ECONOMY','gdp-per-capita-worldbank')];
+})()`);
+
 await setViewport(390, 844, true, 2);
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: languageBootstrap.identifier });
 await evaluate(`localStorage.setItem('pcs-language','zh-TW')`);
 await send("Page.reload", { ignoreCache: true });
+await waitFor(`document.querySelector('#owid-source-title')?.textContent.includes('我們的世界數據')`);
+await waitFor(`document.querySelector('#owid-category-select option[value="HEALTH"]')`);
+await evaluate(`(()=>{const c=document.querySelector('#owid-category-select');c.value='HEALTH';c.dispatchEvent(new Event('change'));})()`);
+await waitFor(`document.querySelector('#owid-indicator-select option[value="life-expectancy"]')`);
+await evaluate(`(()=>{const i=document.querySelector('#owid-indicator-select');i.value='life-expectancy';i.dispatchEvent(new Event('change'));})()`);
 await waitFor(`document.querySelector('.owid-dataset-card') && document.querySelector('#owid-source-title')?.textContent.includes('我們的世界數據')`);
 await evaluate(`document.querySelector('#intro-enter')?.click()`);
 await waitFor(`!document.querySelector('#pcs-intro')`);
@@ -147,10 +162,12 @@ const acceptance = {
   mobileTouchTarget: mobile.summaryMinHeight >= 44,
   semanticArticle: desktop.articleLabel === "owid-source-title",
   normalizedWorkerRoutes200: ["/api/owid/datasets", "/metadata"].every((route) => owidResponses.some((item) => item.url.includes(route) && item.status === 200)),
+  categoryAndIndicatorSwitching: switchResults.map((item) => item.slug).join(",") === "population,annual-co2-emissions-per-country,energy-consumption-per-capita,gdp-per-capita-worldbank",
+  switchedValuesRendered: switchResults.every((item) => /\d/.test(item.text) && !/NO NORMALIZED OBSERVATION/.test(item.text)),
   owidConsoleErrorsZero: consoleErrors.filter((item) => /owid/i.test(item)).length === 0,
 };
 
-const report = { url, viewport: { desktop: "1440x900", mobile: "390x844" }, desktop, mobile, owidResponses, consoleErrors, networkFailures, acceptance };
+const report = { url, viewport: { desktop: "1440x900", mobile: "390x844" }, desktop, mobile, switchResults, owidResponses, consoleErrors, networkFailures, acceptance };
 fs.writeFileSync(path.join(output, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
 await send("Target.closeTarget", { targetId: target.id });
 socket.close();
