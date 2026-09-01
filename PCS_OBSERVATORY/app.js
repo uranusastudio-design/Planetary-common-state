@@ -6158,6 +6158,8 @@ async function initializeApp() {
   // The versioned local release center owns the PCS Updates panel.
   runSafe("regional mode initialization", initializeRegionalMode);
   runSafe("language selector initialization", initializeLanguageSelector);
+  await runSafeAsync("language loading", () => setLanguage(getCurrentLanguage()));
+  await runSafeAsync("OWID data source initialization", () => window.PCSOWIDDataSource.load({ baseUrl: WEATHER_PROXY_BASE }));
   renderClock();
   await runSafeAsync("Cesium globe initialization", initializeCesiumGlobe);
   runSafe("Earth viewer toolbar initialization", initializeEarthViewerToolbar);
@@ -6177,7 +6179,6 @@ async function initializeApp() {
   await runSafeAsync("PCS evidence panels initialization", loadPcsEvidencePanels);
   await runSafeAsync("Evidence Explorer event loading", () => loadEvidenceExplorer(false));
   runSafe("build timestamp rendering", renderBuildTimestamp);
-  await runSafeAsync("language loading", () => setLanguage(getCurrentLanguage()));
   await runSafeAsync("PCS evidence panels translation refresh", loadPcsEvidencePanels);
   await runSafeAsync("dashboard data loading", () => loadLatestState());
 }

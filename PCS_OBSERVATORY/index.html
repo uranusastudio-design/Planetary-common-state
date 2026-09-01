@@ -904,6 +904,36 @@
             <ul id="layer-connector-health" class="health-list"><li data-i18n="loading">Loading</li></ul>
           </article>
 
+          <article class="panel owid-source-panel" data-live-context aria-labelledby="owid-source-title">
+            <header class="owid-panel-header">
+              <span class="panel-label" data-i18n="owid_subtitle">GLOBAL OBSERVATIONAL DATA</span>
+              <div class="owid-source-heading">
+                <div>
+                  <h2 id="owid-source-title" data-i18n="owid_title">Our World in Data</h2>
+                  <span class="owid-provider">Our World in Data (OWID)</span>
+                </div>
+                <span id="owid-source-status" class="owid-connection-state" role="status" aria-live="polite">Loading</span>
+              </div>
+            </header>
+            <dl class="owid-source-summary" aria-label="OWID source summary">
+              <div><dt data-i18n="owid_connection">Connection</dt><dd data-owid-summary="connection">LOADING</dd></div>
+              <div><dt data-i18n="owid_datasets">Datasets</dt><dd data-owid-summary="datasets">—</dd></div>
+              <div><dt data-i18n="owid_latest_update">Latest update</dt><dd data-owid-summary="update">—</dd></div>
+              <div><dt data-i18n="owid_coverage">Coverage</dt><dd data-owid-summary="coverage">—</dd></div>
+              <div><dt data-i18n="owid_pcs_validation">PCS validation</dt><dd data-owid-summary="validation">—</dd></div>
+            </dl>
+            <p class="owid-scientific-boundary" data-i18n="owid_boundary">OWID availability and PCS scientific validation are independent. Observations are not PCS-derived analysis unless an explicit transformation is assigned.</p>
+            <nav id="owid-domain-filters" class="owid-domain-filters" aria-label="OWID dataset domains"></nav>
+            <div id="owid-dataset-list" class="owid-dataset-groups" aria-live="polite">Loading OWID observations…</div>
+            <footer class="owid-source-health">
+              <div class="owid-health-heading">
+                <h3 data-i18n="owid_connection_health">OWID CONNECTION</h3>
+                <span data-i18n="owid_provider_label">Provider · Our World in Data</span>
+              </div>
+              <div id="owid-source-health" class="owid-health-grid" aria-live="polite"></div>
+            </footer>
+          </article>
+
           <article class="panel ai-panel">
             <span class="panel-label" data-i18n="ai_copilot">AI Copilot Summary</span>
             <p id="ai-copilot-message" data-i18n="ai_copilot_inactive">AI Copilot not active. Future summaries will interpret validated PCS outputs without modifying data or calculations.</p>
@@ -1379,6 +1409,7 @@
     <script src="./main-panel-layout.js?v=research-operational-v1"></script>
     <script src="./history-replay-runtime.js?v=observation-timeline-1"></script>
     <script src="./pcs-geographic-registry.js"></script>
+    <script src="./owid-data-source.js?v=owid-grapher-v1"></script>
     <script src="./app.js?v=deep-space-entry-hotfix-7bc0718"></script>
     <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
     <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
