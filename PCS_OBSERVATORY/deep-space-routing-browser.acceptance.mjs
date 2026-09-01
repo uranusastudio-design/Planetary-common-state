@@ -90,17 +90,23 @@ await capture("routing-desktop-1440x900.png");
 
 await evaluate(`(() => {
   const details = document.querySelector('[data-planck-panel] details');
+  const family = document.querySelector('[data-planck-family]');
+  const frequency = document.querySelector('[data-planck-frequency]');
+  const nside = document.querySelector('[data-planck-nside]');
   const toggle = document.querySelector('[data-planck-enable]');
-  details.open = true; toggle.checked = true;
+  details.open = true;
+  family.value = 'frequency';
+  family.dispatchEvent(new Event('change', { bubbles: true }));
+  frequency.value = 'frequency-545-pr3-i_stokes';
+  nside.value = '64';
+  toggle.checked = true;
   toggle.dispatchEvent(new Event('change', { bubbles: true }));
   return true;
 })()`);
-await waitFor("window.PCSPlanckObservation?.debugActive?.()?.loaded === true");
-await evaluate("document.querySelector('[data-planck-query-form]').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); true");
-await waitFor("document.querySelector('[data-planck-inspector]')?.textContent.includes('K_CMB')");
+await waitFor("window.PCSPlanckObservation?.debugActive?.()?.loaded === true && window.PCSPlanckObservation.debugActive().renderer === 'SAMPLED_HEALPIX_POINT_SKY'");
 {
   const started = Date.now();
-  while (!planckResponses.some(item => item.url.includes("/display/") && item.status === 200) && Date.now() - started < 30000) {
+  while (planckResponses.filter(item => item.status === 200).length < 13 && Date.now() - started < 30000) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   await new Promise(resolve => setTimeout(resolve, 1200));
@@ -123,9 +129,9 @@ const report = {
   acceptance: {
     frbCheckboxRenders600: routing.sourceRecords === 600 && routing.positionedRecords === 600 && routing.renderedRecords === 600,
     angularOnly: routing.placement === "OBSERVER_CENTERED_ANGULAR_SKY" && routing.exactDistanceImplied === false,
-    planckLoaded: planck.loaded === true && planck.npix === 786432,
-    planckAssetsVersioned: planckResponses.some(item => item.url.includes("v=smica-pr3-p0-ae68e96")),
-    planckNetworkSuccess: planckResponses.length >= 6 && planckResponses.every(item => item.status === 200),
+    planckLoaded: planck.loaded === true && planck.renderer === "SAMPLED_HEALPIX_POINT_SKY" && planck.layerId === "frequency-545-pr3-i_stokes" && planck.nside === 64 && planck.points > 49000,
+    planckAssetsVersioned: planckResponses.some(item => item.url.includes("v=planck-frequency-pr3-24ed90c")),
+    planckNetworkSuccess: planckResponses.length >= 13 && planckResponses.every(item => item.status === 200),
     consoleErrorsZero: consoleErrors.length === 0,
     requiredNetworkFailuresZero: failedRequests.length === 0,
     mobileNoOverflow: mobile.overflow === false,

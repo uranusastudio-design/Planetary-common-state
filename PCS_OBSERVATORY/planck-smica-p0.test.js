@@ -9,7 +9,9 @@ test("Planck runtime versions every deployed asset request to recover from cache
   assert.match(runtime,/ASSET_VERSION="smica-pr3-p0-ae68e96"/);
   assert.match(runtime,/assetUrl\(`\$\{BASE\}\$\{layerId\}\/layer\.json`\)/);
   assert.match(runtime,/planckTexture:assetUrl/);
-  assert.match(html,/planck-smica-p0-cache-recovery-1/);
+  assert.match(runtime,/SAMPLED_ASSET_VERSION="planck-frequency-pr3-24ed90c"/);
+  assert.match(runtime,/sampledAssetUrl\(`\$\{BASE\}\$\{layerId\}\/layer\.json`\)/);
+  assert.match(html,/planck-sampled-sky-restore-1/);
 });
 
 function loadHealpix(){const sandbox={};sandbox.globalThis=sandbox;vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(root,"planck-healpix.js"),"utf8"),sandbox);return sandbox.PCSPlanckHealpix;}
@@ -56,7 +58,7 @@ test("Planck P0 renderer is one post-process sky stage with no pixel primitives"
 });
 
 test("UI exposes query, opacity, Data Card and Cosmic Web/Observable Universe source routing",()=>{
-  const manager=fs.readFileSync(path.join(root,"deep-space.js"),"utf8"),routing=fs.readFileSync(path.join(root,"deep-space-routing.js"),"utf8");for(const token of ["data-planck-query-form","data-planck-query-frame","data-planck-opacity","data-planck-card","queryable HEALPix pixels"])assert.match(manager,new RegExp(token));assert.match(routing,/PLANCK:[^\n]+COSMIC_WEB[^\n]+OBSERVABLE_UNIVERSE/);assert.match(manager,/hidden=!observations\.has\("PLANCK"\)/);
+  const manager=fs.readFileSync(path.join(root,"deep-space.js"),"utf8"),routing=fs.readFileSync(path.join(root,"deep-space-routing.js"),"utf8");for(const token of ["data-planck-family","data-planck-frequency","data-planck-nside","HEALPix samples","SampledSkyLayer"])assert.match(manager,new RegExp(token));assert.match(routing,/PLANCK:[^\n]+COSMIC_WEB[^\n]+OBSERVABLE_UNIVERSE/);assert.match(manager,/hidden=!observations\.has\("PLANCK"\)/);
 });
 
 test("synthetic Phase 4F CMB remains separate and explicitly non-Planck",()=>{
