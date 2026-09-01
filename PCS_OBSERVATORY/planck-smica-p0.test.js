@@ -4,6 +4,14 @@ const layer=JSON.parse(fs.readFileSync(layerPath,"utf8"));
 const hash=file=>crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 const assetPath=(nside,file)=>path.join(root,"assets/deep-space/planck/derived/cmb-smica-pr3-i_stokes",`nside-${nside}`,file);
 
+test("Planck runtime versions every deployed asset request to recover from cached pre-deployment 404s",()=>{
+  const runtime=fs.readFileSync(path.join(root,"planck-observation.js"),"utf8"),html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+  assert.match(runtime,/ASSET_VERSION="smica-pr3-p0-ae68e96"/);
+  assert.match(runtime,/assetUrl\(`\$\{BASE\}\$\{layerId\}\/layer\.json`\)/);
+  assert.match(runtime,/planckTexture:assetUrl/);
+  assert.match(html,/planck-smica-p0-cache-recovery-1/);
+});
+
 function loadHealpix(){const sandbox={};sandbox.globalThis=sandbox;vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(root,"planck-healpix.js"),"utf8"),sandbox);return sandbox.PCSPlanckHealpix;}
 
 test("official PR3 SMICA manifest identity and immutable-source checksum are locked",()=>{
@@ -44,7 +52,7 @@ test("numerical query returns value, masks, source and field-level fidelity",()=
 });
 
 test("Planck P0 renderer is one post-process sky stage with no pixel primitives",async()=>{
-  const H=loadHealpix(),stages=[],sandbox={PCSPlanckHealpix:H,AbortController,Uint8Array,Uint16Array,Float32Array,Number,Math,matchMedia:()=>({matches:false})};sandbox.window=sandbox;sandbox.fetch=async url=>{const file=path.join(root,String(url).replace(/^\.\//,""));return{ok:fs.existsSync(file),status:fs.existsSync(file)?200:404,json:async()=>JSON.parse(fs.readFileSync(file,"utf8")),arrayBuffer:async()=>{const value=fs.readFileSync(file);return value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength);}}};sandbox.Cesium={PostProcessStage:class{constructor(options){Object.assign(this,options);}isDestroyed(){return false;}}};vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(root,"planck-observation.js"),"utf8"),sandbox);const viewer={scene:{postProcessStages:{add(stage){stages.push(stage);return stage;},remove(stage){stages.splice(stages.indexOf(stage),1);return true;}},requestRender(){}}},runtime=new sandbox.PCSPlanckObservation.PlanckLayer(viewer),result=await runtime.load();assert.equal(stages.length,1);assert.equal(result.renderer,"ONE_POST_PROCESS_ANGULAR_SKY_STAGE");assert.equal(result.primitives,0);assert.equal(result.npix,786432);runtime.unload();assert.equal(stages.length,0);
+  const H=loadHealpix(),stages=[],sandbox={PCSPlanckHealpix:H,AbortController,Uint8Array,Uint16Array,Float32Array,Number,Math,matchMedia:()=>({matches:false})};sandbox.window=sandbox;sandbox.fetch=async url=>{const file=path.join(root,String(url).replace(/^\.\//,"").replace(/\?.*$/,""));return{ok:fs.existsSync(file),status:fs.existsSync(file)?200:404,json:async()=>JSON.parse(fs.readFileSync(file,"utf8")),arrayBuffer:async()=>{const value=fs.readFileSync(file);return value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength);}}};sandbox.Cesium={PostProcessStage:class{constructor(options){Object.assign(this,options);}isDestroyed(){return false;}}};vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(root,"planck-observation.js"),"utf8"),sandbox);const viewer={scene:{postProcessStages:{add(stage){stages.push(stage);return stage;},remove(stage){stages.splice(stages.indexOf(stage),1);return true;}},requestRender(){}}},runtime=new sandbox.PCSPlanckObservation.PlanckLayer(viewer),result=await runtime.load();assert.equal(stages.length,1);assert.equal(result.renderer,"ONE_POST_PROCESS_ANGULAR_SKY_STAGE");assert.equal(result.primitives,0);assert.equal(result.npix,786432);runtime.unload();assert.equal(stages.length,0);
 });
 
 test("UI exposes query, opacity, Data Card and Cosmic Web/Observable Universe source routing",()=>{

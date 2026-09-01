@@ -1,6 +1,8 @@
 (function exposePlanckObservation(global){
   "use strict";
   const BASE="./assets/deep-space/planck/derived/";
+  const ASSET_VERSION="smica-pr3-p0-ae68e96";
+  const assetUrl=path=>`${path}?v=${ASSET_VERSION}`;
   const H=global.PCSPlanckHealpix;
   const COPY=Object.freeze({
     en:{title:"PLANCK OBSERVATION",cmb:"CMB",frequency:"FREQUENCY",components:"GALACTIC / ASTROPHYSICAL COMPONENTS",cosmology:"COSMOLOGY",temperature:"Temperature",loading:"Loading numerical HEALPix data…",unavailable:"Candidate product is not deployed",observed:"COMPONENT-SEPARATED FROM OBSERVATIONS",masked:"MASKED",inpainted:"INPAINTED / STATISTICALLY RECONSTRUCTED",pixel:"HEALPix pixel",galactic:"Galactic",value:"Numerical value",release:"Release",method:"Method",native:"Native",deployed:"Deployed LOD",display:"DISPLAY STRETCH",warning:"Observer-centred angular sky. This is not a measured 3D shell or an outside view of the Universe."},
@@ -11,7 +13,7 @@
   const copy=()=>COPY[global.PCSI18n?.getLanguage?.()]||COPY.en;
   let activeLayer=null;
   const isLittleEndian=()=>new Uint8Array(new Uint16Array([1]).buffer)[0]===1;
-  const binaryPath=(layerId,nside,file)=>`${BASE}${layerId}/nside-${nside}/${file}`;
+  const binaryPath=(layerId,nside,file)=>assetUrl(`${BASE}${layerId}/nside-${nside}/${file}`);
   const POST_PROCESS_SHADER=`
     uniform sampler2D colorTexture;
     uniform sampler2D depthTexture;
@@ -44,7 +46,7 @@
       this.unload();
       this.abort=new AbortController();
       if(externalSignal)externalSignal.addEventListener("abort",()=>this.abort?.abort(),{once:true});
-      const signal=this.abort.signal,response=await fetch(`${BASE}${layerId}/layer.json`,{cache:"force-cache",signal});
+      const signal=this.abort.signal,response=await fetch(assetUrl(`${BASE}${layerId}/layer.json`),{cache:"no-cache",signal});
       if(!response.ok)throw new Error(`${copy().unavailable} (${response.status})`);
       const layer=await response.json(),spec=layer.numerical,assets=spec.assets;
       const load=async asset=>{const result=await fetch(binaryPath(layerId,spec.nside,asset.file),{cache:"force-cache",signal});if(!result.ok)throw new Error(`Planck numerical asset ${asset.file} (${result.status})`);const buffer=await result.arrayBuffer();if(buffer.byteLength!==asset.bytes)throw new Error(`Planck numerical asset size mismatch: ${asset.file}`);return buffer;};
@@ -86,7 +88,7 @@
       await this.store.load(layerId,this.abort.signal);if(this.abort.signal.aborted)return null;
       this.layer=this.store.layer;
       const textures=this.layer.display.textures,small=global.matchMedia?.("(max-width: 600px)")?.matches,texture=(small?textures.find(item=>item.width===1024):textures.find(item=>item.width===2048))||textures[0];
-      this.stage=this.viewer.scene.postProcessStages.add(new Cesium.PostProcessStage({name:"pcs-planck-smica-pr3",fragmentShader:POST_PROCESS_SHADER,uniforms:{planckTexture:`${BASE}${layerId}/display/${texture.file}`,planckOpacity:()=>this.opacity}}));
+      this.stage=this.viewer.scene.postProcessStages.add(new Cesium.PostProcessStage({name:"pcs-planck-smica-pr3",fragmentShader:POST_PROCESS_SHADER,uniforms:{planckTexture:assetUrl(`${BASE}${layerId}/display/${texture.file}`),planckOpacity:()=>this.opacity}}));
       this.viewer.scene.requestRender();return this.debug();
     }
     setOpacity(value){this.opacity=Math.max(0,Math.min(1,Number(value)));this.viewer?.scene?.requestRender?.();return this.opacity;}
@@ -98,5 +100,5 @@
     debug(){return {loaded:Boolean(this.stage&&this.layer),layerId:this.layerId,nside:this.layer?.numerical?.nside||null,npix:this.layer?.numerical?.npix||0,renderer:"ONE_POST_PROCESS_ANGULAR_SKY_STAGE",primitives:0,selectedPixel:this.selected?.pixel??null,scientificStatus:this.layer?.scientificStatus||null};}
   }
 
-  global.PCSPlanckObservation=Object.freeze({COPY,copy,POST_PROCESS_SHADER,NumericalStore,PlanckLayer,debugActive:()=>activeLayer?.debug()||null});
+  global.PCSPlanckObservation=Object.freeze({COPY,copy,ASSET_VERSION,POST_PROCESS_SHADER,NumericalStore,PlanckLayer,debugActive:()=>activeLayer?.debug()||null});
 })(window);
