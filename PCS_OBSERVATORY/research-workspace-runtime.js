@@ -338,24 +338,29 @@
     renderAll(); setStatus("QUEUE CLEARED");
   }
 
+  async function parsePdfBytes(bytes) {
+    if (!window.pdfjsLib) throw new Error("TEXT EXTRACTION UNAVAILABLE — PDF text parser did not load. This PDF may require OCR.");
+    const loadingTask = window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false, disableWorker: true });
+    const pdf = await Promise.race([
+      loadingTask.promise,
+      new Promise((_, reject) => setTimeout(() => { loadingTask.destroy(); reject(new Error("TEXT EXTRACTION UNAVAILABLE — PDF parsing timed out. This PDF may require OCR.")); }, 30000))
+    ]);
+    const pages = [];
+    for (let number = 1; number <= pdf.numPages; number += 1) {
+      const page = await pdf.getPage(number); const content = await page.getTextContent();
+      pages.push({ page: number, text: content.items.map((item) => `${item.str}${item.hasEOL ? "\n" : " "}`).join("").replace(/[ \t]+\n/g, "\n") });
+    }
+    const text = pages.map((page) => page.text).join("\n");
+    if (text.replace(/\s/g, "").length < 20) throw new Error("TEXT EXTRACTION UNAVAILABLE — This PDF may require OCR.");
+    return { pages, pageCount: pdf.numPages };
+  }
+
   async function readPaperFile(file) {
     const extension = file.name.split(".").pop().toLowerCase();
     if (extension === "pdf" || file.type === "application/pdf") {
-      if (!window.pdfjsLib) throw new Error("TEXT EXTRACTION UNAVAILABLE — PDF text parser did not load. This PDF may require OCR.");
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const loadingTask = window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false, disableWorker: true });
-      const pdf = await Promise.race([
-        loadingTask.promise,
-        new Promise((_, reject) => setTimeout(() => { loadingTask.destroy(); reject(new Error("TEXT EXTRACTION UNAVAILABLE — PDF parsing timed out. This PDF may require OCR.")); }, 30000))
-      ]);
-      const pages = [];
-      for (let number = 1; number <= pdf.numPages; number += 1) {
-        const page = await pdf.getPage(number); const content = await page.getTextContent();
-        pages.push({ page: number, text: content.items.map((item) => `${item.str}${item.hasEOL ? "\n" : " "}`).join("").replace(/[ \t]+\n/g, "\n") });
-      }
-      const text = pages.map((page) => page.text).join("\n");
-      if (text.replace(/\s/g, "").length < 20) throw new Error("TEXT EXTRACTION UNAVAILABLE — This PDF may require OCR.");
-      return Core.normalizePdfPages({ name: file.name, title: file.name.replace(/\.pdf$/i, ""), pages, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: file.name, mimeType: file.type, pageCount: pdf.numPages } });
+      const { pages, pageCount } = await parsePdfBytes(bytes);
+      return Core.normalizePdfPages({ name: file.name, title: file.name.replace(/\.pdf$/i, ""), pages, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: file.name, mimeType: file.type, pageCount } });
     }
     const text = await file.text();
     return Core.normalizeTextArtifact({ name: file.name, title: file.name.replace(/\.(txt|md|markdown)$/i, ""), text, source: extension === "md" || extension === "markdown" ? "MARKDOWN UPLOAD" : "TXT UPLOAD", provenance: { method: "USER_PROVIDED", filename: file.name, mimeType: file.type } });
@@ -372,6 +377,29 @@
     return { title: item.title?.[0] || doi, authors: authors.length ? authors : null, year: date?.[0] || null, doi, url: item.URL || `https://doi.org/${doi}`, source: "CROSSREF METADATA", text: [item.title?.[0], item.abstract].filter(Boolean).join("\n\n"), metadata: { publisher: item.publisher || null, containerTitle: item["container-title"]?.[0] || null }, provenance: { method: "METADATA", provider: "Crossref", resolvedAt: new Date().toISOString() } };
   }
 
+  async function resolveArxivMetadata(ref) {
+    try {
+      const response = await fetch(`https://api.openalex.org/works?search=${encodeURIComponent(ref.value)}&per-page=5`, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(String(response.status));
+      const results = (await response.json()).results || [];
+      const work = results.find((candidate) => JSON.stringify(candidate.ids || {}).includes(ref.value) || (candidate.locations || []).some((location) => String(location.landing_page_url || "").includes(ref.value)));
+      if (!work) throw new Error("not found");
+      const abstract = work.abstract_inverted_index ? Object.entries(work.abstract_inverted_index).flatMap(([word, positions]) => positions.map((position) => [position, word])).sort((a, b) => a[0] - b[0]).map((entry) => entry[1]).join(" ") : null;
+      return { title: work.title || ref.value, authors: (work.authorships || []).map((entry) => entry.author?.display_name).filter(Boolean) || null, year: work.publication_year || null, doi: work.doi?.replace(/^https?:\/\/doi\.org\//, "") || null, abstract, source: "OPENALEX / arXiv METADATA", metadata: { published: work.publication_date || null, openAlexId: work.id || null }, provenance: { method: "METADATA", provider: "OpenAlex", canonicalSource: "arXiv", resolvedAt: new Date().toISOString() } };
+    } catch (_) {
+      try {
+        const response = await fetch(`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(ref.value)}`);
+        if (!response.ok) throw new Error(String(response.status));
+        const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+        const entry = xml.querySelector("entry"); if (!entry) throw new Error("not found");
+        const text = (name) => entry.querySelector(name)?.textContent?.replace(/\s+/g, " ").trim() || null;
+        return { title: text("title") || ref.value, authors: Array.from(entry.querySelectorAll("author name")).map((node) => node.textContent.trim()), year: text("published")?.slice(0, 4) || null, doi: null, abstract: text("summary"), source: "arXiv METADATA", metadata: { published: text("published"), categories: Array.from(entry.querySelectorAll("category")).map((node) => node.getAttribute("term")) }, provenance: { method: "METADATA", provider: "arXiv", resolvedAt: new Date().toISOString() } };
+      } catch (error) {
+        return { title: `arXiv ${ref.value}`, authors: null, year: null, doi: null, abstract: null, source: "arXiv IDENTIFIER", metadata: { status: "METADATA PARTIAL", providerError: "Browser metadata request unavailable" }, provenance: { method: "USER_PROVIDED", canonicalSource: "arXiv", metadataProvidersAttempted: ["OpenAlex", "arXiv API"], resolvedAt: new Date().toISOString() } };
+      }
+    }
+  }
+
   async function resolveReference(raw) {
     const ref = Core.classifyReference(raw);
     if (ref.kind === "doi") {
@@ -380,25 +408,15 @@
       return Core.normalizeTextArtifact(parseCrossref((await response.json()).message, ref.value));
     }
     if (ref.kind === "arxiv") {
+      const meta = await resolveArxivMetadata(ref);
       try {
-        const response = await fetch(`https://api.openalex.org/works?search=${encodeURIComponent(ref.value)}&per-page=5`, { headers: { Accept: "application/json" } });
+        const response = await fetch(`https://arxiv.org/pdf/${encodeURIComponent(ref.value)}`);
         if (!response.ok) throw new Error(String(response.status));
-        const results = (await response.json()).results || [];
-        const work = results.find((candidate) => JSON.stringify(candidate.ids || {}).includes(ref.value) || (candidate.locations || []).some((location) => String(location.landing_page_url || "").includes(ref.value)));
-        if (!work) throw new Error("not found");
-        const abstract = work.abstract_inverted_index ? Object.entries(work.abstract_inverted_index).flatMap(([word, positions]) => positions.map((position) => [position, word])).sort((a, b) => a[0] - b[0]).map((entry) => entry[1]).join(" ") : null;
-        return Core.normalizeTextArtifact({ title: work.title || ref.value, authors: (work.authorships || []).map((entry) => entry.author?.display_name).filter(Boolean) || null, year: work.publication_year || null, arxivId: ref.value, doi: work.doi?.replace(/^https?:\/\/doi\.org\//, "") || null, url: ref.canonicalUrl, source: "OPENALEX / arXiv METADATA", text: `${work.title || ""}\n\nAbstract\n${abstract || ""}`, metadata: { published: work.publication_date || null, openAlexId: work.id || null }, provenance: { method: "METADATA", provider: "OpenAlex", canonicalSource: "arXiv", resolvedAt: new Date().toISOString() } });
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const { pages, pageCount } = await parsePdfBytes(bytes);
+        return Core.normalizePdfPages({ title: meta.title, authors: meta.authors, year: meta.year, arxivId: ref.value, doi: meta.doi, url: ref.canonicalUrl, pages, source: "arXiv PDF (auto-fetched)", metadata: meta.metadata, provenance: { method: "PARSER", provider: "arXiv PDF", canonicalSource: "arXiv", pageCount, metadataProvider: meta.source, resolvedAt: new Date().toISOString() } });
       } catch (_) {
-        try {
-          const response = await fetch(`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(ref.value)}`);
-          if (!response.ok) throw new Error(String(response.status));
-          const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
-          const entry = xml.querySelector("entry"); if (!entry) throw new Error("not found");
-          const text = (name) => entry.querySelector(name)?.textContent?.replace(/\s+/g, " ").trim() || null;
-          return Core.normalizeTextArtifact({ title: text("title") || ref.value, authors: Array.from(entry.querySelectorAll("author name")).map((node) => node.textContent.trim()), year: text("published")?.slice(0, 4) || null, arxivId: ref.value, url: ref.canonicalUrl, source: "arXiv METADATA", text: `${text("title") || ""}\n\nAbstract\n${text("summary") || ""}`, metadata: { published: text("published"), categories: Array.from(entry.querySelectorAll("category")).map((node) => node.getAttribute("term")) }, provenance: { method: "METADATA", provider: "arXiv", resolvedAt: new Date().toISOString() } });
-        } catch (error) {
-          return Core.normalizeTextArtifact({ title: `arXiv ${ref.value}`, authors: null, year: null, arxivId: ref.value, url: ref.canonicalUrl, source: "arXiv IDENTIFIER", text: `arXiv identifier: ${ref.value}`, metadata: { status: "METADATA PARTIAL", providerError: "Browser metadata request unavailable" }, provenance: { method: "USER_PROVIDED", canonicalSource: "arXiv", metadataProvidersAttempted: ["OpenAlex", "arXiv API"], resolvedAt: new Date().toISOString() } });
-        }
+        return Core.normalizeTextArtifact({ title: meta.title, authors: meta.authors, year: meta.year, arxivId: ref.value, doi: meta.doi, url: ref.canonicalUrl, source: meta.source, text: `${meta.title || ""}\n\nAbstract\n${meta.abstract || ""}`, metadata: meta.metadata, provenance: meta.provenance });
       }
     }
     if (ref.kind === "url") {
