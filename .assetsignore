@@ -1,0 +1,7 @@
+# Cloudflare Pages upload-only exclusions (files stay in the git repo as-is).
+# These are immutable raw source archives used only by the offline
+# scripts/deep-space/sync-*.mjs data pipeline and covered by
+# cosmic-web.test.js checksums -- never fetched by the running app -- and
+# they exceed Cloudflare Pages' 25MiB per-file upload limit.
+PCS_OBSERVATORY/assets/deep-space/local-cosmic-web/raw/CF4_new_128-z008_watersheds-fits.zip
+PCS_OBSERVATORY/assets/deep-space/phase-4d/raw/filament-table3.dat.gz
