@@ -6,6 +6,7 @@
   const DOMAIN_ORDER = Object.freeze([
     "CLIMATE", "ATMOSPHERE", "ENERGY", "POPULATION", "HEALTH",
     "FOOD", "LAND", "BIODIVERSITY", "ECONOMY", "HUMAN_ACTIVITY",
+    "EDUCATION", "POVERTY_INEQUALITY", "ENVIRONMENT",
   ]);
   const CATEGORY_CONFIG = Object.freeze([
     ["POPULATION", "人口"], ["HEALTH", "健康"], ["CLIMATE", "氣候與 CO₂"],

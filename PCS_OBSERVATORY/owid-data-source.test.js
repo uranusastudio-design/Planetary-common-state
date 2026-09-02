@@ -213,6 +213,14 @@ test("PENDING VALIDATION and VALIDATED are represented without changing availabi
   }
 });
 
+test("new registry categories remain assigned to their frontend domains", () => {
+  const OWID = createOWID();
+  for (const pcsDomain of ["FOOD", "EDUCATION", "POVERTY_INEQUALITY", "ENVIRONMENT"]) {
+    const model = OWID.datasetCardModel({ ...base, datasetSlug: pcsDomain.toLowerCase(), pcsDomain });
+    assert.equal(model.domain, pcsDomain);
+  }
+});
+
 test("PARTIAL source health is derived when one dataset fails", () => {
   const OWID = createOWID();
   const model = OWID.panelModel({ datasets: [base, { ...base, datasetSlug: "failed", availabilityStatus: "FETCH_ERROR" }] });
