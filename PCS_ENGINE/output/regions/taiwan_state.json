@@ -1,0 +1,106 @@
+{
+  "region_id": "taiwan",
+  "display_name": "Taiwan",
+  "timestamp": "2026-09-02T16:17:54.805046+00:00",
+  "connected_sources": [
+    "CWA Weather"
+  ],
+  "waiting_sources": [],
+  "planned_sources": [],
+  "source_health": [
+    {
+      "name": "CWA Weather",
+      "domain": "Atmosphere",
+      "status": "Connected",
+      "file": "cwa_weather_pcs.json",
+      "records": 1815,
+      "latest_timestamp": "2026-09-02T23:50:00+08:00",
+      "quality": "non_empty_connector_output",
+      "notes": "Taiwan CWA Open Data surface weather stations."
+    }
+  ],
+  "domain_status": {
+    "Atmosphere": {
+      "status": "Connected",
+      "connected_sources": [
+        "CWA Weather"
+      ],
+      "waiting_sources": [],
+      "notes": "At least one regional connector output contains non-empty records."
+    },
+    "Ocean": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Cryosphere": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Biosphere": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Hydrology": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Geosphere": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Human System": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Energy": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Food System": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Infrastructure": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Space Environment": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    },
+    "Planetary Common State": {
+      "status": "Planned",
+      "connected_sources": [],
+      "waiting_sources": [],
+      "notes": "No regional connector assigned for this domain yet."
+    }
+  },
+  "pcs_state": null,
+  "confidence": null,
+  "quality": {
+    "no_prediction": true,
+    "no_interpolation": true,
+    "no_fabricated_data": true
+  },
+  "notes": "pcs_state is not computed: no validated regional baseline/normalization method is defined yet, so connector readings are not converted into a residual value. See REGIONAL_STATE_SCHEMA.md and this file's module docstring. Global latest_state.json remains the fallback PCS state."
+}
