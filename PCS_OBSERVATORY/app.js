@@ -6309,6 +6309,22 @@ function pcsReadDegraded(payload) {
   return Boolean(payload) && PCS_DEGRADED_STATUSES.includes(payload.status);
 }
 
+// Names a timestamp for what it is. An event time is not an observation time
+// is not an ingestion time, and only some of them say anything about how
+// recent the data is -- an event time may legitimately be in the future.
+const PCS_TIME_SEMANTICS_LABEL = {
+  EVENT_TIME: "latest event time",
+  OBSERVATION_TIME: "latest observation time",
+  PROVIDER_PUBLISHED_AT: "latest source publication",
+  EVIDENCE_ISSUED_AT: "latest evidence issued",
+  INGESTED_AT: "latest ingested",
+  SNAPSHOT_CAPTURED_AT: "snapshot captured",
+};
+
+function pcsTimeSemanticsLabel(semantics) {
+  return PCS_TIME_SEMANTICS_LABEL[semantics] || "latest record timestamp";
+}
+
 // Headline + explanation for a panel that cannot show current data. Never
 // phrased as an absence of records.
 function pcsUnavailableNotice(payload, resourceLabel) {
@@ -6320,7 +6336,14 @@ function pcsUnavailableNotice(payload, resourceLabel) {
       body: `Could not read ${resourceLabel} (${payload.reason || "reason not reported"}). `
         + `Showing the last successful read from ${captured}`
         + (known.record_count !== null && known.record_count !== undefined ? `, ${known.record_count} record(s)` : "")
-        + (known.latest_record_at ? `, most recent ${formatTimestamp(known.latest_record_at)}` : "")
+        // How recent the DATA is comes from when we ingested it, never from a
+        // record's own timestamp.
+        + (known.latest_ingested_at ? `, newest ingested ${formatTimestamp(known.latest_ingested_at)}` : "")
+        // The newest record timestamp is reported under the name of whatever
+        // it actually is. For the event feed that is an event time, which is
+        // routinely in the future (an advisory's onset), so calling it "most
+        // recent" would misdescribe both the value and the feed's freshness.
+        + (known.latest_record_at ? `, ${pcsTimeSemanticsLabel(known.latest_record_semantics)} ${formatTimestamp(known.latest_record_at)}` : "")
         + `. Source: ${payload.storage || "unknown"}.`,
     };
   }
