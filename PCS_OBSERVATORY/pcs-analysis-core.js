@@ -28,6 +28,10 @@ const PIPELINE = {
   lt: "UNAVAILABLE",
 };
 
+// Subordinate facts shown on hover. Kept separate from PIPELINE so a detail
+// string can never be mistaken for a pipeline state.
+const PIPELINE_DETAIL = {};
+
 // ── Public API ───────────────────────────────────────────────────────────────
 window.PCSAnalysisCore = Object.freeze({
   selectObservation: selectPCSObservation,
@@ -169,9 +173,12 @@ async function loadEngineState() {
     domainStatus = newStatus;
     renderDomainNodes();
 
-    // Pipeline: Observations
-    const covCount = data.coverage_count;
-    PIPELINE.observations = covCount > 0 ? `AVAILABLE (${covCount})` : "PARTIAL";
+    // Pipeline: Observations is NOT written here. The observation registry is
+    // /api/domain-readiness, and updateDomainStatusFromReadiness() below is its
+    // sole writer. This block used to also set it from the legacy engine's
+    // coverage_count (currently 2, meaning GISTEMP + CO2), so the two writers
+    // raced and the row showed whichever payload happened to land last --
+    // "AVAILABLE (2)" or "AVAILABLE (24/24)" for the same moment in time.
 
     // Pipeline: S(t) — engine may have prototype value, must NOT display the number
     const pcsState = data.pcs_state || {};
@@ -192,7 +199,10 @@ async function loadEngineState() {
 
     updatePipelineUI();
   } catch {
-    PIPELINE.observations = "NO_DATA";
+    // The legacy engine payload failed. That says nothing about the observation
+    // registry, which has its own source and its own writer, so this must not
+    // overwrite it -- "NO_DATA" here was reporting one payload's failure as an
+    // absence of observations.
     PIPELINE.st = "NOT CONFIGURED";
     updatePipelineUI();
   }
@@ -217,10 +227,24 @@ function updateDomainStatusFromReadiness(payload) {
   domainStatus = newStatus;
   renderDomainNodes();
 
-  // Update observations pipeline
-  const connected = (payload.datasets || []).filter((ds) => ["connected", "live", "delayed", "partial"].includes(ds.status)).length;
-  const total = (payload.datasets || []).length;
-  if (connected > 0) PIPELINE.observations = `AVAILABLE (${connected}/${total})`;
+  // Observation layer of the backbone. This counts sources PCS actually
+  // ingests, NOT sources whose URL answered -- those are different claims, and
+  // reporting reachability here is what made the head of the backbone read
+  // "AVAILABLE (24/24)" when only 13 of the 24 have an ingestion path and none
+  // reports an observation time.
+  const datasets = payload.datasets || [];
+  const total = payload.summary?.total ?? datasets.length;
+  const observing = payload.summary?.ingestion_connected
+    ?? datasets.filter((ds) => ds.ingestion_connected).length;
+  const reachable = payload.summary?.endpoints_reachable
+    ?? datasets.filter((ds) => ds.connectivity === "ENDPOINT_REACHABLE").length;
+
+  PIPELINE.observations = observing === 0 ? "NO_INGESTION"
+    : observing < total ? `PARTIAL (${observing}/${total})`
+      : `AVAILABLE (${observing}/${total})`;
+  // Reachability is still worth showing, but as a subordinate fact on hover --
+  // never as the headline number.
+  PIPELINE_DETAIL.observations = `${reachable}/${total} endpoints reachable · ${observing}/${total} with an ingestion path · ${payload.summary?.with_observation_time ?? 0}/${total} reporting an observation time`;
   updatePipelineUI();
 }
 
@@ -248,6 +272,8 @@ function updatePipelineUI() {
     if (el) {
       el.textContent = value;
       el.dataset.status = value.split(" ")[0].toLowerCase();
+      const detail = PIPELINE_DETAIL[key];
+      if (detail) el.title = detail;
     }
   });
 }

@@ -326,6 +326,9 @@ let latestActiveAlertCount = 0;
 let latestRuntimeStatus = null;
 let latestPcsSystemStatus = null;
 let latestEventDetails = [];
+// Read state of the most recent /api/events response, kept beside the rows it
+// produced so re-renders cannot silently lose it.
+const LATEST_EVENT_PAYLOAD = { value: null };
 let timelineFrames = [];
 let timelineFrameIndex = 0;
 let timelinePlaybackTimer = null;
@@ -5377,8 +5380,21 @@ function refreshAnimationStatus() {
   selectors.animationDetails.forEach((element) => updateText(element, details[element.dataset.animationDetail] || ""));
 }
 
+// Reachability only: the endpoint answered. Kept for the per-domain card
+// colouring, which is genuinely about connectivity -- but it must never be
+// used to count observations. Use datasetIsIngested for that.
 function datasetHasAvailableData(dataset) {
   return ["connected", "live", "delayed", "partial"].includes(dataset?.status) && dataset?.availability !== "unavailable";
+}
+
+// Does PCS actually take data from this source? Decided by the backend's
+// declared ingestion linkage, never by the HTTP result. Falls back to the
+// observation_status vocabulary, and finally to false -- an older payload
+// without these fields must not be assumed to be ingesting.
+function datasetIsIngested(dataset) {
+  if (typeof dataset?.ingestion_connected === "boolean") return dataset.ingestion_connected;
+  return ["OBSERVATION_CURRENT", "OBSERVATION_INGESTED", "OBSERVATION_PARSED", "NO_OBSERVATION_TIME"]
+    .includes(dataset?.observation_status);
 }
 
 function renderDomainReadiness(payload) {
@@ -5423,13 +5439,34 @@ function renderDomainReadiness(payload) {
     return card;
   });
   selectors.domainGrid.replaceChildren(...cards);
-  const connected = (payload.datasets || []).filter(datasetHasAvailableData).length;
-  updateText(selectors.domainReadinessStatus, `${t("connected_datasets")}: ${connected} / ${(payload.datasets || []).length}`);
-  updateText(selectors.connectedDatasetCount, `${connected} / ${(payload.datasets || []).length}`);
+  // "Connected datasets" must count sources PCS actually ingests, not sources
+  // whose URL answered. datasetHasAvailableData() only ever tested the HTTP
+  // probe result, so a provider with no adapter at all still counted as
+  // connected -- that is what produced the 24/24 claim.
+  const datasets = payload.datasets || [];
+  const total = payload.summary?.total ?? datasets.length;
+  const ingesting = datasets.filter(datasetIsIngested);
+  const reachable = payload.summary?.endpoints_reachable
+    ?? datasets.filter((dataset) => dataset.connectivity === "ENDPOINT_REACHABLE").length;
+
+  updateText(selectors.domainReadinessStatus, `${t("connected_datasets")}: ${ingesting.length} / ${total}`);
+  updateText(selectors.connectedDatasetCount, `${ingesting.length} / ${total}`);
+  if (selectors.domainReadinessStatus) {
+    selectors.domainReadinessStatus.title =
+      `${ingesting.length} of ${total} sources have an ingestion path into PCS. `
+      + `${reachable} of ${total} endpoints answered an HTTP probe — reachability is not an observation.`;
+  }
   if (selectors.connectedDatasetList) {
-    selectors.connectedDatasetList.replaceChildren(...(payload.datasets || []).filter(datasetHasAvailableData).map((dataset) => {
+    // Probe-only providers are still listed, but labelled as such rather than
+    // presented alongside ingested sources as if they were equivalent.
+    selectors.connectedDatasetList.replaceChildren(...datasets.map((dataset) => {
       const item = document.createElement("li");
-      item.textContent = `${dataset.provider}: ${dataset.dataset} (${pcsStatusLabel(dataset.status)})`;
+      const ingested = datasetIsIngested(dataset);
+      item.textContent = ingested
+        ? `${dataset.provider}: ${dataset.dataset} (${pcsStatusLabel(dataset.status)})`
+        : `${dataset.provider}: ${dataset.dataset} — PROBE ONLY, no ingestion`;
+      if (!ingested) item.classList.add("is-missing");
+      item.title = dataset.observation_evidence || "";
       return item;
     }));
   }
@@ -5510,8 +5547,14 @@ function normalizedFilterValue(value) {
   return String(value || "").toLowerCase().replaceAll("_", " ").trim();
 }
 
-function renderEventStream(events) {
+function renderEventStream(events, payload = LATEST_EVENT_PAYLOAD.value) {
   latestEventDetails = [...(events || [])];
+  // The filter controls re-render from cached rows and pass no payload. The
+  // read state has to persist across those re-renders, or changing a filter on
+  // a successful-but-empty feed would report a read failure that never happened.
+  LATEST_EVENT_PAYLOAD.value = payload;
+  const readFailed = pcsReadFailed(payload);
+  const readDegraded = pcsReadDegraded(payload);
   if (!selectors.eventStreamList) return;
   const currentSource = selectors.eventSourceFilter?.value || "all";
   if (selectors.eventSourceFilter) {
@@ -5558,10 +5601,36 @@ function renderEventStream(events) {
     const empty = document.createElement("div");
     empty.className = "event-empty-state";
     empty.setAttribute("role", "row");
-    empty.innerHTML = `<strong>${latestEventDetails.length ? "NO MATCHING EVENTS" : "NOT CONNECTED"}</strong><p>${latestEventDetails.length ? "Adjust the event filters." : "The PCS event endpoint returned no records."}</p>`;
+    // Three genuinely different situations, which used to share one message:
+    //   filters hid everything        -> the feed is fine
+    //   the store was read, 0 rows    -> there really are no events
+    //   the store could not be read   -> we do not know what is in it
+    let heading;
+    let detail;
+    if (latestEventDetails.length) {
+      heading = "NO MATCHING EVENTS";
+      detail = "Adjust the event filters.";
+    } else if (readFailed) {
+      const notice = pcsUnavailableNotice(payload, "the event store");
+      heading = notice.heading;
+      detail = notice.body;
+    } else {
+      heading = "NO EVENTS IN RANGE";
+      detail = "The event store was read successfully and contains no events for this query.";
+    }
+    empty.innerHTML = `<strong></strong><p></p>`;
+    empty.querySelector("strong").textContent = heading;
+    empty.querySelector("p").textContent = detail;
     selectors.eventStreamList.replaceChildren(empty);
-    updateText(selectors.eventAnalysisWorkspaceStatus, latestEventDetails.length ? "EVENT FEED CONNECTED · NO FILTER MATCH" : "EVENT FEED NOT CONNECTED");
+    updateText(selectors.eventAnalysisWorkspaceStatus,
+      latestEventDetails.length ? "EVENT FEED CONNECTED · NO FILTER MATCH"
+        : readFailed ? `EVENT FEED ${heading}`
+          : "EVENT FEED CONNECTED · NO EVENTS IN RANGE");
   } else {
+    if (readDegraded) {
+      const notice = pcsUnavailableNotice(payload, "the event store");
+      updateText(selectors.eventAnalysisWorkspaceStatus, `EVENT FEED ${notice.heading}`);
+    }
     selectors.eventStreamList.replaceChildren(...rows);
     updateText(selectors.eventAnalysisWorkspaceStatus, `EVENT FEED CONNECTED · ${latestEventDetails.length} RECORDS`);
     rows[0].click();
@@ -5707,8 +5776,9 @@ function renderDailyBriefPayload(payload, eventDetails) {
   applyDailyBriefView();
 }
 
-function renderEvidenceLedger(entries) {
+function renderEvidenceLedger(entries, payload = null) {
   if (!selectors.evidenceLedgerList) return;
+  const readFailed = pcsReadFailed(payload);
   const items = entries.map((entry) => {
     const item = document.createElement("article");
     item.className = "pcs-ledger-entry"; item.id = `ledger-${entry.analysis_id}`;
@@ -5728,6 +5798,42 @@ function renderEvidenceLedger(entries) {
     details.append(summary, list); item.append(title, badge, details);
     return item;
   });
+
+  // With no entries this panel used to render nothing at all, so a storage
+  // outage looked identical to a ledger with no findings. "No new verified
+  // evidence" is a real claim -- it means the ledger was read and held nothing
+  // new -- and may only be said when the read actually happened.
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "feed-empty-state";
+    if (readFailed) {
+      const notice = pcsUnavailableNotice(payload, "the evidence ledger");
+      const heading = document.createElement("strong");
+      heading.textContent = notice.heading;
+      empty.append(heading, document.createElement("br"), document.createTextNode(notice.body));
+    } else {
+      const heading = document.createElement("strong");
+      heading.textContent = "NO NEW VERIFIED EVIDENCE";
+      empty.append(heading, document.createElement("br"),
+        document.createTextNode("The evidence ledger was read successfully and holds no verified entries."));
+    }
+    selectors.evidenceLedgerList.replaceChildren(empty);
+    return;
+  }
+
+  if (pcsReadDegraded(payload)) {
+    // Entries are present but came from a snapshot, not a live read. Label
+    // them, rather than presenting cached rows as current.
+    const notice = pcsUnavailableNotice(payload, "the evidence ledger");
+    const banner = document.createElement("p");
+    banner.className = "feed-empty-state";
+    const heading = document.createElement("strong");
+    heading.textContent = notice.heading;
+    banner.append(heading, document.createElement("br"), document.createTextNode(notice.body));
+    selectors.evidenceLedgerList.replaceChildren(banner, ...items);
+    return;
+  }
+
   selectors.evidenceLedgerList.replaceChildren(...items);
 }
 
@@ -6158,13 +6264,68 @@ async function loadBatch3LayerStatus() {
 // every(response.ok) gate, so e.g. a failing /api/events silently wiped out
 // Mass Gathering, Aviation, and Maritime too, even though those endpoints
 // had returned real data.
+// Returning null for every non-OK response is what let a storage outage be
+// rendered as "no records": the error body -- which says exactly why the read
+// failed -- was discarded, and downstream a null was indistinguishable from an
+// empty result. The body is now always parsed, so a caller can tell
+// "read succeeded, nothing there" from "could not read".
 async function fetchPcsJson(path) {
   try {
     const response = await fetch(`${WEATHER_PROXY_BASE}${path}`);
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
+    const body = await response.json().catch(() => null);
+    if (response.ok) return body;
+    if (body && typeof body === "object") {
+      // The backend already classified this failure; carry it through intact.
+      return { ...body, http_status: response.status, status: body.status || "FETCH_ERROR" };
+    }
+    return { status: "FETCH_ERROR", http_status: response.status, records_read: false, empty_result_asserted: false,
+      reason: `The PCS API returned HTTP ${response.status} with no diagnostic body.` };
+  } catch (error) {
+    // Network-level failure: we never reached the API, so we know nothing
+    // about the data.
+    return { status: "FETCH_ERROR", http_status: null, records_read: false, empty_result_asserted: false,
+      reason: error?.message || "The PCS API could not be reached." };
   }
+}
+
+// The single question every panel must ask before writing an "empty" message.
+// A payload may only be described as empty if the backend actually read the
+// store; anything else is a failure to observe, not an observation of absence.
+const PCS_FAILURE_STATUSES = ["BLOCKED_BY_INFRASTRUCTURE", "QUERY_ERROR", "FETCH_ERROR"];
+const PCS_DEGRADED_STATUSES = ["DEGRADED", "STALE_FALLBACK"];
+
+function pcsReadFailed(payload) {
+  return !payload || PCS_FAILURE_STATUSES.includes(payload.status);
+}
+
+function pcsReadDegraded(payload) {
+  return Boolean(payload) && PCS_DEGRADED_STATUSES.includes(payload.status);
+}
+
+// Headline + explanation for a panel that cannot show current data. Never
+// phrased as an absence of records.
+function pcsUnavailableNotice(payload, resourceLabel) {
+  if (pcsReadDegraded(payload)) {
+    const known = payload.last_known || {};
+    const captured = known.captured_at ? formatTimestamp(known.captured_at) : "an earlier read";
+    return {
+      heading: payload.status === "STALE_FALLBACK" ? "STALE — LAST KNOWN DATA" : "DEGRADED — LAST KNOWN DATA",
+      body: `Could not read ${resourceLabel} (${payload.reason || "reason not reported"}). `
+        + `Showing the last successful read from ${captured}`
+        + (known.record_count !== null && known.record_count !== undefined ? `, ${known.record_count} record(s)` : "")
+        + (known.latest_record_at ? `, most recent ${formatTimestamp(known.latest_record_at)}` : "")
+        + `. Source: ${payload.storage || "unknown"}.`,
+    };
+  }
+  const status = payload?.status || "FETCH_ERROR";
+  return {
+    heading: status === "BLOCKED_BY_INFRASTRUCTURE" ? "BLOCKED BY INFRASTRUCTURE"
+      : status === "QUERY_ERROR" ? "QUERY ERROR" : "READ FAILED",
+    // Deliberately says what we do and do not know. This is the sentence that
+    // replaces "The PCS event endpoint returned no records."
+    body: `${payload?.reason || "The read failed."} `
+      + `This is a failure to read ${payload?.storage || resourceLabel}, not a statement that there are none.`,
+  };
 }
 
 async function loadPcsEvidencePanels() {
@@ -6181,45 +6342,69 @@ async function loadPcsEvidencePanels() {
     fetchPcsJson("/api/system-status"),
   ]);
 
-  if (readiness) renderDomainReadiness(readiness);
-  if (system) { renderPcsLayers({ generated_at: system.generated_at, layers: system.observation?.variables || [] }); renderSystemStatus(system); }
+  if (!pcsReadFailed(readiness)) renderDomainReadiness(readiness);
+  if (!pcsReadFailed(system)) { renderPcsLayers({ generated_at: system.generated_at, layers: system.observation?.variables || [] }); renderSystemStatus(system); }
 
-  if (eventList || brief) {
-    const eventDetails = eventList ? await Promise.all((eventList.events || []).map(async (event) => {
-      const response = await fetch(`${WEATHER_PROXY_BASE}/api/events/${encodeURIComponent(event.id)}`);
-      return response.ok ? response.json() : event;
-    })) : [];
-    if (brief) renderDailyBriefPayload(brief, eventDetails);
-    else {
-      selectors.dailyBriefList?.replaceChildren(Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: "DATA PENDING" }));
-      selectors.moreIntelligenceList?.replaceChildren();
-      updateText(selectors.dailyBriefCount, "0 ITEMS");
-      updateText(selectors.dailyBriefStatus, "NOT CONNECTED");
-    }
-    renderEventStream(eventDetails);
-  } else {
-    latestEventDetails = [];
-    renderEventStream([]);
-    selectors.dailyBriefList?.replaceChildren(Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: "DATA PENDING" }));
+  // Events. A failed read still renders the panel, but as a read failure --
+  // the events themselves are only fetched in detail when we actually got a list.
+  const eventsFailed = pcsReadFailed(eventList);
+  const eventDetails = eventsFailed ? [] : await Promise.all((eventList.events || []).map(async (event) => {
+    const response = await fetch(`${WEATHER_PROXY_BASE}/api/events/${encodeURIComponent(event.id)}`);
+    return response.ok ? response.json() : event;
+  }));
+  renderEventStream(eventDetails, eventList);
+
+  // Daily brief. "Could not produce a brief" and "there is nothing to brief"
+  // are different statements and must not share a message.
+  if (pcsReadFailed(brief)) {
+    const notice = pcsUnavailableNotice(brief, "the daily brief");
+    selectors.dailyBriefList?.replaceChildren(Object.assign(document.createElement("p"), {
+      className: "feed-empty-state", textContent: notice.body,
+    }));
     selectors.moreIntelligenceList?.replaceChildren();
-    updateText(selectors.dailyBriefCount, "0 ITEMS");
-    updateText(selectors.dailyBriefStatus, "NOT CONNECTED");
+    updateText(selectors.dailyBriefCount, "UNAVAILABLE");
+    updateText(selectors.dailyBriefStatus, notice.heading);
+  } else {
+    renderDailyBriefPayload(brief, eventDetails);
+    if (pcsReadDegraded(brief)) {
+      const notice = pcsUnavailableNotice(brief, "the daily brief");
+      updateText(selectors.dailyBriefStatus, notice.heading);
+      if (selectors.dailyBriefStatus) selectors.dailyBriefStatus.title = notice.body;
+    }
   }
 
-  if (ledger) renderEvidenceLedger(ledger.entries || []);
+  renderEvidenceLedger(pcsReadFailed(ledger) ? [] : (ledger.entries || []), ledger);
 
-  if (gatherings || mobility) {
-    const dataConnectionRows = [...normalizeTicketmasterRows(gatherings?.data || []), ...normalizeMobilityRows(mobility?.data || [])];
-    renderMassGatherings(dataConnectionRows, gatherings?.category_status);
+  // fetchPcsJson now returns a failure envelope rather than null, so a bare
+  // truthiness check would treat "the read failed" as "here is your data".
+  // Every consumer below tests the read state explicitly instead.
+  const gatheringsOk = !pcsReadFailed(gatherings);
+  const mobilityOk = !pcsReadFailed(mobility);
+  if (gatheringsOk || mobilityOk) {
+    const dataConnectionRows = [
+      ...normalizeTicketmasterRows(gatheringsOk ? (gatherings.data || []) : []),
+      ...normalizeMobilityRows(mobilityOk ? (mobility.data || []) : []),
+    ];
+    renderMassGatherings(dataConnectionRows, gatheringsOk ? gatherings.category_status : undefined);
   } else {
     renderMassGatherings([]);
   }
 
-  if (aviation) latestAviationSnapshot = aviation;
-  if (maritime) latestMaritimeSnapshot = maritime;
-  if (aviation || maritime) { renderTransportObservationLists(aviation, maritime); renderGlobalTransportPrimitives(aviation, maritime); }
+  // A failure envelope must never become the aviation/maritime snapshot --
+  // downstream code reads snapshot.mock_count and friends off these, and an
+  // error object would silently answer undefined for all of them.
+  const aviationOk = !pcsReadFailed(aviation);
+  const maritimeOk = !pcsReadFailed(maritime);
+  if (aviationOk) latestAviationSnapshot = aviation;
+  if (maritimeOk) latestMaritimeSnapshot = maritime;
+  if (aviationOk || maritimeOk) {
+    renderTransportObservationLists(aviationOk ? aviation : null, maritimeOk ? maritime : null);
+    renderGlobalTransportPrimitives(aviationOk ? aviation : null, maritimeOk ? maritime : null);
+  }
 
-  updateText(selectors.pcsApiStatus, readiness ? `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}` : t("pcs_api_unavailable"));
+  updateText(selectors.pcsApiStatus, pcsReadFailed(readiness)
+    ? t("pcs_api_unavailable")
+    : `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}`);
   refreshAnimationStatus();
 }
 
