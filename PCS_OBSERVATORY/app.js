@@ -375,6 +375,7 @@ const selectors = {
   observatoryViewLabel: document.querySelector("#observatory-view-label"),
   observatoryViewTitle: document.querySelector("#observatory-view-title"),
   celestialTargetStatus: document.querySelector("#celestial-target-status"),
+  observationFreshnessBadge: document.querySelector("#observation-freshness-badge"),
   layerControlMessage: document.querySelector("#layer-control-message"),
   pcsLayerList: document.querySelector("#pcs-layer-list"),
   layerConnectorHealth: document.querySelector("#layer-connector-health"),
@@ -2690,6 +2691,7 @@ async function setCelestialTarget(targetId) {
   updateText(selectors.observatoryViewTitle, `${target.displayName} — ${target.subtitle}`);
   updateText(selectors.celestialTargetStatus, `${target.displayName} ${target.status.toLowerCase()}`);
   selectors.celestialTargetStatus.className = `status-pill ${target.status === "Active" ? "status-normal" : "status-attention"}`;
+  if (selectors.observationFreshnessBadge) selectors.observationFreshnessBadge.hidden = true;
   updateText(selectors.solarSystemStatus, `${target.displayName} ${target.status}. ${target.texture}`);
   updateMonitoringScales(targetId);
   selectors.locationPanel?.toggleAttribute("hidden", targetId !== "earth");
@@ -2903,8 +2905,9 @@ function formatAstronomyValue(value, unit, digits = 1) {
 }
 
 function setObservationBadge(status, stale = false) {
-  const badge = selectors.celestialTargetStatus;
+  const badge = selectors.observationFreshnessBadge;
   if (!badge) return;
+  badge.hidden = false;
   badge.textContent = stale ? "Delayed · stale" : status === "live" ? "Live" : status === "delayed" ? "Delayed" : "Unavailable";
   badge.className = `status-pill ${status === "live" && !stale ? "status-normal" : status === "delayed" || stale ? "status-muted" : "status-alert"}`;
 }
