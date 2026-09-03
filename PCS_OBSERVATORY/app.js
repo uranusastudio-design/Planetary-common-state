@@ -832,7 +832,18 @@ function renderState(state, source, fallbackToGlobal = false) {
   selectors.currentState?.classList.add("is-missing");
   displayCoverage(selectors.coverage, state.coverage_count);
   displayValue(selectors.latestYear, state.latest_year, 0);
-  Object.values(selectors.projections).forEach((element) => { updateText(element, "UNAVAILABLE"); element?.classList.add("is-missing"); });
+  // The residual coordinates are NOT written here. renderResidualState() is
+  // their single writer, driven by /api/residual-readiness (PCS_ENGINE's
+  // Step07 artifact). renderState() runs on the legacy latest_state.json
+  // dashboard payload, which never carried these coordinates -- so blanking
+  // them here just clobbered the real computed vector a moment after it was
+  // rendered, which is why L_T and L_C read UNAVAILABLE on the live site
+  // while the API was returning 9.218 and 3.647.
+  //
+  // The progress bars stay cleared deliberately: they draw a fraction of a
+  // bar, which only means something for the legacy threshold model's
+  // [0,1]-clipped projection. A Step07 z-score is unbounded and must not be
+  // clipped, so there is no honest bar to draw for it.
   Object.values(selectors.progress).forEach((element) => displayProgressBar(element, null));
 
   updateText(selectors.lastJsonUpdate, formatTimestamp(lastJsonUpdateValue));
@@ -5264,7 +5275,20 @@ function renderPcsLayers(payload) {
 function renderResidualState(state) {
   (state?.components || []).forEach((component) => {
     const ids = { thermal: "L_T", chemical: "L_C", structural: "L_S", informational: "L_I", flow: "L_F" };
-    updateText(selectors.projections[ids[component.component]], component.value === null ? pcsStatusLabel("unavailable") : String(component.value));
+    // Sole writer of the residual coordinate readouts -- see renderState().
+    // Rendered to 3 dp: the raw float carries ~16 significant digits, which
+    // reads as precision the measurement does not have. `is-missing` is
+    // toggled, not just added, so a coordinate that starts reporting stops
+    // being styled as absent.
+    const projection = selectors.projections[ids[component.component]];
+    if (projection) {
+      const missing = component.value === null || component.value === undefined;
+      updateText(projection, missing ? pcsStatusLabel("unavailable") : Number(component.value).toFixed(3));
+      projection.classList.toggle("is-missing", missing);
+      projection.title = missing
+        ? (component.unavailable_reason || "")
+        : `z = ${component.value} (${component.formula_version || "step07"}), ${component.computation_status}`;
+    }
     const host = document.querySelector(`[data-residual-reason="${component.component}"]`);
     if (!host) return;
     const details = document.createElement("details"); details.className = "residual-readiness-details";
