@@ -6115,50 +6115,75 @@ async function loadBatch3LayerStatus() {
   }
 }
 
+// Each panel's fetch is independent: one endpoint failing (a D1-quota 500,
+// a transient network error) must not blank out every other panel that
+// fetched fine. Previously this was one Promise.all with a single
+// every(response.ok) gate, so e.g. a failing /api/events silently wiped out
+// Mass Gathering, Aviation, and Maritime too, even though those endpoints
+// had returned real data.
+async function fetchPcsJson(path) {
+  try {
+    const response = await fetch(`${WEATHER_PROXY_BASE}${path}`);
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 async function loadPcsEvidencePanels() {
   updateText(selectors.pcsApiStatus, t("loading"));
-  try {
-    const [readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, aviationResponse, maritimeResponse, briefResponse, systemResponse] = await Promise.all([
-      fetch(`${WEATHER_PROXY_BASE}/api/domain-readiness`),
-      fetch(`${WEATHER_PROXY_BASE}/api/events?limit=20`),
-      fetch(`${WEATHER_PROXY_BASE}/api/evidence-ledger`),
-      fetch(`${WEATHER_PROXY_BASE}/api/mass-gatherings`),
-      fetch(`${WEATHER_PROXY_BASE}/api/human-mobility`),
-      fetch(`${WEATHER_PROXY_BASE}/api/aviation`),
-      fetch(`${WEATHER_PROXY_BASE}/api/maritime`),
-      fetch(`${WEATHER_PROXY_BASE}/api/daily-brief`),
-      fetch(`${WEATHER_PROXY_BASE}/api/system-status`),
-    ]);
-    if (![readinessResponse, eventsResponse, ledgerResponse, gatheringsResponse, mobilityResponse, aviationResponse, maritimeResponse, briefResponse, systemResponse].every((response) => response.ok)) throw new Error("pcs_api_unavailable");
-    const [readiness, eventList, ledger, gatherings, mobility, aviation, maritime, brief, system] = await Promise.all([readinessResponse.json(), eventsResponse.json(), ledgerResponse.json(), gatheringsResponse.json(), mobilityResponse.json(), aviationResponse.json(), maritimeResponse.json(), briefResponse.json(), systemResponse.json()]);
-    const eventDetails = await Promise.all((eventList.events || []).map(async (event) => {
+  const [readiness, eventList, ledger, gatherings, mobility, aviation, maritime, brief, system] = await Promise.all([
+    fetchPcsJson("/api/domain-readiness"),
+    fetchPcsJson("/api/events?limit=20"),
+    fetchPcsJson("/api/evidence-ledger"),
+    fetchPcsJson("/api/mass-gatherings"),
+    fetchPcsJson("/api/human-mobility"),
+    fetchPcsJson("/api/aviation"),
+    fetchPcsJson("/api/maritime"),
+    fetchPcsJson("/api/daily-brief"),
+    fetchPcsJson("/api/system-status"),
+  ]);
+
+  if (readiness) renderDomainReadiness(readiness);
+  if (system) { renderPcsLayers({ generated_at: system.generated_at, layers: system.observation?.variables || [] }); renderSystemStatus(system); }
+
+  if (eventList || brief) {
+    const eventDetails = eventList ? await Promise.all((eventList.events || []).map(async (event) => {
       const response = await fetch(`${WEATHER_PROXY_BASE}/api/events/${encodeURIComponent(event.id)}`);
       return response.ok ? response.json() : event;
-    }));
-    latestAviationSnapshot = aviation;
-    latestMaritimeSnapshot = maritime;
-    renderDomainReadiness(readiness);
-    renderPcsLayers({ generated_at: system.generated_at, layers: system.observation?.variables || [] });
-    renderDailyBriefPayload(brief, eventDetails);
+    })) : [];
+    if (brief) renderDailyBriefPayload(brief, eventDetails);
+    else {
+      selectors.dailyBriefList?.replaceChildren(Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: "DATA PENDING" }));
+      selectors.moreIntelligenceList?.replaceChildren();
+      updateText(selectors.dailyBriefCount, "0 ITEMS");
+      updateText(selectors.dailyBriefStatus, "NOT CONNECTED");
+    }
     renderEventStream(eventDetails);
-    renderSystemStatus(system);
-    renderEvidenceLedger(ledger.entries || []);
-    const dataConnectionRows = [...normalizeTicketmasterRows(gatherings.data), ...normalizeMobilityRows(mobility.data)];
-    renderMassGatherings(dataConnectionRows, gatherings.category_status);
-    renderTransportObservationLists(aviation, maritime);
-    renderGlobalTransportPrimitives(aviation, maritime);
-    updateText(selectors.pcsApiStatus, `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}`);
-    refreshAnimationStatus();
-  } catch (error) {
+  } else {
     latestEventDetails = [];
     renderEventStream([]);
-    renderMassGatherings([]);
     selectors.dailyBriefList?.replaceChildren(Object.assign(document.createElement("p"), { className: "feed-empty-state", textContent: "DATA PENDING" }));
     selectors.moreIntelligenceList?.replaceChildren();
     updateText(selectors.dailyBriefCount, "0 ITEMS");
     updateText(selectors.dailyBriefStatus, "NOT CONNECTED");
-    updateText(selectors.pcsApiStatus, t("pcs_api_unavailable"));
   }
+
+  if (ledger) renderEvidenceLedger(ledger.entries || []);
+
+  if (gatherings || mobility) {
+    const dataConnectionRows = [...normalizeTicketmasterRows(gatherings?.data || []), ...normalizeMobilityRows(mobility?.data || [])];
+    renderMassGatherings(dataConnectionRows, gatherings?.category_status);
+  } else {
+    renderMassGatherings([]);
+  }
+
+  if (aviation) latestAviationSnapshot = aviation;
+  if (maritime) latestMaritimeSnapshot = maritime;
+  if (aviation || maritime) { renderTransportObservationLists(aviation, maritime); renderGlobalTransportPrimitives(aviation, maritime); }
+
+  updateText(selectors.pcsApiStatus, readiness ? `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}` : t("pcs_api_unavailable"));
+  refreshAnimationStatus();
 }
 
 window.PCSEarthRenderOwnership = Object.freeze({
