@@ -5284,7 +5284,20 @@ function renderResidualState(state) {
     fields.forEach(([label, value]) => list.append(createDefinitionRow(t(label), value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length) ? pcsStatusLabel("unavailable") : typeof value === "string" ? value : JSON.stringify(value))));
     details.append(summary, list); host.replaceChildren(details);
   });
-  updateText(document.querySelector("#total-l-status"), `L(t): ${state?.total_l_t?.status || "UNAVAILABLE"} — ${state?.total_l_t?.unavailable_reason || t("residual_unavailable_reason")}`);
+  // vec{L}(t) and the scalar L(t) are reported separately: the vector is
+  // computed from whatever coordinates have real observations, while the
+  // scalar stays on HOLD until its compression operator is calibrated.
+  // A scalar on HOLD must never be presented as "the residual is unavailable".
+  const vectorState = state?.vector_l;
+  const scalarState = state?.scalar_l || state?.total_l_t;
+  const vectorText = vectorState
+    ? `vec L(t): COMPUTATION ${vectorState.computation_status} · VALIDATION ${vectorState.validation_status || "UNVALIDATED"}${vectorState.vector_order?.length ? ` · [${vectorState.vector_order.join(", ")}]` : ""}`
+    : `vec L(t): ${pcsStatusLabel("unavailable")}`;
+  const scalarText = scalarState?.status === "HOLD"
+    ? `L(t): HOLD — ${scalarState.hold_reason || scalarState.unavailable_reason || t("residual_unavailable_reason")}`
+    : `L(t): ${scalarState?.status || "UNAVAILABLE"} — ${scalarState?.unavailable_reason || t("residual_unavailable_reason")}`;
+  updateText(document.querySelector("#total-l-status"), `${vectorText} | ${scalarText}`);
+  window.dispatchEvent(new CustomEvent("pcs:residual-state", { detail: state }));
 }
 
 function renderSystemStatus(payload) {

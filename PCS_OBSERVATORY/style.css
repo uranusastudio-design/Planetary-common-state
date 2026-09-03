@@ -3673,3 +3673,25 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
 .regional-status-line { font-size: 0.72rem; margin: 0.25rem 0; }
 .regional-status-line strong { margin-right: 0.35rem; }
 @media (max-width: 620px) { .regional-data-grid { grid-template-columns: 1fr; } }
+
+/* vec{L}(t): the Unicode combining arrow (U+20D7) sits inconsistently across
+   fonts and shifts the line box. This draws the arrow as a positioned
+   pseudo-element instead, so the notation renders identically everywhere
+   without pulling in a full math typesetting dependency. */
+.pcs-vec-symbol {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  padding-top: 0.28em;
+}
+.pcs-vec-symbol::before {
+  content: "\2192";
+  position: absolute;
+  top: -0.34em;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0.78);
+  font-size: 0.72em;
+  font-style: normal;
+  line-height: 1;
+  pointer-events: none;
+}

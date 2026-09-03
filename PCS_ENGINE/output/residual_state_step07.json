@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-09-03T06:20:42.110863+00:00",
+    "no_prediction": true,
+    "no_interpolation": true,
+    "no_fabricated_data": true,
+    "formula_version": "step07_statistical_model_v0.1",
+    "spec_reference": "07_Earth_System_Lt_Normalization_and_Data_Pipeline_Spec v0.1 (2026-08-16)"
+  },
+  "coordinates": {
+    "L_T": {
+      "coordinate_id": "L_T",
+      "value": 9.218040379513468,
+      "computation_status": "ACTIVE",
+      "status": "AVAILABLE",
+      "validation_status": "UNVALIDATED",
+      "source_id": "NASA GISTEMP v4 LOTI monthly",
+      "source_url": "https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv",
+      "source_timestamp": "2026-07-01",
+      "value_raw": 1.23,
+      "value_preprocessed": 1.23,
+      "reference_value": 0.0,
+      "scale_value": 0.133434,
+      "scale_method": "1.4826 x MAD",
+      "reference_window": "1951-1980",
+      "residual_value": 9.218040379513468,
+      "formula_version": "step07_statistical_model_v0.1",
+      "generated_at": "2026-09-03T06:20:42.110863+00:00"
+    },
+    "L_C": {
+      "coordinate_id": "L_C",
+      "value": 3.6467758044658973,
+      "computation_status": "ACTIVE",
+      "status": "AVAILABLE",
+      "validation_status": "UNVALIDATED",
+      "source_id": "NOAA GML Mauna Loa monthly CO2 (de-seasonalized)",
+      "source_url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.txt",
+      "source_timestamp": "2026-07-01",
+      "value_raw": 428.83,
+      "value_preprocessed": 428.83,
+      "reference_value": 363.38177777777776,
+      "scale_value": 17.946872999999982,
+      "scale_method": "1.4826 x MAD",
+      "reference_window": "1981-2010",
+      "residual_value": 3.6467758044658973,
+      "formula_version": "step07_statistical_model_v0.1",
+      "generated_at": "2026-09-03T06:20:42.110863+00:00"
+    },
+    "L_S": {
+      "coordinate_id": "L_S",
+      "value": null,
+      "computation_status": "MISSING_INPUT",
+      "status": "MISSING_INPUT",
+      "observable": "Arctic sea-ice extent, monthly",
+      "source": "NOAA/NSIDC Sea Ice Index v4 (G02135)",
+      "formula": "z_S(t) = (I_ref(month(t)) - I(t)) / s_S(month(t))",
+      "reference": "Month climatology, 1981-2010",
+      "scale": "Month SD, 1981-2010",
+      "reason": "NSIDC Sea Ice Index is not connected in this codebase (no adapter, no ingestion job)."
+    },
+    "L_F": {
+      "coordinate_id": "L_F",
+      "value": null,
+      "computation_status": "MISSING_INPUT",
+      "status": "MISSING_INPUT",
+      "observable": "RAPID AMOC overturning transport",
+      "source": "RAPID-MOCHA-WBTS / NOC (26 degrees N)",
+      "formula": "z_F(t) = (Psi_ref - Psi_monthly(t)) / s_F",
+      "reference": "Mean, 2004-04 to 2014-03",
+      "scale": "SD, same window",
+      "reason": "RAPID AMOC transport is not connected in this codebase (no adapter, no ingestion job)."
+    }
+  },
+  "vector": [
+    9.218040379513468,
+    3.6467758044658973
+  ],
+  "vector_order": [
+    "L_T",
+    "L_C"
+  ],
+  "registered_coordinate_order": [
+    "L_T",
+    "L_C",
+    "L_S",
+    "L_F"
+  ],
+  "validation_status": "UNVALIDATED",
+  "composites": {
+    "L_LONG": {
+      "status": "NOT_IMPLEMENTED",
+      "definition": "mean(z_T, z_C, z_S); complete-case; window 1979-01 onward",
+      "reason": "L_S is MISSING_INPUT, so the complete-case composite cannot be computed."
+    },
+    "L_FLOW": {
+      "status": "NOT_IMPLEMENTED",
+      "definition": "mean(z_T, z_F, z_C, z_S); complete-case; window 2004-04 onward",
+      "reason": "L_S and L_F are MISSING_INPUT, so the complete-case composite cannot be computed."
+    }
+  },
+  "scalar_l": {
+    "framework_definition": "L(t) = F_theta(L_T, L_F, L_C, L_I, L_S)",
+    "status": "HOLD",
+    "reason": "Scalar compression operator F_theta is not calibrated (Step07 section 10; Research Package v1.0). This does not affect vector-level computation."
+  }
+}

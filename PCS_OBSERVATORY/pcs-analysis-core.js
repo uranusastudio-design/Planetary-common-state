@@ -103,6 +103,23 @@ window.addEventListener("pcs:domain-readiness", (e) => {
 });
 
 // Also listen for custom selection events from other panels
+// ── vec{L}(t) and scalar L(t) pipeline state (from app.js CustomEvent) ────────
+// COMPUTATION and VALIDATION are separate: an UNVALIDATED vector that was
+// actually computed still reports ACTIVE/PARTIAL here, and a scalar on HOLD
+// never downgrades the vector.
+window.addEventListener("pcs:residual-state", (e) => {
+  const state = e.detail || {};
+  const vector = state.vector_l;
+  if (vector) {
+    PIPELINE.lvec = vector.computation_status === "ACTIVE" ? `ACTIVE (${vector.vector_order.length})`
+      : vector.computation_status === "PARTIAL" ? `PARTIAL (${vector.vector_order.length})`
+      : "MISSING INPUT";
+  }
+  const scalar = state.scalar_l;
+  if (scalar) PIPELINE.lt = scalar.status === "HOLD" ? "HOLD" : (scalar.status || "UNAVAILABLE");
+  updatePipelineUI();
+});
+
 window.addEventListener("pcs:observation-selected", (e) => selectPCSObservation(e.detail));
 window.addEventListener("pcs:event-selected", (e) => selectPCSEvent(e.detail));
 window.addEventListener("pcs:domain-selected", (e) => selectPCSDomain(e.detail?.id || e.detail));
@@ -166,11 +183,12 @@ async function loadEngineState() {
       PIPELINE.st = "NOT CONFIGURED";
     }
 
-    // R(t), Λ(t), L⃗(t), L(t) remain static
+    // R(t) and Lambda(t) remain static. vec{L}(t) and scalar L(t) are not
+    // set here: they are driven by the residual-readiness payload via the
+    // pcs:residual-state event below, so they reflect real computation
+    // state instead of a hardcoded string.
     PIPELINE.rt = "NOT CONFIGURED";
     PIPELINE.lambda = "UNAVAILABLE";
-    PIPELINE.lvec = "UNAVAILABLE";
-    PIPELINE.lt = "UNAVAILABLE";
 
     updatePipelineUI();
   } catch {
