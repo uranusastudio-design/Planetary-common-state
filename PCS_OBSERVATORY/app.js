@@ -5695,6 +5695,14 @@ function renderEvidenceLedger(entries) {
 }
 
 let massGatheringRows = [];
+let massGatheringCategoryStatus = {};
+
+const MASS_GATHERING_CATEGORY_STATUS_LABEL = {
+  ZERO_CURRENT_DATA: "PIPELINE LIVE — 0 CURRENT EVENTS",
+  SOURCE_BLOCKED: "SOURCE BLOCKED",
+  SOURCE_UNAVAILABLE: "SOURCE UNAVAILABLE",
+  BROKEN_PIPELINE: "PIPELINE ERROR",
+};
 
 function populationEventKind(row) {
   if (row.record_type === "mobility") return "transport";
@@ -5863,7 +5871,18 @@ function applyPopulationEventView() {
   if (!visibleRows.length) {
     const empty = document.createElement("p");
     empty.className = "feed-empty-state";
-    empty.textContent = massGatheringRows.length ? "NO MATCHING VERIFIED EVENTS" : "DATA PENDING";
+    const categoryState = eventType !== "all" ? massGatheringCategoryStatus[eventType] : null;
+    if (categoryState && categoryState.state !== "LIVE_DATA") {
+      empty.textContent = MASS_GATHERING_CATEGORY_STATUS_LABEL[categoryState.state] || categoryState.state;
+      if (categoryState.reason) {
+        const reason = document.createElement("span");
+        reason.className = "feed-empty-state-reason";
+        reason.textContent = categoryState.reason;
+        empty.append(document.createElement("br"), reason);
+      }
+    } else {
+      empty.textContent = massGatheringRows.length ? "NO MATCHING VERIFIED EVENTS" : "DATA PENDING";
+    }
     selectors.massGatheringList.replaceChildren(empty);
   } else {
     selectors.massGatheringList.replaceChildren(...visibleRows.map(createPopulationEventRow));
@@ -5871,8 +5890,9 @@ function applyPopulationEventView() {
   updateText(selectors.massGatheringCount, kind === "all" && region === "all" && source === "all" && time === "all" && scale === "all" && eventType === "all" ? `${massGatheringRows.length} EVENTS` : `${visibleRows.length} / ${massGatheringRows.length} EVENTS`);
 }
 
-function renderMassGatherings(rows) {
+function renderMassGatherings(rows, categoryStatus) {
   massGatheringRows = Array.isArray(rows) ? rows : [];
+  massGatheringCategoryStatus = categoryStatus || {};
   replaceFilterOptions(selectors.populationRegionFilter, massGatheringRows.map((row) => row.region || row.country), "ALL REGIONS");
   replaceFilterOptions(selectors.populationSourceFilter, massGatheringRows.map((row) => row.source), "ALL SOURCES");
   applyPopulationEventView();
@@ -6124,7 +6144,7 @@ async function loadPcsEvidencePanels() {
     renderSystemStatus(system);
     renderEvidenceLedger(ledger.entries || []);
     const dataConnectionRows = [...normalizeTicketmasterRows(gatherings.data), ...normalizeMobilityRows(mobility.data)];
-    renderMassGatherings(dataConnectionRows);
+    renderMassGatherings(dataConnectionRows, gatherings.category_status);
     renderTransportObservationLists(aviation, maritime);
     renderGlobalTransportPrimitives(aviation, maritime);
     updateText(selectors.pcsApiStatus, `${t("last_update")}: ${formatPcsTime(readiness.generated_at)}`);
