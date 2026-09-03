@@ -5627,12 +5627,19 @@ function renderEventStream(events, payload = LATEST_EVENT_PAYLOAD.value) {
         : readFailed ? `EVENT FEED ${heading}`
           : "EVENT FEED CONNECTED · NO EVENTS IN RANGE");
   } else {
+    selectors.eventStreamList.replaceChildren(...rows);
+    // One write, not two. Writing the degraded label and then unconditionally
+    // overwriting it with "CONNECTED" is how snapshot rows get presented as
+    // live -- the exact collision this change set exists to remove.
     if (readDegraded) {
       const notice = pcsUnavailableNotice(payload, "the event store");
-      updateText(selectors.eventAnalysisWorkspaceStatus, `EVENT FEED ${notice.heading}`);
+      updateText(selectors.eventAnalysisWorkspaceStatus,
+        `EVENT FEED ${notice.heading} · ${latestEventDetails.length} RECORDS`);
+      if (selectors.eventAnalysisWorkspaceStatus) selectors.eventAnalysisWorkspaceStatus.title = notice.body;
+    } else {
+      updateText(selectors.eventAnalysisWorkspaceStatus, `EVENT FEED CONNECTED · ${latestEventDetails.length} RECORDS`);
+      if (selectors.eventAnalysisWorkspaceStatus) selectors.eventAnalysisWorkspaceStatus.title = "";
     }
-    selectors.eventStreamList.replaceChildren(...rows);
-    updateText(selectors.eventAnalysisWorkspaceStatus, `EVENT FEED CONNECTED · ${latestEventDetails.length} RECORDS`);
     rows[0].click();
   }
   updateText(selectors.eventStreamCount, `${filtered.length} / ${latestEventDetails.length} EVENTS`);
