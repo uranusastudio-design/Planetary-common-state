@@ -43,10 +43,16 @@ const EQUATION_LABEL = /^\(\s*\d+(?:\.\d+)*\s*\)$/;
 const TRAILING_PUNCTUATION = /^[.,;:]$/;
 const CONNECTIVE = /^(?:and|,|where|with)$/i;
 
+// A lone bracket is the matrix's delimiter, not one of its entries. It is the
+// evidence that a matrix is here; counting it as a cell corrupts both the
+// column count and the mathematical-content ratio.
+const LONE_DELIMITER = /^[([{)\]}⎛⎡⌈⎞⎤⌉|‖]$/;
+
 function isCellCandidate(token) {
   const text = norm(token.text);
   if (!text) return false;
-  return !EQUATION_LABEL.test(text) && !TRAILING_PUNCTUATION.test(text) && !CONNECTIVE.test(text);
+  return !EQUATION_LABEL.test(text) && !TRAILING_PUNCTUATION.test(text)
+    && !CONNECTIVE.test(text) && !LONE_DELIMITER.test(text);
 }
 
 /**
@@ -226,6 +232,50 @@ function buildGrid(band) {
   return null;
 }
 
+/**
+ * Structural evidence that a displayed matrix exists at all.
+ *
+ * This is the gate that separates "a symbol sits above some math-looking
+ * tokens" from "the source typeset a matrix here". Without it, any equation
+ * with a couple of stacked lines became a BLOCK_MATRIX candidate, and a failed
+ * reconstruction of a thing that was never a matrix was then reported as
+ * EXTRACTION_FAILED -- asserting the source contains a matrix we could not
+ * read, when the source contains no matrix at all.
+ *
+ * The evidence is the delimiter pair a matrix is always typeset inside:
+ * matching brackets that flank the cell block on the anchor's baseline band.
+ * Generic to mathematical typesetting; it keys on geometry, never on which
+ * symbol or which document.
+ */
+const OPEN_DELIMITER = /^[([{⎛⎡⌈|‖]$/;
+const CLOSE_DELIMITER = /^[)\]}⎞⎤⌉|‖]$/;
+
+export function matrixDelimiterEvidence(rows, anchor, xEnd) {
+  const limit = xEnd === null ? Infinity : xEnd;
+  // The pair must sit on ONE baseline with cells between them. Taking the
+  // leftmost open and rightmost close across the whole band let a bracket from
+  // one line pair with a bracket from another, which is how a plain scalar
+  // equation such as "P = Q1^2 - Q2^2" acquired fake matrix evidence.
+  for (let index = 0; index < rows.length; index += 1) {
+    if (Math.abs(index - anchor.rowIndex) > 2) continue;
+    const inBand = rows[index].tokens.filter((token) => token.x >= anchor.xStart - 24 && token.x <= limit);
+    const open = inBand.find((token) => OPEN_DELIMITER.test(norm(token.text)));
+    if (!open) continue;
+    const close = inBand.filter((token) => CLOSE_DELIMITER.test(norm(token.text)) && token.x > open.x).pop();
+    if (!close) continue;
+    const between = inBand.filter((token) => token.x > open.x && token.x < close.x && isCellCandidate(token));
+    if (between.length < 2) continue;
+    return {
+      hasEvidence: true, kind: "DELIMITER_PAIR",
+      detail: `Matrix delimiters enclose ${between.length} entries on one baseline (x=${open.x.toFixed(0)}..${close.x.toFixed(0)}).`,
+    };
+  }
+  return {
+    hasEvidence: false, kind: null,
+    detail: "No delimiter pair enclosing entries on a single baseline was found, so the source does not evidence a matrix here.",
+  };
+}
+
 /** Classifies a reconstructed cell. Never numeric-only. */
 export function classifyCell(text) {
   const value = norm(text);
@@ -261,6 +311,24 @@ export function reconstructMatrixAt(rows, anchor, xEnd, options = {}) {
     supportStatus: support, contextScope,
   });
 
+  // Evidence first: a candidate must be shown to be a matrix by the source
+  // before any reconstruction is attempted. Order matters -- deciding
+  // "is this a matrix?" from whether reconstruction succeeded is what
+  // manufactured matrices out of ordinary stacked equations.
+  //
+  // Two kinds of evidence are admissible, and they license different claims:
+  //
+  //   delimiters  the source bracketed a cell block here. Strong enough to say
+  //               "a matrix exists and we failed to read it".
+  //   coherent grid  several independent baselines agreeing on column count
+  //               and containing only mathematical tokens. Strong enough to
+  //               present the cells we read, since the agreement is the proof.
+  //
+  // Neither present means no matrix is evidenced, and nothing is emitted --
+  // not a figure, and not a failure. Reporting EXTRACTION_FAILED there would
+  // assert the source holds a matrix we could not read, when it holds none.
+  const evidence = matrixDelimiterEvidence(rows, anchor, xEnd);
+
   // Displayed matrix rows sit on the baselines immediately around the anchor.
   const band = rows
     .map((row, index) => ({ row, index }))
@@ -289,15 +357,16 @@ export function reconstructMatrixAt(rows, anchor, xEnd, options = {}) {
 
   const built = buildGrid(band);
   if (!built) {
-    if (!looksLikeMatrix) return { ok: false, silent: true, structure: null };
+    // A failure may only be reported when delimiters evidence a real matrix.
+    if (!evidence.hasEvidence || !looksLikeMatrix) return { ok: false, silent: true, structure: null, evidence };
     const widths = [...new Set(band.map((tokens) => columnsPerToken(tokens).length))];
     return { ok: false, structure: structure({
       structureType: STRUCTURE_TYPE.BLOCK_MATRIX, entitySymbol: anchor.symbol,
       dimension: dimension({ kind: DIMENSION_KIND.EXTRACTION_INCOMPLETE, failureReason: "COLUMN_COUNT_INCONSISTENT" }),
       entries: entrySchema({ kind: ENTRY_KIND.EXTRACTION_FAILED, failureReason: "COLUMN_COUNT_INCONSISTENT" }),
       prov: prov(SUPPORT_STATUS.INFERRED, `${anchor.symbol} = (matrix)`),
-      failureTrace: trace("COLUMN_COUNT_INCONSISTENT", `Rows split into ${widths.join("/")} columns under both the per-token and gap-grouped models; a matrix requires a consistent width of at least 2.`),
-    }) };
+      failureTrace: trace("COLUMN_COUNT_INCONSISTENT", `${evidence.detail} Rows split into ${widths.join("/")} columns under both the per-token and gap-grouped models; a matrix requires a consistent width of at least 2.`),
+    }), evidence };
   }
 
   const cells = built.grid.map((row) => row.map((cell) => classifyCell(cell.text)));
@@ -315,7 +384,8 @@ export function reconstructMatrixAt(rows, anchor, xEnd, options = {}) {
       cells,
     }),
     prov: prov(SUPPORT_STATUS.EXPLICIT, `${anchor.symbol} = [${cells.map((row) => row.map((cell) => cell.expression).join(" ")).join(" ; ")}]`),
-  }) };
+    evidenceKind: evidence.hasEvidence ? evidence.kind : "COHERENT_GRID",
+  }), evidence };
 }
 
 /**

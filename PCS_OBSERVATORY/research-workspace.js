@@ -111,6 +111,41 @@
     return text.slice(start, end).replace(/\s+/g, " ").trim();
   }
 
+  // An equation candidate is the mathematical span around a relational
+  // operator, not the sentence containing it. Capturing whole sentences is what
+  // put prose into the FUNCTION / EQUATION SYSTEM figure, and -- because
+  // variables were harvested from equation text -- put ordinary English words
+  // such as "us" and "confusion" into the variable list. Both are the same
+  // defect, so both are fixed here rather than by listing words to ignore.
+  const PROSE_RUN = /(?:\b[a-z]{2,}\b[ ,]+){3,}/;      // three or more consecutive words
+  const MATH_CHARS = /[=+\-−×⊕⊗∈⊂∫∑√^_{}()[\]|]/g;
+
+  function mathematicalSpan(candidate) {
+    const value = String(candidate || "").trim();
+    const relational = value.search(/[=∈⊂⊆≤≥≠→↦]/);
+    if (relational < 0) return "";
+    // Walk outwards from the operator while the tokens remain mathematical.
+    const before = value.slice(0, relational).split(/\s+/);
+    const after = value.slice(relational).split(/\s+/);
+    // Any purely alphabetic run of two or more letters, in either case, ends
+    // the mathematical span: "= 0. The" must not carry "The" into the equation.
+    const isProseWord = (token) => /^[A-Za-z]{2,}[.,;:]?$/.test(token) && !/[=+\-−^_(){}[\]]/.test(token);
+    const lead = [];
+    for (let i = before.length - 1; i >= 0; i -= 1) { if (isProseWord(before[i])) break; lead.unshift(before[i]); }
+    const tail = [];
+    for (const token of after) { if (isProseWord(token)) break; tail.push(token); }
+    return [...lead, ...tail].join(" ").trim();
+  }
+
+  /** Proportion of characters that are mathematical rather than prose. */
+  function mathDensity(value) {
+    const text = String(value || "");
+    if (!text.length) return 0;
+    const symbols = (text.match(MATH_CHARS) || []).length;
+    const letters = (text.match(/[A-Za-z]/g) || []).length;
+    return symbols / Math.max(symbols + letters, 1);
+  }
+
   function detectEquations(text, pages) {
     const source = String(text || "");
     const candidates = [];
@@ -121,7 +156,11 @@
     patterns.forEach((pattern) => {
       let match;
       while ((match = pattern.exec(source)) && candidates.length < 60) {
-        const value = (match[1] || match[0]).trim();
+        const raw = (match[1] || match[0]).trim();
+        // Trim the sentence down to its mathematics, then require the result to
+        // actually look like an equation before accepting it.
+        const value = mathematicalSpan(raw) || raw;
+        if (PROSE_RUN.test(value) || mathDensity(value) < 0.12 || !/[=∈⊂⊆≤≥≠→↦]/.test(value)) continue;
         if (!candidates.some((item) => item.text === value)) candidates.push({
           text: value,
           page: pageForOffset(source, match.index, pages),
@@ -137,13 +176,35 @@
   function detectVariables(text) {
     const source = String(text || "");
     const found = new Map();
+    // "let X be" introduces a variable; "let us", "where we", "where confusion"
+    // do not. The word following the cue is only a variable if it is shaped
+    // like a symbol, which is the same shape test used for operands below.
+    const SYMBOL_SHAPE = /^[A-Za-zΑ-ωρλΛ](?:[0-9_][A-Za-z0-9_]*)?$/;
     const explicit = /\b(?:variable|parameter|where|let)\s+([A-Za-zΑ-ωρλΛ][A-Za-z0-9_ρλΛ]*)\b/gi;
     let match;
-    while ((match = explicit.exec(source))) found.set(match[1], { symbol: match[1], status: "EXPLICIT", detectionMethod: "PATTERN_MATCH", sourceKind: "EXPLICIT_VARIABLE", context: contextFor(source, match, 70) });
-    const equationSymbols = detectEquations(source).flatMap((equation) => equation.text.match(/\b[A-Za-zρλΛ][A-Za-z0-9_ρλΛ]*\b/g) || []);
-    const stop = new Set(["and", "the", "where", "for", "with", "from", "into", "that", "this", "then", "than", "raw", "corresponds", "using", "under", "over", "such", "only", "each", "sin", "cos", "exp", "log"]);
-    equationSymbols.forEach((symbol) => {
-      if (!found.has(symbol) && !stop.has(symbol.toLowerCase()) && symbol.length <= 14) found.set(symbol, { symbol, status: "WEAK CANDIDATE", detectionMethod: "PATTERN_MATCH", sourceKind: "EQUATION_TOKEN" });
+    while ((match = explicit.exec(source))) {
+      if (!SYMBOL_SHAPE.test(match[1])) continue;
+      found.set(match[1], { symbol: match[1], status: "EXPLICIT", detectionMethod: "PATTERN_MATCH", sourceKind: "EXPLICIT_VARIABLE", context: contextFor(source, match, 70) });
+    }
+    // A variable is an OPERAND: a token standing next to a mathematical
+    // operator inside an equation. Harvesting every word from equation text is
+    // what produced English words as variables, and a stop-list only hides the
+    // symptom -- the next paper brings different words.
+    const OPERAND = /(?:^|[\s(])([A-Za-zΑ-ωρλΛ][A-Za-z0-9_ρλΛ]{0,13})(?=\s*(?:[=+\-−×⊕⊗∈⊂∫^_)]|$))/g;
+    detectEquations(source).forEach((equation) => {
+      let operand;
+      while ((operand = OPERAND.exec(equation.text))) {
+        const symbol = operand[1];
+        // A multi-letter all-lowercase run is a word, not a symbol; a symbol
+        // carries a subscript, a digit, a Greek letter or is short.
+        // A symbol is a single letter, optionally carrying digits or a
+        // subscript ("Q", "a", "h0", "Q1"). Anything that is two or more
+        // letters is a word, whatever those letters happen to spell -- which
+        // is a shape test, not a list of words to exclude.
+        const isSymbolShaped = SYMBOL_SHAPE.test(symbol);
+        if (!isSymbolShaped || found.has(symbol)) continue;
+        found.set(symbol, { symbol, status: "WEAK CANDIDATE", detectionMethod: "OPERAND_POSITION", sourceKind: "EQUATION_OPERAND", context: equation.text });
+      }
     });
     (source.match(/(?:CO₂|CO2|ρ|λ|Λ|∆|Δ)/g) || []).forEach((symbol) => {
       if (!found.has(symbol)) found.set(symbol, { symbol, status: "DETECTED", detectionMethod: "PATTERN_MATCH", sourceKind: "EXPLICIT_SYMBOL" });

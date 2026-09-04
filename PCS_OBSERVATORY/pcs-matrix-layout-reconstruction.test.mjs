@@ -74,12 +74,13 @@ test("equation labels and sentence punctuation are not treated as cells", () => 
   assert.equal(out.structures[0].dimension.columns.value, 2, "the equation label was counted as a column");
 });
 
-test("an ambiguous layout reports EXTRACTION_INCOMPLETE with a trace, and never guesses", () => {
-  // Rows disagree on width: 2 cells against 3.
+test("an ambiguous layout inside delimiters reports EXTRACTION_INCOMPLETE with a trace", () => {
+  // Delimiters evidence a real matrix; the rows then disagree on width (2 vs 3).
+  // Only with that evidence may a failure be claimed.
   const out = run([
-    "            1 2",
+    "        (   1 2   )",
     "   M =              ",
-    "            3 4 5",
+    "        (   3 4 5 )",
   ]);
   assert.equal(out.reconstructed, 0);
   const record = out.structures[0];
@@ -135,4 +136,40 @@ test("no fixture or rule keys on a document title or author", async () => {
   const source = readFileSync(new URL("pcs-matrix-layout-reconstruction.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /Quantum\s*Invariants/i);
   assert.doesNotMatch(source, /Jaffe/i);
+});
+
+test("without delimiter evidence a failed reconstruction emits nothing at all", () => {
+  // The Phase J rule: EXTRACTION_FAILED asserts the source holds a matrix we
+  // could not read. Stacked equations near an equals sign are not a matrix, so
+  // claiming a failed matrix there is a false positive, not an honest failure.
+  const out = run([
+    "            1 2",
+    "   M =              ",
+    "            3 4 5",
+  ]);
+  assert.equal(out.reconstructed, 0);
+  assert.equal(out.structures.length, 0, "a non-matrix must not be reported as a failed matrix");
+  assert.equal(out.discarded, 1);
+});
+
+test("a coherent grid stands as its own evidence even without delimiters", () => {
+  // Several baselines agreeing on column count, all mathematical tokens: the
+  // agreement is the proof, so the cells we read may be presented.
+  const out = run([
+    "            1 2",
+    "   M =            ",
+    "            3 4",
+  ]);
+  assert.equal(out.reconstructed, 1);
+  assert.deepEqual(cellText(out.structures[0]), [["1", "2"], ["3", "4"]]);
+});
+
+test("delimiters alone never invent cells", () => {
+  const out = run([
+    "        (        )",
+    "   M =              ",
+    "        (        )",
+  ]);
+  assert.equal(out.reconstructed, 0);
+  for (const record of out.structures) assert.equal(record.entries?.cells ?? null, null);
 });

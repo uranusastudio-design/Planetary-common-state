@@ -55,6 +55,9 @@ export function extractStructures(artifact) {
   // A relation such as H = Q^2 is explicit in the text even when the block
   // layout could not be rebuilt. Keeping the relation and marking only the
   // representation incomplete is what stops the entity vanishing into UNKNOWN.
+  // An entity that reconstructed successfully must never also appear as a
+  // failed candidate: the same symbol can anchor several equations, and one
+  // failed anchor elsewhere would otherwise contradict a good reconstruction.
   for (const record of incomplete) {
     if (!symbols.has(record.entity)) { structures.push(record); symbols.add(record.entity); }
   }
