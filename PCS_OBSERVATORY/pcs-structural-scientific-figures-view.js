@@ -35,18 +35,95 @@ function renderFunction(figure) {
 }
 
 function renderMatrix(figure) {
-  const p = figure.payload, svg = baseSvg("Source-supported symbolic matrix structure");
-  svgText(svg, 50, 52, "SOURCE-SUPPORTED MATRIX STRUCTURE", "pcs-s5-heading");
-  svgText(svg, 260, 118, `${p.symbol}(${p.row_variable}, ${p.column_variable})`, "pcs-s5-matrix-title", "middle");
-  svg.append(el("path", { d: "M92 150 H70 V430 H92 M428 150 H450 V430 H428", class: "pcs-s5-bracket" }));
-  for (let row = 0; row < 4; row += 1) for (let col = 0; col < 4; col += 1) {
-    const x = 130 + col * 88, y = 195 + row * 67; svg.append(el("rect", { x: x - 30, y: y - 25, width: 60, height: 46, class: "pcs-s5-matrix-cell" }));
-    svgText(svg, x, y + 4, p.symbol === "MATRIX" ? "?" : `${p.symbol}(${p.row_variable}${row+1},${p.column_variable}${col+1})`, "pcs-s5-matrix-entry", "middle");
+  const p = figure.payload, svg = baseSvg("Source-supported matrix structure");
+  // Presentation only. Every value below is read from the payload; this
+  // function infers no dimension, entry, symbol or type. Semantic decisions
+  // belong to structure extraction, which is why the old fixed 4x4 grid of "?"
+  // is gone -- it was inventing a shape the source never stated.
+  const heading = p.failure_trace ? "MATRIX STRUCTURE — EXTRACTION FAILED" : "SOURCE-SUPPORTED MATRIX STRUCTURE";
+  svgText(svg, 50, 52, heading, p.failure_trace ? "pcs-s5-warning" : "pcs-s5-heading");
+  svgText(svg, 260, 112, p.symbol || "STRUCTURE NOT IDENTIFIED", "pcs-s5-matrix-title", "middle");
+
+  if (Array.isArray(p.cells) && p.cells.length) drawExactCells(svg, p.cells);
+  else if (p.entry_schema) drawSymbolicMatrix(svg, p);
+  else drawStateOnly(svg, p);
+
+  // Relation / transformation panel.
+  line(svg, 470, 290, 620, 290);
+  svg.append(el("rect", { x: 630, y: 225, width: 300, height: 150, rx: 4, class: "pcs-s5-transform" }));
+  svgText(svg, 780, 262, "SOURCE RELATION", "pcs-s5-heading", "middle");
+  svgText(svg, 780, 296, short(p.source_relation || (p.transformations || []).join(" · ") || "NOT SPECIFIED", 38), "pcs-s5-equation", "middle");
+  if (p.support_status) svgText(svg, 780, 324, `SUPPORT · ${p.support_status}`, "pcs-s5-meta", "middle");
+  if (p.context_ref) svgText(svg, 780, 348, `SCOPE · ${p.context_scope} (${p.context_ref})`, "pcs-s5-meta", "middle");
+  else if (p.context_scope) svgText(svg, 780, 348, `SCOPE · ${p.context_scope}`, "pcs-s5-meta", "middle");
+  svgText(svg, 780, 366, "NO MATRIX ENTRIES INVENTED", "pcs-s5-warning", "middle");
+
+  svgText(svg, 50, 492, `DIMENSIONS · ${p.dimensions}`, "pcs-s5-meta");
+  if (p.dimension_kind) svgText(svg, 50, 516, `DIMENSION TYPE · ${p.dimension_kind}`, "pcs-s5-meta");
+  svgText(svg, 50, 540, `ENTRIES · ${p.entry_schema && p.entry_domain ? `${p.entry_schema} ∈ ${p.entry_domain}` : p.entries}`, "pcs-s5-meta");
+  // Any incomplete state must say why, and where it failed.
+  if (p.failure_trace) {
+    svgText(svg, 50, 566, `FAILURE · ${p.failure_trace.stage} / ${p.failure_trace.reason}`, "pcs-s5-warning");
+    const where = [p.failure_trace.source_page ? `page ${p.failure_trace.source_page}` : null, p.failure_trace.source_equation].filter(Boolean).join(" · ");
+    if (where) svgText(svg, 50, 588, `SOURCE · ${where}`, "pcs-s5-meta");
   }
-  line(svg, 470, 290, 620, 290); svg.append(el("rect", { x: 630, y: 225, width: 300, height: 130, rx: 4, class: "pcs-s5-transform" }));
-  svgText(svg, 780, 268, "TRANSFORMATION / RELATION", "pcs-s5-heading", "middle"); svgText(svg, 780, 305, short(p.transformations.join(" · ") || "SOURCE RELATION", 38), "pcs-s5-equation", "middle");
-  svgText(svg, 780, 330, "NO MATRIX ENTRIES INVENTED", "pcs-s5-warning", "middle");
-  svgText(svg, 50, 492, `DIMENSIONS · ${p.dimensions}`, "pcs-s5-meta"); svgText(svg, 50, 520, `ENTRIES · ${p.entries}`, "pcs-s5-meta");
+  return svg;
+}
+
+/** Exact cells recovered from the page layout, at their true size. */
+function drawExactCells(svg, cells) {
+  const rows = cells.length, cols = cells[0].length;
+  const cellW = Math.min(120, 340 / cols), cellH = Math.min(70, 260 / rows);
+  const x0 = 250 - (cols * cellW) / 2, y0 = 290 - (rows * cellH) / 2;
+  svg.append(el("path", { d: `M${x0 - 14} ${y0 - 10} H${x0 - 30} V${y0 + rows * cellH + 10} H${x0 - 14} M${x0 + cols * cellW + 14} ${y0 - 10} H${x0 + cols * cellW + 30} V${y0 + rows * cellH + 10} H${x0 + cols * cellW + 14}`, class: "pcs-s5-bracket" }));
+  cells.forEach((row, r) => row.forEach((cell, c) => {
+    const x = x0 + c * cellW + cellW / 2, y = y0 + r * cellH + cellH / 2;
+    svg.append(el("rect", { x: x - cellW / 2 + 4, y: y - cellH / 2 + 4, width: cellW - 8, height: cellH - 8, class: "pcs-s5-matrix-cell" }));
+    svgText(svg, x, y + 5, cell.expression || "", "pcs-s5-matrix-entry", "middle");
+  }));
+}
+
+/**
+ * A symbolic matrix drawn with an ellipsis, because the source states n x n and
+ * n is not a number. Deliberately does not pretend n = 4: the last row and
+ * column carry the symbolic index.
+ */
+function drawSymbolicMatrix(svg, p) {
+  const schema = String(p.entry_schema || "a_ij").replace(/_.*$/, "");
+  const rowSym = p.dimension?.rows?.expression || "n", colSym = p.dimension?.columns?.expression || "n";
+  const grid = [
+    [`${schema}11`, `${schema}12`, "⋯", `${schema}1${colSym}`],
+    [`${schema}21`, `${schema}22`, "⋯", `${schema}2${colSym}`],
+    ["⋮", "⋮", "⋱", "⋮"],
+    [`${schema}${rowSym}1`, `${schema}${rowSym}2`, "⋯", `${schema}${rowSym}${colSym}`],
+  ];
+  svg.append(el("path", { d: "M92 150 H70 V430 H92 M428 150 H450 V430 H428", class: "pcs-s5-bracket" }));
+  grid.forEach((row, r) => row.forEach((text, c) => {
+    const x = 130 + c * 88, y = 195 + r * 67;
+    if (!/[⋯⋮⋱]/.test(text)) svg.append(el("rect", { x: x - 30, y: y - 25, width: 60, height: 46, class: "pcs-s5-matrix-cell" }));
+    svgText(svg, x, y + 4, text, "pcs-s5-matrix-entry", "middle");
+  }));
+}
+
+/** No cells and no entry schema: state the structure without drawing a grid. */
+function drawStateOnly(svg, p) {
+  svg.append(el("rect", { x: 70, y: 170, width: 380, height: 240, rx: 6, class: "pcs-s5-transform" }));
+  svgText(svg, 260, 230, p.structure_type || "STRUCTURE", "pcs-s5-heading", "middle");
+  svgText(svg, 260, 275, p.dimensions, "pcs-s5-matrix-title", "middle");
+  svgText(svg, 260, 320, p.entry_domain ? `entries in ${p.entry_domain}` : p.entries, "pcs-s5-meta", "middle");
+  if (p.failure_trace) svgText(svg, 260, 360, "NOT RECONSTRUCTED", "pcs-s5-warning", "middle");
+}
+
+/** Relation view for matrix operations -- not forced into a grid. */
+function renderMatrixOperation(figure) {
+  const p = figure.payload, svg = baseSvg("Source-supported matrix operation");
+  svgText(svg, 50, 52, "SOURCE-SUPPORTED MATRIX OPERATION", "pcs-s5-heading");
+  svg.append(el("rect", { x: 120, y: 190, width: 760, height: 170, rx: 6, class: "pcs-s5-transform" }));
+  svgText(svg, 500, 250, p.symbol || "OPERATION", "pcs-s5-matrix-title", "middle");
+  svgText(svg, 500, 305, short(p.source_relation || "NOT SPECIFIED", 60), "pcs-s5-equation", "middle");
+  if (p.support_status) svgText(svg, 500, 340, `SUPPORT · ${p.support_status}`, "pcs-s5-meta", "middle");
+  svgText(svg, 50, 470, `DIMENSIONS · ${p.dimensions}`, "pcs-s5-meta");
+  svgText(svg, 50, 496, `ENTRIES · ${p.entries}`, "pcs-s5-meta");
   return svg;
 }
 
@@ -134,7 +211,8 @@ function renderDataFigure(figure) {
 function figureSvg(figure) {
   if (figure.render_status === "DATA_RENDER") return renderDataFigure(figure);
   if (figure.figure_type === "FUNCTION_EQUATION_SYSTEM") return renderFunction(figure);
-  if (figure.figure_type === "MATRIX_TRANSFORMATION") return renderMatrix(figure);
+  if (figure.figure_type === "MATRIX_OPERATION") return renderMatrixOperation(figure);
+  if (["MATRIX_TRANSFORMATION", "SYMBOLIC_MATRIX", "BLOCK_OPERATOR_MATRIX", "GRADING_MATRIX", "MATRIX_SPACE"].includes(figure.figure_type)) return renderMatrix(figure);
   if (figure.figure_type === "MATHEMATICAL_PLANE") return renderPlane(figure);
   if (figure.figure_type === "STATE_PHASE_SPACE") return renderState(figure);
   return renderIteration(figure);

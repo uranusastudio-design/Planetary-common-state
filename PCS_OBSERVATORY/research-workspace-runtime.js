@@ -346,21 +346,32 @@
       new Promise((_, reject) => setTimeout(() => { loadingTask.destroy(); reject(new Error("TEXT EXTRACTION UNAVAILABLE — PDF parsing timed out. This PDF may require OCR.")); }, 30000))
     ]);
     const pages = [];
+    // Positioned tokens for Tier 2 matrix layout reconstruction. Linear text
+    // destroys the two-dimensional layout of a displayed matrix, so the x/y of
+    // each text item is the only thing that can recover its cells. pdf.js y
+    // grows upward; it is negated here so rows sort top-to-bottom.
+    const layoutTokens = [];
     for (let number = 1; number <= pdf.numPages; number += 1) {
       const page = await pdf.getPage(number); const content = await page.getTextContent();
       pages.push({ page: number, text: content.items.map((item) => `${item.str}${item.hasEOL ? "\n" : " "}`).join("").replace(/[ \t]+\n/g, "\n") });
+      content.items.forEach((item) => {
+        const value = String(item.str || "").trim();
+        if (!value) return;
+        const transform = item.transform || [];
+        layoutTokens.push({ text: value, x: Number(transform[4]) || 0, y: -(Number(transform[5]) || 0), width: Number(item.width) || 0, page: number });
+      });
     }
     const text = pages.map((page) => page.text).join("\n");
     if (text.replace(/\s/g, "").length < 20) throw new Error("TEXT EXTRACTION UNAVAILABLE — This PDF may require OCR.");
-    return { pages, pageCount: pdf.numPages };
+    return { pages, pageCount: pdf.numPages, layoutTokens };
   }
 
   async function readPaperFile(file) {
     const extension = file.name.split(".").pop().toLowerCase();
     if (extension === "pdf" || file.type === "application/pdf") {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const { pages, pageCount } = await parsePdfBytes(bytes);
-      return Core.normalizePdfPages({ name: file.name, title: file.name.replace(/\.pdf$/i, ""), pages, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: file.name, mimeType: file.type, pageCount } });
+      const { pages, pageCount, layoutTokens } = await parsePdfBytes(bytes);
+      return Core.normalizePdfPages({ name: file.name, title: file.name.replace(/\.pdf$/i, ""), pages, layoutTokens, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: file.name, mimeType: file.type, pageCount } });
     }
     const text = await file.text();
     return Core.normalizeTextArtifact({ name: file.name, title: file.name.replace(/\.(txt|md|markdown)$/i, ""), text, source: extension === "md" || extension === "markdown" ? "MARKDOWN UPLOAD" : "TXT UPLOAD", provenance: { method: "USER_PROVIDED", filename: file.name, mimeType: file.type } });

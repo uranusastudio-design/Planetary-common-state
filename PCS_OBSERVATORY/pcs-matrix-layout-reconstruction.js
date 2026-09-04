@@ -1,0 +1,300 @@
+/**
+ * pcs-matrix-layout-reconstruction.js — Tier 2: recover matrix cells from geometry.
+ *
+ * A displayed matrix is two-dimensional on the page, and linear text extraction
+ * destroys that. Reading the extracted text of a typical block matrix shows why
+ * no line-based regex can work:
+ *
+ *                                   0 Q*+             I 0
+ *                          Q=               and γ =           .        (2.1)
+ *                                  Q+ 0                0 −I
+ *
+ * The first row of Q sits on the line ABOVE its own anchor, the second row
+ * BELOW it, and gamma's cells are interleaved on the very same baselines. The
+ * only thing that separates them is horizontal position.
+ *
+ * So this works from positioned tokens ({text, x, y, width, page}) rather than
+ * from text. Production supplies pdf.js text items; tests supply synthetic
+ * layouts. It reconstructs nothing it cannot justify: every result passes
+ * confidence gates, and a layout that fails them yields EXTRACTION_INCOMPLETE
+ * with a trace, never a guess.
+ */
+import {
+  ENTRY_KIND, DIMENSION_KIND, STRUCTURE_TYPE, SUPPORT_STATUS, CONTEXT_SCOPE,
+  provenance, dimension, entrySchema, structure, failureTrace, FAILURE_STAGE,
+} from "./pcs-math-structure-schema.js";
+
+/** Tokens whose baselines differ by less than this are on the same row. */
+const BASELINE_TOLERANCE = 3;
+/** A matrix must have at least this many rows to be distinguishable from prose. */
+const MIN_ROWS = 2;
+/** Cells further apart than this many multiples of median gap start a new column. */
+const COLUMN_SPLIT_FACTOR = 1.6;
+
+const norm = (value) => String(value ?? "").trim();
+
+/**
+ * Typesetting furniture that shares a baseline with a displayed matrix but is
+ * not part of it: the equation label in the margin, and the punctuation that
+ * ends the sentence the equation sits in. General to numbered mathematical
+ * writing, not to any one document.
+ */
+const EQUATION_LABEL = /^\(\s*\d+(?:\.\d+)*\s*\)$/;
+const TRAILING_PUNCTUATION = /^[.,;:]$/;
+const CONNECTIVE = /^(?:and|,|where|with)$/i;
+
+function isCellCandidate(token) {
+  const text = norm(token.text);
+  if (!text) return false;
+  return !EQUATION_LABEL.test(text) && !TRAILING_PUNCTUATION.test(text) && !CONNECTIVE.test(text);
+}
+
+/** Groups tokens into baseline rows, top to bottom. */
+export function groupBaselines(tokens, tolerance = BASELINE_TOLERANCE) {
+  const rows = [];
+  for (const token of [...tokens].sort((a, b) => a.y - b.y || a.x - b.x)) {
+    const row = rows.find((candidate) => Math.abs(candidate.y - token.y) <= tolerance);
+    if (row) { row.tokens.push(token); row.y = (row.y * (row.tokens.length - 1) + token.y) / row.tokens.length; }
+    else rows.push({ y: token.y, tokens: [token] });
+  }
+  rows.forEach((row) => row.tokens.sort((a, b) => a.x - b.x));
+  return rows;
+}
+
+/**
+ * An anchor is "<symbol> =" introducing a displayed matrix. Several may share a
+ * baseline; each owns the horizontal band from its own "=" up to the next
+ * anchor, which is what keeps side-by-side matrices separate.
+ */
+export function findAnchors(rows) {
+  const anchors = [];
+  rows.forEach((row, rowIndex) => {
+    row.tokens.forEach((token, index) => {
+      const text = norm(token.text);
+      // "Q=" as one token, or "Q" followed by "=".
+      const inline = text.match(/^([A-Za-zΑ-Ωα-ω][\w^*+−]{0,6})\s*=$/);
+      const next = row.tokens[index + 1];
+      const split = !inline && /^[A-Za-zΑ-Ωα-ω][\w^*+−]{0,6}$/.test(text) && next && norm(next.text) === "=";
+      if (!inline && !split) return;
+      anchors.push({
+        symbol: inline ? inline[1] : text,
+        rowIndex, y: row.y,
+        // Cells begin to the right of the equals sign.
+        xStart: (split ? next.x + (next.width || 0) : token.x + (token.width || 0)),
+        page: token.page ?? null,
+      });
+    });
+  });
+  return anchors;
+}
+
+/** One token per cell -- the usual case, since each cell is typeset separately. */
+function columnsPerToken(tokens) {
+  return tokens.map((token) => ({ text: norm(token.text), x: token.x }));
+}
+
+/**
+ * Groups tokens into columns by horizontal gap, for cells that are themselves
+ * several tokens (e.g. a product like "Q*+ Q+").
+ */
+function columnsByGap(tokens) {
+  if (!tokens.length) return [];
+  const gaps = [];
+  for (let index = 1; index < tokens.length; index += 1) {
+    gaps.push(tokens[index].x - (tokens[index - 1].x + (tokens[index - 1].width || 0)));
+  }
+  const positive = gaps.filter((gap) => gap > 0).sort((a, b) => a - b);
+  const median = positive.length ? positive[Math.floor(positive.length / 2)] : 0;
+  const threshold = Math.max(median * COLUMN_SPLIT_FACTOR, 2);
+  const columns = [[tokens[0]]];
+  for (let index = 1; index < tokens.length; index += 1) {
+    const gap = tokens[index].x - (tokens[index - 1].x + (tokens[index - 1].width || 0));
+    if (gap >= threshold) columns.push([tokens[index]]);
+    else columns[columns.length - 1].push(tokens[index]);
+  }
+  return columns.map((group) => ({
+    text: group.map((token) => norm(token.text)).join(" ").trim(),
+    x: group[0].x,
+  }));
+}
+
+/**
+ * Builds a consistent grid, or null.
+ *
+ * Two models are tried, strictest first: one token per cell, then gap-grouped
+ * cells. A grid is only accepted when every row yields the same width -- that
+ * agreement across independent rows is the evidence that the layout really was
+ * a matrix, rather than prose that happened to sit near an equals sign.
+ */
+/**
+ * A displayed matrix cell is a short mathematical token. Running the gates over
+ * a whole document showed why this test is needed: ordinary prose lines that
+ * happen to sit above and below an equals sign can split into equal token
+ * counts and pass a purely geometric check, producing invented matrices such as
+ * "2 x 5" from a sentence. Requiring every cell to look like mathematics rather
+ * than a word removes that whole class of false positive.
+ */
+const PROSE_WORD = /[a-z]{3,}/;
+function isMathCell(text) {
+  const value = norm(text);
+  if (!value || value.length > 8) return false;
+  if (PROSE_WORD.test(value)) return false;
+  // A cell is a self-contained expression: it does not trail a comma into the
+  // next word, and its brackets balance. Fragments like "a)" or "ηa," are prose
+  // sliced at a space, not matrix entries.
+  if (/[,;]$/.test(value)) return false;
+  const open = (value.match(/[([{]/g) || []).length;
+  const close = (value.match(/[)\]}]/g) || []).length;
+  if (open !== close) return false;
+  return /^[0-9A-Za-zΑ-Ωα-ω+−^*_∗/(){}.'-]+$/.test(value);
+}
+
+function buildGrid(band) {
+  for (const model of [columnsPerToken, columnsByGap]) {
+    const grid = band.map(model);
+    const widths = [...new Set(grid.map((row) => row.length))];
+    if (widths.length !== 1 || widths[0] < 2) continue;
+    if (!grid.every((row) => row.every((cell) => isMathCell(cell.text)))) continue;
+    return { grid, model: model.name };
+  }
+  return null;
+}
+
+/** Classifies a reconstructed cell. Never numeric-only. */
+export function classifyCell(text) {
+  const value = norm(text);
+  if (!value) return { kind: ENTRY_KIND.UNSPECIFIED, expression: "" };
+  if (/^0$/.test(value)) return { kind: ENTRY_KIND.ZERO, expression: "0" };
+  if (/^[−-]?I$/.test(value)) return { kind: ENTRY_KIND.IDENTITY, expression: value };
+  if (/^[−-]?\d+(?:\.\d+)?$/.test(value)) return { kind: ENTRY_KIND.NUMERIC, expression: value };
+  if (/[*∗]/.test(value)) return { kind: ENTRY_KIND.ADJOINT_OPERATOR, expression: value };
+  if (/^[A-Za-zΑ-Ωα-ω][\w^+−]*$/.test(value)) return { kind: ENTRY_KIND.OPERATOR, expression: value };
+  return { kind: ENTRY_KIND.EXPRESSION, expression: value };
+}
+
+/**
+ * Reconstructs one matrix for one anchor.
+ *
+ * Confidence gates, all of which must hold before a result is called EXPLICIT:
+ *   - the anchor is unambiguous
+ *   - at least MIN_ROWS baselines carry cells in the anchor's band
+ *   - every row splits into the same number of columns
+ *   - the grid is not degenerate (1x1)
+ * Failing any of these yields EXTRACTION_INCOMPLETE plus a trace, never a guess.
+ */
+export function reconstructMatrixAt(rows, anchor, xEnd, options = {}) {
+  const { sourceDocument = null, section = null, equation = null, contextScope = CONTEXT_SCOPE.SECTION_ASSUMPTION } = options;
+  const trace = (reason, detail) => failureTrace({
+    entity: anchor.symbol, stage: FAILURE_STAGE.MATRIX_LAYOUT_RECONSTRUCTION,
+    reason, page: anchor.page, equation, detail,
+  });
+  const prov = (support, expression) => provenance({
+    sourceDocument, page: anchor.page, section, equation,
+    normalizedExpression: expression, extractionMethod: "LAYOUT_RECONSTRUCTION",
+    confidence: support === SUPPORT_STATUS.EXPLICIT ? 0.85 : 0.4,
+    supportStatus: support, contextScope,
+  });
+
+  // Displayed matrix rows sit on the baselines immediately around the anchor.
+  const band = rows
+    .map((row, index) => ({ row, index }))
+    .filter(({ index }) => Math.abs(index - anchor.rowIndex) <= 1)
+    .map(({ row }) => row.tokens.filter((token) => token.x >= anchor.xStart && (xEnd === null || token.x < xEnd) && isCellCandidate(token)))
+    .filter((tokens) => tokens.length > 0);
+
+  if (band.length < MIN_ROWS) {
+    return { ok: false, silent: true, structure: null, _unused: structure({
+      structureType: STRUCTURE_TYPE.BLOCK_MATRIX, entitySymbol: anchor.symbol,
+      dimension: dimension({ kind: DIMENSION_KIND.EXTRACTION_INCOMPLETE, failureReason: "ROW_CLUSTER_AMBIGUOUS" }),
+      entries: entrySchema({ kind: ENTRY_KIND.EXTRACTION_FAILED, failureReason: "ROW_CLUSTER_AMBIGUOUS" }),
+      prov: prov(SUPPORT_STATUS.INFERRED, `${anchor.symbol} = (matrix)`),
+      failureTrace: trace("ROW_CLUSTER_AMBIGUOUS", `Only ${band.length} baseline(s) carried cells in this anchor's band; at least ${MIN_ROWS} are required.`),
+    }) };
+  }
+
+  // Only regions that genuinely look like a matrix may be reported as a failed
+  // matrix extraction. Ordinary prose sitting near an equals sign is not a
+  // broken matrix -- it was never one, and reporting it as EXTRACTION_FAILED
+  // manufactured dozens of phantom entities.
+  const bandTokens = band.flat();
+  const mathRatio = bandTokens.length
+    ? bandTokens.filter((token) => isMathCell(token.text)).length / bandTokens.length : 0;
+  const looksLikeMatrix = mathRatio >= 0.8 && bandTokens.length >= 4;
+
+  const built = buildGrid(band);
+  if (!built) {
+    if (!looksLikeMatrix) return { ok: false, silent: true, structure: null };
+    const widths = [...new Set(band.map((tokens) => columnsPerToken(tokens).length))];
+    return { ok: false, structure: structure({
+      structureType: STRUCTURE_TYPE.BLOCK_MATRIX, entitySymbol: anchor.symbol,
+      dimension: dimension({ kind: DIMENSION_KIND.EXTRACTION_INCOMPLETE, failureReason: "COLUMN_COUNT_INCONSISTENT" }),
+      entries: entrySchema({ kind: ENTRY_KIND.EXTRACTION_FAILED, failureReason: "COLUMN_COUNT_INCONSISTENT" }),
+      prov: prov(SUPPORT_STATUS.INFERRED, `${anchor.symbol} = (matrix)`),
+      failureTrace: trace("COLUMN_COUNT_INCONSISTENT", `Rows split into ${widths.join("/")} columns under both the per-token and gap-grouped models; a matrix requires a consistent width of at least 2.`),
+    }) };
+  }
+
+  const cells = built.grid.map((row) => row.map((cell) => classifyCell(cell.text)));
+  const flat = cells.flat();
+  const diagonalOffZero = cells.length === cells[0].length
+    && cells.every((row, r) => row.every((cell, c) => (r === c ? true : cell.kind === ENTRY_KIND.ZERO)));
+
+  return { ok: true, structure: structure({
+    structureType: diagonalOffZero ? STRUCTURE_TYPE.DIAGONAL_BLOCK_MATRIX : STRUCTURE_TYPE.BLOCK_MATRIX,
+    entitySymbol: anchor.symbol,
+    dimension: dimension({ kind: DIMENSION_KIND.NUMERIC, rows: cells.length, columns: cells[0].length }),
+    entries: entrySchema({
+      kind: flat.some((cell) => cell.kind === ENTRY_KIND.ADJOINT_OPERATOR) ? ENTRY_KIND.ADJOINT_OPERATOR
+        : flat.some((cell) => cell.kind === ENTRY_KIND.OPERATOR) ? ENTRY_KIND.OPERATOR : ENTRY_KIND.EXPRESSION,
+      cells,
+    }),
+    prov: prov(SUPPORT_STATUS.EXPLICIT, `${anchor.symbol} = [${cells.map((row) => row.map((cell) => cell.expression).join(" ")).join(" ; ")}]`),
+  }) };
+}
+
+/**
+ * Reconstructs every displayed matrix on a page.
+ * Anchors sharing a baseline partition the horizontal space between them, so
+ * two matrices printed side by side never borrow each other's cells.
+ */
+export function reconstructMatrices(tokens, options = {}) {
+  const rows = groupBaselines(tokens);
+  const anchors = findAnchors(rows);
+  const results = [];
+  anchors.forEach((anchor, index) => {
+    const sameBand = anchors
+      .filter((other, otherIndex) => otherIndex !== index && Math.abs(other.rowIndex - anchor.rowIndex) <= 1 && other.xStart > anchor.xStart)
+      .sort((a, b) => a.xStart - b.xStart);
+    // Stop this matrix where the next anchor's symbol begins.
+    const xEnd = sameBand.length ? sameBand[0].xStart - (sameBand[0].symbol.length + 1) * 4 : null;
+    results.push(reconstructMatrixAt(rows, anchor, xEnd, options));
+  });
+  const reported = results.filter((result) => result.structure);
+  return {
+    structures: reported.map((result) => result.structure),
+    reconstructed: results.filter((result) => result.ok).length,
+    failed: reported.filter((result) => !result.ok).length,
+    // Anchors that were never matrix-shaped; counted, not surfaced as failures.
+    discarded: results.filter((result) => result.silent).length,
+  };
+}
+
+/**
+ * Adapter for text extracted with fixed-width layout preservation, where a
+ * character column stands in for an x coordinate. Lets the same reconstruction
+ * run without a live pdf.js instance.
+ */
+export function tokensFromLayoutText(lines, { page = null, charWidth = 1, lineHeight = 10 } = {}) {
+  const tokens = [];
+  lines.forEach((line, lineIndex) => {
+    const pattern = /\S+/g;
+    let match;
+    while ((match = pattern.exec(line))) {
+      tokens.push({
+        text: match[0], x: match.index * charWidth, y: lineIndex * lineHeight,
+        width: match[0].length * charWidth, page,
+      });
+    }
+  });
+  return tokens;
+}

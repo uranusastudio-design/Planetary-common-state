@@ -973,8 +973,28 @@
     // renderer capabilities after this structural graph is built.
     const phenomena = [];
     const analysisState = determineAnalysisState(artifact, { nodes, edges, evidence });
+
+    // Structured scientific extraction (Tier 1 relations + Tier 2 matrix layout
+    // reconstruction). This ADDS to the coarse classification above -- the
+    // legacy MATRIX / OPERATOR / FUNCTION tags are untouched and remain the
+    // fallback. Called defensively: if the module is unavailable the pipeline
+    // degrades to classification rather than failing the upload.
+    let mathStructures = [], mathRelations = [], mathEntities = [], mathCoverage = null;
+    try {
+      const extracted = globalThis.PCSMathStructure?.extractStructures(artifact);
+      if (extracted) {
+        mathStructures = extracted.structures || [];
+        mathRelations = extracted.relations || [];
+        mathEntities = extracted.entities || [];
+        mathCoverage = extracted.coverage || null;
+      }
+    } catch (error) {
+      mathCoverage = { error: String(error && error.message || error) };
+    }
+
     return {
       schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile, mathematicalRepresentation, numericDatasets: artifact.numericDatasets || [], phenomena,
+      mathStructures, mathRelations, mathEntities, mathCoverage,
       analysis: { method: "DETERMINISTIC", externalAiCalls: 0, state: analysisState, nodeLimit: MAX_GRAPH_NODES, truncated: nodes.length >= MAX_GRAPH_NODES },
       provenance: { generatedAt: new Date().toISOString(), artifactHash: artifact.hash, detectorVersion: DETECTOR_VERSION }
     };
@@ -1074,7 +1094,11 @@
 
   async function normalizePdfPages(input) {
     const pages = Array.isArray(input.pages) ? input.pages.map((page, index) => ({ page: page.page || index + 1, text: String(page.text || "") })) : [];
-    return normalizeTextArtifact({ ...input, text: pages.map((page) => page.text).join("\n"), pages, source: input.source || "PDF UPLOAD", provenance: input.provenance || { method: "PARSER", filename: input.name || null, pageCount: pages.length } });
+    const artifact = await normalizeTextArtifact({ ...input, text: pages.map((page) => page.text).join("\n"), pages, source: input.source || "PDF UPLOAD", provenance: input.provenance || { method: "PARSER", filename: input.name || null, pageCount: pages.length } });
+    // Geometry from the PDF parser, needed by Tier 2 matrix reconstruction.
+    // Carried on the artifact so the graph builder can reach it later.
+    if (Array.isArray(input.layoutTokens) && input.layoutTokens.length) artifact.layoutTokens = input.layoutTokens;
+    return artifact;
   }
 
   function sectionNodeType(title) {
