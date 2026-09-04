@@ -49,6 +49,69 @@ function isCellCandidate(token) {
   return !EQUATION_LABEL.test(text) && !TRAILING_PUNCTUATION.test(text) && !CONNECTIVE.test(text);
 }
 
+/**
+ * Reattaches superscripts and subscripts to their base token.
+ *
+ * Real PDF text extraction puts each script on its own baseline: the single
+ * cell "Q*+" arrives as three tokens at three different y values (base, star
+ * raised, plus lowered). Baseline grouping alone therefore shatters one matrix
+ * cell across three rows, which is why reconstruction that works on a
+ * fixed-width text grid finds nothing in an actual PDF.
+ *
+ * Generic to mathematical typesetting: a token is a script when it sits within
+ * roughly half a line of a baseline and is horizontally contiguous with the
+ * token it follows. Merging is by x-adjacency, with the threshold derived from
+ * the median character width of the cluster rather than any fixed point size,
+ * so it holds across font sizes.
+ */
+export function mergeScriptTokens(tokens, lineSpacing) {
+  if (!tokens.length) return tokens;
+  const spacing = lineSpacing || medianLineSpacing(tokens);
+  const tolerance = Math.max(spacing * 0.6, 1);
+
+  // Cluster generously so a base and its scripts land together.
+  const clusters = [];
+  for (const token of [...tokens].sort((a, b) => a.y - b.y || a.x - b.x)) {
+    const cluster = clusters.find((c) => Math.abs(c.y - token.y) <= tolerance);
+    if (cluster) { cluster.items.push(token); cluster.y = (c => c)((cluster.y * (cluster.items.length - 1) + token.y) / cluster.items.length); }
+    else clusters.push({ y: token.y, items: [token] });
+  }
+
+  const merged = [];
+  for (const cluster of clusters) {
+    const items = cluster.items.sort((a, b) => a.x - b.x);
+    const charWidths = items.map((t) => (t.width || 0) / Math.max(String(t.text).length, 1)).filter((w) => w > 0).sort((a, b) => a - b);
+    const medianChar = charWidths.length ? charWidths[Math.floor(charWidths.length / 2)] : 1;
+    const joinGap = medianChar * 0.5;
+    const isProse = (value) => /[a-z]{2,}/.test(String(value));
+    let current = null;
+    for (const token of items) {
+      // A word and the symbol after it are separate cells, however close they
+      // sit; merging them destroyed the following matrix's anchor.
+      const joinable = current && !isProse(current.text) && !isProse(token.text);
+      if (joinable && token.x - (current.x + (current.width || 0)) < joinGap) {
+        current.text += String(token.text);
+        current.width = Math.max(current.x + (current.width || 0), token.x + (token.width || 0)) - current.x;
+      } else {
+        if (current) merged.push(current);
+        current = { ...token, text: String(token.text), y: cluster.y };
+      }
+    }
+    if (current) merged.push(current);
+  }
+  return merged;
+}
+
+/** Median gap between distinct baselines -- the document's line spacing. */
+export function medianLineSpacing(tokens) {
+  const ys = [...new Set(tokens.map((t) => Math.round(t.y * 10) / 10))].sort((a, b) => a - b);
+  const gaps = [];
+  for (let i = 1; i < ys.length; i += 1) { const g = ys[i] - ys[i - 1]; if (g > 0.5) gaps.push(g); }
+  if (!gaps.length) return 10;
+  gaps.sort((a, b) => a - b);
+  return gaps[Math.floor(gaps.length / 2)];
+}
+
 /** Groups tokens into baseline rows, top to bottom. */
 export function groupBaselines(tokens, tolerance = BASELINE_TOLERANCE) {
   const rows = [];
@@ -78,6 +141,9 @@ export function findAnchors(rows) {
       if (!inline && !split) return;
       anchors.push({
         symbol: inline ? inline[1] : text,
+        // Where this anchor's own symbol begins. A matrix to its left must end
+        // here, otherwise the neighbour's symbol is read as one of its cells.
+        symbolX: token.x,
         rowIndex, y: row.y,
         // Cells begin to the right of the equals sign.
         xStart: (split ? next.x + (next.width || 0) : token.x + (token.width || 0)),
@@ -258,7 +324,30 @@ export function reconstructMatrixAt(rows, anchor, xEnd, options = {}) {
  * two matrices printed side by side never borrow each other's cells.
  */
 export function reconstructMatrices(tokens, options = {}) {
-  const rows = groupBaselines(tokens);
+  // Pages are reconstructed independently: y coordinates restart on every page,
+  // so mixing them merges unrelated baselines, and line spacing is only
+  // meaningful within a single page.
+  const byPage = new Map();
+  for (const token of tokens) {
+    const key = token.page ?? 0;
+    if (!byPage.has(key)) byPage.set(key, []);
+    byPage.get(key).push(token);
+  }
+  const results = [];
+  for (const pageTokens of byPage.values()) results.push(...reconstructPage(pageTokens, options));
+  const reported = results.filter((result) => result.structure);
+  return {
+    structures: reported.map((result) => result.structure),
+    reconstructed: results.filter((result) => result.ok).length,
+    failed: reported.filter((result) => !result.ok).length,
+    discarded: results.filter((result) => result.silent).length,
+  };
+}
+
+function reconstructPage(tokens, options) {
+  const spacing = medianLineSpacing(tokens);
+  // Scripts must be reattached before rows are formed, or one cell becomes three.
+  const rows = groupBaselines(mergeScriptTokens(tokens, spacing), Math.max(spacing * 0.4, BASELINE_TOLERANCE));
   const anchors = findAnchors(rows);
   const results = [];
   anchors.forEach((anchor, index) => {
@@ -266,17 +355,10 @@ export function reconstructMatrices(tokens, options = {}) {
       .filter((other, otherIndex) => otherIndex !== index && Math.abs(other.rowIndex - anchor.rowIndex) <= 1 && other.xStart > anchor.xStart)
       .sort((a, b) => a.xStart - b.xStart);
     // Stop this matrix where the next anchor's symbol begins.
-    const xEnd = sameBand.length ? sameBand[0].xStart - (sameBand[0].symbol.length + 1) * 4 : null;
+    const xEnd = sameBand.length ? sameBand[0].symbolX : null;
     results.push(reconstructMatrixAt(rows, anchor, xEnd, options));
   });
-  const reported = results.filter((result) => result.structure);
-  return {
-    structures: reported.map((result) => result.structure),
-    reconstructed: results.filter((result) => result.ok).length,
-    failed: reported.filter((result) => !result.ok).length,
-    // Anchors that were never matrix-shaped; counted, not surfaced as failures.
-    discarded: results.filter((result) => result.silent).length,
-  };
+  return results;
 }
 
 /**
