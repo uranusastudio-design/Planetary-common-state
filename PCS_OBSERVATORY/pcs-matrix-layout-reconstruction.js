@@ -386,7 +386,18 @@ export function reconstructMatrixAt(rows, anchor, xEnd, options = {}) {
   // so it can merge with the bracket instead of its operator. Where the region
   // holds a star that no cell carries, entries are reported as partial -- the
   // alternative is asserting a reconstruction known to be incomplete.
-  const adjointLost = bandTokens.some((t) => /[*∗]/.test(String(t.text)))
+  // The star is searched over the matrix REGION, not just the rows that
+  // yielded cells: a superscript is typeset above its base, so it routinely
+  // sits a row outside the cell band -- which is exactly how it goes missing.
+  // Bounded by the cell block's own horizontal extent, not by the anchor's
+  // leftward tolerance. That tolerance exists for delimiters, and using it here
+  // let a matrix printed alongside another one see its neighbour's star.
+  const cellXLo = Math.min(...bandTokens.map((t) => t.x));
+  const cellXHi = Math.max(...bandTokens.map((t) => t.x + (t.width || 0)));
+  const regionTokens = rows
+    .filter((_, index) => Math.abs(index - anchor.rowIndex) <= 2)
+    .flatMap((row) => row.tokens.filter((token) => token.x >= cellXLo && token.x <= cellXHi));
+  const adjointLost = regionTokens.some((t) => /[*∗]/.test(String(t.text)))
     && !flat.some((cell) => /[*∗]/.test(cell.expression));
   const diagonalOffZero = cells.length === cells[0].length
     && cells.every((row, r) => row.every((cell, c) => (r === c ? true : cell.kind === ENTRY_KIND.ZERO)));
