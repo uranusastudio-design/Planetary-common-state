@@ -228,7 +228,33 @@ export function createStructuralScientificFiguresView(container, figures, option
     const status = html("div", "pcs-s5-status-row"); [figure.render_status, `DATA_RENDER · ${figure.data_render_status}`, `NUMERICAL_SOLUTION · ${figure.numerical_solution_status}`].forEach((value) => status.append(html("span", "", value))); provenance.append(status);
     provenance.append(html("h3", "", "EVIDENCE / PROVENANCE"));
     figure.provenance.slice(0, 8).forEach((entry) => { const button = html("button", "pcs-s5-evidence", `P.${entry.page || "?"} · ${short(entry.excerpt, 180)}`); button.type = "button"; button.addEventListener("click", () => options.onSelectEvidence?.(entry)); provenance.append(button); });
-    if (!figure.provenance.length) provenance.append(html("p", "pcs-s5-warning", "SOURCE EVIDENCE RECORD UNAVAILABLE"));
+    // Structure figures carry provenance in the payload rather than in the
+    // graph's evidence list, so the panel is built from that too. Only a figure
+    // with neither is genuinely without an evidence record.
+    const pv = figure.payload || {};
+    const rows = [
+      ["SOURCE", pv.source_document], ["PAGE", pv.page], ["SECTION", pv.section],
+      ["EQUATION", pv.equation], ["SUPPORT", pv.support_status],
+      ["EXTRACTION METHOD", pv.detection_method], ["RECONSTRUCTION", pv.reconstruction_method],
+      ["SCOPE", pv.context_ref ? `${pv.context_scope} (${pv.context_ref})` : pv.context_scope],
+    ].filter(([, value]) => value !== null && value !== undefined && value !== "");
+    if (rows.length) {
+      const list = html("dl", "pcs-s5-provenance-grid");
+      rows.forEach(([label, value]) => { list.append(html("dt", "", label), html("dd", "", String(value))); });
+      if (pv.confidence) {
+        Object.entries(pv.confidence).filter(([, level]) => level && level !== "NONE")
+          .forEach(([key, level]) => list.append(html("dt", "", `${key.toUpperCase()} CONFIDENCE`), html("dd", "", level)));
+      }
+      provenance.append(list);
+    }
+    if (pv.source_claims?.length) {
+      provenance.append(html("h3", "", "SOURCE CLAIMS"));
+      pv.source_claims.forEach((claim) => provenance.append(
+        html("p", claim.support === "EXPLICIT" ? "pcs-s5-meta" : "pcs-s5-warning",
+          `${claim.support} · ${claim.claim}${claim.page ? ` (p.${claim.page})` : ""}`)));
+    }
+    if (pv.limitation) provenance.append(html("p", "pcs-s5-warning", `LIMITATION · ${pv.limitation}`));
+    if (!figure.provenance.length && !rows.length) provenance.append(html("p", "pcs-s5-warning", "SOURCE EVIDENCE RECORD UNAVAILABLE"));
     [...tabs.children].forEach((tab, index) => { tab.setAttribute("aria-selected", String(index === active)); tab.tabIndex = index === active ? 0 : -1; });
   };
   figures.forEach((figure, index) => { const button = html("button", "pcs-s5-figure-tab", (figure.dataset_id || figure.figure_type).replace(/_/g, " ")); button.type = "button"; button.dataset.figureId = figure.figure_id; button.dataset.datasetId = figure.dataset_id || ""; button.dataset.renderStatus = figure.render_status; button.setAttribute("role", "tab"); button.addEventListener("click", () => { active = index; render(); }); tabs.append(button); });

@@ -186,11 +186,33 @@ export function entity({ symbol, type, subtypes = [], properties = {}, prov } = 
   });
 }
 
-export function structure({ structureType, entitySymbol, dimension: dim = null, entries = null, relations = [], prov, failureTrace = null } = {}) {
+/** Per-figure confidence, split so a partial entry cannot mask a solid structure. */
+export const CONFIDENCE = Object.freeze({ HIGH: "HIGH", PARTIAL: "PARTIAL", LOW: "LOW", NONE: "NONE" });
+
+export function structure({
+  structureType, entitySymbol, dimension: dim = null, entries = null, relations = [],
+  prov, failureTrace = null, sourceClaims = null, confidence = null, limitation = null, tokenRegion = null,
+} = {}) {
   return Object.freeze({
     structure_type: structureType, entity: text(entitySymbol),
     dimension: dim, entries, relations: Object.freeze([...relations]),
     provenance: prov,
+    // Each source claim kept separately: merging them yields a summary that
+    // cannot be traced back to the sentence justifying any one part.
+    source_claims: sourceClaims ? Object.freeze(sourceClaims.map((claim) => Object.freeze({ ...claim }))) : null,
+    // Split confidences, so a partially recovered entry never downgrades a
+    // structure and dimension that were read cleanly.
+    confidence: Object.freeze({
+      structure: confidence?.structure || CONFIDENCE.NONE,
+      dimension: confidence?.dimension || CONFIDENCE.NONE,
+      entry: confidence?.entry || CONFIDENCE.NONE,
+      relation: confidence?.relation || CONFIDENCE.NONE,
+      provenance: confidence?.provenance || CONFIDENCE.NONE,
+    }),
+    // A known, stated shortcoming of this record -- shown, not rounded away.
+    limitation,
+    // Exact glyph region, so provenance reaches past the page number.
+    token_region: tokenRegion ? Object.freeze({ ...tokenRegion }) : null,
     // Populated whenever any part of this record is incomplete or failed, so
     // "why does it not know?" is always answerable.
     failure_trace: failureTrace,

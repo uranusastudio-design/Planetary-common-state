@@ -152,6 +152,22 @@ export function buildStructuralScientificFiguresV1(graph) {
       context_ref: record.provenance?.context_ref || null,
       source_relation: record.provenance?.normalized_expression || record.provenance?.source_text || null,
       failure_trace: record.failure_trace || null,
+      // Phase K provenance: every figure answers what it is, where it came
+      // from, how it was extracted, how confident we are, and which parts are
+      // stated by the source versus derived by us.
+      source_document: record.provenance?.source_document || null,
+      page: record.provenance?.page ?? null,
+      section: record.provenance?.section || null,
+      equation: record.provenance?.equation || null,
+      source_text: record.provenance?.source_text || null,
+      normalized_expression: record.provenance?.normalized_expression || null,
+      detection_method: record.provenance?.extraction_method || null,
+      reconstruction_method: record.token_region ? "LAYOUT_RECONSTRUCTION" : "TEXT_RULE",
+      numeric_confidence: record.provenance?.confidence ?? null,
+      confidence: record.confidence || null,
+      source_claims: record.source_claims || null,
+      token_region: record.token_region || null,
+      limitation: record.limitation || null,
       transformations: values(math.transformations),
     }, structureEvidenceIds(record)));
   }

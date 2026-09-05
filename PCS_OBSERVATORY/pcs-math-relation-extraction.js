@@ -16,7 +16,7 @@
  * paper it is reading.
  */
 import {
-  DIMENSION_KIND, ENTRY_KIND, SUPPORT_STATUS, CONTEXT_SCOPE, PREDICATE, STRUCTURE_TYPE,
+  DIMENSION_KIND, ENTRY_KIND, SUPPORT_STATUS, CONTEXT_SCOPE, PREDICATE, STRUCTURE_TYPE, CONFIDENCE,
   provenance, dimension, dimensionFromPair, entrySchema, relation, structure, entity,
 } from "./pcs-math-structure-schema.js";
 
@@ -65,7 +65,7 @@ const SECTION_HEADING = /^\s*(\d{1,2})\.\s+(\S.*)$/;
  * each line sits in. This is what keeps "Theorem 1. For a in Mat_n(A), assume
  * a^2 = I" from being promoted into a global property of a.
  */
-export function decomposeDocument(lines) {
+export function decomposeDocument(lines, pageOfLine = null) {
   const records = [];
   let section = null, scope = CONTEXT_SCOPE.GLOBAL_DEFINITION, contextRef = null;
 
@@ -85,7 +85,12 @@ export function decomposeDocument(lines) {
       scope = section ? CONTEXT_SCOPE.SECTION_ASSUMPTION : CONTEXT_SCOPE.GLOBAL_DEFINITION;
       contextRef = null;
     }
-    records.push({ line: index + 1, text, section, scope, context_ref: contextRef });
+    records.push({
+      line: index + 1, text, section, scope, context_ref: contextRef,
+      // Page resolved from the line index, so every claim can name a page and
+      // not only a section.
+      page: pageOfLine ? pageOfLine(index) : null,
+    });
   });
   return records;
 }
@@ -235,6 +240,13 @@ export function extractMatrixStructures(records, relations, { sourceDocument = n
         dimension: dimensionFromPair(rows, columns),
         entries: entrySchema({ kind: ENTRY_KIND.ALGEBRA_ELEMENT, domain }),
         prov: prov({ normalizedExpression: `${name}: ${rows} × ${columns}, entries in ${domain}` }),
+        confidence: { structure: CONFIDENCE.HIGH, dimension: CONFIDENCE.HIGH, entry: CONFIDENCE.HIGH, relation: CONFIDENCE.HIGH, provenance: CONFIDENCE.HIGH },
+        sourceClaims: [
+          { claim: `${name} is the set of ${rows} × ${columns} matrices`, support: SUPPORT_STATUS.EXPLICIT,
+            page: record.page ?? null, section: record.section, source_text: record.text.trim() },
+          { claim: `entries of ${name} lie in ${domain}`, support: SUPPORT_STATUS.EXPLICIT,
+            page: record.page ?? null, section: record.section, source_text: record.text.trim() },
+        ],
       }));
     }
 
@@ -244,6 +256,9 @@ export function extractMatrixStructures(records, relations, { sourceDocument = n
         structureType: STRUCTURE_TYPE.MATRIX_MULTIPLICATION,
         entitySymbol: `(${product[1]}${product[2]})_${product[3]}`,
         prov: prov({ normalizedExpression: normalizeMath(product[0]), extractionMethod: "MATRIX_PRODUCT_RULE" }),
+        confidence: { structure: CONFIDENCE.HIGH, dimension: CONFIDENCE.NONE, entry: CONFIDENCE.NONE, relation: CONFIDENCE.HIGH, provenance: CONFIDENCE.HIGH },
+        sourceClaims: [{ claim: normalizeMath(product[0]), support: SUPPORT_STATUS.EXPLICIT,
+          page: record.page ?? null, section: record.section, source_text: record.text.trim() }],
       }));
     }
   }
@@ -264,16 +279,31 @@ export function extractMatrixStructures(records, relations, { sourceDocument = n
         domain: space.domain,
       }),
       relations: [membership],
+      confidence: { structure: CONFIDENCE.HIGH, dimension: CONFIDENCE.HIGH, entry: CONFIDENCE.HIGH, relation: CONFIDENCE.HIGH, provenance: CONFIDENCE.HIGH },
+      // "a ∈ Mat_n(A)" is written in the source, so the record is EXPLICIT.
+      // Only the visual claim -- draw it as a symbolic grid -- is DERIVED, and
+      // that is held as its own claim rather than downgrading the whole record.
       prov: provenance({
         sourceDocument, page: membership.provenance.page, section: membership.provenance.section,
         sourceText: membership.provenance.source_text,
         normalizedExpression: `${symbol} ∈ ${membership.object}`,
         extractionMethod: "MEMBERSHIP_BINDING",
-        // Derived: the dimension is the matrix space's, applied to a member.
-        confidence: 0.9, supportStatus: SUPPORT_STATUS.DERIVED,
+        confidence: 0.95, supportStatus: SUPPORT_STATUS.EXPLICIT,
         contextScope: membership.provenance.context_scope,
         contextRef: membership.provenance.context_ref,
       }),
+      sourceClaims: [
+        { claim: `${symbol} ∈ ${membership.object}`, support: SUPPORT_STATUS.EXPLICIT,
+          page: membership.provenance.page, section: membership.provenance.section,
+          source_text: membership.provenance.source_text },
+        ...(schemaRecord ? [{ claim: `${symbol} = {${schemaRecord[2]}}`, support: SUPPORT_STATUS.EXPLICIT,
+          page: space.record.page ?? null, section: space.record.section, source_text: space.record.text.trim() }] : []),
+        { claim: `${schemaRecord ? schemaRecord[2] : "entries"} ∈ ${space.domain}`, support: SUPPORT_STATUS.EXPLICIT,
+          page: space.record.page ?? null, section: space.record.section, source_text: space.record.text.trim() },
+        { claim: `drawn as a symbolic ${space.rows} × ${space.columns} grid`, support: SUPPORT_STATUS.DERIVED,
+          page: space.record.page ?? null, section: space.record.section,
+          source_text: `dimension inherited from ${membership.object}` },
+      ],
     }));
   }
   return structures;
@@ -303,7 +333,7 @@ export function extractEntities(relations, { sourceDocument = null } = {}) {
 
 /** Full Tier 1 pass over a document's lines. */
 export function extractTier1(lines, options = {}) {
-  const records = decomposeDocument(lines);
+  const records = decomposeDocument(lines, options.pageOfLine || null);
   const relations = extractRelations(records, options);
   const structures = extractMatrixStructures(records, relations, options);
   return {

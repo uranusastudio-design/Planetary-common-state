@@ -20,7 +20,7 @@
  * with a trace, never a guess.
  */
 import {
-  ENTRY_KIND, DIMENSION_KIND, STRUCTURE_TYPE, SUPPORT_STATUS, CONTEXT_SCOPE,
+  ENTRY_KIND, DIMENSION_KIND, STRUCTURE_TYPE, SUPPORT_STATUS, CONTEXT_SCOPE, CONFIDENCE,
   provenance, dimension, entrySchema, structure, failureTrace, FAILURE_STAGE,
 } from "./pcs-math-structure-schema.js";
 
@@ -371,6 +371,23 @@ export function reconstructMatrixAt(rows, anchor, xEnd, options = {}) {
 
   const cells = built.grid.map((row) => row.map((cell) => classifyCell(cell.text)));
   const flat = cells.flat();
+
+  // Identity of the exact token region the cells came from, so a figure traces
+  // back past the page number to the glyphs themselves.
+  const xs = bandTokens.map((t) => t.x), ys = bandTokens.map((t) => t.y);
+  const tokenRegion = {
+    page: anchor.page,
+    x_min: Math.min(...xs), x_max: Math.max(...bandTokens.map((t) => t.x + (t.width || 0))),
+    y_min: Math.min(...ys), y_max: Math.max(...ys),
+    token_count: bandTokens.length, anchor_x: anchor.xStart,
+  };
+
+  // An adjoint star is typeset on the delimiter baseline rather than the cell's,
+  // so it can merge with the bracket instead of its operator. Where the region
+  // holds a star that no cell carries, entries are reported as partial -- the
+  // alternative is asserting a reconstruction known to be incomplete.
+  const adjointLost = bandTokens.some((t) => /[*∗]/.test(String(t.text)))
+    && !flat.some((cell) => /[*∗]/.test(cell.expression));
   const diagonalOffZero = cells.length === cells[0].length
     && cells.every((row, r) => row.every((cell, c) => (r === c ? true : cell.kind === ENTRY_KIND.ZERO)));
 
@@ -384,6 +401,22 @@ export function reconstructMatrixAt(rows, anchor, xEnd, options = {}) {
       cells,
     }),
     prov: prov(SUPPORT_STATUS.EXPLICIT, `${anchor.symbol} = [${cells.map((row) => row.map((cell) => cell.expression).join(" ")).join(" ; ")}]`),
+    confidence: {
+      structure: CONFIDENCE.HIGH, dimension: CONFIDENCE.HIGH,
+      entry: adjointLost ? CONFIDENCE.PARTIAL : CONFIDENCE.HIGH,
+      relation: CONFIDENCE.HIGH, provenance: CONFIDENCE.HIGH,
+    },
+    limitation: adjointLost
+      ? "An adjoint superscript is present in the source region but was not recovered into any cell; entries are partial, not exact."
+      : null,
+    tokenRegion,
+    sourceClaims: [
+      { claim: `${anchor.symbol} = [${cells.map((r) => r.map((c) => c.expression).join(" ")).join(" ; ")}]`,
+        support: SUPPORT_STATUS.EXPLICIT, page: anchor.page, section, equation,
+        source_text: `layout region x=${tokenRegion.x_min.toFixed(0)}..${tokenRegion.x_max.toFixed(0)} y=${tokenRegion.y_min.toFixed(0)}..${tokenRegion.y_max.toFixed(0)}` },
+      ...(adjointLost ? [{ claim: `${anchor.symbol} adjoint superscript`, support: SUPPORT_STATUS.UNSUPPORTED,
+        page: anchor.page, section, equation, source_text: "star present in region, not resolved into a cell" }] : []),
+    ],
     evidenceKind: evidence.hasEvidence ? evidence.kind : "COHERENT_GRID",
   }), evidence };
 }
