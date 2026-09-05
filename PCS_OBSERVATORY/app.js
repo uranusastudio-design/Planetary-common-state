@@ -81,6 +81,7 @@ const WEATHER_LAYER_CONFIG = {
   "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
   "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
   "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["Estimated resident population distribution", "SPARSE → DENSE", "Visual scale: LOG", "Reference year: 2025", "Dataset: WorldPop Global2 Population Counts", "Data class: MODELLED POPULATION ESTIMATE"] },
+  "owid-population": { id: "owid-population", capabilityId: "owid-population", kind: "owid_choropleth", slug: "population", label: "Population", metricLabel: "Population", provider: "Our World in Data", baseUrl: WEATHER_PROXY_BASE, opacity: 0.78, order: 51, availableStatus: "AVAILABLE", legend: ["Low → High", "Scale: LOG", "Year: LATEST", "Unit: metadata", "Source: Our World in Data", "PCS validation: PENDING_VALIDATION"] },
 };
 
 const regionConfig = {
@@ -460,6 +461,8 @@ const selectors = {
   weatherLegends: document.querySelector("#weather-legends"),
   copernicusLayerStatus: document.querySelector("#copernicus-layer-status"),
   weatherLayerMetadata: document.querySelectorAll("[data-weather-metadata]"),
+  owidGeographicYearControls: document.querySelectorAll("[data-owid-year]"),
+  owidCountryHover: document.querySelector("#owid-country-hover"),
   domainGrid: document.querySelector("#domain-readiness-grid"),
   domainReadinessStatus: document.querySelector("#domain-readiness-status"),
   connectedDatasetCount: document.querySelector("#connected-dataset-count"),
@@ -4055,11 +4058,13 @@ function earthLayerOpacityControl(layerId) {
 function updateWeatherLayerMetadata(layerId, status, observationTime = null, retrievalTime = null, reason = null) {
   const source = weatherControl(layerId)?.closest(".weather-layer")?.querySelector("small");
   if (!source) return;
+  const config = WEATHER_LAYER_CONFIG[layerId];
+  const isAnnualObservation = config?.kind === "owid_choropleth";
   const times = [
-    observationTime ? `observed ${formatPcsTime(observationTime)}` : "observation time not supplied",
+    observationTime ? (isAnnualObservation ? `year ${observationTime}` : `observed ${formatPcsTime(observationTime)}`) : "observation time not supplied",
     retrievalTime ? `retrieved ${formatPcsTime(retrievalTime)}` : null,
   ].filter(Boolean).join("; ");
-  source.textContent = `OpenWeather · ${status}${times ? ` · ${times}` : ""}${reason ? ` · ${reason}` : ""}`;
+  source.textContent = `${config?.provider || "Provider unavailable"} · ${status}${times ? ` · ${times}` : ""}${reason ? ` · ${reason}` : ""}`;
 }
 
 function updateLayerCapabilityRuntime(layerId, runtimeStatus, failureReason = null, timestamps = {}) {
@@ -4089,7 +4094,9 @@ function updateLayerCapabilityRuntime(layerId, runtimeStatus, failureReason = nu
 }
 
 function renderWeatherLegend(config, visible) {
-  const host = ["weather", "population_raster"].includes(config.kind)
+  const host = config.kind === "owid_choropleth"
+    ? selectors.weatherLegends
+    : ["weather", "population_raster"].includes(config.kind)
     ? selectors.weatherLegends
     : config.kind.startsWith("regional_")
       ? selectors.regionalLegends
@@ -4118,6 +4125,22 @@ function renderWeatherLegend(config, visible) {
     host.append(legend);
   }
   legend.hidden = !visible;
+}
+
+function updateOwidGeographicUi(config, renderer) {
+  const controls = document.querySelector(`[data-owid-geographic-controls="${CSS.escape(config.id)}"]`);
+  const slider = document.querySelector(`[data-owid-year="${CSS.escape(config.id)}"]`);
+  const output = document.querySelector(`#${CSS.escape(config.id)}-year-output`);
+  const column = renderer.metadata?.columns?.find((item) => item.unit || item.timespan) || renderer.metadata?.columns?.[0] || {};
+  const range = window.PCSOwidGeographicLayer.parseYearRange(column.timespan, null);
+  if (slider && Number.isFinite(range.min) && Number.isFinite(range.max)) {
+    slider.min = String(range.min); slider.max = String(range.max); slider.value = String(renderer.year);
+  }
+  if (output) output.textContent = String(renderer.year) === String(range.max) ? `LATEST · ${renderer.year}` : String(renderer.year);
+  if (controls) controls.hidden = false;
+  config.legend = ["Low → High", "Scale: LOG", `Year: ${renderer.year}`, `Unit: ${column.unit || "not reported"}`, `Source: ${config.provider}`, "PCS validation: PENDING_VALIDATION"];
+  const legend = selectors.weatherLegends?.querySelector(`[data-weather-legend="${CSS.escape(config.id)}"]`);
+  if (legend) legend.querySelector("span").textContent = `${config.label}: ${config.legend.join(" · ")}`;
 }
 
 async function validateWeatherTile(config) {
@@ -4595,6 +4618,13 @@ class CesiumLayerRuntimeController {
 
   async createEntry(config, viewer) {
     if (["weather", "gibs_wmts", "external_raster", "marine_wmts", "population_raster"].includes(config.kind)) return this.createImageryEntry(config, viewer);
+    if (config.kind === "owid_choropleth") {
+      if (!window.PCSOwidGeographicLayer) throw new Error("OWID geographic renderer is unavailable.");
+      const renderer = new window.PCSOwidGeographicLayer.OwidChoroplethRenderer(config, viewer, { hoverHost: selectors.owidCountryHover });
+      const entry = await renderer.load();
+      updateOwidGeographicUi(config, renderer);
+      return entry;
+    }
     if (config.kind === "station") return this.createStationEntry(config, viewer);
     if (config.kind === "tropical_cyclones") return this.createCycloneEntry(config, viewer);
     if (config.kind === "fire_detections") return this.createFireEntry(config, viewer);
@@ -4632,6 +4662,7 @@ class CesiumLayerRuntimeController {
       const opacity = Number(earthLayerOpacityControl(layerId)?.value) || config.opacity;
       entry.opacity = opacity;
       if (entry.layer) entry.layer.alpha = opacity;
+      else if (entry.renderer?.setOpacity) entry.renderer.setOpacity(opacity);
       else applyEntityOpacity(entry, config, opacity);
       const opacityControl = earthLayerOpacityControl(layerId);
       if (opacityControl) opacityControl.dataset.appliedOpacity = String(opacity);
@@ -4668,7 +4699,8 @@ class CesiumLayerRuntimeController {
   activationFailure(layerId, reason) {
     this.lastActivationError = { layerId, reason, at: new Date().toISOString() };
     this.synchronizeControl(layerId, false);
-    setWeatherTileError(`Activation failed: ${reason}`);
+    const config = this.registry.get(layerId);
+    setWeatherTileError(config?.kind === "owid_choropleth" ? `DATA PENDING / UNAVAILABLE: ${reason}` : `Activation failed: ${reason}`);
     updateWeatherActiveLayersStatus();
     return { ok: false, layerId, error: reason };
   }
@@ -4680,6 +4712,7 @@ class CesiumLayerRuntimeController {
     this.operationGeneration.set(layerId, (this.operationGeneration.get(layerId) || 0) + 1);
     if (entry) {
       entry.unsubscribeErrorListener?.();
+      entry.renderer?.destroy?.();
       geographicMarkers.removeLayer(layerId);
       if (viewer && !viewer.isDestroyed()) {
         if (entry.layer) viewer.imageryLayers.remove(entry.layer, true);
@@ -4721,11 +4754,24 @@ class CesiumLayerRuntimeController {
     const value = Math.max(0, Math.min(1, Number(opacity)));
     if (!entry || !config || !Number.isFinite(value)) return { ok: false, error: "Layer is not active." };
     if (entry.layer) entry.layer.alpha = value;
+    else if (entry.renderer?.setOpacity) entry.renderer.setOpacity(value);
     else applyEntityOpacity(entry, config, value);
     entry.opacity = value;
     const control = earthLayerOpacityControl(layerId);
     if (control) control.dataset.appliedOpacity = String(value);
     return { ok: true, opacity: value };
+  }
+
+  debugLayer(layerId) {
+    const entry = activeEarthLayers.get(layerId);
+    return entry ? {
+      active: true,
+      kind: entry.kind,
+      dataSourceCount: entry.dataSources?.length || 0,
+      entityCount: entry.dataSources?.reduce((total, source) => total + source.entities.values.length, 0) || entry.entities?.length || 0,
+      renderer: entry.renderer?.debug || null,
+      year: entry.renderer?.year || entry.timestamps?.observationTime || null,
+    } : { active: false, kind: this.registry.get(layerId)?.kind || null };
   }
 
   clearReplayFrame() {
@@ -4882,6 +4928,23 @@ function initializeWeatherLayers() {
   });
   selectors.weatherOpacityControls.forEach((control) => {
     control.addEventListener("input", () => pcsSystemMode === "LIVE" ? earthLayerRuntime.updateOpacity(control.dataset.weatherOpacity, control.value) : earthLayerRuntime.updateReplayOpacity(control.dataset.weatherOpacity, control.value));
+  });
+  selectors.owidGeographicYearControls.forEach((control) => {
+    control.addEventListener("change", async () => {
+      const layerId = control.dataset.owidYear;
+      const entry = activeEarthLayers.get(layerId);
+      const config = earthLayerRuntime.registry.get(layerId);
+      if (!entry?.renderer || !config) return;
+      control.disabled = true;
+      try {
+        await entry.renderer.updateYear(control.value);
+        entry.timestamps.observationTime = entry.renderer.year;
+        updateOwidGeographicUi(config, entry.renderer);
+        updateLayerCapabilityRuntime(layerId, "ACTIVE", null, entry.timestamps);
+      } catch (error) {
+        setWeatherTileError(`DATA PENDING / UNAVAILABLE: ${error?.message || "OWID year unavailable"}`);
+      } finally { control.disabled = false; }
+    });
   });
   selectors.regionalLayerControls.forEach((control) => {
     control.addEventListener("change", async () => {
@@ -6475,6 +6538,7 @@ async function initializeApp() {
   runSafe("historical reconstruction initialization", initializeHistoricalMode);
   runSafe("layer snapshot runtime initialization", initializeLayerSnapshotRuntime);
   await loadLayerCapabilitySnapshot();
+  await runSafeAsync("Copernicus and WorldPop layer status initialization", loadBatch3LayerStatus);
   await runSafeAsync("visitor network initialization", initializeVisitorNetwork);
   await runSafeAsync("PCS evidence panels initialization", loadPcsEvidencePanels);
   await runSafeAsync("Evidence Explorer event loading", () => loadEvidenceExplorer(false));

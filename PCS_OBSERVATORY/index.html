@@ -656,10 +656,20 @@
                 <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="marine-sst"><input class="weather-opacity-input" aria-label="Marine SST opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="marine-sst" disabled><span><strong>Copernicus Marine SST</strong><small>Analysis / forecast · lazy WMTS</small></span></label>
                 <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="marine-sea-level"><input class="weather-opacity-input" aria-label="Marine sea level anomaly opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="marine-sea-level" disabled><span><strong>Copernicus Marine Sea Level Anomaly</strong><small>Reanalysis · lazy WMTS</small></span></label>
                 <label class="layer-entry weather-layer"><input type="checkbox" disabled data-batch3-metadata-layer="era5-temperature"><span><strong>ERA5 Temperature / Precipitation / Wind</strong><small>ERA5 REANALYSIS · raster derivative pending</small></span></label>
-                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="population-baseline" disabled><input class="weather-opacity-input" aria-label="Population Baseline opacity" type="range" min="0" max="1" step="0.05" value="0.72" data-weather-opacity="population-baseline" disabled><span><strong>POPULATION BASELINE</strong><small>Dataset: WorldPop Global2 Population Counts · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED POPULATION ESTIMATE</small></span></label>
+                <section class="earth-layer-group" aria-labelledby="human-systems-layer-heading">
+                  <h3 id="human-systems-layer-heading">HUMAN SYSTEMS</h3>
+                  <p class="earth-layer-group-title">Population</p>
+                  <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="owid-population"><input class="weather-opacity-input" aria-label="Total population opacity" type="range" min="0" max="1" step="0.05" value="0.78" data-weather-opacity="owid-population" disabled><span><strong>Total population</strong><small>Our World in Data · country-level annual observation · PCS validation: PENDING_VALIDATION</small></span></label>
+                  <div class="owid-geographic-time" data-owid-geographic-controls="owid-population" hidden>
+                    <label for="owid-population-year">Year <output id="owid-population-year-output">LATEST</output></label>
+                    <input id="owid-population-year" type="range" min="1950" max="2023" step="1" value="2023" data-owid-year="owid-population" aria-label="Population observation year">
+                  </div>
+                  <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="population-baseline" disabled><input class="weather-opacity-input" aria-label="Population distribution opacity" type="range" min="0" max="1" step="0.05" value="0.72" data-weather-opacity="population-baseline" disabled><span><strong>Population distribution</strong><small>Dataset: WorldPop Global2 Population Counts · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED POPULATION ESTIMATE</small></span></label>
+                </section>
               </div>
               <p id="copernicus-layer-status" class="framework-status">ERA5 REANALYSIS · SENTINEL · OCEAN · POPULATION BASELINE: DATA PENDING</p>
               <div id="weather-legends" class="weather-legends" aria-live="polite"></div>
+              <aside id="owid-country-hover" class="owid-country-hover" hidden aria-live="polite"></aside>
               <div class="weather-status-block">
                 <p id="weather-proxy-status" class="framework-status" role="status" aria-live="polite">Weather proxy: checking...</p>
                 <p id="weather-active-layers" class="framework-status" role="status" aria-live="polite">Active layers: none</p>
@@ -1423,7 +1433,8 @@
     <script src="./history-replay-runtime.js?v=observation-timeline-1"></script>
     <script src="./pcs-geographic-registry.js"></script>
     <script src="./owid-data-source.js?v=owid-grapher-v1"></script>
-    <script src="./app.js?v=false-positive-gate-1"></script>
+    <script src="./owid-geographic-layer.js?v=owid-choropleth-phase1-7"></script>
+    <script src="./app.js?v=false-positive-gate-owid-choropleth-1"></script>
     <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
     <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
     <script type="module" src="./pcs-math-structure-bridge.js?v=math-structure-v1"></script>
