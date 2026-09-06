@@ -1,0 +1,4554 @@
+{
+  "schemaVersion": "pcs-canonical-object-index-v1",
+  "generatedAt": "2026-09-06T00:00:00.000Z",
+  "pipeline": "SOURCE → RAW SNAPSHOT → NORMALIZE → IDENTITY MATCH → CANONICAL INDEX → VALIDATE → DIFF → PROMOTE → SEARCH RUNTIME",
+  "sourceCounts": {
+    "anchors": 4,
+    "harris": 157,
+    "openClusters": 2017,
+    "openNgc": 13382,
+    "galaxies": 2147,
+    "kepler": 66272,
+    "compact": 32518
+  },
+  "normalizedSourceRecordCount": 117024,
+  "excludedSourceRowCount": 125,
+  "canonicalObjectCount": 115682,
+  "searchableCount": 115682,
+  "focusCapableCount": 55827,
+  "rendererPresentCount": 69285,
+  "identityMergedCount": 815,
+  "identityAmbiguousCount": 3,
+  "countsByClass": {
+    "BLACK_HOLE": 1,
+    "CONFIRMED_PLANET": 2748,
+    "DARK_NEBULA": 2,
+    "EMISSION_NEBULA": 8,
+    "FALSE_POSITIVE": 4839,
+    "FRB": 600,
+    "GALACTIC_STRUCTURE": 1,
+    "GALAXY": 12251,
+    "GALAXY_GROUP": 270,
+    "GLOBULAR_CLUSTER": 261,
+    "GRAVITATIONAL_WAVE_EVENT": 391,
+    "GRB": 5237,
+    "HII_REGION": 150,
+    "KEPLER_TARGET": 22676,
+    "MAGNETAR": 25,
+    "NEBULA": 94,
+    "NOVA": 3,
+    "OPEN_CLUSTER": 2388,
+    "OTHER": 1039,
+    "PLANETARY_NEBULA": 130,
+    "PLANET_CANDIDATE": 1977,
+    "PULSAR": 4368,
+    "REFLECTION_NEBULA": 38,
+    "STAR": 245,
+    "SUPERNOVA": 21596,
+    "SUPERNOVA_REMNANT": 11,
+    "TCE": 34032,
+    "X_RAY_BINARY": 301
+  },
+  "countsByCatalog": {
+    "CANTAT_GAUDIN_2020": 2017,
+    "COMPACT_TRANSIENT": 32518,
+    "EVCC": 1303,
+    "HARRIS": 157,
+    "KARACHENTSEV_2013": 331,
+    "KEPLER": 66272,
+    "MCCONNACHIE_2012": 94,
+    "OPENNGC": 12986,
+    "PCS_MILKY_WAY_ANCHORS": 4
+  },
+  "countsBySourceRecordCatalog": {
+    "EVCC": 1589,
+    "GWTC-1-confident": 1,
+    "GWTC-2.1-confident": 54,
+    "GWTC-3-confident": 35,
+    "GWTC-4.1": 140,
+    "GWTC-5.0": 161,
+    "HARRIS_2010": 157,
+    "J/A+A/640/A1": 2017,
+    "KARACHENTSEV_2013": 456,
+    "KEPLER_RELATIONSHIP_INDEX": 9957,
+    "KIC_DR25_STELLAR": 12719,
+    "KOI_CUMULATIVE": 9564,
+    "MCCONNACHIE_2012": 102,
+    "OPENNGC": 13909,
+    "PCS_MILKY_WAY_SOURCE_CONTRACT": 4,
+    "Q1_Q17_DR25_TCE": 34032,
+    "pcs-ct-atnf-pulsars-v1": 4393,
+    "pcs-ct-chime-frb-catalog1-v1": 600,
+    "pcs-ct-fermi-grb-v1": 4365,
+    "pcs-ct-simbad-supernovae-v1": 21596,
+    "pcs-ct-swift-grb-v1": 872,
+    "pcs-ct-xrb-v1": 301
+  },
+  "countsByScale": {
+    "COSMIC_WEB": 39621,
+    "GALACTIC_CENTER": 1,
+    "LOCAL_GROUP": 100,
+    "MILKY_WAY": 73920,
+    "NEARBY_GALAXY_GROUPS": 451,
+    "VIRGO_CLUSTER": 1589
+  },
+  "coverageByClass": {
+    "BLACK_HOLE": {
+      "searchable": 1,
+      "focusCapable": 1,
+      "rendererPresent": 1,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "CONFIRMED_PLANET": {
+      "searchable": 2748,
+      "focusCapable": 2748,
+      "rendererPresent": 2748,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "DARK_NEBULA": {
+      "searchable": 2,
+      "focusCapable": 2,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "EMISSION_NEBULA": {
+      "searchable": 8,
+      "focusCapable": 8,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "FALSE_POSITIVE": {
+      "searchable": 4839,
+      "focusCapable": 4736,
+      "rendererPresent": 4736,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "FRB": {
+      "searchable": 600,
+      "focusCapable": 0,
+      "rendererPresent": 600,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "GALACTIC_STRUCTURE": {
+      "searchable": 1,
+      "focusCapable": 1,
+      "rendererPresent": 1,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "GALAXY": {
+      "searchable": 12251,
+      "focusCapable": 12251,
+      "rendererPresent": 2141,
+      "identityMerged": 419,
+      "identityAmbiguous": 3
+    },
+    "GALAXY_GROUP": {
+      "searchable": 270,
+      "focusCapable": 270,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "GLOBULAR_CLUSTER": {
+      "searchable": 261,
+      "focusCapable": 261,
+      "rendererPresent": 0,
+      "identityMerged": 104,
+      "identityAmbiguous": 0
+    },
+    "GRAVITATIONAL_WAVE_EVENT": {
+      "searchable": 391,
+      "focusCapable": 0,
+      "rendererPresent": 391,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "GRB": {
+      "searchable": 5237,
+      "focusCapable": 0,
+      "rendererPresent": 5237,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "HII_REGION": {
+      "searchable": 150,
+      "focusCapable": 150,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "KEPLER_TARGET": {
+      "searchable": 22676,
+      "focusCapable": 12719,
+      "rendererPresent": 12719,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "MAGNETAR": {
+      "searchable": 25,
+      "focusCapable": 14,
+      "rendererPresent": 25,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "NEBULA": {
+      "searchable": 94,
+      "focusCapable": 94,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "NOVA": {
+      "searchable": 3,
+      "focusCapable": 3,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "OPEN_CLUSTER": {
+      "searchable": 2388,
+      "focusCapable": 2388,
+      "rendererPresent": 0,
+      "identityMerged": 292,
+      "identityAmbiguous": 0
+    },
+    "OTHER": {
+      "searchable": 1039,
+      "focusCapable": 1032,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "PLANET_CANDIDATE": {
+      "searchable": 1977,
+      "focusCapable": 1971,
+      "rendererPresent": 1971,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "PLANETARY_NEBULA": {
+      "searchable": 130,
+      "focusCapable": 130,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "PULSAR": {
+      "searchable": 4368,
+      "focusCapable": 4305,
+      "rendererPresent": 4368,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "REFLECTION_NEBULA": {
+      "searchable": 38,
+      "focusCapable": 38,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "STAR": {
+      "searchable": 245,
+      "focusCapable": 245,
+      "rendererPresent": 1,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "SUPERNOVA": {
+      "searchable": 21596,
+      "focusCapable": 0,
+      "rendererPresent": 21596,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "SUPERNOVA_REMNANT": {
+      "searchable": 11,
+      "focusCapable": 11,
+      "rendererPresent": 0,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "TCE": {
+      "searchable": 34032,
+      "focusCapable": 12449,
+      "rendererPresent": 12449,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "X_RAY_BINARY": {
+      "searchable": 301,
+      "focusCapable": 0,
+      "rendererPresent": 301,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    }
+  },
+  "coverageByCatalog": {
+    "CANTAT_GAUDIN_2020": {
+      "searchable": 2017,
+      "focusCapable": 2017,
+      "rendererPresent": 0,
+      "identityMerged": 292,
+      "identityAmbiguous": 0
+    },
+    "COMPACT_TRANSIENT": {
+      "searchable": 32518,
+      "focusCapable": 4319,
+      "rendererPresent": 32518,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "EVCC": {
+      "searchable": 1303,
+      "focusCapable": 1303,
+      "rendererPresent": 1303,
+      "identityMerged": 0,
+      "identityAmbiguous": 1
+    },
+    "HARRIS": {
+      "searchable": 157,
+      "focusCapable": 157,
+      "rendererPresent": 0,
+      "identityMerged": 104,
+      "identityAmbiguous": 0
+    },
+    "KARACHENTSEV_2013": {
+      "searchable": 331,
+      "focusCapable": 331,
+      "rendererPresent": 331,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "KEPLER": {
+      "searchable": 66272,
+      "focusCapable": 34623,
+      "rendererPresent": 34623,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "MCCONNACHIE_2012": {
+      "searchable": 94,
+      "focusCapable": 94,
+      "rendererPresent": 94,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "OPENNGC": {
+      "searchable": 12986,
+      "focusCapable": 12979,
+      "rendererPresent": 412,
+      "identityMerged": 419,
+      "identityAmbiguous": 2
+    },
+    "PCS_MILKY_WAY_ANCHORS": {
+      "searchable": 4,
+      "focusCapable": 4,
+      "rendererPresent": 4,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    }
+  },
+  "coverageByScale": {
+    "COSMIC_WEB": {
+      "searchable": 39621,
+      "focusCapable": 11415,
+      "rendererPresent": 28199,
+      "identityMerged": 0,
+      "identityAmbiguous": 2
+    },
+    "GALACTIC_CENTER": {
+      "searchable": 1,
+      "focusCapable": 1,
+      "rendererPresent": 1,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
+    "LOCAL_GROUP": {
+      "searchable": 100,
+      "focusCapable": 100,
+      "rendererPresent": 100,
+      "identityMerged": 6,
+      "identityAmbiguous": 0
+    },
+    "MILKY_WAY": {
+      "searchable": 73920,
+      "focusCapable": 42271,
+      "rendererPresent": 38945,
+      "identityMerged": 396,
+      "identityAmbiguous": 0
+    },
+    "NEARBY_GALAXY_GROUPS": {
+      "searchable": 451,
+      "focusCapable": 451,
+      "rendererPresent": 451,
+      "identityMerged": 122,
+      "identityAmbiguous": 0
+    },
+    "VIRGO_CLUSTER": {
+      "searchable": 1589,
+      "focusCapable": 1589,
+      "rendererPresent": 1589,
+      "identityMerged": 291,
+      "identityAmbiguous": 1
+    }
+  },
+  "segments": {
+    "CORE_P0": {
+      "path": "assets/deep-space/canonical-search/derived/canonical-core-p0.json",
+      "recordCount": 15164,
+      "sha256": "f616db5b3e36e9ddc78afd946ffef4de194abcc9b5ca437f7b227711f9fd1b78"
+    },
+    "GALAXIES": {
+      "path": "assets/deep-space/canonical-search/derived/canonical-galaxies.json",
+      "recordCount": 1728,
+      "sha256": "1cf69b9b7505b7d2512e7569e34c6f0f1534580a81596e61c2d6500fab8a81b8"
+    },
+    "KEPLER": {
+      "path": "assets/deep-space/canonical-search/derived/canonical-kepler.json",
+      "recordCount": 66272,
+      "sha256": "42b759532c76d6a539622503e85533d7fd22719a2f39b6f3d2ed537cc51abb4f"
+    },
+    "COMPACT": {
+      "path": "assets/deep-space/canonical-search/derived/canonical-compact.json",
+      "recordCount": 32518,
+      "sha256": "5a976585946646dae674d7fb0b17ee3891e6098ad90efbe837b0c1868c90a4c3"
+    }
+  },
+  "merges": [
+    {
+      "into": "pcs:globular-cluster:ic1257",
+      "from": "pcs:openngc:ic1257",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ic1276",
+      "from": "pcs:openngc:ic1276",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic1311",
+      "from": "pcs:openngc:ic1311",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic1369",
+      "from": "pcs:openngc:ic1369",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic1434",
+      "from": "pcs:openngc:ic1434",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic1442",
+      "from": "pcs:openngc:ic1442",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic2157",
+      "from": "pcs:openngc:ic2157",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic2391",
+      "from": "pcs:openngc:ic2391",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic2395",
+      "from": "pcs:openngc:ic2395",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic2488",
+      "from": "pcs:openngc:ic2488",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic2581",
+      "from": "pcs:openngc:ic2581",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic2602",
+      "from": "pcs:openngc:ic2602",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic2714",
+      "from": "pcs:openngc:ic2714",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ic4499",
+      "from": "pcs:openngc:ic4499",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic4651",
+      "from": "pcs:openngc:ic4651",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic4665",
+      "from": "pcs:openngc:ic4665",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic4725",
+      "from": "pcs:openngc:ic4725",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic4756",
+      "from": "pcs:openngc:ic4756",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ic4996",
+      "from": "pcs:openngc:ic4996",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1027",
+      "from": "pcs:openngc:ngc1027",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1039",
+      "from": "pcs:openngc:ngc1039",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1193",
+      "from": "pcs:openngc:ngc1193",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1220",
+      "from": "pcs:openngc:ngc1220",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1245",
+      "from": "pcs:openngc:ngc1245",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc1261",
+      "from": "pcs:openngc:ngc1261",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1342",
+      "from": "pcs:openngc:ngc1342",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1348",
+      "from": "pcs:openngc:ngc1348",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1444",
+      "from": "pcs:openngc:ngc1444",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1496",
+      "from": "pcs:openngc:ngc1496",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1502",
+      "from": "pcs:openngc:ngc1502",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1513",
+      "from": "pcs:openngc:ngc1513",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1528",
+      "from": "pcs:openngc:ngc1528",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1545",
+      "from": "pcs:openngc:ngc1545",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1582",
+      "from": "pcs:openngc:ngc1582",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1605",
+      "from": "pcs:openngc:ngc1605",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1647",
+      "from": "pcs:openngc:ngc1647",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1662",
+      "from": "pcs:openngc:ngc1662",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1664",
+      "from": "pcs:openngc:ngc1664",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1708",
+      "from": "pcs:openngc:ngc1708",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1724",
+      "from": "pcs:openngc:ngc1724",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1750",
+      "from": "pcs:openngc:ngc1750",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1758",
+      "from": "pcs:openngc:ngc1758",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1778",
+      "from": "pcs:openngc:ngc1778",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1798",
+      "from": "pcs:openngc:ngc1798",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1817",
+      "from": "pcs:openngc:ngc1817",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc1851",
+      "from": "pcs:openngc:ngc1851",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1857",
+      "from": "pcs:openngc:ngc1857",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1883",
+      "from": "pcs:openngc:ngc1883",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1893",
+      "from": "pcs:openngc:ngc1893",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1901",
+      "from": "pcs:openngc:ngc1901",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc1904",
+      "from": "pcs:openngc:ngc1904",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1907",
+      "from": "pcs:openngc:ngc1907",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1912",
+      "from": "pcs:openngc:ngc1912",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc1960",
+      "from": "pcs:openngc:ngc1960",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2099",
+      "from": "pcs:openngc:ngc2099",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2112",
+      "from": "pcs:openngc:ngc2112",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2126",
+      "from": "pcs:openngc:ngc2126",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2129",
+      "from": "pcs:openngc:ngc2129",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2141",
+      "from": "pcs:openngc:ngc2141",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2158",
+      "from": "pcs:openngc:ngc2158",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2168",
+      "from": "pcs:openngc:ngc2168",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2169",
+      "from": "pcs:openngc:ngc2169",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2184",
+      "from": "pcs:openngc:ngc2184",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2186",
+      "from": "pcs:openngc:ngc2186",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2192",
+      "from": "pcs:openngc:ngc2192",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2194",
+      "from": "pcs:openngc:ngc2194",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2204",
+      "from": "pcs:openngc:ngc2204",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2215",
+      "from": "pcs:openngc:ngc2215",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2225",
+      "from": "pcs:openngc:ngc2225",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2232",
+      "from": "pcs:openngc:ngc2232",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2236",
+      "from": "pcs:openngc:ngc2236",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2243",
+      "from": "pcs:openngc:ngc2243",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2251",
+      "from": "pcs:openngc:ngc2251",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2254",
+      "from": "pcs:openngc:ngc2254",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2259",
+      "from": "pcs:openngc:ngc2259",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2262",
+      "from": "pcs:openngc:ngc2262",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2266",
+      "from": "pcs:openngc:ngc2266",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2269",
+      "from": "pcs:openngc:ngc2269",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2281",
+      "from": "pcs:openngc:ngc2281",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2286",
+      "from": "pcs:openngc:ngc2286",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2287",
+      "from": "pcs:openngc:ngc2287",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc2298",
+      "from": "pcs:openngc:ngc2298",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2302",
+      "from": "pcs:openngc:ngc2299",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2301",
+      "from": "pcs:openngc:ngc2301",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2304",
+      "from": "pcs:openngc:ngc2304",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2309",
+      "from": "pcs:openngc:ngc2309",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2311",
+      "from": "pcs:openngc:ngc2311",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2318",
+      "from": "pcs:openngc:ngc2318",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2323",
+      "from": "pcs:openngc:ngc2323",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2324",
+      "from": "pcs:openngc:ngc2324",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2335",
+      "from": "pcs:openngc:ngc2335",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2343",
+      "from": "pcs:openngc:ngc2343",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2345",
+      "from": "pcs:openngc:ngc2345",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2353",
+      "from": "pcs:openngc:ngc2353",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2354",
+      "from": "pcs:openngc:ngc2354",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2355",
+      "from": "pcs:openngc:ngc2355",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2358",
+      "from": "pcs:openngc:ngc2358",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2360",
+      "from": "pcs:openngc:ngc2360",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2362",
+      "from": "pcs:openngc:ngc2362",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2367",
+      "from": "pcs:openngc:ngc2367",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2374",
+      "from": "pcs:openngc:ngc2374",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2383",
+      "from": "pcs:openngc:ngc2383",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2396",
+      "from": "pcs:openngc:ngc2396",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2401",
+      "from": "pcs:openngc:ngc2401",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2414",
+      "from": "pcs:openngc:ngc2414",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc2419",
+      "from": "pcs:openngc:ngc2419",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2420",
+      "from": "pcs:openngc:ngc2420",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2421",
+      "from": "pcs:openngc:ngc2421",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2422",
+      "from": "pcs:openngc:ngc2422",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2423",
+      "from": "pcs:openngc:ngc2423",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2425",
+      "from": "pcs:openngc:ngc2425",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2428",
+      "from": "pcs:openngc:ngc2428",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2432",
+      "from": "pcs:openngc:ngc2432",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2437",
+      "from": "pcs:openngc:ngc2437",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2439",
+      "from": "pcs:openngc:ngc2439",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2447",
+      "from": "pcs:openngc:ngc2447",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2448",
+      "from": "pcs:openngc:ngc2448",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2453",
+      "from": "pcs:openngc:ngc2453",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2455",
+      "from": "pcs:openngc:ngc2455",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2477",
+      "from": "pcs:openngc:ngc2477",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2479",
+      "from": "pcs:openngc:ngc2479",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2482",
+      "from": "pcs:openngc:ngc2482",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2489",
+      "from": "pcs:openngc:ngc2489",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2506",
+      "from": "pcs:openngc:ngc2506",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2509",
+      "from": "pcs:openngc:ngc2509",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2516",
+      "from": "pcs:openngc:ngc2516",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2527",
+      "from": "pcs:openngc:ngc2520",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2533",
+      "from": "pcs:openngc:ngc2533",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2539",
+      "from": "pcs:openngc:ngc2539",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2546",
+      "from": "pcs:openngc:ngc2546",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2547",
+      "from": "pcs:openngc:ngc2547",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2548",
+      "from": "pcs:openngc:ngc2548",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2567",
+      "from": "pcs:openngc:ngc2567",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2571",
+      "from": "pcs:openngc:ngc2571",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2580",
+      "from": "pcs:openngc:ngc2580",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2587",
+      "from": "pcs:openngc:ngc2587",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2588",
+      "from": "pcs:openngc:ngc2588",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2627",
+      "from": "pcs:openngc:ngc2627",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2632",
+      "from": "pcs:openngc:ngc2632",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2635",
+      "from": "pcs:openngc:ngc2635",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2645",
+      "from": "pcs:openngc:ngc2645",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2658",
+      "from": "pcs:openngc:ngc2658",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2659",
+      "from": "pcs:openngc:ngc2659",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2660",
+      "from": "pcs:openngc:ngc2660",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2669",
+      "from": "pcs:openngc:ngc2669",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2670",
+      "from": "pcs:openngc:ngc2670",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2671",
+      "from": "pcs:openngc:ngc2671",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2682",
+      "from": "pcs:openngc:ngc2682",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc2808",
+      "from": "pcs:openngc:ngc2808",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2849",
+      "from": "pcs:openngc:ngc2849",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2866",
+      "from": "pcs:openngc:ngc2866",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2910",
+      "from": "pcs:openngc:ngc2910",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2925",
+      "from": "pcs:openngc:ngc2925",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc2972",
+      "from": "pcs:openngc:ngc2972",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3033",
+      "from": "pcs:openngc:ngc3033",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3105",
+      "from": "pcs:openngc:ngc3105",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3114",
+      "from": "pcs:openngc:ngc3114",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc3201",
+      "from": "pcs:openngc:ngc3201",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3228",
+      "from": "pcs:openngc:ngc3228",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3255",
+      "from": "pcs:openngc:ngc3255",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3293",
+      "from": "pcs:openngc:ngc3293",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3330",
+      "from": "pcs:openngc:ngc3330",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3496",
+      "from": "pcs:openngc:ngc3496",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3532",
+      "from": "pcs:openngc:ngc3532",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3572",
+      "from": "pcs:openngc:ngc3572",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3590",
+      "from": "pcs:openngc:ngc3590",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3680",
+      "from": "pcs:openngc:ngc3680",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3766",
+      "from": "pcs:openngc:ngc3766",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc3960",
+      "from": "pcs:openngc:ngc3960",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4052",
+      "from": "pcs:openngc:ngc4052",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4103",
+      "from": "pcs:openngc:ngc4103",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc4147",
+      "from": "pcs:openngc:ngc4147",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4337",
+      "from": "pcs:openngc:ngc4337",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4349",
+      "from": "pcs:openngc:ngc4349",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc4372",
+      "from": "pcs:openngc:ngc4372",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4439",
+      "from": "pcs:openngc:ngc4439",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4463",
+      "from": "pcs:openngc:ngc4463",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc4590",
+      "from": "pcs:openngc:ngc4590",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4609",
+      "from": "pcs:openngc:ngc4609",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4755",
+      "from": "pcs:openngc:ngc4755",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4815",
+      "from": "pcs:openngc:ngc4815",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc4833",
+      "from": "pcs:openngc:ngc4833",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc4852",
+      "from": "pcs:openngc:ngc4852",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5024",
+      "from": "pcs:openngc:ngc5024",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5053",
+      "from": "pcs:openngc:ngc5053",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5138",
+      "from": "pcs:openngc:ngc5138",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5139",
+      "from": "pcs:openngc:ngc5139",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5168",
+      "from": "pcs:openngc:ngc5168",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5269",
+      "from": "pcs:openngc:ngc5269",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5272",
+      "from": "pcs:openngc:ngc5272",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5281",
+      "from": "pcs:openngc:ngc5281",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5286",
+      "from": "pcs:openngc:ngc5286",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5288",
+      "from": "pcs:openngc:ngc5288",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5316",
+      "from": "pcs:openngc:ngc5316",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5381",
+      "from": "pcs:openngc:ngc5381",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5460",
+      "from": "pcs:openngc:ngc5460",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5466",
+      "from": "pcs:openngc:ngc5466",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5593",
+      "from": "pcs:openngc:ngc5593",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5606",
+      "from": "pcs:openngc:ngc5606",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5617",
+      "from": "pcs:openngc:ngc5617",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5634",
+      "from": "pcs:openngc:ngc5634",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5662",
+      "from": "pcs:openngc:ngc5662",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5694",
+      "from": "pcs:openngc:ngc5694",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5715",
+      "from": "pcs:openngc:ngc5715",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5749",
+      "from": "pcs:openngc:ngc5749",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5764",
+      "from": "pcs:openngc:ngc5764",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5822",
+      "from": "pcs:openngc:ngc5822",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5823",
+      "from": "pcs:openngc:ngc5823",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5824",
+      "from": "pcs:openngc:ngc5824",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5897",
+      "from": "pcs:openngc:ngc5897",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5904",
+      "from": "pcs:openngc:ngc5904",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5925",
+      "from": "pcs:openngc:ngc5925",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5927",
+      "from": "pcs:openngc:ngc5927",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5946",
+      "from": "pcs:openngc:ngc5946",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc5986",
+      "from": "pcs:openngc:ngc5986",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc5999",
+      "from": "pcs:openngc:ngc5999",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6005",
+      "from": "pcs:openngc:ngc6005",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6025",
+      "from": "pcs:openngc:ngc6025",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6031",
+      "from": "pcs:openngc:ngc6031",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6067",
+      "from": "pcs:openngc:ngc6067",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6087",
+      "from": "pcs:openngc:ngc6087",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6093",
+      "from": "pcs:openngc:ngc6093",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6101",
+      "from": "pcs:openngc:ngc6101",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6121",
+      "from": "pcs:openngc:ngc6121",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6124",
+      "from": "pcs:openngc:ngc6124",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6134",
+      "from": "pcs:openngc:ngc6134",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6139",
+      "from": "pcs:openngc:ngc6139",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6144",
+      "from": "pcs:openngc:ngc6144",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6152",
+      "from": "pcs:openngc:ngc6152",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6167",
+      "from": "pcs:openngc:ngc6167",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6171",
+      "from": "pcs:openngc:ngc6171",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6178",
+      "from": "pcs:openngc:ngc6178",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6192",
+      "from": "pcs:openngc:ngc6192",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6193",
+      "from": "pcs:openngc:ngc6193",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6204",
+      "from": "pcs:openngc:ngc6204",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6205",
+      "from": "pcs:openngc:ngc6205",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6208",
+      "from": "pcs:openngc:ngc6208",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6216",
+      "from": "pcs:openngc:ngc6216",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6218",
+      "from": "pcs:openngc:ngc6218",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6229",
+      "from": "pcs:openngc:ngc6229",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6231",
+      "from": "pcs:openngc:ngc6231",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6235",
+      "from": "pcs:openngc:ngc6235",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6242",
+      "from": "pcs:openngc:ngc6242",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6249",
+      "from": "pcs:openngc:ngc6249",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6253",
+      "from": "pcs:openngc:ngc6253",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6254",
+      "from": "pcs:openngc:ngc6254",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6256",
+      "from": "pcs:openngc:ngc6256",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6259",
+      "from": "pcs:openngc:ngc6259",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6266",
+      "from": "pcs:openngc:ngc6266",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6268",
+      "from": "pcs:openngc:ngc6268",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6273",
+      "from": "pcs:openngc:ngc6273",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6281",
+      "from": "pcs:openngc:ngc6281",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6284",
+      "from": "pcs:openngc:ngc6284",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6287",
+      "from": "pcs:openngc:ngc6287",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6293",
+      "from": "pcs:openngc:ngc6293",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6304",
+      "from": "pcs:openngc:ngc6304",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6316",
+      "from": "pcs:openngc:ngc6316",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6318",
+      "from": "pcs:openngc:ngc6318",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6322",
+      "from": "pcs:openngc:ngc6322",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6325",
+      "from": "pcs:openngc:ngc6325",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6333",
+      "from": "pcs:openngc:ngc6333",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6341",
+      "from": "pcs:openngc:ngc6341",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6342",
+      "from": "pcs:openngc:ngc6342",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6352",
+      "from": "pcs:openngc:ngc6352",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6355",
+      "from": "pcs:openngc:ngc6355",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6356",
+      "from": "pcs:openngc:ngc6356",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6362",
+      "from": "pcs:openngc:ngc6362",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6366",
+      "from": "pcs:openngc:ngc6366",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6383",
+      "from": "pcs:openngc:ngc6374",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6380",
+      "from": "pcs:openngc:ngc6380",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6388",
+      "from": "pcs:openngc:ngc6388",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6396",
+      "from": "pcs:openngc:ngc6396",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6397",
+      "from": "pcs:openngc:ngc6397",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6400",
+      "from": "pcs:openngc:ngc6400",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6401",
+      "from": "pcs:openngc:ngc6401",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6402",
+      "from": "pcs:openngc:ngc6402",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6404",
+      "from": "pcs:openngc:ngc6404",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6405",
+      "from": "pcs:openngc:ngc6405",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6416",
+      "from": "pcs:openngc:ngc6416",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6425",
+      "from": "pcs:openngc:ngc6425",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6426",
+      "from": "pcs:openngc:ngc6426",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6440",
+      "from": "pcs:openngc:ngc6440",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6441",
+      "from": "pcs:openngc:ngc6441",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6444",
+      "from": "pcs:openngc:ngc6444",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6451",
+      "from": "pcs:openngc:ngc6451",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6453",
+      "from": "pcs:openngc:ngc6453",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6469",
+      "from": "pcs:openngc:ngc6469",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6475",
+      "from": "pcs:openngc:ngc6475",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6494",
+      "from": "pcs:openngc:ngc6494",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6496",
+      "from": "pcs:openngc:ngc6496",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6517",
+      "from": "pcs:openngc:ngc6517",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6520",
+      "from": "pcs:openngc:ngc6520",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6522",
+      "from": "pcs:openngc:ngc6522",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6528",
+      "from": "pcs:openngc:ngc6528",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6531",
+      "from": "pcs:openngc:ngc6531",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6535",
+      "from": "pcs:openngc:ngc6535",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6539",
+      "from": "pcs:openngc:ngc6539",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6540",
+      "from": "pcs:openngc:ngc6540",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6541",
+      "from": "pcs:openngc:ngc6541",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6544",
+      "from": "pcs:openngc:ngc6544",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6553",
+      "from": "pcs:openngc:ngc6553",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6558",
+      "from": "pcs:openngc:ngc6558",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6561",
+      "from": "pcs:openngc:ngc6561",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6568",
+      "from": "pcs:openngc:ngc6568",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6569",
+      "from": "pcs:openngc:ngc6569",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6583",
+      "from": "pcs:openngc:ngc6583",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6584",
+      "from": "pcs:openngc:ngc6584",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6603",
+      "from": "pcs:openngc:ngc6603",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6613",
+      "from": "pcs:openngc:ngc6613",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6624",
+      "from": "pcs:openngc:ngc6624",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6626",
+      "from": "pcs:openngc:ngc6626",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6631",
+      "from": "pcs:openngc:ngc6631",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6633",
+      "from": "pcs:openngc:ngc6633",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6637",
+      "from": "pcs:openngc:ngc6637",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6638",
+      "from": "pcs:openngc:ngc6638",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6642",
+      "from": "pcs:openngc:ngc6642",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6645",
+      "from": "pcs:openngc:ngc6645",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6649",
+      "from": "pcs:openngc:ngc6649",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6652",
+      "from": "pcs:openngc:ngc6652",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6656",
+      "from": "pcs:openngc:ngc6656",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6664",
+      "from": "pcs:openngc:ngc6664",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6681",
+      "from": "pcs:openngc:ngc6681",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6694",
+      "from": "pcs:openngc:ngc6694",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6704",
+      "from": "pcs:openngc:ngc6704",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6705",
+      "from": "pcs:openngc:ngc6705",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6709",
+      "from": "pcs:openngc:ngc6709",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6712",
+      "from": "pcs:openngc:ngc6712",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6715",
+      "from": "pcs:openngc:ngc6715",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6716",
+      "from": "pcs:openngc:ngc6716",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6717",
+      "from": "pcs:openngc:ngc6717",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6723",
+      "from": "pcs:openngc:ngc6723",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6728",
+      "from": "pcs:openngc:ngc6728",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6735",
+      "from": "pcs:openngc:ngc6735",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6749",
+      "from": "pcs:openngc:ngc6749",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6752",
+      "from": "pcs:openngc:ngc6752",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6755",
+      "from": "pcs:openngc:ngc6755",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6756",
+      "from": "pcs:openngc:ngc6756",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6760",
+      "from": "pcs:openngc:ngc6760",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6779",
+      "from": "pcs:openngc:ngc6779",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6791",
+      "from": "pcs:openngc:ngc6791",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6793",
+      "from": "pcs:openngc:ngc6793",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6800",
+      "from": "pcs:openngc:ngc6800",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6802",
+      "from": "pcs:openngc:ngc6802",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6809",
+      "from": "pcs:openngc:ngc6809",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6811",
+      "from": "pcs:openngc:ngc6811",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6819",
+      "from": "pcs:openngc:ngc6819",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6827",
+      "from": "pcs:openngc:ngc6827",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6830",
+      "from": "pcs:openngc:ngc6830",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6834",
+      "from": "pcs:openngc:ngc6834",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6838",
+      "from": "pcs:openngc:ngc6838",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6846",
+      "from": "pcs:openngc:ngc6846",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6864",
+      "from": "pcs:openngc:ngc6864",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6866",
+      "from": "pcs:openngc:ngc6866",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6871",
+      "from": "pcs:openngc:ngc6871",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6910",
+      "from": "pcs:openngc:ngc6910",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6913",
+      "from": "pcs:openngc:ngc6913",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6934",
+      "from": "pcs:openngc:ngc6934",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6939",
+      "from": "pcs:openngc:ngc6939",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6940",
+      "from": "pcs:openngc:ngc6940",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc6981",
+      "from": "pcs:openngc:ngc6981",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc6991",
+      "from": "pcs:openngc:ngc6991",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc7006",
+      "from": "pcs:openngc:ngc7006",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7024",
+      "from": "pcs:openngc:ngc7024",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7031",
+      "from": "pcs:openngc:ngc7031",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7039",
+      "from": "pcs:openngc:ngc7039",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7044",
+      "from": "pcs:openngc:ngc7044",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7058",
+      "from": "pcs:openngc:ngc7058",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7062",
+      "from": "pcs:openngc:ngc7062",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7063",
+      "from": "pcs:openngc:ngc7063",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7067",
+      "from": "pcs:openngc:ngc7067",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc7078",
+      "from": "pcs:openngc:ngc7078",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7082",
+      "from": "pcs:openngc:ngc7082",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7086",
+      "from": "pcs:openngc:ngc7086",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc7089",
+      "from": "pcs:openngc:ngc7089",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7092",
+      "from": "pcs:openngc:ngc7092",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc7099",
+      "from": "pcs:openngc:ngc7099",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7128",
+      "from": "pcs:openngc:ngc7128",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7142",
+      "from": "pcs:openngc:ngc7142",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7160",
+      "from": "pcs:openngc:ngc7160",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7209",
+      "from": "pcs:openngc:ngc7209",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7226",
+      "from": "pcs:openngc:ngc7226",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7235",
+      "from": "pcs:openngc:ngc7234",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7243",
+      "from": "pcs:openngc:ngc7243",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7245",
+      "from": "pcs:openngc:ngc7245",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7261",
+      "from": "pcs:openngc:ngc7261",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7281",
+      "from": "pcs:openngc:ngc7281",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7296",
+      "from": "pcs:openngc:ngc7295",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7419",
+      "from": "pcs:openngc:ngc7419",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7423",
+      "from": "pcs:openngc:ngc7423",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:globular-cluster:ngc7492",
+      "from": "pcs:openngc:ngc7492",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7510",
+      "from": "pcs:openngc:ngc7510",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7654",
+      "from": "pcs:openngc:ngc7654",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7762",
+      "from": "pcs:openngc:ngc7762",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7788",
+      "from": "pcs:openngc:ngc7788",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7789",
+      "from": "pcs:openngc:ngc7789",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:open-cluster:ngc7790",
+      "from": "pcs:openngc:ngc7790",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0221",
+      "from": "mcconnachie2012:030:M32",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic1613",
+      "from": "mcconnachie2012:063:IC 1613",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc6822",
+      "from": "mcconnachie2012:065:NGC 6822",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3109",
+      "from": "mcconnachie2012:076:NGC 3109",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic5152",
+      "from": "mcconnachie2012:087:IC 5152",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic3104",
+      "from": "mcconnachie2012:094:IC 3104",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic4662",
+      "from": "mcconnachie2012:098:IC 4662",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4163",
+      "from": "mcconnachie2012:101:NGC 4163",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc6221",
+      "from": "pcs:galaxy:pgc:59175",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc6215",
+      "from": "pcs:galaxy:pgc:59112",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1023",
+      "from": "pcs:galaxy:pgc:10123",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1058",
+      "from": "pcs:galaxy:pgc:10314",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic0239",
+      "from": "pcs:galaxy:pgc:9899",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0891",
+      "from": "pcs:galaxy:pgc:9031",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1808",
+      "from": "pcs:galaxy:pgc:16779",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1792",
+      "from": "pcs:galaxy:pgc:16709",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1827",
+      "from": "pcs:galaxy:pgc:16849",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc7814",
+      "from": "pcs:galaxy:pgc:218",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0014",
+      "from": "pcs:galaxy:pgc:647",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic5377",
+      "from": "pcs:galaxy:pgc:156",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4517",
+      "from": "pcs:galaxy:pgc:41618",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0660",
+      "from": "pcs:galaxy:pgc:6318",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4826",
+      "from": "pcs:galaxy:pgc:44182",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0628",
+      "from": "pcs:galaxy:pgc:5974",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2787",
+      "from": "pcs:galaxy:pgc:26341",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1461",
+      "from": "pcs:galaxy:pgc:13881",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2903",
+      "from": "pcs:galaxy:pgc:27077",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc6946",
+      "from": "pcs:galaxy:pgc:65001",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4064",
+      "from": "pcs:galaxy:pgc:38167",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4049",
+      "from": "pcs:galaxy:pgc:38050",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0428",
+      "from": "pcs:galaxy:pgc:4367",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic0088",
+      "from": "pcs:galaxy:pgc:4455",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0672",
+      "from": "pcs:galaxy:pgc:6595",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic1727",
+      "from": "pcs:galaxy:pgc:6574",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc7640",
+      "from": "pcs:galaxy:pgc:71220",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc7713",
+      "from": "pcs:galaxy:pgc:71866",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1507",
+      "from": "pcs:galaxy:pgc:14409",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1518",
+      "from": "pcs:galaxy:pgc:14475",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic5201",
+      "from": "pcs:galaxy:pgc:68618",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5585",
+      "from": "pcs:galaxy:pgc:51210",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2337",
+      "from": "pcs:galaxy:pgc:20298",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4455",
+      "from": "pcs:galaxy:pgc:41066",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2188",
+      "from": "pcs:galaxy:pgc:18536",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4707",
+      "from": "pcs:galaxy:pgc:43255",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0784",
+      "from": "pcs:galaxy:pgc:7671",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1269",
+      "from": "pcs:galaxy:pgc:12209",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4395",
+      "from": "pcs:galaxy:pgc:40596",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic2995",
+      "from": "pcs:galaxy:pgc:38330",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc6412",
+      "from": "pcs:galaxy:pgc:60393",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic4660",
+      "from": "pcs:galaxy:pgc:60124",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3922",
+      "from": "pcs:galaxy:pgc:37072",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2552",
+      "from": "pcs:galaxy:pgc:23340",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2541",
+      "from": "pcs:galaxy:pgc:23110",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic3104",
+      "from": "pcs:galaxy:pgc:39573",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4244",
+      "from": "pcs:galaxy:pgc:39422",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0253",
+      "from": "pcs:galaxy:pgc:2789",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0247",
+      "from": "pcs:galaxy:pgc:2758",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3627",
+      "from": "pcs:galaxy:pgc:34695",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3623",
+      "from": "pcs:galaxy:pgc:34612",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3628",
+      "from": "pcs:galaxy:pgc:34697",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3593",
+      "from": "pcs:galaxy:pgc:34257",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3666",
+      "from": "pcs:galaxy:pgc:35043",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic2782",
+      "from": "pcs:galaxy:pgc:34934",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic2787",
+      "from": "pcs:galaxy:pgc:34969",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic2684",
+      "from": "pcs:galaxy:pgc:34438",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4736",
+      "from": "pcs:galaxy:pgc:43495",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4449",
+      "from": "pcs:galaxy:pgc:40973",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic4182",
+      "from": "pcs:galaxy:pgc:45314",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic3687",
+      "from": "pcs:galaxy:pgc:42656",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4490",
+      "from": "pcs:galaxy:pgc:41333",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4485",
+      "from": "pcs:galaxy:pgc:41326",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2683",
+      "from": "pcs:galaxy:pgc:24930",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1313",
+      "from": "pcs:galaxy:pgc:12286",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3031",
+      "from": "pcs:galaxy:pgc:28630",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3034",
+      "from": "pcs:galaxy:pgc:28655",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3077",
+      "from": "pcs:galaxy:pgc:29146",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2976",
+      "from": "pcs:galaxy:pgc:28120",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic2574",
+      "from": "pcs:galaxy:pgc:30819",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5128",
+      "from": "pcs:galaxy:pgc:46957",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4945",
+      "from": "pcs:galaxy:pgc:45279",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5206",
+      "from": "pcs:galaxy:pgc:47762",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5237",
+      "from": "pcs:galaxy:pgc:48139",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5236",
+      "from": "pcs:galaxy:pgc:48082",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5264",
+      "from": "pcs:galaxy:pgc:48467",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic4316",
+      "from": "pcs:galaxy:pgc:48368",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic4247",
+      "from": "pcs:galaxy:pgc:47073",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5055",
+      "from": "pcs:galaxy:pgc:46153",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5023",
+      "from": "pcs:galaxy:pgc:45849",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc6744",
+      "from": "pcs:galaxy:pgc:62836",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc6684",
+      "from": "pcs:galaxy:pgc:62453",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic4824",
+      "from": "pcs:galaxy:pgc:62918",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4631",
+      "from": "pcs:galaxy:pgc:42637",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4627",
+      "from": "pcs:galaxy:pgc:42620",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4258",
+      "from": "pcs:galaxy:pgc:39600",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4096",
+      "from": "pcs:galaxy:pgc:38361",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4460",
+      "from": "pcs:galaxy:pgc:41069",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4389",
+      "from": "pcs:galaxy:pgc:40537",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4144",
+      "from": "pcs:galaxy:pgc:38688",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4242",
+      "from": "pcs:galaxy:pgc:39423",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4248",
+      "from": "pcs:galaxy:pgc:39461",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4288",
+      "from": "pcs:galaxy:pgc:39840",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4594",
+      "from": "pcs:galaxy:pgc:42407",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4742",
+      "from": "pcs:galaxy:pgc:43594",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4781",
+      "from": "pcs:galaxy:pgc:43902",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4790",
+      "from": "pcs:galaxy:pgc:43972",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4700",
+      "from": "pcs:galaxy:pgc:43330",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ic0342",
+      "from": "pcs:galaxy:pgc:13826",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1569",
+      "from": "pcs:galaxy:pgc:15345",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc1560",
+      "from": "pcs:galaxy:pgc:15488",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc0925",
+      "from": "pcs:galaxy:pgc:9332",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3115",
+      "from": "pcs:galaxy:pgc:29265",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3379",
+      "from": "pcs:galaxy:pgc:32256",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3368",
+      "from": "pcs:galaxy:pgc:32192",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3351",
+      "from": "pcs:galaxy:pgc:32007",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3384",
+      "from": "pcs:galaxy:pgc:32292",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3489",
+      "from": "pcs:galaxy:pgc:33160",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3377",
+      "from": "pcs:galaxy:pgc:32249",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3412",
+      "from": "pcs:galaxy:pgc:32508",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3299",
+      "from": "pcs:galaxy:pgc:31442",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5194",
+      "from": "pcs:galaxy:pgc:47404",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5195",
+      "from": "pcs:galaxy:pgc:47413",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5229",
+      "from": "pcs:galaxy:pgc:47788",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2784",
+      "from": "pcs:galaxy:pgc:25950",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2835",
+      "from": "pcs:galaxy:pgc:26259",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4214",
+      "from": "pcs:galaxy:pgc:39225",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4190",
+      "from": "pcs:galaxy:pgc:39023",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4163",
+      "from": "pcs:galaxy:pgc:38881",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2403",
+      "from": "pcs:galaxy:pgc:21396",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2366",
+      "from": "pcs:galaxy:pgc:21102",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc2363",
+      "from": "pcs:galaxy:pgc:21078",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5457",
+      "from": "pcs:galaxy:pgc:50063",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5474",
+      "from": "pcs:galaxy:pgc:50216",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc5477",
+      "from": "pcs:galaxy:pgc:50262",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3810",
+      "from": "pcs:galaxy:ngc:3810",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3876",
+      "from": "pcs:galaxy:ngc:3876",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc3976",
+      "from": "pcs:galaxy:ngc:3976",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4030",
+      "from": "pcs:galaxy:ngc:4030",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4032",
+      "from": "pcs:galaxy:ngc:4032",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4019",
+      "from": "pcs:galaxy:ngc:4019",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4037",
+      "from": "pcs:galaxy:ngc:4037",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4045",
+      "from": "pcs:galaxy:ngc:4045",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4049",
+      "from": "pcs:galaxy:ngc:4049",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4064",
+      "from": "pcs:galaxy:ngc:4064",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4116",
+      "from": "pcs:galaxy:ngc:4116",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4119",
+      "from": "pcs:galaxy:ngc:4119",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4123",
+      "from": "pcs:galaxy:ngc:4123",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4152",
+      "from": "pcs:galaxy:ngc:4152",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4158",
+      "from": "pcs:galaxy:ngc:4158",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4162",
+      "from": "pcs:galaxy:ngc:4162",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4165",
+      "from": "pcs:galaxy:ngc:4165",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4168",
+      "from": "pcs:galaxy:ngc:4168",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4178",
+      "from": "pcs:galaxy:ngc:4178",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4180",
+      "from": "pcs:galaxy:ngc:4180",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4189",
+      "from": "pcs:galaxy:ngc:4189",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4192",
+      "from": "pcs:galaxy:ngc:4192",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4191",
+      "from": "pcs:galaxy:ngc:4191",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4193",
+      "from": "pcs:galaxy:ngc:4193",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4197",
+      "from": "pcs:galaxy:ngc:4197",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4200",
+      "from": "pcs:galaxy:ngc:4200",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4204",
+      "from": "pcs:galaxy:ngc:4204",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4206",
+      "from": "pcs:galaxy:ngc:4206",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4207",
+      "from": "pcs:galaxy:ngc:4207",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4208",
+      "from": "pcs:galaxy:ngc:4208",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4216",
+      "from": "pcs:galaxy:ngc:4216",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4224",
+      "from": "pcs:galaxy:ngc:4224",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4233",
+      "from": "pcs:galaxy:ngc:4233",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4234",
+      "from": "pcs:galaxy:ngc:4234",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4235",
+      "from": "pcs:galaxy:ngc:4235",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4237",
+      "from": "pcs:galaxy:ngc:4237",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4239",
+      "from": "pcs:galaxy:ngc:4239",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4223",
+      "from": "pcs:galaxy:ngc:4223",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4249",
+      "from": "pcs:galaxy:ngc:4249",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4241",
+      "from": "pcs:galaxy:ngc:4241",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4252",
+      "from": "pcs:galaxy:ngc:4252",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4254",
+      "from": "pcs:galaxy:ngc:4254",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4257",
+      "from": "pcs:galaxy:ngc:4257:evcc:324",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4259",
+      "from": "pcs:galaxy:ngc:4259",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4260",
+      "from": "pcs:galaxy:ngc:4260",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4261",
+      "from": "pcs:galaxy:ngc:4261",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4264",
+      "from": "pcs:galaxy:ngc:4264",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4267",
+      "from": "pcs:galaxy:ngc:4267",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4268",
+      "from": "pcs:galaxy:ngc:4268",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4273",
+      "from": "pcs:galaxy:ngc:4273",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4277",
+      "from": "pcs:galaxy:ngc:4277",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4276",
+      "from": "pcs:galaxy:ngc:4276",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4282",
+      "from": "pcs:galaxy:ngc:4282",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4293",
+      "from": "pcs:galaxy:ngc:4293",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4292",
+      "from": "pcs:galaxy:ngc:4292",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4294",
+      "from": "pcs:galaxy:ngc:4294",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4298",
+      "from": "pcs:galaxy:ngc:4298",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4299",
+      "from": "pcs:galaxy:ngc:4299",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4300",
+      "from": "pcs:galaxy:ngc:4300",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4302",
+      "from": "pcs:galaxy:ngc:4302",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4303",
+      "from": "pcs:galaxy:ngc:4303",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4305",
+      "from": "pcs:galaxy:ngc:4305",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4306",
+      "from": "pcs:galaxy:ngc:4306",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4307",
+      "from": "pcs:galaxy:ngc:4307",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4309",
+      "from": "pcs:galaxy:ngc:4309",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4301",
+      "from": "pcs:galaxy:ngc:4301",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4312",
+      "from": "pcs:galaxy:ngc:4312",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4313",
+      "from": "pcs:galaxy:ngc:4313",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4316",
+      "from": "pcs:galaxy:ngc:4316",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4318",
+      "from": "pcs:galaxy:ngc:4318",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4321",
+      "from": "pcs:galaxy:ngc:4321",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4323",
+      "from": "pcs:galaxy:ngc:4323",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4330",
+      "from": "pcs:galaxy:ngc:4330",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4328",
+      "from": "pcs:galaxy:ngc:4328",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4336",
+      "from": "pcs:galaxy:ngc:4336",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4344",
+      "from": "pcs:galaxy:ngc:4344",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4343",
+      "from": "pcs:galaxy:ngc:4343",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4342",
+      "from": "pcs:galaxy:ngc:4342",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4341",
+      "from": "pcs:galaxy:ngc:4341",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4348",
+      "from": "pcs:galaxy:ngc:4348",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4353",
+      "from": "pcs:galaxy:ngc:4353",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4351",
+      "from": "pcs:galaxy:ngc:4351",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4352",
+      "from": "pcs:galaxy:ngc:4352",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4365",
+      "from": "pcs:galaxy:ngc:4365",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4366",
+      "from": "pcs:galaxy:ngc:4366",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4370",
+      "from": "pcs:galaxy:ngc:4370",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4374",
+      "from": "pcs:galaxy:ngc:4374",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4376",
+      "from": "pcs:galaxy:ngc:4376",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4380",
+      "from": "pcs:galaxy:ngc:4380",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4382",
+      "from": "pcs:galaxy:ngc:4382",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4383",
+      "from": "pcs:galaxy:ngc:4383",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4387",
+      "from": "pcs:galaxy:ngc:4387",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4388",
+      "from": "pcs:galaxy:ngc:4388",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4390",
+      "from": "pcs:galaxy:ngc:4390",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4394",
+      "from": "pcs:galaxy:ngc:4394",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4396",
+      "from": "pcs:galaxy:ngc:4396",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4405",
+      "from": "pcs:galaxy:ngc:4405",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4402",
+      "from": "pcs:galaxy:ngc:4402",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4406",
+      "from": "pcs:galaxy:ngc:4406",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4407",
+      "from": "pcs:galaxy:ngc:4407",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4412",
+      "from": "pcs:galaxy:ngc:4412",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4415",
+      "from": "pcs:galaxy:ngc:4415",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4416",
+      "from": "pcs:galaxy:ngc:4416",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4417",
+      "from": "pcs:galaxy:ngc:4417",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4355",
+      "from": "pcs:galaxy:ngc:4355",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4419",
+      "from": "pcs:galaxy:ngc:4419",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4409",
+      "from": "pcs:galaxy:ngc:4409",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4421",
+      "from": "pcs:galaxy:ngc:4421",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4423",
+      "from": "pcs:galaxy:ngc:4423",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4424",
+      "from": "pcs:galaxy:ngc:4424",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4425",
+      "from": "pcs:galaxy:ngc:4425",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4430",
+      "from": "pcs:galaxy:ngc:4430",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4436",
+      "from": "pcs:galaxy:ngc:4436",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4438",
+      "from": "pcs:galaxy:ngc:4438",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4442",
+      "from": "pcs:galaxy:ngc:4442",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4445",
+      "from": "pcs:galaxy:ngc:4445",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4451",
+      "from": "pcs:galaxy:ngc:4451",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4452",
+      "from": "pcs:galaxy:ngc:4452",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4455",
+      "from": "pcs:galaxy:ngc:4455",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4469",
+      "from": "pcs:galaxy:ngc:4469",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4466",
+      "from": "pcs:galaxy:ngc:4466",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4468",
+      "from": "pcs:galaxy:ngc:4468",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4471",
+      "from": "pcs:galaxy:ngc:4471",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4470",
+      "from": "pcs:galaxy:ngc:4470",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4472",
+      "from": "pcs:galaxy:ngc:4472",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4473",
+      "from": "pcs:galaxy:ngc:4473",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4474",
+      "from": "pcs:galaxy:ngc:4474",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4476",
+      "from": "pcs:galaxy:ngc:4476",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4482",
+      "from": "pcs:galaxy:ngc:4482",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4478",
+      "from": "pcs:galaxy:ngc:4478",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4479",
+      "from": "pcs:galaxy:ngc:4479",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4480",
+      "from": "pcs:galaxy:ngc:4480",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4483",
+      "from": "pcs:galaxy:ngc:4483",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4486",
+      "from": "pcs:galaxy:ngc:4486",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4488",
+      "from": "pcs:galaxy:ngc:4488",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4489",
+      "from": "pcs:galaxy:ngc:4489",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4497",
+      "from": "pcs:galaxy:ngc:4497",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4498",
+      "from": "pcs:galaxy:ngc:4498",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4496a",
+      "from": "pcs:galaxy:ngc:4505",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4502",
+      "from": "pcs:galaxy:ngc:4502",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4506",
+      "from": "pcs:galaxy:ngc:4506",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4529",
+      "from": "pcs:galaxy:ngc:4529",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4515",
+      "from": "pcs:galaxy:ngc:4515",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4516",
+      "from": "pcs:galaxy:ngc:4516",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4519",
+      "from": "pcs:galaxy:ngc:4519",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4522",
+      "from": "pcs:galaxy:ngc:4522",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4523",
+      "from": "pcs:galaxy:ngc:4523",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4526",
+      "from": "pcs:galaxy:ngc:4526",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4527",
+      "from": "pcs:galaxy:ngc:4527",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4531",
+      "from": "pcs:galaxy:ngc:4531",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4532",
+      "from": "pcs:galaxy:ngc:4532",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4535",
+      "from": "pcs:galaxy:ngc:4535",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4533",
+      "from": "pcs:galaxy:ngc:4533",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4539",
+      "from": "pcs:galaxy:ngc:4539",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4543",
+      "from": "pcs:galaxy:ngc:4543",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4544",
+      "from": "pcs:galaxy:ngc:4544",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4551",
+      "from": "pcs:galaxy:ngc:4551",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4561",
+      "from": "pcs:galaxy:ngc:4561",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4567",
+      "from": "pcs:galaxy:ngc:4567",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4568",
+      "from": "pcs:galaxy:ngc:4568",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4571",
+      "from": "pcs:galaxy:ngc:4571",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4579",
+      "from": "pcs:galaxy:ngc:4579",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4580",
+      "from": "pcs:galaxy:ngc:4580",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4581",
+      "from": "pcs:galaxy:ngc:4581",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4584",
+      "from": "pcs:galaxy:ngc:4584",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4586",
+      "from": "pcs:galaxy:ngc:4586",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4577",
+      "from": "pcs:galaxy:ngc:4577",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4592",
+      "from": "pcs:galaxy:ngc:4592",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4595",
+      "from": "pcs:galaxy:ngc:4595",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4596",
+      "from": "pcs:galaxy:ngc:4596",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4598",
+      "from": "pcs:galaxy:ngc:4598",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4599",
+      "from": "pcs:galaxy:ngc:4599",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4606",
+      "from": "pcs:galaxy:ngc:4606",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4607",
+      "from": "pcs:galaxy:ngc:4607",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4620",
+      "from": "pcs:galaxy:ngc:4620",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4630",
+      "from": "pcs:galaxy:ngc:4630",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4629",
+      "from": "pcs:galaxy:ngc:4629",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4633",
+      "from": "pcs:galaxy:ngc:4633",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4635",
+      "from": "pcs:galaxy:ngc:4635",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4634",
+      "from": "pcs:galaxy:ngc:4634",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4636",
+      "from": "pcs:galaxy:ngc:4636",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4639",
+      "from": "pcs:galaxy:ngc:4639",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4640",
+      "from": "pcs:galaxy:ngc:4640",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4641",
+      "from": "pcs:galaxy:ngc:4641",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4642",
+      "from": "pcs:galaxy:ngc:4642",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4647",
+      "from": "pcs:galaxy:ngc:4647",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4649",
+      "from": "pcs:galaxy:ngc:4649",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4651",
+      "from": "pcs:galaxy:ngc:4651",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4653",
+      "from": "pcs:galaxy:ngc:4653",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4654",
+      "from": "pcs:galaxy:ngc:4654",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4659",
+      "from": "pcs:galaxy:ngc:4659",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4668",
+      "from": "pcs:galaxy:ngc:4668",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4689",
+      "from": "pcs:galaxy:ngc:4689",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4688",
+      "from": "pcs:galaxy:ngc:4688",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4691",
+      "from": "pcs:galaxy:ngc:4691",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4694",
+      "from": "pcs:galaxy:ngc:4694",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4698",
+      "from": "pcs:galaxy:ngc:4698",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4701",
+      "from": "pcs:galaxy:ngc:4701",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4710",
+      "from": "pcs:galaxy:ngc:4710",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4713",
+      "from": "pcs:galaxy:ngc:4713",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4746",
+      "from": "pcs:galaxy:ngc:4746",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4754",
+      "from": "pcs:galaxy:ngc:4754",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4758",
+      "from": "pcs:galaxy:ngc:4758",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4762",
+      "from": "pcs:galaxy:ngc:4762",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4765",
+      "from": "pcs:galaxy:ngc:4765",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4771",
+      "from": "pcs:galaxy:ngc:4771",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4779",
+      "from": "pcs:galaxy:ngc:4779",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4791",
+      "from": "pcs:galaxy:ngc:4791",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4809",
+      "from": "pcs:galaxy:ngc:4809",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4795",
+      "from": "pcs:galaxy:ngc:4795",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4799",
+      "from": "pcs:galaxy:ngc:4799",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4808",
+      "from": "pcs:galaxy:ngc:4808",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4845",
+      "from": "pcs:galaxy:ngc:4845",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4880",
+      "from": "pcs:galaxy:ngc:4880",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4900",
+      "from": "pcs:galaxy:ngc:4900",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4904",
+      "from": "pcs:galaxy:ngc:4904",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4067",
+      "from": "pcs:galaxy:ngc:4067",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4078",
+      "from": "pcs:galaxy:ngc:4078",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4179",
+      "from": "pcs:galaxy:ngc:4179",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4215",
+      "from": "pcs:galaxy:ngc:4215",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4222",
+      "from": "pcs:galaxy:ngc:4222",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4255",
+      "from": "pcs:galaxy:ngc:4255",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4262",
+      "from": "pcs:galaxy:ngc:4262",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4266",
+      "from": "pcs:galaxy:ngc:4266",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4269",
+      "from": "pcs:galaxy:ngc:4269",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4270",
+      "from": "pcs:galaxy:ngc:4270",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4281",
+      "from": "pcs:galaxy:ngc:4281",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4287",
+      "from": "pcs:galaxy:ngc:4287",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4289",
+      "from": "pcs:galaxy:ngc:4289",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4324",
+      "from": "pcs:galaxy:ngc:4324",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4339",
+      "from": "pcs:galaxy:ngc:4339",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4340",
+      "from": "pcs:galaxy:ngc:4340",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4350",
+      "from": "pcs:galaxy:ngc:4350",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4356",
+      "from": "pcs:galaxy:ngc:4356",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4371",
+      "from": "pcs:galaxy:ngc:4371",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4377",
+      "from": "pcs:galaxy:ngc:4377",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4379",
+      "from": "pcs:galaxy:ngc:4379",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4378",
+      "from": "pcs:galaxy:ngc:4378",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4385",
+      "from": "pcs:galaxy:ngc:4385",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4429",
+      "from": "pcs:galaxy:ngc:4429",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4431",
+      "from": "pcs:galaxy:ngc:4431",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4434",
+      "from": "pcs:galaxy:ngc:4434",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4435",
+      "from": "pcs:galaxy:ngc:4435",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4440",
+      "from": "pcs:galaxy:ngc:4440",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4450",
+      "from": "pcs:galaxy:ngc:4450",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4454",
+      "from": "pcs:galaxy:ngc:4454",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4458",
+      "from": "pcs:galaxy:ngc:4458",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4457",
+      "from": "pcs:galaxy:ngc:4457",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4459",
+      "from": "pcs:galaxy:ngc:4459",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4461",
+      "from": "pcs:galaxy:ngc:4443",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4464",
+      "from": "pcs:galaxy:ngc:4464",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4477",
+      "from": "pcs:galaxy:ngc:4477",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4491",
+      "from": "pcs:galaxy:ngc:4491",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4492",
+      "from": "pcs:galaxy:ngc:4492",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4501",
+      "from": "pcs:galaxy:ngc:4501",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4503",
+      "from": "pcs:galaxy:ngc:4503",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4517",
+      "from": "pcs:galaxy:ngc:4437",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4528",
+      "from": "pcs:galaxy:ngc:4528",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4536",
+      "from": "pcs:galaxy:ngc:4536",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4540",
+      "from": "pcs:galaxy:ngc:4540",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4548",
+      "from": "pcs:galaxy:ngc:4548",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4550",
+      "from": "pcs:galaxy:ngc:4550",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4552",
+      "from": "pcs:galaxy:ngc:4552",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4564",
+      "from": "pcs:galaxy:ngc:4564",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4569",
+      "from": "pcs:galaxy:ngc:4569",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4570",
+      "from": "pcs:galaxy:ngc:4570",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4578",
+      "from": "pcs:galaxy:ngc:4578",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4587",
+      "from": "pcs:galaxy:ngc:4587",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4600",
+      "from": "pcs:galaxy:ngc:4600",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4608",
+      "from": "pcs:galaxy:ngc:4608",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4612",
+      "from": "pcs:galaxy:ngc:4612",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4621",
+      "from": "pcs:galaxy:ngc:4621",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4623",
+      "from": "pcs:galaxy:ngc:4623",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4632",
+      "from": "pcs:galaxy:ngc:4632",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4638",
+      "from": "pcs:galaxy:ngc:4638",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4643",
+      "from": "pcs:galaxy:ngc:4643",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4660",
+      "from": "pcs:galaxy:ngc:4660",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4684",
+      "from": "pcs:galaxy:ngc:4684",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4690",
+      "from": "pcs:galaxy:ngc:4690",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4678",
+      "from": "pcs:galaxy:ngc:4678",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4733",
+      "from": "pcs:galaxy:ngc:4733",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4753",
+      "from": "pcs:galaxy:ngc:4753",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4772",
+      "from": "pcs:galaxy:ngc:4772",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4810",
+      "from": "pcs:galaxy:ngc:4810",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4826",
+      "from": "pcs:galaxy:ngc:4826",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    },
+    {
+      "into": "pcs:openngc:ngc4866",
+      "from": "pcs:galaxy:ngc:4866",
+      "rule": "EXPLICIT_CATALOG_CROSS_ID"
+    }
+  ],
+  "ambiguous": [
+    {
+      "record": "pcs:openngc:ngc7368",
+      "candidates": [
+        "pcs:openngc:ic1459"
+      ],
+      "rule": "SAME_CATALOG_DESIGNATION_COLLISION"
+    },
+    {
+      "record": "pcs:openngc:ngc7418",
+      "candidates": [
+        "pcs:openngc:ic1459",
+        "pcs:openngc:ngc7368"
+      ],
+      "rule": "MULTIPLE_EXPLICIT_CROSS_ID_MATCHES"
+    },
+    {
+      "record": "pcs:galaxy:ngc:4257:evcc:2057",
+      "candidates": [
+        "pcs:openngc:ngc4257"
+      ],
+      "rule": "SAME_CATALOG_DESIGNATION_COLLISION"
+    }
+  ],
+  "sources": {
+    "HARRIS": {
+      "version": "1996 (2010 edition)",
+      "rows": 157
+    },
+    "CANTAT_GAUDIN": {
+      "version": "J/A+A/640/A1; online 2020, units correction 2022",
+      "rows": 2017
+    },
+    "OPENNGC": {
+      "commit": "da90466031b0372c896588b85be6016c617e205b",
+      "license": "CC-BY-SA-4.0",
+      "duplicateRows": {
+        "rows": 652,
+        "resolved": 527,
+        "unresolved": 125
+      }
+    },
+    "KEPLER": {
+      "upstreamStellar": 200038,
+      "deployedStellar": 12719
+    }
+  },
+  "limitations": [
+    "Searchable does not imply rendered.",
+    "No angular-proximity-only identity merges are performed.",
+    "Stellar associations, full SIMBAD/NED and AGN/QSO ingestion are deferred.",
+    "Rubin hooks are reserved as an observation source; no Rubin data are ingested."
+  ]
+}

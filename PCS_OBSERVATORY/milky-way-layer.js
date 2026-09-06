@@ -1,18 +1,19 @@
 (function exposeMilkyWayLayer(global){
   "use strict";
   const Coordinates=global.PCSPhase3Coordinates;
+  const ReferenceFrame=global.PCSMilkyWayReferenceFrame;
   const ScientificModel=global.PCSMilkyWayScientificModel;
   const Dynamics=global.PCSMilkyWayDynamics;
   const Kepler=global.PCSMilkyWayKepler;
   const ScientificFidelity=global.PCSAstronomicalScientificFidelity;
-  if(!Coordinates||!ScientificModel||!Dynamics||!Kepler||!ScientificFidelity)return;
+  if(!Coordinates||!ReferenceFrame||!ScientificModel||!Dynamics||!Kepler||!ScientificFidelity)return;
   const BASE="./assets/deep-space/phase-3/";
   const MODEL_BASE="./assets/deep-space/milky-way-scientific-scale/";
   const KEPLER_BASE="./assets/deep-space/milky-way-kepler/";
   const ARM_COLORS=Object.freeze({norma:"#b78372","scutum-centaurus":"#72c7ad","sagittarius-carina":"#b58be2",local:"#f0d47a",perseus:"#77bce8",outer:"#7d91bd"});
   const LEGACY_ARM_MAP=Object.freeze({Nor:"norma",ScN:"scutum-centaurus",ScF:"scutum-centaurus",CtN:"scutum-centaurus",OSC:"scutum-centaurus",SgN:"sagittarius-carina",SgF:"sagittarius-carina",Loc:"local",Per:"perseus",Out:"outer"});
   const normalize=value=>String(value||"").trim().toLowerCase().replaceAll("–","-");
-  const scene=(xyz,mode,domain="milky-way")=>new Cesium.Cartesian3(...Coordinates.scenePosition(xyz,mode,domain));
+  const scene=(xyz,mode,domain="milky-way")=>new Cesium.Cartesian3(...ReferenceFrame.worldPosition(xyz,mode,domain));
   const color=(value,alpha=1)=>Cesium.Color.fromCssColorString(value).withAlpha(alpha);
   function aliasesMatch(record,needle){return[record.canonicalName,record.primaryName,record.sourceId,record.source_id,...(record.aliases||[])].some(value=>{const candidate=normalize(value);return candidate===needle||candidate.includes(needle);});}
   function galactocentricSatellite(record,frame){return Object.freeze({...record,canonicalName:record.canonicalName==="LMC"?"Large Magellanic Cloud":record.canonicalName==="SMC"?"Small Magellanic Cloud":record.canonicalName,aliases:[record.sourceId,...(record.aliases||[]),record.canonicalName],objectType:"satellite galaxy",scientificFidelityLevel:"B",scientificDataCategory:"catalog-derived",galactocentricCartesianKpc:Object.freeze(ScientificModel.galactocentricFromHeliocentric(record.heliocentricGalacticCartesianKpc,frame)),coordinateFrame:frame.id,visualizationStatus:"catalog-position reference marker",notice:"Position uses the catalog sky direction and heliocentric distance; marker size is visibility-enhanced and is not a physical galaxy diameter."});}
