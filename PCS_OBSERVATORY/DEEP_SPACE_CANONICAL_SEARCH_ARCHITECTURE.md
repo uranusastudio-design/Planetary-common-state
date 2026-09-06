@@ -21,7 +21,7 @@ The known EVCC NGC 4257 collision remains separate. OpenNGC `Dup` rows are alias
 
 ## Offline segmented runtime
 
-The manifest is `assets/deep-space/canonical-search/derived/manifest.json`. Search assets are split into `CORE_P0`, `GALAXIES`, `KEPLER`, and `COMPACT`; query prefixes choose a likely segment first. Search uses versioned local JSON and does not call SIMBAD, NED, VizieR, HEASARC, or NASA APIs at runtime.
+The manifest is `assets/deep-space/canonical-search/derived/manifest.json`. Search assets are split into `CORE_P0`, `GALAXIES`, `KEPLER`, and `COMPACT`; each logical segment is deterministically sharded into deployable files below the Cloudflare Pages 25 MiB per-asset limit. Query prefixes choose a likely segment first. Search uses versioned local JSON and does not call SIMBAD, NED, VizieR, HEASARC, or NASA APIs at runtime.
 
 `SEARCHABLE ≠ CURRENTLY RENDERED`. Search does not instantiate Cesium objects. A focus-ready cluster without a resident renderer receives one selection marker only after selection. Records without adequate focus data remain visible with `FOCUS DATA NOT YET DEPLOYED`.
 
