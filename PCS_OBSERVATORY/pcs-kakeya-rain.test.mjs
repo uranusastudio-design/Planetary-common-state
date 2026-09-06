@@ -291,3 +291,53 @@ test("the residual draws a missing component as missing, never as zero", () => {
   assert.equal(r.is_tipping_distance, false);
   assert.ok(r.total_reason);
 });
+
+// ── §27 / §28 visual levels and view modes ─────────────────────────────────
+
+import { pane, viewMode, levelOf, VIEW_MODE, LEVEL_NAME } from "./pcs-visual-levels.js";
+
+test("a pane holding two visual levels is refused, not annotated", () => {
+  const sketch = byId["04-tubes"].spec;
+  const photo = { entity_id: "reference-photo", provenance_type: PROVENANCE.PHENOMENON_REFERENCE };
+  const mixed = pane({ paneId: "bad", entities: [sketch, photo] });
+  assert.equal(mixed.renderable, false);
+  assert.equal(mixed.status, "MIXED_VISUAL_LEVELS");
+  assert.deepEqual([...mixed.levels].sort(), ["MATHEMATICAL_SKETCH", "REFERENCE_IMAGE"]);
+});
+
+test("an object with no declarable level cannot be drawn", () => {
+  const orphan = { entity_id: "orphan", provenance_type: PROVENANCE.UNKNOWN };
+  const result = pane({ paneId: "orphan", entities: [orphan] });
+  assert.equal(result.renderable, false);
+  assert.deepEqual(result.offending, ["orphan"]);
+  assert.equal(levelOf(orphan), null);
+});
+
+test("every rendered pane names its level and what that level does not establish", () => {
+  for (const mode of [VIEW_MODE.MATHEMATICS, VIEW_MODE.PHENOMENON]) {
+    for (const p of viewMode(mode, { rows }).panes) {
+      assert.equal(p.renderable, true, `${mode} produced an unrenderable pane`);
+      assert.equal(p.visual_level, VISUAL_LEVEL.MATHEMATICAL_SKETCH);
+      assert.equal(p.level_name, LEVEL_NAME[VISUAL_LEVEL.MATHEMATICAL_SKETCH]);
+      assert.match(p.level_caption, /not a measurement and not a proof/i);
+      assert.ok(p.entities.length > 0);
+    }
+  }
+});
+
+test("comparison is two panes and can never be overlaid into one", () => {
+  const view = viewMode(VIEW_MODE.COMPARISON, { rows, comparison: panels.comparisons[0] });
+  assert.equal(view.panes.length, 2);
+  assert.equal(view.overlay_allowed, false);
+  assert.equal(view.relation.is_equivalence, false);
+  assert.equal(view.relation.is_proof_transfer, false);
+  for (const p of view.panes) assert.equal(p.renderable, true);
+  // The Kakeya pane must still say its support is blocked.
+  assert.match(view.panes[0].caption, /BLOCKED_MISSING_SOURCE/);
+});
+
+test("the evidence mode draws no geometry", () => {
+  const view = viewMode(VIEW_MODE.EVIDENCE, { rows, provenance: panels.provenance });
+  assert.deepEqual(view.panes, []);
+  assert.equal(view.table.theorem_claims_made, 0);
+});
