@@ -8,7 +8,7 @@
  * one reports what the already-built objects say about themselves.
  */
 import { PRIMITIVE, COMPOSITE } from "./pcs-geometry-primitives.js";
-import { MAPPING_CLASS, NOT_KNOWN, PROVENANCE, canClaim } from "./pcs-source-classification.js";
+import { MAPPING_CLASS, MEASUREMENT, NOT_KNOWN, PROVENANCE, canClaim, measurementStatus } from "./pcs-source-classification.js";
 import { KAKEYA_RAIN_MAPPINGS, SOURCE_A, SOURCE_B } from "./pcs-kakeya-rain-mapping.js";
 import { PHENOMENON_LIBRARY } from "./pcs-phenomenon-geometry-library.js";
 
@@ -168,13 +168,25 @@ export function pathMultiplicity(geometry, { cell = 0.05 } = {}) {
     }
   });
   const multiplicities = [...cells.values()].map((set) => set.size);
+  // With no paths there is nothing for concentration to be a property of, so
+  // the measurement did not run. That is not the same finding as running it
+  // over real paths and getting no cell with more than one, which is a
+  // genuine zero. Reporting both as 0 is what made the comparison claim rain
+  // had no concentration when nobody had looked.
+  const ran = paths.length > 0;
+  const incident = multiplicities.filter((n) => n > 1).length;
+  const maxMultiplicity = multiplicities.reduce((m, n) => Math.max(m, n), 0);
+
   return Object.freeze({
     paths: paths.length,
     cell_size: cell,
-    occupied_cells: multiplicities.length,
-    max_multiplicity: multiplicities.reduce((m, n) => Math.max(m, n), 0),
-    incident_cells: multiplicities.filter((n) => n > 1).length,
-    measured: true,
+    occupied_cells: ran ? multiplicities.length : null,
+    max_multiplicity: ran ? maxMultiplicity : null,
+    incident_cells: ran ? incident : null,
+    status: !ran
+      ? MEASUREMENT.NOT_MEASURED
+      : incident === 0 ? MEASUREMENT.MEASURED_ZERO : MEASUREMENT.MEASURED_VALUE,
+    not_measured_reason: ran ? null : "No path geometry was present, so concentration has nothing to be measured over.",
   });
 }
 
@@ -187,6 +199,43 @@ const FEATURE_KEYS = [
 ];
 
 const present = (value) => (typeof value === "boolean" ? value : Number(value) > 0);
+
+export const COMPARISON = Object.freeze({
+  SAME_PRESENT: "SAME_PRESENT",
+  SAME_ABSENT: "SAME_ABSENT",
+  DIFFERENT: "DIFFERENT",
+  NOT_COMPARABLE: "NOT_COMPARABLE",
+});
+
+/**
+ * How one feature compares across two sketches.
+ *
+ * Two sketches that both lack a structure agree about it; they do not differ.
+ * Filing them under differences inflated the count and implied a contrast that
+ * is not there. And a feature that was never measured on one side cannot be
+ * compared at all, so it is neither a difference nor an agreement.
+ */
+export function classifyFeature(feature, left, right) {
+  const leftStatus = measurementStatus(left);
+  const rightStatus = measurementStatus(right);
+  const row = {
+    feature,
+    left: left ?? null,
+    right: right ?? null,
+    left_status: leftStatus,
+    right_status: rightStatus,
+  };
+
+  if (leftStatus === MEASUREMENT.NOT_MEASURED || rightStatus === MEASUREMENT.NOT_MEASURED) {
+    return { ...row, comparison: COMPARISON.NOT_COMPARABLE };
+  }
+
+  const leftPresent = present(left);
+  const rightPresent = present(right);
+  if (leftPresent && rightPresent) return { ...row, comparison: COMPARISON.SAME_PRESENT };
+  if (!leftPresent && !rightPresent) return { ...row, comparison: COMPARISON.SAME_ABSENT };
+  return { ...row, comparison: COMPARISON.DIFFERENT };
+}
 
 /**
  * View 12 — what a Kakeya sketch and a rain sketch actually share.
@@ -203,18 +252,14 @@ export function structuralComparison(left, right, { mappings = KAKEYA_RAIN_MAPPI
   const leftConcentration = pathMultiplicity(left.sketch.geometry);
   const rightConcentration = pathMultiplicity(right.sketch.geometry);
 
-  const shared = [];
-  const differing = [];
-  for (const key of FEATURE_KEYS) {
-    const a = left.features[key];
-    const b = right.features[key];
-    (present(a) && present(b) ? shared : differing).push({ feature: key, left: a, right: b });
-  }
-  {
-    const a = leftConcentration.incident_cells;
-    const b = rightConcentration.incident_cells;
-    (a > 0 && b > 0 ? shared : differing).push({ feature: "PATH_CONCENTRATION", left: a, right: b, measured_both_sides: true });
-  }
+  const rows = FEATURE_KEYS.map((key) => classifyFeature(key, left.features[key], right.features[key]));
+  rows.push(classifyFeature("PATH_CONCENTRATION", leftConcentration.incident_cells, rightConcentration.incident_cells));
+
+  const of = (kind) => rows.filter((row) => row.comparison === kind);
+  const shared = of(COMPARISON.SAME_PRESENT);
+  const sameAbsent = of(COMPARISON.SAME_ABSENT);
+  const differing = of(COMPARISON.DIFFERENT);
+  const notComparable = of(COMPARISON.NOT_COMPARABLE);
   const sharedNames = new Set(shared.map((s) => s.feature));
   const applicable = mappings.filter((m) => (
     (m.source_math_object === "DIRECTION_FAMILY" && sharedNames.has("DIRECTIONAL_SPREAD"))
@@ -227,8 +272,13 @@ export function structuralComparison(left, right, { mappings = KAKEYA_RAIN_MAPPI
     view_id: "12-structural-comparison",
     left_sketch: left.sketch.sketch_id,
     right_sketch: right.sketch.sketch_id,
+    features: Object.freeze(rows),
     shared_features: Object.freeze(shared),
+    same_absent_features: Object.freeze(sameAbsent),
     differing_features: Object.freeze(differing),
+    // Kept separate from both. A feature nobody measured on one side is not
+    // evidence of similarity and not evidence of contrast.
+    not_comparable_features: Object.freeze(notComparable),
     concentration: Object.freeze({ left: leftConcentration, right: rightConcentration }),
     applicable_mappings: Object.freeze(applicable.map((m) => m.mapping_id)),
     mapping_class: MAPPING_CLASS.ANALOGICAL,

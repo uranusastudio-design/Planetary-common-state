@@ -1,6 +1,6 @@
 # Kakeya / Rain — Phenomenon-Geometry Library acceptance
 
-Generated 2026-09-06T08:38:48.869Z from the modules themselves. Every number is measured at run time.
+Generated 2026-09-06T09:11:52.031Z from the modules themselves. Every number is measured at run time.
 
 ## Overall: PARTIAL — READY except where noted
 
@@ -18,7 +18,7 @@ Generated 2026-09-06T08:38:48.869Z from the modules themselves. Every number is 
 
 | measure | value |
 |---|---|
-| tests passing | 32 / 32 |
+| tests passing | 38 / 38 |
 | library records | 8 (CLOUD, WIND, RAIN) |
 | views rendered | 12 |
 | views with an object the builder could not make | 0 |

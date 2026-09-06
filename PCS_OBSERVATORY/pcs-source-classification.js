@@ -47,6 +47,36 @@ export const NOT_KNOWN = Object.freeze({
 });
 
 /**
+ * Whether a number was actually measured.
+ *
+ * A zero and a blank are different findings, and a renderer that cannot tell
+ * them apart will draw both as an empty bar. MEASURED_ZERO means the
+ * measurement ran and found nothing. NOT_MEASURED means it never ran, usually
+ * because the inputs it needs are absent, and it carries a null value rather
+ * than a zero so no arithmetic can quietly absorb it.
+ */
+export const MEASUREMENT = Object.freeze({
+  MEASURED_VALUE: "MEASURED_VALUE",
+  MEASURED_ZERO: "MEASURED_ZERO",
+  NOT_MEASURED: "NOT_MEASURED",
+});
+
+/**
+ * The convention every feature in this layer follows: null is the absence of a
+ * measurement, and a number is always a real result. Booleans are always
+ * determinable, so they are never NOT_MEASURED.
+ */
+export function measurementStatus(value) {
+  if (value === null || value === undefined) return MEASUREMENT.NOT_MEASURED;
+  if (typeof value === "boolean") return value ? MEASUREMENT.MEASURED_VALUE : MEASUREMENT.MEASURED_ZERO;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return MEASUREMENT.NOT_MEASURED;
+    return value === 0 ? MEASUREMENT.MEASURED_ZERO : MEASUREMENT.MEASURED_VALUE;
+  }
+  return MEASUREMENT.MEASURED_VALUE;
+}
+
+/**
  * Only a paper may license a claim about what a theorem says. A reference image
  * can license how to draw something, never what is true.
  */

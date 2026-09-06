@@ -157,21 +157,28 @@ export function extractFeatures(sketch) {
   const g = sketch.geometry;
   const trajectories = g.filter((o) => o.kind === COMPOSITE.TRAJECTORY_SET);
   const tilts = trajectories.flatMap((t) => t.members.map((m) => m.tilt)).filter(Number.isFinite);
-  const spread = tilts.length ? Math.max(...tilts) - Math.min(...tilts) : 0;
   const ov = g.find((o) => o.kind === COMPOSITE.OVERLAP);
   // Horizontal extent of the trajectory field. RAIN-002 and RAIN-003 differ
   // precisely on localisation ("broad region" vs "strongly localised"), so
   // that has to be measured from the geometry rather than assumed.
   const xs = trajectories.flatMap((t) => t.members.flatMap((m) => m.points.map((pt) => pt.x)));
-  const extent = xs.length ? Math.max(...xs) - Math.min(...xs) : 0;
+
+  // null, never zero, for the three quantities that need inputs to exist
+  // before they mean anything. The spread of no directions and the extent of
+  // no trajectories are not zero, and an overlap that was never built is not
+  // an overlap of nothing. Booleans below are always determinable, so false
+  // there really does mean absent.
+  const spread = tilts.length ? Number((Math.max(...tilts) - Math.min(...tilts)).toFixed(4)) : null;
+  const extent = xs.length ? Number((Math.max(...xs) - Math.min(...xs)).toFixed(4)) : null;
+
   return Object.freeze({
     TRAJECTORY_SET: trajectories.reduce((n, t) => n + t.count, 0),
-    DIRECTIONAL_SPREAD: Number(spread.toFixed(4)),
+    DIRECTIONAL_SPREAD: spread,
     BOUNDED_REGION: g.some((o) => o.kind === PRIMITIVE.REGION),
     VECTOR_FIELD: g.some((o) => o.kind === COMPOSITE.STREAMLINE),
-    OVERLAP: ov ? ov.max_multiplicity : 0,
+    OVERLAP: ov ? ov.max_multiplicity : null,
     COLLECTION_BOUNDARY: g.some((o) => o.role === "receiving_basin" || o.role === "ground"),
-    HORIZONTAL_EXTENT: Number(extent.toFixed(4)),
+    HORIZONTAL_EXTENT: extent,
     ROTATION: g.some((o) => o.role === "rain_band"),
     VERTICAL_FLOW: g.some((o) => o.role === "updraft" || o.role === "downdraft"),
     TIME_DEPENDENCE: Boolean(sketch.spec.parameters.time_dependent),

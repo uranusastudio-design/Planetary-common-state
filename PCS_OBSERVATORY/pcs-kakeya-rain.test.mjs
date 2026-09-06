@@ -235,13 +235,16 @@ test("view 12 — concentration is measured on both sides, so a zero means zero"
   // Regression: only tube sketches carry a built OVERLAP object, so comparing
   // the feature alone displayed unmeasured rain concentration as absent.
   for (const c of panels.comparisons) {
-    assert.equal(c.concentration.left.measured, true);
-    assert.equal(c.concentration.right.measured, true);
+    assert.notEqual(c.concentration.left.status, MEASUREMENT.NOT_MEASURED);
+    assert.notEqual(c.concentration.right.status, MEASUREMENT.NOT_MEASURED);
     assert.ok(c.concentration.right.incident_cells > 0, "rain concentration went unmeasured again");
   }
   const empty = pathMultiplicity([]);
   assert.equal(empty.paths, 0);
-  assert.equal(empty.max_multiplicity, 0);
+  // Superseded assertion: this used to require max_multiplicity === 0 for an
+  // empty geometry, which is the very conflation TEST G and TEST H now forbid.
+  assert.equal(empty.max_multiplicity, null);
+  assert.equal(empty.status, MEASUREMENT.NOT_MEASURED);
 });
 
 test("view 12 — a side-by-side never becomes an equivalence", () => {
@@ -340,4 +343,110 @@ test("the evidence mode draws no geometry", () => {
   const view = viewMode(VIEW_MODE.EVIDENCE, { rows, provenance: panels.provenance });
   assert.deepEqual(view.panes, []);
   assert.equal(view.table.theorem_claims_made, 0);
+});
+
+// ── semantic correction: measurement status and comparison classes ──────────
+
+import { classifyFeature, COMPARISON } from "./pcs-kakeya-rain-panels.js";
+
+const present = (value) => (typeof value === "boolean" ? value : Number(value) > 0);
+import { MEASUREMENT, measurementStatus } from "./pcs-source-classification.js";
+import { point, segment, trajectory, trajectorySet } from "./pcs-geometry-primitives.js";
+
+test("TEST G — a feature nobody measured is never rendered as a zero", () => {
+  // The tube sketch builds an OVERLAP object; the rain sketch never does. The
+  // comparison used to print that as OVERLAP(L=10, R=0), which reads as "rain
+  // has no concentration" when the truth is that nothing measured it.
+  const comparison = panels.comparisons[0];
+  const overlap = comparison.features.find((f) => f.feature === "OVERLAP");
+  assert.ok(overlap, "OVERLAP left the comparison entirely");
+  assert.equal(overlap.right, null, "an unmeasured feature carried a number");
+  assert.notEqual(overlap.right, 0);
+  assert.equal(overlap.right_status, MEASUREMENT.NOT_MEASURED);
+  assert.equal(overlap.comparison, COMPARISON.NOT_COMPARABLE);
+
+  // And it is filed as neither a similarity nor a difference.
+  for (const bucket of ["shared_features", "same_absent_features", "differing_features"]) {
+    assert.ok(!comparison[bucket].some((f) => f.feature === "OVERLAP"), `OVERLAP appeared in ${bucket}`);
+  }
+
+  // No feature anywhere may hold a zero it did not measure.
+  for (const c of panels.comparisons) {
+    for (const f of c.features) {
+      if (f.left_status === MEASUREMENT.NOT_MEASURED) assert.equal(f.left, null, `${f.feature} left`);
+      if (f.right_status === MEASUREMENT.NOT_MEASURED) assert.equal(f.right, null, `${f.feature} right`);
+    }
+  }
+});
+
+test("TEST H — a measurement that ran and found nothing reports MEASURED_ZERO", () => {
+  // Two parallel segments far apart: paths exist, so concentration really is
+  // measured, and it really is zero.
+  const apart = [
+    segment(point(-1, -1), point(1, -1)),
+    segment(point(-1, 0.9), point(1, 0.9)),
+  ];
+  const measuredZero = pathMultiplicity(apart);
+  assert.equal(measuredZero.paths, 2);
+  assert.equal(measuredZero.status, MEASUREMENT.MEASURED_ZERO);
+  assert.equal(measuredZero.incident_cells, 0, "a real zero must stay a zero");
+  assert.notEqual(measuredZero.status, MEASUREMENT.NOT_MEASURED, "a real zero was mistaken for absence");
+
+  // Crossing paths give a positive measurement, so the three states are distinct.
+  const crossing = [
+    segment(point(-1, -1), point(1, 1)),
+    segment(point(-1, 1), point(1, -1)),
+  ];
+  assert.equal(pathMultiplicity(crossing).status, MEASUREMENT.MEASURED_VALUE);
+  assert.equal(pathMultiplicity([]).status, MEASUREMENT.NOT_MEASURED);
+
+  // The vocabulary itself keeps zero and blank apart.
+  assert.equal(measurementStatus(0), MEASUREMENT.MEASURED_ZERO);
+  assert.equal(measurementStatus(null), MEASUREMENT.NOT_MEASURED);
+  assert.equal(measurementStatus(false), MEASUREMENT.MEASURED_ZERO);
+  assert.equal(measurementStatus(3), MEASUREMENT.MEASURED_VALUE);
+});
+
+test("TEST I — a feature absent on both sides is agreement, not a difference", () => {
+  assert.equal(classifyFeature("F", false, false).comparison, COMPARISON.SAME_ABSENT);
+  assert.equal(classifyFeature("F", 0, 0).comparison, COMPARISON.SAME_ABSENT);
+  for (const c of panels.comparisons) {
+    for (const f of c.differing_features) {
+      assert.ok(present(f.left) || present(f.right), `${f.feature} is absent on both sides yet filed as differing`);
+    }
+    // The pairs that prompted this: all three were absent on both sides.
+    for (const name of ["BOUNDED_REGION", "COLLECTION_BOUNDARY", "VERTICAL_FLOW"]) {
+      const row = c.features.find((f) => f.feature === name);
+      if (row && !present(row.left) && !present(row.right)) {
+        assert.equal(row.comparison, COMPARISON.SAME_ABSENT, `${name} in ${c.left_sketch}`);
+      }
+    }
+  }
+});
+
+test("TEST J — present on the left and absent on the right is a difference", () => {
+  assert.equal(classifyFeature("F", true, false).comparison, COMPARISON.DIFFERENT);
+  assert.equal(classifyFeature("F", 5, 0).comparison, COMPARISON.DIFFERENT);
+  const found = panels.comparisons.flatMap((c) => c.features)
+    .filter((f) => present(f.left) && !present(f.right) && f.right_status !== MEASUREMENT.NOT_MEASURED);
+  for (const f of found) assert.equal(f.comparison, COMPARISON.DIFFERENT, f.feature);
+});
+
+test("TEST K — absent on the left and present on the right is a difference", () => {
+  assert.equal(classifyFeature("F", false, true).comparison, COMPARISON.DIFFERENT);
+  assert.equal(classifyFeature("F", 0, 5).comparison, COMPARISON.DIFFERENT);
+  const found = panels.comparisons.flatMap((c) => c.features)
+    .filter((f) => !present(f.left) && present(f.right) && f.left_status !== MEASUREMENT.NOT_MEASURED);
+  assert.ok(found.length > 0, "no false/true pair occurred, so this rule went untested");
+  for (const f of found) assert.equal(f.comparison, COMPARISON.DIFFERENT, f.feature);
+});
+
+test("every feature lands in exactly one comparison class", () => {
+  for (const c of panels.comparisons) {
+    const buckets = ["shared_features", "same_absent_features", "differing_features", "not_comparable_features"];
+    const total = buckets.reduce((n, b) => n + c[b].length, 0);
+    assert.equal(total, c.features.length, `${c.left_sketch}: features were dropped or double-counted`);
+    const names = buckets.flatMap((b) => c[b].map((f) => f.feature));
+    assert.equal(new Set(names).size, names.length, "a feature appeared in two buckets");
+  }
 });
