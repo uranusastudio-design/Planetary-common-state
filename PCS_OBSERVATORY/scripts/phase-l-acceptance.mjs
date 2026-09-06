@@ -14,7 +14,8 @@
  * pdf.js is not vendored into this repository, so its location is supplied
  * rather than assumed, and the run fails loudly if it is missing.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { extractStructures } from "../pcs-math-structure-bridge.js";
@@ -89,6 +90,59 @@ function graphFrom(artifact, extraction) {
 }
 
 
+/** The production modules. Fixtures may name a paper; these may not. */
+const PRODUCTION_MODULES = [
+  "pcs-math-relation-extraction.js", "pcs-matrix-layout-reconstruction.js",
+  "pcs-math-structure-bridge.js", "pcs-math-structure-schema.js",
+  "pcs-structural-scientific-figures.js", "pcs-structural-scientific-figures-view.js",
+  "pcs-figure-evidence-validator.js",
+];
+
+/**
+ * Counts production branches keyed on one particular document.
+ *
+ * Comments are stripped first: the modules explain themselves by naming the
+ * paper that motivated a rule, and a comment cannot change behaviour. What is
+ * counted is a literal that would make the code work on one paper only.
+ */
+function hardCodedPaperSpecificLogic(root) {
+  const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+  const markers = [
+    /QuantumInvariants/i, /Quantum\s+Invariants/i, /The\s+Supercharge/i, /The\s+Observables/i,
+    /["'`]Mat_?n\(A\)["'`]/, /["'`]γ["'`]/, /["'`]Q["'`]\s*[=:)\]]/,
+    /\bpage\s*===?\s*\d+/,
+  ];
+  const hits = [];
+  for (const file of PRODUCTION_MODULES) {
+    let source;
+    try { source = stripComments(readFileSync(resolve(root, file), "utf8")); } catch { continue; }
+    for (const marker of markers) {
+      const match = source.match(marker);
+      if (match) hits.push({ file, match: match[0] });
+    }
+  }
+  return hits;
+}
+
+/** Node prints its totals as "\u2139 pass N"; a missing count stays null, never zero. */
+function summarise(output) {
+  const read = (key) => {
+    const m = output.match(new RegExp(`^[^\\n]*?${key} (\\d+)$`, "m"));
+    return m ? Number(m[1]) : null;
+  };
+  return { total: read("tests"), pass: read("pass"), fail: read("fail"), ran: true };
+}
+
+/** Runs a test file and reports what actually happened, never what was hoped. */
+function runTests(root, files) {
+  try {
+    const out = execFileSync(process.execPath, ["--test", ...files], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    return summarise(out);
+  } catch (error) {
+    return summarise(`${error.stdout || ""}${error.stderr || ""}`);
+  }
+}
+
 function markdown(report) {
   const axes = ["structure", "dimension", "entry", "relation", "provenance"];
   const dist = {};
@@ -124,6 +178,12 @@ the coverage figure is not the pipeline marking its own work.
 | Claims raw / accepted / rejected | ${report.claims.raw} / ${report.claims.accepted} / ${report.claims.rejected} |
 | EXPLICIT / DERIVED / INFERRED | ${report.claims.explicit} / ${report.claims.derived} / ${report.claims.inferred} |
 | Claim totals reconcile | ${report.claims.reconciles} |
+
+## Gates
+
+| gate | value |
+|---|---|
+${Object.entries(report.gates).filter(([k]) => k !== "HARD_CODED_MATCHES").map(([k, v]) => `| ${k} | ${v} |`).join("\n")}
 
 ## Figures and their evidence
 
@@ -162,6 +222,11 @@ export async function runPhaseL({ pdf, pdfjs, out = "." }) {
   const coverage = evidenceCoverage(payloads);
   const claims = auditClaims(payloads);
 
+  const root = resolve(new URL(".", import.meta.url).pathname, "..");
+  const baseline = runTests(root, ["pcs-math-structure-extraction.test.mjs", "pcs-math-structure-e2e.test.mjs", "pcs-matrix-layout-reconstruction.test.mjs"]);
+  const gates = runTests(root, ["pcs-figure-evidence-validator.test.mjs", "pcs-evidence-panel.test.mjs", "pcs-structural-scientific-figures.test.js", "phase-l-acceptance.test.mjs"]);
+  const hardCoded = hardCodedPaperSpecificLogic(root);
+
   const report = {
     document: basename(pdf),
     pages: parsed.pageCount,
@@ -181,6 +246,27 @@ export async function runPhaseL({ pdf, pdfjs, out = "." }) {
     evidence_missing: validations.filter((v) => v.validation.evidence_state === EVIDENCE_STATE.MISSING).length,
     provenance_coverage: coverage,
     claims,
+    gates: {
+      ALL_TESTS_PASS: baseline.fail === 0 && gates.fail === 0,
+      REGRESSION_BASELINE_PRESERVED: baseline.fail === 0 && baseline.pass >= 51,
+      REGRESSION_BASELINE: `${baseline.pass}/${baseline.total}`,
+      PHASE_L_GATE_TESTS: `${gates.pass}/${gates.total}`,
+      REAL_DOCUMENT_RUN_PASS: parsed.pageCount > 1 && parsed.layoutTokens.length > 1000 && figures.length > 0,
+      FIGURE_EVIDENCE_TRACEABLE: `${coverage.coverage_percent}%`,
+      // A figure counted complete while a required condition is unmet.
+      FALSE_COMPLETE_EVIDENCE: validations.filter((v) => v.validation.evidence_complete && v.validation.failures.length > 0).length,
+      // A claim carrying no support that was nonetheless labelled EXPLICIT.
+      UNSUPPORTED_EXPLICIT_CLAIMS: payloads.flatMap((p) => p.source_claims || [])
+        .filter((c) => c.support === "EXPLICIT" && !c.source_text).length,
+      HARD_CODED_PAPER_SPECIFIC_LOGIC: hardCoded.length,
+      HARD_CODED_MATCHES: hardCoded,
+      // A structure promoted with neither reconstructed cells nor a text rule.
+      // A structure that reached the output with no reconstructed cells, no
+      // named extraction rule and no recorded failure would be a promotion
+      // resting on nothing.
+      FALSE_POSITIVE_STRUCTURE_PROMOTIONS: extraction.structures
+        .filter((r) => !r.entries?.cells && !r.provenance?.extraction_method && !r.failure_trace).length,
+    },
     entries: validations.map(({ payload, validation }) => ({
       entity: payload.symbol ?? payload.entity ?? null,
       structure_type: payload.structure_type ?? null,

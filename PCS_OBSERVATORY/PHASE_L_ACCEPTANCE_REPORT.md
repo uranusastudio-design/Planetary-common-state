@@ -22,6 +22,21 @@ the coverage figure is not the pipeline marking its own work.
 | EXPLICIT / DERIVED / INFERRED | 7 / 1 / 0 |
 | Claim totals reconcile | true |
 
+## Gates
+
+| gate | value |
+|---|---|
+| ALL_TESTS_PASS | true |
+| REGRESSION_BASELINE_PRESERVED | true |
+| REGRESSION_BASELINE | 51/51 |
+| PHASE_L_GATE_TESTS | 38/38 |
+| REAL_DOCUMENT_RUN_PASS | true |
+| FIGURE_EVIDENCE_TRACEABLE | 100% |
+| FALSE_COMPLETE_EVIDENCE | 0 |
+| UNSUPPORTED_EXPLICIT_CLAIMS | 0 |
+| HARD_CODED_PAPER_SPECIFIC_LOGIC | 0 |
+| FALSE_POSITIVE_STRUCTURE_PROMOTIONS | 0 |
+
 ## Figures and their evidence
 
 ### Mat_n(A) — MATRIX_SPACE
