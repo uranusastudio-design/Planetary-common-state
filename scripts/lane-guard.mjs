@@ -29,6 +29,7 @@ const LANES = {
     /^PCS_OBSERVATORY\/pcs-(kakeya-rain|phenomenon-geometry-library|phenomenon-matching|mathematical-sketch|geometry-primitives|source-classification|visual-levels)/,
     /^PCS_OBSERVATORY\/pcs-(structural-scientific-figures|math-structure-schema|math-relation-extraction|matrix-layout-reconstruction|figure-evidence-validator)/,
     /^PCS_OBSERVATORY\/(phase-l-|PHASE_L_)/,
+    /^PCS_OBSERVATORY\/pcs-formula-/,
     /^PCS_OBSERVATORY\/scripts\/phase-l-/,
     /^PCS_OBSERVATORY\/pcs-(math-structure-bridge|evidence-panel|math-profile)/,
   ],
@@ -49,6 +50,11 @@ if (!LANES[lane]) {
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const changed = git("diff", "--name-only", `${base}...${head}`).split("\n").filter(Boolean);
+// Untracked files are part of what a push will carry once they are added, and
+// the guard was blind to them: a brand new file in the wrong lane reported
+// nothing at all until after it had been committed.
+const untracked = git("ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean);
+for (const file of untracked) if (!changed.includes(file)) changed.push(file);
 
 const laneOf = (file) => {
   for (const [name, patterns] of Object.entries(LANES)) {
