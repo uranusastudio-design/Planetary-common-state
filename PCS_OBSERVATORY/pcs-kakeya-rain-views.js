@@ -1,6 +1,8 @@
 import { sceneSpec, buildSketch, extractFeatures } from "./pcs-mathematical-sketch.js";
 import { matchPhenomenon } from "./pcs-phenomenon-matching.js";
 import { PROVENANCE, NOT_KNOWN } from "./pcs-source-classification.js";
+import { directionCoverage, structuralComparison, provenancePanel, residualPanel } from "./pcs-kakeya-rain-panels.js";
+import { residualVector, collectionEfficiency } from "./pcs-kakeya-rain-mapping.js";
 const K = (id, objects, parameters = {}) => sceneSpec({
   sketchId: id, space: "R2", objects, parameters,
   provenanceType: PROVENANCE.PCS_DERIVED_SKETCH,
@@ -31,5 +33,32 @@ export function runViews() {
     const sketch = buildSketch(spec);
     const features = extractFeatures(sketch);
     return { spec, sketch, features, match: matchPhenomenon(features) };
+  });
+}
+
+/**
+ * The three views that report on the sketches rather than adding geometry,
+ * plus the residual display. They are derived from the rendered views, so they
+ * cannot disagree with what was drawn.
+ */
+export function runPanels(rows = runViews()) {
+  const by = Object.fromEntries(rows.map((r) => [r.spec.sketch_id, r]));
+  const budget = collectionEfficiency({ collected: 6800, incoming: 10000 });
+  return Object.freeze({
+    // View 14 is measured on the Kakeya direction family and on a rain field,
+    // so the difference between a designed direction set and an observed one
+    // is visible rather than argued.
+    directional: Object.freeze([
+      directionCoverage(by["02-direction-family"].sketch),
+      directionCoverage(by["04-tubes"].sketch),
+      directionCoverage(by["07-stratiform"].sketch),
+      directionCoverage(by["10-typhoon-rain"].sketch),
+    ]),
+    comparisons: Object.freeze([
+      structuralComparison(by["05-tube-overlap"], by["10-typhoon-rain"]),
+      structuralComparison(by["03-containing-region"], by["13-receiving-basin"]),
+    ]),
+    provenance: provenancePanel({ rows }),
+    residual: residualPanel(residualVector({ L_B: budget.L_B })),
   });
 }

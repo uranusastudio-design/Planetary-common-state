@@ -192,3 +192,102 @@ test("extreme rain does not infer flooding", () => {
   const ids = PHENOMENON_LIBRARY.records.map((r) => r.phenomenon_id);
   assert.ok(!ids.some((id) => /FLOOD/i.test(id)), "a flooding phenomenon was invented");
 });
+
+// ── views 12 / 14 / 15 and the residual display ─────────────────────────────
+
+import { runPanels } from "./pcs-kakeya-rain-views.js";
+import { directionCoverage, pathMultiplicity, binIndex, structuralComparison } from "./pcs-kakeya-rain-panels.js";
+
+const panels = runPanels(rows);
+
+test("view 14 — an exactly aligned direction family occupies every bin at its own resolution", () => {
+  // Regression: pi*i/n evaluates a hair below the bin boundary in floating
+  // point, which silently merged three of twelve directions.
+  const family = directionCoverage(byId["02-direction-family"].sketch, { bins: 12 });
+  assert.equal(family.directions_measured, 12);
+  assert.equal(family.covered_bins, 12);
+  assert.equal(family.C_D, 1);
+  assert.equal(binIndex(Math.PI * 2 / 12, 12), 2);
+});
+
+test("view 14 — coverage never exceeds the bound the resolution allows", () => {
+  for (const bins of [4, 12, 37, 180]) {
+    for (const id of ["02-direction-family", "04-tubes", "07-stratiform", "10-typhoon-rain"]) {
+      const c = directionCoverage(byId[id].sketch, { bins });
+      assert.ok(c.C_D <= c.coverage_upper_bound + 1e-12, `${id} at ${bins} bins exceeds its own bound`);
+      assert.ok(c.C_D >= 0 && c.C_D <= 1);
+    }
+  }
+});
+
+test("view 14 — a finite direction count is never the Kakeya condition", () => {
+  for (const c of panels.directional) {
+    assert.equal(c.kakeya_directional_support, NOT_KNOWN.BLOCKED_MISSING_SOURCE);
+    assert.equal(c.source_reference.source_id, SOURCE_B.source_id);
+  }
+  // A designed family reaches full occupancy at its own resolution and must not
+  // be reported as covering all directions.
+  const fine = directionCoverage(byId["02-direction-family"].sketch, { bins: 360 });
+  assert.ok(fine.C_D < 0.05, "a twelve-direction family looked like broad coverage");
+});
+
+test("view 12 — concentration is measured on both sides, so a zero means zero", () => {
+  // Regression: only tube sketches carry a built OVERLAP object, so comparing
+  // the feature alone displayed unmeasured rain concentration as absent.
+  for (const c of panels.comparisons) {
+    assert.equal(c.concentration.left.measured, true);
+    assert.equal(c.concentration.right.measured, true);
+    assert.ok(c.concentration.right.incident_cells > 0, "rain concentration went unmeasured again");
+  }
+  const empty = pathMultiplicity([]);
+  assert.equal(empty.paths, 0);
+  assert.equal(empty.max_multiplicity, 0);
+});
+
+test("view 12 — a side-by-side never becomes an equivalence", () => {
+  for (const c of panels.comparisons) {
+    assert.equal(c.is_equivalence, false);
+    assert.equal(c.is_proof_transfer, false);
+    assert.equal(c.mapping_class, MAPPING_CLASS.ANALOGICAL);
+    assert.ok(c.not_equivalent_because.length >= 1);
+    assert.ok(c.differing_features.length >= 1, "two sketches shared every feature, which needs checking");
+  }
+  // Comparing a Kakeya sketch with itself must still not claim equivalence.
+  const self = structuralComparison(byId["04-tubes"], byId["04-tubes"]);
+  assert.equal(self.is_equivalence, false);
+});
+
+test("view 15 — every entity carries a provenance type and no theorem is claimed", () => {
+  const p = panels.provenance;
+  assert.equal(p.provenance_typed, p.total, "an entity reached the panel with no provenance");
+  assert.ok(p.total >= 20);
+  assert.equal(p.theorem_claims_made, 0);
+  assert.deepEqual(p.theorem_licensed_entities, ["SOURCE_B"], "something other than a paper may claim a theorem");
+  assert.ok(p.blocked_entities.includes("SOURCE_A"));
+  for (const entry of p.entries) {
+    if (entry.entity_kind === "SKETCH" || entry.entity_kind === "PHENOMENON") {
+      assert.ok(!entry.licensed_claims.includes("THEOREM"), `${entry.entity_id} may claim a theorem`);
+    }
+  }
+});
+
+test("view 15 — an entity with no source is listed as such, not hidden", () => {
+  const kakeya = panels.provenance.entries.filter((e) => e.entity_kind === "SKETCH" && e.source_id === null);
+  assert.ok(kakeya.length > 0, "the panel showed no gaps, which would mean it is hiding them");
+  for (const entry of kakeya) assert.ok(entry.limitation, `${entry.entity_id} has no source and states no limitation`);
+});
+
+test("the residual draws a missing component as missing, never as zero", () => {
+  const r = panels.residual;
+  const known = r.components.filter((c) => c.status === "KNOWN");
+  assert.equal(known.length, 1);
+  assert.equal(known[0].component, "L_B");
+  assert.equal(Number(known[0].value.toFixed(2)), 0.32);
+  for (const c of r.components.filter((x) => x.status !== "KNOWN")) {
+    assert.equal(c.value, null, `${c.component} was given a value it does not have`);
+    assert.equal(c.render, "ABSENT_SLOT", `${c.component} would be drawn as a zero bar`);
+  }
+  assert.equal(r.total, null);
+  assert.equal(r.is_tipping_distance, false);
+  assert.ok(r.total_reason);
+});
