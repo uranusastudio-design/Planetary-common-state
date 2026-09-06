@@ -1,0 +1,144 @@
+/**
+ * pcs-geometry-primitives.js — deterministic geometry for mathematical sketches.
+ *
+ * Every composite is built from primitives rather than being drawn specially:
+ * a tube is a segment plus a radius, a neighbourhood is an object plus a
+ * thickness, an overlap is a region intersection. That is what stops the
+ * renderer from acquiring one bespoke routine per mathematical object.
+ *
+ * Nothing here is generative. The same scene specification always produces the
+ * same geometry, so a sketch can be checked against its inputs.
+ */
+
+export const PRIMITIVE = Object.freeze({
+  POINT: "POINT", LINE: "LINE", SEGMENT: "SEGMENT", CURVE: "CURVE",
+  CIRCLE: "CIRCLE", ELLIPSE: "ELLIPSE", VECTOR: "VECTOR", ANGLE: "ANGLE",
+  POLYGON: "POLYGON", REGION: "REGION", BOUNDARY: "BOUNDARY", PLANE: "PLANE",
+  SPHERE: "SPHERE", COORDINATE_SYSTEM: "COORDINATE_SYSTEM",
+  TRAJECTORY: "TRAJECTORY", SCALAR_FIELD: "SCALAR_FIELD",
+  VECTOR_FIELD: "VECTOR_FIELD", INTERSECTION: "INTERSECTION", PROJECTION: "PROJECTION",
+});
+
+export const COMPOSITE = Object.freeze({
+  TUBE: "TUBE", NEIGHBORHOOD: "NEIGHBORHOOD", OVERLAP: "OVERLAP",
+  DIRECTION_FAMILY: "DIRECTION_FAMILY", STREAMLINE: "STREAMLINE",
+  TRAJECTORY_SET: "TRAJECTORY_SET",
+});
+
+const frozen = (object) => Object.freeze(object);
+
+// ── primitives ──────────────────────────────────────────────────────────────
+
+export const point = (x, y, z = null) => frozen({ kind: PRIMITIVE.POINT, x, y, z });
+
+export const segment = (from, to, meta = {}) => frozen({
+  kind: PRIMITIVE.SEGMENT, from, to, ...meta,
+});
+
+export const vector = (origin, dx, dy, dz = null) => frozen({
+  kind: PRIMITIVE.VECTOR, origin, dx, dy, dz,
+});
+
+export const circle = (center, radius) => frozen({ kind: PRIMITIVE.CIRCLE, center, radius });
+
+export const polygon = (points, meta = {}) => frozen({
+  kind: PRIMITIVE.POLYGON, points: frozen([...points]), ...meta,
+});
+
+export const region = (boundaryPoints, meta = {}) => frozen({
+  kind: PRIMITIVE.REGION, boundary: frozen([...boundaryPoints]), ...meta,
+});
+
+export const curve = (points, meta = {}) => frozen({
+  kind: PRIMITIVE.CURVE, points: frozen([...points]), ...meta,
+});
+
+export const trajectory = (points, meta = {}) => frozen({
+  kind: PRIMITIVE.TRAJECTORY, points: frozen([...points]), ...meta,
+});
+
+export const coordinateSystem = (dimensions, meta = {}) => frozen({
+  kind: PRIMITIVE.COORDINATE_SYSTEM, dimensions, ...meta,
+});
+
+// ── composites, built from the primitives above ─────────────────────────────
+
+/** A tube is a segment plus a radius. It is not a separate drawing routine. */
+export function tube(core, radius) {
+  if (core.kind !== PRIMITIVE.SEGMENT) throw new Error("a tube is built on a SEGMENT");
+  return frozen({ kind: COMPOSITE.TUBE, core, radius, built_from: [PRIMITIVE.SEGMENT, "RADIUS"] });
+}
+
+/** A neighbourhood is any object plus a thickness. */
+export const neighborhood = (object, thickness) => frozen({
+  kind: COMPOSITE.NEIGHBORHOOD, object, thickness, built_from: [object.kind, "THICKNESS"],
+});
+
+/** Direction family: a set of oriented segments sharing an origin convention. */
+export function directionFamily(directions, { length = 1, origin = point(0, 0) } = {}) {
+  const members = directions.map((theta) => segment(
+    origin,
+    point(origin.x + length * Math.cos(theta), origin.y + length * Math.sin(theta)),
+    { direction: theta },
+  ));
+  return frozen({
+    kind: COMPOSITE.DIRECTION_FAMILY, members: frozen(members),
+    count: members.length, built_from: [PRIMITIVE.SEGMENT],
+  });
+}
+
+/** Overlap is a region intersection, reported as a count per cell, never guessed. */
+export function overlap(tubes, { cell = 0.05, bounds = { x0: -1.5, x1: 1.5, y0: -1.5, y1: 1.5 } } = {}) {
+  const counts = new Map();
+  for (const t of tubes) {
+    const { from, to } = t.core;
+    const steps = Math.max(2, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / (cell / 2)));
+    for (let i = 0; i <= steps; i += 1) {
+      const s = i / steps;
+      const cx = Math.round((from.x + (to.x - from.x) * s) / cell);
+      const cy = Math.round((from.y + (to.y - from.y) * s) / cell);
+      const key = `${cx},${cy}`;
+      if (!counts.has(key)) counts.set(key, new Set());
+      counts.get(key).add(t);
+    }
+  }
+  const cells = [...counts.entries()]
+    .map(([key, set]) => { const [cx, cy] = key.split(",").map(Number); return { x: cx * cell, y: cy * cell, multiplicity: set.size }; })
+    .filter((c) => c.x >= bounds.x0 && c.x <= bounds.x1 && c.y >= bounds.y0 && c.y <= bounds.y1);
+  const maxMultiplicity = cells.reduce((m, c) => Math.max(m, c.multiplicity), 0);
+  return frozen({
+    kind: COMPOSITE.OVERLAP, cells: frozen(cells), cell_size: cell,
+    max_multiplicity: maxMultiplicity,
+    incident_cells: cells.filter((c) => c.multiplicity > 1).length,
+    built_from: [PRIMITIVE.REGION, PRIMITIVE.INTERSECTION],
+  });
+}
+
+/** A streamline is a curve integrated through a vector field. */
+export function streamline(field, start, { steps = 60, dt = 0.05 } = {}) {
+  const points = [start];
+  let current = start;
+  for (let i = 0; i < steps; i += 1) {
+    const v = field(current.x, current.y);
+    if (!Number.isFinite(v.dx) || !Number.isFinite(v.dy)) break;
+    current = point(current.x + v.dx * dt, current.y + v.dy * dt);
+    points.push(current);
+  }
+  return frozen({ kind: COMPOSITE.STREAMLINE, points: frozen(points), built_from: [PRIMITIVE.CURVE, PRIMITIVE.VECTOR_FIELD] });
+}
+
+export const trajectorySet = (trajectories, meta = {}) => frozen({
+  kind: COMPOSITE.TRAJECTORY_SET, members: frozen([...trajectories]),
+  count: trajectories.length, built_from: [PRIMITIVE.TRAJECTORY], ...meta,
+});
+
+/** Deterministic pseudo-random source, so a sketch is reproducible. */
+export function seeded(seed) {
+  let state = seed >>> 0 || 1;
+  return () => {
+    state ^= state << 13; state >>>= 0;
+    state ^= state >> 17;
+    state ^= state << 5; state >>>= 0;
+    return state / 0xffffffff;
+  };
+}

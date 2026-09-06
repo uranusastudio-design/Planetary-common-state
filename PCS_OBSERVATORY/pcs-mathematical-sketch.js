@@ -1,0 +1,179 @@
+/**
+ * pcs-mathematical-sketch.js — declarative scenes and the sketches built from them.
+ *
+ * The separation is mandatory: extraction emits a scene SPECIFICATION, and only
+ * the builder turns that into geometry. A parser that draws directly cannot be
+ * checked, because there is nothing between the source and the picture to
+ * inspect.
+ *
+ * A mathematical sketch keeps position, direction, trajectory, boundary,
+ * region, intersection, scale, time and relationship. It discards texture,
+ * decoration, invented scenery and any physical property the source did not
+ * supply. It is not meant to be pretty; it is meant to be explicable.
+ */
+import {
+  point, segment, region, trajectory, tube, directionFamily, overlap,
+  streamline, trajectorySet, coordinateSystem, seeded, PRIMITIVE, COMPOSITE,
+} from "./pcs-geometry-primitives.js";
+import { PROVENANCE, VISUAL_LEVEL, NOT_KNOWN } from "./pcs-source-classification.js";
+
+/** A declarative scene. Contains no geometry — only what to build. */
+export function sceneSpec({
+  sketchId, space, objects, parameters = {}, sourceObjects = [],
+  provenanceType = PROVENANCE.PCS_DERIVED_SKETCH, sourceReference = null,
+  supportLevel = NOT_KNOWN.UNSUPPORTED, confidence = "LOW", limitation = null,
+} = {}) {
+  return Object.freeze({
+    sketch_id: sketchId, space, objects: Object.freeze([...objects]),
+    parameters: Object.freeze({ ...parameters }),
+    source_objects: Object.freeze([...sourceObjects]),
+    provenance_type: provenanceType, source_reference: sourceReference,
+    support_level: supportLevel, confidence, limitation,
+    visual_level: VISUAL_LEVEL.MATHEMATICAL_SKETCH,
+  });
+}
+
+/**
+ * Builds geometry from a scene. Deterministic: the same spec always yields the
+ * same sketch, so a picture can be checked against the spec that produced it.
+ */
+export function buildSketch(spec) {
+  const p = spec.parameters;
+  const random = seeded(p.seed ?? 12345);
+  const built = [];
+
+  for (const object of spec.objects) {
+    switch (object) {
+      case "COORDINATE_SYSTEM":
+        built.push(coordinateSystem(spec.space === "R3" ? 3 : 2));
+        break;
+      case "UNIT_SEGMENT":
+        built.push(segment(point(-0.5, 0), point(0.5, 0), { length: 1 }));
+        break;
+      case "DIRECTION_FAMILY": {
+        const n = p.direction_count ?? 8;
+        built.push(directionFamily(
+          Array.from({ length: n }, (_, i) => (Math.PI * i) / n),
+          { length: p.length ?? 1 },
+        ));
+        break;
+      }
+      case "CONTAINING_REGION":
+        built.push(region([point(-1, -1), point(1, -1), point(1, 1), point(-1, 1)], { role: "containing" }));
+        break;
+      case "TUBES": {
+        const n = p.direction_count ?? 8;
+        const family = directionFamily(Array.from({ length: n }, (_, i) => (Math.PI * i) / n), { length: p.length ?? 1 });
+        built.push(...family.members.map((s) => tube(s, p.thickness ?? 0.05)));
+        break;
+      }
+      case "OVERLAP": {
+        const tubes = built.filter((o) => o.kind === COMPOSITE.TUBE);
+        if (tubes.length) built.push(overlap(tubes, { cell: p.cell ?? 0.05 }));
+        break;
+      }
+      case "TRAJECTORIES": {
+        const count = p.trajectory_count ?? 40;
+        const spread = p.direction_spread ?? 0.15;   // radians about vertical
+        const members = [];
+        for (let i = 0; i < count; i += 1) {
+          const x0 = (random() * 2 - 1) * (p.width ?? 1);
+          const tilt = (random() * 2 - 1) * spread + (p.mean_tilt ?? 0);
+          const steps = p.steps ?? 12;
+          const points = [];
+          for (let s = 0; s <= steps; s += 1) {
+            const y = 1 - (2 * s) / steps;
+            points.push(point(x0 + (1 - y) * Math.tan(tilt) * 0.5, y));
+          }
+          members.push(trajectory(points, { tilt }));
+        }
+        built.push(trajectorySet(members));
+        break;
+      }
+      case "RECEIVING_REGION":
+        built.push(region(
+          [point(-(p.basin_half_width ?? 0.4), -1), point(p.basin_half_width ?? 0.4, -1),
+            point(p.basin_half_width ?? 0.4, -0.9), point(-(p.basin_half_width ?? 0.4), -0.9)],
+          { role: "receiving_basin" },
+        ));
+        break;
+      case "VECTOR_FIELD_STREAMLINES": {
+        const field = p.rotational
+          ? (x, y) => ({ dx: -y, dy: x })
+          : (x, y) => ({ dx: p.shear ? 0.4 + 0.3 * y : 0.5, dy: -0.2 });
+        for (let i = 0; i < (p.streamline_count ?? 8); i += 1) {
+          const t = i / Math.max(1, (p.streamline_count ?? 8) - 1);
+          built.push(streamline(field, point(-1 + 2 * t, 1 - 0.2 * t), { steps: 40, dt: 0.04 }));
+        }
+        break;
+      }
+      case "CLOUD_REGION":
+        built.push(region([point(-0.6, 0.6), point(0.6, 0.6), point(0.5, 0.95), point(-0.5, 0.95)], { role: "cloud" }));
+        break;
+      case "UPDRAFT":
+        built.push(segment(point(0.25, -0.9), point(0.35, 0.6), { role: "updraft", oriented: "up" }));
+        break;
+      case "DOWNDRAFT":
+        built.push(segment(point(-0.2, 0.6), point(-0.25, -0.9), { role: "downdraft", oriented: "down" }));
+        break;
+      case "OUTFLOW":
+        built.push(segment(point(-0.25, -0.9), point(-0.9, -0.95), { role: "outflow" }),
+          segment(point(-0.25, -0.9), point(0.6, -0.95), { role: "outflow" }));
+        break;
+      case "GROUND_BOUNDARY":
+        built.push(segment(point(-1, -1), point(1, -1), { role: "ground" }));
+        break;
+      case "RAIN_BANDS": {
+        const bands = p.band_count ?? 4;
+        for (let b = 0; b < bands; b += 1) {
+          const points = [];
+          for (let s = 0; s <= 40; s += 1) {
+            const th = (s / 40) * Math.PI * 1.5 + (b * 2 * Math.PI) / bands;
+            const r = 0.15 + 0.11 * th;
+            points.push(point(r * Math.cos(th), r * Math.sin(th)));
+          }
+          built.push(trajectory(points, { role: "rain_band", band: b }));
+        }
+        break;
+      }
+      default:
+        built.push({ kind: "UNSUPPORTED_OBJECT", requested: object });
+    }
+  }
+
+  return Object.freeze({
+    sketch_id: spec.sketch_id,
+    spec,
+    geometry: Object.freeze(built),
+    primitives_used: Object.freeze([...new Set(built.map((o) => o.kind))]),
+    // Anything the spec asked for that this builder cannot make is reported,
+    // never silently omitted.
+    unsupported: Object.freeze(built.filter((o) => o.kind === "UNSUPPORTED_OBJECT").map((o) => o.requested)),
+  });
+}
+
+/** Geometric features, for querying the phenomenon library. */
+export function extractFeatures(sketch) {
+  const g = sketch.geometry;
+  const trajectories = g.filter((o) => o.kind === COMPOSITE.TRAJECTORY_SET);
+  const tilts = trajectories.flatMap((t) => t.members.map((m) => m.tilt)).filter(Number.isFinite);
+  const spread = tilts.length ? Math.max(...tilts) - Math.min(...tilts) : 0;
+  const ov = g.find((o) => o.kind === COMPOSITE.OVERLAP);
+  // Horizontal extent of the trajectory field. RAIN-002 and RAIN-003 differ
+  // precisely on localisation ("broad region" vs "strongly localised"), so
+  // that has to be measured from the geometry rather than assumed.
+  const xs = trajectories.flatMap((t) => t.members.flatMap((m) => m.points.map((pt) => pt.x)));
+  const extent = xs.length ? Math.max(...xs) - Math.min(...xs) : 0;
+  return Object.freeze({
+    TRAJECTORY_SET: trajectories.reduce((n, t) => n + t.count, 0),
+    DIRECTIONAL_SPREAD: Number(spread.toFixed(4)),
+    BOUNDED_REGION: g.some((o) => o.kind === PRIMITIVE.REGION),
+    VECTOR_FIELD: g.some((o) => o.kind === COMPOSITE.STREAMLINE),
+    OVERLAP: ov ? ov.max_multiplicity : 0,
+    COLLECTION_BOUNDARY: g.some((o) => o.role === "receiving_basin" || o.role === "ground"),
+    HORIZONTAL_EXTENT: Number(extent.toFixed(4)),
+    ROTATION: g.some((o) => o.role === "rain_band"),
+    VERTICAL_FLOW: g.some((o) => o.role === "updraft" || o.role === "downdraft"),
+    TIME_DEPENDENCE: Boolean(sketch.spec.parameters.time_dependent),
+  });
+}
