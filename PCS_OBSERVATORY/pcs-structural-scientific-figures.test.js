@@ -37,12 +37,48 @@ test("FUNCTION route produces an evidence-backed structural equation figure", ()
   assert.ok(figure.evidence_ids.includes("e-equation"));
 });
 
-test("MATRIX renderer preserves unknown entries and source-supported indices", () => {
+/**
+ * Supersedes "MATRIX renderer preserves unknown entries and source-supported
+ * indices", which had been red since the structure extractor replaced the
+ * classifier-tag renderer and was never updated.
+ *
+ * Its three assertions each encode behaviour this project has since ruled
+ * out. It required dimensions to read "UNKNOWN", which disguises a failed
+ * extraction as a known gap. It required the literal "SOURCE VALUES NOT
+ * EXTRACTED", one of the hardcoded strings the extractor was written to
+ * remove. And it required the symbol and indices to be recovered by pattern
+ * matching the prose "p(i,j)", which is the guess-from-text path that
+ * produced fabricated entities.
+ *
+ * The behaviour it should have asserted is the one below: when a document is
+ * tagged as containing a matrix but no structure record survives, the figure
+ * says the extraction failed and leaves a trace naming the page and reason.
+ */
+test("a matrix tag with no recovered structure reports a failed extraction, not an unknown", () => {
   const figure = buildStructuralScientificFiguresV1(fixture()).find((entry) => entry.figure_type === "MATRIX_TRANSFORMATION");
   assert.ok(figure);
-  assert.deepEqual([figure.payload.symbol, figure.payload.row_variable, figure.payload.column_variable], ["p", "i", "j"]);
-  assert.equal(figure.payload.entries, "SOURCE VALUES NOT EXTRACTED");
-  assert.equal(figure.payload.dimensions, "UNKNOWN");
+
+  assert.equal(figure.payload.dimensions, "EXTRACTION FAILED");
+  assert.equal(figure.payload.dimension_kind, "EXTRACTION_FAILED");
+  assert.equal(figure.payload.entries, "EXTRACTION FAILED");
+  assert.equal(figure.payload.entry_kind, "EXTRACTION_FAILED");
+
+  // Nothing is invented from the prose that carried the matrix tag.
+  assert.equal(figure.payload.symbol, null);
+  assert.equal(figure.payload.support_status, null);
+
+  // The failure is traceable back to the page that caused it.
+  const trace = figure.payload.failure_trace;
+  assert.ok(trace, "a failed extraction left no trace");
+  assert.equal(trace.stage, "STRUCTURE_EXTRACTION");
+  assert.equal(trace.reason, "CLASSIFIER_TAGGED_MATRIX_BUT_NO_STRUCTURE_RECORD");
+  assert.equal(trace.source_page, 13);
+  assert.ok(trace.detail);
+
+  // The superseded literals must not come back.
+  const serialised = JSON.stringify(figure);
+  assert.doesNotMatch(serialised, /SOURCE VALUES NOT EXTRACTED/);
+  assert.doesNotMatch(serialised, /"dimensions":"UNKNOWN"/);
 });
 
 test("state-space figure is structural and contains no fabricated trajectory", () => {
