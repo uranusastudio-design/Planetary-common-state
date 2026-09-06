@@ -1,0 +1,760 @@
+{
+  "shard": "0001",
+  "count": 9,
+  "records": [
+    {
+      "id": "PHY-F-00001",
+      "canonical_name": "Newton's Second Law (momentum form)",
+      "expression": "F = dp/dt",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Classical Mechanics",
+        "Newtonian mechanics"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "net force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "p",
+          "meaning": "momentum",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "inertial frame",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical mechanics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "dp/dt",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [
+        {
+          "source": "PHY-F-00001",
+          "relation": "GENERALIZES",
+          "target": "PHY-F-00002",
+          "original_predicate": "GENERAL_FORM",
+          "predicate_mapped": true,
+          "conditions": [],
+          "target_resolved": true
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00002",
+      "canonical_name": "Newton's Second Law (constant mass)",
+      "expression": "F = m a",
+      "classification": "SPECIAL_CASE",
+      "canonical_status": "CANONICAL_SPECIAL_CASE",
+      "domain": [
+        "Classical Mechanics",
+        "Newtonian mechanics"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "net force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "m",
+          "meaning": "mass",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "a",
+          "meaning": "acceleration",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "constant mass",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "inertial frame",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical mechanics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "m a",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [
+        {
+          "source": "PHY-F-00002",
+          "relation": "SPECIAL_CASE_OF",
+          "target": "PHY-F-00001",
+          "original_predicate": "SPECIAL_CASE",
+          "predicate_mapped": true,
+          "conditions": [],
+          "target_resolved": true
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00003",
+      "canonical_name": "Hooke's Law",
+      "expression": "F = -k x",
+      "classification": "CONSTITUTIVE_RELATION",
+      "canonical_status": "CANONICAL_SPECIAL_CASE",
+      "domain": [
+        "Classical Mechanics",
+        "Elasticity and oscillations"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "restoring force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "k",
+          "meaning": "spring constant",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "displacement",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "linear elastic regime",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within small deformation about equilibrium",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        },
+        {
+          "source_id": "SRC-00009",
+          "source_quality": "SOURCE_B",
+          "title": "ES.1803 S24 Class 01: Introduction to Differential Equations",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "-k x",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [
+        {
+          "source": "PHY-F-00003",
+          "relation": "RELATED_TO",
+          "target": "PHY-F-00004",
+          "original_predicate": "RELATED_FORM",
+          "predicate_mapped": false,
+          "conditions": [],
+          "target_resolved": true
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00004",
+      "canonical_name": "Simple Harmonic Oscillator Equation",
+      "expression": "m x'' + k x = 0",
+      "classification": "DERIVED_EQUATION",
+      "canonical_status": "CANONICAL_DERIVED",
+      "domain": [
+        "Classical Mechanics",
+        "Oscillations"
+      ],
+      "symbols": [
+        {
+          "symbol": "m",
+          "meaning": "mass",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "displacement",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "k",
+          "meaning": "spring constant",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "no damping",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "linear restoring force",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within simple harmonic regime",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        },
+        {
+          "source_id": "SRC-00009",
+          "source_quality": "SOURCE_B",
+          "title": "ES.1803 S24 Class 01: Introduction to Differential Equations",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "m x'' + k x",
+          "compound": true
+        },
+        "rhs": {
+          "atom": "ZERO"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [
+        {
+          "source": "PHY-F-00004",
+          "relation": "RELATED_TO",
+          "target": "PHY-F-00003",
+          "original_predicate": "RELATED_FORM",
+          "predicate_mapped": false,
+          "conditions": [],
+          "target_resolved": true
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00005",
+      "canonical_name": "Newton's Law of Universal Gravitation",
+      "expression": "F = -G m1 m2 r_hat / r^2",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Classical Mechanics",
+        "Gravitation"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "gravitational force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "G",
+          "meaning": "gravitational constant",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "m1",
+          "meaning": "mass 1",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "m2",
+          "meaning": "mass 2",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "r",
+          "meaning": "separation",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "point masses or spherical symmetry",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "nonrelativistic weak field",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within Newtonian gravity",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "-G m1 m2 r_hat / r^2",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00006",
+      "canonical_name": "Gauss's Law for Electricity",
+      "expression": "div E = rho/epsilon0",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Electromagnetism",
+        "Maxwell equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "E",
+          "meaning": "electric field",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "rho",
+          "meaning": "charge density",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "epsilon0",
+          "meaning": "vacuum permittivity",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "SI convention",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00006",
+          "source_quality": "SOURCE_B",
+          "title": "Electromagnetism",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "div E",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "rho/epsilon0",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00007",
+      "canonical_name": "Gauss's Law for Magnetism",
+      "expression": "div B = 0",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Electromagnetism",
+        "Maxwell equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "B",
+          "meaning": "magnetic flux density",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "absence of magnetic monopoles in classical Maxwell theory",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00006",
+          "source_quality": "SOURCE_B",
+          "title": "Electromagnetism",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "div B",
+          "compound": true
+        },
+        "rhs": {
+          "atom": "ZERO"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00008",
+      "canonical_name": "Faraday's Law",
+      "expression": "curl E = -dB/dt",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Electromagnetism",
+        "Maxwell equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "E",
+          "meaning": "electric field",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "B",
+          "meaning": "magnetic flux density",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "classical continuum fields",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00006",
+          "source_quality": "SOURCE_B",
+          "title": "Electromagnetism",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "curl E",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "-dB/dt",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00009",
+      "canonical_name": "Fundamental Theorem of Calculus, Part I",
+      "expression": "d/dx integral_a^x f(t)dt = f(x)",
+      "classification": "THEOREM",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Mathematics",
+        "Calculus"
+      ],
+      "symbols": [
+        {
+          "symbol": "f",
+          "meaning": "integrand function",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "upper limit",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "dummy integration variable",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "f continuous on the interval",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within single-variable real calculus",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00007",
+          "source_quality": "SOURCE_B",
+          "title": "Calculus Revisited: Single Variable Calculus — Lecture Notes for Part I",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "d/dx integral_a^x f(t)dt",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "f(x)"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+/**
+ * scripts/canonical-formula-loader.mjs — Schema V2 into a PCS artifact.
+ *
+ * The Physics–Mathematics Corpus is the source of truth. This is an adapter,
+ * not a second knowledge base: it reads Schema V2 records, normalizes them to
+ * the shape PCS consumes, and decides which of them may authorize a figure. It
+ * adds no field the corpus did not supply. A missing locator stays missing, a
+ * missing condition stays missing, and a verification status is never raised.
+ *
+ * Loading and authorizing are separate outcomes on purpose. A record with no
+ * page number is still worth searching and displaying; it simply cannot put a
+ * canonical-supported figure on screen.
+ *
+ *   node scripts/canonical-formula-loader.mjs --corpus <root> [--out <dir>] [--shard 200]
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+/** Straight from SCHEMA_REGISTRY.json. The loader invents no classification. */
+export const FORMULA_TYPE = Object.freeze([
+  "FUNDAMENTAL_LAW", "CONSERVATION_LAW", "DEFINITION", "GOVERNING_EQUATION",
+  "CONSTITUTIVE_RELATION", "EMPIRICAL_RELATION", "APPROXIMATION", "SPECIAL_CASE",
+  "DERIVED_EQUATION", "IDENTITY", "TRANSFORMATION", "THEOREM",
+  "STATISTICAL_RELATION", "PHENOMENOLOGICAL_MODEL", "RESEARCH_FORMULATION",
+]);
+
+export const VERIFICATION_STATUS = Object.freeze([
+  "CANONICAL_VERIFIED", "SINGLE_SOURCE", "NEEDS_VERIFICATION", "SOURCE_CONFLICT", "RESEARCH_ONLY",
+]);
+
+export const RELATION_PREDICATE = Object.freeze([
+  "DEPENDS_ON", "DERIVED_FROM", "GENERALIZES", "SPECIAL_CASE_OF", "APPROXIMATION_OF",
+  "EQUIVALENT_TO", "LIMIT_OF", "USES_MATHEMATICS", "DESCRIBES", "APPLIES_TO",
+  "GOVERNED_BY", "HAS_GOVERNING_EQUATION", "RELATED_TO", "POSSIBLE_EQUIVALENCE",
+  "HISTORICALLY_PRECEDES", "HISTORICALLY_INFLUENCED",
+]);
+
+/**
+ * The conservative policy gate. Only a status the corpus itself calls verified
+ * may authorize; everything else is searchable. Widening this to raise the hit
+ * rate is the one change that would make every figure below it untrustworthy.
+ */
+export const AUTHORIZING_VERIFICATION = new Set(["CANONICAL_VERIFIED"]);
+
+export const BLOCKED_REASON = Object.freeze({
+  SOURCE_LOCATOR_MISSING: "SOURCE_LOCATOR_MISSING",
+  SOURCE_MISSING: "SOURCE_MISSING",
+  VERIFICATION_NOT_ELIGIBLE: "VERIFICATION_NOT_ELIGIBLE",
+  CONDITIONS_MISSING: "CONDITIONS_MISSING",
+  CLASSIFICATION_MISSING: "CLASSIFICATION_MISSING",
+  CANONICAL_NAME_MISSING: "CANONICAL_NAME_MISSING",
+  EXPRESSION_MISSING: "EXPRESSION_MISSING",
+  SYMBOL_SEMANTICS_INSUFFICIENT: "SYMBOL_SEMANTICS_INSUFFICIENT",
+  SIGNATURE_NOT_DERIVABLE: "SIGNATURE_NOT_DERIVABLE",
+});
+
+const MISSING_SENTINELS = new Set(["MISSING", "UNKNOWN", "NEEDS_VERIFICATION", "NOT_APPLICABLE", "LOCATOR_MISSING", "PARTIAL"]);
+
+/** Schema V2 wraps unknowns as { status, value }. Reads through that wrapper. */
+function settled(field) {
+  if (field === null || field === undefined) return null;
+  if (Array.isArray(field)) return field.length ? field : null;
+  if (typeof field === "object") {
+    if (field.status && MISSING_SENTINELS.has(field.status)) return null;
+    return field.value ?? null;
+  }
+  return field;
+}
+
+const LOCATOR_KEYS = ["page", "section", "equation_number", "chapter", "paragraph", "table_number", "figure_number", "theorem_number", "definition_number"];
+
+/** A locator is usable when at least one way of finding the passage survives. */
+export function usableLocator(locator) {
+  if (!locator || typeof locator !== "object") return null;
+  const present = {};
+  for (const key of LOCATOR_KEYS) {
+    const value = locator[key];
+    if (value !== null && value !== undefined && value !== "") present[key] = String(value);
+  }
+  return Object.keys(present).length ? present : null;
+}
+
+// ── signature derivation ───────────────────────────────────────────────────
+
+const IDENTITY_TOKENS = new Set(["I", "Id", "𝟙"]);
+const ZERO_TOKENS = new Set(["0", "O"]);
+const LETTER = /\p{L}/u;
+
+/**
+ * A structural signature read off the corpus equation.
+ *
+ * Derived mechanically by the same reading the paper side uses, never composed
+ * by hand. An equation the reader cannot express returns null, and the record
+ * is then searchable but cannot authorize: an approximate signature would
+ * match papers the corpus has nothing to say about.
+ */
+export function deriveSignature(equation) {
+  const text = String(equation ?? "").trim();
+  if (!text) return null;
+  const parts = text.split("=");
+  if (parts.length !== 2) return null;
+
+  const side = (raw) => {
+    const value = raw.trim();
+    if (!value) return null;
+    if (IDENTITY_TOKENS.has(value)) return { atom: "IDENTITY" };
+    if (ZERO_TOKENS.has(value)) return { atom: "ZERO" };
+    // A trailing exponent belongs to the token it sits on, not to the whole
+    // expression. Reading "-G m1 m2 r_hat / r^2" as the square of everything
+    // before the exponent is a structural misreading, and a wrong structure
+    // matches papers the corpus has nothing to do with. So SQUARE is only
+    // taken when the base is a single symbol-like token.
+    const square = value.match(/^(.+?)(?:²|\^2|\^\{2\})$/u);
+    if (square) {
+      const base = square[1].trim();
+      if (LETTER.test(base) && !/[\s+\-*/^]/.test(base)) return { op: "SQUARE", base };
+      return { symbol: value, compound: true };
+    }
+    const sum = value.split(/\s*⊕\s*/).map((p) => p.trim());
+    if (sum.length >= 2 && sum.every((p) => LETTER.test(p))) return { op: "DIRECT_SUM", parts: sum };
+    if (!LETTER.test(value)) return null;
+    // A compound expression is kept as a literal. It is safe, because it can
+    // only ever unify with an identical string, but it carries no structure,
+    // so the caller is told which kind of signature it received.
+    return /[\s+*/^]/.test(value) ? { symbol: value, compound: true } : { symbol: value };
+  };
+
+  const lhs = side(parts[0]);
+  const rhs = side(parts[1]);
+  if (!lhs || !rhs) return null;
+  return { predicate: "EQUALS", lhs, rhs };
+}
+
+// ── normalization ──────────────────────────────────────────────────────────
+
+function normalizeSymbols(record) {
+  return (record.symbols || []).map((s) => ({
+    symbol: s.symbol ?? null,
+    meaning: settled(s.meaning) ?? null,
+    scope: s.scope ?? null,
+    object_type: settled(s.object_type),
+  })).filter((s) => s.symbol);
+}
+
+/**
+ * Conditions, kept as the corpus states them.
+ *
+ * Schema V2 carries `validity_conditions` and, separately, `assumptions`.
+ * Both are conditions in the sense that matters here, and both are recorded
+ * with the status the corpus gave them. Nothing is written in when neither is
+ * present: an unconditional formula is a formula nobody checked, and the gate
+ * below refuses it rather than supplying a condition for it.
+ */
+function normalizeConditions(record) {
+  const out = [];
+  const validity = settled(record.validity_conditions);
+  if (Array.isArray(validity)) for (const c of validity) out.push({ statement: String(c), status: "SOURCE_SUPPORTED", origin: "validity_conditions" });
+  else if (validity) out.push({ statement: String(validity), status: "SOURCE_SUPPORTED", origin: "validity_conditions" });
+
+  for (const a of record.assumptions || []) out.push({ statement: String(a), status: "SOURCE_SUPPORTED", origin: "assumptions" });
+
+  const domain = settled(record.domain_of_validity);
+  if (domain) out.push({ statement: `valid within ${domain}`, status: "SOURCE_SUPPORTED", origin: "domain_of_validity" });
+  return out;
+}
+
+function normalizeSources(record, sourceIndex) {
+  return (record.source_refs || []).map((ref) => {
+    const source = sourceIndex.get(ref.source_id) || null;
+    return {
+      source_id: ref.source_id ?? null,
+      source_quality: source?.source_quality ?? null,
+      title: source?.title ?? null,
+      edition: settled(source?.edition) ?? null,
+      locator: usableLocator(ref.locator),
+      locator_status: (ref.locator || {}).status ?? null,
+    };
+  });
+}
+
+/**
+ * Relations, read from wherever Schema V2 kept them.
+ *
+ * The migration left the graph in `notes.legacy_related_formula_ids` rather
+ * than a relations file, so it is read from there and mapped onto the
+ * registry's predicates. A legacy edge whose predicate has no registry
+ * equivalent is kept as RELATED_TO rather than guessed at, and records are
+ * never merged: F = ma and F = dp/dt stay two records joined by an edge.
+ */
+const LEGACY_PREDICATE = { GENERAL_FORM: "GENERALIZES", SPECIAL_CASE: "SPECIAL_CASE_OF", DERIVED: "DERIVED_FROM", APPROXIMATION: "APPROXIMATION_OF" };
+
+function normalizeRelations(record, legacyToId) {
+  const legacy = record?.notes?.legacy_related_formula_ids || [];
+  return legacy.map((edge) => {
+    const target = legacyToId.get(edge.id) || edge.id;
+    const mapped = LEGACY_PREDICATE[edge.relation];
+    return {
+      source: record.formula_id,
+      relation: mapped && RELATION_PREDICATE.includes(mapped) ? mapped : "RELATED_TO",
+      target,
+      original_predicate: edge.relation ?? null,
+      predicate_mapped: Boolean(mapped),
+      conditions: [],
+      target_resolved: legacyToId.has(edge.id),
+    };
+  });
+}
+
+// ── the authorization gate ─────────────────────────────────────────────────
+
+/** Every reason a record cannot authorize a figure, not the first. */
+export function authorizationBlocks(normalized) {
+  const blocked = [];
+  if (!normalized.canonical_name) blocked.push(BLOCKED_REASON.CANONICAL_NAME_MISSING);
+  if (!normalized.expression) blocked.push(BLOCKED_REASON.EXPRESSION_MISSING);
+  if (!normalized.classification) blocked.push(BLOCKED_REASON.CLASSIFICATION_MISSING);
+  if (!normalized.conditions.length) blocked.push(BLOCKED_REASON.CONDITIONS_MISSING);
+  if (!AUTHORIZING_VERIFICATION.has(normalized.verification_status)) blocked.push(BLOCKED_REASON.VERIFICATION_NOT_ELIGIBLE);
+  if (!normalized.sources.length) blocked.push(BLOCKED_REASON.SOURCE_MISSING);
+  else if (!normalized.sources.some((s) => s.locator)) blocked.push(BLOCKED_REASON.SOURCE_LOCATOR_MISSING);
+  if (!normalized.signature) blocked.push(BLOCKED_REASON.SIGNATURE_NOT_DERIVABLE);
+  // Matching needs to know what a symbol denotes, not merely that it exists.
+  else if (!normalized.symbols.some((s) => s.meaning)) blocked.push(BLOCKED_REASON.SYMBOL_SEMANTICS_INSUFFICIENT);
+  return blocked;
+}
+
+export function normalizeFormula(record, sourceIndex, legacyToId) {
+  const normalized = {
+    id: record.formula_id ?? null,
+    canonical_name: record.canonical_name ?? record.display_name ?? null,
+    expression: record.equation ?? null,
+    classification: FORMULA_TYPE.includes(record.formula_type) ? record.formula_type : null,
+    canonical_status: record.canonical_status ?? null,
+    domain: [record.field, record.subfield].filter(Boolean),
+    symbols: normalizeSymbols(record),
+    conditions: normalizeConditions(record),
+    scope: "CANONICAL",
+    // Carried through untouched. The loader never raises this.
+    verification_status: VERIFICATION_STATUS.includes(record.verification_status) ? record.verification_status : null,
+    dimension_status: record.dimension_status ?? null,
+    mathematical_structures: settled(record.mathematical_structures) ?? "MISSING",
+    sources: normalizeSources(record, sourceIndex),
+    signature: deriveSignature(record.equation),
+    signature_power: null,
+    schema_version: record.schema_version ?? null,
+  };
+  // A structural signature can match a paper that writes the same relation
+  // differently. A literal one only matches the identical string, which is
+  // honest but nearly powerless, and the report says which was obtained.
+  const sig = normalized.signature;
+  normalized.signature_power = !sig ? "NOT_DERIVABLE"
+    : (sig.lhs?.compound || sig.rhs?.compound) ? "LITERAL_EXPRESSION" : "EXACT_STRUCTURE";
+
+  const blocked = authorizationBlocks(normalized);
+  return Object.freeze({
+    ...normalized,
+    relations: normalizeRelations(record, legacyToId),
+    authorize_figure: blocked.length === 0,
+    blocked_reasons: blocked,
+  });
+}
+
+// ── build ──────────────────────────────────────────────────────────────────
+
+const readJsonl = (path) => readFileSync(path, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+
+export function loadCanonicalCorpus(corpusRoot) {
+  const base = resolve(corpusRoot, "canonical_v2");
+  const formulaPath = resolve(base, "formulas/formulas.jsonl");
+  const sourcePath = resolve(base, "sources/sources.jsonl");
+  if (!existsSync(formulaPath)) throw new Error(`No Schema V2 formulas at ${formulaPath}`);
+
+  const rawFormulas = readJsonl(formulaPath);
+  const rawSources = existsSync(sourcePath) ? readJsonl(sourcePath) : [];
+  const sourceIndex = new Map(rawSources.map((s) => [s.source_id, s]));
+  const legacyToId = new Map();
+  for (const record of rawFormulas) for (const legacy of record.legacy_ids || []) legacyToId.set(legacy, record.formula_id);
+
+  const formulas = rawFormulas.map((r) => normalizeFormula(r, sourceIndex, legacyToId));
+  const relations = formulas.flatMap((f) => f.relations);
+
+  return {
+    formulas,
+    relations,
+    sources: rawSources.map((s) => ({ source_id: s.source_id, source_quality: s.source_quality, title: s.title })),
+    schema_version: rawFormulas[0]?.schema_version ?? null,
+    corpus_root: corpusRoot,
+  };
+}
+
+/** Writes the sharded artifact. Sharding is deliberate: a single large asset
+ * is what broke the production build once already. */
+export function writeArtifact(loaded, outDir, shardSize = 200) {
+  mkdirSync(outDir, { recursive: true });
+  const shards = [];
+  for (let i = 0; i < loaded.formulas.length; i += shardSize) {
+    const index = String(shards.length + 1).padStart(4, "0");
+    const file = `formulas-${index}.json`;
+    const records = loaded.formulas.slice(i, i + shardSize);
+    writeFileSync(resolve(outDir, file), `${JSON.stringify({ shard: index, count: records.length, records }, null, 2)}\n`);
+    shards.push({ file, count: records.length });
+  }
+  writeFileSync(resolve(outDir, "relations.json"), `${JSON.stringify({ count: loaded.relations.length, relations: loaded.relations }, null, 2)}\n`);
+
+  const manifest = {
+    schema_source: "Physics–Mathematics Corpus, canonical_v2",
+    schema_version: loaded.schema_version,
+    corpus_root: basename(loaded.corpus_root),
+    generated_at: new Date().toISOString(),
+    formula_count: loaded.formulas.length,
+    authorization_eligible: loaded.formulas.filter((f) => f.authorize_figure).length,
+    relation_count: loaded.relations.length,
+    dangling_relations: loaded.relations.filter((r) => !r.target_resolved).length,
+    shards,
+    relations_file: "relations.json",
+    note: "Adapter output. No locator, condition, source or verification status was added by PCS.",
+  };
+  writeFileSync(resolve(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  return manifest;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const arg = (n, d = null) => { const i = process.argv.indexOf(`--${n}`); return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : d; };
+  const corpusRoot = arg("corpus", process.env.PCS_CORPUS_ROOT);
+  if (!corpusRoot) { console.error("--corpus <root> or PCS_CORPUS_ROOT is required"); process.exit(2); }
+  const loaded = loadCanonicalCorpus(corpusRoot);
+  const manifest = writeArtifact(loaded, arg("out", "data/canonical-formulas"), Number(arg("shard", "200")));
+  console.log(JSON.stringify(manifest, null, 2));
+}

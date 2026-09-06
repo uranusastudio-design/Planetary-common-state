@@ -1,0 +1,41 @@
+{
+  "count": 4,
+  "relations": [
+    {
+      "source": "PHY-F-00001",
+      "relation": "GENERALIZES",
+      "target": "PHY-F-00002",
+      "original_predicate": "GENERAL_FORM",
+      "predicate_mapped": true,
+      "conditions": [],
+      "target_resolved": true
+    },
+    {
+      "source": "PHY-F-00002",
+      "relation": "SPECIAL_CASE_OF",
+      "target": "PHY-F-00001",
+      "original_predicate": "SPECIAL_CASE",
+      "predicate_mapped": true,
+      "conditions": [],
+      "target_resolved": true
+    },
+    {
+      "source": "PHY-F-00003",
+      "relation": "RELATED_TO",
+      "target": "PHY-F-00004",
+      "original_predicate": "RELATED_FORM",
+      "predicate_mapped": false,
+      "conditions": [],
+      "target_resolved": true
+    },
+    {
+      "source": "PHY-F-00004",
+      "relation": "RELATED_TO",
+      "target": "PHY-F-00003",
+      "original_predicate": "RELATED_FORM",
+      "predicate_mapped": false,
+      "conditions": [],
+      "target_resolved": true
+    }
+  ]
+}
