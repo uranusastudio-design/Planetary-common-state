@@ -20,6 +20,7 @@ const entry = (overrides = {}) => formulaEntry({
   conditions: ["T acts on a vector space over a field of characteristic not 2"],
   figureAffordances: [{ figure_kind: "EIGENSPACE_DECOMPOSITION", requires: ["$T"] }],
   provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, source: "FIXTURE", locator: "fixture §1",
+  verificationStatus: "CANONICAL_VERIFIED", sourceQuality: "SOURCE_A",
   ...overrides,
 });
 
@@ -38,7 +39,8 @@ test("with no corpus loaded the engine refuses and says which kind of nothing it
   const result = decide([relation("γ²", "I", "γ² = I")], FORMULA_CORPUS);
   assert.equal(result.licensed.length, 0);
   assert.equal(result.refused[0].reason, REFUSAL.EMPTY_CORPUS);
-  assert.match(explainDecision(result.refused[0]), /No licensing formula is loaded/);
+  assert.match(explainDecision(result.refused[0]), /No formula is loaded at all/);
+  assert.equal(result.corpus_empty, true);
 });
 
 test("a loaded corpus that matches nothing refuses differently, and reports the counts", () => {
@@ -96,8 +98,9 @@ test("a formula PCS cannot source licenses nothing, however well it matches", ()
   const corpus = createCorpus([entry({ provenanceType: CORPUS_PROVENANCE.MODEL_ASSERTED, locator: null })]);
   const result = decide([relation("γ²", "I", "γ² = I")], corpus, {});
   assert.equal(result.licensed.length, 0);
-  assert.equal(result.refused[0].reason, REFUSAL.EMPTY_CORPUS,
-    "an unsourced entry was reachable by the aligner at all");
+  assert.equal(result.corpus_empty, false, "a loaded record was reported as an empty corpus");
+  assert.equal(result.refused[0].blocked_by, "BLOCKED_BY_CORPUS_EVIDENCE");
+  assert.equal(result.refused[0].records_loaded, 1);
 });
 
 test("a matched formula offering no figure is refused, not ignored", () => {

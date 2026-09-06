@@ -15,13 +15,60 @@
  * relation under a theorem hypothesis, the alignment inherits that scope; the
  * corpus cannot promote it to a global fact.
  */
-import { validSignature } from "./pcs-formula-corpus.js";
+import { AUTHORIZATION, corpusAuthorizationBlocks, validSignature } from "./pcs-formula-corpus.js";
 
 export const ALIGNMENT = Object.freeze({
-  MATCHED: "MATCHED",
+  STRUCTURAL_MATCH: "STRUCTURAL_MATCH",
   NO_CORPUS_MATCH: "NO_CORPUS_MATCH",
   UNREADABLE_RELATION: "UNREADABLE_RELATION",
 });
+
+/**
+ * Whether the paper satisfies the conditions the corpus attaches to a formula.
+ *
+ * PCS reads structure, not arguments. It cannot tell from a paper whether an
+ * operator acts on a space of the right characteristic, so the default is
+ * UNVERIFIED and never MATCHED. Defaulting the other way would hand every
+ * figure a guarantee nobody gave it.
+ */
+export const CONDITION_MATCH = Object.freeze({
+  MATCHED: "MATCHED",
+  UNVERIFIED: "UNVERIFIED",
+  FAILED: "FAILED",
+  NOT_APPLICABLE: "NOT_APPLICABLE",
+});
+
+/**
+ * How a paper states something, in the corpus's own vocabulary. A supposition
+ * made for the length of an argument is not a statement about the paper's
+ * objects, and the distinction survives matching.
+ */
+export const PAPER_SCOPE = Object.freeze({
+  GLOBAL_DEFINITION: "GLOBAL_STATEMENT",
+  SECTION_ASSUMPTION: "SECTION_STATEMENT",
+  DERIVED_RESULT: "DERIVED_RESULT",
+  THEOREM_HYPOTHESIS: "THEOREM_ASSUMPTION",
+  PROPOSITION_HYPOTHESIS: "PROPOSITION_ASSUMPTION",
+  PROOF_LOCAL: "PROOF_ASSUMPTION",
+});
+
+const ASSUMPTION_SCOPES = new Set(["THEOREM_ASSUMPTION", "PROPOSITION_ASSUMPTION", "PROOF_ASSUMPTION"]);
+
+/** A stable id for a paper relation, derived from its content. */
+export function paperRelationId(relation) {
+  const parts = [
+    relation?.provenance?.page ?? "?",
+    relation?.predicate ?? "?",
+    relation?.subject ?? "?",
+    relation?.object ?? "?",
+  ].join("|");
+  let hash = 2166136261;
+  for (const character of parts) {
+    hash ^= character.codePointAt(0);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return `REL-PAPER-${hash.toString(16).padStart(8, "0")}`;
+}
 
 export const REJECTED_RELATION = Object.freeze({
   EMPTY_TERM: "EMPTY_TERM",
@@ -195,7 +242,14 @@ export function alignRelations(relations = [], corpus, { licensingOnly = true } 
     const { signature, rejected } = relationSignature(relation);
     const provenance = relation?.provenance || {};
     if (rejected) {
-      unreadable.push({ status: ALIGNMENT.UNREADABLE_RELATION, reason: rejected, expression: provenance.normalized_expression ?? null, page: provenance.page ?? null });
+      unreadable.push({
+        status: ALIGNMENT.UNREADABLE_RELATION,
+        paper_relation_id: paperRelationId(relation),
+        reason: rejected,
+        paper_expression: provenance.normalized_expression ?? null,
+        expression: provenance.normalized_expression ?? null,
+        page: provenance.page ?? null,
+      });
       continue;
     }
 
@@ -204,31 +258,81 @@ export function alignRelations(relations = [], corpus, { licensingOnly = true } 
       .filter((hit) => hit.bindings !== null);
 
     if (!hits.length) {
-      unmatched.push({ status: ALIGNMENT.NO_CORPUS_MATCH, signature, expression: provenance.normalized_expression ?? null, page: provenance.page ?? null });
+      unmatched.push({
+        status: ALIGNMENT.NO_CORPUS_MATCH,
+        paper_relation_id: paperRelationId(relation),
+        authorization: AUTHORIZATION.REJECTED_NO_ALIGNMENT,
+        signature,
+        paper_expression: provenance.normalized_expression ?? null,
+        expression: provenance.normalized_expression ?? null,
+        page: provenance.page ?? null,
+      });
       continue;
     }
 
     for (const { entry, bindings } of hits) {
+      const rawScope = provenance.context_scope ?? null;
+      const paperScope = rawScope ? (PAPER_SCOPE[rawScope] ?? rawScope) : null;
+      const conditionMatch = entry.conditions?.length ? CONDITION_MATCH.UNVERIFIED : CONDITION_MATCH.NOT_APPLICABLE;
+      const corpusBlocks = corpusAuthorizationBlocks(entry);
+
+      const limitations = [];
+      if (conditionMatch === CONDITION_MATCH.UNVERIFIED) {
+        limitations.push("PCS has not independently verified canonical conditions against the paper.");
+      }
+      if (paperScope && paperScope !== "GLOBAL_STATEMENT") {
+        limitations.push(`The paper states this as a ${paperScope.toLowerCase().replace(/_/g, " ")}, and the figure inherits that scope.`);
+      }
+      limitations.push("A structural match with a catalogued formula. It does not verify the paper's derivation and adds no evidence of its own.");
+
+      // Provisional: the corpus side and the paper's own scope and support.
+      // The decision layer adds what only it can see, such as whether the
+      // figure's variables were bound.
+      let authorization;
+      if (corpusBlocks.length) authorization = corpusBlocks[0];
+      else if (ASSUMPTION_SCOPES.has(paperScope)) authorization = AUTHORIZATION.REJECTED_SCOPE;
+      else if (provenance.support_status !== "EXPLICIT") authorization = AUTHORIZATION.REJECTED_UNSUPPORTED_CLAIM;
+      else authorization = conditionMatch === CONDITION_MATCH.UNVERIFIED
+        ? AUTHORIZATION.AUTHORIZED_WITH_LIMITATION
+        : AUTHORIZATION.AUTHORIZED;
+
       matched.push(Object.freeze({
-        status: ALIGNMENT.MATCHED,
+        status: ALIGNMENT.STRUCTURAL_MATCH,
+        paper_relation_id: paperRelationId(relation),
+        corpus_formula_id: entry.formula_id,
+
+        paper_expression: provenance.normalized_expression ?? null,
+        canonical_expression: entry.statement ?? null,
+
+        alignment: ALIGNMENT.STRUCTURAL_MATCH,
+
+        // Two provenance chains, neither overwriting the other.
+        paper_scope: paperScope,
+        canonical_scope: entry.canonical_scope ?? "CANONICAL",
+
+        paper_support_status: provenance.support_status ?? null,
+        corpus_verification_status: entry.verification_status ?? null,
+
+        condition_match: conditionMatch,
+        authorization,
+        corpus_authorization_blocks: Object.freeze([...corpusBlocks]),
+        limitations: Object.freeze(limitations),
+
+        // Retained for callers that already read these.
         formula_id: entry.formula_id,
         formula_name: entry.name,
         domain: entry.domain,
         bindings: Object.freeze({ ...bindings }),
         signature: Object.freeze(signature),
-        // Inherited from the paper, never from the corpus. A relation stated
-        // as a theorem hypothesis stays a hypothesis after matching.
-        paper_support_status: provenance.support_status ?? null,
-        paper_context_scope: provenance.context_scope ?? null,
+        paper_context_scope: rawScope,
         page: provenance.page ?? null,
         section: provenance.section ?? null,
         source_text: provenance.source_text ?? null,
         expression: provenance.normalized_expression ?? null,
         corpus_provenance: entry.provenance_type,
         corpus_locator: entry.locator,
+        corpus_source_quality: entry.source_quality ?? null,
         conditions: entry.conditions,
-        // What matching does NOT establish, stated on every row.
-        limitation: "A structural match with a catalogued formula. It does not verify the paper's derivation and adds no evidence of its own.",
       }));
     }
   }

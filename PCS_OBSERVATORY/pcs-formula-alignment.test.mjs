@@ -28,6 +28,8 @@ const involution = (overrides = {}) => formulaEntry({
   provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT,
   source: "FIXTURE",
   locator: "fixture §1 eq. 1",
+  verificationStatus: "CANONICAL_VERIFIED",
+  sourceQuality: "SOURCE_A",
   ...overrides,
 });
 
@@ -57,15 +59,25 @@ test("an entry with no locatable source licenses nothing", () => {
   assert.equal(corpus.licensing.length, 0, "an unsourced entry was allowed to license a figure");
 });
 
-test("a reference entry without a locator is refused, not silently downgraded", () => {
+/**
+ * Supersedes two tests that required a missing locator or a missing condition
+ * to keep the record out of the corpus entirely. The loader contract is
+ * explicit that such a record is loadable and searchable and merely unable to
+ * authorize a figure, and refusing it at the door would have hidden every
+ * record in the real corpus from search: all nine carry LOCATOR_MISSING.
+ */
+test("a reference entry without a locator loads and searches, but cannot authorize", () => {
   const corpus = createCorpus([involution({ locator: null })]);
-  assert.equal(corpus.size, 0);
-  assert.deepEqual(corpus.rejected[0].reasons, [REJECTION.NO_LOCATOR]);
+  assert.equal(corpus.size, 1, "a record with no locator was hidden from search");
+  assert.equal(corpus.licensing.length, 0);
+  assert.ok(corpus.entries[0].authorization_blocks.includes("REJECTED_SOURCE_LOCATOR"));
 });
 
-test("a formula that offers a figure but states no condition is refused", () => {
+test("a formula that states no condition loads, but cannot authorize", () => {
   const corpus = createCorpus([involution({ conditions: [] })]);
-  assert.deepEqual(corpus.rejected[0].reasons, [REJECTION.NO_CONDITIONS]);
+  assert.equal(corpus.size, 1);
+  assert.equal(corpus.licensing.length, 0);
+  assert.ok(corpus.entries[0].authorization_blocks.includes("REJECTED_CONDITION"));
 });
 
 test("refused entries are reported, never quietly dropped", () => {
@@ -151,7 +163,14 @@ test("a match binds the paper's symbol and keeps its page", () => {
   assert.equal(hit.page, 2);
   assert.equal(hit.section, "2. A Section");
   assert.equal(hit.corpus_locator, "fixture §1 eq. 1");
-  assert.ok(hit.limitation, "a match was recorded with no statement of what it does not establish");
+  assert.ok(hit.limitations.length, "a match was recorded with no statement of what it does not establish");
+  assert.equal(hit.alignment, ALIGNMENT.STRUCTURAL_MATCH);
+  assert.ok(hit.paper_relation_id.startsWith("REL-PAPER-"));
+  assert.equal(hit.corpus_formula_id, "LA-INVOLUTION");
+  assert.equal(hit.paper_expression, "γ² = I");
+  assert.equal(hit.canonical_expression, "T² = I");
+  assert.equal(hit.canonical_scope, "CANONICAL");
+  assert.equal(hit.corpus_verification_status, "CANONICAL_VERIFIED");
 });
 
 test("a match never upgrades what the paper claimed", () => {

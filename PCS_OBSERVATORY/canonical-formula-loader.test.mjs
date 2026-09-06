@@ -172,7 +172,7 @@ test("A — an exact valid match aligns and is authorized", () => {
     signature: { predicate: "EQUALS", lhs: { op: "SQUARE", base: "$T" }, rhs: { atom: "IDENTITY" } },
     conditions: ["T is a linear operator"],
     figureAffordances: [{ figure_kind: "EIGENSPACE_DECOMPOSITION", requires: ["$T"] }],
-    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.123 §4.2 Eq. 4.17",
+    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.123 §4.2 Eq. 4.17", verificationStatus: "CANONICAL_VERIFIED", sourceQuality: "SOURCE_A",
     domain: FORMULA_DOMAIN.LINEAR_ALGEBRA,
   });
   const corpus = createCorpus([entry]);
@@ -186,7 +186,7 @@ test("B — algebraically similar but semantically different does not match", ()
     formulaId: "PHY-F-90002", name: "Involution", domain: FORMULA_DOMAIN.LINEAR_ALGEBRA,
     signature: { predicate: "EQUALS", lhs: { op: "SQUARE", base: "$T" }, rhs: { atom: "IDENTITY" } },
     conditions: ["stated"], figureAffordances: [{ figure_kind: "EIGENSPACE_DECOMPOSITION", requires: ["$T"] }],
-    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.1",
+    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.1", verificationStatus: "CANONICAL_VERIFIED", sourceQuality: "SOURCE_A",
   });
   const corpus = createCorpus([entry]);
   // Same shape, different predicate: a commutator is not an equality.
@@ -201,7 +201,7 @@ test("C — a scalar equation does not match an operator identity", () => {
     formulaId: "PHY-F-90003", name: "Involution", domain: FORMULA_DOMAIN.LINEAR_ALGEBRA,
     signature: { predicate: "EQUALS", lhs: { op: "SQUARE", base: "$T" }, rhs: { atom: "IDENTITY" } },
     conditions: ["stated"], figureAffordances: [{ figure_kind: "EIGENSPACE_DECOMPOSITION", requires: ["$T"] }],
-    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.1",
+    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.1", verificationStatus: "CANONICAL_VERIFIED", sourceQuality: "SOURCE_A",
   })]);
   assert.equal(alignRelations([paperRelation("x²", "1", "x² = 1")], corpus).matched.length, 0,
     "a scalar equation matched an operator identity");
@@ -214,7 +214,8 @@ test("F — a record that cannot authorize is searchable but licenses nothing", 
   assert.equal(corpus.licensing.length, 0);
   const result = decideFigures(alignRelations([paperRelation("γ²", "I", "γ² = I")], corpus), corpus);
   assert.equal(result.licensed.length, 0);
-  assert.equal(result.refused[0].reason, REFUSAL.EMPTY_CORPUS);
+  assert.equal(result.corpus_empty, false, "a searchable record was reported as an empty corpus");
+  assert.equal(result.refused[0].blocked_by, "BLOCKED_BY_CORPUS_EVIDENCE");
 });
 
 test("G — a corpus match cannot upgrade a paper's theorem assumption", () => {
@@ -222,7 +223,7 @@ test("G — a corpus match cannot upgrade a paper's theorem assumption", () => {
     formulaId: "PHY-F-90004", name: "Involution", domain: FORMULA_DOMAIN.LINEAR_ALGEBRA,
     signature: { predicate: "EQUALS", lhs: { op: "SQUARE", base: "$T" }, rhs: { atom: "IDENTITY" } },
     conditions: ["stated"], figureAffordances: [{ figure_kind: "EIGENSPACE_DECOMPOSITION", requires: ["$T"] }],
-    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.1",
+    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.1", verificationStatus: "CANONICAL_VERIFIED", sourceQuality: "SOURCE_A",
   })]);
   const aligned = alignRelations([paperRelation("a²", "I", "a² = I", { context_scope: "THEOREM_HYPOTHESIS" })], corpus);
   assert.equal(aligned.matched[0].paper_context_scope, "THEOREM_HYPOTHESIS", "the paper's scope was overwritten");
@@ -236,7 +237,7 @@ test("H — malformed extractor output is rejected before it reaches the corpus"
     formulaId: "PHY-F-90005", name: "Involution", domain: FORMULA_DOMAIN.LINEAR_ALGEBRA,
     signature: { predicate: "EQUALS", lhs: { op: "SQUARE", base: "$T" }, rhs: { atom: "IDENTITY" } },
     conditions: ["stated"], figureAffordances: [{ figure_kind: "EIGENSPACE_DECOMPOSITION", requires: ["$T"] }],
-    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.1",
+    provenanceType: CORPUS_PROVENANCE.REFERENCE_TEXT, locator: "p.1", verificationStatus: "CANONICAL_VERIFIED", sourceQuality: "SOURCE_A",
   })]);
   const malformed = [
     paperRelation("2", "I", "0 2 = I"),

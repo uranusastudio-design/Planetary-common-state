@@ -12,21 +12,35 @@
  * result rather than a failure.
  */
 import { SUPPORT } from "./pcs-figure-evidence-validator.js";
+import { AUTHORIZATION, corpusAuthorizationBlocks } from "./pcs-formula-corpus.js";
+import { CONDITION_MATCH } from "./pcs-formula-alignment.js";
+
+export { AUTHORIZATION };
 
 export const DECISION = Object.freeze({
   LICENSED: "LICENSED",
   REFUSED: "REFUSED",
 });
 
+/**
+ * The refusal codes, in the shared authorization vocabulary.
+ *
+ * Kept distinct on purpose. An empty corpus, a corpus whose sources have no
+ * page numbers, and a paper that matched nothing need entirely different work
+ * to fix, and collapsing them into one "no figure" hides which you are in.
+ */
 export const REFUSAL = Object.freeze({
-  EMPTY_CORPUS: "EMPTY_CORPUS",
-  NO_ALIGNMENT: "NO_ALIGNMENT",
-  NO_AFFORDANCE: "NO_AFFORDANCE",
-  UNBOUND_VARIABLE: "UNBOUND_VARIABLE",
-  UNVERIFIED_CONDITION: "UNVERIFIED_CONDITION",
-  SUPPORT_TOO_WEAK: "SUPPORT_TOO_WEAK",
-  SCOPE_NOT_GLOBAL: "SCOPE_NOT_GLOBAL",
-  NO_PROVENANCE: "NO_PROVENANCE",
+  EMPTY_CORPUS: AUTHORIZATION.REJECTED_EMPTY_CORPUS,
+  NO_ALIGNMENT: AUTHORIZATION.REJECTED_NO_ALIGNMENT,
+  NO_AFFORDANCE: AUTHORIZATION.REJECTED_NO_AFFORDANCE,
+  UNBOUND_VARIABLE: AUTHORIZATION.REJECTED_UNBOUND_VARIABLE,
+  SOURCE_QUALITY: AUTHORIZATION.REJECTED_SOURCE_QUALITY,
+  SOURCE_LOCATOR: AUTHORIZATION.REJECTED_SOURCE_LOCATOR,
+  CONDITION: AUTHORIZATION.REJECTED_CONDITION,
+  SCOPE_NOT_GLOBAL: AUTHORIZATION.REJECTED_SCOPE,
+  SUPPORT_TOO_WEAK: AUTHORIZATION.REJECTED_UNSUPPORTED_CLAIM,
+  VERIFICATION_STATUS: AUTHORIZATION.REJECTED_VERIFICATION_STATUS,
+  NO_PROVENANCE: AUTHORIZATION.REJECTED_SOURCE_LOCATOR,
 });
 
 /**
@@ -68,7 +82,18 @@ const SCOPE_NOTE = {
 function decideOne(alignment, entry, affordance, { minimumSupport = SUPPORT.EXPLICIT, licensableScopes = LICENSABLE_SCOPES } = {}) {
   const missing = [];
 
-  if (!entry.licenses_figures) missing.push({ reason: REFUSAL.NO_PROVENANCE, detail: `${entry.formula_id} has no locatable source` });
+  // Corpus-side grounds first, each named separately: a record can fail on
+  // verification and locator at once, and a caller fixing one needs to know
+  // the other is still there.
+  for (const block of corpusAuthorizationBlocks(entry)) {
+    const detail = {
+      [AUTHORIZATION.REJECTED_VERIFICATION_STATUS]: `${entry.formula_id} is ${entry.verification_status ?? "unverified"}, not CANONICAL_VERIFIED`,
+      [AUTHORIZATION.REJECTED_SOURCE_LOCATOR]: `${entry.formula_id} has a source but no locator`,
+      [AUTHORIZATION.REJECTED_SOURCE_QUALITY]: `${entry.formula_id} rests on a ${entry.source_quality} source`,
+      [AUTHORIZATION.REJECTED_CONDITION]: `${entry.formula_id} states no condition`,
+    }[block] ?? `${entry.formula_id}: ${block}`;
+    missing.push({ reason: block, detail });
+  }
 
   const required = affordance.requires || [];
   const unbound = required.filter((name) => !alignment.bindings || alignment.bindings[name] === undefined);
@@ -85,6 +110,8 @@ function decideOne(alignment, entry, affordance, { minimumSupport = SUPPORT.EXPL
   }
 
   const conditions = (entry.conditions || []).map((text) => ({ condition: text, state: CONDITION_STATE.NOT_VERIFIABLE_BY_PCS }));
+  const conditionMatch = alignment.condition_match
+    ?? (conditions.length ? CONDITION_MATCH.UNVERIFIED : CONDITION_MATCH.NOT_APPLICABLE);
 
   const base = {
     figure_kind: affordance.figure_kind,
@@ -98,18 +125,37 @@ function decideOne(alignment, entry, affordance, { minimumSupport = SUPPORT.EXPL
     paper_support_status: alignment.paper_support_status,
     paper_context_scope: alignment.paper_context_scope,
     corpus_locator: entry.corpus_locator ?? entry.locator ?? null,
+    corpus_verification_status: entry.verification_status ?? null,
+    corpus_source_quality: entry.source_quality ?? null,
+    canonical_scope: entry.canonical_scope ?? "CANONICAL",
+    canonical_expression: entry.statement ?? null,
+    paper_relation_id: alignment.paper_relation_id ?? null,
+    paper_scope: alignment.paper_scope ?? null,
+    condition_match: conditionMatch,
     scope_note: scope ? (SCOPE_NOTE[scope] ?? null) : null,
     unverified_conditions: Object.freeze(conditions),
+    limitations: Object.freeze([...(alignment.limitations || [])]),
   };
 
   if (missing.length) {
-    return Object.freeze({ ...base, decision: DECISION.REFUSED, missing: Object.freeze(missing), licensed: false });
+    return Object.freeze({
+      ...base, decision: DECISION.REFUSED, licensed: false,
+      // The first is the headline; every one is listed.
+      authorization: missing[0].reason,
+      reason: missing[0].reason,
+      missing: Object.freeze(missing),
+    });
   }
 
   return Object.freeze({
     ...base,
     decision: DECISION.LICENSED,
     licensed: true,
+    // A condition PCS could not check makes this authorized with a stated
+    // limitation, never plain authorized.
+    authorization: conditionMatch === CONDITION_MATCH.UNVERIFIED
+      ? AUTHORIZATION.AUTHORIZED_WITH_LIMITATION
+      : AUTHORIZATION.AUTHORIZED,
     missing: Object.freeze([]),
     // Stated on every licensed decision, because this is the sentence a reader
     // of the finished figure would otherwise have to infer.
@@ -129,9 +175,37 @@ export function decideFigures(alignmentResult, corpus, options = {}) {
   const refused = [];
 
   if (!alignmentResult || alignmentResult.corpus_empty) {
+    // A corpus with no records at all and a corpus whose records all fail the
+    // evidence gate are different situations. Reporting the second as "empty"
+    // would send someone looking for a loader bug when the real answer is that
+    // the canonical sources have no page numbers yet.
+    const loaded = corpus?.entries?.length ?? 0;
+    if (loaded > 0) {
+      const blocks = {};
+      for (const record of corpus.entries) {
+        for (const block of corpusAuthorizationBlocks(record)) blocks[block] = (blocks[block] || 0) + 1;
+      }
+      const ranked = Object.entries(blocks).sort((a, b) => b[1] - a[1]);
+      return Object.freeze({
+        licensed: Object.freeze([]),
+        refused: Object.freeze([{
+          decision: DECISION.REFUSED,
+          reason: ranked[0]?.[0] ?? AUTHORIZATION.REJECTED_VERIFICATION_STATUS,
+          authorization: ranked[0]?.[0] ?? AUTHORIZATION.REJECTED_VERIFICATION_STATUS,
+          blocked_by: "BLOCKED_BY_CORPUS_EVIDENCE",
+          records_loaded: loaded,
+          records_licensing: 0,
+          blocks: Object.freeze(blocks),
+          detail: `${loaded} record(s) are loaded and searchable, none authorization-eligible: ${ranked.map(([k, n]) => `${k} ×${n}`).join(", ")}.`,
+        }]),
+        considered: 0,
+        corpus_empty: false,
+        corpus_blocked: true,
+      });
+    }
     return Object.freeze({
       licensed: Object.freeze([]),
-      refused: Object.freeze([{ decision: DECISION.REFUSED, reason: REFUSAL.EMPTY_CORPUS, detail: "No licensing formula is loaded, so no figure can be justified." }]),
+      refused: Object.freeze([{ decision: DECISION.REFUSED, reason: REFUSAL.EMPTY_CORPUS, authorization: AUTHORIZATION.REJECTED_EMPTY_CORPUS, detail: "No formula is loaded at all, so no figure can be justified." }]),
       considered: alignmentResult?.matched?.length ?? 0,
       corpus_empty: true,
     });
@@ -141,7 +215,7 @@ export function decideFigures(alignmentResult, corpus, options = {}) {
     return Object.freeze({
       licensed: Object.freeze([]),
       refused: Object.freeze([{
-        decision: DECISION.REFUSED, reason: REFUSAL.NO_ALIGNMENT,
+        decision: DECISION.REFUSED, reason: REFUSAL.NO_ALIGNMENT, authorization: AUTHORIZATION.REJECTED_NO_ALIGNMENT,
         detail: `${alignmentResult.readable} readable relations matched no catalogued formula.`,
         readable: alignmentResult.readable, unreadable: alignmentResult.unreadable.length,
       }]),
@@ -155,7 +229,7 @@ export function decideFigures(alignmentResult, corpus, options = {}) {
     if (!entry) continue;
     if (!entry.figure_affordances.length) {
       refused.push(Object.freeze({
-        decision: DECISION.REFUSED, reason: REFUSAL.NO_AFFORDANCE,
+        decision: DECISION.REFUSED, reason: REFUSAL.NO_AFFORDANCE, authorization: AUTHORIZATION.REJECTED_NO_AFFORDANCE,
         formula_id: entry.formula_id, page: alignment.page,
         detail: `${entry.formula_id} matched but offers no figure.`,
       }));
@@ -167,21 +241,28 @@ export function decideFigures(alignmentResult, corpus, options = {}) {
     }
   }
 
+  const tally = {};
+  for (const row of [...licensed, ...refused]) {
+    const code = row.authorization ?? row.reason;
+    if (code) tally[code] = (tally[code] || 0) + 1;
+  }
+
   return Object.freeze({
     licensed: Object.freeze(licensed),
     refused: Object.freeze(refused),
     considered: alignmentResult.matched.length,
     corpus_empty: false,
+    authorization_tally: Object.freeze(tally),
   });
 }
 
 /** A one-line account for a reader, licensed or not. */
 export function explainDecision(decision) {
   if (decision.decision === DECISION.LICENSED) {
-    return `${decision.figure_kind} for ${decision.entity}: licensed by ${decision.formula_id} (${decision.corpus_locator}), from "${decision.paper_claim}" on p.${decision.page} [${decision.paper_context_scope}].`;
+    return `${decision.authorization}: ${decision.figure_kind} for ${decision.entity}, by ${decision.formula_id} (${decision.corpus_locator}), from "${decision.paper_claim}" on p.${decision.page} [${decision.paper_scope ?? decision.paper_context_scope}].`;
   }
   const reasons = decision.missing?.length
     ? decision.missing.map((m) => m.detail).join("; ")
     : decision.detail;
-  return `No figure: ${reasons}`;
+  return `${decision.authorization ?? decision.reason}: ${reasons}`;
 }
