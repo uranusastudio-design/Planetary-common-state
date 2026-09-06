@@ -1,0 +1,133 @@
+{
+  "report_id": "KAKEYA_RAIN_PHENOMENON_GEOMETRY_ACCEPTANCE",
+  "generated_at": "2026-09-06T08:38:48.869Z",
+  "implemented": [
+    "Provenance classification: which source may license which kind of claim.",
+    "Deterministic geometry primitives, with every composite built from primitives.",
+    "Scene specification separated from the geometry a builder makes from it.",
+    "Phenomenon-Geometry Library: six rain records plus minimum cloud and wind.",
+    "Structural matching with required / forbidden / banded signatures.",
+    "Kakeya-to-rain correspondence, six mappings, all analogical.",
+    "Views 01-15 including comparison, directional occupancy and provenance.",
+    "Residual display with five components and no total.",
+    "Visual-level enforcement: one level per pane, comparison as two panes."
+  ],
+  "source_supported": {
+    "source": "SOURCE_B",
+    "title": "Kakeya and the Rain-Field Analogy: Direction, Collection, and Residual in a Phenomenological Field",
+    "items": [
+      "Collection efficiency C_B = W_B / W_in, and L_B = 1 - C_B, under a strictly positive budget.",
+      "Directional occupancy C_D on finitely many bins, and L_D = 1 - C_D.",
+      "The five-component residual vector, kept as a vector.",
+      "The mapping's own type declaration and its statement that it is not a proof transfer."
+    ]
+  },
+  "pcs_derived": {
+    "count": 12,
+    "note": "Every sketch is drawn by PCS from primitives. None is an extracted figure.",
+    "sketches": [
+      "01-unit-segment",
+      "02-direction-family",
+      "03-containing-region",
+      "04-tubes",
+      "05-tube-overlap",
+      "06-drizzle",
+      "07-stratiform",
+      "08-convective-shower",
+      "09-afternoon-thunderstorm",
+      "10-typhoon-rain",
+      "11-extreme-heavy-rain",
+      "13-receiving-basin"
+    ]
+  },
+  "analogical": {
+    "count": 6,
+    "all_analogical": true,
+    "proof_transfer_claims": 0
+  },
+  "unknown": {
+    "blocked_source": {
+      "source": "SOURCE_A",
+      "title": "Wang / Zahl — Kakeya set conjecture in three dimensions",
+      "reason": "Not supplied. Native Kakeya definitions, theorems and figures cannot be extracted, and no claim in this module rests on it."
+    },
+    "residual_components_missing": [
+      "L_D",
+      "L_F",
+      "L_S",
+      "L_I"
+    ],
+    "library_equations": "NOT_EXTRACTED for every record; none was supplied.",
+    "residual_L_D_note": "View 14 computes L_D for a sketch. That is a property of the drawing, not an observed field, and is not carried into the residual.",
+    "kakeya_directional_support": "BLOCKED_MISSING_SOURCE"
+  },
+  "failed": [],
+  "not_implemented": [
+    "Native Kakeya definitions, theorems and figures. SOURCE A is absent, so extraction was not attempted rather than approximated.",
+    "Any scalar aggregation of the residual. The source establishes no universal weights.",
+    "Observation or simulation panes. No measured field data is wired into this layer."
+  ],
+  "measurements": {
+    "tests": {
+      "total": 32,
+      "pass": 32,
+      "fail": 0
+    },
+    "library_records": 8,
+    "library_families": [
+      "CLOUD",
+      "WIND",
+      "RAIN"
+    ],
+    "views_rendered": 12,
+    "views_with_unbuilt_objects": 0,
+    "provenance_entities": 28,
+    "provenance_typed": 28,
+    "provenance_coverage": "28/28",
+    "theorem_claims_made": 0,
+    "unsupported_mappings": 0,
+    "kakeya_matched_rain": 0,
+    "rain_matched_own_record": 7,
+    "rain_views": 7,
+    "empty_library_still_renders": true,
+    "comparison_panes": 2
+  },
+  "readiness": [
+    {
+      "area": "Phenomenon-Geometry Library",
+      "status": "READY",
+      "note": "Eight reviewed records, all UNVALIDATED and none asserting an equation."
+    },
+    {
+      "area": "Mathematical sketch renderer",
+      "status": "READY",
+      "note": "Deterministic, and reports any object it cannot build."
+    },
+    {
+      "area": "Structural matching",
+      "status": "READY",
+      "note": "No Kakeya sketch matches a rain phenomenon; every rain sketch matches its own record."
+    },
+    {
+      "area": "Provenance and evidence panel",
+      "status": "READY",
+      "note": "Every entity typed; no theorem claim exists anywhere in the layer."
+    },
+    {
+      "area": "Kakeya-to-rain analogy",
+      "status": "READY",
+      "note": "All six mappings analogical, each carrying its differences and limitation."
+    },
+    {
+      "area": "Native Kakeya mathematics",
+      "status": "NOT_READY",
+      "note": "SOURCE A was never supplied. Blocked, not approximated."
+    },
+    {
+      "area": "Residual as a measured quantity",
+      "status": "NOT_READY",
+      "note": "Only L_B is computable; four components have no source."
+    }
+  ],
+  "overall": "PARTIAL — READY except where noted"
+}
