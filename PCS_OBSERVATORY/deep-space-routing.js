@@ -97,6 +97,19 @@
     GRAVITATIONAL_WAVE_EVENT: { count: 391, path: "assets/deep-space/compact-transient/gw-events.json", source: "GWOSC GWTC", status: "PARTIAL" },
   });
 
+  // Counts are derived from the currently deployed normalized compact snapshot.
+  // They gate controls only; they never manufacture membership or coordinates.
+  const NEARBY_SCALE_MATCHES = Object.freeze({
+    MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 4226, MAGNETAR: 5, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 96, MAGNETAR: 19, X_RAY_BINARY: 301, SUPERNOVA: 0 }) }),
+    GALACTIC_CENTER: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 0, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 0, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }) }),
+    MAGELLANIC_SYSTEM: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 44, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 2, MAGNETAR: 1, X_RAY_BINARY: 0, SUPERNOVA: 1 }) }),
+  });
+  const NEARBY_SOURCE_MATCHES = Object.freeze({
+    MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "AVAILABLE", KEPLER: "AVAILABLE", ATNF: "AVAILABLE", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "NOT APPLICABLE AT THIS SCALE", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "PARTIAL", SIMBAD: "NO MATCHING OBJECTS" }) }),
+    GALACTIC_CENTER: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "NO MATCHING OBJECTS", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "NO MATCHING OBJECTS", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }) }),
+    MAGELLANIC_SYSTEM: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "PARTIAL" }) }),
+  });
+
   const runtimeScale = (context, view = null) => {
     if (context === "milky-way" && view === "galactic-center") return "GALACTIC_CENTER";
     if (context === "milky-way" && view === "magellanic") return "MAGELLANIC_SYSTEM";
@@ -110,6 +123,17 @@
 
   const defaultObjectClasses = scaleId => OBJECT_CLASS_IDS.filter(id => ![N, D].includes(route(id, scaleId)));
   const observationsForScale = scaleId => OBSERVATION_SOURCE_IDS.filter(id => OBSERVATION_SOURCES[id].scales.includes(scaleId));
+  const compactMatchCount = (objectClassId, scaleId, positionMode = "PHYSICAL_3D") => NEARBY_SCALE_MATCHES[scaleId]?.[positionMode]?.[objectClassId] ?? null;
+  function objectAvailability(objectClassId, scaleId, positionMode = "PHYSICAL_3D") {
+    const dataset = DATASETS[objectClassId], routed = route(objectClassId, scaleId), matchCount = compactMatchCount(objectClassId, scaleId, positionMode);
+    if (dataset?.status === "MISSING") return "SOURCE EXISTS / PCS INGEST MISSING";
+    if ([N, D].includes(routed)) return "NOT APPLICABLE AT THIS SCALE";
+    if (matchCount === 0) return "NO MATCHING OBJECTS";
+    return dataset?.status === "PARTIAL" ? "PARTIAL" : "AVAILABLE";
+  }
+  function observationAvailability(sourceId, scaleId, positionMode = "PHYSICAL_3D") {
+    return NEARBY_SOURCE_MATCHES[scaleId]?.[positionMode]?.[sourceId] || (OBSERVATION_SOURCES[sourceId]?.scales.includes(scaleId) ? OBSERVATION_SOURCES[sourceId].state : "NOT APPLICABLE AT THIS SCALE");
+  }
 
   function classifyRecord(record) {
     if (!record) return "UNKNOWN";
@@ -122,6 +146,7 @@
   }
 
   function placement(record) {
+    if(record?._pcsSpatial)return Object.freeze({mode:record._pcsSpatial.positionFidelity,exactPointAllowed:record._pcsSpatial.distanceApplied===true,distanceMethod:record._pcsSpatial.distanceMethod,physicalScale:record._pcsSpatial.physicalScale});
     const objectClass = classifyRecord(record);
     if (objectClass === "GRAVITATIONAL_WAVE_EVENT") return Object.freeze({ mode: "SKY_PROBABILITY", exactPointAllowed: false, distance: record?.distancePosterior || record?.luminosityDistanceMpc || null });
     if (objectClass === "FRB") {
@@ -147,5 +172,5 @@
     });
   }
 
-  global.PCSDeepSpaceRouting = Object.freeze({ AXES, SCALE_IDS, SCALES, OBJECT_CLASS_IDS, OBJECT_CLASSES, OBSERVATION_SOURCE_IDS, OBSERVATION_SOURCES, DATASETS, ROUTING, runtimeScale, route, defaultObjectClasses, observationsForScale, classifyRecord, placement, assertArchitecture });
+  global.PCSDeepSpaceRouting = Object.freeze({ AXES, SCALE_IDS, SCALES, OBJECT_CLASS_IDS, OBJECT_CLASSES, OBSERVATION_SOURCE_IDS, OBSERVATION_SOURCES, DATASETS, ROUTING, NEARBY_SCALE_MATCHES, NEARBY_SOURCE_MATCHES, runtimeScale, route, defaultObjectClasses, observationsForScale, compactMatchCount, objectAvailability, observationAvailability, classifyRecord, placement, assertArchitecture });
 })(typeof window === "undefined" ? globalThis : window);

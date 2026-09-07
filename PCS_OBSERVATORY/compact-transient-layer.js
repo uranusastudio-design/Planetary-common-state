@@ -10,36 +10,12 @@
     FRB: "#55efc4",
   });
 
-  const SHELLS = Object.freeze({
-    MILKY_WAY: { radius: 30, unit: "kpc", domain: "milky-way" },
-    GALACTIC_CENTER: { radius: 12, unit: "kpc", domain: "milky-way" },
-    MAGELLANIC_SYSTEM: { radius: 100, unit: "kpc", domain: "milky-way" },
-    LOCAL_GROUP: { radius: 1600, unit: "kpc", domain: "local-group" },
-    NEARBY_GALAXY_GROUPS: { radius: 15, unit: "mpc", domain: "nearby-groups" },
-    VIRGO_CLUSTER: { radius: 25, unit: "mpc", domain: "virgo" },
-    LANIAKEA: { radius: 120, unit: "mpc", domain: "laniakea" },
-    LOCAL_COSMIC_WEB: { radius: 500, unit: "mpc", domain: "local-cosmic-web" },
-    COSMIC_WEB: { radius: 1800, unit: "mpc", domain: "cosmic-web" },
-    OBSERVABLE_UNIVERSE: { radius: 14165, unit: "mpc", domain: "observable-universe" },
-  });
+  const Spatial=global.PCSCompactObjectSpatial;
 
   function deterministicSample(records, maximum) {
     if (records.length <= maximum) return records;
     const stride = Math.ceil(records.length / maximum);
     return records.filter((_, index) => index % stride === 0).slice(0, maximum);
-  }
-
-  function shellRadius(scaleId, mode, phase3, phase4) {
-    const shell = SHELLS[scaleId];
-    if (!shell) return null;
-    return shell.unit === "kpc"
-      ? phase3.sceneRadiusKpc(shell.radius, mode, shell.domain)
-      : phase4.sceneRadiusMpc(shell.radius, mode, shell.domain);
-  }
-
-  function directionalPosition(record, radius, phase4) {
-    if (!Number.isFinite(record?.raDeg) || !Number.isFinite(record?.decDeg) || !Number.isFinite(radius)) return null;
-    return phase4.sphericalToCartesian(record.raDeg, record.decDeg, radius);
   }
 
   class CompactTransientLayer {
@@ -48,45 +24,55 @@
       this.phase3 = phase3;
       this.phase4 = phase4;
       this.points = null;
+      this.angularGuides = null;
       this.stats = { sourceRecords: 0, positionedRecords: 0, renderedRecords: 0, classes: [] };
     }
 
-    load(entries, { scaleId, mode = "exhibition", mobile = false } = {}) {
+    load(entries, { scaleId, mode = "exhibition", mobile = false, positionMode = Spatial.MODES.PHYSICAL } = {}) {
       this.unload();
-      const radius = shellRadius(scaleId, mode, this.phase3, this.phase4);
-      if (!Number.isFinite(radius)) return this.debug();
-      const positioned = entries.filter(entry => directionalPosition(entry.record, radius, this.phase4));
+      const canonical=Spatial.canonicalize(entries),selected=Spatial.select(canonical.entries,{scaleId,positionMode}),positionFor=entry=>positionMode===Spatial.MODES.PHYSICAL?Spatial.physicalPosition(entry.record,this.phase3,mode):Spatial.angularPosition(entry.record,this.phase3,mode);
+      const positioned = selected.map(entry=>({entry,spatial:positionFor(entry)})).filter(item=>item.spatial);
       const maximum = mobile ? 1800 : 9000;
       const sampled = deterministicSample(positioned, maximum);
       this.points = this.viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
-      for (const entry of sampled) {
-        const position = directionalPosition(entry.record, radius, this.phase4);
+      for (const item of sampled) {
+        const {entry,spatial}=item,position=spatial.displayCartesian;
         const color = Cesium.Color.fromCssColorString(COLORS[entry.classId] || "#c7d2fe");
         this.points.add({
           position: new Cesium.Cartesian3(...position),
-          pixelSize: entry.classId === "MAGNETAR" ? 6 : 4,
-          color: color.withAlpha(0.9),
-          outlineColor: Cesium.Color.BLACK.withAlpha(0.8),
-          outlineWidth: 1,
-          id: { routingObject: entry.record, routingClassId: entry.classId, placement: "ANGULAR_SKY_DIRECTION" },
+          pixelSize: positionMode===Spatial.MODES.ANGULAR?(entry.classId === "MAGNETAR" ? 7 : 5):(entry.classId === "MAGNETAR" ? 6 : 4),
+          color: color.withAlpha(positionMode===Spatial.MODES.ANGULAR?.7:.95),
+          outlineColor: positionMode===Spatial.MODES.ANGULAR?Cesium.Color.WHITE.withAlpha(.85):Cesium.Color.BLACK.withAlpha(0.8),
+          outlineWidth: positionMode===Spatial.MODES.ANGULAR?2:1,
+          id: { routingObject: Object.freeze({...entry.record,_pcsRenderedSpatial:spatial}), routingClassId: entry.classId, placement: positionMode },
         });
       }
+      if(positionMode===Spatial.MODES.ANGULAR)this.addAngularGuides(mode);
       this.stats = {
-        sourceRecords: entries.length,
+        sourceRecords: canonical.sourceRecords,
+        canonicalObjects: canonical.canonicalObjects,
+        duplicatesSuppressed: canonical.duplicatesSuppressed,
+        selectedRecords:selected.length,
         positionedRecords: positioned.length,
         renderedRecords: sampled.length,
-        classes: [...new Set(sampled.map(entry => entry.classId))],
-        placement: "OBSERVER_CENTERED_ANGULAR_SKY",
-        exactDistanceImplied: false,
+        excludedFromWhere:positionMode===Spatial.MODES.PHYSICAL?canonical.entries.length-selected.length:0,
+        classes: [...new Set(sampled.map(item => item.entry.classId))],
+        placement: positionMode,
+        observer:positionMode===Spatial.MODES.ANGULAR?"SUN":null,
+        distanceApplied:positionMode===Spatial.MODES.PHYSICAL,
         sampled: sampled.length < positioned.length,
       };
       this.viewer.scene.requestRender();
       return this.debug();
     }
 
+    addAngularGuides(mode){const center=this.phase3.scenePosition(this.phase3.FRAME.sun,mode,"milky-way"),radius=this.phase3.sceneRadiusKpc(4,mode,"milky-way");this.angularGuides=this.viewer.scene.primitives.add(new Cesium.PolylineCollection());for(const plane of ["xy","xz","yz"]){const positions=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,c=Math.cos(a)*radius,s=Math.sin(a)*radius,p=plane==="xy"?[c,s,0]:plane==="xz"?[c,0,s]:[0,c,s];positions.push(new Cesium.Cartesian3(center[0]+p[0],center[1]+p[1],center[2]+p[2]));}this.angularGuides.add({positions,width:1,material:Cesium.Material.fromType("Color",{color:Cesium.Color.WHITE.withAlpha(.18)})});}}
+
     unload() {
       if (this.points && !this.points.isDestroyed?.()) this.viewer.scene.primitives.remove(this.points);
+      if (this.angularGuides && !this.angularGuides.isDestroyed?.()) this.viewer.scene.primitives.remove(this.angularGuides);
       this.points = null;
+      this.angularGuides = null;
       this.stats = { sourceRecords: 0, positionedRecords: 0, renderedRecords: 0, classes: [] };
       this.viewer?.scene?.requestRender?.();
     }
@@ -95,5 +81,5 @@
     debug() { return { active: Boolean(this.points), ...this.stats }; }
   }
 
-  global.PCSCompactTransientLayer = Object.freeze({ CompactTransientLayer, COLORS, SHELLS, deterministicSample, shellRadius, directionalPosition });
+  global.PCSCompactTransientLayer = Object.freeze({ CompactTransientLayer, COLORS, deterministicSample });
 })(typeof window === "undefined" ? globalThis : window);

@@ -13,6 +13,16 @@ test("the unified model preserves the complete reusable Phase 4 contract",()=>{
   assert.equal(model.dataStatus,"Unavailable");
 });
 
+test("canonical compact cards expose position fidelity in the primary state",()=>{
+  const angular=cards.canonical({pcsObjectId:"xrb:1",canonicalName:"1H 1253-761",aliases:[],objectClass:"X_RAY_BINARY",sourceRecords:[],positionFidelity:"POSITION_ANGULAR_ONLY",focusCapability:"FOCUS_DATA_NOT_YET_DEPLOYED"});
+  assert.match(angular.distance,/ANGULAR POSITION ONLY/);
+  assert.match(angular.distance,/UNKNOWN \/ NOT APPLIED/);
+  assert.match(angular.dataStatus,/POSITION_ANGULAR_ONLY/);
+  const dm=cards.canonical({pcsObjectId:"psr:1",canonicalName:"PSR TEST",aliases:[],objectClass:"PULSAR",sourceRecords:[],distance:2,distanceUnit:"kpc",distanceMethod:"DM_BASED",positionFidelity:"POSITION_3D_MODEL_DERIVED",focusCapability:"FOCUS_READY"});
+  assert.match(dm.distanceType,/POSITION_3D_MODEL_DERIVED/);
+  assert.match(dm.dataStatus,/DM_BASED/);
+});
+
 test("approved data statuses remain distinct and missing values are unavailable",()=>{
   assert.equal(cards.status("catalog-observation"),"Catalog observation");
   assert.equal(cards.status("ephemeris-derived"),"JPL ephemeris");
