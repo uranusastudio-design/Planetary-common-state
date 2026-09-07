@@ -1,0 +1,18 @@
+(async function(){"use strict";
+const ASSET="./assets/deep-space/local-cosmic-web/laniakea-watershed-voxels.json",SCENE_UNITS_PER_HINV_MPC=1e6;
+const viewer=new Cesium.Viewer("cesium",{animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,infoBox:false,selectionIndicator:false,fullscreenButton:false,baseLayer:false,skyBox:false,skyAtmosphere:false});
+viewer.scene.backgroundColor=Cesium.Color.fromCssColorString("#010306");viewer.scene.globe.show=false;viewer.scene.requestRenderMode=true;viewer.scene.fog.enabled=false;viewer.scene.screenSpaceCameraController.minimumZoomDistance=1e6;viewer.scene.screenSpaceCameraController.maximumZoomDistance=2e9;viewer.camera.frustum.near=1e4;viewer.camera.frustum.far=3e9;
+const response=await fetch(ASSET,{cache:"no-store"});if(!response.ok)throw new Error(`Voxel asset missing (${response.status})`);const data=await response.json();
+if(data.voxelCount!==4079||data.voxels.length!==4079)throw new Error("Forensic voxel count mismatch");
+const points=viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
+const toScene=xyz=>new Cesium.Cartesian3(xyz[0]*SCENE_UNITS_PER_HINV_MPC,xyz[1]*SCENE_UNITS_PER_HINV_MPC,xyz[2]*SCENE_UNITS_PER_HINV_MPC);
+for(const voxel of data.voxels)points.add({position:toScene(voxel.supergalacticHinvMpc),pixelSize:4,color:Cesium.Color.fromCssColorString("#78efd4").withAlpha(.78),outlineColor:Cesium.Color.fromCssColorString("#071018"),outlineWidth:.6,id:{forensicVoxel:true,index:voxel.index,sourceSupergalacticHinvMpc:voxel.supergalacticHinvMpc}});
+const coordinates=data.voxels.map(v=>v.supergalacticHinvMpc),mins=[0,1,2].map(i=>Math.min(...coordinates.map(v=>v[i]))),maxs=[0,1,2].map(i=>Math.max(...coordinates.map(v=>v[i]))),center=mins.map((v,i)=>(v+maxs[i])/2),span=Math.max(...maxs.map((v,i)=>v-mins[i]))*SCENE_UNITS_PER_HINV_MPC;
+const target=toScene(center),views={iso:[1.25,-1.45,.95],sgx:[1.8,0,0],sgy:[0,1.8,0],sgz:[0,0,1.8]};
+function setView(name){const d=views[name]||views.iso;viewer.camera.setView({destination:new Cesium.Cartesian3(target.x+d[0]*span,target.y+d[1]*span,target.z+d[2]*span),orientation:{direction:Cesium.Cartesian3.normalize(new Cesium.Cartesian3(-d[0],-d[1],-d[2]),new Cesium.Cartesian3()),up:name==="sgz"?Cesium.Cartesian3.UNIT_Y:Cesium.Cartesian3.UNIT_Z}});viewer.scene.requestRender();}
+document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.view)));
+document.querySelector("#point-size").addEventListener("input",event=>{for(let i=0;i<points.length;i++)points.get(i).pixelSize=Number(event.target.value);viewer.scene.requestRender();});
+document.querySelector("#metadata").innerHTML=`<dt>Status</dt><dd>READY · 4,079 / 4,079</dd><dt>Source</dt><dd>${data.source.fits}</dd><dt>Label</dt><dd>${data.source.watershedLabel}</dd><dt>Frame</dt><dd>${data.coordinateFrame}</dd><dt>Unit</dt><dd>${data.coordinateUnit}</dd><dt>Voxel</dt><dd>${data.grid.voxelSizeHinvMpc} Mpc/h</dd><dt>SGX extent</dt><dd>${mins[0]} … ${maxs[0]}</dd><dt>SGY extent</dt><dd>${mins[1]} … ${maxs[1]}</dd><dt>SGZ extent</dt><dd>${mins[2]} … ${maxs[2]}</dd><dt>Sampling</dt><dd>NONE</dd><dt>Smoothing</dt><dd>NONE</dd><dt>Synthetic</dt><dd>0</dd>`;
+setView("iso");
+window.PCSLaniakeaVoxelForensic=Object.freeze({viewer,points,data,toScene,setView,debug:()=>({sourceCount:data.voxelCount,renderedCount:points.length,viewerCount:document.querySelectorAll(".cesium-viewer").length,canvasCount:document.querySelectorAll(".cesium-widget canvas").length,otherLayerCount:0,sceneUnitsPerHinvMpc:SCENE_UNITS_PER_HINV_MPC,extents:{mins,maxs}})});
+})();
