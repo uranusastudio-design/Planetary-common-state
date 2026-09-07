@@ -1,0 +1,113 @@
+{
+  "title": "HALLEY METEOR SHOWERS — EARTH SKY VIEW",
+  "epoch": "2026-09-07T00:00:00.000Z",
+  "sourceFooter": "IMO 2026 typical peak radiants; apparent ICRS directions, not physical stream positions",
+  "radiants": [
+    {
+      "name": "Orionids",
+      "raDeg": 95,
+      "decDeg": 16,
+      "velocityKmS": 66
+    },
+    {
+      "name": "Eta Aquariids",
+      "raDeg": 338,
+      "decDeg": -1,
+      "velocityKmS": 66
+    }
+  ],
+  "geometryHash": "6816d39a0b068e6256e24d6b67671b7db75f1739ad5b022e8580d88fd6674f1a",
+  "palette": "FULL",
+  "meteorShowers": [
+    {
+      "shower_id": "iau:008-ori",
+      "name": "Orionids",
+      "parent_body": "Halley",
+      "parent_body_id": "sbdb:1000036",
+      "active_period": "Oct 2–Nov 7",
+      "peak_date": "Oct 21",
+      "radiant_ra": {
+        "value": 95,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": 16,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 66,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 208,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 28,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "established association",
+      "relationship_confidence": "high",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf",
+        "https://science.nasa.gov/solar-system/meteors-meteorites/orionids/"
+      ]
+    },
+    {
+      "shower_id": "iau:031-eta",
+      "name": "Eta Aquariids",
+      "parent_body": "Halley",
+      "parent_body_id": "sbdb:1000036",
+      "active_period": "Apr 19–May 28",
+      "peak_date": "May 6",
+      "radiant_ra": {
+        "value": 338,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": -1,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 66,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 45.5,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 225.5,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "established association",
+      "relationship_confidence": "high",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf",
+        "https://science.nasa.gov/solar-system/comets/1p-halley/"
+      ]
+    }
+  ]
+}

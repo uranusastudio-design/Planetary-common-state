@@ -1,0 +1,2330 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "pcs-scientific-cartography-1.0.0",
+  "generatedAt": "2026-09-08T00:00:00.000Z",
+  "displayEpoch": "2026-09-07T00:00:00.000Z",
+  "jdTdb": 2461290.5008007237,
+  "framePolicy": "Each state carries its own origin/frame; mixed origins are never silently overlaid.",
+  "solarSystem": [
+    {
+      "object_id": "sun",
+      "name": "Sun",
+      "object_type": "star",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": null,
+        "unit": "AU"
+      },
+      "eccentricity": null,
+      "inclination": {
+        "value": null,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": null,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": null,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": null,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": null,
+        "unit": "day",
+        "status": "N/A"
+      },
+      "perihelion": {
+        "value": null,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": null,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          0,
+          0,
+          0
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0,
+          0,
+          0
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons",
+        "url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      "source_timestamp": null,
+      "uncertainty": "Solar-system barycentric motion is outside this heliocentric chart.",
+      "computation_method": "heliocentric origin",
+      "model_version": null
+    },
+    {
+      "object_id": "mercury",
+      "name": "Mercury",
+      "object_type": "planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 0.38709936872238193,
+        "unit": "AU"
+      },
+      "eccentricity": 0.20564101553675565,
+      "inclination": {
+        "value": 7.003392127082957,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 48.29732283995605,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 29.203291442275145,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 96.6373356670374,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 87.969,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.3074958614246743,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 0.4667028760200896,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -0.39373491677542827,
+          -0.11664622618989959,
+          0.026579168258143774
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.0021568365862380664,
+          -0.025764008949068124,
+          -0.0023033567770371576
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons API",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "timestamp": "2026-08-09T02:59:51.822Z"
+      },
+      "source_timestamp": "2026-08-09T02:59:51.822Z",
+      "uncertainty": "Cached authoritative vectors; Cubic Hermite using authoritative position and velocity vectors.",
+      "computation_method": "Cached ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028:hermite"
+    },
+    {
+      "object_id": "venus",
+      "name": "Venus",
+      "object_type": "planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 0.7233367005872691,
+        "unit": "AU"
+      },
+      "eccentricity": 0.006765761815605749,
+      "inclination": {
+        "value": 3.39446555787269,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 76.60574895297906,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 54.99743417507557,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 183.93840389650904,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 224.701,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.7184427767586095,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 0.7282306244159287,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          0.5182570034000843,
+          -0.5102469319256182,
+          -0.036913080058323576
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.014059069860401464,
+          0.014337755055417359,
+          -0.0006142034311720936
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons API",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "timestamp": "2026-08-09T02:59:51.822Z"
+      },
+      "source_timestamp": "2026-08-09T02:59:51.822Z",
+      "uncertainty": "Cached authoritative vectors; Cubic Hermite using authoritative position and velocity vectors.",
+      "computation_method": "Cached ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028:hermite"
+    },
+    {
+      "object_id": "earth",
+      "name": "Earth",
+      "object_type": "planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 1.0000041095129362,
+        "unit": "AU"
+      },
+      "eccentricity": 0.016699511386447638,
+      "inclination": {
+        "value": -0.0034697075342915813,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 0,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 103.02393691312443,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 242.69413809043,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 365.256,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.9833045294996304,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 1.0167036895262418,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          0.9690088722262125,
+          -0.27719511793390217,
+          0.00000908997727167046
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.0044593863120569455,
+          0.016479037666475543,
+          -4.930195734217996e-7
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons API",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "timestamp": "2026-08-09T02:59:51.822Z"
+      },
+      "source_timestamp": "2026-08-09T02:59:51.822Z",
+      "uncertainty": "Cached authoritative vectors; Cubic Hermite using authoritative position and velocity vectors.",
+      "computation_method": "Cached ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028:hermite"
+    },
+    {
+      "object_id": "mars",
+      "name": "Mars",
+      "object_type": "planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 1.5237152681145791,
+        "unit": "AU"
+      },
+      "eccentricity": 0.09341513053552361,
+      "inclination": {
+        "value": 1.8475218462394252,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 49.481475272434906,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 286.69347162575235,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 86.23451815160843,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 686.98,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 1.3813772074446853,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 1.6660533287844728,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          0.44385336223392685,
+          1.4617343161015568,
+          0.019749213377641732
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.012859373333328403,
+          0.005255487270701105,
+          0.0004254524818872423
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons API",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "timestamp": "2026-08-09T02:59:51.822Z"
+      },
+      "source_timestamp": "2026-08-09T02:59:51.822Z",
+      "uncertainty": "Cached authoritative vectors; Cubic Hermite using authoritative position and velocity vectors.",
+      "computation_method": "Cached ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028:hermite"
+    },
+    {
+      "object_id": "jupiter",
+      "name": "Jupiter",
+      "object_type": "planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 5.20285603052197,
+        "unit": "AU"
+      },
+      "eccentricity": 0.0483508787100616,
+      "inclination": {
+        "value": 1.3039067693601645,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 100.52852419541355,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 274.25666141856834,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 109.3338664767881,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 4332.589,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 4.95129336964429,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 5.45441869139965,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -3.3498465748235047,
+          4.105553820646465,
+          0.05789374761693248
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.005940287674521932,
+          -0.004422373202752925,
+          0.00015124703646372535
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons API",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "timestamp": "2026-08-09T02:59:51.822Z"
+      },
+      "source_timestamp": "2026-08-09T02:59:51.822Z",
+      "uncertainty": "Cached authoritative vectors; Cubic Hermite using authoritative position and velocity vectors.",
+      "computation_method": "Cached ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028:hermite"
+    },
+    {
+      "object_id": "saturn",
+      "name": "Saturn",
+      "object_type": "planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 9.536342258349077,
+        "unit": "AU"
+      },
+      "eccentricity": 0.05372573721683778,
+      "inclination": {
+        "value": 2.4865084522065706,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 113.5854002263581,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 338.90168908472936,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 283.6495394034698,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 10759.22,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 9.023995240167189,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 10.048689276530965,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          9.290738096723254,
+          1.6353500439516797,
+          -0.3983086840093238
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.001277029043793952,
+          0.005481042761992292,
+          -0.00004493519983439224
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons API",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "timestamp": "2026-08-09T02:59:51.822Z"
+      },
+      "source_timestamp": "2026-08-09T02:59:51.822Z",
+      "uncertainty": "Cached authoritative vectors; Cubic Hermite using authoritative position and velocity vectors.",
+      "computation_method": "Cached ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028:hermite"
+    },
+    {
+      "object_id": "uranus",
+      "name": "Uranus",
+      "object_type": "planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 19.188641208594664,
+        "unit": "AU"
+      },
+      "eccentricity": 0.047245708045585214,
+      "inclination": {
+        "value": 0.7719896268447638,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 74.02823965288829,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 97.03491217510225,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 256.50134836749,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 30688.5,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 18.282060268261915,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 20.095222148927412,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          9.01531097030619,
+          17.229428656322792,
+          -0.05290566155482819
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.0035199094126030896,
+          0.001638006959803596,
+          0.00005168773195495172
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons API",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "timestamp": "2026-08-09T02:59:51.822Z"
+      },
+      "source_timestamp": "2026-08-09T02:59:51.822Z",
+      "uncertainty": "Cached authoritative vectors; Cubic Hermite using authoritative position and velocity vectors.",
+      "computation_method": "Cached ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028:hermite"
+    },
+    {
+      "object_id": "neptune",
+      "name": "Neptune",
+      "object_type": "planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 30.069992908922792,
+        "unit": "AU"
+      },
+      "eccentricity": 0.00860410102053388,
+      "inclination": {
+        "value": 1.7701378485971253,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 131.7828685367113,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 273.0958679461807,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 318.28998404334004,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 60182,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 29.811267652247682,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 30.3287181655979,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          29.841584229764933,
+          1.3045026981545829,
+          -0.7145523975850652
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.000163520799773189,
+          0.003152667654846467,
+          -0.00006086268007545552
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons API",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "timestamp": "2026-08-09T02:59:51.822Z"
+      },
+      "source_timestamp": "2026-08-09T02:59:51.822Z",
+      "uncertainty": "Cached authoritative vectors; Cubic Hermite using authoritative position and velocity vectors.",
+      "computation_method": "Cached ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028:hermite"
+    },
+    {
+      "object_id": "sbdb:20000001",
+      "name": "Ceres",
+      "object_type": "dwarf_planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 2.765552595034094,
+        "unit": "AU"
+      },
+      "eccentricity": 0.07969229514816586,
+      "inclination": {
+        "value": 10.58802780183462,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 80.24862682043221,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 73.29421453021587,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 274.4193463761342,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 1679.853119758983,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 2.545159361382861,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 2.985945828685327,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          0.5320374726070646,
+          2.6392032165817128,
+          -0.014459726099751644
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.010362406920613132,
+          0.0012847069271622348,
+          0.001949639658834607
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:03:09.996Z"
+      },
+      "source_timestamp": "2026-08-09T03:03:09.996Z",
+      "uncertainty": {
+        "e": 4.7755e-12,
+        "aAu": 1.0134e-11,
+        "qAu": 1.9113e-11,
+        "iDeg": 4.6124e-9,
+        "omDeg": 6.1807e-8,
+        "wDeg": 6.6076e-8,
+        "maDeg": 6.1728e-9,
+        "tpDays": 2.8446e-8,
+        "periodDays": 9.2333e-9
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null
+    },
+    {
+      "object_id": "sbdb:20134340",
+      "name": "Pluto",
+      "object_type": "dwarf_planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 39.58862938517124,
+        "unit": "AU"
+      },
+      "eccentricity": 0.2518378778576892,
+      "inclination": {
+        "value": 17.14771140999114,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 110.2923840543057,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 113.7090015158565,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 38.68366347318184,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 90981.71647718345,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 29.61871297351516,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 49.55854579682732,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          19.899864599270835,
+          -29.39537103011517,
+          -2.6098704052586066
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.0026895594233381196,
+          0.001066261200287259,
+          -0.0008849266699972811
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:03:09.996Z"
+      },
+      "source_timestamp": "2026-08-09T03:03:09.996Z",
+      "uncertainty": {
+        "e": null,
+        "aAu": null,
+        "qAu": null,
+        "iDeg": null,
+        "omDeg": null,
+        "wDeg": null,
+        "maDeg": null,
+        "tpDays": null,
+        "periodDays": null
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null
+    },
+    {
+      "object_id": "sbdb:20136199",
+      "name": "Eris",
+      "object_type": "dwarf_planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 67.93394687853566,
+        "unit": "AU"
+      },
+      "eccentricity": 0.4382385347971672,
+      "inclination": {
+        "value": 43.9258279471791,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 36.00477044417249,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 150.7949235840312,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 211.774434275007,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 204516.6629430732,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 38.16267353549761,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 97.70522022157373,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          85.09420153662819,
+          39.676305004744776,
+          -17.266097785507654
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.00048452324540018763,
+          0.0008519444841447453,
+          0.000938893456314276
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:03:09.996Z"
+      },
+      "source_timestamp": "2026-08-09T03:03:09.996Z",
+      "uncertainty": {
+        "e": 0.0000034663,
+        "aAu": 0.0002545,
+        "qAu": 0.00015516,
+        "iDeg": 0.000031852,
+        "omDeg": 0.000014831,
+        "wDeg": 0.0021022,
+        "maDeg": 0.0048207,
+        "tpDays": 2.3016,
+        "periodDays": 1.1493
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null
+    },
+    {
+      "object_id": "sbdb:20136108",
+      "name": "Haumea",
+      "object_type": "dwarf_planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 43.06029023650952,
+        "unit": "AU"
+      },
+      "eccentricity": 0.1944430148898797,
+      "inclination": {
+        "value": 28.20847393040364,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 121.7860561329425,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 240.6905472508661,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 223.2104118812299,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 103208.1173403618,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 34.68751758088936,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 51.43306289212968,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -36.67595387916911,
+          -24.042719109642597,
+          23.515047300864516
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.001404649853123541,
+          -0.0017405752667818718,
+          -0.00014862771112395516
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:03:09.996Z"
+      },
+      "source_timestamp": "2026-08-09T03:03:09.996Z",
+      "uncertainty": {
+        "e": 0.0000011561,
+        "aAu": 0.000040486,
+        "qAu": 0.000064457,
+        "iDeg": 0.0000011546,
+        "omDeg": 0.000018066,
+        "wDeg": 0.0006965,
+        "maDeg": 0.0010214,
+        "tpDays": 0.27214,
+        "periodDays": 0.14556
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null
+    },
+    {
+      "object_id": "sbdb:20136472",
+      "name": "Makemake",
+      "object_type": "dwarf_planet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 45.57093317300052,
+        "unit": "AU"
+      },
+      "eccentricity": 0.1588889953992523,
+      "inclination": {
+        "value": 29.02785603743067,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 79.2948338209406,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 297.0922733397207,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 169.9379962048232,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 112364.8068762869,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 38.33021338173601,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 52.81165296426503,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -45.93543485088625,
+          -9.583615308194648,
+          24.060073158092024
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.00021180973458466266,
+          -0.0021388777117009113,
+          -0.0003356814192088218
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:03:09.996Z"
+      },
+      "source_timestamp": "2026-08-09T03:03:09.996Z",
+      "uncertainty": {
+        "e": 0.000001185,
+        "aAu": 0.000053653,
+        "qAu": 0.000090359,
+        "iDeg": 0.0000014175,
+        "omDeg": 0.000014106,
+        "wDeg": 0.00097128,
+        "maDeg": 0.001332,
+        "tpDays": 0.4032,
+        "periodDays": 0.19844
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null
+    },
+    {
+      "object_id": "moon",
+      "name": "Moon",
+      "object_type": "natural_satellite",
+      "parent_object_id": "earth",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "EARTH_CENTERED_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Earth",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 0.0025695552897999907,
+        "unit": "AU"
+      },
+      "eccentricity": 0.0554,
+      "inclination": {
+        "value": 5.145,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": null,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": null,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": null,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 27.321661,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.0024272019267450712,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 0.0027119086528549097,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -0.0008241498410536119,
+          0.0023151173757511353,
+          0.00014497344593999108
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); Earth (399) origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.0005796171089318832,
+          -0.000202835655901339,
+          -0.00004328236655694588
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); Earth (399) origin"
+      },
+      "source": {
+        "name": "NASA/JPL Horizons cached parent-relative VECTORS",
+        "url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      "source_timestamp": null,
+      "uncertainty": "Horizons VECTORS supplies no covariance; PCS interpolation is independently checked against withheld epochs.",
+      "computation_method": "Cached parent-relative ephemeris · cubic Hermite state",
+      "model_version": "pcs-ss02b-horizons-de441-2025-2028"
+    }
+  ],
+  "comets": [
+    {
+      "object_id": "sbdb:1000036",
+      "name": "Halley",
+      "object_type": "comet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 17.92863504856923,
+        "unit": "AU"
+      },
+      "eccentricity": 0.9679359956953211,
+      "inclination": {
+        "value": 162.1905300439129,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 59.09894720612437,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 112.2414314637764,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 274.3823371366792,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 27728.04608790421,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.5748638313743413,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 35.28240626576412,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -19.3689273189386,
+          27.46547235699829,
+          -9.857126164840478
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.0005444529202776253,
+          0.00012437667825844614,
+          0.0001299856167722414
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:04:00.677Z"
+      },
+      "source_timestamp": "2026-08-09T03:04:00.677Z",
+      "uncertainty": {
+        "e": 7.5527e-9,
+        "aAu": 9.9587e-9,
+        "qAu": 1.3552e-7,
+        "iDeg": 0.000015093,
+        "omDeg": 0.000019861,
+        "wDeg": 0.000020534,
+        "maDeg": 1.2457e-7,
+        "tpDays": 0.000012976,
+        "periodDays": 0.000023103
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null,
+      "designation": "1P",
+      "orbit_type": "Halley-type Comet*",
+      "orbit_class": "HTC",
+      "perihelion_date_jd_tdb": 2446469.9736161465,
+      "parent_meteor_shower": [
+        "iau:008-ori",
+        "iau:031-eta"
+      ]
+    },
+    {
+      "object_id": "sbdb:1000025",
+      "name": "Encke",
+      "object_type": "comet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 2.219688710074586,
+        "unit": "AU"
+      },
+      "eccentricity": 0.8477496967533629,
+      "inclination": {
+        "value": 11.41227811179314,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 334.1935846036774,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 187.1342463695676,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 243.1260693210057,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 1207.915450927171,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.3379482792219925,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 4.10142914092718,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          2.32643680105227,
+          0.42233177561264934,
+          0.2807214999148885
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.009986054539902475,
+          0.003920969160562261,
+          -0.00017057320019204513
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:04:00.677Z"
+      },
+      "source_timestamp": "2026-08-09T03:04:00.677Z",
+      "uncertainty": {
+        "e": 2.2167e-7,
+        "aAu": 1.3789e-7,
+        "qAu": 5.1128e-7,
+        "iDeg": 0.000020828,
+        "omDeg": 0.000055421,
+        "wDeg": 0.000056231,
+        "maDeg": 0.00001183,
+        "tpDays": 0.000071607,
+        "periodDays": 0.00011256
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null,
+      "designation": "2P",
+      "orbit_type": "Encke-type Comet",
+      "orbit_class": "ETc",
+      "perihelion_date_jd_tdb": 2460239.6495185494,
+      "parent_meteor_shower": [
+        "iau:002-sta"
+      ]
+    },
+    {
+      "object_id": "sbdb:1000012",
+      "name": "Churyumov-Gerasimenko",
+      "object_type": "comet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 3.462249489765068,
+        "unit": "AU"
+      },
+      "eccentricity": 0.6409081306555051,
+      "inclination": {
+        "value": 7.040294906760007,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 50.13557380441372,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 12.79824973415729,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 8.859927418758764,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 2353.076067532089,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 1.243265641416762,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 5.681233338113374,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -0.1796275394948002,
+          -4.602137253644193,
+          -0.24350307536706234
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.005416888067703362,
+          0.003664568369184213,
+          -0.00001704793747414223
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:04:00.677Z"
+      },
+      "source_timestamp": "2026-08-09T03:04:00.677Z",
+      "uncertainty": {
+        "e": 2.7465e-8,
+        "aAu": 1.549e-7,
+        "qAu": 9.8827e-8,
+        "iDeg": 0.0000027143,
+        "omDeg": 0.0000228,
+        "wDeg": 0.000023028,
+        "maDeg": 0.0000027804,
+        "tpDays": 0.000017755,
+        "periodDays": 0.00015791
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null,
+      "designation": "67P",
+      "orbit_type": "Jupiter-family Comet",
+      "orbit_class": "JFc",
+      "perihelion_date_jd_tdb": 2457247.5886578634,
+      "parent_meteor_shower": []
+    },
+    {
+      "object_id": "sbdb:1000140",
+      "name": "Swift-Tuttle",
+      "object_type": "comet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 26.0920694978266,
+        "unit": "AU"
+      },
+      "eccentricity": 0.963225755046038,
+      "inclination": {
+        "value": 113.453816997171,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 139.3811920815948,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 152.9821676305871,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 7.631696167124212,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 48681.19346262312,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.959516155068868,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 51.22462284058444,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -33.30625162102558,
+          15.92541127181315,
+          -22.010211921135294
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.0012588627482115714,
+          0.0008773600511123847,
+          -0.0003322409690026052
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:04:00.677Z"
+      },
+      "source_timestamp": "2026-08-09T03:04:00.677Z",
+      "uncertainty": {
+        "e": 6.8344e-9,
+        "aAu": 8.2048e-7,
+        "qAu": 1.7657e-7,
+        "iDeg": 0.000021907,
+        "omDeg": 0.000027841,
+        "wDeg": 0.000032865,
+        "maDeg": 3.1321e-7,
+        "tpDays": 0.000029166,
+        "periodDays": 0.0022962
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null,
+      "designation": "109P",
+      "orbit_type": "Halley-type Comet*",
+      "orbit_class": "HTC",
+      "perihelion_date_jd_tdb": 2448968.499784556,
+      "parent_meteor_shower": [
+        "iau:007-per"
+      ]
+    },
+    {
+      "object_id": "sbdb:1000095",
+      "name": "Tempel-Tuttle",
+      "object_type": "comet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 10.3383382297577,
+        "unit": "AU"
+      },
+      "eccentricity": 0.905552720972412,
+      "inclination": {
+        "value": 162.486575379434,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 235.270989149082,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 172.5002736828059,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 4.97833968468816,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 12141.56115249823,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.976427915467506,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 19.70024854404794,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -8.947923791501001,
+          -8.324878208628311,
+          0.8328508645745475
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.0017028290833317214,
+          0.004084625461882191,
+          0.0002898091288821894
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:04:00.677Z"
+      },
+      "source_timestamp": "2026-08-09T03:04:00.677Z",
+      "uncertainty": {
+        "e": 6.8031e-8,
+        "aAu": 5.1724e-7,
+        "qAu": 7.3483e-7,
+        "iDeg": 0.000019316,
+        "omDeg": 0.00010014,
+        "wDeg": 0.000146,
+        "maDeg": 0.0000013565,
+        "tpDays": 0.000039005,
+        "periodDays": 0.00091119
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null,
+      "designation": "55P",
+      "orbit_type": "Halley-type Comet*",
+      "orbit_class": "HTC",
+      "perihelion_date_jd_tdb": 2450872.5977341123,
+      "parent_meteor_shower": [
+        "iau:013-leo"
+      ]
+    },
+    {
+      "object_id": "sbdb:1000032",
+      "name": "Giacobini-Zinner",
+      "object_type": "comet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 3.500302848566958,
+        "unit": "AU"
+      },
+      "eccentricity": 0.7104704806622195,
+      "inclination": {
+        "value": 32.00259232473697,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 195.4044801966894,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 172.8124824274951,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 314.6585273385604,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 2391.976226852044,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 1.013441001282255,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 5.98716469585166,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          -4.210989522881404,
+          1.1987141360203513,
+          -1.419698061792364
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.005918239538427277,
+          -0.0028606693253334457,
+          0.0007530401285590389
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:04:00.677Z"
+      },
+      "source_timestamp": "2026-08-09T03:04:00.677Z",
+      "uncertainty": {
+        "e": 5.3044e-8,
+        "aAu": 1.3706e-7,
+        "qAu": 2.0656e-7,
+        "iDeg": 0.0000071517,
+        "omDeg": 0.000022114,
+        "wDeg": 0.000026223,
+        "maDeg": 0.0000045234,
+        "tpDays": 0.000023949,
+        "periodDays": 0.00014049
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null,
+      "designation": "21P",
+      "orbit_type": "Jupiter-family Comet",
+      "orbit_class": "JFc",
+      "perihelion_date_jd_tdb": 2458371.7659019353,
+      "parent_meteor_shower": [
+        "iau:009-dra"
+      ]
+    },
+    {
+      "object_id": "sbdb:1000061",
+      "name": "Machholz 1",
+      "object_type": "comet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 3.035068595409598,
+        "unit": "AU"
+      },
+      "eccentricity": 0.9591608428638698,
+      "inclination": {
+        "value": 58.13790031260349,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 94.25472309284206,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 14.7928448266822,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 342.6718948496791,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 1931.306460842796,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.1239496432868665,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 5.946187547532331,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          1.3332937393916158,
+          -5.038582264114643,
+          -1.5462215609877266
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          -0.00000801306702352733,
+          0.0033321708698367905,
+          -0.00034844318823510826
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html",
+        "timestamp": "2026-08-09T03:04:00.677Z"
+      },
+      "source_timestamp": "2026-08-09T03:04:00.677Z",
+      "uncertainty": {
+        "e": 5.3487e-8,
+        "aAu": 1.6865e-7,
+        "qAu": 1.6603e-7,
+        "iDeg": 0.000043251,
+        "omDeg": 0.000026393,
+        "wDeg": 0.000025943,
+        "maDeg": 0.000016036,
+        "tpDays": 0.00008968,
+        "periodDays": 0.00016097
+      },
+      "computation_method": "Cached Horizons vectors · cubic Hermite state",
+      "model_version": null,
+      "designation": "96P",
+      "orbit_type": "Jupiter-family Comet*",
+      "orbit_class": "JFC",
+      "perihelion_date_jd_tdb": 2458054.4607817526,
+      "parent_meteor_shower": []
+    },
+    {
+      "object_id": "sbdb:1000132",
+      "name": "Hale–Bopp",
+      "object_type": "comet",
+      "parent_object_id": null,
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "state_epoch": "2026-09-07T00:00:00.000Z",
+      "reference_frame": {
+        "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+        "referenceSystem": "ICRF",
+        "referencePlane": "Earth mean ecliptic at J2000.0",
+        "origin": "Sun",
+        "units": "AU"
+      },
+      "semi_major_axis": {
+        "value": 177.4333839117583,
+        "unit": "AU"
+      },
+      "eccentricity": 0.9949810027633206,
+      "inclination": {
+        "value": 89.28759424740302,
+        "unit": "deg"
+      },
+      "longitude_ascending_node": {
+        "value": 282.7334213961641,
+        "unit": "deg"
+      },
+      "argument_periapsis": {
+        "value": 130.4146670659176,
+        "unit": "deg"
+      },
+      "mean_anomaly": {
+        "value": 3.878386339423241,
+        "unit": "deg"
+      },
+      "orbital_period": {
+        "value": 863279.5034870314,
+        "unit": "day",
+        "status": "CATALOG"
+      },
+      "perihelion": {
+        "value": 0.890537663547794,
+        "unit": "AU"
+      },
+      "aphelion": {
+        "value": 353.9762301599687,
+        "unit": "AU"
+      },
+      "current_position": {
+        "value": [
+          4.436819000076397,
+          -22.25930264357024,
+          -45.76337033524996
+        ],
+        "unit": "AU",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "current_velocity": {
+        "value": [
+          0.000355810530474931,
+          -0.001760997748423732,
+          -0.002592975961569621
+        ],
+        "unit": "AU/day",
+        "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+      },
+      "source": {
+        "name": "NASA/JPL SBDB + Horizons",
+        "url": "https://ssd.jpl.nasa.gov/api.html",
+        "timestamp": "2026-09-07T15:59:00Z"
+      },
+      "source_timestamp": "2026-09-07T15:59:00Z",
+      "uncertainty": {
+        "eccentricity": {
+          "value": 0.9949810027633206,
+          "sigma": 2.3273e-7
+        },
+        "semiMajorAxisAu": {
+          "value": 177.4333839117583,
+          "sigma": 0.0082992
+        },
+        "perihelionDistanceAu": {
+          "value": 0.890537663547794,
+          "sigma": 0.0000012519
+        },
+        "inclinationDeg": {
+          "value": 89.28759424740302,
+          "sigma": 0.000018909
+        },
+        "ascendingNodeDeg": {
+          "value": 282.7334213961641,
+          "sigma": 0.000041281
+        },
+        "argumentPerihelionDeg": {
+          "value": 130.4146670659176,
+          "sigma": 0.000042164
+        },
+        "meanAnomalyDeg": {
+          "value": 3.878386339423241,
+          "sigma": 0.00027255
+        },
+        "perihelionTimeJdTdb": {
+          "value": 2450537.134907144,
+          "sigmaDays": 0.0014097
+        },
+        "periodDays": {
+          "value": 863279.5034870314,
+          "sigma": 60.568
+        },
+        "aphelionDistanceAu": {
+          "value": 353.9762301599687,
+          "sigma": 0.016557
+        }
+      },
+      "computation_method": "NASA/JPL Horizons state vector",
+      "model_version": "JPL#226",
+      "designation": "C/1995 O1",
+      "orbit_type": "Long-period comet",
+      "orbit_class": "LONG_PERIOD",
+      "perihelion_date_jd_tdb": 2450537.134907144,
+      "parent_meteor_shower": [],
+      "orbital_period_status": "ESTIMATED"
+    }
+  ],
+  "meteorShowers": [
+    {
+      "shower_id": "iau:007-per",
+      "name": "Perseids",
+      "parent_body": "Swift-Tuttle",
+      "parent_body_id": "sbdb:1000140",
+      "active_period": "Jul 17–Aug 24",
+      "peak_date": "Aug 13",
+      "radiant_ra": {
+        "value": 48,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": 58,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 59,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 140,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 320,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "established association",
+      "relationship_confidence": "high",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf",
+        "https://science.nasa.gov/solar-system/meteors-meteorites/facts/"
+      ]
+    },
+    {
+      "shower_id": "iau:013-leo",
+      "name": "Leonids",
+      "parent_body": "Tempel-Tuttle",
+      "parent_body_id": "sbdb:1000095",
+      "active_period": "Nov 6–Nov 30",
+      "peak_date": "Nov 17",
+      "radiant_ra": {
+        "value": 152,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": 22,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 71,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 235.27,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 55.26999999999998,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "established association",
+      "relationship_confidence": "high",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf",
+        "https://science.nasa.gov/solar-system/meteors-meteorites/facts/"
+      ]
+    },
+    {
+      "shower_id": "iau:004-gem",
+      "name": "Geminids",
+      "parent_body": "Phaethon",
+      "parent_body_id": "sbdb:2003200",
+      "active_period": "Dec 4–Dec 20",
+      "peak_date": "Dec 14",
+      "radiant_ra": {
+        "value": 112,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": 33,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 35,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 262.2,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 82.19999999999999,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "leading parent association; stream origin remains under study",
+      "relationship_confidence": "qualified",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf",
+        "https://science.nasa.gov/blogs/parker-solar-probe/2023/06/14/scientists-shed-light-on-the-unusual-origin-of-a-familiar-meteor-shower/"
+      ]
+    },
+    {
+      "shower_id": "iau:010-qua",
+      "name": "Quadrantids",
+      "parent_body": "2003 EH1",
+      "parent_body_id": "sbdb:20196256",
+      "active_period": "Dec 28–Jan 12",
+      "peak_date": "Jan 3",
+      "radiant_ra": {
+        "value": 230,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": 49,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 41,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 283.15,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 103.14999999999998,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "probable parent association",
+      "relationship_confidence": "qualified",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf"
+      ]
+    },
+    {
+      "shower_id": "iau:008-ori",
+      "name": "Orionids",
+      "parent_body": "Halley",
+      "parent_body_id": "sbdb:1000036",
+      "active_period": "Oct 2–Nov 7",
+      "peak_date": "Oct 21",
+      "radiant_ra": {
+        "value": 95,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": 16,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 66,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 208,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 28,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "established association",
+      "relationship_confidence": "high",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf",
+        "https://science.nasa.gov/solar-system/meteors-meteorites/orionids/"
+      ]
+    },
+    {
+      "shower_id": "iau:031-eta",
+      "name": "Eta Aquariids",
+      "parent_body": "Halley",
+      "parent_body_id": "sbdb:1000036",
+      "active_period": "Apr 19–May 28",
+      "peak_date": "May 6",
+      "radiant_ra": {
+        "value": 338,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": -1,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 66,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 45.5,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 225.5,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "established association",
+      "relationship_confidence": "high",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf",
+        "https://science.nasa.gov/solar-system/comets/1p-halley/"
+      ]
+    },
+    {
+      "shower_id": "iau:009-dra",
+      "name": "Draconids",
+      "parent_body": "Giacobini-Zinner",
+      "parent_body_id": "sbdb:1000032",
+      "active_period": "Oct 6–Oct 10",
+      "peak_date": "Oct 9",
+      "radiant_ra": {
+        "value": 263,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": 56,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 20,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 195.4,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 15.399999999999977,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": null,
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": null
+      },
+      "relationship_status": "established association",
+      "relationship_confidence": "high",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf"
+      ]
+    },
+    {
+      "shower_id": "iau:002-sta",
+      "name": "Southern Taurids",
+      "parent_body": "Encke",
+      "parent_body_id": "sbdb:1000025",
+      "active_period": "Sep 20–Nov 20",
+      "peak_date": "Nov 5",
+      "radiant_ra": {
+        "value": 52,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "radiant_dec": {
+        "value": 15,
+        "unit": "deg",
+        "frame": "ICRS"
+      },
+      "geocentric_velocity": {
+        "value": 27,
+        "unit": "km/s"
+      },
+      "solar_longitude_peak": {
+        "value": 223,
+        "unit": "deg"
+      },
+      "stream_orbit": null,
+      "stream_orbit_status": "NOT_DEPLOYED — relationship is catalog-supported; no machine-readable stream orbit in this snapshot",
+      "earth_intersection": {
+        "type": "ANNUAL_SOLAR_LONGITUDE_EVENT",
+        "earthHeliocentricLongitudeDeg": 43,
+        "method": "Earth-orbit reference inferred from IMO peak solar longitude; not a measured stream state vector"
+      },
+      "annual_recurrence": "annual",
+      "enhanced_activity_cycle": "fireball-swarm enhancement is distinct from annual recurrence; no single fixed period encoded",
+      "recurrence_or_activity_cycle": {
+        "annual": "annual",
+        "enhanced": "fireball-swarm enhancement is distinct from annual recurrence; no single fixed period encoded"
+      },
+      "relationship_status": "established parent association",
+      "relationship_confidence": "high",
+      "source": [
+        "https://imo.net/files/meteor-shower/cal2026.pdf"
+      ]
+    }
+  ]
+}

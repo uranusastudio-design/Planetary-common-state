@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "catalogYear": 2026,
+  "source": "International Meteor Organization 2026 Meteor Shower Calendar",
+  "sourceUrl": "https://imo.net/files/meteor-shower/cal2026.pdf",
+  "records": [
+    {
+      "id": "iau:010-qua",
+      "iauCode": "010 QUA",
+      "name": "Quadrantids",
+      "activityWindow": "Dec 28–Jan 12",
+      "typicalPeak": "Jan 3",
+      "peakSolarLongitudeDeg": 283.15,
+      "radiant": { "raDeg": 230, "decDeg": 49 },
+      "velocityKmS": 41,
+      "parent": { "designation": "196256", "name": "2003 EH1", "type": "asteroid", "spkid": "20196256" },
+      "relationshipStatus": "probable parent association",
+      "relationshipConfidence": "qualified",
+      "annualRecurrence": "annual",
+      "enhancedActivityCycle": null
+    },
+    {
+      "id": "iau:002-sta",
+      "iauCode": "002 STA",
+      "name": "Southern Taurids",
+      "activityWindow": "Sep 20–Nov 20",
+      "typicalPeak": "Nov 5",
+      "peakSolarLongitudeDeg": 223,
+      "radiant": { "raDeg": 52, "decDeg": 15 },
+      "velocityKmS": 27,
+      "parent": { "designation": "2P", "name": "Encke", "type": "comet", "spkid": "1000025" },
+      "relationshipStatus": "established parent association",
+      "relationshipConfidence": "high",
+      "annualRecurrence": "annual",
+      "enhancedActivityCycle": "fireball-swarm enhancement is distinct from annual recurrence; no single fixed period encoded"
+    }
+  ],
+  "limitations": "Radiants and peak solar longitudes are typical calendar values. They are not object state vectors or a deployed meteoroid-stream orbit solution."
+}

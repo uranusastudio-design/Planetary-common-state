@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": "pcs-scientific-cartography-1.0.0",
+  "epoch": "2026-09-07T00:00:00.000Z",
+  "frame": {
+    "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+    "referenceSystem": "ICRF",
+    "referencePlane": "Earth mean ecliptic at J2000.0",
+    "origin": "Sun",
+    "units": "AU"
+  },
+  "registries": {
+    "solarSystem": 15,
+    "comets": 8,
+    "meteorShowers": 8
+  },
+  "figures": {
+    "halleyPaletteModes": [
+      "FULL",
+      "INDEXED_256",
+      "INDEXED_16",
+      "GRAY_256",
+      "GRAY_16"
+    ],
+    "halleyScientificGeometryHash": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+    "meteorOrbitGeometryHash": "efddaa5c3a877fd901109db9ce85bcb58e29b1f958859dc1cbcb46cdcaf12478",
+    "meteorSkyGeometryHash": "6816d39a0b068e6256e24d6b67671b7db75f1739ad5b022e8580d88fd6674f1a"
+  },
+  "acceptance": {
+    "DATA_SOURCE_PASS": true,
+    "EPOCH_PASS": true,
+    "REFERENCE_FRAME_PASS": true,
+    "UNIT_PASS": true,
+    "ORBIT_PASS": true,
+    "TIME_PROPAGATION_PASS": true,
+    "PROJECTION_PASS": true,
+    "SCALE_LABEL_PASS": true,
+    "PALETTE_INDEPENDENCE_PASS": true,
+    "REPRODUCIBILITY_PASS": true
+  },
+  "limitations": [
+    "Hale–Bopp period is an estimated long-period catalog value, not a generic short-period ellipse claim.",
+    "Meteor stream orbit vectors are not deployed; relationship and Earth intersection event metadata remain explicit.",
+    "Moon state is Earth-centered and is not overlaid on heliocentric charts without a declared transform."
+  ]
+}
