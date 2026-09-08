@@ -369,6 +369,73 @@ select {
   outline-offset: 2px;
 }
 
+.principle-nav-link {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.principle-nav-link:hover {
+  color: var(--cyan);
+}
+
+.principle-nav-link:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.human-machine-principle {
+  max-width: 66ch;
+  margin-top: 24px;
+  padding: 16px 0 0 16px;
+  border-top: 1px solid var(--border);
+  border-left: 2px solid var(--cyan);
+}
+
+.human-machine-principle__eyebrow {
+  display: block;
+  color: var(--cyan);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.pcs-update-banner__summary .human-machine-principle h3 {
+  margin: 6px 0 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pcs-update-banner__summary .human-machine-principle p {
+  font-size: 0.8rem;
+}
+
+.pcs-update-banner__summary .human-machine-principle__formula {
+  margin-top: 10px;
+  color: var(--text);
+  font-weight: 750;
+  white-space: pre-line;
+}
+
+.human-machine-principle a {
+  display: inline-block;
+  margin-top: 12px;
+  min-height: 36px;
+  padding: 7px 0;
+  color: var(--cyan);
+  font-size: 0.78rem;
+  font-weight: 850;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.human-machine-principle a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
 .pcs-update-banner__meta {
   flex: 0 0 auto;
   justify-content: flex-end;
@@ -575,6 +642,12 @@ select {
 
   .pcs-release-banner__actions button {
     width: 100%;
+  }
+
+  .human-machine-principle {
+    margin-top: 20px;
+    padding: 16px 0 0;
+    border-left: 0;
   }
 
   .pcs-release-metadata, .pcs-release-grid, .pcs-release-columns { grid-template-columns: 1fr; }

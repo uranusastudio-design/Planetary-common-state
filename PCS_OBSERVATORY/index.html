@@ -6,7 +6,7 @@
     <title>PCS Observatory | Uranus A Studio</title>
     <link rel="icon" href="./assets/uranus-a-studio-logo.jpeg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css">
-    <link rel="stylesheet" href="./style.css?v=phase-l-acceptance-1">
+    <link rel="stylesheet" href="./style.css?v=human-machine-manifesto-v1">
     <link rel="stylesheet" href="./intro-screen.css">
     <link rel="stylesheet" href="./pcs-analysis-core.css">
     <link rel="stylesheet" href="./pcs-scale-controller.css">
@@ -52,6 +52,7 @@
       <div class="nav-brand pcs-brand-area">
         <strong data-i18n="pcs_observatory">PCS Observatory</strong>
         <span data-i18n="app_title">Planetary Common State</span>
+        <a class="principle-nav-link" href="./human-machine-collaboration/" data-i18n="human_machine_navigation">Human–Machine Collaboration</a>
         <a class="support-button" href="https://www.paypal.com/ncp/payment/6ZVVA5WATVUF4" target="_blank" rel="noopener noreferrer" data-i18n="support_pcs" data-i18n-aria-label="support_pcs">Support PCS via PayPal</a>
       </div>
       <div class="nav-status" aria-label="Current region and time">
@@ -162,6 +163,14 @@
                 <button id="pcs-release-open" type="button">Open Observatory</button>
                 <button id="pcs-release-notes" type="button">Release Notes</button>
               </div>
+              <aside class="human-machine-principle" data-release-banner-ready hidden aria-labelledby="human-machine-principle-title">
+                <span class="human-machine-principle__eyebrow" data-i18n="human_machine_principle_eyebrow">PCS PRINCIPLE · HUMAN × MACHINE</span>
+                <h3 id="human-machine-principle-title" data-i18n="human_machine_principle_title">Human–Machine Collaboration</h3>
+                <p data-i18n="human_machine_principle_statement">PCS does not ask humans to trust artificial intelligence; PCS asks both humans and machines to account for evidence.</p>
+                <p class="human-machine-principle__formula" data-i18n="human_machine_principle_formula">Human Knowledge × Machine Capability
+Shared Verification × Traceable Responsibility</p>
+                <a href="./human-machine-collaboration/" data-i18n="human_machine_principle_cta">Read the Manifesto →</a>
+              </aside>
             </div>
             <div class="pcs-release-video" data-release-banner-ready hidden>
               <button class="pcs-release-video__facade" type="button" aria-label="Play PCS Deep Space showcase video" data-video-id="Zb5IsWZ1sEw">
