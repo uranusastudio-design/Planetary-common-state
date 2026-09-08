@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Deep Space Scientific Cartography — Phase 1</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101315;--paper:#e6e0ce;--line:#626a69;--accent:#e4774f;--muted:#a7aaa2}
+    *{box-sizing:border-box}body{margin:0;color:var(--paper);background:var(--bg);font-family:"Courier New",ui-monospace,monospace;line-height:1.45}
+    main{width:min(1480px,calc(100% - 32px));margin:auto;padding:32px 0 56px}header{border:1px solid var(--line);padding:24px;margin-bottom:24px}
+    h1{margin:0 0 10px;font-size:clamp(1.35rem,3vw,2.25rem);letter-spacing:.08em}h2{font-size:1rem;letter-spacing:.08em}p{max-width:90ch;color:var(--muted)}
+    .status{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.status span,a{color:var(--paper)}.status span{border:1px solid var(--line);padding:4px 8px;font-size:.78rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}.card{border:1px solid var(--line);padding:14px;background:#0d1012}
+    .card img{display:block;width:100%;height:auto;border:1px solid #333}.card h2{margin:12px 0 5px}.links{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem}
+    footer{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted)}
+    a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:520px){main{width:min(100% - 20px,1480px);padding-top:10px}header{padding:16px}}
+  </style>
+</head>
+<body><main>
+  <header>
+    <h1>DEEP SPACE SCIENTIFIC CARTOGRAPHY — PHASE 1</h1>
+    <p>DATA FIRST · PHYSICS FIRST · TIME FIRST · COORDINATES FIRST · COLOR LAST</p>
+    <p>FRAME: HELIOCENTRIC ECLIPTIC J2000 · EPOCH: 2026-09-07T00:00:00Z · HALLEY CHART SCALE: SCHEMATIC ASINH / NOT TO SCALE</p>
+    <div class="status"><span>SCIENTIFIC GEOMETRY LOCKED</span><span>PALETTE-INDEPENDENT</span><span>HUMAN ACCEPTANCE PENDING</span><span>NOT FROZEN</span></div>
+    <p class="links"><a href="output/phase-1/manifest.json">Manifest JSON</a><a href="output/phase-1/orbital-registries.json">Orbital registries</a><a href="SCIENTIFIC_CARTOGRAPHY_PHASE_1.md">Method report</a></p>
+  </header>
+  <section class="grid" aria-label="Scientific cartography acceptance figures">
+    <article class="card"><a href="output/phase-1/halley-orbit-analysis-full.png"><img src="output/phase-1/halley-orbit-analysis-full.png" alt="Halley orbit analysis, full palette"></a><h2>HALLEY ORBIT ANALYSIS — FULL</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-full.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-full.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-full.json">JSON</a></p></article>
+    <article class="card"><a href="output/phase-1/halley-orbit-analysis-256.png"><img src="output/phase-1/halley-orbit-analysis-256.png" alt="Halley orbit analysis, 256-color palette"></a><h2>256-COLOR</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-256.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-256.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-256.json">JSON</a></p></article>
+    <article class="card"><a href="output/phase-1/halley-orbit-analysis-16.png"><img src="output/phase-1/halley-orbit-analysis-16.png" alt="Halley orbit analysis, 16-color palette"></a><h2>16-COLOR</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-16.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-16.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-16.json">JSON</a></p></article>
+    <article class="card"><a href="output/phase-1/halley-orbit-analysis-gray-256.png"><img src="output/phase-1/halley-orbit-analysis-gray-256.png" alt="Halley orbit analysis, 256-level grayscale palette"></a><h2>256-GRAY</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-gray-256.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-gray-256.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-gray-256.json">JSON</a></p></article>
+    <article class="card"><a href="output/phase-1/halley-orbit-analysis-gray-16.png"><img src="output/phase-1/halley-orbit-analysis-gray-16.png" alt="Halley orbit analysis, 16-level grayscale palette"></a><h2>16-GRAY</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-gray-16.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-gray-16.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-gray-16.json">JSON</a></p></article>
+    <article class="card"><a href="output/phase-1/halley-meteor-showers-orbit.png"><img src="output/phase-1/halley-meteor-showers-orbit.png" alt="Halley, Orionids, and Eta Aquariids orbital relationship"></a><h2>HALLEY + METEOR SHOWERS — ORBIT VIEW</h2><p class="links"><a href="output/phase-1/halley-meteor-showers-orbit.svg">SVG</a><a href="output/phase-1/halley-meteor-showers-orbit.png">PNG</a><a href="output/phase-1/halley-meteor-showers-orbit.json">JSON</a></p></article>
+    <article class="card"><a href="output/phase-1/halley-meteor-showers-sky.png"><img src="output/phase-1/halley-meteor-showers-sky.png" alt="Orionids and Eta Aquariids ICRS radiant chart"></a><h2>HALLEY + METEOR SHOWERS — SKY VIEW</h2><p class="links"><a href="output/phase-1/halley-meteor-showers-sky.svg">SVG</a><a href="output/phase-1/halley-meteor-showers-sky.png">PNG</a><a href="output/phase-1/halley-meteor-showers-sky.json">JSON</a></p></article>
+  </section>
+  <footer>STREAM ORBIT: NOT DEPLOYED · CONSTELLATION BOUNDARIES: NOT DEPLOYED · NO SCIENTIFIC POSITION IS GENERATED BY CSS.</footer>
+</main></body></html>
