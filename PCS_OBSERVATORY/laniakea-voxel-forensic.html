@@ -20,14 +20,19 @@
       <p class="warning">No CF2 groups. No velocity. No compact objects. No events. No boundary sampling.</p>
       <dl id="metadata"><dt>Status</dt><dd>Loading source voxels…</dd></dl>
       <fieldset>
-        <legend>Camera</legend>
+        <legend>Fixed scientific views</legend>
         <button data-view="iso">Isometric</button>
-        <button data-view="sgx">Along +SGX</button>
-        <button data-view="sgy">Along +SGY</button>
-        <button data-view="sgz">Along +SGZ</button>
+        <button data-view="+sgx">+SGX</button>
+        <button data-view="-sgx">−SGX</button>
+        <button data-view="+sgy">+SGY</button>
+        <button data-view="-sgy">−SGY</button>
+        <button data-view="+sgz">+SGZ</button>
+        <button data-view="-sgz">−SGZ</button>
+        <button data-view="closeup">Voxel-spacing close-up</button>
       </fieldset>
       <label>Point size <input id="point-size" type="range" min="1" max="9" step="0.5" value="4"></label>
       <p class="note">The display multiplier is linear and identical on all three axes. It is only a GPU scene-unit conversion; coordinates shown on inspection remain the source voxel centers in Mpc/h.</p>
+      <p class="note"><a href="./assets/deep-space/local-cosmic-web/laniakea-watershed-forensic.json">Download numerical forensic JSON</a></p>
     </aside>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Cesium.js"></script>

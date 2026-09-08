@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "pcs-cf4-laniakea-watershed-forensic-audit-v1",
+  "object": "Laniakea watershed",
+  "source": {
+    "archive": "CF4_new_128-z008_watersheds-fits.zip",
+    "fits": "CF4_new_128-z008_BoA.fits",
+    "archiveSha256": "9056733ac715cb59622039703afeda096e88a54c6bb977d8c17166eb4ae1c5cc",
+    "fitsSha256": "cc7cbb218dc6fcbe1b9ea5cbf46d7dd191a07b059c5b3cd14cd5d1ae6475a706",
+    "watershedLabel": 1
+  },
+  "coordinateFrame": "Supergalactic Cartesian",
+  "coordinateUnit": "Mpc/h",
+  "grid": {
+    "dimensions": [
+      128,
+      128,
+      128
+    ],
+    "extentHinvMpc": [
+      -500,
+      500
+    ],
+    "voxelSizeHinvMpc": 7.8125,
+    "originHinvMpc": [
+      -500,
+      -500,
+      -500
+    ],
+    "axisOrder": [
+      "SGX",
+      "SGY",
+      "SGZ"
+    ],
+    "storageOrder": "x-fastest, then y, then z",
+    "voxelCenterConvention": "(index + 0.5) × voxelSize − 500",
+    "anisotropy": false,
+    "headerWcsStatus": "ABSENT — physical grid semantics supplied by the versioned CF4 PCS adapter/source contract",
+    "membershipCriterion": "FITS BoA scalar value equals watershed label 1"
+  },
+  "transformations": {
+    "sourceToNormalized": "IDENTITY",
+    "normalizedToRuntime": "UNIFORM_LINEAR_SCALE",
+    "sceneUnitsPerHinvMpc": 1000000,
+    "maxSourceNormalizedErrorHinvMpc": 0,
+    "maxRuntimeRoundTripErrorHinvMpc": 0,
+    "maxDirectionErrorRadians": 0,
+    "maxPairwiseDistanceErrorHinvMpc": 0,
+    "pairwiseGeometryStatement": "All 8,317,081 unordered voxel pairs are preserved exactly up to one common 1e6 scene-unit scale factor",
+    "sampling": "NONE",
+    "smoothing": "NONE",
+    "interpolation": "NONE",
+    "syntheticPoints": 0,
+    "sphericalProjection": "NONE"
+  },
+  "numerical": {
+    "voxelCount": 4079,
+    "bounds": {
+      "min": [
+        -136.71875,
+        -152.34375,
+        -50.78125
+      ],
+      "max": [
+        136.71875,
+        42.96875,
+        183.59375
+      ],
+      "span": [
+        273.4375,
+        195.3125,
+        234.375
+      ],
+      "unit": "Mpc/h"
+    },
+    "centroid": [
+      -28.41631680559,
+      -35.956844508458,
+      94.400243625889
+    ],
+    "covarianceMpcH2": [
+      [
+        1639.571562402077,
+        -232.325430989397,
+        -250.73030512515
+      ],
+      [
+        -232.325430989397,
+        1288.384439536834,
+        -1337.314978710275
+      ],
+      [
+        -250.73030512515,
+        -1337.314978710275,
+        3170.289208376826
+      ]
+    ],
+    "pca": {
+      "axes": [
+        {
+          "eigenvalue": 3870.577974374904,
+          "standardDeviation": 62.213969286446,
+          "unitVector": [
+            -0.052437189474,
+            -0.455526603844,
+            0.888676462133
+          ],
+          "projectionMin": -156.400249470587,
+          "projectionMax": 112.451082813936,
+          "extent": 268.851332284524
+        },
+        {
+          "eigenvalue": 1724.874865523054,
+          "standardDeviation": 41.531612845194,
+          "unitVector": [
+            -0.960531605237,
+            0.266448407113,
+            0.079901700155
+          ],
+          "projectionMin": -166.470485945457,
+          "projectionMax": 106.789383630486,
+          "extent": 273.259869575943
+        },
+        {
+          "eigenvalue": 502.792370417779,
+          "standardDeviation": 22.423032141479,
+          "unitVector": [
+            0.273183777887,
+            0.849412008119,
+            0.451519505628
+          ],
+          "projectionMin": -71.011556034998,
+          "projectionMax": 59.791771244728,
+          "extent": 130.803327279727
+        }
+      ],
+      "eigenvalues": [
+        3870.577974374904,
+        1724.874865523054,
+        502.792370417779
+      ],
+      "standardDeviationAxisRatios": [
+        1,
+        0.667560892217,
+        0.360417963982
+      ],
+      "extentAxisRatios": [
+        1,
+        1.016397676939,
+        0.48652660996
+      ]
+    },
+    "radial": {
+      "min": 6.765823467066,
+      "median": 120.208457448665,
+      "max": 227.067056708338,
+      "unit": "Mpc/h"
+    },
+    "connectivity6": {
+      "componentCount": 21,
+      "componentSizes": [
+        4052,
+        6,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "largestComponentFraction": 0.993380730571,
+      "interpretation": "Grid-adjacency calculation only; not a count of physical astronomical objects"
+    },
+    "morphologyCalculation": {
+      "classification": "NON_SPHERICAL_TRIAXIAL_FLATTENED",
+      "basis": "PCA standard-deviation axis ratios and signed-axis projections",
+      "resolutionLimit": "7.8125 Mpc/h voxel spacing limits fine boundary morphology"
+    }
+  },
+  "camera": {
+    "targetHinvMpc": [
+      -28.41631680559,
+      -35.956844508458,
+      94.400243625889
+    ],
+    "overviewSpanHinvMpc": 273.4375,
+    "overviewDistanceFactor": 1.8,
+    "nearSceneUnits": 10000,
+    "farSceneUnits": 3000000000,
+    "allExtremaFit": true,
+    "views": [
+      "+SGX",
+      "-SGX",
+      "+SGY",
+      "-SGY",
+      "+SGZ",
+      "-SGZ",
+      "ISOMETRIC",
+      "VOXEL_SPACING_CLOSEUP"
+    ]
+  },
+  "interpretationStatus": "CALCULATION RESULT — morphology classification requires rendered human review"
+}
