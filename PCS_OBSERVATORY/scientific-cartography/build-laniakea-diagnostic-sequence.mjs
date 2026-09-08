@@ -6,6 +6,12 @@ import {createHash} from "node:crypto";
 import {deterministicViews,toCsv} from "./product-spec.mjs";
 
 const here=dirname(fileURLToPath(import.meta.url)),appRoot=resolve(here,".."),out=resolve(here,"output/laniakea-diagnostic-8");
+async function stabilizePdf(path){
+  const bytes=await readFile(path);
+  let stable=bytes.toString("latin1").replace(/D:\d{14}\+00'00'/g,"D:20260908000000+00'00'");
+  stable=stable.replace(/\/ID \[\(([^)]*)\) \(([^)]*)\) \]/g,(match,left,right)=>match.replace(left,"0".repeat(left.length)).replace(right,"0".repeat(right.length)));
+  await writeFile(path,Buffer.from(stable,"latin1"));
+}
 const sourcePath=resolve(appRoot,"assets/deep-space/local-cosmic-web/laniakea-watershed-voxels.json");
 const data=JSON.parse(await readFile(sourcePath,"utf8")),views=deterministicViews(8),W=1440,H=900,plot=680;
 if(data.voxelCount!==4079||data.voxels.length!==4079)throw new Error("Expected all 4,079 CF4 Laniakea voxels");
@@ -25,9 +31,11 @@ for(const view of views){
   await writeFile(resolve(out,svgName),content);const url=`file://${resolve(out,svgName)}`;
   let result=spawnSync(chrome,["--headless=new","--disable-gpu","--hide-scrollbars",`--window-size=${W},${H}`,`--screenshot=${resolve(out,pngName)}`,url],{encoding:"utf8"});if(result.status!==0)throw new Error(result.stderr);
   result=spawnSync(chrome,["--headless=new","--disable-gpu","--no-pdf-header-footer",`--print-to-pdf=${resolve(out,pdfName)}`,url],{encoding:"utf8"});if(result.status!==0)throw new Error(result.stderr);
+  await stabilizePdf(resolve(out,pdfName));
   files.push(svgName,pngName,pdfName);
 }
 const merge=spawnSync("pdfunite",views.map(v=>resolve(out,`views/${v.viewId}.pdf`)).concat(resolve(out,"product.pdf")),{encoding:"utf8"});if(merge.status!==0)throw new Error(merge.stderr);
+await stabilizePdf(resolve(out,"product.pdf"));
 const montage=spawnSync("magick",["montage","-font","/System/Library/Fonts/SFNS.ttf","-label","",...views.map(v=>resolve(out,`views/${v.viewId}.png`)),"-tile","4x2","-geometry","480x300+4+4",resolve(out,"contact-sheet.png")],{encoding:"utf8"});if(montage.status!==0)throw new Error(montage.stderr);
 const rows=data.voxels.map(row=>({voxel_i:row.index[0],voxel_j:row.index[1],voxel_k:row.index[2],sgx_mpc_h:row.supergalacticHinvMpc[0],sgy_mpc_h:row.supergalacticHinvMpc[1],sgz_mpc_h:row.supergalacticHinvMpc[2],watershed_label:1}));
 await writeFile(resolve(out,"data.csv"),toCsv(["voxel_i","voxel_j","voxel_k","sgx_mpc_h","sgy_mpc_h","sgz_mpc_h","watershed_label"],rows));

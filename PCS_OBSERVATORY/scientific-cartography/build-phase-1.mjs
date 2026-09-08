@@ -7,6 +7,12 @@ import {CARTOGRAPHY_VERSION,FRAME,PALETTE_MODES,geometryHash,renderOrbitSvg,rend
 import {sha256,toCsv} from "./product-spec.mjs";
 
 const here=dirname(fileURLToPath(import.meta.url)),appRoot=resolve(here,".."),outRoot=resolve(here,"output/phase-1"),epoch="2026-09-07T00:00:00.000Z",generatedAt="2026-09-08T00:00:00.000Z";
+async function stabilizePdf(path){
+  const bytes=await readFile(path);
+  let stable=bytes.toString("latin1").replace(/D:\d{14}\+00'00'/g,"D:20260908000000+00'00'");
+  stable=stable.replace(/\/ID \[\(([^)]*)\) \(([^)]*)\) \]/g,(match,left,right)=>match.replace(left,"0".repeat(left.length)).replace(right,"0".repeat(right.length)));
+  await writeFile(path,Buffer.from(stable,"latin1"));
+}
 const gitResult=spawnSync("git",["rev-parse","HEAD"],{cwd:resolve(appRoot,".."),encoding:"utf8"}),pcsCommit=gitResult.status===0?gitResult.stdout.trim():"UNKNOWN";
 const scripts=["solar-system-core.js","data/solar-system/normalized/major-bodies-horizons-de441.js","data/solar-system/normalized/small-bodies-sbdb.js","data/solar-system/normalized/comets-sbdb.js","data/solar-system/normalized/meteor-showers.js","deep-space-registry.js","solar-system-long-horizon.js","deep-space-ephemeris.js","small-body-catalog.js"];
 const window={},context=vm.createContext({window,Date,Math,RangeError,Object,Map,Number,String,Boolean,Infinity});
@@ -74,6 +80,7 @@ for(const file of svgFiles){
   const png=file.replace(/\.svg$/,".png"),pdf=file.replace(/\.svg$/,".pdf"),height=file.endsWith("-sky.svg")?900:1200,url=`file://${resolve(outRoot,file)}`;
   const raster=spawnSync(chrome,["--headless=new","--disable-gpu","--hide-scrollbars",`--window-size=1600,${height}`,`--screenshot=${resolve(outRoot,png)}`,url],{encoding:"utf8"});if(raster.status!==0)throw new Error(`PNG export failed for ${file}: ${raster.stderr}`);
   const vector=spawnSync(chrome,["--headless=new","--disable-gpu","--no-pdf-header-footer",`--print-to-pdf=${resolve(outRoot,pdf)}`,url],{encoding:"utf8"});if(vector.status!==0)throw new Error(`PDF export failed for ${file}: ${vector.stderr}`);
+  await stabilizePdf(resolve(outRoot,pdf));
 }
 const outputFiles=(await readdir(outRoot)).sort(),checksums={};for(const file of outputFiles){if(file==="manifest.json")continue;const bytes=await readFile(resolve(outRoot,file));checksums[file]={sha256:sha256(bytes),bytes:bytes.length};}
 const products=[
