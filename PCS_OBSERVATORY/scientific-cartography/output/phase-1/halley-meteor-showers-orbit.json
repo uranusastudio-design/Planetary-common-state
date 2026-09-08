@@ -1,20 +1,85 @@
 {
+  "schemaVersion": 2,
+  "productId": "pcs-cartography:composite:halley-showers",
+  "productType": "COMPOSITE_SCIENTIFIC_MAP",
+  "productMode": "SCIENTIFIC_PLATE",
+  "title": "HALLEY + ORIONIDS + ETA AQUARIIDS",
+  "generatedAt": "2026-09-08T00:00:00.000Z",
+  "PCSVersion": "PCS Observatory",
+  "PCSCommit": "53c750bcedc9f748f52aa20d36a30242f2f00f6e",
+  "physicalScale": "SOLAR_SYSTEM",
+  "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+  "units": "AU",
+  "sourceDatasets": [
+    "NASA/JPL Horizons",
+    "NASA/JPL SBDB",
+    "IMO 2026"
+  ],
+  "sourceVersions": [
+    "DE441",
+    "SBDB snapshot",
+    "IMO 2026 calendar"
+  ],
+  "scientificFidelity": "OBSERVATION-DERIVED",
+  "camera": null,
+  "knownLimitations": [
+    "Scientific graphics are reproducible derivatives; normalized numerical records remain the master."
+  ],
+  "provenance": [
+    "PCS normalized Solar System registry",
+    "PCS Scientific Cartography Phase 1"
+  ],
+  "objectId": "sbdb:1000036",
   "epoch": "2026-09-07T00:00:00.000Z",
-  "frame": {
-    "id": "HELIOCENTRIC_ECLIPTIC_J2000",
-    "referenceSystem": "ICRF",
-    "referencePlane": "Earth mean ecliptic at J2000.0",
-    "origin": "Sun",
-    "units": "AU"
-  },
   "projection": "XY",
-  "scale": {
-    "mode": "SCHEMATIC_ASINH",
-    "softeningAu": 1,
-    "renderExtent": 4.256732381414558,
-    "label": "SCHEMATIC SCALE · ASINH RADIAL · NOT TO SCALE"
+  "styleSpecification": {
+    "palette": "FULL"
   },
-  "orbits": [
+  "objects": [
+    {
+      "id": "sun",
+      "label": "SUN",
+      "kind": "sun",
+      "positionAu": [
+        0,
+        0,
+        0
+      ],
+      "labelOffset": [
+        12,
+        19
+      ]
+    },
+    {
+      "id": "earth",
+      "label": "EARTH",
+      "kind": "earth",
+      "positionAu": [
+        0.9690088722262125,
+        -0.27719511793390217,
+        0.00000908997727167046
+      ],
+      "labelOffset": [
+        12,
+        20
+      ]
+    },
+    {
+      "id": "sbdb:1000036",
+      "label": "1P/HALLEY",
+      "kind": "halley",
+      "positionAu": [
+        -19.3689273189386,
+        27.46547235699829,
+        -9.857126164840478
+      ],
+      "labelOffset": [
+        12,
+        22
+      ]
+    }
+  ],
+  "paths": [
     {
       "id": "earth",
       "label": "Earth",
@@ -7250,66 +7315,8 @@
       ]
     }
   ],
-  "bodies": [
-    {
-      "id": "sun",
-      "label": "SUN",
-      "kind": "sun",
-      "positionAu": [
-        0,
-        0,
-        0
-      ],
-      "labelOffset": [
-        12,
-        19
-      ]
-    },
-    {
-      "id": "earth",
-      "label": "EARTH",
-      "kind": "earth",
-      "positionAu": [
-        0.9690088722262125,
-        -0.27719511793390217,
-        0.00000908997727167046
-      ],
-      "labelOffset": [
-        12,
-        20
-      ]
-    },
-    {
-      "id": "sbdb:1000036",
-      "label": "1P/HALLEY",
-      "kind": "halley",
-      "positionAu": [
-        -19.3689273189386,
-        27.46547235699829,
-        -9.857126164840478
-      ],
-      "labelOffset": [
-        12,
-        22
-      ]
-    }
-  ],
-  "markers": [],
-  "directionMarkers": [
-    {
-      "from": [
-        -17.597301291453523,
-        27.37357015354829,
-        -9.366717090348931
-      ],
-      "to": [
-        -16.982765115852946,
-        27.08337775595352,
-        -9.149445890115008
-      ]
-    }
-  ],
-  "relationships": [
+  "vectors": [],
+  "structures": [
     {
       "kind": "stream",
       "label": "ORIONIDS — EARTH INTERSECTION EVENT",
@@ -7503,17 +7510,12 @@
       ]
     }
   ],
-  "title": "HALLEY + ORIONIDS + ETA AQUARIIDS",
-  "geometryHash": "efddaa5c3a877fd901109db9ce85bcb58e29b1f958859dc1cbcb46cdcaf12478",
-  "sourceFooter": "JPL parent orbit + IMO 2026 radiants/peak solar longitude; dashed stream marks are association/intersection bands, NOT a measured full stream orbit",
-  "legend": [
-    "SOLID — EARTH ORBIT",
-    "DASHED ORANGE — HALLEY PARENT ORBIT",
-    "GREEN HASHED BANDS — PEAK SOLAR-LONGITUDE INTERSECTIONS",
-    "STREAM ORBIT: NOT DEPLOYED",
-    "ANNUAL RECURRENCE ≠ HALLEY RETURN PERIOD"
+  "sourceRecords": [
+    "sbdb:1000036",
+    "iau:008-ori",
+    "iau:031-eta"
   ],
-  "palette": "FULL",
+  "scientificGeometryHash": "efddaa5c3a877fd901109db9ce85bcb58e29b1f958859dc1cbcb46cdcaf12478",
   "meteorShowers": [
     {
       "shower_id": "iau:008-ori",

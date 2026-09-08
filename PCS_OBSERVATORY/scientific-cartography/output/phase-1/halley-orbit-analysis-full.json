@@ -1,12 +1,37 @@
 {
+  "schemaVersion": 2,
+  "productId": "pcs-cartography:orbit-map:1p-halley:full",
+  "productType": "ORBIT_MAP",
+  "productMode": "SCIENTIFIC_PLATE",
+  "title": "HALLEY ORBIT ANALYSIS",
+  "generatedAt": "2026-09-08T00:00:00.000Z",
+  "PCSVersion": "PCS Observatory",
+  "PCSCommit": "53c750bcedc9f748f52aa20d36a30242f2f00f6e",
+  "physicalScale": "SOLAR_SYSTEM",
+  "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+  "units": "AU",
+  "sourceDatasets": [
+    "NASA/JPL Horizons",
+    "NASA/JPL SBDB",
+    "IMO 2026"
+  ],
+  "sourceVersions": [
+    "DE441",
+    "SBDB snapshot",
+    "IMO 2026 calendar"
+  ],
+  "scientificFidelity": "OBSERVATION-DERIVED",
+  "camera": null,
+  "knownLimitations": [
+    "Scientific graphics are reproducible derivatives; normalized numerical records remain the master."
+  ],
+  "provenance": [
+    "PCS normalized Solar System registry",
+    "PCS Scientific Cartography Phase 1"
+  ],
+  "objectId": "sbdb:1000036",
+  "object": "1P/Halley",
   "epoch": "2026-09-07T00:00:00.000Z",
-  "frame": {
-    "id": "HELIOCENTRIC_ECLIPTIC_J2000",
-    "referenceSystem": "ICRF",
-    "referencePlane": "Earth mean ecliptic at J2000.0",
-    "origin": "Sun",
-    "units": "AU"
-  },
   "projection": "XY",
   "scale": {
     "mode": "SCHEMATIC_ASINH",
@@ -14,7 +39,115 @@
     "renderExtent": 4.256732381414558,
     "label": "SCHEMATIC SCALE · ASINH RADIAL · NOT TO SCALE"
   },
-  "orbits": [
+  "styleSpecification": {
+    "palette": "FULL",
+    "quantization": "FULL"
+  },
+  "bounds": {
+    "perihelionAu": 0.5748638313743413,
+    "aphelionAu": 35.28240626576412
+  },
+  "objects": [
+    {
+      "id": "sun",
+      "label": "SUN",
+      "kind": "sun",
+      "positionAu": [
+        0,
+        0,
+        0
+      ],
+      "labelOffset": [
+        12,
+        19
+      ]
+    },
+    {
+      "id": "mercury",
+      "label": "MERCURY",
+      "kind": "planet",
+      "positionAu": [
+        -0.39373491677542827,
+        -0.11664622618989959,
+        0.026579168258143774
+      ],
+      "labelOffset": [
+        -78,
+        -24
+      ]
+    },
+    {
+      "id": "venus",
+      "label": "VENUS",
+      "kind": "planet",
+      "positionAu": [
+        0.5182570034000843,
+        -0.5102469319256182,
+        -0.036913080058323576
+      ],
+      "labelOffset": [
+        -80,
+        20
+      ]
+    },
+    {
+      "id": "earth",
+      "label": "EARTH",
+      "kind": "earth",
+      "positionAu": [
+        0.9690088722262125,
+        -0.27719511793390217,
+        0.00000908997727167046
+      ],
+      "labelOffset": [
+        12,
+        20
+      ]
+    },
+    {
+      "id": "mars",
+      "label": "MARS",
+      "kind": "planet",
+      "positionAu": [
+        0.44385336223392685,
+        1.4617343161015568,
+        0.019749213377641732
+      ],
+      "labelOffset": [
+        12,
+        -12
+      ]
+    },
+    {
+      "id": "jupiter",
+      "label": "JUPITER",
+      "kind": "planet",
+      "positionAu": [
+        -3.3498465748235047,
+        4.105553820646465,
+        0.05789374761693248
+      ],
+      "labelOffset": [
+        12,
+        -12
+      ]
+    },
+    {
+      "id": "sbdb:1000036",
+      "label": "1P/HALLEY",
+      "kind": "halley",
+      "positionAu": [
+        -19.3689273189386,
+        27.46547235699829,
+        -9.857126164840478
+      ],
+      "labelOffset": [
+        12,
+        22
+      ]
+    }
+  ],
+  "paths": [
     {
       "id": "mercury",
       "label": "Mercury",
@@ -14518,161 +14651,7 @@
       ]
     }
   ],
-  "bodies": [
-    {
-      "id": "sun",
-      "label": "SUN",
-      "kind": "sun",
-      "positionAu": [
-        0,
-        0,
-        0
-      ],
-      "labelOffset": [
-        12,
-        19
-      ]
-    },
-    {
-      "id": "mercury",
-      "label": "MERCURY",
-      "kind": "planet",
-      "positionAu": [
-        -0.39373491677542827,
-        -0.11664622618989959,
-        0.026579168258143774
-      ],
-      "labelOffset": [
-        -78,
-        -24
-      ]
-    },
-    {
-      "id": "venus",
-      "label": "VENUS",
-      "kind": "planet",
-      "positionAu": [
-        0.5182570034000843,
-        -0.5102469319256182,
-        -0.036913080058323576
-      ],
-      "labelOffset": [
-        -80,
-        20
-      ]
-    },
-    {
-      "id": "earth",
-      "label": "EARTH",
-      "kind": "earth",
-      "positionAu": [
-        0.9690088722262125,
-        -0.27719511793390217,
-        0.00000908997727167046
-      ],
-      "labelOffset": [
-        12,
-        20
-      ]
-    },
-    {
-      "id": "mars",
-      "label": "MARS",
-      "kind": "planet",
-      "positionAu": [
-        0.44385336223392685,
-        1.4617343161015568,
-        0.019749213377641732
-      ],
-      "labelOffset": [
-        12,
-        -12
-      ]
-    },
-    {
-      "id": "jupiter",
-      "label": "JUPITER",
-      "kind": "planet",
-      "positionAu": [
-        -3.3498465748235047,
-        4.105553820646465,
-        0.05789374761693248
-      ],
-      "labelOffset": [
-        12,
-        -12
-      ]
-    },
-    {
-      "id": "sbdb:1000036",
-      "label": "1P/HALLEY",
-      "kind": "halley",
-      "positionAu": [
-        -19.3689273189386,
-        27.46547235699829,
-        -9.857126164840478
-      ],
-      "labelOffset": [
-        12,
-        22
-      ]
-    }
-  ],
-  "markers": [
-    {
-      "kind": "perihelion",
-      "label": "HALLEY PERIHELION 0.575 AU",
-      "positionAu": [
-        0.3229398016194521,
-        -0.44687067304011724,
-        0.1627418530343335
-      ],
-      "labelOffset": [
-        12,
-        24
-      ]
-    },
-    {
-      "kind": "aphelion",
-      "label": "HALLEY APHELION 35.282 AU",
-      "positionAu": [
-        -19.82050819388417,
-        27.426795310400873,
-        -9.988320471429331
-      ],
-      "labelOffset": [
-        12,
-        -14
-      ]
-    },
-    {
-      "kind": "node",
-      "label": "DESCENDING NODE",
-      "positionAu": [
-        -0.42516479667568874,
-        -0.7103689871229484,
-        0
-      ],
-      "labelOffset": [
-        -112,
-        38
-      ]
-    },
-    {
-      "kind": "node",
-      "label": "ASCENDING NODE",
-      "positionAu": [
-        0.9168819227579283,
-        1.5319341767557353,
-        0
-      ],
-      "labelOffset": [
-        10,
-        -10
-      ]
-    }
-  ],
-  "directionMarkers": [
+  "vectors": [
     {
       "from": [
         -17.597301291453523,
@@ -14686,21 +14665,15 @@
       ]
     }
   ],
-  "relationships": [],
-  "title": "HALLEY ORBIT ANALYSIS",
-  "geometryHash": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
-  "sourceFooter": "NASA/JPL Horizons state vectors + JPL SBDB osculating elements; epoch states and orbit paths retain separate methods",
-  "legend": [
-    "SOLID — PLANET ORBITS / JPL ELEMENTS",
-    "DASHED — HALLEY OSCULATING ORBIT / SBDB",
-    "CROSSHAIR — EPOCH STATE VECTOR",
-    "APSIS + NODE MARKERS — SOURCE ELEMENT ORBIT",
-    "ARROW — ORBITAL DIRECTION",
-    "INCLINATION: 162.1905° (RETROGRADE)",
-    "EPOCH SPEED: 0.000573 AU/DAY",
-    "CSS CONTROLS STROKE ONLY; NO POSITION ANIMATION"
+  "structures": [],
+  "sourceRecords": [
+    "sbdb:1000036",
+    "mercury",
+    "venus",
+    "earth",
+    "mars",
+    "jupiter"
   ],
-  "object": "1P/Halley",
   "source": "NASA/JPL Horizons + NASA/JPL SBDB",
   "palette": "FULL",
   "rendererVersion": "pcs-scientific-cartography-1.0.0",

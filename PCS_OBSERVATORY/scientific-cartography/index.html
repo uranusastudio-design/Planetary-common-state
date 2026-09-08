@@ -10,20 +10,43 @@
     main{width:min(1480px,calc(100% - 32px));margin:auto;padding:32px 0 56px}header{border:1px solid var(--line);padding:24px;margin-bottom:24px}
     h1{margin:0 0 10px;font-size:clamp(1.35rem,3vw,2.25rem);letter-spacing:.08em}h2{font-size:1rem;letter-spacing:.08em}p{max-width:90ch;color:var(--muted)}
     .status{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.status span,a{color:var(--paper)}.status span{border:1px solid var(--line);padding:4px 8px;font-size:.78rem}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}.card{border:1px solid var(--line);padding:14px;background:#0d1012}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}.card,.instrument{border:1px solid var(--line);padding:14px;background:#0d1012}
     .card img{display:block;width:100%;height:auto;border:1px solid #333}.card h2{margin:12px 0 5px}.links{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem}
     footer{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted)}
-    a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:520px){main{width:min(100% - 20px,1480px);padding-top:10px}header{padding:16px}}
+    .instrument{margin:20px 0}.filters,.controls,.presets{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.filters label{display:grid;gap:4px;font-size:.72rem;color:var(--muted)}select,input,button{color:var(--paper);background:#111719;border:1px solid var(--line);padding:8px;font:inherit}button{cursor:pointer}.player{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}.player img{width:100%;min-width:0;border:1px solid var(--line);touch-action:pan-y}.summary{border-left:2px solid var(--accent);padding-left:12px}.nav-link{display:inline-block;border:1px solid var(--line);padding:7px 10px;text-decoration:none}
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:720px){main{width:min(100% - 20px,1480px);padding-top:10px}header{padding:16px}.player{grid-template-columns:1fr}.player img{min-height:210px}.filters label{width:100%}}
   </style>
 </head>
 <body><main>
   <header>
+    <p><a class="nav-link" href="../">← PCS OBSERVATORY</a></p>
     <h1>DEEP SPACE SCIENTIFIC CARTOGRAPHY — PHASE 1</h1>
     <p>DATA FIRST · PHYSICS FIRST · TIME FIRST · COORDINATES FIRST · COLOR LAST</p>
     <p>FRAME: HELIOCENTRIC ECLIPTIC J2000 · EPOCH: 2026-09-07T00:00:00Z · HALLEY CHART SCALE: SCHEMATIC ASINH / NOT TO SCALE</p>
     <div class="status"><span>SCIENTIFIC GEOMETRY LOCKED</span><span>PALETTE-INDEPENDENT</span><span>HUMAN ACCEPTANCE PENDING</span><span>NOT FROZEN</span></div>
-    <p class="links"><a href="output/phase-1/manifest.json">Manifest JSON</a><a href="output/phase-1/orbital-registries.json">Orbital registries</a><a href="SCIENTIFIC_CARTOGRAPHY_PHASE_1.md">Method report</a></p>
+    <p class="links"><a href="output/phase-1/manifest.json">Manifest JSON</a><a href="output/phase-1/orbital-registries.json">Orbital registries</a><a href="output/phase-1/orbit-samples.csv">Orbit CSV</a><a href="output/phase-1/meteor-radiants.csv">Radiant CSV</a><a href="SCIENTIFIC_CARTOGRAPHY_PHASE_1.md">Method report</a></p>
   </header>
+  <section class="instrument" aria-labelledby="catalog-title">
+    <h2 id="catalog-title">PRODUCT REGISTRY / FILTERS</h2>
+    <div class="filters">
+      <label>PHYSICAL SCALE<select><option>Solar System</option><option>Laniakea — diagnostic only</option></select></label>
+      <label>OBJECT / EVENT<select><option>1P/Halley</option><option>Orionids + Eta Aquariids</option><option>Laniakea watershed</option></select></label>
+      <label>OBSERVATION SOURCE<select><option>All sources</option><option>NASA/JPL</option><option>IMO</option><option>CF4</option></select></label>
+      <label>PRODUCT TYPE<select><option>All types</option><option>ORBIT_MAP</option><option>SKY_MAP</option><option>MULTI_VIEW_SEQUENCE</option></select></label>
+      <label>FILE FORMAT<select><option>PDF / SVG / PNG / JSON / CSV</option><option>PDF</option><option>SVG</option><option>PNG</option><option>JSON</option><option>CSV</option></select></label>
+      <label>SCIENTIFIC FIDELITY<select><option>All fidelity classes</option><option>OBSERVED / CATALOG</option><option>OBSERVATION-DERIVED</option><option>RECONSTRUCTED</option></select></label>
+    </div>
+  </section>
+  <section class="instrument" aria-labelledby="sequence-title">
+    <h2 id="sequence-title">SCIENTIFIC VIEW SEQUENCE</h2>
+    <p>Laniakea support is diagnostic only until human morphology acceptance. Public full-3D sequence range is 8–64; default 32. View directions are deterministic and distributed across equatorial, upper and lower coverage.</p>
+    <div class="controls"><label>NUMBER OF VIEWS <input data-view-count type="range" min="8" max="64" step="4" value="32"></label><div class="presets"><button data-view-preset="8">8</button><button data-view-preset="16">16</button><button data-view-preset="32">32</button><button data-view-preset="64">64</button></div></div>
+    <p class="summary" data-product-summary></p><p><a data-download-view-spec>DOWNLOAD VIEW SPEC JSON</a></p>
+  </section>
+  <section class="instrument" data-sequence-player aria-labelledby="player-title">
+    <h2 id="player-title">LOW-RESOURCE EDUCATION VIEWER</h2>
+    <div class="player"><img data-frame alt=""><div><p data-player-status></p><p data-counter></p><div class="controls"><button data-prev>PREVIOUS</button><button data-next>NEXT</button><button data-play>PLAY</button><button data-pause>PAUSE</button></div><p>Loads the current frame and preloads only adjacent frames. This is a pre-rendered sequence; it does not initialize Cesium or interpolate unseen geometry.</p><p class="links"><a href="output/laniakea-diagnostic-8/product.pdf">Multi-page PDF</a><a href="output/laniakea-diagnostic-8/contact-sheet.png">Contact sheet</a><a href="output/laniakea-diagnostic-8/view-manifest.json">View manifest</a><a href="output/laniakea-diagnostic-8/data.csv">Scientific CSV</a></p></div></div>
+  </section>
   <section class="grid" aria-label="Scientific cartography acceptance figures">
     <article class="card"><a href="output/phase-1/halley-orbit-analysis-full.png"><img src="output/phase-1/halley-orbit-analysis-full.png" alt="Halley orbit analysis, full palette"></a><h2>HALLEY ORBIT ANALYSIS — FULL</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-full.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-full.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-full.json">JSON</a></p></article>
     <article class="card"><a href="output/phase-1/halley-orbit-analysis-256.png"><img src="output/phase-1/halley-orbit-analysis-256.png" alt="Halley orbit analysis, 256-color palette"></a><h2>256-COLOR</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-256.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-256.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-256.json">JSON</a></p></article>
@@ -34,4 +57,4 @@
     <article class="card"><a href="output/phase-1/halley-meteor-showers-sky.png"><img src="output/phase-1/halley-meteor-showers-sky.png" alt="Orionids and Eta Aquariids ICRS radiant chart"></a><h2>HALLEY + METEOR SHOWERS — SKY VIEW</h2><p class="links"><a href="output/phase-1/halley-meteor-showers-sky.svg">SVG</a><a href="output/phase-1/halley-meteor-showers-sky.png">PNG</a><a href="output/phase-1/halley-meteor-showers-sky.json">JSON</a></p></article>
   </section>
   <footer>STREAM ORBIT: NOT DEPLOYED · CONSTELLATION BOUNDARIES: NOT DEPLOYED · NO SCIENTIFIC POSITION IS GENERATED BY CSS.</footer>
-</main></body></html>
+</main><script src="sequence-viewer.js"></script></body></html>

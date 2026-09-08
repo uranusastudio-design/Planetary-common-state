@@ -1,6 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "rendererVersion": "pcs-scientific-cartography-1.0.0",
+  "generatedAt": "2026-09-08T00:00:00.000Z",
+  "pcsVersion": "PCS Observatory",
+  "pcsCommit": "53c750bcedc9f748f52aa20d36a30242f2f00f6e",
   "epoch": "2026-09-07T00:00:00.000Z",
   "frame": {
     "id": "HELIOCENTRIC_ECLIPTIC_J2000",
@@ -13,6 +16,232 @@
     "solarSystem": 15,
     "comets": 8,
     "meteorShowers": 8
+  },
+  "products": [
+    {
+      "productId": "pcs-cartography:orbit-map:1p-halley:phase-1",
+      "productType": "ORBIT_MAP",
+      "productMode": "SCIENTIFIC_PLATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectId": "sbdb:1000036",
+      "title": "Halley Orbit Analysis",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "projection": "XY",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB"
+      ],
+      "outputs": [
+        "halley-orbit-analysis-16.json",
+        "halley-orbit-analysis-16.pdf",
+        "halley-orbit-analysis-16.png",
+        "halley-orbit-analysis-16.svg",
+        "halley-orbit-analysis-256.json",
+        "halley-orbit-analysis-256.pdf",
+        "halley-orbit-analysis-256.png",
+        "halley-orbit-analysis-256.svg",
+        "halley-orbit-analysis-full.json",
+        "halley-orbit-analysis-full.pdf",
+        "halley-orbit-analysis-full.png",
+        "halley-orbit-analysis-full.svg",
+        "halley-orbit-analysis-gray-16.json",
+        "halley-orbit-analysis-gray-16.pdf",
+        "halley-orbit-analysis-gray-16.png",
+        "halley-orbit-analysis-gray-16.svg",
+        "halley-orbit-analysis-gray-256.json",
+        "halley-orbit-analysis-gray-256.pdf",
+        "halley-orbit-analysis-gray-256.png",
+        "halley-orbit-analysis-gray-256.svg"
+      ],
+      "knownLimitations": [
+        "SCHEMATIC_ASINH; NOT TO SCALE."
+      ]
+    },
+    {
+      "productId": "pcs-cartography:composite:halley-showers:phase-1",
+      "productType": "COMPOSITE_SCIENTIFIC_MAP",
+      "productMode": "SCIENTIFIC_PLATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectId": "sbdb:1000036",
+      "title": "Halley + Orionids + Eta Aquariids",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "projection": "XY",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "IMO 2026"
+      ],
+      "outputs": [
+        "halley-meteor-showers-orbit.json",
+        "halley-meteor-showers-orbit.pdf",
+        "halley-meteor-showers-orbit.png",
+        "halley-meteor-showers-orbit.svg"
+      ],
+      "knownLimitations": [
+        "Meteoroid stream orbit is not deployed."
+      ]
+    },
+    {
+      "productId": "pcs-cartography:sky-map:halley-showers:phase-1",
+      "productType": "SKY_MAP",
+      "productMode": "SCIENTIFIC_PLATE",
+      "physicalScale": "EARTH_SKY",
+      "objectId": "meteor-shower:orionids+eta-aquariids",
+      "title": "Halley Meteor Showers — Earth Sky",
+      "coordinateFrame": "ICRF_J2000",
+      "projection": "EQUIRECTANGULAR_RA_DEC",
+      "scientificFidelity": "OBSERVED / CATALOG",
+      "sourceDatasets": [
+        "IMO 2026"
+      ],
+      "outputs": [
+        "halley-meteor-showers-sky.json",
+        "halley-meteor-showers-sky.pdf",
+        "halley-meteor-showers-sky.png",
+        "halley-meteor-showers-sky.svg"
+      ],
+      "knownLimitations": [
+        "Constellation boundaries are not deployed."
+      ]
+    }
+  ],
+  "outputFormats": [
+    "PDF",
+    "SVG",
+    "PNG",
+    "JSON",
+    "CSV"
+  ],
+  "checksums": {
+    "comet-orbital-elements.csv": {
+      "sha256": "0b7f5be102130e661911a1f7e8789a4657b33acd44497c5bf9dcd26f32772ebb",
+      "bytes": 2024
+    },
+    "halley-meteor-showers-orbit.json": {
+      "sha256": "b873d484118565e35f6e3e9ed07c7c89d92b18c396c37787bee669189e7a9ad1",
+      "bytes": 170515
+    },
+    "halley-meteor-showers-orbit.pdf": {
+      "sha256": "a946606a6e3662fce7bd3bcc1583a2aaed5d656c6b46959a27040defe026cba0",
+      "bytes": 116360
+    },
+    "halley-meteor-showers-orbit.png": {
+      "sha256": "9caa2aa0066eeaa4b6a14bd2c2e2fdcb31f180dadf200759288eb64e49671bac",
+      "bytes": 104950
+    },
+    "halley-meteor-showers-orbit.svg": {
+      "sha256": "e41c9c9eff7c1e3ce2bfbf1e9d6ec181c4dea76b317cc36185c75474175593b6",
+      "bytes": 30867
+    },
+    "halley-meteor-showers-sky.json": {
+      "sha256": "7330403b91edd56394a77282045206e742ee922a5134c73cd1c7fcc1da9766e1",
+      "bytes": 7010
+    },
+    "halley-meteor-showers-sky.pdf": {
+      "sha256": "90b8766f1cc735caefec381a57b18acb2a01e5714f4c767f83173022e50228e9",
+      "bytes": 84284
+    },
+    "halley-meteor-showers-sky.png": {
+      "sha256": "aed4240af6ba61caaf792ef6fca244c3442846dce523090400485c633d58e4ac",
+      "bytes": 60036
+    },
+    "halley-meteor-showers-sky.svg": {
+      "sha256": "05a89bd574399f12e89b845ec7ebecbe4d575f0a703060aa90f3f97b055ed4bc",
+      "bytes": 4873
+    },
+    "halley-orbit-analysis-16.json": {
+      "sha256": "5d01df0b33f277d5e63896389f37e0ec5e5df60d6ea60bf395599fbd6f229131",
+      "bytes": 330156
+    },
+    "halley-orbit-analysis-16.pdf": {
+      "sha256": "6b4888b6b60d9b64b76e04b7ebb5fcce3177427db33d3d7f67f8baec6767fe72",
+      "bytes": 133903
+    },
+    "halley-orbit-analysis-16.png": {
+      "sha256": "70351edf16d35f0f6bbf6ace25776c30ae3a90df7f6039d7fb2bb53b82189de8",
+      "bytes": 154208
+    },
+    "halley-orbit-analysis-16.svg": {
+      "sha256": "f9e02697b0244cd8fae910eae7dd8e13d1773262b9b441ffb460b3ff92365d30",
+      "bytes": 57547
+    },
+    "halley-orbit-analysis-256.json": {
+      "sha256": "4e4acbfbd9caa8232aa2f3ee67f1da56311d8fe4d4136fc273e0c838f6f5f825",
+      "bytes": 330161
+    },
+    "halley-orbit-analysis-256.pdf": {
+      "sha256": "33ee12c5da6b4075eb4b9b535dff8e3889f935cce21ab021ba890d57ee84ccd0",
+      "bytes": 134183
+    },
+    "halley-orbit-analysis-256.png": {
+      "sha256": "163f9bbfc994b18829028209904fa1a0f7f6db8cd9e037b742647eace89fb0f1",
+      "bytes": 154585
+    },
+    "halley-orbit-analysis-256.svg": {
+      "sha256": "350b96052fdcb782ab76bcaa738a51cd2ea2876ce3efd70afaa456d454c41a17",
+      "bytes": 57548
+    },
+    "halley-orbit-analysis-full.json": {
+      "sha256": "4672822f97a3e25202c3f2f34e6b0842364fd2b320e99dc9915f75f9cec00d73",
+      "bytes": 330134
+    },
+    "halley-orbit-analysis-full.pdf": {
+      "sha256": "21674b8d441460bd1b3cfb33a8e67ee3b32829555a5d1acf1f8f53b1bc61c603",
+      "bytes": 133887
+    },
+    "halley-orbit-analysis-full.png": {
+      "sha256": "bc9f6c0b74fcd9839dadba1ffd7f0077211feb957f6bbbeafca7d6e60473bd5c",
+      "bytes": 153687
+    },
+    "halley-orbit-analysis-full.svg": {
+      "sha256": "af5368f48f154dbfa3d5b9d5b386ec7d43aa72c7f9f16a79542c8f79b12c031f",
+      "bytes": 57541
+    },
+    "halley-orbit-analysis-gray-16.json": {
+      "sha256": "c783cf2ea9e30658bc3db2459f6e2b036919b4e7517a7bf3973e9464dc1bd9df",
+      "bytes": 330149
+    },
+    "halley-orbit-analysis-gray-16.pdf": {
+      "sha256": "b78a780543c8c14f5b4cc809b8e1b7395083167cf5b14de5d7e50570ce99d53d",
+      "bytes": 134150
+    },
+    "halley-orbit-analysis-gray-16.png": {
+      "sha256": "25e7695addf232ce68a3b86d931662f2eb8bf149c804ee70f2234a1e6b54ef8f",
+      "bytes": 138334
+    },
+    "halley-orbit-analysis-gray-16.svg": {
+      "sha256": "8a8d5868ddbd83e804649ec57d1742d4973094922c4bf32b04bd95de693b342d",
+      "bytes": 57475
+    },
+    "halley-orbit-analysis-gray-256.json": {
+      "sha256": "7ef48dcf31f8173bf0dfc6b46cc421f1b972931000ef93d64eb9f7db284f9435",
+      "bytes": 330154
+    },
+    "halley-orbit-analysis-gray-256.pdf": {
+      "sha256": "902f2674fe83e115a16a7f54805fd70511eb8ebe9ddecd4e58754c9d3b3de32a",
+      "bytes": 134440
+    },
+    "halley-orbit-analysis-gray-256.png": {
+      "sha256": "3b50a84a214578a82d09891027a61fdbbf4c204275a01c2672f2d1c8f01a4fa6",
+      "bytes": 149375
+    },
+    "halley-orbit-analysis-gray-256.svg": {
+      "sha256": "1fee9bfb45d261f84dab3993db8581af1be65d7c75a1da3be26a59629c568bb5",
+      "bytes": 57509
+    },
+    "meteor-radiants.csv": {
+      "sha256": "2d01221391614caf798d032876fda5a834645b2184dea345fa105d8365865978",
+      "bytes": 1243
+    },
+    "orbit-samples.csv": {
+      "sha256": "2d7c2d932a0380f3fc21d86b035550f7c0765d26af42c99a839fb079a5ad8977",
+      "bytes": 361775
+    },
+    "orbital-registries.json": {
+      "sha256": "351fa1d9e665d6586d259b347a6ba68dd8300aae510665e8c3eea222ecaa10e0",
+      "bytes": 68323
+    }
   },
   "figures": {
     "halleyPaletteModes": [
