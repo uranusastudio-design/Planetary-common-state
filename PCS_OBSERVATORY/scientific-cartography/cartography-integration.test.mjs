@@ -27,12 +27,13 @@ test("Phase 1 emits PDF SVG PNG JSON and scientific CSV",async()=>{
 test("Laniakea diagnostic sequence keeps one dataset and fixed view definition",async()=>{
   const manifest=JSON.parse(await text("output/laniakea-diagnostic-8/manifest.json"));
   const views=JSON.parse(await text("output/laniakea-diagnostic-8/view-manifest.json"));
-  assert.equal(manifest.voxelCount??4079,4079);
+  assert.equal(manifest.voxelCount,4079);
   assert.equal(views.viewCount,8);
   assert.equal(views.publicationStatus,"DIAGNOSTIC_SUPPORT_ONLY / HUMAN_ACCEPTANCE_PENDING");
   assert.equal(new Set(views.views.map(view=>JSON.stringify(view.cameraTarget))).size,1);
   assert.equal(new Set(views.views.map(view=>JSON.stringify(view.dataBounds))).size,1);
   assert.equal(new Set(views.views.map(view=>view.sourceDataset)).size,1);
+  assert(views.views.every(view=>Array.isArray(view.cameraPosition)&&view.cameraPosition.length===3&&/^[a-f0-9]{64}$/.test(view.renderChecksum)));
   assert.equal((await readdir(resolve(here,"output/laniakea-diagnostic-8/views"))).filter(file=>file.endsWith(".png")).length,8);
   assert.equal((await readFile(resolve(here,"output/laniakea-diagnostic-8/product.pdf"))).subarray(0,5).toString(),"%PDF-");
   assert.match(await text("output/laniakea-diagnostic-8/data.csv"),/^voxel_i,voxel_j,voxel_k,sgx_mpc_h,sgy_mpc_h,sgz_mpc_h,watershed_label/m);
