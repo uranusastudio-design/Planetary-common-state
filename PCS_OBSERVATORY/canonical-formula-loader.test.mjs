@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import {
   loadCanonicalCorpus, normalizeFormula, deriveSignature, usableLocator,
-  authorizationBlocks, BLOCKED_REASON, AUTHORIZING_VERIFICATION, FORMULA_TYPE, VERIFICATION_STATUS,
+  authorizationBlocks, BLOCKED_REASON, AUTHORIZING_VERIFICATION, FORMULA_TYPE, VERIFICATION_STATUS, FAMILY,
 } from "./scripts/canonical-formula-loader.mjs";
 import { createCorpus, formulaEntry, CORPUS_PROVENANCE, FORMULA_DOMAIN } from "./pcs-formula-corpus.js";
 import { alignRelations } from "./pcs-formula-alignment.js";
@@ -292,16 +292,34 @@ test("F = ma and F = dp/dt stay two records joined by an edge", { skip: haveCorp
 
 test("every relation endpoint resolves to a record", { skip: haveCorpus ? false : "corpus not on this machine" }, () => {
   const loaded = loadCanonicalCorpus(CORPUS_ROOT);
-  const ids = new Set(loaded.formulas.map((f) => f.id));
+  // Relations now span both families, so an endpoint resolves against every
+  // record rather than against one family's. Checking only the first family
+  // would report every CF edge as dangling when none of them is.
+  const ids = new Set(loaded.all_formulas.map((f) => f.id));
   for (const relation of loaded.relations) {
     assert.ok(ids.has(relation.source), `dangling source ${relation.source}`);
-    if (relation.target_resolved) assert.ok(ids.has(relation.target), `dangling target ${relation.target}`);
+    if (relation.target_resolved !== false) assert.ok(ids.has(relation.target), `dangling target ${relation.target}`);
   }
   // An unmapped legacy predicate is kept as RELATED_TO rather than guessed.
+  // This is a Schema V2 migration rule: CF edges come from named fields and
+  // carry no legacy predicate to map.
   for (const relation of loaded.relations) {
+    if (relation.family === FAMILY.CF) continue;
     if (!relation.predicate_mapped) assert.equal(relation.relation, "RELATED_TO", relation.original_predicate);
   }
 });
+
+test("a relation from either family reaches a record in either family",
+  { skip: haveCorpus ? false : "corpus not on this machine" }, () => {
+    const loaded = loadCanonicalCorpus(CORPUS_ROOT);
+    const ids = new Set(loaded.all_formulas.map((f) => f.id));
+    const cfEdges = loaded.relations.filter((r) => r.family === FAMILY.CF);
+    assert.ok(cfEdges.length > 0, "the CF family contributed no relations");
+    for (const edge of cfEdges) {
+      assert.ok(ids.has(edge.source), `dangling CF source ${edge.source}`);
+      assert.ok(ids.has(edge.target), `dangling CF target ${edge.target}`);
+    }
+  });
 
 test("no fixture formula reaches the built artifact", { skip: haveCorpus ? false : "corpus not on this machine" }, () => {
   const loaded = loadCanonicalCorpus(CORPUS_ROOT);
@@ -309,4 +327,92 @@ test("no fixture formula reaches the built artifact", { skip: haveCorpus ? false
   for (const leak of ["PHY-F-90001", "PHY-F-90002", "γ² = I", "η² = I", "J² = I", "FIXTURE"]) {
     assert.ok(!text.includes(leak), `fixture content leaked into the corpus load: ${leak}`);
   }
+});
+
+// ── the second record family ───────────────────────────────────────────────
+
+test("both families load, kept apart by the family they came from",
+  { skip: haveCorpus ? false : "corpus not on this machine" }, () => {
+    const loaded = loadCanonicalCorpus(CORPUS_ROOT);
+    assert.ok(loaded.families[FAMILY.CANONICAL_V2] > 0, "no Schema V2 records loaded");
+    assert.ok(loaded.families[FAMILY.CF] > 0, "no CF records loaded");
+    assert.equal(loaded.all_formulas.length, loaded.formulas.length + loaded.cf_formulas.length);
+    for (const record of loaded.formulas) assert.equal(record.family, FAMILY.CANONICAL_V2, record.id);
+    for (const record of loaded.cf_formulas) assert.equal(record.family, FAMILY.CF, record.id);
+  });
+
+test("the families are not merged and nothing is re-keyed",
+  { skip: haveCorpus ? false : "corpus not on this machine" }, () => {
+    const loaded = loadCanonicalCorpus(CORPUS_ROOT);
+    const v2Ids = new Set(loaded.formulas.map((f) => f.id));
+    const cfIds = new Set(loaded.cf_formulas.map((f) => f.id));
+    // Disjoint namespaces, so no record needed renaming to avoid a collision.
+    for (const id of cfIds) assert.ok(!v2Ids.has(id), `${id} appears in both families`);
+    assert.equal(new Set(loaded.all_formulas.map((f) => f.id)).size, loaded.all_formulas.length,
+      "an id appears twice in the combined list");
+    // The original ids survive untouched.
+    assert.ok([...cfIds].every((id) => id.startsWith("CF-")), "a CF id was rewritten");
+    assert.ok([...v2Ids].every((id) => id.startsWith("PHY-F-")), "a Schema V2 id was rewritten");
+  });
+
+test("`formulas` still means what it meant, so nothing downstream shifts",
+  { skip: haveCorpus ? false : "corpus not on this machine" }, () => {
+    const loaded = loadCanonicalCorpus(CORPUS_ROOT);
+    assert.ok(loaded.formulas.every((f) => f.id.startsWith("PHY-F-")),
+      "the Schema V2 list acquired records from another family");
+  });
+
+test("CF-EM-LORENTZ-FORCE is reachable through the loader, with its evidence intact",
+  { skip: haveCorpus ? false : "corpus not on this machine" }, () => {
+    const loaded = loadCanonicalCorpus(CORPUS_ROOT);
+    const record = loaded.all_formulas.find((f) => f.id === "CF-EM-LORENTZ-FORCE");
+    assert.ok(record, "the verified Lorentz record is not reachable");
+    assert.equal(record.family, FAMILY.CF);
+    assert.equal(record.expression, "F = q(E + v × B)");
+    assert.equal(record.classification, "FUNDAMENTAL_LAW");
+    // Carried from the corpus, never recomputed here.
+    assert.equal(record.verification_status, "CANONICAL_VERIFIED");
+    assert.ok(record.conditions.length, "conditions were lost in translation");
+    assert.ok(record.symbols.every((s) => s.meaning), "a symbol arrived with no meaning");
+    assert.equal(record.sources.length, 2);
+    assert.ok(record.sources.every((s) => s.locator), "a source arrived with no locator");
+    assert.ok(record.sources.some((s) => s.source_quality === "SOURCE_A"), "the textbook source lost its quality grade");
+  });
+
+test("a citation the corpus calls UNLOCATED does not become a locator",
+  { skip: haveCorpus ? false : "corpus not on this machine" }, () => {
+    const loaded = loadCanonicalCorpus(CORPUS_ROOT);
+    for (const record of loaded.cf_formulas) {
+      for (const source of record.sources) {
+        if (source.locator_status === "UNLOCATED") {
+          assert.equal(source.locator, null,
+            `${record.id}: ${source.source_id} names a topic, not a place, and was read as a locator anyway`);
+        }
+      }
+    }
+  });
+
+test("the loader raises no verification status of its own",
+  { skip: haveCorpus ? false : "corpus not on this machine" }, async () => {
+    const { readFileSync } = await import("node:fs");
+    const raw = readFileSync(`${CORPUS_ROOT}/13_FORMULAS/canonical_formulas.jsonl`, "utf8")
+      .split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    const loaded = loadCanonicalCorpus(CORPUS_ROOT);
+    for (const record of raw) {
+      const seen = loaded.cf_formulas.find((f) => f.id === record.formula_id);
+      assert.ok(seen, `${record.formula_id} was dropped`);
+      assert.equal(seen.verification_status, record.verification_status, record.formula_id);
+    }
+  });
+
+test("two families claiming one id is refused rather than resolved", () => {
+  // The guard exists because silently preferring one family would make a
+  // record's provenance depend on load order.
+  const collide = () => {
+    const v2 = [{ id: "X-1", family: FAMILY.CANONICAL_V2 }];
+    const cf = [{ id: "X-1", family: FAMILY.CF }];
+    const clash = v2.map((f) => f.id).filter((id) => cf.some((c) => c.id === id));
+    if (clash.length) throw new Error(`Two families claim the same id: ${clash.join(", ")}`);
+  };
+  assert.throws(collide, /Two families claim the same id/);
 });

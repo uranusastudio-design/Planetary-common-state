@@ -13,7 +13,7 @@
  *
  *   node scripts/canonical-formula-loader.mjs --corpus <root> [--out <dir>] [--shard 200]
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -228,6 +228,7 @@ export function authorizationBlocks(normalized) {
 export function normalizeFormula(record, sourceIndex, legacyToId) {
   const normalized = {
     id: record.formula_id ?? null,
+    family: FAMILY.CANONICAL_V2,
     canonical_name: record.canonical_name ?? record.display_name ?? null,
     expression: record.equation ?? null,
     classification: FORMULA_TYPE.includes(record.formula_type) ? record.formula_type : null,
@@ -261,9 +262,159 @@ export function normalizeFormula(record, sourceIndex, legacyToId) {
   });
 }
 
+/**
+ * The corpus holds two record families with different schemas and different id
+ * namespaces. They are loaded side by side and never merged: the ids do not
+ * collide, the field names differ, and the two answer different questions. A
+ * record carries the family it came from so nothing downstream has to guess.
+ */
+export const FAMILY = Object.freeze({
+  CANONICAL_V2: "canonical_v2",
+  CF: "cf_family",
+});
+
+const CF_FORMULA_PATH = "13_FORMULAS/canonical_formulas.jsonl";
+
+/**
+ * A CF locator, read from the evidence the corpus attached to it.
+ *
+ * The corpus classifies locator quality itself, and UNLOCATED means the
+ * citation names a topic rather than a place. That is refused here rather than
+ * being accepted because the string is non-empty, which is the mistake the
+ * corpus gate was corrected for.
+ */
+function cfLocator(source) {
+  const evidence = source?.locator_evidence || {};
+  const type = evidence.locator_type;
+  if (!type || type === "UNLOCATED") return null;
+  const present = {};
+  for (const [key, value] of Object.entries({
+    page: evidence.printed_page ?? evidence.page,
+    pdf_page: evidence.pdf_page,
+    chapter: evidence.chapter,
+    section: evidence.section,
+    equation_number: evidence.equation_number === "MISSING" ? null : evidence.equation_number,
+  })) {
+    if (value !== null && value !== undefined && value !== "") present[key] = String(value);
+  }
+  return Object.keys(present).length ? present : null;
+}
+
+/** CF symbols are an object of symbol to meaning, not a list. */
+function cfSymbols(record) {
+  const meanings = record.symbols && typeof record.symbols === "object" && !Array.isArray(record.symbols)
+    ? record.symbols : {};
+  const definitions = record.symbol_definitions || {};
+  return Object.entries(meanings).map(([symbol, meaning]) => ({
+    symbol,
+    meaning: typeof meaning === "string" ? meaning : null,
+    scope: "FORMULA_LOCAL",
+    object_type: definitions[symbol]?.type ?? null,
+  }));
+}
+
+function cfConditions(record) {
+  const out = [];
+  for (const c of record.validity_conditions || []) out.push({ statement: String(c), status: "SOURCE_SUPPORTED", origin: "validity_conditions" });
+  for (const a of record.assumptions || []) out.push({ statement: String(a), status: "SOURCE_SUPPORTED", origin: "assumptions" });
+  const domain = record.domain_of_validity;
+  if (domain) out.push({ statement: `valid within ${domain}`, status: "SOURCE_SUPPORTED", origin: "domain_of_validity" });
+  return out;
+}
+
+function cfSources(record, sourceIndex) {
+  const rows = [];
+  for (const [field, role] of [["canonical_sources", "CANONICAL"], ["secondary_sources", "SECONDARY"]]) {
+    for (const source of record[field] || []) {
+      const meta = sourceIndex.get(source.source_id) || null;
+      rows.push({
+        source_id: source.source_id ?? null,
+        source_role: role,
+        source_quality: meta?.source_quality ?? null,
+        title: meta?.title ?? null,
+        edition: settled(meta?.edition) ?? null,
+        locator: cfLocator(source),
+        locator_status: source?.locator_evidence?.locator_type ?? null,
+        locator_text: source.locator ?? null,
+      });
+    }
+  }
+  return rows;
+}
+
+/** Relations the CF record states about other CF records. */
+function cfRelations(record) {
+  const edges = [];
+  for (const [field, predicate] of [["special_cases", "GENERALIZES"], ["derived_children", "GENERALIZES"],
+    ["derivation_parents", "DERIVED_FROM"], ["limiting_cases", "LIMIT_OF"]]) {
+    for (const target of record[field] || []) {
+      edges.push({ source: record.formula_id, relation: predicate, target: String(target), family: FAMILY.CF });
+    }
+  }
+  return edges;
+}
+
+/**
+ * One CF record in the shape the runtime consumes.
+ *
+ * The field names differ from Schema V2 throughout, so this is a separate
+ * reader rather than a coaxing of one shape into the other. Nothing is
+ * renamed across families and no id is rewritten.
+ */
+export function normalizeCfFormula(record, sourceIndex) {
+  const normalized = {
+    id: record.formula_id ?? null,
+    family: FAMILY.CF,
+    canonical_name: record.canonical_name ?? null,
+    expression: record.equation ?? null,
+    classification: FORMULA_TYPE.includes(record.classification) ? record.classification : null,
+    canonical_status: null,
+    domain: [record.field, record.subfield].filter(Boolean),
+    symbols: cfSymbols(record),
+    conditions: cfConditions(record),
+    scope: "CANONICAL",
+    // Carried through untouched, exactly as for Schema V2.
+    verification_status: VERIFICATION_STATUS.includes(record.verification_status) ? record.verification_status : null,
+    dimension_status: record.dimension_audit?.status ?? null,
+    mathematical_structures: record.mathematical_structure?.length ? record.mathematical_structure : "MISSING",
+    sources: cfSources(record, sourceIndex),
+    signature: deriveSignature(record.equation),
+    signature_power: null,
+    schema_version: null,
+    historical_origin: record.historical_origin ?? null,
+  };
+  const sig = normalized.signature;
+  normalized.signature_power = !sig ? "NOT_DERIVABLE"
+    : (sig.lhs?.compound || sig.rhs?.compound) ? "LITERAL_EXPRESSION" : "EXACT_STRUCTURE";
+
+  const blocked = authorizationBlocks(normalized);
+  return Object.freeze({
+    ...normalized,
+    relations: cfRelations(record),
+    authorize_figure: blocked.length === 0,
+    blocked_reasons: blocked,
+  });
+}
+
 // ── build ──────────────────────────────────────────────────────────────────
 
 const readJsonl = (path) => readFileSync(path, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+
+/**
+ * Batch-2 source metadata lives beside the sources file as one JSON per source.
+ * The CF records cite those ids, so a loader that reads only the Schema V2
+ * source list reports every CF citation as having no known publisher.
+ */
+function sidecarSources(corpusRoot) {
+  const dir = resolve(corpusRoot, "01_SOURCES/metadata");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => {
+      try { return JSON.parse(readFileSync(resolve(dir, name), "utf8")); } catch { return null; }
+    })
+    .filter(Boolean);
+}
 
 export function loadCanonicalCorpus(corpusRoot) {
   const base = resolve(corpusRoot, "canonical_v2");
@@ -273,19 +424,46 @@ export function loadCanonicalCorpus(corpusRoot) {
 
   const rawFormulas = readJsonl(formulaPath);
   const rawSources = existsSync(sourcePath) ? readJsonl(sourcePath) : [];
-  const sourceIndex = new Map(rawSources.map((s) => [s.source_id, s]));
+  const allSources = [...rawSources, ...sidecarSources(corpusRoot)];
+  const sourceIndex = new Map(allSources.map((s) => [s.source_id, s]));
   const legacyToId = new Map();
   for (const record of rawFormulas) for (const legacy of record.legacy_ids || []) legacyToId.set(legacy, record.formula_id);
 
   const formulas = rawFormulas.map((r) => normalizeFormula(r, sourceIndex, legacyToId));
-  const relations = formulas.flatMap((f) => f.relations);
+
+  // The second family, read with its own field names and kept separate. The id
+  // namespaces do not overlap, so nothing is re-keyed to avoid a collision that
+  // does not exist.
+  const cfPath = resolve(corpusRoot, CF_FORMULA_PATH);
+  const cfFormulas = existsSync(cfPath) ? readJsonl(cfPath).map((r) => normalizeCfFormula(r, sourceIndex)) : [];
+
+  const collisions = formulas.map((f) => f.id).filter((id) => cfFormulas.some((c) => c.id === id));
+  if (collisions.length) {
+    throw new Error(`Two families claim the same id, which the loader must not silently resolve: ${collisions.join(", ")}`);
+  }
+
+  const relations = [...formulas.flatMap((f) => f.relations), ...cfFormulas.flatMap((f) => f.relations)];
 
   return {
+    // Kept apart by family, and offered together for callers that want every
+    // record. `formulas` stays what it always was so nothing downstream shifts
+    // meaning underneath it.
     formulas,
+    cf_formulas: cfFormulas,
+    all_formulas: [...formulas, ...cfFormulas],
+    families: {
+      [FAMILY.CANONICAL_V2]: formulas.length,
+      [FAMILY.CF]: cfFormulas.length,
+    },
     relations,
-    sources: rawSources.map((s) => ({ source_id: s.source_id, source_quality: s.source_quality, title: s.title })),
+    sources: allSources.map((s) => ({ source_id: s.source_id, source_quality: s.source_quality, title: s.title })),
     schema_version: rawFormulas[0]?.schema_version ?? null,
     corpus_root: corpusRoot,
+    source_paths: {
+      [FAMILY.CANONICAL_V2]: "canonical_v2/formulas/formulas.jsonl",
+      [FAMILY.CF]: CF_FORMULA_PATH,
+      sources: "canonical_v2/sources/sources.jsonl + 01_SOURCES/metadata/*.json",
+    },
   };
 }
 
