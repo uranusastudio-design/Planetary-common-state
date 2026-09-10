@@ -16,6 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { createCorpus, formulaEntry, CORPUS_PROVENANCE, FORMULA_DOMAIN } from "../pcs-formula-corpus.js";
 
 /** Straight from SCHEMA_REGISTRY.json. The loader invents no classification. */
 export const FORMULA_TYPE = Object.freeze([
@@ -496,6 +497,99 @@ export function writeArtifact(loaded, outDir, shardSize = 200) {
   };
   writeFileSync(resolve(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
+}
+
+// ── into the corpus the aligner reads ──────────────────────────────────────
+
+/**
+ * Loading a record and putting it where the aligner can see it are two
+ * different things, and only the first was ever wired up. `loadCanonicalCorpus`
+ * returns normalized records; the aligner reads a corpus built by
+ * `createCorpus` out of `formulaEntry` values. The mapping between them existed
+ * only inside the test files, so in production every record stopped at the
+ * loader: a CANONICAL_VERIFIED Lorentz force law with two located sources was
+ * loaded, eligible, and still invisible to the thing that would have used it.
+ *
+ * Nothing below decides anything the corpus did not. Statuses are carried,
+ * locators are carried, and no record is merged with another.
+ */
+
+/**
+ * The corpus's field vocabulary, mapped onto the aligner's.
+ *
+ * Subfield first, because "Mathematics" does not say which mathematics. A field
+ * this table does not cover resolves to null, and the record is then refused
+ * admission by name rather than quietly given a domain it does not have.
+ */
+const DOMAIN_BY_SUBFIELD = new Map(Object.entries({
+  "linear algebra": FORMULA_DOMAIN.LINEAR_ALGEBRA,
+  "calculus": FORMULA_DOMAIN.CALCULUS,
+  "vector calculus": FORMULA_DOMAIN.VECTOR_CALCULUS,
+  "ordinary differential equations": FORMULA_DOMAIN.DIFFERENTIAL_EQUATIONS,
+  "partial differential equations": FORMULA_DOMAIN.DIFFERENTIAL_EQUATIONS,
+}));
+const DOMAIN_BY_FIELD = new Map(Object.entries({
+  "classical mechanics": FORMULA_DOMAIN.CLASSICAL_MECHANICS,
+  "electromagnetism": FORMULA_DOMAIN.ELECTROMAGNETISM,
+  "thermodynamics": FORMULA_DOMAIN.THERMODYNAMICS,
+  "waves and optics": FORMULA_DOMAIN.WAVES,
+  "waves": FORMULA_DOMAIN.WAVES,
+}));
+
+/** Both families state their domain as [field, subfield]. */
+export function domainOf(record) {
+  const [field = null, subfield = null] = record?.domain || [];
+  const bySubfield = subfield ? DOMAIN_BY_SUBFIELD.get(String(subfield).toLowerCase()) : null;
+  if (bySubfield) return bySubfield;
+  return (field ? DOMAIN_BY_FIELD.get(String(field).toLowerCase()) : null) || null;
+}
+
+/** The source a figure would cite: the best-quality one that carries a locator. */
+const QUALITY_ORDER = { SOURCE_A: 0, SOURCE_B: 1, SOURCE_C: 2, SOURCE_D: 3 };
+function citableSource(record) {
+  const located = (record?.sources || []).filter((s) => s.locator);
+  if (!located.length) return null;
+  return [...located].sort((a, b) =>
+    (QUALITY_ORDER[a.source_quality] ?? 9) - (QUALITY_ORDER[b.source_quality] ?? 9))[0];
+}
+
+/**
+ * Normalized records as corpus entries, in the shape `pcs-formula-corpus`
+ * defines.
+ *
+ * Both families go through unchanged and keep their own ids: two records
+ * stating the same law remain two entries, which is what `createCorpus` needs
+ * in order to report a duplicate id rather than silently resolve one.
+ *
+ * Figure affordances stay empty. An affordance is its own governed corpus
+ * entity, and an adapter that invented one would be handing out permission the
+ * corpus never granted.
+ */
+export function productionCorpusEntries(loaded) {
+  const records = loaded?.all_formulas || loaded?.formulas || [];
+  return records.map((record) => {
+    const source = citableSource(record);
+    return formulaEntry({
+      formulaId: record.id,
+      name: record.canonical_name,
+      domain: domainOf(record),
+      statement: record.expression,
+      signature: record.signature,
+      variables: record.symbols.map((s) => ({ name: s.symbol, role: s.meaning })),
+      conditions: record.conditions.map((c) => c.statement),
+      figureAffordances: [],
+      provenanceType: source ? CORPUS_PROVENANCE.REFERENCE_TEXT : CORPUS_PROVENANCE.MODEL_ASSERTED,
+      source: source?.title ?? record.sources[0]?.title ?? null,
+      locator: source ? (source.locator_text || JSON.stringify(source.locator)) : null,
+      verificationStatus: record.verification_status,
+      sourceQuality: source?.source_quality ?? null,
+    });
+  });
+}
+
+/** The aligner-facing corpus, built from every loaded record of both families. */
+export function productionCorpus(loaded) {
+  return createCorpus(productionCorpusEntries(loaded));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
