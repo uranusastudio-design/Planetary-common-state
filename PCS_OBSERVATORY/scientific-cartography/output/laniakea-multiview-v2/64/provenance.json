@@ -1,0 +1,62 @@
+{
+  "canonicalObjectId": "pcs:watershed:laniakea",
+  "sourceAsset": "../../../../assets/deep-space/local-cosmic-web/laniakea-watershed-voxels.json",
+  "sourceSha256": "3f53209440f1dc4f647938642ed0c762465e62a4ecd46443d3c4522747202f5d",
+  "source": {
+    "archive": "CF4_new_128-z008_watersheds-fits.zip",
+    "fits": "CF4_new_128-z008_BoA.fits",
+    "archiveSha256": "9056733ac715cb59622039703afeda096e88a54c6bb977d8c17166eb4ae1c5cc",
+    "fitsSha256": "cc7cbb218dc6fcbe1b9ea5cbf46d7dd191a07b059c5b3cd14cd5d1ae6475a706",
+    "watershedLabel": 1
+  },
+  "grid": {
+    "dimensions": [
+      128,
+      128,
+      128
+    ],
+    "extentHinvMpc": [
+      -500,
+      500
+    ],
+    "voxelSizeHinvMpc": 7.8125,
+    "originHinvMpc": [
+      -500,
+      -500,
+      -500
+    ],
+    "axisOrder": [
+      "SGX",
+      "SGY",
+      "SGZ"
+    ],
+    "storageOrder": "x-fastest, then y, then z",
+    "voxelCenterConvention": "(index + 0.5) × voxelSize − 500",
+    "anisotropy": false,
+    "headerWcsStatus": "ABSENT — physical grid semantics supplied by the versioned CF4 PCS adapter/source contract",
+    "membershipCriterion": "FITS BoA scalar value equals watershed label 1"
+  },
+  "geometrySha256": "9bc6245e813b8b50657546620b29855f98f357c8beb251008f962ab3b6821d5a",
+  "acceptance": {
+    "sourceForensicLayer": "HUMAN_ACCEPTED",
+    "basis": "Alvin handoff 2026-09-09",
+    "cartography": "HUMAN_REVIEW_PENDING",
+    "release": "LOCAL_CANDIDATE",
+    "frozen": false
+  },
+  "transformations": {
+    "sampling": "NONE",
+    "smoothing": "NONE",
+    "interpolation": "NONE",
+    "synthetic": 0,
+    "perViewRefit": false
+  },
+  "engine": {
+    "commit": "c3e24345b41964752d0e8595aebf75bace1ed9f3",
+    "engine": "b6c58ac7db9b6811eba05f9262fd5d26c5c0f6882cf79b7fa81b369eb8208bc9"
+  },
+  "tools": {
+    "chrome": "Chrome/152.0.7977.83",
+    "magick": "Version: ImageMagick 7.1.2-28 Q16-HDRI aarch64 f55e39808:20260726 https://imagemagick.org"
+  }
+}

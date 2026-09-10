@@ -1,18 +1,69 @@
-(function(global){"use strict";
-const VALID=Object.freeze(Array.from({length:15},(_,i)=>8+i*4));
-function validate(value){const count=Number(value);if(!VALID.includes(count))throw new RangeError("View count must be 8–64 in steps of 4");return count;}
-function direction(azimuth,pitch){const a=azimuth*Math.PI/180,p=pitch*Math.PI/180,c=Math.cos(p);return [c*Math.cos(a),c*Math.sin(a),Math.sin(p)].map(v=>Number(v.toFixed(9)));}
-function views(value=32){const count=validate(value),pairs=[];if(count===8)pairs.push([0,0],[180,0],[90,0],[270,0],[0,35],[180,35],[0,-35],[180,-35]);else{const e=count/2,u=count/4,l=count-e-u;for(let i=0;i<e;i++)pairs.push([i*360/e,0]);for(let i=0;i<u;i++)pairs.push([(i+.5)*360/u,35]);for(let i=0;i<l;i++)pairs.push([(i+.5)*360/l,-35]);}return pairs.map(([azimuth,pitch],index)=>({viewId:`view-${String(index+1).padStart(3,"0")}`,sequenceIndex:index,role:"SEQUENCE_VIEW",azimuthDeg:Number(azimuth.toFixed(9)),pitchDeg:pitch,rollDeg:0,direction:direction(azimuth,pitch)}));}
+(function(global){'use strict';
+const VALID=Array.from({length:15},(_,i)=>8+4*i);
 function install(){
-  const root=document.querySelector("[data-sequence-player]");if(!root)return;
-  const image=root.querySelector("[data-frame]"),counter=root.querySelector("[data-counter]"),status=root.querySelector("[data-player-status]"),range=document.querySelector("[data-view-count]"),summary=document.querySelector("[data-product-summary]"),download=document.querySelector("[data-download-view-spec]"),frames=Array.from({length:8},(_,i)=>`output/laniakea-diagnostic-8/views/view-${String(i+1).padStart(3,"0")}.png`);let index=0,timer=null;
-  function show(next){index=(next+frames.length)%frames.length;image.src=frames[index];image.alt=`Laniakea diagnostic sequence view ${index+1} of 8`;counter.textContent=`${index+1} / 8`;status.textContent="PRE-RENDERED MULTI-VIEW SEQUENCE · NO CESIUM";for(const n of [index-1,index+1]){const pre=new Image();pre.src=frames[(n+frames.length)%frames.length];}}
-  root.querySelector("[data-prev]").addEventListener("click",()=>show(index-1));root.querySelector("[data-next]").addEventListener("click",()=>show(index+1));root.querySelector("[data-play]").addEventListener("click",()=>{if(timer)return;timer=setInterval(()=>show(index+1),1200);});root.querySelector("[data-pause]").addEventListener("click",()=>{clearInterval(timer);timer=null;});
-  let dragX=null;image.addEventListener("pointerdown",event=>{dragX=event.clientX;image.setPointerCapture(event.pointerId);});image.addEventListener("pointerup",event=>{if(dragX!==null&&Math.abs(event.clientX-dragX)>30)show(index+(event.clientX<dragX?1:-1));dragX=null;});
-  let viewSpecUrl=null;
-  function updateSummary(){const count=validate(range.value),estimated=count+5;summary.textContent=`SCIENTIFIC VIEW SEQUENCE · ${count} views · PNG + SVG + PDF + JSON + CSV · SUPERGALACTIC CARTESIAN · RECONSTRUCTED · approximately ${estimated} bundle files`;const spec={schemaVersion:1,productMode:"SCIENTIFIC_VIEW_SEQUENCE",viewCount:count,publicRange:{min:8,max:64,step:4,default:32},views:views(count),note:"Specification only. Laniakea final generation remains blocked pending human morphology acceptance."};if(viewSpecUrl)URL.revokeObjectURL(viewSpecUrl);viewSpecUrl=URL.createObjectURL(new Blob([JSON.stringify(spec,null,2)+"\n"],{type:"application/json"}));download.href=viewSpecUrl;download.download=`pcs-cartography-view-spec-${count}.json`;}
-  range.addEventListener("input",updateSummary);document.querySelectorAll("[data-view-preset]").forEach(button=>button.addEventListener("click",()=>{range.value=button.dataset.viewPreset;updateSummary();}));updateSummary();show(0);
-  global.PCSCartographySequenceDebug=()=>({cesiumLoaded:Boolean(global.Cesium),frame:index+1,loadedImages:document.querySelectorAll("[data-sequence-player] img").length,viewCount:Number(range.value),validCounts:VALID});
+ const root=document.querySelector('[data-sequence-player]');if(!root)return;
+ const image=root.querySelector('[data-frame]'),counter=root.querySelector('[data-counter]'),status=root.querySelector('[data-player-status]');
+ const range=document.querySelector('[data-view-count]'),summary=document.querySelector('[data-product-summary]'),select=root.querySelector('[data-select-frame]'),links=root.querySelector('[data-bundle-links]');
+ let manifest=null,folder='',index=0,revision=0,frameRevision=0,timer=null,controller=null,diagnostic=null;
+ const cache=new Map(),metrics={switchLatencyMs:[],bundleLoads:0};
+ const controls=[...root.querySelectorAll('button,select')];
+ function pause(){clearInterval(timer);timer=null;root.querySelector('[data-play]').setAttribute('aria-pressed','false');}
+ function loadImage(url){
+  if(cache.has(url))return cache.get(url).promise;
+  const item={image:new Image()};
+  item.promise=new Promise((resolve,reject)=>{item.image.onload=async()=>{try{await item.image.decode();resolve(item.image);}catch(e){reject(e);}};item.image.onerror=()=>reject(Error('Frame unavailable'));});
+  item.promise.catch(()=>{});item.image.src=url;cache.set(url,item);return item.promise;
+ }
+ function downloads(view){
+  links.replaceChildren();
+  for(const [label,file] of [['Multi-page PDF','product.pdf'],['Contact sheet','contact-sheet.png'],['JSON','view-manifest.json'],['CSV','data.csv'],['Provenance','provenance.json'],['Checksums','manifest.json'],['Frame PNG',view.png],['Frame SVG',view.svg]]){
+   const a=document.createElement('a');a.textContent=label;a.href=folder+file;links.append(a);
+  }
+ }
+ async function show(next,guide=null){
+  if(!manifest)return;const ticket=++frameRevision,start=performance.now();
+  index=(next+manifest.views.length)%manifest.views.length;diagnostic=guide;
+  const view=guide||manifest.views[index],url=folder+view.png,keep=new Set([url]);
+  if(!guide)for(const n of [index-1,index+1])keep.add(folder+manifest.views[(n+manifest.views.length)%manifest.views.length].png);
+  for(const key of cache.keys())if(!keep.has(key))cache.delete(key);
+  status.textContent='Loading scientific view…';
+  try{
+   await loadImage(url);if(ticket!==frameRevision)return;
+   image.src=url;image.alt='CF4 Laniakea reconstructed basin '+view.viewId+', azimuth '+view.azimuth+', elevation '+view.pitch+' degrees';
+   counter.textContent=guide?'DIAGNOSTIC · '+view.viewId:(index+1)+' / '+manifest.viewCount;
+   select.value=String(index);downloads(view);
+   status.textContent='PRE-RENDERED MULTI-VIEW SEQUENCE · NO CESIUM · RECONSTRUCTED';
+   metrics.switchLatencyMs.push(performance.now()-start);
+   for(const key of keep)if(key!==url)loadImage(key).catch(()=>{});
+  }catch(e){if(ticket===frameRevision){pause();status.textContent='FRAME UNAVAILABLE — retry selection';}}
+ }
+ async function choose(){
+  pause();const count=Number(range.value);if(!VALID.includes(count))return;
+  const ticket=++revision;++frameRevision;controller?.abort();controller=new AbortController();manifest=null;cache.clear();image.removeAttribute('src');links.replaceChildren();
+  controls.forEach(e=>e.disabled=true);status.textContent='Loading '+count+'-view bundle…';
+  summary.textContent=count+' sequence views + 7 diagnostic views · PNG / SVG / PDF / JSON / CSV · '+(2*count+21)+' files · fixed orthographic scale · RECONSTRUCTED';
+  folder='output/laniakea-multiview-v2/'+count+'/';
+  try{
+   const response=await fetch(folder+'view-manifest.json',{signal:controller.signal});if(!response.ok)throw Error('Bundle missing');
+   const data=await response.json();if(ticket!==revision)return;
+   if(data.viewCount!==count||data.views.length!==count||data.voxelCount!==4079||data.scientificFidelity!=='RECONSTRUCTED')throw Error('Bundle mismatch');
+   manifest=data;metrics.bundleLoads++;index=0;select.replaceChildren(...data.views.map((v,i)=>{const option=document.createElement('option');option.value=i;option.textContent=(i+1)+': az '+v.azimuth.toFixed(1)+'°, elev '+v.pitch.toFixed(1)+'°';return option;}));
+   document.querySelector('[data-download-view-spec]').href=folder+'spec.json';
+   controls.forEach(e=>e.disabled=false);await show(0);
+  }catch(e){if(ticket===revision&&e.name!=='AbortError'){counter.textContent='0 / '+count;status.textContent='BUNDLE UNAVAILABLE — not built or failed to load; no substitute frames';}}
+ }
+ root.querySelector('[data-prev]').onclick=()=>{pause();show(index-1);};root.querySelector('[data-next]').onclick=()=>{pause();show(index+1);};
+ root.querySelector('[data-play]').onclick=()=>{if(timer||!manifest)return;root.querySelector('[data-play]').setAttribute('aria-pressed','true');timer=setInterval(()=>show(index+1),1200);};
+ root.querySelector('[data-pause]').onclick=pause;select.onchange=()=>{pause();show(Number(select.value));};
+ root.querySelectorAll('[data-diagnostic]').forEach(b=>b.onclick=()=>{pause();const v=manifest?.diagnostics.find(v=>v.viewId===b.dataset.diagnostic);if(v)show(index,v);});
+ let dragX=null;image.draggable=false;image.onpointerdown=e=>{dragX=e.clientX;image.setPointerCapture(e.pointerId);};image.onpointerup=e=>{if(dragX!==null&&Math.abs(e.clientX-dragX)>30){pause();show(index+(e.clientX<dragX?1:-1));}dragX=null;};image.onpointercancel=()=>{dragX=null;};
+ range.oninput=()=>{summary.textContent='Selected '+range.value+' views — release control to load corresponding bundle';};range.onchange=choose;
+ document.querySelectorAll('[data-view-preset]').forEach(b=>b.onclick=()=>{range.value=b.dataset.viewPreset;choose();});
+ document.querySelector('[data-count-minus]').onclick=()=>{range.value=Math.max(8,Number(range.value)-4);choose();};
+ document.querySelector('[data-count-plus]').onclick=()=>{range.value=Math.min(64,Number(range.value)+4);choose();};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});global.addEventListener('pagehide',()=>{pause();controller?.abort();cache.clear();});
+ global.PCSCartographySequenceDebug=()=>({viewCount:manifest?.viewCount,requestedCount:Number(range.value),frame:index+1,diagnostic:diagnostic?.viewId||null,cachedFrames:cache.size,cacheUrls:[...cache.keys()],cesiumLoaded:Boolean(global.Cesium),canvases:document.querySelectorAll('canvas').length,playing:Boolean(timer),...metrics});
+ choose();
 }
-global.PCSCartographyViews=Object.freeze({VALID,validate,views,install});if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })(window);
