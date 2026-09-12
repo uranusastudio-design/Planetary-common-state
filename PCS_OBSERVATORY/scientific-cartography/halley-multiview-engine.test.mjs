@@ -6,6 +6,7 @@ import {halleyModel,makeHalleySpec,projectHalleyPath,renderHalleySvg} from './ha
 
 const product=JSON.parse(await readFile(new URL('./output/phase-1/halley-orbit-analysis-full.json',import.meta.url)));
 const registry=JSON.parse(await readFile(new URL('./output/phase-1/orbital-registries.json',import.meta.url)));
+const gallery=await readFile(new URL('./index.html',import.meta.url),'utf8');
 const original=JSON.stringify({paths:product.paths,objects:product.objects}),model=halleyModel(product,registry),version={commit:'test',engine:'test'};
 
 test('Halley capability gate uses canonical 3D orbit and authoritative registry metadata',()=>{
@@ -32,3 +33,5 @@ test('rigid projection round-trips the complete Halley orbit without mutation',(
 test('Halley SVG and manifest contain no Laniakea identity, geometry or text',()=>{const spec=makeHalleySpec(product,registry,version,64),svg=renderHalleySvg(model,spec,spec.views[0]);assert.match(svg,/1P\/HALLEY/);assert.match(svg,/sbdb:1000036/);assert.doesNotMatch(svg,/Laniakea|CF4|voxel/i);assert.equal((svg.match(/data-object-id="sbdb:1000036"/g)||[]).length,2);});
 
 test('invalid or planar substitutes fail the scientific capability gate',()=>{const wrong=structuredClone(product);wrong.objectId='fake';assert.throws(()=>halleyModel(wrong,registry));const planar=structuredClone(product);planar.paths.find(path=>path.id==='sbdb:1000036').points.forEach(point=>point[2]=0);assert.throws(()=>halleyModel(planar,registry));});
+
+test('gallery uses a Halley-aware sequence-player cache key',()=>{assert.match(gallery,/sequence-viewer\.js\?v=halley-object-v1/);assert.doesNotMatch(gallery,/sequence-viewer\.js\?v=multiview-v2/);});
