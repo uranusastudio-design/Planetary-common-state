@@ -4,6 +4,11 @@ function install(){
  const root=document.querySelector('[data-sequence-player]');if(!root)return;
  const image=root.querySelector('[data-frame]'),counter=root.querySelector('[data-counter]'),status=root.querySelector('[data-player-status]');
  const range=document.querySelector('[data-view-count]'),summary=document.querySelector('[data-product-summary]'),select=root.querySelector('[data-select-frame]'),links=root.querySelector('[data-bundle-links]');
+ const objectSelect=document.querySelector('[data-object-event]'),description=document.querySelector('[data-sequence-description]'),sequenceTitle=document.querySelector('[data-sequence-title]');
+ const profiles={
+  laniakea:{folder:'output/laniakea-multiview-v2/',name:'CF4 Laniakea watershed',short:'Laniakea',identity:'pcs:watershed:laniakea',fidelity:'RECONSTRUCTED',countField:'voxelCount',count:4079,unit:'4,079 membership voxels',diagnosticAxes:'SG'},
+  halley:{folder:'output/halley-multiview-v1/',name:'1P/Halley',short:'1P/Halley',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE',countField:'orbitSampleCount',count:1081,unit:'1,081 orbital samples',diagnosticAxes:'XYZ'}
+ };
  let manifest=null,folder='',index=0,revision=0,frameRevision=0,timer=null,controller=null,diagnostic=null;
  const cache=new Map(),metrics={switchLatencyMs:[],bundleLoads:0};
  const controls=[...root.querySelectorAll('button,select')];
@@ -14,6 +19,7 @@ function install(){
   item.promise=new Promise((resolve,reject)=>{item.image.onload=async()=>{try{await item.image.decode();resolve(item.image);}catch(e){reject(e);}};item.image.onerror=()=>reject(Error('Frame unavailable'));});
   item.promise.catch(()=>{});item.image.src=url;cache.set(url,item);return item.promise;
  }
+ function profile(){return profiles[objectSelect?.value]||profiles.laniakea;}
  function downloads(view){
   links.replaceChildren();
   for(const [label,file] of [['Multi-page PDF','product.pdf'],['Contact sheet','contact-sheet.png'],['JSON','view-manifest.json'],['CSV','data.csv'],['Provenance','provenance.json'],['Checksums','manifest.json'],['Frame PNG',view.png],['Frame SVG',view.svg]]){
@@ -29,26 +35,28 @@ function install(){
   status.textContent='Loading scientific view…';
   try{
    await loadImage(url);if(ticket!==frameRevision)return;
-   image.src=url;image.alt='CF4 Laniakea reconstructed basin '+view.viewId+', azimuth '+view.azimuth+', elevation '+view.pitch+' degrees';
+   const active=profile();image.src=url;image.alt=active.name+' '+view.viewId+', azimuth '+view.azimuth+', elevation '+view.pitch+' degrees';
    counter.textContent=guide?'DIAGNOSTIC · '+view.viewId:(index+1)+' / '+manifest.viewCount;
    select.value=String(index);downloads(view);
-   status.textContent='PRE-RENDERED MULTI-VIEW SEQUENCE · NO CESIUM · RECONSTRUCTED';
+   status.textContent='PRE-RENDERED MULTI-VIEW SEQUENCE · NO CESIUM · '+active.fidelity;
    metrics.switchLatencyMs.push(performance.now()-start);
    for(const key of keep)if(key!==url)loadImage(key).catch(()=>{});
   }catch(e){if(ticket===frameRevision){pause();status.textContent='FRAME UNAVAILABLE — retry selection';}}
  }
  async function choose(){
-  pause();const count=Number(range.value);if(!VALID.includes(count))return;
+  pause();const count=Number(range.value),active=profile();if(!VALID.includes(count))return;
   const ticket=++revision;++frameRevision;controller?.abort();controller=new AbortController();manifest=null;cache.clear();image.removeAttribute('src');links.replaceChildren();
   controls.forEach(e=>e.disabled=true);status.textContent='Loading '+count+'-view bundle…';
-  summary.textContent=count+' sequence views + 7 diagnostic views · PNG / SVG / PDF / JSON / CSV · '+(2*count+21)+' files · fixed orthographic scale · RECONSTRUCTED';
-  folder='output/laniakea-multiview-v2/'+count+'/';
+  summary.textContent=active.name+' · '+count+' views · '+active.unit+' · PNG / SVG / PDF / JSON / CSV · fixed orthographic scale · '+active.fidelity;
+  sequenceTitle.textContent='SCIENTIFIC VIEW SEQUENCE — '+active.short.toUpperCase();
+  description.textContent=active===profiles.halley?'1P/Halley: source-supported 3D orbit derived from deployed JPL SBDB osculating elements, with the current state from JPL Horizons. Select 8–64 deterministic views; only camera orientation changes. HUMAN REVIEW PENDING.':'Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). Select 8–64 deterministic views; scientific data, scale, target and bounds stay fixed.';
+  folder=active.folder+count+'/';
   try{
    const response=await fetch(folder+'view-manifest.json',{signal:controller.signal});if(!response.ok)throw Error('Bundle missing');
    const data=await response.json();if(ticket!==revision)return;
-   if(data.viewCount!==count||data.views.length!==count||data.voxelCount!==4079||data.scientificFidelity!=='RECONSTRUCTED')throw Error('Bundle mismatch');
+   if(data.viewCount!==count||data.views.length!==count||data.canonicalObjectId!==active.identity||data[active.countField]!==active.count||data.scientificFidelity!==active.fidelity)throw Error('Bundle mismatch');
    manifest=data;metrics.bundleLoads++;index=0;select.replaceChildren(...data.views.map((v,i)=>{const option=document.createElement('option');option.value=i;option.textContent=(i+1)+': az '+v.azimuth.toFixed(1)+'°, elev '+v.pitch.toFixed(1)+'°';return option;}));
-   document.querySelector('[data-download-view-spec]').href=folder+'spec.json';
+   document.querySelector('[data-download-view-spec]').href=folder+'spec.json';root.querySelectorAll('[data-diagnostic]').forEach(button=>{if(active===profiles.halley)button.textContent=button.dataset.diagnostic.replace('plus-sg','+').replace('minus-sg','−').replace('isometric','ISOMETRIC').toUpperCase();else button.textContent=button.dataset.diagnostic.replace('plus-','+').replace('minus-','−').toUpperCase();});
    controls.forEach(e=>e.disabled=false);await show(0);
   }catch(e){if(ticket===revision&&e.name!=='AbortError'){counter.textContent='0 / '+count;status.textContent='BUNDLE UNAVAILABLE — not built or failed to load; no substitute frames';}}
  }
@@ -58,11 +66,12 @@ function install(){
  root.querySelectorAll('[data-diagnostic]').forEach(b=>b.onclick=()=>{pause();const v=manifest?.diagnostics.find(v=>v.viewId===b.dataset.diagnostic);if(v)show(index,v);});
  let dragX=null;image.draggable=false;image.onpointerdown=e=>{dragX=e.clientX;image.setPointerCapture(e.pointerId);};image.onpointerup=e=>{if(dragX!==null&&Math.abs(e.clientX-dragX)>30){pause();show(index+(e.clientX<dragX?1:-1));}dragX=null;};image.onpointercancel=()=>{dragX=null;};
  range.oninput=()=>{summary.textContent='Selected '+range.value+' views — release control to load corresponding bundle';};range.onchange=choose;
+ if(objectSelect)objectSelect.onchange=()=>{if(objectSelect.value==='halley-showers'){objectSelect.value='halley';}choose();};
  document.querySelectorAll('[data-view-preset]').forEach(b=>b.onclick=()=>{range.value=b.dataset.viewPreset;choose();});
  document.querySelector('[data-count-minus]').onclick=()=>{range.value=Math.max(8,Number(range.value)-4);choose();};
  document.querySelector('[data-count-plus]').onclick=()=>{range.value=Math.min(64,Number(range.value)+4);choose();};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});global.addEventListener('pagehide',()=>{pause();controller?.abort();cache.clear();});
- global.PCSCartographySequenceDebug=()=>({viewCount:manifest?.viewCount,requestedCount:Number(range.value),frame:index+1,diagnostic:diagnostic?.viewId||null,cachedFrames:cache.size,cacheUrls:[...cache.keys()],cesiumLoaded:Boolean(global.Cesium),canvases:document.querySelectorAll('canvas').length,playing:Boolean(timer),...metrics});
+ global.PCSCartographySequenceDebug=()=>({objectId:manifest?.canonicalObjectId,objectName:manifest?.canonicalName||profile().name,viewCount:manifest?.viewCount,requestedCount:Number(range.value),frame:index+1,diagnostic:diagnostic?.viewId||null,cachedFrames:cache.size,cacheUrls:[...cache.keys()],cesiumLoaded:Boolean(global.Cesium),canvases:document.querySelectorAll('canvas').length,playing:Boolean(timer),...metrics});
  choose();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();

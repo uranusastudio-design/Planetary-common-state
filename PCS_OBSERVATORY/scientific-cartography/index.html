@@ -30,7 +30,7 @@
     <h2 id="catalog-title">PRODUCT REGISTRY / FILTERS</h2>
     <div class="filters">
       <label>PHYSICAL SCALE<select><option>Solar System</option><option>Laniakea — diagnostic only</option></select></label>
-      <label>OBJECT / EVENT<select><option>1P/Halley</option><option>Orionids + Eta Aquariids</option><option>Laniakea watershed</option></select></label>
+      <label>OBJECT / EVENT<select data-object-event><option value="halley">1P/Halley</option><option value="halley-showers">Orionids + Eta Aquariids</option><option value="laniakea" selected>Laniakea watershed</option></select></label>
       <label>OBSERVATION SOURCE<select><option>All sources</option><option>NASA/JPL</option><option>IMO</option><option>CF4</option></select></label>
       <label>PRODUCT TYPE<select><option>All types</option><option>ORBIT_MAP</option><option>SKY_MAP</option><option>MULTI_VIEW_SEQUENCE</option></select></label>
       <label>FILE FORMAT<select><option>PDF / SVG / PNG / JSON / CSV</option><option>PDF</option><option>SVG</option><option>PNG</option><option>JSON</option><option>CSV</option></select></label>
@@ -38,8 +38,8 @@
     </div>
   </section>
   <section class="instrument" aria-labelledby="sequence-title">
-    <h2 id="sequence-title">SCIENTIFIC VIEW SEQUENCE</h2>
-    <p>Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). New Cartography products: LOCAL CANDIDATE / HUMAN REVIEW PENDING. Select 8–64 actual pre-rendered views; default 32. Scientific data, scale, target and bounds stay fixed.</p>
+    <h2 id="sequence-title" data-sequence-title>SCIENTIFIC VIEW SEQUENCE — LANIAKEA</h2>
+    <p data-sequence-description>Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). New Cartography products: LOCAL CANDIDATE / HUMAN REVIEW PENDING. Select 8–64 actual pre-rendered views; default 32. Scientific data, scale, target and bounds stay fixed.</p>
     <div class="controls"><label>NUMBER OF VIEWS <input data-view-count type="range" min="8" max="64" step="4" value="32"></label><button data-count-minus aria-label="Four fewer views">−4</button><button data-count-plus aria-label="Four more views">+4</button><div class="presets"><button data-view-preset="8">8</button><button data-view-preset="16">16</button><button data-view-preset="32">32</button><button data-view-preset="64">64</button></div></div>
     <p class="summary" data-product-summary></p><p><a data-download-view-spec>DOWNLOAD VIEW SPEC JSON</a></p>
   </section>

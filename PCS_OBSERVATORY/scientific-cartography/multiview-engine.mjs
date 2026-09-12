@@ -2,10 +2,10 @@ import {createHash} from 'node:crypto';
 
 export const COUNTS = Object.freeze(Array.from({length:15}, (_,i)=>8+4*i));
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
+export const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const unit = a => {const n=Math.hypot(...a);return a.map(v=>v/n);};
-const sub = (a,b) => a.map((v,i)=>v-b[i]);
+export const sub = (a,b) => a.map((v,i)=>v-b[i]);
 export function directions(count=32) {
   if(!COUNTS.includes(count)) throw new RangeError('8–64 views, step 4');
   const pairs=count===8 ? [[0,0],[180,0],[90,0],[270,0],[0,35],[180,35],[0,-35],[180,-35]] : [
@@ -26,6 +26,15 @@ export const diagnostics=()=>[
   orientation('plus-sgy',90,0),orientation('minus-sgy',270,0),
   orientation('plus-sgz',0,90),orientation('minus-sgz',0,-90),
   orientation('isometric',45,Math.atan(1/Math.sqrt(2))*180/Math.PI)];
+
+// Shared rigid-camera projection used by object-specific cartography adapters.
+// It changes only the view basis; source coordinates remain immutable.
+export function projectCoordinates(coordinates,cameraTarget,scale,view,plotCenter=[960,550]) {
+  return coordinates.map((point,index)=>{
+    const relative=sub(point,cameraTarget);
+    return {index,x:plotCenter[0]+dot(relative,view.right)*scale,y:plotCenter[1]-dot(relative,view.up)*scale,z:dot(relative,view.direction)};
+  });
+}
 
 export function sourceModel(data) {
   if(data.voxelCount!==4079 || data.voxels.length!==4079 || data.source.watershedLabel!==1) throw Error('CF4 membership/count mismatch');
@@ -63,10 +72,7 @@ export function makeSpec(data,sourceChecksum,version,count=32) {
     views:directions(count).map(complete),diagnostics:diagnostics().map(complete)};
 }
 export function project(model,spec,view) {
-  return model.coordinates.map((p,index)=>{
-    const relative=sub(p,spec.cameraTarget);
-    return {index,x:960+dot(relative,view.right)*spec.scalePixelsPerMpcH,y:550-dot(relative,view.up)*spec.scalePixelsPerMpcH,z:dot(relative,view.direction)};
-  });
+  return projectCoordinates(model.coordinates,spec.cameraTarget,spec.scalePixelsPerMpcH,view);
 }
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 export function renderSvg(model,spec,view) {
