@@ -507,7 +507,7 @@
     if(follow){const e=dataSource.entities.getById(`deep-space-${selected}`);if(e)viewer.trackedEntity=e;}
   }
   const objectCardLanguage=()=>global.PCSI18n?.getLanguage?.()||"en";
-  function cartographyHref(model){const id=String(model?.id||""),name=String(model?.canonicalName||model?.name||"").toLowerCase();if(id==="sbdb:1000036"||name.includes("halley"))return "./scientific-cartography/?object=sbdb%3A1000036";if(id==="pcs:reconstructed-structure:laniakea-context"||id==="pcs:watershed:laniakea"||name.includes("laniakea"))return "./scientific-cartography/?object=pcs%3Awatershed%3Alaniakea&status=diagnostic";return null;}
+  function cartographyHref(model){const id=String(model?.id||""),name=String(model?.canonicalName||model?.name||"").toLowerCase();if(id==="sbdb:1000036"||name.includes("halley"))return "./scientific-cartography/?object=sbdb%3A1000036&product=solar-system-context";if(id==="pcs:reconstructed-structure:laniakea-context"||id==="pcs:watershed:laniakea"||name.includes("laniakea"))return "./scientific-cartography/?object=pcs%3Awatershed%3Alaniakea&status=diagnostic";return null;}
   function publishAnalysisContext(model,activate=false){if(!model)return false;global.dispatchEvent(new CustomEvent("pcs:analysis-context",{detail:{source:"deep-space",model,activate}}));const status=q("[data-analysis-status]");if(status&&activate){status.hidden=false;status.textContent=l().analysisReady;}return true;}
   function showObjectCard(model){
     const selectionChanged=currentObjectModel?.id!==model?.id,genericClassification=updateScientificFidelity(model),isSolar=scaleContext==="solar"&&solarSolution;

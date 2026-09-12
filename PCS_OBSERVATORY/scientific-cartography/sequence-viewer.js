@@ -7,11 +7,14 @@ function install(){
  const objectSelect=document.querySelector('[data-object-event]'),description=document.querySelector('[data-sequence-description]'),sequenceTitle=document.querySelector('[data-sequence-title]');
  const profiles={
   laniakea:{folder:'output/laniakea-multiview-v2/',name:'CF4 Laniakea watershed',short:'Laniakea',identity:'pcs:watershed:laniakea',fidelity:'RECONSTRUCTED',countField:'voxelCount',count:4079,unit:'4,079 membership voxels',diagnosticAxes:'SG'},
-  halley:{folder:'output/halley-multiview-v1/',name:'1P/Halley',short:'1P/Halley',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE',countField:'orbitSampleCount',count:1081,unit:'1,081 orbital samples',diagnosticAxes:'XYZ'}
+  halley:{folder:'output/halley-multiview-v1/',name:'1P/Halley — Orbit only',short:'1P/Halley — Orbit only',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE',countField:'orbitSampleCount',count:1081,unit:'1,081 Halley orbital samples',diagnosticAxes:'XYZ'},
+  'halley-solar-system':{folder:'output/halley-solar-system-context-v1/',name:'1P/Halley + Solar System Context',short:'1P/Halley + Solar System Context',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED REFERENCE ORBITS + OBSERVATION-DERIVED EPOCH STATES',countField:'contextObjectCount',count:14,unit:'Sun + 8 planets + 5 dwarf planets + Halley',diagnosticAxes:'XYZ'}
  };
  let manifest=null,folder='',index=0,revision=0,frameRevision=0,timer=null,controller=null,diagnostic=null;
  const cache=new Map(),metrics={switchLatencyMs:[],bundleLoads:0};
  const controls=[...root.querySelectorAll('button,select')];
+ const requested=new URLSearchParams(location.search),requestedObject=requested.get('object'),requestedProduct=requested.get('product');
+ if(objectSelect){if(requestedObject==='sbdb:1000036')objectSelect.value=requestedProduct==='solar-system-context'?'halley-solar-system':'halley';else if(requestedObject==='pcs:watershed:laniakea')objectSelect.value='laniakea';}
  function pause(){clearInterval(timer);timer=null;root.querySelector('[data-play]').setAttribute('aria-pressed','false');}
  function loadImage(url){
   if(cache.has(url))return cache.get(url).promise;
@@ -49,14 +52,14 @@ function install(){
   controls.forEach(e=>e.disabled=true);status.textContent='Loading '+count+'-view bundle…';
   summary.textContent=active.name+' · '+count+' views · '+active.unit+' · PNG / SVG / PDF / JSON / CSV · fixed orthographic scale · '+active.fidelity;
   sequenceTitle.textContent='SCIENTIFIC VIEW SEQUENCE — '+active.short.toUpperCase();
-  description.textContent=active===profiles.halley?'1P/Halley: source-supported 3D orbit derived from deployed JPL SBDB osculating elements, with the current state from JPL Horizons. Select 8–64 deterministic views; only camera orientation changes. HUMAN REVIEW PENDING.':'Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). Select 8–64 deterministic views; scientific data, scale, target and bounds stay fixed.';
+  description.textContent=active===profiles.halley?'1P/Halley orbit only: source-supported 3D orbit derived from deployed JPL SBDB osculating elements, with the current state from JPL Horizons. Select 8–64 deterministic views; only camera orientation changes.':active===profiles['halley-solar-system']?'1P/Halley + Solar System Context: the same Halley orbit with Sun, eight planets, and five source-supported dwarf planets. Reference orbits and epoch states remain distinct. Physical linear AU scale; Moon excluded because its deployed state is Earth-centered. HUMAN REVIEW PENDING.':'Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). Select 8–64 deterministic views; scientific data, scale, target and bounds stay fixed.';
   folder=active.folder+count+'/';
   try{
    const response=await fetch(folder+'view-manifest.json',{signal:controller.signal});if(!response.ok)throw Error('Bundle missing');
    const data=await response.json();if(ticket!==revision)return;
    if(data.viewCount!==count||data.views.length!==count||data.canonicalObjectId!==active.identity||data[active.countField]!==active.count||data.scientificFidelity!==active.fidelity)throw Error('Bundle mismatch');
    manifest=data;metrics.bundleLoads++;index=0;select.replaceChildren(...data.views.map((v,i)=>{const option=document.createElement('option');option.value=i;option.textContent=(i+1)+': az '+v.azimuth.toFixed(1)+'°, elev '+v.pitch.toFixed(1)+'°';return option;}));
-   document.querySelector('[data-download-view-spec]').href=folder+'spec.json';root.querySelectorAll('[data-diagnostic]').forEach(button=>{if(active===profiles.halley)button.textContent=button.dataset.diagnostic.replace('plus-sg','+').replace('minus-sg','−').replace('isometric','ISOMETRIC').toUpperCase();else button.textContent=button.dataset.diagnostic.replace('plus-','+').replace('minus-','−').toUpperCase();});
+   document.querySelector('[data-download-view-spec]').href=folder+'spec.json';root.querySelectorAll('[data-diagnostic]').forEach(button=>{if(active!==profiles.laniakea)button.textContent=button.dataset.diagnostic.replace('plus-sg','+').replace('minus-sg','−').replace('isometric','ISOMETRIC').toUpperCase();else button.textContent=button.dataset.diagnostic.replace('plus-','+').replace('minus-','−').toUpperCase();});
    controls.forEach(e=>e.disabled=false);await show(0);
   }catch(e){if(ticket===revision&&e.name!=='AbortError'){counter.textContent='0 / '+count;status.textContent='BUNDLE UNAVAILABLE — not built or failed to load; no substitute frames';}}
  }

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "pcs-deep-space-cartography-capabilities-v1",
+  "generatedAt": "2026-09-12T00:00:00Z",
+  "purpose": "References shared Deep Space canonical identities and source-backed capabilities; this is not a second identity database.",
+  "records": [
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "canonicalName": "1P/Halley",
+      "deepSpaceSources": ["NASA/JPL SBDB solution 75", "NASA/JPL Horizons JPL#75", "PCS normalized Solar System registry"],
+      "capabilities": ["ORBITAL_ELEMENTS", "STATE_VECTOR", "TRAJECTORY_REFERENCE", "POSITION", "VELOCITY", "UNCERTAINTY"],
+      "supportedProducts": [
+        {"id": "HALLEY_ORBIT_ONLY", "status": "PRODUCTION_ACCEPTED", "path": "output/halley-multiview-v1/"},
+        {"id": "HALLEY_SOLAR_SYSTEM_CONTEXT", "status": "LOCAL_CANDIDATE_HUMAN_REVIEW_PENDING", "path": "output/halley-solar-system-context-v1/"}
+      ],
+      "unsupportedProducts": [
+        {"id": "ORBIT_PROPAGATION_10Y", "reason": "MODEL_REQUIRED"},
+        {"id": "ORBIT_PROPAGATION_20Y", "reason": "MODEL_REQUIRED"},
+        {"id": "ORBIT_PROPAGATION_50Y", "reason": "MODEL_REQUIRED"}
+      ]
+    },
+    {
+      "canonicalObjectId": "pcs:watershed:laniakea",
+      "canonicalName": "Laniakea",
+      "deepSpaceSources": ["CF4_new_128-z008_BoA.fits label 1"],
+      "capabilities": ["STRUCTURE", "MORPHOLOGY", "RECONSTRUCTED_VOXEL_GEOMETRY"],
+      "supportedProducts": [
+        {"id": "LANIAKEA_WATERSHED_MULTIVIEW", "status": "PRODUCTION_ACCEPTED", "path": "output/laniakea-multiview-v2/"}
+      ],
+      "scientificFidelity": "RECONSTRUCTED"
+    },
+    {
+      "canonicalObjectId": "pcs:local-cosmic-web:context",
+      "canonicalName": "Local Cosmic Web",
+      "deepSpaceSources": ["Cosmicflows-4", "2MRS", "CF4 watershed/repeller reconstructions", "published reference anchors"],
+      "capabilities": ["CATALOG", "GROUPS", "VELOCITY_FIELD", "WATERSHED_SAMPLES", "REPELLER_SAMPLES", "REFERENCE_CONTEXT"],
+      "supportedProducts": [],
+      "deferredProducts": [
+        {"id": "LOCAL_COSMIC_WEB_CATALOG_MAP", "reason": "CARTOGRAPHY_SPEC_AND_HUMAN_SEMANTIC_ACCEPTANCE_REQUIRED"},
+        {"id": "LOCAL_COSMIC_WEB_VELOCITY_MAP", "reason": "VECTOR_ENCODING_SPEC_AND_HUMAN_SEMANTIC_ACCEPTANCE_REQUIRED"},
+        {"id": "LOCAL_COSMIC_WEB_WATERSHED_MULTIVIEW", "reason": "FULL_NORMALIZED_VOXEL_GEOMETRY_AVAILABLE_ONLY_FOR_LANIAKEA"}
+      ],
+      "scientificFidelity": "MIXED — OBSERVED/CATALOG + OBSERVATION-DERIVED + RECONSTRUCTED + REFERENCE CONTEXT"
+    }
+  ]
+}
