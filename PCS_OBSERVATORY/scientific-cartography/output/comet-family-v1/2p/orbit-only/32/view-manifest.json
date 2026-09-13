@@ -1,0 +1,2567 @@
+{
+  "schemaVersion": "pcs-comet-family-multiview-v1",
+  "productId": "pcs-cartography:2p-encke:orbit-only:sequence-32:v1",
+  "productType": "COMET_ORBIT_MAP",
+  "productMode": "SCIENTIFIC_VIEW_SEQUENCE",
+  "canonicalObjectId": "sbdb:1000025",
+  "canonicalName": "2P/Encke",
+  "title": "2P/Encke — Orbit Only",
+  "generatedAt": "2026-09-13T00:00:00Z",
+  "PCSCommit": "c2f7ae416deda745cabba772d37171ae333211ba",
+  "engineSha256": "cc922ace9ed5b1f34ff1ee71bc82a32b7058989fa9ffe65850c44080aa20b274",
+  "viewCount": 32,
+  "orbitSampleCount": 1081,
+  "contextObjectCount": 1,
+  "renderedObjectCount": 2,
+  "referenceOrbitCount": 1,
+  "epoch": "2026-09-07T00:00:00.000Z",
+  "orbitalElements": {
+    "semiMajorAxis": {
+      "value": 2.219688710074586,
+      "unit": "AU"
+    },
+    "eccentricity": 0.8477496967533629,
+    "inclination": {
+      "value": 11.41227811179314,
+      "unit": "deg"
+    },
+    "longitudeAscendingNode": {
+      "value": 334.1935846036774,
+      "unit": "deg"
+    },
+    "argumentPeriapsis": {
+      "value": 187.1342463695676,
+      "unit": "deg"
+    },
+    "meanAnomaly": {
+      "value": 243.1260693210057,
+      "unit": "deg"
+    },
+    "perihelion": {
+      "value": 0.3379482792219925,
+      "unit": "AU"
+    },
+    "aphelion": {
+      "value": 4.10142914092718,
+      "unit": "AU"
+    },
+    "period": {
+      "value": 1207.915450927171,
+      "unit": "day",
+      "status": "CATALOG"
+    },
+    "periodStatus": null,
+    "uncertainty": {
+      "e": 2.2167e-7,
+      "aAu": 1.3789e-7,
+      "qAu": 5.1128e-7,
+      "iDeg": 0.000020828,
+      "omDeg": 0.000055421,
+      "wDeg": 0.000056231,
+      "maDeg": 0.00001183,
+      "tpDays": 0.000071607,
+      "periodDays": 0.00011256
+    }
+  },
+  "currentPosition": {
+    "value": [
+      2.32643680105227,
+      0.42233177561264934,
+      0.2807214999148885
+    ],
+    "unit": "AU",
+    "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+  },
+  "currentVelocity": {
+    "value": [
+      -0.009986054539902475,
+      0.003920969160562261,
+      -0.00017057320019204513
+    ],
+    "unit": "AU/day",
+    "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+  },
+  "sourceRecords": [
+    "sbdb:1000025"
+  ],
+  "sourceDatasets": [
+    "NASA/JPL SBDB",
+    "NASA/JPL Horizons"
+  ],
+  "cameraTarget": [
+    0,
+    0,
+    0
+  ],
+  "cameraDistance": 12.304287422781538,
+  "projection": "ORTHOGRAPHIC",
+  "physicalScale": "SOLAR_SYSTEM",
+  "scaleMode": "PHYSICAL_LINEAR",
+  "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+  "units": "AU",
+  "dataBounds": {
+    "min": [
+      -0.3515939676020074,
+      -1.914290848590031,
+      -0.19125544564913527
+    ],
+    "max": [
+      3.91296444332111,
+      0.7010821936690987,
+      0.28373944817092833
+    ]
+  },
+  "scalePixelsPerAu": 86.92622178274146,
+  "orthographicHalfHeightAu": 4.716643512066256,
+  "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+  "sourceDataset": "PCS normalized Solar System registry",
+  "sourceVersion": "2026-08-09T03:04:00.677Z",
+  "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+  "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+  "styleSpecification": {
+    "width": 1920,
+    "height": 1080,
+    "plotCenter": [
+      960,
+      550
+    ],
+    "background": "#050708"
+  },
+  "transformations": {
+    "coordinateTransform": "NONE — heliocentric ecliptic Cartesian AU",
+    "scaleTransform": "LINEAR",
+    "sampling": "NONE",
+    "smoothing": "NONE",
+    "synthetic": 0,
+    "perViewRefit": false,
+    "geometryMutation": false
+  },
+  "knownLimitations": [
+    "The 2P/Encke closed orbit is deterministically derived from the deployed SBDB osculating elements; it is not a long-horizon numerical ephemeris.",
+    "The current-position marker is a cached Horizons state at the declared epoch."
+  ],
+  "views": [
+    {
+      "viewId": "view-001",
+      "sequenceIndex": 0,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        12.304287422781538,
+        0,
+        0
+      ],
+      "svg": "views/view-001.svg",
+      "png": "views/view-001.png",
+      "renderChecksum": "f9ed9a7bd0f008e601c5d521033c1fc31efa34026228331dbfa22918a8c26834",
+      "svgChecksum": "77aa9d19987ba7e11400ed2a138be0bd2f009b00c6ebf7a259179f9b085a5d9e"
+    },
+    {
+      "viewId": "view-002",
+      "sequenceIndex": 1,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 22.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.9238795325112867,
+        0.3826834323650898,
+        0
+      ],
+      "right": [
+        -0.3826834323650898,
+        0.9238795325112867,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        11.367679312043913,
+        4.708646943756643,
+        0
+      ],
+      "svg": "views/view-002.svg",
+      "png": "views/view-002.png",
+      "renderChecksum": "d096a46824bda552c0c902fb1ca5dedaeb83278fb3e55d7ce8bb855ba4965d42",
+      "svgChecksum": "96bc953967753cf6d0d72ccddb902bf06a44e882a12e4fc872f32e95906712b7"
+    },
+    {
+      "viewId": "view-003",
+      "sequenceIndex": 2,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 45,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.7071067811865476,
+        0.7071067811865475,
+        0
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        8.700445074317175,
+        8.700445074317173,
+        0
+      ],
+      "svg": "views/view-003.svg",
+      "png": "views/view-003.png",
+      "renderChecksum": "1651531a43e0c2f8b4b4b4fe337f49617dee224d7ec7dbc90d23c72974d67904",
+      "svgChecksum": "5268d70d21e85f9531eb9186472b08e789f8c08b2de2ac7d7cff5b50a34d803b"
+    },
+    {
+      "viewId": "view-004",
+      "sequenceIndex": 3,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 67.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.38268343236508984,
+        0.9238795325112867,
+        0
+      ],
+      "right": [
+        -0.9238795325112867,
+        0.38268343236508984,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        4.708646943756644,
+        11.367679312043913,
+        0
+      ],
+      "svg": "views/view-004.svg",
+      "png": "views/view-004.png",
+      "renderChecksum": "e11de2fe1d15539e943d9b93f888ccbdee280a0e84906e4f7d17471e669da6c1",
+      "svgChecksum": "c1553211478691dfb617d121cf3715303bbc96a4440ce7e3c446b1ba218737df"
+    },
+    {
+      "viewId": "view-005",
+      "sequenceIndex": 4,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.534203104049224e-16,
+        12.304287422781538,
+        0
+      ],
+      "svg": "views/view-005.svg",
+      "png": "views/view-005.png",
+      "renderChecksum": "8363f18ae760a9b4f0f001d7adf618521741a101d2e891a285387c77f3168111",
+      "svgChecksum": "e72ef99070007a6b6575403abea6138ca8051694ed0bd9b53f1aff28329c3191"
+    },
+    {
+      "viewId": "view-006",
+      "sequenceIndex": 5,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 112.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.3826834323650897,
+        0.9238795325112867,
+        0
+      ],
+      "right": [
+        -0.9238795325112867,
+        -0.3826834323650897,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -4.708646943756643,
+        11.367679312043913,
+        0
+      ],
+      "svg": "views/view-006.svg",
+      "png": "views/view-006.png",
+      "renderChecksum": "436699cefea29f28bd11d8b33eef1991a1116d9445424ab31c50a1d51e01b649",
+      "svgChecksum": "957b457b115bb10592b144b636924a8d3e0a15aa7b573486184125f4338e68ca"
+    },
+    {
+      "viewId": "view-007",
+      "sequenceIndex": 6,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 135,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "right": [
+        -0.7071067811865476,
+        -0.7071067811865475,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -8.700445074317173,
+        8.700445074317175,
+        0
+      ],
+      "svg": "views/view-007.svg",
+      "png": "views/view-007.png",
+      "renderChecksum": "5137c7418b683da9bfc297dd8ce4918e0cc9a1594f320fa5d07dcc90d2a15a37",
+      "svgChecksum": "be5a9667db232cc26b883472142ca1289ac8027f83b4340198cfc5e1b7039c2f"
+    },
+    {
+      "viewId": "view-008",
+      "sequenceIndex": 7,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 157.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.9238795325112867,
+        0.3826834323650899,
+        0
+      ],
+      "right": [
+        -0.3826834323650899,
+        -0.9238795325112867,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -11.367679312043913,
+        4.708646943756645,
+        0
+      ],
+      "svg": "views/view-008.svg",
+      "png": "views/view-008.png",
+      "renderChecksum": "159477e71991c317841b70f344ce03f11b7b4cf9c786591ff188e4501a9810b0",
+      "svgChecksum": "4f3a0dc71c403b5e3de9e9ffdab1b06c161aac9c373067c58af4803d2d42bd20"
+    },
+    {
+      "viewId": "view-009",
+      "sequenceIndex": 8,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -12.304287422781538,
+        1.5068406208098447e-15,
+        0
+      ],
+      "svg": "views/view-009.svg",
+      "png": "views/view-009.png",
+      "renderChecksum": "1f642c062697e359d29b7716889623b6670ce41984f5d6950be35852f8b9f992",
+      "svgChecksum": "bfb32d57d5be0d2860ad34f28b0286501942f7144d75b71e02089afc1207958e"
+    },
+    {
+      "viewId": "view-010",
+      "sequenceIndex": 9,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 202.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.9238795325112871,
+        -0.3826834323650893,
+        0
+      ],
+      "right": [
+        0.3826834323650893,
+        -0.9238795325112871,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -11.367679312043917,
+        -4.708646943756637,
+        0
+      ],
+      "svg": "views/view-010.svg",
+      "png": "views/view-010.png",
+      "renderChecksum": "ef6350a738a876b76080cfd9e9c0e98feac94ca43956d033f8236918fc14484a",
+      "svgChecksum": "87f1b3a48ce2ae37fd5e0b1834849e33c4998afa126c5567320813372d3f1ad1"
+    },
+    {
+      "viewId": "view-011",
+      "sequenceIndex": 10,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 225,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.7071067811865476,
+        -0.7071067811865474,
+        0
+      ],
+      "right": [
+        0.7071067811865474,
+        -0.7071067811865476,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -8.700445074317175,
+        -8.700445074317171,
+        0
+      ],
+      "svg": "views/view-011.svg",
+      "png": "views/view-011.png",
+      "renderChecksum": "88528f44fab1eb6f9e7ace10e18f7ed6b779a7dc0b494187ced92dc2ecdbe7d5",
+      "svgChecksum": "6e7b185a6b2a5583574cf0ecc5d05cf1a88cf8028baf43cabe59449d12ec3d0f"
+    },
+    {
+      "viewId": "view-012",
+      "sequenceIndex": 11,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 247.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.3826834323650895,
+        -0.9238795325112868,
+        0
+      ],
+      "right": [
+        0.9238795325112868,
+        -0.3826834323650895,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -4.70864694375664,
+        -11.367679312043913,
+        0
+      ],
+      "svg": "views/view-012.svg",
+      "png": "views/view-012.png",
+      "renderChecksum": "3234fd6d44f33c641e642b9695f62150cb7d980c42cedf39dbba8c0337ded0a4",
+      "svgChecksum": "ab4e1a151405c2ba8b842a4b05bf726a5687155eb2aff94bf38a37d315bf380a"
+    },
+    {
+      "viewId": "view-013",
+      "sequenceIndex": 12,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -2.260260931214767e-15,
+        -12.304287422781538,
+        0
+      ],
+      "svg": "views/view-013.svg",
+      "png": "views/view-013.png",
+      "renderChecksum": "bb6e4e1ef64e21bdbb5debe6fd6146fa2cf8c6f08c3575e6fd2960763ef5a961",
+      "svgChecksum": "52b6d6f1850b903c4c5509fa7a27645c3880ce03324fb30e0d1634eeb66b0026"
+    },
+    {
+      "viewId": "view-014",
+      "sequenceIndex": 13,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 292.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.38268343236509006,
+        -0.9238795325112867,
+        0
+      ],
+      "right": [
+        0.9238795325112867,
+        0.38268343236509006,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        4.708646943756647,
+        -11.367679312043913,
+        0
+      ],
+      "svg": "views/view-014.svg",
+      "png": "views/view-014.png",
+      "renderChecksum": "7d2dde372858543be086ed676732bad091721e0ea5883684bbb8afc120c52c1c",
+      "svgChecksum": "f9fc3d9f82cff2fbb48b9b8d47a2eff13f64d8e4b0acd31223db8ddd97750d7d"
+    },
+    {
+      "viewId": "view-015",
+      "sequenceIndex": 14,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 315,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.7071067811865474,
+        -0.7071067811865477,
+        0
+      ],
+      "right": [
+        0.7071067811865477,
+        0.7071067811865474,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        8.700445074317171,
+        -8.700445074317177,
+        0
+      ],
+      "svg": "views/view-015.svg",
+      "png": "views/view-015.png",
+      "renderChecksum": "cbf644779f6b57108641055f9429554c571427c0bf657a87c692bc02caac4cde",
+      "svgChecksum": "785bab7165cec545cbbfef5cb7d642e3c0a89f063e4d00d418c270407a39149e"
+    },
+    {
+      "viewId": "view-016",
+      "sequenceIndex": 15,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 337.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.9238795325112868,
+        -0.38268343236508956,
+        0
+      ],
+      "right": [
+        0.38268343236508956,
+        0.9238795325112868,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        11.367679312043913,
+        -4.708646943756641,
+        0
+      ],
+      "svg": "views/view-016.svg",
+      "png": "views/view-016.png",
+      "renderChecksum": "093dd8e82c15dd5aaf383bd685609307775dceb8f8df330dab90436a8a531c14",
+      "svgChecksum": "a62ab1cde8df5bb0af3ab9a6ebc3f77bd3d8999758a39a1105bcae25284e5a83"
+    },
+    {
+      "viewId": "view-017",
+      "sequenceIndex": 16,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.8191520442889918,
+        0,
+        0.573576436351046
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        -0.573576436351046,
+        0,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        10.079082195890827,
+        0,
+        7.057449331798032
+      ],
+      "svg": "views/view-017.svg",
+      "png": "views/view-017.png",
+      "renderChecksum": "446ba93d098125b7ad6db50c627e332ad60e2debbee17c67ffa25b2553dfb676",
+      "svgChecksum": "d700af1bf39589d546748a80d67609349f4a044bae941ff3ea9dc8a440636cdb"
+    },
+    {
+      "viewId": "view-018",
+      "sequenceIndex": 17,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 45,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.5792279653395693,
+        0.5792279653395692,
+        0.5735764363510462
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4055797876726388,
+        -0.40557978767263875,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.126987368851004,
+        7.126987368851002,
+        7.057449331798033
+      ],
+      "svg": "views/view-018.svg",
+      "png": "views/view-018.png",
+      "renderChecksum": "750824d5957c705ac250e5b35db3a2c3a6d06d50d9c562506e97fef9499ec979",
+      "svgChecksum": "39b23720f7dcd4e2673dd93eafd419b3176f3c8e4510088c4c2339fda033ead6"
+    },
+    {
+      "viewId": "view-019",
+      "sequenceIndex": 18,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 90,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        5.015859645267624e-17,
+        0.8191520442889918,
+        0.573576436351046
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        -3.5121427342182706e-17,
+        -0.573576436351046,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        6.171657874770389e-16,
+        10.079082195890827,
+        7.057449331798032
+      ],
+      "svg": "views/view-019.svg",
+      "png": "views/view-019.png",
+      "renderChecksum": "125f1de5eba3fec06df5f616a33a72bf0161de3d9cd084fd0c452fbac59798a9",
+      "svgChecksum": "fc8927eff41808c8d7e18da438349d6a2a6cf479f0a38d114ad502ae41dfd88e"
+    },
+    {
+      "viewId": "view-020",
+      "sequenceIndex": 19,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 135,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.5792279653395692,
+        0.5792279653395693,
+        0.5735764363510462
+      ],
+      "right": [
+        -0.7071067811865476,
+        -0.7071067811865475,
+        0
+      ],
+      "up": [
+        0.40557978767263875,
+        -0.4055797876726388,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -7.126987368851002,
+        7.126987368851004,
+        7.057449331798033
+      ],
+      "svg": "views/view-020.svg",
+      "png": "views/view-020.png",
+      "renderChecksum": "d00f123fd470e54569b5a9e4bec78be0b88078b049da451cdc50dec15473bd65",
+      "svgChecksum": "c1196948350f25ebe415b12996285b2f09ea4994fcddf4f6be6ac1af98d2d98a"
+    },
+    {
+      "viewId": "view-021",
+      "sequenceIndex": 20,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.8191520442889918,
+        1.0031719290535247e-16,
+        0.573576436351046
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0.573576436351046,
+        -7.024285468436541e-17,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -10.079082195890827,
+        1.2343315749540778e-15,
+        7.057449331798032
+      ],
+      "svg": "views/view-021.svg",
+      "png": "views/view-021.png",
+      "renderChecksum": "4233611a2f3cce9b0a6b8bfb9204cd1c06f1838cebd0d304aab7d49120c5f8d8",
+      "svgChecksum": "431b3aa2dc54de01ceb9ca1b097552f4f72a998250618d5292ded30fdc4f46c2"
+    },
+    {
+      "viewId": "view-022",
+      "sequenceIndex": 21,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 225,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.5792279653395693,
+        -0.5792279653395691,
+        0.573576436351046
+      ],
+      "right": [
+        0.7071067811865474,
+        -0.7071067811865476,
+        0
+      ],
+      "up": [
+        0.4055797876726389,
+        0.4055797876726388,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -7.126987368851004,
+        -7.126987368851001,
+        7.057449331798032
+      ],
+      "svg": "views/view-022.svg",
+      "png": "views/view-022.png",
+      "renderChecksum": "8c1b5d431fb518911f4d1ddea4239de0ae6c802aa90b0d312dc14742ca90513d",
+      "svgChecksum": "649b5894d3542763391055d044484cd589594c18c84546efad8e2a22e0226b51"
+    },
+    {
+      "viewId": "view-023",
+      "sequenceIndex": 22,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 270,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -1.504757893580287e-16,
+        -0.8191520442889918,
+        0.573576436351046
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        1.0536428202654811e-16,
+        0.573576436351046,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -1.8514973624311166e-15,
+        -10.079082195890827,
+        7.057449331798032
+      ],
+      "svg": "views/view-023.svg",
+      "png": "views/view-023.png",
+      "renderChecksum": "033de04d4d371afb7bcc162d5561db1563758e5e4270c0c3d0bd0b17f6055573",
+      "svgChecksum": "05ed58ed0ed038c4d7d6506638bbbff86022d67007af443a47ae57d38e025b83"
+    },
+    {
+      "viewId": "view-024",
+      "sequenceIndex": 23,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 315,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.5792279653395691,
+        -0.5792279653395693,
+        0.573576436351046
+      ],
+      "right": [
+        0.7071067811865476,
+        0.7071067811865474,
+        0
+      ],
+      "up": [
+        -0.4055797876726388,
+        0.4055797876726389,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.126987368851001,
+        -7.126987368851004,
+        7.057449331798032
+      ],
+      "svg": "views/view-024.svg",
+      "png": "views/view-024.png",
+      "renderChecksum": "fe030bf82f046688aeb8d5b759b2ac74485290c1cf22f71f82865aa7553924bb",
+      "svgChecksum": "e940eb3a7122f20d29f58187516ec57c93cc1b6ad82cfb25ce3133bdc493b812"
+    },
+    {
+      "viewId": "view-025",
+      "sequenceIndex": 24,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.8191520442889918,
+        0,
+        -0.573576436351046
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0.573576436351046,
+        0,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        10.079082195890827,
+        0,
+        -7.057449331798032
+      ],
+      "svg": "views/view-025.svg",
+      "png": "views/view-025.png",
+      "renderChecksum": "0105b519c3463d1cc8f851d61c079fef5234e6d00803c2feb17fcf75c10a30cb",
+      "svgChecksum": "3e3c8178bf69ada8a2d0e92dd7d2b10e5c0edc39304f61fd747164478a8132c9"
+    },
+    {
+      "viewId": "view-026",
+      "sequenceIndex": 25,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 45,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.5792279653395693,
+        0.5792279653395692,
+        -0.5735764363510462
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        0.4055797876726388,
+        0.40557978767263875,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.126987368851004,
+        7.126987368851002,
+        -7.057449331798033
+      ],
+      "svg": "views/view-026.svg",
+      "png": "views/view-026.png",
+      "renderChecksum": "f94d91ebc25edeccbb3181be17bd647f99e783d6059611c54271af34965198c8",
+      "svgChecksum": "6799f8b30de0b4c570a61e2d16ff2a0f42f1661934c6c68f703cf415da99a913"
+    },
+    {
+      "viewId": "view-027",
+      "sequenceIndex": 26,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 90,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        5.015859645267624e-17,
+        0.8191520442889918,
+        -0.573576436351046
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        3.5121427342182706e-17,
+        0.573576436351046,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        6.171657874770389e-16,
+        10.079082195890827,
+        -7.057449331798032
+      ],
+      "svg": "views/view-027.svg",
+      "png": "views/view-027.png",
+      "renderChecksum": "09f7e8f64d09e634ae6ed38d6fa6639d7fb849f0c7718a82aa35c2496489e247",
+      "svgChecksum": "e971760f19513d4674b3ed06b5307a89baa4773fa76c86a768ddd2561037a4b8"
+    },
+    {
+      "viewId": "view-028",
+      "sequenceIndex": 27,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 135,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.5792279653395692,
+        0.5792279653395693,
+        -0.5735764363510462
+      ],
+      "right": [
+        -0.7071067811865476,
+        -0.7071067811865475,
+        0
+      ],
+      "up": [
+        -0.40557978767263875,
+        0.4055797876726388,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -7.126987368851002,
+        7.126987368851004,
+        -7.057449331798033
+      ],
+      "svg": "views/view-028.svg",
+      "png": "views/view-028.png",
+      "renderChecksum": "70049c380bb5accbaf72aba9266210b34092709ef303a3c46b4da5d35d61f1a4",
+      "svgChecksum": "446d738cb23f345594f563e3508ab164864392f28ff570a10dc4a6a05c5fa3b5"
+    },
+    {
+      "viewId": "view-029",
+      "sequenceIndex": 28,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.8191520442889918,
+        1.0031719290535247e-16,
+        -0.573576436351046
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        -0.573576436351046,
+        7.024285468436541e-17,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -10.079082195890827,
+        1.2343315749540778e-15,
+        -7.057449331798032
+      ],
+      "svg": "views/view-029.svg",
+      "png": "views/view-029.png",
+      "renderChecksum": "b5c4187ddc7e1752b06d7fea634b20f8a4739ff0bdb12f08e0ffc89e21885ba7",
+      "svgChecksum": "c4759bff7e535360820440a423f6e3a845f014062a067ab898ef9a73f12d7774"
+    },
+    {
+      "viewId": "view-030",
+      "sequenceIndex": 29,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 225,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.5792279653395693,
+        -0.5792279653395691,
+        -0.573576436351046
+      ],
+      "right": [
+        0.7071067811865474,
+        -0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4055797876726389,
+        -0.4055797876726388,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -7.126987368851004,
+        -7.126987368851001,
+        -7.057449331798032
+      ],
+      "svg": "views/view-030.svg",
+      "png": "views/view-030.png",
+      "renderChecksum": "9a5d4c8542eced001cc84c5c89b5828355babbe99b0151b2bee1855273222bd5",
+      "svgChecksum": "1338d0b5e5c3f1ba4bc5392a6614e0eda6a8c26afea865048658f8486531f532"
+    },
+    {
+      "viewId": "view-031",
+      "sequenceIndex": 30,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 270,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -1.504757893580287e-16,
+        -0.8191520442889918,
+        -0.573576436351046
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        -1.0536428202654811e-16,
+        -0.573576436351046,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -1.8514973624311166e-15,
+        -10.079082195890827,
+        -7.057449331798032
+      ],
+      "svg": "views/view-031.svg",
+      "png": "views/view-031.png",
+      "renderChecksum": "17cb95e9a93069827bc21b8d8ca21c88dc16f94e960f9512687e110592124feb",
+      "svgChecksum": "f55c488cadcc8add82a1f0024f7c00aa07585bccdf7ab953c90df802e1353795"
+    },
+    {
+      "viewId": "view-032",
+      "sequenceIndex": 31,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 315,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.5792279653395691,
+        -0.5792279653395693,
+        -0.573576436351046
+      ],
+      "right": [
+        0.7071067811865476,
+        0.7071067811865474,
+        0
+      ],
+      "up": [
+        0.4055797876726388,
+        -0.4055797876726389,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.126987368851001,
+        -7.126987368851004,
+        -7.057449331798032
+      ],
+      "svg": "views/view-032.svg",
+      "png": "views/view-032.png",
+      "renderChecksum": "d1b91e3b00813e8b874af6ec5c4f08125afecb2c4601a51e95e5c9e8fed0309a",
+      "svgChecksum": "164aa0f7f9d3caba6b4fa711d9456351ea0664748bd0fe8597dbda8a62464b22"
+    }
+  ],
+  "diagnostics": [
+    {
+      "viewId": "plus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        12.304287422781538,
+        0,
+        0
+      ],
+      "svg": "diagnostics/plus-sgx.svg",
+      "png": "diagnostics/plus-sgx.png",
+      "renderChecksum": "a1232b0f7dbede09e8fbc120a91b95581e06b6af7eded8a5e35d6d1481b886c6",
+      "svgChecksum": "3d2e167607828504f626587e80a2f52fcf5e73068994da1d83bcb55254ea10a1"
+    },
+    {
+      "viewId": "minus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -12.304287422781538,
+        1.5068406208098447e-15,
+        0
+      ],
+      "svg": "diagnostics/minus-sgx.svg",
+      "png": "diagnostics/minus-sgx.png",
+      "renderChecksum": "7dd6b45bbb12429faff6ce5d9ab4a5e978f10f78b1903f6ec19ca82959960d4c",
+      "svgChecksum": "821ac8d8886e456614ae1899802d75b126d9cf8e74016cd725223305d754f05c"
+    },
+    {
+      "viewId": "plus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.534203104049224e-16,
+        12.304287422781538,
+        0
+      ],
+      "svg": "diagnostics/plus-sgy.svg",
+      "png": "diagnostics/plus-sgy.png",
+      "renderChecksum": "a21e1d3a7357d089e0a3578cf3a5ea83a98831b70c1a469891c501285209c27f",
+      "svgChecksum": "4ff941d3bf0332fff677ab3a6280f6b28e8eea1ac914e7122bde6af9f3db6c84"
+    },
+    {
+      "viewId": "minus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        -2.260260931214767e-15,
+        -12.304287422781538,
+        0
+      ],
+      "svg": "diagnostics/minus-sgy.svg",
+      "png": "diagnostics/minus-sgy.png",
+      "renderChecksum": "eabbc275aef775d4cdd27988822c0ce95dcd582f97ebf2f467474222c5f2c3ef",
+      "svgChecksum": "bd6c3c19f71b93d3b757da07b091af6d1fe5b92f0ddf4a4583fde76a97a2f8c7"
+    },
+    {
+      "viewId": "plus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        1
+      ],
+      "right": [
+        1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.534203104049224e-16,
+        0,
+        12.304287422781538
+      ],
+      "svg": "diagnostics/plus-sgz.svg",
+      "png": "diagnostics/plus-sgz.png",
+      "renderChecksum": "55316c77284157d6b12755c321b955b8c67cece039a4f370e213f8def42a0aeb",
+      "svgChecksum": "e2c03b3f4f39041fb26b8a0be20d74487d10febfebba70fcf03aa451ab709432"
+    },
+    {
+      "viewId": "minus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": -90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        -1
+      ],
+      "right": [
+        -1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.534203104049224e-16,
+        0,
+        -12.304287422781538
+      ],
+      "svg": "diagnostics/minus-sgz.svg",
+      "png": "diagnostics/minus-sgz.png",
+      "renderChecksum": "985a899afcc17e3c0f7473e5cad69f810525251fc71ab01f6295122c4a751a5e",
+      "svgChecksum": "1b3a3b81294ffd8eae27d56b10ec573abf34c8ed58cc32682666939dba359c17"
+    },
+    {
+      "viewId": "isometric",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 45,
+      "pitch": 35.264389682754654,
+      "roll": 0,
+      "direction": [
+        0.5773502691896258,
+        0.5773502691896257,
+        0.5773502691896257
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4082482904638631,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 12.304287422781538,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.3515939676020074,
+          -1.914290848590031,
+          -0.19125544564913527
+        ],
+        "max": [
+          3.91296444332111,
+          0.7010821936690987,
+          0.28373944817092833
+        ]
+      },
+      "scalePixelsPerAu": 86.92622178274146,
+      "orthographicHalfHeightAu": 4.716643512066256,
+      "geometrySha256": "0de9f46718d26a38c62739f4a0b8801658364aa029a63574e5c822b3a2ea79ab",
+      "sourceDataset": "PCS normalized Solar System registry",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "PCS_SHA": "c2f7ae416deda745cabba772d37171ae333211ba",
+      "cameraPosition": [
+        7.103883655729448,
+        7.103883655729447,
+        7.103883655729447
+      ],
+      "svg": "diagnostics/isometric.svg",
+      "png": "diagnostics/isometric.png",
+      "renderChecksum": "b316e0790d904bb1eff2d42b93ea27f0f690ba18a43376d2e7a5c6bdf3d79d62",
+      "svgChecksum": "6497b6c0e37a7637ef0ecf8f9399a10b6e36160db75a2fa0d6a3b8480e404beb"
+    }
+  ],
+  "pdfPages": 33,
+  "pdfCover": "Isometric metadata plate"
+}

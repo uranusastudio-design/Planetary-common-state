@@ -10,11 +10,19 @@ function install(){
   halley:{folder:'output/halley-multiview-v1/',name:'1P/Halley — Orbit only',short:'1P/Halley — Orbit only',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE',countField:'orbitSampleCount',count:1081,unit:'1,081 Halley orbital samples',diagnosticAxes:'XYZ'},
   'halley-solar-system':{folder:'output/halley-solar-system-context-v1/',name:'1P/Halley + Solar System Context',short:'1P/Halley + Solar System Context',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED REFERENCE ORBITS + OBSERVATION-DERIVED EPOCH STATES',countField:'contextObjectCount',count:14,unit:'Sun + 8 planets + 5 dwarf planets + Halley',diagnosticAxes:'XYZ'}
  };
+ const cometProfiles=[
+  ['2p','2P/Encke','sbdb:1000025'],['21p','21P/Giacobini–Zinner','sbdb:1000032'],['55p','55P/Tempel–Tuttle','sbdb:1000095'],['67p','67P/Churyumov–Gerasimenko','sbdb:1000012'],['96p','96P/Machholz 1','sbdb:1000061'],['109p','109P/Swift–Tuttle','sbdb:1000140'],['c-1995-o1','C/1995 O1 Hale–Bopp','sbdb:1000132']
+ ];
+ for(const [slug,name,identity] of cometProfiles){
+  const base='output/comet-family-v1/'+slug+'/';
+  profiles['comet-'+slug+'-orbit']={folder:base+'orbit-only/',name:name+' — Orbit only',short:name+' — Orbit only',identity,fidelity:'MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE',countField:'orbitSampleCount',count:1081,unit:'1,081 orbital samples',diagnosticAxes:'XYZ',description:name+' orbit only: source-supported 3D orbit derived from deployed NASA/JPL SBDB osculating elements, with the epoch state from JPL Horizons. Only camera orientation changes.'};
+  profiles['comet-'+slug+'-context']={folder:base+'solar-system-context/',name:name+' + Solar System Context',short:name+' + Solar System Context',identity,fidelity:'MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE',countField:'orbitSampleCount',count:1081,unit:'Sun + 8 planets + 5 dwarf planets + '+name,diagnosticAxes:'XYZ',description:name+' + Solar System Context: the same comet orbit with Sun, eight planets, and five source-supported dwarf planets. Physical linear AU scale; Moon excluded because its deployed state is Earth-centered.'};
+ }
  let manifest=null,folder='',index=0,revision=0,frameRevision=0,timer=null,controller=null,diagnostic=null;
  const cache=new Map(),metrics={switchLatencyMs:[],bundleLoads:0};
  const controls=[...root.querySelectorAll('button,select')];
  const requested=new URLSearchParams(location.search),requestedObject=requested.get('object'),requestedProduct=requested.get('product');
- if(objectSelect){if(requestedObject==='sbdb:1000036')objectSelect.value=requestedProduct==='solar-system-context'?'halley-solar-system':'halley';else if(requestedObject==='pcs:watershed:laniakea')objectSelect.value='laniakea';}
+ if(objectSelect){if(requestedObject==='sbdb:1000036')objectSelect.value=requestedProduct==='solar-system-context'?'halley-solar-system':'halley';else if(requestedObject==='pcs:watershed:laniakea')objectSelect.value='laniakea';else{const entry=cometProfiles.find(([, ,identity])=>identity===requestedObject);if(entry)objectSelect.value='comet-'+entry[0]+'-'+(requestedProduct==='solar-system-context'?'context':'orbit');}}
  function pause(){clearInterval(timer);timer=null;root.querySelector('[data-play]').setAttribute('aria-pressed','false');}
  function loadImage(url){
   if(cache.has(url))return cache.get(url).promise;
@@ -52,7 +60,7 @@ function install(){
   controls.forEach(e=>e.disabled=true);status.textContent='Loading '+count+'-view bundle…';
   summary.textContent=active.name+' · '+count+' views · '+active.unit+' · PNG / SVG / PDF / JSON / CSV · fixed orthographic scale · '+active.fidelity;
   sequenceTitle.textContent='SCIENTIFIC VIEW SEQUENCE — '+active.short.toUpperCase();
-  description.textContent=active===profiles.halley?'1P/Halley orbit only: source-supported 3D orbit derived from deployed JPL SBDB osculating elements, with the current state from JPL Horizons. Select 8–64 deterministic views; only camera orientation changes.':active===profiles['halley-solar-system']?'1P/Halley + Solar System Context: the same Halley orbit with Sun, eight planets, and five source-supported dwarf planets. Reference orbits and epoch states remain distinct. Physical linear AU scale; Moon excluded because its deployed state is Earth-centered. HUMAN REVIEW PENDING.':'Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). Select 8–64 deterministic views; scientific data, scale, target and bounds stay fixed.';
+  description.textContent=active.description||(active===profiles.halley?'1P/Halley orbit only: source-supported 3D orbit derived from deployed JPL SBDB osculating elements, with the current state from JPL Horizons. Select 8–64 deterministic views; only camera orientation changes.':active===profiles['halley-solar-system']?'1P/Halley + Solar System Context: the same Halley orbit with Sun, eight planets, and five source-supported dwarf planets. Reference orbits and epoch states remain distinct. Physical linear AU scale; Moon excluded because its deployed state is Earth-centered. HUMAN REVIEW PENDING.':'Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). Select 8–64 deterministic views; scientific data, scale, target and bounds stay fixed.');
   folder=active.folder+count+'/';
   try{
    const response=await fetch(folder+'view-manifest.json',{signal:controller.signal});if(!response.ok)throw Error('Bundle missing');
