@@ -1,0 +1,1021 @@
+{
+  "schemaVersion": "pcs-interstellar-cartography-v1",
+  "productId": "pcs-cartography:1i:open-trajectory:sequence-8:v1",
+  "productType": "OPEN_TRAJECTORY",
+  "productMode": "SCIENTIFIC_VIEW_SEQUENCE",
+  "canonicalObjectId": "interstellar:1I",
+  "canonicalName": "1I/2017 U1 (ʻOumuamua)",
+  "objectClass": "INTERSTELLAR_OBJECT",
+  "title": "1I/2017 U1 (ʻOumuamua) — OPEN TRAJECTORY",
+  "generatedAt": "2026-09-13T00:00:00Z",
+  "PCSCommit": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+  "engineSha256": "3e7774f32ab48b7faad71a536fcdd9bd1a2a80123d2e092f566d42fb7cbc2dba",
+  "viewCount": 8,
+  "trajectorySampleCount": 1791,
+  "epochMode": "SOURCE_COVERAGE",
+  "trajectoryCoverage": {
+    "start": "2015-01-01T00:00:00.000Z",
+    "end": "2025-01-01T00:00:00.000Z",
+    "coarseStep": "10 d",
+    "denseStart": "2017-06-01T00:00:00.000Z",
+    "denseEnd": "2018-06-01T00:00:00.000Z",
+    "denseStep": "6 h"
+  },
+  "observationArc": {
+    "start": "2017-10-14",
+    "end": "2018-01-02"
+  },
+  "orbitalElements": {
+    "e": 1.201133796102373,
+    "a": -1.27234500742808,
+    "q": 0.2559115812959116,
+    "i": 122.7417062847286,
+    "om": 24.59690955523242,
+    "w": 241.8105360304898,
+    "tp": 2458006.0073213754
+  },
+  "elementUncertainty": {
+    "e": 0.000021064,
+    "a": 0.00010015,
+    "q": 0.0000066635,
+    "i": 0.00028826,
+    "om": 0.00025422,
+    "w": 0.0012495,
+    "tp": 0.00026424
+  },
+  "covarianceSamples": null,
+  "interpolationPolicy": {
+    "deepSpaceInteractive": "CUBIC_HERMITE_WITHIN_BRACKETING_HORIZONS_SAMPLES",
+    "cartographyHistoricalPlates": "EXACT_CACHED_SAMPLE_ONLY",
+    "extrapolation": "FORBIDDEN"
+  },
+  "historicalEpochs": [
+    {
+      "id": "inbound",
+      "label": "Inbound coverage",
+      "jdTdb": 2457023.5,
+      "epoch": "2015-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "perihelion",
+      "label": "Perihelion vicinity",
+      "jdTdb": 2458006,
+      "epoch": "2017-09-09T12:00:00.000Z"
+    },
+    {
+      "id": "outbound",
+      "label": "Outbound coverage",
+      "jdTdb": 2460673.5,
+      "epoch": "2024-12-29T00:00:00.000Z"
+    }
+  ],
+  "sourceDatasets": [
+    "NASA/JPL Horizons",
+    "NASA/JPL SBDB",
+    "Minor Planet Center interstellar names"
+  ],
+  "sourceRecords": [
+    "interstellar:1I",
+    "50788063",
+    "JPL#16"
+  ],
+  "cameraTarget": [
+    0,
+    0,
+    0
+  ],
+  "cameraDistance": 133.93493012937913,
+  "projection": "ORTHOGRAPHIC",
+  "physicalScale": "SOLAR_SYSTEM",
+  "scaleMode": "PHYSICAL_LINEAR",
+  "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+  "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+  "units": "AU",
+  "dataBounds": {
+    "min": [
+      -0.4200206429285352,
+      -9.746362214173907,
+      -0.2518042165122705
+    ],
+    "max": [
+      40.7117123940352,
+      6.563534683172115,
+      17.10702872582261
+    ]
+  },
+  "scalePixelsPerAu": 8.5032999814816,
+  "orthographicHalfHeightAu": 48.216574846576485,
+  "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+  "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+  "sourceVersion": "2018-06-26 12:17:57 UTC",
+  "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+  "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+  "transformations": {
+    "coordinateTransform": "NONE",
+    "scaleTransform": "LINEAR",
+    "sampling": "NONE",
+    "smoothing": "NONE",
+    "synthetic": 0,
+    "perViewRefit": false,
+    "geometryMutation": false,
+    "pathClosure": false
+  },
+  "knownLimitations": [
+    "Exact physical shape is not established; PCS uses a point marker and does not render a fabricated body shape.",
+    "The JPL solution includes a fitted non-gravitational acceleration model. Horizons warns that behavior outside the 2017-10-14 to 2018-01-02 observation arc is assumed and can be substantially more uncertain, especially before October 2017.",
+    "No parent star or origin system is scientifically established.",
+    "The trajectory is unbound and non-periodic; no return is implied.",
+    "Trajectory stops at cached Horizons coverage; no visual or numerical extrapolation.",
+    "No time-varying covariance samples; no uncertainty corridor generated.",
+    "Future propagation is not implemented or claimed."
+  ],
+  "views": [
+    {
+      "viewId": "view-001",
+      "sequenceIndex": 0,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        133.93493012937913,
+        0,
+        0
+      ]
+    },
+    {
+      "viewId": "view-002",
+      "sequenceIndex": 1,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        -133.93493012937913,
+        1.6402298347696854e-14,
+        0
+      ]
+    },
+    {
+      "viewId": "view-003",
+      "sequenceIndex": 2,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        8.201149173848427e-15,
+        133.93493012937913,
+        0
+      ]
+    },
+    {
+      "viewId": "view-004",
+      "sequenceIndex": 3,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        -2.460344752154528e-14,
+        -133.93493012937913,
+        0
+      ]
+    },
+    {
+      "viewId": "view-005",
+      "sequenceIndex": 4,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.8191520442889918,
+        0,
+        0.573576436351046
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        -0.573576436351046,
+        0,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        109.71307181718419,
+        0,
+        76.82191992653563
+      ]
+    },
+    {
+      "viewId": "view-006",
+      "sequenceIndex": 5,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.8191520442889918,
+        1.0031719290535247e-16,
+        0.573576436351046
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0.573576436351046,
+        -7.024285468436541e-17,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        -109.71307181718419,
+        1.3435976222553831e-14,
+        76.82191992653563
+      ]
+    },
+    {
+      "viewId": "view-007",
+      "sequenceIndex": 6,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.8191520442889918,
+        0,
+        -0.573576436351046
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0.573576436351046,
+        0,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        109.71307181718419,
+        0,
+        -76.82191992653563
+      ]
+    },
+    {
+      "viewId": "view-008",
+      "sequenceIndex": 7,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.8191520442889918,
+        1.0031719290535247e-16,
+        -0.573576436351046
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        -0.573576436351046,
+        7.024285468436541e-17,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        -109.71307181718419,
+        1.3435976222553831e-14,
+        -76.82191992653563
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "viewId": "plus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        133.93493012937913,
+        0,
+        0
+      ]
+    },
+    {
+      "viewId": "minus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        -133.93493012937913,
+        1.6402298347696854e-14,
+        0
+      ]
+    },
+    {
+      "viewId": "plus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        8.201149173848427e-15,
+        133.93493012937913,
+        0
+      ]
+    },
+    {
+      "viewId": "minus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        -2.460344752154528e-14,
+        -133.93493012937913,
+        0
+      ]
+    },
+    {
+      "viewId": "plus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        1
+      ],
+      "right": [
+        1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        8.201149173848427e-15,
+        0,
+        133.93493012937913
+      ]
+    },
+    {
+      "viewId": "minus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": -90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        -1
+      ],
+      "right": [
+        -1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        8.201149173848427e-15,
+        0,
+        -133.93493012937913
+      ]
+    },
+    {
+      "viewId": "isometric",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 45,
+      "pitch": 35.264389682754654,
+      "roll": 0,
+      "direction": [
+        0.5773502691896258,
+        0.5773502691896257,
+        0.5773502691896257
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4082482904638631,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "cameraTarget": [
+        0,
+        0,
+        0
+      ],
+      "cameraDistance": 133.93493012937913,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "scaleMode": "PHYSICAL_LINEAR",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "sourceReferenceFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -0.4200206429285352,
+          -9.746362214173907,
+          -0.2518042165122705
+        ],
+        "max": [
+          40.7117123940352,
+          6.563534683172115,
+          17.10702872582261
+        ]
+      },
+      "scalePixelsPerAu": 8.5032999814816,
+      "orthographicHalfHeightAu": 48.216574846576485,
+      "geometrySha256": "669370ac8c2416af420f00e1c6ce179fcb244055f1f0e8893213057875332466",
+      "sourceDataset": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "sourceVersion": "2018-06-26 12:17:57 UTC",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "PCS_SHA": "3bd341226857e7df34c0ac0230beaa6a849134f0",
+      "cameraPosition": [
+        77.32736796409077,
+        77.32736796409075,
+        77.32736796409075
+      ]
+    }
+  ]
+}

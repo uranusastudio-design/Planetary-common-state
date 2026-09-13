@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+
+const registry=JSON.parse(await readFile(new URL('./product-gallery-registry.json',import.meta.url)));
+const audit=JSON.parse(await readFile(new URL('./interstellar-cartography-audit.json',import.meta.url)));
+const html=await readFile(new URL('./index.html',import.meta.url),'utf8');
+const viewer=await readFile(new URL('./sequence-viewer.js',import.meta.url),'utf8');
+const gallery=await readFile(new URL('./product-gallery.js',import.meta.url),'utf8');
+
+test('registry preserves canonical object identity and product separation',()=>{
+ assert.equal(registry.objects.length,12);assert.equal(registry.products.length,42);
+ for(const product of registry.products)assert(registry.objects.some(object=>object.canonicalObjectId===product.canonicalObjectId));
+ assert.equal(registry.products.filter(p=>p.canonicalObjectId==='sbdb:1000036').length,9);
+ assert.equal(registry.products.filter(p=>p.canonicalObjectId==='sbdb:1000012').length,2);
+});
+test('interstellar objects are a separate class with only registered products',()=>{
+ const objects=registry.objects.filter(o=>o.objectClass==='INTERSTELLAR_OBJECT');assert.equal(objects.length,3);
+ assert.deepEqual(objects.map(o=>o.canonicalObjectId),['interstellar:1I','interstellar:2I','interstellar:3I']);
+ for(const object of objects){assert.equal(object.capabilityStatus,'COMPLETE');const products=registry.products.filter(p=>p.canonicalObjectId===object.canonicalObjectId);assert.equal(products.length,6);assert.deepEqual([...new Set(products.map(product=>product.productType))].sort(),['HISTORICAL_EPOCH_MAP','INBOUND_OUTBOUND_CONTEXT','OPEN_TRAJECTORY','SOLAR_SYSTEM_CONTEXT']);}
+});
+test('interstellar audit preserves trajectory coverage, state and uncertainty limits',()=>{
+ assert.equal(audit.failureLayer,'DEEP_SPACE DATA PRESENT / CARTOGRAPHY ADAPTER ABSENT');assert.equal(audit.syntheticGeometry,0);assert.equal(audit.records.length,3);
+ const one=audit.records.find(record=>record.canonicalId==='interstellar:1I'),two=audit.records.find(record=>record.canonicalId==='interstellar:2I'),three=audit.records.find(record=>record.canonicalId==='interstellar:3I');
+ assert.equal(one.currentEphemeris,'NOT_SUPPORTED');assert.equal(two.currentEphemeris,'PARTIAL');assert.equal(three.currentEphemeris,'PARTIAL');
+ for(const record of audit.records){assert.equal(record.historicalEphemeris,'COMPLETE');assert.equal(record.futurePropagation,'BLOCKED');assert.equal(record.uncertainty.covarianceSamples,'MISSING');assert(record.sampleCount>500);}
+});
+test('taxonomy includes scalable physical scales and scientific classes',()=>{
+ assert.equal(registry.physicalScales.length,6);assert(registry.objectClasses.length>=20);
+ for(const id of ['COMET','INTERSTELLAR_OBJECT','WATERSHED_STRUCTURE','GALAXY','BLACK_HOLE'])assert(registry.objectClasses.some(item=>item.id===id));
+ assert.equal(registry.timeModes.find(mode=>mode.id==='REFERENCE').enabled,true);
+ assert.equal(registry.timeModes.find(mode=>mode.id==='MODEL_FUTURE').enabled,false);
+});
+test('HTML gallery is metadata-driven and contains separated selectors',()=>{
+ for(const attribute of ['data-physical-scale','data-object-class','data-object-event','data-time-epoch','data-product-type','data-file-format','data-fidelity','data-product-gallery'])assert(html.includes(attribute));
+ assert(!html.includes('HALLEY ORBIT ANALYSIS — FULL'));
+ assert.match(html,/product-gallery\.js\?v=object-taxonomy-v1/);
+});
+test('viewer has no cross-object fallback and gallery declares no substitute products',()=>{
+ assert(!viewer.includes('||profiles.laniakea'));assert.match(viewer,/NO REGISTERED SCIENTIFIC VIEW SEQUENCE/);
+ assert.match(gallery,/NO SUBSTITUTE PRODUCT/);assert.match(gallery,/canonicalObjectId/);
+});

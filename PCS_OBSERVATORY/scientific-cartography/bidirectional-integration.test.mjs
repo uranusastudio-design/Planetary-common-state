@@ -22,7 +22,7 @@ test('capability records reference existing Deep Space canonical identities rath
 test('Deep Space Object Card routes the shared Halley identity to the supported context product',()=>{
  const deepSpace=fs.readFileSync(path.join(here,'../deep-space.js'),'utf8'),viewer=fs.readFileSync(path.join(here,'sequence-viewer.js'),'utf8');
  assert.match(deepSpace,/object=sbdb%3A1000036&product=solar-system-context/);
- assert.match(viewer,/requestedObject==='sbdb:1000036'/);assert.match(viewer,/halley-solar-system/);
+ assert.match(viewer,/sbdb:1000036\|ORBIT_ONLY/);assert.match(viewer,/sbdb:1000036\|SOLAR_SYSTEM_CONTEXT/);
 });
 
 test('Halley Solar System Context bundles preserve identity counts and all manifest checksums',()=>{

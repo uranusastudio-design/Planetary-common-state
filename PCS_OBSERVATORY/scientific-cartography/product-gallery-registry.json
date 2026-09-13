@@ -1,0 +1,1861 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-13T00:00:00Z",
+  "timeModes": [
+    {
+      "id": "REFERENCE",
+      "label": "Reference / Source Epoch",
+      "enabled": true
+    },
+    {
+      "id": "HISTORICAL",
+      "label": "Historical Epoch",
+      "enabled": false
+    },
+    {
+      "id": "MODEL_FUTURE",
+      "label": "Model-derived Future",
+      "enabled": false
+    }
+  ],
+  "physicalScales": [
+    {
+      "id": "SOLAR_SYSTEM",
+      "label": "Solar System"
+    },
+    {
+      "id": "STELLAR_NEIGHBORHOOD",
+      "label": "Stellar Neighborhood"
+    },
+    {
+      "id": "MILKY_WAY",
+      "label": "Milky Way"
+    },
+    {
+      "id": "LOCAL_GROUP",
+      "label": "Local Group"
+    },
+    {
+      "id": "LOCAL_COSMIC_WEB",
+      "label": "Local Cosmic Web"
+    },
+    {
+      "id": "LARGE_SCALE_UNIVERSE",
+      "label": "Large-Scale Universe"
+    }
+  ],
+  "objectClasses": [
+    {
+      "id": "STAR",
+      "label": "Star"
+    },
+    {
+      "id": "PLANET",
+      "label": "Planet"
+    },
+    {
+      "id": "DWARF_PLANET",
+      "label": "Dwarf Planet"
+    },
+    {
+      "id": "MOON",
+      "label": "Moon"
+    },
+    {
+      "id": "COMET",
+      "label": "Comet"
+    },
+    {
+      "id": "INTERSTELLAR_OBJECT",
+      "label": "Interstellar Object"
+    },
+    {
+      "id": "METEOR_SHOWER",
+      "label": "Meteor Shower"
+    },
+    {
+      "id": "ASTEROID_SMALL_BODY",
+      "label": "Asteroid / Small Body"
+    },
+    {
+      "id": "EXOPLANET",
+      "label": "Exoplanet"
+    },
+    {
+      "id": "GALAXY",
+      "label": "Galaxy"
+    },
+    {
+      "id": "GALAXY_GROUP",
+      "label": "Galaxy Group"
+    },
+    {
+      "id": "GALAXY_CLUSTER",
+      "label": "Galaxy Cluster"
+    },
+    {
+      "id": "WATERSHED_STRUCTURE",
+      "label": "Watershed / Structure"
+    },
+    {
+      "id": "FILAMENT_WALL",
+      "label": "Filament / Wall"
+    },
+    {
+      "id": "VOID",
+      "label": "Void"
+    },
+    {
+      "id": "BLACK_HOLE",
+      "label": "Black Hole"
+    },
+    {
+      "id": "SUPERNOVA",
+      "label": "Supernova"
+    },
+    {
+      "id": "GAMMA_RAY_BURST",
+      "label": "Gamma-Ray Burst"
+    },
+    {
+      "id": "FAST_RADIO_BURST",
+      "label": "Fast Radio Burst"
+    },
+    {
+      "id": "GRAVITATIONAL_WAVE_EVENT",
+      "label": "Gravitational-Wave Event"
+    },
+    {
+      "id": "OTHER",
+      "label": "Other Scientific Object / Event"
+    }
+  ],
+  "objects": [
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "canonicalName": "1P/Halley",
+      "aliases": [
+        "Halley"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000025",
+      "canonicalName": "2P/Encke",
+      "aliases": [
+        "2P"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000032",
+      "canonicalName": "21P/Giacobini-Zinner",
+      "aliases": [
+        "21P"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000095",
+      "canonicalName": "55P/Tempel-Tuttle",
+      "aliases": [
+        "55P"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000012",
+      "canonicalName": "67P/Churyumov-Gerasimenko",
+      "aliases": [
+        "67P"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000061",
+      "canonicalName": "96P/Machholz 1",
+      "aliases": [
+        "96P"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000140",
+      "canonicalName": "109P/Swift-Tuttle",
+      "aliases": [
+        "109P"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000132",
+      "canonicalName": "C/1995 O1 Hale–Bopp",
+      "aliases": [
+        "C/1995 O1"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "pcs:watershed:laniakea",
+      "canonicalName": "Laniakea watershed",
+      "aliases": [
+        "Laniakea"
+      ],
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "objectClass": "WATERSHED_STRUCTURE",
+      "capabilityStatus": "COMPLETE"
+    },
+    {
+      "canonicalObjectId": "interstellar:1I",
+      "canonicalName": "1I/2017 U1 (ʻOumuamua)",
+      "aliases": [
+        "ʻOumuamua",
+        "Oumuamua",
+        "1I",
+        "1I/2017 U1",
+        "A/2017 U1"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "capabilityStatus": "COMPLETE",
+      "trajectoryCoverage": {
+        "start": "2015-01-01T00:00:00.000Z",
+        "end": "2025-01-01T00:00:00.000Z",
+        "coarseStep": "10 d",
+        "denseStart": "2017-06-01T00:00:00.000Z",
+        "denseEnd": "2018-06-01T00:00:00.000Z",
+        "denseStep": "6 h"
+      },
+      "current2026Status": "NOT_SUPPORTED",
+      "futureStatus": "BLOCKED"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "canonicalName": "2I/Borisov",
+      "aliases": [
+        "Borisov",
+        "2I",
+        "2I/Borisov",
+        "C/2019 Q4"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "capabilityStatus": "COMPLETE",
+      "trajectoryCoverage": {
+        "start": "2017-01-01T00:00:00.000Z",
+        "end": "2027-01-01T00:00:00.000Z",
+        "coarseStep": "10 d",
+        "denseStart": "2019-02-01T00:00:00.000Z",
+        "denseEnd": "2020-10-01T00:00:00.000Z",
+        "denseStep": "2 d"
+      },
+      "current2026Status": "PARTIAL_EPHEMERIS_DERIVED",
+      "futureStatus": "BLOCKED"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "canonicalName": "3I/ATLAS",
+      "aliases": [
+        "3I/ATLAS",
+        "3I",
+        "ATLAS",
+        "C/2025 N1"
+      ],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "capabilityStatus": "COMPLETE",
+      "trajectoryCoverage": {
+        "start": "2023-01-01T00:00:00.000Z",
+        "end": "2033-01-01T00:00:00.000Z",
+        "coarseStep": "10 d",
+        "denseStart": "2025-05-01T00:00:00.000Z",
+        "denseEnd": "2026-08-01T00:00:00.000Z",
+        "denseStep": "2 d"
+      },
+      "current2026Status": "PARTIAL_EPHEMERIS_DERIVED",
+      "futureStatus": "BLOCKED"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:orbit-map:1p-halley:phase-1:full",
+      "productType": "ORBIT_ANALYSIS",
+      "title": "Halley Orbit Analysis — Full",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON"
+      ],
+      "previewPath": "output/phase-1/halley-orbit-analysis-full.png",
+      "files": {
+        "PDF": "output/phase-1/halley-orbit-analysis-full.pdf",
+        "SVG": "output/phase-1/halley-orbit-analysis-full.svg",
+        "PNG": "output/phase-1/halley-orbit-analysis-full.png",
+        "JSON": "output/phase-1/halley-orbit-analysis-full.json"
+      },
+      "manifestPath": "output/phase-1/manifest.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:orbit-map:1p-halley:phase-1:256",
+      "productType": "ORBIT_ANALYSIS",
+      "title": "Halley Orbit Analysis — 256-color",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON"
+      ],
+      "previewPath": "output/phase-1/halley-orbit-analysis-256.png",
+      "files": {
+        "PDF": "output/phase-1/halley-orbit-analysis-256.pdf",
+        "SVG": "output/phase-1/halley-orbit-analysis-256.svg",
+        "PNG": "output/phase-1/halley-orbit-analysis-256.png",
+        "JSON": "output/phase-1/halley-orbit-analysis-256.json"
+      },
+      "manifestPath": "output/phase-1/manifest.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:orbit-map:1p-halley:phase-1:16",
+      "productType": "ORBIT_ANALYSIS",
+      "title": "Halley Orbit Analysis — 16-color",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON"
+      ],
+      "previewPath": "output/phase-1/halley-orbit-analysis-16.png",
+      "files": {
+        "PDF": "output/phase-1/halley-orbit-analysis-16.pdf",
+        "SVG": "output/phase-1/halley-orbit-analysis-16.svg",
+        "PNG": "output/phase-1/halley-orbit-analysis-16.png",
+        "JSON": "output/phase-1/halley-orbit-analysis-16.json"
+      },
+      "manifestPath": "output/phase-1/manifest.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:orbit-map:1p-halley:phase-1:gray-256",
+      "productType": "ORBIT_ANALYSIS",
+      "title": "Halley Orbit Analysis — 256-gray",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON"
+      ],
+      "previewPath": "output/phase-1/halley-orbit-analysis-gray-256.png",
+      "files": {
+        "PDF": "output/phase-1/halley-orbit-analysis-gray-256.pdf",
+        "SVG": "output/phase-1/halley-orbit-analysis-gray-256.svg",
+        "PNG": "output/phase-1/halley-orbit-analysis-gray-256.png",
+        "JSON": "output/phase-1/halley-orbit-analysis-gray-256.json"
+      },
+      "manifestPath": "output/phase-1/manifest.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:orbit-map:1p-halley:phase-1:gray-16",
+      "productType": "ORBIT_ANALYSIS",
+      "title": "Halley Orbit Analysis — 16-gray",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON"
+      ],
+      "previewPath": "output/phase-1/halley-orbit-analysis-gray-16.png",
+      "files": {
+        "PDF": "output/phase-1/halley-orbit-analysis-gray-16.pdf",
+        "SVG": "output/phase-1/halley-orbit-analysis-gray-16.svg",
+        "PNG": "output/phase-1/halley-orbit-analysis-gray-16.png",
+        "JSON": "output/phase-1/halley-orbit-analysis-gray-16.json"
+      },
+      "manifestPath": "output/phase-1/manifest.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:composite:halley-showers:phase-1",
+      "productType": "COMPOSITE_SCIENTIFIC_MAP",
+      "title": "Halley + Meteor Showers — Orbit View",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "IMO 2026"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "JSON",
+        "PDF",
+        "PNG",
+        "SVG"
+      ],
+      "previewPath": "output/phase-1/halley-meteor-showers-orbit.png",
+      "files": {
+        "JSON": "output/phase-1/halley-meteor-showers-orbit.json",
+        "PDF": "output/phase-1/halley-meteor-showers-orbit.pdf",
+        "PNG": "output/phase-1/halley-meteor-showers-orbit.png",
+        "SVG": "output/phase-1/halley-meteor-showers-orbit.svg"
+      },
+      "manifestPath": "output/phase-1/manifest.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:sky-map:halley-showers:phase-1",
+      "productType": "SKY_MAP",
+      "title": "Halley + Meteor Showers — Sky View",
+      "physicalScale": "EARTH_SKY",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "ICRF_J2000",
+      "units": "degrees",
+      "scientificFidelity": "OBSERVED / CATALOG",
+      "sourceDatasets": [
+        "IMO 2026"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "JSON",
+        "PDF",
+        "PNG",
+        "SVG"
+      ],
+      "previewPath": "output/phase-1/halley-meteor-showers-sky.png",
+      "files": {
+        "JSON": "output/phase-1/halley-meteor-showers-sky.json",
+        "PDF": "output/phase-1/halley-meteor-showers-sky.pdf",
+        "PNG": "output/phase-1/halley-meteor-showers-sky.png",
+        "SVG": "output/phase-1/halley-meteor-showers-sky.svg"
+      },
+      "manifestPath": "output/phase-1/manifest.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:halley:sequence-32:v1",
+      "productType": "ORBIT_ONLY",
+      "title": "1P/Halley — Orbit Only",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/halley-multiview-v1/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/halley-multiview-v1/32/product.pdf",
+        "PNG": "output/halley-multiview-v1/32/contact-sheet.png",
+        "JSON": "output/halley-multiview-v1/32/view-manifest.json",
+        "CSV": "output/halley-multiview-v1/32/data.csv",
+        "SVG": "output/halley-multiview-v1/32/views/view-001.svg"
+      },
+      "manifestPath": "output/halley-multiview-v1/32/manifest.json",
+      "provenancePath": "output/halley-multiview-v1/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "productId": "pcs-cartography:halley-solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "1P/Halley + Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED REFERENCE ORBITS + OBSERVATION-DERIVED EPOCH STATES",
+      "sourceDatasets": [
+        "NASA/JPL Horizons DE441",
+        "NASA/JPL SBDB"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/halley-solar-system-context-v1/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/halley-solar-system-context-v1/32/product.pdf",
+        "PNG": "output/halley-solar-system-context-v1/32/contact-sheet.png",
+        "JSON": "output/halley-solar-system-context-v1/32/view-manifest.json",
+        "CSV": "output/halley-solar-system-context-v1/32/data.csv",
+        "SVG": "output/halley-solar-system-context-v1/32/views/view-001.svg"
+      },
+      "manifestPath": "output/halley-solar-system-context-v1/32/manifest.json",
+      "provenancePath": "output/halley-solar-system-context-v1/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000025",
+      "productId": "pcs-cartography:2p-encke:orbit-only:sequence-32:v1",
+      "productType": "ORBIT_ONLY",
+      "title": "2P/Encke — Orbit Only",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/2p/orbit-only/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/2p/orbit-only/32/product.pdf",
+        "PNG": "output/comet-family-v1/2p/orbit-only/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/2p/orbit-only/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/2p/orbit-only/32/data.csv",
+        "SVG": "output/comet-family-v1/2p/orbit-only/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/2p/orbit-only/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/2p/orbit-only/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000025",
+      "productId": "pcs-cartography:2p-encke:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "2P/Encke + Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons",
+        "NASA/JPL Horizons DE441"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/2p/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/2p/solar-system-context/32/product.pdf",
+        "PNG": "output/comet-family-v1/2p/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/2p/solar-system-context/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/2p/solar-system-context/32/data.csv",
+        "SVG": "output/comet-family-v1/2p/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/2p/solar-system-context/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/2p/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000032",
+      "productId": "pcs-cartography:21p-giacobini-zinner:orbit-only:sequence-32:v1",
+      "productType": "ORBIT_ONLY",
+      "title": "21P/Giacobini-Zinner — Orbit Only",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/21p/orbit-only/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/21p/orbit-only/32/product.pdf",
+        "PNG": "output/comet-family-v1/21p/orbit-only/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/21p/orbit-only/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/21p/orbit-only/32/data.csv",
+        "SVG": "output/comet-family-v1/21p/orbit-only/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/21p/orbit-only/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/21p/orbit-only/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000032",
+      "productId": "pcs-cartography:21p-giacobini-zinner:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "21P/Giacobini-Zinner + Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons",
+        "NASA/JPL Horizons DE441"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/21p/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/21p/solar-system-context/32/product.pdf",
+        "PNG": "output/comet-family-v1/21p/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/21p/solar-system-context/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/21p/solar-system-context/32/data.csv",
+        "SVG": "output/comet-family-v1/21p/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/21p/solar-system-context/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/21p/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000095",
+      "productId": "pcs-cartography:55p-tempel-tuttle:orbit-only:sequence-32:v1",
+      "productType": "ORBIT_ONLY",
+      "title": "55P/Tempel-Tuttle — Orbit Only",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/55p/orbit-only/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/55p/orbit-only/32/product.pdf",
+        "PNG": "output/comet-family-v1/55p/orbit-only/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/55p/orbit-only/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/55p/orbit-only/32/data.csv",
+        "SVG": "output/comet-family-v1/55p/orbit-only/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/55p/orbit-only/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/55p/orbit-only/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000095",
+      "productId": "pcs-cartography:55p-tempel-tuttle:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "55P/Tempel-Tuttle + Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons",
+        "NASA/JPL Horizons DE441"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/55p/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/55p/solar-system-context/32/product.pdf",
+        "PNG": "output/comet-family-v1/55p/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/55p/solar-system-context/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/55p/solar-system-context/32/data.csv",
+        "SVG": "output/comet-family-v1/55p/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/55p/solar-system-context/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/55p/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000012",
+      "productId": "pcs-cartography:67p-churyumov-gerasimenko:orbit-only:sequence-32:v1",
+      "productType": "ORBIT_ONLY",
+      "title": "67P/Churyumov-Gerasimenko — Orbit Only",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/67p/orbit-only/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/67p/orbit-only/32/product.pdf",
+        "PNG": "output/comet-family-v1/67p/orbit-only/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/67p/orbit-only/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/67p/orbit-only/32/data.csv",
+        "SVG": "output/comet-family-v1/67p/orbit-only/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/67p/orbit-only/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/67p/orbit-only/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000012",
+      "productId": "pcs-cartography:67p-churyumov-gerasimenko:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "67P/Churyumov-Gerasimenko + Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons",
+        "NASA/JPL Horizons DE441"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/67p/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/67p/solar-system-context/32/product.pdf",
+        "PNG": "output/comet-family-v1/67p/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/67p/solar-system-context/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/67p/solar-system-context/32/data.csv",
+        "SVG": "output/comet-family-v1/67p/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/67p/solar-system-context/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/67p/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000061",
+      "productId": "pcs-cartography:96p-machholz-1:orbit-only:sequence-32:v1",
+      "productType": "ORBIT_ONLY",
+      "title": "96P/Machholz 1 — Orbit Only",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/96p/orbit-only/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/96p/orbit-only/32/product.pdf",
+        "PNG": "output/comet-family-v1/96p/orbit-only/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/96p/orbit-only/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/96p/orbit-only/32/data.csv",
+        "SVG": "output/comet-family-v1/96p/orbit-only/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/96p/orbit-only/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/96p/orbit-only/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000061",
+      "productId": "pcs-cartography:96p-machholz-1:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "96P/Machholz 1 + Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons",
+        "NASA/JPL Horizons DE441"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/96p/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/96p/solar-system-context/32/product.pdf",
+        "PNG": "output/comet-family-v1/96p/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/96p/solar-system-context/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/96p/solar-system-context/32/data.csv",
+        "SVG": "output/comet-family-v1/96p/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/96p/solar-system-context/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/96p/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000140",
+      "productId": "pcs-cartography:109p-swift-tuttle:orbit-only:sequence-32:v1",
+      "productType": "ORBIT_ONLY",
+      "title": "109P/Swift-Tuttle — Orbit Only",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/109p/orbit-only/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/109p/orbit-only/32/product.pdf",
+        "PNG": "output/comet-family-v1/109p/orbit-only/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/109p/orbit-only/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/109p/orbit-only/32/data.csv",
+        "SVG": "output/comet-family-v1/109p/orbit-only/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/109p/orbit-only/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/109p/orbit-only/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000140",
+      "productId": "pcs-cartography:109p-swift-tuttle:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "109P/Swift-Tuttle + Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons",
+        "NASA/JPL Horizons DE441"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/109p/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/109p/solar-system-context/32/product.pdf",
+        "PNG": "output/comet-family-v1/109p/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/109p/solar-system-context/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/109p/solar-system-context/32/data.csv",
+        "SVG": "output/comet-family-v1/109p/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/109p/solar-system-context/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/109p/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000132",
+      "productId": "pcs-cartography:c-1995-o1-hale-bopp:orbit-only:sequence-32:v1",
+      "productType": "ORBIT_ONLY",
+      "title": "C/1995 O1 Hale–Bopp — Orbit Only",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/c-1995-o1/orbit-only/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/c-1995-o1/orbit-only/32/product.pdf",
+        "PNG": "output/comet-family-v1/c-1995-o1/orbit-only/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/c-1995-o1/orbit-only/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/c-1995-o1/orbit-only/32/data.csv",
+        "SVG": "output/comet-family-v1/c-1995-o1/orbit-only/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/c-1995-o1/orbit-only/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/c-1995-o1/orbit-only/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "sbdb:1000132",
+      "productId": "pcs-cartography:c-1995-o1-hale-bopp:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "C/1995 O1 Hale–Bopp + Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "COMET",
+      "epoch": "2026-09-07T00:00:00.000Z",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED EPOCH STATE",
+      "sourceDatasets": [
+        "NASA/JPL SBDB",
+        "NASA/JPL Horizons",
+        "NASA/JPL Horizons DE441"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/comet-family-v1/c-1995-o1/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/comet-family-v1/c-1995-o1/solar-system-context/32/product.pdf",
+        "PNG": "output/comet-family-v1/c-1995-o1/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/comet-family-v1/c-1995-o1/solar-system-context/32/view-manifest.json",
+        "CSV": "output/comet-family-v1/c-1995-o1/solar-system-context/32/data.csv",
+        "SVG": "output/comet-family-v1/c-1995-o1/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/comet-family-v1/c-1995-o1/solar-system-context/32/manifest.json",
+      "provenancePath": "output/comet-family-v1/c-1995-o1/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "pcs:watershed:laniakea",
+      "productId": "pcs-cartography:laniakea-cf4:sequence-32:v2",
+      "productType": "WATERSHED_MAP",
+      "title": "CF4 Laniakea Watershed",
+      "physicalScale": "LANIAKEA",
+      "objectClass": "WATERSHED_STRUCTURE",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "scientificFidelity": "RECONSTRUCTED",
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/laniakea-multiview-v2/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/laniakea-multiview-v2/32/product.pdf",
+        "PNG": "output/laniakea-multiview-v2/32/contact-sheet.png",
+        "JSON": "output/laniakea-multiview-v2/32/view-manifest.json",
+        "CSV": "output/laniakea-multiview-v2/32/data.csv",
+        "SVG": "output/laniakea-multiview-v2/32/views/view-001.svg"
+      },
+      "manifestPath": "output/laniakea-multiview-v2/32/manifest.json",
+      "provenancePath": "output/laniakea-multiview-v2/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:1I",
+      "productId": "pcs-cartography:1i:open-trajectory:sequence-32:v1",
+      "productType": "OPEN_TRAJECTORY",
+      "title": "1I/2017 U1 (ʻOumuamua) — Open Trajectory",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/1i/open-trajectory/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/1i/open-trajectory/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/1i/open-trajectory/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/1i/open-trajectory/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/1i/open-trajectory/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/1i/open-trajectory/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/1i/open-trajectory/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/1i/open-trajectory/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:1I",
+      "productId": "pcs-cartography:1i:inbound-outbound-context:sequence-32:v1",
+      "productType": "INBOUND_OUTBOUND_CONTEXT",
+      "title": "1I/2017 U1 (ʻOumuamua) — Inbound / Outbound Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/1i/inbound-outbound-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/1i/inbound-outbound-context/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/1i/inbound-outbound-context/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/1i/inbound-outbound-context/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/1i/inbound-outbound-context/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/1i/inbound-outbound-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/1i/inbound-outbound-context/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/1i/inbound-outbound-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:1I",
+      "productId": "pcs-cartography:1i:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "1I/2017 U1 (ʻOumuamua) — Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/1i/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/1i/solar-system-context/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/1i/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/1i/solar-system-context/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/1i/solar-system-context/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/1i/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/1i/solar-system-context/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/1i/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:1I",
+      "productId": "pcs-cartography:1i:historical:inbound:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "1I/2017 U1 (ʻOumuamua) — Inbound coverage",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2015-01-01T00:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/1i/historical/inbound/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/1i/historical/inbound/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/1i/historical/inbound/product.svg",
+        "PNG": "output/interstellar-cartography-v1/1i/historical/inbound/product.png",
+        "JSON": "output/interstellar-cartography-v1/1i/historical/inbound/product.json",
+        "CSV": "output/interstellar-cartography-v1/1i/historical/inbound/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/1i/historical/inbound/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/1i/historical/inbound/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:1I",
+      "productId": "pcs-cartography:1i:historical:perihelion:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "1I/2017 U1 (ʻOumuamua) — Perihelion vicinity",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2017-09-09T12:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/1i/historical/perihelion/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/1i/historical/perihelion/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/1i/historical/perihelion/product.svg",
+        "PNG": "output/interstellar-cartography-v1/1i/historical/perihelion/product.png",
+        "JSON": "output/interstellar-cartography-v1/1i/historical/perihelion/product.json",
+        "CSV": "output/interstellar-cartography-v1/1i/historical/perihelion/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/1i/historical/perihelion/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/1i/historical/perihelion/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:1I",
+      "productId": "pcs-cartography:1i:historical:outbound:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "1I/2017 U1 (ʻOumuamua) — Outbound coverage",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2024-12-29T00:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/1i/historical/outbound/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/1i/historical/outbound/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/1i/historical/outbound/product.svg",
+        "PNG": "output/interstellar-cartography-v1/1i/historical/outbound/product.png",
+        "JSON": "output/interstellar-cartography-v1/1i/historical/outbound/product.json",
+        "CSV": "output/interstellar-cartography-v1/1i/historical/outbound/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/1i/historical/outbound/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/1i/historical/outbound/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:2i:open-trajectory:sequence-32:v1",
+      "productType": "OPEN_TRAJECTORY",
+      "title": "2I/Borisov — Open Trajectory",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/2i/open-trajectory/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/2i/open-trajectory/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/2i/open-trajectory/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/2i/open-trajectory/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/2i/open-trajectory/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/2i/open-trajectory/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/2i/open-trajectory/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/2i/open-trajectory/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:2i:inbound-outbound-context:sequence-32:v1",
+      "productType": "INBOUND_OUTBOUND_CONTEXT",
+      "title": "2I/Borisov — Inbound / Outbound Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/2i/inbound-outbound-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/2i/inbound-outbound-context/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/2i/inbound-outbound-context/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/2i/inbound-outbound-context/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/2i/inbound-outbound-context/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/2i/inbound-outbound-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/2i/inbound-outbound-context/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/2i/inbound-outbound-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:2i:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "2I/Borisov — Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/2i/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/2i/solar-system-context/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/2i/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/2i/solar-system-context/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/2i/solar-system-context/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/2i/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/2i/solar-system-context/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/2i/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:2i:historical:inbound:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "2I/Borisov — Inbound coverage",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2017-01-01T00:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/2i/historical/inbound/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/2i/historical/inbound/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/2i/historical/inbound/product.svg",
+        "PNG": "output/interstellar-cartography-v1/2i/historical/inbound/product.png",
+        "JSON": "output/interstellar-cartography-v1/2i/historical/inbound/product.json",
+        "CSV": "output/interstellar-cartography-v1/2i/historical/inbound/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/2i/historical/inbound/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/2i/historical/inbound/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:2i:historical:perihelion:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "2I/Borisov — Perihelion vicinity",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2019-12-08T00:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/2i/historical/perihelion/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/2i/historical/perihelion/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/2i/historical/perihelion/product.svg",
+        "PNG": "output/interstellar-cartography-v1/2i/historical/perihelion/product.png",
+        "JSON": "output/interstellar-cartography-v1/2i/historical/perihelion/product.json",
+        "CSV": "output/interstellar-cartography-v1/2i/historical/perihelion/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/2i/historical/perihelion/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/2i/historical/perihelion/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:2i:historical:outbound:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "2I/Borisov — Outbound coverage",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2026-12-30T00:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/2i/historical/outbound/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/2i/historical/outbound/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/2i/historical/outbound/product.svg",
+        "PNG": "output/interstellar-cartography-v1/2i/historical/outbound/product.png",
+        "JSON": "output/interstellar-cartography-v1/2i/historical/outbound/product.json",
+        "CSV": "output/interstellar-cartography-v1/2i/historical/outbound/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/2i/historical/outbound/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/2i/historical/outbound/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:3i:open-trajectory:sequence-32:v1",
+      "productType": "OPEN_TRAJECTORY",
+      "title": "3I/ATLAS — Open Trajectory",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/3i/open-trajectory/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/3i/open-trajectory/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/3i/open-trajectory/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/3i/open-trajectory/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/3i/open-trajectory/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/3i/open-trajectory/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/3i/open-trajectory/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/3i/open-trajectory/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:3i:inbound-outbound-context:sequence-32:v1",
+      "productType": "INBOUND_OUTBOUND_CONTEXT",
+      "title": "3I/ATLAS — Inbound / Outbound Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/3i/inbound-outbound-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/3i/inbound-outbound-context/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/3i/inbound-outbound-context/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/3i/inbound-outbound-context/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/3i/inbound-outbound-context/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/3i/inbound-outbound-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/3i/inbound-outbound-context/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/3i/inbound-outbound-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:3i:solar-system-context:sequence-32:v1",
+      "productType": "SOLAR_SYSTEM_CONTEXT",
+      "title": "3I/ATLAS — Solar System Context",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "scientificFidelity": "EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY",
+      "sourceDatasets": [
+        "NASA/JPL Horizons",
+        "NASA/JPL SBDB",
+        "Minor Planet Center interstellar names"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/3i/solar-system-context/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/3i/solar-system-context/32/product.pdf",
+        "PNG": "output/interstellar-cartography-v1/3i/solar-system-context/32/contact-sheet.png",
+        "JSON": "output/interstellar-cartography-v1/3i/solar-system-context/32/view-manifest.json",
+        "CSV": "output/interstellar-cartography-v1/3i/solar-system-context/32/data.csv",
+        "SVG": "output/interstellar-cartography-v1/3i/solar-system-context/32/views/view-001.svg"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/3i/solar-system-context/32/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/3i/solar-system-context/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:3i:historical:inbound:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "3I/ATLAS — Inbound coverage",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2023-01-01T00:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/3i/historical/inbound/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/3i/historical/inbound/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/3i/historical/inbound/product.svg",
+        "PNG": "output/interstellar-cartography-v1/3i/historical/inbound/product.png",
+        "JSON": "output/interstellar-cartography-v1/3i/historical/inbound/product.json",
+        "CSV": "output/interstellar-cartography-v1/3i/historical/inbound/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/3i/historical/inbound/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/3i/historical/inbound/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:3i:historical:perihelion:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "3I/ATLAS — Perihelion vicinity",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2025-10-30T00:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/3i/historical/perihelion/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/3i/historical/perihelion/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/3i/historical/perihelion/product.svg",
+        "PNG": "output/interstellar-cartography-v1/3i/historical/perihelion/product.png",
+        "JSON": "output/interstellar-cartography-v1/3i/historical/perihelion/product.json",
+        "CSV": "output/interstellar-cartography-v1/3i/historical/perihelion/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/3i/historical/perihelion/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/3i/historical/perihelion/provenance.json"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:3i:historical:outbound:v1",
+      "productType": "HISTORICAL_EPOCH_MAP",
+      "title": "3I/ATLAS — Outbound coverage",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2032-12-29T00:00:00.000Z",
+      "epochMode": "HISTORICAL_SOURCE_SAMPLE",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU / AU-day",
+      "scientificFidelity": "EPHEMERIS-DERIVED",
+      "sourceDatasets": [
+        "NASA/JPL Horizons"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/interstellar-cartography-v1/3i/historical/outbound/product.png",
+      "files": {
+        "PDF": "output/interstellar-cartography-v1/3i/historical/outbound/product.pdf",
+        "SVG": "output/interstellar-cartography-v1/3i/historical/outbound/product.svg",
+        "PNG": "output/interstellar-cartography-v1/3i/historical/outbound/product.png",
+        "JSON": "output/interstellar-cartography-v1/3i/historical/outbound/product.json",
+        "CSV": "output/interstellar-cartography-v1/3i/historical/outbound/data.csv"
+      },
+      "manifestPath": "output/interstellar-cartography-v1/3i/historical/outbound/manifest.json",
+      "provenancePath": "output/interstellar-cartography-v1/3i/historical/outbound/provenance.json"
+    }
+  ]
+}

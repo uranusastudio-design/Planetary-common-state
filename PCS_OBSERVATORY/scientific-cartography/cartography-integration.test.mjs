@@ -45,7 +45,8 @@ test("PCS navigation and supported Object Cards expose the independent route",as
   assert.match(deepSpace,/data-object-card-cartography/);
   assert.match(deepSpace,/sbdb:1000036/);
   assert.match(deepSpace,/pcs:watershed:laniakea/);
-  assert.match(gallery,/data-view-count type="range" min="8" max="64" step="4" value="32"/);
+  assert.match(gallery,/data-view-count aria-label="Number of scientific views"/);
+  assert.match(gallery,/data-physical-scale/);assert.match(gallery,/data-object-class/);assert.match(gallery,/data-product-type/);
   assert.match(player,/NO CESIUM/);
   assert.doesNotMatch(player,/new Cesium\.Viewer|initializeCesium/i);
 });

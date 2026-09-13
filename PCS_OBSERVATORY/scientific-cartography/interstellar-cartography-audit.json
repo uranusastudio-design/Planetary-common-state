@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "auditPhase": "PRE_IMPLEMENTATION_CAPABILITY_GATE",
+  "generatedAt": "2026-09-13T00:00:00Z",
+  "sourceDataset": "pcs-interstellar-objects-jpl-horizons-2026-08-12",
+  "classification": "INTERSTELLAR_OBJECT",
+  "cartographyAdapterStatusAtAudit": "MISSING",
+  "failureLayerAtAudit": "DEEP_SPACE DATA PRESENT / CARTOGRAPHY ADAPTER ABSENT",
+  "syntheticGeometry": 0,
+  "records": [
+    {
+      "canonicalId": "interstellar:1I",
+      "canonicalName": "1I/2017 U1 (ʻOumuamua)",
+      "aliases": [
+        "ʻOumuamua",
+        "Oumuamua",
+        "1I",
+        "1I/2017 U1",
+        "A/2017 U1"
+      ],
+      "sourceRegistryRecord": "COMPLETE",
+      "sourceDataset": "pcs-interstellar-objects-jpl-horizons-2026-08-12",
+      "localRecord": "COMPLETE",
+      "normalizedRecord": "COMPLETE",
+      "canonicalObject": "COMPLETE",
+      "searchable": "COMPLETE",
+      "deepSpaceRenderable": "COMPLETE",
+      "orbitalElements": "COMPLETE",
+      "stateVector": "COMPLETE",
+      "position": "COMPLETE",
+      "velocity": "COMPLETE",
+      "sampleCount": 1791,
+      "elementEpochJdTdb": 2458080.5,
+      "trajectoryCoverage": {
+        "start": "2015-01-01T00:00:00.000Z",
+        "end": "2025-01-01T00:00:00.000Z",
+        "coarseStep": "10 d",
+        "denseStart": "2017-06-01T00:00:00.000Z",
+        "denseEnd": "2018-06-01T00:00:00.000Z",
+        "denseStep": "6 h"
+      },
+      "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU / AU-day",
+      "trajectorySource": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "uncertainty": {
+        "elements": "COMPLETE",
+        "covarianceEpoch": 2458080.5,
+        "covarianceSamples": "MISSING",
+        "residualRmsArcsec": 0.43612
+      },
+      "provenance": [
+        "https://data.minorplanetcenter.net/api/list",
+        "https://ssd-api.jpl.nasa.gov/doc/sbdb.html",
+        "https://ssd.jpl.nasa.gov/horizons/",
+        "https://science.nasa.gov/solar-system/comets/oumuamua/",
+        "https://www.jpl.nasa.gov/news/our-solar-systems-first-known-interstellar-object-gets-unexpected-speed-boost/",
+        "https://doi.org/10.1038/s41586-018-0254-4"
+      ],
+      "scientificFidelity": "EPHEMERIS-DERIVED TRAJECTORY + OBSERVED ARC SEMANTICS",
+      "historicalEphemeris": "COMPLETE",
+      "currentEphemeris": "NOT_SUPPORTED",
+      "futurePropagation": "BLOCKED",
+      "currentLimitation": "Cached Horizons trajectory ends before the reference date.",
+      "cartographyCapability": "AVAILABLE_BUT_NOT_EXPOSED",
+      "supportedProducts": [
+        "OPEN_TRAJECTORY_MAP",
+        "INBOUND_OUTBOUND_CONTEXT",
+        "SOLAR_SYSTEM_CONTEXT",
+        "MULTI_VIEW_SEQUENCE",
+        "HISTORICAL_EPOCH_MAP"
+      ],
+      "blockedProducts": [
+        "MODEL_DERIVED_FUTURE",
+        "UNCERTAINTY_CORRIDOR"
+      ],
+      "knownLimitations": [
+        "Exact physical shape is not established; PCS uses a point marker and does not render a fabricated body shape.",
+        "The JPL solution includes a fitted non-gravitational acceleration model. Horizons warns that behavior outside the 2017-10-14 to 2018-01-02 observation arc is assumed and can be substantially more uncertain, especially before October 2017.",
+        "No parent star or origin system is scientifically established.",
+        "The trajectory is unbound and non-periodic; no return is implied."
+      ]
+    },
+    {
+      "canonicalId": "interstellar:2I",
+      "canonicalName": "2I/Borisov",
+      "aliases": [
+        "Borisov",
+        "2I",
+        "2I/Borisov",
+        "C/2019 Q4"
+      ],
+      "sourceRegistryRecord": "COMPLETE",
+      "sourceDataset": "pcs-interstellar-objects-jpl-horizons-2026-08-12",
+      "localRecord": "COMPLETE",
+      "normalizedRecord": "COMPLETE",
+      "canonicalObject": "COMPLETE",
+      "searchable": "COMPLETE",
+      "deepSpaceRenderable": "COMPLETE",
+      "orbitalElements": "COMPLETE",
+      "stateVector": "COMPLETE",
+      "position": "COMPLETE",
+      "velocity": "COMPLETE",
+      "sampleCount": 671,
+      "elementEpochJdTdb": 2458853.5,
+      "trajectoryCoverage": {
+        "start": "2017-01-01T00:00:00.000Z",
+        "end": "2027-01-01T00:00:00.000Z",
+        "coarseStep": "10 d",
+        "denseStart": "2019-02-01T00:00:00.000Z",
+        "denseEnd": "2020-10-01T00:00:00.000Z",
+        "denseStep": "2 d"
+      },
+      "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU / AU-day",
+      "trajectorySource": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "uncertainty": {
+        "elements": "COMPLETE",
+        "covarianceEpoch": 2458853.5,
+        "covarianceSamples": "MISSING",
+        "residualRmsArcsec": 0.39958
+      },
+      "provenance": [
+        "https://data.minorplanetcenter.net/api/list",
+        "https://ssd-api.jpl.nasa.gov/doc/sbdb.html",
+        "https://ssd.jpl.nasa.gov/horizons/",
+        "https://science.nasa.gov/solar-system/comets/2i-borisov/",
+        "https://www.jpl.nasa.gov/news/newly-discovered-comet-is-likely-interstellar-visitor/"
+      ],
+      "scientificFidelity": "EPHEMERIS-DERIVED TRAJECTORY + OBSERVED ARC SEMANTICS",
+      "historicalEphemeris": "COMPLETE",
+      "currentEphemeris": "PARTIAL",
+      "futurePropagation": "BLOCKED",
+      "currentLimitation": "Cached Horizons trajectory covers the reference date, but the observation arc is closed; state is ephemeris-derived, not observed.",
+      "cartographyCapability": "AVAILABLE_BUT_NOT_EXPOSED",
+      "supportedProducts": [
+        "OPEN_TRAJECTORY_MAP",
+        "INBOUND_OUTBOUND_CONTEXT",
+        "SOLAR_SYSTEM_CONTEXT",
+        "MULTI_VIEW_SEQUENCE",
+        "HISTORICAL_EPOCH_MAP",
+        "REFERENCE_EPOCH_MAP"
+      ],
+      "blockedProducts": [
+        "MODEL_DERIVED_FUTURE",
+        "UNCERTAINTY_CORRIDOR"
+      ],
+      "knownLimitations": [
+        "The nucleus was unresolved in deployed source imagery; PCS uses a point marker and does not invent a physical shape.",
+        "The Horizons orbit includes fitted non-gravitational parameters; cached VECTORS provide no covariance samples.",
+        "No parent star or origin system is scientifically established.",
+        "The trajectory is unbound and non-periodic; no return is implied."
+      ]
+    },
+    {
+      "canonicalId": "interstellar:3I",
+      "canonicalName": "3I/ATLAS",
+      "aliases": [
+        "3I/ATLAS",
+        "3I",
+        "ATLAS",
+        "C/2025 N1"
+      ],
+      "sourceRegistryRecord": "COMPLETE",
+      "sourceDataset": "pcs-interstellar-objects-jpl-horizons-2026-08-12",
+      "localRecord": "COMPLETE",
+      "normalizedRecord": "COMPLETE",
+      "canonicalObject": "COMPLETE",
+      "searchable": "COMPLETE",
+      "deepSpaceRenderable": "COMPLETE",
+      "orbitalElements": "COMPLETE",
+      "stateVector": "COMPLETE",
+      "position": "COMPLETE",
+      "velocity": "COMPLETE",
+      "sampleCount": 595,
+      "elementEpochJdTdb": 2461090.5,
+      "trajectoryCoverage": {
+        "start": "2023-01-01T00:00:00.000Z",
+        "end": "2033-01-01T00:00:00.000Z",
+        "coarseStep": "10 d",
+        "denseStart": "2025-05-01T00:00:00.000Z",
+        "denseEnd": "2026-08-01T00:00:00.000Z",
+        "denseStep": "2 d"
+      },
+      "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU / AU-day",
+      "trajectorySource": "NASA/JPL Horizons API geometric VECTORS; Sun-centered; ICRF/J2000 ecliptic; AU and AU/day",
+      "uncertainty": {
+        "elements": "COMPLETE",
+        "covarianceEpoch": 2461090.5,
+        "covarianceSamples": "MISSING",
+        "residualRmsArcsec": 0.425
+      },
+      "provenance": [
+        "https://data.minorplanetcenter.net/api/list",
+        "https://ssd-api.jpl.nasa.gov/doc/sbdb.html",
+        "https://ssd.jpl.nasa.gov/horizons/",
+        "https://science.nasa.gov/solar-system/comets/3i-atlas/",
+        "https://science.nasa.gov/solar-system/comets/3i-atlas/3i-atlas-facts-and-faqs/"
+      ],
+      "scientificFidelity": "EPHEMERIS-DERIVED TRAJECTORY + OBSERVED ARC SEMANTICS",
+      "historicalEphemeris": "COMPLETE",
+      "currentEphemeris": "PARTIAL",
+      "futurePropagation": "BLOCKED",
+      "currentLimitation": "Cached Horizons trajectory covers the reference date, but the observation arc is closed; state is ephemeris-derived, not observed.",
+      "cartographyCapability": "AVAILABLE_BUT_NOT_EXPOSED",
+      "supportedProducts": [
+        "OPEN_TRAJECTORY_MAP",
+        "INBOUND_OUTBOUND_CONTEXT",
+        "SOLAR_SYSTEM_CONTEXT",
+        "MULTI_VIEW_SEQUENCE",
+        "HISTORICAL_EPOCH_MAP",
+        "REFERENCE_EPOCH_MAP"
+      ],
+      "blockedProducts": [
+        "MODEL_DERIVED_FUTURE",
+        "UNCERTAINTY_CORRIDOR"
+      ],
+      "knownLimitations": [
+        "Physical properties remain under investigation; PCS uses a point marker and does not infer nucleus shape.",
+        "The current JPL solution includes a CO₂-law non-gravitational acceleration model; cached VECTORS provide no covariance samples.",
+        "No parent star or origin system is scientifically established.",
+        "The trajectory is unbound and non-periodic; no return is implied."
+      ]
+    }
+  ]
+}

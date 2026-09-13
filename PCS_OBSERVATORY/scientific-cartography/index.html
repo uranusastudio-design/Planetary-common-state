@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Deep Space Scientific Cartography — Phase 1</title>
+  <title>Deep Space Scientific Cartography</title>
   <style>
     :root{color-scheme:dark;--bg:#101315;--paper:#e6e0ce;--line:#626a69;--accent:#e4774f;--muted:#a7aaa2}
     *{box-sizing:border-box}body{margin:0;color:var(--paper);background:var(--bg);font-family:"Courier New",ui-monospace,monospace;line-height:1.45}
@@ -20,41 +20,35 @@
 <body><main>
   <header>
     <p><a class="nav-link" href="../">← PCS OBSERVATORY</a></p>
-    <h1>DEEP SPACE SCIENTIFIC CARTOGRAPHY — PHASE 1</h1>
+    <h1>DEEP SPACE SCIENTIFIC CARTOGRAPHY</h1>
     <p>DATA FIRST · PHYSICS FIRST · TIME FIRST · COORDINATES FIRST · COLOR LAST</p>
-    <p>FRAME: HELIOCENTRIC ECLIPTIC J2000 · EPOCH: 2026-09-07T00:00:00Z · HALLEY CHART SCALE: SCHEMATIC ASINH / NOT TO SCALE</p>
+    <p>OBJECT-AWARE PRODUCT REGISTRY · PRODUCT-SPECIFIC FRAME / EPOCH / SCALE · PHASE 1 PRODUCTS PRESERVED</p>
     <div class="status"><span>SCIENTIFIC GEOMETRY LOCKED</span><span>PALETTE-INDEPENDENT</span><span>HUMAN ACCEPTANCE PENDING</span><span>NOT FROZEN</span></div>
     <p class="links"><a href="output/phase-1/manifest.json">Manifest JSON</a><a href="output/phase-1/orbital-registries.json">Orbital registries</a><a href="output/phase-1/orbit-samples.csv">Orbit CSV</a><a href="output/phase-1/meteor-radiants.csv">Radiant CSV</a><a href="SCIENTIFIC_CARTOGRAPHY_PHASE_1.md">Method report</a></p>
   </header>
   <section class="instrument" aria-labelledby="catalog-title">
     <h2 id="catalog-title">PRODUCT REGISTRY / FILTERS</h2>
     <div class="filters">
-      <label>PHYSICAL SCALE<select><option>Solar System</option><option>Laniakea — diagnostic only</option></select></label>
-      <label>OBJECT / EVENT<select data-object-event><optgroup label="Accepted baselines"><option value="halley">1P/Halley — Orbit only</option><option value="halley-solar-system">1P/Halley — Solar System context</option><option value="halley-showers">Orionids + Eta Aquariids</option><option value="laniakea" selected>Laniakea watershed</option></optgroup><optgroup label="Priority comets"><option value="comet-2p-orbit">2P/Encke — Orbit only</option><option value="comet-2p-context">2P/Encke — Solar System context</option><option value="comet-21p-orbit">21P/Giacobini–Zinner — Orbit only</option><option value="comet-21p-context">21P/Giacobini–Zinner — Solar System context</option><option value="comet-55p-orbit">55P/Tempel–Tuttle — Orbit only</option><option value="comet-55p-context">55P/Tempel–Tuttle — Solar System context</option><option value="comet-67p-orbit">67P/Churyumov–Gerasimenko — Orbit only</option><option value="comet-67p-context">67P/Churyumov–Gerasimenko — Solar System context</option><option value="comet-96p-orbit">96P/Machholz 1 — Orbit only</option><option value="comet-96p-context">96P/Machholz 1 — Solar System context</option><option value="comet-109p-orbit">109P/Swift–Tuttle — Orbit only</option><option value="comet-109p-context">109P/Swift–Tuttle — Solar System context</option><option value="comet-c-1995-o1-orbit">C/1995 O1 Hale–Bopp — Orbit only</option><option value="comet-c-1995-o1-context">C/1995 O1 Hale–Bopp — Solar System context</option></optgroup></select></label>
-      <label>OBSERVATION SOURCE<select><option>All sources</option><option>NASA/JPL</option><option>IMO</option><option>CF4</option></select></label>
-      <label>PRODUCT TYPE<select><option>All types</option><option>ORBIT_MAP</option><option>SKY_MAP</option><option>MULTI_VIEW_SEQUENCE</option></select></label>
-      <label>FILE FORMAT<select><option>PDF / SVG / PNG / JSON / CSV</option><option>PDF</option><option>SVG</option><option>PNG</option><option>JSON</option><option>CSV</option></select></label>
-      <label>SCIENTIFIC FIDELITY<select><option>All fidelity classes</option><option>OBSERVED / CATALOG</option><option>OBSERVATION-DERIVED</option><option>RECONSTRUCTED</option></select></label>
+      <label>PHYSICAL SCALE<select data-physical-scale aria-label="Physical scale"></select></label>
+      <label>OBJECT / EVENT CLASS<select data-object-class aria-label="Object or event class"></select></label>
+      <label>OBJECT / EVENT<select data-object-event aria-label="Canonical scientific object"></select></label>
+      <label>TIME / EPOCH<select data-time-epoch aria-label="Time or epoch"><option value="REFERENCE">Reference / Source Epoch</option><option disabled>Historical — not yet exposed</option><option disabled>Future model — validation required</option></select></label>
+      <label>OBSERVATION SOURCE<select data-source-dataset><option value="ALL">All sources</option><option value="NASA/JPL">NASA/JPL</option><option value="IMO">IMO</option><option value="CF4">CF4</option></select></label>
+      <label>PRODUCT TYPE<select data-product-type aria-label="Scientific product type"></select></label>
+      <label>FILE FORMAT<select data-file-format><option value="ALL">All available formats</option><option>PDF</option><option>SVG</option><option>PNG</option><option>JSON</option><option>CSV</option></select></label>
+      <label>SCIENTIFIC FIDELITY<select data-fidelity><option value="ALL">All fidelity classes</option><option>OBSERVED / CATALOG</option><option>OBSERVATION-DERIVED</option><option>MODEL-DERIVED</option><option>RECONSTRUCTED</option></select></label>
     </div>
   </section>
   <section class="instrument" aria-labelledby="sequence-title">
     <h2 id="sequence-title" data-sequence-title>SCIENTIFIC VIEW SEQUENCE — LANIAKEA</h2>
     <p data-sequence-description>Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). New Cartography products: LOCAL CANDIDATE / HUMAN REVIEW PENDING. Select 8–64 actual pre-rendered views; default 32. Scientific data, scale, target and bounds stay fixed.</p>
-    <div class="controls"><label>NUMBER OF VIEWS <input data-view-count type="range" min="8" max="64" step="4" value="32"></label><button data-count-minus aria-label="Four fewer views">−4</button><button data-count-plus aria-label="Four more views">+4</button><div class="presets"><button data-view-preset="8">8</button><button data-view-preset="16">16</button><button data-view-preset="32">32</button><button data-view-preset="64">64</button></div></div>
+    <div class="controls"><label>NUMBER OF VIEWS <select data-view-count aria-label="Number of scientific views"><option>32</option></select></label><button data-count-minus aria-label="Previous supported view count">−</button><button data-count-plus aria-label="Next supported view count">+</button><div class="presets"><button data-view-preset="8">8</button><button data-view-preset="16">16</button><button data-view-preset="32">32</button><button data-view-preset="64">64</button></div></div>
     <p class="summary" data-product-summary></p><p><a data-download-view-spec>DOWNLOAD VIEW SPEC JSON</a></p>
   </section>
   <section class="instrument" data-sequence-player aria-labelledby="player-title">
     <h2 id="player-title">LOW-RESOURCE EDUCATION VIEWER</h2>
     <div class="player"><img data-frame alt=""><div><p data-player-status role="status"></p><p data-counter aria-live="polite"></p><label>FRAME <select data-select-frame aria-label="Select scientific view"></select></label><div class="controls"><button data-prev>PREVIOUS</button><button data-next>NEXT</button><button data-play aria-pressed="false">PLAY</button><button data-pause>PAUSE</button></div><p>Loads the current frame and preloads only adjacent frames. This is a pre-rendered sequence; it does not initialize Cesium or interpolate unseen geometry.</p><div class="controls" aria-label="Additional diagnostic views"><button data-diagnostic="isometric">ISOMETRIC</button><button data-diagnostic="plus-sgx">+SGX</button><button data-diagnostic="minus-sgx">−SGX</button><button data-diagnostic="plus-sgy">+SGY</button><button data-diagnostic="minus-sgy">−SGY</button><button data-diagnostic="plus-sgz">+SGZ</button><button data-diagnostic="minus-sgz">−SGZ</button></div><p>Diagnostics are additional directions, not sequence frames.</p><p class="links" data-bundle-links></p></div></div>
   </section>
-  <section class="grid" aria-label="Scientific cartography acceptance figures">
-    <article class="card"><a href="output/phase-1/halley-orbit-analysis-full.png"><img src="output/phase-1/halley-orbit-analysis-full.png" alt="Halley orbit analysis, full palette"></a><h2>HALLEY ORBIT ANALYSIS — FULL</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-full.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-full.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-full.json">JSON</a></p></article>
-    <article class="card"><a href="output/phase-1/halley-orbit-analysis-256.png"><img src="output/phase-1/halley-orbit-analysis-256.png" alt="Halley orbit analysis, 256-color palette"></a><h2>256-COLOR</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-256.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-256.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-256.json">JSON</a></p></article>
-    <article class="card"><a href="output/phase-1/halley-orbit-analysis-16.png"><img src="output/phase-1/halley-orbit-analysis-16.png" alt="Halley orbit analysis, 16-color palette"></a><h2>16-COLOR</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-16.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-16.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-16.json">JSON</a></p></article>
-    <article class="card"><a href="output/phase-1/halley-orbit-analysis-gray-256.png"><img src="output/phase-1/halley-orbit-analysis-gray-256.png" alt="Halley orbit analysis, 256-level grayscale palette"></a><h2>256-GRAY</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-gray-256.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-gray-256.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-gray-256.json">JSON</a></p></article>
-    <article class="card"><a href="output/phase-1/halley-orbit-analysis-gray-16.png"><img src="output/phase-1/halley-orbit-analysis-gray-16.png" alt="Halley orbit analysis, 16-level grayscale palette"></a><h2>16-GRAY</h2><p class="links"><a href="output/phase-1/halley-orbit-analysis-gray-16.svg">SVG</a><a href="output/phase-1/halley-orbit-analysis-gray-16.png">PNG</a><a href="output/phase-1/halley-orbit-analysis-gray-16.json">JSON</a></p></article>
-    <article class="card"><a href="output/phase-1/halley-meteor-showers-orbit.png"><img src="output/phase-1/halley-meteor-showers-orbit.png" alt="Halley, Orionids, and Eta Aquariids orbital relationship"></a><h2>HALLEY + METEOR SHOWERS — ORBIT VIEW</h2><p class="links"><a href="output/phase-1/halley-meteor-showers-orbit.svg">SVG</a><a href="output/phase-1/halley-meteor-showers-orbit.png">PNG</a><a href="output/phase-1/halley-meteor-showers-orbit.json">JSON</a></p></article>
-    <article class="card"><a href="output/phase-1/halley-meteor-showers-sky.png"><img src="output/phase-1/halley-meteor-showers-sky.png" alt="Orionids and Eta Aquariids ICRS radiant chart"></a><h2>HALLEY + METEOR SHOWERS — SKY VIEW</h2><p class="links"><a href="output/phase-1/halley-meteor-showers-sky.svg">SVG</a><a href="output/phase-1/halley-meteor-showers-sky.png">PNG</a><a href="output/phase-1/halley-meteor-showers-sky.json">JSON</a></p></article>
-  </section>
+  <section class="instrument" aria-labelledby="gallery-title"><h2 id="gallery-title">AVAILABLE SCIENTIFIC PRODUCTS</h2><p data-gallery-status role="status">Loading product registry…</p><div class="grid" data-product-gallery></div></section>
   <footer>STREAM ORBIT: NOT DEPLOYED · CONSTELLATION BOUNDARIES: NOT DEPLOYED · NO SCIENTIFIC POSITION IS GENERATED BY CSS.</footer>
-</main><script src="sequence-viewer.js?v=priority-comets-v1"></script></body></html>
+</main><script src="product-gallery.js?v=object-taxonomy-v1"></script><script src="sequence-viewer.js?v=object-taxonomy-v1"></script></body></html>
