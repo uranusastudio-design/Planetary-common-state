@@ -21,7 +21,7 @@ function install(){
  }
  const interstellarProfiles=[['1i','1I/2017 U1 (ʻOumuamua)','interstellar:1I',1791],['2i','2I/Borisov','interstellar:2I',671],['3i','3I/ATLAS','interstellar:3I',595]];
  for(const [slug,name,identity,count] of interstellarProfiles)for(const [mode,type,label] of [['open-trajectory','OPEN_TRAJECTORY','Open Trajectory'],['inbound-outbound-context','INBOUND_OUTBOUND_CONTEXT','Inbound / Outbound Context'],['solar-system-context','SOLAR_SYSTEM_CONTEXT','Solar System Context']])profiles[identity+'|'+type]={folder:`output/interstellar-cartography-v1/${slug}/${mode}/`,name:name+' — '+label,short:name+' — '+label,identity,fidelity:'EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY',countField:'trajectorySampleCount',count,unit:`${count.toLocaleString()} cached Horizons trajectory samples`,diagnosticAxes:'XYZ',availableCounts:[8,16,32,64],description:`${name}: source-supported open hyperbolic Horizons trajectory. The path stops at cached coverage; no closure, extrapolation, or future propagation.`};
- let manifest=null,folder='',index=0,revision=0,frameRevision=0,timer=null,controller=null,diagnostic=null;
+ let manifest=null,folder='',index=0,revision=0,frameRevision=0,timer=null,controller=null,diagnostic=null,selectedProduct=null;
  const cache=new Map(),metrics={switchLatencyMs:[],bundleLoads:0};
  const controls=[...root.querySelectorAll('button,select')];
  function pause(){clearInterval(timer);timer=null;root.querySelector('[data-play]').setAttribute('aria-pressed','false');}
@@ -37,6 +37,20 @@ function install(){
   for(const [label,file] of [['Multi-page PDF','product.pdf'],['Contact sheet','contact-sheet.png'],['JSON','view-manifest.json'],['CSV','data.csv'],['Provenance','provenance.json'],['Checksums','manifest.json'],['Frame PNG',view.png],['Frame SVG',view.svg]]){
    const a=document.createElement('a');a.textContent=label;a.href=folder+file;links.append(a);
   }
+ }
+ function plateDownloads(product){
+  links.replaceChildren();
+  for(const fileFormat of product.availableFormats||[]){const href=product.files?.[fileFormat];if(!href)continue;const a=document.createElement('a');a.textContent=fileFormat;a.href=href;links.append(a);}
+  for(const [label,path] of [['Manifest',product.manifestPath],['Provenance',product.provenancePath]])if(path){const a=document.createElement('a');a.textContent=label;a.href=path;links.append(a);}
+ }
+ async function showPlate(product,ticket){
+  const url=product.files?.PNG||product.previewPath;if(!url)throw Error('Plate unavailable');
+  status.textContent='Loading scientific plate…';await loadImage(url);if(ticket!==revision)return;
+  image.src=url;image.alt=product.title+' scientific plate';counter.textContent='1 / 1';select.replaceChildren(new Option('1: scientific plate','0'));select.value='0';
+  sequenceTitle.textContent='SCIENTIFIC PLATE — '+product.title.toUpperCase();description.textContent=[product.coordinateFrame,product.units,product.scientificFidelity].filter(Boolean).join(' · ')+' · Source-backed static Cartography product.';
+  summary.textContent=[product.title,'1 view',(product.availableFormats||[]).join(' / '),product.coordinateFrame,product.units,product.scientificFidelity].filter(Boolean).join(' · ');
+  plateDownloads(product);const specLink=document.querySelector('[data-download-view-spec]');if(specLink)specLink.href=product.files?.JSON||product.manifestPath||url;
+  controls.forEach(e=>e.disabled=true);range.replaceChildren(new Option('1','1'));range.value='1';range.disabled=true;status.textContent='SCIENTIFIC PLATE · PRE-RENDERED · NO CESIUM · '+product.scientificFidelity;
  }
  async function show(next,guide=null){
   if(!manifest)return;const ticket=++frameRevision,start=performance.now();
@@ -55,9 +69,12 @@ function install(){
    for(const key of keep)if(key!==url)loadImage(key).catch(()=>{});
   }catch(e){if(ticket===frameRevision){pause();status.textContent='FRAME UNAVAILABLE — retry selection';}}
  }
- async function choose(){
-  pause();const active=profile();if(active){const previous=Number(range.value),counts=active.availableCounts;range.replaceChildren(...counts.map(count=>{const item=document.createElement('option');item.value=String(count);item.textContent=String(count);return item;}));range.value=String(counts.includes(previous)?previous:(counts.includes(32)?32:counts[0]));}const count=Number(range.value);if(!VALID.includes(count))return;
+ async function choose(event){
+  pause();if(event?.detail?.selectedProduct!==undefined)selectedProduct=event.detail.selectedProduct;const active=profile(),plate=!active&&selectedProduct?.canonicalObjectId===objectSelect?.value&&selectedProduct?.productType===productSelect?.value&&selectedProduct?.viewCount===1?selectedProduct:null;
+  if(active){const previous=Number(range.value),counts=active.availableCounts;range.replaceChildren(...counts.map(count=>{const item=document.createElement('option');item.value=String(count);item.textContent=String(count);return item;}));range.value=String(counts.includes(previous)?previous:(counts.includes(32)?32:counts[0]));}const count=Number(range.value);
   const ticket=++revision;++frameRevision;controller?.abort();controller=new AbortController();manifest=null;cache.clear();image.removeAttribute('src');links.replaceChildren();
+  if(plate){try{await showPlate(plate,ticket);}catch(e){if(ticket===revision){counter.textContent='0 / 1';status.textContent='PLATE UNAVAILABLE — failed to load; no substitute image';}}return;}
+  if(!VALID.includes(count))return;
   if(!active){controls.forEach(e=>e.disabled=true);range.disabled=false;counter.textContent='0 / 0';sequenceTitle.textContent='NO REGISTERED SCIENTIFIC VIEW SEQUENCE';description.textContent='Deep Space data may exist, but no matching Cartography product is registered. No substitute frames are displayed.';summary.textContent='No registered product for the selected canonical object and product type.';status.textContent='BUNDLE UNAVAILABLE — no registered Cartography adapter; no substitute frames';return;}
   controls.forEach(e=>e.disabled=true);status.textContent='Loading '+count+'-view bundle…';
   summary.textContent=active.name+' · '+count+' views · '+active.unit+' · PNG / SVG / PDF / JSON / CSV · fixed orthographic scale · '+active.fidelity;
