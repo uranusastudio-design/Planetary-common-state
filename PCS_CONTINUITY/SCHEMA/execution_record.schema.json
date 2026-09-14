@@ -1,0 +1,21 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/execution_record.schema.json",
+  "title": "EXECUTION_RECORD",
+  "type": "object",
+  "required": ["operation_id", "outcome", "executed_at", "cas"],
+  "properties": {
+    "operation_id": { "type": "string" },
+    "outcome": { "enum": ["APPLIED", "ABORTED", "EXPIRED"] },
+    "executed_at": { "type": "string", "format": "date-time" },
+    "cas": {
+      "type": "object",
+      "description": "All assertions evaluated INSIDE the atomic boundary as commit conditions. Checking before the boundary leaves a TOCTOU window.",
+      "required": ["signed_archive_state_hash", "observed_archive_state_hash", "assertions_passed"],
+      "properties": {
+        "signed_archive_state_hash": { "type": "string" },
+        "observed_archive_state_hash": { "type": "string" },
+        "assertions_passed": { "type": "boolean" } } },
+    "partial_mutation": { "const": false, "description": "Any failed assertion aborts the entire operation." },
+    "pre_execution_commitment_id": { "type": "string" },
+    "completion_commitment_id": { "type": "string" } }
+}

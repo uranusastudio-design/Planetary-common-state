@@ -1,0 +1,23 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/evidence_dependency.schema.json",
+  "title": "EVIDENCE_DEPENDENCY",
+  "description": "Invalidating one dependency MUST NOT automatically erase or downgrade the claim.",
+  "type": "object",
+  "required": ["claim_id", "depends_on"],
+  "properties": {
+    "claim_id": { "type": "string" },
+    "depends_on": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "reassessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["reassessment_id", "trigger_evidence_id", "result", "occurred_at"],
+        "properties": {
+          "reassessment_id": { "type": "string" },
+          "trigger_evidence_id": { "type": "string" },
+          "result": { "enum": ["UNCHANGED", "DOWNGRADED", "NEEDS_VERIFICATION", "REFUTED"] },
+          "surviving_evidence_ids": { "type": "array", "items": { "type": "string" } },
+          "occurred_at": { "type": "string", "format": "date-time" },
+          "method": { "type": "string" } } } } },
+  "$comment": "Flow: EVIDENCE_INVALIDATED -> DEPENDENCY_GRAPH_RE-EVALUATION -> STATE_REASSESSMENT -> result. All records append-only; the historical chain is never deleted (T26)."
+}

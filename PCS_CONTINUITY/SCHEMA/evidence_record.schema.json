@@ -1,0 +1,24 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/evidence_record.schema.json",
+  "title": "EVIDENCE_RECORD",
+  "type": "object",
+  "required": ["evidence_id", "origin", "provenance", "recorded_at"],
+  "properties": {
+    "evidence_id": { "type": "string" },
+    "origin": { "enum": ["AUTHOR_ORIGINAL", "AI_GENERATED", "THIRD_PARTY", "INSTRUMENT", "PUBLICATION"] },
+    "is_derived": { "type": "boolean", "default": false },
+    "source_record": { "type": "string" },
+    "source_hash": { "type": "string" },
+    "provenance": {
+      "type": "object",
+      "required": ["valid"],
+      "properties": {
+        "valid": { "type": "boolean" },
+        "chain": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" } },
+      "description": "INVARIANT-04: valid=false blocks any escalation that depends on this evidence." },
+    "validity": { "enum": ["VALID", "INVALIDATED", "DISPUTED"], "default": "VALID" },
+    "invalidation_record_id": { "type": "string" },
+    "recorded_at": { "type": "string", "format": "date-time" },
+    "data_class": { "enum": ["PUBLIC", "RESEARCH", "RESTRICTED", "PRIVATE", "SEALED", "RESTRICTED_RAW"] } }
+}

@@ -1,0 +1,50 @@
+// Reference model for PCS Continuity v0.4. Not a production implementation.
+// See ./README.md
+
+export const CLASS = {
+  READ: "CLASS_0_READ",
+  RESEARCH: "CLASS_1_RESEARCH_WRITE",
+  SCIENTIFIC: "CLASS_2_SCIENTIFIC_STATE_CHANGE",
+  RELEASE: "CLASS_3_AUTHOR_VERIFIED_RELEASE",
+  ROOT: "CLASS_4_ROOT_GOVERNANCE",
+  PRESERVATION: "PRESERVATION_OP",
+};
+
+export const PRESERVATION = {
+  P0: "P0_FIXITY_VERIFY",
+  P1: "P1_BITWISE_REPLICATION",
+  P2: "P2_STORAGE_MIGRATION",
+  P3: "P3_FORMAT_MIGRATION",
+  P4: "P4_CRYPTOGRAPHIC_REANCHOR",
+};
+
+export const CRED = {
+  AUTHOR: "AUTHOR_CREDENTIAL",
+  VALIDATOR: "VALIDATOR_CREDENTIAL",
+  CUSTODIAN: "CUSTODIAN_CREDENTIAL",
+  GOVERNANCE: "GOVERNANCE_CREDENTIAL",
+  RECOVERY: "RECOVERY_CREDENTIAL",
+  RECOVERED_OPERATIONAL: "RECOVERED_OPERATIONAL_CREDENTIAL",
+};
+
+export const EVIDENCE_STATES = [
+  "OBSERVATION", "HYPOTHESIS", "NEEDS_VERIFICATION", "UNRESOLVED", "TESTED",
+  "PARTIALLY_SUPPORTED", "SUPPORTED", "VALIDATED", "REFUTED", "FAILED",
+  "SUPERSEDED", "NOT_APPLICABLE",
+];
+
+// Transitions that constitute escalation and therefore require full CLASS_2 conditions.
+export const ESCALATIONS = new Set([
+  "HYPOTHESIS>SUPPORTED",
+  "SUPPORTED>VALIDATED",
+  "PARTIALLY_SUPPORTED>SUPPORTED",
+  "UNRESOLVED>SUPPORTED", "UNRESOLVED>VALIDATED", "UNRESOLVED>REFUTED",
+  "NEEDS_VERIFICATION>SUPPORTED", "NEEDS_VERIFICATION>VALIDATED",
+]);
+
+export const ALLOW = "ALLOW";
+export const DENY = "DENY";
+
+export const decide = (decision, reason, extra = {}) => ({ decision, reason, ...extra });
+export const allow = (reason, extra) => decide(ALLOW, reason, extra);
+export const deny = (reason, extra) => decide(DENY, reason, extra);
