@@ -1,0 +1,32 @@
+{
+  "canonicalObjectId": "pcs:local-cosmic-web:context",
+  "sourceDatasets": [
+    "CF4 watershed/repeller reconstruction",
+    "Cosmicflows-4 velocity reconstruction",
+    "published reference anchors"
+  ],
+  "scientificFidelity": "RECONSTRUCTED BOUNDARY SAMPLES + REFERENCE CONTEXT",
+  "transformations": {
+    "sampling": "SOURCE-PROVIDED DETERMINISTIC BOUNDARY SAMPLE",
+    "smoothing": "NONE",
+    "interpolation": "NONE",
+    "synthetic": 0,
+    "perViewRefit": false,
+    "coordinateMutation": false,
+    "catalogMpcToHinvMpc": null
+  },
+  "knownLimitations": [
+    "Five non-Laniakea basins are represented by deterministic source-voxel boundary samples, not complete normalized volumes.",
+    "Void and wall/filament records without machine-readable boundaries appear only as reference anchors.",
+    "Zone of Avoidance and weakly constrained regions remain unknown/unfilled."
+  ],
+  "engine": {
+    "commit": "96c365557c1a8e2e7e58db94674f0c32d026bdb2",
+    "engine": "71c26876d5600ae0383d7935dfa5c7a2b8be49990545fb23a4a15d1a032e8ed7"
+  },
+  "generatedBy": {
+    "system": "PCS",
+    "fullName": "Planetary Common State",
+    "studio": "URANUS A STUDIO"
+  }
+}
