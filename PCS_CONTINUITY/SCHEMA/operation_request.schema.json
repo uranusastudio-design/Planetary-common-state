@@ -1,0 +1,24 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/operation_request.schema.json",
+  "title": "OPERATION_REQUEST",
+  "type": "object",
+  "required": ["operation_id", "operation", "requested_by", "nonce", "not_before", "not_after"],
+  "properties": {
+    "operation_id": { "type": "string", "description": "Unique. MUST NOT be reused." },
+    "operation": { "type": "string" },
+    "operation_class": {
+      "enum": ["CLASS_0_READ", "CLASS_1_RESEARCH_WRITE", "CLASS_2_SCIENTIFIC_STATE_CHANGE",
+               "CLASS_3_AUTHOR_VERIFIED_RELEASE", "CLASS_4_ROOT_GOVERNANCE", "PRESERVATION_OP"],
+      "description": "Determined by CLASSIFY, step 2 - before authentication and authority check, because class determines every later requirement." },
+    "preservation_op": { "enum": ["P0_FIXITY_VERIFY", "P1_BITWISE_REPLICATION", "P2_STORAGE_MIGRATION",
+                                  "P3_FORMAT_MIGRATION", "P4_CRYPTOGRAPHIC_REANCHOR"] },
+    "target": { "type": "string" },
+    "requested_by": {
+      "type": "object", "required": ["kind"],
+      "properties": { "kind": { "enum": ["AUTHOR", "AI", "VALIDATOR", "CUSTODIAN", "GOVERNANCE", "ANONYMOUS"] },
+                      "credential_id": { "type": "string" } } },
+    "nonce": { "type": "string" },
+    "not_before": { "type": "string", "format": "date-time" },
+    "not_after": { "type": "string", "format": "date-time" } },
+  "$comment": "canonical_location_change is CLASS_4, never PRESERVATION_OP. Classifying it as preservation is privilege escalation by classification."
+}

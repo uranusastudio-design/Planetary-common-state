@@ -1,0 +1,35 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/genesis_registration.schema.json",
+  "title": "GENESIS_REGISTRATION",
+  "description": "A declared bootstrap trust root. It does NOT cryptographically prove biological identity.",
+  "type": "object",
+  "required": ["public_key", "fingerprint", "credential_id", "credential_type",
+               "registered_at", "external_timestamp_proof", "external_anchors", "genesis_trust"],
+  "properties": {
+    "public_key": { "type": "string" },
+    "fingerprint": { "type": "string" },
+    "credential_id": { "type": "string" },
+    "credential_type": { "type": "string" },
+    "registered_at": { "type": "string", "format": "date-time" },
+    "external_timestamp_proof": { "type": "string" },
+    "genesis_trust": { "const": "BOOTSTRAP",
+      "description": "Permanent. Propagates forward as an upper bound on all descendant assurance (G-4)." },
+    "identity_limitation_notice": { "type": "string",
+      "description": "MUST be present in the record itself, not only in prose documentation." },
+    "external_anchors": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["anchor_type", "observed_at", "observation_archive_ref", "account_based"],
+        "properties": {
+          "anchor_type": { "enum": ["SIGNED_GIT_COMMIT", "DNS_TXT", "WELL_KNOWN_URI", "SOCIAL_ACCOUNT",
+                                    "NOTARIZED_PAPER", "PHYSICAL_DEPOSIT", "PUBLIC_TIMESTAMP_ANCHOR"] },
+          "observed_at": { "type": "string", "format": "date-time" },
+          "observation_archive_ref": { "type": "string",
+            "description": "G-2: a third-party retained OBSERVATION, not a live reference. Live references are mutable." },
+          "account_based": { "type": "boolean" },
+          "recovery_path": { "type": "string",
+            "description": "G-1: independence is computed over the minimum control set. Anchors sharing a recovery email count as ONE." } } } },
+    "anchor_independence_note": { "type": "string" } },
+  "$comment": "G-3: competing genesis is not cryptographically resolvable. PCS presents evidence and MUST NOT adjudicate. Implementations MUST NOT contain arbitration logic for this case."
+}

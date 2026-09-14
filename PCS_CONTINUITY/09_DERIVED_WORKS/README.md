@@ -1,0 +1,7 @@
+# 09_DERIVED_WORKS
+
+翻譯、摘要、重新排版、AI 重建、註解、遷移副本。全部標記 `IS_DERIVED: TRUE`,永遠不是 AUTHOR_ORIGINAL。規則見 `DERIVED_WORK_MODEL.md`。
+
+```text
+STATUS: EMPTY — PENDING CONTENT
+```

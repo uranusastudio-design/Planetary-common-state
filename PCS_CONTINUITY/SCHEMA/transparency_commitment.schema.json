@@ -1,0 +1,29 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/transparency_commitment.schema.json",
+  "title": "TRANSPARENCY_COMMITMENT",
+  "description": "PRE-execution. A commitment is a precondition, not a receipt.",
+  "type": "object",
+  "required": ["commitment_id", "operation_id", "phase", "log_entries"],
+  "properties": {
+    "commitment_id": { "type": "string" },
+    "operation_id": { "type": "string" },
+    "phase": { "enum": ["PRE_EXECUTION", "COMPLETION", "ABORT"] },
+    "log_entries": {
+      "type": "array", "minItems": 1,
+      "description": "At least 2 independent logs for CLASS_3/CLASS_4: different operator, jurisdiction AND software implementation.",
+      "items": {
+        "type": "object",
+        "required": ["log_id", "inclusion_proof", "signed_tree_head", "tree_size", "leaf_index"],
+        "properties": {
+          "log_id": { "type": "string" },
+          "inclusion_proof": { "type": "string" },
+          "signed_tree_head": { "type": "string",
+            "description": "MUST be verified against an STH the verifier obtained independently. An STH supplied by the same party that supplied the proof is worthless against split-view." },
+          "sth_independently_obtained": { "type": "boolean" },
+          "tree_size": { "type": "integer" },
+          "leaf_index": { "type": "integer" },
+          "mmd_seconds": { "type": "integer" } } } },
+    "pending_log_inclusion": { "type": "boolean", "default": false,
+      "description": "Offline fallback. MUST NOT be promoted until reconciled." } },
+  "$comment": "MUST NOT store a bare boolean such as uploaded_to_log:true. LOG INCLUSION != LOG CORRECTNESS."
+}

@@ -1,0 +1,25 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/original_bytes_manifest.schema.json",
+  "title": "ORIGINAL_BYTES_MANIFEST",
+  "description": "Makes OMISSION detectable. Deletion happens by not carrying an object forward, not by replacing it - and that leaves no hash mismatch because there is nothing left to compare.",
+  "type": "object",
+  "required": ["manifest_id", "generated_at", "objects"],
+  "properties": {
+    "manifest_id": { "type": "string" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["original_object_id", "path_or_logical_id", "hash_algorithm", "hash", "size", "created_at", "presence_status"],
+        "properties": {
+          "original_object_id": { "type": "string" },
+          "path_or_logical_id": { "type": "string" },
+          "hash_algorithm": { "type": "string" },
+          "hash": { "type": "string" },
+          "size": { "type": "integer" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "provenance": { "type": "string" },
+          "presence_status": { "enum": ["PRESENT", "MISSING", "QUARANTINED"] } } } } },
+  "$comment": "P0_FIXITY_VERIFY MUST be open to anyone and MUST NOT be frozen. P2 verification must detect missing objects, unexpected extra objects, AND hash mismatch - checking only mismatch misses omission."
+}
