@@ -43,7 +43,7 @@ test('Local Cosmic Web counts and fidelity classes remain separate and unchanged
  assert.equal(local.repellers.length,3);assert(local.anchors.some(x=>x.objectType==='Void'));assert(local.anchors.some(x=>x.objectType.includes('Wall')));
 });
 
-test('unsupported future propagation and unready Local Cosmic Web products remain fail-closed',()=>{
+test('future propagation and unsupported Local Cosmic Web full geometry remain fail-closed',()=>{
  const halley=capabilities.records.find(x=>x.canonicalObjectId==='sbdb:1000036');assert(halley.unsupportedProducts.every(x=>x.reason==='MODEL_REQUIRED'));
- const context=capabilities.records.find(x=>x.canonicalObjectId==='pcs:local-cosmic-web:context');assert.equal(context.supportedProducts.length,0);assert(context.deferredProducts.length>0);
+ const context=capabilities.records.find(x=>x.canonicalObjectId==='pcs:local-cosmic-web:context');assert.equal(context.supportedProducts.length,7);assert(context.supportedProducts.every(x=>x.status.startsWith('LOCAL_CANDIDATE_')));assert.deepEqual(context.deferredProducts.map(x=>x.id).sort(),['LOCAL_COSMIC_WEB_FILAMENT_MAP','LOCAL_COSMIC_WEB_FULL_VOLUME_WATERSHED','LOCAL_COSMIC_WEB_VOID_BOUNDARY_MAP']);
 });

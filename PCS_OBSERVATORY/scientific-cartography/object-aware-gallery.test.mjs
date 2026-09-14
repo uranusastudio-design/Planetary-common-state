@@ -9,7 +9,7 @@ const viewer=await readFile(new URL('./sequence-viewer.js',import.meta.url),'utf
 const gallery=await readFile(new URL('./product-gallery.js',import.meta.url),'utf8');
 
 test('registry preserves canonical object identity and product separation',()=>{
- assert.equal(registry.objects.length,12);assert.equal(registry.products.length,42);
+ assert.equal(registry.objects.length,13);assert.equal(registry.products.length,53);
  for(const product of registry.products)assert(registry.objects.some(object=>object.canonicalObjectId===product.canonicalObjectId));
  assert.equal(registry.products.filter(p=>p.canonicalObjectId==='sbdb:1000036').length,9);
  assert.equal(registry.products.filter(p=>p.canonicalObjectId==='sbdb:1000012').length,2);
@@ -20,7 +20,7 @@ test('interstellar objects are a separate class with only registered products',(
  for(const object of objects){assert.equal(object.capabilityStatus,'COMPLETE');const products=registry.products.filter(p=>p.canonicalObjectId===object.canonicalObjectId);assert.equal(products.length,6);assert.deepEqual([...new Set(products.map(product=>product.productType))].sort(),['HISTORICAL_EPOCH_MAP','INBOUND_OUTBOUND_CONTEXT','OPEN_TRAJECTORY','SOLAR_SYSTEM_CONTEXT']);}
 });
 test('interstellar audit preserves trajectory coverage, state and uncertainty limits',()=>{
- assert.equal(audit.failureLayer,'DEEP_SPACE DATA PRESENT / CARTOGRAPHY ADAPTER ABSENT');assert.equal(audit.syntheticGeometry,0);assert.equal(audit.records.length,3);
+ assert.equal(audit.failureLayerAtAudit,'DEEP_SPACE DATA PRESENT / CARTOGRAPHY ADAPTER ABSENT');assert.equal(audit.cartographyAdapterStatusAtAudit,'MISSING');assert.equal(audit.syntheticGeometry,0);assert.equal(audit.records.length,3);
  const one=audit.records.find(record=>record.canonicalId==='interstellar:1I'),two=audit.records.find(record=>record.canonicalId==='interstellar:2I'),three=audit.records.find(record=>record.canonicalId==='interstellar:3I');
  assert.equal(one.currentEphemeris,'NOT_SUPPORTED');assert.equal(two.currentEphemeris,'PARTIAL');assert.equal(three.currentEphemeris,'PARTIAL');
  for(const record of audit.records){assert.equal(record.historicalEphemeris,'COMPLETE');assert.equal(record.futurePropagation,'BLOCKED');assert.equal(record.uncertainty.covarianceSamples,'MISSING');assert(record.sampleCount>500);}
@@ -34,7 +34,7 @@ test('taxonomy includes scalable physical scales and scientific classes',()=>{
 test('HTML gallery is metadata-driven and contains separated selectors',()=>{
  for(const attribute of ['data-physical-scale','data-object-class','data-object-event','data-time-epoch','data-product-type','data-file-format','data-fidelity','data-product-gallery'])assert(html.includes(attribute));
  assert(!html.includes('HALLEY ORBIT ANALYSIS — FULL'));
- assert.match(html,/product-gallery\.js\?v=object-taxonomy-v1/);
+ assert.match(html,/product-gallery\.js\?v=large-scale-phase2-v1/);
 });
 test('viewer has no cross-object fallback and gallery declares no substitute products',()=>{
  assert(!viewer.includes('||profiles.laniakea'));assert.match(viewer,/NO REGISTERED SCIENTIFIC VIEW SEQUENCE/);

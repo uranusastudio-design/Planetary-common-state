@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "pcs-scientific-query-v1",
+  "purpose": "One canonical query contract shared by Deep Space and Scientific Cartography adapters.",
+  "queries": [
+    {
+      "id": "laniakea-watershed",
+      "where": "pcs:watershed:laniakea",
+      "what": "WATERSHED",
+      "how": "COSMICFLOWS_4",
+      "fidelity": "RECONSTRUCTED",
+      "measurement": ["SGX", "SGY", "SGZ", "BASIN_OF_ATTRACTION_MEMBERSHIP"],
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "deepSpaceDataset": "../assets/deep-space/local-cosmic-web/laniakea-watershed-voxels.json",
+      "cartographyProducts": ["WATERSHED_MAP", "SCIENTIFIC_PLATE", "WATERSHED_MULTI_VIEW"]
+    },
+    {
+      "id": "local-cosmic-web-context",
+      "where": "pcs:local-cosmic-web:context",
+      "what": "MULTI_LAYER_STRUCTURE_CONTEXT",
+      "how": "COSMICFLOWS_4_PLUS_REFERENCE_CONTEXT",
+      "fidelity": "MIXED_EXPLICIT_PER_LAYER",
+      "measurement": ["WATERSHED_BOUNDARY_SAMPLES", "GROUP_CATALOG", "RECONSTRUCTED_VELOCITY", "REPELLER_BOUNDARY_SAMPLES", "REFERENCE_ANCHORS"],
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "deepSpaceDataset": "../assets/deep-space/local-cosmic-web/local-cosmic-web.json",
+      "cartographyProducts": ["LOCAL_COSMIC_WEB_MULTI_VIEW", "LOCAL_COSMIC_WEB_GROUPS_MAP", "LOCAL_COSMIC_WEB_VELOCITY_CONTEXT", "LOCAL_COSMIC_WEB_COMPOSITE_MAP"],
+      "blockedProducts": ["FULL_VOLUME_WATERSHED", "FILAMENT_GEOMETRY", "VOID_BOUNDARY_GEOMETRY"]
+    }
+  ]
+}
