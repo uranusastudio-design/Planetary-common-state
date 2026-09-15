@@ -6,7 +6,7 @@
  */
 
 import {
-  DIMENSION_KIND, ENTRY_KIND, STRUCTURE_TYPE, DISPLAY_STATE, FAILURE_STAGE,
+  DIMENSION_KIND, ENTRY_KIND, STRUCTURE_TYPE, DISPLAY_STATE, FAILURE_STAGE, SUPPORT_STATUS,
   displayDimension, displayEntries, failureTrace,
 } from "./pcs-math-structure-schema.js";
 
@@ -48,7 +48,77 @@ export const FIGURE_STATUS = Object.freeze({
   DATA_RENDER: "DATA_RENDER",
   NUMERICAL_SOLUTION: "NUMERICAL_SOLUTION",
   COMPUTE_REQUIRED: "COMPUTE_REQUIRED",
+  SUPPORT_REFUSED: "SUPPORT_REFUSED",
 });
+
+/**
+ * The support levels a structural figure may be built from.
+ *
+ * pcs-math-structure-schema.js has stated "Figures may only use
+ * EXPLICIT/DERIVED" since SUPPORT_STATUS was introduced, but until now nothing
+ * enforced it: support_status was written into the figure payload and the
+ * record was rendered regardless of it. An INFERRED reconstruction therefore
+ * produced the same figure as an EXPLICIT one, distinguished only by a field
+ * the reader had to notice.
+ *
+ * A stated rule with no guard is a convention, not a constraint.
+ */
+export const FIGURE_ELIGIBLE_SUPPORT = Object.freeze(new Set([
+  SUPPORT_STATUS.EXPLICIT, SUPPORT_STATUS.DERIVED,
+]));
+
+const slug = (value) => String(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/**
+ * A structure the gate refused. The refusal is a figure of its own rather than
+ * a silent omission, matching how this module already reports extraction
+ * failure: absence is never disguised as absence of data.
+ *
+ * The payload deliberately withholds the structure content. A refusal card
+ * that still rendered the dimensions and cells would be the same figure with a
+ * different title, which is exactly the situation this gate exists to end.
+ */
+function makeRefusalFigure(graph, record, ids) {
+  const support = record.provenance?.support_status || null;
+  const reason = support
+    ? `SUPPORT_STATUS_${support}_NOT_FIGURE_ELIGIBLE`
+    : "SUPPORT_STATUS_ABSENT";
+  const evidence = referencedEvidence(graph, ids);
+  return Object.freeze({
+    schema_version: STRUCTURAL_FIGURE_SCHEMA,
+    artifact_id: graph.artifact.id,
+    figure_id: `${graph.artifact.id}-s5-support-refused${record.entity ? `-${slug(record.entity)}` : ""}`,
+    figure_type: "SUPPORT_REFUSED",
+    title: `${record.entity ? `${record.entity} — ` : ""}NOT RENDERED (${support || "NO SUPPORT STATUS"})`,
+    render_status: FIGURE_STATUS.SUPPORT_REFUSED,
+    data_render_status: "UNAVAILABLE",
+    numerical_solution_status: "NOT_REQUESTED",
+    payload: Object.freeze({
+      symbol: record.entity || null,
+      structure_type: record.structure_type || null,
+      support_status: support,
+      context_scope: record.provenance?.context_scope || null,
+      context_ref: record.provenance?.context_ref || null,
+      refusal_reason: reason,
+      eligible_support: Object.freeze([...FIGURE_ELIGIBLE_SUPPORT]),
+      // Withheld on purpose, and named so the omission is legible.
+      withheld: Object.freeze([
+        "dimension", "dimensions", "dimension_kind", "entry_schema", "entry_domain",
+        "entry_kind", "cells", "entries", "source_relation", "transformations",
+      ]),
+      failure_trace: failureTrace({
+        entity: record.entity || "structure",
+        stage: FAILURE_STAGE.FIGURE_GENERATION,
+        reason,
+        page: evidence[0]?.page || null,
+        equation: evidence[0]?.equation || null,
+        detail: "A structural figure may be built only from EXPLICIT or DERIVED support. The record is preserved; only the figure is withheld.",
+      }),
+    }),
+    evidence_ids: Object.freeze([...new Set(ids)]),
+    provenance: Object.freeze(evidence),
+  });
+}
 
 const clean = (value) => String(value || "").replace(/\s+/g, " ").trim();
 const values = (entries) => (entries || []).map((entry) => clean(entry.value)).filter(Boolean);
@@ -132,6 +202,12 @@ export function buildStructuralScientificFiguresV1(graph) {
   // collapsed into one figure.
   const matrixStructures = (graph.mathStructures || []).filter((record) => MATRIX_STRUCTURE_TYPES.has(record.structure_type));
   for (const record of matrixStructures) {
+    // The gate. A record whose support the source does not back is reported as
+    // refused, not rendered and not dropped.
+    if (!FIGURE_ELIGIBLE_SUPPORT.has(record.provenance?.support_status)) {
+      figures.push(makeRefusalFigure(graph, record, structureEvidenceIds(record)));
+      continue;
+    }
     figures.push(makeFigure(graph, matrixFigureType(record), matrixFigureTitle(record), {
       symbol: record.entity,
       structure_type: record.structure_type,
