@@ -96,10 +96,31 @@ const LETTER = /\p{L}/u;
  * is then searchable but cannot authorize: an approximate signature would
  * match papers the corpus has nothing to say about.
  */
+/**
+ * Splits on the "=" signs that are relations, ignoring any that sit inside a
+ * braced or parenthesised script group such as a summation limit.
+ */
+function splitOnRelations(text) {
+  const parts = [];
+  let depth = 0;
+  let current = "";
+  for (const ch of text) {
+    if (ch === "{" || ch === "(" || ch === "[") depth += 1;
+    else if (ch === "}" || ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
+    if (ch === "=" && depth === 0) { parts.push(current); current = ""; continue; }
+    current += ch;
+  }
+  parts.push(current);
+  return parts;
+}
+
 export function deriveSignature(equation) {
   const text = String(equation ?? "").trim();
   if (!text) return null;
-  const parts = text.split("=");
+  // An "=" inside a script group is not a relation: the j=1 in a summation
+  // limit binds the index, it does not assert an equality. Splitting on it
+  // reads one equation as three and loses the record.
+  const parts = splitOnRelations(text);
   if (parts.length !== 2) return null;
 
   const side = (raw) => {
@@ -527,6 +548,11 @@ const DOMAIN_BY_SUBFIELD = new Map(Object.entries({
   "vector calculus": FORMULA_DOMAIN.VECTOR_CALCULUS,
   "ordinary differential equations": FORMULA_DOMAIN.DIFFERENTIAL_EQUATIONS,
   "partial differential equations": FORMULA_DOMAIN.DIFFERENTIAL_EQUATIONS,
+  "partial differential equations, fluid dynamics": FORMULA_DOMAIN.DIFFERENTIAL_EQUATIONS,
+  "analytic number theory": FORMULA_DOMAIN.NUMBER_THEORY,
+  "algebraic geometry": FORMULA_DOMAIN.ALGEBRAIC_GEOMETRY,
+  "arithmetic geometry, elliptic curves": FORMULA_DOMAIN.ARITHMETIC_GEOMETRY,
+  "quantum field theory, gauge theory": FORMULA_DOMAIN.QUANTUM_FIELD_THEORY,
 }));
 const DOMAIN_BY_FIELD = new Map(Object.entries({
   "classical mechanics": FORMULA_DOMAIN.CLASSICAL_MECHANICS,

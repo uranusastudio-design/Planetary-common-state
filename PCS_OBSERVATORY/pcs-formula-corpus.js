@@ -21,6 +21,12 @@ export const FORMULA_DOMAIN = Object.freeze({
   WAVES: "WAVES",
   ELECTROMAGNETISM: "ELECTROMAGNETISM",
   THERMODYNAMICS: "THERMODYNAMICS",
+  // Added when the corpus gained the Clay problem statements. A domain here
+  // only lets a record be named; it loosens no matcher and licenses nothing.
+  NUMBER_THEORY: "NUMBER_THEORY",
+  ALGEBRAIC_GEOMETRY: "ALGEBRAIC_GEOMETRY",
+  ARITHMETIC_GEOMETRY: "ARITHMETIC_GEOMETRY",
+  QUANTUM_FIELD_THEORY: "QUANTUM_FIELD_THEORY",
 });
 
 /** Where an entry came from, and therefore what it may be used for. */
