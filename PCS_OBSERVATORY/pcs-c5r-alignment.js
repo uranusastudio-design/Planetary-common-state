@@ -49,12 +49,15 @@ export const REFUSAL = Object.freeze({
   SYMBOL_IDENTITY_DIFFERS: "SYMBOL_IDENTITY_DIFFERS",
   SCRIPT_DIFFERS: "SCRIPT_DIFFERS",
   OPERATOR_DIFFERS: "OPERATOR_DIFFERS",
+  RELATION_DIFFERS: "RELATION_DIFFERS",
+  NUMBER_DIFFERS: "NUMBER_DIFFERS",
   OPERAND_ORDER_DIFFERS: "OPERAND_ORDER_DIFFERS",
   STRUCTURE_DIFFERS: "STRUCTURE_DIFFERS",
   UNSUPPORTED_SYNTAX: "UNSUPPORTED_SYNTAX",
   WOULD_REQUIRE_ALGEBRA: "WOULD_REQUIRE_ALGEBRA",
   WOULD_REQUIRE_SEMANTIC_MAPPING: "WOULD_REQUIRE_SEMANTIC_MAPPING",
   UNRECOGNIZED_NORMALIZATION: "UNRECOGNIZED_NORMALIZATION",
+  PROSE_CONTAMINATION: "PROSE_CONTAMINATION",
 });
 
 /**
@@ -238,10 +241,60 @@ const shapeOf = (tokens) =>
       : normalizedTokenKey(t)))
     .join(" ");
 
+/**
+ * A run of four or more adjacent bare symbols with nothing between them is
+ * running text that leaked into the expression, not a product of four
+ * variables. This test can only ADD a refusal, never grant one, so it cannot
+ * be used to inflate an alignment count; a legitimate four-factor juxtaposition
+ * is refused rather than risk aligning against a sentence.
+ */
+const PROSE_RUN_LENGTH = 4;
+
+function proseRun(tokens) {
+  let run = 0;
+  for (const t of tokens) {
+    if (t.type === TOKEN.SYMBOL && t.scripts.length === 0) {
+      run += 1;
+      if (run >= PROSE_RUN_LENGTH) return true;
+    } else {
+      run = 0;
+    }
+  }
+  return false;
+}
+
 /** Refusal reason for two token streams that do not normalize to the same key. */
 function diagnose(left, right) {
   const lk = left.map(normalizedTokenKey);
   const rk = right.map(normalizedTokenKey);
+
+  if (proseRun(left) || proseRun(right)) {
+    return {
+      reason: REFUSAL.PROSE_CONTAMINATION,
+      at: null,
+      left: lk.join(" "),
+      right: rk.join(" "),
+    };
+  }
+
+  // Same tokens, different sequence. Say that, rather than reporting whichever
+  // symbol happens to sit at the first position where the two streams diverge.
+  if (sameMultiset(lk, rk) && lk.join(" ") !== rk.join(" ")) {
+    return { reason: REFUSAL.OPERAND_ORDER_DIFFERS, at: null, left: lk.join(" "), right: rk.join(" ") };
+  }
+
+  // Identical shape, but the two sides share no symbol at all: a wholesale
+  // rename. Naming it is more useful than pointing at the first letter, and it
+  // states plainly the operation this phase refuses to perform.
+  const ls = symbolIdentities(left);
+  const rs = symbolIdentities(right);
+  const sameShape = left.length === right.length &&
+    left.every((t, i) => t.type === right[i].type &&
+      t.scripts.map((x) => x.marker + x.text).join("") ===
+      right[i].scripts.map((x) => x.marker + x.text).join(""));
+  if (sameShape && ls.length > 0 && !ls.some((x) => rs.includes(x))) {
+    return { reason: REFUSAL.WOULD_REQUIRE_SEMANTIC_MAPPING, at: null, left: ls.join(","), right: rs.join(",") };
+  }
 
   if (lk.length === rk.length) {
     for (let i = 0; i < lk.length; i += 1) {
@@ -250,35 +303,38 @@ function diagnose(left, right) {
       const b = right[i];
       if (a.type === TOKEN.SYMBOL && b.type === TOKEN.SYMBOL) {
         if (a.value === b.value) {
-          return { reason: REFUSAL.SCRIPT_DIFFERS, at: i, left: a.raw + a.scripts.map((s) => s.raw).join(""), right: b.raw + b.scripts.map((s) => s.raw).join("") };
+          return {
+            reason: REFUSAL.SCRIPT_DIFFERS,
+            at: i,
+            left: a.raw + a.scripts.map((x) => x.raw).join(""),
+            right: b.raw + b.scripts.map((x) => x.raw).join(""),
+          };
         }
         return { reason: REFUSAL.SYMBOL_IDENTITY_DIFFERS, at: i, left: a.value, right: b.value };
       }
       if (a.type === TOKEN.OPERATOR && b.type === TOKEN.OPERATOR) {
         return { reason: REFUSAL.OPERATOR_DIFFERS, at: i, left: a.value, right: b.value };
       }
+      // A relation is a scientific claim: = and ≈ and ∝ say different things.
+      if (a.type === TOKEN.RELATION && b.type === TOKEN.RELATION) {
+        return { reason: REFUSAL.RELATION_DIFFERS, at: i, left: a.value, right: b.value };
+      }
+      if (a.type === TOKEN.NUMBER && b.type === TOKEN.NUMBER) {
+        return { reason: REFUSAL.NUMBER_DIFFERS, at: i, left: a.value, right: b.value };
+      }
+      // Same kind of token, different bracket: a structural difference, not
+      // something a rearrangement would explain.
+      if (a.type === b.type) {
+        return { reason: REFUSAL.STRUCTURE_DIFFERS, at: i, left: a.raw, right: b.raw };
+      }
+      // Different kinds of token at this position. Do not decide here: the
+      // rearrangement checks below give a more informative answer.
       break;
     }
   }
 
-  // A wholesale rename: same shape, but the two sides share no symbol at all.
-  const ls = symbolIdentities(left);
-  const rs = symbolIdentities(right);
-  if (shapeOf(left) !== shapeOf(right) || ls.join() !== rs.join()) {
-    const shared = new Set(ls.filter((s) => rs.includes(s)));
-    const structureMatches = left.length === right.length &&
-      left.every((t, i) => t.type === right[i].type);
-    if (structureMatches && shared.size === 0 && ls.length > 0) {
-      return { reason: REFUSAL.WOULD_REQUIRE_SEMANTIC_MAPPING, at: null, left: ls.join(","), right: rs.join(",") };
-    }
-  }
-
-  if (sameMultiset(lk, rk)) {
-    return { reason: REFUSAL.OPERAND_ORDER_DIFFERS, at: null, left: lk.join(" "), right: rk.join(" ") };
-  }
-
-  // Same symbols and same numbers, but a different arrangement of operators or
-  // brackets: closing that gap is algebra, which this phase does not do.
+  // Same symbols and same numbers, differently arranged: closing that gap is
+  // algebra, which this phase does not do.
   if (sameMultiset(ls, rs)) {
     return { reason: REFUSAL.WOULD_REQUIRE_ALGEBRA, at: null, left: lk.join(" "), right: rk.join(" ") };
   }
