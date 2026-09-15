@@ -58,7 +58,29 @@ MULTIPLE_AI_AGREEMENT ≠ INDEPENDENT_VALIDATION
 NEW_EVIDENCE         ≠  RETROACTIVE_AUTHOR_KNOWLEDGE
 REFUTED              ≠  FAILED
 UNRESOLVED           ≠  FAILED
+NUMERICAL_AGREEMENT  ≠  THEOREM
 ```
+
+### 四級證據階梯
+
+```text
+analogy is not structural mapping
+structural mapping is not physical law
+physical law is not mathematical proof
+numerical agreement is not a theorem
+```
+
+前三級來自 Millennium V1.0/V2.0。第四級 `numerical agreement is not a theorem`
+由 V3.0 新增,原因是 V3.0 引入了七組數值實驗(附錄 D-J)。
+
+一次跑出來的數字與預測相符,**不構成**對該預測的證明。它最多支持
+`TESTED`,不支持 `SUPPORTED`,更不支持 `VALIDATED`。
+
+V3.0 自己在每個數值附錄都寫了「what this computation does **not** establish」
+—— 那個否定段落與量測結果同等重要,**MUST** 一併保存。
+只搬數字不搬否定段落,等於製造了一次 escalation。
+
+來源:[[millennium-v3.0]] 摘要與附錄 D-J。
 
 ---
 
