@@ -66,6 +66,8 @@ test("a matrix tag with no recovered structure reports a failed extraction, not 
   // Nothing is invented from the prose that carried the matrix tag.
   assert.equal(figure.payload.symbol, null);
   assert.equal(figure.payload.support_status, null);
+  assert.equal(figure.payload.structure_type, null);
+  assert.equal(figure.payload.dimension, null);
 
   // The failure is traceable back to the page that caused it.
   const trace = figure.payload.failure_trace;
