@@ -160,10 +160,14 @@ const RELATION_GLYPHS = new Map([
   ["\\simeq", "SIMILAR_EQ"],
   ["∼", "SIMILAR"],
   ["\\sim", "SIMILAR"],
+  // ":=" is one mark, and it is not "=". A definition introduces a name; an
+  // equation asserts that two things already agree.
+  [":=", "DEFINED_AS"],
+  ["≔", "DEFINED_AS"],
 ]);
 
 /** A comma or semicolon separates arguments; it asserts nothing. */
-const SEPARATOR_GLYPHS = new Map([[",", "COMMA"], [";", "SEMICOLON"]]);
+const SEPARATOR_GLYPHS = new Map([[",", "COMMA"], [";", "SEMICOLON"], [":", "COLON"]]);
 
 const OPEN_GLYPHS = new Map([["(", "PAREN"], ["[", "BRACKET"], ["{", "BRACE"]]);
 const CLOSE_GLYPHS = new Map([[")", "PAREN"], ["]", "BRACKET"], ["}", "BRACE"]]);
@@ -356,6 +360,12 @@ export function parseExpression(input) {
     if (isLetter(ch)) {
       push(TOKEN.SYMBOL, ch, ch);
       i += 1; continue;
+    }
+
+    const pair = text.slice(i, i + 2);
+    if (RELATION_GLYPHS.has(pair)) {
+      push(TOKEN.RELATION, RELATION_GLYPHS.get(pair), pair);
+      i += 2; continue;
     }
 
     if (OPERATOR_GLYPHS.has(ch)) {

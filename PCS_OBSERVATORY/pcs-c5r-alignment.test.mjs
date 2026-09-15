@@ -243,6 +243,22 @@ test("a new glyph is classified, never interpreted, and never equated with anoth
 
   // A separator carries meaning: f(x, t) is not f(x).
   refused("f(x, t) = 0", "f(x) = 0", REFUSAL.STRUCTURE_DIFFERS);
+
+  // A definition introduces a name; an equation says two things already agree.
+  refused("a := b", "a = b", REFUSAL.RELATION_DIFFERS);
+});
+
+test("the difference between a figure's rendering and its source is reported, not absorbed", () => {
+  // These are the two cases measured against the real corpus: a figure that
+  // adds a subscript the source does not write, and one that drops the label
+  // the source puts in front of the equation. Both are ordinary authoring
+  // choices and both must refuse, because the figure is then not quoting.
+  refused("F_A = dA + A ∧ A", "F = dA + A ∧ A", REFUSAL.SCRIPT_DIFFERS);
+  refused("y^2 = x^3 + ax + b", "C : y^2 = x^3 + ax + b", REFUSAL.STRUCTURE_DIFFERS);
+  // A fragment of an equation is not the equation.
+  refused("H^{2p}(X, Q) ∩ H^{p,p}(X)",
+    "H^{2p}(X, Q) ∩ H^{p,p}(X) = H^{2p}(X, Q) ∩ F^p ⊂ H^{2p}(X, C)",
+    REFUSAL.STRUCTURE_DIFFERS);
 });
 
 test("an ambiguous mark is not resolved by guessing what the author meant", () => {
