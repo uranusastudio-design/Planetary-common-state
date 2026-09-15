@@ -68,6 +68,43 @@ assert.equal(record.provenance.support_status, SUPPORT_STATUS.INFERRED,
 
 ---
 
+## 完整管線追蹤(2026-09-16 補)
+
+上傳論文到產圖的實際路徑:
+
+```text
+index.html:251
+  <input id="research-paper-file" accept=".pdf,.txt,.md,text/plain,text/markdown,application/pdf">
+      ↓
+research-workspace.js                     artifact 建立 + hash
+      ↓
+pcs-math-relation-extraction.js
+pcs-math-structure-bridge.js              結構擷取,產生 record.provenance.support_status
+      ↓
+pcs-production-unification.js:316-317     ← 整合點在這裡
+    graph.structuralScientificFigures = buildStructuralScientificFiguresV1(graph);
+    graph.dataScientificFigures      = buildDataScientificFiguresV1(graph);
+      ↓
+pcs-structural-scientific-figures.js      產圖
+```
+
+`support_status` 在 bridge 就已經被正確設定(`pcs-matrix-layout-reconstruction.test.mjs:89`
+斷言未驗證的重建必須是 `INFERRED`),然後一路傳到 figure payload,**沒有任何一站依它決定要不要畫。**
+
+閘門放哪裡有兩個選擇:
+
+```text
+(a) pcs-structural-scientific-figures.js 的 matrixStructures 迴圈內
+    → 貼近產圖,與 line 236 的既有寫法一致
+
+(b) pcs-production-unification.js:316 之前先過濾 graph.mathStructures
+    → 上游攔掉,但會讓「被擋下」這件事在產圖層看不見
+```
+
+建議 **(a)**,理由同下節:refusal 應該可見,不該是靜默消失。
+
+---
+
 ## 建議修法
 
 在 `buildStructuralScientificFiguresV1` 的 matrix 迴圈加一道閘,形狀比照
