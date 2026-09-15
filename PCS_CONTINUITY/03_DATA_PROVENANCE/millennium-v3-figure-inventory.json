@@ -1,0 +1,53 @@
+{
+  "table_id": "PCS-FIGURES-MILLENNIUM-V3-B",
+  "generated_at": "2026-09-16T00:00:00Z",
+  "source_document": {
+    "original_object_id": "millennium-v3.0",
+    "doi": "10.5281/zenodo.22769958",
+    "appendix": "B - Figure inventory",
+    "printed_pages": "67-68"
+  },
+  "extraction": { "method": "VISION_READ", "extracted_by": "claude-opus-5", "verification_status": "NEEDS_VERIFICATION", "complete": true },
+
+  "author_rule": {
+    "quote": "The final column records the evidentiary level, ensuring that no figure is read as more than it can support.",
+    "section": "B.2",
+    "note": "Every produced figure carries an explicit NEGATIVE claim - what it does not establish. This is the figure-gate discipline already applied by the author to his own figures, and it is the model the PCS figure generator should follow."
+  },
+
+  "produced": [
+    { "id": "D.1", "file": "ns2d_energy.png",          "appendix": "D", "content": "Kinetic energy decay",                                  "evidentiary_level": "Numerical verification (2D; unrelated to 3D regularity)", "does_not_establish": "3D regularity" },
+    { "id": "D.2", "file": "ns2d_fields.png",          "appendix": "D", "content": "Final vorticity and speed fields",                      "evidentiary_level": "Numerical verification (qualitative)", "does_not_establish": "anything quantitative" },
+    { "id": "E.1", "file": "lattice_su2.png",          "appendix": "E", "content": "SU(2) thermalisation and plaquette-beta curve",          "evidentiary_level": "Finite-lattice numerical experiment (not a verification of the mass gap)", "does_not_establish": "the mass gap" },
+    { "id": "F.1", "file": "bsd_numeric.png",          "appendix": "F", "content": "Convergence of L'(E,1); real points of 37a1",            "evidentiary_level": "Numerical verification (rank-one case)", "does_not_establish": "the general rank case" },
+    { "id": "G.1", "file": "zeta_critical_line.png",   "appendix": "G", "content": "|zeta(1/2 + it)| and N(T)",                              "evidentiary_level": "Numerical verification (of the counting formula, not RH)", "does_not_establish": "the Riemann hypothesis" },
+    { "id": "H.1", "file": "sat_solver_runtime.png",   "appendix": "H", "content": "Search versus verification cost on 3-SAT",               "evidentiary_level": "Numerical verification (upper-bound side, not a lower bound)", "does_not_establish": "any lower bound" },
+    { "id": "I.1", "file": "matrix_spectrum.png",      "appendix": "I", "content": "Coupling matrix, spectrum and centrality",               "evidentiary_level": "Numerical summary of editorial weights (contains no mathematical information)", "does_not_establish": "anything mathematical" },
+    { "id": "J.1", "file": "hodge_decomposition.png",  "appendix": "J", "content": "The four components of the Hodge decomposition",         "evidentiary_level": "Structural demonstration (not a verification of the Hodge conjecture)", "does_not_establish": "the Hodge conjecture" }
+  ],
+
+  "still_to_be_drawn": {
+    "quote": "The following remain as illustrations to be prepared by hand",
+    "items": [
+      "the three-sphere S^3 and simply connected manifolds",
+      "phase space and closed orbit topology",
+      "velocity and vorticity fields",
+      "the energy spectrum E(k)",
+      "re-entry shock structure",
+      "gauge field and curvature schematics",
+      "magnetospheric structure",
+      "lattice and porous material design",
+      "the critical line of zeta(s)",
+      "signal spectra",
+      "the curve y^2 = x^3 + ax + b with its rational points",
+      "decision trees for autonomous navigation"
+    ],
+    "count": 12,
+    "note": "This is a work queue for a figure generator. Before drawing any of these, check its level in millennium-v3-chapter-alignments.json: several correspond to Level D entries in Table 13.1 (magnetospheric structure relates to Yang-Mills -> plasma propulsion, D; signal spectra relates to zeta zeros -> communication spectra, D). A drawn illustration of a Level D correspondence is permitted as an illustration but MUST NOT be presented as a link in an argument."
+  },
+
+  "figure_generator_lesson": {
+    "statement": "I.1 is the sharpest example in the document of a figure honestly labelled against its own appeal.",
+    "detail": "matrix_spectrum.png renders a coupling matrix with spectrum and centrality - visually the most authoritative kind of figure - and its evidentiary level reads 'contains no mathematical information'. The weights are the author's editorial assignment, stated in Appendix I and again in section 2.2. A generator that rendered this matrix without that sentence would produce a figure that looks like a measurement and is not one."
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "table_id": "PCS-ALIGN-MILLENNIUM-V3-CHAPTERS",
+  "generated_at": "2026-09-16T00:00:00Z",
+
+  "source_document": {
+    "original_object_id": "millennium-v3.0",
+    "doi": "10.5281/zenodo.22769958",
+    "tables": "the per-chapter section x.8 Structural alignment tables",
+    "criteria_defined_in": "3.3",
+    "columns": ["Mathematical object", "Physical / engineering object", "Level", "Upgrade condition"]
+  },
+
+  "support_status": "INFERRED",
+  "support_status_rationale": "The author's own correspondences, own level assignments and own upgrade conditions. Never EXPLICIT.",
+
+  "relationship_to_table_13_1": {
+    "finding": "Table 13.1 is a SELECTION, not the complete set.",
+    "evidence": "The Poincare chapter's Table 4.1 carries four correspondences. Table 13.1 lists two of them ('three-manifolds -> energy level sets' at B, 'The Poincare conjecture -> closed-loop systems' at D) and omits the other two ('Theorem (4.4) itself -> classification of such energy surfaces' at D, and 'Ricci flow -> geometric optimisation, mesh smoothing' at C).",
+    "consequence": "millennium-v3-alignment-levels.json holds 20 entries taken from Table 13.1. That is NOT the document's full alignment count. The per-chapter tables here are authoritative; Table 13.1 is a summary view.",
+    "also": "Table 13.1 carries no upgrade conditions at all, and section 3.3 requires every alignment to state one. An entry without its upgrade condition is incomplete by the paper's own rule."
+  },
+
+  "extraction": {
+    "method": "VISION_READ",
+    "extracted_by": "claude-opus-5",
+    "extracted_at": "2026-09-16",
+    "verification_status": "NEEDS_VERIFICATION",
+    "complete": false,
+    "chapters_done": 1,
+    "chapters_total": 7,
+    "remaining": [
+      { "chapter": 5,  "problem": "Navier-Stokes", "section": "5.8",  "toc_page": 19 },
+      { "chapter": 6,  "problem": "Yang-Mills",    "section": "6.9",  "toc_page": 25, "note": "contains correction #1 (abelian Maxwell / MHD)" },
+      { "chapter": 7,  "problem": "Hodge",         "section": "7.8",  "toc_page": 30, "note": "contains correction #2 (Hodge theory vs conjecture)" },
+      { "chapter": 8,  "problem": "Riemann",       "section": "8.8",  "toc_page": 35 },
+      { "chapter": 9,  "problem": "BSD",           "section": "9.8",  "toc_page": 40 },
+      { "chapter": 10, "problem": "P vs NP",       "section": "10.8", "toc_page": 46 }
+    ],
+    "page_offset_note": "Printed footer = TOC page + 7. Printed footer + 2 = PDF page index."
+  },
+
+  "chapters": [
+    {
+      "chapter": 4,
+      "problem": "Poincare",
+      "section": "4.8",
+      "table": "Table 4.1 - Structural alignments for the Poincare chapter",
+      "printed_page": 20,
+
+      "alignments": [
+        {
+          "id": "C4-01",
+          "mathematical_object": "Three-manifold",
+          "physical_object": "Energy level set Sigma_h = H^{-1}(h) of a Hamiltonian system with two degrees of freedom",
+          "level": "B",
+          "upgrade_condition": "Already holds: at a regular value h, Sigma_h is a smooth three-manifold",
+          "load_bearing": true
+        },
+        {
+          "id": "C4-02",
+          "mathematical_object": "Theorem (4.4) itself",
+          "physical_object": "Classification of such energy surfaces",
+          "level": "D",
+          "upgrade_condition": "One would first need a class of Sigma_h that is both closed and simply connected; the generic Sigma_h is neither",
+          "load_bearing": false
+        },
+        {
+          "id": "C4-03",
+          "mathematical_object": "Ricci flow (4.5)",
+          "physical_object": "Geometric optimisation, mesh smoothing",
+          "level": "C",
+          "upgrade_condition": "Discrete Ricci flow is used in mesh processing, but is unrelated to the proof of (4.4)",
+          "load_bearing": false
+        },
+        {
+          "id": "C4-04",
+          "mathematical_object": "Gamma = contour integral of F over dM = 0",
+          "physical_object": "Closed-loop life support",
+          "level": "D",
+          "upgrade_condition": "See the correction below",
+          "load_bearing": false,
+          "corrected_in_v3": true,
+          "correction_ref": "REF-0001 #3"
+        }
+      ],
+
+      "load_bearing_note": {
+        "quote": "Only 'three-manifold <-> energy level set' reaches Level B. Its content is concrete: for a system with two degrees of freedom the level set of the Jacobi integral is, at regular values, a three-manifold whose topology bifurcates with energy - in the restricted three-body problem the Hill regions change connectivity at the Lagrange points - and this topology does constrain the qualitative behaviour of orbits. That is the only link in this chapter available for later inference; the remaining entries are descriptive.",
+        "count": "1 of 4"
+      },
+
+      "correction": {
+        "ref": "REF-0001 #3",
+        "target": "C4-04",
+        "quote": "The quantity Gamma = contour integral of F.dr = 0 listed under engineering correspondence expresses the vanishing circulation of a conservative vector field around a closed curve, a statement of vector analysis. The material recycling of a life-support system is instead a flux conservation statement of the form contour integral of J.dA = 0. Neither implies, nor is implied by, pi_1(M) = 1. If the correspondence is to be kept, the correct statement is that on a simply connected domain a closed form is exact (H^1_dR(M) = 0), so an irrotational field has a potential - but that is the Poincare LEMMA, not the Poincare conjecture. Rewritten that way the entry rises to Level B, at the cost of no longer being about the subject of this chapter.",
+        "note": "The honest trade is stated plainly: repairing the mapping makes it correct and simultaneously off-topic. A repair that moves the claim out of the chapter is not a rescue of the original claim."
+      },
+
+      "mathematical_boundary": {
+        "section": "4.9",
+        "quote": "This is the only solved problem of the seven; its original statement has been established by the surgery argument for Ricci flow. The boundary here lies not in the original statement but in the mapping chain 'topological closedness -> phase-space structure -> orbit design', which remains a correspondence at the descriptive level: no rigorous derivation of concrete orbit-design criteria from topological hypotheses is given."
+      },
+
+      "derivation_scope_note": {
+        "section": "4.7.7",
+        "quote": "It is worth observing that no physical mapping or engineering correspondence participates in the argument at any point; 'geometric derivation' here means derivation internal to geometric analysis. When other chapters cite 'Poincare is solved' as a control case, it is this path that is meant, and not the physical correspondences listed in Section 4.8.",
+        "why_it_matters": "This sentence forbids a specific escalation: citing the solved status of Poincare as support for any of the chapter's physical correspondences. The proof and the mappings are disjoint."
+      }
+    }
+  ]
+}
