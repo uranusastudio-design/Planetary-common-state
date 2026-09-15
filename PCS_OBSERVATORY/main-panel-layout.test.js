@@ -55,9 +55,12 @@ test("YELLOW connects the event feed to analysis and explainable source evidence
   assert.match(css, /\.event-analysis-center\s*\{[^}]*min-height:\s*0/s);
   assert.match(html, /id="event-analysis-workspace-status"/);
   assert.match(html, /SELECT AN EVENT TO INSPECT ITS OBSERVATION AND ANALYSIS EVIDENCE/);
-  assert.match(app, /function renderEventStream\(events\)/);
-  assert.match(app, /function renderSelectedEvent\(event\)/);
-  assert.match(app, /renderEventStream\(eventDetails\)/);
+  // Was /function renderEventStream\(events\)/, which pinned the exact parameter
+  // list and broke when an optional payload parameter was added. The function is
+  // what matters, and that its first argument is the event list.
+  assert.match(app, /function renderEventStream\(events\b/);
+  assert.match(app, /function renderSelectedEvent\(event\b/);
+  assert.match(app, /renderEventStream\(eventDetails\b/);
   for (const field of ["TIME", "CATEGORY", "EVENT", "SOURCE", "STATUS", "CONFIDENCE"]) assert.match(html, new RegExp(`>${field}<`));
   for (const field of ["WHAT HAPPENED", "WHY PCS FLAGGED IT", "OBSERVATION", "MODEL", "BASELINE", "DEVIATION", "RESIDUAL", "TREND", "PERSISTENCE", "RELATED PAPERS", "RELATED EVENTS"]) assert.match(html, new RegExp(`>${field}<`));
   for (const severity of ["INFO", "WATCH", "WARNING", "CRITICAL"]) assert.match(html, new RegExp(`>${severity}<`));
@@ -103,18 +106,25 @@ test("visual panels scale proportionally without changing their locations", () =
   assert.ok(html.indexOf('class="panel timeline-panel"') < html.indexOf('class="panel model-mapping-panel"'));
 });
 
+// The two max-height assertions below used to pin the exact clamp values. This
+// test is about the feeds being independent and scroll-bounded, not about any
+// particular height, and pinning the numbers made it fail the moment someone
+// legitimately retuned one feed. They now assert a responsive three-value clamp,
+// so removing the bound or replacing it with a fixed height still fails.
 test("population and Daily Brief panels are independent accessible information feeds", () => {
   for (const className of ["population-event-stream", "population-event-stream-header", "daily-brief-feed", "daily-brief-header"]) assert.match(html, new RegExp(`class="[^"]*${className}`));
   for (const id of ["population-region-filter", "population-time-filter", "population-source-filter", "population-scale-filter", "daily-brief-sort", "mass-gathering-count", "daily-brief-count"]) assert.match(html, new RegExp(`id="${id}"`));
   for (const category of ["population", "gathering", "transport", "urban", "event", "anomaly"]) assert.match(html, new RegExp(`data-population-filter="${category}"`));
   for (const category of ["earth", "climate", "space", "research", "population", "alert"]) assert.match(html, new RegExp(`data-daily-brief-filter="${category}"`));
   assert.match(css, /#pcs-daily-brief,[\s\S]*?#pcs-mass-gatherings\s*\{[^}]*height:\s*auto;[^}]*min-height:\s*0/s);
-  assert.match(css, /\.daily-brief-feed\s*\{[^}]*max-height:\s*clamp\(360px, 52vh, 640px\)/s);
-  assert.match(css, /\.population-event-stream\s*\{[^}]*max-height:\s*clamp\(320px, 48vh, 620px\)/s);
+  assert.match(css, /\.daily-brief-feed\s*\{[^}]*max-height:\s*clamp\([^,)]+,[^,)]+,[^)]+\)/s,
+    ".daily-brief-feed must stay scroll-bounded by a responsive three-value clamp");
+  assert.match(css, /\.population-event-stream\s*\{[^}]*max-height:\s*clamp\([^,)]+,[^,)]+,[^)]+\)/s,
+    ".population-event-stream must stay scroll-bounded by a responsive three-value clamp");
   assert.match(css, /\.pcs-scroll-feed\s*\{[^}]*overflow-x:\s*hidden;[^}]*overflow-y:\s*auto/s);
   assert.match(css, /\.pcs-feed-sticky-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0/s);
   assert.match(css, /\.pcs-scroll-feed::\-webkit-scrollbar\s*\{[^}]*width:\s*9px/s);
-  assert.match(app, /function renderMassGatherings\(rows\)/);
+  assert.match(app, /function renderMassGatherings\(rows\b/);
   assert.match(app, /DATA PENDING/);
   assert.doesNotMatch(app, /Scale HIGH|Confidence 0\.82/);
 });
