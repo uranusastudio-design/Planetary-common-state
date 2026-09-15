@@ -7,25 +7,83 @@
     "appendix": "B - Figure inventory",
     "printed_pages": "67-68"
   },
-  "extraction": { "method": "VISION_READ", "extracted_by": "claude-opus-5", "verification_status": "NEEDS_VERIFICATION", "complete": true },
-
+  "extraction": {
+    "method": "VISION_READ",
+    "extracted_by": "claude-opus-5",
+    "verification_status": "NEEDS_VERIFICATION",
+    "complete": true
+  },
   "author_rule": {
     "quote": "The final column records the evidentiary level, ensuring that no figure is read as more than it can support.",
     "section": "B.2",
     "note": "Every produced figure carries an explicit NEGATIVE claim - what it does not establish. This is the figure-gate discipline already applied by the author to his own figures, and it is the model the PCS figure generator should follow."
   },
-
   "produced": [
-    { "id": "D.1", "file": "ns2d_energy.png",          "appendix": "D", "content": "Kinetic energy decay",                                  "evidentiary_level": "Numerical verification (2D; unrelated to 3D regularity)", "does_not_establish": "3D regularity" },
-    { "id": "D.2", "file": "ns2d_fields.png",          "appendix": "D", "content": "Final vorticity and speed fields",                      "evidentiary_level": "Numerical verification (qualitative)", "does_not_establish": "anything quantitative" },
-    { "id": "E.1", "file": "lattice_su2.png",          "appendix": "E", "content": "SU(2) thermalisation and plaquette-beta curve",          "evidentiary_level": "Finite-lattice numerical experiment (not a verification of the mass gap)", "does_not_establish": "the mass gap" },
-    { "id": "F.1", "file": "bsd_numeric.png",          "appendix": "F", "content": "Convergence of L'(E,1); real points of 37a1",            "evidentiary_level": "Numerical verification (rank-one case)", "does_not_establish": "the general rank case" },
-    { "id": "G.1", "file": "zeta_critical_line.png",   "appendix": "G", "content": "|zeta(1/2 + it)| and N(T)",                              "evidentiary_level": "Numerical verification (of the counting formula, not RH)", "does_not_establish": "the Riemann hypothesis" },
-    { "id": "H.1", "file": "sat_solver_runtime.png",   "appendix": "H", "content": "Search versus verification cost on 3-SAT",               "evidentiary_level": "Numerical verification (upper-bound side, not a lower bound)", "does_not_establish": "any lower bound" },
-    { "id": "I.1", "file": "matrix_spectrum.png",      "appendix": "I", "content": "Coupling matrix, spectrum and centrality",               "evidentiary_level": "Numerical summary of editorial weights (contains no mathematical information)", "does_not_establish": "anything mathematical" },
-    { "id": "J.1", "file": "hodge_decomposition.png",  "appendix": "J", "content": "The four components of the Hodge decomposition",         "evidentiary_level": "Structural demonstration (not a verification of the Hodge conjecture)", "does_not_establish": "the Hodge conjecture" }
+    {
+      "id": "D.1",
+      "file": "ns2d_energy.png",
+      "appendix": "D",
+      "content": "Kinetic energy decay",
+      "evidentiary_level": "Numerical verification (2D; unrelated to 3D regularity)",
+      "does_not_establish": "3D regularity"
+    },
+    {
+      "id": "D.2",
+      "file": "ns2d_fields.png",
+      "appendix": "D",
+      "content": "Final vorticity and speed fields",
+      "evidentiary_level": "Numerical verification (qualitative)",
+      "does_not_establish": "anything quantitative"
+    },
+    {
+      "id": "E.1",
+      "file": "lattice_su2.png",
+      "appendix": "E",
+      "content": "SU(2) thermalisation and plaquette-beta curve",
+      "evidentiary_level": "Finite-lattice numerical experiment (not a verification of the mass gap)",
+      "does_not_establish": "the mass gap"
+    },
+    {
+      "id": "F.1",
+      "file": "bsd_numeric.png",
+      "appendix": "F",
+      "content": "Convergence of L'(E,1); real points of 37a1",
+      "evidentiary_level": "Numerical verification (rank-one case)",
+      "does_not_establish": "the general rank case"
+    },
+    {
+      "id": "G.1",
+      "file": "zeta_critical_line.png",
+      "appendix": "G",
+      "content": "|zeta(1/2 + it)| and N(T)",
+      "evidentiary_level": "Numerical verification (of the counting formula, not RH)",
+      "does_not_establish": "the Riemann hypothesis"
+    },
+    {
+      "id": "H.1",
+      "file": "sat_solver_runtime.png",
+      "appendix": "H",
+      "content": "Search versus verification cost on 3-SAT",
+      "evidentiary_level": "Numerical verification (upper-bound side, not a lower bound)",
+      "does_not_establish": "any lower bound"
+    },
+    {
+      "id": "I.1",
+      "file": "matrix_spectrum.png",
+      "appendix": "I",
+      "content": "Coupling matrix, spectrum and centrality",
+      "evidentiary_level": "Numerical summary of editorial weights (contains no mathematical information)",
+      "does_not_establish": "anything mathematical"
+    },
+    {
+      "id": "J.1",
+      "file": "hodge_decomposition.png",
+      "appendix": "J",
+      "content": "The four components of the Hodge decomposition",
+      "evidentiary_level": "Structural demonstration (not a verification of the Hodge conjecture)",
+      "does_not_establish": "the Hodge conjecture"
+    }
   ],
-
   "still_to_be_drawn": {
     "quote": "The following remain as illustrations to be prepared by hand",
     "items": [
@@ -45,9 +103,29 @@
     "count": 12,
     "note": "This is a work queue for a figure generator. Before drawing any of these, check its level in millennium-v3-chapter-alignments.json: several correspond to Level D entries in Table 13.1 (magnetospheric structure relates to Yang-Mills -> plasma propulsion, D; signal spectra relates to zeta zeros -> communication spectra, D). A drawn illustration of a Level D correspondence is permitted as an illustration but MUST NOT be presented as a link in an argument."
   },
-
   "figure_generator_lesson": {
     "statement": "I.1 is the sharpest example in the document of a figure honestly labelled against its own appeal.",
     "detail": "matrix_spectrum.png renders a coupling matrix with spectrum and centrality - visually the most authoritative kind of figure - and its evidentiary level reads 'contains no mathematical information'. The weights are the author's editorial assignment, stated in Appendix I and again in section 2.2. A generator that rendered this matrix without that sentence would produce a figure that looks like a measurement and is not one."
-  }
+  },
+  "pcs_produced": [
+    {
+      "id": "PCS.1",
+      "file": "PCS_CONTINUITY/03_DATA_PROVENANCE/alignment-map.svg",
+      "generator": "PCS_CONTINUITY/03_DATA_PROVENANCE/render-alignment-map.mjs",
+      "content": "The 29 structural alignments of the seven section x.8 tables, with each link styled by its section 3.3 level",
+      "evidentiary_level": "Rendering of a graded correspondence table",
+      "does_not_establish": "any correspondence, any level assignment, or anything about any of the seven problems",
+      "support_status": "INFERRED",
+      "gate": "every link style is decided by alignment-gate.js figureLinkDecision(); there is no code path that can draw a refused level as a link",
+      "counts": {
+        "allowed": 15,
+        "allowed_with_label": 6,
+        "refused": 7,
+        "unknown_level": 1
+      },
+      "unknown_level_note": "C7-03 (Hard Lefschetz, Hodge-Riemann relations) has no level because the source records no correspondence. The gate fails it closed and the figure draws it as a recorded absence, not as a link.",
+      "transform_reproducible": true,
+      "reproducibility_check": "running the generator twice on unchanged input produces byte-identical output (sha256 verified 2026-09-16)"
+    }
+  ]
 }
