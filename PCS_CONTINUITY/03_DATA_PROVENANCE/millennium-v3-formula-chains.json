@@ -7,8 +7,12 @@
     "appendix": "A - Formula chains",
     "printed_pages": "65-66"
   },
-  "extraction": { "method": "VISION_READ", "extracted_by": "claude-opus-5", "verification_status": "NEEDS_VERIFICATION", "complete": true },
-
+  "extraction": {
+    "method": "VISION_READ",
+    "extracted_by": "claude-opus-5",
+    "verification_status": "NEEDS_VERIFICATION",
+    "complete": true
+  },
   "finding": {
     "id": "APPENDIX-A-CARRIES-NO-LEVELS",
     "severity": "MAJOR",
@@ -19,19 +23,102 @@
       "A.3's chain 'field curvature -> plasma environment -> propulsion and shielding' is the mapping section 13.3 corrects (REF-0001 #1): plasma propulsion rests on abelian Maxwell theory and MHD, where the non-abelian structure plays no part. The chain in A.3 is unchanged and unmarked.",
       "A.1's chain 'topological structure -> phase space -> orbit design' is exactly the chain section 4.9 calls 'a correspondence at the descriptive level' with 'no rigorous derivation of concrete orbit-design criteria from topological hypotheses'. A.1 does not say so."
     ],
-    "ingestion_rule": "Appendix A chains MUST NOT be ingested as links on their own. Each chain segment MUST be joined to its level from the per-chapter section x.8 table before it may reach a figure. A segment with no matching graded correspondence fails closed."
+    "ingestion_rule": "Appendix A chains MUST NOT be ingested as links on their own. Each chain segment MUST be joined to its level from the per-chapter section x.8 table before it may reach a figure. A segment with no matching graded correspondence fails closed.",
+    "resolved_by": "millennium-v3-chapter-alignments.json - all seven chains are now joined to their per-chapter levels. The ingestion rule stands: a chain segment with no matching graded correspondence fails closed."
   },
-
   "chains": [
-    { "id": "A-1", "problem": "Poincare",      "equation_ref": "A.1", "formula": "M^3 closed, simply connected  =>  M^3 ~= S^3", "chain": ["topological structure", "phase space", "orbit design"], "level_from_chapter": "see C4-01 (B) and C4-02 (D); the chain as stated is descriptive per section 4.9" },
-    { "id": "A-2", "problem": "Navier-Stokes", "equation_ref": "A.2", "formula": "du/dt + (u.grad)u = -(1/rho) grad p + nu laplacian u + f,  div u = 0", "chain": ["flow structure", "vorticity", "hypersonics and re-entry"], "level_from_chapter": "PENDING - section 5.8 not yet extracted" },
-    { "id": "A-3", "problem": "Yang-Mills",    "equation_ref": "A.3", "formula": "F_munu = d_mu A_nu - d_nu A_mu + [A_mu, A_nu]", "chain": ["field curvature", "plasma environment", "propulsion and shielding"], "level_from_chapter": "PENDING - section 6.9 not yet extracted", "corrected_in_v3": true, "correction_ref": "REF-0001 #1", "warning": "This chain is the corrected mapping. Appendix A does not mark it." },
-    { "id": "A-4", "problem": "Hodge",         "equation_ref": "A.4", "formula": "omega = d alpha + delta beta + gamma", "chain": ["harmonic decomposition", "multiscale fields", "lattices and materials"], "level_from_chapter": "PENDING - section 7.8 not yet extracted", "note": "REF-0001 #2 applies to this area: the engineering correspondences derive from the PROVED decomposition, not the conjecture." },
-    { "id": "A-5", "problem": "Riemann",       "equation_ref": "A.5", "formula": "zeta(s) = sum_{n>=1} 1/n^s,  Re(s) = 1/2", "chain": ["spectral structure", "oscillation", "communications and navigation"], "level_from_chapter": "PENDING - section 8.8 not yet extracted", "note": "Table 13.1 grades 'zeta zeros -> communication spectra' as D." },
-    { "id": "A-6", "problem": "BSD",           "equation_ref": "A.6", "formula": "y^2 = x^3 + ax + b,  rank(E(Q)) <-> ord_{s=1} L(E,s)", "chain": ["elliptic curves", "orbit families", "many-body trajectories; cryptography"], "level_from_chapter": "PENDING - section 9.8 not yet extracted", "note": "Table 13.1 grades 'E(F_p) = elliptic curve cryptography' as A but 'rank E(Q) and Sha(E) -> orbital stability' as D. This single chain spans both." },
-    { "id": "A-7", "problem": "P vs NP",       "equation_ref": "A.7", "formula": "T(n) = O(n^k)  vs  T(n) = O(2^n)", "chain": ["complexity boundary", "search space", "autonomous navigation"], "level_from_chapter": "PENDING - section 10.8 not yet extracted", "note": "Table 13.1 grades 'NP-complete problems = mission planning and scheduling' as A but 'the geometry of a search space' as D." }
+    {
+      "id": "A-1",
+      "problem": "Poincare",
+      "equation_ref": "A.1",
+      "formula": "M^3 closed, simply connected  =>  M^3 ~= S^3",
+      "chain": [
+        "topological structure",
+        "phase space",
+        "orbit design"
+      ],
+      "level_from_chapter": "chapter 4 Table 4.1: C4-01 (B), C4-02 (D), C4-03 (C), C4-04 (D). The chain as stated is descriptive per section 4.9."
+    },
+    {
+      "id": "A-2",
+      "problem": "Navier-Stokes",
+      "equation_ref": "A.2",
+      "formula": "du/dt + (u.grad)u = -(1/rho) grad p + nu laplacian u + f,  div u = 0",
+      "chain": [
+        "flow structure",
+        "vorticity",
+        "hypersonics and re-entry"
+      ],
+      "level_from_chapter": "chapter 5 Table 5.1: C5-01 (A), C5-02 (B), C5-03 (C), C5-04 (B), C5-05 (C). Three load-bearing."
+    },
+    {
+      "id": "A-3",
+      "problem": "Yang-Mills",
+      "equation_ref": "A.3",
+      "formula": "F_munu = d_mu A_nu - d_nu A_mu + [A_mu, A_nu]",
+      "chain": [
+        "field curvature",
+        "plasma environment",
+        "propulsion and shielding"
+      ],
+      "level_from_chapter": "chapter 6 Table 6.1: C6-01 (A), C6-02 (B), C6-03 (B), C6-04 (D). The plasma segment of this chain IS C6-04, Level D.",
+      "corrected_in_v3": true,
+      "correction_ref": "REF-0001 #1",
+      "warning": "This chain is the corrected mapping. Appendix A does not mark it."
+    },
+    {
+      "id": "A-4",
+      "problem": "Hodge",
+      "equation_ref": "A.4",
+      "formula": "omega = d alpha + delta beta + gamma",
+      "chain": [
+        "harmonic decomposition",
+        "multiscale fields",
+        "lattices and materials"
+      ],
+      "level_from_chapter": "chapter 7 Table 7.1: C7-01 (B), C7-02 (B), C7-03 (null - recorded gap), C7-04 (D). Engineering use comes from Hodge THEORY (B), not the conjecture (D).",
+      "note": "REF-0001 #2 applies to this area: the engineering correspondences derive from the PROVED decomposition, not the conjecture."
+    },
+    {
+      "id": "A-5",
+      "problem": "Riemann",
+      "equation_ref": "A.5",
+      "formula": "zeta(s) = sum_{n>=1} 1/n^s,  Re(s) = 1/2",
+      "chain": [
+        "spectral structure",
+        "oscillation",
+        "communications and navigation"
+      ],
+      "level_from_chapter": "chapter 8 Table 8.1: C8-01 (A, internal), C8-02 (C), C8-03 (C), C8-04 (D). The 'communications and navigation' segment IS C8-04, Level D.",
+      "note": "Table 13.1 grades 'zeta zeros -> communication spectra' as D."
+    },
+    {
+      "id": "A-6",
+      "problem": "BSD",
+      "equation_ref": "A.6",
+      "formula": "y^2 = x^3 + ax + b,  rank(E(Q)) <-> ord_{s=1} L(E,s)",
+      "chain": [
+        "elliptic curves",
+        "orbit families",
+        "many-body trajectories; cryptography"
+      ],
+      "level_from_chapter": "chapter 9 Table 9.1: C9-01 (A, cryptography), C9-02 (B), C9-03 (D, orbit families), C9-04 (A, internal). This chain spans A and D.",
+      "note": "Table 13.1 grades 'E(F_p) = elliptic curve cryptography' as A but 'rank E(Q) and Sha(E) -> orbital stability' as D. This single chain spans both."
+    },
+    {
+      "id": "A-7",
+      "problem": "P vs NP",
+      "equation_ref": "A.7",
+      "formula": "T(n) = O(n^k)  vs  T(n) = O(2^n)",
+      "chain": [
+        "complexity boundary",
+        "search space",
+        "autonomous navigation"
+      ],
+      "level_from_chapter": "chapter 10 Table 10.1: C10-01 (A), C10-02 (A), C10-03 (C), C10-04 (D). The 'autonomous navigation' segment is A; the 'search space geometry' framing is D.",
+      "note": "Table 13.1 grades 'NP-complete problems = mission planning and scheduling' as A but 'the geometry of a search space' as D."
+    }
   ],
-
   "pcs_decomposition": {
     "source": "Appendix C.1-C.2, Table C.1",
     "method_quote": "The PCS (Problem-Core-Structure) analysis separates each problem into three layers: Problem, the original mathematical statement; Core, the central formula and geometric structure; Structure, the physical mapping and engineering landing point.",
