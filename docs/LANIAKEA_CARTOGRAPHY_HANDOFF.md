@@ -7,6 +7,7 @@ FROM:        Claude Opus 5 — repo 查證,非目視推測
 SCOPE:       PCS_OBSERVATORY 深空 Level 12 拉尼亞凱亞
 STATUS:      4 findings — 2 需修,1 需決策,1 不要動
 CODE CHANGED: 無。本文件只記錄發現。
+SIBLING DOC:  FIGURE_SUPPORT_STATUS_GATE_HANDOFF.md — 另一個子系統(論文擷取 / 產圖)
 ```
 
 本文件自足,不需要產生它的對話。
