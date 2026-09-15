@@ -37,12 +37,27 @@ test("FUNCTION route produces an evidence-backed structural equation figure", ()
   assert.ok(figure.evidence_ids.includes("e-equation"));
 });
 
-test("MATRIX renderer preserves unknown entries and source-supported indices", () => {
+test("a classifier-tagged matrix with no structure record reports extraction failure", () => {
+  // The assertions here used to expect symbol "p", indices "i"/"j",
+  // entries "SOURCE VALUES NOT EXTRACTED" and dimensions "UNKNOWN". Those were
+  // literals no extraction ever wrote; 17e375e replaced them with the
+  // EXTRACTION_FAILED states and a failure trace, and this test was not
+  // updated, so the suite has been red since. The contract it now checks is
+  // the one the module actually implements: a real extraction failure is
+  // reported as one rather than displayed as an absence of data.
   const figure = buildStructuralScientificFiguresV1(fixture()).find((entry) => entry.figure_type === "MATRIX_TRANSFORMATION");
   assert.ok(figure);
-  assert.deepEqual([figure.payload.symbol, figure.payload.row_variable, figure.payload.column_variable], ["p", "i", "j"]);
-  assert.equal(figure.payload.entries, "SOURCE VALUES NOT EXTRACTED");
-  assert.equal(figure.payload.dimensions, "UNKNOWN");
+  assert.equal(figure.payload.dimensions, "EXTRACTION FAILED");
+  assert.equal(figure.payload.entries, "EXTRACTION FAILED");
+  assert.equal(figure.payload.dimension_kind, "EXTRACTION_FAILED");
+  assert.equal(figure.payload.entry_kind, "EXTRACTION_FAILED");
+  assert.equal(figure.payload.failure_trace.reason, "CLASSIFIER_TAGGED_MATRIX_BUT_NO_STRUCTURE_RECORD");
+  assert.equal(figure.payload.failure_trace.stage, "STRUCTURE_EXTRACTION");
+  assert.equal(figure.payload.failure_trace.source_page, 13, "the trace must point at the page the classifier fired on");
+  // Nothing is invented to fill the gap.
+  assert.equal(figure.payload.symbol, null);
+  assert.equal(figure.payload.structure_type, null);
+  assert.equal(figure.payload.dimension, null);
 });
 
 test("state-space figure is structural and contains no fabricated trajectory", () => {
