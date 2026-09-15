@@ -156,10 +156,14 @@ test("prose contamination is refused, and named as prose", () => {
 
 /* --------------------------------------------------------------- category 13 */
 test("unsupported syntax is reported as unreadable, not as a mismatch", () => {
-  const r = refused("∮ E dA = Q", CANONICAL_LORENTZ, REFUSAL.UNSUPPORTED_SYNTAX);
+  // A quantifier and a therefore sign are not in the table, so they are
+  // refused rather than guessed at.
+  const r = refused("∀x P(x) = 0", CANONICAL_LORENTZ, REFUSAL.UNSUPPORTED_SYNTAX);
   assert.equal(r.alignment, C5R_ALIGNMENT.UNSUPPORTED_SYNTAX);
   assert.match(r.detail.paper, /UNKNOWN_GLYPH/);
-  refused("∇ × E = 0", CANONICAL_LORENTZ, REFUSAL.UNSUPPORTED_SYNTAX);
+  refused("∴ A = B", CANONICAL_LORENTZ, REFUSAL.UNSUPPORTED_SYNTAX);
+  // A stacked fraction is layout this reader cannot see, so the command is
+  // refused rather than flattened into a slash.
   refused("\\frac{a}{b} = c", "a / b = c", REFUSAL.UNSUPPORTED_SYNTAX);
   refused("", CANONICAL_LORENTZ, REFUSAL.UNSUPPORTED_SYNTAX);
 });
@@ -176,6 +180,7 @@ test("every normalization rule is individually listed and individually tested", 
     DIVISION_GLYPH: ["a ∕ b = c", "a / b = c"],
     SCRIPT_ENCODING: ["T² = I", "T^2 = I"],
     SCRIPT_BRACES: ["X^{2} = I", "X^2 = I"],
+    LATEX_COMMAND_SPELLING: ["A \\wedge B = C", "A ∧ B = C"],
     BRACKET_SPACING: ["q ( E ) = F", "q(E) = F"],
   };
   const listed = NORMALIZATION_RULES.map((r) => r.id);
@@ -198,8 +203,57 @@ test("every normalization rule is individually listed and individually tested", 
 
 test("unknown notation fails closed rather than being normalized quietly", () => {
   const ids = new Set(NORMALIZATION_RULES.map((r) => r.id));
-  assert.equal(ids.size, 10, "the rule list is closed; widening it is a reviewed change");
+  assert.equal(ids.size, 11, "the rule list is closed; widening it is a reviewed change");
   assert.equal(ids.has("NORMALIZE_NOTATION"), false, "no open-ended normalizer");
+});
+
+/* ------------------------------- analysis notation: readable, still strict */
+test("calculus and geometry notation is readable", () => {
+  const readable = [
+    "(∂/∂t) u_i + Σ_{j=1}^{n} u_j (∂u_i/∂x_j) = ν Δu_i - ∂p/∂x_i + f_i(x,t)",
+    "div u = Σ_{i=1}^{n} ∂u_i/∂x_i = 0",
+    "L = (1/(4g^2)) ∫ Tr F ∧ *F",
+    "⊕_{p+q=n} H^{p,q} → H^n(X, C)",
+    "L(C, s) = c(s - 1)^r + higher order terms",
+    "∇·u = 0",
+    "YM(A) = ∫ |F_A|^2 dV",
+    "M ≅ S^3",
+    "ζ(ρ) = 0 ⇒ Re(ρ) = 1/2",
+  ];
+  for (const expr of readable) {
+    const p = parseExpression(expr);
+    assert.equal(p.status, PARSE.OK, `${expr} -> ${p.detail}`);
+  }
+});
+
+test("a new glyph is classified, never interpreted, and never equated with another", () => {
+  // Adding a mark to the table lets the reader see it. It must not make two
+  // different marks equal, in either direction.
+  const distinct = [
+    ["A ∧ B = C", "A ∨ B = C", REFUSAL.OPERATOR_DIFFERS],
+    ["∂u = 0", "∇u = 0", REFUSAL.OPERATOR_DIFFERS],
+    ["∫ f = g", "∮ f = g", REFUSAL.OPERATOR_DIFFERS],
+    ["∩ A = B", "∪ A = B", REFUSAL.OPERATOR_DIFFERS],
+    ["A → B", "A ≅ B", REFUSAL.RELATION_DIFFERS],
+    ["A ⊂ B", "A ⊆ B", REFUSAL.RELATION_DIFFERS],
+    ["x ∈ S", "x ∉ S", REFUSAL.RELATION_DIFFERS],
+    ["A ⇒ B", "A ⇔ B", REFUSAL.RELATION_DIFFERS],
+  ];
+  for (const [l, r, reason] of distinct) refused(l, r, reason);
+
+  // A separator carries meaning: f(x, t) is not f(x).
+  refused("f(x, t) = 0", "f(x) = 0", REFUSAL.STRUCTURE_DIFFERS);
+});
+
+test("an ambiguous mark is not resolved by guessing what the author meant", () => {
+  // An asterisk may be a product or a Hodge star; a bar may be absolute value,
+  // a norm, or divisibility. The reader classifies the mark and stops there.
+  const star = parseExpression("*F");
+  assert.equal(star.status, PARSE.OK);
+  assert.equal(star.tokens[0].value, "ASTERISK", "the asterisk must not be read as multiplication");
+  const bar = parseExpression("|F|");
+  assert.equal(bar.status, PARSE.OK);
+  assert.equal(bar.tokens[0].value, "BAR");
 });
 
 /* ----------------------------------------------- the all-zero safety ceiling */

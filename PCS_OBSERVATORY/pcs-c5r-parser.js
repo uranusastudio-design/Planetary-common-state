@@ -39,6 +39,7 @@ export const TOKEN = Object.freeze({
   OPEN: "OPEN",
   CLOSE: "CLOSE",
   RELATION: "RELATION",
+  SEPARATOR: "SEPARATOR",
 });
 
 /**
@@ -64,7 +65,6 @@ const OPERATOR_GLYPHS = new Map([
   ["/", "DIVIDE"],
   ["∕", "DIVIDE"],
   ["⁄", "DIVIDE"],
-  ["*", "TIMES"],
   ["×", "CROSS"],
   ["\\times", "CROSS"],
   ["·", "DOT"],
@@ -78,6 +78,42 @@ const OPERATOR_GLYPHS = new Map([
   ["\\div", "DIVIDE"],
   ["±", "PLUS_MINUS"],
   ["\\pm", "PLUS_MINUS"],
+
+  // Analysis and geometry notation. A glyph here is classified, never
+  // interpreted: the class says which mark was written, not what it means in
+  // this formula. An asterisk is an asterisk whether the author meant a
+  // product or a Hodge star, and a bar is a bar whether it means absolute
+  // value, a norm, or divisibility. Deciding between those needs the paper's
+  // own words, which this reader does not have.
+  ["∂", "PARTIAL"],
+  ["\\partial", "PARTIAL"],
+  ["∇", "NABLA"],
+  ["\\nabla", "NABLA"],
+  ["∫", "INTEGRAL"],
+  ["\\int", "INTEGRAL"],
+  ["∮", "CONTOUR_INTEGRAL"],
+  ["\\oint", "CONTOUR_INTEGRAL"],
+  ["Σ", "SUM"],
+  ["∑", "SUM"],
+  ["\\sum", "SUM"],
+  ["Π", "PRODUCT"],
+  ["∏", "PRODUCT"],
+  ["\\prod", "PRODUCT"],
+  ["∧", "WEDGE"],
+  ["\\wedge", "WEDGE"],
+  ["∨", "VEE"],
+  ["\\vee", "VEE"],
+  ["∩", "INTERSECTION"],
+  ["\\cap", "INTERSECTION"],
+  ["∪", "UNION"],
+  ["\\cup", "UNION"],
+  ["√", "RADICAL"],
+  ["\\sqrt", "RADICAL"],
+  ["|", "BAR"],
+  ["‖", "DOUBLE_BAR"],
+  ["∥", "DOUBLE_BAR"],
+  ["*", "ASTERISK"],
+  ["∗", "ASTERISK"],
 ]);
 
 const RELATION_GLYPHS = new Map([
@@ -96,7 +132,38 @@ const RELATION_GLYPHS = new Map([
   ["\\leq", "LESS_EQUAL"],
   ["≥", "GREATER_EQUAL"],
   ["\\geq", "GREATER_EQUAL"],
+  ["→", "MAPS_TO"],
+  ["\\to", "MAPS_TO"],
+  ["\\rightarrow", "MAPS_TO"],
+  ["↦", "SENDS_TO"],
+  ["\\mapsto", "SENDS_TO"],
+  ["⇒", "IMPLIES"],
+  ["\\Rightarrow", "IMPLIES"],
+  ["⇔", "IFF"],
+  ["\\Leftrightarrow", "IFF"],
+  ["\\iff", "IFF"],
+  ["∈", "ELEMENT_OF"],
+  ["\\in", "ELEMENT_OF"],
+  ["∉", "NOT_ELEMENT_OF"],
+  ["\\notin", "NOT_ELEMENT_OF"],
+  ["⊂", "SUBSET"],
+  ["\\subset", "SUBSET"],
+  ["⊆", "SUBSET_EQ"],
+  ["\\subseteq", "SUBSET_EQ"],
+  ["⊃", "SUPERSET"],
+  ["\\supset", "SUPERSET"],
+  ["⊇", "SUPERSET_EQ"],
+  ["\\supseteq", "SUPERSET_EQ"],
+  ["≅", "CONGRUENT"],
+  ["\\cong", "CONGRUENT"],
+  ["≃", "SIMILAR_EQ"],
+  ["\\simeq", "SIMILAR_EQ"],
+  ["∼", "SIMILAR"],
+  ["\\sim", "SIMILAR"],
 ]);
+
+/** A comma or semicolon separates arguments; it asserts nothing. */
+const SEPARATOR_GLYPHS = new Map([[",", "COMMA"], [";", "SEMICOLON"]]);
 
 const OPEN_GLYPHS = new Map([["(", "PAREN"], ["[", "BRACKET"], ["{", "BRACE"]]);
 const CLOSE_GLYPHS = new Map([[")", "PAREN"], ["]", "BRACKET"], ["}", "BRACE"]]);
@@ -119,8 +186,11 @@ const SYMBOL_COMMANDS = new Set([
   "\\phi", "\\varphi", "\\chi", "\\psi", "\\omega",
   "\\Gamma", "\\Delta", "\\Theta", "\\Lambda", "\\Xi", "\\Pi", "\\Sigma",
   "\\Upsilon", "\\Phi", "\\Psi", "\\Omega",
-  "\\hbar", "\\ell", "\\infty",
+  "\\hbar", "\\ell", "\\infty", "\\emptyset",
 ]);
+
+/** Constants written as a single non-letter glyph. */
+const CONSTANT_GLYPHS = new Map([["∞", "infty"], ["∅", "emptyset"], ["ℵ", "aleph"]]);
 
 export const SUPERSCRIPT_CHARS = new Map(Object.entries({
   "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
@@ -302,6 +372,15 @@ export function parseExpression(input) {
     }
     if (CLOSE_GLYPHS.has(ch)) {
       push(TOKEN.CLOSE, CLOSE_GLYPHS.get(ch), ch);
+      i += 1; continue;
+    }
+
+    if (CONSTANT_GLYPHS.has(ch)) {
+      push(TOKEN.SYMBOL, CONSTANT_GLYPHS.get(ch), ch);
+      i += 1; continue;
+    }
+    if (SEPARATOR_GLYPHS.has(ch)) {
+      push(TOKEN.SEPARATOR, SEPARATOR_GLYPHS.get(ch), ch);
       i += 1; continue;
     }
 

@@ -121,6 +121,12 @@ export const NORMALIZATION_RULES = Object.freeze([
     never: "does not remove a script, and does not merge two scripts into one",
   }),
   Object.freeze({
+    id: "LATEX_COMMAND_SPELLING",
+    treats_as_same: "a named LaTeX command and the Unicode glyph for the same mark, for the pairs the reader's own table lists",
+    example: "A \\wedge B  ~  A ∧ B ;  \\int f  ~  ∫ f ;  x \\in S  ~  x ∈ S",
+    never: "does not equate two different marks: a wedge is not a vee, an integral is not a contour integral, a subset is not a subset-or-equal. The multiplication and division glyphs keep their own rules above and are not reported under this one.",
+  }),
+  Object.freeze({
     id: "BRACKET_SPACING",
     treats_as_same: "spaces immediately inside or outside a bracket",
     example: "q ( E )  ~  q(E)",
@@ -197,6 +203,16 @@ const RULE_DETECTORS = Object.freeze([
     (DIVISION_EXOTIC.test(a) !== DIVISION_EXOTIC.test(b))],
   ["SCRIPT_ENCODING", (a, b) => SCRIPT_CHAR_CLASS.test(a) !== SCRIPT_CHAR_CLASS.test(b)],
   ["SCRIPT_BRACES", (a, b) => BRACED_SCRIPT.test(a) !== BRACED_SCRIPT.test(b)],
+  ["LATEX_COMMAND_SPELLING", (a, b) => {
+    // The three multiplication and division families are reported under their
+    // own rules, so they are excluded here rather than counted twice.
+    const owned = /^\\(times|cdot|div)$/;
+    const commands = (t) => new Set((String(t).match(/\\[a-zA-Z]+/g) || []).filter((c) => !owned.test(c)));
+    const ca = commands(a);
+    const cb = commands(b);
+    if (ca.size === cb.size && [...ca].every((c) => cb.has(c))) return false;
+    return true;
+  }],
   ["BRACKET_SPACING", (a, b) => {
     const ga = glyphCanon(a);
     const gb = glyphCanon(b);
