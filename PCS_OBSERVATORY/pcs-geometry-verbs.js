@@ -645,3 +645,88 @@ export function extendedTierResolution(families) {
     does_not_establish: "that the separated members differ physically; only that more specific geometric actions distinguish them",
   });
 }
+
+// ── 2D v1.0 freeze ──────────────────────────────────────────────────────────
+
+/**
+ * The 2D vocabulary, frozen at v1.0 by the author: eight elements and
+ * thirty-four operators.
+ *
+ * Frozen means a change to either list is a version change, not an edit. The
+ * freeze test pins the exact identifiers and a fingerprint of them, so adding
+ * a verb here without bumping `version` fails. That is the one place in this
+ * codebase where pinning literals is the rule rather than the defect: the
+ * literals are the thing being frozen.
+ *
+ * `labels` are the author's canonical English names. Four differ from the code
+ * identifiers (TRANSLATE is "Move", BOUNDARY is "Boundary Change", CURVATURE
+ * is "Curve", DISTORTION is "Distort"). The identifiers were left alone — they
+ * are referenced throughout — and the labels are what a reader is shown.
+ *
+ * Terms an author wrote that are not in the vocabulary (梯度 in the shock-wave
+ * composition) stay unresolved. After the freeze, resolving one by adding it
+ * is a v1.1 act.
+ */
+export const VOCABULARY_2D = Object.freeze({
+  dimension: "2D",
+  version: "1.0",
+  status: "FROZEN",
+  axes: Object.freeze(["x", "y"]),
+  elements: Object.freeze([
+    "POINT", "LINE", "DIRECTION", "VECTOR", "TRAJECTORY", "REGION", "BOUNDARY", "FIELD",
+  ]),
+  core_operators: Object.freeze([
+    "GENERATE", "TRANSLATE", "ROTATE", "CONVERGE", "DIVERGE", "BRANCH",
+    "PERIODIC", "OSCILLATE", "DIFFUSE", "INTERSECT", "BOUNDARY", "SCALE",
+  ]),
+  extended_operators: Object.freeze([
+    "CURVATURE", "DISTORTION", "STRETCH", "COMPRESS", "SHEAR", "FRACTURE",
+    "MERGE", "SPLIT", "ENCLOSE", "PENETRATE", "REFLECT", "REFRACT", "DIFFRACT",
+    "ATTRACT", "REPEL", "SETTLE", "ACCUMULATE", "ERODE", "GROW", "DECAY",
+    "NUCLEATE", "PHASE_CHANGE",
+  ]),
+  labels: Object.freeze({
+    POINT: "Point", LINE: "Line", DIRECTION: "Direction", VECTOR: "Vector",
+    TRAJECTORY: "Trajectory", REGION: "Region", FIELD: "Field",
+    GENERATE: "Generate", TRANSLATE: "Move", ROTATE: "Rotate", CONVERGE: "Converge",
+    DIVERGE: "Diverge", BRANCH: "Branch", PERIODIC: "Periodic", OSCILLATE: "Oscillate",
+    DIFFUSE: "Diffuse", INTERSECT: "Intersect", SCALE: "Scale",
+    CURVATURE: "Curve", DISTORTION: "Distort", STRETCH: "Stretch", COMPRESS: "Compress",
+    SHEAR: "Shear", FRACTURE: "Fracture", MERGE: "Merge", SPLIT: "Split",
+    ENCLOSE: "Enclose", PENETRATE: "Penetrate", REFLECT: "Reflect", REFRACT: "Refract",
+    DIFFRACT: "Diffract", ATTRACT: "Attract", REPEL: "Repel", SETTLE: "Settle",
+    ACCUMULATE: "Accumulate", ERODE: "Erode", GROW: "Grow", DECAY: "Decay",
+    NUCLEATE: "Nucleate", PHASE_CHANGE: "Phase Change",
+  }),
+  // BOUNDARY is a label in both layers; the element and the operator are
+  // shown differently so a reader is not asked to guess which is meant.
+  layer_labels: Object.freeze({
+    element: Object.freeze({ BOUNDARY: "Boundary" }),
+    operator: Object.freeze({ BOUNDARY: "Boundary Change" }),
+  }),
+});
+
+/**
+ * A stable fingerprint of the frozen identifiers, independent of runtime
+ * hashing support. FNV-1a over the joined lists; it only has to change when
+ * the lists change.
+ */
+export function vocabularyFingerprint(vocabulary = VOCABULARY_2D) {
+  const text = [
+    vocabulary.dimension, vocabulary.version,
+    vocabulary.elements.join(","),
+    vocabulary.core_operators.join(","),
+    vocabulary.extended_operators.join(","),
+  ].join("|");
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
+/** The label a reader should see for a 2D identifier in a given layer. */
+export function label2d(id, layer = "operator") {
+  return VOCABULARY_2D.layer_labels[layer]?.[id] ?? VOCABULARY_2D.labels[id] ?? null;
+}

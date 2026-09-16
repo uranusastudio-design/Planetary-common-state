@@ -250,15 +250,23 @@ export class DimensionMapping {
  * 3D (AVAILABLE):  Ω ⊂ ℝ³ spatial domain with trajectories; S² unit sphere.
  * 4D (AVAILABLE):  Ω × [0, T] — spacetime rain field. D4 = t (time) is
  *                  explicitly defined in Sec. 1 and Ch. 4.
- * 5D (AVAILABLE):  Residual state space (L_dir, L_flow, L_coll, L_struct, L_info)
- *                  defined in abstract and Ch. 8.
+ *
+ * The paper also defines a five-component residual state (L_dir, L_flow,
+ * L_coll, L_struct, L_info; abstract and Ch. 8). That is a separate space, not
+ * a fifth coordinate of this one, and it lives in KAKEYA_5D_RESIDUAL_PROFILE.
+ *
+ * This profile used to declare dimensionality 5 while defining four axes and
+ * no five-dimensional space — a leftover from before the residual state was
+ * split out. The viewer showed "DIMENSIONALITY 5D" beside "D5: not defined",
+ * and because the HUD draws its source-space header only for exactly four or
+ * for five-with-five-axes, it drew no header at all.
  */
 export const KAKEYA_RAIN_FIELD_PROFILE = makeProfile({
   id: "kakeya-rain-field-v1",
   label: "Kakeya and the Rain-Field Analogy",
 
   geometry: {
-    dimensionality: 5,
+    dimensionality: 4,
     spaces: [
       { type: SPACE_TYPE.EUCLIDEAN, label: "Atmospheric domain Ω ⊂ ℝ³", dim: 3 },
       { type: SPACE_TYPE.SPHERE_SURFACE, label: "Direction sphere S²", dim: 2 },
