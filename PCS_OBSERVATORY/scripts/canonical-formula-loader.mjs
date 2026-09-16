@@ -290,6 +290,22 @@ export function normalizeFormula(record, sourceIndex, legacyToId) {
  * collide, the field names differ, and the two answer different questions. A
  * record carries the family it came from so nothing downstream has to guess.
  */
+/**
+ * Where an alternative written form of a formula came from.
+ *
+ * SOURCE_DISPLAYED   the cited source itself prints this form
+ * AUTHOR_RENDERING   a later author wrote it this way; the source did not
+ *
+ * The distinction is the whole point of the field. A form whose origin is not
+ * one of these two is dropped rather than admitted, because an undeclared
+ * variant is indistinguishable from the source's own wording once it is in
+ * the corpus, and that is exactly the confusion this field exists to prevent.
+ */
+export const FORM_ORIGIN = Object.freeze({
+  SOURCE_DISPLAYED: "SOURCE_DISPLAYED",
+  AUTHOR_RENDERING: "AUTHOR_RENDERING",
+});
+
 export const FAMILY = Object.freeze({
   CANONICAL_V2: "canonical_v2",
   CF: "cf_family",
@@ -383,12 +399,34 @@ function cfRelations(record) {
  * reader rather than a coaxing of one shape into the other. Nothing is
  * renamed across families and no id is rewritten.
  */
+/**
+ * Declared alternative forms, each carrying where it came from and how it
+ * differs. A bare string is not accepted: without an origin, a variant cannot
+ * be told apart from the source's own form.
+ */
+function equivalentForms(record) {
+  const raw = record.equivalent_forms;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((f) => f && typeof f === "object"
+      && typeof f.expression === "string" && f.expression.trim()
+      && Object.values(FORM_ORIGIN).includes(f.form_origin))
+    .map((f) => Object.freeze({
+      expression: f.expression,
+      form_origin: f.form_origin,
+      origin_document: f.origin_document ?? null,
+      origin_locator: f.origin_locator ?? null,
+      difference_from_canonical: f.difference_from_canonical ?? null,
+    }));
+}
+
 export function normalizeCfFormula(record, sourceIndex) {
   const normalized = {
     id: record.formula_id ?? null,
     family: FAMILY.CF,
     canonical_name: record.canonical_name ?? null,
     expression: record.equation ?? null,
+    equivalent_forms: equivalentForms(record),
     classification: FORMULA_TYPE.includes(record.classification) ? record.classification : null,
     canonical_status: null,
     domain: [record.field, record.subfield].filter(Boolean),

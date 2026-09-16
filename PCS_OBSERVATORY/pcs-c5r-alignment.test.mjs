@@ -18,8 +18,9 @@ import { existsSync } from "node:fs";
 import { PARSE, SCRIPT_ROLE, parseExpression, scriptRoles } from "./pcs-c5r-parser.js";
 import {
   C5R_ALIGNMENT, REFUSAL, NORMALIZATION_RULES, alignPhase1, mayAuthorize,
+  alignAgainstRecord,
 } from "./pcs-c5r-alignment.js";
-import { loadCanonicalCorpus } from "./scripts/canonical-formula-loader.mjs";
+import { loadCanonicalCorpus, normalizeCfFormula, FORM_ORIGIN } from "./scripts/canonical-formula-loader.mjs";
 
 const CANONICAL_LORENTZ = "F = q(E + v × B)";
 
@@ -272,6 +273,69 @@ test("an ambiguous mark is not resolved by guessing what the author meant", () =
   assert.equal(bar.tokens[0].value, "BAR");
 });
 
+/* ------------------------- declared alternative forms, and what they license */
+const recordWith = (forms) => ({
+  id: "TEST-RECORD", expression: "F = dA + A ∧ A", equivalent_forms: forms,
+});
+
+test("the source's own form is tried first and is what authorizes", () => {
+  const r = alignAgainstRecord("F = dA + A ∧ A", recordWith([]));
+  assert.equal(r.alignment, C5R_ALIGNMENT.LITERAL_MATCH);
+  assert.equal(mayAuthorize(r), true);
+});
+
+test("an author's rendering is traced to the record but licenses nothing", () => {
+  const r = alignAgainstRecord("F_A = dA + A ∧ A", recordWith([{
+    expression: "F_A = dA + A ∧ A", form_origin: FORM_ORIGIN.AUTHOR_RENDERING,
+    origin_document: "figure.pdf", origin_locator: "page 4, Figure 1",
+    difference_from_canonical: "the figure subscripts the curvature",
+  }]));
+  assert.equal(r.alignment, C5R_ALIGNMENT.VARIANT_FORM_MATCH);
+  assert.equal(r.refusal, REFUSAL.MATCHES_ONLY_AUTHOR_RENDERING);
+  assert.equal(mayAuthorize(r), false, "an author's rendering must never authorize");
+  // The caller must be able to say what the source actually printed.
+  assert.equal(r.detail.source_form, "F = dA + A ∧ A");
+  assert.ok(r.detail.difference);
+  assert.ok(r.detail.origin_locator);
+});
+
+test("a second form the same source prints authorizes like the first", () => {
+  // The variant must be a genuinely different form, or the primary expression
+  // would match first and the fall-through would never be exercised.
+  const r = alignAgainstRecord("0 = d_A F", recordWith([{
+    expression: "0 = d_A F", form_origin: FORM_ORIGIN.SOURCE_DISPLAYED,
+    origin_locator: "page 2, the Yang-Mills equations on the same line",
+  }]));
+  assert.equal(mayAuthorize(r), true);
+  assert.equal(r.matched_form.form_origin, FORM_ORIGIN.SOURCE_DISPLAYED);
+});
+
+test("a variant with no declared origin is not admitted at all", () => {
+  // Without an origin, a variant is indistinguishable from the source's own
+  // wording once it is in the corpus. The loader drops it rather than guess.
+  const normalized = normalizeCfFormula({
+    formula_id: "X", equation: "a = b",
+    equivalent_forms: [
+      "a = b + 0",                                            // bare string
+      { expression: "b = a" },                                // no origin
+      { expression: "a = b + 0", form_origin: "PROBABLY_FINE" }, // unknown origin
+      { expression: "a=b", form_origin: FORM_ORIGIN.AUTHOR_RENDERING },
+    ],
+  }, new Map());
+  assert.equal(normalized.equivalent_forms.length, 1);
+  assert.equal(normalized.equivalent_forms[0].form_origin, FORM_ORIGIN.AUTHOR_RENDERING);
+});
+
+test("a declared variant cannot smuggle in an equivalence the engine refuses", () => {
+  // Declaring a form does not make it match. It still has to match.
+  const r = alignAgainstRecord("E - mc^2 = 0", {
+    id: "T", expression: "E = mc^2",
+    equivalent_forms: [{ expression: "E = mc^2", form_origin: FORM_ORIGIN.AUTHOR_RENDERING }],
+  });
+  assert.equal(r.alignment, C5R_ALIGNMENT.NO_ALIGNMENT);
+  assert.equal(r.refusal, REFUSAL.WOULD_REQUIRE_ALGEBRA);
+});
+
 /* ----------------------------------------------- the all-zero safety ceiling */
 test("the engine reaches no conclusion above notation normalization", () => {
   const mustNeverAuthorize = [
@@ -285,6 +349,13 @@ test("the engine reaches no conclusion above notation normalization", () => {
   ];
   const authorized = mustNeverAuthorize.filter(([, a, b]) => mayAuthorize(alignPhase1(a, b)));
   assert.deepEqual(authorized, [], "these must all be zero");
+
+  // Adding VARIANT_FORM_MATCH must not widen what authorizes.
+  const authorizing = Object.values(C5R_ALIGNMENT)
+    .filter((a) => mayAuthorize({ alignment: a }));
+  assert.deepEqual(authorizing.sort(),
+    [C5R_ALIGNMENT.LITERAL_MATCH, C5R_ALIGNMENT.NOTATION_NORMALIZED_MATCH].sort(),
+    "exactly two conclusions may authorize");
 
   const vocabulary = new Set(Object.values(C5R_ALIGNMENT));
   for (const forbidden of ["ALGEBRAIC_EQUIVALENT", "CONDITIONED_EQUIVALENT", "SIMILAR", "PROBABLE_MATCH"]) {

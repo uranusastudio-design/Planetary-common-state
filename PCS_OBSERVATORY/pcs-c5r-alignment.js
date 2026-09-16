@@ -43,6 +43,14 @@ export const C5R_ALIGNMENT = Object.freeze({
   NOTATION_NORMALIZED_MATCH: "NOTATION_NORMALIZED_MATCH",
   NO_ALIGNMENT: "NO_ALIGNMENT",
   UNSUPPORTED_SYNTAX: "UNSUPPORTED_SYNTAX",
+  /**
+   * The expression matches a form the record DECLARES as an alternative, and
+   * that form is not the one the cited source prints. This is a traceability
+   * result, not a licence: it says which record a figure's wording belongs to
+   * and how that wording departs from the source. It never authorizes, so the
+   * set of authorizing conclusions is still exactly two.
+   */
+  VARIANT_FORM_MATCH: "VARIANT_FORM_MATCH",
 });
 
 export const REFUSAL = Object.freeze({
@@ -58,6 +66,7 @@ export const REFUSAL = Object.freeze({
   WOULD_REQUIRE_SEMANTIC_MAPPING: "WOULD_REQUIRE_SEMANTIC_MAPPING",
   UNRECOGNIZED_NORMALIZATION: "UNRECOGNIZED_NORMALIZATION",
   PROSE_CONTAMINATION: "PROSE_CONTAMINATION",
+  MATCHES_ONLY_AUTHOR_RENDERING: "MATCHES_ONLY_AUTHOR_RENDERING",
 });
 
 /**
@@ -420,4 +429,47 @@ export function alignPhase1(paperExpression, canonicalExpression) {
 export function mayAuthorize(res) {
   return res?.alignment === C5R_ALIGNMENT.LITERAL_MATCH ||
     res?.alignment === C5R_ALIGNMENT.NOTATION_NORMALIZED_MATCH;
+}
+
+/**
+ * Compares one expression against a whole corpus record: first the form its
+ * cited source prints, then any alternative form the record declares.
+ *
+ * The record's own expression is tried first and is the only one that can
+ * authorize. A match against a declared AUTHOR_RENDERING is reported as
+ * VARIANT_FORM_MATCH, carrying where that rendering came from and how it
+ * differs, so a caller can say "this wording belongs to that record, and it is
+ * not what the source printed" instead of having to choose between claiming a
+ * match and reporting nothing.
+ *
+ * A declared SOURCE_DISPLAYED form is a second form the same source prints, so
+ * matching it authorizes exactly as the primary expression does.
+ */
+export function alignAgainstRecord(expression, record) {
+  const primary = alignPhase1(expression, record?.expression);
+  if (primary.alignment !== C5R_ALIGNMENT.NO_ALIGNMENT) return primary;
+
+  for (const form of record?.equivalent_forms || []) {
+    const variant = alignPhase1(expression, form.expression);
+    if (!mayAuthorize(variant)) continue;
+
+    if (form.form_origin === "SOURCE_DISPLAYED") {
+      return Object.freeze({ ...variant, matched_form: form });
+    }
+    return Object.freeze({
+      alignment: C5R_ALIGNMENT.VARIANT_FORM_MATCH,
+      refusal: REFUSAL.MATCHES_ONLY_AUTHOR_RENDERING,
+      rules_applied: variant.rules_applied,
+      matched_form: form,
+      detail: {
+        matched: form.expression,
+        source_form: record?.expression ?? null,
+        difference: form.difference_from_canonical ?? null,
+        origin_document: form.origin_document ?? null,
+        origin_locator: form.origin_locator ?? null,
+      },
+    });
+  }
+
+  return primary;
 }
