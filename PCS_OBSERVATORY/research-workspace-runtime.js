@@ -1005,12 +1005,86 @@
     renderMathematicalProfile(graph);
   }
 
+  // Each render bumps this. A figure request that comes back after a newer
+  // one started is discarded, whatever selection it was for.
+  let pipelineFigureToken = 0;
+
+  /**
+   * Draws the sketches the figure pipeline can produce for the selected paper.
+   *
+   * The pipeline is loaded on demand and runs asynchronously, so the reader
+   * can change the selection before it finishes. A result is therefore drawn
+   * only if it is still the newest request and still for the selected
+   * artifact. Without that check this panel would repeat the defect the
+   * profile panels had: one paper's figures under another paper's name, which
+   * is worse here than there, because a picture is read as evidence faster
+   * than a table is.
+   */
+  function renderPipelineFigures(graph) {
+    const host = $("mapping-pipeline-figures");
+    if (!host) return;
+    const token = ++pipelineFigureToken;
+    const requestedId = state.selectedId;
+    const comparison = state.comparison && $("mapping-view")?.value === "Comparison";
+    host.textContent = "";
+    host.hidden = true;
+    // Nothing to draw, or two artifacts on screen whose figures would need to
+    // be told apart: clear rather than guess.
+    if (!graph?.mathematicalRepresentation || comparison) return;
+
+    import("./pcs-figure-pipeline.js").then(({ figuresForProfile }) => {
+      if (token !== pipelineFigureToken || state.selectedId !== requestedId) return;
+      const result = figuresForProfile(graph.mathematicalRepresentation, { limit: 6 });
+      if (!result.total) return;
+
+      const heading = document.createElement("div");
+      heading.className = "pipeline-figures-heading";
+      heading.innerHTML = `<strong>SKETCH PIPELINE</strong><span>${result.drawnCount} of ${result.total} detected representations can be drawn</span>`;
+      host.append(heading);
+
+      const grid = document.createElement("div");
+      grid.className = "pipeline-figures-grid";
+      for (const figure of result.figures) {
+        const cell = document.createElement("figure");
+        cell.className = "pipeline-figure";
+        cell.dataset.representation = figure.representation;
+        // The SVG is produced by our own renderer from our own geometry; it
+        // contains no source text, and its caption states that no source
+        // authorises it as a figure of anything.
+        cell.innerHTML = `${figure.svg}<figcaption>#${figure.rank ?? "-"} ${Core.escapeHtml(figure.representation)}</figcaption>`;
+        grid.append(cell);
+      }
+      host.append(grid);
+
+      // What was left out is part of what the panel says.
+      const lines = [];
+      if (result.notShown.length) lines.push(`Also drawable, not shown: ${result.notShown.join(", ")}`);
+      if (result.withheld.length) {
+        lines.push(`Not drawn: ${result.withheld.map((w) => `${w.representation} (${w.reason})`).join(", ")}`);
+      }
+      if (lines.length) {
+        const note = document.createElement("p");
+        note.className = "pipeline-figures-withheld";
+        note.textContent = lines.join(" · ");
+        host.append(note);
+      }
+      host.hidden = false;
+    }).catch((error) => {
+      if (token !== pipelineFigureToken) return;
+      host.hidden = false;
+      host.textContent = `SKETCH PIPELINE UNAVAILABLE: ${error?.message || error}`;
+    });
+  }
+
   function renderMathematicalProfile(graph) {
     const panel = $("mapping-mathematical-profile"), list = panel?.querySelector("dl"), statusLabel = $("mapping-mathematical-status");
     if (!panel || !list) return;
     const comparison = state.comparison && $("mapping-view").value === "Comparison";
     const graphs = comparison ? comparisonItems().map((item) => item.graph) : [graph];
     panel.hidden = !graphs.some((candidate) => candidate?.mathematicalRepresentation); list.textContent = "";
+    // Before the early return, so that hiding the panel also clears and
+    // invalidates any figures still loading for the previous selection.
+    renderPipelineFigures(comparison ? null : graph);
     if (panel.hidden) return;
     const renderEntry = (candidate, label, entries, extraClass) => {
       const values = (Array.isArray(entries) ? entries : [entries]).filter(Boolean);

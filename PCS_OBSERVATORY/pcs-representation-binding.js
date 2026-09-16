@@ -42,7 +42,14 @@ export const UNBOUND_REASON = Object.freeze({
   DRAWN_BY_ANOTHER_RENDERER: "DRAWN_BY_ANOTHER_RENDERER",
 });
 
-const bound = (objects, note) => Object.freeze({ bound: true, objects: Object.freeze(objects), note });
+// Parameters travel with a binding because a scene's defaults were chosen for
+// the phenomenon it was written for. The field streamlines default to seeding
+// along the top edge, which suits a typhoon and sends a generic field off the
+// plate as one smear — and VECTOR_FIELD is the representation a paper is most
+// likely to rank first, so it is the one a reader sees before any other.
+const bound = (objects, note, parameters = {}) => Object.freeze({
+  bound: true, objects: Object.freeze(objects), note, parameters: Object.freeze({ ...parameters }),
+});
 const unbound = (reason, note) => Object.freeze({ bound: false, reason, note, objects: Object.freeze([]) });
 
 /**
@@ -62,7 +69,8 @@ export const BINDING = Object.freeze({
   TRAJECTORY: bound(["TRAJECTORIES", "GROUND_BOUNDARY"],
     "paths over time against the boundary they terminate on"),
   VECTOR_FIELD: bound(["VECTOR_FIELD_STREAMLINES"],
-    "streamlines integrated through the field; the field itself is not sampled on a grid"),
+    "streamlines integrated through the field; the field itself is not sampled on a grid",
+    { streamline_count: 11, shear: true, seed_edge: "left", streamline_steps: 110, streamline_dt: 0.045 }),
   ORBIT: bound(["COORDINATE_SYSTEM", "CLOSED_ORBIT"],
     "a trajectory that closes on itself; the closure is asserted by the geometry and checked, "
     + "because drawing an open path as closed would claim recurrence the source may not support"),

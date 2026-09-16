@@ -66,7 +66,8 @@ export function traceRepresentation(representation, { parameters = {}, sourceRef
     sketchId: `trace-${name.toLowerCase()}`,
     space: "R2",
     objects: binding.objects,
-    parameters,
+    // The binding's defaults, overridable by the caller.
+    parameters: { ...(binding.parameters ?? {}), ...parameters },
     provenanceType: PROVENANCE.PCS_DERIVED_SKETCH,
     sourceReference,
     // A trace is a capability probe, not an authorised figure. It says the
@@ -129,5 +130,36 @@ export function tracePaper(mathematicalRepresentation) {
       return acc;
     }, {})),
     traces: Object.freeze(traces),
+  });
+}
+
+/**
+ * The figures a paper's profile can show, and the ones it cannot.
+ *
+ * This is the decision the page makes when it draws. It is here rather than
+ * in the runtime so it can be tested without a DOM, and so that the page and
+ * the CLI report cannot disagree about what a paper yields.
+ *
+ * `figures` is ordered by the analyser's rank and capped at `limit`, because a
+ * panel that draws thirteen probes buries the first one. `withheld` lists
+ * every representation that was detected and not drawn, with its reason, and
+ * is never capped: what a figure panel leaves out is part of what it says.
+ */
+export function figuresForProfile(mathematicalRepresentation, { limit = 6 } = {}) {
+  const report = tracePaper(mathematicalRepresentation);
+  const drawn = report.traces
+    .filter((t) => t.stage === STAGE.DRAWN)
+    .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+  return Object.freeze({
+    artifactId: mathematicalRepresentation?.artifact_id ?? null,
+    figures: Object.freeze(drawn.slice(0, limit).map((t) => Object.freeze({
+      representation: t.representation, rank: t.rank, svg: t.svg,
+    }))),
+    notShown: Object.freeze(drawn.slice(limit).map((t) => t.representation)),
+    withheld: Object.freeze(report.traces
+      .filter((t) => t.stage !== STAGE.DRAWN)
+      .map((t) => Object.freeze({ representation: t.representation, rank: t.rank, reason: t.reason }))),
+    total: report.total,
+    drawnCount: report.drawn,
   });
 }

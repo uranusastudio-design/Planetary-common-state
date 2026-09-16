@@ -1146,6 +1146,17 @@ body.generic-model-space-popout > .panel.model-mapping-panel.is-maximized { posi
 .research-profile-status { display: inline-block; padding: 2px 5px; border: 1px solid rgba(123, 195, 239, 0.3); border-radius: 999px; color: #7bc3ef; font-size: 0.53rem; font-weight: 850; }
 .mapping-mathematical-profile { margin: 8px 0 12px; padding: 10px; border: 1px solid rgba(188, 134, 255, 0.28); border-radius: 7px; background: rgba(12, 7, 25, 0.76); }
 .mathematical-profile-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+/* Sketch pipeline figures. The SVGs carry a white plate and their own caption,
+   so they are shown at their own colours rather than themed: a figure whose
+   disclaimer is recoloured to match the panel is easier to stop reading. */
+.mapping-pipeline-figures { margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
+.pipeline-figures-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 11px; letter-spacing: 0.06em; }
+.pipeline-figures-heading span { opacity: 0.72; letter-spacing: 0; }
+.pipeline-figures-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.pipeline-figure { margin: 0; background: #fff; border-radius: 4px; overflow: hidden; }
+.pipeline-figure svg { display: block; width: 100%; height: auto; }
+.pipeline-figure figcaption { padding: 3px 6px; font-size: 10px; color: #1b2430; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pipeline-figures-withheld { margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; opacity: 0.75; }
 .mapping-mathematical-profile h3 { margin: 0; color: #d6b4ff; font-size: 0.72rem; letter-spacing: 0.08em; }
 .mapping-mathematical-profile p { margin: 4px 0 8px; color: var(--muted); font-size: 0.66rem; }
 .mapping-mathematical-profile dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin: 0; }
