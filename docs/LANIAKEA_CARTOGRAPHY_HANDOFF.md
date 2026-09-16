@@ -96,8 +96,32 @@ assert.match(code, /radial-peculiar-velocity/);
 
 ### 要求
 
-1. UI 要標示取樣:`顯示 |v| 最大的 600 / 2387 群`,或改為全畫
-2. 補測試鎖住繪製條數,而非只鎖資料條數
+1. UI 要標示取樣:`顯示 |v| 最大的 600 / 2387 群`,或改為全畫   **← 仍未做,是 UI 行為變更**
+2. ~~補測試鎖住繪製條數,而非只鎖資料條數~~   **已完成**
+
+### 第 2 項已完成(2026-09-16)
+
+`laniakea.test.js` 新增三條 runtime 測試。不是比對原始碼字串 —— 用 sandbox
+(stub 的 `Cesium` 與 `PCSPhase4Coordinates`)真的把 layer 載進來跑,量 `debug()`:
+
+```text
+the layer draws every catalog point but caps the drawn velocity vectors
+  points  === 2387      每個群都畫成點
+  vectors === 600       繪製上限,改動即紅
+
+the drawn vectors are exactly the largest peculiar velocities
+  斷言選取規則是 |v| 遞減,不是目錄順序
+  並報出被省略的群數
+
+every drawn vector is tagged as a derived quantity, not an observation
+  向量帶 phase4Derived = "radial-peculiar-velocity"
+  目錄點不得帶該標記
+```
+
+變異驗證:cap 改 900 → 紅;改 2387 → 紅;整個移除 → 紅。
+
+**第 1 項仍然開著。** 那是使用者看到的東西的變更,我沒有單方面做 ——
+現在的狀態是:畫面上顯示 |v| 最大的四分之一,而 UI 沒有任何地方說。
 
 ---
 
