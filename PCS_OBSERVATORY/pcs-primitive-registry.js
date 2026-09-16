@@ -1,0 +1,92 @@
+/**
+ * pcs-primitive-registry.js — the 3D primitive dictionary, in build order.
+ *
+ * The author's sequence: freeze 2D, build the complete 3D primitive
+ * dictionary, then nD projection, then abstract representation. Within 3D the
+ * primitives are built in order of geometric complexity, one at a time, and
+ * each one is PASS, then FROZEN, before the next starts.
+ *
+ * PASS means the automated acceptance suite passed. FROZEN additionally needs a
+ * recorded human visual acceptance: the author's practice is that a figure is
+ * not accepted until a person has looked at it, and an automated check that
+ * promoted itself to frozen would skip exactly that step.
+ *
+ * These are renderer primitives — geometry the viewer can draw. They are not
+ * the 3D grammar in pcs-geometry-3d.js, which records what phenomena do. A
+ * sphere here is a shape; a direction sphere in a paper is data placed on it.
+ */
+
+export const ROADMAP = Object.freeze([
+  Object.freeze({ stage: "2D_VOCABULARY", status: "FROZEN" }),
+  Object.freeze({ stage: "3D_PRIMITIVE_DICTIONARY", status: "IN_PROGRESS" }),
+  Object.freeze({ stage: "ND_PROJECTION", status: "NOT_STARTED",
+    note: "includes the 3D+t and 4D-source stages of the dimension ladder" }),
+  Object.freeze({ stage: "ABSTRACT_REPRESENTATION", status: "NOT_STARTED" }),
+]);
+
+export const PRIMITIVE_STATUS = Object.freeze({
+  NOT_STARTED: "NOT_STARTED",
+  IN_PROGRESS: "IN_PROGRESS",
+  PASS: "PASS",
+  FROZEN: "FROZEN",
+});
+
+const entry = (order, id, zh, en, extra = {}) => Object.freeze({
+  order, id: `3D.PRIMITIVE.${id}`, zh, en, status: PRIMITIVE_STATUS.NOT_STARTED, ...extra,
+});
+
+/** The author's sixteen, in the author's order. */
+export const PRIMITIVES_3D = Object.freeze([
+  entry(1, "SPHERE", "球體", "Sphere", {
+    status: PRIMITIVE_STATUS.PASS,
+    module: "pcs-primitive-sphere.js",
+    renderer: "pcs-primitive-sphere-render.js",
+    acceptance: "pcs-primitive-sphere.test.mjs",
+    preview: "primitive-sphere.html",
+    human_visual_acceptance: null,
+  }),
+  entry(2, "ELLIPSOID", "橢球體", "Ellipsoid"),
+  entry(3, "CUBOID", "立方體／長方體", "Cube / Cuboid"),
+  entry(4, "CYLINDER", "圓柱體", "Cylinder"),
+  entry(5, "CONE", "圓錐體", "Cone"),
+  entry(6, "POINT_CLOUD", "三維點雲", "3D Point Cloud"),
+  entry(7, "CURVE", "空間曲線", "3D Curve"),
+  entry(8, "SURFACE", "曲面", "Surface"),
+  entry(9, "MESH", "網格", "Mesh"),
+  entry(10, "VOLUME", "體積／實體", "Volume / Solid"),
+  entry(11, "VECTOR", "向量", "3D Vector"),
+  entry(12, "VECTOR_FIELD", "向量場", "3D Vector Field"),
+  entry(13, "STREAMLINE_TUBE", "流線／管狀結構", "Streamline / Tube"),
+  entry(14, "ISOSURFACE", "等值面", "Isosurface"),
+  entry(15, "TRAJECTORY", "三維軌跡", "Trajectory"),
+  entry(16, "BOUNDARY_REGION", "三維邊界與區域", "Boundary / Region"),
+]);
+
+export const primitive = (id) => PRIMITIVES_3D.find((p) => p.id === id) ?? null;
+
+/** The one primitive currently being worked on: the first that is not frozen. */
+export function currentPrimitive() {
+  return PRIMITIVES_3D.find((p) => p.status !== PRIMITIVE_STATUS.FROZEN) ?? null;
+}
+
+/**
+ * Violations of the build order. A primitive past NOT_STARTED while an
+ * earlier one is not frozen means two are open at once, which is what the
+ * one-at-a-time order exists to prevent.
+ */
+export function orderViolations() {
+  const out = [];
+  for (let i = 1; i < PRIMITIVES_3D.length; i += 1) {
+    const here = PRIMITIVES_3D[i];
+    const before = PRIMITIVES_3D[i - 1];
+    if (here.status !== PRIMITIVE_STATUS.NOT_STARTED && before.status !== PRIMITIVE_STATUS.FROZEN) {
+      out.push(Object.freeze({ primitive: here.id, blocked_by: before.id, status: before.status }));
+    }
+  }
+  for (const p of PRIMITIVES_3D) {
+    if (p.status === PRIMITIVE_STATUS.FROZEN && !p.human_visual_acceptance) {
+      out.push(Object.freeze({ primitive: p.id, missing: "human_visual_acceptance" }));
+    }
+  }
+  return Object.freeze(out);
+}

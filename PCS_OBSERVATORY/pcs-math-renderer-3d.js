@@ -17,6 +17,7 @@
 import {
   OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
 } from "./pcs-math-profile.js";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 
@@ -28,15 +29,26 @@ export function makeCamera({ theta = 0.5, phi = 0.4, radius = 4.0 } = {}) {
 
 /**
  * Project a 3D point [x,y,z] to canvas [px,py].
- * Uses a right-hand coordinate system with perspective divide.
+ *
+ * z is up. The viewer labels its third axis "z — Spatial z (vertical)" and the
+ * 3D ladder declares z vertical, but this projection used to treat y as up and
+ * z as depth: its default view looked down from above, tilted 23°, with +z
+ * pointing slightly down the screen, and a trajectory falling along z was
+ * drawn nearly as a point.
+ *
+ * The camera orbits the origin: theta is the azimuth about z, phi the
+ * elevation above the horizontal plane. At phi = 0 the camera looks
+ * horizontally along +y (after the azimuth), +x is to the right and +z is up.
+ * The frame is right-handed and unmirrored: right × up points back at the
+ * camera.
  *
  * @param {[number,number,number]} p3  — world point
  * @param {object} cam  — { theta, phi, radius }
- * @param {number} cx   — canvas center x
- * @param {number} cy   — canvas center y
+ * @param {number} cx   — canvas center x (CSS pixels)
+ * @param {number} cy   — canvas center y (CSS pixels)
  * @param {number} scale — pixels per unit
- * @param {number} fov  — perspective field parameter (0 = orthographic, >0 = perspective)
- * @returns {{ x: number, y: number, depth: number }}
+ * @param {number} fov  — perspective field parameter
+ * @returns {{ x: number, y: number, depth: number }} depth grows away from the camera
  */
 export function project(p3, cam, cx, cy, scale, fov = 800) {
   const sinTheta = Math.sin(cam.theta);
@@ -44,22 +56,18 @@ export function project(p3, cam, cx, cy, scale, fov = 800) {
   const sinPhi   = Math.sin(cam.phi);
   const cosPhi   = Math.cos(cam.phi);
 
-  // Rotate world point into camera frame
   const [wx, wy, wz] = p3;
-  // Azimuth rotation around Z (theta)
+  // Azimuth about z.
   const rx = wx * cosTheta + wy * sinTheta;
   const ry = -wx * sinTheta + wy * cosTheta;
-  const rz = wz;
-  // Elevation rotation around X (phi)
-  const cx3 = rx;
-  const cy3 = ry * cosPhi - rz * sinPhi;
-  const cz3 = ry * sinPhi + rz * cosPhi;
+  // Elevation: screen-up and view direction in the vertical plane through ry.
+  const up = ry * sinPhi + wz * cosPhi;
+  const forward = ry * cosPhi - wz * sinPhi;
 
-  // Translate so camera is at (0,0,radius) looking at origin
-  const dz = cam.radius + cz3;
+  const dz = cam.radius + forward;
   const perspective = fov / (fov + dz);
-  const px = cx + cx3 * scale * perspective;
-  const py = cy - cy3 * scale * perspective;
+  const px = cx + rx * scale * perspective;
+  const py = cy - up * scale * perspective;
 
   return { x: px, y: py, depth: dz };
 }
@@ -93,16 +101,12 @@ export function resetCamera() {
  * This is the canonical mathematical sphere — not an ellipse.
  */
 export function generateSpherePoints(N = 256) {
-  const pts = [];
-  const phi = Math.PI * (Math.sqrt(5) - 1); // golden angle
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = phi * i;
-    pts.push([r * Math.cos(theta), r * Math.sin(theta), y]);
-  }
-  return pts;
+  // The unit sphere from the primitive dictionary. The sampler that was here
+  // divided by N − 1 and returned NaN for a single point.
+  return surfacePoints(UNIT_SPHERE, N).map((p) => [...p]);
 }
+
+const UNIT_SPHERE = sphere({ center: [0, 0, 0], radius: 1 });
 
 /**
  * Generate coordinate axis lines [start, end] pairs.
@@ -267,6 +271,8 @@ export function createRenderer(canvas, profile, options = {}) {
     pointerMode: null, // "orbit" | "zoom"
     destroyed: false,
     labelClickHandlers: [],
+    cssWidth: 0,
+    cssHeight: 0,
   };
 
   const profile3D = profile;
@@ -276,8 +282,11 @@ export function createRenderer(canvas, profile, options = {}) {
 
   function draw() {
     if (state.destroyed) return;
-    const W = canvas.width;
-    const H = canvas.height;
+    // CSS pixels. The context is scaled by devicePixelRatio in syncSize, so
+    // measuring with canvas.width put the origin at the bottom-right corner on
+    // a 2x display and drew three quarters of the scene off the canvas.
+    const W = state.cssWidth;
+    const H = state.cssHeight;
     ctx.clearRect(0, 0, W, H);
 
     if (insufficient) {
@@ -354,6 +363,8 @@ export function createRenderer(canvas, profile, options = {}) {
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
+    state.cssWidth = rect.width;
+    state.cssHeight = rect.height;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 

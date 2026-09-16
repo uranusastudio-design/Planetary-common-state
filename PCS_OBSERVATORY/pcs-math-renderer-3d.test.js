@@ -123,10 +123,34 @@ test("project gives different positions for points on opposite sides", () => {
 });
 
 test("project depth is larger for farther points (perspective)", () => {
+  // At theta = 0 and phi = 0 the camera looks along +y. This test used to
+  // place near and far along z, which pinned the old convention in which z
+  // was depth rather than up.
   const cam = makeCamera({ theta: 0, phi: 0, radius: 4 });
-  const near = project([0, 0, -2], cam, 400, 300, 100);
-  const far  = project([0, 0,  2], cam, 400, 300, 100);
+  const near = project([0, -2, 0], cam, 400, 300, 100);
+  const far  = project([0,  2, 0], cam, 400, 300, 100);
   assert.ok(near.depth < far.depth, "near point should have smaller depth");
+});
+
+test("z is up on screen, as the viewer labels it", () => {
+  for (const cam of [makeCamera(), makeCamera({ theta: 0, phi: 0 }), makeCamera({ theta: 2.2, phi: -0.3 })]) {
+    const o = project([0, 0, 0], cam, 400, 300, 100);
+    const z = project([0, 0, 1], cam, 400, 300, 100);
+    assert.ok(z.y < o.y, `+z does not point up at theta ${cam.theta}, phi ${cam.phi}`);
+    assert.ok(Math.abs(z.x - o.x) < 1e-9, "+z leans sideways, so the vertical axis is tilted on screen");
+  }
+});
+
+test("a camera above the ground sees the top of an object nearer than its base", () => {
+  const cam = makeCamera({ theta: 0.3, phi: 0.5 });
+  assert.ok(project([0, 0, 1], cam, 0, 0, 1).depth < project([0, 0, -1], cam, 0, 0, 1).depth);
+});
+
+test("the projection is not mirrored: +x is right of +y's side when looking from the default camera", () => {
+  const cam = makeCamera({ theta: 0, phi: 0 });
+  const o = project([0, 0, 0], cam, 0, 0, 100);
+  assert.ok(project([1, 0, 0], cam, 0, 0, 100).x > o.x, "+x is on the left at theta 0");
+  // Right-handed: from a camera looking along +y with z up, +x is to the right.
 });
 
 // ── Sphere point generation ───────────────────────────────────────────────────
