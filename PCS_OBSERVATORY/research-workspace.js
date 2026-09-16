@@ -14,20 +14,93 @@
   const STRUCTURAL_TYPES = ["definition", "lemma", "theorem", "proposition", "corollary", "proof", "conjecture", "hypothesis", "assumption"];
   const DETECTION_METHODS = new Set(["EXACT", "METADATA", "PARSER", "PATTERN_MATCH", "USER_PROVIDED", "TERM_MATCH", "POSSIBLE_MAPPING", "HUMAN_VALIDATION_REQUIRED"]);
   const MAX_GRAPH_NODES = 180;
+  // <<< GENERATED renderer capabilities — do not edit by hand
+  // Source: pcs-representation-binding.js + pcs-figure-pipeline.js.
+  // AVAILABLE means the pipeline produced a figure when this was generated.
+  // Regenerate with scripts/generate-renderer-capabilities.mjs; a test compares.
   const MATHEMATICAL_RENDERER_CAPABILITIES = Object.freeze({
-    GRAPH: "AVAILABLE", NETWORK: "AVAILABLE",
-    POINT: "NOT_IMPLEMENTED", LINE: "NOT_IMPLEMENTED", LINE_SEGMENT: "NOT_IMPLEMENTED", LINE_SEGMENT_FAMILY: "NOT_IMPLEMENTED",
-    CURVE: "NOT_IMPLEMENTED", PLANE: "NOT_IMPLEMENTED", SET_GEOMETRY: "NOT_IMPLEMENTED", SURFACE: "NOT_IMPLEMENTED",
-    SPHERE: "NOT_IMPLEMENTED", BALL: "NOT_IMPLEMENTED", MANIFOLD: "NOT_IMPLEMENTED", COMPLEX_PLANE: "NOT_IMPLEMENTED",
-    REAL_LINE: "NOT_IMPLEMENTED", REAL_PLANE: "NOT_IMPLEMENTED", REAL_SPACE: "NOT_IMPLEMENTED", EUCLIDEAN_SPACE: "NOT_IMPLEMENTED",
-    VECTOR_SPACE: "NOT_IMPLEMENTED", HILBERT_SPACE: "NOT_IMPLEMENTED", FUNCTION_SPACE: "NOT_IMPLEMENTED", PHASE_SPACE: "NOT_IMPLEMENTED",
-    STATE_SPACE: "NOT_IMPLEMENTED", PARAMETER_SPACE: "NOT_IMPLEMENTED", PROBABILITY_SPACE: "NOT_IMPLEMENTED", CONFIGURATION_SPACE: "NOT_IMPLEMENTED",
-    MANIFOLD_SPACE: "NOT_IMPLEMENTED", GRAPH_SPACE: "NOT_IMPLEMENTED", ABSTRACT_DOMAIN: "NOT_IMPLEMENTED",
-    FIELD: "NOT_IMPLEMENTED", SCALAR_FIELD: "NOT_IMPLEMENTED", VECTOR_FIELD: "NOT_IMPLEMENTED", TENSOR_FIELD: "NOT_IMPLEMENTED",
-    DISTRIBUTION: "NOT_IMPLEMENTED", TRAJECTORY: "NOT_IMPLEMENTED", ORBIT: "NOT_IMPLEMENTED", FUNCTION: "NOT_IMPLEMENTED",
-    OPERATOR: "NOT_IMPLEMENTED", ZERO_SET: "NOT_IMPLEMENTED", CRITICAL_LINE: "NOT_IMPLEMENTED", TOPOLOGY: "NOT_IMPLEMENTED",
-    UNKNOWN: "NOT_IMPLEMENTED"
+    ABSTRACT_DOMAIN: "NOT_IMPLEMENTED",
+    BALL: "NOT_IMPLEMENTED",
+    COMPLEX_PLANE: "AVAILABLE",
+    CONFIGURATION_SPACE: "NOT_IMPLEMENTED",
+    CRITICAL_LINE: "AVAILABLE",
+    CURVE: "AVAILABLE",
+    DISTRIBUTION: "NOT_IMPLEMENTED",
+    EUCLIDEAN_SPACE: "NOT_IMPLEMENTED",
+    FIELD: "NOT_IMPLEMENTED",
+    FUNCTION: "NOT_IMPLEMENTED",
+    FUNCTION_SPACE: "NOT_IMPLEMENTED",
+    GRAPH: "AVAILABLE",
+    GRAPH_SPACE: "NOT_IMPLEMENTED",
+    HILBERT_SPACE: "NOT_IMPLEMENTED",
+    LINE: "NOT_IMPLEMENTED",
+    LINE_SEGMENT: "AVAILABLE",
+    LINE_SEGMENT_FAMILY: "AVAILABLE",
+    MANIFOLD: "AVAILABLE",
+    MANIFOLD_SPACE: "NOT_IMPLEMENTED",
+    NETWORK: "AVAILABLE",
+    OPERATOR: "NOT_IMPLEMENTED",
+    ORBIT: "AVAILABLE",
+    PARAMETER_SPACE: "NOT_IMPLEMENTED",
+    PHASE_SPACE: "NOT_IMPLEMENTED",
+    PLANE: "NOT_IMPLEMENTED",
+    POINT: "NOT_IMPLEMENTED",
+    PROBABILITY_SPACE: "NOT_IMPLEMENTED",
+    REAL_LINE: "NOT_IMPLEMENTED",
+    REAL_PLANE: "NOT_IMPLEMENTED",
+    REAL_SPACE: "NOT_IMPLEMENTED",
+    SCALAR_FIELD: "NOT_IMPLEMENTED",
+    SET: "NOT_IMPLEMENTED",
+    SET_GEOMETRY: "NOT_IMPLEMENTED",
+    SPHERE: "NOT_IMPLEMENTED",
+    STATE_SPACE: "NOT_IMPLEMENTED",
+    SURFACE: "NOT_IMPLEMENTED",
+    TENSOR_FIELD: "NOT_IMPLEMENTED",
+    TOPOLOGY: "NOT_IMPLEMENTED",
+    TRAJECTORY: "AVAILABLE",
+    UNKNOWN: "NOT_IMPLEMENTED",
+    VECTOR_FIELD: "AVAILABLE",
+    VECTOR_SPACE: "NOT_IMPLEMENTED",
+    ZERO_SET: "AVAILABLE",
   });
+
+  // Why a representation is not implemented. A term absent from the binding
+  // table reads NOT_IN_BINDING_TABLE rather than sharing a word with one that
+  // was considered and has no scene.
+  const MATHEMATICAL_RENDERER_REASONS = Object.freeze({
+    ABSTRACT_DOMAIN: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    BALL: "NO_SCENE_OBJECT",
+    CONFIGURATION_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    DISTRIBUTION: "REQUIRES_NUMERIC_DATA",
+    EUCLIDEAN_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    FIELD: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    FUNCTION: "REQUIRES_NUMERIC_DATA",
+    FUNCTION_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    GRAPH_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    HILBERT_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    LINE: "NO_SCENE_OBJECT",
+    MANIFOLD_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    OPERATOR: "REQUIRES_NUMERIC_DATA",
+    PARAMETER_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    PHASE_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    PLANE: "NO_SCENE_OBJECT",
+    POINT: "NO_SCENE_OBJECT",
+    PROBABILITY_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    REAL_LINE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    REAL_PLANE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    REAL_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    SCALAR_FIELD: "NO_SCENE_OBJECT",
+    SET: "NO_SCENE_OBJECT",
+    SET_GEOMETRY: "NO_SCENE_OBJECT",
+    SPHERE: "NO_SCENE_OBJECT",
+    STATE_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+    SURFACE: "NO_SCENE_OBJECT",
+    TENSOR_FIELD: "NO_SCENE_OBJECT",
+    TOPOLOGY: "NOT_A_GEOMETRIC_OBJECT",
+    UNKNOWN: "NOT_A_GEOMETRIC_OBJECT",
+    VECTOR_SPACE: "AMBIENT_SPACE_NOT_AN_OBJECT",
+  });
+  // >>> END GENERATED renderer capabilities
 
   function slug(value) {
     return String(value || "artifact").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "artifact";
@@ -300,6 +373,21 @@
 
   function mathematicalRendererCapability(representation) {
     return MATHEMATICAL_RENDERER_CAPABILITIES[String(representation || "UNKNOWN").toUpperCase()] || "NOT_IMPLEMENTED";
+  }
+
+  /**
+   * Why a representation is not drawable, or null when it is.
+   *
+   * A term the table has never heard of reads NOT_IN_BINDING_TABLE rather
+   * than sharing NOT_IMPLEMENTED's word with one that was considered. That
+   * shared word is how `SET` went unnoticed: the table held SET_GEOMETRY, the
+   * analyser emits SET, and the lookup answered a term it did not know.
+   */
+  function mathematicalRendererReason(representation) {
+    const key = String(representation || "UNKNOWN").toUpperCase();
+    if (MATHEMATICAL_RENDERER_CAPABILITIES[key] === "AVAILABLE") return null;
+    if (!Object.prototype.hasOwnProperty.call(MATHEMATICAL_RENDERER_CAPABILITIES, key)) return "NOT_IN_BINDING_TABLE";
+    return MATHEMATICAL_RENDERER_REASONS[key] || "NOT_IMPLEMENTED";
   }
 
   function buildMathematicalRepresentationProfile(artifact) {
@@ -1259,5 +1347,5 @@
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });

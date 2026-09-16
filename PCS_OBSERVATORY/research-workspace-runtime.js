@@ -1048,7 +1048,17 @@
       renderEntry(candidate, "TOPOLOGY", profile.topology?.slice(0, 5));
       renderEntry(candidate, "SECONDARY", profile.representation_candidates?.slice(1, 5));
       renderEntry(candidate, "DOMAIN HINT", profile.domain_hints?.slice(0, 3));
-      renderEntry(candidate, "RENDERER", [{ value: profile.renderer_capability || "NOT_IMPLEMENTED", status: "CAPABILITY REGISTRY", evidenceIds: [] }], "mathematical-profile-renderer");
+      // The status line carries why, not just whether. "NOT_IMPLEMENTED" alone
+      // put a missing scene, a space that is not an object and a term nobody
+      // declared behind one word, and a reader could not tell which they had.
+      const rendererReason = Core.mathematicalRendererReason
+        ? Core.mathematicalRendererReason(profile.primary_representation?.value)
+        : null;
+      renderEntry(candidate, "RENDERER", [{
+        value: profile.renderer_capability || "NOT_IMPLEMENTED",
+        status: rendererReason || "CAPABILITY REGISTRY",
+        evidenceIds: [],
+      }], "mathematical-profile-renderer");
     });
     const currentProfile = graphs[0]?.mathematicalRepresentation;
     if (statusLabel) statusLabel.textContent = currentProfile?.status || "UNKNOWN";

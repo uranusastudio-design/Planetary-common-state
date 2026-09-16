@@ -103,7 +103,14 @@ test("Kakeya-style evidence ranks a geometric line-segment family without a spec
   assert.equal(result.primary_representation.value, "LINE_SEGMENT_FAMILY");
   assert.ok(result.representation_candidates.some((entry) => entry.representation === "SET_GEOMETRY"));
   assert.match(result.representation_candidates[0].rationale, /position and orientation/i);
-  assert.equal(result.representation_candidates[0].renderer_status, "NOT_IMPLEMENTED");
+  // The renderer status is whatever the registry says, and the point of the
+  // assertion is that the profile and the registry agree. Pinning the literal
+  // made this test fail the day the family became drawable, for no defect.
+  assert.equal(
+    result.representation_candidates[0].renderer_status,
+    Core.mathematicalRendererCapability(result.representation_candidates[0].representation),
+    "the profile reports a renderer status the capability registry does not",
+  );
 });
 
 test("artifact identity and evidence isolation survive the production graph mapping", async () => {
@@ -116,9 +123,26 @@ test("artifact identity and evidence isolation survive the production graph mapp
   assert.ok(!leftGraph.evidence.some((entry) => entry.artifactId === "artifact-right"));
 });
 
-test("renderer capability registry never promotes conceptual phenomenon prototypes", () => {
+test("renderer capability registry never promotes a representation nothing can draw", () => {
+  // This used to list five representations and require NOT_IMPLEMENTED for
+  // each. Four of them draw now, so the list was pinning a fact rather than
+  // the rule it was written for: a capability may not be claimed without
+  // something behind it, and a reason must say what is missing.
   assert.equal(Core.mathematicalRendererCapability("NETWORK"), "AVAILABLE");
-  for (const value of ["COMPLEX_PLANE", "SPHERE", "MANIFOLD", "VECTOR_FIELD", "TRAJECTORY"]) assert.equal(Core.mathematicalRendererCapability(value), "NOT_IMPLEMENTED");
+  assert.equal(Core.mathematicalRendererReason("NETWORK"), null);
+
+  // SPHERE still has no scene object. It is the case the original list was
+  // guarding, and it is checked through the reason rather than the literal.
+  assert.equal(Core.mathematicalRendererCapability("SPHERE"), "NOT_IMPLEMENTED");
+  assert.equal(Core.mathematicalRendererReason("SPHERE"), "NO_SCENE_OBJECT");
+
+  for (const [term, status] of Object.entries(Core.MATHEMATICAL_RENDERER_CAPABILITIES)) {
+    if (status === "AVAILABLE") {
+      assert.equal(Core.mathematicalRendererReason(term), null, `${term} is available and still carries a reason`);
+    } else {
+      assert.ok(Core.mathematicalRendererReason(term), `${term} is unimplemented without saying what is missing`);
+    }
+  }
 });
 
 test("provider domain hints do not override absent document evidence", async () => {

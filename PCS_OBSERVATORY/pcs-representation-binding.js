@@ -34,6 +34,12 @@ export const UNBOUND_REASON = Object.freeze({
   REQUIRES_NUMERIC_DATA: "REQUIRES_NUMERIC_DATA",
   /** Not a geometric object at all. */
   NOT_A_GEOMETRIC_OBJECT: "NOT_A_GEOMETRIC_OBJECT",
+  /**
+   * Drawable, but by a different renderer. The sketch pipeline has no scene
+   * for it and the page draws it anyway, so reporting it as unimplemented
+   * would be as wrong as reporting it as implemented here.
+   */
+  DRAWN_BY_ANOTHER_RENDERER: "DRAWN_BY_ANOTHER_RENDERER",
 });
 
 const bound = (objects, note) => Object.freeze({ bound: true, objects: Object.freeze(objects), note });
@@ -89,8 +95,8 @@ export const BINDING = Object.freeze({
   BALL: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   SCALAR_FIELD: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   TENSOR_FIELD: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
-  GRAPH: unbound(UNBOUND_REASON.NO_SCENE_OBJECT, "rendered by the research graph, not by the sketch system"),
-  NETWORK: unbound(UNBOUND_REASON.NO_SCENE_OBJECT, "rendered by the research graph, not by the sketch system"),
+  GRAPH: unbound(UNBOUND_REASON.DRAWN_BY_ANOTHER_RENDERER, "the research graph draws this; the sketch pipeline has no scene for it"),
+  NETWORK: unbound(UNBOUND_REASON.DRAWN_BY_ANOTHER_RENDERER, "the research graph draws this; the sketch pipeline has no scene for it"),
 
   // ── unbound: a space rather than an object in one ────────────────────────
   REAL_LINE: unbound(UNBOUND_REASON.AMBIENT_SPACE_NOT_AN_OBJECT),

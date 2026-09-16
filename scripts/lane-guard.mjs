@@ -30,10 +30,11 @@ const LANES = {
     /^PCS_OBSERVATORY\/pcs-(structural-scientific-figures|math-structure-schema|math-relation-extraction|matrix-layout-reconstruction|figure-evidence-validator)/,
     /^PCS_OBSERVATORY\/(phase-l-|PHASE_L_)/,
     /^PCS_OBSERVATORY\/pcs-(formula-|figure-decision|licensed-figure)/,
-    /^PCS_OBSERVATORY\/scripts\/(phase-l-|canonical-formula-loader|render-geometry-sketches|figure-pipeline-report)/,
+    /^PCS_OBSERVATORY\/scripts\/(phase-l-|canonical-formula-loader|render-geometry-sketches|figure-pipeline-report|generate-renderer-capabilities)/,
     /^PCS_OBSERVATORY\/(canonical-formula-loader|formula-interface-contract)/,
     /^PCS_OBSERVATORY\/data\/canonical-formulas\//,
     /^PCS_OBSERVATORY\/pcs-(math-structure-bridge|evidence-panel|math-profile)/,
+    /^PCS_OBSERVATORY\/(renderer-capability-drift|mathematical-representation)/,
   ],
 };
 
