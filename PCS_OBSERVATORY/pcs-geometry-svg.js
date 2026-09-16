@@ -162,6 +162,14 @@ const RULES = {
 
   [COMPOSITE.CLOSED_ORBIT]: (o, ctx) => RULES[PRIMITIVE.TRAJECTORY](o.core, ctx),
 
+  [COMPOSITE.WAVEFRONT]: (o, ctx) => o.members.flatMap((m) => RULES[PRIMITIVE.CURVE](m, ctx)),
+
+  [COMPOSITE.PARTICLE_CLOUD]: (o, ctx) => o.members.flatMap((m) => RULES[PRIMITIVE.POINT](m, ctx)),
+
+  [COMPOSITE.BOUNDARY_SERIES]: (o, ctx) => o.members.flatMap((m) => RULES[PRIMITIVE.REGION](m, ctx)),
+
+  [COMPOSITE.CONTRACTING_LOOP]: (o, ctx) => o.members.flatMap((m) => RULES[PRIMITIVE.CURVE](m, ctx)),
+
   [COMPOSITE.OVERLAP]: (o, { P, palette }) => {
     const side = Math.max(1, o.cell_size * P.scale);
     // Multiplicity is the measurement this composite exists to report, so it

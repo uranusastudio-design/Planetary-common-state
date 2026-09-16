@@ -153,3 +153,36 @@ test("the author's papers are traced end to end, and at least one figure is prod
   assert.ok(drawn >= 1, `no representation in any author paper reaches a figure (${drawn} of ${total})`);
   assert.ok(drawn < total, "every representation now draws; the binding table's gaps should have closed with it");
 });
+
+// ── the figures that carry an open question ────────────────────────────────
+
+test("the critical-line figure draws the line and marks no zero on it", () => {
+  const trace = traceRepresentation("CRITICAL_LINE");
+  assert.equal(trace.stage, STAGE.DRAWN);
+
+  // Where the zeros lie is the open question. A figure that marks them has
+  // answered it, so the drawing must contain no point at all.
+  assert.equal((trace.svg.match(/<circle /g) || []).length, 0,
+    "the critical-line figure marked a zero, which is the claim it exists to withhold");
+
+  const objects = BINDING.CRITICAL_LINE.objects;
+  assert.ok(objects.includes("CRITICAL_STRIP"), "the strip the question lives in is not drawn");
+  assert.ok(objects.includes("CRITICAL_LINE"));
+  assert.ok(!objects.some((o) => /ZERO/.test(o)), "the critical-line scene includes a zero set");
+});
+
+test("a zero set claims that zeros exist, and no line for them", () => {
+  const trace = traceRepresentation("ZERO_SET");
+  assert.equal(trace.stage, STAGE.DRAWN);
+  assert.ok((trace.svg.match(/<circle /g) || []).length > 0, "no zero was marked at all");
+  // No critical line, no curve: the source said a zero set exists, not where.
+  assert.ok(!BINDING.ZERO_SET.objects.includes("CRITICAL_LINE"));
+  assert.ok(!BINDING.ZERO_SET.objects.includes("GENERAL_CURVE"));
+});
+
+test("the manifold figure illustrates simple connectedness and says it is not a proof", () => {
+  const trace = traceRepresentation("MANIFOLD");
+  assert.equal(trace.stage, STAGE.DRAWN);
+  assert.match(BINDING.MANIFOLD.note, /does not establish it/,
+    "the manifold binding claims more than one contracting loop can show");
+});

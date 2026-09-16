@@ -36,6 +36,11 @@ export const RULE = Object.freeze({
   ROTATING_FIELD: "ROTATING_FIELD",
   BOUNDED_REGION: "BOUNDED_REGION",
   CLOSED_ORBIT: "CLOSED_ORBIT",
+  EXPANDING_FRONT: "EXPANDING_FRONT",
+  PARTICLE_SCATTER: "PARTICLE_SCATTER",
+  RISING_COLUMN: "RISING_COLUMN",
+  RETREATING_BOUNDARY: "RETREATING_BOUNDARY",
+  RIDGE_AND_DIVIDE: "RIDGE_AND_DIVIDE",
 });
 
 const LIMITATION =
@@ -127,6 +132,51 @@ export const PHENOMENON_VIEWS = Object.freeze([
   view("orbit", "軌道", RULE.CLOSED_ORBIT,
     ["COORDINATE_SYSTEM", "CLOSED_ORBIT"],
     { orbit_rx: 0.68, orbit_ry: 0.34, orbit_rotation: 0.35 }),
+
+  // ── fronts expanding from a source ───────────────────────────────────────
+  view("earthquake", "地震", RULE.EXPANDING_FRONT,
+    ["POINT_SOURCE", "WAVEFRONT"],
+    { source_x: -0.15, source_y: 0.1, front_count: 6, front_first: 0.16, front_step: 0.15 }),
+  view("tsunami-propagation", "海嘯傳播", RULE.EXPANDING_FRONT,
+    // The same figure as an earthquake's fronts. That is the point: the
+    // shared shape is why one is used to forecast the other, and the figure
+    // carries no claim that the mechanism is shared.
+    ["POINT_SOURCE", "WAVEFRONT", "GROUND_BOUNDARY"],
+    { source_x: -0.6, source_y: 0.5, front_count: 5, front_first: 0.3, front_step: 0.24, front_arc: Math.PI, front_start: -1.0 }),
+
+  // ── discrete bodies with a spread ────────────────────────────────────────
+  view("dust", "沙塵", RULE.PARTICLE_SCATTER,
+    ["PARTICLE_CLOUD", "GROUND_BOUNDARY"],
+    { particle_count: 160, particle_spread: 1.0, particle_elongation: 1.8, cloud_y: -0.15, seed: 707 }),
+  view("spray", "浪花／飛沫", RULE.PARTICLE_SCATTER,
+    ["PARTICLE_CLOUD", "PERIODIC_WAVE"],
+    { particle_count: 70, particle_spread: 0.45, particle_elongation: 1.1, cloud_y: 0.35, seed: 808, amplitude: 0.18, wavelength: 0.9, baseline: -0.25 }),
+
+  // ── a column that rises and widens ───────────────────────────────────────
+  view("volcanic-plume", "火山煙柱", RULE.RISING_COLUMN,
+    ["RISING_PLUME", "GROUND_BOUNDARY"],
+    { plume_count: 26, plume_spread: 0.8, vent_half_width: 0.05, seed: 909 }),
+
+  // ── a boundary observed at successive times ──────────────────────────────
+  view("glacier", "冰川退縮", RULE.RETREATING_BOUNDARY,
+    ["RETREATING_BOUNDARY"],
+    { retreat_steps: 4, retreat_rate: 0.18, retreat_radius: 0.75 }),
+  view("sea-ice", "海冰", RULE.RETREATING_BOUNDARY,
+    ["RETREATING_BOUNDARY"],
+    { retreat_steps: 5, retreat_rate: 0.13, retreat_radius: 0.8 }),
+
+  // ── a crest and the slopes that divide at it ─────────────────────────────
+  view("mountain-ridge", "山脈脊線", RULE.RIDGE_AND_DIVIDE,
+    ["RIDGE_LINE", "GROUND_BOUNDARY"],
+    { ridge_height: 0.5, ridge_width: 0.45, slope_count: 9 }),
+
+  // ── branching, again ─────────────────────────────────────────────────────
+  view("blood-vessels", "血管", RULE.BRANCHING_LINES,
+    // The dictionary names lightning, river networks and vessels as one
+    // branching geometry. Recording the third member is what makes that
+    // claim checkable rather than a remark.
+    ["BRANCHING_LINES"],
+    { branch_depth: 6, branch_spread: 0.45, branch_ratio: 0.76, root_angle: Math.PI / 2, root_y: -0.95, root_length: 0.34, seed: 1010 }),
 ]);
 
 export function runPhenomenonViews() {

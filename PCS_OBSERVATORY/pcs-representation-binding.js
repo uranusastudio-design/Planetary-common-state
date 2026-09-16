@@ -62,6 +62,16 @@ export const BINDING = Object.freeze({
     + "because drawing an open path as closed would claim recurrence the source may not support"),
   CURVE: bound(["COORDINATE_SYSTEM", "GENERAL_CURVE"],
     "shape only: a curve the source did not identify, drawn as a curve and nothing more"),
+  CRITICAL_LINE: bound(["COMPLEX_PLANE", "CRITICAL_STRIP", "CRITICAL_LINE"],
+    "the strip and the line within it, and no zero marked on either: where the zeros lie is "
+    + "the open question, and a figure that marks them has answered it"),
+  COMPLEX_PLANE: bound(["COMPLEX_PLANE"],
+    "the two axes only; what lives in the plane is a separate detection"),
+  ZERO_SET: bound(["COORDINATE_SYSTEM", "ZERO_SET"],
+    "that a zero set exists, as marked points, with no curve or line claimed for them"),
+  MANIFOLD: bound(["SURFACE_OUTLINE", "CONTRACTING_LOOP"],
+    "a closed surface with a loop contracting on it: what simple connectedness looks like when "
+    + "drawn. One contracting loop illustrates the property; it does not establish it"),
 
   // ── unbound: no scene object exists ──────────────────────────────────────
   POINT: unbound(UNBOUND_REASON.NO_SCENE_OBJECT, "the geometry has a point; no scene object emits one"),
@@ -77,13 +87,6 @@ export const BINDING = Object.freeze({
   SURFACE: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   SPHERE: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   BALL: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
-  MANIFOLD: unbound(UNBOUND_REASON.NO_SCENE_OBJECT,
-    "the three-sphere and simply connected manifolds are on the figure queue and have no object yet"),
-  COMPLEX_PLANE: unbound(UNBOUND_REASON.NO_SCENE_OBJECT,
-    "needed by the critical-line figure; a complex plane with a marked line has no object yet"),
-  CRITICAL_LINE: unbound(UNBOUND_REASON.NO_SCENE_OBJECT,
-    "the source names it explicitly; nothing can draw it"),
-  ZERO_SET: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   SCALAR_FIELD: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   TENSOR_FIELD: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   GRAPH: unbound(UNBOUND_REASON.NO_SCENE_OBJECT, "rendered by the research graph, not by the sketch system"),

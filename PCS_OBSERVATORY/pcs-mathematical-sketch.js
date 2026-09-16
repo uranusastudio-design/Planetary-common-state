@@ -15,6 +15,7 @@ import {
   point, segment, region, trajectory, tube, directionFamily, overlap,
   streamline, trajectorySet, coordinateSystem, seeded, curve,
   branching, converging, periodicWave, closedOrbit,
+  wavefront, particleCloud, boundarySeries, contractingLoop,
   PRIMITIVE, COMPOSITE,
 } from "./pcs-geometry-primitives.js";
 import { PROVENANCE, VISUAL_LEVEL, NOT_KNOWN } from "./pcs-source-classification.js";
@@ -218,6 +219,121 @@ export function buildSketch(spec) {
       }
       case "FIELD_CENTER":
         built.push(point(p.center_x ?? 0, p.center_y ?? 0));
+        break;
+
+      case "POINT_SOURCE":
+        built.push(point(p.source_x ?? 0, p.source_y ?? 0));
+        break;
+      case "WAVEFRONT":
+        built.push(wavefront(point(p.source_x ?? 0, p.source_y ?? 0), {
+          count: p.front_count ?? 5, first: p.front_first ?? 0.18, step: p.front_step ?? 0.17,
+          arc: p.front_arc ?? 2 * Math.PI, start: p.front_start ?? 0,
+        }));
+        break;
+      case "PARTICLE_CLOUD":
+        built.push(particleCloud({
+          count: p.particle_count ?? 90, cx: p.cloud_x ?? 0, cy: p.cloud_y ?? 0,
+          spread: p.particle_spread ?? 0.6, elongation: p.particle_elongation ?? 1,
+          seed: p.seed ?? 3,
+        }));
+        break;
+      case "RISING_PLUME": {
+        // A column that widens as it rises. Drawn as trajectories so that the
+        // spread is the figure's claim and the height is not: no altitude is
+        // asserted by a sketch in a unit box.
+        const n = p.plume_count ?? 22;
+        const random = seeded(p.seed ?? 9);
+        const members = [];
+        for (let i = 0; i < n; i += 1) {
+          const x0 = (random() * 2 - 1) * (p.vent_half_width ?? 0.06);
+          const drift = (random() * 2 - 1) * (p.plume_spread ?? 0.75);
+          const steps = p.steps ?? 14;
+          const points = [];
+          for (let k = 0; k <= steps; k += 1) {
+            const t = k / steps;
+            points.push(point(x0 + drift * t * t, -0.95 + 1.8 * t));
+          }
+          members.push(trajectory(points, { drift }));
+        }
+        built.push(trajectorySet(members, { role: "plume" }));
+        break;
+      }
+      case "RETREATING_BOUNDARY": {
+        const steps = p.retreat_steps ?? 4;
+        const samples = p.retreat_samples ?? 60;
+        const boundaries = [];
+        for (let i = 0; i < steps; i += 1) {
+          const scale = 1 - i * (p.retreat_rate ?? 0.17);
+          const pts = [];
+          for (let k = 0; k < samples; k += 1) {
+            const th = (2 * Math.PI * k) / samples;
+            const r = (p.retreat_radius ?? 0.72) * scale * (1 + 0.1 * Math.sin(5 * th + i));
+            pts.push(point(r * Math.cos(th) * 1.2, r * Math.sin(th) * 0.8));
+          }
+          boundaries.push(pts);
+        }
+        built.push(boundarySeries(boundaries, { order: p.retreat_order ?? "EARLIEST_FIRST" }));
+        break;
+      }
+      case "RIDGE_LINE": {
+        // A ridge and the divide it defines: two slopes meeting along a crest.
+        const samples = p.ridge_samples ?? 60;
+        const crest = [];
+        for (let i = 0; i <= samples; i += 1) {
+          const t = -1 + (2 * i) / samples;
+          crest.push(point(t, (p.ridge_height ?? 0.45) * Math.exp(-((t / (p.ridge_width ?? 0.5)) ** 2)) - 0.1));
+        }
+        built.push(curve(crest, { role: "crest" }));
+        const n = p.slope_count ?? 8;
+        for (let i = 1; i < n; i += 1) {
+          const t = -0.9 + (1.8 * i) / n;
+          const yc = (p.ridge_height ?? 0.45) * Math.exp(-((t / (p.ridge_width ?? 0.5)) ** 2)) - 0.1;
+          const side = t < 0 ? -1 : 1;
+          built.push(segment(point(t, yc), point(t + side * 0.28, yc - 0.42), { direction: 0, role: "slope" }));
+        }
+        break;
+      }
+
+      // ── mathematical scenes ────────────────────────────────────────────
+      case "COMPLEX_PLANE":
+        built.push(coordinateSystem(2, { role: "complex_plane", real_axis: "horizontal", imaginary_axis: "vertical" }));
+        break;
+      case "CRITICAL_STRIP":
+        // The strip 0 < Re(s) < 1, as a region. It is where the question
+        // lives, and it is drawn because the source states it.
+        built.push(region(
+          [point(p.strip_x0 ?? -0.6, -1), point(p.strip_x1 ?? 0.6, -1), point(p.strip_x1 ?? 0.6, 1), point(p.strip_x0 ?? -0.6, 1)],
+          { role: "critical_strip" },
+        ));
+        break;
+      case "CRITICAL_LINE":
+        // The line only. No zero is placed on it, and that omission is the
+        // figure's entire discipline: where the zeros lie is the open
+        // question, and a drawing that marks them has answered it.
+        built.push(segment(point(p.critical_x ?? 0, -1), point(p.critical_x ?? 0, 1), { role: "critical_line" }));
+        break;
+      case "ZERO_SET": {
+        // Marked points on an axis, with no line claimed for them. Used where
+        // a source says a zero set exists, not where it says where.
+        const n = p.zero_count ?? 5;
+        const random = seeded(p.seed ?? 5);
+        for (let i = 0; i < n; i += 1) built.push(point((random() * 2 - 1) * 0.8, (random() * 2 - 1) * 0.8));
+        break;
+      }
+      case "CONTRACTING_LOOP":
+        built.push(contractingLoop({
+          outer: p.loop_outer ?? 0.55, steps: p.loop_steps ?? 5, wobble: p.loop_wobble ?? 0.12,
+        }));
+        break;
+      case "SURFACE_OUTLINE":
+        built.push(curve((() => {
+          const pts = []; const samples = p.outline_samples ?? 80;
+          for (let k = 0; k <= samples; k += 1) {
+            const th = (2 * Math.PI * k) / samples;
+            pts.push(point(0.88 * Math.cos(th), 0.66 * Math.sin(th)));
+          }
+          return pts;
+        })(), { role: "surface_outline" }));
         break;
 
       default:

@@ -30,6 +30,12 @@ export const COMPOSITE = Object.freeze({
   // lets two phenomena be compared structurally instead of by appearance.
   BRANCHING: "BRANCHING", CONVERGENCE: "CONVERGENCE", PERIODIC_WAVE: "PERIODIC_WAVE",
   CLOSED_ORBIT: "CLOSED_ORBIT",
+  // Expansion from a source, a scatter of discrete bodies, a boundary
+  // observed at successive times, and a loop shrinking to a point. The last
+  // is the only drawing of simple connectedness that shows the property
+  // rather than naming it.
+  WAVEFRONT: "WAVEFRONT", PARTICLE_CLOUD: "PARTICLE_CLOUD",
+  BOUNDARY_SERIES: "BOUNDARY_SERIES", CONTRACTING_LOOP: "CONTRACTING_LOOP",
 });
 
 const frozen = (object) => Object.freeze(object);
@@ -245,5 +251,92 @@ export function closedOrbit({ center = point(0, 0), rx = 0.6, ry = 0.38, rotatio
   return frozen({
     kind: COMPOSITE.CLOSED_ORBIT, core: trajectory(points, { closed: true }),
     center, closed, built_from: [PRIMITIVE.TRAJECTORY],
+  });
+}
+
+/**
+ * Concentric fronts expanding from a source. An earthquake's waves and a
+ * tsunami's propagation are the same figure; the source is drawn separately so
+ * a front without a located source cannot be passed off as having one.
+ */
+export function wavefront(center, { count = 5, first = 0.18, step = 0.17, arc = 2 * Math.PI, start = 0, samples = 72 } = {}) {
+  const members = [];
+  for (let i = 0; i < count; i += 1) {
+    const r = first + i * step;
+    const points = [];
+    for (let k = 0; k <= samples; k += 1) {
+      const th = start + (arc * k) / samples;
+      points.push(point(center.x + r * Math.cos(th), center.y + r * Math.sin(th)));
+    }
+    members.push(curve(points, { radius: r, order: i }));
+  }
+  return frozen({
+    kind: COMPOSITE.WAVEFRONT, members: frozen(members), center, count,
+    outermost: first + (count - 1) * step, built_from: [PRIMITIVE.CURVE],
+  });
+}
+
+/**
+ * Discrete bodies with a spread. Dust, spray and falling crystals are points
+ * rather than lines, and the count is what is drawn: a density would be a
+ * measurement, and none is supplied.
+ */
+export function particleCloud({ count = 90, cx = 0, cy = 0, spread = 0.6, elongation = 1, seed = 3 } = {}) {
+  const random = seeded(seed);
+  const members = [];
+  for (let i = 0; i < count; i += 1) {
+    // Box-Muller, so the scatter is a stated distribution rather than an
+    // arbitrary one a reader might take for measured positions.
+    const u = Math.max(random(), 1e-9), v = random();
+    const radius = Math.sqrt(-2 * Math.log(u)) * spread * 0.5;
+    const theta = 2 * Math.PI * v;
+    members.push(point(cx + radius * Math.cos(theta) * elongation, cy + radius * Math.sin(theta)));
+  }
+  return frozen({
+    kind: COMPOSITE.PARTICLE_CLOUD, members: frozen(members), count,
+    distribution: "ISOTROPIC_GAUSSIAN", spread, built_from: [PRIMITIVE.POINT],
+  });
+}
+
+/**
+ * One boundary at successive times. A glacier's terminus and sea ice extent
+ * are drawn this way; the ordering is recorded because a retreat and an
+ * advance are the same nested figure read in opposite time order.
+ */
+export function boundarySeries(boundaries, { order = "EARLIEST_FIRST" } = {}) {
+  return frozen({
+    kind: COMPOSITE.BOUNDARY_SERIES,
+    members: frozen(boundaries.map((b, i) => region(b, { step: i }))),
+    count: boundaries.length, order, built_from: [PRIMITIVE.REGION, PRIMITIVE.BOUNDARY],
+  });
+}
+
+/**
+ * A loop on a surface, shrunk toward a point.
+ *
+ * This is what simple connectedness looks like when it is drawn rather than
+ * asserted: every loop contracts. The figure shows one loop contracting, which
+ * is an illustration of the property and not a proof of it, and the record
+ * says so.
+ */
+export function contractingLoop({ cx = 0, cy = 0, outer = 0.55, steps = 5, samples = 64, wobble = 0.12 } = {}) {
+  const members = [];
+  for (let i = 0; i < steps; i += 1) {
+    const scale = 1 - i / steps;
+    const points = [];
+    for (let k = 0; k < samples; k += 1) {
+      const th = (2 * Math.PI * k) / samples;
+      const r = outer * scale * (1 + wobble * Math.sin(3 * th));
+      points.push(point(cx + r * Math.cos(th) * 1.15, cy + r * Math.sin(th) * 0.8));
+    }
+    points.push(points[0]);
+    members.push(curve(points, { step: i, scale }));
+  }
+  return frozen({
+    kind: COMPOSITE.CONTRACTING_LOOP, members: frozen(members), steps,
+    contracts_to: point(cx, cy),
+    illustrates: "every loop contracts to a point",
+    does_not_establish: "that every loop contracts; one contracting loop is an illustration, not a proof",
+    built_from: [PRIMITIVE.CURVE],
   });
 }

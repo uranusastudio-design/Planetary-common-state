@@ -33,12 +33,9 @@ test("every view declares a rule from the vocabulary", () => {
 
 test("a shared rule claims shape and refuses mechanism", () => {
   const groups = sharedStructure();
-  const branchingGroup = groups.find((g) => g.rule === RULE.BRANCHING_LINES);
-
-  assert.deepEqual([...branchingGroup.members].sort(),
-    ["leaf-venation", "lightning", "river-network"],
-    "the branching family is the one the dictionary names; it changed without the claim being revisited");
-
+  // Membership is pinned by the branching-family test below. What is pinned
+  // here is the claim itself, for every family: adding a member must not be
+  // able to widen what the grouping asserts.
   for (const group of groups) {
     assert.equal(group.claim, "same geometric rule");
     assert.match(group.does_not_claim, /mechanism/);
@@ -140,4 +137,49 @@ test("a tsunami and an ocean wave are the same rule at different wavelengths", (
     "the tsunami's wavelength is not distinguishably longer, which is the only structural claim it makes");
   assert.ok(t.amplitude < w.amplitude,
     "the tsunami's amplitude is not smaller, which is the other half of that claim");
+});
+
+// ── the families added with the phenomenon dictionary ──────────────────────
+
+test("an expanding front keeps its source separate from its fronts", () => {
+  const views = runPhenomenonViews();
+  const quake = views.find((v) => v.id === "earthquake");
+  const front = quake.sketch.geometry.find((o) => o.kind === COMPOSITE.WAVEFRONT);
+  const source = quake.sketch.geometry.find((o) => o.kind === PRIMITIVE.POINT);
+
+  assert.ok(front, "no wavefront was built");
+  assert.ok(source, "the source is not drawn, so the fronts have no located origin");
+  // Radii increase outward: a front series that did not would not be expanding.
+  const radii = front.members.map((m) => m.radius);
+  assert.deepEqual(radii, [...radii].sort((a, b) => a - b));
+});
+
+test("a particle cloud states its distribution rather than implying a density", () => {
+  const dust = runPhenomenonViews().find((v) => v.id === "dust");
+  const cloud = dust.sketch.geometry.find((o) => o.kind === COMPOSITE.PARTICLE_CLOUD);
+  assert.equal(cloud.distribution, "ISOTROPIC_GAUSSIAN");
+  assert.equal(cloud.members.length, cloud.count);
+  assert.deepEqual(cloud.built_from, [PRIMITIVE.POINT]);
+});
+
+test("a boundary series records its time order, because retreat and advance draw alike", () => {
+  const glacier = runPhenomenonViews().find((v) => v.id === "glacier");
+  const series = glacier.sketch.geometry.find((o) => o.kind === COMPOSITE.BOUNDARY_SERIES);
+  assert.equal(series.order, "EARLIEST_FIRST");
+  assert.ok(series.count > 1, "a single boundary shows no change at all");
+});
+
+test("blood vessels join the branching family the dictionary names", () => {
+  const branchingGroup = sharedStructure().find((g) => g.rule === RULE.BRANCHING_LINES);
+  assert.deepEqual([...branchingGroup.members].sort(),
+    ["blood-vessels", "leaf-venation", "lightning", "river-network"]);
+  assert.match(branchingGroup.does_not_claim, /mechanism/);
+});
+
+test("every rule in the vocabulary is used by at least one view", () => {
+  const used = new Set(PHENOMENON_VIEWS.map((v) => v.rule));
+  const declared = Object.values(RULE);
+  const unused = declared.filter((r) => !used.has(r));
+  assert.deepEqual(unused, [],
+    "a rule nobody draws is a vocabulary entry pretending to be a capability");
 });
