@@ -26,11 +26,11 @@ const LANES = {
   ],
   figures: [
     /^PCS_OBSERVATORY\/(KAKEYA_RAIN_|PHASE_L_)/,
-    /^PCS_OBSERVATORY\/pcs-(kakeya-rain|phenomenon-geometry-library|phenomenon-matching|mathematical-sketch|geometry-primitives|geometry-svg|source-classification|visual-levels)/,
+    /^PCS_OBSERVATORY\/pcs-(kakeya-rain|phenomenon-geometry-library|phenomenon-matching|mathematical-sketch|geometry-primitives|geometry-svg|representation-binding|figure-pipeline|source-classification|visual-levels)/,
     /^PCS_OBSERVATORY\/pcs-(structural-scientific-figures|math-structure-schema|math-relation-extraction|matrix-layout-reconstruction|figure-evidence-validator)/,
     /^PCS_OBSERVATORY\/(phase-l-|PHASE_L_)/,
     /^PCS_OBSERVATORY\/pcs-(formula-|figure-decision|licensed-figure)/,
-    /^PCS_OBSERVATORY\/scripts\/(phase-l-|canonical-formula-loader|render-geometry-sketches)/,
+    /^PCS_OBSERVATORY\/scripts\/(phase-l-|canonical-formula-loader|render-geometry-sketches|figure-pipeline-report)/,
     /^PCS_OBSERVATORY\/(canonical-formula-loader|formula-interface-contract)/,
     /^PCS_OBSERVATORY\/data\/canonical-formulas\//,
     /^PCS_OBSERVATORY\/pcs-(math-structure-bridge|evidence-panel|math-profile)/,
