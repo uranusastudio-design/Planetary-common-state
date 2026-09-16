@@ -57,11 +57,15 @@ export const BINDING = Object.freeze({
     "paths over time against the boundary they terminate on"),
   VECTOR_FIELD: bound(["VECTOR_FIELD_STREAMLINES"],
     "streamlines integrated through the field; the field itself is not sampled on a grid"),
+  ORBIT: bound(["COORDINATE_SYSTEM", "CLOSED_ORBIT"],
+    "a trajectory that closes on itself; the closure is asserted by the geometry and checked, "
+    + "because drawing an open path as closed would claim recurrence the source may not support"),
+  CURVE: bound(["COORDINATE_SYSTEM", "GENERAL_CURVE"],
+    "shape only: a curve the source did not identify, drawn as a curve and nothing more"),
 
   // ── unbound: no scene object exists ──────────────────────────────────────
   POINT: unbound(UNBOUND_REASON.NO_SCENE_OBJECT, "the geometry has a point; no scene object emits one"),
   LINE: unbound(UNBOUND_REASON.NO_SCENE_OBJECT, "an unbounded line is not a scene object; UNIT_SEGMENT is bounded"),
-  CURVE: unbound(UNBOUND_REASON.NO_SCENE_OBJECT, "drawable, but no scene object produces a general curve"),
   PLANE: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   SET_GEOMETRY: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   // The analyser emits SET; the capability table only ever had SET_GEOMETRY,
@@ -80,8 +84,6 @@ export const BINDING = Object.freeze({
   CRITICAL_LINE: unbound(UNBOUND_REASON.NO_SCENE_OBJECT,
     "the source names it explicitly; nothing can draw it"),
   ZERO_SET: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
-  ORBIT: unbound(UNBOUND_REASON.NO_SCENE_OBJECT,
-    "a closed trajectory; TRAJECTORIES produces open falling paths, which is a different claim"),
   SCALAR_FIELD: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   TENSOR_FIELD: unbound(UNBOUND_REASON.NO_SCENE_OBJECT),
   GRAPH: unbound(UNBOUND_REASON.NO_SCENE_OBJECT, "rendered by the research graph, not by the sketch system"),

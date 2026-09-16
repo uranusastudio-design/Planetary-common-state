@@ -23,6 +23,13 @@ export const COMPOSITE = Object.freeze({
   TUBE: "TUBE", NEIGHBORHOOD: "NEIGHBORHOOD", OVERLAP: "OVERLAP",
   DIRECTION_FAMILY: "DIRECTION_FAMILY", STREAMLINE: "STREAMLINE",
   TRAJECTORY_SET: "TRAJECTORY_SET",
+  // Families of lines that differ only by the rule the lines obey. Rain is
+  // many descending lines, a river many converging ones, lightning many
+  // branching ones, a wave one periodically deformed one. Keeping them as
+  // separate composites over the same SEGMENT and CURVE primitives is what
+  // lets two phenomena be compared structurally instead of by appearance.
+  BRANCHING: "BRANCHING", CONVERGENCE: "CONVERGENCE", PERIODIC_WAVE: "PERIODIC_WAVE",
+  CLOSED_ORBIT: "CLOSED_ORBIT",
 });
 
 const frozen = (object) => Object.freeze(object);
@@ -141,4 +148,102 @@ export function seeded(seed) {
     state ^= state << 5; state >>>= 0;
     return state / 0xffffffff;
   };
+}
+
+// ── line families ───────────────────────────────────────────────────────────
+// Each is many lines under one rule, and each is built from SEGMENT, CURVE or
+// TRAJECTORY rather than from a drawing of its own. The rule is the part that
+// carries the phenomenon; the primitive is shared.
+
+/**
+ * Recursive bifurcation. Lightning, a river network and a leaf's veins share
+ * this structure, which is a claim about geometry and not about mechanism:
+ * the same branching figure says nothing about why any of the three branches.
+ */
+export function branching(root, {
+  depth = 4, spread = 0.5, ratio = 0.72, seed = 7, jitter = 0.25,
+} = {}) {
+  const random = seeded(seed);
+  const members = [];
+  const grow = (from, angle, length, level) => {
+    const to = point(from.x + length * Math.cos(angle), from.y + length * Math.sin(angle));
+    members.push(segment(from, to, { level, oriented: "downstream" }));
+    if (level >= depth) return;
+    for (const side of [-1, 1]) {
+      const wobble = (random() * 2 - 1) * jitter * spread;
+      grow(to, angle + side * spread + wobble, length * ratio, level + 1);
+    }
+  };
+  grow(root.origin, root.angle, root.length, 1);
+  return frozen({
+    kind: COMPOSITE.BRANCHING, members: frozen(members), depth,
+    count: members.length, terminal_count: members.filter((m) => m.level === depth).length,
+    built_from: [PRIMITIVE.SEGMENT],
+  });
+}
+
+/**
+ * Many paths merging into one. A river's tributaries and a watershed's
+ * collection are the same figure read in opposite directions, so the direction
+ * is recorded rather than implied by the drawing.
+ */
+export function converging(sources, sink, { steps = 10, direction = "INFLOW" } = {}) {
+  const members = sources.map((source) => {
+    const points = [];
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      // Paths bend toward the sink rather than running straight at it, so the
+      // figure shows a confluence and not a star.
+      const ease = t * t;
+      points.push(point(source.x + (sink.x - source.x) * ease, source.y + (sink.y - source.y) * t));
+    }
+    return trajectory(points, { origin: source });
+  });
+  return frozen({
+    kind: COMPOSITE.CONVERGENCE, members: frozen(members), sink, direction,
+    count: members.length, built_from: [PRIMITIVE.TRAJECTORY],
+  });
+}
+
+/** One line, periodically deformed. Amplitude and wavelength are both stated. */
+export function periodicWave({
+  amplitude = 0.25, wavelength = 0.8, x0 = -1, x1 = 1, y = 0, phase = 0, samples = 120,
+} = {}) {
+  const points = [];
+  for (let i = 0; i <= samples; i += 1) {
+    const x = x0 + ((x1 - x0) * i) / samples;
+    points.push(point(x, y + amplitude * Math.sin((2 * Math.PI * (x - x0)) / wavelength + phase)));
+  }
+  return frozen({
+    kind: COMPOSITE.PERIODIC_WAVE, core: curve(points),
+    amplitude, wavelength, cycles: (x1 - x0) / wavelength,
+    built_from: [PRIMITIVE.CURVE],
+  });
+}
+
+/**
+ * A trajectory that closes. Distinct from an open path on purpose: a closed
+ * orbit asserts recurrence, and drawing an open path as if it closed would
+ * assert it without evidence.
+ */
+export function closedOrbit({ center = point(0, 0), rx = 0.6, ry = 0.38, rotation = 0, samples = 96 } = {}) {
+  const points = [];
+  // Sampled over [0, samples) and then closed by repeating the first point
+  // exactly. Sampling through 2*PI instead leaves a last point that differs
+  // from the first in the last bits, so the orbit reports itself open and the
+  // one property it exists to assert — recurrence — silently fails.
+  for (let i = 0; i < samples; i += 1) {
+    const th = (2 * Math.PI * i) / samples;
+    const x = rx * Math.cos(th), y = ry * Math.sin(th);
+    points.push(point(
+      center.x + x * Math.cos(rotation) - y * Math.sin(rotation),
+      center.y + x * Math.sin(rotation) + y * Math.cos(rotation),
+    ));
+  }
+  points.push(points[0]);
+  const closed = points[0] === points[points.length - 1];
+  return frozen({
+    kind: COMPOSITE.CLOSED_ORBIT, core: trajectory(points, { closed: true }),
+    center, closed, built_from: [PRIMITIVE.TRAJECTORY],
+  });
 }

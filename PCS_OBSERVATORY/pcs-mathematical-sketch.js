@@ -13,7 +13,9 @@
  */
 import {
   point, segment, region, trajectory, tube, directionFamily, overlap,
-  streamline, trajectorySet, coordinateSystem, seeded, PRIMITIVE, COMPOSITE,
+  streamline, trajectorySet, coordinateSystem, seeded, curve,
+  branching, converging, periodicWave, closedOrbit,
+  PRIMITIVE, COMPOSITE,
 } from "./pcs-geometry-primitives.js";
 import { PROVENANCE, VISUAL_LEVEL, NOT_KNOWN } from "./pcs-source-classification.js";
 
@@ -101,10 +103,36 @@ export function buildSketch(spec) {
         const field = p.rotational
           ? (x, y) => ({ dx: -y, dy: x })
           : (x, y) => ({ dx: p.shear ? 0.4 + 0.3 * y : 0.5, dy: -0.2 });
-        for (let i = 0; i < (p.streamline_count ?? 8); i += 1) {
-          const t = i / Math.max(1, (p.streamline_count ?? 8) - 1);
-          built.push(streamline(field, point(-1 + 2 * t, 1 - 0.2 * t), { steps: 40, dt: 0.04 }));
+        const count = p.streamline_count ?? 8;
+        for (let i = 0; i < count; i += 1) {
+          const t = i / Math.max(1, count - 1);
+          // Seeding along the top edge sends a near-uniform field off the
+          // plate as one bundle, which reads as a single smear rather than a
+          // field. Seeding up the inflow edge spreads the same field across
+          // the frame. The default is unchanged so existing views are
+          // untouched.
+          const start = p.seed_edge === "left"
+            ? point(-0.98, -0.85 + 1.7 * t)
+            : point(-1 + 2 * t, 1 - 0.2 * t);
+          built.push(streamline(field, start, { steps: p.streamline_steps ?? 40, dt: p.streamline_dt ?? 0.04 }));
         }
+        break;
+      }
+      case "LOBED_REGION": {
+        // A closed boundary that is not a polygon of four corners. A cloud's
+        // and a fire's extent are both "a region held by a boundary", and a
+        // trapezoid says something about corners that neither has.
+        const lobes = p.lobe_count ?? 7;
+        const samples = p.lobe_samples ?? 72;
+        const base = p.lobe_radius ?? 0.62;
+        const depth = p.lobe_depth ?? 0.16;
+        const pts = [];
+        for (let i = 0; i < samples; i += 1) {
+          const th = (2 * Math.PI * i) / samples;
+          const r = base + depth * Math.sin(lobes * th + (p.lobe_phase ?? 0));
+          pts.push(point(r * Math.cos(th) * (p.lobe_aspect ?? 1.25), r * Math.sin(th) + (p.lobe_y ?? 0)));
+        }
+        built.push(region(pts, { role: p.lobe_role ?? "bounded_extent" }));
         break;
       }
       case "CLOUD_REGION":
@@ -136,6 +164,62 @@ export function buildSketch(spec) {
         }
         break;
       }
+      // ── line families, one scene object per rule ───────────────────────
+      // These are the phenomenon grammar rather than seventeen pictures:
+      // lightning, a river network and leaf venation are one BRANCHING_LINES
+      // under different parameters, and saying so is the whole point of
+      // reducing a phenomenon to its geometry.
+      case "BRANCHING_LINES":
+        built.push(branching(
+          { origin: point(p.root_x ?? 0, p.root_y ?? 0.95), angle: p.root_angle ?? -Math.PI / 2, length: p.root_length ?? 0.5 },
+          { depth: p.branch_depth ?? 4, spread: p.branch_spread ?? 0.5, ratio: p.branch_ratio ?? 0.72, seed: p.seed ?? 7 },
+        ));
+        break;
+      case "CONVERGING_LINES": {
+        const n = p.source_count ?? 6;
+        const sources = Array.from({ length: n }, (_, i) => point(
+          -1 + (2 * (i + 0.5)) / n,
+          (p.source_y ?? 0.9) - (i % 2) * 0.12,
+        ));
+        built.push(converging(sources, point(p.sink_x ?? 0, p.sink_y ?? -0.95), { direction: p.flow_direction ?? "INFLOW" }));
+        break;
+      }
+      case "PERIODIC_WAVE":
+        built.push(periodicWave({
+          amplitude: p.amplitude ?? 0.22, wavelength: p.wavelength ?? 0.7,
+          y: p.baseline ?? 0, phase: p.phase ?? 0,
+        }));
+        break;
+      case "CLOSED_ORBIT":
+        built.push(closedOrbit({
+          rx: p.orbit_rx ?? 0.6, ry: p.orbit_ry ?? 0.36, rotation: p.orbit_rotation ?? 0,
+        }));
+        break;
+      case "GENERAL_CURVE": {
+        // A curve with no phenomenon attached: the shape only, for a source
+        // that says "a curve" and nothing more about which curve.
+        const samples = p.samples ?? 80;
+        const points = [];
+        for (let i = 0; i <= samples; i += 1) {
+          const t = -1 + (2 * i) / samples;
+          points.push(point(t, (p.curve_scale ?? 0.55) * (t ** 3 - t)));
+        }
+        built.push(curve(points, { role: "unspecified_curve" }));
+        break;
+      }
+      case "ROTATIONAL_FIELD": {
+        const field = (x, y) => ({ dx: -y - (p.inflow ?? 0.18) * x, dy: x - (p.inflow ?? 0.18) * y });
+        const n = p.streamline_count ?? 10;
+        for (let i = 0; i < n; i += 1) {
+          const th = (2 * Math.PI * i) / n;
+          built.push(streamline(field, point(0.95 * Math.cos(th), 0.95 * Math.sin(th)), { steps: 60, dt: 0.045 }));
+        }
+        break;
+      }
+      case "FIELD_CENTER":
+        built.push(point(p.center_x ?? 0, p.center_y ?? 0));
+        break;
+
       default:
         built.push({ kind: "UNSUPPORTED_OBJECT", requested: object });
     }

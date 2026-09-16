@@ -149,6 +149,19 @@ const RULES = {
 
   [COMPOSITE.TRAJECTORY_SET]: (o, ctx) => o.members.flatMap((m) => RULES[PRIMITIVE.TRAJECTORY](m, ctx)),
 
+  // Branching, convergence, a periodic wave and a closed orbit are drawn
+  // through SEGMENT, TRAJECTORY and CURVE. None of them gets a routine here:
+  // what distinguishes lightning from a river is the rule that produced the
+  // lines, which happened in the primitives, not a different way of stroking
+  // them.
+  [COMPOSITE.BRANCHING]: (o, ctx) => o.members.flatMap((m) => RULES[PRIMITIVE.SEGMENT](m, ctx)),
+
+  [COMPOSITE.CONVERGENCE]: (o, ctx) => o.members.flatMap((m) => RULES[PRIMITIVE.TRAJECTORY](m, ctx)),
+
+  [COMPOSITE.PERIODIC_WAVE]: (o, ctx) => RULES[PRIMITIVE.CURVE](o.core, ctx),
+
+  [COMPOSITE.CLOSED_ORBIT]: (o, ctx) => RULES[PRIMITIVE.TRAJECTORY](o.core, ctx),
+
   [COMPOSITE.OVERLAP]: (o, { P, palette }) => {
     const side = Math.max(1, o.cell_size * P.scale);
     // Multiplicity is the measurement this composite exists to report, so it
