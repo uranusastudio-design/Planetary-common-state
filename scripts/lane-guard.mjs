@@ -26,11 +26,11 @@ const LANES = {
   ],
   figures: [
     /^PCS_OBSERVATORY\/(KAKEYA_RAIN_|PHASE_L_)/,
-    /^PCS_OBSERVATORY\/pcs-(kakeya-rain|phenomenon-geometry-library|phenomenon-matching|mathematical-sketch|geometry-primitives|source-classification|visual-levels)/,
+    /^PCS_OBSERVATORY\/pcs-(kakeya-rain|phenomenon-geometry-library|phenomenon-matching|mathematical-sketch|geometry-primitives|geometry-svg|source-classification|visual-levels)/,
     /^PCS_OBSERVATORY\/pcs-(structural-scientific-figures|math-structure-schema|math-relation-extraction|matrix-layout-reconstruction|figure-evidence-validator)/,
     /^PCS_OBSERVATORY\/(phase-l-|PHASE_L_)/,
     /^PCS_OBSERVATORY\/pcs-(formula-|figure-decision|licensed-figure)/,
-    /^PCS_OBSERVATORY\/scripts\/(phase-l-|canonical-formula-loader)/,
+    /^PCS_OBSERVATORY\/scripts\/(phase-l-|canonical-formula-loader|render-geometry-sketches)/,
     /^PCS_OBSERVATORY\/(canonical-formula-loader|formula-interface-contract)/,
     /^PCS_OBSERVATORY\/data\/canonical-formulas\//,
     /^PCS_OBSERVATORY\/pcs-(math-structure-bridge|evidence-panel|math-profile)/,
@@ -50,7 +50,12 @@ if (!LANES[lane]) {
   process.exit(2);
 }
 
-const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+// `git ls-files` over this repository returns well past Node's default 1 MiB
+// capture buffer, so every run of this guard died with ENOBUFS before it
+// checked anything. A guard that always throws is worse than no guard: the
+// push goes ahead and the crash reads as a tooling problem rather than as the
+// check not having run.
+const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).trim();
 const changed = git("diff", "--name-only", `${base}...${head}`).split("\n").filter(Boolean);
 // Untracked files are part of what a push will carry once they are added, and
 // the guard was blind to them: a brand new file in the wrong lane reported
