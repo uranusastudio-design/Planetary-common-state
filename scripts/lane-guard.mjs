@@ -34,7 +34,7 @@ const LANES = {
     /^PCS_OBSERVATORY\/(canonical-formula-loader|formula-interface-contract)/,
     /^PCS_OBSERVATORY\/data\/canonical-formulas\//,
     /^PCS_OBSERVATORY\/pcs-(math-structure-bridge|evidence-panel|math-profile)/,
-    /^PCS_OBSERVATORY\/(renderer-capability-drift|mathematical-representation|pipeline-figures-panel|geometry-2d-freeze)/,
+    /^PCS_OBSERVATORY\/(renderer-capability-drift|mathematical-representation|pipeline-figures-panel|geometry-2d-freeze|projection-decoupling)/,
   ],
 };
 

@@ -15,10 +15,7 @@
  */
 
 import {
-  OBJECT_TYPE,
-  RENDERER_CAPABILITY,
-  canRender3D,
-  insufficientDataSummary,
+  OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
 } from "./pcs-math-profile.js";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
@@ -147,57 +144,98 @@ export function generateGrid(size = 1.5, steps = 4, zVal = 0) {
 // ── Object compositions ───────────────────────────────────────────────────────
 
 /**
- * Resolve which objects to render from a profile.
- * Returns an ordered composition: [{ kind, data, label, evidenceRef, representationType }]
+ * The projection's own geometry: axes and a reference grid.
+ *
+ * This is visualisation infrastructure and takes no artifact. It used to be
+ * produced only when an artifact declared a coordinate-space object, so an
+ * artifact without one was shown with no frame at all — the projection
+ * depended on the thing being projected.
  */
-export function resolveComposition(profile) {
-  const composition = [];
+export function projectionScaffold() {
+  return Object.freeze([
+    Object.freeze({ kind: "GRID", layer: "PROJECTION", data: generateGrid(1.5, 3, 0), label: null, evidenceRef: null }),
+    Object.freeze({ kind: "AXES", layer: "PROJECTION", data: generateAxes(1.5), label: null, evidenceRef: null }),
+  ]);
+}
+
+/** Object types that name a coordinate frame; the scaffold already draws one. */
+const FRAME_OBJECT_TYPES = new Set([
+  OBJECT_TYPE.COORDINATE_SPACE_3D, OBJECT_TYPE.STATE_SPACE_3D, OBJECT_TYPE.PARAMETER_SPACE_3D,
+]);
+
+/**
+ * The artifact's objects, with the geometry the artifact supplied.
+ *
+ * Returns what can be drawn and, separately, what was declared and could not
+ * be, with the reason. An object whose geometry the artifact did not supply is
+ * withheld rather than drawn from defaults.
+ */
+export function resolveArtifactObjects(profile) {
+  const drawn = [];
+  const withheld = [];
   for (const obj of profile.objects) {
     const cap = profile.rendererCapability[obj.type];
     if (cap === RENDERER_CAPABILITY.NOT_RENDERABLE_FROM_SOURCE ||
-        cap === RENDERER_CAPABILITY.NOT_IMPLEMENTED) continue;
-
-    if (obj.type === OBJECT_TYPE.SPHERE) {
-      composition.push({
-        kind: "SPHERE_POINTS",
-        data: generateSpherePoints(320),
-        label: obj.label,
-        evidenceRef: obj.evidenceRef,
-        representationType: obj.representationType,
-        color: "rgba(34,211,238,0.5)",
-        pointRadius: 1.5,
-      });
-    } else if (obj.type === OBJECT_TYPE.COORDINATE_SPACE_3D ||
-               obj.type === OBJECT_TYPE.STATE_SPACE_3D ||
-               obj.type === OBJECT_TYPE.PARAMETER_SPACE_3D) {
-      composition.push({
-        kind: "AXES",
-        data: generateAxes(1.5),
-        label: obj.label,
-        evidenceRef: obj.evidenceRef,
-        representationType: obj.representationType,
-      });
-      composition.push({
-        kind: "GRID",
-        data: generateGrid(1.5, 3, 0),
-        label: null,
-        evidenceRef: null,
-      });
-    } else if (obj.type === OBJECT_TYPE.TRAJECTORY_3D) {
-      // Hypothetical example from Ch.1: (0,0,10) and (0.03,0,9.70) normalized
-      const pts = [[0, 0, 1.0], [0.03, 0, 0.97]];
-      composition.push({
-        kind: "TRAJECTORY",
-        data: pts,
-        label: obj.label,
-        evidenceRef: obj.evidenceRef,
-        representationType: obj.representationType,
-        color: "rgba(249,115,22,0.9)",
-      });
+        cap === RENDERER_CAPABILITY.NOT_IMPLEMENTED) {
+      withheld.push(Object.freeze({ label: obj.label, type: obj.type, reason: cap }));
+      continue;
     }
+    if (FRAME_OBJECT_TYPES.has(obj.type)) {
+      // The frame is the scaffold's. The artifact's frame object is recorded
+      // so its label and evidence stay reachable, and is not drawn twice.
+      drawn.push(Object.freeze({
+        kind: "FRAME_REFERENCE", layer: "ARTIFACT", data: null,
+        label: obj.label, evidenceRef: obj.evidenceRef, representationType: obj.representationType,
+      }));
+      continue;
+    }
+    if (obj.type === OBJECT_TYPE.SPHERE) {
+      drawn.push(Object.freeze({
+        kind: "SPHERE_POINTS", layer: "ARTIFACT",
+        data: generateSpherePoints(320),
+        label: obj.label, evidenceRef: obj.evidenceRef, representationType: obj.representationType,
+        color: "rgba(34,211,238,0.5)", pointRadius: 1.5,
+      }));
+      continue;
+    }
+    if (obj.type === OBJECT_TYPE.TRAJECTORY_3D) {
+      const waypoints = obj.geometry?.waypoints;
+      if (!Array.isArray(waypoints) || waypoints.length < 2) {
+        withheld.push(Object.freeze({ label: obj.label, type: obj.type, reason: "NO_SOURCE_GEOMETRY" }));
+        continue;
+      }
+      drawn.push(Object.freeze({
+        kind: "TRAJECTORY", layer: "ARTIFACT",
+        data: generateTrajectory(waypoints),
+        label: obj.label, evidenceRef: obj.evidenceRef, representationType: obj.representationType,
+        color: "rgba(249,115,22,0.9)",
+      }));
+      continue;
+    }
+    withheld.push(Object.freeze({ label: obj.label, type: obj.type, reason: "NO_RENDERER_FOR_TYPE" }));
   }
-  return composition;
+  return Object.freeze({ drawn: Object.freeze(drawn), withheld: Object.freeze(withheld) });
 }
+
+/** The whole scene: the projection's scaffold, then the artifact's objects. */
+export function resolveScene(profile) {
+  const artifact = resolveArtifactObjects(profile);
+  return Object.freeze({
+    scaffold: projectionScaffold(),
+    artifact: artifact.drawn,
+    withheld: artifact.withheld,
+    sourceSpace: sourceSpaceLabel(profile),
+  });
+}
+
+/**
+ * Kept for existing callers: the drawable artifact objects, in order.
+ * The frame is no longer part of it; it comes from `projectionScaffold`.
+ */
+export function resolveComposition(profile) {
+  return resolveArtifactObjects(profile).drawn;
+}
+
 
 // ── Browser-only rendering ────────────────────────────────────────────────────
 
@@ -251,9 +289,10 @@ export function createRenderer(canvas, profile, options = {}) {
     const scale = Math.min(W, H) * 0.32;
     const cam = state.camera;
 
-    const composition = resolveComposition(profile3D);
+    const scene = resolveScene(profile3D);
+    const composition = [...scene.scaffold, ...scene.artifact];
 
-    // Draw in back-to-front order based on rough depth
+    // Projection first, then the artifact on top of it.
     composition.forEach((obj) => {
       if (obj.kind === "GRID") drawGrid(ctx, obj.data, cam, cx, cy, scale, state.palette);
       else if (obj.kind === "AXES") drawAxes(ctx, obj.data, cam, cx, cy, scale, profile3D, state.palette);
@@ -467,20 +506,16 @@ function drawHUD(ctx, W, H, profile, composition) {
   const hasHypothetical = composition.some((o) =>
     o.representationType?.includes("HYPOTHETICAL")
   );
-  const hasSource5D = profile.geometry.dimensionality >= 5 &&
-    profile.dimensions.length >= 5;
+  const sourceSpace = sourceSpaceLabel(profile);
 
   ctx.font = "9px monospace";
   ctx.textAlign = "left";
   let y = 10;
   const lineH = 13;
 
-  if (hasSource5D) {
-    ctx.fillStyle = "rgba(157,124,255,0.85)";
-    ctx.fillText("5D SOURCE SPACE — 3D PROJECTION", 10, y); y += lineH;
-  } else if (profile.geometry.dimensionality === 4) {
-    ctx.fillStyle = "rgba(157,124,255,0.85)";
-    ctx.fillText("4D SOURCE SPACE — 3D PROJECTION", 10, y); y += lineH;
+  if (sourceSpace) {
+    ctx.fillStyle = /MISMATCH/.test(sourceSpace) ? "rgba(248,113,113,0.95)" : "rgba(157,124,255,0.85)";
+    ctx.fillText(sourceSpace, 10, y); y += lineH;
   }
   if (hasCanonical) {
     ctx.fillStyle = "rgba(249,115,22,0.75)";

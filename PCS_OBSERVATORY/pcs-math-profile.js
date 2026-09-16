@@ -116,14 +116,46 @@ export function makeMathObject({
   evidenceRef,
   representationType,
   sourceStatus,
+  geometry = null,
 }) {
+  // `geometry` is the artifact's own data for this object — waypoints for a
+  // trajectory, for example. The renderer draws what the artifact supplies
+  // and invents nothing: before this field existed, the generic 3D renderer
+  // carried one paper's example waypoints and gave them to every trajectory.
+  const frozenGeometry = geometry
+    ? Object.freeze(Object.fromEntries(Object.entries(geometry).map(([k, v]) => [
+      k, Array.isArray(v) ? Object.freeze(v.map((row) => (Array.isArray(row) ? Object.freeze([...row]) : row))) : v,
+    ])))
+    : null;
   return Object.freeze({
     type: String(type),
     label: String(label),
     evidenceRef: String(evidenceRef),
     representationType: String(representationType),
     sourceStatus: sourceStatus in DIM_STATUS ? sourceStatus : DIM_STATUS.UNKNOWN,
+    geometry: frozenGeometry,
   });
+}
+
+/**
+ * The source-space line a projection shows, derived from what the artifact
+ * declares. The renderer does not decide how many dimensions an artifact has.
+ *
+ * A declared dimensionality that disagrees with the axes the artifact defines
+ * is reported as a mismatch rather than resolved either way. Before this, a
+ * profile declaring 5 with four axes matched neither of the renderer's two
+ * hard-coded cases and the line was silently omitted.
+ */
+export function sourceSpaceLabel(profile) {
+  const declared = Number(profile?.geometry?.dimensionality ?? 0);
+  const defined = profile?.dimensions?.length ?? 0;
+  if (declared && defined && declared !== defined) {
+    return `DIMENSIONALITY MISMATCH — declared ${declared}D, ${defined} axes defined`;
+  }
+  const n = defined || declared;
+  if (n > 3) return `${n}D SOURCE SPACE — 3D PROJECTION`;
+  if (n === 3) return "3D SOURCE SPACE";
+  return null;
 }
 
 // ── MathematicalRepresentationProfile factory ────────────────────────────────
@@ -332,6 +364,12 @@ export const KAKEYA_RAIN_FIELD_PROFILE = makeProfile({
       evidenceRef: "Ch.1 Formula: γᵢ(t), vᵢ(t) = γ̇ᵢ(t); hypothetical example (0,0,10)→(0.03,0,9.70)",
       representationType: "HYPOTHETICAL SOURCE EXAMPLE — NOT EMPIRICAL MEASUREMENT",
       sourceStatus: DIM_STATUS.SOURCE_DEFINED,
+      // This paper's own example, moved here from the renderer. Normalised by
+      // the 10 m starting height, so (0,0,10) → (0,0,1).
+      geometry: {
+        waypoints: [[0, 0, 1.0], [0.03, 0, 0.97]],
+        normalisation: "divided by the 10 m starting height in Ch.1",
+      },
     }),
     makeMathObject({
       type: OBJECT_TYPE.STATE_SPACE_3D,

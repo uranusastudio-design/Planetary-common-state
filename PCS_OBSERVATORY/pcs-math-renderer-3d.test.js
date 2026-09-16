@@ -16,6 +16,7 @@ import {
   generateTrajectory,
   generateGrid,
   resolveComposition,
+  projectionScaffold,
 } from "./pcs-math-renderer-3d.js";
 
 import {
@@ -236,10 +237,16 @@ test("resolveComposition SPHERE_POINTS are on unit sphere (canonical, not ellips
   }
 });
 
-test("resolveComposition includes AXES for coordinate space", () => {
+test("coordinate axes come from the projection, not from the artifact's composition", () => {
+  // This test used to require the artifact's composition to contain the
+  // axes, which is the coupling the author asked to remove: the frame was
+  // drawn only for artifacts that declared one. The axes now belong to the
+  // projection scaffold, and the artifact's coordinate space is recorded as
+  // a reference to it.
   const comp = resolveComposition(KAKEYA_RAIN_FIELD_PROFILE);
-  const axes = comp.find((o) => o.kind === "AXES");
-  assert.ok(axes, "composition must include coordinate axes");
+  assert.ok(!comp.some((o) => o.kind === "AXES"), "the artifact layer drew its own axes");
+  assert.ok(comp.some((o) => o.kind === "FRAME_REFERENCE"), "the artifact's coordinate space is no longer recorded");
+  assert.ok(projectionScaffold().some((o) => o.kind === "AXES"), "the projection has no axes");
 });
 
 test("resolveComposition TRAJECTORY data comes from source, not invented", () => {
