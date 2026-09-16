@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const { runViews } = await import(join(here, "../pcs-kakeya-rain-views.js"));
 const { runPhenomenonViews, sharedStructure } = await import(join(here, "../pcs-phenomenon-views.js"));
+const { discriminate, compositionOf, framedSiblings } = await import(join(here, "../pcs-geometry-verbs.js"));
 const { renderSketchSvg, rendererCoverage } = await import(join(here, "../pcs-geometry-svg.js"));
 
 const outDir = resolve(process.argv[2] ?? join(here, "../artifacts/geometry-sketches"));
@@ -59,6 +60,33 @@ console.log("phenomena sharing a geometric rule (same shape; no claim of same me
 for (const group of sharedStructure()) {
   if (group.shares_structure) console.log(`  ${group.rule.padEnd(20)} ${group.members.join(", ")}`);
 }
+
+const layers = discriminate(sharedStructure());
+console.log("");
+console.log(`verb-layer discrimination within each noun family (threshold ${layers.threshold}):`);
+for (const row of layers.rows) {
+  const flag = row.indistinguishable ? "  <- verbs cannot separate these"
+    : row.over_grouped ? "  <- the noun layer grouped unlike things" : "";
+  console.log(`  ${row.rule.padEnd(20)} ${row.min.toFixed(2)}-${row.max.toFixed(2)}${flag}`);
+}
+console.log("");
+console.log(`  ${layers.claim}. It does not establish ${layers.does_not_establish}`);
+
+// Grouped by the event, not by the rendering: two views of one event are the
+// thing worth reporting, and listing them as two independent entries is the
+// mistake the grouping exists to prevent.
+const events = new Map();
+for (const view of runPhenomenonViews()) {
+  const entry = compositionOf(view.id);
+  if (!entry || !entry.same_event_as) continue;
+  if (!events.has(entry.same_event_as)) events.set(entry.same_event_as, []);
+  events.get(entry.same_event_as).push(`${view.id} [${entry.frame}]`);
+}
+console.log("");
+console.log("one event drawn in more than one frame (neither rendering is the real one):");
+if (!events.size) console.log("  none among the drawn views");
+for (const [event, renderings] of events) console.log(`  ${event}: ${renderings.join(" / ")}`);
+void framedSiblings;
 
 // An incomplete figure is not a build failure — it is a reported gap — but the
 // exit code says so, because a pipeline that treats a partial picture as a

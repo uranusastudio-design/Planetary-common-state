@@ -41,6 +41,8 @@ export const RULE = Object.freeze({
   RISING_COLUMN: "RISING_COLUMN",
   RETREATING_BOUNDARY: "RETREATING_BOUNDARY",
   RIDGE_AND_DIVIDE: "RIDGE_AND_DIVIDE",
+  PARALLEL_TRACKS: "PARALLEL_TRACKS",
+  APPARENT_RADIANT: "APPARENT_RADIANT",
 });
 
 const LIMITATION =
@@ -169,6 +171,18 @@ export const PHENOMENON_VIEWS = Object.freeze([
   view("mountain-ridge", "山脈脊線", RULE.RIDGE_AND_DIVIDE,
     ["RIDGE_LINE", "GROUND_BOUNDARY"],
     { ridge_height: 0.5, ridge_width: 0.45, slope_count: 9 }),
+
+  // ── one event, two frames ────────────────────────────────────────────────
+  // Both of these are the same meteor shower. Neither is the real one, and
+  // the pair is kept because the difference between them is an artefact of
+  // where the observer stands — the failure mode this whole layer is built to
+  // make visible.
+  view("meteor-shower-external", "流星雨（外部視角）", RULE.PARALLEL_TRACKS,
+    ["TRAJECTORIES", "GROUND_BOUNDARY"],
+    { trajectory_count: 14, direction_spread: 0.02, mean_tilt: 0.55, width: 1, seed: 1111 }),
+  view("meteor-shower-radiant", "流星雨（地面觀測者視角）", RULE.APPARENT_RADIANT,
+    ["RADIANT_LINES"],
+    { radiant_count: 14, radiant_x: 0.05, radiant_y: 0.35 }),
 
   // ── branching, again ─────────────────────────────────────────────────────
   view("blood-vessels", "血管", RULE.BRANCHING_LINES,

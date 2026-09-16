@@ -221,6 +221,28 @@ export function buildSketch(spec) {
         built.push(point(p.center_x ?? 0, p.center_y ?? 0));
         break;
 
+      case "RADIANT_LINES": {
+        // Trajectories leaving one point. Geometrically this is the
+        // convergence figure with time reversed, which is precisely why the
+        // frame has to be recorded: the radiant is where parallel paths
+        // appear to meet, not where anything starts.
+        const n = p.radiant_count ?? 14;
+        const rx = p.radiant_x ?? 0.1, ry = p.radiant_y ?? 0.45;
+        const inner = p.radiant_inner ?? 0.12;
+        for (let i = 0; i < n; i += 1) {
+          const th = (2 * Math.PI * i) / n + (p.radiant_phase ?? 0.2);
+          const reach = p.radiant_reach ?? 1.1;
+          const points = [];
+          const steps = p.steps ?? 10;
+          for (let k = 0; k <= steps; k += 1) {
+            const t = inner + (reach - inner) * (k / steps);
+            points.push(point(rx + t * Math.cos(th), ry + t * Math.sin(th)));
+          }
+          built.push(trajectory(points, { bearing: th, role: "apparent_track" }));
+        }
+        built.push(point(rx, ry, null));
+        break;
+      }
       case "POINT_SOURCE":
         built.push(point(p.source_x ?? 0, p.source_y ?? 0));
         break;
