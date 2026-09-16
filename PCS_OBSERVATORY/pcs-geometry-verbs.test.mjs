@@ -13,12 +13,16 @@ import assert from "node:assert/strict";
 
 import {
   VERB, VERBS, COMPOSITION, compositionOf, framesOf, framedSiblings, compare, usedBy, unusedVerbs, discriminate,
+  TIER, tierOf, verbsOfTier, ELEMENT, ELEMENTS, undeclaredTerms, missingWitnesses, unresolvedTerms,
+  extendedTierResolution,
 } from "./pcs-geometry-verbs.js";
 import { sharedStructure, PHENOMENON_VIEWS } from "./pcs-phenomenon-views.js";
 
-test("there are twelve verbs, and each states what it does not assert", () => {
+test("twelve core verbs and twenty-two extended, each stating what it does not assert", () => {
   const names = Object.values(VERB);
-  assert.equal(names.length, 12);
+  assert.equal(verbsOfTier(TIER.CORE).length, 12);
+  assert.equal(verbsOfTier(TIER.EXTENDED).length, 22);
+  assert.equal(names.length, 34);
   for (const name of names) {
     const verb = VERBS[name];
     assert.ok(verb, `${name} has no entry`);
@@ -67,9 +71,8 @@ test("the branching family shares BRANCH and little else", () => {
 });
 
 test("Kakeya and rain share no verb at all", () => {
-  // At the noun layer both are lines with directions. The verb layer
-  // separates them completely, which is the clearest evidence that the two
-  // layers are measuring different things.
+  // The drawn rain figure is lines with directions, which invites grouping it
+  // with Kakeya. The verb layer separates them completely.
   const result = compare("kakeya", "rain");
   assert.deepEqual(result.shared, []);
   assert.equal(result.similarity, 0);
@@ -125,7 +128,13 @@ test("the verb layer separates families the noun layer grouped", () => {
 });
 
 test("a family whose members the verbs cannot separate is reported, not hidden", () => {
-  const report = discriminate(sharedStructure());
+  // This test used to require at least one indistinguishable family at the
+  // full vocabulary, with a note that if that ever stopped being true the
+  // compositions had gained resolution and it should be revisited. The
+  // extended tier did exactly that for glacier and sea ice, so the requirement
+  // now sits at the core tier, where the two remain inseparable, and the
+  // resolution is asserted in its own test below.
+  const report = discriminate(sharedStructure(), { tiers: [TIER.CORE] });
   for (const row of report.rows) {
     assert.equal(row.indistinguishable, row.min === 1 && row.max === 1,
       `${row.rule} misreports whether its members are distinguishable`);
@@ -137,7 +146,7 @@ test("a family whose members the verbs cannot separate is reported, not hidden",
     }
   }
   assert.ok(report.indistinguishable.length > 0,
-    "nothing is reported indistinguishable; if that became true the compositions gained resolution and this should be revisited");
+    "nothing is indistinguishable even at the core tier; the core compositions gained resolution and the tier comparison below should be revisited");
 });
 
 test("the reporting threshold travels with the result", () => {
@@ -171,4 +180,91 @@ test("both frame renderings carry the same verbs, because the event is one event
     "the two frames disagree about what the event does, which would make the frame physical");
   assert.equal(external.same_event_as, radiant.same_event_as);
   assert.notEqual(external.frame, radiant.frame);
+});
+
+// ── the extended tier ──────────────────────────────────────────────────────
+
+test("every verb has a tier and every element is one of the eight", () => {
+  for (const v of Object.values(VERB)) assert.ok(tierOf(v), `${v} has no tier`);
+  assert.equal(tierOf("NOT_A_VERB"), null);
+  assert.deepEqual(Object.keys(ELEMENTS).sort(), Object.values(ELEMENT).sort());
+  assert.equal(Object.keys(ELEMENTS).length, 8);
+});
+
+test("no composition uses a term the vocabulary does not declare", () => {
+  assert.deepEqual(undeclaredTerms(), [],
+    "a composition cites a word nobody defined, so nothing holds it to a meaning");
+});
+
+test("a term the author wrote and the vocabulary lacks is held, not dropped or invented", () => {
+  const held = unresolvedTerms();
+  const gradient = held.find((t) => t.name === "shock-wave");
+  assert.ok(gradient, "the shock wave's 梯度 was silently dropped");
+  assert.equal(gradient.term, "梯度");
+  // Held means held: it is not smuggled into either layer.
+  const shock = compositionOf("shock-wave");
+  assert.ok(!shock.verbs.includes("GRADIENT"));
+  assert.ok(!(shock.elements ?? []).includes("GRADIENT"));
+});
+
+test("a mechanism-laden verb carries the geometry that is its only witness", () => {
+  const laden = Object.entries(VERBS).filter(([, r]) => r.mechanism_laden);
+  assert.ok(laden.length > 0);
+  for (const [name, record] of laden) {
+    assert.ok(record.geometric_witness?.length, `${name} names a mechanism and no visible witness`);
+    for (const w of record.geometric_witness) {
+      assert.equal(tierOf(w), TIER.CORE,
+        `${name}'s witness ${w} is not a core verb, so the witness is itself a claim`);
+    }
+  }
+  // ATTRACT is the clearest case: convergence on a body is visible, a force is not.
+  assert.deepEqual([...VERBS.ATTRACT.geometric_witness], ["CONVERGE"]);
+  assert.match(VERBS.ATTRACT.does_not_assert, /force/);
+});
+
+test("no composition uses a mechanism-laden verb without its witness", () => {
+  assert.deepEqual(missingWitnesses(), [],
+    "a phenomenon asserts a mechanism and its composition contains nothing a figure could show for it");
+});
+
+test("the extended tier separates what the core tier could not, and says what that is not", () => {
+  const result = extendedTierResolution(sharedStructure());
+  assert.ok(result.core_indistinguishable.includes("RETREATING_BOUNDARY"));
+  assert.ok(result.resolved_by_extended.includes("RETREATING_BOUNDARY"),
+    "the extended verbs add nothing that separates glacier from sea ice");
+  assert.match(result.does_not_establish, /physically/);
+
+  const core = compare("glacier", "sea-ice", { tiers: [TIER.CORE] });
+  const full = compare("glacier", "sea-ice");
+  assert.equal(core.similarity, 1);
+  assert.ok(full.similarity < 1);
+  assert.deepEqual([...full.only_a], ["ERODE"]);
+  assert.deepEqual([...full.only_b], ["FRACTURE"]);
+});
+
+test("elements are compared beside verbs and never pooled with them", () => {
+  // BOUNDARY is both an element and a verb. River records it in both layers;
+  // a comparison that pooled them would count one word as two agreements.
+  const river = compositionOf("river");
+  assert.ok(river.elements.includes("BOUNDARY"));
+  assert.ok(river.verbs.includes("BOUNDARY"));
+
+  const result = compare("river", "cyclone");
+  assert.ok(result.shared_elements.includes("BOUNDARY"));
+  assert.ok(result.shared.includes("BOUNDARY"));
+  assert.equal(result.elements_recorded, true);
+  // similarity is over verbs alone
+  const verbsA = new Set(river.verbs), verbsB = new Set(compositionOf("cyclone").verbs);
+  const union = new Set([...verbsA, ...verbsB]).size;
+  assert.equal(result.similarity, result.shared.length / union);
+});
+
+test("Kakeya and rain share no element either, by the author's own element lists", () => {
+  // An earlier comment here said the two are both lines with directions at
+  // the noun layer. That was a reading of the drawn rain figure, not a
+  // measurement. The author's composition gives rain a point and a
+  // trajectory, and Kakeya a line, a direction and a region: no overlap.
+  const result = compare("kakeya", "rain");
+  assert.deepEqual([...result.shared_elements], []);
+  assert.deepEqual([...result.shared], []);
 });

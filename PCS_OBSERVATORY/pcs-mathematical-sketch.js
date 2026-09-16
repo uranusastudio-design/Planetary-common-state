@@ -15,7 +15,7 @@ import {
   point, segment, region, trajectory, tube, directionFamily, overlap,
   streamline, trajectorySet, coordinateSystem, seeded, curve,
   branching, converging, periodicWave, closedOrbit,
-  wavefront, particleCloud, boundarySeries, contractingLoop,
+  wavefront, particleCloud, boundarySeries, contractingLoop, vector,
   PRIMITIVE, COMPOSITE,
 } from "./pcs-geometry-primitives.js";
 import { PROVENANCE, VISUAL_LEVEL, NOT_KNOWN } from "./pcs-source-classification.js";
@@ -221,6 +221,88 @@ export function buildSketch(spec) {
         built.push(point(p.center_x ?? 0, p.center_y ?? 0));
         break;
 
+      case "SHEAR_PROFILE": {
+        // Layers at different heights, each moving at a rate proportional to
+        // its height. The arrow lengths are the whole claim: position
+        // differs, so velocity differs — a gradient drawn, not a stress.
+        const rows = p.shear_rows ?? 6;
+        const cols = p.shear_cols ?? 4;
+        for (let r = 0; r < rows; r += 1) {
+          const y = -0.8 + (1.6 * r) / Math.max(1, rows - 1);
+          const speed = (p.shear_base ?? 0.08) + (p.shear_gain ?? 0.2) * (y + 0.8);
+          for (let c = 0; c < cols; c += 1) {
+            const x = -0.95 + (1.5 * c) / Math.max(1, cols - 1) * (1 - 0.25 * (r / rows));
+            built.push(vector(point(x, y), speed, 0));
+          }
+        }
+        built.push(segment(point(-1, -0.95), point(1, -0.95), { role: "no_slip_boundary" }));
+        break;
+      }
+      case "COMPRESSION_FRONT": {
+        // Sparse upstream, dense downstream, a front between. Spacing is the
+        // drawn quantity; the pressure behind it is not.
+        const fx = p.front_x ?? 0.15;
+        const random = seeded(p.seed ?? 21);
+        const sparse = p.sparse_count ?? 18;
+        const dense = p.dense_count ?? 70;
+        for (let i = 0; i < sparse; i += 1) built.push(point(-0.95 + random() * (fx + 0.9), -0.85 + random() * 1.7));
+        for (let i = 0; i < dense; i += 1) built.push(point(fx + 0.04 + random() * 0.5, -0.85 + random() * 1.7));
+        built.push(segment(point(fx, -0.95), point(fx, 0.95), { role: "front" }));
+        for (let i = 0; i < 4; i += 1) {
+          const y = -0.6 + 0.4 * i;
+          built.push(vector(point(-0.7, y), 0.45, 0));
+        }
+        break;
+      }
+      case "STRETCH_PAIR": {
+        // The same two marked points before and after. Only the distance
+        // between them is asserted to change.
+        const before = p.stretch_before ?? 0.5;
+        const after = p.stretch_after ?? 1.5;
+        for (const [y, half] of [[0.45, before / 2], [-0.45, after / 2]]) {
+          built.push(point(-half, y), point(half, y));
+          built.push(segment(point(-half, y), point(half, y), { role: "separation" }));
+        }
+        built.push(segment(point(0, 0.3), point(0, -0.28), { direction: -Math.PI / 2, role: "before_to_after" }));
+        break;
+      }
+      case "FRACTURE_TRACE": {
+        // A connected line becomes a stepped crack, and the crack branches.
+        // Drawn with the same branching rule as lightning, and recorded with a
+        // different verb, because the shape is shared and the cause is not.
+        const pts = [];
+        const random = seeded(p.seed ?? 31);
+        let x = -0.95, y = 0.35;
+        while (x < 0.95) {
+          pts.push(point(x, y));
+          x += 0.12 + random() * 0.08;
+          y -= 0.05 + random() * 0.12;
+        }
+        built.push(curve(pts, { role: "crack" }));
+        const mid = pts[Math.floor(pts.length / 2)];
+        built.push(branching(
+          { origin: mid, angle: -Math.PI / 2.4, length: 0.28 },
+          { depth: p.branch_depth ?? 3, spread: 0.45, ratio: 0.7, seed: p.seed ?? 31 },
+        ));
+        break;
+      }
+      case "NUCLEATION_GROWTH": {
+        // Scattered bodies, one of which becomes a nucleus that grows by
+        // branching. The scatter is drawn first so the nucleus is visibly one
+        // of them rather than a separate object.
+        const random = seeded(p.seed ?? 41);
+        const n = p.scatter_count ?? 36;
+        for (let i = 0; i < n; i += 1) built.push(point((random() * 2 - 1) * 0.95, (random() * 2 - 1) * 0.95));
+        const nucleus = point(p.nucleus_x ?? 0, p.nucleus_y ?? -0.1);
+        built.push(nucleus);
+        for (const angle of [Math.PI / 2, Math.PI / 2 + (2 * Math.PI) / 3, Math.PI / 2 + (4 * Math.PI) / 3]) {
+          built.push(branching(
+            { origin: nucleus, angle, length: p.growth_length ?? 0.26 },
+            { depth: p.growth_depth ?? 3, spread: 0.55, ratio: 0.66, seed: p.seed ?? 41, jitter: 0.05 },
+          ));
+        }
+        break;
+      }
       case "RADIANT_LINES": {
         // Trajectories leaving one point. Geometrically this is the
         // convergence figure with time reversed, which is precisely why the

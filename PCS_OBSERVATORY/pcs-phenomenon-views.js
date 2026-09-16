@@ -43,6 +43,11 @@ export const RULE = Object.freeze({
   RIDGE_AND_DIVIDE: "RIDGE_AND_DIVIDE",
   PARALLEL_TRACKS: "PARALLEL_TRACKS",
   APPARENT_RADIANT: "APPARENT_RADIANT",
+  SHEARED_FLOW: "SHEARED_FLOW",
+  COMPRESSING_FRONT: "COMPRESSING_FRONT",
+  STRETCHING: "STRETCHING",
+  FRACTURING: "FRACTURING",
+  NUCLEATING_GROWTH: "NUCLEATING_GROWTH",
 });
 
 const LIMITATION =
@@ -183,6 +188,20 @@ export const PHENOMENON_VIEWS = Object.freeze([
   view("meteor-shower-radiant", "流星雨（地面觀測者視角）", RULE.APPARENT_RADIANT,
     ["RADIANT_LINES"],
     { radiant_count: 14, radiant_x: 0.05, radiant_y: 0.35 }),
+
+  // ── the extended tier, drawn ─────────────────────────────────────────────
+  view("wind-shear", "風切", RULE.SHEARED_FLOW,
+    ["SHEAR_PROFILE"], { shear_rows: 6, shear_cols: 4 }),
+  view("shock-wave", "激波", RULE.COMPRESSING_FRONT,
+    ["COMPRESSION_FRONT"], { front_x: 0.15, sparse_count: 16, dense_count: 80, seed: 21 }),
+  view("material-deformation", "拉伸", RULE.STRETCHING,
+    ["STRETCH_PAIR"], { stretch_before: 0.5, stretch_after: 1.6 }),
+  view("rock-fracture", "岩石破裂", RULE.FRACTURING,
+    // Same branching as lightning. A different rule, because FRACTURING
+    // records a connected thing coming apart, which lightning does not.
+    ["FRACTURE_TRACE"], { branch_depth: 3, seed: 31 }),
+  view("frost", "結霜", RULE.NUCLEATING_GROWTH,
+    ["NUCLEATION_GROWTH"], { scatter_count: 34, growth_depth: 3, seed: 41 }),
 
   // ── branching, again ─────────────────────────────────────────────────────
   view("blood-vessels", "血管", RULE.BRANCHING_LINES,

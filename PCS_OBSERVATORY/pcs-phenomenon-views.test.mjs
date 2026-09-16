@@ -183,3 +183,67 @@ test("every rule in the vocabulary is used by at least one view", () => {
   assert.deepEqual(unused, [],
     "a rule nobody draws is a vocabulary entry pretending to be a capability");
 });
+
+// ── the extended tier, drawn ────────────────────────────────────────────────
+
+const viewNamed = (id) => runPhenomenonViews().find((v) => v.id === id);
+
+test("wind shear draws speed rising with height, which is the whole claim", () => {
+  const vectors = viewNamed("wind-shear").sketch.geometry.filter((o) => o.kind === PRIMITIVE.VECTOR);
+  assert.ok(vectors.length > 4);
+  const byRow = new Map();
+  for (const v of vectors) byRow.set(v.origin.y, v.dx);
+  const rows = [...byRow.entries()].sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < rows.length; i += 1) {
+    assert.ok(rows[i][1] > rows[i - 1][1],
+      `the layer at y=${rows[i][0].toFixed(2)} is not faster than the one below it, so no gradient is drawn`);
+  }
+  // Every arrow is horizontal: shear here is a rate difference, not a turn.
+  assert.ok(vectors.every((v) => v.dy === 0));
+});
+
+test("a shock is denser behind its front than ahead of it", () => {
+  const shock = viewNamed("shock-wave").sketch;
+  const front = shock.geometry.find((o) => o.kind === PRIMITIVE.SEGMENT && o.role === "front");
+  assert.ok(front, "the shock has no front drawn");
+  const fx = front.from.x;
+  const points = shock.geometry.filter((o) => o.kind === PRIMITIVE.POINT);
+  const ahead = points.filter((pt) => pt.x < fx);
+  const behind = points.filter((pt) => pt.x > fx);
+  const width = (pts) => Math.max(...pts.map((pt) => pt.x)) - Math.min(...pts.map((pt) => pt.x));
+  const density = (pts) => pts.length / Math.max(width(pts), 1e-6);
+  assert.ok(density(behind) > 3 * density(ahead),
+    `density behind the front (${density(behind).toFixed(1)}) is not clearly above density ahead (${density(ahead).toFixed(1)})`);
+});
+
+test("stretching increases the separation of the same two marks", () => {
+  const segments = viewNamed("material-deformation").sketch.geometry
+    .filter((o) => o.kind === PRIMITIVE.SEGMENT && o.role === "separation");
+  assert.equal(segments.length, 2, "a stretch needs a before and an after");
+  const [before, after] = segments.sort((a, b) => b.from.y - a.from.y);
+  const length = (s) => Math.abs(s.to.x - s.from.x);
+  assert.ok(length(after) > length(before));
+});
+
+test("frost grows from a nucleus that is drawn, not from empty space", () => {
+  const frost = viewNamed("frost").sketch;
+  const arms = frost.geometry.filter((o) => o.kind === COMPOSITE.BRANCHING);
+  assert.ok(arms.length >= 2, "a nucleus with fewer than two arms does not branch");
+  const origin = arms[0].members[0].from;
+  for (const arm of arms) {
+    assert.equal(arm.members[0].from, origin, "the arms do not share one nucleus");
+  }
+  const points = frost.geometry.filter((o) => o.kind === PRIMITIVE.POINT);
+  assert.ok(points.includes(origin), "the nucleus the arms grow from is not itself drawn");
+  assert.ok(points.length > 10, "the scatter the nucleus came out of is missing");
+});
+
+test("a fracture shares lightning's branching shape and not its rule", () => {
+  const fracture = viewNamed("rock-fracture");
+  const lightning = viewNamed("lightning");
+  const hasBranching = (v) => v.sketch.geometry.some((o) => o.kind === COMPOSITE.BRANCHING);
+  assert.ok(hasBranching(fracture) && hasBranching(lightning),
+    "the two no longer share the branching composite, so the point of drawing them together is gone");
+  assert.notEqual(fracture.rule, lightning.rule,
+    "a fracture filed under lightning's rule would claim they come apart for the same reason");
+});
