@@ -12,6 +12,13 @@ test("shared source registry separates the CF2 catalog from the Laniakea reconst
 // and until now it was unguarded: changing 600 to any other number, or
 // removing the cap, broke no test.
 
+// The layer's draw path also consumes the CF4 watershed voxels, which the
+// data loader merges into the bundle before handing it to LaniakeaLayer.
+// The test must hand it the same shape the loader does, or it is exercising a
+// bundle production never sees.
+const voxelAsset=JSON.parse(fs.readFileSync(path.join(root,"assets/deep-space/local-cosmic-web/laniakea-watershed-voxels.json")));
+const drawBundle={...b,watershedVoxels:voxelAsset.voxels,watershedGrid:voxelAsset.grid};
+
 function loadLayer(){
   const sandboxWindow={PCSPhase4Coordinates:{scenePosition:(xyz)=>[xyz[0]*1e6,xyz[1]*1e6,xyz[2]*1e6]}};
   class Cartesian3{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}}
@@ -40,7 +47,7 @@ const VECTOR_RENDER_CAP=600;
 test("the layer draws every catalog point but caps the drawn velocity vectors",()=>{
   const {Layer,viewer}=loadLayer();
   const layer=new Layer(viewer);
-  const debug=layer.load(b,"exhibition");
+  const debug=layer.load(drawBundle,"exhibition");
 
   assert.equal(debug.points,b.groups.length,"every group is drawn as a point");
   assert.equal(debug.points,2387);
@@ -54,7 +61,7 @@ test("the layer draws every catalog point but caps the drawn velocity vectors",(
 test("the drawn vectors are exactly the largest peculiar velocities",()=>{
   const {Layer,viewer}=loadLayer();
   const layer=new Layer(viewer);
-  layer.load(b,"exhibition");
+  layer.load(drawBundle,"exhibition");
 
   const drawn=layer.vectors.items.map((v)=>Math.abs(v.id.phase4Object.peculiarVelocityKmS));
   const expected=b.groups.map((g)=>Math.abs(g.peculiarVelocityKmS)).sort((x,y)=>y-x).slice(0,VECTOR_RENDER_CAP);
@@ -68,7 +75,7 @@ test("the drawn vectors are exactly the largest peculiar velocities",()=>{
 test("every drawn vector is tagged as a derived quantity, not an observation",()=>{
   const {Layer,viewer}=loadLayer();
   const layer=new Layer(viewer);
-  layer.load(b,"exhibition");
+  layer.load(drawBundle,"exhibition");
   for(const v of layer.vectors.items){
     assert.equal(v.id.phase4Derived,"radial-peculiar-velocity");
   }
