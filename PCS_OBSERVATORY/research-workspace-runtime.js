@@ -844,8 +844,22 @@
     viewport.textContent = "";
     if (cameraPad) viewport.append(cameraPad);
     viewport.dataset.graphState = graph ? (state.comparison && $("mapping-view").value === "Comparison" ? "comparison" : item.artifact.type) : "empty";
-    if (!graph) {
-      const empty = document.createElement("div"); empty.className = "mapping-empty-state"; empty.innerHTML = "<strong>NO ARTIFACT LOADED</strong><p>Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span>"; viewport.append(empty); updateGraphStatus(null); return;
+    const panelState = Core.graphPanelState(item);
+    if (panelState.kind !== "GRAPH") {
+      const empty = document.createElement("div"); empty.className = "mapping-empty-state";
+      empty.innerHTML = panelState.kind === "NOT_ANALYZED"
+        ? `<strong>NOT ANALYZED</strong><p>${Core.escapeHtml(panelState.artifactName || "This artifact")} is in the queue but has not been analyzed, so it has no research graph and no profile.</p><span>NO VALIDATED SPATIAL MAPPING</span>`
+        : "<strong>NO ARTIFACT LOADED</strong><p>Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span>";
+      viewport.append(empty); updateGraphStatus(null);
+      // Every other exit from this function renders the two profile panels.
+      // This one used to return without them, so the panels kept the last
+      // analyzed artifact's content — its fields, its evidence quotes and its
+      // page locators — under the newly selected artifact's name. A profile
+      // attributed to the wrong source is worse than an empty one, and it was
+      // reachable by selecting any queued-but-unanalyzed artifact.
+      renderResearchProfile(panelState.profileGraph);
+      renderMathematicalProfile(panelState.profileGraph);
+      return;
     }
     if ($("mapping-view").value === "Phenomenon") { renderPhenomenonView(viewport, item, graph); return; }
     const canvas = workspaceBounds(viewport), canvasWidth = canvas.width, canvasHeight = canvas.height;

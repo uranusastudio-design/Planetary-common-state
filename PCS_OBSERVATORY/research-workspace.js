@@ -1061,6 +1061,35 @@
     };
   }
 
+  /**
+   * What the graph viewport and the two profile panels may show for a
+   * selection.
+   *
+   * This is a decision, not a drawing, and it is here rather than in the
+   * runtime so it can be tested without a DOM. The runtime used to decide it
+   * inline and took an early return on the empty case, which skipped the
+   * profile renderers entirely: the panels kept the previously analysed
+   * artifact's fields, evidence quotes and page locators while the selector
+   * showed a different artifact's name. Attributing a profile to the wrong
+   * source is a worse failure than showing nothing.
+   *
+   * `NO_ARTIFACT` and `NOT_ANALYZED` are kept apart because the reader fixes
+   * them differently: one by importing, the other by analysing. Telling
+   * someone "no artifact loaded" while the artifact's name sits in the
+   * selector sends them to the wrong action.
+   */
+  function graphPanelState(item) {
+    if (!item) return { kind: "NO_ARTIFACT", profileGraph: null, artifactName: null };
+    if (!item.graph) {
+      return {
+        kind: "NOT_ANALYZED",
+        profileGraph: null,
+        artifactName: item.artifact?.title || item.artifact?.name || null,
+      };
+    }
+    return { kind: "GRAPH", profileGraph: item.graph, artifactName: item.artifact?.title || item.artifact?.name || null };
+  }
+
   function determineAnalysisState(artifact, partialGraph) {
     const text = String(artifact && (artifact.text || artifact.rawData) || "").trim();
     const provenanceMethod = String(artifact && artifact.provenance && artifact.provenance.method || "").toUpperCase();
@@ -1230,5 +1259,5 @@
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });
