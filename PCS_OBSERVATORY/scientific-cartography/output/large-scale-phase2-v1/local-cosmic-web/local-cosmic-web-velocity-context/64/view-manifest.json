@@ -1,0 +1,4182 @@
+{
+  "schemaVersion": "pcs-large-scale-cartography-v1",
+  "productId": "pcs-cartography:local-cosmic-web:local_cosmic_web_velocity_context:sequence-64:v1",
+  "canonicalObjectId": "pcs:local-cosmic-web:context",
+  "canonicalName": "Local Cosmic Web",
+  "productType": "LOCAL_COSMIC_WEB_VELOCITY_CONTEXT",
+  "productMode": "SCIENTIFIC_VIEW_SEQUENCE",
+  "title": "LOCAL COSMIC WEB — LOCAL COSMIC WEB VELOCITY CONTEXT",
+  "generatedAt": "2026-09-14T00:00:00Z",
+  "viewCount": 64,
+  "recordCount": 512,
+  "voxelCount": null,
+  "sourceDatasets": [
+    "CF4 watershed/repeller reconstruction",
+    "Cosmicflows-4 velocity reconstruction",
+    "published reference anchors"
+  ],
+  "scientificFidelity": "RECONSTRUCTED BOUNDARY SAMPLES + REFERENCE CONTEXT",
+  "cameraTarget": [
+    113.28125,
+    -66.40625,
+    109.375
+  ],
+  "cameraDistance": 1741.9994090730927,
+  "projection": "ORTHOGRAPHIC",
+  "physicalScale": "LOCAL_COSMIC_WEB",
+  "coordinateFrame": "Supergalactic Cartesian",
+  "units": "Mpc/h",
+  "dataBounds": {
+    "min": [
+      -269.5313,
+      -496.0938,
+      -277.3438
+    ],
+    "max": [
+      496.0938,
+      363.2813,
+      496.0938
+    ]
+  },
+  "scalePixelsPerMpcH": 0.599011834007908,
+  "orthographicHalfHeightMpcH": 667.7664401446855,
+  "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+  "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+  "transformations": {
+    "sampling": "SOURCE-PROVIDED DETERMINISTIC BOUNDARY SAMPLE",
+    "smoothing": "NONE",
+    "interpolation": "NONE",
+    "synthetic": 0,
+    "perViewRefit": false,
+    "coordinateMutation": false,
+    "catalogMpcToHinvMpc": null
+  },
+  "knownLimitations": [
+    "Five non-Laniakea basins are represented by deterministic source-voxel boundary samples, not complete normalized volumes.",
+    "Void and wall/filament records without machine-readable boundaries appear only as reference anchors.",
+    "Zone of Avoidance and weakly constrained regions remain unknown/unfilled."
+  ],
+  "views": [
+    {
+      "viewId": "view-001",
+      "sequenceIndex": 0,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1855.2806590730927,
+        -66.40625,
+        109.375
+      ],
+      "svg": "views/view-001.svg",
+      "png": "views/view-001.png",
+      "renderChecksum": "ea078755a6ce23261fb988a75e6a9a38c71b71c921b2b979f0da4e55b1fe241a",
+      "svgChecksum": "0a3f08022ea9610582d95ea77d8c3881a01af743b8105e2e0582ae4d4d5de0c3"
+    },
+    {
+      "viewId": "view-002",
+      "sequenceIndex": 1,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 11.25,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.9807852804032304,
+        0.19509032201612825,
+        0
+      ],
+      "right": [
+        -0.19509032201612825,
+        0.9807852804032304,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1821.808628890015,
+        273.4409756679748,
+        109.375
+      ],
+      "svg": "views/view-002.svg",
+      "png": "views/view-002.png",
+      "renderChecksum": "c071c315551008dc79ea9a5f9e2d5016dc0093f6166723bd0af606f7f1393cf7",
+      "svgChecksum": "f7ca73b6b3bb24eb4824b9340eef53f815206140c68044f12bc867130b4abe82"
+    },
+    {
+      "viewId": "view-003",
+      "sequenceIndex": 2,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 22.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.9238795325112867,
+        0.3826834323650898,
+        0
+      ],
+      "right": [
+        -0.3826834323650898,
+        0.9238795325112867,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1722.6788496893867,
+        600.2280630420493,
+        109.375
+      ],
+      "svg": "views/view-003.svg",
+      "png": "views/view-003.png",
+      "renderChecksum": "8c41d73db6629a594f8f87585b0e957a2264a6980b70669f4a6d00a00272cab4",
+      "svgChecksum": "672f3e4accdf7e22848b56466b4be46304e6a5cf282462f004592abc63df999c"
+    },
+    {
+      "viewId": "view-004",
+      "sequenceIndex": 3,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 33.75,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.8314696123025452,
+        0.5555702330196022,
+        0
+      ],
+      "right": [
+        -0.5555702330196022,
+        0.8314696123025452,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1561.7008232932674,
+        901.3967676187474,
+        109.375
+      ],
+      "svg": "views/view-004.svg",
+      "png": "views/view-004.png",
+      "renderChecksum": "5d8c4df55036a2a82d95c613e2de9a7edc8c392ba60cd585b23f23bf3bf280b6",
+      "svgChecksum": "252d106cbb0703a6b51a2f759c6ef4e34d334d9bd8d55fd165c726db7d43a701"
+    },
+    {
+      "viewId": "view-005",
+      "sequenceIndex": 4,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 45,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.7071067811865476,
+        0.7071067811865475,
+        0
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1345.0608449785425,
+        1165.3733449785423,
+        109.375
+      ],
+      "svg": "views/view-005.svg",
+      "png": "views/view-005.png",
+      "renderChecksum": "3a41f3b948fdd2997d9ef32356ec6a6cf5f00a33765320f2d867bb23058db1e9",
+      "svgChecksum": "4b579b20832daed38f6084b426b60c35ae5707da1fadbf83c6b430336cd36af4"
+    },
+    {
+      "viewId": "view-006",
+      "sequenceIndex": 5,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 56.25,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.5555702330196023,
+        0.8314696123025452,
+        0
+      ],
+      "right": [
+        -0.8314696123025452,
+        0.5555702330196023,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1081.0842676187476,
+        1382.0133232932674,
+        109.375
+      ],
+      "svg": "views/view-006.svg",
+      "png": "views/view-006.png",
+      "renderChecksum": "0e8c7b5baa709835d45ae99e133cdd88e4df9f2404650d83cddb03aee35ea931",
+      "svgChecksum": "0678b3580f3f4d47dabb2a714b3cf6b379e1762834a4d7818b5b22bffe68bdc5"
+    },
+    {
+      "viewId": "view-007",
+      "sequenceIndex": 6,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 67.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.38268343236508984,
+        0.9238795325112867,
+        0
+      ],
+      "right": [
+        -0.9238795325112867,
+        0.38268343236508984,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        779.9155630420494,
+        1542.9913496893867,
+        109.375
+      ],
+      "svg": "views/view-007.svg",
+      "png": "views/view-007.png",
+      "renderChecksum": "b3b84c5f8079a0cd3f50bb19f4eeb858e1094681e7b73956fa10e3b8235ebb46",
+      "svgChecksum": "db254c2aca6021e8fc07786b6fb236962bac9279052bfe3014112c36cacb34d3"
+    },
+    {
+      "viewId": "view-008",
+      "sequenceIndex": 7,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 78.75,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.19509032201612833,
+        0.9807852804032304,
+        0
+      ],
+      "right": [
+        -0.9807852804032304,
+        0.19509032201612833,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        453.1284756679749,
+        1642.121128890015,
+        109.375
+      ],
+      "svg": "views/view-008.svg",
+      "png": "views/view-008.png",
+      "renderChecksum": "6dafbadced3ec6d9b007513ef8c4c601bc3531490ad5d9ccceb710bdb31b543d",
+      "svgChecksum": "0e2f16f1a1cc4bee4a3a5f1e45ea27668638041f89b84f4e84f4a37cb99e8d35"
+    },
+    {
+      "viewId": "view-009",
+      "sequenceIndex": 8,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28125000000011,
+        1675.5931590730927,
+        109.375
+      ],
+      "svg": "views/view-009.svg",
+      "png": "views/view-009.png",
+      "renderChecksum": "a53300309bbccc38b6c97e65c3dfcf95e144c91986512c921601864d242eca99",
+      "svgChecksum": "2be2484b8ee6e8f7ff790fed33de85183814049d3979640700cb62b15fdad099"
+    },
+    {
+      "viewId": "view-010",
+      "sequenceIndex": 9,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 101.25,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.19509032201612792,
+        0.9807852804032303,
+        0
+      ],
+      "right": [
+        -0.9807852804032304,
+        -0.19509032201612794,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -226.56597566797421,
+        1642.1211288900147,
+        109.375
+      ],
+      "svg": "views/view-010.svg",
+      "png": "views/view-010.png",
+      "renderChecksum": "cb60dcc42085ff162f05daffbf3ec89a132eb6dd7611229b8298536b1b3bbe19",
+      "svgChecksum": "0869c11859941ff46ea9acc724d48cb4fdd7a26de3c92900763ecde26351cf59"
+    },
+    {
+      "viewId": "view-011",
+      "sequenceIndex": 10,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 112.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.3826834323650897,
+        0.9238795325112867,
+        0
+      ],
+      "right": [
+        -0.9238795325112867,
+        -0.3826834323650897,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -553.3530630420491,
+        1542.9913496893867,
+        109.375
+      ],
+      "svg": "views/view-011.svg",
+      "png": "views/view-011.png",
+      "renderChecksum": "b7bee33a39991bbdad66bce5f604d99b19f5e440c811f60f211b602fd4c1e7ff",
+      "svgChecksum": "594cde71f5883952803a41f88f9d202255cca0ee36bb84f3caa4fe4a36e1279d"
+    },
+    {
+      "viewId": "view-012",
+      "sequenceIndex": 11,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 123.75,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.5555702330196023,
+        0.8314696123025451,
+        0
+      ],
+      "right": [
+        -0.8314696123025451,
+        -0.5555702330196023,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -854.5217676187476,
+        1382.0133232932671,
+        109.375
+      ],
+      "svg": "views/view-012.svg",
+      "png": "views/view-012.png",
+      "renderChecksum": "59b399743ee3fe31111b2f7942f6d08107d89fcac8b525ba13073208fce2035a",
+      "svgChecksum": "32e0ee42c6bd11342f803f034188093e412840bb3c5f8380d116ca1d3847de86"
+    },
+    {
+      "viewId": "view-013",
+      "sequenceIndex": 12,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 135,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "right": [
+        -0.7071067811865476,
+        -0.7071067811865475,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1118.4983449785423,
+        1165.3733449785425,
+        109.375
+      ],
+      "svg": "views/view-013.svg",
+      "png": "views/view-013.png",
+      "renderChecksum": "c16b5181b6b4b432b6b514bb678a0fdc025026b864208fd56d5f5386b5e328eb",
+      "svgChecksum": "57c9b00df1fd3374c1047ff9f2cf47aadf221962278950218f09906ef7291cab"
+    },
+    {
+      "viewId": "view-014",
+      "sequenceIndex": 13,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 146.25,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.8314696123025451,
+        0.5555702330196021,
+        0
+      ],
+      "right": [
+        -0.5555702330196022,
+        -0.8314696123025452,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1335.1383232932671,
+        901.3967676187472,
+        109.375
+      ],
+      "svg": "views/view-014.svg",
+      "png": "views/view-014.png",
+      "renderChecksum": "ebc0392a718cd99b6ce493caba683c6bcc5a66fa00155e1bcd68955b7de2eaaf",
+      "svgChecksum": "d201c31deff9d68c507c83410c16d55349c946a25903ec5616ac49cb23bc5021"
+    },
+    {
+      "viewId": "view-015",
+      "sequenceIndex": 14,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 157.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.9238795325112867,
+        0.3826834323650899,
+        0
+      ],
+      "right": [
+        -0.3826834323650899,
+        -0.9238795325112867,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1496.1163496893867,
+        600.2280630420495,
+        109.375
+      ],
+      "svg": "views/view-015.svg",
+      "png": "views/view-015.png",
+      "renderChecksum": "3bd68fdd242af2f2a5291a8a9ff05a8fd8283f41cd84e0022deccc0f14c7642c",
+      "svgChecksum": "521d1e046f37546c458238cd959460762d39e96f53d70d8f5f67b4cd2505ddc7"
+    },
+    {
+      "viewId": "view-016",
+      "sequenceIndex": 15,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 168.75,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.9807852804032304,
+        0.19509032201612816,
+        0
+      ],
+      "right": [
+        -0.19509032201612816,
+        -0.9807852804032304,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1595.246128890015,
+        273.4409756679746,
+        109.375
+      ],
+      "svg": "views/view-016.svg",
+      "png": "views/view-016.png",
+      "renderChecksum": "a01355ab9740693a6587979b9855dbf2c343f302d2f7cd78611ea2bb5e6a2888",
+      "svgChecksum": "931c54c60eabb8b0a906c3b01001f1a583f18c58248d794b5b6ef1dbacf950e8"
+    },
+    {
+      "viewId": "view-017",
+      "sequenceIndex": 16,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1628.7181590730927,
+        -66.40624999999979,
+        109.375
+      ],
+      "svg": "views/view-017.svg",
+      "png": "views/view-017.png",
+      "renderChecksum": "6c23023c6d7d6c9b06b2193953163da3df95ec6e6dc9796c9f65a146f888052a",
+      "svgChecksum": "76c5248418b36baf5af72e4e14a287ef088e0460fb70fd699580b80baa924fef"
+    },
+    {
+      "viewId": "view-018",
+      "sequenceIndex": 17,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 191.25,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.9807852804032303,
+        -0.19509032201612786,
+        0
+      ],
+      "right": [
+        0.1950903220161279,
+        -0.9807852804032304,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1595.2461288900147,
+        -406.2534756679741,
+        109.375
+      ],
+      "svg": "views/view-018.svg",
+      "png": "views/view-018.png",
+      "renderChecksum": "937ce152ad2594814f7ff0f25fde1c2e5a580cf60e8564b595149c8d6affe7a6",
+      "svgChecksum": "2395bb93673dd5ab8e3939b1cc04d03500ba527fd009dc2da0bb2ccc68fcd391"
+    },
+    {
+      "viewId": "view-019",
+      "sequenceIndex": 18,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 202.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.9238795325112871,
+        -0.3826834323650893,
+        0
+      ],
+      "right": [
+        0.3826834323650893,
+        -0.9238795325112871,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1496.116349689387,
+        -733.0405630420483,
+        109.375
+      ],
+      "svg": "views/view-019.svg",
+      "png": "views/view-019.png",
+      "renderChecksum": "110c1ec64fdfecb7aca8d95f360f8d40d7cbe5c6ef7ec8f1819144ae20d554b9",
+      "svgChecksum": "57c22ba1b969706c47900f453f03c5e0dd91c5fe70bf3703dc1ae43aca2f3d29"
+    },
+    {
+      "viewId": "view-020",
+      "sequenceIndex": 19,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 213.75,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.8314696123025452,
+        -0.5555702330196023,
+        0
+      ],
+      "right": [
+        0.5555702330196023,
+        -0.8314696123025452,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1335.1383232932674,
+        -1034.2092676187476,
+        109.375
+      ],
+      "svg": "views/view-020.svg",
+      "png": "views/view-020.png",
+      "renderChecksum": "2ce1a554280917d901a37aacb8fd86c910c3d1b8879298df95ab7dd3e9bbe918",
+      "svgChecksum": "b2e554e89eacda90618f11abbc7524211579449fc753761bf4a816ea34204db3"
+    },
+    {
+      "viewId": "view-021",
+      "sequenceIndex": 20,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 225,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.7071067811865476,
+        -0.7071067811865474,
+        0
+      ],
+      "right": [
+        0.7071067811865474,
+        -0.7071067811865476,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1118.4983449785425,
+        -1298.185844978542,
+        109.375
+      ],
+      "svg": "views/view-021.svg",
+      "png": "views/view-021.png",
+      "renderChecksum": "dc903f1b74835526a12be53eff96442b2f8d05418cdb42e04dc782e2e61b5790",
+      "svgChecksum": "d8c6c1bf178728242274b8202881ad167b6d600f70430af4c6f8ee6924699ef2"
+    },
+    {
+      "viewId": "view-022",
+      "sequenceIndex": 21,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 236.25,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.555570233019603,
+        -0.8314696123025448,
+        0
+      ],
+      "right": [
+        0.8314696123025448,
+        -0.555570233019603,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -854.5217676187488,
+        -1514.8258232932665,
+        109.375
+      ],
+      "svg": "views/view-022.svg",
+      "png": "views/view-022.png",
+      "renderChecksum": "6ad3c67fb08cdae1b59a55657fb0d7e89dcba6c0dc64b7a8cc9680447f23d376",
+      "svgChecksum": "25f0aae4c3629c646cbc94892b6c6c73393894bf06adc84d6db23ad8ca4acc6e"
+    },
+    {
+      "viewId": "view-023",
+      "sequenceIndex": 22,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 247.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.3826834323650895,
+        -0.9238795325112868,
+        0
+      ],
+      "right": [
+        0.9238795325112868,
+        -0.3826834323650895,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -553.3530630420488,
+        -1675.8038496893869,
+        109.375
+      ],
+      "svg": "views/view-023.svg",
+      "png": "views/view-023.png",
+      "renderChecksum": "6c9e7b1a349998586268829b7cfef0317291611fc24af00ae87d90d492643d1b",
+      "svgChecksum": "e8c9b70ad081d83aba190ddfc9b703b23d81b1c7e5ccd0f4466caabea49d417f"
+    },
+    {
+      "viewId": "view-024",
+      "sequenceIndex": 23,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 258.75,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -0.19509032201612866,
+        -0.9807852804032303,
+        0
+      ],
+      "right": [
+        0.9807852804032304,
+        -0.1950903220161287,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -226.56597566797552,
+        -1774.9336288900147,
+        109.375
+      ],
+      "svg": "views/view-024.svg",
+      "png": "views/view-024.png",
+      "renderChecksum": "0d4f8a6689ed164ea4c7df2b038ca783266061ff3e1e3dab535f072f83d4512a",
+      "svgChecksum": "eedfd413b265a47b8485512d5d2ca68a5f91e4380b37135bd37124c7c5e69914"
+    },
+    {
+      "viewId": "view-025",
+      "sequenceIndex": 24,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28124999999967,
+        -1808.4056590730927,
+        109.375
+      ],
+      "svg": "views/view-025.svg",
+      "png": "views/view-025.png",
+      "renderChecksum": "83d94d9e92e3360d8597fb1e6cc3dfdd8ad1ae459c050d10bc00f0c1c8a0d332",
+      "svgChecksum": "9d102d608f12677835489d4fcbc88e7afdc4ba51224c0b689d8fb85ab78cf523"
+    },
+    {
+      "viewId": "view-026",
+      "sequenceIndex": 25,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 281.25,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.1950903220161283,
+        -0.9807852804032304,
+        0
+      ],
+      "right": [
+        0.9807852804032304,
+        0.1950903220161283,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        453.1284756679749,
+        -1774.933628890015,
+        109.375
+      ],
+      "svg": "views/view-026.svg",
+      "png": "views/view-026.png",
+      "renderChecksum": "abb10d0ef854a9b1cf197b6e00088ed08cc9a750e788eb2f4ff7ccabee26c398",
+      "svgChecksum": "a571569f652466b241a3668c3eff049df03981d0a499d97f405ec83ae998c2a4"
+    },
+    {
+      "viewId": "view-027",
+      "sequenceIndex": 26,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 292.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.38268343236509006,
+        -0.9238795325112867,
+        0
+      ],
+      "right": [
+        0.9238795325112867,
+        0.38268343236509006,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        779.9155630420497,
+        -1675.8038496893867,
+        109.375
+      ],
+      "svg": "views/view-027.svg",
+      "png": "views/view-027.png",
+      "renderChecksum": "c9d315b162d54945d430bf40330c4661eb05449f0089c0901aaa4865aabebfc2",
+      "svgChecksum": "c687539a2b4941166d44553b36e5745cbc5569ac86b1fce5c84d2533212bdc24"
+    },
+    {
+      "viewId": "view-028",
+      "sequenceIndex": 27,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 303.75,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.555570233019602,
+        -0.8314696123025456,
+        0
+      ],
+      "right": [
+        0.8314696123025456,
+        0.555570233019602,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1081.0842676187472,
+        -1514.8258232932678,
+        109.375
+      ],
+      "svg": "views/view-028.svg",
+      "png": "views/view-028.png",
+      "renderChecksum": "9c87deea63b25bf72c5710645bb42b682f17065ed0e8a2bd0961e1c40853bf2a",
+      "svgChecksum": "18d58a0faae5441c237e264734f912e42754ee9992200f137d7739fcb7b2a9df"
+    },
+    {
+      "viewId": "view-029",
+      "sequenceIndex": 28,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 315,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.7071067811865474,
+        -0.7071067811865477,
+        0
+      ],
+      "right": [
+        0.7071067811865477,
+        0.7071067811865474,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1345.060844978542,
+        -1298.1858449785427,
+        109.375
+      ],
+      "svg": "views/view-029.svg",
+      "png": "views/view-029.png",
+      "renderChecksum": "aa89557b1b2f6fb187adef9678e470ba0717600f863ad6c61017afd94098e207",
+      "svgChecksum": "9177ae72ee889579eac698c3a8b1c48afad46fb71700fdc7a8d3d6db10b4b674"
+    },
+    {
+      "viewId": "view-030",
+      "sequenceIndex": 29,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 326.25,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.8314696123025452,
+        -0.5555702330196022,
+        0
+      ],
+      "right": [
+        0.5555702330196022,
+        0.8314696123025452,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1561.7008232932674,
+        -1034.2092676187474,
+        109.375
+      ],
+      "svg": "views/view-030.svg",
+      "png": "views/view-030.png",
+      "renderChecksum": "069737987b312490ba4019909ac8fcfcc33690fe3407f621e6a86a468dc6f765",
+      "svgChecksum": "bff5d2c73f93bc636484052b46ea377db1248d1b1a12b713f4de7508ddb546c7"
+    },
+    {
+      "viewId": "view-031",
+      "sequenceIndex": 30,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 337.5,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.9238795325112868,
+        -0.38268343236508956,
+        0
+      ],
+      "right": [
+        0.38268343236508956,
+        0.9238795325112868,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1722.6788496893869,
+        -733.0405630420488,
+        109.375
+      ],
+      "svg": "views/view-031.svg",
+      "png": "views/view-031.png",
+      "renderChecksum": "d95eff3e07fb4c166e44578cd747b30ca0596d1014f5f4c5f714ddedae194968",
+      "svgChecksum": "dadacc2394457e33b0d20b6b5ef24db166869412b8d5340ebe9a9256f928b946"
+    },
+    {
+      "viewId": "view-032",
+      "sequenceIndex": 31,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 348.75,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        0.9807852804032304,
+        -0.19509032201612875,
+        0
+      ],
+      "right": [
+        0.1950903220161287,
+        0.9807852804032302,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1821.808628890015,
+        -406.25347566797564,
+        109.375
+      ],
+      "svg": "views/view-032.svg",
+      "png": "views/view-032.png",
+      "renderChecksum": "ce4fd7aa6948a64b5622e83c014107721b7f7971902e34169ddf80138ac5ca0d",
+      "svgChecksum": "14e8e3e6b59379ddf8429f6c3d571d2e5369bf948c06e86e4a3ef9e6d36b8506"
+    },
+    {
+      "viewId": "view-033",
+      "sequenceIndex": 32,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.8191520442889918,
+        0,
+        0.573576436351046
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        -0.573576436351046,
+        0,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1540.2436270924395,
+        -66.40625,
+        1108.5448131817725
+      ],
+      "svg": "views/view-033.svg",
+      "png": "views/view-033.png",
+      "renderChecksum": "34d912f2ce0d918a7ff1d11253f97b048638766da767e2e46f542bc754e2c8f8",
+      "svgChecksum": "888e88b17d52b0a0d25f40a9bdb30b367010df5c7da1554eea6e7346c601885a"
+    },
+    {
+      "viewId": "view-034",
+      "sequenceIndex": 33,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 22.5,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.7567978077333786,
+        0.31347591593739144,
+        0.573576436351046
+      ],
+      "right": [
+        -0.3826834323650898,
+        0.9238795325112867,
+        0
+      ],
+      "up": [
+        -0.5299155298754943,
+        -0.21949819938655477,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1431.6225838593575,
+        479.6686103215824,
+        1108.5448131817725
+      ],
+      "svg": "views/view-034.svg",
+      "png": "views/view-034.png",
+      "renderChecksum": "f72a4e754024a4c59142731d4ed43a80399d0792d27fdf3ae69cac7c3ca5f7ac",
+      "svgChecksum": "9c7834140cf0302783374982451e0e20ab0759efef093c7f117cc9d36065cacd"
+    },
+    {
+      "viewId": "view-035",
+      "sequenceIndex": 34,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 45,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.5792279653395693,
+        0.5792279653395692,
+        0.5735764363510462
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4055797876726388,
+        -0.40557978767263875,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1122.2960233401395,
+        942.6085233401394,
+        1108.5448131817727
+      ],
+      "svg": "views/view-035.svg",
+      "png": "views/view-035.png",
+      "renderChecksum": "ad0c71394d33edcf61bef12947be27a5e4a4295756840005e88a70f3bc1f15b6",
+      "svgChecksum": "5928d717220b9ebd2604929d803e0a74eac346d813d0ae2ae02be3c96ac810ca"
+    },
+    {
+      "viewId": "view-036",
+      "sequenceIndex": 35,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 67.5,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.3134759159373915,
+        0.7567978077333786,
+        0.573576436351046
+      ],
+      "right": [
+        -0.9238795325112867,
+        0.3826834323650899,
+        0
+      ],
+      "up": [
+        -0.21949819938655477,
+        -0.5299155298754942,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        659.3561103215825,
+        1251.9350838593575,
+        1108.5448131817725
+      ],
+      "svg": "views/view-036.svg",
+      "png": "views/view-036.png",
+      "renderChecksum": "5729a2c2d4095d222a19bc63ad0696f8f2bdb9b15024b1571abf1f1ca0f30ff5",
+      "svgChecksum": "c34e9efdf1a323b4433f92b17f42cad62b7637b75bc53df061b463e38bf42004"
+    },
+    {
+      "viewId": "view-037",
+      "sequenceIndex": 36,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 90,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        5.015859645267624e-17,
+        0.8191520442889918,
+        0.573576436351046
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        -3.5121427342182706e-17,
+        -0.573576436351046,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28125000000009,
+        1360.5561270924395,
+        1108.5448131817725
+      ],
+      "svg": "views/view-037.svg",
+      "png": "views/view-037.png",
+      "renderChecksum": "eb3d0beedf054d8b9aca7ee4a4b0c189cd4a3963595cfaac89ea24e61cad1e72",
+      "svgChecksum": "c664e3f228ac71a0e1a4bbc7aea4395237afd567cbad7d89bd37b5e94fc94b94"
+    },
+    {
+      "viewId": "view-038",
+      "sequenceIndex": 37,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 112.5,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.3134759159373914,
+        0.7567978077333786,
+        0.573576436351046
+      ],
+      "right": [
+        -0.9238795325112867,
+        -0.3826834323650897,
+        0
+      ],
+      "up": [
+        0.2194981993865547,
+        -0.5299155298754943,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -432.79361032158226,
+        1251.9350838593575,
+        1108.5448131817725
+      ],
+      "svg": "views/view-038.svg",
+      "png": "views/view-038.png",
+      "renderChecksum": "e955b5b2f5d2c42bd0458af4cfbe62163771e17a207dac5b9826c90d1e3d9301",
+      "svgChecksum": "b0bff01398f669c1e0395d262405db5b9b793e9ef1938d5b033dc9559f2f1054"
+    },
+    {
+      "viewId": "view-039",
+      "sequenceIndex": 38,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 135,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.5792279653395692,
+        0.5792279653395693,
+        0.5735764363510462
+      ],
+      "right": [
+        -0.7071067811865476,
+        -0.7071067811865475,
+        0
+      ],
+      "up": [
+        0.40557978767263875,
+        -0.4055797876726388,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -895.7335233401394,
+        942.6085233401396,
+        1108.5448131817727
+      ],
+      "svg": "views/view-039.svg",
+      "png": "views/view-039.png",
+      "renderChecksum": "5ff9d68ae4d98bb7b27cd1cf7014a7383718770e0bf82db7b490ba63fdfaed75",
+      "svgChecksum": "504c93b0df80a51f34d69f491a079d97088653ad49b4c3b9f7c95e13c2155da1"
+    },
+    {
+      "viewId": "view-040",
+      "sequenceIndex": 39,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 157.5,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.7567978077333786,
+        0.3134759159373915,
+        0.573576436351046
+      ],
+      "right": [
+        -0.3826834323650899,
+        -0.9238795325112867,
+        0
+      ],
+      "up": [
+        0.5299155298754942,
+        -0.21949819938655477,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1205.0600838593575,
+        479.6686103215825,
+        1108.5448131817725
+      ],
+      "svg": "views/view-040.svg",
+      "png": "views/view-040.png",
+      "renderChecksum": "6721daf95c8eab3c6ee7df6bc7b082df7792c98de65e4d4809be41122ac9de1a",
+      "svgChecksum": "bb94724fa0e0eb39a4ed30a306f5cfa563a764def0ac2b544a38602f3bdd34b4"
+    },
+    {
+      "viewId": "view-041",
+      "sequenceIndex": 40,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.8191520442889918,
+        1.0031719290535247e-16,
+        0.573576436351046
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0.573576436351046,
+        -7.024285468436541e-17,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1313.6811270924395,
+        -66.40624999999983,
+        1108.5448131817725
+      ],
+      "svg": "views/view-041.svg",
+      "png": "views/view-041.png",
+      "renderChecksum": "72d13b51cf5a6798b61f608fe5d0680b157c588a6e832bb767365c70b7454138",
+      "svgChecksum": "757990beece762ed0cb15c844bbb9fe41aa358b9236409840a40247cf5f131db"
+    },
+    {
+      "viewId": "view-042",
+      "sequenceIndex": 41,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 202.5,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.7567978077333789,
+        -0.31347591593739105,
+        0.5735764363510462
+      ],
+      "right": [
+        0.38268343236508934,
+        -0.9238795325112871,
+        0
+      ],
+      "up": [
+        0.5299155298754943,
+        0.21949819938655443,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1205.060083859358,
+        -612.4811103215817,
+        1108.5448131817727
+      ],
+      "svg": "views/view-042.svg",
+      "png": "views/view-042.png",
+      "renderChecksum": "44baaadfebb79204cbdd850abb266e56ca3841d5707301cfaa772f6294d56395",
+      "svgChecksum": "0565df6ec0f620c4d4c55fa0d9fc4ba53263884446942d8c11adefcf662cc649"
+    },
+    {
+      "viewId": "view-043",
+      "sequenceIndex": 42,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 225,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.5792279653395693,
+        -0.5792279653395691,
+        0.573576436351046
+      ],
+      "right": [
+        0.7071067811865474,
+        -0.7071067811865476,
+        0
+      ],
+      "up": [
+        0.4055797876726389,
+        0.4055797876726388,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -895.7335233401396,
+        -1075.421023340139,
+        1108.5448131817725
+      ],
+      "svg": "views/view-043.svg",
+      "png": "views/view-043.png",
+      "renderChecksum": "11d3f12416440a15062607ef1200608763fc34b58f46923a8d9fccadbbd60c7d",
+      "svgChecksum": "caa2489fc3c4cf91d1471bcfde3ae31e3bef4134e22bf4aa004d1d8909ffcd35"
+    },
+    {
+      "viewId": "view-044",
+      "sequenceIndex": 43,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 247.5,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.3134759159373912,
+        -0.7567978077333787,
+        0.573576436351046
+      ],
+      "right": [
+        0.9238795325112868,
+        -0.3826834323650895,
+        0
+      ],
+      "up": [
+        0.2194981993865546,
+        0.5299155298754943,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -432.7936103215819,
+        -1384.7475838593577,
+        1108.5448131817725
+      ],
+      "svg": "views/view-044.svg",
+      "png": "views/view-044.png",
+      "renderChecksum": "c547d7e7e9c6ef55029d6845cf4225ddc80dd4a2df4079de2798c3a9931b7ee6",
+      "svgChecksum": "a1e041c3d26ce0f2382bfd2bd724187f1ee165b972d65cb91913024b10e9fb73"
+    },
+    {
+      "viewId": "view-045",
+      "sequenceIndex": 44,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 270,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -1.504757893580287e-16,
+        -0.8191520442889918,
+        0.573576436351046
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        1.0536428202654811e-16,
+        0.573576436351046,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28124999999974,
+        -1493.3686270924395,
+        1108.5448131817725
+      ],
+      "svg": "views/view-045.svg",
+      "png": "views/view-045.png",
+      "renderChecksum": "381a04b8b85bec23814868e597b2edac292634375944421b509fe45f4220432e",
+      "svgChecksum": "c481842eb09ff5c0b8ac0f5adad2785f6e87cbf60a6915bea9f9c622e2c37814"
+    },
+    {
+      "viewId": "view-046",
+      "sequenceIndex": 45,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 292.5,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.3134759159373916,
+        -0.7567978077333785,
+        0.573576436351046
+      ],
+      "right": [
+        0.9238795325112867,
+        0.38268343236509006,
+        0
+      ],
+      "up": [
+        -0.21949819938655485,
+        0.5299155298754942,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        659.3561103215826,
+        -1384.7475838593573,
+        1108.5448131817725
+      ],
+      "svg": "views/view-046.svg",
+      "png": "views/view-046.png",
+      "renderChecksum": "7d5155243218929f7a1aea3bb65902f0a160f944417ebacd5260a87570d4a9a1",
+      "svgChecksum": "a2097f8aa6171a2f57e0b362559a4ff3cd53eb1225badf47a1aa48544effc609"
+    },
+    {
+      "viewId": "view-047",
+      "sequenceIndex": 46,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 315,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.5792279653395691,
+        -0.5792279653395693,
+        0.573576436351046
+      ],
+      "right": [
+        0.7071067811865476,
+        0.7071067811865474,
+        0
+      ],
+      "up": [
+        -0.4055797876726388,
+        0.4055797876726389,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1122.296023340139,
+        -1075.4210233401395,
+        1108.5448131817725
+      ],
+      "svg": "views/view-047.svg",
+      "png": "views/view-047.png",
+      "renderChecksum": "f65921bdadc385dfad24ff08f8c5924b62c0cf55b560ba58ddc4ab954da3be80",
+      "svgChecksum": "cb88b02826076e567d6fdce00da69497beecc98c6ad5c162fc786508b85599dd"
+    },
+    {
+      "viewId": "view-048",
+      "sequenceIndex": 47,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 337.5,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.7567978077333787,
+        -0.3134759159373912,
+        0.573576436351046
+      ],
+      "right": [
+        0.3826834323650895,
+        0.9238795325112868,
+        0
+      ],
+      "up": [
+        -0.5299155298754943,
+        0.2194981993865546,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1431.6225838593577,
+        -612.4811103215819,
+        1108.5448131817725
+      ],
+      "svg": "views/view-048.svg",
+      "png": "views/view-048.png",
+      "renderChecksum": "3ee28cc4908744654d11eec05578092f8fcd7179a019a17bba7be8cfce4e1366",
+      "svgChecksum": "573b3866e4a6c7a255c1a68cca85f7f3d80028704b612da8d45372b9a9c2d7f9"
+    },
+    {
+      "viewId": "view-049",
+      "sequenceIndex": 48,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.8191520442889918,
+        0,
+        -0.573576436351046
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0.573576436351046,
+        0,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1540.2436270924395,
+        -66.40625,
+        -889.7948131817726
+      ],
+      "svg": "views/view-049.svg",
+      "png": "views/view-049.png",
+      "renderChecksum": "2adcff0acd762ef1eff6cbe67c4cdac620a8519cf970ebe3fce6fb3089d569bb",
+      "svgChecksum": "969106b0ee3e4fa462b40d1ebb0cd5ef9f2758e3e9c7f9d4e9d9c5c1483cfcee"
+    },
+    {
+      "viewId": "view-050",
+      "sequenceIndex": 49,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 22.5,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.7567978077333786,
+        0.31347591593739144,
+        -0.573576436351046
+      ],
+      "right": [
+        -0.3826834323650898,
+        0.9238795325112867,
+        0
+      ],
+      "up": [
+        0.5299155298754943,
+        0.21949819938655477,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1431.6225838593575,
+        479.6686103215824,
+        -889.7948131817726
+      ],
+      "svg": "views/view-050.svg",
+      "png": "views/view-050.png",
+      "renderChecksum": "0e9a747734d8408a59c9ac4170f49bd0b313028c852bb56913a55040fc45f813",
+      "svgChecksum": "0a5a088fd5bce9a140afe12c48bcd71a52ed74e264fa4241f5686e7901bea839"
+    },
+    {
+      "viewId": "view-051",
+      "sequenceIndex": 50,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 45,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.5792279653395693,
+        0.5792279653395692,
+        -0.5735764363510462
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        0.4055797876726388,
+        0.40557978767263875,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1122.2960233401395,
+        942.6085233401394,
+        -889.7948131817727
+      ],
+      "svg": "views/view-051.svg",
+      "png": "views/view-051.png",
+      "renderChecksum": "d3d86977e51d60108898a814a2d7b4ad6c1b5d6020c3d68fcad6447ce4ba0ace",
+      "svgChecksum": "44828363741a62cb3dbf5a96b6b468890ccdfdfe6f47fd0e5a4b452fbe99901d"
+    },
+    {
+      "viewId": "view-052",
+      "sequenceIndex": 51,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 67.5,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.3134759159373915,
+        0.7567978077333786,
+        -0.573576436351046
+      ],
+      "right": [
+        -0.9238795325112867,
+        0.3826834323650899,
+        0
+      ],
+      "up": [
+        0.21949819938655477,
+        0.5299155298754942,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        659.3561103215825,
+        1251.9350838593575,
+        -889.7948131817726
+      ],
+      "svg": "views/view-052.svg",
+      "png": "views/view-052.png",
+      "renderChecksum": "bd2fc245817174ab7c445676befc11d78554f7e0d72db89dca6ada46499cc47b",
+      "svgChecksum": "01b435d261ed82b5b0a9ba5dbc6c7d1f5326cf454a65dfd804b176edecec134b"
+    },
+    {
+      "viewId": "view-053",
+      "sequenceIndex": 52,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 90,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        5.015859645267624e-17,
+        0.8191520442889918,
+        -0.573576436351046
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        3.5121427342182706e-17,
+        0.573576436351046,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28125000000009,
+        1360.5561270924395,
+        -889.7948131817726
+      ],
+      "svg": "views/view-053.svg",
+      "png": "views/view-053.png",
+      "renderChecksum": "6e6d3d9189cadf19c2f5e520978df963d53456d8269d5a0e23514a45bff5ebdf",
+      "svgChecksum": "5bfa516032b949c03ff90b05b1f6d0a94422a6b7a20c688a3355b707575c1015"
+    },
+    {
+      "viewId": "view-054",
+      "sequenceIndex": 53,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 112.5,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.3134759159373914,
+        0.7567978077333786,
+        -0.573576436351046
+      ],
+      "right": [
+        -0.9238795325112867,
+        -0.3826834323650897,
+        0
+      ],
+      "up": [
+        -0.2194981993865547,
+        0.5299155298754943,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -432.79361032158226,
+        1251.9350838593575,
+        -889.7948131817726
+      ],
+      "svg": "views/view-054.svg",
+      "png": "views/view-054.png",
+      "renderChecksum": "01227be3035c2fa74403ed108efe8562859cd311cd9ce173cb55db03faa0deca",
+      "svgChecksum": "147b818b1500ffa8794ede808ab6ea48e4dbc719081ac389afddb94a913613d7"
+    },
+    {
+      "viewId": "view-055",
+      "sequenceIndex": 54,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 135,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.5792279653395692,
+        0.5792279653395693,
+        -0.5735764363510462
+      ],
+      "right": [
+        -0.7071067811865476,
+        -0.7071067811865475,
+        0
+      ],
+      "up": [
+        -0.40557978767263875,
+        0.4055797876726388,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -895.7335233401394,
+        942.6085233401396,
+        -889.7948131817727
+      ],
+      "svg": "views/view-055.svg",
+      "png": "views/view-055.png",
+      "renderChecksum": "af9a4bc3209ecae8a70803784598fdadc38bfa31baec3fe08e0919f3d4fc3b0a",
+      "svgChecksum": "c9eeec61d84e83ae0a5c0c8bd12fe9d38e44a64ba516536e7771b3d487ee7920"
+    },
+    {
+      "viewId": "view-056",
+      "sequenceIndex": 55,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 157.5,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.7567978077333786,
+        0.3134759159373915,
+        -0.573576436351046
+      ],
+      "right": [
+        -0.3826834323650899,
+        -0.9238795325112867,
+        0
+      ],
+      "up": [
+        -0.5299155298754942,
+        0.21949819938655477,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1205.0600838593575,
+        479.6686103215825,
+        -889.7948131817726
+      ],
+      "svg": "views/view-056.svg",
+      "png": "views/view-056.png",
+      "renderChecksum": "5477770a9d143eac8458c42946b6f5168603e812c015880a22692e5c03c777f8",
+      "svgChecksum": "4dee91529b9f188e928e3d371696a7a5f96b436979b41408a6bde00804ffd968"
+    },
+    {
+      "viewId": "view-057",
+      "sequenceIndex": 56,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.8191520442889918,
+        1.0031719290535247e-16,
+        -0.573576436351046
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        -0.573576436351046,
+        7.024285468436541e-17,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1313.6811270924395,
+        -66.40624999999983,
+        -889.7948131817726
+      ],
+      "svg": "views/view-057.svg",
+      "png": "views/view-057.png",
+      "renderChecksum": "abd6115672032a3e1dcc7d0fb46b014a03ae4cf3f8098bcaa2afeec56b1b2a02",
+      "svgChecksum": "79275611e394e7b4d9189a3ed6faf5cd9cd70d1848459ac0862b870132ffce8a"
+    },
+    {
+      "viewId": "view-058",
+      "sequenceIndex": 57,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 202.5,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.7567978077333789,
+        -0.31347591593739105,
+        -0.5735764363510462
+      ],
+      "right": [
+        0.38268343236508934,
+        -0.9238795325112871,
+        0
+      ],
+      "up": [
+        -0.5299155298754943,
+        -0.21949819938655443,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1205.060083859358,
+        -612.4811103215817,
+        -889.7948131817727
+      ],
+      "svg": "views/view-058.svg",
+      "png": "views/view-058.png",
+      "renderChecksum": "465d6b21e8d7363379d5608c1a949f9a6763a49c04858517c48c3be045216c20",
+      "svgChecksum": "db846c4bf1789a8d663521af319822107bd1eba12c7e41453950d8f77990aae0"
+    },
+    {
+      "viewId": "view-059",
+      "sequenceIndex": 58,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 225,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.5792279653395693,
+        -0.5792279653395691,
+        -0.573576436351046
+      ],
+      "right": [
+        0.7071067811865474,
+        -0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4055797876726389,
+        -0.4055797876726388,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -895.7335233401396,
+        -1075.421023340139,
+        -889.7948131817726
+      ],
+      "svg": "views/view-059.svg",
+      "png": "views/view-059.png",
+      "renderChecksum": "8ea4fe1fccddc72a63c2e1d8879dea5bc0f6de3560231d0bd592eae019a96bcf",
+      "svgChecksum": "f8bd44d7d9c42c5f64c9d1f78344ce7cc81907e16dcc25e6bc96bc6c676ee943"
+    },
+    {
+      "viewId": "view-060",
+      "sequenceIndex": 59,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 247.5,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.3134759159373912,
+        -0.7567978077333787,
+        -0.573576436351046
+      ],
+      "right": [
+        0.9238795325112868,
+        -0.3826834323650895,
+        0
+      ],
+      "up": [
+        -0.2194981993865546,
+        -0.5299155298754943,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -432.7936103215819,
+        -1384.7475838593577,
+        -889.7948131817726
+      ],
+      "svg": "views/view-060.svg",
+      "png": "views/view-060.png",
+      "renderChecksum": "75a5d4348c9228392d3053cc44fb8fb893ee13b6097d6aef39478d920617d173",
+      "svgChecksum": "7644d7c114f92c5f362b5f0be1f70adf867101a44c92059679e83e878dc75f78"
+    },
+    {
+      "viewId": "view-061",
+      "sequenceIndex": 60,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 270,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -1.504757893580287e-16,
+        -0.8191520442889918,
+        -0.573576436351046
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        -1.0536428202654811e-16,
+        -0.573576436351046,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28124999999974,
+        -1493.3686270924395,
+        -889.7948131817726
+      ],
+      "svg": "views/view-061.svg",
+      "png": "views/view-061.png",
+      "renderChecksum": "74e00b2622dc2ab1666ae2a0d9d0cf4fae55340c691df9e1b4998bb33297f784",
+      "svgChecksum": "5e7c1dff6eb712b08ced37e317e43a6d5dff45d9bdad5a8d42a33e844c1f76e2"
+    },
+    {
+      "viewId": "view-062",
+      "sequenceIndex": 61,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 292.5,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.3134759159373916,
+        -0.7567978077333785,
+        -0.573576436351046
+      ],
+      "right": [
+        0.9238795325112867,
+        0.38268343236509006,
+        0
+      ],
+      "up": [
+        0.21949819938655485,
+        -0.5299155298754942,
+        0.8191520442889917
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        659.3561103215826,
+        -1384.7475838593573,
+        -889.7948131817726
+      ],
+      "svg": "views/view-062.svg",
+      "png": "views/view-062.png",
+      "renderChecksum": "eaf6bbc6be06a34edfa243826d566dbfc937434a6f343bf3eb88233e9afa4126",
+      "svgChecksum": "00fdab0f2ccabfeeba9d5f00ad245a036bf24835ec55eea811d35be764fdc0a6"
+    },
+    {
+      "viewId": "view-063",
+      "sequenceIndex": 62,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 315,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.5792279653395691,
+        -0.5792279653395693,
+        -0.573576436351046
+      ],
+      "right": [
+        0.7071067811865476,
+        0.7071067811865474,
+        0
+      ],
+      "up": [
+        0.4055797876726388,
+        -0.4055797876726389,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1122.296023340139,
+        -1075.4210233401395,
+        -889.7948131817726
+      ],
+      "svg": "views/view-063.svg",
+      "png": "views/view-063.png",
+      "renderChecksum": "10d2e741780dff5cca7f49493c1e07a65fdadd6ba1a15e629aa9a2a3bf793724",
+      "svgChecksum": "860789296f9e21410beceb83550f62f3a9739ab72a1926c4c87b46b9bd0f6fbb"
+    },
+    {
+      "viewId": "view-064",
+      "sequenceIndex": 63,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 337.5,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.7567978077333787,
+        -0.3134759159373912,
+        -0.573576436351046
+      ],
+      "right": [
+        0.3826834323650895,
+        0.9238795325112868,
+        0
+      ],
+      "up": [
+        0.5299155298754943,
+        -0.2194981993865546,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1431.6225838593577,
+        -612.4811103215819,
+        -889.7948131817726
+      ],
+      "svg": "views/view-064.svg",
+      "png": "views/view-064.png",
+      "renderChecksum": "7fabd1cd30f168b9622fc3bdc5264c0b8f3f163a1ea619dbd084396ad6777df7",
+      "svgChecksum": "37bb7ee681d78ad09fe942320349ee11823543a99927cc4ce131b9b5150a20a2"
+    }
+  ],
+  "diagnostics": [
+    {
+      "viewId": "plus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1855.2806590730927,
+        -66.40625,
+        109.375
+      ],
+      "svg": "diagnostics/plus-sgx.svg",
+      "png": "diagnostics/plus-sgx.png",
+      "renderChecksum": "e05bdb4479a1a8d94bb7b5251c42ec5915f4a628e54930be08b98b82b96f4f77",
+      "svgChecksum": "76912973e313240e9659ae6d061cc78fc5d026973ed1671a5d0fa3fbe2eea710"
+    },
+    {
+      "viewId": "minus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        -1628.7181590730927,
+        -66.40624999999979,
+        109.375
+      ],
+      "svg": "diagnostics/minus-sgx.svg",
+      "png": "diagnostics/minus-sgx.png",
+      "renderChecksum": "bc77074ebc0c492cd521b5d8f4f70e4d321d40420b0b2ee87bb562c5f4b5e8ff",
+      "svgChecksum": "7ba128816ad7103c4d0f033c4148339edf3167d9463b6385e281bc81f18b8970"
+    },
+    {
+      "viewId": "plus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28125000000011,
+        1675.5931590730927,
+        109.375
+      ],
+      "svg": "diagnostics/plus-sgy.svg",
+      "png": "diagnostics/plus-sgy.png",
+      "renderChecksum": "cb2edcc91064ef8bf754e7a2c8f90537ae11feac0301d0afb8ebbc14ea07444e",
+      "svgChecksum": "0a5ef26fd5b6fbd43b096c994c7e5daacc7eccc4745610f5721910be1dba9553"
+    },
+    {
+      "viewId": "minus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28124999999967,
+        -1808.4056590730927,
+        109.375
+      ],
+      "svg": "diagnostics/minus-sgy.svg",
+      "png": "diagnostics/minus-sgy.png",
+      "renderChecksum": "51bfeda483dde00dbff9764e443b3d2aa952e8d13e352dee678dcebdf9761066",
+      "svgChecksum": "2a85c1d657f02919af14caa8d063816b2f332f86a915c6f7b475e7bb66f2b93b"
+    },
+    {
+      "viewId": "plus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        1
+      ],
+      "right": [
+        1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28125000000011,
+        -66.40625,
+        1851.3744090730927
+      ],
+      "svg": "diagnostics/plus-sgz.svg",
+      "png": "diagnostics/plus-sgz.png",
+      "renderChecksum": "a614e741cab0bbab767e208d8a8682303d69ebd7ace70b93a5f28cc478030897",
+      "svgChecksum": "8c9390eea0bc0db4df23bc1991c0f10481c8fad7fb59f63feb0fdc3ccc915496"
+    },
+    {
+      "viewId": "minus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": -90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        -1
+      ],
+      "right": [
+        -1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        113.28125000000011,
+        -66.40625,
+        -1632.6244090730927
+      ],
+      "svg": "diagnostics/minus-sgz.svg",
+      "png": "diagnostics/minus-sgz.png",
+      "renderChecksum": "91161357d1f9f5b8c5a3e16cf86648b4fd7fc3a8ac39a64956ea222b409762e9",
+      "svgChecksum": "520914729bb8ef6945f6326edba07eb16bef68b3f73f1a69ae00cb65b8f2159a"
+    },
+    {
+      "viewId": "isometric",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 45,
+      "pitch": 35.264389682754654,
+      "roll": 0,
+      "direction": [
+        0.5773502691896258,
+        0.5773502691896257,
+        0.5773502691896257
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4082482904638631,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "cameraTarget": [
+        113.28125,
+        -66.40625,
+        109.375
+      ],
+      "cameraDistance": 1741.9994090730927,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "LOCAL_COSMIC_WEB",
+      "coordinateFrame": "Supergalactic Cartesian",
+      "units": "Mpc/h",
+      "dataBounds": {
+        "min": [
+          -269.5313,
+          -496.0938,
+          -277.3438
+        ],
+        "max": [
+          496.0938,
+          363.2813,
+          496.0938
+        ]
+      },
+      "scalePixelsPerMpcH": 0.599011834007908,
+      "orthographicHalfHeightMpcH": 667.7664401446855,
+      "geometrySha256": "722e5949e00fe8267bd29cd07377671d55d1c80ef3974851bc531fcf84d7e661",
+      "PCS_SHA": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+      "cameraPosition": [
+        1119.0250777565193,
+        939.3375777565191,
+        1115.118827756519
+      ],
+      "svg": "diagnostics/isometric.svg",
+      "png": "diagnostics/isometric.png",
+      "renderChecksum": "6786d94a3b2c03567e3a1e99497a03276f5591578ab8caabd387241a66b19a7b",
+      "svgChecksum": "9602bb7d49ba9f118954ab61197ddd0727f02954f729f29bcb31ad3a23696eaf"
+    }
+  ],
+  "pdfPages": 65
+}
