@@ -18,14 +18,31 @@ CONTEXT    作者可能長期失去電腦與手機的使用時間，此檔案假
 
 ## 二、手稿在哪（重要，會害人）
 
-**手稿不在這個 repository。它在作者的 ChatGPT 帳號裡。**
+**產生手稿的那串 ChatGPT 對話已於 2026-09-20 達到長度上限，不能再續。**
 
-ChatGPT 每一輪重新輸出整份 `.tex` 與 `.pdf` 供下載。因此：
+因此手稿在 repository 內**已有副本**，那是目前唯一可靠的一份：
 
 ```text
-不要在本機編輯手稿 .tex。
-下一輪 ChatGPT 會從它自己那份重新輸出，本機修改全部消失。
-要改手稿格式或內容，必須以「指令」送給推導者，不是本機編輯。
+PCS_CONTINUITY/09_DERIVED_WORKS/millennium-v4-working/
+    millennium-v4-working.tex   9739 行
+    millennium-v4-working.pdf   268 頁
+    REGISTRATION.md             必要 metadata 與 SHA-256
+```
+
+### 接續必須開新對話，而新對話什麼都沒有
+
+```text
+新對話沒有那 268 頁，也沒有任何上下文。
+開新對話時必須上傳 09_DERIVED_WORKS 的 .tex，並把本交接檔的
+第四節（ledger、三把鎖、PARITY TEST 推導）與第三節（編號規則）帶過去。
+```
+
+### 仍然成立的舊規則
+
+```text
+不要在本機編輯手稿 .tex 然後期望推導者沿用。
+推導者會從它手上那份重新輸出。要改內容或格式，送指令，不要本機改。
+本機這份的角色是「保存」與「給新對話當輸入」，不是工作副本。
 ```
 
 **檔名陷阱（當天踩過）**：下載目錄裡多個不同檔名的 `.tex` 其實是同一個檔案。
@@ -68,7 +85,11 @@ P vs NP 章內已加 `PASS INDEX`（一行一 pass，供外部讀者掃視）。
 - 沒有任何一章犯循環論證
 - 手稿會指名推翻自己（YM Pass 9、NS Pass 15、YM Pass 11、BSD Pass 6）
 
-**唯一缺陷：三套互不相容的狀態格式**，導致外部讀者無法掃視狀態。詳見
+審計當時發現的唯一缺陷是三套互不相容的狀態格式（紀律在，呈現把它藏起來了）。
+**該缺陷已於同日修正**：六題統一為 BSD 的具名欄位，40 個 gate 改寫，5 個原已符合未動，
+1 段（BSD Pass 6 的 `CONTINUITY:`）標為不可乾淨映射並保留原樣，未被猜測分類。
+
+審計全文見
 [`../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md`](../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md) 五之二。
 
 ---
@@ -155,12 +176,8 @@ magnification 定理說：對某些元計算問題（Gap-MCSP 及變體）證出
 **不需要電腦，手機或口述即可推進：**
 
 ```text
-□ C  要求推導者統一三套狀態格式，以 BSD 具名欄位為標準
-     （PASS / FAIL / CORRECTION / LOAD-BEARING GAP /
-       NO-LOOP VERDICT / BLIND SPOT FOUND / STATUS / NEXT PERMITTED ATTACK）
-□ D  要求推導者在卷首加一頁六題狀態總表，供外部讀者掃視
 □ E  常設過濾器跨題通用化（PARITY TEST 目前僅在 P vs NP 生效）
-□    Pass 11（方向未定）
+□    Pass 11（方向未定，且必須在新對話進行）
 ```
 
 **需要作者本人：**
@@ -174,8 +191,10 @@ magnification 定理說：對某些元計算問題（Gap-MCSP 及變體）證出
 ```text
 ✓ A  協定文件中英雙版
 ✓ B  六題誠實度審計
+✓ C  六題狀態格式統一（40 個 gate 改寫，5 個原已符合，1 段標為不可映射）
+✓ D  卷首六題狀態總表（目錄前，開頭即聲明六題皆未解）
 ✓ F  指令詞彙凍結 v1.0
-✓    Pass 7-10、pass 編號釘死、PROVENANCE 區塊
+✓    Pass 7-10、pass 編號釘死、PROVENANCE 區塊、手稿登記進 09_DERIVED_WORKS
 ```
 
 **需要電腦：**
