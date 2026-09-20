@@ -43,7 +43,7 @@ A protocol that survives here is more than sufficient for ordinary engineering w
 
 | Component | Function | Location |
 |---|---|---|
-| **Command vocabulary** | Named state transitions issued by the human; one word, one meaning, testable | `COMMAND_VOCABULARY_v0.1.md` |
+| **Command vocabulary** | Named state transitions issued by the human; one word, one meaning, testable | `COMMAND_VOCABULARY_v1.0.md` |
 | **Gate and status discipline** | Every section must declare `GAP` / `PASS` / `PROOF CANDIDATE`; no silent promotion | Manuscript `gate` environments and status blocks |
 | **Route ledger and standing filters** | Dead routes are retained, never deleted; candidates hit filters before a round is spent | Manuscript route ledger |
 | **Adversary role** | An independent reviewer that only finds faults and never completes proofs | Section 4 (previously undocumented) |
@@ -271,7 +271,7 @@ Stated up front so the document cannot be misused:
 | C | Status convention unified across all six chapters, scannable by an outside reader | Deriver (one instruction) | ✗ |
 | D | One-page six-problem status table at the front of the manuscript | Deriver (one instruction) | ✗ |
 | E | Standing filters generalized across chapters (PARITY TEST currently applies only within P versus NP) | Deriver + adversary | ✗ |
-| F | Command vocabulary frozen at v1.0 (five open items decided) | **Author only** | ✗ |
+| F | Command vocabulary frozen at v1.0 (five open items decided) | **Author only** | **✓ 2026-09-20** |
 | G | Protocol and audit results independently reviewed by a third party | **Neither adversary nor deriver** | ✗ |
 
 **When A–F are complete, the adversary must report that the threshold for external examination has been reached.**
@@ -286,6 +286,6 @@ C, D, E and F require no computer and can be advanced by short messages.
 
 ## Related documents
 
-- `COMMAND_VOCABULARY_v0.1.md` — the command vocabulary; this protocol's control layer
+- `COMMAND_VOCABULARY_v1.0.md` — the command vocabulary; this protocol's control layer
 - `PCS_Millennium_V4_Working_Manuscript` — test bed and source of evidence
 - `../07_AI_HANDOFF/HANDOFF_MILLENNIUM_2026-09-20.md` — cold-start handoff

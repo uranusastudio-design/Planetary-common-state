@@ -116,7 +116,7 @@ Williams algorithmic method        繞過 RR1997（因為不 large），
 
 | 檔案 | 內容 |
 |---|---|
-| [`../06_AI_SKILLS/COMMAND_VOCABULARY_v0.1.md`](../06_AI_SKILLS/COMMAND_VOCABULARY_v0.1.md) | 指令詞彙（控制層），DRAFT v0.1，五項未定 |
+| [`../06_AI_SKILLS/COMMAND_VOCABULARY_v1.0.md`](../06_AI_SKILLS/COMMAND_VOCABULARY_v1.0.md) | 指令詞彙（控制層），**FROZEN v1.0**，兩項延後至 v1.1 |
 | [`../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md`](../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md) | 對抗式審計協定（工作層），中文 |
 | [`../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1_EN.md`](../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1_EN.md) | 同上，英文版，供外部讀者 |
 
@@ -135,7 +135,7 @@ Williams algorithmic method        繞過 RR1997（因為不 large），
    （PASS / FAIL / CORRECTION / LOAD-BEARING GAP /
      NO-LOOP VERDICT / BLIND SPOT FOUND / STATUS / NEXT PERMITTED ATTACK）
 □ 要求推導者在卷首加一頁六題狀態總表，供外部讀者掃視
-□ 指令詞彙凍結 v1.0（作者需裁決那五項未定事項）
+（已完成 2026-09-20：指令詞彙已凍結為 v1.0）
 ```
 
 **需要電腦：**

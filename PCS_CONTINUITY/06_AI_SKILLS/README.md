@@ -10,7 +10,7 @@ STATUS: DRAFT — 2 份文件
 
 | 文件 | 內容 | 狀態 |
 |---|---|---|
-| [`COMMAND_VOCABULARY_v0.1.md`](COMMAND_VOCABULARY_v0.1.md) | 指令詞彙：人 → AI / 機器人的狀態轉移命令 | DRAFT v0.1 |
+| [`COMMAND_VOCABULARY_v1.0.md`](COMMAND_VOCABULARY_v1.0.md) | 指令詞彙：人 → AI / 機器人的狀態轉移命令 | **FROZEN v1.0** |
 | [`ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md`](ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md) | 對抗式審計協定：長尺度推導的誠實性維持 | DRAFT v0.1 |
 
 兩份文件是同一套東西的兩層：詞彙是控制層，協定是工作層。

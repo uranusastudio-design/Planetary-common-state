@@ -41,7 +41,7 @@ AUDITED  PNP_Pass6 版（9319 行，42 gate + 32 status 區塊）
 
 | 構件 | 作用 | 位置 |
 |---|---|---|
-| **指令詞彙** | 人對 AI 的狀態轉移命令，一詞一義、可測試 | [`COMMAND_VOCABULARY_v0.1.md`](COMMAND_VOCABULARY_v0.1.md) |
+| **指令詞彙** | 人對 AI 的狀態轉移命令，一詞一義、可測試 | [`COMMAND_VOCABULARY_v1.0.md`](COMMAND_VOCABULARY_v1.0.md) |
 | **Gate 與狀態紀律** | 每一節強制標記 `GAP` / `PASS` / `PROOF CANDIDATE`，不准偷升級 | 手稿 `\begin{gate}` 環境與 `Status` 區塊（目前三套慣例並存，見五之二） |
 | **路線帳本與常設過濾器** | 失敗的路線留著不刪；候選上桌先過濾器 | 手稿 route ledger |
 | **對手角色** | 一個只找錯、不補證明的獨立審查者 | 本文件第四節（先前無文件） |
@@ -281,7 +281,7 @@ BSD 那套最完整，欄位包含其他兩套沒有的 `NO-LOOP VERDICT` 與 `B
 | C | 手稿六題狀態格式統一，外部讀者可掃視 | 推導者（一道指令） | ✗ |
 | D | 手稿卷首一頁六題狀態總表 | 推導者（一道指令） | ✗ |
 | E | 常設過濾器跨題通用化（目前 PARITY TEST 僅在 P vs NP 生效） | 推導者＋對手 | ✗ |
-| F | 指令詞彙凍結 v1.0（五項未定事項裁決） | **只有作者** | ✗ |
+| F | 指令詞彙凍結 v1.0（五項未定事項裁決） | **只有作者** | **✓ 2026-09-20** |
 | G | 協定與審計結果經獨立第三方複核 | **不是對手，也不是推導者** | ✗ |
 
 **A–F 完成時，對手應主動回報「已達可供外部檢視的門檻」。**
@@ -295,6 +295,6 @@ C、D、E、F 皆不需要電腦，可由短訊息或口述推進。
 
 ## 相關文件
 
-- [`COMMAND_VOCABULARY_v0.1.md`](COMMAND_VOCABULARY_v0.1.md) — 指令詞彙，本協定的控制層
+- [`COMMAND_VOCABULARY_v1.0.md`](COMMAND_VOCABULARY_v1.0.md) — 指令詞彙（FROZEN v1.0），本協定的控制層
 - `PCS_Millennium_V4_Working_Manuscript` — 測試台與證據來源
 - [`../07_AI_HANDOFF/HANDOFF_MILLENNIUM_2026-09-20.md`](../07_AI_HANDOFF/HANDOFF_MILLENNIUM_2026-09-20.md) — 冷啟動交接
