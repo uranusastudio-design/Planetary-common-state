@@ -1,12 +1,14 @@
 # Adversarial Audit Protocol v0.1
 
 ```text
-STATUS   DRAFT v0.1
-DATE     2026-09-20
-AUTHOR   Chun Hung Lin (Alvin Lin) — protocol and command vocabulary
-SCOPE    Keeping human + generative-AI reasoning honest over long derivations
-TEST BED PCS_Millennium_V4_Working_Manuscript (six problems)
-AUDITED  PNP_Pass6 revision (9,319 lines; 42 gate blocks + 32 status blocks)
+STATUS      DRAFT v0.1
+DATE        2026-09-20
+IS_DERIVED  TRUE  — not an author original; per-section provenance at the end
+DESIGN      Chun Hung Lin (Alvin Lin) — command vocabulary, the adversary's
+            core rule, choice of test bed
+SCOPE       Keeping human + generative-AI reasoning honest over long derivations
+TEST BED    PCS_Millennium_V4_Working_Manuscript (six problems)
+AUDITED     PNP_Pass6 revision (9,319 lines; 42 gate blocks + 32 status blocks)
 ```
 
 ---
@@ -284,8 +286,50 @@ C, D, E and F require no computer and can be advanced by short messages.
 
 ---
 
+## Provenance
+
+```text
+IS_DERIVED: TRUE
+```
+
+Under `../01_AUTHOR_ORIGINALS/README.md`, the tag `AUTHOR_ORIGINAL` may mark only artifacts the author produced directly; anything translated, summarized, re-typeset or AI-reconstructed is a derived work. **This document was produced by an AI and is therefore derived in its entirety**, regardless of who designed the ideas in it.
+
+This section states facts. It is not an acknowledgements section.
+
+| Section | Origin |
+|---|---|
+| Command vocabulary (separate file; this protocol's control layer) | **Author's original design.** The seventeen commands, four signals, standing policy and priority order are all his |
+| The adversary's core rule, "kill only, never fill" | **Author's original.** Set down by him before this document existed: the AI collides, refutes and audits; it does not complete proofs |
+| Choice of test bed (six Millennium Prize Problems) | **Author's decision** |
+| The `no load-bearing gap` completion criterion; gate/status discipline | **Author's original** — see §1 of the manuscript |
+| The four-level evidence ladder | **Author's original** — see V3.0 in `01_AUTHOR_ORIGINALS` |
+| §1, §2 (problem statement and credibility argument) | Adversary |
+| §4.2 prohibitions table | Adversary; its first row derives from the author's core rule |
+| §4.3 adversary drift mode and its hard rule | **Adversary** — its source is the adversary's own two misjudgements during this audit |
+| §4.4 kill priority, §4.5 candidate flow | Adversary |
+| §4.6 self-constraints | Adversary; "report budget and stop at the threshold" is the author's instruction |
+| §5.1 measured record | A record of joint work. The parity counterexample within it is the adversary's |
+| §5.2 six-chapter honesty audit | **Adversary** (method and all findings) |
+| §6, §7, §9 | Adversary; item F in §9 was decided by the author |
+| BSD named-field convention (recommended here as the standard) | **Deriver (GPT-5)** — neither author nor adversary |
+| The manuscript itself (268 pages) | **Deriver (GPT-5)**, directed by the author, audited by the adversary |
+
+Roles:
+
+```text
+Author     Chun Hung Lin — designs the rules, sets the target, carries responsibility
+Deriver    GPT-5         — produces the manuscript
+Adversary  Claude Opus 5 — kills only, audits, never completes a proof
+```
+
+**Responsibility does not divide along with contribution.** This document and the manuscript stand in the author's name; if either over-states, the author bears it. Neither deriver nor adversary bears it, and neither should be treated as though it does.
+
+---
+
 ## Related documents
 
 - `COMMAND_VOCABULARY_v1.0.md` — the command vocabulary; this protocol's control layer
 - `PCS_Millennium_V4_Working_Manuscript` — test bed and source of evidence
 - `../07_AI_HANDOFF/HANDOFF_MILLENNIUM_2026-09-20.md` — cold-start handoff
+- `../01_AUTHOR_ORIGINALS/README.md` — the definition of `AUTHOR_ORIGINAL` and its only legal location
+- `../09_DERIVED_WORKS/` — where derived works are registered

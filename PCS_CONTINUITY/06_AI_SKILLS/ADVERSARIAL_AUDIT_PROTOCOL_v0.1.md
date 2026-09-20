@@ -1,12 +1,13 @@
 # 對抗式審計協定 v0.1（Adversarial Audit Protocol）
 
 ```text
-STATUS   DRAFT v0.1
-DATE     2026-09-20
-AUTHOR   林俊宏（協定與指令詞彙）
-SCOPE    人 + 生成式 AI 在長尺度數學／技術推導上的誠實性維持
-TEST BED PCS_Millennium_V4_Working_Manuscript（六題）
-AUDITED  PNP_Pass6 版（9319 行，42 gate + 32 status 區塊）
+STATUS      DRAFT v0.1
+DATE        2026-09-20
+IS_DERIVED  TRUE  ← 本文件不是作者原件，逐節出處見文末 PROVENANCE
+DESIGN      林俊宏（指令詞彙、對手角色的核心規則、測試台選擇）
+SCOPE       人 + 生成式 AI 在長尺度數學／技術推導上的誠實性維持
+TEST BED    PCS_Millennium_V4_Working_Manuscript（六題）
+AUDITED     PNP_Pass6 版（9319 行，42 gate + 32 status 區塊）
 ```
 
 ---
@@ -293,8 +294,50 @@ C、D、E、F 皆不需要電腦，可由短訊息或口述推進。
 
 ---
 
+## PROVENANCE
+
+```text
+IS_DERIVED: TRUE
+```
+
+依 [`../01_AUTHOR_ORIGINALS/README.md`](../01_AUTHOR_ORIGINALS/README.md)，`AUTHOR_ORIGINAL` 只能標記在作者直接產出的原件上；翻譯、摘要、重新排版、AI 重建的內容一律屬於衍生品。**本文件由 AI 產出，因此整份是衍生品**，不論其中的設計出自誰。
+
+本區塊只陳述事實，不作客套。
+
+| 節 | 來源 |
+|---|---|
+| 指令詞彙（另檔，本協定的控制層） | **作者原創設計**。十七個指令、四個訊號、常駐規則、優先順序，皆為作者所定 |
+| 「只殺不補」的對手核心規則 | **作者原創**。作者先於本文件即已定下：AI 負責獨立碰撞、反證、驗收，不補證明 |
+| 測試台的選擇（六個千禧年問題） | **作者決定** |
+| `no load-bearing gap` 完成判準、gate／status 紀律 | **作者原創**，見手稿第一節 |
+| 四級證據階梯 | **作者原創**，見 `01_AUTHOR_ORIGINALS` 的 V3.0 |
+| 第一節、第二節（問題陳述與可信度論證） | 對手產出 |
+| 4.2 禁止事項表 | 對手產出，第一列源自作者的核心規則 |
+| 4.3 對手飄移模式與硬規則 | **對手產出**，來源是對手自身在本次審計中的兩次誤判 |
+| 4.4 殺法優先順序、4.5 候選流程 | 對手產出 |
+| 4.6 自我約束 | 對手產出；其中「回報預算並在門檻停下」為作者指示 |
+| 五之一 實測記錄 | 人機共同工作的記錄。其中 parity 反例由對手產出 |
+| 五之二 六題誠實度審計 | **對手產出**（方法與全部結論） |
+| 第六節、第七節、第九節 | 對手產出；第九節 F 項由作者裁決 |
+| BSD 具名欄位慣例（本文件建議採為標準） | **推導者（GPT-5）產出**，非作者亦非對手 |
+| 手稿全文（268 頁） | **推導者（GPT-5）產出**，作者指導、對手審計 |
+
+角色對應：
+
+```text
+作者      林俊宏 —— 設計規則、決定目標、承擔責任
+推導者    GPT-5  —— 產出手稿
+對手      Claude Opus 5 —— 只殺不補，審計，不補證明
+```
+
+**責任不隨貢獻分割。** 本文件與手稿掛在作者名下，若有誇大，承擔者是作者。推導者與對手皆不承擔，也不應被當成承擔者。
+
+---
+
 ## 相關文件
 
 - [`COMMAND_VOCABULARY_v1.0.md`](COMMAND_VOCABULARY_v1.0.md) — 指令詞彙（FROZEN v1.0），本協定的控制層
 - `PCS_Millennium_V4_Working_Manuscript` — 測試台與證據來源
 - [`../07_AI_HANDOFF/HANDOFF_MILLENNIUM_2026-09-20.md`](../07_AI_HANDOFF/HANDOFF_MILLENNIUM_2026-09-20.md) — 冷啟動交接
+- [`../01_AUTHOR_ORIGINALS/README.md`](../01_AUTHOR_ORIGINALS/README.md) — `AUTHOR_ORIGINAL` 的定義與唯一合法位置
+- [`../09_DERIVED_WORKS/`](../09_DERIVED_WORKS/) — 衍生品應登記處

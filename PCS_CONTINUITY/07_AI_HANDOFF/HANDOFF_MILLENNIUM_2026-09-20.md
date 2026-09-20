@@ -37,15 +37,30 @@ ChatGPT 每一輪重新輸出整份 `.tex` 與 `.pdf` 供下載。因此：
 
 ---
 
-## 三、手稿狀態（截至 Pass 9）
+## 三、手稿狀態（截至 Pass 10）
 
 ```text
 標題    PCS Residual Formalism — V4.0 Mathematical Working Manuscript
-頁數    265（Pass 9 之後）
+頁數    268
 六題    Navier–Stokes, Yang–Mills, Hodge, Riemann, BSD, P vs NP
 狀態    六題全部 GAP；PROOF CANDIDATE 從未被用在任何一章上
 封面    Working draft — not for upload or citation as a completed proof
 ```
+
+### 編號規則（2026-09-20 釘死，先前曾漂移）
+
+```text
+唯一權威 = 手稿裡的 \section{P versus NP pass N: ...} 標題
+         不是聊天裡的說法，也不是下載檔名
+
+每一輪的 N 必須三處一致：回覆說法 / 輸出檔名 / \section 標題
+每輪開頭推導者須先寫：本輪是 Pass N，上一輪是 Pass N-1
+
+目前最後權威編號：Pass 10
+Pass 11 尚未建立
+```
+
+P vs NP 章內已加 `PASS INDEX`（一行一 pass，供外部讀者掃視）。
 
 **已驗證（2026-09-20 完整審計，方法是直接閱讀 42 個 gate 與 32 個 status 區塊）**：
 
@@ -92,13 +107,21 @@ Williams algorithmic method        繞過 RR1997（因為不 large），
 
 `PAR_n` 的一般電路大小 `≤ 4n`。對任意 `|S| = r`，固定 `S` 外變數得 `⊕_{i∈S} xᵢ`，其中每個變數皆 essential，故任何合理的「聯合依賴」讀法都給 `J_r(PAR_n) = C(n,r)`（最大值）。代入 `|C| = s ⟹ J_r(f_C) ≤ B(n,s)` 得 `B(n,4n) ≥ C(n,r)`；`B` 對 `s` 單調，故 `B(n,n^k) ≥ J_r(任何 f)`，`J_r(SATₙ) > B(n,n^k)` 永不成立。
 
-### 下一步（Pass 10，尚未送出）
+### Pass 10 已完成：hardness magnification ＋ locality barrier
 
-方向是 **hardness magnification / meta-complexity**。
+方向是 meta-complexity。**結論不是進展，是重新瞄準。**
 
-**強制條件，不可省略**：locality barrier（Chen–Hirahara–Oliveira–Pich–Rajgopal–Santhanam 2020）必須寫在與 magnification **同一節**，不准分開、不准略過。
+magnification 定理說：對某些元計算問題（Gap-MCSP 及變體）證出 `n^(1+ε)` 級的弱下界，會放大成 `NP ⊄ P/poly`。看起來離 `3n`–`5n` 的世界紀錄很近——**這正是它危險的原因**。
 
-理由：hardness magnification 是整個領域最容易被誇大的題目（「證個 `n^(1+ε)` 就贏了」，而目前世界紀錄僅 `3n`–`5n`）。鎖不釘在同一頁，下一輪必然寫出「接近完成」的語氣。
+對手當時下的硬條件是：locality barrier（Chen–Hirahara–Oliveira–Pich–Rajgopal–Santhanam 2020）必須寫在**同一節、同一 gate**，不准分開。推導者照做，並把這句直接寫進 Proof Gate：
+
+> 不是「只差 `n^(1+ε)` 所以快解開了」。
+
+箱子在，鑰匙不合，而且「為什麼不合」已經被寫成定理。Status 仍是 `GAP`。
+
+### 下一步（Pass 11，尚未建立）
+
+尚未指定方向。接手前先讀 `PASS INDEX` 與下面的鎖，不要重開已淘汰的路線。
 
 ---
 
@@ -127,22 +150,49 @@ Williams algorithmic method        繞過 RR1997（因為不 large），
 
 ## 七、未完成（依「是否需要電腦」分類）
 
+對照 `ADVERSARIAL_AUDIT_PROTOCOL` 第九節的門檻 A–G。
+
 **不需要電腦，手機或口述即可推進：**
 
 ```text
-□ 送 Pass 10（含 locality barrier 強制條件，指令內容見第四節）
-□ 要求推導者統一三套狀態格式，以 BSD 具名欄位為標準
-   （PASS / FAIL / CORRECTION / LOAD-BEARING GAP /
-     NO-LOOP VERDICT / BLIND SPOT FOUND / STATUS / NEXT PERMITTED ATTACK）
-□ 要求推導者在卷首加一頁六題狀態總表，供外部讀者掃視
-（已完成 2026-09-20：指令詞彙已凍結為 v1.0）
+□ C  要求推導者統一三套狀態格式，以 BSD 具名欄位為標準
+     （PASS / FAIL / CORRECTION / LOAD-BEARING GAP /
+       NO-LOOP VERDICT / BLIND SPOT FOUND / STATUS / NEXT PERMITTED ATTACK）
+□ D  要求推導者在卷首加一頁六題狀態總表，供外部讀者掃視
+□ E  常設過濾器跨題通用化（PARITY TEST 目前僅在 P vs NP 生效）
+□    Pass 11（方向未定）
+```
+
+**需要作者本人：**
+
+```text
+□ G  獨立第三方複核。不在對手權限內，未完成前不得宣稱本協定已驗證。
+```
+
+**已完成：**
+
+```text
+✓ A  協定文件中英雙版
+✓ B  六題誠實度審計
+✓ F  指令詞彙凍結 v1.0
+✓    Pass 7-10、pass 編號釘死、PROVENANCE 區塊
 ```
 
 **需要電腦：**
 
 ```text
-□ 無。當天已把綁電腦的工作做完。
+□ 無。綁電腦的工作已做完。
 ```
+
+### 一個未關的缺口（與數學無關）
+
+repo 沒有設定 git commit 簽章（`user.signingkey`、`gpg.format`、`commit.gpgsign` 皆空）。
+因此每個 commit 的作者身分只由 config 裡一個名字字串支撐，任何人設同樣的
+`user.name` 即可冒名，歷史上看不出差別。
+
+這與私有 repo 無關：私有控制**誰能讀**，簽章證明**誰寫的**。依 `19_CUSTODY`
+的「保管不等於著作」，前者是保管，後者是著作。建議 SSH commit signing，
+金鑰置於 Secure Enclave，簽章時需 Touch ID。
 
 ---
 
