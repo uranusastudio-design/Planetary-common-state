@@ -1,0 +1,155 @@
+# 交接：千禧年推導 + 對抗式審計協定
+
+```text
+DATE       2026-09-20
+COMMAND    睡覺（SLEEP）—— 狀態已寫入持久儲存，可跨 session／斷電恢復
+CONTEXT    作者可能長期失去電腦與手機的使用時間，此檔案假設冷啟動
+```
+
+**讀這份不需要任何 ChatGPT 或 Claude 對話紀錄。** 需要的話就是這份交接失敗了。
+
+---
+
+## 一、一句話狀態
+
+六題全部停在 `GAP`，**沒有任何一題接近完成**；當天真正的產出是把 P vs NP 的一整族候選無條件淘汰，以及把「對抗式審計協定」第一次寫成獨立文件。
+
+---
+
+## 二、手稿在哪（重要，會害人）
+
+**手稿不在這個 repository。它在作者的 ChatGPT 帳號裡。**
+
+ChatGPT 每一輪重新輸出整份 `.tex` 與 `.pdf` 供下載。因此：
+
+```text
+不要在本機編輯手稿 .tex。
+下一輪 ChatGPT 會從它自己那份重新輸出，本機修改全部消失。
+要改手稿格式或內容，必須以「指令」送給推導者，不是本機編輯。
+```
+
+**檔名陷阱（當天踩過）**：下載目錄裡多個不同檔名的 `.tex` 其實是同一個檔案。
+
+- `..._PNP_Pass5 (1).tex` 與 `..._Working_Manuscript (2).tex` → md5 `c4fdf325c6ad65cb8a380224a5de9376`，同一檔
+- `..._PNP_Pass6.tex` 與 `..._Working_Manuscript (1).tex` → md5 `3551bc1c6b48e8a23d1c56afb8fd964a`，同一檔
+
+**接手前先 `md5` 比對，不要相信檔名。** 當天作者以為附的是最新進度，實際附的是落後一輪的版本。
+
+---
+
+## 三、手稿狀態（截至 Pass 9）
+
+```text
+標題    PCS Residual Formalism — V4.0 Mathematical Working Manuscript
+頁數    265（Pass 9 之後）
+六題    Navier–Stokes, Yang–Mills, Hodge, Riemann, BSD, P vs NP
+狀態    六題全部 GAP；PROOF CANDIDATE 從未被用在任何一章上
+封面    Working draft — not for upload or citation as a completed proof
+```
+
+**已驗證（2026-09-20 完整審計，方法是直接閱讀 42 個 gate 與 32 個 status 區塊）**：
+
+- 沒有任何一章誇大
+- 沒有任何一章犯循環論證
+- 手稿會指名推翻自己（YM Pass 9、NS Pass 15、YM Pass 11、BSD Pass 6）
+
+**唯一缺陷：三套互不相容的狀態格式**，導致外部讀者無法掃視狀態。詳見
+[`../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md`](../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md) 五之二。
+
+---
+
+## 四、P vs NP 的帳本（接手最需要的一頁）
+
+主線：
+
+```text
+SAT → 候選機制 → gate bound → shared-DAG bound → SAT lower bound → P ≠ NP
+```
+
+### 已淘汰（不要再回去）
+
+| 候選 | 死因 |
+|---|---|
+| Fourier support | Pass 4 |
+| polynomial degree | Pass 4，對 depth 有用，對 unrestricted size 不足 |
+| satisfying set 的拓樸 | Pass 4，discrete-cube trap |
+| 局部消元 fill 的累加 | Pass 5，`PNP-5.FAIL`，(PNP-5.2) 恆等式反證 |
+| `J = N_i`（資訊區分數） | Pass 6，座標函數已使 `N₀ = 2ⁿ` 飽和 |
+| `J = \|D(f)\|`（依賴 support） | Pass 6，`O(n)` gates 即可聚合全部依賴 |
+| **整族「依賴分散度」不變量** | **Pass 7，parity 反例，無條件** |
+
+### 三把鎖 + 一條繞路
+
+```text
+RR1997（natural proofs）  條件式   擋所有 constructive + large 的不變量
+PARITY TEST               無條件   擋所有依賴分散度類不變量
+Locality Barrier          —        擋現有技術在 hardness magnification 路線上
+Williams algorithmic method        繞過 RR1997（因為不 large），
+                                   但對一般電路需要比暴力快的 general CircuitSAT（未解）
+```
+
+**PARITY TEST 的完整推導**（接手可直接複用，三行）：
+
+`PAR_n` 的一般電路大小 `≤ 4n`。對任意 `|S| = r`，固定 `S` 外變數得 `⊕_{i∈S} xᵢ`，其中每個變數皆 essential，故任何合理的「聯合依賴」讀法都給 `J_r(PAR_n) = C(n,r)`（最大值）。代入 `|C| = s ⟹ J_r(f_C) ≤ B(n,s)` 得 `B(n,4n) ≥ C(n,r)`；`B` 對 `s` 單調，故 `B(n,n^k) ≥ J_r(任何 f)`，`J_r(SATₙ) > B(n,n^k)` 永不成立。
+
+### 下一步（Pass 10，尚未送出）
+
+方向是 **hardness magnification / meta-complexity**。
+
+**強制條件，不可省略**：locality barrier（Chen–Hirahara–Oliveira–Pich–Rajgopal–Santhanam 2020）必須寫在與 magnification **同一節**，不准分開、不准略過。
+
+理由：hardness magnification 是整個領域最容易被誇大的題目（「證個 `n^(1+ε)` 就贏了」，而目前世界紀錄僅 `3n`–`5n`）。鎖不釘在同一頁，下一輪必然寫出「接近完成」的語氣。
+
+---
+
+## 五、誠實的外部座標
+
+接手者若不熟這個領域，以下三點可省下數月：
+
+1. **目前對明確 NP 函數、一般電路的最佳下界約為 `3n` 到 `5n`。** 線性。目標是 superpolynomial。連 `n·log n` 都尚未跨過。
+2. **Clay 的規則不是「寫出稿子」**：需先發表於世界級同行評審期刊，再經**兩年**社群普遍接受。沒有「投稿給 Clay」這個動作。
+3. **這六題不會在這條路上被解出來。** 手稿本身從未宣稱解出；它宣稱的是每個 gate 都明確可被獨立攻擊。那個宣稱是成立的。
+
+---
+
+## 六、協定文件（當天的真正產出）
+
+| 檔案 | 內容 |
+|---|---|
+| [`../06_AI_SKILLS/COMMAND_VOCABULARY_v0.1.md`](../06_AI_SKILLS/COMMAND_VOCABULARY_v0.1.md) | 指令詞彙（控制層），DRAFT v0.1，五項未定 |
+| [`../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md`](../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1.md) | 對抗式審計協定（工作層），中文 |
+| [`../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1_EN.md`](../06_AI_SKILLS/ADVERSARIAL_AUDIT_PROTOCOL_v0.1_EN.md) | 同上，英文版，供外部讀者 |
+
+協定的核心是**對手角色**：只殺不補、不產生第二套推導、不用代理指標判定狀態。
+效果指標是**淘汰速率 ÷ 頁數增長**：當天 3 輪、約 8 頁、淘汰一個無窮族、0 次誤升級。
+
+---
+
+## 七、未完成（依「是否需要電腦」分類）
+
+**不需要電腦，手機或口述即可推進：**
+
+```text
+□ 送 Pass 10（含 locality barrier 強制條件，指令內容見第四節）
+□ 要求推導者統一三套狀態格式，以 BSD 具名欄位為標準
+   （PASS / FAIL / CORRECTION / LOAD-BEARING GAP /
+     NO-LOOP VERDICT / BLIND SPOT FOUND / STATUS / NEXT PERMITTED ATTACK）
+□ 要求推導者在卷首加一頁六題狀態總表，供外部讀者掃視
+□ 指令詞彙凍結 v1.0（作者需裁決那五項未定事項）
+```
+
+**需要電腦：**
+
+```text
+□ 無。當天已把綁電腦的工作做完。
+```
+
+---
+
+## 八、給接手者的一句提醒
+
+這份工作的價值不在六題的答案——那個答案不在這條路的前方。
+
+價值在協定：一套在**會絕對懲罰不誠實的問題**上壓出來的、維持長尺度推導誠實性的工作規則。它的有效性只在負載下成立。**停止攻擊真實難題、改為抽象討論方法，它就退化成它自己要防的那種東西。**
+
+所以接手的正確方式不是把協定寫得更漂亮，是拿它去殺下一個候選。
