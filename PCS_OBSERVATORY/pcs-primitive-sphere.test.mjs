@@ -222,12 +222,11 @@ test("the dictionary has the author's sixteen primitives in the author's order, 
   assert.equal(new Set(PRIMITIVES_3D.map((p) => p.id)).size, 16);
 });
 
-test("the sphere is PASS and not frozen until a person has looked at it", () => {
+test("the sphere is frozen, and the freeze names the person who looked at it", () => {
   const s = primitive("3D.PRIMITIVE.SPHERE");
-  assert.equal(s.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(s.human_visual_acceptance, null);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.SPHERE",
-    "the next primitive was started before the sphere was frozen");
+  assert.equal(s.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(s.human_visual_acceptance.by, "Alvin");
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.SPHERE");
 });
 
 test("the build order holds: one primitive open at a time, and no freeze without a human", () => {

@@ -38,14 +38,27 @@ const entry = (order, id, zh, en, extra = {}) => Object.freeze({
 /** The author's sixteen, in the author's order. */
 export const PRIMITIVES_3D = Object.freeze([
   entry(1, "SPHERE", "球體", "Sphere", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-sphere.js",
     renderer: "pcs-primitive-sphere-render.js",
     acceptance: "pcs-primitive-sphere.test.mjs",
     preview: "primitive-sphere.html",
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-16",
+      commit: "2b269a8",
+      record: "記住：Sphere 驗收通過，凍結。繼續 Ellipsoid",
+    }),
+  }),
+  entry(2, "ELLIPSOID", "橢球體", "Ellipsoid", {
+    status: PRIMITIVE_STATUS.PASS,
+    module: "pcs-primitive-ellipsoid.js",
+    renderer: "pcs-primitive-ellipsoid-render.js",
+    acceptance: "pcs-primitive-ellipsoid.test.mjs",
+    preview: "primitive-ellipsoid.html",
     human_visual_acceptance: null,
   }),
-  entry(2, "ELLIPSOID", "橢球體", "Ellipsoid"),
   entry(3, "CUBOID", "立方體／長方體", "Cube / Cuboid"),
   entry(4, "CYLINDER", "圓柱體", "Cylinder"),
   entry(5, "CONE", "圓錐體", "Cone"),
