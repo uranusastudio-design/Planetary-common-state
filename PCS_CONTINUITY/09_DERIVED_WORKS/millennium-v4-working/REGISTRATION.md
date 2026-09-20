@@ -30,6 +30,12 @@ REVIEW_ATTESTATION     NONE
 | `millennium-v4-working.tex` | `c85f164ff5dbd0c9f2e405d6fc997bf3f7a42cc7f37557ad23cf7b5fac677ada` |
 | `millennium-v4-working.pdf` | `83f9b7ea5f527f6d6b4ce8819988b2cb996dfbf4b3f1e2b34184f88336b915c9` |
 
+衍生自本件的其他檔案：
+
+| 檔案 | TRANSFORM_TYPE | 說明 |
+|---|---|---|
+| [`STATUS_SUMMARY_zh.md`](STATUS_SUMMARY_zh.md) | `TRANSLATION` | 卷首六題狀態總表的中文對照。狀態詞不翻譯 |
+
 原始下載檔名為 `PCS_Millennium_V4_Working_Manuscript_StatusUnified.*`。
 
 **檔名不可信**：同一對話多次以不同檔名輸出同一份檔案。比對雜湊，不要比對檔名。
