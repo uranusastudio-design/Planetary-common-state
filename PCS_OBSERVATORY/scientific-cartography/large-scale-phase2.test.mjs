@@ -38,18 +38,26 @@ test('Local Cosmic Web preserves six separate basins in one physical frame and s
  assert.match(product.knownLimitations.join(' '),/not complete normalized volumes/);
 });
 
-test('32-view Local Cosmic Web sequence changes camera only',async()=>{
- const manifest=await read('output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-multi-view/32/view-manifest.json');
- assert.equal(manifest.viewCount,32);
- assert.equal(manifest.views.length,32);
- const invariant=key=>new Set(manifest.views.map(view=>JSON.stringify(view[key]))).size;
- for(const key of ['cameraTarget','projection','physicalScale','coordinateFrame','units','dataBounds','geometrySha256'])assert.equal(invariant(key),1,key);
- assert.equal(new Set(manifest.views.map(view=>JSON.stringify(view.cameraPosition))).size,32);
+test('large-scale context products support deterministic 8/16/32/64 views',async()=>{
+ const products=[
+  ['laniakea','groups-map','GROUPS_MAP',2174],['laniakea','peculiar-velocity-map','PECULIAR_VELOCITY_MAP',12],['laniakea','composite-map','COMPOSITE_MAP',6265],
+  ['local-cosmic-web','local-cosmic-web-groups-map','LOCAL_COSMIC_WEB_GROUPS_MAP',7924],['local-cosmic-web','local-cosmic-web-velocity-context','LOCAL_COSMIC_WEB_VELOCITY_CONTEXT',512],['local-cosmic-web','local-cosmic-web-composite-map','LOCAL_COSMIC_WEB_COMPOSITE_MAP',22106]
+ ];
+ for(const [scope,slug,type,records] of products)for(const count of [8,16,32,64]){
+  const manifest=await read(`output/large-scale-phase2-v1/${scope}/${slug}/${count}/view-manifest.json`);
+  assert.equal(manifest.productType,type);
+  assert.equal(manifest.recordCount,records);
+  assert.equal(manifest.viewCount,count);
+  assert.equal(manifest.views.length,count);
+  const invariant=key=>new Set(manifest.views.map(view=>JSON.stringify(view[key]))).size;
+  for(const key of ['cameraTarget','projection','physicalScale','coordinateFrame','units','dataBounds','geometrySha256'])assert.equal(invariant(key),1,`${type}:${count}:${key}`);
+  assert.equal(new Set(manifest.views.map(view=>JSON.stringify(view.cameraPosition))).size,count);
+ }
 });
 
 test('all Phase 2 manifests enumerate existing files with matching checksums',async()=>{
  const catalog=await read('output/large-scale-phase2-v1/catalog.json');
- assert.equal(catalog.products.length,11);
+ assert.equal(catalog.products.length,35);
  for(const item of catalog.products){const root=resolve(out,dirname(item.manifest)),manifest=await readFile(resolve(out,item.manifest),'utf8').then(JSON.parse);for(const file of manifest.outputFiles){const bytes=await readFile(resolve(root,file));assert.equal(manifest.checksums[file].sha256,sha(bytes),`${item.productType}:${file}`);}}
 });
 
@@ -57,6 +65,8 @@ test('gallery registry exposes only registered large-scale products',async()=>{
  const registry=await read('product-gallery-registry.json');
  assert.equal(registry.products.filter(item=>item.canonicalObjectId==='pcs:watershed:laniakea').length,5);
  assert.equal(registry.products.filter(item=>item.canonicalObjectId==='pcs:local-cosmic-web:context').length,7);
+ for(const type of ['GROUPS_MAP','PECULIAR_VELOCITY_MAP','COMPOSITE_MAP'])assert.deepEqual(registry.products.find(item=>item.canonicalObjectId==='pcs:watershed:laniakea'&&item.productType===type).availableViewCounts,[8,16,32,64]);
+ for(const type of ['LOCAL_COSMIC_WEB_GROUPS_MAP','LOCAL_COSMIC_WEB_VELOCITY_CONTEXT','LOCAL_COSMIC_WEB_COMPOSITE_MAP'])assert.deepEqual(registry.products.find(item=>item.canonicalObjectId==='pcs:local-cosmic-web:context'&&item.productType===type).availableViewCounts,[8,16,32,64]);
  assert.ok(registry.objects.some(item=>item.canonicalObjectId==='pcs:local-cosmic-web:context'));
 });
 
