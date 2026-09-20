@@ -1,0 +1,31 @@
+{
+  "canonicalObjectId": "pcs:watershed:laniakea",
+  "sourceDatasets": [
+    "CF4_new_128-z008_BoA.fits",
+    "Cosmicflows-4 group/velocity context"
+  ],
+  "scientificFidelity": "RECONSTRUCTED STRUCTURE + EXPLICIT CONTEXT LAYERS",
+  "transformations": {
+    "sampling": "NONE",
+    "smoothing": "NONE",
+    "interpolation": "NONE",
+    "synthetic": 0,
+    "perViewRefit": false,
+    "coordinateMutation": false,
+    "catalogMpcToHinvMpc": "x_hinv_mpc = x_mpc × 0.746"
+  },
+  "knownLimitations": [
+    "CF4 watershed voxels are reconstructed membership cells, not observed galaxies or a closed surface.",
+    "CF4 group points are catalog context within display bounds; basin membership is not claimed.",
+    "CF4 reconstructed velocity-grid vectors remain distinct from CF2 radial peculiar velocities."
+  ],
+  "engine": {
+    "commit": "e3a2e473ca1e7f6cd89031e0f2b586f4dabb6f68",
+    "engine": "afbe878b957c2f1e3cee6eaaf05e93b871d93c85489326ac014f95f4aacaf5e7"
+  },
+  "generatedBy": {
+    "system": "PCS",
+    "fullName": "Planetary Common State",
+    "studio": "URANUS A STUDIO"
+  }
+}
