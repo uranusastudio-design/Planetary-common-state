@@ -1,0 +1,277 @@
+/**
+ * pcs-primitive-source-binding.js — from what a source says to a primitive.
+ *
+ * The 3D primitives know no artifact. This is the step where an artifact's
+ * own words place one: a sentence that names a shape and gives its
+ * parameters becomes a sphere, an ellipsoid, a cuboid or a cylinder built
+ * from exactly those numbers.
+ *
+ * The rule is the author's: the data decides what a primitive stands for,
+ * and nothing is invented to make a figure appear.
+ *
+ *   BOUND              shape and every parameter stated, centre stated
+ *   BOUND_LOCAL_FRAME  shape and every parameter stated, centre not stated:
+ *                      drawn in the primitive's own frame, and said so
+ *   UNBOUND            the shape is named but cannot be built, with the reason
+ *
+ * A shape named without numbers is the common case in papers ("the unit
+ * sphere S²", "a cylindrical domain"), and it is reported, not drawn.
+ */
+
+import { sphere } from "./pcs-primitive-sphere.js";
+import { ellipsoid } from "./pcs-primitive-ellipsoid.js";
+import { cuboid } from "./pcs-primitive-cuboid.js";
+import { cylinder } from "./pcs-primitive-cylinder.js";
+
+export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
+
+export const BINDING_STATUS = Object.freeze({
+  BOUND: "BOUND",
+  BOUND_LOCAL_FRAME: "BOUND_LOCAL_FRAME",
+  UNBOUND: "UNBOUND",
+});
+
+export const UNBOUND_REASON = Object.freeze({
+  PARAMETERS_NOT_IN_SOURCE: "PARAMETERS_NOT_IN_SOURCE",
+  INCOMPLETE_PARAMETERS: "INCOMPLETE_PARAMETERS",
+  CONFLICTING_PARAMETERS: "CONFLICTING_PARAMETERS",
+  INVALID_PARAMETERS: "INVALID_PARAMETERS",
+});
+
+/** The primitives a source can place, and the words that name them. Longer names first. */
+const SHAPES = Object.freeze([
+  { primitive: "ELLIPSOID", pattern: /\b(?:tri-?axial\s+)?(?:ellipsoids?|spheroids?)\b|橢球(?:體|面)?/gi },
+  { primitive: "CUBOID", pattern: /\b(?:cubes?|cuboids?|rectangular\s+(?:box|boxes|prisms?|parallelepipeds?))\b|立方體|長方體|正方體/gi },
+  { primitive: "CYLINDER", pattern: /\b(?:right\s+circular\s+)?cylinders?\b|圓柱(?:體)?/gi },
+  { primitive: "SPHERE", pattern: /\bspheres?\b|球體|球面/gi },
+]);
+
+const NUM = String.raw`[-−+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?`;
+const UNIT = String.raw`(?:\s*(nm|µm|um|mm|cm|km|m|units?)\b)?`;
+const SEP = String.raw`\s*(?:=|:|：|is|of|為|为|equal\s+to)?\s*`;
+const num = (s) => Number(String(s).replace("−", "-"));
+const triple = String.raw`\(\s*(${NUM})\s*,\s*(${NUM})\s*,\s*(${NUM})\s*\)`;
+
+/** The first match of any pattern, as { value, unit, text }. */
+function first(chunk, patterns) {
+  for (const re of patterns) {
+    const m = new RegExp(re, "i").exec(chunk);
+    if (m) return { value: num(m[1]), unit: m[2] || null, text: m[0].trim() };
+  }
+  return null;
+}
+
+const RADIUS = [
+  String.raw`\bradius(?:\s+of)?(?:\s*r)?${SEP}(${NUM})${UNIT}`,
+  String.raw`(?:^|[^\w])r\s*=\s*(${NUM})${UNIT}`,
+  String.raw`半徑(?:\s*r)?${SEP}(${NUM})${UNIT}`,
+];
+const DIAMETER = [
+  String.raw`\bdiameter(?:\s+of)?(?:\s*d)?${SEP}(${NUM})${UNIT}`,
+  String.raw`直徑(?:\s*d)?${SEP}(${NUM})${UNIT}`,
+];
+const HEIGHT = [
+  String.raw`\bheight(?:\s+of)?(?:\s*h)?${SEP}(${NUM})${UNIT}`,
+  String.raw`(?:^|[^\w])h\s*=\s*(${NUM})${UNIT}`,
+  String.raw`高(?:度)?(?:\s*h)?${SEP}(${NUM})${UNIT}`,
+];
+const SIDE = [
+  String.raw`\b(?:side|edge)(?:\s+length)?(?:\s+of)?(?:\s*[sa])?${SEP}(${NUM})${UNIT}`,
+  String.raw`(?:^|[^\w])s\s*=\s*(${NUM})${UNIT}`,
+  String.raw`邊長(?:\s*[sa])?${SEP}(${NUM})${UNIT}`,
+];
+
+/** "a = 2, b = c = 1" and the like: every assignment to a, b or c, chains included. */
+function abcAssignments(chunk) {
+  const out = {};
+  const re = new RegExp(String.raw`(?:^|[^\w])((?:[abc]\s*=\s*)+)(${NUM})${UNIT}`, "gi");
+  for (const m of chunk.matchAll(re)) {
+    for (const letter of m[1].match(/[abc]/gi)) {
+      const key = letter.toLowerCase();
+      if (!(key in out)) out[key] = { value: num(m[2]), unit: m[3] || null, text: m[0].trim() };
+    }
+  }
+  return out;
+}
+
+function tupleAfter(chunk, words) {
+  const m = new RegExp(String.raw`(?:${words})[^()\d]{0,24}${triple}`, "i").exec(chunk);
+  return m ? { values: [num(m[1]), num(m[2]), num(m[3])], text: m[0].trim() } : null;
+}
+
+function timesTriple(chunk) {
+  const m = new RegExp(String.raw`(${NUM})\s*[×xX*]\s*(${NUM})\s*[×xX*]\s*(${NUM})${UNIT}`).exec(chunk);
+  return m ? { values: [num(m[1]), num(m[2]), num(m[3])], unit: m[4] || null, text: m[0].trim() } : null;
+}
+
+function centerOf(chunk) {
+  const at = new RegExp(String.raw`(?:\bcent(?:er|re)(?:ed|d)?(?:\s+(?:at|on))?${SEP}|中心(?:在|於|于|位於)?${SEP})${triple}`, "i").exec(chunk);
+  if (at) return { value: [num(at[1]), num(at[2]), num(at[3])], source: "EXPLICIT", text: at[0].trim() };
+  const origin = /\b(?:cent(?:er|re)d?\s+)?at\s+the\s+origin\b|(?:中心(?:在|於|于|位於)?|位於)原點/i.exec(chunk);
+  if (origin) return { value: [0, 0, 0], source: "ORIGIN_STATED", text: origin[0].trim() };
+  return null;
+}
+
+/** Radius from "radius", or half of "diameter"; a mismatch between the two is a conflict. */
+function radiusOf(chunk) {
+  const r = first(chunk, RADIUS), d = first(chunk, DIAMETER);
+  if (r && d && Math.abs(2 * r.value - d.value) > 1e-9) return { conflict: `radius ${r.value} and diameter ${d.value} disagree` };
+  if (r) return { value: r.value, unit: r.unit, source: "EXPLICIT", text: r.text };
+  if (d) return { value: d.value / 2, unit: d.unit, source: "DERIVED_FROM_DIAMETER", text: d.text };
+  if (/\bunit\s+(?:sphere|ball|circle|cylinder)\b|單位球/i.test(chunk)) return { value: 1, unit: null, source: "DEFINITION_UNIT", text: "unit" };
+  return null;
+}
+
+/**
+ * Read one shape's parameters out of the text around its name. Returns the
+ * parameters found, or the reason they could not all be found.
+ */
+const READERS = {
+  SPHERE(chunk) {
+    const r = radiusOf(chunk);
+    if (!r) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE };
+    if (r.conflict) return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: r.conflict };
+    return { parameters: { radius: r }, build: (center) => sphere({ center, radius: r.value }) };
+  },
+  ELLIPSOID(chunk) {
+    const tuple = tupleAfter(chunk, String.raw`semi-?axes|semi-?axis\s+lengths|半軸`);
+    let axes;
+    if (tuple) axes = tuple.values.map((value) => ({ value, unit: null, source: "EXPLICIT", text: tuple.text }));
+    else {
+      const abc = abcAssignments(chunk);
+      const found = ["a", "b", "c"].filter((k) => k in abc);
+      if (found.length === 0) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE };
+      if (found.length < 3) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: `only ${found.join(", ")} stated` };
+      axes = ["a", "b", "c"].map((k) => ({ ...abc[k], source: "EXPLICIT" }));
+    }
+    return {
+      parameters: { a: axes[0], b: axes[1], c: axes[2] },
+      build: (center) => ellipsoid({ center, semiAxes: axes.map((x) => x.value) }),
+    };
+  },
+  CUBOID(chunk, name) {
+    const isCube = /\bcubes?\b|立方體|正方體/i.test(name);
+    const t = tupleAfter(chunk, String.raw`dimensions|size|side\s+lengths|sides|尺寸|邊長`) || timesTriple(chunk);
+    let sides;
+    if (t) sides = t.values.map((value) => ({ value, unit: t.unit || null, source: "EXPLICIT", text: t.text }));
+    else {
+      const abc = abcAssignments(chunk);
+      const found = ["a", "b", "c"].filter((k) => k in abc);
+      if (found.length === 3) sides = ["a", "b", "c"].map((k) => ({ ...abc[k], source: "EXPLICIT" }));
+      else if (isCube) {
+        const s = first(chunk, SIDE) || (/\bunit\s+cube\b|單位立方/i.test(chunk) ? { value: 1, unit: null, text: "unit cube" } : null);
+        if (!s) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE };
+        const source = s.text === "unit cube" ? "DEFINITION_UNIT" : "EXPLICIT";
+        sides = [0, 1, 2].map(() => ({ ...s, source }));
+      } else if (found.length) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: `only ${found.join(", ")} stated` };
+      else return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE };
+    }
+    if (isCube && new Set(sides.map((s) => s.value)).size > 1) {
+      return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: "called a cube but its sides differ" };
+    }
+    return {
+      parameters: { a: sides[0], b: sides[1], c: sides[2] },
+      build: (center) => cuboid({ center, size: sides.map((s) => s.value) }),
+    };
+  },
+  CYLINDER(chunk) {
+    const r = radiusOf(chunk), h = first(chunk, HEIGHT);
+    if (r?.conflict) return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: r.conflict };
+    if (!r && !h) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE };
+    if (!r || !h) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: r ? "height not stated" : "radius not stated" };
+    const height = { ...h, source: "EXPLICIT" };
+    return {
+      parameters: { radius: r, height },
+      build: (center) => cylinder({ center, radius: r.value, height: h.value }),
+    };
+  },
+};
+
+/** Sentences, with their offsets. Decimal points do not end a sentence. */
+function sentences(text) {
+  const out = [];
+  const re = /[^.;。；!?！？\n]+(?:\.(?=\d)[^.;。；!?！？\n]*)*[.;。；!?！？]?/g;
+  for (const m of text.matchAll(re)) if (m[0].trim()) out.push({ text: m[0], offset: m.index });
+  return out;
+}
+
+/** Every shape name in a sentence, longest-pattern kinds first, overlaps removed. */
+function mentions(sentence) {
+  const found = [];
+  for (const { primitive, pattern } of SHAPES) {
+    for (const m of sentence.matchAll(pattern)) {
+      const span = [m.index, m.index + m[0].length];
+      if (found.some((f) => span[0] < f.span[1] && f.span[0] < span[1])) continue;
+      found.push({ primitive, name: m[0], span });
+    }
+  }
+  return found.sort((a, b) => a.span[0] - b.span[0]);
+}
+
+const excerpt = (s) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > 240 ? `${t.slice(0, 237)}…` : t; };
+
+/**
+ * Bind every shape a source names. Each mention reads its parameters from its
+ * own stretch of the sentence — from the end of the previous shape name to
+ * the start of the next — so two shapes in one sentence do not share numbers.
+ */
+export function bindSourcePrimitives(text) {
+  const source = typeof text === "string" ? text : "";
+  const bound = new Map();
+  const unbound = new Map();
+
+  for (const s of sentences(source)) {
+    const ms = mentions(s.text);
+    ms.forEach((m, i) => {
+      const from = i === 0 ? 0 : ms[i - 1].span[1];
+      const to = i + 1 < ms.length ? ms[i + 1].span[0] : s.text.length;
+      const chunk = s.text.slice(from, to);
+      const evidence = Object.freeze({ excerpt: excerpt(s.text), offset: s.offset + m.span[0], name: m.name });
+      const read = READERS[m.primitive](chunk, m.name);
+
+      const reject = (reason, detail = null) => {
+        const key = `${m.primitive}|${reason}`;
+        const prior = unbound.get(key);
+        if (prior) prior.mentions += 1;
+        else unbound.set(key, { primitive: m.primitive, status: BINDING_STATUS.UNBOUND, reason, detail, evidence, mentions: 1 });
+      };
+
+      if (read.reason) { reject(read.reason, read.detail); return; }
+      const center = centerOf(chunk);
+      let object;
+      try { object = read.build(center ? center.value : [0, 0, 0]); }
+      catch (error) { reject(UNBOUND_REASON.INVALID_PARAMETERS, error.message); return; }
+
+      const key = JSON.stringify([m.primitive, Object.values(read.parameters).map((p) => p.value), center?.value ?? null]);
+      if (bound.has(key)) { bound.get(key).mentions += 1; return; }
+      bound.set(key, {
+        primitive: m.primitive,
+        status: center ? BINDING_STATUS.BOUND : BINDING_STATUS.BOUND_LOCAL_FRAME,
+        reason: null,
+        parameters: read.parameters,
+        center: center ? { value: center.value, source: center.source, text: center.text } : null,
+        object,
+        evidence,
+        mentions: 1,
+      });
+    });
+  }
+
+  const figures = [...bound.values(), ...unbound.values()].map((f, i) => deepFreeze({ id: `primitive-${i + 1}`, ...f }));
+  return deepFreeze({
+    schema_version: PRIMITIVE_BINDING_VERSION,
+    figures,
+    counts: {
+      bound: figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND).length,
+      unbound: figures.filter((f) => f.status === BINDING_STATUS.UNBOUND).length,
+    },
+  });
+}
+
+function deepFreeze(o) {
+  if (o && typeof o === "object" && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    for (const v of Object.values(o)) deepFreeze(v);
+  }
+  return o;
+}

@@ -19,7 +19,7 @@
   let productionPipelinePromise = null;
 
   function productionPipeline() {
-    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=s5-source-numeric-data-bridge-v1");
+    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=primitive-source-binding-v1");
     return productionPipelinePromise;
   }
 

@@ -99,6 +99,34 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cylinder.html
 
 ---
 
+## 串連測試：上傳稿件 → 3D 圖
+
+測試用稿件：[primitive-binding-test-paper.md](primitive-binding-test-paper.md)
+（也可以從 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-binding-test-paper.md 下載）
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| L.1 | Research Workspace → UPLOAD PAPER 選這份檔案 → ADD PAPER TO QUEUE → ANALYZE | Model Space 自動切到 MATHEMATICAL，出現 `SOURCE PRIMITIVES · 9 DRAWN · 6 PLACED · 5 NOT BUILDABLE` | |
+| L.2 | 看 SOURCE SCENE | 6 個形狀排在原文給的位置：#1 球在原點、#2 橢球在 +x、#3 長方體在 −x、#4 圓柱在 −y、#5 細圓柱在 +y、#6 小球在上方 | |
+| L.3 | 看座標軸 | x、y、z 軸穿過 #1 球心（原文的原點）；HUD 寫 `AXES AT THE SOURCE ORIGIN · FITTED ×…` | |
+| L.4 | 拖曳場景 | 整個場景一起轉，下面卡片的小圖跟著轉 | |
+| L.5 | 看 #7、#8、#9 卡片 | 標 `LOCAL FRAME`、寫 `centre not stated · local frame`，**不在**上面的場景裡 | |
+| L.6 | 看橘色卡片 | 5 張：CUBOID 沒參數、CYLINDER 沒參數、ELLIPSOID 缺第三軸、SPHERE 半徑與直徑矛盾、CYLINDER 半徑為負 | |
+| L.7 | 找第 14–16 句 | 「spherical」「cylindrical」「atmosphere」「hemisphere」「E = mc²」都**沒有**產生卡片 | |
+| L.8 | 每張卡片的引號內文 | 就是稿件裡那一句原文 | |
+
+判讀規則（資料決定它代表什麼）：
+
+```
+形狀 + 全部參數 + 中心   → PLACED       放進共同場景
+形狀 + 全部參數，無中心  → LOCAL FRAME  只畫在自己的小圖，不放進場景（不捏造位置）
+只有形狀名稱            → NOT BUILDABLE，寫出原因，不畫
+```
+
+拿你自己的論文測試時：論文裡只寫「a sphere」「cylindrical domain」而沒有數字，是正常的，會列成 NOT BUILDABLE 或完全不出現。
+
+---
+
 ## 驗收結果怎麼回報
 
 全部 PASS：

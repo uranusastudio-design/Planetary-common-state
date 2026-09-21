@@ -1,0 +1,137 @@
+/**
+ * Source → primitive binding. The test paper primitive-binding-test-paper.md
+ * is the fixture: what a person uploads is what this checks, sentence by
+ * sentence, including the sentences that must not produce a figure.
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { bindSourcePrimitives, BINDING_STATUS, UNBOUND_REASON } from "./pcs-primitive-source-binding.js";
+import { onSurface as onSphere } from "./pcs-primitive-sphere.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const paper = readFileSync(path.join(here, "primitive-binding-test-paper.md"), "utf8");
+const result = bindSourcePrimitives(paper);
+const drawn = result.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
+const refused = result.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
+const find = (primitive, pred) => drawn.find((f) => f.primitive === primitive && pred(f));
+
+test("the test paper binds nine figures and refuses five", () => {
+  assert.equal(drawn.length, 9, drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(refused.length, 5, refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual({ ...result.counts }, { bound: 9, unbound: 5 });
+});
+
+test("sentences 1–6: shape, parameters and centre all stated → BOUND, with exactly the stated numbers", () => {
+  const s1 = find("SPHERE", (f) => f.object.radius === 1 && f.center);
+  assert.equal(s1.status, BINDING_STATUS.BOUND);
+  assert.deepEqual([...s1.center.value], [0, 0, 0]);
+  assert.equal(s1.center.source, "ORIGIN_STATED");
+
+  const e = find("ELLIPSOID", () => true);
+  assert.deepEqual([...e.object.semiAxes], [2, 1.2, 0.8]);
+  assert.deepEqual([...e.object.center], [4, 0, 0]);
+
+  const box = find("CUBOID", (f) => f.status === BINDING_STATUS.BOUND);
+  assert.deepEqual([...box.object.size], [3, 2, 1]);
+  assert.deepEqual([...box.object.center], [-4, 0, 0], "the − sign of −4 was lost");
+
+  const c1 = find("CYLINDER", (f) => f.object.radius === 1);
+  assert.equal(c1.object.height, 2);
+  assert.deepEqual([...c1.object.center], [0, -4, 0]);
+
+  const c2 = find("CYLINDER", (f) => f.object.radius === 0.5);
+  assert.equal(c2.object.height, 3, "高 3 was not read");
+  assert.deepEqual([...c2.object.center], [0, 4, 0], "中心在 (0, 4, 0) was not read");
+
+  const s6 = find("SPHERE", (f) => f.object.radius === 0.5);
+  assert.equal(s6.parameters.radius.source, "DERIVED_FROM_DIAMETER", "直徑 1 was not halved");
+  assert.deepEqual([...s6.object.center], [0, 0, 2.5]);
+});
+
+test("sentences 7–9: shape and parameters but no centre → drawn in the local frame, and marked so", () => {
+  const cube = find("CUBOID", (f) => f.status === BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.deepEqual([...cube.object.size], [1.5, 1.5, 1.5]);
+  assert.equal(cube.center, null, "a centre was invented");
+
+  const unit = find("SPHERE", (f) => f.object.radius === 1 && !f.center);
+  assert.equal(unit.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(unit.parameters.radius.source, "DEFINITION_UNIT");
+
+  // Two shapes in one sentence: each reads only its own stretch.
+  const small = find("SPHERE", (f) => f.object.radius === 0.3);
+  assert.equal(small.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.ok(refused.some((f) => f.primitive === "CUBOID" && f.reason === UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE),
+    "the cube in sentence 9 borrowed the sphere's radius");
+});
+
+test("sentences 10–13: named but not buildable → UNBOUND, each with its own reason", () => {
+  const reason = (primitive) => refused.filter((f) => f.primitive === primitive).map((f) => f.reason).sort();
+  assert.deepEqual(reason("CYLINDER"), [UNBOUND_REASON.INVALID_PARAMETERS, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE].sort());
+  assert.deepEqual(reason("ELLIPSOID"), [UNBOUND_REASON.INCOMPLETE_PARAMETERS]);
+  assert.deepEqual(reason("SPHERE"), [UNBOUND_REASON.CONFLICTING_PARAMETERS]);
+  for (const f of refused) {
+    assert.equal(f.object, undefined, `${f.primitive} ${f.reason} still carries an object`);
+    assert.ok(f.evidence.excerpt.length > 0);
+  }
+});
+
+test("sentences 14–16: adjectives and look-alike words bind nothing", () => {
+  const all = result.figures.map((f) => f.evidence.excerpt).join("\n");
+  for (const phrase of ["roughly spherical", "atmosphere", "E = mc²"]) {
+    assert.ok(!all.includes(phrase), `"${phrase}" produced a figure`);
+  }
+});
+
+test("every bound figure is exactly the primitive its numbers describe", () => {
+  for (const f of drawn) {
+    assert.ok(Object.isFrozen(f) && Object.isFrozen(f.object));
+    assert.ok(f.evidence.offset >= 0 && paper.slice(f.evidence.offset).startsWith(f.evidence.name),
+      `the evidence offset for ${f.primitive} does not point at its name`);
+  }
+  const s1 = find("SPHERE", (f) => f.object.radius === 1 && f.center);
+  assert.ok(onSphere(s1.object, [1, 0, 0]));
+});
+
+test("more sentence forms: tuples, a·b·c chains, × triples, Chinese", () => {
+  const cases = [
+    ["The spheroid has a = b = 2 and c = 1, centered at (0, 0, 0).", "ELLIPSOID", (f) => [...f.object.semiAxes], [2, 2, 1]],
+    ["A cuboid with a = 3, b = 2, c = 0.5.", "CUBOID", (f) => [...f.object.size], [3, 2, 0.5]],
+    ["一個長方體，尺寸 (2, 1, 1)。", "CUBOID", (f) => [...f.object.size], [2, 1, 1]],
+    ["橢球的半軸為 (3, 2, 1)。", "ELLIPSOID", (f) => [...f.object.semiAxes], [3, 2, 1]],
+    ["一個球體，半徑 r = 4 m，位於原點。", "SPHERE", (f) => [f.object.radius, f.parameters.radius.unit, ...f.center.value], [4, "m", 0, 0, 0]],
+    ["A sphere with r = 2.5e-1.", "SPHERE", (f) => [f.object.radius], [0.25]],
+    ["A cylinder of diameter 4 and height 1.", "CYLINDER", (f) => [f.object.radius, f.object.height], [2, 1]],
+  ];
+  for (const [text, primitive, pick, expected] of cases) {
+    const r = bindSourcePrimitives(text);
+    const f = r.figures.find((x) => x.primitive === primitive && x.status !== BINDING_STATUS.UNBOUND);
+    assert.ok(f, `nothing bound from: ${text}\n${JSON.stringify(r.figures.map((x) => [x.primitive, x.status, x.reason]))}`);
+    assert.deepEqual(pick(f), expected, text);
+  }
+});
+
+test("a cube whose sides differ is a conflict, not a cuboid", () => {
+  const r = bindSourcePrimitives("The cube has dimensions 1 × 2 × 1.");
+  assert.equal(r.figures[0].status, BINDING_STATUS.UNBOUND);
+  assert.equal(r.figures[0].reason, UNBOUND_REASON.CONFLICTING_PARAMETERS);
+});
+
+test("repeated mentions collapse: one figure per parameter set, one refusal per reason", () => {
+  const r = bindSourcePrimitives("A sphere of radius 1. A sphere of radius 1. A sphere. Another sphere. A sphere of radius 2.");
+  assert.equal(r.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND).length, 2);
+  const refusal = r.figures.find((f) => f.status === BINDING_STATUS.UNBOUND);
+  assert.equal(refusal.mentions, 2);
+  assert.equal(r.figures.find((f) => f.object?.radius === 1).mentions, 2);
+});
+
+test("no text, no figures", () => {
+  for (const empty of ["", null, undefined, 42]) {
+    const r = bindSourcePrimitives(empty);
+    assert.deepEqual([r.figures.length, r.counts.bound, r.counts.unbound], [0, 0, 0]);
+  }
+});

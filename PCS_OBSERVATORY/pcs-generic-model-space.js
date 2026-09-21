@@ -41,6 +41,7 @@ import {
   insufficientBehaviorSummary,
 } from "./pcs-dynamic-behavior-profile.js";
 import { createRenderer } from "./pcs-math-renderer-3d.js";
+import { createPrimitiveScene } from "./pcs-primitive-scene.js";
 import {
   createD4Controller,
   createD5Controller,
@@ -92,6 +93,8 @@ let signatureView = null;
 let findView = null;
 let matchingView = null;
 let structuralFiguresView = null;
+let primitiveSceneView = null;
+let primitivesOpenedFor = null;
 let activeProductionBehaviorId = null;
 
 // ── Synchronized production-artifact state (Secondary consumes Primary) ────────
@@ -174,6 +177,17 @@ function applyProductionState(shared) {
     destroyRenderer();
     destroyNdControllers();
     if (!wasProduction) activeView = VIEW.INTEGRATED;
+    // A source that states primitives opens on the drawing of them — once per
+    // artifact, when its analysis first arrives. The state is announced before
+    // analysis finishes, so this cannot hang on the first announcement; and
+    // after it, the reader's own choice of view stands.
+    const statesPrimitives = (shared.graph?.primitiveFigures?.counts?.bound || 0) > 0;
+    if (statesPrimitives && primitivesOpenedFor !== shared.artifactId) {
+      primitivesOpenedFor = shared.artifactId;
+      integratedView?.destroy(); integratedView = null;
+      activeView = VIEW.MATHEMATICAL;
+      document.querySelectorAll("[data-gms-view]").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.gmsView === activeView)));
+    }
     reflectProductionArtifact(shared);
     renderCurrentView(null);
   } else if (wasProduction) {
@@ -336,6 +350,13 @@ function renderProductionMathematical(graph) {
   const profile=graph.mathematicalRepresentation, rendererProfile=graph.mathematicalRendererProfile;
   canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
   let inspector=panel.querySelector(".pcs-gms-production-math");if(!inspector){inspector=document.createElement("div");inspector.className="pcs-gms-production-math";panel.prepend(inspector);}
+  primitiveSceneView?.destroy();primitiveSceneView=null;
+  const primitives=graph.primitiveFigures;
+  if(primitives?.figures?.length){
+    let primitiveHost=panel.querySelector(".pcs-primitive-scene-host");
+    if(!primitiveHost){primitiveHost=document.createElement("div");primitiveHost.className="pcs-primitive-scene-host";inspector.after(primitiveHost);}
+    primitiveSceneView=createPrimitiveScene(primitiveHost,primitives);
+  } else panel.querySelector(".pcs-primitive-scene-host")?.remove();
   renderDefinitionList(inspector,[["PRIMARY",profile.primary_representation],["OBJECTS",profile.mathematical_objects],["SPACES",profile.spaces],["DIMENSIONALITY",profile.dimensionality],["DYNAMICS",profile.dynamics],["CANDIDATES",profile.representation_candidates],["ROUTING",graph.rendererCapabilities?.records?.filter((entry)=>entry.family==="MATHEMATICAL")||[]]]);
   structuralFiguresView?.destroy();structuralFiguresView=null;
   let structuralHost=panel.querySelector(".pcs-s5-structural-host");
@@ -1034,6 +1055,7 @@ function configureSecondaryWorkspace() {
 
 function destroyRenderer() {
   if (renderer3D) { renderer3D.destroy(); renderer3D = null; }
+  if (primitiveSceneView) { primitiveSceneView.destroy(); primitiveSceneView = null; }
   if (structuralFiguresView) { structuralFiguresView.destroy(); structuralFiguresView = null; }
 }
 
