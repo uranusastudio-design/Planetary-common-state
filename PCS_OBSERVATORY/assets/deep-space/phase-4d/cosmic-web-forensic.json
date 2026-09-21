@@ -1,0 +1,584 @@
+{
+  "schemaVersion": "pcs-cosmic-web-forensic-v1",
+  "generatedAt": "2026-09-20T15:50:51.897Z",
+  "sourceContractSha256": "5c285e3e8277eefbba61ac974a4fbb25b80cf1e344d07ab28fd448afda73abb0",
+  "sourceRows": {
+    "groups": 77858,
+    "filamentProperties": 15421,
+    "filamentPoints": 275599,
+    "galaxies": 576493,
+    "voids": 1228
+  },
+  "sourceCounts": {
+    "sdssGalaxies": 576493,
+    "sdssGroups": 77858,
+    "sdssFilaments": 15421,
+    "bossVoids": 1228
+  },
+  "deployedCounts": {
+    "galaxyLodSample": 48041,
+    "richGroupLod": 2686,
+    "densityCells": 18054,
+    "filaments": 2306,
+    "filamentPoints": 102417,
+    "voids": 1228
+  },
+  "canonicalCount": 72316,
+  "searchableCount": 54262,
+  "observerOrigin": "Observer-centered ICRS Cartesian origin",
+  "coordinateFrame": "Observer-centered ICRS Cartesian",
+  "units": "source-native comoving Mpc/h",
+  "cosmology": {
+    "sdss": "Ωm=0.27, ΩΛ=0.73, H0=100h km/s/Mpc",
+    "bossVoids": "flat ΛCDM Ωm=0.3; distance retained in Mpc/h",
+    "jointFit": false
+  },
+  "surveyCoverage": {
+    "sdss": "DR8 Legacy main contiguous spectroscopic footprint, 0.009≤z≤0.155; flux-limited and increasingly incomplete with distance",
+    "boss": "DR12 LOWZ/CMASS North and South footprints, 0.2≤z≤0.7; survey masks and selection functions apply",
+    "walls": "Unavailable as a separately validated deployed geometry"
+  },
+  "layers": {
+    "galaxies": {
+      "sourceRows": 576493,
+      "acceptedRows": 576493,
+      "normalizedRows": 48041,
+      "canonicalRows": 48041,
+      "renderedPrimitives": 48041,
+      "selection": "catalogNumber % 12 = 0",
+      "fidelity": "OBSERVED / CATALOG"
+    },
+    "groups": {
+      "sourceRows": 77858,
+      "acceptedRows": 2686,
+      "normalizedRows": 2686,
+      "canonicalRows": 2686,
+      "renderedPrimitives": 2686,
+      "selection": "richness >= 10",
+      "fidelity": "OBSERVATION-DERIVED"
+    },
+    "density": {
+      "sourceRows": 576493,
+      "acceptedRows": 576493,
+      "normalizedRows": 18054,
+      "canonicalRows": 18054,
+      "renderedPrimitives": 18054,
+      "selection": "all galaxies aggregated into 20 Mpc/h Cartesian cells",
+      "fidelity": "OBSERVATION-DERIVED"
+    },
+    "filaments": {
+      "sourceRows": 15421,
+      "acceptedRows": 2306,
+      "normalizedRows": 2306,
+      "canonicalRows": 2306,
+      "renderedPrimitives": 2306,
+      "renderedVertices": 102417,
+      "selection": "published spine length >= 15 Mpc/h",
+      "fidelity": "RECONSTRUCTED"
+    },
+    "voids": {
+      "sourceRows": 1228,
+      "acceptedRows": 1228,
+      "normalizedRows": 1228,
+      "canonicalRows": 1228,
+      "renderedPrimitives": 1228,
+      "selection": "all published BOSS DR12 ZOBOV void rows",
+      "fidelity": "RECONSTRUCTED",
+      "rendering": "REFERENCE CONTEXT ring at catalog center; effective radius is not boundary geometry"
+    },
+    "walls": {
+      "sourceRows": 0,
+      "acceptedRows": 0,
+      "normalizedRows": 0,
+      "canonicalRows": 0,
+      "renderedPrimitives": 0,
+      "fidelity": "UNKNOWN / UNOBSERVED",
+      "status": "BLOCKED — no validated geometry"
+    }
+  },
+  "morphology": {
+    "galaxies": {
+      "label": "galaxies",
+      "recordCount": 48041,
+      "centroid": [
+        -196.71712747922217,
+        -21.02463541987036,
+        126.18786814499596
+      ],
+      "bounds": {
+        "min": [
+          -571.83180174,
+          -535.25413901,
+          -33.49085521
+        ],
+        "max": [
+          -6.81179436,
+          479.4421157,
+          532.23528552
+        ]
+      },
+      "extent": [
+        565.0200073799999,
+        1014.69625471,
+        565.72614073
+      ],
+      "radial": {
+        "min": 27.097600004324192,
+        "median": 286.1034000005879,
+        "max": 574.148300005635
+      },
+      "covariance": [
+        [
+          11738.34284653076,
+          -1092.5140869716818,
+          -1350.298174126758
+        ],
+        [
+          -1092.5140869716818,
+          25592.98947361834,
+          749.192105950508
+        ],
+        [
+          -1350.298174126758,
+          749.192105950508,
+          10369.971625738328
+        ]
+      ],
+      "pca": {
+        "eigenvalues": [
+          25726.292193782683,
+          12434.882072381914,
+          9540.129679722831
+        ],
+        "principalAxes": [
+          [
+            -0.08310276304022526,
+            0.9949747631178332,
+            0.055849364666863285
+          ],
+          [
+            0.8489776182400383,
+            0.10003386304802236,
+            -0.5188740020189502
+          ],
+          [
+            0.5218533649432109,
+            -0.004294997357578762,
+            0.8530243950176022
+          ]
+        ],
+        "sigmaAxisRatios": [
+          1,
+          0.6952359748330921,
+          0.6089596823876943
+        ]
+      }
+    },
+    "groups": {
+      "label": "groups",
+      "recordCount": 2686,
+      "centroid": [
+        -139.73217150397622,
+        -20.247936761418465,
+        83.53392204600893
+      ],
+      "bounds": {
+        "min": [
+          -438.77659318,
+          -349.31080828,
+          -18.43180952
+        ],
+        "max": [
+          -11.2055665,
+          314.54218466,
+          433.0584648
+        ]
+      },
+      "extent": [
+        427.57102668000005,
+        663.8529929399999,
+        451.49027432
+      ],
+      "radial": {
+        "min": 27.99070000484747,
+        "median": 208.18169999905672,
+        "max": 489.2728999953727
+      },
+      "covariance": [
+        [
+          5789.94784210529,
+          -595.3774941291032,
+          -293.6680343266367
+        ],
+        [
+          -595.3774941291032,
+          12663.064518742056,
+          414.4875279502307
+        ],
+        [
+          -293.6680343266367,
+          414.4875279502307,
+          4585.510485825016
+        ]
+      ],
+      "pca": {
+        "eigenvalues": [
+          12737.83007353997,
+          5792.29070719634,
+          4508.402065936048
+        ],
+        "principalAxes": [
+          [
+            -0.08750982246115989,
+            0.9947137770274068,
+            0.05372646242482946
+          ],
+          [
+            0.9742121830221052,
+            0.09671676072847321,
+            -0.2038540915593682
+          ],
+          [
+            0.20797272278863949,
+            -0.034501738884606864,
+            0.977525946760401
+          ]
+        ],
+        "sigmaAxisRatios": [
+          1,
+          0.674337714561761,
+          0.5949268839791383
+        ]
+      }
+    },
+    "density": {
+      "label": "density",
+      "recordCount": 18054,
+      "centroid": [
+        -277.6992458990577,
+        -24.234420289774583,
+        185.05200271109896
+      ],
+      "bounds": {
+        "min": [
+          -573.03394224,
+          -535.25413901,
+          -35.88816796
+        ],
+        "max": [
+          -13.51358171,
+          488.49495988,
+          528.0792062
+        ]
+      },
+      "extent": [
+        559.52036053,
+        1023.74909889,
+        563.9673741600001
+      ],
+      "radial": {
+        "min": 27.70230706907922,
+        "median": 447.8884307163319,
+        "max": 574.2599999965543
+      },
+      "covariance": [
+        [
+          14707.695169072646,
+          -2707.993079489337,
+          2648.372417790942
+        ],
+        [
+          -2707.993079489337,
+          49376.92686737675,
+          1468.2880805445743
+        ],
+        [
+          2648.372417790942,
+          1468.2880805445743,
+          16808.769341183746
+        ]
+      ],
+      "pca": {
+        "eigenvalues": [
+          49635.7681452923,
+          18604.45374147263,
+          12653.169490868193
+        ],
+        "principalAxes": [
+          [
+            -0.0743333881914581,
+            0.9964871279721036,
+            0.0385739703153079
+          ],
+          [
+            -0.5575728953075642,
+            -0.009460262437787196,
+            -0.8300740749191893
+          ],
+          [
+            0.8267932110378737,
+            0.08321001875084784,
+            -0.5563174264403062
+          ]
+        ],
+        "sigmaAxisRatios": [
+          1,
+          0.6122250393886383,
+          0.5048964174596927
+        ]
+      }
+    },
+    "filaments": {
+      "label": "filaments",
+      "recordCount": 102417,
+      "centroid": [
+        -159.13881057177437,
+        -16.000258132284117,
+        100.13903524641334
+      ],
+      "bounds": {
+        "min": [
+          -441.69139275,
+          -384.15239724,
+          -25.48514565
+        ],
+        "max": [
+          -7.19053053,
+          348.87640067,
+          378.98381021
+        ]
+      },
+      "extent": [
+        434.50086222,
+        733.0287979100001,
+        404.46895586
+      ],
+      "radial": {
+        "min": 26.928872617630145,
+        "median": 234.65934092592892,
+        "max": 451.1115620008786
+      },
+      "covariance": [
+        [
+          5755.603809568416,
+          -441.9105095085282,
+          181.48911095656857
+        ],
+        [
+          -441.9105095085282,
+          15868.453029818944,
+          466.32324360603224
+        ],
+        [
+          181.48911095656857,
+          466.32324360603224,
+          5556.293682732502
+        ]
+      ],
+      "pca": {
+        "eigenvalues": [
+          15907.995959221471,
+          5861.136448056387,
+          5411.2181148420095
+        ],
+        "principalAxes": [
+          [
+            -0.04265508927569334,
+            0.9981110026608652,
+            0.0442150395929379
+          ],
+          [
+            -0.8502892409617752,
+            -0.01302984014122328,
+            -0.5261543784580177
+          ],
+          [
+            0.5245843593394026,
+            0.06003873444049768,
+            -0.849238835842575
+          ]
+        ],
+        "sigmaAxisRatios": [
+          1,
+          0.6069922973435585,
+          0.583229904525362
+        ]
+      }
+    },
+    "voids": {
+      "label": "voids",
+      "recordCount": 1228,
+      "centroid": [
+        -319.0547621847967,
+        -20.89989608114819,
+        440.96632270880355
+      ],
+      "bounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "extent": [
+        3296.94198538,
+        2804.15247064,
+        1709.90094274
+      ],
+      "radial": {
+        "min": 609.5883159991288,
+        "median": 1275.9481720012782,
+        "max": 1696.5828120042913
+      },
+      "covariance": [
+        [
+          793589.3948136865,
+          32259.36745562283,
+          -92307.86864876728
+        ],
+        [
+          32259.36745562283,
+          376899.4286604058,
+          -12395.941179044023
+        ],
+        [
+          -92307.86864876728,
+          -12395.941179044023,
+          132171.69508937933
+        ]
+      ],
+      "pca": {
+        "eigenvalues": [
+          808851.2017207014,
+          374522.6707949661,
+          119286.64604780362
+        ],
+        "principalAxes": [
+          [
+            -0.987639186014136,
+            -0.0776668126526439,
+            0.13614956651313162
+          ],
+          [
+            -0.08113024100766769,
+            0.996501450290913,
+            -0.020068471843777587
+          ],
+          [
+            0.13411458624389927,
+            0.030866256340635948,
+            0.9904850084560299
+          ]
+        ],
+        "sigmaAxisRatios": [
+          1,
+          0.6804633491156975,
+          0.3840268556417646
+        ]
+      }
+    }
+  },
+  "preRepairExhibitionCompression": {
+    "galaxies": {
+      "radialMin": 27.097600004324192,
+      "radialMedian": 286.1034000005879,
+      "radialMax": 574.148300005635,
+      "displayScalePerMpcAtMin": 5613422.17266088,
+      "displayScalePerMpcAtMedian": 902100.5176460657,
+      "displayScalePerMpcAtMax": 504707.3782955118,
+      "scaleRatioMaxToMin": 0.08991081781690935,
+      "linearRepairScale": 1000000
+    },
+    "groups": {
+      "radialMin": 27.99070000484747,
+      "radialMedian": 208.18169999905672,
+      "radialMax": 489.2728999953727,
+      "displayScalePerMpcAtMin": 5485292.031695515,
+      "displayScalePerMpcAtMedian": 1170395.7997088747,
+      "displayScalePerMpcAtMax": 577379.1645858089,
+      "scaleRatioMaxToMin": 0.10525951239233106,
+      "linearRepairScale": 1000000
+    },
+    "density": {
+      "radialMin": 27.70230706907922,
+      "radialMedian": 447.8884307163319,
+      "radialMax": 574.2599999965543,
+      "displayScalePerMpcAtMin": 5525939.203876691,
+      "displayScalePerMpcAtMedian": 621749.7800871262,
+      "displayScalePerMpcAtMax": 504624.6274861163,
+      "scaleRatioMaxToMin": 0.09131925069535687,
+      "linearRepairScale": 1000000
+    },
+    "filaments": {
+      "radialMin": 26.928872617630145,
+      "radialMedian": 234.65934092592892,
+      "radialMax": 451.1115620008786,
+      "displayScalePerMpcAtMin": 5638394.510827502,
+      "displayScalePerMpcAtMedian": 1061495.7332846245,
+      "displayScalePerMpcAtMax": 618030.6888712229,
+      "scaleRatioMaxToMin": 0.10961111140492358,
+      "linearRepairScale": 1000000
+    },
+    "voids": {
+      "radialMin": 609.5883159991288,
+      "radialMedian": 1275.9481720012782,
+      "radialMax": 1696.5828120042913,
+      "displayScalePerMpcAtMin": 479837.9229464182,
+      "displayScalePerMpcAtMedian": 255612.41481786023,
+      "displayScalePerMpcAtMax": 199891.3636179666,
+      "scaleRatioMaxToMin": 0.41658100383259566,
+      "linearRepairScale": 1000000
+    }
+  },
+  "hardGeometry": {
+    "galaxies": {
+      "sampleCount": 50,
+      "maxDirectionUnitError": 2.220446049250313e-16,
+      "maxLinearCoordinateError": 0,
+      "rendererScale": 1000000
+    },
+    "groups": {
+      "sampleCount": 50,
+      "maxDirectionUnitError": 2.220446049250313e-16,
+      "maxLinearCoordinateError": 0,
+      "rendererScale": 1000000
+    },
+    "density": {
+      "sampleCount": 50,
+      "maxDirectionUnitError": 1.1102230246251565e-16,
+      "maxLinearCoordinateError": 0,
+      "rendererScale": 1000000
+    },
+    "filaments": {
+      "sampleCount": 50,
+      "maxDirectionUnitError": 3.3306690738754696e-16,
+      "maxLinearCoordinateError": 0,
+      "rendererScale": 1000000
+    },
+    "voids": {
+      "sampleCount": 50,
+      "maxDirectionUnitError": 2.220446049250313e-16,
+      "maxLinearCoordinateError": 0,
+      "rendererScale": 1000000
+    }
+  },
+  "rendererRepair": {
+    "mapping": "linear absolute display transform",
+    "scale": 1000000,
+    "coordinateMutation": false,
+    "cameraDependentPositions": false
+  },
+  "knownLimitations": [
+    "The galaxy layer is a deterministic one-in-twelve LOD sample of 576,493 source galaxies.",
+    "The filament layer deploys the 2,306 catalog filaments at least 15 Mpc/h long, not all 15,421 filaments.",
+    "Filaments and voids are observation-based reconstructions, not directly imaged structures.",
+    "Void effective-radius rings are representative volume-equivalent markers, not measured physical boundaries.",
+    "Survey masks, flux limits, redshift limits and source cosmologies remain visible limitations; unobserved regions are not filled.",
+    "Walls are unavailable as a separately validated deployed geometry."
+  ]
+}

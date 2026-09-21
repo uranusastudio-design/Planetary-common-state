@@ -28,7 +28,7 @@
   function comovingDistanceMpc(redshift,cosmology=PLANCK18){const z=Number(redshift);if(!Number.isFinite(z)||z<0)return null;return C_KM_S/cosmology.H0KmSPerMpc*integrateSimpson(value=>1/expansionE(value,cosmology),0,z,Math.max(256,Math.ceil(z*1024)));}
   function luminosityDistanceMpc(redshift,cosmology=PLANCK18){const comoving=comovingDistanceMpc(redshift,cosmology);return comoving==null?null:comoving*(1+Number(redshift));}
   function angularDiameterDistanceMpc(redshift,cosmology=PLANCK18){const comoving=comovingDistanceMpc(redshift,cosmology);return comoving==null?null:comoving/(1+Number(redshift));}
-  const LINEAR_SUPERGALACTIC_DOMAINS=Object.freeze({laniakea:2.25e6,"local-cosmic-web":1e6});
+  const LINEAR_SUPERGALACTIC_DOMAINS=Object.freeze({laniakea:2.25e6,"local-cosmic-web":1e6,"cosmic-web":1e6});
   function sceneRadiusMpc(radiusMpc,mode,domain="nearby-groups"){const radius=Math.max(0,radiusMpc);if(mode==="scientific")return radius*1e7;if(LINEAR_SUPERGALACTIC_DOMAINS[domain])return radius*LINEAR_SUPERGALACTIC_DOMAINS[domain];const base={"nearby-groups":7e7,virgo:8e7,"cosmic-web":1.05e8,"observable-universe":1.2e8}[domain]||7e7;return base*Math.log10(1+radius);}
   function scenePosition(cartesianMpc,mode,domain="nearby-groups"){const radius=Math.hypot(...cartesianMpc);if(!radius)return [0,0,0];const mapped=sceneRadiusMpc(radius,mode,domain);return cartesianMpc.map(value=>value/radius*mapped);}
   function validateAdapter(adapter){const required=["sourceFrame","sourceEpoch","distanceConvention","redshiftConvention","cosmologyAssumption","transformVersion"],missing=required.filter(key=>adapter?.[key]==null||adapter[key]==="");return {valid:missing.length===0,missing};}

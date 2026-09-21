@@ -9,10 +9,11 @@ const viewer=await readFile(new URL('./sequence-viewer.js',import.meta.url),'utf
 const gallery=await readFile(new URL('./product-gallery.js',import.meta.url),'utf8');
 
 test('registry preserves canonical object identity and product separation',()=>{
- assert.equal(registry.objects.length,13);assert.equal(registry.products.length,53);
+ assert.equal(registry.objects.length,14);assert.equal(registry.products.length,59);
  for(const product of registry.products)assert(registry.objects.some(object=>object.canonicalObjectId===product.canonicalObjectId));
  assert.equal(registry.products.filter(p=>p.canonicalObjectId==='sbdb:1000036').length,9);
  assert.equal(registry.products.filter(p=>p.canonicalObjectId==='sbdb:1000012').length,2);
+ const cosmic=registry.products.filter(p=>p.canonicalObjectId==='pcs:survey-region:cosmic-web-context');assert.equal(cosmic.length,6);assert(cosmic.some(p=>p.productType==='COSMIC_WEB_STRUCTURE_MAP'&&p.availableViewCounts.join(',')==='32,64'));
 });
 test('interstellar objects are a separate class with only registered products',()=>{
  const objects=registry.objects.filter(o=>o.objectClass==='INTERSTELLAR_OBJECT');assert.equal(objects.length,3);

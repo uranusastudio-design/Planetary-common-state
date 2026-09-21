@@ -98,6 +98,10 @@
       "label": "Watershed / Structure"
     },
     {
+      "id": "SURVEY_REGION",
+      "label": "Survey / Reconstructed Region"
+    },
+    {
       "id": "FILAMENT_WALL",
       "label": "Filament / Wall"
     },
@@ -229,6 +233,17 @@
       ],
       "physicalScale": "LOCAL_COSMIC_WEB",
       "objectClass": "WATERSHED_STRUCTURE",
+      "capabilityStatus": "PARTIAL_SOURCE_SUPPORTED"
+    },
+    {
+      "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+      "canonicalName": "Cosmic Web survey context",
+      "aliases": [
+        "Cosmic Web",
+        "SDSS Cosmic Web"
+      ],
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "SURVEY_REGION",
       "capabilityStatus": "PARTIAL_SOURCE_SUPPORTED"
     },
     {
@@ -1723,6 +1738,235 @@
         "manifest": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-composite-map/manifest.json",
         "provenance": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-composite-map/provenance.json"
       }
+    },
+    {
+      "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+      "productId": "pcs-cartography:cosmic-web:cosmic_web_catalog_map:plate:v1",
+      "productType": "COSMIC_WEB_CATALOG_MAP",
+      "title": "COSMIC WEB CATALOG MAP",
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "SURVEY_REGION",
+      "epoch": "2026-09-20T00:00:00Z",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "scientificFidelity": "OBSERVED / CATALOG + OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "viewCount": 1,
+      "availableViewCounts": [
+        1
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/cosmic-web-audit-v1/cosmic-web-catalog-map/plate.png",
+      "files": {
+        "PDF": "output/cosmic-web-audit-v1/cosmic-web-catalog-map/plate.pdf",
+        "SVG": "output/cosmic-web-audit-v1/cosmic-web-catalog-map/plate.svg",
+        "PNG": "output/cosmic-web-audit-v1/cosmic-web-catalog-map/plate.png",
+        "JSON": "output/cosmic-web-audit-v1/cosmic-web-catalog-map/product.json",
+        "CSV": "output/cosmic-web-audit-v1/cosmic-web-catalog-map/data.csv"
+      },
+      "manifestPath": "output/cosmic-web-audit-v1/cosmic-web-catalog-map/manifest.json",
+      "provenancePath": "output/cosmic-web-audit-v1/cosmic-web-catalog-map/provenance.json"
+    },
+    {
+      "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+      "productId": "pcs-cartography:cosmic-web:cosmic_web_structure_map:sequence-32:v1",
+      "productType": "COSMIC_WEB_STRUCTURE_MAP",
+      "title": "COSMIC WEB STRUCTURE MAP",
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "SURVEY_REGION",
+      "epoch": "2026-09-20T00:00:00Z",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "scientificFidelity": "RECONSTRUCTED",
+      "sourceDatasets": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "viewCount": 32,
+      "availableViewCounts": [
+        32,
+        64
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/cosmic-web-audit-v1/cosmic-web-structure-map/32/contact-sheet.png",
+      "files": {
+        "PDF": "output/cosmic-web-audit-v1/cosmic-web-structure-map/32/product.pdf",
+        "SVG": "output/cosmic-web-audit-v1/cosmic-web-structure-map/32/views/view-001.svg",
+        "PNG": "output/cosmic-web-audit-v1/cosmic-web-structure-map/32/contact-sheet.png",
+        "JSON": "output/cosmic-web-audit-v1/cosmic-web-structure-map/32/product.json",
+        "CSV": "output/cosmic-web-audit-v1/cosmic-web-structure-map/32/data.csv"
+      },
+      "manifestPath": "output/cosmic-web-audit-v1/cosmic-web-structure-map/32/manifest.json",
+      "provenancePath": "output/cosmic-web-audit-v1/cosmic-web-structure-map/32/provenance.json"
+    },
+    {
+      "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+      "productId": "pcs-cartography:cosmic-web:cosmic_web_density_map:plate:v1",
+      "productType": "COSMIC_WEB_DENSITY_MAP",
+      "title": "COSMIC WEB DENSITY MAP",
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "SURVEY_REGION",
+      "epoch": "2026-09-20T00:00:00Z",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "viewCount": 1,
+      "availableViewCounts": [
+        1
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/cosmic-web-audit-v1/cosmic-web-density-map/plate.png",
+      "files": {
+        "PDF": "output/cosmic-web-audit-v1/cosmic-web-density-map/plate.pdf",
+        "SVG": "output/cosmic-web-audit-v1/cosmic-web-density-map/plate.svg",
+        "PNG": "output/cosmic-web-audit-v1/cosmic-web-density-map/plate.png",
+        "JSON": "output/cosmic-web-audit-v1/cosmic-web-density-map/product.json",
+        "CSV": "output/cosmic-web-audit-v1/cosmic-web-density-map/data.csv"
+      },
+      "manifestPath": "output/cosmic-web-audit-v1/cosmic-web-density-map/manifest.json",
+      "provenancePath": "output/cosmic-web-audit-v1/cosmic-web-density-map/provenance.json"
+    },
+    {
+      "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+      "productId": "pcs-cartography:cosmic-web:cosmic_web_filament_map:plate:v1",
+      "productType": "COSMIC_WEB_FILAMENT_MAP",
+      "title": "COSMIC WEB FILAMENT MAP",
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "SURVEY_REGION",
+      "epoch": "2026-09-20T00:00:00Z",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "scientificFidelity": "RECONSTRUCTED",
+      "sourceDatasets": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "viewCount": 1,
+      "availableViewCounts": [
+        1
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/cosmic-web-audit-v1/cosmic-web-filament-map/plate.png",
+      "files": {
+        "PDF": "output/cosmic-web-audit-v1/cosmic-web-filament-map/plate.pdf",
+        "SVG": "output/cosmic-web-audit-v1/cosmic-web-filament-map/plate.svg",
+        "PNG": "output/cosmic-web-audit-v1/cosmic-web-filament-map/plate.png",
+        "JSON": "output/cosmic-web-audit-v1/cosmic-web-filament-map/product.json",
+        "CSV": "output/cosmic-web-audit-v1/cosmic-web-filament-map/data.csv"
+      },
+      "manifestPath": "output/cosmic-web-audit-v1/cosmic-web-filament-map/manifest.json",
+      "provenancePath": "output/cosmic-web-audit-v1/cosmic-web-filament-map/provenance.json"
+    },
+    {
+      "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+      "productId": "pcs-cartography:cosmic-web:cosmic_web_void_map:plate:v1",
+      "productType": "COSMIC_WEB_VOID_MAP",
+      "title": "COSMIC WEB VOID MAP",
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "SURVEY_REGION",
+      "epoch": "2026-09-20T00:00:00Z",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "scientificFidelity": "RECONSTRUCTED; MARKERS ARE REFERENCE CONTEXT",
+      "sourceDatasets": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "viewCount": 1,
+      "availableViewCounts": [
+        1
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/cosmic-web-audit-v1/cosmic-web-void-map/plate.png",
+      "files": {
+        "PDF": "output/cosmic-web-audit-v1/cosmic-web-void-map/plate.pdf",
+        "SVG": "output/cosmic-web-audit-v1/cosmic-web-void-map/plate.svg",
+        "PNG": "output/cosmic-web-audit-v1/cosmic-web-void-map/plate.png",
+        "JSON": "output/cosmic-web-audit-v1/cosmic-web-void-map/product.json",
+        "CSV": "output/cosmic-web-audit-v1/cosmic-web-void-map/data.csv"
+      },
+      "manifestPath": "output/cosmic-web-audit-v1/cosmic-web-void-map/manifest.json",
+      "provenancePath": "output/cosmic-web-audit-v1/cosmic-web-void-map/provenance.json"
+    },
+    {
+      "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+      "productId": "pcs-cartography:cosmic-web:cosmic_web_composite_map:plate:v1",
+      "productType": "COSMIC_WEB_COMPOSITE_MAP",
+      "title": "COSMIC WEB COMPOSITE MAP",
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "SURVEY_REGION",
+      "epoch": "2026-09-20T00:00:00Z",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "scientificFidelity": "MIXED — PER-LAYER FIDELITY PRESERVED",
+      "sourceDatasets": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "viewCount": 1,
+      "availableViewCounts": [
+        1
+      ],
+      "availableFormats": [
+        "PDF",
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/cosmic-web-audit-v1/cosmic-web-composite-map/plate.png",
+      "files": {
+        "PDF": "output/cosmic-web-audit-v1/cosmic-web-composite-map/plate.pdf",
+        "SVG": "output/cosmic-web-audit-v1/cosmic-web-composite-map/plate.svg",
+        "PNG": "output/cosmic-web-audit-v1/cosmic-web-composite-map/plate.png",
+        "JSON": "output/cosmic-web-audit-v1/cosmic-web-composite-map/product.json",
+        "CSV": "output/cosmic-web-audit-v1/cosmic-web-composite-map/data.csv"
+      },
+      "manifestPath": "output/cosmic-web-audit-v1/cosmic-web-composite-map/manifest.json",
+      "provenancePath": "output/cosmic-web-audit-v1/cosmic-web-composite-map/provenance.json"
     },
     {
       "canonicalObjectId": "interstellar:1I",
