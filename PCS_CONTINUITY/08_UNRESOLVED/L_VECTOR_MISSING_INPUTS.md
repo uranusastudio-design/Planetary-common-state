@@ -88,3 +88,54 @@ X_C  可下載，可計算
 `CANONICAL` 只能給「PCS 原始文件裡真的這樣寫過、且找得到出處」的項目。
 
 推導者這一輪示範了正確做法：它發現自己上一輪的 `L_E` 是現場補的，就主動撤回並改標 `UNDEFINED`。同一把刀要砍所有人，包括作者自己。
+
+---
+
+## 六、2026-09-21 收盤：問題上移了一層
+
+**原本以為缺的是資料。實際缺的可能是形式。**
+
+### 推導者對 S / I / F 的否定結果
+
+```
+S   有公開 proxy，但沒有同時滿足「物理定義 + A 式 + 可辯護 x_crit」的候選
+F   有很好的 active-flow observations，但 active flow 本質上不保證單向
+I   提不出真正對應 PCS information residual 的公開一維物理 observable
+```
+
+`X_I` 的細節：ITU／World Bank 網路使用者資料存在且定義清楚，**但量的是「人口使用媒介」，非 information residual**。資料流量、儲存 bytes、新聞篇數、entropy 皆有相同的 measurement-operator mismatch，故全部拒用。
+
+### 兩條路線合流到同一個結論
+
+| 來源 | 發現 |
+|---|---|
+| **對手（從資料）** | 北極海冰當 `X_S` 算出的 `L_S` 不單調：九月值 2020 前後 `0.517`，2025 回到 `0.396` |
+| **推導者（從定義）** | active flow 等量本質上不保證單向 |
+
+**合流結論：**
+
+> **`A` 式是否只適用於具有單向 threshold coordinate 的分量，而非所有 residual state？**
+
+`A` 式 `L_i = clip[0,1]((x − x_ref)/(x_crit − x_ref))` 內建「朝固定門檻單向逼近」的假設。不滿足該假設的量放進去，數值與 `‖L‖` 都會來回跑，讀數失去意義。
+
+### 因此下一個待決問題不是「找哪個 dataset」
+
+```
+□ L 向量是否為齊次？亦即所有分量是否都該用同一個形式？
+□ 若否，非單向分量該用什麼形式？（振盪量、無門檻量）
+□ 在形式確定之前，不應為了補滿維度而硬塞 S / I / F
+```
+
+**推導者明確建議：不應為了補滿五維而硬塞。** 對手同意。
+
+### 今日可計算狀態（未變）
+
+```
+L_T   可算   INFERRED       x_crit = 1.5°C（選的，非導出）
+L_C   可算   INFERRED       x_crit = 450 ppm（選的，非導出）
+L_S   可算   PROPOSED       但不單調，形式可能不適用
+L_I, L_F     形式與 observable 皆未定
+L_G, L_V     僅有名稱，且八維本身非作者 canon
+```
+
+實際數值與敏感度分析見 [`../../PCS_ENGINE/l_vector/README.md`](../../PCS_ENGINE/l_vector/README.md)。
