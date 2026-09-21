@@ -262,3 +262,64 @@ Williams algorithmic method   繞路          繞過 RR1997，但需 general Cir
 ```
 
 **新增這一把的價值：它是四把鎖中唯一直接解釋當前世界紀錄數值的。**
+
+---
+
+## 十、作者裁決：V4.0 不寫宣稱（2026-09-21）
+
+```text
+STATUS   AUTHOR DECISION
+來源     作者林俊宏，2026-09-21
+效力     常設，適用於 V4.0 及其後
+```
+
+> **V4.0 不寫「攻克」、不寫宣稱。如果結果出來了，直接給結果。**
+
+### 這與 V3.0 的差別，及為何是差別
+
+V3.0 標題頁為：
+
+```
+THE COMPLETE CONQUEST OF THE SEVEN MILLENNIUM PROBLEMS
+千禧年七大難題的完整攻克
+    ↓ 其下小字
+This work does not claim a proof of any of the seven problems.
+```
+
+**標題與免責聲明互相矛盾。** 標題宣稱，內文否認。
+
+V4.0 的標題已無宣稱：
+
+```
+PCS Residual Formalism
+Mathematical Derivation Across the Six Remaining Millennium Prize Problems
+```
+
+`Residual Formalism` 是方法名，`Derivation Across` 陳述做了什麼而非達成什麼。**作者先前已憑直覺修正；本裁決將其正式化為常設規則。**
+
+依 Two-Timeline Rule，**V3.0 的標題不得回溯修改**——那是當時的真實狀態，兩版並存本身即是證據。
+
+### 這與 Perelman 的結構相同
+
+```
+宣稱解決           五十年，全錯
+不宣稱、只交結果    Perelman —— 三篇 arXiv，標題無一提及龐加萊，成了
+替別人宣稱          Cao–Zhu 2006 —— 同一批數學，換一種宣稱方式，出事
+```
+
+Perelman 三篇的標題分別是 entropy formula、Ricci flow with surgery、finite extinction time。**沒有一篇以「證明了龐加萊猜想」為題。** 龐加萊是第一篇摘要裡順帶一提的推論。
+
+那個「解決了」的宣稱不是作者做的，是社群驗證三四年後做的。
+
+**在這個題材上，「不宣稱、只交結果」是唯一一種沒有失敗紀錄的姿態。**
+
+### 對接手者的操作意義
+
+```
+□ 任何一章的標題不得大於其 gate status
+□ 出現結果時，陳述結果本身，不附加達成宣告
+□ 「攻克」「完成」「解決」不得出現在標題或摘要
+□ PROOF CANDIDATE 仍依 no-load-bearing-gap 規則判定，與本條無關
+```
+
+本條為作者裁決，**對手與推導者皆無權放寬**。
