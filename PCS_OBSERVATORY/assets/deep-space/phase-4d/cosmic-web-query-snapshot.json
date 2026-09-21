@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "pcs-scientific-query-v1",
+  "queryId": "pcs:query:cosmic-web:audited-v1",
+  "where": {
+    "physicalScale": "COSMIC_WEB",
+    "origin": "observer",
+    "coordinateFrame": "Observer-centered ICRS Cartesian",
+    "units": "source-native comoving Mpc/h"
+  },
+  "what": {
+    "layers": [
+      "GALAXY",
+      "GALAXY_GROUP",
+      "GALAXY_CLUSTER",
+      "DENSITY",
+      "FILAMENT",
+      "VOID"
+    ],
+    "blockedLayers": [
+      "WALL"
+    ]
+  },
+  "how": {
+    "datasets": [
+      "Tempel et al. 2012 SDSS DR8 groups",
+      "Tempel et al. 2014 SDSS DR8 galaxies and Bisous filaments",
+      "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+    ],
+    "sourceContract": "source-contract.json"
+  },
+  "fidelity": {
+    "GALAXY": "OBSERVED / CATALOG",
+    "GALAXY_GROUP": "OBSERVATION-DERIVED",
+    "GALAXY_CLUSTER": "OBSERVATION-DERIVED",
+    "DENSITY": "OBSERVATION-DERIVED",
+    "FILAMENT": "RECONSTRUCTED",
+    "VOID": "RECONSTRUCTED; marker is REFERENCE CONTEXT",
+    "WALL": "UNKNOWN / UNOBSERVED"
+  },
+  "selection": {
+    "galaxies": "catalogNumber % 12 = 0",
+    "groups": "richness >= 10",
+    "filaments": "length >= 15 Mpc/h",
+    "voids": "all source rows",
+    "density": "all source galaxies aggregated to 20 Mpc/h cells"
+  },
+  "immutableCounts": {
+    "galaxyLodSample": 48041,
+    "richGroupLod": 2686,
+    "densityCells": 18054,
+    "filaments": 2306,
+    "filamentPoints": 102417,
+    "voids": 1228
+  },
+  "outputs": [
+    "VIEWER",
+    "SCIENTIFIC_PLATE",
+    "SCIENTIFIC_VIEW_SEQUENCE_32",
+    "SCIENTIFIC_VIEW_SEQUENCE_64",
+    "JSON",
+    "CSV"
+  ],
+  "knownLimitations": [
+    "The galaxy layer is a deterministic one-in-twelve LOD sample of 576,493 source galaxies.",
+    "The filament layer deploys the 2,306 catalog filaments at least 15 Mpc/h long, not all 15,421 filaments.",
+    "Filaments and voids are observation-based reconstructions, not directly imaged structures.",
+    "Void effective-radius rings are representative volume-equivalent markers, not measured physical boundaries.",
+    "Survey masks, flux limits, redshift limits and source cosmologies remain visible limitations; unobserved regions are not filled.",
+    "Walls are unavailable as a separately validated deployed geometry."
+  ]
+}
