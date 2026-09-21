@@ -222,3 +222,43 @@ repo 沒有設定 git commit 簽章（`user.signingkey`、`gpg.format`、`commit
 價值在協定：一套在**會絕對懲罰不誠實的問題**上壓出來的、維持長尺度推導誠實性的工作規則。它的有效性只在負載下成立。**停止攻擊真實難題、改為抽象討論方法，它就退化成它自己要防的那種東西。**
 
 所以接手的正確方式不是把協定寫得更漂亮，是拿它去殺下一個候選。
+
+---
+
+## 九、2026-09-21 追加：第四把鎖，在正確的模型裡
+
+### 先更正對手先前的一次錯誤歸屬
+
+對手曾以 Razborov 1992《On Submodular Complexity Measures》宣稱 Pass 7 的 PARITY TEST 是 folklore。**該歸屬錯誤，已撤回。** Razborov 1992 屬 **formula 模型**（非 circuit）、限**非單調**、結論為「無法給出超線性」而非對手所稱的 `O(n²)`。手稿 Pass 5 的 gate 明文禁止以受限模型結果跨越 unrestricted-circuit gate，對手當時正犯此錯。
+
+**Pass 7 是否為 folklore：維持 `UNKNOWN`。** 兩次文獻檢索皆未找到以「任何在 parity 取最大值的不變量無法給出電路 size 下界」形式陳述的原文。可能為 folklore，但無出處即不升級。
+
+### 新增：Gate Elimination 的 `5n` 天花板（**circuit 模型**）
+
+**Golovnev, Hirsch, Knop, Kulikov — On the Limits of Gate Elimination（MFCS 2016）**
+
+> Gate elimination 方法無法達到超過某常數 `c` 的 `cn` 下界，`c` 僅取決於單步歸納中的代入次數。**某個 gate elimination 的形式化無法證出優於 `5n` 的下界。**
+>
+> 該障礙**不涵蓋**所有 gate elimination 論證——不涵蓋依賴 `f` 之最佳電路結構者，亦不涵蓋依賴難函數特殊性質者。
+
+**意義：這解釋了世界紀錄為何卡在 `3n`–`5n`（目前最佳約 `4.5n − o(n)`）。** 不是努力不足，是該技術有一個被證明出來的天花板。
+
+**且它位於 circuit 模型**，正是對手先前拿錯模型的那個位置。
+
+### 附帶：formal complexity measure 的 largeness 版本
+
+> 沒有任何有用的 formal complexity measure 能捕捉函數的特定性質——若某函數測度為 `m`，則隨機函數有 1/4 機率測度至少 `m/4`。
+
+此為 RR1997 largeness 條件的測度論陳述，較 RR1997 原文更直接可用。
+
+### 更新後的鎖
+
+```
+RR1997（natural proofs）      conditional   擋 constructive + large 的不變量
+PARITY TEST                   unconditional 擋依賴分散度類；是否 folklore 仍 UNKNOWN
+Locality Barrier              —             擋現有技術在 magnification 路線
+GATE ELIMINATION 5n 上限      —             擋 gate elimination 類，circuit 模型  ← 新增
+Williams algorithmic method   繞路          繞過 RR1997，但需 general CircuitSAT，未解
+```
+
+**新增這一把的價值：它是四把鎖中唯一直接解釋當前世界紀錄數值的。**
