@@ -87,117 +87,170 @@ export function describeParameters(figure) {
 
 const STYLE_ID = "pcs-primitive-scene-style";
 const CSS = `
-.pcs-prim { display: grid; gap: 10px; margin: 0 0 12px; font: 12px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #fff; }
-.pcs-prim-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; font: 700 .66rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: #22d3ee; }
+.pcs-prim { display: flex; flex-direction: column; gap: 8px; min-height: 0; height: 100%; padding: 8px; box-sizing: border-box; font: 12px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #fff; }
+.pcs-prim-head { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font: 700 .66rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: #22d3ee; }
 .pcs-prim-head span { color: #9fb7d5; font-weight: 600; }
-.pcs-prim-stage { position: relative; height: 340px; border: 1px solid rgba(31,77,120,.78); border-radius: 8px; background: #030712; overflow: hidden; }
-.pcs-prim-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.pcs-prim-hud { position: absolute; left: 10px; top: 8px; font: .62rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: #9fb7d5; pointer-events: none; }
+.pcs-prim-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.pcs-prim-tabs button { padding: 3px 9px; border: 1px solid rgba(34,211,238,.35); border-radius: 999px; background: rgba(8,24,39,.9); color: #9fb7d5; font: 600 .6rem ui-monospace, monospace; letter-spacing: .06em; cursor: pointer; }
+.pcs-prim-tabs button[aria-pressed=true] { color: #fff; border-color: #22d3ee; background: rgba(34,211,238,.16); }
+.pcs-prim-stage { position: relative; flex: 1 1 340px; min-height: 300px; border: 1px solid rgba(31,77,120,.78); border-radius: 8px; background: #030712; overflow: hidden; }
+.pcs-prim-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.pcs-prim-hud { position: absolute; left: 10px; top: 8px; max-width: calc(100% - 20px); font: .62rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: #9fb7d5; pointer-events: none; }
 .pcs-prim-hud b { color: #9d7cff; font-weight: 600; }
-.pcs-prim-reset { position: absolute; right: 8px; bottom: 8px; padding: 4px 10px; border: 1px solid rgba(34,211,238,.42); border-radius: 6px; background: rgba(8,24,39,.9); color: #fff; font: 600 .62rem ui-monospace, monospace; letter-spacing: .08em; cursor: pointer; }
-.pcs-prim-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
-.pcs-prim-card { display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 8px; border: 1px solid rgba(31,77,120,.78); border-radius: 8px; background: rgba(5,25,38,.7); }
+.pcs-prim-hud i { color: #cfe8ff; font-style: normal; }
+.pcs-prim-reset { position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 10px; border: 1px solid rgba(34,211,238,.42); border-radius: 6px; background: rgba(8,24,39,.9); color: #fff; font: 600 .62rem ui-monospace, monospace; letter-spacing: .08em; cursor: pointer; }
+.pcs-prim-cards { flex: 0 1 auto; max-height: 30%; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; list-style: none; margin: 0; padding: 0; }
+.pcs-prim-side { height: auto; padding: 8px 12px 16px; }
+.pcs-prim-side .pcs-prim-cards { max-height: none; overflow: visible; grid-template-columns: 1fr; }
+.pcs-prim-card { display: grid; grid-template-columns: 84px 1fr; gap: 8px; padding: 6px; border: 1px solid rgba(31,77,120,.78); border-radius: 8px; background: rgba(5,25,38,.7); }
+.pcs-prim-card[data-drawn=true] { cursor: pointer; }
+.pcs-prim-card[data-drawn=true]:hover { border-color: rgba(34,211,238,.6); }
+.pcs-prim-card[aria-current=true] { border-color: #22d3ee; background: rgba(34,211,238,.10); }
 .pcs-prim-card[data-status=UNBOUND] { grid-template-columns: 1fr; border-color: rgba(245,158,11,.45); }
-.pcs-prim-card canvas { width: 92px; height: 76px; border-radius: 6px; background: #030712; }
-.pcs-prim-card h4 { margin: 0; font: 700 .64rem/1.4 ui-monospace, monospace; letter-spacing: .1em; color: #22d3ee; }
+.pcs-prim-card canvas { width: 84px; height: 68px; border-radius: 6px; background: #030712; }
+.pcs-prim-card h4 { margin: 0; font: 700 .62rem/1.4 ui-monospace, monospace; letter-spacing: .1em; color: #22d3ee; }
 .pcs-prim-card[data-status=UNBOUND] h4 { color: #f59e0b; }
-.pcs-prim-card p { margin: 2px 0 0; font-size: .7rem; color: #cfe8ff; overflow-wrap: anywhere; }
-.pcs-prim-card q { display: block; margin-top: 4px; font-size: .66rem; color: #9fb7d5; quotes: "“" "”"; overflow-wrap: anywhere; }
-.pcs-prim-card button { justify-self: start; margin-top: 4px; padding: 1px 8px; border: 1px solid rgba(34,211,238,.42); border-radius: 999px; background: none; color: #9fb7d5; font: .6rem ui-monospace, monospace; cursor: pointer; }
+.pcs-prim-card p { margin: 2px 0 0; font-size: .68rem; color: #cfe8ff; overflow-wrap: anywhere; }
+.pcs-prim-card q { display: block; margin-top: 3px; font-size: .64rem; color: #9fb7d5; quotes: "“" "”"; overflow-wrap: anywhere; }
 `;
 
 function ensureStyle(doc) {
-  if (doc.getElementById(STYLE_ID)) return;
+  const existing = doc.getElementById(STYLE_ID);
+  if (existing) { existing.textContent = CSS; return; }
   const el = doc.createElement("style");
   el.id = STYLE_ID;
   el.textContent = CSS;
   doc.head.append(el);
 }
 
+const HOME = () => makeCamera({ theta: 0.6, phi: 0.35, radius: 4 });
+
 /**
- * Mount the source primitives into `host`. Returns { destroy }.
- * `onSelectEvidence(figure)` is called when a card's SOURCE button is pressed.
+ * Mount the source primitives into `host`. Returns a handle with orbitBy,
+ * zoomBy, resetView and select, so a host's own camera controls can drive it.
+ *
+ * View ALL shows every PLACED figure where the source puts it. Selecting one
+ * figure — from the tabs or its card — shows it alone, large, in its own
+ * frame; that is also the only way a LOCAL FRAME figure reaches the stage.
  */
-export function createPrimitiveScene(host, binding, { onSelectEvidence = null } = {}) {
+export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   const doc = host.ownerDocument;
   ensureStyle(doc);
   const figures = binding?.figures || [];
   const placed = figures.filter((f) => f.status === "BOUND");
   const drawable = figures.filter((f) => f.status !== "UNBOUND");
   const refused = figures.filter((f) => f.status === "UNBOUND");
+  const number = (f) => figures.indexOf(f) + 1;
   const fit = fitTransform(placed.map((f) => f.object));
   const sceneObjects = placed.map((f) => ({ figure: f, object: fitted(f.object, fit.offset, fit.k) }));
+  // Each figure alone, centred and scaled to sit well inside the frame.
+  const own = new Map(drawable.map((f) => [f.id, fitted(f.object, f.object.center, fitTransform([f.object], 0.9).k)]));
+
+  let cam = HOME();
+  let zoom = 1;
+  // ALL when anything is placed; otherwise the first drawable figure.
+  let selected = placed.length ? null : drawable[0]?.id ?? null;
 
   const root = doc.createElement("section");
   root.className = "pcs-prim";
   root.setAttribute("aria-label", "Primitives stated in the source");
-  root.innerHTML = `<div class="pcs-prim-head">SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE</span></div>`;
+  const head = doc.createElement("div");
+  head.className = "pcs-prim-head";
+  head.innerHTML = `SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE</span>`;
+  root.append(head);
 
-  let cam = makeCamera({ theta: 0.6, phi: 0.35, radius: 4 });
   const canvases = [];
-  let stage = null;
+  let hud = null, tabs = null, stageCanvas = null, stageEl = null;
 
-  if (sceneObjects.length) {
-    stage = doc.createElement("div");
+  if (drawable.length) {
+    tabs = doc.createElement("div");
+    tabs.className = "pcs-prim-tabs";
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "Show all placed figures or one figure");
+    const entries = [...(placed.length ? [[null, `ALL · ${placed.length} PLACED`]] : []), ...drawable.map((f) => [f.id, `#${number(f)} ${f.primitive}`])];
+    for (const [id, label] of entries) {
+      const b = doc.createElement("button");
+      b.type = "button"; b.textContent = label; b.dataset.figure = id ?? "ALL";
+      b.addEventListener("click", () => select(id));
+      tabs.append(b);
+    }
+    root.append(tabs);
+
+    const stage = doc.createElement("div");
     stage.className = "pcs-prim-stage";
-    const canvas = doc.createElement("canvas");
-    canvas.setAttribute("aria-label", "Source scene: primitives at the positions the source states. Drag to orbit.");
-    const hud = doc.createElement("div");
+    stageCanvas = doc.createElement("canvas");
+    stageCanvas.setAttribute("aria-label", "Source primitives in 3D. Drag to orbit.");
+    hud = doc.createElement("div");
     hud.className = "pcs-prim-hud";
-    hud.innerHTML = `<b>SOURCE SCENE · 3D</b><br>${sceneObjects.length} PLACED BY THE SOURCE<br>AXES AT THE SOURCE ORIGIN · FITTED ×${fmt(fit.k)}`;
     const reset = doc.createElement("button");
     reset.type = "button"; reset.className = "pcs-prim-reset"; reset.textContent = "RESET VIEW";
-    stage.append(canvas, hud, reset);
-    root.append(stage);
-    canvases.push({ canvas, draw: (ctx, W, H) => drawScene(ctx, W, H) });
-    reset.addEventListener("click", () => { cam = makeCamera({ theta: 0.6, phi: 0.35, radius: 4 }); redraw(); });
+    reset.addEventListener("click", () => resetView());
+    stage.append(stageCanvas, hud, reset);
+    stageEl = stage;
+    canvases.push({ canvas: stageCanvas, draw: (ctx, W, H) => drawStage(ctx, W, H) });
 
     let drag = null;
-    canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture?.(e.pointerId); });
-    canvas.addEventListener("pointermove", (e) => {
+    stageCanvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; stageCanvas.setPointerCapture?.(e.pointerId); });
+    stageCanvas.addEventListener("pointermove", (e) => {
       if (!drag) return;
       cam = orbitCamera(cam, (e.clientX - drag.x) * 0.008, (e.clientY - drag.y) * 0.008);
       drag = { x: e.clientX, y: e.clientY }; redraw();
     });
-    canvas.addEventListener("pointerup", () => { drag = null; });
+    stageCanvas.addEventListener("pointerup", () => { drag = null; });
+    stageCanvas.addEventListener("wheel", (e) => { e.preventDefault(); zoomBy(e.deltaY > 0 ? 1 / 1.1 : 1.1); }, { passive: false });
   }
 
   const list = doc.createElement("ul");
   list.className = "pcs-prim-cards";
-  figures.forEach((f, i) => {
+  const cards = new Map();
+  figures.forEach((f) => {
     const li = doc.createElement("li");
     li.className = "pcs-prim-card";
     li.dataset.status = f.status;
     li.dataset.primitive = f.primitive;
+    li.dataset.drawn = String(f.status !== "UNBOUND");
     const body = doc.createElement("div");
-    const title = f.status === "UNBOUND"
-      ? `#${i + 1} ${f.primitive} · NOT BUILDABLE · ${f.reason}`
-      : `#${i + 1} ${f.primitive} · ${f.status === "BOUND" ? "PLACED" : "LOCAL FRAME"}`;
-    const h = doc.createElement("h4"); h.textContent = title;
+    const h = doc.createElement("h4");
+    h.textContent = f.status === "UNBOUND"
+      ? `#${number(f)} ${f.primitive} · NOT BUILDABLE · ${f.reason}`
+      : `#${number(f)} ${f.primitive} · ${f.status === "BOUND" ? "PLACED" : "LOCAL FRAME"}`;
     const p = doc.createElement("p");
     p.textContent = f.status === "UNBOUND"
       ? `${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
       : describeParameters(f);
     const q = doc.createElement("q"); q.textContent = f.evidence.excerpt;
     body.append(h, p, q);
-    if (onSelectEvidence) {
-      const b = doc.createElement("button"); b.type = "button"; b.textContent = "SOURCE";
-      b.addEventListener("click", () => onSelectEvidence(f));
-      body.append(b);
-    }
     if (f.status !== "UNBOUND") {
       const c = doc.createElement("canvas");
-      c.setAttribute("aria-label", `${f.primitive} in its own frame`);
+      c.setAttribute("aria-hidden", "true");
       li.append(c);
-      const own = fitted(f.object, f.object.center, fitTransform([f.object], 1).k);
-      canvases.push({ canvas: c, draw: (ctx, W, H) => {
-        drawPrimitive(ctx, own, cam, { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.36 });
-      } });
+      canvases.push({ canvas: c, draw: (ctx, W, H) => drawPrimitive(ctx, own.get(f.id), cam, { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.36 }) });
+      li.tabIndex = 0;
+      li.setAttribute("role", "button");
+      li.setAttribute("aria-label", `Show #${number(f)} ${f.primitive} alone`);
+      li.addEventListener("click", () => select(f.id));
+      li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(f.id); } });
     }
     li.append(body);
     list.append(li);
+    cards.set(f.id, li);
   });
-  root.append(list);
+  // Cards above, stage last: the stage takes the remaining height and its
+  // lower right is where a host's camera pad sits.
+  // The cards go to `cardsHost` when one is given, so the stage keeps the
+  // whole height of its column; otherwise below the tabs, above the stage.
+  let cardsRoot = null;
+  if (cardsHost && stageEl) {
+    cardsRoot = doc.createElement("section");
+    cardsRoot.className = "pcs-prim pcs-prim-side";
+    cardsRoot.setAttribute("aria-label", "Figures stated in the source");
+    const title = doc.createElement("div");
+    title.className = "pcs-prim-head";
+    title.textContent = "FIGURES IN THE SOURCE";
+    cardsRoot.append(title, list);
+    cardsHost.append(cardsRoot);
+  } else root.append(list);
+  if (stageEl) root.append(stageEl);
   host.append(root);
 
   function line(ctx, a, b, color, width = 1, dash = []) {
@@ -205,13 +258,9 @@ export function createPrimitiveScene(host, binding, { onSelectEvidence = null } 
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
   }
 
-  function drawScene(ctx, W, H) {
-    const view = { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.26 };
-    const at = (p) => project(p, cam, view.cx, view.cy, view.scale);
-    // The grid and axes belong to the source's frame: they pass through its
-    // origin, carried by the same fit as the figures.
-    const o = fit.offset.map((x) => -x * fit.k);
-    const shift = (p) => at([p[0] + o[0], p[1] + o[1], p[2] + o[2]]);
+  /** Grid and axes through `origin` (in stage coordinates). */
+  function drawFrame(ctx, at, origin) {
+    const shift = (p) => at([p[0] + origin[0], p[1] + origin[1], p[2] + origin[2]]);
     for (const [a, b] of generateGrid(1.5, 3, 0)) line(ctx, shift(a), shift(b), "rgba(31,77,120,0.55)");
     const axes = generateAxes(1.5);
     for (const [name, color] of [["x", "#ef4444"], ["y", "#22c55e"], ["z", "#3b82f6"]]) {
@@ -222,13 +271,29 @@ export function createPrimitiveScene(host, binding, { onSelectEvidence = null } 
       const end = shift(b);
       ctx.fillStyle = color; ctx.font = "11px ui-monospace, monospace"; ctx.fillText(name, end.x + 4, end.y - 4);
     }
-    for (const { figure, object } of sceneObjects) {
-      const c = drawPrimitive(ctx, object, cam, view);
-      if (c) {
-        ctx.fillStyle = "#cfe8ff"; ctx.font = "600 11px ui-monospace, monospace";
-        ctx.fillText(`#${figures.indexOf(figure) + 1}`, c.x + 6, c.y - 6);
-      }
+  }
+
+  function drawStage(ctx, W, H) {
+    const view = { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.26 * zoom };
+    const at = (p) => project(p, cam, view.cx, view.cy, view.scale);
+    const figure = selected ? figures.find((f) => f.id === selected) : null;
+    if (figure) {
+      drawFrame(ctx, at, [0, 0, 0]);
+      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true });
+      hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${figure.status === "BOUND" ? "PLACED" : "LOCAL FRAME"}</b><br><i>${escapeHtml(describeParameters(figure))}</i><br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
+      return;
     }
+    drawFrame(ctx, at, fit.offset.map((x) => -x * fit.k));
+    for (const { figure: f, object } of sceneObjects) {
+      const c = drawPrimitive(ctx, object, cam, view);
+      if (c) { ctx.fillStyle = "#cfe8ff"; ctx.font = "600 11px ui-monospace, monospace"; ctx.fillText(`#${number(f)}`, c.x + 6, c.y - 6); }
+    }
+    hud.innerHTML = `<b>SOURCE SCENE · 3D</b><br>${sceneObjects.length} PLACED BY THE SOURCE · AXES AT THE SOURCE ORIGIN · FITTED ×${fmt(fit.k)}${drawable.length > placed.length ? `<br>${drawable.length - placed.length} WITHOUT A STATED CENTRE: SELECT TO VIEW ALONE` : ""}`;
+  }
+
+  function reflectSelection() {
+    tabs?.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.figure === "ALL" ? null : b.dataset.figure) === selected)));
+    for (const [id, li] of cards) li.setAttribute("aria-current", String(id === selected));
   }
 
   function redraw() {
@@ -246,15 +311,41 @@ export function createPrimitiveScene(host, binding, { onSelectEvidence = null } 
     }
   }
 
+  function select(id) {
+    if (id !== null && !own.has(id)) return;
+    if (id === null && !placed.length) return;
+    selected = id;
+    reflectSelection();
+    redraw();
+  }
+  function orbitBy(dTheta, dPhi) { cam = orbitCamera(cam, dTheta, dPhi); redraw(); }
+  // Zoom scales the drawing. The shared camera's distance barely changes the
+  // picture (VIEWER.ZOOM_RANGE), so this does not route through it.
+  function zoomBy(factor) { zoom = Math.min(8, Math.max(0.25, zoom * factor)); redraw(); }
+  function resetView() { cam = HOME(); zoom = 1; redraw(); }
+
   const RO = doc.defaultView?.ResizeObserver;
   const observer = RO ? new RO(() => redraw()) : null;
   observer?.observe(root);
+  if (cardsRoot) observer?.observe(cardsRoot);
+  reflectSelection();
   redraw();
 
   return Object.freeze({
     root,
     redraw,
+    select,
+    orbitBy,
+    zoomBy,
+    resetView,
+    get selected() { return selected; },
     get camera() { return cam; },
-    destroy() { observer?.disconnect(); root.remove(); },
+    get zoom() { return zoom; },
+    get hasStage() { return drawable.length > 0; },
+    destroy() { observer?.disconnect(); root.remove(); cardsRoot?.remove(); },
   });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
