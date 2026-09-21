@@ -85,3 +85,21 @@ test("the card text reads back the source's own numbers, units and derivations",
   const [f] = bindSourcePrimitives("一個球體，直徑 3 m，中心在 (1, 2, 3)。").figures;
   assert.equal(describeParameters(f), "radius = 1.5 m (from diameter) · centre (1, 2, 3)");
 });
+
+test("the runtime rebuilds stored graphs under exactly the pipeline's version", async () => {
+  // Two copies of one string: if they drift, stored papers are either never
+  // rebuilt (and never gain primitives) or rebuilt on every load.
+  const { PRODUCTION_PIPELINE_VERSION } = await import("./pcs-production-unification.js");
+  const runtime = readFileSync(path.join(here, "research-workspace-runtime.js"), "utf8");
+  const [, declared] = runtime.match(/const PRODUCTION_PIPELINE_SCHEMA = "([^"]+)"/) || [];
+  assert.equal(declared, PRODUCTION_PIPELINE_VERSION);
+  assert.ok(!/schema_version !== "pcs-production-/.test(runtime), "a hard-coded version is still compared somewhere");
+  const graph = await analyse("A sphere of radius 1.", "versioned");
+  assert.equal(graph.productionPipeline.schema_version, PRODUCTION_PIPELINE_VERSION);
+});
+
+test("ANALYZE selects the paper it just analysed, not the first stored one", () => {
+  const runtime = readFileSync(path.join(here, "research-workspace-runtime.js"), "utf8");
+  const body = runtime.slice(runtime.indexOf("async function analyze()"), runtime.indexOf("function compare()"));
+  assert.match(body, /state\.selectedId = analysedNow\[analysedNow\.length - 1\]/);
+});

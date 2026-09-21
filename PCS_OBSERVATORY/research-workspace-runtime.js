@@ -17,9 +17,12 @@
   const $ = (id) => document.getElementById(id);
   let workspaceChannel = null, popoutWindow = null, viewportObserver = null, resizeFrame = null, suppressWorkspaceBroadcast = false;
   let productionPipelinePromise = null;
+  // Must match PRODUCTION_PIPELINE_VERSION in pcs-production-unification.js;
+  // a stored graph under any other version is rebuilt.
+  const PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v3";
 
   function productionPipeline() {
-    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=primitive-source-binding-v1");
+    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=primitive-source-binding-v2");
     return productionPipelinePromise;
   }
 
@@ -58,7 +61,7 @@
       const items = await tx("readonly", (store) => store.getAll());
       state.items = Array.isArray(items) ? items : [];
       for (const item of state.items) {
-        if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v2")) {
+        if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== PRODUCTION_PIPELINE_SCHEMA)) {
           Core.enrichArtifact?.(item.artifact);
           item.graph = await buildUnifiedGraph(item.artifact);
           item.status = "ANALYZED";
@@ -468,10 +471,14 @@
 
   async function analyze() {
     setStatus("ANALYZING — deterministic parser; external AI calls: 0");
-    for (const item of state.items) if ((!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v2") && item.status !== "ERROR") {
+    const analysedNow = [];
+    for (const item of state.items) if ((!item.graph || item.graph.productionPipeline?.schema_version !== PRODUCTION_PIPELINE_SCHEMA) && item.status !== "ERROR") {
       item.status = "ANALYZED"; item.graph = await buildUnifiedGraph(item.artifact); await persist(item);
+      analysedNow.push(item.id);
     }
-    state.selectedId = analyzedItems()[0]?.id || state.selectedId; renderAll(); setStatus(`ANALYZED — ${analyzedItems().length} graph(s); external AI calls: 0`);
+    // Show what was just analysed — the paper the reader added last — rather
+    // than whichever stored paper happens to be first in the queue.
+    state.selectedId = analysedNow[analysedNow.length - 1] || state.selectedId || analyzedItems()[0]?.id; renderAll(); setStatus(`ANALYZED — ${analyzedItems().length} graph(s); external AI calls: 0`);
   }
 
   function compare() {
