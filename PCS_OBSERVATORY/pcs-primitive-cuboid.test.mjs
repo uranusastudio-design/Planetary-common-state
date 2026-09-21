@@ -321,15 +321,14 @@ test("no artifact leaks into the cuboid modules", () => {
 
 // ── registry ────────────────────────────────────────────────────────────────
 
-test("the cuboid is entry 3, open for acceptance, and the two before it are frozen", () => {
+test("the cuboid is entry 3, frozen with its boundary policy recorded", () => {
   const q = primitive("3D.PRIMITIVE.CUBOID");
   assert.equal(q.order, 3);
-  assert.equal(q.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(q.human_visual_acceptance, null, "the cuboid froze itself");
-  assert.equal(primitive("3D.PRIMITIVE.ELLIPSOID").status, PRIMITIVE_STATUS.FROZEN);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.CUBOID");
+  assert.equal(q.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(q.human_visual_acceptance.by, "Alvin");
+  assert.deepEqual([...q.known_boundaries], ["EDGE_NORMAL_NOT_UNIQUE", "VERTEX_NORMAL_NOT_UNIQUE", "GRAZING_FACE"]);
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.CUBOID");
   assert.deepEqual(orderViolations(), []);
-  assert.equal(primitive("3D.PRIMITIVE.CYLINDER").status, PRIMITIVE_STATUS.NOT_STARTED, "entry 4 was started early");
 });
 
 test("every file the cuboid entry names exists", () => {

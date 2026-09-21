@@ -1,0 +1,114 @@
+# 3D Primitive 人工視覺驗收稿 v1.0
+
+給人看的驗收稿。自動測試已經證明數學是對的；這張稿子只檢查**只有眼睛能判斷的東西**：畫面看起來是不是那個形狀、前後遮擋是不是符合直覺、介面有沒有誤導。
+
+每一項只記 PASS 或 FAIL。FAIL 請寫一句「看到什麼、預期什麼」，不用寫原因。
+
+---
+
+## 0. 共通檢查（每個 primitive 都做一次）
+
+打開頁面後，先不要動任何東西。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 0.1 | 看左上角 | `3D SOURCE SPACE` 與 `PRIMITIVE · NO ARTIFACT LOADED` | |
+| 0.2 | 看座標軸 | z 軸（藍）朝上；x（紅）、y（綠）各只標一次字 | |
+| 0.3 | 看右欄 STATUS | 已凍結的顯示 `FROZEN v1.0 · ACCEPTED 日期`；待驗收的顯示 `PASS · AWAITING HUMAN VISUAL ACCEPTANCE` | |
+| 0.4 | 看 LIVE ACCEPTANCE | 全部是綠色 PASS | |
+| 0.5 | 看 REPRESENTS | `null`，下面列出 NOT Earth / Rain / Kakeya / Planet / Field / Phenomenon | |
+| 0.6 | 拖曳畫面轉一圈 | 形狀跟著轉；LIVE ACCEPTANCE 在任何角度都保持 PASS | |
+| 0.7 | 按方向鍵 ▲▼◀▶，再按 ● | ▲ 讓相機往下、▼ 往上（箭頭是場景轉動的方向）；● 回到初始視角 | |
+| 0.8 | 拖動每個參數滑桿 | 形狀、DEFINITION 公式、MEASURED 數字同時更新；沒有畫面消失或跳位 | |
+| 0.9 | 把視窗縮到手機寬度 | 版面改成單欄，圖還在畫面內 | |
+
+已知、不算 FAIL：滾輪縮放幾乎沒有效果（`VIEWER.ZOOM_RANGE`，共用層的問題，另案處理）。
+
+---
+
+## 01 Sphere 球體 ✓ FROZEN
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-sphere.html
+
+回歸檢查用；已凍結，只在懷疑有東西被改壞時再做。
+
+| # | 操作 | 應該看到 |
+|---|---|---|
+| 1.1 | 初始畫面 | 圓形外框；前半的經緯線是實線、後半是淡虛線 |
+| 1.2 | 移動 cx、cy、cz | 公式寫成 `(x − 0.600)²`、`(y + 0.400)²`，中心為 0 時寫 `x²`，不會出現 `− -` |
+| 1.3 | 拖動 r | 外框大小跟著變，形狀一直是圓 |
+
+---
+
+## 02 Ellipsoid 橢球體 ✓ FROZEN
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-ellipsoid.html
+
+| # | 操作 | 應該看到 |
+|---|---|---|
+| 2.1 | 按 `a = b = c` | 變成球，CLASS 顯示 SPHERE，外框是圓 |
+| 2.2 | 按 OBLATE | 扁的，CLASS 顯示 OBLATE_SPHEROID · z axis |
+| 2.3 | 按 PROLATE | 瘦長的，CLASS 顯示 PROLATE_SPHEROID |
+| 2.4 | 開 POINT CLOUD | 點平均分布在表面上，不會集中在兩極 |
+| 2.5 | 開 SECTIONS | 三條紫色虛線橢圓，右欄三張切片的長寬與 a、b、c 對得上 |
+| 2.6 | 轉到接近正側面 | 已知邊界：若有一條經線剛好落在輪廓上，它會整條變成虛線。這是正確的，不算 FAIL（精確情況由自動測試覆蓋） |
+
+---
+
+## 03 Cube / Cuboid 立方體／長方體 ✓ FROZEN
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cuboid.html
+
+| # | 操作 | 應該看到 |
+|---|---|---|
+| 3.1 | 初始畫面 | 看得到 3 個面；3 條隱藏邊是虛線，其餘 9 條是實線 |
+| 3.2 | 看 a、b、c 標註 | a 標在沿 x 的邊、b 在沿 y 的邊、c 在垂直邊，都在看得見的邊上 |
+| 3.3 | 按 CUBE | CLASS 顯示 CUBE |
+| 3.4 | 按 SLAB 再開 TRANSPARENT FACES | 薄板；正面比背面亮 |
+| 3.5 | 轉到正對一個面 | IN VIEW 顯示只剩 1 個面、4 條輪廓邊、8 條隱藏邊 |
+| 3.6 | 看 TOPOLOGY | `V 8 · E 12 · F 6 · V − E + F = 2` |
+
+---
+
+## 04 Cylinder 圓柱體 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cylinder.html
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 4.1 | 初始畫面（從斜上方看） | 上蓋的圓整圈實線；下蓋的圓前半實線、後半虛線 | |
+| 4.2 | 看左右兩側 | 兩條較亮的垂直線，就是側面輪廓，剛好貼著外框 | |
+| 4.3 | 看 r、h 標註 | r 從上蓋中心拉到邊緣；h 在左側輪廓旁 | |
+| 4.4 | 按 ● 重置，再按 ▲ 四次（φ 顯示 −0.13），相機到下方 | IN VIEW 變成 `top cap hidden · bottom cap shown`；上蓋的圓後半變虛線 | |
+| 4.5 | 按 ● 重置，再按 ▲ 三次（φ 顯示 −0.01），接近水平 | 看得到的那個蓋子壓成極細的橢圓，外框接近 2r × h 的長方形。完全水平時兩蓋都不顯示（掠射），這由自動測試覆蓋 | |
+| 4.6 | 按 FLAT | 變成扁圓盤，PROPORTION 顯示 FLAT | |
+| 4.7 | 按 ELONGATED | 變成細長柱，PROPORTION 顯示 ELONGATED | |
+| 4.8 | 按 `r = 1 · h = 2` | VOLUME 6.283（= 2π），AREA 18.850（= 6π） | |
+| 4.9 | 開 POINT CLOUD | 點分布在側面與兩個蓋子上；蓋子上的點不會擠在圓心 | |
+| 4.10 | 開 SECTIONS | XY 切片是圓，XZ、YZ 切片是長方形 | |
+| 4.11 | 開 TRANSPARENT SURFACES | 看得到的蓋子比看不到的亮 | |
+
+**Cylinder 的邊界政策**（跟 Cuboid 一致，請確認是否認可）：
+
+```
+側面內部   → 法向量唯一（水平、朝外）
+上下蓋內部 → 法向量唯一（±z）
+邊緣圓     → 法向量不唯一 → 拒絕
+蓋子掠射   → 可見性分界（水平視角時兩蓋都不顯示）
+```
+
+---
+
+## 驗收結果怎麼回報
+
+全部 PASS：
+
+> 記住：Cylinder 驗收通過，凍結。繼續 Cone
+
+有 FAIL：
+
+> 停。Cylinder 4.x FAIL：看到＿＿＿，預期＿＿＿
+
+只想先看、還沒決定：
+
+> 休息

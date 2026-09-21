@@ -69,14 +69,31 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(3, "CUBOID", "立方體／長方體", "Cube / Cuboid", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-cuboid.js",
     renderer: "pcs-primitive-cuboid-render.js",
     acceptance: "pcs-primitive-cuboid.test.mjs",
     preview: "primitive-cuboid.html",
+    // The author's boundary policy: a face interior has one normal; on an edge
+    // or a vertex it is not unique and is refused; a face seen edge-on is the
+    // visibility boundary.
+    known_boundaries: Object.freeze(["EDGE_NORMAL_NOT_UNIQUE", "VERTEX_NORMAL_NOT_UNIQUE", "GRAZING_FACE"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-22",
+      commit: "b312280",
+      record: "03 Cube / Cuboid ✓ FROZEN v1.0 · NEXT 04 Cylinder · 你正式推送部署",
+    }),
+  }),
+  entry(4, "CYLINDER", "圓柱體", "Cylinder", {
+    status: PRIMITIVE_STATUS.PASS,
+    module: "pcs-primitive-cylinder.js",
+    renderer: "pcs-primitive-cylinder-render.js",
+    acceptance: "pcs-primitive-cylinder.test.mjs",
+    preview: "primitive-cylinder.html",
     human_visual_acceptance: null,
   }),
-  entry(4, "CYLINDER", "圓柱體", "Cylinder"),
   entry(5, "CONE", "圓錐體", "Cone"),
   entry(6, "POINT_CLOUD", "三維點雲", "3D Point Cloud"),
   entry(7, "CURVE", "空間曲線", "3D Curve"),
