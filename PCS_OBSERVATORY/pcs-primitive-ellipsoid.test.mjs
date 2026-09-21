@@ -21,7 +21,7 @@ import {
 import { projectEllipsoid, eyePosition, facesCamera, convexHull } from "./pcs-primitive-ellipsoid-render.js";
 import { sphere, surfaceArea as sphereArea, volume as sphereVolume } from "./pcs-primitive-sphere.js";
 import { makeCamera, project } from "./pcs-math-renderer-3d.js";
-import { PRIMITIVES_3D, PRIMITIVE_STATUS, primitive, currentPrimitive, orderViolations } from "./pcs-primitive-registry.js";
+import { PRIMITIVE_STATUS, primitive, currentPrimitive, orderViolations } from "./pcs-primitive-registry.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const close = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
@@ -373,15 +373,15 @@ test("no artifact leaks into the ellipsoid modules", () => {
 
 // ── registry ────────────────────────────────────────────────────────────────
 
-test("the ellipsoid is entry 2, and the sphere before it is frozen", () => {
+test("the ellipsoid is entry 2, frozen with its known boundary recorded", () => {
   const e = primitive("3D.PRIMITIVE.ELLIPSOID");
   assert.equal(e.order, 2);
-  assert.equal(e.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(e.human_visual_acceptance, null, "the ellipsoid froze itself");
+  assert.equal(e.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(e.human_visual_acceptance.by, "Alvin");
+  assert.deepEqual([...e.known_boundaries], ["GRAZING_SILHOUETTE"]);
   assert.equal(primitive("3D.PRIMITIVE.SPHERE").status, PRIMITIVE_STATUS.FROZEN);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.ELLIPSOID");
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.ELLIPSOID");
   assert.deepEqual(orderViolations(), []);
-  assert.equal(PRIMITIVES_3D[2].status, PRIMITIVE_STATUS.NOT_STARTED, "entry 3 was started early");
 });
 
 test("every file the ellipsoid entry names exists", () => {

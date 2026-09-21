@@ -52,14 +52,30 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(2, "ELLIPSOID", "橢球體", "Ellipsoid", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-ellipsoid.js",
     renderer: "pcs-primitive-ellipsoid-render.js",
     acceptance: "pcs-primitive-ellipsoid.test.mjs",
     preview: "primitive-ellipsoid.html",
+    // Accepted as geometry, not patched: at the silhouette n·v ≈ 0, so a
+    // meridian lying along it is edge-on and none of it faces the camera.
+    known_boundaries: Object.freeze(["GRAZING_SILHOUETTE"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-22",
+      commit: "8a262b7",
+      record: "記住：Ellipsoid 驗收通過，凍結。繼續 Cube/Cuboid",
+    }),
+  }),
+  entry(3, "CUBOID", "立方體／長方體", "Cube / Cuboid", {
+    status: PRIMITIVE_STATUS.PASS,
+    module: "pcs-primitive-cuboid.js",
+    renderer: "pcs-primitive-cuboid-render.js",
+    acceptance: "pcs-primitive-cuboid.test.mjs",
+    preview: "primitive-cuboid.html",
     human_visual_acceptance: null,
   }),
-  entry(3, "CUBOID", "立方體／長方體", "Cube / Cuboid"),
   entry(4, "CYLINDER", "圓柱體", "Cylinder"),
   entry(5, "CONE", "圓錐體", "Cone"),
   entry(6, "POINT_CLOUD", "三維點雲", "3D Point Cloud"),
@@ -73,6 +89,22 @@ export const PRIMITIVES_3D = Object.freeze([
   entry(14, "ISOSURFACE", "等值面", "Isosurface"),
   entry(15, "TRAJECTORY", "三維軌跡", "Trajectory"),
   entry(16, "BOUNDARY_REGION", "三維邊界與區域", "Boundary / Region"),
+]);
+
+/**
+ * Issues in the layer every primitive shares — the viewer and its camera —
+ * recorded here so that they are neither silently inherited by each new
+ * primitive nor made a blocker for one that did not introduce them.
+ */
+export const SHARED_ISSUES = Object.freeze([
+  Object.freeze({
+    id: "VIEWER.ZOOM_RANGE",
+    layer: "pcs-math-renderer-3d.js · project / zoomCamera",
+    status: "OPEN",
+    summary: "Zoom changes the drawn size by only about 5%: fov 800 against camera distances of 0.5–40 makes the projection nearly orthographic, so moving the camera barely scales the scene.",
+    found_in: "3D.PRIMITIVE.SPHERE",
+    blocks: null,
+  }),
 ]);
 
 export const primitive = (id) => PRIMITIVES_3D.find((p) => p.id === id) ?? null;
