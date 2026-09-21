@@ -198,3 +198,48 @@ python3 compute_L.py <資料目錄>
 ```
 
 三個來源皆持續更新且會修訂歷史值，**每次計算必須記錄 retrieval date**（推導者 2026-09-21 指出的 data-vintage 問題）。本次擷取日期：**2026-09-21**。
+
+---
+
+## 六、規格封口（2026-09-21）與對手審計
+
+推導者宣告 **PCS L Boundary-Conditioned Mathematical Tool — MATHEMATICAL SPECIFICATION COMPLETE**，並明列完成範圍。
+
+### 對手判定：通過
+
+四項關鍵決定與對手獨立得到的結果一致：
+
+| 規格決定 | 對手的獨立依據 |
+|---|---|
+| `L_raw ∈ ℝ`，不 clipping | 四之五量測：clip 在訊號最強處銷毀訊號（`L_T@1.5` RAW 已達 0.987） |
+| 輸出 parametric family `ℒ_i = {L_i(θ)}` | 四之四已實作，534 個月 × 10 組 `x_crit` |
+| 兩側／耦合邊界 → `A-form = NA` | 七之三分類：`A` 式有適用條件，不得硬套 |
+| `H`、`G` 移出核心標 `OPEN PHYSICS` | 對手警告「自由函數比自由參數更糟」；推導者未假裝擁有，而是移出 |
+
+`x_ref` 與 `x_crit` 一律帶 provenance、找不到 defensible reference 即 `L_i = NA`——與四之二、四之三一致。
+
+### 一個未閉合的洞，位於標為 COMPLETE 的範圍內
+
+**規格允許分量為 `NA`，但未定義此時 `‖L‖` 如何計算。**
+
+這不是理論問題，今日即會撞到：
+
+```
+GISTEMP     1880 起
+Mauna Loa   1958 起
+NSIDC 海冰  1979 起
+```
+
+可用分量數隨時間改變。**不同分量集合算出的 `‖L‖` 不可比**——一條跨 1958–2026 的 `‖L‖` 曲線會在 1979 出現純粹來自「多一個分量」的跳躍，該跳躍無物理意義。
+
+與「三維 `‖L‖` 不可與五維比」為同一問題，但現發生於**單一序列內部**。
+
+**待補：`NA` 分量出現時的 aggregation 定義，與跨時間可比性的保證。**
+
+### 對手未驗證的項目
+
+`Direction / trajectory / recovery`、`Crossing semantics` 二項標為 CLOSED，**對手未讀到其定義，故不背書**。此為未驗證聲明，非缺陷聲明。
+
+### 534-month bundle 的地位（推導者與對手一致）
+
+它證明 implementation/trajectory pipeline 可運作。**它未證明** `1.5°C`、`450 ppm`、`1.0×10⁶ km²` 是 PCS 的物理邊界，**亦未解除**歷史 frozen artifact 的 provenance block。
