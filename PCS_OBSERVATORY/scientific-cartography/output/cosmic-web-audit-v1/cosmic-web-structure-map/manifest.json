@@ -1,0 +1,610 @@
+{
+  "schemaVersion": "pcs-cosmic-web-cartography-v1",
+  "productId": "pcs-cartography:cosmic-web:cosmic_web_structure_map:plate:v1",
+  "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+  "querySnapshot": "pcs:query:cosmic-web:audited-v1",
+  "productType": "COSMIC_WEB_STRUCTURE_MAP",
+  "productMode": "SCIENTIFIC_PLATE",
+  "title": "COSMIC WEB STRUCTURE MAP",
+  "generatedAt": "2026-09-20T00:00:00Z",
+  "viewCount": 1,
+  "recordCount": 2306,
+  "filamentVertexCount": 102417,
+  "scientificFidelity": "RECONSTRUCTED",
+  "geometrySha256": "c1558890e79b5cb4f6a4d8bf24f22686151de9d5ae9ca3ee41d025d1543a66f4",
+  "cameraTarget": [
+    -3.3837051800001063,
+    -52.838211680000086,
+    621.53683803
+  ],
+  "cameraDistance": 5513.325308723755,
+  "projection": "ORTHOGRAPHIC",
+  "physicalScale": "COSMIC_WEB",
+  "coordinateFrame": "Observer-centered ICRS Cartesian",
+  "units": "source-native comoving Mpc/h",
+  "dataBounds": {
+    "min": [
+      -1651.85469787,
+      -1454.914447,
+      -233.41363334
+    ],
+    "max": [
+      1645.08728751,
+      1349.23802364,
+      1476.4873094
+    ]
+  },
+  "scalePixelsPerMpcH": 0.2065702321404508,
+  "orthographicHalfHeightMpcH": 1984.797111140552,
+  "sourceDataset": [
+    "Tempel et al. 2012 SDSS DR8 groups",
+    "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+    "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+  ],
+  "sourceVersion": [
+    "VizieR J/A+A/540/A106",
+    "VizieR J/MNRAS/438/3465",
+    "VizieR J/ApJ/835/161"
+  ],
+  "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+  "transformations": {
+    "display": "ABSOLUTE LINEAR",
+    "sampling": "IMMUTABLE DEPLOYED LOD",
+    "perViewRefit": false,
+    "coordinateMutation": false,
+    "synthetic": 0
+  },
+  "surveyFootprint": {
+    "sdss": "DR8 Legacy main contiguous spectroscopic footprint, 0.009≤z≤0.155; flux-limited and increasingly incomplete with distance",
+    "boss": "DR12 LOWZ/CMASS North and South footprints, 0.2≤z≤0.7; survey masks and selection functions apply",
+    "walls": "Unavailable as a separately validated deployed geometry"
+  },
+  "knownLimitations": [
+    "SDSS/BOSS selection functions and masks remain visible; blank sky is not an observed void.",
+    "Density is a PCS 20 Mpc/h count aggregation, not a directly observed continuous field.",
+    "Void products show catalog centers and effective-radius metadata, not spherical physical boundaries.",
+    "No wall geometry is available."
+  ],
+  "views": [
+    {
+      "viewId": "isometric",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 45,
+      "pitch": 35.264389682754654,
+      "roll": 0,
+      "direction": [
+        0.5773502691896258,
+        0.5773502691896257,
+        0.5773502691896257
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4082482904638631,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "cameraTarget": [
+        -3.3837051800001063,
+        -52.838211680000086,
+        621.53683803
+      ],
+      "cameraDistance": 5513.325308723755,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "COSMIC_WEB",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "dataBounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "scalePixelsPerMpcH": 0.2065702321404508,
+      "orthographicHalfHeightMpcH": 1984.797111140552,
+      "sourceDataset": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "sourceVersion": [
+        "VizieR J/A+A/540/A106",
+        "VizieR J/MNRAS/438/3465",
+        "VizieR J/ApJ/835/161"
+      ],
+      "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+      "cameraPosition": [
+        3179.736145941637,
+        3130.281639441637,
+        3804.656689151637
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "viewId": "plus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -3.3837051800001063,
+        -52.838211680000086,
+        621.53683803
+      ],
+      "cameraDistance": 5513.325308723755,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "COSMIC_WEB",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "dataBounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "scalePixelsPerMpcH": 0.2065702321404508,
+      "orthographicHalfHeightMpcH": 1984.797111140552,
+      "sourceDataset": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "sourceVersion": [
+        "VizieR J/A+A/540/A106",
+        "VizieR J/MNRAS/438/3465",
+        "VizieR J/ApJ/835/161"
+      ],
+      "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+      "cameraPosition": [
+        5509.941603543755,
+        -52.838211680000086,
+        621.53683803
+      ]
+    },
+    {
+      "viewId": "minus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -3.3837051800001063,
+        -52.838211680000086,
+        621.53683803
+      ],
+      "cameraDistance": 5513.325308723755,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "COSMIC_WEB",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "dataBounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "scalePixelsPerMpcH": 0.2065702321404508,
+      "orthographicHalfHeightMpcH": 1984.797111140552,
+      "sourceDataset": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "sourceVersion": [
+        "VizieR J/A+A/540/A106",
+        "VizieR J/MNRAS/438/3465",
+        "VizieR J/ApJ/835/161"
+      ],
+      "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+      "cameraPosition": [
+        -5516.7090139037555,
+        -52.83821167999941,
+        621.53683803
+      ]
+    },
+    {
+      "viewId": "plus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -3.3837051800001063,
+        -52.838211680000086,
+        621.53683803
+      ],
+      "cameraDistance": 5513.325308723755,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "COSMIC_WEB",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "dataBounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "scalePixelsPerMpcH": 0.2065702321404508,
+      "orthographicHalfHeightMpcH": 1984.797111140552,
+      "sourceDataset": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "sourceVersion": [
+        "VizieR J/A+A/540/A106",
+        "VizieR J/MNRAS/438/3465",
+        "VizieR J/ApJ/835/161"
+      ],
+      "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+      "cameraPosition": [
+        -3.383705179999769,
+        5460.487097043755,
+        621.53683803
+      ]
+    },
+    {
+      "viewId": "minus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -3.3837051800001063,
+        -52.838211680000086,
+        621.53683803
+      ],
+      "cameraDistance": 5513.325308723755,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "COSMIC_WEB",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "dataBounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "scalePixelsPerMpcH": 0.2065702321404508,
+      "orthographicHalfHeightMpcH": 1984.797111140552,
+      "sourceDataset": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "sourceVersion": [
+        "VizieR J/A+A/540/A106",
+        "VizieR J/MNRAS/438/3465",
+        "VizieR J/ApJ/835/161"
+      ],
+      "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+      "cameraPosition": [
+        -3.3837051800011193,
+        -5566.163520403756,
+        621.53683803
+      ]
+    },
+    {
+      "viewId": "plus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        1
+      ],
+      "right": [
+        1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        -3.3837051800001063,
+        -52.838211680000086,
+        621.53683803
+      ],
+      "cameraDistance": 5513.325308723755,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "COSMIC_WEB",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "dataBounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "scalePixelsPerMpcH": 0.2065702321404508,
+      "orthographicHalfHeightMpcH": 1984.797111140552,
+      "sourceDataset": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "sourceVersion": [
+        "VizieR J/A+A/540/A106",
+        "VizieR J/MNRAS/438/3465",
+        "VizieR J/ApJ/835/161"
+      ],
+      "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+      "cameraPosition": [
+        -3.383705179999769,
+        -52.838211680000086,
+        6134.862146753755
+      ]
+    },
+    {
+      "viewId": "minus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": -90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        -1
+      ],
+      "right": [
+        -1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        -3.3837051800001063,
+        -52.838211680000086,
+        621.53683803
+      ],
+      "cameraDistance": 5513.325308723755,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "COSMIC_WEB",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "dataBounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "scalePixelsPerMpcH": 0.2065702321404508,
+      "orthographicHalfHeightMpcH": 1984.797111140552,
+      "sourceDataset": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "sourceVersion": [
+        "VizieR J/A+A/540/A106",
+        "VizieR J/MNRAS/438/3465",
+        "VizieR J/ApJ/835/161"
+      ],
+      "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+      "cameraPosition": [
+        -3.383705179999769,
+        -52.838211680000086,
+        -4891.788470693756
+      ]
+    },
+    {
+      "viewId": "isometric",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 45,
+      "pitch": 35.264389682754654,
+      "roll": 0,
+      "direction": [
+        0.5773502691896258,
+        0.5773502691896257,
+        0.5773502691896257
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4082482904638631,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "cameraTarget": [
+        -3.3837051800001063,
+        -52.838211680000086,
+        621.53683803
+      ],
+      "cameraDistance": 5513.325308723755,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "COSMIC_WEB",
+      "coordinateFrame": "Observer-centered ICRS Cartesian",
+      "units": "source-native comoving Mpc/h",
+      "dataBounds": {
+        "min": [
+          -1651.85469787,
+          -1454.914447,
+          -233.41363334
+        ],
+        "max": [
+          1645.08728751,
+          1349.23802364,
+          1476.4873094
+        ]
+      },
+      "scalePixelsPerMpcH": 0.2065702321404508,
+      "orthographicHalfHeightMpcH": 1984.797111140552,
+      "sourceDataset": [
+        "Tempel et al. 2012 SDSS DR8 groups",
+        "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+        "Mao et al. 2017 BOSS DR12 ZOBOV voids"
+      ],
+      "sourceVersion": [
+        "VizieR J/A+A/540/A106",
+        "VizieR J/MNRAS/438/3465",
+        "VizieR J/ApJ/835/161"
+      ],
+      "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+      "cameraPosition": [
+        3179.736145941637,
+        3130.281639441637,
+        3804.656689151637
+      ]
+    }
+  ],
+  "outputFiles": [
+    "plate.svg",
+    "plate.png",
+    "plate.pdf",
+    "product.json",
+    "provenance.json",
+    "data.csv"
+  ],
+  "checksums": {
+    "plate.svg": {
+      "bytes": 1579741,
+      "sha256": "9b288634818a9a467e56de36521e38c6f6325b2c82b92a831ab53d098a5aabe0"
+    },
+    "plate.png": {
+      "bytes": 67968,
+      "sha256": "61add406a397ad4ae3328e24478d4f631b868f4913e43ae03fe718ab6014a7e6"
+    },
+    "plate.pdf": {
+      "bytes": 577519,
+      "sha256": "0af66abea19784900c8f32277d7b32a493887585284bdcea4052e0f10ddea916"
+    },
+    "product.json": {
+      "bytes": 15083,
+      "sha256": "11787615e799edce3d4b24c37ec81e83bf18579d3b7f6e875b0ef1dc1ff8e3ee"
+    },
+    "provenance.json": {
+      "bytes": 1455,
+      "sha256": "9e38b2650ada95ac51e3a47d20f46c9b7f48d1a0417079a162914b0d2bf0057f"
+    },
+    "data.csv": {
+      "bytes": 9743192,
+      "sha256": "dbf586f3ec6386d6e458481c23272e562484ffd50a6660cf4b8ca5353a399a29"
+    }
+  }
+}
