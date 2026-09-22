@@ -37,12 +37,11 @@ Updated 2026-09-22. Read this first when waking (醒來).
   (only when order is declared: metadata, a source sentence, or the reader —
   an `index` column name alone is not enough), scene support in
   `pcs-primitive-scene.js` (`drawPrimitive` case CURVE).
-- **Pending read:** on 2026-09-22 the 07 report was sent to GPT with a question
-  about **08 Surface** (parametric r(u,v) vs implicit F = 0, normals, first and
-  second fundamental forms, K and H, singular points r_u × r_v = 0, boundary vs
-  closed, orientability — Möbius band, scale-aware thresholds). Read the reply
-  in the ChatGPT conversation and save it as `primitive-surface-design-notes.md`
-  before building 08. 08 starts only after Alvin freezes 07.
+- **08 Surface spec received and saved** as `primitive-surface-design-notes.md`
+  (GPT, 2026-09-22 16:45). Asked GPT for the 08 schematic and four decisions
+  (H sign convention, Möbius orientability test, v1.0 families, whether the
+  ordered CSV → POLYLINE binding comes before 08). Read its answer first when
+  waking. 08 starts only after Alvin freezes 07.
 - Workspace integration plan and status: `research-figure-integration-notes.md`
   (steps 1 dimension model ✓, 2 CSV → Point Cloud ✓, 4 contract validator ✓;
   step 3 = 07 Curve + ordered CSV binding; step 5 = 12/13 then nD).
