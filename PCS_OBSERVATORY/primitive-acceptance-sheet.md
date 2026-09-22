@@ -70,7 +70,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cuboid.html
 
 ---
 
-## 04 Cylinder 圓柱體 ◻ 待驗收
+## 04 Cylinder 圓柱體 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cylinder.html
 
@@ -95,6 +95,35 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cylinder.html
 上下蓋內部 → 法向量唯一（±z）
 邊緣圓     → 法向量不唯一 → 拒絕
 蓋子掠射   → 可見性分界（水平視角時兩蓋都不顯示）
+```
+
+---
+
+## 05 Cone 圓錐體 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cone.html
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 5.1 | 初始畫面（斜上方） | 頂點 V 有一個黃點；底緣圓前半實線、後半虛線；左右兩條較亮的輪廓母線從 V 拉到底緣 | |
+| 5.2 | 看 DEFINITION | 同時列出 C、B、V 三個點：C 在中間，B 低 h/2，V 高 h/2 | |
+| 5.3 | 按 ▼ 幾次把相機升到正上方 | IN VIEW 顯示 `lateral ALL_VISIBLE · 0 silhouette generators`、`base hidden`；外框是底緣的圓，V 在中間 | |
+| 5.4 | 按 ● 再按 ▲ 幾次把相機降到下方 | 顯示 `base shown · lateral ALL_HIDDEN` | |
+| 5.5 | 按 EQUILATERAL 30° | PROPORTION 顯示 `EQUILATERAL · half-angle 30.0°`（軸向截面是正三角形） | |
+| 5.6 | 按 NARROW、WIDE | 分別顯示 NARROW、WIDE，形狀是細長針狀／扁平 | |
+| 5.7 | 按 `r = 1 · h = 2` | VOLUME 2.094（= 2π/3），AREA 10.166（= π(1 + √5)） | |
+| 5.8 | 開 SECTIONS | XY 切片是半徑 r/2 的圓（通過 C 的截面）；XZ、YZ 是三角形 | |
+| 5.9 | 開 POINT CLOUD | 點分布在側面與底面；側面的點不會擠在頂點附近 | |
+| 5.10 | 看 LIVE ACCEPTANCE | 6 項全 PASS，其中一項是「silhouette generators graze with a unique normal」 | |
+
+**Cone 的邊界政策**（照設計筆記，請確認是否認可）：
+
+```
+C = 軸中點 · B = 底面中心 · V = 頂點 · 三者不同義
+頂點 V     → 法向量不唯一 → 拒絕
+底緣圓     → 法向量不唯一 → 拒絕
+輪廓母線   → 法向量唯一，是可見性分界（n·v = 0），不是奇異點
+底面掠射   → 可見性分界（水平視角時底面不顯示）
 ```
 
 ---
@@ -134,11 +163,11 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cylinder.html
 
 全部 PASS：
 
-> 記住：Cylinder 驗收通過，凍結。繼續 Cone
+> 記住：Cone 驗收通過，凍結。繼續 Point Cloud
 
 有 FAIL：
 
-> 停。Cylinder 4.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Cone 5.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 
