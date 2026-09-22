@@ -58,7 +58,11 @@ export function projectCurve(c, cam, { cx, cy, scale, fov = 800, samples = 240, 
       glyphs.push(Object.freeze({ at: o, T: arrow(f.T), N: arrow(f.N), B: arrow(f.B), status: f.status }));
     }
     // The cusp family's non-regular point sits at s = 0; mark it wherever it is in range.
-    if (a < 0 && b > 0 && frenetAt(c, 0).status === FRAME_STATUS.NON_REGULAR) singular.push(flat(c.r(0)));
+    // Marked once: a frame sample may already have landed on it.
+    if (a < 0 && b > 0 && frenetAt(c, 0).status === FRAME_STATUS.NON_REGULAR) {
+      const p0 = flat(c.r(0));
+      if (!singular.some((q) => Math.hypot(q.x - p0.x, q.y - p0.y) < 1e-6)) singular.push(p0);
+    }
   }
   return Object.freeze({
     transform: t,

@@ -187,7 +187,8 @@ test("frame glyphs appear only where the frame exists", () => {
   const seg = projectCurve(analyticCurve("LINE_SEGMENT", { from: [0, 0, 0], to: [1, 1, 0] }), cam, { ...view, frames: 3 });
   assert.ok(seg.glyphs.every((g) => g.T && g.N === null && g.B === null), "a straight segment was given N or B");
   const cusp = projectCurve(analyticCurve("CUSP", { scale: 1 }), cam, { ...view, frames: 5 });
-  assert.equal(cusp.singular.length >= 1, true, "the cusp's non-regular point is not marked");
+  assert.equal(cusp.singular.length, 1, "the cusp's non-regular point is not marked exactly once");
+  assert.equal(projectCurve(analyticCurve("CUSP", { scale: 1 }), cam, { ...view, frames: 4 }).singular.length, 1, "no frame sample on s = 0, and the cusp still marked once");
 });
 
 test("segments are painted far to near; a polyline shows its vertices and no frame", () => {
