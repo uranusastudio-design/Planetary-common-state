@@ -105,15 +105,33 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(5, "CONE", "圓錐體", "Cone", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-cone.js",
     renderer: "pcs-primitive-cone-render.js",
     acceptance: "pcs-primitive-cone.test.mjs",
     preview: "primitive-cone.html",
     design_notes: "primitive-cone-design-notes.md",
+    // Geometry singularity ≠ visibility boundary: the normal is refused at
+    // the vertex and on the base rim; the silhouette generators graze with a
+    // unique normal. C, B and V are three roles, never synonyms.
+    known_boundaries: Object.freeze(["VERTEX_NORMAL_NOT_UNIQUE", "RIM_NORMAL_NOT_UNIQUE", "SILHOUETTE_IS_VISIBILITY_BOUNDARY", "GRAZING_BASE"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-22",
+      commit: "a179cc7",
+      record: "記住：Cone 驗收通過，凍結。繼續 Point Cloud",
+    }),
+  }),
+  entry(6, "POINT_CLOUD", "三維點雲", "3D Point Cloud", {
+    status: PRIMITIVE_STATUS.PASS,
+    module: "pcs-primitive-point-cloud.js",
+    renderer: "pcs-primitive-point-cloud-render.js",
+    acceptance: "pcs-primitive-point-cloud.test.mjs",
+    preview: "primitive-point-cloud.html",
+    design_notes: "primitive-point-cloud-design-notes.md",
     human_visual_acceptance: null,
   }),
-  entry(6, "POINT_CLOUD", "三維點雲", "3D Point Cloud"),
   entry(7, "CURVE", "空間曲線", "3D Curve"),
   entry(8, "SURFACE", "曲面", "Surface"),
   entry(9, "MESH", "網格", "Mesh"),

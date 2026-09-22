@@ -313,15 +313,14 @@ test("no artifact leaks into the cone modules", () => {
   }
 });
 
-test("the cone is entry 5, open for acceptance, and the four before it are frozen", () => {
+test("the cone is entry 5, frozen with its boundary policy recorded", () => {
   const k = primitive("3D.PRIMITIVE.CONE");
   assert.equal(k.order, 5);
-  assert.equal(k.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(k.human_visual_acceptance, null, "the cone froze itself");
-  for (const id of ["SPHERE", "ELLIPSOID", "CUBOID", "CYLINDER"]) assert.equal(primitive(`3D.PRIMITIVE.${id}`).status, PRIMITIVE_STATUS.FROZEN);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.CONE");
+  assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(k.human_visual_acceptance.by, "Alvin");
+  assert.ok(k.known_boundaries.includes("SILHOUETTE_IS_VISIBILITY_BOUNDARY"));
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.CONE");
   assert.deepEqual(orderViolations(), []);
-  assert.equal(primitive("3D.PRIMITIVE.POINT_CLOUD").status, PRIMITIVE_STATUS.NOT_STARTED, "entry 6 was started early");
 });
 
 test("every file the cone entry names exists", () => {

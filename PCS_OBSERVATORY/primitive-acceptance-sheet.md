@@ -105,7 +105,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cylinder.html
 
 ---
 
-## 05 Cone 圓錐體 ◻ 待驗收
+## 05 Cone 圓錐體 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cone.html
 
