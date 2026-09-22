@@ -19,7 +19,8 @@ Updated 2026-09-22. Read this first when waking (醒來).
   caught). Renderer `pcs-primitive-curve-render.js` done (fit to view,
   far-to-near segments, T/N/B only where defined, cusp marked, polyline
   vertices, no smooth frame on a polyline; 17 tests pass).
-  **Still to do, in order:** `primitive-curve.html`
+  Preview `primitive-curve.html` done; registry PASS; acceptance sheet 7.1–7.9.
+  **Still to do, in order (after Alvin freezes 07):**
   preview in the PCS style of the others, registry status PASS with renderer +
   preview, acceptance sheet 7.x items, then the ordered CSV → POLYLINE binding
   (only when order is declared: metadata, a source sentence, or the reader —

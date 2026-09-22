@@ -143,10 +143,11 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(7, "CURVE", "空間曲線", "3D Curve", {
-    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    status: PRIMITIVE_STATUS.PASS,
     module: "pcs-primitive-curve.js",
     renderer: "pcs-primitive-curve-render.js",
     acceptance: "pcs-primitive-curve.test.mjs",
+    preview: "primitive-curve.html",
     design_notes: "primitive-curve-design-notes.md",
     human_visual_acceptance: null,
   }),

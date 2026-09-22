@@ -164,6 +164,26 @@ rank 0 / 1 / 2 / 3 都合法；空集才不能建
 
 ---
 
+## 07 3D Curve 空間曲線 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-curve.html
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 7.1 | 初始畫面（HELIX） | 螺旋線；沿線有 9 組 T（粉）N（紫）B（綠）短箭頭；AT t 顯示 `REGULAR` | |
+| 7.2 | 按 SEGMENT · κ = 0 | 只有 T 箭頭，沒有 N、B；`STRAIGHT · κ 0 · τ undefined` | |
+| 7.3 | 按 CUSP，把 t 拉到 0.50 | `NON_REGULAR`，T、N、B 全部 ✕；畫面尖點有橘色圈 | |
+| 7.4 | 按 NEAR-STRAIGHT，ε 拉到 1e-7、t 拉到 0.50 | `TORSION_UNDEFINED_NEAR_ZERO_CURVATURE`，τ `undefined`，沒有出現巨大的數字 | |
+| 7.5 | 按 CIRCLE | CLOSURE `SMOOTHLY_CLOSED`，κ = 1 | |
+| 7.6 | 按 HELIX 再開 REPARAMETERISE | ARC LENGTH、κ、τ 數字不變（換參數化不改幾何） | |
+| 7.7 | 按 POLYLINE | 標出頂點、沒有 T/N/B 箭頭；ARC LENGTH 寫 `Σ‖pᵢ₊₁ − pᵢ‖` | |
+| 7.8 | 按 SELF-INTERSECTING | SELF-INT. 顯示 `points 0 = 4`；自交點保留 | |
+| 7.9 | 看 LIVE ACCEPTANCE | 6 項全 PASS | |
+
+**Curve 的邊界政策**：t 是參數不是時間；解析曲線與折線分開；κ = 0 只給 T；r′ = 0 全部拒絕；τ 分母太小時拒絕，門檻依曲線尺度；自交保留；折線頂點不給平滑框架。
+
+---
+
 ## 串連測試：上傳稿件 → 3D 圖
 
 測試用稿件：[primitive-binding-test-paper.md](primitive-binding-test-paper.md)
@@ -202,11 +222,11 @@ rank 0 / 1 / 2 / 3 都合法；空集才不能建
 
 全部 PASS：
 
-> 記住：Point Cloud 驗收通過，凍結。繼續 Curve
+> 記住：Curve 驗收通過，凍結。繼續 Surface
 
 有 FAIL：
 
-> 停。Point Cloud 6.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Curve 7.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 

@@ -198,3 +198,15 @@ test("segments are painted far to near; a polyline shows its vertices and no fra
   assert.equal(pl.vertices.length, 4);
   assert.equal(pl.glyphs.length, 0, "a polyline was drawn with a smooth frame");
 });
+
+import { PRIMITIVE_STATUS, primitive, currentPrimitive, orderViolations } from "./pcs-primitive-registry.js";
+
+test("the curve is entry 7, open for acceptance, and the six before it are frozen", () => {
+  const k = primitive("3D.PRIMITIVE.CURVE");
+  assert.equal(k.order, 7);
+  assert.equal(k.status, PRIMITIVE_STATUS.PASS);
+  assert.equal(k.human_visual_acceptance, null);
+  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.CURVE");
+  assert.deepEqual(orderViolations(), []);
+  for (const key of ["module", "renderer", "acceptance", "preview", "design_notes"]) assert.doesNotThrow(() => readFileSync(path.join(here, k[key])), key);
+});
