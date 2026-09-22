@@ -1,5 +1,11 @@
 # 3D Primitive 人工視覺驗收稿 v1.0
 
+> ⚠️ **這份是對照用的清單，不要上傳到 Research Workspace。**
+> 要上傳的是 **`primitive-binding-test-paper.md`**：
+> https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-binding-test-paper.md
+>
+> 清單裡引用了預期畫面的文字（例如 `a = 2 · b = 1.2 · c = 0.8`），上傳它會被讀成形狀，結果不固定，不能拿來驗收。
+
 給人看的驗收稿。自動測試已經證明數學是對的；這張稿子只檢查**只有眼睛能判斷的東西**：畫面看起來是不是那個形狀、前後遮擋是不是符合直覺、介面有沒有誤導。
 
 每一項只記 PASS 或 FAIL。FAIL 請寫一句「看到什麼、預期什麼」，不用寫原因。
@@ -145,7 +151,6 @@ C = 軸中點 · B = 底面中心 · V = 頂點 · 三者不同義
 | L.8 | 看左欄 6 張橘色卡片 | CUBOID 沒參數、CYLINDER 沒參數、ELLIPSOID 缺第三軸、SPHERE 半徑與直徑矛盾、CYLINDER 半徑為負、CONE（light cone）沒參數 | |
 | L.8b | 看圓錐卡片 | #10 寫 `derived from base centre (0, 0, -3)`；#11 寫 `derived from vertex (3, 3, 1)`；#12 標 `LOCAL FRAME`、寫 `point (5, 5, 0) given, but not which point of the cone` | |
 | L.9 | 找第 14–16 句 | 「spherical」「cylindrical」「atmosphere」「hemisphere」「E = mc²」都**沒有**產生卡片 | |
-| L.10 | 上傳 **primitive-acceptance-sheet.md**（這份清單本身） | `0 DRAWN · 4 NOT BUILDABLE`：清單只有形狀名稱、沒有參數，所以不畫圖。這是正確的 | |
 
 判讀規則（資料決定它代表什麼）：
 
