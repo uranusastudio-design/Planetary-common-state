@@ -18,6 +18,10 @@ export const CUBOID_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.CUBOID",
   version: "1.0",
   dimension: 3,
+  // Intrinsic dimension against ambient dimension, kept apart so that a
+  // source naming a higher-dimensional object (S³ ⊂ ℝ⁴) is refused as a
+  // dimension mismatch rather than as a missing parameter.
+  dimensions: Object.freeze({ intrinsic: 3, ambient: 3, note: "a solid region of ℝ³ with a 2-dimensional boundary" }),
   definition: "{ (x, y, z) : |x − cx| ≤ a/2, |y − cy| ≤ b/2, |z − cz| ≤ c/2 }",
   parameters: Object.freeze({
     center: "(cx, cy, cz), each finite",

@@ -17,6 +17,10 @@ export const ELLIPSOID_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.ELLIPSOID",
   version: "1.0",
   dimension: 3,
+  // Intrinsic dimension against ambient dimension, kept apart so that a
+  // source naming a higher-dimensional object (S³ ⊂ ℝ⁴) is refused as a
+  // dimension mismatch rather than as a missing parameter.
+  dimensions: Object.freeze({ intrinsic: 2, ambient: 3, note: "the surface (x/a)² + (y/b)² + (z/c)² = 1 in ℝ³" }),
   equation: "(x − cx)²/a² + (y − cy)²/b² + (z − cz)²/c² = 1",
   parametric: "x = cx + a sin v cos u · y = cy + b sin v sin u · z = cz + c cos v · u ∈ [0, 2π) · v ∈ [0, π]",
   parameters: Object.freeze({

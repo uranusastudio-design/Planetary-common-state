@@ -26,10 +26,11 @@ dimensionality 3D, yet the 3D renderer profile has 0 dimensions: only four
 | Birch–Swinnerton-Dyer | elliptic curves | 07 curve | next |
 | Hodge, P vs NP | varieties, complexity | abstract representation | stage 4 |
 
-Binding defect found: "homeomorphic to the three-sphere S³" is read as the 3D
-sphere primitive and refused as `PARAMETERS_NOT_IN_SOURCE`. The refusal is
-right, the reason is wrong: S³ is a 3-manifold in ℝ⁴, not the 2-sphere in ℝ³.
-It should read as a dimension mismatch.
+Binding defect found here and fixed on 2026-09-22: "homeomorphic to the
+three-sphere S³" was read as the 3D sphere primitive and refused as
+`PARAMETERS_NOT_IN_SOURCE`. The refusal was right, the reason wrong — S³ is a
+3-manifold in ℝ⁴, not the 2-sphere in ℝ³ — and it now reads as
+`DIMENSION_MISMATCH · ND_PROJECTION_REQUIRED`.
 
 **PCS_CommonState_UnifiedField_v1.5_EN.** Its 3D material — the Local Cosmic
 Web boundary samples, in Supergalactic Cartesian coordinates with a stated
@@ -110,10 +111,12 @@ reconstruct.*
 
 ### Order of work
 
-1. Fix the dimension model now, before 07: replace the single dimension with
-   `intrinsic_dimension` and `ambient_dimension`, with regressions —
-   sphere S² in ℝ³ → supported; three-sphere S³ in ℝ⁴ →
-   `ND_PROJECTION_REQUIRED`, not "radius missing".
+1. ~~Fix the dimension model~~ **done 2026-09-22**: every primitive spec now
+   carries `dimensions: { intrinsic, ambient }` (sphere and ellipsoid 2 in 3;
+   cuboid, cylinder and cone 3 in 3; point cloud 0 in 3), and the binding
+   refuses a higher-dimensional name — three-sphere / S³ / S^n / hypersphere /
+   三維球面 — as `DIMENSION_MISMATCH` saying "3-dimensional in ℝ^4 ·
+   ND_PROJECTION_REQUIRED". S² in ℝ³ still binds as this dictionary's sphere.
 2. Connect 06: CSV → schema → coordinate system → x, y, z → Point Cloud,
    keeping every fail-closed rule (invalid rows, unresolved units,
    longitude/latitude unresolved, duplicates kept) — the first path from an

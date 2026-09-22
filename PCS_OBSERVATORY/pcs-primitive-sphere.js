@@ -19,6 +19,10 @@ export const SPHERE_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.SPHERE",
   version: "1.0",
   dimension: 3,
+  // Intrinsic dimension against ambient dimension, kept apart so that a
+  // source naming a higher-dimensional object (S³ ⊂ ℝ⁴) is refused as a
+  // dimension mismatch rather than as a missing parameter.
+  dimensions: Object.freeze({ intrinsic: 2, ambient: 3, note: "the surface x² + y² + z² = r² in ℝ³" }),
   equation: "(x − cx)² + (y − cy)² + (z − cz)² = r²",
   parameters: Object.freeze({
     center: "(cx, cy, cz), each finite",

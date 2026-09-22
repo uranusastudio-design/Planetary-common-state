@@ -36,3 +36,8 @@ A test manuscript for the PCS Research Workspace. Each numbered sentence states,
 18. 一個圓錐，半徑 0.5，高 1，頂點在 (3, 3, 1)。
 19. A cone of radius 1 and height 3 is centered at (5, 5, 0).
 20. The light cone is not a solid here.
+
+## 6. Named, but of another dimension
+
+21. The manifold is homeomorphic to the three-sphere S³.
+22. The unit sphere S² bounds the unit ball.

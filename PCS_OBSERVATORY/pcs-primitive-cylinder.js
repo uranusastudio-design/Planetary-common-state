@@ -17,6 +17,10 @@ export const CYLINDER_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.CYLINDER",
   version: "1.0",
   dimension: 3,
+  // Intrinsic dimension against ambient dimension, kept apart so that a
+  // source naming a higher-dimensional object (S³ ⊂ ℝ⁴) is refused as a
+  // dimension mismatch rather than as a missing parameter.
+  dimensions: Object.freeze({ intrinsic: 3, ambient: 3, note: "a solid region of ℝ³ with a 2-dimensional boundary" }),
   definition: "(x − cx)² + (y − cy)² ≤ r², |z − cz| ≤ h/2",
   parametric: "lateral: x = cx + r cos u · y = cy + r sin u · z = cz + t · u ∈ [0, 2π) · t ∈ [−h/2, h/2]",
   parameters: Object.freeze({

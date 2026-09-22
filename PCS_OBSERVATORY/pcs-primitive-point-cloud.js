@@ -23,6 +23,10 @@ export const POINT_CLOUD_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.POINT_CLOUD",
   version: "1.0",
   dimension: 3,
+  // Intrinsic dimension against ambient dimension, kept apart so that a
+  // source naming a higher-dimensional object (S³ ⊂ ℝ⁴) is refused as a
+  // dimension mismatch rather than as a missing parameter.
+  dimensions: Object.freeze({ intrinsic: 0, ambient: 3, note: "points: 0-dimensional samples in ℝ³; the set may span rank 0–3" }),
   definition: "P = { p_i }, i = 1…N, p_i = (x_i, y_i, z_i) ∈ ℝ³ — positions only",
   parameters: Object.freeze({
     points: "N rows of three finite numbers, N ≥ 1; duplicates kept",

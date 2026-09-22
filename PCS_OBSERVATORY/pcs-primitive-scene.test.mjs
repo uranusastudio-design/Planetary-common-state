@@ -34,9 +34,9 @@ async function analyse(text, id = "primitive-paper") {
 
 test("uploading the test paper attaches the bound primitives to the production graph", async () => {
   const graph = await analyse(paper);
-  assert.deepEqual({ ...graph.primitiveFigures.counts }, { bound: 12, unbound: 6 });
+  assert.deepEqual({ ...graph.primitiveFigures.counts }, { bound: 12, unbound: 7 });
   const routes = graph.rendererCapabilities.records.filter((r) => r.renderer.startsWith("PRIMITIVE_"));
-  assert.equal(routes.length, 18);
+  assert.equal(routes.length, 19);
   assert.equal(routes.filter((r) => r.status === "AVAILABLE").length, 12);
   assert.ok(routes.filter((r) => r.status !== "AVAILABLE").every((r) => r.reason), "a refused primitive has no reason on its route");
 });

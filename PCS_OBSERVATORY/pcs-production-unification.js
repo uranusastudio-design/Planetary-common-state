@@ -25,7 +25,7 @@ import { findInPcsV1 } from "./pcs-find-in-pcs.js";
 import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
 import { buildDataScientificFiguresV1, buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
 import { extractSourceNumericDatasets } from "./pcs-source-numeric-data.js?v=source-section-offset-v1";
-import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=cone-v1";
+import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=dimension-model-v1";
 
 // v3: the graph also carries primitiveFigures. Graphs stored under an older
 // version are rebuilt on load, so a paper analysed before binding existed

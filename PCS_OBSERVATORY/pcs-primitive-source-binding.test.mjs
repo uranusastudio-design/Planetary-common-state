@@ -20,10 +20,10 @@ const drawn = result.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const refused = result.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 const find = (primitive, pred) => drawn.find((f) => f.primitive === primitive && pred(f));
 
-test("the test paper binds twelve figures and refuses six", () => {
+test("the test paper binds twelve figures and refuses seven", () => {
   assert.equal(drawn.length, 12, drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(refused.length, 6, refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
-  assert.deepEqual({ ...result.counts }, { bound: 12, unbound: 6 });
+  assert.equal(refused.length, 7, refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual({ ...result.counts }, { bound: 12, unbound: 7 });
 });
 
 test("sentences 1–6: shape, parameters and centre all stated → BOUND, with exactly the stated numbers", () => {
@@ -73,7 +73,7 @@ test("sentences 10–13: named but not buildable → UNBOUND, each with its own 
   const reason = (primitive) => refused.filter((f) => f.primitive === primitive).map((f) => f.reason).sort();
   assert.deepEqual(reason("CYLINDER"), [UNBOUND_REASON.INVALID_PARAMETERS, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE].sort());
   assert.deepEqual(reason("ELLIPSOID"), [UNBOUND_REASON.INCOMPLETE_PARAMETERS]);
-  assert.deepEqual(reason("SPHERE"), [UNBOUND_REASON.CONFLICTING_PARAMETERS]);
+  assert.deepEqual(reason("SPHERE"), [UNBOUND_REASON.CONFLICTING_PARAMETERS, UNBOUND_REASON.DIMENSION_MISMATCH].sort());
   for (const f of refused) {
     assert.equal(f.object, undefined, `${f.primitive} ${f.reason} still carries an object`);
     assert.ok(f.evidence.excerpt.length > 0);
@@ -158,4 +158,42 @@ test("a cone whose base centre and apex are not h apart along +z is a conflict",
   assert.equal(r.figures[0].reason, UNBOUND_REASON.CONFLICTING_PARAMETERS);
   const ok = bindSourcePrimitives("A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, 0, 2).");
   assert.deepEqual([...ok.figures[0].object.center], [0, 0, 1]);
+});
+
+test("a higher-dimensional sphere is refused for the right reason, not as a missing radius", () => {
+  // Found in a real 122-page paper: "homeomorphic to the three-sphere S³".
+  const r = bindSourcePrimitives("The manifold is homeomorphic to the three-sphere S 3 .");
+  assert.equal(r.figures.length, 1);
+  const [f] = r.figures;
+  assert.equal(f.status, BINDING_STATUS.UNBOUND);
+  assert.equal(f.reason, UNBOUND_REASON.DIMENSION_MISMATCH);
+  assert.match(f.detail, /3-dimensional in ℝ\^4/);
+  assert.match(f.detail, /ND_PROJECTION_REQUIRED/);
+
+  // S² in ℝ³ is this dictionary's sphere and still binds.
+  const s2 = bindSourcePrimitives("The unit sphere S² is used for comparison.");
+  assert.equal(s2.figures[0].status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(s2.figures[0].object.radius, 1);
+
+  for (const [text, dim] of [["a four-sphere S⁴", 4], ["the hypersphere", "n"], ["一個三維球面", 3]]) {
+    const [g] = bindSourcePrimitives(`${text} appears here.`).figures;
+    assert.equal(g.reason, UNBOUND_REASON.DIMENSION_MISMATCH, text);
+    assert.ok(g.detail.includes(`${dim}-dimensional`), `${text} → ${g.detail}`);
+  }
+});
+
+test("every primitive states its intrinsic and ambient dimension", async () => {
+  const specs = await Promise.all([
+    ["./pcs-primitive-sphere.js", "SPHERE_SPEC", 2, 3],
+    ["./pcs-primitive-ellipsoid.js", "ELLIPSOID_SPEC", 2, 3],
+    ["./pcs-primitive-cuboid.js", "CUBOID_SPEC", 3, 3],
+    ["./pcs-primitive-cylinder.js", "CYLINDER_SPEC", 3, 3],
+    ["./pcs-primitive-cone.js", "CONE_SPEC", 3, 3],
+    ["./pcs-primitive-point-cloud.js", "POINT_CLOUD_SPEC", 0, 3],
+  ].map(async ([mod, name, intrinsic, ambient]) => [name, (await import(mod))[name], intrinsic, ambient]));
+  for (const [name, spec, intrinsic, ambient] of specs) {
+    assert.equal(spec.dimensions.intrinsic, intrinsic, `${name} intrinsic`);
+    assert.equal(spec.dimensions.ambient, ambient, `${name} ambient`);
+    assert.ok(spec.dimensions.note.length > 0);
+  }
 });

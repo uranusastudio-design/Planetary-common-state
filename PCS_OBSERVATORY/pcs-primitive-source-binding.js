@@ -37,6 +37,10 @@ export const UNBOUND_REASON = Object.freeze({
   INCOMPLETE_PARAMETERS: "INCOMPLETE_PARAMETERS",
   CONFLICTING_PARAMETERS: "CONFLICTING_PARAMETERS",
   INVALID_PARAMETERS: "INVALID_PARAMETERS",
+  // The source names an object of another dimension: S³ is a 3-manifold in
+  // ℝ⁴, not the 2-sphere in ℝ³ this dictionary draws. Refusing it as "no
+  // radius given" would file a dimension error as a missing parameter.
+  DIMENSION_MISMATCH: "DIMENSION_MISMATCH",
 });
 
 /**
@@ -48,6 +52,25 @@ export const UNBOUND_REASON = Object.freeze({
 export const REFERENCE_STATUS = Object.freeze({
   AMBIGUOUS_REFERENCE_POINT: "AMBIGUOUS_REFERENCE_POINT",
 });
+
+/**
+ * Higher-dimensional relatives of the primitives, recognised so that they are
+ * refused for the right reason. They are not drawable here: a projection from
+ * their ambient space is the ND_PROJECTION stage of the roadmap.
+ */
+const HIGHER_DIMENSIONAL = Object.freeze([
+  Object.freeze({
+    // S² in ℝ³ is this dictionary's sphere and is not listed here.
+    pattern: /\b(?:three|3|four|4|five|5|n)[-\s]?spheres?\b|\bhyper-?spheres?\b|\bS\s*\^\s*[3-9n]\b|\bS[³⁴ⁿ]|三維球面|超球面/gi,
+    primitive: "SPHERE",
+    of: (text) => {
+      const m = /three|3|S\s*\^?\s*3|S³|三維/i.test(text) ? 3 : /four|4|S\s*\^?\s*4|S⁴/i.test(text) ? 4 : /five|5|S⁵/i.test(text) ? 5 : null;
+      return m === null
+        ? { intrinsic: "n", ambient: "(n+1)" }
+        : { intrinsic: m, ambient: m + 1 };
+    },
+  }),
+]);
 
 /** The primitives a source can place, and the words that name them. Longer names first. */
 const SHAPES = Object.freeze([
@@ -252,6 +275,13 @@ function sentences(text) {
 /** Every shape name in a sentence, longest-pattern kinds first, overlaps removed. */
 function mentions(sentence) {
   const found = [];
+  // Higher-dimensional names are claimed first, so that "the three-sphere S³"
+  // is never read as this dictionary's sphere.
+  for (const kind of HIGHER_DIMENSIONAL) {
+    for (const m of sentence.matchAll(kind.pattern)) {
+      found.push({ primitive: kind.primitive, name: m[0], span: [m.index, m.index + m[0].length], higherDimensional: kind.of(m[0]) });
+    }
+  }
   for (const { primitive, pattern } of SHAPES) {
     for (const m of sentence.matchAll(pattern)) {
       const span = [m.index, m.index + m[0].length];
@@ -281,7 +311,12 @@ export function bindSourcePrimitives(text) {
       const to = i + 1 < ms.length ? ms[i + 1].span[0] : s.text.length;
       const chunk = s.text.slice(from, to);
       const evidence = Object.freeze({ excerpt: excerpt(s.text), offset: s.offset + m.span[0], name: m.name });
-      const read = READERS[m.primitive](chunk, m.name);
+      const read = m.higherDimensional
+        ? {
+            reason: UNBOUND_REASON.DIMENSION_MISMATCH,
+            detail: `${m.name.trim()} is ${m.higherDimensional.intrinsic}-dimensional in ℝ^${m.higherDimensional.ambient}; this dictionary draws ${m.primitive.toLowerCase()}s in ℝ³ · ND_PROJECTION_REQUIRED`,
+          }
+        : READERS[m.primitive](chunk, m.name);
 
       const reject = (reason, detail = null) => {
         const key = `${m.primitive}|${reason}`;
