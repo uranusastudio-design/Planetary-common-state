@@ -51,6 +51,17 @@ A correct contract whose dataset is not reachable reads
 admitted only when both layers pass, and it is drawn through the existing
 CSV → Point Cloud binding — there is no second implementation.
 
+## Curves
+
+A `CURVE` contract (1 in 3) declares its order: `geometry_binding.topology`
+is `ORDERED` and `geometry_binding.order_by` names the column that orders the
+points. Row order is never ordering evidence, and a coordinate is not an
+order. The source layer orders the rows by that column into a POLYLINE;
+ties or a non-finite key are refused (`GEOMETRY_BINDING_INVALID` ·
+`ORDER_AMBIGUOUS` / `ORDER_VALUES_INVALID`). A time column is recorded as
+the order's parameter; the curve is not a trajectory. A `POINT_CLOUD`
+contract that carries `order_by` is refused — with order, it is a curve.
+
 ## Refusal codes
 
 | code | when |

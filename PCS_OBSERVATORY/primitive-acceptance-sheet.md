@@ -164,7 +164,7 @@ rank 0 / 1 / 2 / 3 都合法；空集才不能建
 
 ---
 
-## 07 3D Curve 空間曲線 ◻ 待驗收
+## 07 3D Curve 空間曲線 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-curve.html
 

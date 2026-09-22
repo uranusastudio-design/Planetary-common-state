@@ -12,9 +12,17 @@
  *   - x, y, z in different units → UNITS_INCONSISTENT, not drawn;
  *   - a non-finite coordinate in any row → INVALID_ROWS_PRESENT, not drawn,
  *     with the counts; exclusion is a step someone takes, never done here;
- *   - duplicates kept; row order is not used (topology NONE — an ordered
- *     binding arrives with 07 Curve);
+ *   - duplicates kept; row order is not used (topology NONE);
  *   - other numeric columns ride along as attributes, with no meaning.
+ *
+ * Ordered data becomes a 07 Curve (a POLYLINE) only when its order is
+ * declared — `order_by` naming a column, in a Scientific Artifact Contract or
+ * in the upload's metadata. Row order is never ordering evidence, and neither
+ * is a column called index or t: without the declaration the same table is
+ * a point cloud. The declared column orders the rows; ties or a non-finite
+ * key are refused (ORDER_AMBIGUOUS, ORDER_VALUES_INVALID), not broken. A time
+ * column stays a parameter recorded beside the geometry: a curve is not a
+ * trajectory.
  *
  * A point cloud is shown in its own frame and never merged with shapes from
  * the text or with another table: the same column names do not imply the
@@ -22,6 +30,7 @@
  */
 
 import { pointCloud, inspectRows } from "./pcs-primitive-point-cloud.js";
+import { polyline } from "./pcs-primitive-curve.js";
 
 export const POINT_CLOUD_BINDING_VERSION = "pcs-point-cloud-binding-v1";
 
@@ -32,6 +41,31 @@ export const CLOUD_REASON = Object.freeze({
   INVALID_ROWS_PRESENT: "INVALID_ROWS_PRESENT",
   EMPTY: "EMPTY",
 });
+
+export const ORDER_REASON = Object.freeze({
+  ORDER_NOT_DECLARED: "ORDER_NOT_DECLARED",
+  ORDER_COLUMN_MISSING: "ORDER_COLUMN_MISSING",
+  ORDER_ON_A_COORDINATE: "ORDER_ON_A_COORDINATE",
+  ORDER_VALUES_INVALID: "ORDER_VALUES_INVALID",
+  ORDER_AMBIGUOUS: "ORDER_AMBIGUOUS",
+  TOO_FEW_POINTS: "TOO_FEW_POINTS",
+});
+
+/** Words that name the row order itself — never a declaration of order. */
+const ROW_ORDER = /^(row|rows|row_order|roworder|file_order|line|line_number)$/i;
+
+/** Parameter columns that read as physical time: kept as metadata, not motion. */
+const TIME_NAME = /^(t|time|epoch|date|timestamp|mjd|jd)$/i;
+
+/**
+ * An order declaration from a contract or upload metadata: a column name, or
+ * { by, declared_in }. Returns null when nothing usable is declared.
+ */
+export function orderDeclaration(raw, declaredIn) {
+  const by = typeof raw === "string" ? raw : raw?.by;
+  if (!by || !String(by).trim()) return null;
+  return Object.freeze({ by: String(by).trim(), declared_in: raw?.declared_in || declaredIn });
+}
 
 /** Coordinate column conventions that name their frame, or leave it unstated. */
 const TRIPLETS = Object.freeze([
@@ -71,9 +105,9 @@ export function parseCsvTable(text) {
  * column order. `unitsByName` overrides units stated elsewhere (a dataset's
  * metadata). Returns a figure in the binding's shape.
  */
-export function bindTable({ id, columns, rows, source, unitsByName = {}, statedFrame = null, excerpt = "" }) {
+export function bindTable({ id, columns, rows, source, unitsByName = {}, statedFrame = null, excerpt = "", order = null }) {
   const names = columns.map((c) => c.name);
-  const base = { primitive: "POINT_CLOUD", evidence: Object.freeze({ excerpt, offset: 0, name: source }), mentions: 1, id };
+  const base = { primitive: order ? "CURVE" : "POINT_CLOUD", evidence: Object.freeze({ excerpt, offset: 0, name: source }), mentions: 1, id };
   const triplet = TRIPLETS.find((t) => t.names.every((n) => names.includes(n)));
   if (!triplet) {
     const geographic = names.some((n) => /^(lon|lng|longitude)$/.test(n)) && names.some((n) => /^(lat|latitude)$/.test(n));
@@ -104,6 +138,7 @@ export function bindTable({ id, columns, rows, source, unitsByName = {}, statedF
       invalidRows: seen.invalidRows,
     });
   }
+  if (order) return bindOrdered({ base, columns, rows, points, idx, triplet, stated, statedFrame, order });
   const attributes = {};
   columns.forEach((c, i) => {
     if (idx.includes(i)) return;
@@ -126,6 +161,45 @@ export function bindTable({ id, columns, rows, source, unitsByName = {}, statedF
   });
 }
 
+/** The ordered branch of bindTable: a declared key orders the rows into a POLYLINE. */
+function bindOrdered({ base, columns, rows, points, idx, triplet, stated, statedFrame, order }) {
+  const refuse = (reason, detail) => Object.freeze({ ...base, status: "UNBOUND", reason, detail });
+  if (ROW_ORDER.test(order.by)) return refuse(ORDER_REASON.ORDER_NOT_DECLARED, `"${order.by}" names the row order, which is never ordering evidence`);
+  const k = columns.findIndex((c) => c.name === order.by.toLowerCase() || c.raw.toLowerCase() === order.by.toLowerCase());
+  if (k < 0) return refuse(ORDER_REASON.ORDER_COLUMN_MISSING, `order_by "${order.by}" is not a column (found: ${columns.map((c) => c.raw).join(", ")})`);
+  if (idx.includes(k)) return refuse(ORDER_REASON.ORDER_ON_A_COORDINATE, `order_by "${order.by}" is one of the coordinates; ordering by a coordinate is a choice of view, not a declared order`);
+  const keys = rows.map((r) => cellNumber(r[k]));
+  const bad = keys.map((v, i) => (Number.isFinite(v) ? -1 : i)).filter((i) => i >= 0);
+  if (bad.length) return refuse(ORDER_REASON.ORDER_VALUES_INVALID, `${bad.length} row(s) with a non-finite ${columns[k].raw} (rows ${bad.slice(0, 8).map((r) => r + 1).join(", ")}${bad.length > 8 ? ", …" : ""})`);
+  const sequence = keys.map((v, i) => i).sort((a, b) => keys[a] - keys[b]);
+  const tie = sequence.findIndex((r, j) => j > 0 && keys[r] === keys[sequence[j - 1]]);
+  if (tie > 0) return refuse(ORDER_REASON.ORDER_AMBIGUOUS, `rows ${sequence[tie - 1] + 1} and ${sequence[tie] + 1} share ${columns[k].raw} = ${keys[sequence[tie]]}; the order between them is not declared`);
+  if (sequence.length < 2) return refuse(ORDER_REASON.TOO_FEW_POINTS, "a curve needs at least two ordered points");
+  const object = polyline(sequence.map((r) => points[r]));
+  const param = columns[k];
+  return Object.freeze({
+    ...base,
+    status: "BOUND_LOCAL_FRAME",
+    reason: null,
+    object,
+    frame: Object.freeze({
+      coordinate_system: statedFrame || triplet.frame || "UNSTATED",
+      units: stated.length ? stated[0] : null,
+      columns: Object.freeze(triplet.names.map((n, j) => columns[idx[j]].raw)),
+      topology: `ORDERED by ${param.raw} (declared in ${order.declared_in})`,
+    }),
+    order: Object.freeze({
+      by: param.raw,
+      declared_in: order.declared_in,
+      unit: param.unit,
+      range: Object.freeze([keys[sequence[0]], keys[sequence.at(-1)]]),
+      // A time column is recorded as what it is; the curve still means nothing.
+      time: TIME_NAME.test(param.name),
+    }),
+    parameters: Object.freeze({}),
+  });
+}
+
 /**
  * Bind every point cloud an artifact carries: its uploaded CSV, if it is
  * one, and each table dataset whose columns name coordinates.
@@ -135,11 +209,13 @@ export function bindPointClouds(artifact, numericDatasets = []) {
   if (artifact && String(artifact.format || "").toLowerCase() === "csv" && typeof artifact.rawData === "string") {
     const table = parseCsvTable(artifact.rawData);
     if (table) {
+      const order = orderDeclaration(artifact.metadata?.order_by, "UPLOAD_METADATA");
       figures.push(bindTable({
-        id: "cloud-upload", columns: table.columns, rows: table.rows,
+        id: order ? "curve-upload" : "cloud-upload", columns: table.columns, rows: table.rows,
         source: artifact.title || "uploaded CSV",
-        excerpt: [artifact.rawData.split(/\r?\n/)[0], `${table.rows.length} data rows`].join(" · "),
+        excerpt: [artifact.rawData.split(/\r?\n/)[0], `${table.rows.length} data rows`, order ? `order_by ${order.by}` : null].filter(Boolean).join(" · "),
         statedFrame: artifact.metadata?.coordinate_system || null,
+        order,
       }));
     }
   }

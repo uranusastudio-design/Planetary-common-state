@@ -202,12 +202,13 @@ test("segments are painted far to near; a polyline shows its vertices and no fra
 
 import { PRIMITIVE_STATUS, primitive, currentPrimitive, orderViolations } from "./pcs-primitive-registry.js";
 
-test("the curve is entry 7, open for acceptance, and the six before it are frozen", () => {
+test("the curve is entry 7, frozen with its boundary policy recorded", () => {
   const k = primitive("3D.PRIMITIVE.CURVE");
   assert.equal(k.order, 7);
-  assert.equal(k.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(k.human_visual_acceptance, null);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.CURVE");
+  assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(k.human_visual_acceptance.by, "Alvin");
+  assert.ok(k.known_boundaries.includes("TORSION_UNDEFINED_NEAR_ZERO_CURVATURE"));
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.CURVE");
   assert.deepEqual(orderViolations(), []);
   for (const key of ["module", "renderer", "acceptance", "preview", "design_notes"]) assert.doesNotThrow(() => readFileSync(path.join(here, k[key])), key);
 });

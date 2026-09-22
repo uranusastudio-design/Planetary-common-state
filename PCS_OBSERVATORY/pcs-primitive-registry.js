@@ -143,13 +143,24 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(7, "CURVE", "空間曲線", "3D Curve", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-curve.js",
     renderer: "pcs-primitive-curve-render.js",
     acceptance: "pcs-primitive-curve.test.mjs",
     preview: "primitive-curve.html",
     design_notes: "primitive-curve-design-notes.md",
-    human_visual_acceptance: null,
+    // t is a parameter, not time. The Frenet frame is refused where it is not
+    // unique: nothing at r′ = 0, T only at κ = 0, no τ when its denominator is
+    // small against the curve's own scale. A polyline has vertices, not a
+    // smooth frame; a self-intersection is kept, not repaired.
+    known_boundaries: Object.freeze(["NON_REGULAR_NO_FRAME", "STRAIGHT_T_ONLY", "TORSION_UNDEFINED_NEAR_ZERO_CURVATURE", "POLYLINE_NO_SMOOTH_FRAME", "SELF_INTERSECTION_KEPT"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-23",
+      commit: "12a83a8",
+      record: "記住：Curve 驗收通過，凍結。繼續（Claude 於使用者 Chrome 前景分頁逐項驗收 7.1–7.9 全 PASS，使用者同步觀看）",
+    }),
   }),
   entry(8, "SURFACE", "曲面", "Surface"),
   entry(9, "MESH", "網格", "Mesh"),

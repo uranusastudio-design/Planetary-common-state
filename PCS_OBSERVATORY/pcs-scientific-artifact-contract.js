@@ -20,7 +20,7 @@
  * See scientific-artifact-contract.md.
  */
 
-import { bindTable, parseCsvTable, parseHeader } from "./pcs-point-cloud-binding.js";
+import { bindTable, parseCsvTable, parseHeader, orderDeclaration } from "./pcs-point-cloud-binding.js";
 import { primitive, PRIMITIVE_STATUS } from "./pcs-primitive-registry.js";
 
 export const CONTRACT_NAME = "PCS_SCIENTIFIC_ARTIFACT";
@@ -145,6 +145,15 @@ export function validateContract(contract) {
   const g = c.geometry_binding;
   if (g && (!has(g.x) || !has(g.y) || !has(g.z))) fail(CONTRACT_REASON.GEOMETRY_BINDING_MISSING, "x, y and z must each name a column");
   if (g && type === "POINT_CLOUD" && g.topology && g.topology !== "NONE") fail(CONTRACT_REASON.GEOMETRY_BINDING_INVALID, `a point cloud has topology NONE, not ${g.topology}`);
+  if (g && type === "POINT_CLOUD" && has(g.order_by)) fail(CONTRACT_REASON.GEOMETRY_BINDING_INVALID, "a point cloud has no order; a declared order makes it a CURVE");
+  // A curve's order must be declared, by naming the column that carries it —
+  // row order is never evidence, and ordering by a coordinate is a view.
+  if (g && type === "CURVE") {
+    if (g.topology !== "ORDERED") fail(CONTRACT_REASON.GEOMETRY_BINDING_INVALID, `a curve has topology ORDERED, not ${g.topology ?? "unstated"}`);
+    if (!has(g.order_by)) fail(CONTRACT_REASON.GEOMETRY_BINDING_INVALID, "a curve needs order_by naming the column that orders its points");
+    else if (/^(row|rows|row_order|roworder|file_order|line|line_number)$/i.test(String(g.order_by))) fail(CONTRACT_REASON.GEOMETRY_BINDING_INVALID, `order_by "${g.order_by}" is the row order, which is never ordering evidence`);
+    else if ([g.x, g.y, g.z].some((col) => has(col) && String(col).toUpperCase() === String(g.order_by).toUpperCase())) fail(CONTRACT_REASON.GEOMETRY_BINDING_INVALID, `order_by "${g.order_by}" is a coordinate`);
+  }
   if (g && axes.length === 3 && [g.x, g.y, g.z].some((col, i) => has(col) && String(col).toUpperCase() !== axes[i].toUpperCase())) {
     fail(CONTRACT_REASON.GEOMETRY_BINDING_INVALID, `binding ${[g.x, g.y, g.z].join(", ")} does not follow the axes ${axes.join(", ")}`);
   }
@@ -184,7 +193,8 @@ export function resolveSource(contract, resolve) {
   const table = parseCsvTable(text);
   const g = contract.geometry_binding;
   const names = table ? table.columns.map((col) => col.raw.toUpperCase()) : [];
-  const missing = [g.x, g.y, g.z].filter((col) => !names.includes(String(col).toUpperCase()));
+  const ordered = contract.representation?.type === "CURVE";
+  const missing = [g.x, g.y, g.z, ...(ordered ? [g.order_by] : [])].filter((col) => !names.includes(String(col).toUpperCase()));
   if (!table || missing.length) {
     return Object.freeze({ layer: "SOURCE", status: "SOURCE_MISMATCH", reasons: Object.freeze([Object.freeze({ code: CONTRACT_REASON.GEOMETRY_BINDING_INVALID, detail: `columns not in the dataset: ${missing.join(", ") || "no table"}` })]), figure: null });
   }
@@ -207,12 +217,13 @@ export function resolveSource(contract, resolve) {
     source: `${contract.title || contract.artifact_id} · ${contract.artifact_id}@${contract.artifact_version}`,
     statedFrame: contract.coordinates.system,
     excerpt: `Scientific Artifact Contract ${contract.contract_version} · ${contract.provenance.producer} · ${contract.provenance.source_reference}`,
+    order: ordered ? orderDeclaration(g.order_by, "CONTRACT") : null,
   });
   const ok = figure.status !== "UNBOUND";
   return Object.freeze({
     layer: "SOURCE",
     status: ok ? "SOURCE_RESOLVED" : "SOURCE_MISMATCH",
-    reasons: Object.freeze(ok ? [] : [Object.freeze({ code: figure.reason === "INVALID_ROWS_PRESENT" ? CONTRACT_REASON.INVALID_ROWS_PRESENT : figure.reason, detail: figure.detail })]),
+    reasons: Object.freeze(ok ? [] : [Object.freeze({ code: figure.reason === "INVALID_ROWS_PRESENT" ? CONTRACT_REASON.INVALID_ROWS_PRESENT : String(figure.reason).startsWith("ORDER_") || figure.reason === "TOO_FEW_POINTS" ? CONTRACT_REASON.GEOMETRY_BINDING_INVALID : figure.reason, detail: figure.reason === "INVALID_ROWS_PRESENT" ? figure.detail : `${figure.reason} · ${figure.detail}` })]),
     figure: Object.freeze({ ...figure, contract: Object.freeze({ artifact_id: contract.artifact_id, artifact_version: contract.artifact_version, producer: contract.provenance.producer }) }),
   });
 }

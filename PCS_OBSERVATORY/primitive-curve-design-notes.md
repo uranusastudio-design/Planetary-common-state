@@ -1,6 +1,7 @@
 # 07 3D Curve — design notes before building
 
-Status: **OPEN** — Point Cloud frozen 2026-09-22; Curve may start.
+Status: **FROZEN v1.0** — accepted by Alvin 2026-09-23 (7.1–7.9 run in his
+Chrome with the tab in front, all PASS).
 
 Source: a GPT consultation on 2026-09-22, reviewed here.
 
