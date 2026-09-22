@@ -22,7 +22,7 @@
   const PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v3";
 
   function productionPipeline() {
-    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=primitive-source-binding-v2");
+    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=cone-v1");
     return productionPipelinePromise;
   }
 

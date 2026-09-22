@@ -20,10 +20,10 @@ const drawn = result.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const refused = result.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 const find = (primitive, pred) => drawn.find((f) => f.primitive === primitive && pred(f));
 
-test("the test paper binds nine figures and refuses five", () => {
-  assert.equal(drawn.length, 9, drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(refused.length, 5, refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
-  assert.deepEqual({ ...result.counts }, { bound: 9, unbound: 5 });
+test("the test paper binds twelve figures and refuses six", () => {
+  assert.equal(drawn.length, 12, drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(refused.length, 6, refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual({ ...result.counts }, { bound: 12, unbound: 6 });
 });
 
 test("sentences 1–6: shape, parameters and centre all stated → BOUND, with exactly the stated numbers", () => {
@@ -134,4 +134,28 @@ test("no text, no figures", () => {
     const r = bindSourcePrimitives(empty);
     assert.deepEqual([r.figures.length, r.counts.bound, r.counts.unbound], [0, 0, 0]);
   }
+});
+
+test("sentences 17–20: a cone is placed only through a named reference point, never a guessed one", () => {
+  const fromBase = find("CONE", (f) => f.center?.source === "DERIVED_FROM_BASE_CENTER");
+  assert.deepEqual([...fromBase.center.from], [0, 0, -3], "the base centre was not kept as the source value");
+  assert.deepEqual([...fromBase.object.center], [0, 0, -2], "C is not B + h/2");
+  assert.equal(fromBase.status, BINDING_STATUS.BOUND);
+
+  const fromApex = find("CONE", (f) => f.center?.source === "DERIVED_FROM_VERTEX");
+  assert.deepEqual([...fromApex.object.center], [3, 3, 0.5], "頂點在 (3, 3, 1) with 高 1 did not give C = V − h/2");
+
+  const ambiguous = find("CONE", (f) => f.status === BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(ambiguous.center, null, "a bare 'centered at' was guessed to be one of C, B, V");
+  assert.equal(ambiguous.reference.status, "AMBIGUOUS_REFERENCE_POINT");
+  assert.deepEqual([...ambiguous.reference.value], [5, 5, 0]);
+
+  assert.ok(refused.some((f) => f.primitive === "CONE" && f.reason === UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE), "'light cone' was drawn");
+});
+
+test("a cone whose base centre and apex are not h apart along +z is a conflict", () => {
+  const r = bindSourcePrimitives("A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, 0, 5).");
+  assert.equal(r.figures[0].reason, UNBOUND_REASON.CONFLICTING_PARAMETERS);
+  const ok = bindSourcePrimitives("A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, 0, 2).");
+  assert.deepEqual([...ok.figures[0].object.center], [0, 0, 1]);
 });

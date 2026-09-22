@@ -338,15 +338,14 @@ test("no artifact leaks into the cylinder modules", () => {
 
 // ── registry ────────────────────────────────────────────────────────────────
 
-test("the cylinder is entry 4, open for acceptance, and the three before it are frozen", () => {
+test("the cylinder is entry 4, frozen with its boundaries recorded", () => {
   const k = primitive("3D.PRIMITIVE.CYLINDER");
   assert.equal(k.order, 4);
-  assert.equal(k.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(k.human_visual_acceptance, null, "the cylinder froze itself");
-  for (const id of ["SPHERE", "ELLIPSOID", "CUBOID"]) assert.equal(primitive(`3D.PRIMITIVE.${id}`).status, PRIMITIVE_STATUS.FROZEN);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.CYLINDER");
+  assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(k.human_visual_acceptance.by, "Alvin");
+  assert.deepEqual([...k.known_boundaries], ["RIM_NORMAL_NOT_UNIQUE", "GRAZING_CAP", "DEGENERATE_LIMITS_REFUSED"]);
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.CYLINDER");
   assert.deepEqual(orderViolations(), []);
-  assert.equal(primitive("3D.PRIMITIVE.CONE").status, PRIMITIVE_STATUS.NOT_STARTED, "entry 5 was started early");
 });
 
 test("every file the cylinder entry names exists", () => {

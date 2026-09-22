@@ -29,3 +29,10 @@ A test manuscript for the PCS Research Workspace. Each numbered sentence states,
 14. The domain is roughly spherical and bounded by a cylindrical wall.
 15. The atmosphere and the hemisphere of the model are not bound as shapes.
 16. The energy is E = mc² and the rate is r(t) = 2t.
+
+## 5. Cones and their reference points
+
+17. A right circular cone with base radius 1 and height 2 has its base centered at (0, 0, −3).
+18. 一個圓錐，半徑 0.5，高 1，頂點在 (3, 3, 1)。
+19. A cone of radius 1 and height 3 is centered at (5, 5, 0).
+20. The light cone is not a solid here.

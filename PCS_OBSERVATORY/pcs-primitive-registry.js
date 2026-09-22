@@ -87,14 +87,32 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(4, "CYLINDER", "圓柱體", "Cylinder", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-cylinder.js",
     renderer: "pcs-primitive-cylinder-render.js",
     acceptance: "pcs-primitive-cylinder.test.mjs",
     preview: "primitive-cylinder.html",
+    // A rim joins two components and has no single normal; a cap seen
+    // edge-on is the visibility boundary; h → 0 and r → 0 are limits, not
+    // cylinders.
+    known_boundaries: Object.freeze(["RIM_NORMAL_NOT_UNIQUE", "GRAZING_CAP", "DEGENERATE_LIMITS_REFUSED"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-22",
+      commit: "957cb6b",
+      record: "記住：Cylinder 驗收通過，凍結。繼續 Cone",
+    }),
+  }),
+  entry(5, "CONE", "圓錐體", "Cone", {
+    status: PRIMITIVE_STATUS.PASS,
+    module: "pcs-primitive-cone.js",
+    renderer: "pcs-primitive-cone-render.js",
+    acceptance: "pcs-primitive-cone.test.mjs",
+    preview: "primitive-cone.html",
+    design_notes: "primitive-cone-design-notes.md",
     human_visual_acceptance: null,
   }),
-  entry(5, "CONE", "圓錐體", "Cone"),
   entry(6, "POINT_CLOUD", "三維點雲", "3D Point Cloud"),
   entry(7, "CURVE", "空間曲線", "3D Curve"),
   entry(8, "SURFACE", "曲面", "Surface"),

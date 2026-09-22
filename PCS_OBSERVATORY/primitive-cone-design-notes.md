@@ -1,6 +1,6 @@
 # 05 Cone — design notes before building
 
-Status: **NOT STARTED.** The build order holds Cone until 04 Cylinder is frozen
+Status: **IN BUILD** — Cylinder frozen 2026-09-22; Cone opened. The build order held Cone until 04 Cylinder was frozen
 by human visual acceptance (`orderViolations()` in pcs-primitive-registry.js).
 
 Sources: the author's reference sheets for 01–04; a GPT consultation on

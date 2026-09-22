@@ -3,8 +3,8 @@
  *
  * The 3D primitives know no artifact. This is the step where an artifact's
  * own words place one: a sentence that names a shape and gives its
- * parameters becomes a sphere, an ellipsoid, a cuboid or a cylinder built
- * from exactly those numbers.
+ * parameters becomes a sphere, an ellipsoid, a cuboid, a cylinder or a cone
+ * built from exactly those numbers.
  *
  * The rule is the author's: the data decides what a primitive stands for,
  * and nothing is invented to make a figure appear.
@@ -22,6 +22,7 @@ import { sphere } from "./pcs-primitive-sphere.js";
 import { ellipsoid } from "./pcs-primitive-ellipsoid.js";
 import { cuboid } from "./pcs-primitive-cuboid.js";
 import { cylinder } from "./pcs-primitive-cylinder.js";
+import { cone } from "./pcs-primitive-cone.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -38,11 +39,22 @@ export const UNBOUND_REASON = Object.freeze({
   INVALID_PARAMETERS: "INVALID_PARAMETERS",
 });
 
+/**
+ * Why a cone with every parameter is still drawn only in its own frame: the
+ * source gave a point, but not which point of the cone it is. A cone has
+ * three reference points — axis midpoint C, base centre B, vertex V — and
+ * "centered at (…)" in someone else's paper could mean any of them.
+ */
+export const REFERENCE_STATUS = Object.freeze({
+  AMBIGUOUS_REFERENCE_POINT: "AMBIGUOUS_REFERENCE_POINT",
+});
+
 /** The primitives a source can place, and the words that name them. Longer names first. */
 const SHAPES = Object.freeze([
   { primitive: "ELLIPSOID", pattern: /\b(?:tri-?axial\s+)?(?:ellipsoids?|spheroids?)\b|橢球(?:體|面)?/gi },
   { primitive: "CUBOID", pattern: /\b(?:cubes?|cuboids?|rectangular\s+(?:box|boxes|prisms?|parallelepipeds?))\b|立方體|長方體|正方體/gi },
   { primitive: "CYLINDER", pattern: /\b(?:right\s+circular\s+)?cylinders?\b|圓柱(?:體)?/gi },
+  { primitive: "CONE", pattern: /\b(?:right\s+circular\s+)?cones?\b|圓錐(?:體)?/gi },
   { primitive: "SPHERE", pattern: /\bspheres?\b|球體|球面/gi },
 ]);
 
@@ -187,6 +199,48 @@ const READERS = {
   },
 };
 
+/**
+ * A cone's reference point, by role. "base centered at" names B and "apex /
+ * vertex at" names V; both place the cone, with C derived. A bare "centered
+ * at" names a point without saying which, and is reported as ambiguous.
+ */
+function coneReference(chunk) {
+  const roleAt = (words) => {
+    const m = new RegExp(String.raw`(?:${words})[^()\d]{0,24}${triple}`, "i").exec(chunk);
+    return m ? { value: [num(m[1]), num(m[2]), num(m[3])], text: m[0].trim() } : null;
+  };
+  const base = roleAt(String.raw`\bbase\s+(?:is\s+)?cent(?:er|re)(?:ed|d)?|\bbase\s+cent(?:er|re)|底面?中心|底部中心`);
+  const apex = roleAt(String.raw`\b(?:apex|vertex|tip)\b|頂點|錐頂`);
+  if (base || apex) return { base, apex };
+  const generic = centerOf(chunk);
+  return generic ? { ambiguous: generic } : {};
+}
+
+READERS.CONE = function readCone(chunk) {
+  const r = radiusOf(chunk), h = first(chunk, HEIGHT);
+  if (r?.conflict) return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: r.conflict };
+  if (!r && !h) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE };
+  if (!r || !h) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: r ? "height not stated" : "radius not stated" };
+  const height = { ...h, source: "EXPLICIT" };
+  const ref = coneReference(chunk);
+  let center = null, reference = null;
+  if (ref.base && ref.apex) {
+    const d = ref.apex.value.map((x, i) => x - ref.base.value[i]);
+    if (Math.abs(d[0]) > 1e-9 || Math.abs(d[1]) > 1e-9 || Math.abs(d[2] - h.value) > 1e-9) {
+      return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: "base centre and apex are not h apart along +z" };
+    }
+  }
+  if (ref.base) center = { value: [ref.base.value[0], ref.base.value[1], ref.base.value[2] + h.value / 2], source: "DERIVED_FROM_BASE_CENTER", text: ref.base.text, from: ref.base.value };
+  else if (ref.apex) center = { value: [ref.apex.value[0], ref.apex.value[1], ref.apex.value[2] - h.value / 2], source: "DERIVED_FROM_VERTEX", text: ref.apex.text, from: ref.apex.value };
+  else if (ref.ambiguous) reference = { status: REFERENCE_STATUS.AMBIGUOUS_REFERENCE_POINT, value: ref.ambiguous.value, text: ref.ambiguous.text };
+  return {
+    parameters: { radius: r, height },
+    center,
+    reference,
+    build: (c) => cone({ center: c, radius: r.value, height: h.value }),
+  };
+};
+
 /** Sentences, with their offsets. Decimal points do not end a sentence. */
 function sentences(text) {
   const out = [];
@@ -237,7 +291,9 @@ export function bindSourcePrimitives(text) {
       };
 
       if (read.reason) { reject(read.reason, read.detail); return; }
-      const center = centerOf(chunk);
+      // A reader that resolves its own reference point (the cone) says so;
+      // the others take the generic centre.
+      const center = "center" in read ? read.center : centerOf(chunk);
       let object;
       try { object = read.build(center ? center.value : [0, 0, 0]); }
       catch (error) { reject(UNBOUND_REASON.INVALID_PARAMETERS, error.message); return; }
@@ -249,7 +305,8 @@ export function bindSourcePrimitives(text) {
         status: center ? BINDING_STATUS.BOUND : BINDING_STATUS.BOUND_LOCAL_FRAME,
         reason: null,
         parameters: read.parameters,
-        center: center ? { value: center.value, source: center.source, text: center.text } : null,
+        center: center ? { value: center.value, source: center.source, text: center.text, ...(center.from ? { from: center.from } : {}) } : null,
+        reference: read.reference || null,
         object,
         evidence,
         mentions: 1,

@@ -34,10 +34,10 @@ async function analyse(text, id = "primitive-paper") {
 
 test("uploading the test paper attaches the bound primitives to the production graph", async () => {
   const graph = await analyse(paper);
-  assert.deepEqual({ ...graph.primitiveFigures.counts }, { bound: 9, unbound: 5 });
+  assert.deepEqual({ ...graph.primitiveFigures.counts }, { bound: 12, unbound: 6 });
   const routes = graph.rendererCapabilities.records.filter((r) => r.renderer.startsWith("PRIMITIVE_"));
-  assert.equal(routes.length, 14);
-  assert.equal(routes.filter((r) => r.status === "AVAILABLE").length, 9);
+  assert.equal(routes.length, 18);
+  assert.equal(routes.filter((r) => r.status === "AVAILABLE").length, 12);
   assert.ok(routes.filter((r) => r.status !== "AVAILABLE").every((r) => r.reason), "a refused primitive has no reason on its route");
 });
 
@@ -75,10 +75,10 @@ test("the fit is one scale and one offset, and keeps every figure inside the vie
 test("a figure without a stated centre never enters the shared scene", () => {
   const binding = bindSourcePrimitives(paper);
   const placed = binding.figures.filter((f) => f.status === "BOUND");
-  assert.equal(placed.length, 6);
+  assert.equal(placed.length, 8);
   assert.ok(placed.every((f) => f.center), "a placed figure has no centre");
   const local = binding.figures.filter((f) => f.status === "BOUND_LOCAL_FRAME");
-  for (const f of local) assert.match(describeParameters(f), /centre not stated · local frame/);
+  for (const f of local) assert.match(describeParameters(f), /(centre not stated|not which point of the cone) · local frame$/);
 });
 
 test("the card text reads back the source's own numbers, units and derivations", () => {
@@ -102,4 +102,21 @@ test("ANALYZE selects the paper it just analysed, not the first stored one", () 
   const runtime = readFileSync(path.join(here, "research-workspace-runtime.js"), "utf8");
   const body = runtime.slice(runtime.indexOf("async function analyze()"), runtime.indexOf("function compare()"));
   assert.match(body, /state\.selectedId = analysedNow\[analysedNow\.length - 1\]/);
+});
+
+test("the cone card says where its centre came from, or that the point was ambiguous", () => {
+  const binding = bindSourcePrimitives(paper);
+  const cones = binding.figures.filter((f) => f.primitive === "CONE" && f.status !== "UNBOUND").map(describeParameters);
+  assert.ok(cones.some((t) => t.includes("centre (0, 0, -2) · derived from base centre (0, 0, -3)")), cones.join("\n"));
+  assert.ok(cones.some((t) => t.includes("derived from vertex (3, 3, 1)")));
+  assert.ok(cones.some((t) => t.includes("point (5, 5, 0) given, but not which point of the cone · local frame")));
+});
+
+test("a cone fits into the shared scene like every other primitive", async () => {
+  const { cone } = await import("./pcs-primitive-cone.js");
+  const k = cone({ center: [4, 0, 0], radius: 1, height: 2 });
+  const fit = fitTransform([k, sphere({ center: [-4, 0, 0], radius: 1 })], 1.3);
+  const moved = fitted(k, fit.offset, fit.k);
+  assert.equal(moved.kind, "CONE");
+  assert.ok(Math.abs(moved.height / moved.radius - 2) < 1e-12, "the fit changed the cone's proportions");
 });

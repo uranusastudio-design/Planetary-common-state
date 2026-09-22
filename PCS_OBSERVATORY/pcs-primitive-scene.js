@@ -23,8 +23,10 @@ import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js";
 import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js";
 import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js";
 import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js";
 
-const BOX = { SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox };
+const BOX = { SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
 
 /** The primitive moved by −offset and scaled by k about the origin. */
 export function fitted(object, offset, k) {
@@ -34,6 +36,7 @@ export function fitted(object, offset, k) {
     case "ELLIPSOID": return ellipsoid({ center, semiAxes: object.semiAxes.map((a) => a * k) });
     case "CUBOID": return cuboid({ center, size: object.size.map((s) => s * k) });
     case "CYLINDER": return cylinder({ center, radius: object.radius * k, height: object.height * k });
+    case "CONE": return cone({ center, radius: object.radius * k, height: object.height * k });
     default: throw new TypeError(`no renderer for ${object.kind}`);
   }
 }
@@ -70,6 +73,10 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectCylinder(object, cam, { ...view, rings: { rings: 1, rulings: 10, segments: 48 }, outlineSegments: 96 });
       drawCylinder(ctx, p, undefined, { labels: options.labels }); return p.center;
     }
+    case "CONE": {
+      const p = projectCone(object, cam, { ...view, rings: { rings: 1, generators: 10, segments: 48 }, outlineSegments: 96 });
+      drawCone(ctx, p, undefined, { labels: options.labels }); return p.center;
+    }
     default: return null;
   }
 }
@@ -81,7 +88,11 @@ export function describeParameters(figure) {
   const p = figure.parameters || {};
   const val = (x) => `${fmt(x.value)}${x.unit ? ` ${x.unit}` : ""}${x.source === "DERIVED_FROM_DIAMETER" ? " (from diameter)" : x.source === "DEFINITION_UNIT" ? " (unit)" : ""}`;
   const parts = Object.entries(p).map(([k, x]) => `${k} = ${val(x)}`);
-  const c = figure.center ? `centre (${figure.center.value.map(fmt).join(", ")})` : "centre not stated · local frame";
+  const from = figure.center?.source === "DERIVED_FROM_BASE_CENTER" ? ` · derived from base centre (${figure.center.from.map(fmt).join(", ")})`
+    : figure.center?.source === "DERIVED_FROM_VERTEX" ? ` · derived from vertex (${figure.center.from.map(fmt).join(", ")})` : "";
+  const c = figure.center ? `centre (${figure.center.value.map(fmt).join(", ")})${from}`
+    : figure.reference?.status === "AMBIGUOUS_REFERENCE_POINT" ? `point (${figure.reference.value.map(fmt).join(", ")}) given, but not which point of the cone · local frame`
+    : "centre not stated · local frame";
   return [...parts, c].join(" · ");
 }
 
