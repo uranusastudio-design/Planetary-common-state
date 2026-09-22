@@ -1,51 +1,36 @@
 # Handoff — 3D primitive dictionary and Workspace integration
 
-Updated 2026-09-22. Read this first when waking (醒來).
+Updated 2026-09-23. Read this first when waking (醒來).
 
 ## Where things stand
 
 - Frozen v1.0 (human visual acceptance by Alvin): 01 Sphere, 02 Ellipsoid,
-  03 Cube/Cuboid, 04 Cylinder, 05 Cone, 06 Point Cloud.
+  03 Cube/Cuboid, 04 Cylinder, 05 Cone, 06 Point Cloud, 07 Curve.
   Registry: `pcs-primitive-registry.js`; acceptance sheet:
   `primitive-acceptance-sheet.md`; upload test paper:
   `primitive-binding-test-paper.md` (12 drawn · 8 placed · 7 refused);
   CSV test data: `primitive-point-cloud-test-data.csv`.
-- **In progress: 07 3D Curve** — spec and scope review in
-  `primitive-curve-design-notes.md`. Done: `pcs-primitive-curve.js` (analytic
-  families HELIX / CIRCLE / LINE_SEGMENT / CUSP / NEAR_STRAIGHT, reparam,
-  POLYLINE, two arc lengths, scale-aware Frenet refusals, closure,
-  self-intersections) + `pcs-primitive-curve.test.mjs` (15 pass; mutations
-  for τ threshold, scale-blind thresholds, chain rule, sorted polyline all
-  caught). Renderer `pcs-primitive-curve-render.js` done (fit to view,
-  far-to-near segments, T/N/B only where defined, cusp marked, polyline
-  vertices, no smooth frame on a polyline; 17 tests pass).
-  Preview `primitive-curve.html` done; registry PASS; acceptance sheet 7.1–7.9.
-  **Acceptance run on the deployed page, 2026-09-22, in Alvin's own Chrome with
-  the tab in front (an earlier run was invisible to him: the tab was hidden):
-  all pass.** Seven families read back their own arc length, closure and frame
-  (circle SMOOTHLY_CLOSED; segment STRAIGHT, T only; polyline segment
-  directions only; figure-8 reports points 0 = 4); the cusp probed at t = 0.5
-  gives NON_REGULAR with T, N, B all refused and exactly one mark on screen
-  (the double-mark fix 12a83a8 is live); the ε sweep goes REGULAR → at 1e-7 and
-  1e-9 TORSION_UNDEFINED_NEAR_ZERO_CURVATURE → at 1e-10 STRAIGHT, τ never
-  explodes; reparameterising the helix leaves arc length, κ and τ unchanged.
-  Status still PASS · AWAITING HUMAN VISUAL ACCEPTANCE — **Alvin has not yet
-  spoken the freeze.** Do not record one without his words.
-  **Still to do, in order (after Alvin freezes 07):**
-  preview in the PCS style of the others, registry status PASS with renderer +
-  preview, acceptance sheet 7.x items, then the ordered CSV → POLYLINE binding
-  (only when order is declared: metadata, a source sentence, or the reader —
-  an `index` column name alone is not enough), scene support in
-  `pcs-primitive-scene.js` (`drawPrimitive` case CURVE).
+- **07 3D Curve FROZEN v1.0** (Alvin, 2026-09-23, commit 12a83a8; 7.1–7.9
+  run in his Chrome with the tab in front, all PASS).
+- **Ordered data → Curve, done 2026-09-23** (the agreed step after the 07
+  freeze): `pcs-point-cloud-binding.js` binds a table as a POLYLINE only when
+  `order_by` is declared — in a Scientific Artifact Contract (topology
+  ORDERED), in upload metadata, or in the CSV's own `# order_by: t` line.
+  Without it the same table stays a point cloud. Row order and coordinates
+  are never an order; ties / non-finite keys refused; a time column is
+  recorded, no trajectory claimed. Model Space draws CURVE (DATA · OWN
+  FRAME). Tests: `pcs-ordered-curve-binding.test.mjs` (12; mutations caught).
+  Upload check L.13–L.15 with `primitive-curve-test-data.csv` (shuffled helix).
+  Pipeline version s3-s5-v4, cache tag `ordered-curve-v1`.
+  **Next: 08 Surface** — spec, decisions and schematic in
+  `primitive-surface-design-notes.md`.
 - **08 Surface spec received and saved** as `primitive-surface-design-notes.md`
   (GPT, 2026-09-22 16:45). Asked GPT for the 08 schematic and four decisions
   (H sign convention, Möbius orientability test, v1.0 families, order) — all
-  four answered and recorded at the end of those notes. **Agreed order after
-  Alvin freezes 07:** ordered CSV → POLYLINE binding → Workspace CURVE routing
-  → Model Space CURVE → integration tests → only then 08.
+  four answered and recorded at the end of those notes.
 - Workspace integration plan and status: `research-figure-integration-notes.md`
   (steps 1 dimension model ✓, 2 CSV → Point Cloud ✓, 4 contract validator ✓;
-  step 3 = 07 Curve + ordered CSV binding; step 5 = 12/13 then nD).
+  step 3 07 Curve + ordered CSV binding ✓; step 5 = 12/13 then nD).
 - Scientific Artifact Contract v0.1: `scientific-artifact-contract.md`.
   Deep Space is another lane: never edit its files; wait for its contract.
 - Open decision for Alvin: units rule (GPT and I recommend storing value,

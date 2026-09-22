@@ -27,6 +27,12 @@ import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js";
 import { projectCone, drawCone } from "./pcs-primitive-cone-render.js";
 import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js";
 import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js";
+
+/** Figures that come from data: shown in their own frame, never placed or merged. */
+const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE"]);
+export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 const BOX = { SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
 
@@ -84,6 +90,11 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "CURVE": {
+      // Fits itself to the view like the cloud; a polyline shows its vertices, no smooth frame.
+      const p = projectCurve(object, cam, { ...view, scale: view.scale * 0.7 });
+      drawCurve(ctx, p); return null;
+    }
     default: return null;
   }
 }
@@ -101,6 +112,20 @@ export function describeParameters(figure) {
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
       attrs.length ? `attributes ${attrs.join(", ")}` : null,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "CURVE" && figure.object) {
+    const c = figure.object, f = figure.frame || {}, o = figure.order || {};
+    const crossings = c.representation === "POLYLINE" ? polylineSelfIntersections(c).length : 0;
+    const unit = o.unit ? ` ${o.unit}` : "";
+    return [
+      `${c.count} ordered points · length ${fmt(arcLengthPolyline(c))}${f.units ? ` ${f.units}` : ""} · ${closure(c)}`,
+      o.by ? `ordered by ${o.by} (declared in ${o.declared_in}) · range ${fmt(o.range[0])}–${fmt(o.range[1])}${unit}${o.time ? " · time recorded, not motion" : ""}` : null,
+      crossings ? `${crossings} self-intersection${crossings > 1 ? "s" : ""} kept` : null,
+      `columns ${(f.columns || []).join(", ")}`,
+      `frame ${f.coordinate_system || "UNSTATED"}`,
+      `units ${f.units || "unstated"}`,
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }
@@ -174,7 +199,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   const fit = fitTransform(placed.map((f) => f.object));
   const sceneObjects = placed.map((f) => ({ figure: f, object: fitted(f.object, fit.offset, fit.k) }));
   // Each figure alone, centred and scaled to sit well inside the frame.
-  const own = new Map(drawable.map((f) => [f.id, f.primitive === "POINT_CLOUD" ? f.object : fitted(f.object, f.object.center, fitTransform([f.object], 0.9).k)]));
+  const own = new Map(drawable.map((f) => [f.id, isDataFigure(f) ? f.object : fitted(f.object, f.object.center, fitTransform([f.object], 0.9).k)]));
 
   let cam = HOME();
   let zoom = 1;
@@ -243,7 +268,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     const h = doc.createElement("h4");
     h.textContent = f.status === "UNBOUND"
       ? `#${number(f)} ${f.primitive} · NOT BUILDABLE · ${f.reason}`
-      : `#${number(f)} ${f.primitive} · ${f.status === "BOUND" ? "PLACED" : f.primitive === "POINT_CLOUD" ? "DATA · OWN FRAME" : "LOCAL FRAME"}`;
+      : `#${number(f)} ${f.primitive} · ${f.status === "BOUND" ? "PLACED" : isDataFigure(f) ? "DATA · OWN FRAME" : "LOCAL FRAME"}`;
     const p = doc.createElement("p");
     p.textContent = f.status === "UNBOUND"
       ? `${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
@@ -310,7 +335,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     if (figure) {
       drawFrame(ctx, at, [0, 0, 0]);
       drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true });
-      hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${figure.status === "BOUND" ? "PLACED" : figure.primitive === "POINT_CLOUD" ? "DATA · OWN FRAME" : "LOCAL FRAME"}</b><br><i>${escapeHtml(describeParameters(figure))}</i><br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
+      hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${figure.status === "BOUND" ? "PLACED" : isDataFigure(figure) ? "DATA · OWN FRAME" : "LOCAL FRAME"}</b><br><i>${escapeHtml(describeParameters(figure))}</i><br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
       return;
     }
     drawFrame(ctx, at, fit.offset.map((x) => -x * fit.k));

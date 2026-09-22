@@ -205,6 +205,9 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-curve.html
 
 | L.11 | UPLOAD MODEL 選 **primitive-point-cloud-test-data.csv** → ADD MODEL TO QUEUE → ANALYZE | MATHEMATICAL 顯示 `#1 POINT_CLOUD · DATA · OWN FRAME`；卡片寫 `401 points · 400 unique · rank 3 · columns x (m), y (m), z (m) · frame UNSTATED · units m · attributes value` | |
 | L.12 | 自己做一份 `lon,lat,alt` 開頭的 CSV 上傳 | 橘色卡片 `UNRESOLVED_COORDINATE_SYSTEM`，不畫 | |
+| L.13 | UPLOAD MODEL 選 **primitive-curve-test-data.csv**（開頭有 `# order_by: t`，資料列故意打亂）→ ANALYZE | MATHEMATICAL 顯示 `#1 CURVE · DATA · OWN FRAME`；畫面是**一條平滑的螺旋**（不是亂線），頂點有小白點、沒有 T/N/B 箭頭；卡片寫 `81 ordered points · length … m · OPEN · ordered by t (s) (declared in CSV_HEADER) · range 0–20 s · time recorded, not motion` | |
+| L.14 | 把同一份檔案的前三行 `#` 刪掉再上傳 | 變成 `#1 POINT_CLOUD`：沒有宣告順序，就算有 `t` 欄也只是點雲 | |
+| L.15 | 在 `# order_by:` 後面改寫 `row_order` 再上傳 | 橘色卡片 `ORDER_NOT_DECLARED`：列的順序永遠不算順序證據 | |
 
 判讀規則（資料決定它代表什麼）：
 

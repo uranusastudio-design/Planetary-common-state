@@ -127,9 +127,11 @@ reconstruct.*
    order not used. Found on the way: an uploaded CSV model had never produced a
    dataset at all — its content lives in `rawData`, which the table extractor
    does not read; the binding reads it directly.
-3. Build and freeze 07. The same CSV adapter then gains: explicit order →
-   Curve; explicit physical time → still Curve geometry plus TIME metadata
-   (a trajectory is a later, semantic representation).
+3. ~~Build and freeze 07~~ **done 2026-09-23**. The same CSV adapter gained:
+   explicit order (`order_by` in a contract, upload metadata or the CSV's
+   `# order_by:` line) → Curve; a time column → still Curve geometry with the
+   time recorded (a trajectory is a later, semantic representation). No
+   declaration → Point Cloud, as before.
 4. Write the Scientific Artifact Contract and connect one Deep Space artifact
    — the Local Cosmic Web — as the integration specimen; the other lane hands
    over a contract only. **Validator and source resolver done 2026-09-22**

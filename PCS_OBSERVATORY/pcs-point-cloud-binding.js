@@ -16,8 +16,8 @@
  *   - other numeric columns ride along as attributes, with no meaning.
  *
  * Ordered data becomes a 07 Curve (a POLYLINE) only when its order is
- * declared — `order_by` naming a column, in a Scientific Artifact Contract or
- * in the upload's metadata. Row order is never ordering evidence, and neither
+ * declared — `order_by` naming a column, in a Scientific Artifact Contract, in
+ * the upload's metadata, or in the CSV's own header comment `# order_by: t`. Row order is never ordering evidence, and neither
  * is a column called index or t: without the declaration the same table is
  * a point cloud. The declared column orders the rows; ties or a non-finite
  * key are refused (ORDER_AMBIGUOUS, ORDER_VALUES_INVALID), not broken. A time
@@ -56,6 +56,19 @@ const ROW_ORDER = /^(row|rows|row_order|roworder|file_order|line|line_number)$/i
 
 /** Parameter columns that read as physical time: kept as metadata, not motion. */
 const TIME_NAME = /^(t|time|epoch|date|timestamp|mjd|jd)$/i;
+
+/** Declarations written in a CSV's leading comment lines: `# key: value`. */
+export function csvDirectives(text) {
+  const out = {};
+  for (const line of String(text || "").split(/\r?\n/)) {
+    const l = line.trim();
+    if (!l) continue;
+    if (!l.startsWith("#")) break;
+    const m = /^#\s*([A-Za-z_]+)\s*[:=]\s*(.+?)\s*$/.exec(l);
+    if (m) out[m[1].toLowerCase()] = m[2];
+  }
+  return Object.freeze(out);
+}
 
 /**
  * An order declaration from a contract or upload metadata: a column name, or
@@ -209,7 +222,7 @@ export function bindPointClouds(artifact, numericDatasets = []) {
   if (artifact && String(artifact.format || "").toLowerCase() === "csv" && typeof artifact.rawData === "string") {
     const table = parseCsvTable(artifact.rawData);
     if (table) {
-      const order = orderDeclaration(artifact.metadata?.order_by, "UPLOAD_METADATA");
+      const order = orderDeclaration(artifact.metadata?.order_by, "UPLOAD_METADATA") || orderDeclaration(csvDirectives(artifact.rawData).order_by, "CSV_HEADER");
       figures.push(bindTable({
         id: order ? "curve-upload" : "cloud-upload", columns: table.columns, rows: table.rows,
         source: artifact.title || "uploaded CSV",
