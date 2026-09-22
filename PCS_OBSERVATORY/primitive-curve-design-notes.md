@@ -93,3 +93,29 @@ explicit choice. File order ≠ geometric order unless declared.
 Sequence recommended by the consultation, and followed: bind CSV → Point
 Cloud now (it must not use row order to build any topology), then add the
 ordered binding CSV → Polyline once 07 exists.
+
+## Additions from the scope review (GPT, 2026-09-22) — agreed
+
+v1.0 scope as proposed is enough: ANALYTIC_CURVE (helix, circle, line
+segment, one curve with a cusp) and POLYLINE kept apart; two arc lengths;
+the Frenet refusal table; POSITIONALLY / SMOOTHLY closed; self-intersections
+kept; parameter ≠ time. Three additions:
+
+1. **Reparameterisation invariance is tested.** The same regular curve under
+   different monotone parameterisations gives the same image, arc length, κ
+   and τ. Parameterisation is not geometry.
+2. **An `index` column is not a geometric order by name.** A CSV becomes a
+   POLYLINE only when metadata, the paper, or the reader declares the order.
+   `t` is an ordering parameter unless the source declares it is time.
+3. **Scale-aware thresholds for T and τ, never a fixed constant.** With
+   v = ‖r′‖ and c = ‖r′ × r″‖: v ≤ ε_v ⇒ NON_REGULAR, T undefined;
+   c ≤ ε_c ⇒ τ = UNDEFINED (not 0). ε_v, ε_c are relative, built from the
+   derivative norms / a characteristic length and machine precision — or
+   the test is done in normalised working coordinates, leaving the geometry
+   unchanged. Near-degenerate family r_ε(t) = (t, εt², ε²t³), ε → 0: as the
+   conditioning crosses the threshold the result switches stably to
+   `TORSION_UNDEFINED_NEAR_ZERO_CURVATURE` and never emits a huge τ.
+
+Principle: mathematically a zero denominator is undefined; numerically an
+ill-conditioned one refuses a reliable τ — the same rule as repeated
+eigenvalues for the point cloud.
