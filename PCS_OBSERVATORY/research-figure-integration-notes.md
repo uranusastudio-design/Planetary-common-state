@@ -87,11 +87,33 @@ transforms it became this representation — traceable back along
 
 A PDF figure yields at most a `FIGURE_REFERENCE` (caption, number, page). It
 is matched to an existing dataset through its provenance, never read back
-into numbers.
+into numbers. A match compares identity fields — dataset / source, coordinate
+frame, epoch / version, selection / filter, scale / range, object / sample
+definition:
+
+- all agree → `MATCHED_EXISTING_ARTIFACT`
+- only "looks like the same figure" → `POSSIBLE_ARTIFACT_MATCH`, not a match
+- nothing traceable → `SOURCE_DATASET_UNRESOLVED`
+
+The picture keeps its value as visual evidence of what the author showed; it
+is never a numerical source. Governing principle for the Workspace:
+*a picture can show what the author presented; only data decides what PCS can
+reconstruct.*
+
+    PAPER / DATASET / ARTIFACT
+            ↓
+    EVIDENCE + BINDING   source role · units · dimensions · coordinates ·
+            ↓            topology · provenance · conflicts
+    REPRESENTATION       Point Cloud · Curve · Vector Field · Streamlines · nD Projection …
+            ↓
+    MODEL SPACE          render only what the evidence supports
 
 ### Order of work
 
-1. Fix the S³ misclassification: dimension mismatch, not missing radius.
+1. Fix the dimension model now, before 07: replace the single dimension with
+   `intrinsic_dimension` and `ambient_dimension`, with regressions —
+   sphere S² in ℝ³ → supported; three-sphere S³ in ℝ⁴ →
+   `ND_PROJECTION_REQUIRED`, not "radius missing".
 2. Connect 06: CSV → schema → coordinate system → x, y, z → Point Cloud,
    keeping every fail-closed rule (invalid rows, unresolved units,
    longitude/latitude unresolved, duplicates kept) — the first path from an
