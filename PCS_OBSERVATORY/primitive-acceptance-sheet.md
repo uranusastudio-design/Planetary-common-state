@@ -106,14 +106,16 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-cylinder.html
 
 | # | 操作 | 應該看到 | PASS / FAIL |
 |---|---|---|---|
-| L.1 | Research Workspace → UPLOAD PAPER 選這份檔案 → ADD PAPER TO QUEUE → ANALYZE | Model Space 自動切到 MATHEMATICAL，出現 `SOURCE PRIMITIVES · 9 DRAWN · 6 PLACED · 5 NOT BUILDABLE` | |
-| L.2 | 看 SOURCE SCENE | 6 個形狀排在原文給的位置：#1 球在原點、#2 橢球在 +x、#3 長方體在 −x、#4 圓柱在 −y、#5 細圓柱在 +y、#6 小球在上方 | |
-| L.3 | 看座標軸 | x、y、z 軸穿過 #1 球心（原文的原點）；HUD 寫 `AXES AT THE SOURCE ORIGIN · FITTED ×…` | |
-| L.4 | 拖曳場景 | 整個場景一起轉，下面卡片的小圖跟著轉 | |
-| L.5 | 看 #7、#8、#9 卡片 | 標 `LOCAL FRAME`、寫 `centre not stated · local frame`，**不在**上面的場景裡 | |
-| L.6 | 看橘色卡片 | 5 張：CUBOID 沒參數、CYLINDER 沒參數、ELLIPSOID 缺第三軸、SPHERE 半徑與直徑矛盾、CYLINDER 半徑為負 | |
-| L.7 | 找第 14–16 句 | 「spherical」「cylindrical」「atmosphere」「hemisphere」「E = mc²」都**沒有**產生卡片 | |
-| L.8 | 每張卡片的引號內文 | 就是稿件裡那一句原文 | |
+| L.1 | Research Workspace → UPLOAD PAPER 選 **primitive-binding-test-paper.md** → ADD PAPER TO QUEUE → ANALYZE | Model Space 自動切到 MATHEMATICAL；中間大舞台出現 `SOURCE PRIMITIVES · 9 DRAWN · 6 PLACED · 5 NOT BUILDABLE`；**不再**出現點雲球 | |
+| L.2 | 看切換列 | `ALL · 6 PLACED`、`#1 SPHERE` … `#9 SPHERE` 共 10 個按鈕，預設選 ALL | |
+| L.3 | 看 ALL 場景 | 6 個形狀排在原文給的位置：#1 球在原點、#2 橢球在 +x、#3 長方體在 −x、#4 圓柱在 −y、#5 細圓柱在 +y、#6 小球在上方；x、y、z 軸穿過 #1 球心 | |
+| L.4 | 按 `#2 ELLIPSOID` | 舞台只剩橢球，放大置中；左上寫 `#2 ELLIPSOID · PLACED` 與 `a = 2 · b = 1.2 · c = 0.8 · centre (4, 0, 0)` | |
+| L.5 | 按 `#7 CUBOID` | 顯示邊長 1.5 的立方體，標 `LOCAL FRAME`、`centre not stated · local frame`（它不會出現在 ALL 場景裡） | |
+| L.6 | 點左欄 `FIGURES IN THE SOURCE` 裡的任一張卡片 | 舞台切到那個形狀，卡片外框變亮，切換列同步 | |
+| L.7 | 按舞台右下的 ◀ ▶ ▲ ▼、＋ −、● | 形狀轉動、放大縮小；● 回到初始視角 | |
+| L.8 | 看左欄 5 張橘色卡片 | CUBOID 沒參數、CYLINDER 沒參數、ELLIPSOID 缺第三軸、SPHERE 半徑與直徑矛盾、CYLINDER 半徑為負 | |
+| L.9 | 找第 14–16 句 | 「spherical」「cylindrical」「atmosphere」「hemisphere」「E = mc²」都**沒有**產生卡片 | |
+| L.10 | 上傳 **primitive-acceptance-sheet.md**（這份清單本身） | `0 DRAWN · 4 NOT BUILDABLE`：清單只有形狀名稱、沒有參數，所以不畫圖。這是正確的 | |
 
 判讀規則（資料決定它代表什麼）：
 
