@@ -134,6 +134,36 @@ C = 軸中點 · B = 底面中心 · V = 頂點 · 三者不同義
 
 ---
 
+## 06 3D Point Cloud 三維點雲 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-point-cloud.html
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 6.1 | 初始畫面（BLOB） | 一團斜放的扁長點雲；黃色質心、虛線包圍盒、三條彩色主軸；RANK `3 · general` | |
+| 6.2 | 按 PLANE、LINE、SINGLE | RANK 依序是 `2 · coplanar`、`1 · collinear`、`0 · a single position`，都有畫出來，沒有被拒絕 | |
+| 6.3 | 按 CUBE CORNERS | AXES 三個都寫 `not unique`，畫面上**沒有**主軸線（特徵值重複時不宣稱主軸） | |
+| 6.4 | 按 LINE | 只有第一主軸唯一、有畫線；另外兩個寫 `not unique (eigenspace dim 2)` | |
+| 6.5 | 按 DUPLICATES | ROWS 顯示 `600 rows · 600 points · 12 unique positions`：重複點全部保留 | |
+| 6.6 | 按 WITH INVALID ROWS | 不畫圖，橘色提示 `INVALID_ROWS_PRESENT · 598 valid / 2 …`；按 `EXCLUDE 2 INVALID ROWS` 後才畫，並寫出排除了第 3、10 列 | |
+| 6.7 | 拖動 size、α，切換 colour | 點變大變小、變色，但 CENTROID、BOUNDS、λ 的數字完全不變 | |
+| 6.8 | 開 2σ ELLIPSOID | 紫色虛線橢圓是統計量，不是點雲的表面 | |
+| 6.9 | CSV 框改成 `lon,lat,alt` 開頭再按 LOAD CSV | 提示 `UNRESOLVED_COORDINATE_SYSTEM`，不畫 | |
+| 6.10 | 看 LIVE ACCEPTANCE | 6 項全 PASS，其中「no normal, inside or volume exists」「no axis claimed where eigenvalues repeat」 | |
+
+**Point Cloud 的邊界政策**（照設計筆記，請確認是否認可）：
+
+```
+只有位置：沒有表面、法向量、內外、體積
+rank 0 / 1 / 2 / 3 都合法；空集才不能建
+重複點保留（列數 ≠ 不同位置數）
+壞資料列：數出來、擋下，按了才排除並記錄列號
+特徵值重複 → 不宣稱主軸（和法向量不唯一就拒絕同一條規則）
+畫出來的點有面積，數學上的點沒有
+```
+
+---
+
 ## 串連測試：上傳稿件 → 3D 圖
 
 測試用稿件：[primitive-binding-test-paper.md](primitive-binding-test-paper.md)
@@ -168,11 +198,11 @@ C = 軸中點 · B = 底面中心 · V = 頂點 · 三者不同義
 
 全部 PASS：
 
-> 記住：Cone 驗收通過，凍結。繼續 Point Cloud
+> 記住：Point Cloud 驗收通過，凍結。繼續 Curve
 
 有 FAIL：
 
-> 停。Cone 5.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Point Cloud 6.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 
