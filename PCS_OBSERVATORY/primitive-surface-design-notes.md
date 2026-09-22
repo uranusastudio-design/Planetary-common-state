@@ -134,8 +134,7 @@ result under a change of units.
 ## Working order agreed with GPT (16:31)
 
 Spec → schematic → Claude implements → tests → Alvin's visual acceptance →
-FROZEN. A schematic accompanies every new 3D primitive. 08 has no schematic
-yet — requested.
+FROZEN. A schematic accompanies every new 3D primitive; 08's is below.
 
 ## Decisions agreed with GPT (2026-09-22, after the schematic)
 
