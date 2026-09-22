@@ -145,6 +145,7 @@ export const PRIMITIVES_3D = Object.freeze([
   entry(7, "CURVE", "空間曲線", "3D Curve", {
     status: PRIMITIVE_STATUS.IN_PROGRESS,
     module: "pcs-primitive-curve.js",
+    renderer: "pcs-primitive-curve-render.js",
     acceptance: "pcs-primitive-curve.test.mjs",
     design_notes: "primitive-curve-design-notes.md",
     human_visual_acceptance: null,

@@ -16,9 +16,10 @@ Updated 2026-09-22. Read this first when waking (醒來).
   POLYLINE, two arc lengths, scale-aware Frenet refusals, closure,
   self-intersections) + `pcs-primitive-curve.test.mjs` (15 pass; mutations
   for τ threshold, scale-blind thresholds, chain rule, sorted polyline all
-  caught). **Still to do, in order:** `pcs-primitive-curve-render.js`
-  (polyline projection, T/N/B glyphs only where defined, dashed hidden? — a
-  curve has no occlusion of its own; draw far-to-near), `primitive-curve.html`
+  caught). Renderer `pcs-primitive-curve-render.js` done (fit to view,
+  far-to-near segments, T/N/B only where defined, cusp marked, polyline
+  vertices, no smooth frame on a polyline; 17 tests pass).
+  **Still to do, in order:** `primitive-curve.html`
   preview in the PCS style of the others, registry status PASS with renderer +
   preview, acceptance sheet 7.x items, then the ordered CSV → POLYLINE binding
   (only when order is declared: metadata, a source sentence, or the reader —

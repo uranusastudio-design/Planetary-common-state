@@ -171,3 +171,30 @@ test("the derivatives are the derivatives: they match finite differences, repara
     }
   }
 });
+
+// ── rendering ───────────────────────────────────────────────────────────────
+
+import { projectCurve } from "./pcs-primitive-curve-render.js";
+import { makeCamera } from "./pcs-math-renderer-3d.js";
+
+const cam = makeCamera({ theta: 0.6, phi: 0.35, radius: 4 });
+const view = { cx: 400, cy: 300, scale: 120 };
+
+test("frame glyphs appear only where the frame exists", () => {
+  const helix = projectCurve(analyticCurve("HELIX", { radius: 1, pitch: 0.6, turns: 2 }), cam, { ...view, frames: 6 });
+  assert.equal(helix.glyphs.length, 6);
+  assert.ok(helix.glyphs.every((g) => g.T && g.N && g.B), "a regular helix point lost part of its frame");
+  const seg = projectCurve(analyticCurve("LINE_SEGMENT", { from: [0, 0, 0], to: [1, 1, 0] }), cam, { ...view, frames: 3 });
+  assert.ok(seg.glyphs.every((g) => g.T && g.N === null && g.B === null), "a straight segment was given N or B");
+  const cusp = projectCurve(analyticCurve("CUSP", { scale: 1 }), cam, { ...view, frames: 5 });
+  assert.equal(cusp.singular.length >= 1, true, "the cusp's non-regular point is not marked");
+});
+
+test("segments are painted far to near; a polyline shows its vertices and no frame", () => {
+  const p = projectCurve(analyticCurve("HELIX", { radius: 1, pitch: 0.6, turns: 2 }), cam, view);
+  for (let i = 1; i < p.segments.length; i += 1) assert.ok(p.segments[i - 1].depth >= p.segments[i].depth);
+  const pts = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]];
+  const pl = projectCurve(polyline(pts), cam, { ...view, frames: 4 });
+  assert.equal(pl.vertices.length, 4);
+  assert.equal(pl.glyphs.length, 0, "a polyline was drawn with a smooth frame");
+});
