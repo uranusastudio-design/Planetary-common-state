@@ -10,9 +10,20 @@ Updated 2026-09-22. Read this first when waking (醒來).
   `primitive-acceptance-sheet.md`; upload test paper:
   `primitive-binding-test-paper.md` (12 drawn · 8 placed · 7 refused);
   CSV test data: `primitive-point-cloud-test-data.csv`.
-- **Next: 07 3D Curve** — spec in `primitive-curve-design-notes.md`
-  (open since Point Cloud froze). Scope asked of GPT on 2026-09-22 (answer in
-  the ChatGPT conversation 「圓錐下一步與示意圖」).
+- **In progress: 07 3D Curve** — spec and scope review in
+  `primitive-curve-design-notes.md`. Done: `pcs-primitive-curve.js` (analytic
+  families HELIX / CIRCLE / LINE_SEGMENT / CUSP / NEAR_STRAIGHT, reparam,
+  POLYLINE, two arc lengths, scale-aware Frenet refusals, closure,
+  self-intersections) + `pcs-primitive-curve.test.mjs` (15 pass; mutations
+  for τ threshold, scale-blind thresholds, chain rule, sorted polyline all
+  caught). **Still to do, in order:** `pcs-primitive-curve-render.js`
+  (polyline projection, T/N/B glyphs only where defined, dashed hidden? — a
+  curve has no occlusion of its own; draw far-to-near), `primitive-curve.html`
+  preview in the PCS style of the others, registry status PASS with renderer +
+  preview, acceptance sheet 7.x items, then the ordered CSV → POLYLINE binding
+  (only when order is declared: metadata, a source sentence, or the reader —
+  an `index` column name alone is not enough), scene support in
+  `pcs-primitive-scene.js` (`drawPrimitive` case CURVE).
 - Workspace integration plan and status: `research-figure-integration-notes.md`
   (steps 1 dimension model ✓, 2 CSV → Point Cloud ✓, 4 contract validator ✓;
   step 3 = 07 Curve + ordered CSV binding; step 5 = 12/13 then nD).
