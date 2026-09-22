@@ -20,6 +20,17 @@ Updated 2026-09-22. Read this first when waking (醒來).
   far-to-near segments, T/N/B only where defined, cusp marked, polyline
   vertices, no smooth frame on a polyline; 17 tests pass).
   Preview `primitive-curve.html` done; registry PASS; acceptance sheet 7.1–7.9.
+  **Acceptance run on the deployed page, 2026-09-22, in Alvin's own Chrome with
+  the tab in front (an earlier run was invisible to him: the tab was hidden):
+  all pass.** Seven families read back their own arc length, closure and frame
+  (circle SMOOTHLY_CLOSED; segment STRAIGHT, T only; polyline segment
+  directions only; figure-8 reports points 0 = 4); the cusp probed at t = 0.5
+  gives NON_REGULAR with T, N, B all refused and exactly one mark on screen
+  (the double-mark fix 12a83a8 is live); the ε sweep goes REGULAR → at 1e-7 and
+  1e-9 TORSION_UNDEFINED_NEAR_ZERO_CURVATURE → at 1e-10 STRAIGHT, τ never
+  explodes; reparameterising the helix leaves arc length, κ and τ unchanged.
+  Status still PASS · AWAITING HUMAN VISUAL ACCEPTANCE — **Alvin has not yet
+  spoken the freeze.** Do not record one without his words.
   **Still to do, in order (after Alvin freezes 07):**
   preview in the PCS style of the others, registry status PASS with renderer +
   preview, acceptance sheet 7.x items, then the ordered CSV → POLYLINE binding
@@ -58,6 +69,12 @@ Updated 2026-09-22. Read this first when waking (醒來).
 
 - Worktree branch `claude/vector-field-renderer`; fast-forward `main` in the
   root checkout and push; deploy takes ~5 minutes; verify with curl -L.
+- Chrome: the tools drive tabs in the "Claude" tab group, which can sit in a
+  background window — check `document.visibilityState` before an acceptance run
+  Alvin is meant to watch, and pause between steps.
+- Cloudflare MCP plugins (api, bindings, builds, observability): Alvin signed
+  them in on 2026-09-22 in his own terminal; a session that starts after that
+  should see them connected. Not needed for the primitive work.
 - Bump `?v=` tags in index.html / runtime / model-space imports when a
   cached module changes (browsers keep modules 4 h).
 - Full suite: `node --test *.test.js *.test.mjs` in PCS_OBSERVATORY.
