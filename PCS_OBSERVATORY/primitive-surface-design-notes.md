@@ -136,3 +136,29 @@ result under a change of units.
 Spec → schematic → Claude implements → tests → Alvin's visual acceptance →
 FROZEN. A schematic accompanies every new 3D primitive. 08 has no schematic
 yet — requested.
+
+## Decisions agreed with GPT (2026-09-22, after the schematic)
+
+1. **H sign convention**: outward normal, shape operator S = −dn; sphere
+   H = +1/R, cylinder H = +1/(2R). Tests assert these signs under that
+   convention only.
+2. **Orientability test**: for the known MÖBIUS family, transport n along the
+   centre line (its non-trivial generating loop); n(0)·n(2π) < 0 →
+   NON_ORIENTABLE. One orientation-reversing loop proves non-orientability;
+   finding none on one loop does **not** prove orientability. No
+   general-purpose topology solver in v1.0.
+3. **v1.0 families, no more**: PLANE_PATCH (K = H = 0), SPHERE (K = 1/R²,
+   H = +1/R), CYLINDER (K = 0, H = +1/(2R)), TORUS (compact, boundaryless,
+   K of both signs), MOBIUS (local normal vs global orientation),
+   IMPLICIT_SPHERE (same surface as SPHERE, other representation),
+   IMPLICIT_CONE (∇F = 0 at the apex — a genuine GEOMETRIC_SINGULARITY).
+   No saddle, catenoid or Klein bottle in v1.0.
+4. **Order**: 07 FROZEN by Alvin → ordered CSV → POLYLINE binding (x/y/z plus
+   explicit ordering evidence; without it, still a Point Cloud; row order is
+   never ordering evidence) → Workspace CURVE routing → Model Space CURVE →
+   integration tests → only then 08.
+
+Schematic received (ChatGPT image in the same conversation). Two defects,
+text wins: panel (g) must label the double-cone apex GEOMETRIC_SINGULARITY,
+distinct from panel (a)'s PARAMETERIZATION_SINGULAR; footer date should read
+2026-09-22, not 2025.

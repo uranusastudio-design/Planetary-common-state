@@ -39,9 +39,10 @@ Updated 2026-09-22. Read this first when waking (醒來).
   `pcs-primitive-scene.js` (`drawPrimitive` case CURVE).
 - **08 Surface spec received and saved** as `primitive-surface-design-notes.md`
   (GPT, 2026-09-22 16:45). Asked GPT for the 08 schematic and four decisions
-  (H sign convention, Möbius orientability test, v1.0 families, whether the
-  ordered CSV → POLYLINE binding comes before 08). Read its answer first when
-  waking. 08 starts only after Alvin freezes 07.
+  (H sign convention, Möbius orientability test, v1.0 families, order) — all
+  four answered and recorded at the end of those notes. **Agreed order after
+  Alvin freezes 07:** ordered CSV → POLYLINE binding → Workspace CURVE routing
+  → Model Space CURVE → integration tests → only then 08.
 - Workspace integration plan and status: `research-figure-integration-notes.md`
   (steps 1 dimension model ✓, 2 CSV → Point Cloud ✓, 4 contract validator ✓;
   step 3 = 07 Curve + ordered CSV binding; step 5 = 12/13 then nD).
