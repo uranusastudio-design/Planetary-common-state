@@ -1,7 +1,6 @@
 # 07 3D Curve — design notes before building
 
-Status: **NOT STARTED.** The build order holds it until 06 Point Cloud is
-frozen by human visual acceptance.
+Status: **OPEN** — Point Cloud frozen 2026-09-22; Curve may start.
 
 Source: a GPT consultation on 2026-09-22, reviewed here.
 

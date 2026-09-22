@@ -255,15 +255,14 @@ test("no artifact leaks into the point cloud modules", () => {
   }
 });
 
-test("the point cloud is entry 6, open for acceptance, and the five before it are frozen", () => {
+test("the point cloud is entry 6, frozen with its boundary policy recorded", () => {
   const k = primitive("3D.PRIMITIVE.POINT_CLOUD");
   assert.equal(k.order, 6);
-  assert.equal(k.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(k.human_visual_acceptance, null);
-  for (const id of ["SPHERE", "ELLIPSOID", "CUBOID", "CYLINDER", "CONE"]) assert.equal(primitive(`3D.PRIMITIVE.${id}`).status, PRIMITIVE_STATUS.FROZEN);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.POINT_CLOUD");
+  assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(k.human_visual_acceptance.by, "Alvin");
+  assert.ok(k.known_boundaries.includes("PCA_AXIS_NOT_UNIQUE"));
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.POINT_CLOUD");
   assert.deepEqual(orderViolations(), []);
-  assert.equal(primitive("3D.PRIMITIVE.CURVE").status, PRIMITIVE_STATUS.NOT_STARTED);
 });
 
 test("every file the point cloud entry names exists", () => {

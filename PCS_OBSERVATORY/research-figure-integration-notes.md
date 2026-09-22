@@ -132,5 +132,8 @@ reconstruct.*
    (a trajectory is a later, semantic representation).
 4. Write the Scientific Artifact Contract and connect one Deep Space artifact
    — the Local Cosmic Web — as the integration specimen; the other lane hands
-   over a contract only.
+   over a contract only. **Validator and source resolver done 2026-09-22**
+   (scientific-artifact-contract.md, pcs-scientific-artifact-contract.js),
+   tested with TEST_FIXTURE contracts only; the real specimen waits for the
+   Deep Space lane to hand over its first contract.
 5. After 07: 12 Vector Field and 13 Streamlines, then nD projection.

@@ -124,13 +124,23 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(6, "POINT_CLOUD", "三維點雲", "3D Point Cloud", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-point-cloud.js",
     renderer: "pcs-primitive-point-cloud-render.js",
     acceptance: "pcs-primitive-point-cloud.test.mjs",
     preview: "primitive-point-cloud.html",
     design_notes: "primitive-point-cloud-design-notes.md",
-    human_visual_acceptance: null,
+    // Positions only: no surface, normal, inside or volume. Duplicates kept;
+    // invalid rows excluded only on an explicit step; no principal axis
+    // claimed where eigenvalues repeat; a drawn marker has area, a point not.
+    known_boundaries: Object.freeze(["NO_SURFACE", "DUPLICATES_KEPT", "INVALID_ROWS_EXPLICIT_EXCLUSION", "PCA_AXIS_NOT_UNIQUE", "MARKER_AREA_IS_DISPLAY_ONLY"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-22",
+      commit: "b1ebe7e",
+      record: "凍結Point Cloud（Claude 於使用者 Chrome 逐項驗收 6.1–6.10 全 PASS，使用者同步觀看）",
+    }),
   }),
   entry(7, "CURVE", "空間曲線", "3D Curve"),
   entry(8, "SURFACE", "曲面", "Surface"),

@@ -1,6 +1,6 @@
 # 06 3D Point Cloud — design notes before building
 
-Status: **IN BUILD** — Cone frozen 2026-09-22; Point Cloud opened.
+Status: **FROZEN v1.0** — accepted by Alvin 2026-09-22.
 
 Source: a GPT consultation on 2026-09-22 (text + schematic), reviewed here.
 Where this file and the schematic disagree, this file is what the

@@ -134,7 +134,7 @@ C = 軸中點 · B = 底面中心 · V = 頂點 · 三者不同義
 
 ---
 
-## 06 3D Point Cloud 三維點雲 ◻ 待驗收
+## 06 3D Point Cloud 三維點雲 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-point-cloud.html
 
