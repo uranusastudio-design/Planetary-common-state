@@ -183,6 +183,9 @@ rank 0 / 1 / 2 / 3 都合法；空集才不能建
 | L.8c | 看 S³ 那張卡片 | 理由是 `DIMENSION_MISMATCH`，寫著「3-dimensional in ℝ^4 … ND_PROJECTION_REQUIRED」，不是「沒給參數」 | |
 | L.9 | 找第 14–16 句 | 「spherical」「cylindrical」「atmosphere」「hemisphere」「E = mc²」都**沒有**產生卡片 | |
 
+| L.11 | UPLOAD MODEL 選 **primitive-point-cloud-test-data.csv** → ADD MODEL TO QUEUE → ANALYZE | MATHEMATICAL 顯示 `#1 POINT_CLOUD · DATA · OWN FRAME`；卡片寫 `401 points · 400 unique · rank 3 · columns x (m), y (m), z (m) · frame UNSTATED · units m · attributes value` | |
+| L.12 | 自己做一份 `lon,lat,alt` 開頭的 CSV 上傳 | 橘色卡片 `UNRESOLVED_COORDINATE_SYSTEM`，不畫 | |
+
 判讀規則（資料決定它代表什麼）：
 
 ```

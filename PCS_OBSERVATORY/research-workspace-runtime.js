@@ -22,7 +22,7 @@
   const PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v3";
 
   function productionPipeline() {
-    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=dimension-model-v1");
+    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=csv-cloud-v1");
     return productionPipelinePromise;
   }
 

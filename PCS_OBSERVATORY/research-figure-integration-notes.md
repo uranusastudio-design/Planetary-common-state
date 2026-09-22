@@ -117,10 +117,16 @@ reconstruct.*
    refuses a higher-dimensional name — three-sphere / S³ / S^n / hypersphere /
    三維球面 — as `DIMENSION_MISMATCH` saying "3-dimensional in ℝ^4 ·
    ND_PROJECTION_REQUIRED". S² in ℝ³ still binds as this dictionary's sphere.
-2. Connect 06: CSV → schema → coordinate system → x, y, z → Point Cloud,
-   keeping every fail-closed rule (invalid rows, unresolved units,
-   longitude/latitude unresolved, duplicates kept) — the first path from an
-   external dataset to a frozen primitive.
+2. ~~Connect 06~~ **done 2026-09-22** (pcs-point-cloud-binding.js): an uploaded
+   CSV, or a table in a paper's text whose columns name coordinates (x, y, z;
+   SGX, SGY, SGZ → supergalactic), becomes a Point Cloud shown in its own frame,
+   never merged. Held, not drawn: longitude/latitude →
+   UNRESOLVED_COORDINATE_SYSTEM; x, y, z in different units →
+   UNITS_INCONSISTENT; a non-finite coordinate → INVALID_ROWS_PRESENT with the
+   counts; no coordinate columns → NO_COORDINATE_COLUMNS. Duplicates kept; row
+   order not used. Found on the way: an uploaded CSV model had never produced a
+   dataset at all — its content lives in `rawData`, which the table extractor
+   does not read; the binding reads it directly.
 3. Build and freeze 07. The same CSV adapter then gains: explicit order →
    Curve; explicit physical time → still Curve geometry plus TIME metadata
    (a trajectory is a later, semantic representation).

@@ -26,6 +26,7 @@ import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
 import { buildDataScientificFiguresV1, buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
 import { extractSourceNumericDatasets } from "./pcs-source-numeric-data.js?v=source-section-offset-v1";
 import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=dimension-model-v1";
+import { bindPointClouds, mergeBindings } from "./pcs-point-cloud-binding.js?v=csv-cloud-v1";
 
 // v3: the graph also carries primitiveFigures. Graphs stored under an older
 // version are rebuilt on load, so a paper analysed before binding existed
@@ -333,7 +334,9 @@ export function buildUnifiedProductionGraph(artifact, buildBaseGraph) {
   graph.behaviors = rawBehaviors.map((profile) => finalizeBehavior(profile, graph, artifact));
   graph.mathematicalRendererProfile = preliminaryMath;
   const sourceText = artifact.text != null ? artifact.text : typeof artifact.rawData === "string" ? artifact.rawData : "";
-  graph.primitiveFigures = bindSourcePrimitives(sourceText);
+  // Shapes named in the text, and point clouds from the uploaded CSV or from
+  // tables whose columns name coordinates.
+  graph.primitiveFigures = mergeBindings(bindSourcePrimitives(sourceText), bindPointClouds(artifact, artifact.numericDatasets));
   graph.structuralScientificFigures = buildStructuralScientificFiguresV1(graph);
   graph.dataScientificFigures = buildDataScientificFiguresV1(graph);
   graph.s5ScientificFigures = Object.freeze([...graph.structuralScientificFigures, ...graph.dataScientificFigures]);
