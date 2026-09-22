@@ -184,6 +184,29 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-curve.html
 
 ---
 
+## 08 Surface 曲面 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-surface.html
+
+H 的符號約定：法向量 n = r_u × r_v（朝外），所以球面 K = 1/R²、**H = −1/R**；圓柱 H = −1/(2R)。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 8.1 | 初始畫面（SPHERE） | 經緯線球面；綠色短線是法向量；白點和白色箭頭是探針位置；K·H 一行寫 `K 1.000 · H -1.000` | |
+| 8.2 | SPHERE，把 u 拉到 0 | AT 寫 `NON_REGULAR · PARAMETERIZATION_SINGULAR · GEOMETRICALLY_REGULAR · n ✕`；K·H 寫 `refused`；畫面兩極各有**琥珀色圈**（不是紅色） | |
+| 8.3 | 按 IMPLICIT SPHERE | 同一顆球換成 F = 0：K、H 和參數球一樣；**兩極沒有任何圈**（換個表示法，極點就不是問題）；I 寫 `— (implicit: no chart)` | |
+| 8.4 | 按 IMPLICIT CONE，u 拉到 0.50 | 錐頂：`NON_REGULAR · IMPLICIT_REGULARITY_FAILED · GEOMETRIC_SINGULARITY`；畫面頂點是**紅色圈加叉** | |
+| 8.5 | 按 PLANE、CYLINDER | 平面 `K 0.000 · H 0.000`；圓柱 `K 0 · H -0.6250`（= −1/(2×0.8)） | |
+| 8.6 | 按 TORUS，拖動 v | K 有正有負（外側正、內側負）；ORIENT. 寫 `ORIENTABLE · KNOWN_FAMILY` | |
+| 8.7 | 按 MÖBIUS | 粉紅虛線沿中心線繞一圈；ORIENT. 寫 `NON_ORIENTABLE`，`n_end · n_start = -1.000000`；但 AT 仍是 `REGULAR · n ✓`（局部有法向量） | |
+| 8.8 | 在 TORUS 開 REPARAMETERISE | REPR. 多了 `reparameterised`；K、H 數字不變 | |
+| 8.9 | 看 TOPOLOGY | SPHERE `hasBoundary false · compact true`；PLANE、CYLINDER、MÖBIUS `true · true`；IMPLICIT CONE `false · false`（x² + y² − z² = 0 本身沒有邊界、無限延伸） | |
+| 8.10 | 看 LIVE ACCEPTANCE（每個族都看） | 7 項全 PASS | |
+
+**Surface 的邊界政策**：參數式與隱式分開；r_u × r_v = 0 或 ∇F = 0 不給法向量、不給曲率；參數在極點退化 ≠ 曲面有奇點；錐頂才是幾何奇點；一條反向迴圈證明不可定向，沒反向不證明可定向；曲面不是網格。
+
+---
+
 ## 串連測試：上傳稿件 → 3D 圖
 
 測試用稿件：[primitive-binding-test-paper.md](primitive-binding-test-paper.md)
@@ -225,11 +248,11 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-curve.html
 
 全部 PASS：
 
-> 記住：Curve 驗收通過，凍結。繼續 Surface
+> 記住：Surface 驗收通過，凍結。繼續 Mesh
 
 有 FAIL：
 
-> 停。Curve 7.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Surface 8.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 

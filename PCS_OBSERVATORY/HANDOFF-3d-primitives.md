@@ -22,8 +22,18 @@ Updated 2026-09-23. Read this first when waking (醒來).
   FRAME). Tests: `pcs-ordered-curve-binding.test.mjs` (12; mutations caught).
   Upload check L.13–L.15 with `primitive-curve-test-data.csv` (shuffled helix).
   Pipeline version s3-s5-v4, cache tag `ordered-curve-v1`.
-  **Next: 08 Surface** — spec, decisions and schematic in
-  `primitive-surface-design-notes.md`.
+- **08 Surface PASS, awaiting Alvin's visual acceptance** (2026-09-23):
+  `pcs-primitive-surface.js` (PARAMETRIC: PLANE_PATCH, SPHERE, CYLINDER,
+  TORUS, MOBIUS; IMPLICIT: IMPLICIT_SPHERE, IMPLICIT_CONE), convention (A)
+  n = r_u × r_v outward so sphere H = −1/R (Claude's earlier "+1/R" was
+  inconsistent; GPT agreed to (A)); pole = PARAMETERIZATION_SINGULAR and
+  geometrically regular, cone apex = GEOMETRIC_SINGULARITY; Möbius
+  NON_ORIENTABLE by one reversing loop, no loop ever proves ORIENTABLE.
+  Tests `pcs-primitive-surface.test.mjs` (20; 9 mutations caught — one
+  survivor found a gap: the scale test now spans 1e-6…1e7) and
+  `pcs-primitive-surface-render.test.mjs` (8). Preview
+  `primitive-surface.html`; acceptance sheet 8.1–8.10.
+  Freeze words: 「記住：Surface 驗收通過，凍結。繼續 Mesh」.
 - **08 Surface spec received and saved** as `primitive-surface-design-notes.md`
   (GPT, 2026-09-22 16:45). Asked GPT for the 08 schematic and four decisions
   (H sign convention, Möbius orientability test, v1.0 families, order) — all

@@ -138,16 +138,21 @@ FROZEN. A schematic accompanies every new 3D primitive; 08's is below.
 
 ## Decisions agreed with GPT (2026-09-22, after the schematic)
 
-1. **H sign convention**: outward normal, shape operator S = −dn; sphere
-   H = +1/R, cylinder H = +1/(2R). Tests assert these signs under that
-   convention only.
+1. **H sign convention** — *corrected 2026-09-23, convention (A)*: the spec's
+   formulas unchanged (n = r_u × r_v / ‖r_u × r_v‖, e = n·r_uu,
+   H = (Eg − 2Ff + Ge)/(2(EG − F²))), outward normal on these families, so
+   S = −dn gives principal curvatures −1/R on a sphere: **sphere K = 1/R²,
+   H = −1/R; cylinder K = 0, H = −1/(2R); plane 0, 0**. The earlier "+1/R
+   with outward normal and S = −dn" was inconsistent (Claude's proposal,
+   caught before any test was written; GPT agreed to (A)). Schematic panel
+   (c)'s H signs are wrong accordingly; the text wins.
 2. **Orientability test**: for the known MÖBIUS family, transport n along the
    centre line (its non-trivial generating loop); n(0)·n(2π) < 0 →
    NON_ORIENTABLE. One orientation-reversing loop proves non-orientability;
    finding none on one loop does **not** prove orientability. No
    general-purpose topology solver in v1.0.
 3. **v1.0 families, no more**: PLANE_PATCH (K = H = 0), SPHERE (K = 1/R²,
-   H = +1/R), CYLINDER (K = 0, H = +1/(2R)), TORUS (compact, boundaryless,
+   H = −1/R), CYLINDER (K = 0, H = −1/(2R)), TORUS (compact, boundaryless,
    K of both signs), MOBIUS (local normal vs global orientation),
    IMPLICIT_SPHERE (same surface as SPHERE, other representation),
    IMPLICIT_CONE (∇F = 0 at the apex — a genuine GEOMETRIC_SINGULARITY).
@@ -161,3 +166,21 @@ Schematic received (ChatGPT image in the same conversation). Two defects,
 text wins: panel (g) must label the double-cone apex GEOMETRIC_SINGULARITY,
 distinct from panel (a)'s PARAMETERIZATION_SINGULAR; footer date should read
 2026-09-22, not 2025.
+
+## Three invariants GPT added before 08 opened (2026-09-23)
+
+1. Same geometry, different representation: PARAMETRIC sphere and
+   IMPLICIT_SPHERE give the same K and |H| at regular points, and each keeps
+   its own representation — neither is rewritten into the other.
+2. The Möbius test is a one-way proof: a generating loop with
+   n_start · n_end < 0 ⇒ NON_ORIENTABLE; a loop without reversal never ⇒
+   ORIENTABLE.
+3. The error names are locked: the sphere's pole is PARAMETERIZATION_SINGULAR
+   and geometrically regular; the implicit cone's apex is
+   GEOMETRIC_SINGULARITY / IMPLICIT_REGULARITY_FAILED. A mutation swapping
+   them must fail.
+
+Acceptance line: representation → regularity → I → II → (K, H) →
+boundary / compactness → orientability → rendering. Nothing added mid-way:
+no mesh reconstruction, surface fitting, texture, physical field or general
+topology.
