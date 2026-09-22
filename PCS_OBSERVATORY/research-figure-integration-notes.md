@@ -1,0 +1,105 @@
+# Connecting research figures to the Research Workspace — notes
+
+2026-09-22. Status: the pipeline exists; most figure families are not yet
+connected. This file records where things stand and how to connect the rest.
+
+## What already works
+
+Upload → `buildUnifiedProductionGraph` → binding → routing → Model Space.
+Anything that cannot be drawn says why: `NOT BUILDABLE` (with a binding
+reason), `NOT_RENDERABLE_FROM_SOURCE`, `UNRESOLVED_COORDINATE_SYSTEM`.
+Primitives 01–05 are frozen and bound from source sentences; 06 Point Cloud
+is PASS, its CSV binding not yet in the Workspace.
+
+## Two real papers, tested 2026-09-22
+
+**Millennium_V3.0_EN** (122 pages). Primary representation `VECTOR_FIELD`,
+dimensionality 3D, yet the 3D renderer profile has 0 dimensions: only four
+2D structural figures are drawn. What its text actually needs:
+
+| chapter | geometry | needs | status |
+|---|---|---|---|
+| Poincaré | S³, Ricci flow | nD projection (S³ lives in ℝ⁴) + time | roadmap stage 3 |
+| Navier–Stokes | velocity field on ℝ³ / T³ | 12 vector field, 13 streamlines | not started |
+| Yang–Mills | gauge curvature on ℝ⁴ | nD projection, tensors | stages 3–4 |
+| Riemann | critical line, zeros | 2D complex plane | available |
+| Birch–Swinnerton-Dyer | elliptic curves | 07 curve | next |
+| Hodge, P vs NP | varieties, complexity | abstract representation | stage 4 |
+
+Binding defect found: "homeomorphic to the three-sphere S³" is read as the 3D
+sphere primitive and refused as `PARAMETERS_NOT_IN_SOURCE`. The refusal is
+right, the reason is wrong: S³ is a 3-manifold in ℝ⁴, not the 2-sphere in ℝ³.
+It should read as a dimension mismatch.
+
+**PCS_CommonState_UnifiedField_v1.5_EN.** Its 3D material — the Local Cosmic
+Web boundary samples, in Supergalactic Cartesian coordinates with a stated
+scale — is inside a figure image; the text carries no values, so nothing is
+drawn (`DATA_RENDER 0`). §6 (event time, propagation path Γᵢ) is 3D + t:
+curves (07) and nD projection.
+
+## Principles
+
+- Connect one frozen piece at a time; do not wait for everything to be drawn.
+- Act only where PCS needs the figure and its provenance suffices; a figure
+  with no natural destination is left where it is.
+- Deep Space is another session's lane. This lane builds the entry point
+  (CSV / point-cloud binding with coordinate-system and provenance checks);
+  which Deep Space figures enter is decided there or by the author.
+- A value is never read back out of a picture. A paper's figure is matched to
+  a dataset that already exists, or it stays undrawn.
+
+## Consultation (GPT, 2026-09-22) — agreed
+
+**Once a primitive is frozen, open its binding at once.** Do not wait for all
+sixteen: real data tests the data model early. Four kinds of contamination
+to guard against:
+
+1. *Across lanes.* Deep Space → artifact/data contract → Workspace adapter →
+   Model Space. The Workspace never imports Deep Space internals and never
+   edits its renderers.
+2. *Of meaning.* A frozen Point Cloud means PCS can represent {(x, y, z)}; it
+   does not mean "cosmic web = point cloud". The source must say which
+   representation it hands over.
+3. *Of dimension.* S² ⊂ ℝ³ and S³ ⊂ ℝ⁴ are different objects. S³ must refuse
+   as `DIMENSION_MISMATCH → requires nD projection`, not "radius missing". A
+   correct refusal is part of the pipeline.
+4. *Of source.* A raster figure, a screenshot, an SVG path, a CSV and a raw
+   simulation output are different source levels and are never merged.
+
+### Scientific Artifact Contract — minimum for a figure from another lane
+
+`artifact_id`, `artifact_version`, `representation_type` (a geometric type —
+POINT_CLOUD, CURVE, VECTOR_FIELD, STREAMLINES, ND_PROJECTION — never a
+scientific label like COSMIC_WEB), `intrinsic_dimension` and
+`ambient_dimension` (a sphere 2 in 3; S³ 3 in 4; a curve 1 in 3), a named
+`coordinate_system` (supergalactic, galactic, ICRF, simulation frame…),
+units, `data_source` pointing at the data (not the PNG), `transform_history`
+(normalisation, rotation, projection, crop, filter, epoch alignment),
+`preview_reference`, `provenance`, `validation_status`.
+
+The test: a figure that can only say "I look like this" does not qualify.
+It must say from what data, in what coordinate system, through what
+transforms it became this representation — traceable back along
+
+    DATASET → TRANSFORM → GEOMETRIC REPRESENTATION → RENDERER → FIGURE
+
+### A figure in a PDF
+
+A PDF figure yields at most a `FIGURE_REFERENCE` (caption, number, page). It
+is matched to an existing dataset through its provenance, never read back
+into numbers.
+
+### Order of work
+
+1. Fix the S³ misclassification: dimension mismatch, not missing radius.
+2. Connect 06: CSV → schema → coordinate system → x, y, z → Point Cloud,
+   keeping every fail-closed rule (invalid rows, unresolved units,
+   longitude/latitude unresolved, duplicates kept) — the first path from an
+   external dataset to a frozen primitive.
+3. Build and freeze 07. The same CSV adapter then gains: explicit order →
+   Curve; explicit physical time → still Curve geometry plus TIME metadata
+   (a trajectory is a later, semantic representation).
+4. Write the Scientific Artifact Contract and connect one Deep Space artifact
+   — the Local Cosmic Web — as the integration specimen; the other lane hands
+   over a contract only.
+5. After 07: 12 Vector Field and 13 Streamlines, then nD projection.
