@@ -184,7 +184,11 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(9, "MESH", "網格", "Mesh", {
-    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    status: PRIMITIVE_STATUS.PASS,
+    module: "pcs-primitive-mesh.js",
+    renderer: "pcs-primitive-mesh-render.js",
+    acceptance: "pcs-primitive-mesh.test.mjs",
+    preview: "primitive-mesh.html",
     design_notes: "primitive-mesh-design-notes.md",
     human_visual_acceptance: null,
   }),

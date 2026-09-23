@@ -207,6 +207,29 @@ H 的符號約定：法向量 n = r_u × r_v（朝外），所以球面 K = 1/R�
 
 ---
 
+## 09 Mesh 網格 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-mesh.html
+
+這一關存在的理由只有一句：**網格不是曲面**。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 9.1 | 初始畫面（TETRAHEDRON） | 四個藍色三角面，`V 4 · E 6 · F 4`、`χ 2`、`MANIFOLD`、`WATERTIGHT`、`signed 0.5132` | |
+| 9.2 | 按 TRIANGLE、PLANE GRID | 邊界邊是**橘色**；`NOT_WATERTIGHT`；VOLUME 寫 `VOLUME_UNDEFINED` 並說出理由 | |
+| 9.3 | 按 TORUS | `χ 0`（環面）、`WATERTIGHT`；旁邊註明「genus not inferred」 | |
+| 9.4 | 按 ICOSPHERE，拉細分 0 → 3 | 面數變多，體積往 4π/3 ≈ 4.189 靠近但**永遠小於它**；REFUSED 區塊始終寫 `smooth K = NOT_DEFINED_FROM_MESH` | |
+| 9.5 | 按 BROKEN | 橘色邊界邊、**紅色**非流形邊、紅圈加叉的領結頂點、粉紅繞向衝突；`NON_MANIFOLD`，理由列出「more than two faces」和「bow-tie」 | |
+| 9.6 | 看 BROKEN 的 MANIFOLD 那一行 | 結尾寫 `edges-only: NON_MANIFOLD`——只數邊的答案與完整判定分開列出，不會被當成同一件事 | |
+| 9.7 | 看 BROKEN 的 MESH AREA | 標示 `1 degenerate · 1 near-degenerate`；退化的那一面**沒有上色**（沒有法向量就不打光） | |
+| 9.8 | 按 FACE n、DERIVED n | 面法向量是綠色、頂點法向量是紫色——顏色不同，因為後者是為了畫圖推導的量 | |
+| 9.9 | 在 ICOSPHERE 按 PROVENANCE | SURFACE? 從 `UNKNOWN_UNDERLYING_SURFACE — appearance is not evidence` 變成 `APPROXIMATES_KNOWN_SURFACE · SPHERE(R=1)`；只有來源說了才算 | |
+| 9.10 | 看 LIVE ACCEPTANCE（每個族都看） | 8 項全 PASS | |
+
+**Mesh 的邊界政策**：邊由面推導；零面積三角形沒有法向量；只數邊不足以判定流形（領結頂點會漏）；水密要同時滿足無邊界、每邊兩面、流形、繞向一致、無退化面；體積只在水密且定向一致時計算，不補洞；χ = V − E + F，但不由 χ 推 genus；光滑的 I、II、K、H 一律拒絕；底下是什麼曲面只由來源說，外觀不算證據。
+
+---
+
 ## 串連測試：上傳稿件 → 3D 圖
 
 測試用稿件：[primitive-binding-test-paper.md](primitive-binding-test-paper.md)
@@ -248,11 +271,11 @@ H 的符號約定：法向量 n = r_u × r_v（朝外），所以球面 K = 1/R�
 
 全部 PASS：
 
-> 記住：Surface 驗收通過，凍結。繼續 Mesh
+> 記住：Mesh 驗收通過，凍結。繼續 Volume
 
 有 FAIL：
 
-> 停。Surface 8.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Mesh 9.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 
