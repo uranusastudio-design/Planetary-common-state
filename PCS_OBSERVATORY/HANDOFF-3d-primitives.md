@@ -41,6 +41,23 @@ Updated 2026-09-23. Read this first when waking (醒來).
   Git read-only worked; the tree was clean at 16c43e18. Both tasks below are
   still open. A headless wake can write files and commit, but not browse:
   anything needing Chrome or the network waits for an interactive session.
+- **08 Surface FROZEN v1.0** (Alvin, 2026-09-23, commit 31f36ff8; 8.1–8.10 in
+  his Chrome, all PASS).
+- **09 Mesh PASS, awaiting Alvin's visual acceptance** (2026-09-23):
+  `pcs-primitive-mesh.js` + renderer + `primitive-mesh.html`; six families
+  including BROKEN_MESH; smooth I, II, K, H refused at any density; the
+  underlying surface only from provenance; MANIFOLD needs vertex links, with
+  the weaker edges-only answer kept beside it. Tests 18 + 7, ten mutations
+  caught. Acceptance sheet 9.1–9.10.
+  Freeze words: 「記住：Mesh 驗收通過，凍結。繼續 Volume」.
+- **10 Volume spec received and saved** as `primitive-volume-design-notes.md`
+  (GPT, 2026-09-23, with a schematic). Surface ≠ Mesh ≠ Solid; ∂Ω ≠ Ω; four
+  representations; density is not part of the solid; a negative signed volume
+  is an orientation failure; sixteen gates. **10 starts only after Alvin
+  freezes 09.**
+- **Cross-primitive test rule (from the 09 finding):** every rejection
+  condition needs a single-fault specimen — everything valid except that one
+  invariant — or the rule is untested.
 - **09 Mesh spec received and saved** as `primitive-mesh-design-notes.md`
   (GPT, 2026-09-23, with a schematic in the conversation). Core line:
   Mesh ≠ Surface; triangular only; smooth I, II, K, H refused; the underlying
