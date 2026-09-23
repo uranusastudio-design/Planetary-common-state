@@ -184,15 +184,30 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(9, "MESH", "網格", "Mesh", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-mesh.js",
     renderer: "pcs-primitive-mesh-render.js",
     acceptance: "pcs-primitive-mesh.test.mjs",
     preview: "primitive-mesh.html",
     design_notes: "primitive-mesh-design-notes.md",
+    // A mesh is not a surface: no smooth I, II, K or H at any density, and no
+    // underlying surface without provenance. A degenerate triangle has no
+    // normal; MANIFOLD needs vertex links, not just edge counts; a volume
+    // needs a watertight oriented mesh, and no hole is filled to get one.
+    known_boundaries: Object.freeze(["MESH_IS_NOT_SURFACE", "SMOOTH_CURVATURE_NOT_DEFINED_FROM_MESH", "UNDERLYING_SURFACE_ONLY_FROM_PROVENANCE", "DEGENERATE_TRIANGLE_NO_NORMAL", "MANIFOLD_NEEDS_VERTEX_LINKS", "VOLUME_NEEDS_WATERTIGHT_ORIENTED"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-23",
+      commit: "f6f605f9",
+      record: "記住：Mesh 驗收通過，凍結。繼續 Volume（Claude 於使用者 Chrome 前景分頁逐項驗收 9.1–9.10 全 PASS，使用者同步觀看）",
+    }),
+  }),
+  entry(10, "VOLUME", "體積／實體", "Volume / Solid", {
+    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    design_notes: "primitive-volume-design-notes.md",
     human_visual_acceptance: null,
   }),
-  entry(10, "VOLUME", "體積／實體", "Volume / Solid"),
   entry(11, "VECTOR", "向量", "3D Vector"),
   entry(12, "VECTOR_FIELD", "向量場", "3D Vector Field"),
   entry(13, "STREAMLINE_TUBE", "流線／管狀結構", "Streamline / Tube"),

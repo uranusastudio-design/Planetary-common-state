@@ -214,13 +214,13 @@ test("the mesh's dimensions claim a representation, not that the input is a mani
 
 import { PRIMITIVE_STATUS, primitive, currentPrimitive, orderViolations } from "./pcs-primitive-registry.js";
 
-test("the mesh is entry 9, open with 08 frozen before it", () => {
+test("the mesh is entry 9, frozen with its boundary policy recorded", () => {
   const k = primitive("3D.PRIMITIVE.MESH");
   assert.equal(k.order, 9);
-  assert.notEqual(k.status, PRIMITIVE_STATUS.FROZEN);
-  assert.equal(k.human_visual_acceptance, null);
-  assert.equal(k.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.MESH");
+  assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(k.human_visual_acceptance.by, "Alvin");
+  assert.ok(k.known_boundaries.includes("MESH_IS_NOT_SURFACE"));
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.MESH");
   assert.deepEqual(orderViolations(), []);
   for (const key of ["module", "renderer", "acceptance", "preview", "design_notes"]) assert.doesNotThrow(() => readFileSync(path.join(here, k[key])), key);
 });
