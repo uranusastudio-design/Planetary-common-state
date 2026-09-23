@@ -41,6 +41,11 @@ Updated 2026-09-23. Read this first when waking (醒來).
   Git read-only worked; the tree was clean at 16c43e18. Both tasks below are
   still open. A headless wake can write files and commit, but not browse:
   anything needing Chrome or the network waits for an interactive session.
+- **09 Mesh spec received and saved** as `primitive-mesh-design-notes.md`
+  (GPT, 2026-09-23, with a schematic in the conversation). Core line:
+  Mesh ≠ Surface; triangular only; smooth I, II, K, H refused; the underlying
+  surface is never guessed; six families including a BROKEN_MESH; seventeen
+  gates. **09 starts only after Alvin freezes 08.**
 - Deploy of 31f36ff8 confirmed live 2026-09-23 09:00 (interactive session);
   `primitive-surface.html` serves `PCSSurfacePreview`. 08 waits for Alvin's
   acceptance (8.1–8.10); 09 Mesh does not start before he freezes 08.
