@@ -50,6 +50,17 @@ Updated 2026-09-23. Read this first when waking (醒來).
   the weaker edges-only answer kept beside it. Tests 18 + 7, ten mutations
   caught. Acceptance sheet 9.1–9.10.
   Freeze words: 「記住：Mesh 驗收通過，凍結。繼續 Volume」.
+- **09 Mesh FROZEN v1.0** (Alvin, 2026-09-23, commit f6f605f9; 9.1–9.10 in
+  his Chrome, all PASS).
+- **10 Volume / Solid PASS, awaiting Alvin's visual acceptance** (2026-09-23):
+  `pcs-primitive-volume.js` + renderer + `primitive-volume.html`; four
+  representations; drawn as interior samples so the picture says "region";
+  a cut is a view and never the source of the volume; refusals each have a
+  single-fault specimen (open / non-manifold / degenerate / inconsistently
+  wound / self-intersecting boundary, reversed orientation, overlapping or
+  zero cells, mass without density). Tests 13 + 6; ten mutations, the one
+  survivor (scale-blind zero-cell test) closed. Acceptance sheet 10.1–10.10.
+  Freeze words: 「記住：Volume 驗收通過，凍結。繼續 Vector」.
 - **10 Volume spec received and saved** as `primitive-volume-design-notes.md`
   (GPT, 2026-09-23, with a schematic). Surface ≠ Mesh ≠ Solid; ∂Ω ≠ Ω; four
   representations; density is not part of the solid; a negative signed volume

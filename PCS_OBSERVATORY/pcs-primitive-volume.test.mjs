@@ -228,5 +228,5 @@ test("the solid is entry 10, open with 09 frozen before it", () => {
   assert.equal(k.human_visual_acceptance, null);
   assert.equal(currentPrimitive().id, "3D.PRIMITIVE.VOLUME");
   assert.deepEqual(orderViolations(), []);
-  assert.doesNotThrow(() => readFileSync(path.join(here, k.design_notes)));
+  for (const key of ["module", "renderer", "acceptance", "preview", "design_notes"]) assert.doesNotThrow(() => readFileSync(path.join(here, k[key])), key);
 });

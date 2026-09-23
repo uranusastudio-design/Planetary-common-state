@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Primitive · Volume | PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; border-top: 1px solid rgba(89,214,255,.18); }
+  /* The stage would otherwise stretch to the height of the side panel, which
+     puts the drawing far below the fold on a tall column. */
+  .stage { position: relative; height: min(80vh, 760px); min-height: 540px; border-right: 1px solid rgba(89,214,255,.18); }
+  canvas#view { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .hud { position: absolute; left: 12px; top: 10px; font: .66rem/1.6 var(--mono); letter-spacing: .06em; pointer-events: none; }
+  .hud .v { color: var(--violet); }
+  .hud .a { color: #f97316; }
+  .readout { position: absolute; right: 12px; top: 10px; font: .66rem/1.7 var(--mono); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(5,25,38,.85); pointer-events: none; }
+  .readout b { color: var(--text); font-weight: 600; }
+  .foot { position: absolute; left: 12px; bottom: 10px; font: .66rem var(--mono); color: var(--muted); }
+  .pad { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 38px); gap: 6px;
+    padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: rgba(5,25,38,.85); }
+  .pad button { height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; background: rgba(8,24,39,.9);
+    color: var(--text); font: 600 .85rem var(--mono); cursor: pointer; }
+  .pad button:hover { border-color: var(--cyan); }
+  .pad .blank { visibility: hidden; }
+  aside { padding: 14px; display: grid; gap: 14px; align-content: start; max-height: min(80vh, 760px); overflow-y: auto; }
+  section h2 { margin: 0 0 8px; font: 700 .66rem var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; margin: 0; font-size: .78rem; }
+  dt { color: var(--muted); font: .66rem/1.8 var(--mono); letter-spacing: .08em; }
+  dd { margin: 0; }
+  .eq { font: .8rem/1.7 var(--mono); color: var(--text); padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: rgba(5,25,38,.7); }
+  label.param { display: grid; grid-template-columns: 34px 1fr 54px; align-items: center; gap: 8px; font: .72rem var(--mono); color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  output { text-align: right; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { font: .64rem var(--mono); letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: rgba(8,24,39,.9); color: var(--muted); }
+  .chips button[aria-pressed=true] { color: var(--text); border-color: var(--cyan); background: rgba(34,211,238,.14); }
+  .not { display: flex; flex-wrap: wrap; gap: 5px; }
+  .not span { font: .64rem var(--mono); letter-spacing: .06em; padding: 2px 7px; border: 1px solid rgba(239,68,68,.45);
+    border-radius: 999px; color: #fca5a5; }
+  .sections { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sections figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
+  .sections canvas { width: 100%; height: 76px; border: 1px solid var(--border); border-radius: 6px; background: rgba(5,25,38,.6); }
+  .sections figcaption { font: .6rem var(--mono); letter-spacing: .06em; color: var(--muted); }
+  ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: .7rem/1.4 var(--mono); }
+  ul.checks li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
+  .pass { color: var(--green); } .fail { color: var(--red); }
+  .status { display: inline-block; font: 700 .66rem var(--mono); letter-spacing: .12em; padding: 3px 9px; border-radius: 4px;
+    border: 1px solid rgba(245,158,11,.55); color: var(--amber); }
+  button.reset { justify-self: start; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 6px;
+    background: rgba(8,24,39,.9); color: var(--text); font: 600 .72rem var(--mono); letter-spacing: .08em; cursor: pointer; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .stage { border-right: 0; border-bottom: 1px solid rgba(89,214,255,.18); } }
+  dl.tight { grid-template-columns: 84px 1fr; }
+  .mark { font: .64rem var(--mono); }
+  .mark .p { color: var(--amber); } .mark .g { color: var(--red); } .mark .n { color: var(--green); } .mark .l { color: #f472b6; }
+  dl.tight { grid-template-columns: 84px 1fr; }
+  .mark { font: .64rem var(--mono); line-height: 1.7; }
+  .mark .b { color: var(--amber); } .mark .n { color: var(--red); } .mark .c { color: #f472b6; }
+  .mark .f { color: var(--green); } .mark .d { color: #a78bfa; }
+  .refuse { font: .68rem/1.7 var(--mono); color: #fca5a5; }
+  dl.tight { grid-template-columns: 96px 1fr; }
+  .mark { font: .64rem var(--mono); line-height: 1.7; }
+  .mark .i { color: #38bdf8; } .mark .b { color: #e2e8f0; } .mark .c { color: var(--amber); }
+  .refuse { font: .68rem/1.7 var(--mono); color: #fca5a5; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>10 / 16 · VOLUME / SOLID · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <header>
+    <h1>VOLUME / SOLID 體積・實體</h1>
+    <p class="sub">曲面 ≠ 網格 ≠ 實體，而且邊界不是內部。實體是 ℝ³ 裡的一塊區域，畫面用內部取樣點畫它，不是畫一層殼。四種表示法互不偷換。邊界只要開放、非流形、退化、繞向不一致或自交，就拒絕：內外沒有定義。有向體積為負是方向錯誤，不是負體積。沒有密度就沒有質量、沒有物理慣性——幾何不指派物理。</p>
+  </header>
+  <div class="layout">
+    <div class="stage">
+      <canvas id="view" aria-label="Volume primitive projection"></canvas>
+      <div class="hud"><div class="v">3D SOURCE SPACE</div><div class="a">PRIMITIVE · NO ARTIFACT LOADED</div></div>
+      <div class="readout" id="readout"></div>
+      <div class="foot" id="foot">drag to orbit</div>
+      <div class="pad" aria-label="Camera">
+        <span class="blank"></span><button data-orbit="0,-0.12" aria-label="Orbit up">▲</button><span class="blank"></span>
+        <button data-orbit="-0.12,0" aria-label="Orbit left">◀</button><button data-reset aria-label="Reset view">●</button><button data-orbit="0.12,0" aria-label="Orbit right">▶</button>
+        <span class="blank"></span><button data-orbit="0,0.12" aria-label="Orbit down">▼</button><span class="blank"></span>
+      </div>
+    </div>
+    <aside>
+      <section><h2>STATUS</h2><span class="status" id="status">PASS · AWAITING HUMAN VISUAL ACCEPTANCE</span></section>
+      <section><h2>DEFINITION</h2><div class="eq">Ω ⊂ ℝ³ · 隱式 F ≤ 0（08 的曲面是 F = 0）· 體素 · 四面體 · 邊界表示 · intrinsic 3, ambient 3</div></section>
+      <section>
+        <h2>SOLID</h2>
+        <div style="display:grid;gap:6px">
+          <div class="chips" id="families">
+            <button data-family="BALL" aria-pressed="true">IMPLICIT BALL</button>
+            <button data-family="CUBOID">IMPLICIT CUBOID</button>
+            <button data-family="SHELL">SHELL · 空腔</button>
+            <button data-family="VOXEL">VOXEL BALL</button>
+            <button data-family="TETCUBE">TET CUBE</button>
+            <button data-family="BREP">B-REP TORUS</button>
+            <button data-family="HOLLOW">B-REP 空腔</button>
+            <button data-family="REVERSED">繞向相反</button>
+            <button data-family="SELFINT">邊界自交</button>
+          </div>
+          <label class="param">剖面 <input type="range" id="cut" min="0" max="1" step="0.02" value="1"><output for="cut"></output></label>
+          <label class="param">密度 <input type="range" id="rho" min="0" max="5" step="0.5" value="0"><output for="rho"></output></label>
+          <div class="chips" id="modes">
+            <button data-mode="boundary" aria-pressed="true">BOUNDARY</button>
+            <button data-mode="provenance" aria-pressed="false">PROVENANCE</button>
+          </div>
+          <div class="mark"><span class="i">· 內部取樣（這是一塊區域）</span> · <span class="b">— 邊界</span> · <span class="c">✛ 幾何質心</span></div>
+        </div>
+      </section>
+      <section>
+        <h2>MEASURED</h2>
+        <dl class="tight">
+          <dt>REPR.</dt><dd id="repr"></dd>
+          <dt>VOLUME</dt><dd id="volume"></dd>
+          <dt>CENTROID</dt><dd id="centroid"></dd>
+          <dt>TOPOLOGY</dt><dd id="topo"></dd>
+          <dt>MASS</dt><dd id="mass"></dd>
+          <dt>UNDERLYING</dt><dd id="under"></dd>
+          <dt>CUT</dt><dd id="cutinfo"></dd>
+        </dl>
+      </section>
+      <section><h2>REFUSED</h2><div class="refuse" id="refused"></div></section>
+      <section><h2>LIVE ACCEPTANCE</h2><ul class="checks" id="checks"></ul></section>
+      <section><h2>REPRESENTS</h2><dl><dt>REPRESENTS</dt><dd>null — set by data, not by the primitive</dd></dl><div class="not" id="not" style="margin-top:8px"></div></section>
+    </aside>
+  </div>
+</div>
+
+<script type="module">
+  import { VOLUME_SPEC, SOLID_STATUS, SOLID_REASON, implicitSolid, voxelize, tetCube, bRepSolid, volume, underlyingContinuousVolume, centroid, massProperties, provenanceClaims, interpenetratingBoundary, shellBoundary } from "./pcs-primitive-volume.js";
+  import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js";
+  import { mesh, meshFamily } from "./pcs-primitive-mesh.js";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+
+  const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+  const HOME = () => makeCamera({ theta: 0.6, phi: 0.45, radius: 4 });
+  let cam = HOME();
+  let family = "BALL";
+  const modes = { boundary: true, provenance: false };
+  const fmt = (n) => (n == null ? "—" : (Math.abs(n) < 5e-13 ? 0 : n).toPrecision(4));
+  $("not").innerHTML = VOLUME_SPEC.is_not.map((w) => `<span>NOT ${w}</span>`).join("");
+
+  const ballMesh = (r, s = 1) => meshFamily("ICOSPHERE", { subdivisions: s, radius: r });
+  function build() {
+    switch (family) {
+      case "BALL": return implicitSolid("BALL", { radius: 1 });
+      case "CUBOID": return implicitSolid("CUBOID", { halfSizes: [1, 0.7, 0.45] });
+      case "SHELL": return implicitSolid("SHELL", { radius: 1, innerRadius: 0.55 });
+      case "VOXEL": return voxelize(implicitSolid("BALL", { radius: 1 }), { counts: [16, 16, 16] });
+      case "TETCUBE": return tetCube({ size: 1.6 });
+      case "BREP": return bRepSolid(meshFamily("TORUS_MESH", { majorRadius: 1, minorRadius: 0.38, u: 20, v: 12 }));
+      case "HOLLOW": return bRepSolid(shellBoundary(ballMesh(1), ballMesh(0.55)));
+      case "REVERSED": { const t = meshFamily("TETRAHEDRON", { size: 1.4 }); return bRepSolid(mesh(t.vertices.map((v) => [...v]), t.faces.map(([a, b, c]) => [a, c, b]))); }
+      case "SELFINT": return bRepSolid(interpenetratingBoundary({ size: 1.2 }));
+      default: throw new Error(family);
+    }
+  }
+  const reference = () => (family === "VOXEL" ? implicitSolid("BALL", { radius: 1 }) : null);
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function line(a, b, color, width = 1) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); }
+
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+    const view = { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.24 };
+    const at = (p) => project(p, cam, view.cx, view.cy, view.scale);
+    for (const [p, q] of generateGrid(1.5, 3, 0)) line(at(p), at(q), "rgba(31,77,120,0.55)");
+    const axes = generateAxes(1.5);
+    for (const [name, color] of [["x", "#ef4444"], ["y", "#22c55e"], ["z", "#3b82f6"]]) { const [a, b] = axes[`${name}Axis`]; line(at(a), at(b), color, 1.4); const e = at(b); ctx.fillStyle = color; ctx.font = "11px ui-monospace, monospace"; ctx.fillText(name, e.x + 4, e.y - 4); }
+
+    const solid = build();
+    const frac = +$("cut").value;
+    const cut = frac >= 1 ? null : { axis: 2, at: -1.6 + 3.2 * frac };
+    const projected = projectSolid(solid, cam, { ...view, samples: 16, cut, boundary: modes.boundary });
+    drawSolid(ctx, projected);
+
+    const v = volume(solid), c = centroid(solid), rho = +$("rho").value;
+    const mass = massProperties(solid, rho > 0 ? rho : null);
+    const und = solid.representation === "VOXEL_SOLID" ? underlyingContinuousVolume(solid, modes.provenance ? reference() : null) : null;
+    const claims = provenanceClaims(solid, modes.provenance ? { source_shape: "BALL(R=1)", material: "ice", density: 917 } : null);
+    $("repr").textContent = `${solid.representation}${solid.family ? ` · ${solid.family}` : ""}`;
+    $("volume").textContent = v.value == null ? `${v.quantity} · ${v.reason || ""}` : `${fmt(v.value)} · ${v.quantity}${v.resolution ? ` · ${v.resolution.join("×")}` : ""}`;
+    $("centroid").textContent = c.value ? `${c.quantity} (${c.value.map(fmt).join(", ")})` : c.quantity;
+    $("topo").textContent = solid.topology ? `components ${solid.topology.connected_components} · boundary ${solid.topology.boundary_components} · cavities ${solid.topology.cavities}` : (solid.overlapCheck || "—");
+    $("mass").textContent = mass.mass === SOLID_STATUS.NOT_DEFINED ? `${mass.mass} · ${mass.reason || ""}` : `${fmt(mass.mass)} (ρ = ${rho}) · inertia ${mass.physical_inertia}`;
+    $("under").textContent = und ? (und.value == null ? und.quantity : `${fmt(und.value)} · ${und.quantity}`) : `${claims.underlying_shape} · material ${claims.material}`;
+    $("cutinfo").textContent = projected.refused ? "—" : (projected.cutPlane ? `z ≤ ${fmt(projected.cutPlane.at)} · ${projected.shown} shown / ${projected.sampled} sampled · a view, not a change` : `no cut · ${projected.sampled} interior samples`);
+    $("refused").innerHTML = solid.status === SOLID_STATUS.SOLID_REFUSED
+      ? `<b>${solid.reason}</b><br>${solid.detail || ""}`
+      : `boundary must be closed · manifold · non-degenerate · consistently wound · non-self-intersecting<br><span style="color:var(--muted)">密度沒給就沒有質量與物理慣性</span>`;
+    $("readout").innerHTML = `<b>${family}</b> · ${solid.representation}<br>V <b>${v.value == null ? "refused" : fmt(v.value)}</b><br>A REGION, NOT ITS BOUNDARY`;
+    document.querySelector("output[for=cut]").textContent = frac >= 1 ? "whole" : `z ≤ ${fmt(cut.at)}`;
+    document.querySelector("output[for=rho]").textContent = rho > 0 ? rho.toFixed(1) : "none";
+
+    const refused = solid.status === SOLID_STATUS.SOLID_REFUSED;
+    const checks = [
+      [!refused || (v.value == null && projected.points.length === 0), "a refused solid has no volume and is not drawn"],
+      [refused || projected.sampled > 0, "the solid is drawn as a filled region, not a shell"],
+      [!projected.cutPlane || v.value == null || Math.abs(v.value - volume(build()).value) < 1e-12, "a cut is a view: the volume does not come from what is visible"],
+      [rho > 0 || mass.mass === SOLID_STATUS.NOT_DEFINED, "no density → no mass, no physical inertia"],
+      [mass.physical_inertia === SOLID_STATUS.NOT_DEFINED, "no physical inertia tensor in v1.0"],
+      [family !== "REVERSED" || solid.reason === SOLID_REASON.BOUNDARY_ORIENTATION_REVERSED, "a negative signed volume is an orientation failure"],
+      [family !== "SELFINT" || solid.reason === SOLID_REASON.SELF_INTERSECTING_BOUNDARY, "a self-intersecting boundary is refused"],
+      [solid.representation !== "VOXEL_SOLID" || modes.provenance || underlyingContinuousVolume(solid).value == null, "resolution is not exactness"],
+      [modes.provenance || claims.underlying_shape === "UNKNOWN_UNDERLYING_SHAPE", "the underlying shape and material are never inferred"],
+      [VOLUME_SPEC.represents === null, "represents: null"],
+    ];
+    $("checks").innerHTML = checks.map(([ok, text]) => `<li><span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span><span>${text}</span></li>`).join("");
+    $("foot").textContent = `θ ${cam.theta.toFixed(2)} · φ ${cam.phi.toFixed(2)} · drag to orbit · fitted to view, the solid unchanged`;
+  }
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; cam = orbitCamera(cam, (e.clientX - drag.x) * 0.008, (e.clientY - drag.y) * 0.008); drag = { x: e.clientX, y: e.clientY }; draw(); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  document.querySelectorAll("[data-orbit]").forEach((b) => b.addEventListener("click", () => { const [dt, dp] = b.dataset.orbit.split(",").map(Number); cam = orbitCamera(cam, dt, dp); draw(); }));
+  document.querySelector("[data-reset]").addEventListener("click", () => { cam = HOME(); draw(); });
+  const pick = (f) => { family = f; document.querySelectorAll("#families button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.family === f))); draw(); };
+  $("families").addEventListener("click", (ev) => { const el = ev.target.closest("[data-family]"); if (el) pick(el.dataset.family); });
+  $("modes").addEventListener("click", (ev) => { const el = ev.target.closest("[data-mode]"); if (!el) return; modes[el.dataset.mode] = !modes[el.dataset.mode]; el.setAttribute("aria-pressed", String(modes[el.dataset.mode])); draw(); });
+  for (const k of ["cut", "rho"]) $(k).addEventListener("input", draw);
+  new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
+  resize(); draw();
+  window.PCSVolumePreview = { draw, set family(f) { pick(f); }, modes };
+</script>
+</body>
+</html>

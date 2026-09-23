@@ -230,6 +230,29 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-mesh.html
 
 ---
 
+## 10 Volume / Solid 體積・實體 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-volume.html
+
+這一關的一句話：**曲面 ≠ 網格 ≠ 實體，而且邊界不是內部**。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 10.1 | 初始畫面（IMPLICIT BALL） | 藍色取樣點**填滿**整顆球（不是一層殼）；`4.189 · EXACT_ANALYTIC_VOLUME`（= 4π/3）；橘色十字是幾何質心 | |
+| 10.2 | 拉「剖面」滑桿 | 上半被切掉、看得到內部是實心的；CUT 那行寫 `N shown / M sampled · a view, not a change`；**VOLUME 數字完全不動** | |
+| 10.3 | 按 IMPLICIT CUBOID | `2.520`（= 8 × 1 × 0.7 × 0.45）；`EXACT_ANALYTIC_VOLUME` | |
+| 10.4 | 按 SHELL · 空腔 | TOPOLOGY 寫 `boundary 2 · cavities 1`；體積是外球減內球，不是把空腔填滿 | |
+| 10.5 | 按 VOXEL BALL | `VOXEL_SOLID_VOLUME · 16×16×16`——解析度跟著數字走；UNDERLYING 寫 `UNKNOWN_UNDERLYING_SHAPE`（解析度不等於精確） | |
+| 10.6 | 在 VOXEL BALL 開 PROVENANCE | UNDERLYING 才出現連續體積 4.189，並註明是來源說的，不是從體素量出來的 | |
+| 10.7 | 按 TET CUBE | `CELL_SUM_VOLUME`；TOPOLOGY 寫 `NO_OVERLAP_DETECTED`（是偵測，不是證明不重疊） | |
+| 10.8 | 按 繞向相反 | VOLUME 寫 `NOT_DEFINED · BOUNDARY_ORIENTATION_REVERSED`，舞台上**什麼都不畫**；REFUSED 說明這是方向錯誤，不是負體積 | |
+| 10.9 | 按 邊界自交 | `SELF_INTERSECTING_BOUNDARY`，理由寫「內外沒有定義」；一樣不畫 | |
+| 10.10 | 拉「密度」滑桿 0 → 2.5，並看每個族的 LIVE ACCEPTANCE | 密度 0 時 MASS 是 `NOT_DEFINED · DENSITY_NOT_PROVIDED`；給密度才有質量，但**物理慣性張量始終 NOT_DEFINED**；九個族都是 10/10 PASS | |
+
+**Volume 的邊界政策**：四種表示法不互換；邊界開放、非流形、退化、繞向不一致或自交一律拒絕；有向體積為負是方向錯誤；體素解析度不冒充精確體積；重疊的四面體不能相加；沒有密度就沒有質量與物理慣性；空腔、把手、多元件都是合法的實體。
+
+---
+
 ## 串連測試：上傳稿件 → 3D 圖
 
 測試用稿件：[primitive-binding-test-paper.md](primitive-binding-test-paper.md)
@@ -271,11 +294,11 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-mesh.html
 
 全部 PASS：
 
-> 記住：Mesh 驗收通過，凍結。繼續 Volume
+> 記住：Volume 驗收通過，凍結。繼續 Vector
 
 有 FAIL：
 
-> 停。Mesh 9.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Volume 10.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 

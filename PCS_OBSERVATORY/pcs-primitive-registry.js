@@ -204,7 +204,11 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(10, "VOLUME", "體積／實體", "Volume / Solid", {
-    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    status: PRIMITIVE_STATUS.PASS,
+    module: "pcs-primitive-volume.js",
+    renderer: "pcs-primitive-volume-render.js",
+    acceptance: "pcs-primitive-volume.test.mjs",
+    preview: "primitive-volume.html",
     design_notes: "primitive-volume-design-notes.md",
     human_visual_acceptance: null,
   }),
