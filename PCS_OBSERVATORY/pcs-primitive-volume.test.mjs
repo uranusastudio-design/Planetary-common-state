@@ -221,12 +221,13 @@ test("G16 nothing about material or shape is inferred from the geometry", () => 
 
 import { PRIMITIVE_STATUS, primitive, currentPrimitive, orderViolations } from "./pcs-primitive-registry.js";
 
-test("the solid is entry 10, open with 09 frozen before it", () => {
+test("the solid is entry 10, frozen with its boundary policy recorded", () => {
   const k = primitive("3D.PRIMITIVE.VOLUME");
   assert.equal(k.order, 10);
-  assert.notEqual(k.status, PRIMITIVE_STATUS.FROZEN);
-  assert.equal(k.human_visual_acceptance, null);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.VOLUME");
+  assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(k.human_visual_acceptance.by, "Alvin");
+  assert.ok(k.known_boundaries.includes("SOLID_IS_NOT_ITS_BOUNDARY"));
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.VOLUME");
   assert.deepEqual(orderViolations(), []);
   for (const key of ["module", "renderer", "acceptance", "preview", "design_notes"]) assert.doesNotThrow(() => readFileSync(path.join(here, k[key])), key);
 });

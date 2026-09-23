@@ -2,7 +2,8 @@
 
 Source: GPT, ChatGPT conversation 「圓錐下一步與示意圖」, reply of 2026-09-23
 (with a schematic in the same conversation) to the 09 Mesh report. Recorded
-before any 10 code. **10 starts only after Alvin freezes 09.** Text spec is
+before any 10 code. Status: **FROZEN v1.0** — accepted by Alvin 2026-09-23
+(10.1–10.10 run in his Chrome with the tab in front, all PASS). Text spec is
 canonical: in particular a negative signed volume is an orientation failure,
 never a physically negative volume.
 

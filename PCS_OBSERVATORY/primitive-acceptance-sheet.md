@@ -230,7 +230,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-mesh.html
 
 ---
 
-## 10 Volume / Solid 體積・實體 ◻ 待驗收
+## 10 Volume / Solid 體積・實體 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-volume.html
 

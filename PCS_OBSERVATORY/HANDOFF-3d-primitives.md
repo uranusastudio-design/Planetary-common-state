@@ -1,6 +1,6 @@
 # Handoff — 3D primitive dictionary and Workspace integration
 
-Updated 2026-09-23. Read this first when waking (醒來).
+Updated 2026-09-23 (evening). Read this first when waking (醒來).
 
 ## Where things stand
 
@@ -52,7 +52,10 @@ Updated 2026-09-23. Read this first when waking (醒來).
   Freeze words: 「記住：Mesh 驗收通過，凍結。繼續 Volume」.
 - **09 Mesh FROZEN v1.0** (Alvin, 2026-09-23, commit f6f605f9; 9.1–9.10 in
   his Chrome, all PASS).
-- **10 Volume / Solid PASS, awaiting Alvin's visual acceptance** (2026-09-23):
+- **10 Volume / Solid FROZEN v1.0** (Alvin, 2026-09-23, commit 9f62383c;
+  10.1–10.10 in his Chrome, all PASS). He froze 10 **without naming the next
+  entry**, so 11 Vector stays NOT_STARTED until he says so.
+- Built as (was PASS, now frozen):
   `pcs-primitive-volume.js` + renderer + `primitive-volume.html`; four
   representations; drawn as interior samples so the picture says "region";
   a cut is a view and never the source of the volume; refusals each have a
@@ -60,7 +63,10 @@ Updated 2026-09-23. Read this first when waking (醒來).
   wound / self-intersecting boundary, reversed orientation, overlapping or
   zero cells, mass without density). Tests 13 + 6; ten mutations, the one
   survivor (scale-blind zero-cell test) closed. Acceptance sheet 10.1–10.10.
-  Freeze words: 「記住：Volume 驗收通過，凍結。繼續 Vector」.
+  Frozen; entry 11 Vector is not open.
+- **Budget on stopping, 2026-09-23:** the weekly window was at ~94% used with
+  the reset on 2026-09-27 05:00 UTC (13:00 Taipei). Entry 11 Vector should
+  start after that reset: ask GPT for its spec and schematic first, as usual.
 - **10 Volume spec received and saved** as `primitive-volume-design-notes.md`
   (GPT, 2026-09-23, with a schematic). Surface ≠ Mesh ≠ Solid; ∂Ω ≠ Ω; four
   representations; density is not part of the solid; a negative signed volume

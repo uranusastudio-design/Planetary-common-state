@@ -204,13 +204,26 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(10, "VOLUME", "體積／實體", "Volume / Solid", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-volume.js",
     renderer: "pcs-primitive-volume-render.js",
     acceptance: "pcs-primitive-volume.test.mjs",
     preview: "primitive-volume.html",
     design_notes: "primitive-volume-design-notes.md",
-    human_visual_acceptance: null,
+    // A region, not its boundary: four representations never converted into
+    // one another. A boundary that is open, non-manifold, degenerate,
+    // inconsistently wound or self-intersecting defines no inside; a negative
+    // signed volume is an orientation failure, not a volume; a voxel volume
+    // is that voxel solid's own; and without a stated density there is no
+    // mass and no physical inertia.
+    known_boundaries: Object.freeze(["SOLID_IS_NOT_ITS_BOUNDARY", "BOUNDARY_ORIENTATION_REVERSED_NOT_NEGATIVE_VOLUME", "SELF_INTERSECTING_BOUNDARY_REFUSED", "RESOLUTION_IS_NOT_EXACTNESS", "OVERLAP_DETECTED_NOT_PROVEN_DISJOINT", "NO_DENSITY_NO_MASS"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-23",
+      commit: "9f62383c",
+      record: "記住：Volume 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 10.1–10.10 全 PASS，使用者同步觀看）",
+    }),
   }),
   entry(11, "VECTOR", "向量", "3D Vector"),
   entry(12, "VECTOR_FIELD", "向量場", "3D Vector Field"),
