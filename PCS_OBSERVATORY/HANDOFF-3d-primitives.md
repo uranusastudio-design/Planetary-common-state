@@ -34,12 +34,16 @@ Updated 2026-09-23. Read this first when waking (醒來).
   `pcs-primitive-surface-render.test.mjs` (8). Preview
   `primitive-surface.html`; acceptance sheet 8.1–8.10.
   Freeze words: 「記住：Surface 驗收通過，凍結。繼續 Mesh」.
-- **On waking (2026-09-23 01:53), first:** (1) confirm the deploy of 31f36ff8
-  is live — `primitive-surface.html` contains `PCSSurfacePreview`; (2) the 08
-  report has **not** been sent to GPT yet: send it (what 08 contains, convention
-  (A), the surviving-mutation lesson, 8.1–8.10) and ask for 09 Mesh's spec and
-  schematic; save the answer as `primitive-mesh-design-notes.md`. Do not start
-  09 before Alvin freezes 08.
+- **Wake of 2026-09-23 (headless, via the wake script): could do neither task.**
+  In that session the browser tools were disconnected and the network and test
+  runner were not permitted (`curl`, `WebFetch`, `node --test` all refused), so
+  the deploy could not be checked and the 08 report could not be sent to GPT.
+  Git read-only worked; the tree was clean at 16c43e18. Both tasks below are
+  still open. A headless wake can write files and commit, but not browse:
+  anything needing Chrome or the network waits for an interactive session.
+- Deploy of 31f36ff8 confirmed live 2026-09-23 09:00 (interactive session);
+  `primitive-surface.html` serves `PCSSurfacePreview`. 08 waits for Alvin's
+  acceptance (8.1–8.10); 09 Mesh does not start before he freezes 08.
 - **08 Surface spec received and saved** as `primitive-surface-design-notes.md`
   (GPT, 2026-09-22 16:45). Asked GPT for the 08 schematic and four decisions
   (H sign convention, Möbius orientability test, v1.0 families, order) — all
