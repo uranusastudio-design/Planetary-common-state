@@ -163,15 +163,31 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(8, "SURFACE", "曲面", "Surface", {
-    status: PRIMITIVE_STATUS.PASS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-surface.js",
     renderer: "pcs-primitive-surface-render.js",
     acceptance: "pcs-primitive-surface.test.mjs",
     preview: "primitive-surface.html",
     design_notes: "primitive-surface-design-notes.md",
+    // Two representations never merged. A chart that degenerates (the sphere's
+    // poles) is not the surface's singularity; the implicit cone's apex is.
+    // n = r_u × r_v outward, so sphere H = −1/R; flipping n keeps K, flips H.
+    // One reversing loop proves NON_ORIENTABLE; no loop ever proves the
+    // opposite. A surface is not a mesh.
+    known_boundaries: Object.freeze(["PARAMETERIZATION_SINGULAR_NOT_GEOMETRIC", "IMPLICIT_REGULARITY_FAILED", "ORIENTABILITY_ONE_WAY_PROOF", "NEAR_DEGENERATE_CURVATURE_WITHHELD", "SURFACE_IS_NOT_MESH"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-23",
+      commit: "31f36ff8",
+      record: "記住：Surface 驗收通過，凍結。繼續 Mesh（Claude 於使用者 Chrome 前景分頁逐項驗收 8.1–8.10 全 PASS，使用者同步觀看）",
+    }),
+  }),
+  entry(9, "MESH", "網格", "Mesh", {
+    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    design_notes: "primitive-mesh-design-notes.md",
     human_visual_acceptance: null,
   }),
-  entry(9, "MESH", "網格", "Mesh"),
   entry(10, "VOLUME", "體積／實體", "Volume / Solid"),
   entry(11, "VECTOR", "向量", "3D Vector"),
   entry(12, "VECTOR_FIELD", "向量場", "3D Vector Field"),

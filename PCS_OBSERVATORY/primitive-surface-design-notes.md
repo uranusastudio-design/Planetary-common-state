@@ -2,8 +2,9 @@
 
 Source: GPT, ChatGPT conversation 「圓錐下一步與示意圖」, reply of 2026-09-22
 16:45 (Taipei) to the 07 Curve report. Recorded here before any 08 code.
-**08 starts only after Alvin freezes 07.** Text spec is canonical; a
-schematic is a shared visual reference and loses to the text on conflict.
+Status: **FROZEN v1.0** — accepted by Alvin 2026-09-23 (8.1–8.10 run in his
+Chrome with the tab in front, all PASS). Text spec is canonical; a schematic
+is a shared visual reference and loses to the text on conflict.
 
 ## Scope of v1.0
 

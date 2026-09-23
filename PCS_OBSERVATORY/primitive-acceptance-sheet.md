@@ -184,7 +184,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-curve.html
 
 ---
 
-## 08 Surface 曲面 ◻ 待驗收
+## 08 Surface 曲面 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-surface.html
 

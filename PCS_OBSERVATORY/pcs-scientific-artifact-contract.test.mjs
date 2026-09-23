@@ -72,7 +72,7 @@ const CASES = [
   ["science label as representation", { "representation.type": "LOCAL_COSMIC_WEB" }, CONTRACT_REASON.SCIENTIFIC_LABEL_NOT_REPRESENTATION],
   ["unknown representation", { "representation.type": "BLOB" }, CONTRACT_REASON.UNKNOWN_REPRESENTATION_TYPE],
   ["wrong dimension (a solid, not points)", { "representation.dimensions.intrinsic": 3 }, CONTRACT_REASON.DIMENSION_MISMATCH],
-  ["representation without a frozen primitive", { "representation.type": "SURFACE", "representation.dimensions.intrinsic": 2 }, CONTRACT_REASON.REPRESENTATION_NOT_SUPPORTED_YET],
+  ["representation without a frozen primitive", { "representation.type": "VECTOR_FIELD", "representation.dimensions.intrinsic": 3 }, CONTRACT_REASON.REPRESENTATION_NOT_SUPPORTED_YET],
   ["a curve without a declared order", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1 }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],
   ["a curve ordered by the row order", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1, "geometry_binding.topology": "ORDERED", "geometry_binding.order_by": "ROW_ORDER" }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],
   ["a curve ordered by a coordinate", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1, "geometry_binding.topology": "ORDERED", "geometry_binding.order_by": "SGX" }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],

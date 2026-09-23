@@ -256,12 +256,13 @@ test("G15 v1.0 has no self-intersecting family; nothing is judged singular from 
 
 import { PRIMITIVE_STATUS, primitive, currentPrimitive, orderViolations } from "./pcs-primitive-registry.js";
 
-test("the surface is entry 8, PASS and awaiting acceptance, with 07 frozen before it", () => {
+test("the surface is entry 8, frozen with its boundary policy recorded", () => {
   const k = primitive("3D.PRIMITIVE.SURFACE");
   assert.equal(k.order, 8);
-  assert.equal(k.status, PRIMITIVE_STATUS.PASS);
-  assert.equal(k.human_visual_acceptance, null);
-  assert.equal(currentPrimitive().id, "3D.PRIMITIVE.SURFACE");
+  assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
+  assert.equal(k.human_visual_acceptance.by, "Alvin");
+  assert.ok(k.known_boundaries.includes("ORIENTABILITY_ONE_WAY_PROOF"));
+  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.SURFACE");
   assert.deepEqual(orderViolations(), []);
   for (const key of ["module", "renderer", "acceptance", "preview", "design_notes"]) assert.doesNotThrow(() => readFileSync(path.join(here, k[key])), key);
 });
