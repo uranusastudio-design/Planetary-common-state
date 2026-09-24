@@ -96,6 +96,25 @@ Updated 2026-09-23 (evening). Read this first when waking (醒來).
   unit, coordinate role and provenance separately, canonicalising later).
 - Shared open issue: `VIEWER.ZOOM_RANGE` (registry SHARED_ISSUES).
 
+## 畫圖任務目前到哪裡（2026-09-24 筆記）
+
+- **凍結 10 / 16**：01 球、02 橢球、03 立方體、04 圓柱、05 圓錐、06 點雲、
+  07 空間曲線、08 曲面、09 網格、10 體積／實體。全部經作者本人在他自己的
+  Chrome 前景分頁逐項看過才凍結。
+- **未開始 11–16**：11 向量、12 向量場、13 流線／管狀、14 等值面、
+  15 三維軌跡、16 邊界與區域。**11 Vector 尚未開始**：作者凍結 10 時沒有
+  指定下一個，所以不自行開工。
+- **資料綁定**：CSV → 點雲（06）與「有序 CSV → 曲線」（07）都已上線；
+  上傳驗收項目 L.11–L.15 在 `primitive-acceptance-sheet.md`。
+- **下一步（要作者點頭才開始）**：11 Vector。照老規矩先向 GPT 要規格與
+  示意圖，存成 `primitive-vector-design-notes.md`，再實作。
+- **跨 primitive 的測試規則**（07–10 一路累積下來的）：
+  1. 門檻一律無因次，並用夠大的尺度跨度（1e-6 … 1e7）做突變測試；
+  2. 每一條拒絕條件都要有單一缺陷樣本——其他條件全部有效，只壞這一條；
+  3. 繪圖參數（密度、光、剖面、顏色）永遠不得改變幾何。
+- **另一條線的待辦**（不在本倉庫）：公式語料庫的 AI 時代公式候選佇列，
+  見 `~/公式/physics-mathematics-corpus/00_INDEX/TODO_AI_ERA_FORMULA_QUEUE.md`。
+
 ## Working rules the author set
 
 - One primitive at a time: PASS → Alvin looks → FROZEN → next. Never record
