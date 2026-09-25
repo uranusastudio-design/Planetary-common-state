@@ -158,8 +158,8 @@
     analyticDomain, structuredGrid, unstructuredDomain, analyticField, sampledField,
     evaluate, withInterpolation, sampleField, glyphPlan, colourPlan,
     divergence, curl, flux,
-  } from "./pcs-primitive-vector-field.js?v=field-v2";
-  import { projectField, placeGlyphs, drawField, drawLegend, fieldReadout, fieldViewScale, FIELD_STYLE } from "./pcs-primitive-vector-field-render.js?v=field-v2";
+  } from "./pcs-primitive-vector-field.js?v=field-v3";
+  import { projectField, placeGlyphs, drawField, drawLegend, fieldReadout, fieldViewScale, FIELD_STYLE } from "./pcs-primitive-vector-field-render.js?v=field-v3";
   import { STANDARD_BASIS, abstractFrame, freeVector, norm } from "./pcs-primitive-vector.js?v=vector-v3";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
@@ -176,8 +176,12 @@
   const ball = (r) => analyticDomain({ contains: (p) => p[0]**2 + p[1]**2 + p[2]**2 <= r*r, bounds: [[-r,-r,-r],[r,r,r]], name: `ball(${r})` });
   function build() {
     switch (family) {
-      case "VORTEX": return analyticField(ball(1), ([x,y]) => [-y, x, 0], { name: "vortex", formula: "F = (−y, x, 0)" });
-      case "RADIAL": return analyticField(ball(1), ([x,y,z]) => [x, y, z], { name: "radial", formula: "F = (x, y, z)" });
+      // Radius 1.6, not 1: the spec's hand-computable witness is at
+      // P = (1,1,0), whose length is √2 ≈ 1.414. A unit ball would put the
+      // one point the readout advertises outside the domain, so the page
+      // would be refusing to show its own witness.
+      case "VORTEX": return analyticField(ball(1.6), ([x,y]) => [-y, x, 0], { name: "vortex", formula: "F = (−y, x, 0)" });
+      case "RADIAL": return analyticField(ball(1.6), ([x,y,z]) => [x, y, z], { name: "radial", formula: "F = (x, y, z)" });
       case "GRID": {
         const d = structuredGrid({ origin: [-1,-1,0], spacing: [1,1,1], counts: [3,3,1], name: "grid" });
         return sampledField(d, d.points.map(([x,y]) => freeVector([-y, x, 0], B)), { name: "sampled vortex" });

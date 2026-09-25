@@ -772,3 +772,19 @@ test("a refused domain reports its own reason, not a generic one", () => {
   // And something that is genuinely not a domain still says so.
   refused(sampledField({ kind: "NOT_A_DOMAIN" }, []), FIELD_REASON.DOMAIN_MISSING);
 });
+
+test("the spec's witness point is inside the specimen domain the preview uses", () => {
+  // Found at 12.1, by looking: the preview advertised F(1,1,0) in its readout
+  // while giving the vortex a unit ball, so the one witness the page names
+  // was outside its own domain and came back refused. The domain has to be
+  // large enough to hold the witness it claims to show.
+  const WITNESS = [1, 1, 0];
+  assert.ok(Math.hypot(...WITNESS) > 1, "the witness is outside a unit ball — that was the bug");
+  const previewRadius = 1.6;
+  assert.ok(Math.hypot(...WITNESS) < previewRadius, "and inside the radius the preview now uses");
+  const field = valid(VORTEX(previewRadius));
+  const r = evaluate(field, WITNESS);
+  assert.equal(r.status, FIELD_STATUS.FIELD_VALID);
+  closeVec(r.vector.world, [-1, 1, 0]);
+  close(norm(r.vector).value, Math.SQRT2);
+});
