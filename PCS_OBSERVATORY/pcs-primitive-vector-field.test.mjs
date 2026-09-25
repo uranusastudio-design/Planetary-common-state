@@ -823,3 +823,26 @@ test("the declaration reads as contract text, and the lengths stay exact", () =>
   assert.match(valid(glyphPlan(s, { mode: GLYPH_SCALE.LINEAR, scale: 0.1 + 0.2 })).declaration, /s = 0\.3 /);
   assert.match(valid(glyphPlan(s, { mode: GLYPH_SCALE.LOG, scale: 1, reference: 0.1 + 0.2 })).declaration, /F_ref = 0\.3 /);
 });
+
+test("several visibility boundaries hold at once, and none hides another", async () => {
+  // Found at 12.10: the preview showed the first boundary it found, so
+  // clipping the colour range was invisible whenever anything was also
+  // foreshortened. They are independent facts about the view and both have
+  // to be reported.
+  const { projectField, placeGlyphs } = await RENDER();
+  const field = valid(VORTEX(1));
+  const sampling = valid(sampleField(field, { counts: [5, 5, 1] }));
+  const plan = valid(placeGlyphs(valid(glyphPlan(sampling, { mode: GLYPH_SCALE.LINEAR, scale: 1 })), sampling));
+  const projected = valid(projectField(plan, await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }), { cx: 0, cy: 0, scale: 100, occlusionRadius: 40 }));
+  const colour = valid(colourPlan(sampling, { min: 0, max: 0.2 }));
+
+  assert.ok(colour.clipped > 0, "the specimen really is clipped");
+  assert.ok(projected.boundaries.length > 0, "and really has a projection boundary");
+
+  const shown = [...projected.boundaries, { cause: colour.boundary, count: colour.clipped }];
+  const causes = shown.map((b) => b.cause);
+  assert.ok(causes.includes(FIELD_BOUNDARY.VISUAL_MAGNITUDE_CLIPPED), "clipping is reported");
+  assert.ok(causes.some((c) => c === FIELD_BOUNDARY.GLYPH_FORESHORTENED || c === FIELD_BOUNDARY.GLYPHS_OCCLUDED),
+    "and so is whatever the projection did");
+  assert.equal(new Set(causes).size, causes.length, "each cause appears once");
+});

@@ -158,8 +158,8 @@
     analyticDomain, structuredGrid, unstructuredDomain, analyticField, sampledField,
     evaluate, withInterpolation, sampleField, glyphPlan, colourPlan,
     divergence, curl, flux,
-  } from "./pcs-primitive-vector-field.js?v=field-v5";
-  import { projectField, placeGlyphs, drawField, drawLegend, fieldReadout, fieldViewScale, FIELD_STYLE } from "./pcs-primitive-vector-field-render.js?v=field-v5";
+  } from "./pcs-primitive-vector-field.js?v=field-v6";
+  import { projectField, placeGlyphs, drawField, drawLegend, fieldReadout, fieldViewScale, FIELD_STYLE } from "./pcs-primitive-vector-field-render.js?v=field-v6";
   import { STANDARD_BASIS, abstractFrame, freeVector, norm } from "./pcs-primitive-vector.js?v=vector-v3";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
@@ -267,9 +267,16 @@
     $("probe").textContent = !probe ? "—" : (probe.status === FIELD_STATUS.FIELD_VALID ? `${vec(probe.vector.world)} · ‖F‖ ${fmt(norm(probe.vector).value)}` : probe.reason);
     $("between").textContent = !between ? "—" : (between.status === FIELD_STATUS.FIELD_VALID ? `${vec(between.vector.world)}${between.derived ? ` · DERIVED (${between.interpolation})` : (between.source === "ANALYTIC_FORMULA" ? " · 解析求值" : " · 取樣點上")}` : between.reason);
     $("decl").textContent = plan && plan.status === FIELD_STATUS.FIELD_VALID ? plan.declaration : "—";
-    $("bounds").innerHTML = projected && projected.boundaries.length
-      ? projected.boundaries.map((b) => `<span style="color:var(--amber)">${b.cause}</span> ×${b.count}<br><span style="color:var(--muted)">${b.note}</span>`).join("<br>")
-      : (colour && colour.clipped ? `<span style="color:var(--amber)">${colour.boundary}</span> ×${colour.clipped}<br><span style="color:var(--muted)">${colour.note}</span>` : "<span style='color:var(--muted)'>目前沒有可見性邊界</span>");
+    // Every boundary in force, not the first one found. Several can hold at
+    // once — clipping and foreshortening are independent — and a boundary
+    // that another one hides is a boundary that was not reported.
+    const allBounds = [
+      ...(projected ? projected.boundaries : []),
+      ...(colour && colour.clipped ? [{ cause: colour.boundary, count: colour.clipped, note: colour.note }] : []),
+    ];
+    $("bounds").innerHTML = allBounds.length
+      ? allBounds.map((b) => `<span style="color:var(--amber)">${b.cause}</span> ×${b.count}<br><span style="color:var(--muted)">${b.note}</span>`).join("<br>")
+      : "<span style='color:var(--muted)'>目前沒有可見性邊界</span>";
     const ops = [divergence(field), curl(field), flux()];
     $("ops").innerHTML = ops.map((o) => `${o.quantity} — <b>${o.status}</b>`).join("<br>") + `<br><span style="color:var(--muted)">保留名字與 provenance 邊界；離散估計不等於 ∇·F</span>`;
     $("refused").innerHTML = refusedField
