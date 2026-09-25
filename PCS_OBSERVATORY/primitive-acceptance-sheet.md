@@ -299,7 +299,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector.html
 | 11.10 | 按「單位不一致」 | `VECTOR_UNIT_DIMENSION_MISMATCH`：(2 m, 3 s, 4 m) 不是一個向量 | |
 | 11.11 | 看 LIVE ACCEPTANCE 十項 | 11.1–11.10 全部 PASS（綠色） | |
 
-## 12 Vector Field 向量場 · 待驗收
+## 12 Vector Field 向量場 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector-field.html
 
@@ -340,11 +340,11 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector-field.html
 
 全部 PASS：
 
-> 記住：Vector Field 驗收通過，凍結。
+> 記住：Streamline 驗收通過，凍結。
 
 有 FAIL：
 
-> 停。Vector Field 12.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Streamline 13.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 

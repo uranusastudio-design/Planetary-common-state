@@ -2,8 +2,9 @@
 
 Source: GPT, ChatGPT conversation 「分支 · 列舉數位幾何圖」, 2026-09-25 — the
 schematic first, then the canonical text spec on a second request. Recorded
-before any 12 code. Status: **NOT_STARTED** — spec received, nothing built,
-nothing accepted.
+before any 12 code. Status: **FROZEN v1.0** — accepted by Alvin 2026-09-25
+(12.1–12.16 run in his Chrome with the tab in front, all PASS; five items
+failed first and were fixed before the re-run).
 
 **From now on the spec is asked for in two turns: text first, then the
 figure** (Alvin's instruction, 2026-09-25). GPT cannot produce both in one
@@ -295,3 +296,48 @@ GPT closed all three in writing:
 > 12 Vector Field v1.0 通過，不是因為 PCS 能畫很多箭頭；而是 PCS 能證明那些
 > 箭頭只是某個 F : Ω → V 的取樣表示，並且 sampling、glyph、projection、
 > interpolation 都沒有偷偷改寫那個 field。
+
+## What the acceptance run found that 50 passing tests could not
+
+Six defects, none caught by the suite, all of one kind: **every part correct,
+the assembled picture not.**
+
+1. **12.1** — the readout advertises F(1,1,0), the spec's hand-computable
+   witness, while the analytic specimens lived on the unit ball. ‖(1,1,0)‖ =
+   1.414 is outside it, so the page refused, correctly, to evaluate the one
+   point it names. The code was right and the specimen was wrong.
+2. **12.7** — the colour legend was drawn under the camera pad. Under LOG and
+   UNIFORM the declaration says to read magnitude from the legend, so a
+   hidden legend makes the scaling unreadable rather than merely declared.
+3. **12.8** — UNIFORM printed `L₀ = 0.13999999999999999`. The declaration is
+   the sentence that tells a viewer what lengths mean; seventeen digits of
+   float noise is a defect in the one text this gate exists to make
+   trustworthy.
+4. **12.10** — the preview showed projection boundaries *or* colour clipping,
+   whichever came first, so clipping was invisible whenever anything was also
+   foreshortened. **A boundary that another boundary hides is a boundary that
+   was not reported** — precisely the failure "marked, never refused" exists
+   to prevent.
+5. **12.13** — the magnitude row said "this frame declares no metric" for a
+   field that had been refused outright, where there is no field and no frame
+   to blame. Two different absences read as one, and the wrong one was named.
+6. **the layout tests themselves** — raised by Alvin, who asked whether the
+   defects depended on window size. They did, and both tests had hard-coded
+   800×600: one point of a range. They now sweep every stage the page can
+   produce, from the 282×540 a 320px phone leaves to 1600×760, the viewport
+   gate crossing that with three densities, three arrow scales and three
+   cameras. Computing the legend threshold from the CSS gave 224 where the
+   browser measured 226; the measurement was right and the arithmetic had
+   dropped the pad's 1px borders.
+
+### The rule this sharpens
+
+Rule 5 said *geometry correct ≠ representation visible*. Entry 12 shows the
+stronger form:
+
+    visible ≠ true
+
+Five of the six were pictures or readouts that were legible and wrong — a
+witness that could not be shown, a legend that could not be read, a number
+with noise in it, a boundary suppressed by another, an absence blamed on the
+wrong cause. And a layout test at one size is not a layout test.
