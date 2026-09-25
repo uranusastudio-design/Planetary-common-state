@@ -724,19 +724,36 @@ test("a field with no world realisation refuses to draw, and stays valid", async
   assert.equal(f.status, FIELD_STATUS.FIELD_VALID, "the field itself is untouched");
 });
 
-test("the viewport gate: the drawn field actually lands inside the stage", async () => {
-  // Rule 5, from 11.1 — geometry correct is not representation visible.
-  const { projectField, fieldViewScale } = await RENDER();
-  const W = 800, H = 600;
-  const { plan } = await scene({ counts: [5, 5, 1], scale: 3 });
-  const scale = fieldViewScale(plan, { width: W, height: H });
-  const p = valid(projectField(plan, await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }), { cx: W / 2, cy: H / 2, scale }));
-  for (const g of p.glyphs) {
-    for (const pt of [g.tail, g.head]) {
-      assert.ok(pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= H,
-        `a glyph fell outside the stage at (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+test("the viewport gate holds across stage sizes, densities and arrow scales", async () => {
+  // Rule 5, from 11.1 — geometry correct is not representation visible. One
+  // stage size would test one point of a range, so this sweeps the sizes the
+  // page can produce against the densities and scales its controls allow.
+  const { projectField, placeGlyphs } = await RENDER();
+  const field = valid(VORTEX(1.6));
+  const cams = await Promise.all([
+    CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }),
+    CAMERA({ theta: 2.4, phi: -0.9, radius: 4 }),
+    CAMERA({ theta: 0, phi: 1.4, radius: 4 }),
+  ]);
+  let checked = 0;
+  for (const [W, H] of [[282, 540], [362, 607], [655, 614], [1200, 760], [1600, 540]]) {
+    for (const n of [2, 5, 11]) {
+      const sampling = valid(sampleField(field, { counts: [n, n, 1] }));
+      for (const arrow of [0.1, 0.4, 3]) {
+        const plan = valid(placeGlyphs(valid(glyphPlan(sampling, { mode: GLYPH_SCALE.LINEAR, scale: arrow })), sampling));
+        const scale = (await RENDER()).fieldViewScale(plan, { width: W, height: H });
+        for (const cam of cams) {
+          const p = valid(projectField(plan, cam, { cx: W / 2, cy: H / 2, scale }));
+          for (const g of p.glyphs) for (const pt of [g.tail, g.head]) {
+            assert.ok(pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= H,
+              `a glyph fell outside a ${W}×${H} stage at (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) — ${n}×${n}, arrow ×${arrow}`);
+          }
+          checked += 1;
+        }
+      }
     }
   }
+  assert.equal(checked, 5 * 3 * 3 * 3);
 });
 
 test("the readout carries the identity and the sampling side by side", async () => {
@@ -789,20 +806,42 @@ test("the spec's witness point is inside the specimen domain the preview uses", 
   close(norm(r.vector).value, Math.SQRT2);
 });
 
-test("the legend is placed clear of the camera controls", async () => {
-  // Found at 12.7: the colour legend was drawn under the camera pad. When
-  // the glyph scale is LOG or UNIFORM the legend is the only place magnitude
-  // can be read, so a hidden legend is the same as no legend.
-  const W = 800, H = 600;
-  const LEGEND = { x: 18, y: H - 170, width: 12, height: 110 };
-  // The pad's own box, from the page's stylesheet: 3 × 38px buttons with 6px
-  // gaps and 8px padding, 12px from the right and bottom edges.
-  const padW = 3 * 38 + 2 * 6 + 2 * 8, padH = padW;
-  const PAD = { x: W - 12 - padW, y: H - 12 - padH, width: padW, height: padH };
-  const overlaps = LEGEND.x < PAD.x + PAD.width && LEGEND.x + LEGEND.width + 40 > PAD.x
-    && LEGEND.y < PAD.y + PAD.height && LEGEND.y + LEGEND.height > PAD.y;
-  assert.equal(overlaps, false, "the legend must not sit under the camera pad");
-  assert.ok(LEGEND.x > 0 && LEGEND.y > 0 && LEGEND.y + LEGEND.height < H, "and it must be inside the stage");
+test("the legend stays clear of the camera pad across stage sizes", () => {
+  // Found at 12.7: the legend was drawn under the camera pad. Under LOG and
+  // UNIFORM the legend is the only place magnitude can be read, so a hidden
+  // legend is the same as no legend.
+  //
+  // Alvin asked whether this depends on the window size. It does, and the
+  // first version of this test hard-coded one size, which tested one point of
+  // a range. The geometry is written out and swept instead.
+  const LEGEND = { x: 18, width: 12 + 40, height: 110, fromBottom: 170 };
+  // From the page's CSS: three 38px buttons, two 6px gaps, 8px padding each
+  // side, and a 1px border each side. The border is small and it is the
+  // difference between the computed threshold and the one measured in the
+  // browser, so it is written out rather than rounded away.
+  const PAD = { side: 3 * 38 + 2 * 6 + 2 * 8 + 2 * 1, margin: 12 };
+  const clear = (W, H) => {
+    const legend = { x: LEGEND.x, y: H - LEGEND.fromBottom, w: LEGEND.width, h: LEGEND.height };
+    const pad = { x: W - PAD.margin - PAD.side, y: H - PAD.margin - PAD.side, w: PAD.side, h: PAD.side };
+    const overlaps = legend.x < pad.x + pad.w && legend.x + legend.w > pad.x
+      && legend.y < pad.y + pad.h && legend.y + legend.h > pad.y;
+    return !overlaps && legend.y > 0 && legend.y + legend.h < H;
+  };
+
+  // Every stage size the page can actually produce. Its CSS gives the stage
+  // min-height 540px, and the narrowest realistic phone (320px) leaves a
+  // stage about 282px wide.
+  for (const [W, H] of [[282, 540], [282, 760], [362, 607], [655, 614], [1200, 760], [1600, 540], [1600, 760]]) {
+    assert.ok(clear(W, H), `the legend collides with the pad at ${W}×${H}`);
+  }
+
+  // And the threshold is stated rather than left to be discovered later: the
+  // two touch when the stage is 226px wide, which needs a device narrower
+  // than any in use.
+  const touching = LEGEND.x + LEGEND.width + PAD.margin + PAD.side;
+  assert.equal(touching, 226);
+  assert.equal(clear(touching - 1, 600), false, "the stated threshold is the real one");
+  assert.equal(clear(touching + 1, 600), true);
 });
 
 test("the declaration reads as contract text, and the lengths stay exact", () => {
