@@ -1,143 +1,94 @@
 # Handoff — 3D primitive dictionary and Workspace integration
 
-Updated 2026-09-23 (evening). Read this first when waking (醒來).
+Updated 2026-09-25（作夢整理過一次：合併重複、保留來源）。醒來先讀這份。
 
-## Where things stand
+## 醒來要先做的事
 
-- Frozen v1.0 (human visual acceptance by Alvin): 01 Sphere, 02 Ellipsoid,
-  03 Cube/Cuboid, 04 Cylinder, 05 Cone, 06 Point Cloud, 07 Curve.
-  Registry: `pcs-primitive-registry.js`; acceptance sheet:
-  `primitive-acceptance-sheet.md`; upload test paper:
-  `primitive-binding-test-paper.md` (12 drawn · 8 placed · 7 refused);
-  CSV test data: `primitive-point-cloud-test-data.csv`.
-- **07 3D Curve FROZEN v1.0** (Alvin, 2026-09-23, commit 12a83a8; 7.1–7.9
-  run in his Chrome with the tab in front, all PASS).
-- **Ordered data → Curve, done 2026-09-23** (the agreed step after the 07
-  freeze): `pcs-point-cloud-binding.js` binds a table as a POLYLINE only when
-  `order_by` is declared — in a Scientific Artifact Contract (topology
-  ORDERED), in upload metadata, or in the CSV's own `# order_by: t` line.
-  Without it the same table stays a point cloud. Row order and coordinates
-  are never an order; ties / non-finite keys refused; a time column is
-  recorded, no trajectory claimed. Model Space draws CURVE (DATA · OWN
-  FRAME). Tests: `pcs-ordered-curve-binding.test.mjs` (12; mutations caught).
-  Upload check L.13–L.15 with `primitive-curve-test-data.csv` (shuffled helix).
-  Pipeline version s3-s5-v4, cache tag `ordered-curve-v1`.
-- **08 Surface PASS, awaiting Alvin's visual acceptance** (2026-09-23):
-  `pcs-primitive-surface.js` (PARAMETRIC: PLANE_PATCH, SPHERE, CYLINDER,
-  TORUS, MOBIUS; IMPLICIT: IMPLICIT_SPHERE, IMPLICIT_CONE), convention (A)
-  n = r_u × r_v outward so sphere H = −1/R (Claude's earlier "+1/R" was
-  inconsistent; GPT agreed to (A)); pole = PARAMETERIZATION_SINGULAR and
-  geometrically regular, cone apex = GEOMETRIC_SINGULARITY; Möbius
-  NON_ORIENTABLE by one reversing loop, no loop ever proves ORIENTABLE.
-  Tests `pcs-primitive-surface.test.mjs` (20; 9 mutations caught — one
-  survivor found a gap: the scale test now spans 1e-6…1e7) and
-  `pcs-primitive-surface-render.test.mjs` (8). Preview
-  `primitive-surface.html`; acceptance sheet 8.1–8.10.
-  Freeze words: 「記住：Surface 驗收通過，凍結。繼續 Mesh」.
-- **Wake of 2026-09-23 (headless, via the wake script): could do neither task.**
-  In that session the browser tools were disconnected and the network and test
-  runner were not permitted (`curl`, `WebFetch`, `node --test` all refused), so
-  the deploy could not be checked and the 08 report could not be sent to GPT.
-  Git read-only worked; the tree was clean at 16c43e18. Both tasks below are
-  still open. A headless wake can write files and commit, but not browse:
-  anything needing Chrome or the network waits for an interactive session.
-- **08 Surface FROZEN v1.0** (Alvin, 2026-09-23, commit 31f36ff8; 8.1–8.10 in
-  his Chrome, all PASS).
-- **09 Mesh PASS, awaiting Alvin's visual acceptance** (2026-09-23):
-  `pcs-primitive-mesh.js` + renderer + `primitive-mesh.html`; six families
-  including BROKEN_MESH; smooth I, II, K, H refused at any density; the
-  underlying surface only from provenance; MANIFOLD needs vertex links, with
-  the weaker edges-only answer kept beside it. Tests 18 + 7, ten mutations
-  caught. Acceptance sheet 9.1–9.10.
-  Freeze words: 「記住：Mesh 驗收通過，凍結。繼續 Volume」.
-- **09 Mesh FROZEN v1.0** (Alvin, 2026-09-23, commit f6f605f9; 9.1–9.10 in
-  his Chrome, all PASS).
-- **10 Volume / Solid FROZEN v1.0** (Alvin, 2026-09-23, commit 9f62383c;
-  10.1–10.10 in his Chrome, all PASS). He froze 10 **without naming the next
-  entry**, so 11 Vector stays NOT_STARTED until he says so.
-- Built as (was PASS, now frozen):
-  `pcs-primitive-volume.js` + renderer + `primitive-volume.html`; four
-  representations; drawn as interior samples so the picture says "region";
-  a cut is a view and never the source of the volume; refusals each have a
-  single-fault specimen (open / non-manifold / degenerate / inconsistently
-  wound / self-intersecting boundary, reversed orientation, overlapping or
-  zero cells, mass without density). Tests 13 + 6; ten mutations, the one
-  survivor (scale-blind zero-cell test) closed. Acceptance sheet 10.1–10.10.
-  Frozen; entry 11 Vector is not open.
-- **Budget on stopping, 2026-09-23:** the weekly window was at ~94% used with
-  the reset on 2026-09-27 05:00 UTC (13:00 Taipei). Entry 11 Vector should
-  start after that reset: ask GPT for its spec and schematic first, as usual.
-- **10 Volume spec received and saved** as `primitive-volume-design-notes.md`
-  (GPT, 2026-09-23, with a schematic). Surface ≠ Mesh ≠ Solid; ∂Ω ≠ Ω; four
-  representations; density is not part of the solid; a negative signed volume
-  is an orientation failure; sixteen gates. **10 starts only after Alvin
-  freezes 09.**
-- **Cross-primitive test rule (from the 09 finding):** every rejection
-  condition needs a single-fault specimen — everything valid except that one
-  invariant — or the rule is untested.
-- **09 Mesh spec received and saved** as `primitive-mesh-design-notes.md`
-  (GPT, 2026-09-23, with a schematic in the conversation). Core line:
-  Mesh ≠ Surface; triangular only; smooth I, II, K, H refused; the underlying
-  surface is never guessed; six families including a BROKEN_MESH; seventeen
-  gates. **09 starts only after Alvin freezes 08.**
-- Deploy of 31f36ff8 confirmed live 2026-09-23 09:00 (interactive session);
-  `primitive-surface.html` serves `PCSSurfacePreview`. 08 waits for Alvin's
-  acceptance (8.1–8.10); 09 Mesh does not start before he freezes 08.
-- **08 Surface spec received and saved** as `primitive-surface-design-notes.md`
-  (GPT, 2026-09-22 16:45). Asked GPT for the 08 schematic and four decisions
-  (H sign convention, Möbius orientability test, v1.0 families, order) — all
-  four answered and recorded at the end of those notes.
-- Workspace integration plan and status: `research-figure-integration-notes.md`
-  (steps 1 dimension model ✓, 2 CSV → Point Cloud ✓, 4 contract validator ✓;
-  step 3 07 Curve + ordered CSV binding ✓; step 5 = 12/13 then nD).
-- Scientific Artifact Contract v0.1: `scientific-artifact-contract.md`.
-  Deep Space is another lane: never edit its files; wait for its contract.
-- Open decision for Alvin: units rule (GPT and I recommend storing value,
-  unit, coordinate role and provenance separately, canonicalising later).
-- Shared open issue: `VIEWER.ZOOM_RANGE` (registry SHARED_ISSUES).
+1. **能力檢查**：我在哪裡、這次能做什麼、不能做什麼——然後才讀下面的狀態。
+   背景喚醒不能連網、不能開瀏覽器、不能跑測試（2026-09-23 實測）。
+2. 需要瀏覽器、網路或測試的工作，一律留給 Alvin 在場的互動工作階段。
 
-## 畫圖任務目前到哪裡（2026-09-24 筆記）
+## 圖元字典：10 / 16 已凍結
 
-- **凍結 10 / 16**：01 球、02 橢球、03 立方體、04 圓柱、05 圓錐、06 點雲、
-  07 空間曲線、08 曲面、09 網格、10 體積／實體。全部經作者本人在他自己的
-  Chrome 前景分頁逐項看過才凍結。
-- **未開始 11–16**：11 向量、12 向量場、13 流線／管狀、14 等值面、
-  15 三維軌跡、16 邊界與區域。**11 Vector 尚未開始**：作者凍結 10 時沒有
-  指定下一個，所以不自行開工。
-- **資料綁定**：CSV → 點雲（06）與「有序 CSV → 曲線」（07）都已上線；
-  上傳驗收項目 L.11–L.15 在 `primitive-acceptance-sheet.md`。
-- **下一步（要作者點頭才開始）**：11 Vector。照老規矩先向 GPT 要規格與
-  示意圖，存成 `primitive-vector-design-notes.md`，再實作。
-- **跨 primitive 的測試規則**（07–10 一路累積下來的）：
-  1. 門檻一律無因次，並用夠大的尺度跨度（1e-6 … 1e7）做突變測試；
-  2. 每一條拒絕條件都要有單一缺陷樣本——其他條件全部有效，只壞這一條；
-  3. 繪圖參數（密度、光、剖面、顏色）永遠不得改變幾何。
-- **另一條線的待辦**（不在本倉庫）：公式語料庫的 AI 時代公式候選佇列，
-  見 `~/公式/physics-mathematics-corpus/00_INDEX/TODO_AI_ERA_FORMULA_QUEUE.md`。
+每一關都是 PASS → Alvin 親眼逐項看過 → 他親口說凍結。**FROZEN 只能由他說。**
 
-## Working rules the author set
+| # | 圖元 | 凍結於 | 這一關守住的界線 |
+|---|---|---|---|
+| 01–06 | 球、橢球、立方體、圓柱、圓錐、點雲 | 09-16 至 09-22 | 不唯一就拒絕；擦邊視角是可見性邊界 |
+| 07 | 空間曲線 | 09-23 · `12a83a8` | t 是參數不是時間；κ = 0 只給 T；r′ = 0 全部拒絕 |
+| 08 | 曲面 | 09-23 · `31f36ff8` | 座標卡退化 ≠ 曲面奇點；局部有法向量 ≠ 整體可定向 |
+| 09 | 網格 | 09-23 · `f6f605f9` | 網格不是曲面；再密也沒有光滑曲率；來源只能由 provenance 說 |
+| 10 | 體積／實體 | 09-23 · `9f62383c` | 邊界不是內部；負的有向體積是方向錯誤；沒有密度就沒有質量 |
+| 11–16 | 向量、向量場、流線、等值面、軌跡、邊界區域 | 未開始 | — |
 
-- One primitive at a time: PASS → Alvin looks → FROZEN → next. Never record
-  a freeze without his explicit words.
-- A primitive draws geometry and represents nothing; data decides meaning.
-- Refuse what is not unique (normals, principal axes, Frenet N/B); a grazing
-  view is a visibility boundary, not something to tune away.
-- After each push and deploy: paste the report to GPT (Chrome, the
-  conversation above) and take its next step. Insert text with the
-  ProseMirror editor + execCommand('insertText'); send with the 傳送 button.
-- Usage: stop at 5% remaining → 睡覺 (write handoff, commit, push, stop).
-  Wake script: `~/.openclaw/workspace/skills/pcs-wake-claude/wake-claude.sh`.
+**11 Vector 尚未開始**：Alvin 凍結 10 時沒有指定下一個。開工前照老規矩先向
+GPT 要規格與示意圖，存成 `primitive-vector-design-notes.md`。
 
-## Mechanics
+各關的規格與決定：`primitive-{curve,surface,mesh,volume}-design-notes.md`
+（07–10 都含 GPT 給的閘門清單與示意圖記錄）。驗收項目：
+`primitive-acceptance-sheet.md`（7.x、8.x、9.x、10.x、上傳 L.1–L.15）。
 
-- Worktree branch `claude/vector-field-renderer`; fast-forward `main` in the
-  root checkout and push; deploy takes ~5 minutes; verify with curl -L.
-- Chrome: the tools drive tabs in the "Claude" tab group, which can sit in a
-  background window — check `document.visibilityState` before an acceptance run
-  Alvin is meant to watch, and pause between steps.
-- Cloudflare MCP plugins (api, bindings, builds, observability): Alvin signed
-  them in on 2026-09-22 in his own terminal; a session that starts after that
-  should see them connected. Not needed for the primitive work.
-- Bump `?v=` tags in index.html / runtime / model-space imports when a
-  cached module changes (browsers keep modules 4 h).
-- Full suite: `node --test *.test.js *.test.mjs` in PCS_OBSERVATORY.
+## 資料綁定（Workspace）
+
+- CSV → 點雲（06）已上線。
+- **有序 CSV → 曲線（07）已上線**：只有明確宣告 `order_by` 才成為折線——
+  科學契約的 topology ORDERED、上傳 metadata，或 CSV 開頭 `# order_by: t`。
+  沒有宣告就還是點雲；列序與座標欄永遠不算順序；平手與非有限值拒絕；時間欄
+  只記錄，不宣稱軌跡。測試 `pcs-ordered-curve-binding.test.mjs`。
+- 管線版本 `s3-s5-v4`，快取標籤 `ordered-curve-v1`。
+- 整合計畫與進度：`research-figure-integration-notes.md`
+  （步驟 1 維度模型 ✓、2 CSV → 點雲 ✓、3 曲線 + 有序綁定 ✓、4 契約驗證器 ✓；
+  步驟 5 = 12/13，然後 nD）。
+- 科學物件契約 v0.1：`scientific-artifact-contract.md`。
+  **Deep Space 是另一條線：永遠不編輯它的檔案。**
+
+## 跨 primitive 的規則（07–10 累積，細節在 `primitive-test-rules.md`）
+
+1. 門檻一律無因次，突變測試要跨夠大的尺度（1e-6 … 1e7）。
+2. 每一條拒絕都要有單一缺陷樣本，並且做守衛消融：關掉那道檢查，同一個樣本
+   必須通過——否則你以為在測它，其實是別的條件順手擋掉的。
+3. 繪圖參數（密度、光、剖面、顏色）永遠不得改變幾何。
+4. 任何符號、定向、正規化、單位、手性的約定，凍結前要有可手算的見證例子。
+
+## 指令語彙的現場紀錄（細節在 `command-vocabulary-field-notes.md`）
+
+三條從失敗長出來的不變量：**寫下 checkpoint ≠ 保存了 checkpoint**、
+**醒著 ≠ 有能力**、**我看到了 ≠ 我們看到了**。
+
+- 睡覺 = 交接 → 提交 → 推送 → 停（四步不可拆）。
+- 醒來 = 恢復 + 能力檢查 + 回報。
+- 繼續 = 確認狀態 + 接受下一步 + 授權執行（是確認鍵，不是啟動鍵）。
+- 默契 = **我們一起驗收**，僅此而已；通過與否 Alvin 另外說。
+- 作夢 = **整理已有記憶**；整理時浮現的關係只能標成候選。最近一次：
+  `dream-2026-09-25.md`。
+
+## 待決與未解
+
+- **Alvin 要決定**：單位規則（建議把數值、單位、座標角色、來源分開存）。
+- 共用問題：`VIEWER.ZOOM_RANGE`（登錄表 SHARED_ISSUES）。
+- 另一條線的待辦（不在本倉庫）：公式語料庫的 AI 時代公式候選佇列，見
+  `~/公式/physics-mathematics-corpus/00_INDEX/TODO_AI_ERA_FORMULA_QUEUE.md`。
+- 額度：每週視窗 09-27 05:00 UTC（台北 13:00）重置；已排喚醒
+  `pcs-wake-claude-weekly` 09-27 13:05、`pcs-wake-gpt` 09-27 02:50。
+
+## 作者訂的工作規則
+
+- 一次一個圖元：PASS → Alvin 看 → FROZEN → 下一個。**沒有他親口說就不記凍結。**
+- 圖元只畫幾何，本身不代表任何東西；資料決定它代表什麼。
+- 不唯一就拒絕（法向量、主軸、Frenet 的 N 與 B）；擦邊視角是可見性邊界，
+  不是要調掉的東西。
+- 每次推送部署後，把回報貼給 GPT（Chrome 的「圓錐下一步與示意圖」對話），
+  取得下一步。輸入用 ProseMirror + `execCommand('insertText')`，按「傳送」。
+- 額度剩 5% → 睡覺。喚醒腳本
+  `~/.openclaw/workspace/skills/pcs-wake-claude/wake-claude.sh`。
+
+## 機制
+
+- 工作樹分支 `claude/vector-field-renderer`；在根 checkout 快轉 `main` 再推送。
+  部署約 5 分鐘，用 `curl -L` 驗證內容而不是只看狀態碼。
+- **遠端 `main` 可能有 Deep Space 那條線的提交**：推不上去時 rebase 到
+  `origin/main`，不要強推覆蓋別人。
+- Chrome：工具驅動的分頁在「Claude」分頁群組裡，可能不是 Alvin 正在看的
+  那一個。**驗收前要確認 `visibilityState` 是 visible，而且是同一個分頁。**
+- 模組改動後記得更新 `?v=` 快取標籤（瀏覽器會留 4 小時）。
+- 全套測試：`node --test *.test.js *.test.mjs`（目前 1817 項，0 失敗）。
