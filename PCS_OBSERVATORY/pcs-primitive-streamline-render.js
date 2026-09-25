@@ -67,6 +67,39 @@ const refuse = (reason, detail) => Object.freeze({
 const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len3 = (a) => Math.hypot(a[0], a[1], a[2]);
 
+/**
+ * How much a quantity varies along the curve, and whether that variation is
+ * something a viewer may be shown as variation.
+ *
+ * The readout prints values to `precision` significant figures. If a spread
+ * does not survive that rounding, painting it across a full colour ramp — or
+ * a full range of tube radii — asserts a distinction the numbers themselves
+ * cannot display. The vortex is the plain case: ‖F‖ along one of its
+ * streamlines is constant, and its relative spread is about 3e-8, pure
+ * floating-point drift from the integration. Stretched over a ramp that
+ * reads as a field changing dramatically along the curve.
+ *
+ * So an encoding declares itself constant instead. The threshold is
+ * dimensionless — a relative spread — and it is tied to the displayed
+ * precision rather than chosen.
+ */
+export function encodingVariation(values, { precision = 4 } = {}) {
+  if (!Array.isArray(values) || !values.length) {
+    return Object.freeze({ varies: false, range: null, relativeSpread: 0, reason: "NO_VALUES" });
+  }
+  const lo = Math.min(...values), hi = Math.max(...values);
+  const magnitude = Math.max(Math.abs(lo), Math.abs(hi));
+  const relativeSpread = magnitude > 0 ? (hi - lo) / magnitude : 0;
+  const readable = 10 ** -(precision - 1);
+  return Object.freeze({
+    varies: relativeSpread >= readable,
+    range: Object.freeze([lo, hi]),
+    relativeSpread,
+    readableAt: readable,
+    reason: relativeSpread >= readable ? null : "CONSTANT_WITHIN_DISPLAYED_PRECISION",
+  });
+}
+
 /** Colour for a value within a range. Visual only. */
 export function colourFor(value, [lo, hi], ramp = STREAMLINE_STYLE.ramp) {
   if (!(hi > lo)) return ramp[0];
@@ -119,15 +152,35 @@ export function tubePlan(line, {
   if (!Number.isFinite(minRadius) || minRadius <= 0 || !(hi > minRadius)) {
     return refuse(STREAMLINE_REASON.TUBE_ENCODING_INVALID, "an encoding tube needs a positive radius range with maxRadius > minRadius");
   }
-  const lo = Math.min(...values), top = Math.max(...values);
+  const variation = encodingVariation(values);
+  const [lo, top] = variation.range;
+  // A quantity that does not vary is drawn as not varying. Spreading a
+  // negligible spread over the whole radius range would show a change that
+  // the numbers cannot display.
+  if (!variation.varies) {
+    const flat = (minRadius + hi) / 2;
+    return Object.freeze({
+      kind: "TUBE_PLAN", status: STREAMLINE_STATUS.STREAMLINE_VALID,
+      mode, visualOnly: false, encodes: encodes.trim(),
+      radii: Object.freeze(values.map(() => flat)),
+      range: Object.freeze([lo, top]),
+      radiusRange: Object.freeze([flat, flat]),
+      constantEncoding: true,
+      variation,
+      declaration: `TUBE RADIUS ENCODES ${encodes.trim()} — CONSTANT along this curve at ${Number(lo.toPrecision(6))} (relative spread ${variation.relativeSpread.toExponential(2)}, below the displayed precision), so the radius does not vary`,
+      streamlineIdentity: line.mathematical,
+    });
+  }
   const span = top - lo;
-  const radii = values.map((v) => (span > 0 ? minRadius + ((v - lo) / span) * (hi - minRadius) : (minRadius + hi) / 2));
+  const radii = values.map((v) => minRadius + ((v - lo) / span) * (hi - minRadius));
   return Object.freeze({
     kind: "TUBE_PLAN", status: STREAMLINE_STATUS.STREAMLINE_VALID,
     mode, visualOnly: false, encodes: encodes.trim(),
     radii: Object.freeze(radii),
     range: Object.freeze([lo, top]),
     radiusRange: Object.freeze([minRadius, hi]),
+    constantEncoding: false,
+    variation,
     declaration: `TUBE RADIUS ENCODES ${encodes.trim()} — ${Number(lo.toPrecision(6))} … ${Number(top.toPrecision(6))} mapped to radius ${Number(minRadius.toPrecision(6))} … ${Number(hi.toPrecision(6))}`,
     streamlineIdentity: line.mathematical,
   });

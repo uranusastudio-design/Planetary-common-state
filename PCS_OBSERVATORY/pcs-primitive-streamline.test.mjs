@@ -695,3 +695,46 @@ test("a bidirectional streamline on a closed orbit is not self-intersecting", ()
   }));
   assert.equal(selfIntersectionDiagnostic(fwd).detected, false);
 });
+
+test("an encoding that does not vary says so, instead of painting noise", async () => {
+  // Found at 13.11 of the acceptance run. ‖F‖ along a streamline of the
+  // vortex is constant; its relative spread is about 3e-8, pure drift from
+  // the integration. Auto-scaling a colour ramp or a radius range to that
+  // spread paints floating-point noise across the whole scale and reads as a
+  // field changing dramatically along the curve.
+  const { encodingVariation, tubePlan, magnitudesAlong, TUBE_MODE } = await RENDER();
+  const field = valid(VORTEX());
+  const line = valid(streamline(field, [1, 0, 0], {
+    integrator: INTEGRATOR.RK4, step: 0.05, maxArcLength: 2 * Math.PI, maxSteps: 100000,
+  }));
+  const values = magnitudesAlong(line, field);
+
+  const flat = encodingVariation(values);
+  assert.equal(flat.varies, false, "‖F‖ really is constant along this curve");
+  assert.ok(flat.relativeSpread < 1e-6, `relative spread ${flat.relativeSpread}`);
+  assert.equal(flat.reason, "CONSTANT_WITHIN_DISPLAYED_PRECISION");
+
+  const tube = valid(tubePlan(line, {
+    mode: TUBE_MODE.ENCODES, encodes: "‖F‖", values, minRadius: 0.01, maxRadius: 0.08,
+  }));
+  assert.equal(tube.constantEncoding, true);
+  assert.equal(new Set(tube.radii).size, 1, "one radius, because there is one value");
+  assert.match(tube.declaration, /CONSTANT along this curve/);
+  assert.match(tube.declaration, /below the displayed precision/);
+
+  // A quantity that genuinely varies is still encoded across the range.
+  const varying = line.points.map((p, i) => i / line.points.length);
+  const real = valid(tubePlan(line, {
+    mode: TUBE_MODE.ENCODES, encodes: "arc fraction", values: varying, minRadius: 0.01, maxRadius: 0.08,
+  }));
+  assert.equal(real.constantEncoding, false);
+  assert.ok(new Set(real.radii).size > 10);
+  close(Math.min(...real.radii), 0.01);
+  close(Math.max(...real.radii), 0.08);
+
+  // The threshold is dimensionless: scaling every value changes nothing.
+  for (const k of SCALES) {
+    assert.equal(encodingVariation(values.map((v) => v * k)).varies, false);
+    assert.equal(encodingVariation(varying.map((v) => v * k + k)).varies, true);
+  }
+});

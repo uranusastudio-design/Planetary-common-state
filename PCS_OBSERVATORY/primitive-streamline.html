@@ -172,11 +172,11 @@
     STREAMLINE_SPEC, STREAMLINE_STATUS, STREAMLINE_REASON, TERMINATION, DIRECTION, INTEGRATOR,
     FIELD_VALUE_SOURCE, NOT_IMPLEMENTED, streamline, sameMathematicalStreamline,
     sameNumericalRepresentation, deviationFrom, selfIntersectionDiagnostic, physicalStreamtube,
-  } from "./pcs-primitive-streamline.js?v=stream-v3";
+  } from "./pcs-primitive-streamline.js?v=stream-v4";
   import {
     tubePlan, magnitudesAlong, projectStreamline, drawStreamline, streamlineReadout,
-    streamlineViewScale, TUBE_MODE, STREAMLINE_STYLE, colourFor,
-  } from "./pcs-primitive-streamline-render.js?v=stream-v3";
+    streamlineViewScale, encodingVariation, TUBE_MODE, STREAMLINE_STYLE, colourFor,
+  } from "./pcs-primitive-streamline-render.js?v=stream-v4";
   import {
     FIELD_STATUS, analyticDomain, analyticField, structuredGrid, sampledField, withInterpolation,
   } from "./pcs-primitive-vector-field.js?v=field-v7";
@@ -237,10 +237,14 @@
     const line = streamline(field, seed, { integrator, step, direction, maxArcLength, maxSteps: 20000 });
     const refusedLine = line.status === STREAMLINE_STATUS.STREAMLINE_REFUSED;
 
-    let tube = null, projected = null, values = null, colourRange = null, scale = Math.min(W,H)*0.3;
+    let tube = null, projected = null, values = null, colourRange = null, variation = null, scale = Math.min(W,H)*0.3;
     if (!refusedLine) {
       values = magnitudesAlong(line, field);
-      colourRange = values && values.length ? [Math.min(...values), Math.max(...values)] : null;
+      // Colour encodes ‖F‖ only when ‖F‖ actually varies along the curve. On
+      // a closed orbit it is constant, and its 1e-8 of floating-point drift
+      // spread over a full ramp would read as a field changing dramatically.
+      variation = encodingVariation(values);
+      colourRange = variation.varies ? variation.range : null;
       tube = tubeMode === "ENCODES"
         ? tubePlan(line, { mode: TUBE_MODE.ENCODES, encodes: "‖F‖", values, minRadius: Math.max(0.002, radius*0.25), maxRadius: radius })
         : tubePlan(line, { radius });
@@ -262,7 +266,7 @@
 
     if (projected && projected.status === STREAMLINE_STATUS.STREAMLINE_VALID) {
       drawStreamline(ctx, projected, STREAMLINE_STYLE, { scale });
-      if (tubeMode === "ENCODES" && colourRange) {
+      if (tubeMode === "ENCODES" && colourRange) {   // no legend when nothing varies
         const box = LEGEND_BOX(W, H);
         const g = ctx.createLinearGradient(0, box.y + box.height, 0, box.y);
         STREAMLINE_STYLE.ramp.forEach((c, i) => g.addColorStop(i/(STREAMLINE_STYLE.ramp.length-1), c));
@@ -288,7 +292,8 @@
     $("t2term").textContent = refusedLine ? "—" : (typeof r.termination === "string" ? r.termination : JSON.stringify(r.termination));
     $("t2dev").textContent = (refusedLine || family !== "VORTEX") ? "—" : `${deviationFrom(line, FROM_CIRCLE).toExponential(3)}（對解析圓）`;
     $("t2interp").textContent = refusedLine ? "—" : (r.numerical.interpolationProvenance || "NOT_DECLARED");
-    $("decl").textContent = tube && tube.status === STREAMLINE_STATUS.STREAMLINE_VALID ? tube.declaration : "—";
+    $("decl").innerHTML = (tube && tube.status === STREAMLINE_STATUS.STREAMLINE_VALID ? tube.declaration : "—")
+      + (variation && !variation.varies ? `<br><span style="color:var(--muted)">COLOR: ‖F‖ 沿這條曲線為定值（相對變化 ${variation.relativeSpread.toExponential(2)}，低於讀數精度），因此不用顏色編碼</span>` : "");
     $("bounds").innerHTML = projected && projected.boundaries.length
       ? projected.boundaries.map((b) => `<span style="color:var(--amber)">${b.cause}</span> ×${b.count}<br><span style="color:var(--muted)">${b.note}</span>`).join("<br>")
       : "<span style='color:var(--muted)'>目前沒有可見性邊界</span>";
