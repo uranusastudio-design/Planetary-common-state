@@ -154,8 +154,8 @@
     VECTOR_SPEC, VECTOR_STATUS, VECTOR_REASON, PROJECTION_STATUS, HANDEDNESS,
     basis, abstractFrame, STANDARD_BASIS, freeVector, boundVector, norm, unitVector,
     direction, isZero, inBasis, dotProduct, crossProduct, tip, glyph, addPoints, projectAlong,
-  } from "./pcs-primitive-vector.js?v=vector-v1";
-  import { projectVector, projectBasis, drawVector, drawBasis, vectorReadout, viewDirectionOf, VECTOR_STYLE } from "./pcs-primitive-vector-render.js?v=vector-v1";
+  } from "./pcs-primitive-vector.js?v=vector-v2";
+  import { projectVector, projectBasis, drawVector, drawBasis, vectorReadout, viewDirectionOf, VECTOR_STYLE } from "./pcs-primitive-vector-render.js?v=vector-v2";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
@@ -195,13 +195,22 @@
   function draw() {
     const W = canvas.clientWidth, H = canvas.clientHeight;
     ctx.clearRect(0, 0, W, H);
-    const view = { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.22 };
+    // Fit whatever will be drawn into the stage. This is a view parameter:
+    // one scale applied to the projection, and the vector is never touched —
+    // ‖v‖, the components and the world coordinates all stay as they are.
+    // Without it a vector of length 5 runs off a stage whose grid is 1.5.
+    const probe = build();
+    const reach = probe.v.status === VECTOR_STATUS.VECTOR_VALID && probe.v.world
+      ? Math.hypot(...probe.v.world) + (probe.v.point ? Math.hypot(...probe.v.point) : 0)
+      : 0;
+    const extent = Math.max(1.6, reach * +$("arrow").value);
+    const view = { cx: W / 2, cy: H / 2, scale: (Math.min(W, H) * 0.52) / extent };
     const at = (p) => project(p, cam, view.cx, view.cy, view.scale);
     for (const [p, q] of generateGrid(1.5, 3, 0)) line(at(p), at(q), "rgba(31,77,120,0.55)");
     const axes = generateAxes(1.5);
     for (const [name, color] of [["x", "#ef4444"], ["y", "#22c55e"], ["z", "#3b82f6"]]) { const [a, b] = axes[`${name}Axis`]; line(at(a), at(b), color, 1.4); const e = at(b); ctx.fillStyle = color; ctx.font = "11px ui-monospace, monospace"; ctx.fillText(name, e.x + 4, e.y - 4); }
 
-    const { v, b } = build();
+    const { v, b } = probe;
     const arrowScale = +$("arrow").value;
     const d = viewDirectionOf(cam);
     const refusedVector = v.status === VECTOR_STATUS.VECTOR_REFUSED;
@@ -255,7 +264,7 @@
       [VECTOR_SPEC.represents === null, "11.10 represents: null"],
     ];
     $("checks").innerHTML = checks.map(([ok, text]) => `<li><span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span><span>${text}</span></li>`).join("");
-    $("foot").textContent = `θ ${cam.theta.toFixed(2)} · φ ${cam.phi.toFixed(2)} · 視線 ${vec(d)} · drag to orbit`;
+    $("foot").textContent = `θ ${cam.theta.toFixed(2)} · φ ${cam.phi.toFixed(2)} · 視線 ${vec(d)} · 已縮放到視野內，向量本身不變 · drag to orbit`;
   }
 
   let drag = null;
