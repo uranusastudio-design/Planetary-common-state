@@ -1,8 +1,11 @@
 # 11 Vector — design notes
 
 Source: GPT, ChatGPT conversation 「分支 · 列舉數位幾何圖」, reply of 2026-09-25 to
-the 11 Vector request. Recorded before any 11 code. Status: **NOT_STARTED** —
-spec received, nothing built, nothing accepted.
+the 11 Vector request. Recorded before any 11 code. Status: **FROZEN v1.0** — accepted by
+Alvin 2026-09-25 (11.1–11.11 run in his Chrome with the tab in front, all
+PASS; 11.1 and 11.6 failed first and were fixed before the re-run). Text spec
+is canonical: in particular components are never the vector, and a left-handed
+frame is legal while an unstated orientation is not.
 
 **The first reply carried no schematic** although its text referred to one
 repeatedly and even listed "示意圖裡有三點不要照抄". Asked about it, GPT supplied
@@ -211,3 +214,23 @@ The five separations 11 must lock so that 12 does not inherit a mess:
 
     Point ≠ Vector · Free ≠ Bound · Basis ≠ Vector
     Components ≠ Geometry · Magnitude ≠ Glyph Length
+
+## What the acceptance run found that the tests could not
+
+Both failures were visible only because a person was looking:
+
+- **11.1** — a vector of length 5 ran off a stage whose grid is 1.5, taking
+  the component staircase with it. The one thing this entry exists to show was
+  off screen. Every automated check passed: none of them knows how big the
+  canvas is. Fixed by fitting the drawn scene to the stage, which is a view
+  parameter and reaches no geometry.
+- **11.6** — the along-view specimen was rebuilt from the camera each frame,
+  so it was parallel to the view by construction and orbiting could never
+  bring it back. The test asserted "parallel ⇒ degenerate", which was true and
+  useless; what the gate claims is that the degeneracy belongs to the *view*,
+  and that needs the vector to come back. Fixed by capturing the direction
+  once, and 11.6b now records the orbit as its own step.
+
+The rule this adds to `primitive-test-rules.md`: **a guard that can only be
+satisfied by construction proves nothing.** If a specimen is built from the
+same quantity the check reads, the check cannot fail, and it is not evidence.

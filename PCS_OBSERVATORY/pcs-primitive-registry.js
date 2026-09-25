@@ -226,7 +226,8 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(11, "VECTOR", "向量", "3D Vector", {
-    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-vector.js",
     renderer: "pcs-primitive-vector-render.js",
     acceptance: "pcs-primitive-vector.test.mjs",
@@ -239,6 +240,12 @@ export const PRIMITIVES_3D = Object.freeze([
     // its direction is not; a frame that states no orientation gets no cross
     // product; and the drawn arrow's length is never the vector's magnitude.
     known_boundaries: Object.freeze(["COMPONENTS_ARE_NOT_THE_VECTOR", "BASIS_REQUIRED", "FREE_IS_NOT_BOUND", "POINT_IS_NOT_VECTOR", "ZERO_IS_VALID_ITS_DIRECTION_IS_NOT", "GLYPH_LENGTH_IS_NOT_MAGNITUDE", "UNORIENTED_FRAME_NO_CROSS_PRODUCT"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-25",
+      commit: "7d4940ae",
+      record: "記住：Vector 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 11.1–11.11 全 PASS，使用者同步觀看；11.1 與 11.6 先 FAIL，修正後重驗）",
+    }),
   }),
   entry(12, "VECTOR_FIELD", "向量場", "3D Vector Field"),
   entry(13, "STREAMLINE_TUBE", "流線／管狀結構", "Streamline / Tube"),

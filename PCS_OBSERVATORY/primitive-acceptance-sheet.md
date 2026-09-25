@@ -278,7 +278,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-volume.html
 | L.14 | 把同一份檔案的前三行 `#` 刪掉再上傳 | 變成 `#1 POINT_CLOUD`：沒有宣告順序，就算有 `t` 欄也只是點雲 | |
 | L.15 | 在 `# order_by:` 後面改寫 `row_order` 再上傳 | 橘色卡片 `ORDER_NOT_DECLARED`：列的順序永遠不算順序證據 | |
 
-## 11 Vector 向量 · 待驗收
+## 11 Vector 向量 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector.html
 
@@ -315,11 +315,11 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector.html
 
 全部 PASS：
 
-> 記住：Vector 驗收通過，凍結。
+> 記住：Vector Field 驗收通過，凍結。
 
 有 FAIL：
 
-> 停。Vector 11.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Vector Field 12.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 
