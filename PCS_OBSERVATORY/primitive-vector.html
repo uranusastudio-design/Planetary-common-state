@@ -154,8 +154,8 @@
     VECTOR_SPEC, VECTOR_STATUS, VECTOR_REASON, PROJECTION_STATUS, HANDEDNESS,
     basis, abstractFrame, STANDARD_BASIS, freeVector, boundVector, norm, unitVector,
     direction, isZero, inBasis, dotProduct, crossProduct, tip, glyph, addPoints, projectAlong,
-  } from "./pcs-primitive-vector.js?v=vector-v2";
-  import { projectVector, projectBasis, drawVector, drawBasis, vectorReadout, viewDirectionOf, VECTOR_STYLE } from "./pcs-primitive-vector-render.js?v=vector-v2";
+  } from "./pcs-primitive-vector.js?v=vector-v3";
+  import { projectVector, projectBasis, drawVector, drawBasis, vectorReadout, viewDirectionOf, VECTOR_STYLE } from "./pcs-primitive-vector-render.js?v=vector-v3";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
@@ -164,6 +164,7 @@
   let cam = HOME();
   let family = "FREE";
   const modes = { basis: true, box: true };
+  let alongView = null;              // fixed when ALONG_VIEW is chosen
   const fmt = (n) => (n == null ? "—" : (Math.abs(n) < 5e-13 ? 0 : n).toPrecision(4));
   const vec = (a) => (a ? `(${a.map(fmt).join(", ")})` : "—");
   $("not").innerHTML = VECTOR_SPEC.is_not.map((w) => `<span>NOT ${w}</span>`).join("");
@@ -177,7 +178,14 @@
       case "BOUND": return { v: boundVector([1, 2, 3], [3, 4, 0], STANDARD_BASIS, { label: "v" }), b: STANDARD_BASIS };
       case "LEFT": return { v: freeVector([4, 3, 0], LEFT, { label: "v" }), b: LEFT };
       case "SKEW": return { v: freeVector([2, 1.5, 1], SKEW, { label: "v" }), b: SKEW };
-      case "ALONG_VIEW": { const d = viewDirectionOf(cam); return { v: freeVector([d[0] * 3, d[1] * 3, d[2] * 3], STANDARD_BASIS, { label: "v" }), b: STANDARD_BASIS }; }
+      case "ALONG_VIEW": {
+        // Captured once, when the specimen is chosen — not recomputed each
+        // frame. A vector that followed the camera could never come back into
+        // view, and the whole point of this specimen is that the degeneracy
+        // belongs to the view: orbit away and the same vector is an arrow again.
+        const d = alongView || (alongView = viewDirectionOf(cam));
+        return { v: freeVector([d[0] * 3, d[1] * 3, d[2] * 3], STANDARD_BASIS, { label: "v" }), b: STANDARD_BASIS };
+      }
       case "ZERO": return { v: freeVector([0, 0, 0], STANDARD_BASIS, { label: "0" }), b: STANDARD_BASIS };
       case "ABSTRACT": return { v: freeVector([1, 2, 3], abstractFrame("upstream"), { label: "v" }), b: abstractFrame("upstream") };
       case "NOBASIS": return { v: freeVector([3, 4, 0]), b: STANDARD_BASIS };
@@ -273,7 +281,7 @@
   canvas.addEventListener("pointerup", () => { drag = null; });
   document.querySelectorAll("[data-orbit]").forEach((b) => b.addEventListener("click", () => { const [dt, dp] = b.dataset.orbit.split(",").map(Number); cam = orbitCamera(cam, dt, dp); draw(); }));
   document.querySelector("[data-reset]").addEventListener("click", () => { cam = HOME(); draw(); });
-  const pick = (f) => { family = f; document.querySelectorAll("#families button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.family === f))); draw(); };
+  const pick = (f) => { family = f; alongView = f === "ALONG_VIEW" ? viewDirectionOf(cam) : null; document.querySelectorAll("#families button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.family === f))); draw(); };
   $("families").addEventListener("click", (ev) => { const el = ev.target.closest("[data-family]"); if (el) pick(el.dataset.family); });
   $("modes").addEventListener("click", (ev) => { const el = ev.target.closest("[data-mode]"); if (!el) return; modes[el.dataset.mode] = !modes[el.dataset.mode]; el.setAttribute("aria-pressed", String(modes[el.dataset.mode])); draw(); });
   $("arrow").addEventListener("input", draw);

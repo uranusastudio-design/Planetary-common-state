@@ -291,7 +291,8 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector.html
 | 11.3 | 按「左手基底 B′」 | COMPONENTS 變成 `(4,3,0)`、WORLD 仍是 `(3,4,0)`；**箭頭跟 11.1 指向同一個方向、同樣長**；基底畫成粉紅色並標 `LEFT_HANDED`。左手系是合法的，不是錯誤 | |
 | 11.4 | 按「斜基底」 | 基底三支不再互相垂直，虛線階梯歪斜；箭頭仍然落在階梯終點 | |
 | 11.5 | 拉「箭頭」滑桿到 ×3 | 箭頭變長；**‖v‖ 那一行完全不動**；GLYPH 那行寫 `15.00 · arrowScale 3 · VISUAL ONLY` | |
-| 11.6 | 按「與視線平行」 | 箭頭變成一個**紅點加紅圈**；PROJECTION 寫 `PROJECTION_DEGENERATE_POINT`；`‖v‖ 3.000` 照常顯示——這是可見性邊界，不是拒絕。轉動視角它就恢復成箭頭 | |
+| 11.6 | 按「與視線平行」 | 箭頭變成一個**紅點加紅圈**；PROJECTION 寫 `PROJECTION_DEGENERATE_POINT · PARALLEL_TO_VIEW`；`‖v‖ 3.000` 照常顯示——這是可見性邊界，不是拒絕 | |
+| 11.6b | 接著按方向鍵轉視角 | 同一個向量**恢復成箭頭**，`‖v‖` 全程都是 3.000。方向是選樣本當下固定的，不跟著相機跑 | |
 | 11.7 | 按「零向量」 | 不拒絕：`‖v‖ 0.000`；REFUSED 區寫「零向量**合法**」，被拒絕的是 `VECTOR_ZERO_DIRECTION_UNDEFINED` 與 `VECTOR_NORMALIZE_ZERO` | |
 | 11.8 | 按「抽象 frame」 | 向量**仍然有效**（KIND 有值），但 WORLD 寫 `NOT_REALISED`、‖v‖ 寫 `NOT_DEFINED`、畫面上畫不出來。有身分不等於畫得出來 | |
 | 11.9 | 按「沒有基底」 | 橘紅色 `VECTOR_COMPONENTS_WITHOUT_BASIS`：三個數字沒有基底就不是向量 | |
