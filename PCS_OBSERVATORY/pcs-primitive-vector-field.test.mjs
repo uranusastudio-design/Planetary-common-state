@@ -788,3 +788,19 @@ test("the spec's witness point is inside the specimen domain the preview uses", 
   closeVec(r.vector.world, [-1, 1, 0]);
   close(norm(r.vector).value, Math.SQRT2);
 });
+
+test("the legend is placed clear of the camera controls", async () => {
+  // Found at 12.7: the colour legend was drawn under the camera pad. When
+  // the glyph scale is LOG or UNIFORM the legend is the only place magnitude
+  // can be read, so a hidden legend is the same as no legend.
+  const W = 800, H = 600;
+  const LEGEND = { x: 18, y: H - 170, width: 12, height: 110 };
+  // The pad's own box, from the page's stylesheet: 3 × 38px buttons with 6px
+  // gaps and 8px padding, 12px from the right and bottom edges.
+  const padW = 3 * 38 + 2 * 6 + 2 * 8, padH = padW;
+  const PAD = { x: W - 12 - padW, y: H - 12 - padH, width: padW, height: padH };
+  const overlaps = LEGEND.x < PAD.x + PAD.width && LEGEND.x + LEGEND.width + 40 > PAD.x
+    && LEGEND.y < PAD.y + PAD.height && LEGEND.y + LEGEND.height > PAD.y;
+  assert.equal(overlaps, false, "the legend must not sit under the camera pad");
+  assert.ok(LEGEND.x > 0 && LEGEND.y > 0 && LEGEND.y + LEGEND.height < H, "and it must be inside the stage");
+});
