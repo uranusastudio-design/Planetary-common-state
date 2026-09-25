@@ -405,16 +405,31 @@ export function selfIntersectionDiagnostic(line, { tolerance = 1e-9 } = {}) {
   if (!line || line.status !== STREAMLINE_STATUS.STREAMLINE_VALID || line.points.length < 4) {
     return Object.freeze({ detected: false, diagnostic: null, crossings: 0 });
   }
-  const pts = line.points;
+  // A bidirectional streamline on a closed orbit retraces the same curve, so
+  // its two halves lie on top of each other by construction. That is what
+  // BIDIRECTIONAL means on a closed orbit, not evidence about the step size,
+  // and calling it a numerical artefact would be a false label — so the two
+  // halves are examined separately and the overlap between them is not
+  // counted as the curve crossing itself.
   const scale = line.curve ? line.curve.scale : 1;
   const eps = tolerance * Math.max(scale, 1);
-  let crossings = 0;
-  for (let i = 0; i + 1 < pts.length; i += 1) {
-    for (let j = i + 2; j + 1 < pts.length; j += 1) {
-      if (i === 0 && j + 1 === pts.length - 1) continue;      // a closed loop is not a crossing
-      if (segmentsMeet(pts[i], pts[i + 1], pts[j], pts[j + 1], eps)) crossings += 1;
-    }
+
+  if (line.mathematical.integrationDirection === "BIDIRECTIONAL" && line.seedIndex > 0) {
+    const backward = countCrossings(line.points.slice(0, line.seedIndex + 1), eps);
+    const forward = countCrossings(line.points.slice(line.seedIndex), eps);
+    const crossings = backward + forward;
+    return Object.freeze({
+      detected: crossings > 0,
+      diagnostic: crossings > 0 ? DIAGNOSTIC.NUMERICAL_SELF_INTERSECTION_DETECTED : null,
+      crossings,
+      halves: Object.freeze({ backward, forward }),
+      note: crossings > 0
+        ? "each half is examined on its own: a true integral curve of a regular field does not cross itself, so this is evidence about the step, the interpolation or the neighbourhood, and is not a termination"
+        : "each half was examined on its own; the two halves retrace the same curve, which is what BIDIRECTIONAL means and not a self-intersection",
+    });
   }
+
+  const crossings = countCrossings(line.points, eps);
   return Object.freeze({
     detected: crossings > 0,
     diagnostic: crossings > 0 ? DIAGNOSTIC.NUMERICAL_SELF_INTERSECTION_DETECTED : null,
@@ -423,6 +438,18 @@ export function selfIntersectionDiagnostic(line, { tolerance = 1e-9 } = {}) {
       ? "a true integral curve of a regular field does not cross itself; this is evidence about the step, the interpolation or the neighbourhood, and is not a termination"
       : null,
   });
+}
+
+/** Non-adjacent segments of one polyline that come within eps of each other. */
+function countCrossings(pts, eps) {
+  let crossings = 0;
+  for (let i = 0; i + 1 < pts.length; i += 1) {
+    for (let j = i + 2; j + 1 < pts.length; j += 1) {
+      if (i === 0 && j + 1 === pts.length - 1) continue;      // a closed loop is not a crossing
+      if (segmentsMeet(pts[i], pts[i + 1], pts[j], pts[j + 1], eps)) crossings += 1;
+    }
+  }
+  return crossings;
 }
 
 /** Closest approach between two segments, against a scaled tolerance. */

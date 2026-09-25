@@ -669,3 +669,29 @@ test("S12 [NC] the arc cap stops short by less than one step, and by exactly the
       `at h = ${step} the chord deficit is ${observed}, predicted ${predicted}`);
   }
 });
+
+test("a bidirectional streamline on a closed orbit is not self-intersecting", () => {
+  // Found at 13.6 of the acceptance run. Forward and backward both traverse
+  // the whole circle, so the two halves lie on top of each other — by
+  // definition, not by numerical error. Reporting that as
+  // NUMERICAL_SELF_INTERSECTION_DETECTED with a note about step size was a
+  // label saying something untrue about correct output.
+  const field = valid(VORTEX());
+  const bi = valid(streamline(field, [1, 0, 0], {
+    integrator: INTEGRATOR.RK4, step: 0.05, direction: DIRECTION.BIDIRECTIONAL,
+    maxArcLength: 2 * Math.PI, maxSteps: 100000,
+  }));
+  assert.ok(bi.seedIndex > 0, "the specimen really is two halves");
+  const d = selfIntersectionDiagnostic(bi);
+  assert.equal(d.detected, false, "the halves retracing one curve is not a self-intersection");
+  assert.equal(d.diagnostic, null);
+  assert.ok(/what BIDIRECTIONAL means/.test(d.note));
+  assert.deepEqual(d.halves, { backward: 0, forward: 0 });
+
+  // Each half on its own is still examined, and a one-directional curve is
+  // judged exactly as before.
+  const fwd = valid(streamline(field, [1, 0, 0], {
+    integrator: INTEGRATOR.RK4, step: 0.05, maxArcLength: 2 * Math.PI, maxSteps: 100000,
+  }));
+  assert.equal(selfIntersectionDiagnostic(fwd).detected, false);
+});
