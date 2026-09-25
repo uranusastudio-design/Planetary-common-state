@@ -324,7 +324,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector-field.html
 | 12.15 | 轉動視角 | BOUNDARIES 可能出現 `FIELD_GLYPH_FORESHORTENED` 或 `FIELD_GLYPHS_OCCLUDED`；**整個場始終在畫面內**，沒有箭頭跑出舞台 | |
 | 12.16 | 看 LIVE ACCEPTANCE 十項 | 12.1–12.10 全部 PASS（綠色） | |
 
-## 13 Streamline / Tube 流線・管狀結構 · 待驗收
+## 13 Streamline / Tube 流線・管狀結構 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-streamline.html
 
@@ -368,11 +368,11 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-streamline.html
 
 全部 PASS：
 
-> 記住：Streamline 驗收通過，凍結。
+> 記住：Isosurface 驗收通過，凍結。
 
 有 FAIL：
 
-> 停。Streamline 13.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Isosurface 14.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 

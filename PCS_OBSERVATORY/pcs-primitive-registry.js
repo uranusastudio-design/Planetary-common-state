@@ -270,7 +270,8 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(13, "STREAMLINE_TUBE", "流線／管狀結構", "Streamline / Tube", {
-    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-streamline.js",
     renderer: "pcs-primitive-streamline-render.js",
     acceptance: "pcs-primitive-streamline.test.mjs",
@@ -283,7 +284,13 @@ export const PRIMITIVES_3D = Object.freeze([
     // be integrated; termination is provenance, not rejection; a zero of the
     // field ends the curve without failing; and a physical streamtube — the
     // region swept by a bundle of streamlines — is not one line drawn thick.
-    known_boundaries: Object.freeze(["GEOMETRY_IS_NOT_PARAMETERISATION", "STREAMLINE_IS_NOT_TRAJECTORY", "APPROXIMATION_IS_NOT_THE_CURVE", "NO_INTERPOLATION_NO_INTEGRATION", "TERMINATION_IS_NOT_REJECTION", "EQUILIBRIUM_IS_NOT_FAILURE", "TUBE_GLYPH_IS_NOT_A_STREAMTUBE"]),
+    known_boundaries: Object.freeze(["GEOMETRY_IS_NOT_PARAMETERISATION", "STREAMLINE_IS_NOT_TRAJECTORY", "APPROXIMATION_IS_NOT_THE_CURVE", "NO_INTERPOLATION_NO_INTEGRATION", "TERMINATION_IS_NOT_REJECTION", "EQUILIBRIUM_IS_NOT_FAILURE", "TUBE_GLYPH_IS_NOT_A_STREAMTUBE", "SCREEN_OVERLAP_IS_NOT_SELF_INTERSECTION", "CONSTANT_ENCODES_NOTHING"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-26",
+      commit: "14ab378a",
+      record: "記住：Streamline 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 13.1–13.17 全 PASS，使用者同步觀看；13.6、13.11、13.14 先 FAIL，修正後重驗）",
+    }),
   }),
   entry(14, "ISOSURFACE", "等值面", "Isosurface"),
   entry(15, "TRAJECTORY", "三維軌跡", "Trajectory"),

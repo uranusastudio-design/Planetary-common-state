@@ -87,7 +87,7 @@
 </head>
 <body>
 <div class="shell">
-  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>13 / 16 · STREAMLINE / TUBE · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>13 / 16 · STREAMLINE / TUBE · FROZEN v1.0 · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
   <header>
     <h1>STREAMLINE / TUBE 流線・管狀結構</h1>
     <p class="sub">流線是向量場的積分曲線：切向量處處<b>平行</b>於場。幾何是 07 空間曲線的，身分卻有<b>三層</b>——數學流線（場＋種子）、數值近似（積分器＋步長）、繪圖表示（管粗細＋顏色）。Euler 與 RK4 是<b>同一條流線的兩種數值表示</b>，不是兩條流線。離散場<b>沒宣告插值就不能積</b>，而且積分器不准自己挑插值法。終止理由是 provenance 不是拒絕：離開定義域、走到 F = 0 的駐點、步數或弧長上限，都是「曲線在哪裡結束」，不是失敗。管粗細只是 glyph；它若編碼某個量就必須明說。<b>真正的 streamtube 是一束鄰近流線掃出來的區域，v1.0 不做。</b></p>
@@ -105,7 +105,7 @@
       </div>
     </div>
     <aside>
-      <section><h2>STATUS</h2><span class="status" id="status">IN PROGRESS · NOT FROZEN</span></section>
+      <section><h2>STATUS</h2><span class="status" id="status">FROZEN v1.0 · ACCEPTED 2026-09-26</span></section>
       <section><h2>DEFINITION</h2><div class="eq">dγ/ds = λ(s) F(γ(s)), λ &gt; 0 · 幾何是 07 的曲線 · 身分三層 · 不是軌跡</div></section>
       <section>
         <h2>SPECIMEN</h2>

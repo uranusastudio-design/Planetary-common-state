@@ -2,8 +2,9 @@
 
 Source: GPT, ChatGPT conversation 「分支 · 列舉數位幾何圖」, 2026-09-25 —
 canonical text spec, requested on its own turn with no figure. Recorded
-before any 13 code. Status: **NOT_STARTED** — spec received, nothing built,
-nothing accepted.
+before any 13 code. Status: **FROZEN v1.0** — accepted by Alvin
+2026-09-26 (13.1–13.17 run in his Chrome with the tab in front, all PASS;
+13.6, 13.11 and 13.14 failed first and were fixed before the re-run).
 
 ### The schematic, asked for on its own turn
 
@@ -268,3 +269,45 @@ the binary value is exactly right.
 > Vector Field、指定 seed、指定求值規則與明示 numerical method 得到的
 > integral-curve approximation，而且換 integrator、步長、tube 粗細、camera 或
 > viewport 時，不會偷偷改寫它所宣稱的數學身分。
+
+## What the acceptance run found
+
+Four defects, none caught by the suite, each finer than the last. Together
+they are the clearest reading yet of what the fourth layer of the evidence
+chain actually costs.
+
+1. **Screen overlap was detected only as a transversal crossing.** Seen
+   edge-on a closed curve folds onto itself and its segments lie *along* each
+   other without ever crossing, so a strict crossing test reported nothing
+   exactly when the picture is least readable. Overlap is a distance
+   question; it is now measured as one, and counted in segments rather than
+   pairs so the number is a reading. (Found while writing the tests.)
+2. **A bidirectional orbit was labelled a numerical self-intersection.**
+   Every number was right — 251 points, arc length twice the circle, both
+   terminations listed — and the note said the overlap was "evidence about
+   the step, the interpolation or the neighbourhood". On a closed orbit the
+   two halves retracing one curve is what BIDIRECTIONAL *means*. The label
+   was false about correct output.
+3. **A colour ramp painted floating-point noise.** ‖F‖ along a streamline of
+   the vortex is constant; its relative spread is 3.4e-8. Auto-scaling the
+   ramp to that spread stretched drift across the whole scale and read as a
+   field changing dramatically. The readout prints four significant figures,
+   so the colours were distinguishing what the numbers cannot display.
+   `encodingVariation` now decides whether a quantity varies enough to be
+   shown as varying, against a dimensionless threshold tied to the displayed
+   precision.
+4. **The encoding had no specimen that could demonstrate it.** Fixing (3) was
+   right, but it only proved the page refuses to lie when there is nothing to
+   show. Every specimen had ‖F‖ constant along its streamline — necessarily,
+   since a circle stays at one radius — so a control the page offers was
+   never exercised. A saddle was added, F = (x, −y, 0), along whose
+   hyperbolic streamlines ‖F‖ runs from 0.95 to 1.92.
+
+### The rule this adds
+
+Entry 12 gave *visible ≠ true*. Entry 13 adds the other half:
+
+    a control no specimen exercises has not been shown to work
+
+Refusing to mislead is not the same as demonstrating. Both are required, and
+the second needs a specimen chosen so the feature actually moves.

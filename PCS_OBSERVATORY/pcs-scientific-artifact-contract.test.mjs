@@ -72,11 +72,12 @@ const CASES = [
   ["science label as representation", { "representation.type": "LOCAL_COSMIC_WEB" }, CONTRACT_REASON.SCIENTIFIC_LABEL_NOT_REPRESENTATION],
   ["unknown representation", { "representation.type": "BLOB" }, CONTRACT_REASON.UNKNOWN_REPRESENTATION_TYPE],
   ["wrong dimension (a solid, not points)", { "representation.dimensions.intrinsic": 3 }, CONTRACT_REASON.DIMENSION_MISMATCH],
-  // STREAMLINES, not VECTOR_FIELD: entry 12 was frozen on 2026-09-25 and the
-  // contract correctly began accepting it, which failed this fixture. The
-  // specimen has to name a primitive that is genuinely not frozen yet, so it
-  // moves up the dictionary as each entry is accepted.
-  ["representation without a frozen primitive", { "representation.type": "STREAMLINES", "representation.dimensions.intrinsic": 1 }, CONTRACT_REASON.REPRESENTATION_NOT_SUPPORTED_YET],
+  // This specimen names a primitive that is genuinely not frozen yet, so it
+  // moves up the dictionary as each entry is accepted — and failing here is
+  // the correct signal that one just was. It has been VECTOR_FIELD (frozen
+  // 2026-09-25) and STREAMLINES (frozen 2026-09-26); BOUNDARY_REGION is
+  // entry 16, the last of them.
+  ["representation without a frozen primitive", { "representation.type": "BOUNDARY_REGION", "representation.dimensions.intrinsic": 3 }, CONTRACT_REASON.REPRESENTATION_NOT_SUPPORTED_YET],
   ["a curve without a declared order", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1 }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],
   ["a curve ordered by the row order", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1, "geometry_binding.topology": "ORDERED", "geometry_binding.order_by": "ROW_ORDER" }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],
   ["a curve ordered by a coordinate", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1, "geometry_binding.topology": "ORDERED", "geometry_binding.order_by": "SGX" }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],
