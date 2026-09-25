@@ -532,10 +532,15 @@ export function loadCanonicalCorpus(corpusRoot) {
 export function writeArtifact(loaded, outDir, shardSize = 200) {
   mkdirSync(outDir, { recursive: true });
   const shards = [];
-  for (let i = 0; i < loaded.formulas.length; i += shardSize) {
+  // Both families ship. Sharding only `formulas` left the cf_family records —
+  // the Millennium statements among them — loaded on this machine and absent
+  // from every browser, which is the kind of gap that looks like an empty
+  // corpus rather than a missing step.
+  const all = loaded.all_formulas;
+  for (let i = 0; i < all.length; i += shardSize) {
     const index = String(shards.length + 1).padStart(4, "0");
     const file = `formulas-${index}.json`;
-    const records = loaded.formulas.slice(i, i + shardSize);
+    const records = all.slice(i, i + shardSize);
     writeFileSync(resolve(outDir, file), `${JSON.stringify({ shard: index, count: records.length, records }, null, 2)}\n`);
     shards.push({ file, count: records.length });
   }
@@ -546,8 +551,9 @@ export function writeArtifact(loaded, outDir, shardSize = 200) {
     schema_version: loaded.schema_version,
     corpus_root: basename(loaded.corpus_root),
     generated_at: new Date().toISOString(),
-    formula_count: loaded.formulas.length,
-    authorization_eligible: loaded.formulas.filter((f) => f.authorize_figure).length,
+    formula_count: all.length,
+    families: { ...loaded.families },
+    authorization_eligible: all.filter((f) => f.authorize_figure).length,
     relation_count: loaded.relations.length,
     dangling_relations: loaded.relations.filter((r) => !r.target_resolved).length,
     shards,

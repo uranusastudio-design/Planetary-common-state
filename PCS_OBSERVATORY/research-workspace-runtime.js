@@ -26,9 +26,33 @@
     return productionPipelinePromise;
   }
 
+  // The canonical formula corpus is fetched once per session. A failure to
+  // fetch is carried, not swallowed: "no corpus" and "no match" are different
+  // answers, and the analysis says which one it is.
+  let corpusPromise = null;
+  function canonicalCorpus() {
+    if (!corpusPromise) {
+      corpusPromise = import("./pcs-corpus-runtime.js?v=corpus-wiring-v1")
+        .then((m) => m.loadCorpusBundle({ version: "corpus-wiring-v1" }))
+        .catch((error) => ({ status: "CORPUS_UNAVAILABLE", detail: String(error && error.message || error), corpus: null, records: [] }));
+    }
+    return corpusPromise;
+  }
+
   async function buildUnifiedGraph(artifact) {
     const pipeline = await productionPipeline();
-    return pipeline.buildUnifiedProductionGraph(artifact, Core.buildResearchGraph);
+    const graph = pipeline.buildUnifiedProductionGraph(artifact, Core.buildResearchGraph);
+    // The paper against the corpus. Attached to the graph so the analysis can
+    // show it; nothing here decides whether a figure may be drawn.
+    try {
+      const [wiring, corpus] = await Promise.all([import("./pcs-formula-wiring.js?v=corpus-wiring-v1"), canonicalCorpus()]);
+      graph.formulaAlignment = wiring.alignArtifactWithCorpus(artifact, corpus);
+      graph.formulaAlignmentSummary = wiring.describeAlignment(graph.formulaAlignment);
+    } catch (error) {
+      graph.formulaAlignment = { status: "CORPUS_UNAVAILABLE", detail: String(error && error.message || error), relations: 0, matched: [], unmatched: [], unreadable: [], corpus: null };
+      graph.formulaAlignmentSummary = `CORPUS_UNAVAILABLE · ${error && error.message || error}`;
+    }
+    return graph;
   }
 
   function openDb() {

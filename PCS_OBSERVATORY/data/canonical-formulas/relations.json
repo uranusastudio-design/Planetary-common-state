@@ -1,5 +1,5 @@
 {
-  "count": 4,
+  "count": 17,
   "relations": [
     {
       "source": "PHY-F-00001",
@@ -36,6 +36,84 @@
       "predicate_mapped": false,
       "conditions": [],
       "target_resolved": true
+    },
+    {
+      "source": "CF-CM-NEWTON-2-GENERAL",
+      "relation": "GENERALIZES",
+      "target": "CF-CM-NEWTON-2-CONSTANT-MASS",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-CM-NEWTON-2-GENERAL",
+      "relation": "GENERALIZES",
+      "target": "CF-CM-NEWTON-2-CONSTANT-MASS",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-CM-NEWTON-2-CONSTANT-MASS",
+      "relation": "DERIVED_FROM",
+      "target": "CF-CM-NEWTON-2-GENERAL",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-CM-EULER-LAGRANGE",
+      "relation": "GENERALIZES",
+      "target": "CF-CM-HAMILTON-Q",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-CM-EULER-LAGRANGE",
+      "relation": "GENERALIZES",
+      "target": "CF-CM-HAMILTON-P",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-CM-HAMILTON-Q",
+      "relation": "DERIVED_FROM",
+      "target": "CF-CM-EULER-LAGRANGE",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-CM-HAMILTON-P",
+      "relation": "DERIVED_FROM",
+      "target": "CF-CM-EULER-LAGRANGE",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-THERMO-FIRST-LAW-CLOSED",
+      "relation": "GENERALIZES",
+      "target": "CF-THERMO-FUNDAMENTAL-RELATION",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-THERMO-ENTROPY-REV",
+      "relation": "GENERALIZES",
+      "target": "CF-THERMO-FUNDAMENTAL-RELATION",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-THERMO-FUNDAMENTAL-RELATION",
+      "relation": "DERIVED_FROM",
+      "target": "CF-THERMO-FIRST-LAW-CLOSED",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-THERMO-FUNDAMENTAL-RELATION",
+      "relation": "DERIVED_FROM",
+      "target": "CF-THERMO-ENTROPY-REV",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-MATH-PDE-GENERAL",
+      "relation": "GENERALIZES",
+      "target": "CF-WAVE-1D",
+      "family": "cf_family"
+    },
+    {
+      "source": "CF-MATH-PDE-GENERAL",
+      "relation": "GENERALIZES",
+      "target": "CF-WAVE-1D",
+      "family": "cf_family"
     }
   ]
 }
