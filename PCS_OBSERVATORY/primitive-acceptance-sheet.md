@@ -278,6 +278,26 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-volume.html
 | L.14 | 把同一份檔案的前三行 `#` 刪掉再上傳 | 變成 `#1 POINT_CLOUD`：沒有宣告順序，就算有 `t` 欄也只是點雲 | |
 | L.15 | 在 `# order_by:` 後面改寫 `row_order` 再上傳 | 橘色卡片 `ORDER_NOT_DECLARED`：列的順序永遠不算順序證據 | |
 
+## 11 Vector 向量 · 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector.html
+
+這一關的一句話：**向量不是三個數字**——三個數字是它在某一組基底下的分量。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 11.1 | 初始畫面（FREE (3,4,0)） | 一支青色箭頭；尾巴是**空心小圈**（顯示錨點，不是物件的一部分）；紫色 b1/b2/b3 是基底；虛線階梯從原點走 v₁b₁ → +v₂b₂ → +v₃b₃ 剛好走到箭頭尖端；`‖v‖ 5.000` | |
+| 11.2 | 按 BOUND at (1,2,3) | 箭頭移到 (1,2,3) 出發，尾巴變成**實心橘點**（作用點）；ANCHOR 那行寫 `作用點 (1,2,3) → 端點 (4,6,3)` | |
+| 11.3 | 按「左手基底 B′」 | COMPONENTS 變成 `(4,3,0)`、WORLD 仍是 `(3,4,0)`；**箭頭跟 11.1 指向同一個方向、同樣長**；基底畫成粉紅色並標 `LEFT_HANDED`。左手系是合法的，不是錯誤 | |
+| 11.4 | 按「斜基底」 | 基底三支不再互相垂直，虛線階梯歪斜；箭頭仍然落在階梯終點 | |
+| 11.5 | 拉「箭頭」滑桿到 ×3 | 箭頭變長；**‖v‖ 那一行完全不動**；GLYPH 那行寫 `15.00 · arrowScale 3 · VISUAL ONLY` | |
+| 11.6 | 按「與視線平行」 | 箭頭變成一個**紅點加紅圈**；PROJECTION 寫 `PROJECTION_DEGENERATE_POINT`；`‖v‖ 3.000` 照常顯示——這是可見性邊界，不是拒絕。轉動視角它就恢復成箭頭 | |
+| 11.7 | 按「零向量」 | 不拒絕：`‖v‖ 0.000`；REFUSED 區寫「零向量**合法**」，被拒絕的是 `VECTOR_ZERO_DIRECTION_UNDEFINED` 與 `VECTOR_NORMALIZE_ZERO` | |
+| 11.8 | 按「抽象 frame」 | 向量**仍然有效**（KIND 有值），但 WORLD 寫 `NOT_REALISED`、‖v‖ 寫 `NOT_DEFINED`、畫面上畫不出來。有身分不等於畫得出來 | |
+| 11.9 | 按「沒有基底」 | 橘紅色 `VECTOR_COMPONENTS_WITHOUT_BASIS`：三個數字沒有基底就不是向量 | |
+| 11.10 | 按「單位不一致」 | `VECTOR_UNIT_DIMENSION_MISMATCH`：(2 m, 3 s, 4 m) 不是一個向量 | |
+| 11.11 | 看 LIVE ACCEPTANCE 十項 | 11.1–11.10 全部 PASS（綠色） | |
+
 判讀規則（資料決定它代表什麼）：
 
 ```
@@ -294,11 +314,11 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-volume.html
 
 全部 PASS：
 
-> 記住：Volume 驗收通過，凍結。繼續 Vector
+> 記住：Vector 驗收通過，凍結。
 
 有 FAIL：
 
-> 停。Volume 10.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Vector 11.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 

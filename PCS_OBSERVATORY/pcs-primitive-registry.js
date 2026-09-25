@@ -225,7 +225,21 @@ export const PRIMITIVES_3D = Object.freeze([
       record: "記住：Volume 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 10.1–10.10 全 PASS，使用者同步觀看）",
     }),
   }),
-  entry(11, "VECTOR", "向量", "3D Vector"),
+  entry(11, "VECTOR", "向量", "3D Vector", {
+    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    module: "pcs-primitive-vector.js",
+    renderer: "pcs-primitive-vector-render.js",
+    acceptance: "pcs-primitive-vector.test.mjs",
+    preview: "primitive-vector.html",
+    design_notes: "primitive-vector-design-notes.md",
+    // Where the dictionary stops describing what geometry occupies and starts
+    // describing which way and how much. A vector is not an ordered triple:
+    // components live in a declared basis, and bare numbers are not promoted.
+    // Free and bound are separate in the data; the zero vector is valid while
+    // its direction is not; a frame that states no orientation gets no cross
+    // product; and the drawn arrow's length is never the vector's magnitude.
+    known_boundaries: Object.freeze(["COMPONENTS_ARE_NOT_THE_VECTOR", "BASIS_REQUIRED", "FREE_IS_NOT_BOUND", "POINT_IS_NOT_VECTOR", "ZERO_IS_VALID_ITS_DIRECTION_IS_NOT", "GLYPH_LENGTH_IS_NOT_MAGNITUDE", "UNORIENTED_FRAME_NO_CROSS_PRODUCT"]),
+  }),
   entry(12, "VECTOR_FIELD", "向量場", "3D Vector Field"),
   entry(13, "STREAMLINE_TUBE", "流線／管狀結構", "Streamline / Tube"),
   entry(14, "ISOSURFACE", "等值面", "Isosurface"),
