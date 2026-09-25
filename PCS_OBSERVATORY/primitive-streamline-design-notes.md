@@ -3,9 +3,32 @@
 Source: GPT, ChatGPT conversation 「分支 · 列舉數位幾何圖」, 2026-09-25 —
 canonical text spec, requested on its own turn with no figure. Recorded
 before any 13 code. Status: **NOT_STARTED** — spec received, nothing built,
-nothing accepted. The schematic is asked for separately once this is in the
-repo; **where it and this text disagree, this text wins**, which the figures
-for 11 and 12 both earned.
+nothing accepted.
+
+### The schematic, asked for on its own turn
+
+Requested with seven specific things to show, and **all seven landed** — the
+three identity tiers with "These three layers must not be merged" written
+under them; Euler and RK4 side by side as two numerical representations of
+one streamline; a discrete field without interpolation where the integration
+attempt is a red dashed line that **stops at the gap** rather than gliding
+through it, captioned "Without a declared interpolation method, the field has
+values ONLY at the sample points. Integrator must reject if it needs values
+between samples."; the stationary point as a point with
+`ZERO_FIELD_EQUILIBRIUM (valid termination)`; the tube glyph beside a
+physical streamtube marked `v1.0 NOT IMPLEMENTED`; and termination reasons
+separated from rejection codes.
+
+**It is also the first of the three figures whose mathematics is correct.**
+The witnesses print exactly as this text has them: γ(s) = (cos s, sin s, 0),
+γ′(s) = F(γ(s)) = (−sin s, cos s, 0), x² + y² = 1, arc length 0 → 2π gives
+L = 2π, γ′(0) = +e_y and γ′(π/2) = −e_x.
+
+That does not change the rule, and it is worth saying why: the figures for 11
+and 12 were wrong in their typography twice each, and once **after** being
+asked to fix the same line. One clean figure is not evidence the generator
+became reliable. **Where the figure and this text disagree, this text wins,
+and nothing is read into the code from the picture.**
 
 ## The line this entry holds
 
