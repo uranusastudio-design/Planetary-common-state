@@ -74,7 +74,22 @@ test("no record is merged with another and no id is rewritten", withCorpus, () =
     // scheme has nothing to fingerprint. Rewriting the arrow as an equals sign
     // to make it match would be changing the source, not reading it.
     "CF-AG-HODGE-DECOMPOSITION": ["NO_SIGNATURE"],
-  };
+      // The AI-era batch, reviewed 2026-09-25. Each is refused because of the
+    // shape the source prints, not because anything is wrong with the record:
+    // a fingerprint is one relation, and these are not one relation.
+    // Multi-head attention: a concatenation defined through a second formula.
+    "PHY-F-A0002": ["NO_SIGNATURE"],
+    // RMSNorm: the normalisation and the definition of RMS(a) travel together.
+    "PHY-F-A0003": ["NO_SIGNATURE"],
+    // Adam: five update lines of an algorithm, not an equation.
+    "PHY-F-A0004": ["NO_SIGNATURE"],
+    // The closed-form forward process: the law plus the definition of alphabar.
+    "PHY-F-A0006": ["NO_SIGNATURE"],
+    // Scaling laws: three power laws printed as one numbered group.
+    "PHY-F-A0008": ["NO_SIGNATURE"],
+    // RoPE: the map plus the definition of the rotation frequencies.
+    "PHY-F-A0010": ["NO_SIGNATURE"],
+};
   for (const row of corpus.rejected) {
     assert.deepEqual(row.reasons, KNOWN_REFUSALS[row.formula_id],
       `${row.formula_id} was refused for an unreviewed reason: ${JSON.stringify(row.reasons)}`);

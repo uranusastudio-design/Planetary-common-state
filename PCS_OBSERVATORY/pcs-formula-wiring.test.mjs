@@ -55,12 +55,40 @@ test("a domain nobody classified stays unclassified, and the entry is refused fo
   assert.equal(domainOf({ domain: null }), null);
 });
 
+test("the loader's domain table and the runtime's agree", async () => {
+  // Two tables do the same job on different sides of the build, and they have
+  // already drifted once: "machine learning" was added to one and not the
+  // other, and ten records were refused UNKNOWN_DOMAIN on the far side. This
+  // is the guard, checked against every field name either table knows.
+  const loader = await import("./scripts/canonical-formula-loader.mjs");
+  const fields = ["Classical Mechanics", "Electromagnetism", "Thermodynamics", "Waves and Optics",
+    "Machine Learning", "Mathematics", "Mathematics and physics"];
+  const subfields = ["Newtonian mechanics", "Linear Algebra", "Calculus", "Analytic number theory",
+    "Algebraic geometry", "Quantum field theory, gauge theory", "Transformer architecture", "Empirical scaling"];
+  for (const field of fields) for (const subfield of subfields) {
+    const record = { domain: [field, subfield] };
+    assert.equal(domainOf(record), loader.domainOf(record), `the tables disagree on ${field} / ${subfield}`);
+  }
+});
+
 test("the two records the corpus cannot fingerprint are refused by name, not dropped", withBundle, async () => {
   const r = await load();
   const refused = Object.fromEntries(r.corpus.rejected.map((x) => [x.formula_id, x.reasons]));
   assert.deepEqual(refused["CF-PDE-NAVIER-STOKES-INCOMPRESSIBILITY"], ["NO_SIGNATURE"]);
   assert.deepEqual(refused["CF-AG-HODGE-DECOMPOSITION"], ["NO_SIGNATURE"]);
-  assert.equal(r.corpus.rejected.length, 2, "a new refusal appeared that nobody has looked at");
+  // Every refusal is named. Six more arrived with the AI-era batch, each for
+  // NO_SIGNATURE and each reviewed in production-corpus-wiring.test.mjs: they
+  // are formulas the source prints as more than one relation — an algorithm's
+  // five lines, a law travelling with the definition it needs. Adding to this
+  // list is a reviewed change, which is the point of asserting it.
+  const REVIEWED = new Set([
+    "CF-PDE-NAVIER-STOKES-INCOMPRESSIBILITY", "CF-AG-HODGE-DECOMPOSITION",
+    "PHY-F-A0002", "PHY-F-A0003", "PHY-F-A0004", "PHY-F-A0006", "PHY-F-A0008", "PHY-F-A0010",
+  ]);
+  for (const row of r.corpus.rejected) {
+    assert.ok(REVIEWED.has(row.formula_id), `${row.formula_id} was refused (${row.reasons.join(", ")}) and nobody has looked at it`);
+    assert.deepEqual(row.reasons, ["NO_SIGNATURE"], row.formula_id);
+  }
   assert.equal(r.corpus.size + r.corpus.rejected.length, r.records.length, "a record was dropped silently");
 });
 

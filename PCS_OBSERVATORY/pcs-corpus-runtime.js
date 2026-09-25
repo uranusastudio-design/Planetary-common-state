@@ -53,6 +53,7 @@ const DOMAIN_NAMES = Object.freeze({
   "algebraic geometry": FORMULA_DOMAIN.ALGEBRAIC_GEOMETRY,
   "arithmetic geometry, elliptic curves": FORMULA_DOMAIN.ARITHMETIC_GEOMETRY,
   "quantum field theory, gauge theory": FORMULA_DOMAIN.QUANTUM_FIELD_THEORY,
+  "machine learning": FORMULA_DOMAIN.MACHINE_LEARNING,
 });
 
 /**

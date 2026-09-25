@@ -27,6 +27,12 @@ export const FORMULA_DOMAIN = Object.freeze({
   ALGEBRAIC_GEOMETRY: "ALGEBRAIC_GEOMETRY",
   ARITHMETIC_GEOMETRY: "ARITHMETIC_GEOMETRY",
   QUANTUM_FIELD_THEORY: "QUANTUM_FIELD_THEORY",
+  // Added when the corpus gained the formulas model companies actually
+  // compute — attention, Adam, the diffusion process, scaling laws. Like the
+  // Clay additions above, naming a domain only lets a record be named: it
+  // loosens no matcher and licenses nothing. These entries are SINGLE_SOURCE
+  // and the gate blocks every one of them from authorizing a figure.
+  MACHINE_LEARNING: "MACHINE_LEARNING",
 });
 
 /** Where an entry came from, and therefore what it may be used for. */

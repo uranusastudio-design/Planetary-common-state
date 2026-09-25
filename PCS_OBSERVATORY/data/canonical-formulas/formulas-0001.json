@@ -1,6 +1,6 @@
 {
   "shard": "0001",
-  "count": 34,
+  "count": 44,
   "records": [
     {
       "id": "PHY-F-00001",
@@ -763,6 +763,718 @@
       "blocked_reasons": [
         "VERIFICATION_NOT_ELIGIBLE",
         "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-A0001",
+      "family": "canonical_v2",
+      "canonical_name": "Scaled Dot-Product Attention",
+      "expression": "Attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Transformer architecture"
+      ],
+      "symbols": [
+        {
+          "symbol": "Q",
+          "meaning": "query matrix",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "K",
+          "meaning": "key matrix",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "V",
+          "meaning": "value matrix",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "d_k",
+          "meaning": "key dimension",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00001",
+          "source_quality": "SOURCE_A",
+          "title": "Attention Is All You Need",
+          "edition": null,
+          "locator": {
+            "section": "3.2.1 Scaled Dot-Product Attention",
+            "equation_number": "1"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "Attention(Q, K, V)",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "softmax(Q K^T / sqrt(d_k)) V",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0002",
+      "family": "canonical_v2",
+      "canonical_name": "Multi-Head Attention",
+      "expression": "MultiHead(Q, K, V) = Concat(head_1, ..., head_h) W^O, head_i = Attention(Q W_i^Q, K W_i^K, V W_i^V)",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Transformer architecture"
+      ],
+      "symbols": [
+        {
+          "symbol": "h",
+          "meaning": "number of heads",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "W_i^Q",
+          "meaning": "query projection of head i",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "W^O",
+          "meaning": "output projection",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00001",
+          "source_quality": "SOURCE_A",
+          "title": "Attention Is All You Need",
+          "edition": null,
+          "locator": {
+            "section": "3.2.2 Multi-Head Attention"
+          },
+          "locator_status": "LOCATOR_SECTION_ONLY"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0003",
+      "family": "canonical_v2",
+      "canonical_name": "Root Mean Square Layer Normalization",
+      "expression": "a_bar_i = a_i / RMS(a) * g_i, RMS(a) = sqrt((1/n) * sum_i a_i^2)",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Normalization"
+      ],
+      "symbols": [
+        {
+          "symbol": "a_i",
+          "meaning": "i-th summed input",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "g_i",
+          "meaning": "gain",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "n",
+          "meaning": "layer width",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00002",
+          "source_quality": "SOURCE_A",
+          "title": "Root Mean Square Layer Normalization",
+          "edition": null,
+          "locator": {
+            "equation_number": "4"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0004",
+      "family": "canonical_v2",
+      "canonical_name": "Adam Update Rule",
+      "expression": "m_t = b1 m_{t-1} + (1-b1) g_t; v_t = b2 v_{t-1} + (1-b2) g_t^2; m_hat = m_t/(1-b1^t); v_hat = v_t/(1-b2^t); theta_t = theta_{t-1} - alpha * m_hat / (sqrt(v_hat) + eps)",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Stochastic optimization"
+      ],
+      "symbols": [
+        {
+          "symbol": "g_t",
+          "meaning": "stochastic gradient at step t",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "m_t",
+          "meaning": "first moment estimate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "v_t",
+          "meaning": "second raw moment estimate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "alpha",
+          "meaning": "stepsize",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "b1",
+          "meaning": "first moment decay",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "b2",
+          "meaning": "second moment decay",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "eps",
+          "meaning": "numerical floor",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00003",
+          "source_quality": "SOURCE_A",
+          "title": "Adam: A Method for Stochastic Optimization",
+          "edition": null,
+          "locator": {
+            "section": "Algorithm 1"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0005",
+      "family": "canonical_v2",
+      "canonical_name": "Diffusion Forward Process (single step)",
+      "expression": "q(x_t | x_{t-1}) = N(x_t; sqrt(1 - beta_t) x_{t-1}, beta_t I)",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Generative diffusion models"
+      ],
+      "symbols": [
+        {
+          "symbol": "x_t",
+          "meaning": "state at step t",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "beta_t",
+          "meaning": "variance schedule",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00004",
+          "source_quality": "SOURCE_A",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "edition": null,
+          "locator": {
+            "equation_number": "2"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "q(x_t | x_{t-1})",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "N(x_t; sqrt(1 - beta_t) x_{t-1}, beta_t I)",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0006",
+      "family": "canonical_v2",
+      "canonical_name": "Diffusion Forward Process (closed form)",
+      "expression": "q(x_t | x_0) = N(x_t; sqrt(alphabar_t) x_0, (1 - alphabar_t) I), alphabar_t = prod_{s=1}^{t} (1 - beta_s)",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Generative diffusion models"
+      ],
+      "symbols": [
+        {
+          "symbol": "alphabar_t",
+          "meaning": "cumulative signal retention",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x_0",
+          "meaning": "clean sample",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00004",
+          "source_quality": "SOURCE_A",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "edition": null,
+          "locator": {
+            "equation_number": "4"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0007",
+      "family": "canonical_v2",
+      "canonical_name": "Simplified Denoising Objective",
+      "expression": "L_simple(theta) = E_{t, x_0, eps}[ || eps - eps_theta(sqrt(alphabar_t) x_0 + sqrt(1 - alphabar_t) eps, t) ||^2 ]",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Generative diffusion models"
+      ],
+      "symbols": [
+        {
+          "symbol": "eps",
+          "meaning": "added Gaussian noise",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "eps_theta",
+          "meaning": "noise prediction network",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00004",
+          "source_quality": "SOURCE_A",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "edition": null,
+          "locator": {
+            "equation_number": "14"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "L_simple(theta)"
+        },
+        "rhs": {
+          "symbol": "E_{t, x_0, eps}[ || eps - eps_theta(sqrt(alphabar_t) x_0 + sqrt(1 - alphabar_t) eps, t) ||^2 ]",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0008",
+      "family": "canonical_v2",
+      "canonical_name": "Neural Scaling Laws (loss vs N, D, C)",
+      "expression": "L(N) = (N_c/N)^alpha_N; L(D) = (D_c/D)^alpha_D; L(C_min) = (C_c_min/C_min)^alpha_C_min",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Empirical scaling"
+      ],
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "non-embedding parameters",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "D",
+          "meaning": "dataset size in tokens",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "C_min",
+          "meaning": "compute in PF-days",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "alpha_N",
+          "meaning": "exponent ~0.076",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "alpha_D",
+          "meaning": "exponent ~0.095",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "alpha_C_min",
+          "meaning": "exponent ~0.050",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00005",
+          "source_quality": "SOURCE_A",
+          "title": "Scaling Laws for Neural Language Models",
+          "edition": null,
+          "locator": {
+            "equation_number": "1.1, 1.2, 1.3"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0009",
+      "family": "canonical_v2",
+      "canonical_name": "PPO Clipped Surrogate Objective",
+      "expression": "L^CLIP(theta) = E_t[ min( r_t(theta) A_t, clip(r_t(theta), 1 - eps, 1 + eps) A_t ) ]",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Policy optimization"
+      ],
+      "symbols": [
+        {
+          "symbol": "r_t",
+          "meaning": "probability ratio pi_theta/pi_theta_old",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "A_t",
+          "meaning": "advantage estimate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "eps",
+          "meaning": "clipping range, suggested 0.2",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00006",
+          "source_quality": "SOURCE_A",
+          "title": "Proximal Policy Optimization Algorithms",
+          "edition": null,
+          "locator": {
+            "section": "3 Clipped Surrogate Objective",
+            "equation_number": "7"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "L^CLIP(theta)",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "E_t[ min( r_t(theta) A_t, clip(r_t(theta), 1 - eps, 1 + eps) A_t ) ]",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0010",
+      "family": "canonical_v2",
+      "canonical_name": "Rotary Position Embedding",
+      "expression": "f_{q,k}(x_m, m) = R^d_{Theta,m} W_{q,k} x_m, Theta = { theta_i = 10000^{-2(i-1)/d} }",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Position encoding"
+      ],
+      "symbols": [
+        {
+          "symbol": "R^d_{Theta,m}",
+          "meaning": "block rotation matrix at position m",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "Theta",
+          "meaning": "rotation frequencies",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "d",
+          "meaning": "even model dimension",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00007",
+          "source_quality": "SOURCE_A",
+          "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+          "edition": null,
+          "locator": {
+            "equation_number": "14, 15"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
       ]
     },
     {

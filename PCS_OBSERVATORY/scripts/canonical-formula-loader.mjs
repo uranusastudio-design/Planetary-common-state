@@ -604,6 +604,10 @@ const DOMAIN_BY_FIELD = new Map(Object.entries({
   "thermodynamics": FORMULA_DOMAIN.THERMODYNAMICS,
   "waves and optics": FORMULA_DOMAIN.WAVES,
   "waves": FORMULA_DOMAIN.WAVES,
+  // The formulas model companies actually compute. Naming the domain lets the
+  // records be named; every one of them is SINGLE_SOURCE and stays blocked
+  // from licensing a figure.
+  "machine learning": FORMULA_DOMAIN.MACHINE_LEARNING,
 }));
 
 /** Both families state their domain as [field, subfield]. */
