@@ -441,11 +441,16 @@ export function glyphPlan(sampling, { mode = GLYPH_SCALE.LINEAR, scale = 1, refe
   }
   const magnitudes = sampling.samples.map((s) => norm(s.vector).value ?? 0);
 
+  // The declaration is contract text a person reads, so the numbers in it are
+  // written the way a person writes them. This rounds the *printed* value
+  // only: every length below is computed from the parameter as given.
+  const say = (n) => String(Number(n.toPrecision(6)));
+
   let lengthOf, declaration;
   switch (mode) {
     case GLYPH_SCALE.LINEAR:
       lengthOf = (m) => scale * m;
-      declaration = `GLYPH SCALE: LINEAR · s = ${scale} — arrow length is proportional to field magnitude before projection`;
+      declaration = `GLYPH SCALE: LINEAR · s = ${say(scale)} — arrow length is proportional to field magnitude before projection`;
       break;
     case GLYPH_SCALE.LOG: {
       // The argument of a logarithm must be dimensionless, so a reference
@@ -456,7 +461,7 @@ export function glyphPlan(sampling, { mode = GLYPH_SCALE.LINEAR, scale = 1, refe
         return refuse(FIELD_REASON.GLYPH_SCALE_INVALID, "a log scale needs a positive finite reference magnitude: log(1 + ‖F‖) is dimensionally invalid without one");
       }
       lengthOf = (m) => scale * Math.log(1 + m / ref);
-      declaration = `GLYPH SCALE: LOG · s = ${scale}, F_ref = ${ref} — LENGTH IS NOT PROPORTIONAL TO FIELD MAGNITUDE; read magnitude from the colour legend`;
+      declaration = `GLYPH SCALE: LOG · s = ${say(scale)}, F_ref = ${say(ref)} — LENGTH IS NOT PROPORTIONAL TO FIELD MAGNITUDE; read magnitude from the colour legend`;
       break;
     }
     case GLYPH_SCALE.UNIFORM:
@@ -464,7 +469,7 @@ export function glyphPlan(sampling, { mode = GLYPH_SCALE.LINEAR, scale = 1, refe
         return refuse(FIELD_REASON.GLYPH_SCALE_INVALID, `a uniform scale needs a positive finite length, got ${fixedLength}`);
       }
       lengthOf = () => fixedLength;
-      declaration = `GLYPH SCALE: UNIFORM · L₀ = ${fixedLength} — LENGTH ENCODES DIRECTION ONLY; magnitude must be shown by colour with a legend`;
+      declaration = `GLYPH SCALE: UNIFORM · L₀ = ${say(fixedLength)} — LENGTH ENCODES DIRECTION ONLY; magnitude must be shown by colour with a legend`;
       break;
     default:
       return refuse(FIELD_REASON.GLYPH_SCALE_INVALID, `unknown glyph scale ${mode}`);

@@ -804,3 +804,22 @@ test("the legend is placed clear of the camera controls", async () => {
   assert.equal(overlaps, false, "the legend must not sit under the camera pad");
   assert.ok(LEGEND.x > 0 && LEGEND.y > 0 && LEGEND.y + LEGEND.height < H, "and it must be inside the stage");
 });
+
+test("the declaration reads as contract text, and the lengths stay exact", () => {
+  // Found at 12.8: UNIFORM printed L₀ = 0.13999999999999999, the float
+  // residue of 0.35 × 0.4. The declaration is the sentence a person reads,
+  // so the number in it is written the way a person writes it — while the
+  // drawn lengths are still computed from the parameter as given.
+  const s = valid(sampleField(valid(VORTEX(1)), { counts: [3, 3, 1] }));
+  const fixedLength = 0.35 * 0.4;
+  const plan = valid(glyphPlan(s, { mode: GLYPH_SCALE.UNIFORM, fixedLength }));
+  assert.ok(!/0\.13999999999999999/.test(plan.declaration), plan.declaration);
+  assert.match(plan.declaration, /L₀ = 0\.14 /);
+  // The value itself is untouched: exact, not the rounded one that was printed.
+  assert.equal(plan.fixedLength, fixedLength);
+  for (const g of plan.glyphs.filter((x) => !x.zero)) assert.equal(g.glyphLength, fixedLength);
+
+  // And the same for the other two declarations.
+  assert.match(valid(glyphPlan(s, { mode: GLYPH_SCALE.LINEAR, scale: 0.1 + 0.2 })).declaration, /s = 0\.3 /);
+  assert.match(valid(glyphPlan(s, { mode: GLYPH_SCALE.LOG, scale: 1, reference: 0.1 + 0.2 })).declaration, /F_ref = 0\.3 /);
+});
