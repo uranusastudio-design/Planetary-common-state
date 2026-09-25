@@ -23,11 +23,12 @@ Updated 2026-09-25（作夢整理過一次：合併重複、保留來源）。�
 | 12 | 向量場 | 09-25 · `6afcfd07` | 場是映射，箭頭是取樣；密度是視圖；沒宣告插值就沒有值；離散估計不是 ∇·F |
 | 13–16 | 流線、等值面、軌跡、邊界區域 | 未開始 | — |
 
-**13 Streamline / Tube 尚未開始**：Alvin 凍結 12 時沒有指定下一個。開工前照
-老規矩先向 GPT 要規格與示意圖，**先要文字、文字好了再要圖**，存成
-`primitive-streamline-design-notes.md`。12 已經替它鎖好：場是映射不是箭頭、
-取樣密度是視圖、沒宣告插值就沒有值——流線是積分曲線，這三條直接決定它能不能
-在取樣點之間前進。
+**13 Streamline / Tube：文字規格已到手，圖還沒要，程式未開始**。
+`primitive-streamline-design-notes.md`（18 個拒絕理由、26 條閘門、13 條 `[NC]`）。
+三件 GPT 修正我的判斷：流線幾何 ≠ 參數化（我原本只寫 dr/ds = F）；身分是
+**三層**不是兩層，而且 integrator/step/tolerance 屬於 approximation provenance
+不屬於數學身分（否則換 Euler→RK4 會被當成世界上多出一條流線）；tube glyph ≠
+physical streamtube，v1.0 只做前者。
 
 各關的規格與決定：`primitive-{curve,surface,mesh,volume,vector,vector-field}-design-notes.md`
 （07–12 都含 GPT 給的閘門清單與示意圖記錄）。驗收項目：
