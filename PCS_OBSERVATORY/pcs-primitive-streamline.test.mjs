@@ -738,3 +738,42 @@ test("an encoding that does not vary says so, instead of painting noise", async 
     assert.equal(encodingVariation(varying.map((v) => v * k + k)).varies, true);
   }
 });
+
+test("a specimen exists whose magnitude really does vary along the streamline", async () => {
+  // Found at 13.14: every specimen on the page had ‖F‖ constant along its
+  // streamline — necessarily, since a circle stays at one radius — so the
+  // encoding path had nothing on the page to demonstrate it. A page that
+  // offers a control no specimen exercises has not shown that the control
+  // works.
+  const { magnitudesAlong, encodingVariation, tubePlan, TUBE_MODE } = await RENDER();
+  const saddle = valid(analyticField(
+    valid(analyticDomain({
+      contains: (p) => p[0] ** 2 + p[1] ** 2 + p[2] ** 2 <= 4,
+      bounds: [[-2, -2, -2], [2, 2, 2]], name: "ball(2)",
+    })),
+    ([x, y]) => [x, -y, 0],
+    { name: "saddle", formula: "F = (x, −y, 0)" },
+  ));
+  const line = valid(streamline(saddle, [0.3, 1.5, 0], {
+    integrator: INTEGRATOR.RK4, step: 0.05, maxArcLength: 6, maxSteps: 20000,
+  }));
+  assert.equal(line.termination, TERMINATION.DOMAIN_EXIT);
+
+  const values = magnitudesAlong(line, saddle);
+  const variation = encodingVariation(values);
+  assert.equal(variation.varies, true, "the saddle's ‖F‖ really varies along its streamline");
+  assert.ok(variation.relativeSpread > 0.4, `relative spread ${variation.relativeSpread}`);
+
+  const tube = valid(tubePlan(line, {
+    mode: TUBE_MODE.ENCODES, encodes: "‖F‖", values, minRadius: 0.01, maxRadius: 0.08,
+  }));
+  assert.equal(tube.constantEncoding, false);
+  close(Math.min(...tube.radii), 0.01);
+  close(Math.max(...tube.radii), 0.08);
+  assert.ok(new Set(tube.radii).size > 20, "the radius really does vary along the tube");
+
+  // xy is a first integral of this field, so the curve is a hyperbola: an
+  // independent check that the specimen is what it claims to be.
+  const xy0 = 0.3 * 1.5;
+  for (const p of line.points) close(p[0] * p[1], xy0, 1e-6);
+});

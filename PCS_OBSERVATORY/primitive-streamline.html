@@ -113,6 +113,7 @@
           <div class="chips" id="families">
             <button data-family="VORTEX" aria-pressed="true">渦旋 · 圓</button>
             <button data-family="HELIX">螺旋</button>
+            <button data-family="SADDLE">鞍點 · ‖F‖ 會變</button>
             <button data-family="EXIT">走出定義域</button>
             <button data-family="EQUILIBRIUM">駐點 F = 0</button>
             <button data-family="DISCRETE">離散場 · 無插值</button>
@@ -172,11 +173,11 @@
     STREAMLINE_SPEC, STREAMLINE_STATUS, STREAMLINE_REASON, TERMINATION, DIRECTION, INTEGRATOR,
     FIELD_VALUE_SOURCE, NOT_IMPLEMENTED, streamline, sameMathematicalStreamline,
     sameNumericalRepresentation, deviationFrom, selfIntersectionDiagnostic, physicalStreamtube,
-  } from "./pcs-primitive-streamline.js?v=stream-v4";
+  } from "./pcs-primitive-streamline.js?v=stream-v5";
   import {
     tubePlan, magnitudesAlong, projectStreamline, drawStreamline, streamlineReadout,
     streamlineViewScale, encodingVariation, TUBE_MODE, STREAMLINE_STYLE, colourFor,
-  } from "./pcs-primitive-streamline-render.js?v=stream-v4";
+  } from "./pcs-primitive-streamline-render.js?v=stream-v5";
   import {
     FIELD_STATUS, analyticDomain, analyticField, structuredGrid, sampledField, withInterpolation,
   } from "./pcs-primitive-vector-field.js?v=field-v7";
@@ -196,6 +197,11 @@
   const ball = (r, name) => analyticDomain({ contains: (p) => p[0]**2+p[1]**2+p[2]**2 <= r*r, bounds: [[-r,-r,-r],[r,r,r]], name: name || `ball(${r})` });
   const VORTEX = () => analyticField(ball(2), ([x,y]) => [-y, x, 0], { name: "vortex", formula: "F = (−y, x, 0)" });
   const HELIX = () => analyticField(ball(2.4, "ball(2.4)"), ([x,y]) => [-y, x, 0.35], { name: "helix", formula: "F = (−y, x, 0.35)" });
+  // A saddle, whose streamlines are hyperbolas xy = const. Every other
+  // specimen has ‖F‖ constant along its streamline — necessarily so, since a
+  // circle stays at one radius — which left the encoding path with nothing on
+  // the page to demonstrate it. Here ‖F‖ runs from about 0.95 to 1.92.
+  const SADDLE = () => analyticField(ball(2), ([x,y]) => [x, -y, 0], { name: "saddle", formula: "F = (x, −y, 0)" });
   const STRIP = () => analyticField(
     analyticDomain({ contains: (p) => Math.abs(p[1]) <= 0.8 && Math.abs(p[0]) <= 2, bounds: [[-2.4,-2.4,-2.4],[2.4,2.4,2.4]], name: "strip |y| ≤ 0.8" }),
     () => [0.6, 1, 0], { name: "uniform", formula: "F = (0.6, 1, 0)" });
@@ -208,6 +214,7 @@
     switch (family) {
       case "VORTEX": return { field: VORTEX(), seed: [1,0,0], maxArcLength: 2*Math.PI };
       case "HELIX": return { field: HELIX(), seed: [1,0,-1.2], maxArcLength: 4*Math.PI };
+      case "SADDLE": return { field: SADDLE(), seed: [0.3,1.5,0], maxArcLength: 6 };
       case "EXIT": return { field: STRIP(), seed: [-1,-0.6,0], maxArcLength: 20 };
       case "EQUILIBRIUM": return { field: VORTEX(), seed: [0,0,0], maxArcLength: 5 };
       case "DISCRETE": return { field: gridField(), seed: [0.4,0,0], maxArcLength: 5 };
