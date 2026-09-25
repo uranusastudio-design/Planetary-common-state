@@ -24,11 +24,15 @@ Updated 2026-09-25（作夢整理過一次：合併重複、保留來源）。�
 | 13 | 流線／管狀結構 | 09-26 · `14ab378a` | 身分三層；沒宣告插值就不能積；終止不是拒絕；駐點不是失敗；管 glyph 不是 streamtube |
 | 14–16 | 等值面、軌跡、邊界區域 | 未開始 | — |
 
-**14 Isosurface 尚未開始**：Alvin 凍結 13 時沒有指定下一個。開工前照老規矩
-先向 GPT 要規格，**先文字、文字好了再要圖**，存成
-`primitive-isosurface-design-notes.md`。08 曲面、09 網格、12 場都已經凍結，
-等值面會直接踩到它們的交界：marching cubes 產生的是**網格**，不是曲面——09
-已經鎖死「網格再密也沒有光滑曲率」，而等值面最容易在這裡偷渡。
+**14 Isosurface：文字規格已到手，圖還沒要，程式未開始**。
+`primitive-isosurface-design-notes.md`（17 個拒絕理由、28 條閘門）。
+這一關要防的不是 marching cubes 算錯三角形，是**語義升格**：
+scalar samples → interpolation → level-set extraction → triangle mesh →
+rendered surface，每一個箭頭都加了方法與假設，**不能倒過來讀**。
+一句話寫在筆記最前面：*A mesh may approximate a level set; its visual
+smoothness is not evidence that the level set is a smooth surface.*
+身分**四層**（比 13 多一層：level 本身）。GPT 把規則 8 用得比我嚴：等值控制項
+用球演示就夠，但**消歧策略控制項必須另有一個真的含 ambiguous cell 的樣本**。
 
 各關的規格與決定：`primitive-{curve,surface,mesh,volume,vector,vector-field}-design-notes.md`
 （07–12 都含 GPT 給的閘門清單與示意圖記錄）。驗收項目：
