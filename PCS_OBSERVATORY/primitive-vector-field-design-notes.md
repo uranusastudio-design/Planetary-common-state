@@ -6,16 +6,35 @@ before any 12 code. Status: **NOT_STARTED** — spec received, nothing built,
 nothing accepted.
 
 **From now on the spec is asked for in two turns: text first, then the
-figure.** GPT cannot produce both in one reply, and its figure-only replies
-have twice referred to text that did not exist. The figure exists and is
-useful as a reference; it is **not canonical**, and it has at least one
-typographic error — it prints the magnitude as √(F₃² + F_y³ + F₃²). The
-correct statement is
+figure** (Alvin's instruction, 2026-09-25). GPT cannot produce both in one
+reply, and its figure-only replies have twice referred to text that did not
+exist.
 
-    ‖F(P)‖ = √(Fx(P)² + Fy(P)² + Fz(P)²)
+### The figure is a reference, never canonical
 
-GPT confirmed the correction. Where the figure and this text disagree, this
-text wins.
+Two figures exist. The second was requested with six specific corrections and
+**fixed four of them**: the sampling-density panel now shows one field at two
+densities with "Same field identity F · Only the sampling representation
+changes", the representation panel states "No interpolation declared: Values
+exist ONLY at the given sample points", the three glyph modes carry their
+required declarations (LINEAR with its scale factor, LOG with "LENGTH IS NOT
+PROPORTIONAL to field magnitude", UNIFORM with "LENGTH ENCODES DIRECTION
+ONLY"), the zero vector is drawn as a point with cause
+`ZERO_VECTOR_HAS_NO_EXTENT`, and divergence, curl and flux are each tagged
+NOT IMPLEMENTED (reserved name only).
+
+**Three errors remain in the second figure, and none of them are adopted:**
+
+| the figure prints | correct |
+|---|---|
+| ‖F(P)‖ = √(Fx(P² + Fy(P + Fz(P² | ‖F(P)‖ = √(Fx(P)² + Fy(P)² + Fz(P)²) |
+| the sample-points panel headed F = (−y, z, 0) | F = (−y, x, 0) — the four sample values printed beneath it are right for (−y, x, 0) |
+| F̂ = (−1/√√2, 1/√√2, 0) | F̂ = (−1/√2, 1/√2, 0) |
+
+All three are the image generator failing at mathematical typography, twice
+in a row on the magnitude after being asked to fix it. This is the whole
+reason the text is asked for separately: **where the figure and this text
+disagree, this text wins, and the figure is never read into the code.**
 
 ## The line this entry holds
 
