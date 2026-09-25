@@ -299,6 +299,31 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector.html
 | 11.10 | 按「單位不一致」 | `VECTOR_UNIT_DIMENSION_MISMATCH`：(2 m, 3 s, 4 m) 不是一個向量 | |
 | 11.11 | 看 LIVE ACCEPTANCE 十項 | 11.1–11.10 全部 PASS（綠色） | |
 
+## 12 Vector Field 向量場 · 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector-field.html
+
+這一關的一句話：**場是映射，箭頭只是它的取樣**。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 12.1 | 初始畫面（解析 · 渦旋） | 箭頭繞著 z 軸轉一圈，顏色由藍到紅代表 ‖F‖；DOMAIN 寫 `ANALYTIC_DOMAIN · F = (−y, x, 0)`；SAMPLING 寫 `ANALYTIC_GRID · [5,5,1] · 13 samples`；INVENTED 是 **0** | |
+| 12.2 | 拉「取樣」滑桿從 5 到 11 | 箭頭變多變密，但 **IDENTITY 那一行完全不動**；SAMPLING 變成 `[11,11,1]`。同一個場，兩種表示 | |
+| 12.3 | 按「解析 · 徑向」 | 箭頭全部由原點向外；F(1,1,0) 那行變成 `(1,1,0)` | |
+| 12.4 | 按「結構化取樣」 | 只有 9 支箭頭，落在規則格點上；**BETWEEN 那行變成 `FIELD_VALUE_UNDEFINED_BETWEEN_SAMPLES`**——離散場在取樣點之間沒有值 | |
+| 12.5 | 按「非結構取樣」 | 6 支箭頭落在不規則位置；BETWEEN 仍然是 `FIELD_VALUE_UNDEFINED_BETWEEN_SAMPLES` | |
+| 12.6 | 回到渦旋，看 BETWEEN 那行 | 寫 `· 解析求值`——解析場在 Ω 裡處處有值，跟離散場不同 | |
+| 12.7 | 按 LOG | 箭頭長度改變，DECL 那行寫 `LENGTH IS NOT PROPORTIONAL TO FIELD MAGNITUDE`；右下角出現**色階圖例**；‖F‖ RANGE 不變 | |
+| 12.8 | 按 UNIFORM | 所有箭頭**一樣長**，DECL 寫 `LENGTH ENCODES DIRECTION ONLY`；原點那個零向量**不是箭頭**，是一個小圈加橫線 | |
+| 12.9 | 拉「箭頭」滑桿 | 箭頭變長變短，**‖F‖ RANGE 完全不動** | |
+| 12.10 | 拉「色階」滑桿到 40% | BOUNDARIES 出現 `FIELD_VISUAL_MAGNITUDE_CLIPPED`，說明寫「they are in the data」——被裁掉的值仍在資料裡 | |
+| 12.11 | 按「抽象 frame」 | REFUSED 寫 `FIELD_RENDER_FRAME_UNAVAILABLE`，畫不出來；但 ‖F‖ RANGE 寫 `NOT_DEFINED`、場本身沒有失效。有身分 ≠ 畫得出來 | |
+| 12.12 | 按「重複取樣點」 | `FIELD_DUPLICATE_SAMPLE_POINT`，而且訊息要指出是**哪一個**位置重複 | |
+| 12.13 | 按「單位不一致」 | `FIELD_PHYSICAL_DIMENSION_MISMATCH`：sample 1 是 FORCE，場是 VELOCITY | |
+| 12.14 | 看 OPERATIONS 那一區 | 散度、旋度、通量三行都是 `NOT_IMPLEMENTED_IN_V1`，只保留名字 | |
+| 12.15 | 轉動視角 | BOUNDARIES 可能出現 `FIELD_GLYPH_FORESHORTENED` 或 `FIELD_GLYPHS_OCCLUDED`；**整個場始終在畫面內**，沒有箭頭跑出舞台 | |
+| 12.16 | 看 LIVE ACCEPTANCE 十項 | 12.1–12.10 全部 PASS（綠色） | |
+
 判讀規則（資料決定它代表什麼）：
 
 ```

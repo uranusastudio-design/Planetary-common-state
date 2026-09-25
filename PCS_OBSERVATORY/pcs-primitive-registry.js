@@ -247,7 +247,21 @@ export const PRIMITIVES_3D = Object.freeze([
       record: "記住：Vector 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 11.1–11.11 全 PASS，使用者同步觀看；11.1 與 11.6 先 FAIL，修正後重驗）",
     }),
   }),
-  entry(12, "VECTOR_FIELD", "向量場", "3D Vector Field"),
+  entry(12, "VECTOR_FIELD", "向量場", "3D Vector Field", {
+    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    module: "pcs-primitive-vector-field.js",
+    renderer: "pcs-primitive-vector-field-render.js",
+    acceptance: "pcs-primitive-vector-field.test.mjs",
+    preview: "primitive-vector-field.html",
+    design_notes: "primitive-vector-field-design-notes.md",
+    // The field is the mapping F : Ω → V; the arrows are a sampling of it.
+    // Density is a rendering choice, so two densities are one field, and a
+    // renderer never invents a sample. A discrete field says nothing between
+    // its samples without a declared interpolation, which is a derived object
+    // carrying its own provenance. Divergence, curl and flux are reserved
+    // names in v1.0, so a discrete estimate can never stand in for ∇·F.
+    known_boundaries: Object.freeze(["FIELD_IS_NOT_ITS_ARROWS", "SAMPLING_DENSITY_IS_A_VIEW", "NO_INTERPOLATION_NO_VALUE", "INTERPOLATED_IS_NOT_MEASURED", "GLYPH_LENGTH_IS_NOT_MAGNITUDE", "DISCRETE_ESTIMATE_IS_NOT_THE_DERIVATIVE", "UNDERSAMPLING_NEEDS_A_REFERENCE"]),
+  }),
   entry(13, "STREAMLINE_TUBE", "流線／管狀結構", "Streamline / Tube"),
   entry(14, "ISOSURFACE", "等值面", "Isosurface"),
   entry(15, "TRAJECTORY", "三維軌跡", "Trajectory"),

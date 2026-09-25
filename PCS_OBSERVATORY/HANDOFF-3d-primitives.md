@@ -22,10 +22,10 @@ Updated 2026-09-25（作夢整理過一次：合併重複、保留來源）。�
 | 11 | 向量 | 09-25 · `7d4940ae` | 分量不是向量；基底必填；自由 ≠ 帶作用點；零向量合法但沒有方向；箭頭長度不是 ‖v‖ |
 | 12–16 | 向量場、流線、等值面、軌跡、邊界區域 | 未開始 | — |
 
-**12 Vector Field 規格已到手，程式未開始**：Alvin 09-25 說「繼續 Vector Field」，
-GPT 的 canonical 文字規格與示意圖都拿到了，存在
-`primitive-vector-field-design-notes.md`（24 條閘門，其中 9 條標 `[NC]`）。
-v1.0 不做散度、旋度、通量——只把名字與 provenance 邊界寫進契約。
+**12 Vector Field 已實作，等 Alvin 驗收**：規格、繪圖層、預覽頁、45 項測試
+都完成（`primitive-vector-field-design-notes.md` 的 24 條閘門，9 條標 `[NC]`）。
+v1.0 不做散度、旋度、通量——只把名字與 provenance 邊界寫進契約。驗收項目
+12.1–12.16 在 `primitive-acceptance-sheet.md`。
 
 各關的規格與決定：`primitive-{curve,surface,mesh,volume,vector}-design-notes.md`
 （07–11 都含 GPT 給的閘門清單與示意圖記錄）。驗收項目：
