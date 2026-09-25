@@ -269,7 +269,22 @@ export const PRIMITIVES_3D = Object.freeze([
       record: "記住：Vector Field 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 12.1–12.16 全 PASS，使用者同步觀看；12.1、12.7、12.8、12.10、12.13 先 FAIL，修正後重驗）",
     }),
   }),
-  entry(13, "STREAMLINE_TUBE", "流線／管狀結構", "Streamline / Tube"),
+  entry(13, "STREAMLINE_TUBE", "流線／管狀結構", "Streamline / Tube", {
+    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    module: "pcs-primitive-streamline.js",
+    renderer: "pcs-primitive-streamline-render.js",
+    acceptance: "pcs-primitive-streamline.test.mjs",
+    preview: "primitive-streamline.html",
+    design_notes: "primitive-streamline-design-notes.md",
+    // An integral curve of a field, whose geometry is entry 07's. Identity is
+    // three layers: field and seed fix the mathematical curve, integrator and
+    // step fix one numerical approximation of it, and the tube is a third
+    // thing entirely. A discrete field with no declared interpolation cannot
+    // be integrated; termination is provenance, not rejection; a zero of the
+    // field ends the curve without failing; and a physical streamtube — the
+    // region swept by a bundle of streamlines — is not one line drawn thick.
+    known_boundaries: Object.freeze(["GEOMETRY_IS_NOT_PARAMETERISATION", "STREAMLINE_IS_NOT_TRAJECTORY", "APPROXIMATION_IS_NOT_THE_CURVE", "NO_INTERPOLATION_NO_INTEGRATION", "TERMINATION_IS_NOT_REJECTION", "EQUILIBRIUM_IS_NOT_FAILURE", "TUBE_GLYPH_IS_NOT_A_STREAMTUBE"]),
+  }),
   entry(14, "ISOSURFACE", "等值面", "Isosurface"),
   entry(15, "TRAJECTORY", "三維軌跡", "Trajectory"),
   entry(16, "BOUNDARY_REGION", "三維邊界與區域", "Boundary / Region"),

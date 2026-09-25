@@ -324,6 +324,32 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-vector-field.html
 | 12.15 | 轉動視角 | BOUNDARIES 可能出現 `FIELD_GLYPH_FORESHORTENED` 或 `FIELD_GLYPHS_OCCLUDED`；**整個場始終在畫面內**，沒有箭頭跑出舞台 | |
 | 12.16 | 看 LIVE ACCEPTANCE 十項 | 12.1–12.10 全部 PASS（綠色） | |
 
+## 13 Streamline / Tube 流線・管狀結構 · 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-streamline.html
+
+這一關的一句話：**同一條流線，可以有很多種數值近似；換積分器不是換了曲線**。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 13.1 | 初始畫面（渦旋 · 圓） | 一個彩色的圓，橘點是種子；TIER 1 寫 `vortex · F = (−y, x, 0)`、`SEED (1,0,0)`、`VALUES ANALYTIC`；TIER 2 寫 `RK4/h=0.05/FORWARD`、`ARC LENGTH 6.249`、`TERMINATION MAX_ARC_LENGTH_REACHED` | |
+| 13.2 | 按 EULER | 圓明顯**向外螺旋**、閉不起來；`vs 圓` 那行的誤差比 RK4 大好幾個數量級；但 **TIER 1 四行完全不動** | |
+| 13.3 | 拉「步長」滑桿變小（EULER） | 螺旋收斂回圓，`vs 圓` 誤差變小；TIER 2 的 `REPR. ID` 跟著變，TIER 1 仍然不動 | |
+| 13.4 | 回 RK4，看 `vs 圓` | 誤差是 1e-7 量級——同一條數學流線，RK4 是比較好的近似 | |
+| 13.5 | 按 BACKWARD | 圓往反方向繞（從 +z 看變順時針）；TIER 1 的 DIRECTION 變成 BACKWARD | |
+| 13.6 | 按「雙向」 | 一條完整曲線穿過種子，種子只出現一次；TERMINATION 變成 `{"forward":…,"backward":…}` 兩個 | |
+| 13.7 | 按「螺旋」 | 曲線沿 z 往上繞，不再是平面圓；`DOMAIN_EXIT` | |
+| 13.8 | 按「走出定義域」 | 直線走到帶狀區邊界就停；`TERMINATION DOMAIN_EXIT`，**不是拒絕**，曲線正常顯示 | |
+| 13.9 | 按「駐點 F = 0」 | 畫面上只有一個**小圈加橫線**的標記，沒有線；`POINTS 1 · CONSTANT（駐點）`、`ARC LENGTH 0.000`、`TERMINATION ZERO_FIELD_EQUILIBRIUM`。**這不是失敗** | |
+| 13.10 | 按「離散場 · 無插值」 | 紅字 `STREAMLINE_FIELD_INTERPOLATION_REQUIRED`，畫不出來。離散場在取樣點之間沒有值，積分器不准自己挑插值法 | |
+| 13.11 | 按「離散場 · 有插值」 | 積得出來了；`VALUES INTERPOLATED_DISCRETE`、`INTERP. TRILINEAR`。讀數不會讓人以為它直接來自取樣 | |
+| 13.12 | 按「種子在域外」 | `STREAMLINE_SEED_OUTSIDE_DOMAIN`，訊息指出是 (5, 0, 0) | |
+| 13.13 | 拉「管徑」從 0.002 到 0.3 | 線變粗；**TIER 1 與 TIER 2 全部不動**，`ARC LENGTH` 也不動；宣告寫 `TUBE RADIUS: VISUAL ONLY` | |
+| 13.14 | 按「管徑編碼 ‖F‖」 | 管粗細沿曲線變化；宣告改成 `TUBE RADIUS ENCODES ‖F‖ — … mapped to radius …`；左下角出現色階圖例 | |
+| 13.15 | 轉動視角（正對 → 側看） | 側看時圓疊成一條線，BOUNDARIES 出現 `STREAMLINE_PROJECTION_OVERLAP`；DIAGNOSTIC 仍寫「空間中沒有自交」。**螢幕上重疊 ≠ 空間中自交** | |
+| 13.16 | 看 NOT IMPLEMENTED 區 | `PHYSICAL_STREAMTUBE — NOT_IMPLEMENTED_IN_V1`，說明它是一束鄰近流線掃出來的區域 | |
+| 13.17 | 看 LIVE ACCEPTANCE 十項 | 13.1–13.10 全部 PASS（綠色） | |
+
 判讀規則（資料決定它代表什麼）：
 
 ```

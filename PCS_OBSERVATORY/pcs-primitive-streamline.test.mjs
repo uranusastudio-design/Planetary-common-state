@@ -634,3 +634,38 @@ test("a legend carrying a reading must be visible, and says so when it is not", 
   const plain = valid(projectStreamline(line, cam, { cx: 300, cy: 300, scale: 100, tube: valid(tubePlan(line, { radius: 0.02 })), ...boxes }));
   assert.equal(plain.boundaries.some((b) => b.cause === STREAMLINE_BOUNDARY.COLOR_LEGEND_OCCLUDED), false);
 });
+
+test("S12 [NC] the arc cap stops short by less than one step, and by exactly the chord deficit", () => {
+  // Found at 13.4 of the acceptance run: the live check used a fixed 0.01
+  // tolerance while the page's default step is 0.05, so it failed on correct
+  // behaviour. The cap stops *before* exceeding the limit, so the curve falls
+  // short by at most one step.
+  //
+  // The reported arc length is a sum of chords, and a chord is shorter than
+  // the arc it subtends, so the two disagree by a predictable amount. On the
+  // unit circle a chord subtending h is 2 sin(h/2) = h − h³/24 + …, losing
+  // h³/24 per step over 2π/h steps:
+  //
+  //     chord deficit = 2π h² / 24
+  //
+  // That expectation is derived here from geometry, not taken from the
+  // solver, which is what makes this gate evidence rather than agreement.
+  const field = valid(VORTEX());
+  for (const step of [0.2, 0.05, 0.01, 0.001]) {
+    const s = valid(streamline(field, [1, 0, 0], {
+      integrator: INTEGRATOR.RK4, step, maxArcLength: 2 * Math.PI, maxSteps: 200000,
+    }));
+    assert.ok(s.arcLength <= 2 * Math.PI, "the cap is never exceeded");
+    const shortBy = 2 * Math.PI - s.arcLength;
+    assert.ok(shortBy < step, `at h = ${step} it fell short by ${shortBy}, which is not less than one step`);
+
+    // The end point is that far from the seed, back where it started.
+    const gap = Math.hypot(s.points.at(-1)[0] - 1, s.points.at(-1)[1], s.points.at(-1)[2]);
+    assert.ok(gap < step, `at h = ${step} the end point is ${gap} from the seed`);
+
+    const predicted = (2 * Math.PI * step * step) / 24;
+    const observed = Math.abs(gap - shortBy);
+    assert.ok(Math.abs(observed - predicted) / predicted < 0.02,
+      `at h = ${step} the chord deficit is ${observed}, predicted ${predicted}`);
+  }
+});
