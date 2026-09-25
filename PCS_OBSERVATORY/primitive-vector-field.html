@@ -158,8 +158,8 @@
     analyticDomain, structuredGrid, unstructuredDomain, analyticField, sampledField,
     evaluate, withInterpolation, sampleField, glyphPlan, colourPlan,
     divergence, curl, flux,
-  } from "./pcs-primitive-vector-field.js?v=field-v6";
-  import { projectField, placeGlyphs, drawField, drawLegend, fieldReadout, fieldViewScale, FIELD_STYLE } from "./pcs-primitive-vector-field-render.js?v=field-v6";
+  } from "./pcs-primitive-vector-field.js?v=field-v7";
+  import { projectField, placeGlyphs, drawField, drawLegend, fieldReadout, fieldViewScale, FIELD_STYLE } from "./pcs-primitive-vector-field-render.js?v=field-v7";
   import { STANDARD_BASIS, abstractFrame, freeVector, norm } from "./pcs-primitive-vector.js?v=vector-v3";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
@@ -262,7 +262,13 @@
     $("identity").textContent = r.identity ? `${r.identity.domain} · ${r.identity.formula || r.identity.source}` : "—";
     $("sampling").textContent = r.sampling ? `${r.sampling.mode} · ${JSON.stringify(r.sampling.counts ?? r.sampling.every)} · ${r.samples} samples` : "—";
     $("invented").textContent = refusedField ? "—" : `${r.invented} · 繪圖器不會生出取樣點`;
-    $("range").textContent = r.magnitudeRange ? `${fmt(r.magnitudeRange[0])} … ${fmt(r.magnitudeRange[1])}` : "NOT_DEFINED · 這個 frame 沒有度量";
+    // Three different situations, three different answers. A refused field
+    // has no range because there is no field; a field in an unrealised frame
+    // has none because that frame declares no metric. Saying the second when
+    // the first is true blames the wrong thing.
+    $("range").textContent = refusedField ? "—"
+      : r.magnitudeRange ? `${fmt(r.magnitudeRange[0])} … ${fmt(r.magnitudeRange[1])}`
+      : "NOT_DEFINED · 這個 frame 沒有度量";
     $("interp").textContent = refusedField ? "—" : r.interpolation;
     $("probe").textContent = !probe ? "—" : (probe.status === FIELD_STATUS.FIELD_VALID ? `${vec(probe.vector.world)} · ‖F‖ ${fmt(norm(probe.vector).value)}` : probe.reason);
     $("between").textContent = !between ? "—" : (between.status === FIELD_STATUS.FIELD_VALID ? `${vec(between.vector.world)}${between.derived ? ` · DERIVED (${between.interpolation})` : (between.source === "ANALYTIC_FORMULA" ? " · 解析求值" : " · 取樣點上")}` : between.reason);

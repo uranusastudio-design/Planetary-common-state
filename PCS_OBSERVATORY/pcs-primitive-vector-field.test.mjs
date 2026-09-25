@@ -846,3 +846,23 @@ test("several visibility boundaries hold at once, and none hides another", async
     "and so is whatever the projection did");
   assert.equal(new Set(causes).size, causes.length, "each cause appears once");
 });
+
+test("a refused field and an unrealised frame are different absences", async () => {
+  // Found at 12.13: the readout said "this frame declares no metric" for a
+  // field that had been refused outright, where there is no field and so no
+  // frame to blame. The two have different causes and must read differently.
+  const { fieldReadout } = await RENDER();
+
+  const refusedFieldObj = sampledField(unstructuredDomain([[0, 0, 0], [0, 0, 0]]), []);
+  refused(refusedFieldObj, FIELD_REASON.DUPLICATE_SAMPLE_POINT);
+  const a = fieldReadout(refusedFieldObj, null, null, null);
+  assert.equal(a.note, FIELD_REASON.DUPLICATE_SAMPLE_POINT, "the readout reports the field's own reason");
+  assert.equal(a.magnitudeRange, undefined, "and offers no range at all");
+
+  const F = abstractFrame("upstream");
+  const live = valid(sampledField(valid(unstructuredDomain([[0, 0, 0]])), [valid(freeVector([1, 0, 0], F))]));
+  const s = valid(sampleField(live));
+  const b = fieldReadout(live, s, null, null);
+  assert.equal(b.magnitudeRange, null, "a valid field in an unrealised frame has a null range");
+  assert.equal(live.status, FIELD_STATUS.FIELD_VALID);
+});
