@@ -390,9 +390,12 @@ export function projectRegion(region, sampling, cam, {
 export function drawRegion(ctx, projected, style = REGION_STYLE, { pointRadius = 2.2 } = {}) {
   if (!projected || projected.status !== REGION_STATUS.REGION_VALID) return;
 
+  // The colours are the membership colours, so the key and the picture say the
+  // same thing. Painting interior and boundary alike would be a legend that
+  // lies about its own drawing.
   if (projected.showsFill) {
-    ctx.globalAlpha = projected.opacity * 0.5;
-    ctx.fillStyle = style.fill;
+    ctx.globalAlpha = projected.opacity * 0.6;
+    ctx.fillStyle = MEMBERSHIP_COLOUR[MEMBERSHIP.INTERIOR];
     for (const s of projected.interior) {
       ctx.beginPath();
       ctx.arc(s.at.x, s.at.y, pointRadius, 0, Math.PI * 2);
@@ -402,7 +405,7 @@ export function drawRegion(ctx, projected, style = REGION_STYLE, { pointRadius =
   }
 
   if (projected.showsBoundary) {
-    ctx.fillStyle = style.boundary;
+    ctx.fillStyle = MEMBERSHIP_COLOUR[MEMBERSHIP.BOUNDARY];
     for (const s of projected.boundary) {
       ctx.beginPath();
       ctx.arc(s.at.x, s.at.y, Math.max(pointRadius, projected.strokeWidth / 2), 0, Math.PI * 2);
@@ -411,7 +414,7 @@ export function drawRegion(ctx, projected, style = REGION_STYLE, { pointRadius =
   }
 
   // UNKNOWN has its own colour so it cannot be read as one of the three.
-  ctx.fillStyle = style.unknown;
+  ctx.fillStyle = MEMBERSHIP_COLOUR[MEMBERSHIP.UNKNOWN];
   for (const s of projected.unknown) {
     ctx.beginPath();
     ctx.arc(s.at.x, s.at.y, pointRadius, 0, Math.PI * 2);
