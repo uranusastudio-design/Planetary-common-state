@@ -23,6 +23,7 @@
  *   RULE_CONTRADICTION     a representation the source contradicts is refused
  *   UNIT_IN_COMPARISON     1 m and 1 km are different values
  *   ORIENTATION_SEPARATION the +z of 05 Cone is placement, never a source constraint
+ *   COMPATIBLE_PARAMETER   (3A.1, corrected D1) sphere + radius is geometric context; a bare term is not
  */
 
 import {
@@ -37,7 +38,26 @@ export const GATE_MODE = "SHADOW";
 
 const claimsOf = (referent, extraction) => referent.claim_ids.map((id) => extraction.claims.find((c) => c.id === id)).filter(Boolean);
 
-/** Geometric context for D1: an establishing modifier, a stated ambient ℝ³, or stated coordinates in 3-space. */
+/**
+ * Geometric context for D1 (as corrected in Phase 3A.1).
+ *
+ *   ordinary geometric head + compatible geometric parameter relation, or other geometric context,
+ *   + no conflicting specialised identity  →  geometric sense (identity-eligible)
+ *
+ * The parameter relation is the evidence, never its unit: "sphere of radius 1 m" and "sphere of
+ * radius 1" establish the same sense. What does NOT count as a stated parameter relation:
+ *   - a size fixed by the word "unit" (D7: "unit sphere" needs its ambient space),
+ *   - a bare symbol read by convention ("r = 2" is a PCS_ASSUMPTION),
+ *   - a negated parameter ("… cannot both be true").
+ * Specialised semantics (modifier, compound, notation, resolved referent) are decided before this
+ * and are never overridden by it.
+ */
+const COMPATIBLE_PARAMETERS = Object.freeze({
+  SPHERE: ["radius", "diameter"], BALL: ["radius", "diameter"],
+  CONE: ["radius", "diameter", "height"], CYLINDER: ["radius", "diameter", "height"],
+  CUBE: ["side", "sides"], CUBOID: ["sides", "side"], ELLIPSOID: ["semi_axes"], BOX: [],
+});
+
 function contextFor(referent, claims) {
   const evidence = [];
   if (claims.some((c) => c.kind === CLAIM_KIND.RELATION && c.payload.property === "AMBIENT_R3" && c.polarity === POLARITY.AFFIRMED)) evidence.push("AMBIENT_R3_STATED");
@@ -45,8 +65,22 @@ function contextFor(referent, claims) {
   return evidence;
 }
 
+/** Parameter names the source relates to this referent, in a way that can establish a geometric sense. */
+function statedParameterRelations(claims) {
+  return new Set(claims.filter((c) => c.kind === CLAIM_KIND.PARAMETER && c.polarity === POLARITY.AFFIRMED
+    && (c.origin === ORIGIN.STATED || (c.origin === ORIGIN.DERIVED && c.method !== "UNIT_MODIFIER"))).map((c) => c.payload.name));
+}
+
+/** The context for one head: shared context plus any compatible stated parameter relation. */
+function headContext(head, context, relations, off) {
+  if (off.has("COMPATIBLE_PARAMETER")) return context;
+  const compatible = (COMPATIBLE_PARAMETERS[head] || []).filter((name) => relations.has(name));
+  return [...context, ...compatible.map((name) => `COMPATIBLE_PARAMETER:${name}`)];
+}
+
 /** The sense one mention supports, on its own. */
-function senseOfMention(mention, context, off, registry) {
+function senseOfMention(mention, sharedContext, off, registry, relations = new Set()) {
+  const context = headContext(mention.head, sharedContext, relations, off);
   const neutral = new Set(registry.neutral_modifiers);
   const mods = (mention.modifiers || []).filter((m) => !neutral.has(m));
   const all = mention.modifiers || [];
@@ -134,7 +168,8 @@ function senseOfReferent(referent, claims, off, registry) {
     const heads = new Set(considered.map((m) => m.head));
     for (const m of affirmed) if (bare(m) && !heads.has(m.head) && considered.length) considered = [...considered, m];
   }
-  const results = considered.map((m) => ({ mention: m, ...senseOfMention(m, context, off, registry) }));
+  const relations = statedParameterRelations(claims);
+  const results = considered.map((m) => ({ mention: m, ...senseOfMention(m, context, off, registry, relations) }));
   const known = results.filter((r) => r.status === SEMANTIC_STATUS.KNOWN);
   const ids = new Set(known.map((r) => r.sense.id));
   if (ids.size > 1) {
@@ -143,7 +178,7 @@ function senseOfReferent(referent, claims, off, registry) {
   }
   const first = results.find((r) => r.status === SEMANTIC_STATUS.KNOWN) ?? results[0];
   const basis = first.status === SEMANTIC_STATUS.KNOWN && ["DEFINITION", "COPULA"].includes(first.mention.via) ? SENSE_BASIS.SOURCE_DEFINITION : first.basis;
-  return { ...first, basis, context };
+  return { ...first, basis, context: first.context ?? context };
 }
 
 const affirmedParams = (claims) => claims.filter((c) => c.kind === CLAIM_KIND.PARAMETER && c.polarity === POLARITY.AFFIRMED);
@@ -303,6 +338,10 @@ function decideReferent(referent, extraction, off, registry) {
   if (!off.has("SCOPE")) {
     if (scope === SCOPE.SUPPOSITION) scopeReasons.push({ code: BIND_REASON.SCOPE_NOT_ASSERTED, detail: "introduced as a supposition" });
     if (semantic.negated_only) scopeReasons.push({ code: BIND_REASON.SCOPE_NOT_ASSERTED, detail: "the source says what this is not" });
+    // "A cylinder … is not a valid solid": the source denies that this object is a (valid) geometric body (D4).
+    const denial = claims.find((c) => c.kind === CLAIM_KIND.TYPE && c.polarity === POLARITY.NEGATED && c.payload.predicate
+      && /\b(?:solid|sphere|cone|cube|cuboid|cylinder|ellipsoid|ball|shape|body)s?\b/i.test(c.payload.predicate));
+    if (denial) scopeReasons.push({ code: BIND_REASON.SCOPE_NOT_ASSERTED, detail: `the source says it is not a ${denial.payload.predicate}` });
   }
 
   const reasons = [...scopeReasons];

@@ -117,7 +117,23 @@ const RULES = [
   { id: "REP.SKETCH.CLOSED_ORBIT", primitive: "SKETCH:CLOSED_ORBIT", asserts: ["PERIODIC"], does_not_assert: ["a period", "a shape"], losses: ["the phase space it lives in"] },
 ];
 
-const withReview = (entry) => ({ ...entry, review_status: PROPOSED, proposed_by: "model (Phase 3A)" });
+/**
+ * Phenomenon senses (Phase 3A.1). The phenomenon layer turns keywords into physical phenomenon
+ * families ("rotation" → ROTATION, "singularity" → INSTABILITY). These entries recognise the
+ * MATHEMATICAL use of such a word from its own phrase. They can only mark a family as not a
+ * physical phenomenon; nothing here can make a family KNOWN physical — unmatched stays UNKNOWN.
+ * Patterns are source strings (a frozen RegExp with /g would break), compiled where used.
+ */
+const PHENOMENON_SENSES = [
+  { id: "MATH.ROTATION_TRANSFORMATION", family: "ROTATION", physical: false, phase: "3A.1",
+    pattern: String.raw`\brotations?\s+(?:matrix|matrices|group|groups|operator|operators|representation|representations|transformation|transformations|map|maps)\b|\b(?:SO|SU|O)\s*\(\s*\d+\s*\)|\bspin[- ](?:1\/2|½|\d+)\b|\bspin(?:or)?\s+representations?\b`,
+    note: "Rotation as a linear map or group element, not a physical motion." },
+  { id: "MATH.SINGULARITY", family: "INSTABILITY", physical: false, phase: "3A.1",
+    pattern: String.raw`\b(?:coordinate|removable|essential|isolated|conical|apparent)\s+singularit(?:y|ies)\b|\bsingular\s+(?:point|points|matrix|matrices|value|values|locus|set|cohomology|homology)\b|\bsingularit(?:y|ies)\s+(?:of|in)\s+the\s+(?:metric|function|map|curve|surface|variety|chart|coordinates)\b`,
+    note: "A singularity of a function, chart or variety, not a physical instability." },
+];
+
+const withReview = (entry) => ({ ...entry, review_status: PROPOSED, proposed_by: entry.phase === "3A.1" ? "model (Phase 3A.1)" : "model (Phase 3A)" });
 
 export const REGISTRY = deepFreeze({
   version: REGISTRY_VERSION,
@@ -129,6 +145,7 @@ export const REGISTRY = deepFreeze({
   sphere_k: withReview(SPHERE_K),
   manifold: withReview(MANIFOLD),
   rules: RULES.map(withReview),
+  phenomenon_senses: PHENOMENON_SENSES.map(withReview),
 });
 
 /** Length units the gate recognizes. Anything else is kept verbatim as UNRECOGNIZED. */

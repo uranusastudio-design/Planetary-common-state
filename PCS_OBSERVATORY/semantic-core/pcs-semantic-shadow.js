@@ -17,8 +17,18 @@
 import { analyseSemantics, GATE_VERSION } from "./pcs-semantic-gate.js";
 import { IDENTITY_STATUS, REPRESENTATION_STATUS, BUILDABILITY, deepFreeze } from "./pcs-semantic-schema.js";
 import { canRender3D } from "../pcs-math-profile.js";
+import { observeProducers } from "./pcs-semantic-observers.js";
+import { PRODUCERS, PRODUCERS_VERSION, COVERAGE } from "./pcs-semantic-producers.js";
 
-export const SHADOW_SCHEMA = "pcs-semantic-shadow-v1";
+export const SHADOW_SCHEMA = "pcs-semantic-shadow-v2";
+
+/**
+ * How the shadow record identifies itself to anything that reads it, including
+ * the JSON export (Phase 3A.1 §15): DIAGNOSTIC, NON_CANONICAL, SHADOW_MODE.
+ * It is never the canonical PCS semantic result.
+ */
+export const SHADOW_STATUS_FLAGS = Object.freeze(["DIAGNOSTIC", "NON_CANONICAL", "SHADOW_MODE"]);
+export const SHADOW_NOTICE = "DIAGNOSTIC · NON_CANONICAL · SHADOW_MODE — the semantic gate is observing only. This record is not the canonical PCS semantic result and must not be read as one; the visible figures were decided by the existing pipeline.";
 
 const OLD_PRIMITIVE = { SPHERE: "3D.PRIMITIVE.SPHERE", ELLIPSOID: "3D.PRIMITIVE.ELLIPSOID", CUBOID: "3D.PRIMITIVE.CUBOID",
   CYLINDER: "3D.PRIMITIVE.CYLINDER", CONE: "3D.PRIMITIVE.CONE", POINT_CLOUD: "3D.PRIMITIVE.POINT_CLOUD", CURVE: "3D.PRIMITIVE.CURVE" };
@@ -90,10 +100,12 @@ function predictOldMathView(graph) {
  * Run the shadow gate on one artifact and its production graph.
  * Returns a frozen diagnostic. Never throws for a malformed graph: it reports.
  */
-export function runSemanticShadow({ artifact, graph } = {}) {
+export function runSemanticShadow({ artifact, graph, corpus = null } = {}) {
   const source = artifact?.text != null ? String(artifact.text) : typeof artifact?.rawData === "string" ? artifact.rawData : "";
   const gate = analyseSemantics(source);
-  const oldFigures = (graph?.primitiveFigures?.figures || []).filter((f) => f.evidence && Number.isFinite(f.evidence.offset));
+  // Declared-data figures (point clouds, curves) carry offset 0 and no text mention: they are observed
+  // by their own producer (P02) and never matched to a text referent.
+  const oldFigures = (graph?.primitiveFigures?.figures || []).filter((f) => f.evidence && Number.isFinite(f.evidence.offset) && !["POINT_CLOUD", "CURVE"].includes(f.primitive));
   const matched = new Set();
 
   const comparisons = gate.decisions.map((d) => {
@@ -175,8 +187,25 @@ export function runSemanticShadow({ artifact, graph } = {}) {
   }
 
   const count = (k) => comparisons.filter((c) => c.difference === k).length;
+  let producerRecords = {}, producerError = null;
+  try { producerRecords = observeProducers({ graph, artifact, gate, comparisons, view, corpus }); }
+  catch (error) { producerError = String(error && error.message || error); }
+  const producers = {
+    inventory_version: PRODUCERS_VERSION,
+    error: producerError,
+    coverage: PRODUCERS.map((p) => ({
+      producer_id: p.id, lane: p.lane, coverage: p.coverage,
+      records: producerRecords[p.id] ? producerRecords[p.id].length : null,
+      observed: Boolean(producerRecords[p.id]) || [COVERAGE.NOT_APPLICABLE, COVERAGE.NOT_REACHABLE, COVERAGE.NOT_OBSERVED].includes(p.coverage),
+      unclassified: producerRecords[p.id] ? producerRecords[p.id].filter((r) => r.semantic.status === "UNKNOWN").length : null,
+    })),
+    records: producerRecords,
+  };
   return deepFreeze({
     schema: SHADOW_SCHEMA,
+    status_flags: SHADOW_STATUS_FLAGS,
+    canonical: false,
+    notice: SHADOW_NOTICE,
     mode: "SHADOW",
     authority: "NONE — diagnostic only; the old pipeline controls every visible figure",
     gate_version: GATE_VERSION,
@@ -197,5 +226,6 @@ export function runSemanticShadow({ artifact, graph } = {}) {
     comparisons,
     diagnostics,
     decisions: gate.decisions,
+    producers,
   });
 }

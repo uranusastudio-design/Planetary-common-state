@@ -114,7 +114,9 @@ test("the five §7 sentences behave differently, and each keeps what the source 
   const nilpotent = one("The nilpotent cone K has radius 2.", bySymbol("K"));
   const carried = one("Let C be the nilpotent cone. The cone C has radius 2.", bySymbol("C"));
 
-  assert.deepEqual([asserted.scope, asserted.semantic.status, asserted.identity.reasons], ["ASSERTED", "AMBIGUOUS", ["INSUFFICIENT_EVIDENCE"]]);
+  // Corrected D1 (3A.1): an ordinary cone with a stated radius is identity-eligible; no height, so not buildable.
+  assert.deepEqual([asserted.scope, asserted.semantic.status, asserted.identity.status, asserted.buildability.reasons],
+    ["ASSERTED", "KNOWN", "DIRECT_BIND", ["MISSING_PARAMETER"]]);
   assert.equal(supposed.scope, "SUPPOSITION");
   assert.ok(supposed.identity.reasons.includes("SCOPE_NOT_ASSERTED"));
   assert.deepEqual([negated.semantic.status, negated.identity.reasons], ["UNKNOWN", ["SCOPE_NOT_ASSERTED"]]);
@@ -123,7 +125,7 @@ test("the five §7 sentences behave differently, and each keeps what the source 
   assert.deepEqual([carried.semantic.sense, carried.semantic.basis], ["ALG.NILPOTENT_CONE", "SOURCE_DEFINITION"]);
   // Nothing was discarded: the radius of the supposed cone is still recorded, as a supposition.
   assert.deepEqual(supposed.parameters.map((p) => [p.name, p.value, p.unit_text, p.scope]), [["radius", 2, "m", "SUPPOSITION"]]);
-  for (const d of [asserted, supposed, negated, nilpotent, carried]) assert.equal(d.identity.status, "NOT_BOUND");
+  for (const d of [supposed, negated, nilpotent, carried]) assert.equal(d.identity.status, "NOT_BOUND");
 });
 
 test("single-defect scope pair: the same geometric cone binds asserted, not supposed, not negated", () => {
@@ -154,8 +156,10 @@ test("a +x cone is a geometric cone, buildable, and needs a rotation — the +z 
 const ABLATIONS = [
   { rule: "FULL_PHRASE_SENSE", text: "The nilpotent cone with base centered at (0, 0, 0) and apex at (0, 0, 2) has radius 1 and height 2.",
     on: (d) => d.identity.status === "NOT_BOUND", off: (d) => d.identity.status === "DIRECT_BIND" },
-  { rule: "GEOMETRIC_CONTEXT", text: "A sphere of radius 1 m.",
+  { rule: "GEOMETRIC_CONTEXT", text: "The sphere has property P.",
     on: (d) => d.identity.reasons.includes("INSUFFICIENT_EVIDENCE"), off: (d) => d.identity.status === "DIRECT_BIND" },
+  { rule: "COMPATIBLE_PARAMETER", text: "A sphere of radius 1 m.",
+    on: (d) => d.identity.status === "DIRECT_BIND", off: (d) => d.identity.reasons.includes("INSUFFICIENT_EVIDENCE") },
   { rule: "REFERENT_OVERRIDE", text: "Let C be the nilpotent cone. The cone C with base centered at (0, 0, 0) and apex at (0, 0, 2) has radius 1 and height 2.",
     pick: bySymbol("C"), on: (d) => d.semantic.sense === "ALG.NILPOTENT_CONE", off: (d) => d.identity.status === "DIRECT_BIND" },
   { rule: "SCOPE", text: "Suppose K is a right circular cone with radius 2 m and height 3 m.", pick: bySymbol("K"),
@@ -256,4 +260,69 @@ test("a DIRECT_BIND always rests on STATED or DERIVED parameters, never on an as
 
 test("the gate is deterministic", () => {
   for (const c of CORPUS.cases.slice(0, 20)) assert.deepEqual(analyseSemantics(c.text), analyseSemantics(c.text), c.id);
+});
+
+// ── Phase 3A.1: corrected D1 ─────────────────────────────────────────────────
+
+test("3A.1 core witnesses A–F", () => {
+  const a = one("A sphere of radius 1 m.");
+  assert.deepEqual([a.semantic.sense, a.identity.status], ["GEOM.SPHERE", "DIRECT_BIND"], "A");
+  assert.deepEqual(a.parameters.map((p) => [p.name, p.value, p.unit_text, p.origin]), [["radius", 1, "m", "STATED"]], "A keeps 1 m");
+
+  const pair = only("A sphere of radius 1 m. A sphere of radius 1 km.");
+  const b = one("A sphere of radius 1 km.");
+  assert.equal(pair.length, 2, "B is a separate referent by default");
+  assert.deepEqual([b.semantic.sense, b.identity.status, b.parameters[0].unit_text], ["GEOM.SPHERE", "DIRECT_BIND", "km"], "B");
+
+  const c = one("The nilpotent cone has r = 3 and h = 4.");
+  assert.deepEqual([c.semantic.sense, c.identity.status, c.identity.primitive], ["ALG.NILPOTENT_CONE", "NOT_BOUND", null], "C");
+
+  const d = only("Let C be the nilpotent cone. The cone C has radius 2.");
+  assert.deepEqual([d.length, d[0].semantic.sense, d[0].identity.status], [1, "ALG.NILPOTENT_CONE", "NOT_BOUND"], "D");
+
+  const e = one("A right circular cone has radius 3 cm and height 4 cm.");
+  assert.deepEqual([e.semantic.sense, e.identity.status, e.buildability.status], ["GEOM.CONE", "DIRECT_BIND", "BUILDABLE"], "E");
+
+  const f = one("The manifold is homeomorphic to the three-sphere S^3.", byTerm("three-sphere"));
+  assert.equal(f.identity.status, "NOT_BOUND", "F");
+  assert.notEqual(f.identity.primitive, "3D.PRIMITIVE.SPHERE", "F: never 01 Sphere");
+  assert.ok(f.identity.reasons.includes("DIMENSION_MISMATCH"));
+});
+
+test("3A.1 precedence: resolved referent > specialised semantics > ordinary shape + parameter > bare term", () => {
+  // Each line differs from the next in one piece of evidence.
+  assert.equal(one("The sphere has property P.").identity.reasons[0], "INSUFFICIENT_EVIDENCE", "bare term");
+  assert.equal(one("A sphere of radius 2.").identity.status, "DIRECT_BIND", "ordinary + parameter");
+  assert.equal(one("The celestial sphere of radius 2.").identity.status, "NOT_BOUND", "specialised beats ordinary");
+  assert.equal(one("Let S be the celestial sphere. The sphere S has radius 2.", bySymbol("S")).semantic.sense, "ASTRO.CELESTIAL_SPHERE", "resolved referent beats ordinary");
+});
+
+test("3A.1: what does not count as a stated parameter relation", () => {
+  assert.deepEqual(one("A sphere with r = 2.").identity.reasons, ["INSUFFICIENT_EVIDENCE"], "a symbol read by convention");
+  assert.deepEqual(one("A sphere with radius r = 2.").identity.status, "DIRECT_BIND", "counterpart: the named parameter");
+  assert.deepEqual(one("The unit sphere is used for comparison.").identity.reasons, ["INSUFFICIENT_EVIDENCE"], "'unit' (D7)");
+  assert.equal(one("A sphere of radius 2 and diameter 5 cannot both be true.").identity.status, "NOT_BOUND", "negated parameters");
+  // Units are not the evidence: the same sentence without a unit binds the same way.
+  assert.equal(one("A sphere of radius 1.").identity.status, one("A sphere of radius 1 m.").identity.status);
+});
+
+test("3A.1: a source that denies a geometric predicate keeps the object unasserted (D4)", () => {
+  const denied = one("A cylinder of radius 1 and height 2 is not a valid solid.");
+  assert.deepEqual([denied.identity.status, denied.identity.reasons], ["NOT_BOUND", ["SCOPE_NOT_ASSERTED"]]);
+  // Counterpart: the same cylinder with a predicate that is not a geometric kind.
+  assert.equal(one("A cylinder of radius 1 and height 2 is not a good example.").identity.status, "DIRECT_BIND");
+});
+
+test("the D1 corrections are exactly the recorded ones, each with its old and new expectation", () => {
+  assert.deepEqual(CORPUS.d1_corrections.map((c) => c.case), ["SC-16", "SC-17", "SC-18", "SC-26", "SC-44", "W-C1", "W-S1"]);
+  for (const { case: id } of CORPUS.d1_corrections) {
+    const c = CORPUS.cases.find((x) => x.id === id);
+    const h = c.history.at(-1);
+    assert.equal(h.decision, "HUMAN_DECISION_D1_CORRECTION");
+    assert.ok(h.old_expectation && h.new_expectation && h.reason);
+    assert.deepEqual(h.new_expectation, c.expect, `${id}: the current expectation is the recorded new one`);
+    assert.notDeepEqual(h.old_expectation, h.new_expectation);
+  }
+  // No other case carries a history entry.
+  assert.deepEqual(CORPUS.cases.filter((c) => c.history).map((c) => c.id).sort(), [...CORPUS.d1_corrections.map((c) => c.case)].sort());
 });

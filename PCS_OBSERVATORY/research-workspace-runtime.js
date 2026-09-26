@@ -57,10 +57,11 @@
     // on screen reads graph.semanticShadow, and a failure here is recorded,
     // never allowed to stop the analysis.
     try {
-      const shadow = await import("./semantic-core/pcs-semantic-shadow.js?v=semantic-shadow-v1");
-      graph.semanticShadow = shadow.runSemanticShadow({ artifact, graph });
+      const shadow = await import("./semantic-core/pcs-semantic-shadow.js?v=semantic-shadow-v2");
+      const corpusBundle = await canonicalCorpus();
+      graph.semanticShadow = shadow.runSemanticShadow({ artifact, graph, corpus: corpusBundle?.corpus || null });
     } catch (error) {
-      graph.semanticShadow = { mode: "SHADOW", status: "SHADOW_UNAVAILABLE", detail: String(error && error.message || error) };
+      graph.semanticShadow = { status_flags: ["DIAGNOSTIC", "NON_CANONICAL", "SHADOW_MODE"], canonical: false, mode: "SHADOW", status: "SHADOW_UNAVAILABLE", detail: String(error && error.message || error) };
     }
     return graph;
   }

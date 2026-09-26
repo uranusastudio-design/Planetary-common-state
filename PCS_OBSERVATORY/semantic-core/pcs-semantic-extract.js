@@ -175,7 +175,7 @@ function clauseMentions(c, ci) {
 /** "K is a", "Let C be the", "K is not a", "C denotes the" immediately before a mention. */
 const COPULA_BEFORE = /(?:^|[\s,(])(let\s+|suppose\s+|assume\s+|if\s+)?([A-Z](?:_?\d+)?|[α-ωΑ-Ω])\s+(be|is|denotes?)\s+(not\s+)?(?:a\s+|an\s+|the\s+)?$/iu;
 
-const ATTACHED = /^\s*(?:,|，|的|of\b|with\b|having\b|has\b|have\b|whose\b|is\s+(?:centered|centred|located)\b|centered\b|centred\b|located\b|in\s+(?:R|ℝ|three|3)|中心|半徑|直徑|高|頂點|底)/i;
+const ATTACHED = /^\s*(?:,|，|的|of\b|with\b|having\b|has\b|have\b|whose\b|is\s+(?:centered|centred|located)\b|centered\b|centred\b|located\b|in\s+(?:R|ℝ|three|3)|中心|半徑|直徑|高|頂點|底|尺寸|半軸|邊長)/i;
 
 function unitAfter(s) {
   const m = /^\s*([A-Za-zµμÅ][A-Za-z\-]*)/.exec(s);
@@ -198,10 +198,11 @@ function readRegion(region, regionOffset, context) {
     ["diameter", String.raw`\bdiameter\b(?:\s+(?:of|is|equal\s+to))?(?:\s+[a-zA-Z](?=\s*=))?\s*(?:=|:)?\s*(${NUM})`],
     ["height", String.raw`\bheight\b(?:\s+(?:of|is|equal\s+to))?(?:\s+[a-zA-Z](?=\s*=))?\s*(?:=|:)?\s*(${NUM})`],
     ["side", String.raw`\b(?:side|edge)(?:\s+length)?\b(?:\s+(?:of|is|equal\s+to))?(?:\s+[a-zA-Z](?=\s*=))?\s*(?:=|:)?\s*(${NUM})`],
-    ["radius", String.raw`半徑(?:為|是)?\s*(${NUM})`],
-    ["diameter", String.raw`直徑(?:為|是)?\s*(${NUM})`],
-    ["height", String.raw`高(?:度)?(?:為|是)?\s*(${NUM})`],
-    ["side", String.raw`邊長(?:為|是)?\s*(${NUM})`],
+    // "半徑 r = 4" names the parameter and gives its symbol, like "radius r = 4".
+    ["radius", String.raw`半徑(?:\s*[a-zA-Z](?=\s*=))?\s*(?:為|是|=|:)?\s*(${NUM})`],
+    ["diameter", String.raw`直徑(?:\s*[a-zA-Z](?=\s*=))?\s*(?:為|是|=|:)?\s*(${NUM})`],
+    ["height", String.raw`高(?:度)?(?:\s*[a-zA-Z](?=\s*=))?\s*(?:為|是|=|:)?\s*(${NUM})`],
+    ["side", String.raw`邊長(?:\s*[a-zA-Z](?=\s*=))?\s*(?:為|是|=|:)?\s*(${NUM})`],
   ];
   for (const [name, pattern] of named) {
     for (const m of region.matchAll(new RegExp(pattern, "gi"))) {
@@ -224,9 +225,9 @@ function readRegion(region, regionOffset, context) {
       value: num(m[2]), ...unitRecord(u), text: m[0].trim(), start: regionOffset + at, end: regionOffset + stop });
     found.push({ kind: CLAIM_KIND.EQUATION, origin: ORIGIN.STATED, text: m[0].trim(), symbol: m[1], value: num(m[2]), start: regionOffset + at, end: regionOffset + stop });
   }
-  const tuple = new RegExp(String.raw`\b(semi-?axes|dimensions|size|side\s+lengths)\b[^()\d]{0,12}${TRIPLE}`, "i").exec(region);
+  const tuple = new RegExp(String.raw`(\bsemi-?axes\b|\bdimensions\b|\bsize\b|\bside\s+lengths\b|半軸|尺寸|邊長)[^()\d]{0,12}${TRIPLE}`, "i").exec(region);
   if (tuple) {
-    const name = /semi/i.test(tuple[1]) ? "semi_axes" : "sides";
+    const name = /semi|半軸/i.test(tuple[1]) ? "semi_axes" : "sides";
     found.push({ kind: CLAIM_KIND.PARAMETER, origin: ORIGIN.STATED, name, value: [num(tuple[2]), num(tuple[3]), num(tuple[4])],
       ...unitRecord(null), text: tuple[0], start: regionOffset + tuple.index, end: regionOffset + tuple.index + tuple[0].length });
   }

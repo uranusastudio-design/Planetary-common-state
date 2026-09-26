@@ -120,6 +120,9 @@ test("the shadow's output is frozen, labelled SHADOW, and claims no authority", 
   const shadow = runSemanticShadow({ artifact, graph });
   assert.equal(shadow.mode, "SHADOW");
   assert.match(shadow.authority, /^NONE/);
+  assert.deepEqual([...shadow.status_flags], ["DIAGNOSTIC", "NON_CANONICAL", "SHADOW_MODE"]);
+  assert.equal(shadow.canonical, false);
+  assert.match(shadow.notice, /not the canonical PCS semantic result/);
   assert.equal(shadow.registry_review_status, "PROPOSED");
   assert.ok(Object.isFrozen(shadow) && Object.isFrozen(shadow.comparisons) && Object.isFrozen(shadow.decisions[0]));
 });
@@ -134,8 +137,9 @@ test("the shadow never throws on a malformed or empty graph", () => {
 test("wiring: the runtime attaches graph.semanticShadow inside a try, after the production graph, and nothing else", () => {
   const runtime = read("research-workspace-runtime.js");
   const body = runtime.slice(runtime.indexOf("async function buildUnifiedGraph"), runtime.indexOf("function openDb"));
-  assert.match(body, /import\("\.\/semantic-core\/pcs-semantic-shadow\.js\?v=semantic-shadow-v1"\)/);
-  assert.match(body, /try \{\s*const shadow = await import[^]*?graph\.semanticShadow = shadow\.runSemanticShadow\(\{ artifact, graph \}\);\s*\} catch/);
+  assert.match(body, /import\("\.\/semantic-core\/pcs-semantic-shadow\.js\?v=semantic-shadow-v2"\)/);
+  assert.match(body, /try \{\s*const shadow = await import[^]*?graph\.semanticShadow = shadow\.runSemanticShadow\(\{ artifact, graph, corpus: corpusBundle\?\.corpus \|\| null \}\);\s*\} catch/);
+  assert.match(body, /catch \(error\) \{\s*graph\.semanticShadow = \{ status_flags: \["DIAGNOSTIC", "NON_CANONICAL", "SHADOW_MODE"\], canonical: false/, "even the failure record says it is diagnostic");
   assert.ok(body.indexOf("buildUnifiedProductionGraph") < body.indexOf("semantic-core"), "the shadow must read the finished graph");
   assert.equal((runtime.match(/semanticShadow/g) || []).length, 3, "semanticShadow is written in exactly the try and the catch (and named in one comment)");
 });
