@@ -1603,32 +1603,102 @@
       "group": "repo",
       "text": "一個球體，直徑 3 m，中心在 (1, 2, 3)。",
       "expect": {
+        "no_direct_bind": true,
         "referents": [
           {
             "match": {
               "term": "球體"
             },
             "semantic_status": "KNOWN",
-            "sense": "GEOM.SPHERE",
+            "sense": "GEOM.BALL",
             "identity": {
-              "status": "DIRECT_BIND",
-              "primitive": "3D.PRIMITIVE.SPHERE"
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
             },
-            "buildability": {
-              "status": "BUILDABLE"
+            "dimension": {
+              "carrier": "SOLID"
             },
-            "placement": "PLACED",
+            "sphere_01_authorization": "NONE",
             "parameters": [
               {
-                "name": "radius",
-                "value": 1.5,
+                "name": "diameter",
+                "value": 3,
                 "unit_text": "m",
-                "origin": "DERIVED"
+                "origin": "STATED"
               }
             ]
           }
         ]
-      }
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_E_SPHERE_SURFACE_VS_SOLID",
+          "phase": "3B",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "term": "球體"
+                },
+                "semantic_status": "KNOWN",
+                "sense": "GEOM.SPHERE",
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "buildability": {
+                  "status": "BUILDABLE"
+                },
+                "placement": "PLACED",
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1.5,
+                    "unit_text": "m",
+                    "origin": "DERIVED"
+                  }
+                ]
+              }
+            ]
+          },
+          "new_expectation": {
+            "no_direct_bind": true,
+            "referents": [
+              {
+                "match": {
+                  "term": "球體"
+                },
+                "semantic_status": "KNOWN",
+                "sense": "GEOM.BALL",
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "dimension": {
+                  "carrier": "SOLID"
+                },
+                "sphere_01_authorization": "NONE",
+                "parameters": [
+                  {
+                    "name": "diameter",
+                    "value": 3,
+                    "unit_text": "m",
+                    "origin": "STATED"
+                  }
+                ]
+              }
+            ]
+          },
+          "reason": "Human decision E (Phase 3B): 球面 is the surface S² = ∂B³; 球體 is the solid B³. 球體 must not bind as the 01 Sphere surface identity. There is no ball primitive, so the solid is NOT_IMPLEMENTED; no surrogate REPRESENTATION_BIND is registered. The stated diameter is kept as a parameter of the ball."
+        }
+      ]
     },
     {
       "id": "SC-43",
@@ -4265,6 +4335,391 @@
         ]
       },
       "note": "Arabic numeral and spacing variant."
+    },
+    {
+      "id": "W-3B-NEG-01",
+      "group": "3b-negation",
+      "added_in": "3B",
+      "text": "A cylinder of radius 1 and height 2 is not a solid.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "cylinder"
+            },
+            "sense": "GEOM.CYLINDER",
+            "negations": [
+              {
+                "target": "TYPE",
+                "effect": "IDENTITY_DENIED"
+              }
+            ],
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SCOPE_NOT_ASSERTED"
+              ]
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      },
+      "note": "Human decision A: 'is not a solid' negates SOLID. 04 Cylinder is a solid region of ℝ³, so the negation denies that identity."
+    },
+    {
+      "id": "W-3B-NEG-02",
+      "group": "3b-negation",
+      "added_in": "3B",
+      "text": "A sphere of radius 1 is not a solid.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "negations": [
+              {
+                "target": "TYPE",
+                "effect": "CONSISTENT_WITH_IDENTITY"
+              }
+            ],
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "A/B: 01 Sphere is a surface (intrinsic 2); denying SOLID does not contradict it."
+    },
+    {
+      "id": "W-3B-NEG-03",
+      "group": "3b-negation",
+      "added_in": "3B",
+      "text": "The light cone is not a solid here.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "light cone"
+            },
+            "sense": "PHYS.LIGHT_CONE",
+            "negations": [
+              {
+                "target": "TYPE"
+              }
+            ],
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3B-SYM-01",
+      "group": "3b-symbol",
+      "added_in": "3B",
+      "text": "(a, b, c) = (3, 2, 1).",
+      "expect": {
+        "referent_count": 0
+      },
+      "note": "Human decision B: a tuple assignment alone creates no object."
+    },
+    {
+      "id": "W-3B-SYM-02",
+      "group": "3b-symbol",
+      "added_in": "3B",
+      "text": "The ellipsoid has (a, b, c) = (3, 2, 1).",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "ellipsoid"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "a",
+                "status": "UNRESOLVED"
+              }
+            ]
+          }
+        ]
+      },
+      "note": "(a,b,c) on a bare ellipsoid: no identity, no parameters."
+    },
+    {
+      "id": "W-3B-SYM-03",
+      "group": "3b-symbol",
+      "added_in": "3B",
+      "text": "Let E be a triaxial ellipsoid. E has (a, b, c) = (3, 2, 1).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "E"
+            },
+            "sense": "GEOM.ELLIPSOID",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "a",
+                "status": "RESOLVED",
+                "name": "semi_axes",
+                "index": 0,
+                "value": 3
+              }
+            ],
+            "parameters": [
+              {
+                "name": "semi_axes",
+                "value": [
+                  3,
+                  2,
+                  1
+                ],
+                "origin": "DERIVED"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "Human decision B: resolved spheroid/ellipsoid + (a,b,c) → parameters."
+    },
+    {
+      "id": "W-3B-DEF-01",
+      "group": "3b-definition",
+      "added_in": "3B",
+      "text": "Let C be a right circular cone of radius 2.",
+      "expect": {
+        "claims_include": [
+          {
+            "kind": "DEFINITION",
+            "origin": "STATED"
+          }
+        ],
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "sense": "GEOM.CONE",
+            "basis": "SOURCE_DEFINITION",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "origin": "STATED"
+              }
+            ],
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "MISSING_PARAMETER"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "Human decision C: a local source definition is STATED source evidence."
+    },
+    {
+      "id": "W-3B-DIM-01",
+      "group": "3b-dimension",
+      "added_in": "3B",
+      "text": "Consider a sphere in R^3.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "dimension": {
+              "intrinsic": 2,
+              "intrinsic_basis": "DERIVED_FROM_SEMANTIC_SENSE",
+              "ambient": 3,
+              "ambient_basis": "STATED"
+            }
+          }
+        ]
+      },
+      "note": "Human decision D: a dimension that comes from the sense is labelled DERIVED_FROM_SEMANTIC_SENSE, never STATED."
+    },
+    {
+      "id": "W-3B-DIM-02",
+      "group": "3b-dimension",
+      "added_in": "3B",
+      "text": "A three-dimensional sphere of radius 1.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "head": "SPHERE"
+            },
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "dimension": {
+              "intrinsic": 3,
+              "intrinsic_basis": "STATED"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "Human decision D: the source states intrinsic 3; the sense (round sphere) is 2. Conflict → DIMENSION_MISMATCH, not a silent choice."
+    },
+    {
+      "id": "W-3B-DIM-03",
+      "group": "3b-dimension",
+      "added_in": "3B",
+      "text": "A two-dimensional sphere of radius 1.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "head": "SPHERE"
+            },
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "dimension": {
+              "intrinsic": 2,
+              "intrinsic_basis": "STATED"
+            }
+          }
+        ]
+      },
+      "note": "A/B: a stated dimension that agrees with the sense is kept as STATED."
+    },
+    {
+      "id": "W-3B-ZH-01",
+      "group": "3b-sphere-ball",
+      "added_in": "3B",
+      "text": "一個球體，半徑 1。",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "球體"
+            },
+            "sense": "GEOM.BALL",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "dimension": {
+              "carrier": "SOLID"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "Human decision E: 球體 ~ B³."
+    },
+    {
+      "id": "W-3B-ZH-02",
+      "group": "3b-sphere-ball",
+      "added_in": "3B",
+      "text": "一個球面，半徑 1。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "球面"
+            },
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "dimension": {
+              "carrier": "SURFACE"
+            },
+            "sphere_01_authorization": "IDENTITY",
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "A/B: 球面 ~ S² = ∂B³ with a stated radius is the 01 Sphere."
+    },
+    {
+      "id": "W-3B-ZH-03",
+      "group": "3b-sphere-ball",
+      "added_in": "3B",
+      "text": "一個球體，直徑 1，中心在 (0, 0, 2.5)。",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "球體"
+            },
+            "sense": "GEOM.BALL",
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "The test paper's sentence 6."
+    },
+    {
+      "id": "W-3B-UNK-01",
+      "group": "3b-unknown",
+      "added_in": "3B",
+      "text": "A toroidal cone of radius 2 and height 3.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "head": "CONE"
+            },
+            "semantic_status": "UNKNOWN",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "UNKNOWN"
+              ]
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "An UNKNOWN phrase is never guessed into 05 Cone, even with cone parameters."
     }
   ],
   "d1_corrections": [
@@ -4311,5 +4766,12 @@
       "decision": "HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT"
     }
   ],
-  "phase_3a2_note": "Phase 3A.2 cases (W-3A2-*) were written before the 3A.2 implementation, from the human decisions in the Phase 3A.2 instructions (identity != buildability; negation has a target; symbols need an anchor; dimension is explicit). SC-40 is corrected under HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT with its old expectation kept in history."
+  "phase_3a2_note": "Phase 3A.2 cases (W-3A2-*) were written before the 3A.2 implementation, from the human decisions in the Phase 3A.2 instructions (identity != buildability; negation has a target; symbols need an anchor; dimension is explicit). SC-40 is corrected under HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT with its old expectation kept in history.",
+  "phase_3b_corrections": [
+    {
+      "case": "SC-42",
+      "decision": "HUMAN_DECISION_3B_E_SPHERE_SURFACE_VS_SOLID"
+    }
+  ],
+  "phase_3b_note": "Phase 3B cases (W-3B-*) and the SC-42 correction were written before the 3B gate changes, from the Phase 3B final human decisions A–E."
 }

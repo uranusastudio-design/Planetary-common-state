@@ -53,6 +53,8 @@ export function checkCase(c, options = {}) {
       if ("intrinsic" in want.dimension) eq("dimension.intrinsic", dm.intrinsic?.value ?? null, want.dimension.intrinsic);
       if ("ambient" in want.dimension) eq("dimension.ambient", dm.ambient?.value ?? null, want.dimension.ambient);
       if ("carrier" in want.dimension) eq("dimension.carrier", dm.carrier ?? null, want.dimension.carrier);
+      if ("intrinsic_basis" in want.dimension) eq("dimension.intrinsic_basis", dm.intrinsic?.basis ?? null, want.dimension.intrinsic_basis);
+      if ("ambient_basis" in want.dimension) eq("dimension.ambient_basis", dm.ambient?.basis ?? null, want.dimension.ambient_basis);
     }
     if (want.sphere_01_authorization !== undefined) {
       const pa = d.primitive_authorization || {};
