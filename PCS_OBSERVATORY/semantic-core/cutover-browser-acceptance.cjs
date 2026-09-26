@@ -17,6 +17,12 @@ const WITNESSES = [
   ["E +x cone", "A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (2, 0, 0)."],
   ["F 球體", "一個球體，直徑 1，中心在 (0, 0, 2.5)。"],
   ["unit sphere", "The theorem explicitly concerns a unit sphere and its surface topology."],
+  ["solid sphere", "A solid sphere of radius 1."],
+  ["round sphere", "A round sphere of radius 1."],
+  ["solid ellipsoid", "A solid ellipsoid with semi-axes (2, 1, 1)."],
+  ["ellipsoid surface", "An ellipsoid with semi-axes (2, 1, 1) is centered at (0, 0, 0)."],
+  ["橢球體", "一個橢球體，半軸為 (3, 2, 1)。"],
+  ["球面", "一個球面，半徑 1。"],
   ["manifold not simply connected", "Let M be a compact manifold with nontrivial fundamental group; M is not simply connected. A state trajectory x: [0,T] -> R^3 is continuous."],
 ];
 (async () => {

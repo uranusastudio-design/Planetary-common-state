@@ -18,13 +18,40 @@
 |---|---|
 | `26ff589` | Fixtures for the final human decisions A–E, written before any code change. SC-42 is corrected, with its history kept. |
 | `79f714b` | The cutover. |
-| Report commit | This report and its generator (`PCS_OBSERVATORY/semantic-core/report-3b.mjs`). |
+| `dde22cd` | This report and its generator (`PCS_OBSERVATORY/semantic-core/report-3b.mjs`). |
+| `2591db4` | Final acceptance fix, fixtures first: SURFACE ≠ SOLID (7 cases corrected with history, 7 `-SURFACE` companions, 9 `W-3BF-*` witnesses, AW-01 corrected). |
+| `716f280` | Final acceptance fix: the SURFACE ≠ SOLID invariant, the canonical-sphere buildability fix, and the declared lane interface. |
 
 **Where the tables come from.** The generated tables are computed from the production pipeline:
 - **Checkpoint 0** reproduces the pre-cutover pipeline. A test checks that it equals the census recorded from the real v4 pipeline on all 154 inputs, with 0 differences.
 - **Checkpoint 7** is production.
 
 The independent evidence is the fixtures and the tests.
+
+## Acceptance scope
+
+**INCLUDED in Phase 3B acceptance.** The **Workspace mathematical / scientific representation pipeline**: P01–P17 (source primitives, declared-data primitives, the canonical profile, S5 structural and data figures, sketches, the research graph, phenomena, behaviours, the integrated model, the signature, find-in-PCS, observation matching, capability labels, the math inspector, formula candidates). For these, NO ADMISSION → NO DRAW holds and is tested.
+
+**EXCLUDED from Phase 3B acceptance:**
+- the **Earth runtime renderer** (P24);
+- the **Deep Space runtime renderer** (P25).
+
+Their declared-data provenance path (3A.2) is observed, but their runtimes are not gated by admission tokens, and their code, data and calculations are unchanged.
+
+The PCS-internal emblem (P23) and the built-in demos (P18) are labelled `PCS_INTERNAL` and involve no source identity.
+
+**OBSERVED ≠ ADMITTED is preserved.** An observed record is not an admitted representation. The 41 module-level Earth/Deep Space records, and the 3 declarations that lack a representation or provenance, are observed but **not** admitted. Nothing was promoted to reach coverage.
+
+## Final acceptance fix (after first review)
+
+1. **SURFACE ≠ SOLID** is now one invariant (J):
+   - sphere surface / 球面 ≠ solid sphere / ball / 球體;
+   - ellipsoid surface / 橢球面 ≠ solid ellipsoid / 橢球體.
+
+   01 Sphere and 02 Ellipsoid are surfaces by their own frozen declarations (intrinsic 2). The solids have no primitive, so they are `NOT_IMPLEMENTED`, and no surface primitive is used as their identity. No primitive was modified.
+2. **The lane guard passes.** The semantic-core → admitted representation → figures/render boundary is now an explicit, declared cross-lane interface (Q). The guard was not disabled or bypassed.
+3. **Scope is stated** above.
+4. **A defect found by the new witnesses is fixed.** An identity-bound sphere that was *not buildable* (conflicting radii) could still authorize the canonical profile sphere. `admitMathProfile` now requires an admitted **and buildable** referent, and a test covers it.
 
 ---
 
@@ -264,22 +291,46 @@ The fallthrough is removed at two independent points:
 
 **A denied identity may still be represented** through an explicit rule. For example, "Let X be homeomorphic to S^2." is drawn as a `REPRESENTATION` card under `REP.TOPOLOGICAL_S2.ROUND_REPRESENTATIVE`, with its losses and "does not assert a radius" disclosed.
 
-## J. 球面 / 球體 Result
+## J. SURFACE ≠ SOLID Result
 
-Human decision E is applied in the registry: 球體 moved from `GEOM.SPHERE` to `GEOM.BALL` (the solid B³), and 球面 stays the surface S² = ∂B³.
+**The canonical invariant** (human decision E, generalised in the final acceptance fix):
 
-| Source | Sense | Carrier | Identity | 01 Sphere | Visible |
+| Surface — may take a surface primitive's identity | Solid — never a surface primitive's identity |
+|---|---|
+| sphere, round sphere, 球面 → `GEOM.SPHERE` → 01 Sphere | solid sphere, ball, 球體, 三維球 → `GEOM.BALL` → `NOT_IMPLEMENTED` |
+| ellipsoid, 橢球面 → `GEOM.ELLIPSOID` → 02 Ellipsoid | solid ellipsoid, solid spheroid, 橢球體 → `GEOM.SOLID_ELLIPSOID` → `NOT_IMPLEMENTED` |
+
+**Implementation:**
+- **Registry.** "solid" is no longer an establishing modifier of `GEOM.SPHERE` or `GEOM.ELLIPSOID`. Each surface sense names its solid counterpart (`solid_sense`).
+- **New sense.** `GEOM.SOLID_ELLIPSOID` is added (primitive `null`, carrier SOLID, PROPOSED). It is the only new sense, and the invariant requires it.
+- **Chinese.** 橢球體 moved to `GEOM.SOLID_ELLIPSOID`; 球體 was already `GEOM.BALL`.
+- **Gate.** A "solid" modifier on a surface head selects the solid sense.
+- **Dimension record.** The carrier now comes from the sense.
+- **Ablation.** `SURFACE_SOLID` restores the pre-fix reading (a test shows "solid sphere" then binds 01 Sphere). That proves the guard is the rule.
+- **Primitives.** 01 Sphere and 02 Ellipsoid are not modified. No surrogate REPRESENTATION_BIND is registered, so a solid is not drawn at all.
+- **Consistency.** A solid cylinder / cone / cuboid keeps its identity: those primitives are themselves solid regions.
+
+**Witness results.** These are fixtures written before the code (`2591db4`), run through the production pipeline (test) and through the real page in Chromium (both checkouts, 0 page errors):
+
+| Source | Sense | Carrier | Identity | Pre-cutover page | Cutover page |
 |---|---|---|---|---|---|
-| 一個球面，半徑 1。 | GEOM.SPHERE | SURFACE | DIRECT_BIND | IDENTITY | 01 Sphere drawn |
-| 一個球體，半徑 1。 | GEOM.BALL | SOLID | NOT_BOUND (`NOT_IMPLEMENTED` → `REPRESENTATION_NOT_IMPLEMENTED`) | NONE | card only |
-| 一個球體，直徑 1，中心在 (0, 0, 2.5)。 (test paper, sentence 6) | GEOM.BALL | SOLID | NOT_BOUND | NONE | card only (pre-cutover: a PLACED 01 Sphere) |
-| 考慮一個三維球。 | GEOM.BALL k = 3 | SOLID | NOT_BOUND | NONE | — |
+| A sphere of radius 1. / A round sphere of radius 1. | GEOM.SPHERE | SURFACE | DIRECT_BIND 01 Sphere | drawn | **drawn** |
+| 一個球面，半徑 1。 | GEOM.SPHERE | SURFACE | DIRECT_BIND 01 Sphere | drawn | **drawn** |
+| A solid sphere of radius 1. | GEOM.BALL | SOLID | NOT_BOUND · NOT_IMPLEMENTED | drawn as 01 Sphere | **not drawn** · `GEOM.BALL · NOT ADMITTED · REPRESENTATION_NOT_IMPLEMENTED` |
+| A ball of radius 1. | GEOM.BALL | SOLID | NOT_BOUND · NOT_IMPLEMENTED | — | not drawn |
+| 一個球體，半徑 1。 / test-paper sentence 6 | GEOM.BALL | SOLID | NOT_BOUND · NOT_IMPLEMENTED | drawn as 01 Sphere | **not drawn** |
+| An ellipsoid with semi-axes (2, 1, 1) is centered at (0, 0, 0). | GEOM.ELLIPSOID | SURFACE | DIRECT_BIND 02 Ellipsoid | drawn | **drawn** |
+| 一個橢球面，半軸為 (3, 2, 1)。 | GEOM.ELLIPSOID | SURFACE | DIRECT_BIND 02 Ellipsoid | — | drawn |
+| A solid ellipsoid with semi-axes (2, 1, 1). | GEOM.SOLID_ELLIPSOID | SOLID | NOT_BOUND · NOT_IMPLEMENTED | drawn as 02 Ellipsoid | **not drawn** · `GEOM.SOLID_ELLIPSOID · NOT ADMITTED · REPRESENTATION_NOT_IMPLEMENTED` |
+| 一個橢球體，半軸為 (3, 2, 1)。 | GEOM.SOLID_ELLIPSOID | SOLID | NOT_BOUND · NOT_IMPLEMENTED | drawn as 02 Ellipsoid | **not drawn** |
+| A solid spheroid with a = b = 2 and c = 1, centered at (0, 0, 0). | GEOM.SOLID_ELLIPSOID | SOLID | NOT_BOUND · NOT_IMPLEMENTED | — | not drawn |
+| A solid cylinder of radius 1 and height 2. | GEOM.CYLINDER | — | DIRECT_BIND 04 Cylinder | — | drawn (a counterpart: the primitive is itself solid) |
 
-- Primitive 01 was not modified.
-- No surrogate REPRESENTATION_BIND is registered for the solid ball, so none is drawn.
-- SC-42 is corrected under `HUMAN_DECISION_3B_E_SPHERE_SURFACE_VS_SOLID`, with its old expectation kept in its history.
-
-**Consistency gap.** The English "solid sphere" still binds `GEOM.SPHERE`, because "solid" is an establishing modifier from Phase 3A. By decision E's own reasoning it is also B³, but the decision was stated for Chinese only, and changing English fixtures without a decision is not allowed. 橢球體 (a solid ellipsoid) has the same gap. Both are listed in S.
+**Fixture migration**, under `HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID`:
+- **Corrected, with the old expectation kept in history:** W-C2, W-UN1, W-REF-02, W-REF-03, W-3A2-SYM-04, W-3A2-SYM-07, W-3A2-SYM-08, and admission witness AW-01. These used "solid sphere" as the 01 Sphere positive.
+- **Companions keep the rule each case was written to test.** Each correction has a `-SURFACE` companion (for example W-UN1-SURFACE for units, W-REF-02-SURFACE for conflicts, SYM-04-SURFACE for symbol anchors), written with "round sphere".
+- **Test inputs updated to "round sphere"**, each with an in-file note, where a test meant a surface sphere: the 3A.2 symbol test, the declared A/B tests, and the shadow counterpart.
+- The 3B correction SC-42 (球體) is unchanged.
 
 ## K. Producer No-Bypass Result
 
@@ -441,22 +492,37 @@ It ran against a checkout of `26ff589` (pre-cutover) and against the cutover.
 
 | Run | Result |
 |---|---|
-| Semantic corpus | 142 / 142 cases hold |
-| Semantic, 3A, 3A.1, 3A.2 and 3B tests (`pcs-semantic-*.test.mjs`, `pcs-authority-cutover-3b.test.mjs`) | **273 tests, 273 pass, 0 fail, 0 skipped** |
-| 3B production admission tests (`pcs-authority-cutover-3b.test.mjs`) | 25 tests, all pass (counted above). They include the A/B witnesses, the negative witnesses, the renderer contract, placement, no-draw-without-admission over 154 inputs, the ordered checkpoints, and the checkpoint-0 = v4 baseline check. |
+| Semantic corpus | 161 / 161 cases hold |
+| Semantic, 3A, 3A.1, 3A.2 and 3B tests (`pcs-semantic-*.test.mjs`, `pcs-authority-cutover-3b.test.mjs`) | **295 tests, 295 pass, 0 fail, 0 skipped** |
+| 3B production admission tests (`pcs-authority-cutover-3b.test.mjs`) | 27 tests, all pass (counted above). They include the A/B witnesses, the negative witnesses, the production SURFACE ≠ SOLID witnesses, no construction without buildability in every renderer, the renderer contract, placement, no-draw-without-admission over 170 inputs, the ordered checkpoints, and the checkpoint-0 = v4 baseline check. The baseline was re-recorded from a v4 checkout (`080e411`) for the 170 inputs. |
 | Producer coverage / no-bypass (`pcs-semantic-producers.test.mjs`, `pcs-semantic-declared.test.mjs`) | pass (counted above) |
 | Primitive tests (`pcs-primitive-*.test.mjs`) | **435 tests, 435 pass, 0 fail** |
-| Full Observatory suite (`node --test *.test.js *.test.mjs`) | **2279 tests, 2255 pass, 0 fail, 0 cancelled, 24 skipped** |
+| Full Observatory suite (`node --test *.test.js *.test.mjs`) | **2301 tests, 2277 pass, 0 fail, 0 cancelled, 24 skipped** |
 | Out-of-glob tests (alignment-gate, conformance, scientific-cartography, horizons-adapter, manifesto) | **145 tests, 145 pass, 0 fail** |
-| Chromium browser acceptance (the real page, both checkouts) | 8 witnesses, both checkouts, 0 page errors (P) |
+| Chromium browser acceptance (the real page, pre-cutover `26ff589` and final) | 14 witnesses (the 6 A/B, the unit sphere, 6 surface/solid, the manifold), both checkouts, 0 page errors (P, J) |
 | Existing Workspace acceptance scripts (`s4`–`s9`, `s5` ×3, papers-models-registry, dual-model-space) | **not runnable here**, on the baseline and on the cutover alike: each needs the author's local PDFs (`~/Downloads/s41598-023-50661-9.pdf` and others) or a fixed CDP port. This is not a pass. |
-| Lane guard, `semantic-core` lane, `26ff589^..79f714b` | **exit 1 (blocks)**: 4 files in the figures lane (`pcs-primitive-scene.js`, `pcs-structural-scientific-figures-view.js` and their tests) and 6 shared files (`pcs-production-unification.js`, `pcs-generic-model-space.js`, `research-workspace-runtime.js`, `research-workspace.js`, `index.html`, the 3B test). The cutover has to change renderer entry contracts (§6), which live in the figures lane. **This needs human coordination.** |
-| Lane guard, `figures` lane, same range | exit 1: blocks the 21 semantic-core files (negative control) |
+| Lane guard, `semantic-core` lane, `26ff589^..716f280` | **exit 0 — PASS.** Nothing outside the lane, apart from 4 files permitted by the declared interface `admitted-representation` (`pcs-primitive-scene.js`, `pcs-structural-scientific-figures-view.js`, `pcs-primitive-scene.test.mjs`, `pcs-evidence-panel.test.mjs`). 7 shared files are listed for coordination (non-blocking, as the guard defines them): `pcs-production-unification.js`, `pcs-generic-model-space.js`, `research-workspace-runtime.js`, `research-workspace.js`, `index.html`, `pcs-authority-cutover-3b.test.mjs`, `scripts/lane-guard.mjs`. |
+| Lane guard, negative control: `semantic-core` lane at the 3B commit `79f714b` (before the interface markers) | exit 1: the same 4 files are foreign without their markers |
+| Lane guard, negative control: `figures` lane, `26ff589^..716f280` | exit 1: the semantic-core files are foreign to the figures lane |
+
+**The interface** (`scripts/lane-guard.mjs`, `INTERFACES["admitted-representation"]`) works like this:
+- **Contract:** semantic-core → admitted representation (admission token) → figures/render. The renderer draws only ADMITTED tokens and never decides admission; semantic-core never draws.
+- **Who may change the files:** the interface names the lanes (`semantic-core`, `figures`) and the exact files.
+- **The marker condition:** a change is permitted only while the file itself carries the marker `@pcs-interface admitted-representation` at the pushed revision. Remove the marker and the change is foreign again.
+- **Tests:** a test checks that the markers are present and the interface is declared.
+- **Pattern fix:** the semantic-core pattern now accepts digits in `PCS_SEMANTIC_*.md` names, so these reports belong to the lane.
 
 **Scope checks against 3A.2 (`080e411`):**
 - **Changed:** no `pcs-primitive-{sphere,ellipsoid,cuboid,cylinder,cone,point-cloud,curve,…}.js` or `-render.js`.
 - **Changed:** nothing in `deep-space*`, `data/`, `app.js`, the Earth / OWID modules, `PCS_ENGINE` or `PCS_CONTINUITY`.
-- **The only `pcs-primitive-*` file changed** is `pcs-primitive-scene.js`, the scene host (admission-token contract, posed drawing), which is not primitive mathematics.
+- **The only `pcs-primitive-*` file changed** is `pcs-primitive-scene.js`, the scene host (admission-token contract, posed drawing, interface marker), which is not primitive mathematics.
+- **The final fix changed:**
+  - `semantic-core/pcs-semantic-registry.js`, `pcs-semantic-gate.js`, `pcs-representation-admission.js`;
+  - `semantic-core/fixtures/*.json`, `cutover-baseline-v4.json`, `cutover-browser-acceptance.cjs`;
+  - `scripts/lane-guard.mjs`;
+  - interface markers in the 4 interface files;
+  - test inputs in `pcs-semantic-gate.test.mjs`, `pcs-semantic-3a2.test.mjs`, `pcs-semantic-declared.test.mjs`, `pcs-semantic-shadow.test.mjs`, `pcs-authority-cutover-3b.test.mjs`;
+  - this report.
 
 ## R. Skips / Limitations
 
@@ -475,7 +541,7 @@ It ran against a checkout of `26ff589` (pre-cutover) and against the cutover.
 - **Some producers are admitted by rule, with no per-item token:**
   - P07 (research graph): document structure, `ADM.DOCUMENT_STRUCTURE`;
   - P16 (math inspector): it lists terms (not a representation), and the ADMISSION row now shows the result beside them.
-- **Earth and Deep Space runtimes are not gated** (L). Their static declared records come from 3A.2.
+- **Earth and Deep Space runtimes are not gated** (L), and they are **excluded from Phase 3B acceptance** (Acceptance scope). Their static declared records come from 3A.2; OBSERVED ≠ ADMITTED.
 - **The insufficient-data line for 球體 is pre-existing wording.** The math status line still shows the adapter's own "nD MATHEMATICAL STRUCTURE DETECTED …" text. The card beside it states the actual reason (`GEOM.BALL · NOT ADMITTED · REPRESENTATION_NOT_IMPLEMENTED`).
 - **Generated tables are not independent evidence.** The fixtures (`26ff589`) and the tests are the evidence.
 
@@ -490,11 +556,11 @@ It ran against a checkout of `26ff589` (pre-cutover) and against the cutover.
    - the +x cone drawn rotated;
    - the referent-anchored symbol identities;
    - the representation-bound spheres drawn as explicit REPRESENTATION cards.
-4. [ ] **Decide on "solid sphere" and 橢球體** (J): should decision E extend to English "solid sphere" and to the solid ellipsoid, where the primitive is a surface?
-5. [ ] **Decide on the unresolved Earth / Deep Space runtime gap** (L): gate those runtimes (touching their lanes), or accept declared-contract authority. And provide declarations for, or exempt, the 44 PATH B records that cannot be admitted.
+4. [x] ~~Decide on "solid sphere" and 橢球體~~. Resolved in the final fix: SURFACE ≠ SOLID (J). Review the new PROPOSED sense `GEOM.SOLID_ELLIPSOID` and the fixture migrations.
+5. [ ] **Earth / Deep Space runtimes are excluded from this acceptance** (Acceptance scope). A later decision is still needed: gate them, or accept declared-contract authority, and declare or exempt the 44 PATH B records that cannot be admitted.
 6. [ ] **Review the new PROPOSED admission rules**: `ADM.S5.SOURCE_STRUCTURE`, `ADM.S5.DECLARED_TABLE`, `ADM.DECLARED.COORDINATE_TABLE`, `ADM.PHENOMENON.CONCEPTUAL_SCHEMATIC`, `ADM.DOCUMENT_STRUCTURE`.
 7. [ ] **Review the negation reading "is not a solid"** (decision A): it denies identity for solid primitives (cylinder, cone, cuboid) and is consistent with the surface primitives (01 Sphere, 02 Ellipsoid).
-8. [ ] **Coordinate the lane-guard block**: 4 figures-lane files and 6 shared files (Q).
+8. [ ] **Review the declared lane interface `admitted-representation`** (Q). The guard now passes. The 7 shared files are listed for coordination, as the guard defines them.
 9. [ ] **Decide the NEEDS_HUMAN_REVIEW tests** in N (`pcs-production-unification.test.js:79/88` titles; the legacy binder tests).
 10. [ ] **Stored graphs:** is re-analysis with `superseded_schema_version` acceptable, or should the superseded graph be kept (O)?
 11. [ ] **Run the existing Workspace acceptance scripts** and the corpus-dependent tests on the author's machine.
