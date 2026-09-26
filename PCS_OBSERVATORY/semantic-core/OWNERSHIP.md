@@ -36,7 +36,9 @@ nothing exports a way to add to it.
 
 ## Phase
 
-**Phase 3B — AUTHORITY CUTOVER (READY_FOR_HUMAN_ACCEPTANCE, not frozen).** `pcs-representation-admission.js` is now the canonical representation admission boundary: the production pipeline (`pcs-production-unification.js`) admits every covered candidate through it, and `graph.representationAdmission` is the authoritative record. `graph.semanticShadow` stays a DIAGNOSTIC, NON_CANONICAL record. Every registry entry and every admission rule is still PROPOSED.
+**Phase 3B — AUTHORITY CUTOVER: FROZEN (human decision, 2026-09-26).** The frozen invariant is NO ADMISSION → NO DRAW, and the frozen boundaries and scope are recorded in `PCS_SEMANTIC_AUTHORITY_CUTOVER_3B_REPORT.md` ("Freeze Record"). The freeze covers the Workspace pipeline only; the Earth and Deep Space runtime renderers, the 24 skipped tests, and future registry entries and rules are excluded. Registry entries and admission rules stay individually PROPOSED until separately reviewed. New terms integrate through this boundary; they do not reopen it.
+
+Status before the freeze: `pcs-representation-admission.js` is now the canonical representation admission boundary: the production pipeline (`pcs-production-unification.js`) admits every covered candidate through it, and `graph.representationAdmission` is the authoritative record. `graph.semanticShadow` stays a DIAGNOSTIC, NON_CANONICAL record. Every registry entry and every admission rule is still PROPOSED.
 
 History: **Phase 3A / 3A.1 / 3A.2 — SHADOW.** Nothing in this directory controls what is drawn. The
 runtime attaches `graph.semanticShadow` as a diagnostic only. Authority cutover

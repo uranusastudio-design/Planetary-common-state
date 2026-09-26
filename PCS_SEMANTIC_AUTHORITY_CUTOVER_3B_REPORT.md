@@ -4,7 +4,7 @@
 **Mode:** IMPLEMENT / TEST / MIGRATE / DOCUMENT
 **Branch:** `claude/laughing-feynman-14214u`
 **Date:** 2026-09-26
-**Status:** **READY_FOR_HUMAN_ACCEPTANCE** — not frozen, not validated.
+**Status:** **FROZEN** by human decision on 2026-09-26 (see the Freeze Record below). The freeze covers the scope listed there only; the excluded scope is not validated. The earlier status, READY_FOR_HUMAN_ACCEPTANCE, is superseded.
 
 > **Still PROPOSED, not frozen:**
 > - Semantic Binding is not marked FROZEN, and neither is Phase 3B.
@@ -27,6 +27,39 @@
 - **Checkpoint 7** is production.
 
 The independent evidence is the fixtures and the tests.
+
+## FREEZE RECORD — Human decision, 2026-09-26
+
+**PCS Semantic Binding / Representation Authority — Phase 3B: FROZEN** (human acceptance complete).
+
+**Canonical invariant:** `NO ADMISSION → NO DRAW`
+
+**Frozen boundaries:**
+- TERM ≠ SEMANTIC_IDENTITY ≠ PRIMITIVE
+- IDENTITY_BIND ≠ REPRESENTATION_BIND
+- SEMANTIC_IDENTITY ≠ BUILDABILITY
+- SOURCE_TEXT ≠ DECLARED_DATA ≠ PCS_INTERNAL
+- SURFACE ≠ SOLID
+- RESOLVED_REFERENT_SEMANTICS > LOCAL_BARE_TERM_MATCH
+- UNKNOWN remains UNKNOWN
+- Renderer dimensionality is not evidence of object dimensionality.
+- Renderers may decide HOW to render an admitted representation. They may not independently decide WHETHER it is semantically authorized.
+- An admission denial is terminal for that identity candidate.
+- Primitive construction requires both admission and buildability.
+
+**Freeze scope — INCLUDED:** the PCS Observatory Workspace mathematical / scientific Semantic Binding and Representation Authority pipeline.
+
+**Freeze scope — EXCLUDED** (not validated by this freeze, and not to be read as validated):
+- the Earth runtime renderer;
+- the Deep Space runtime renderer;
+- the 24 skipped / UNVERIFIED tests;
+- future Semantic Registry entries and future representation rules.
+
+**Registry.** Registry entries and admission rules remain individually **PROPOSED** unless separately reviewed and frozen.
+
+**Future work** may extend semantic senses, registry entries, representation rules and declared-data contracts. It must preserve the frozen authority contract. This architecture is not reopened to accommodate a new mathematical term: new terms integrate through the established Semantic Binding / Representation Admission boundary.
+
+---
 
 ## Acceptance scope
 
