@@ -1,0 +1,37 @@
+# semantic-core — ownership
+
+This directory holds the semantic admission contract: claims, referents,
+senses, and the binding decision between what a source says and what PCS may
+draw. It sits between every producer (paper analysis, source primitives, the
+canonical profile, sketches, S5 figures, formula decisions, declared data) and
+every renderer. It therefore belongs to **no pipeline lane**. That is human
+decision D9 of Phase 3A.
+
+## Lane
+
+`scripts/lane-guard.mjs` defines a `semantic-core` lane covering:
+
+- `PCS_OBSERVATORY/semantic-core/**`
+- `PCS_OBSERVATORY/pcs-semantic-*.test.mjs`
+- `PCS_SEMANTIC_*.md`
+
+A push from the `figures` or `deep-space` lane that touches these files is
+reported as *foreign* and blocks. A change here has to be made on purpose, with
+`--lane semantic-core`.
+
+## Authority
+
+| Artifact | Authority | Who may change it |
+|---|---|---|
+| `pcs-semantic-registry.js` (senses, representation rules) | Canonical PCS specification (D5) | A human. A model may **propose** an entry; every entry carries `review_status`, and the Phase 3A entries are all `PROPOSED`. |
+| `fixtures/semantic-corpus-v1.json` | Independent evidence | A human, or a model under review. It is never regenerated from classifier output. Amendments are logged in the file's `amendments` array. |
+| `pcs-semantic-schema.js`, `-extract.js`, `-gate.js`, `-shadow.js` | Implementation | Semantic-core lane, with tests |
+
+A runtime process may not extend the registry. The registry is deep-frozen, and
+nothing exports a way to add to it.
+
+## Phase
+
+**Phase 3A — SHADOW.** Nothing in this directory controls what is drawn. The
+runtime attaches `graph.semanticShadow` as a diagnostic only. Authority cutover
+is a separate, human-approved step (Phase 3B).

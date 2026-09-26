@@ -52,6 +52,16 @@
       graph.formulaAlignment = { status: "CORPUS_UNAVAILABLE", detail: String(error && error.message || error), relations: 0, matched: [], unmatched: [], unreadable: [], corpus: null };
       graph.formulaAlignmentSummary = `CORPUS_UNAVAILABLE · ${error && error.message || error}`;
     }
+    // Semantic gate, Phase 3A: SHADOW ONLY. It reads the finished graph and
+    // attaches a diagnostic (old decision, new decision, difference). Nothing
+    // on screen reads graph.semanticShadow, and a failure here is recorded,
+    // never allowed to stop the analysis.
+    try {
+      const shadow = await import("./semantic-core/pcs-semantic-shadow.js?v=semantic-shadow-v1");
+      graph.semanticShadow = shadow.runSemanticShadow({ artifact, graph });
+    } catch (error) {
+      graph.semanticShadow = { mode: "SHADOW", status: "SHADOW_UNAVAILABLE", detail: String(error && error.message || error) };
+    }
     return graph;
   }
 

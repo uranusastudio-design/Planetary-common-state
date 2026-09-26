@@ -18,6 +18,16 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 const PAGES_FILE_LIMIT = 25 * 1024 * 1024;
 
 const LANES = {
+  // Shared semantic authority (human decision D9). The semantic admission
+  // contract sits between every producer and every renderer, so it belongs to
+  // no pipeline lane: a change here from the figures or deep-space lane is
+  // reported as foreign and must be made deliberately with --lane semantic-core.
+  // Ownership rules: PCS_OBSERVATORY/semantic-core/OWNERSHIP.md.
+  "semantic-core": [
+    /^PCS_OBSERVATORY\/semantic-core\//,
+    /^PCS_OBSERVATORY\/pcs-semantic-[^/]*\.test\.mjs$/,
+    /^PCS_SEMANTIC_[A-Z_]+\.md$/,
+  ],
   "deep-space": [
     /^PCS_OBSERVATORY\/DEEP_SPACE_/,
     /^PCS_OBSERVATORY\/assets\/deep-space\//,

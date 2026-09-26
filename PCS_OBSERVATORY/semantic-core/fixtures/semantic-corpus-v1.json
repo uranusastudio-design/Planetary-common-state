@@ -3,6 +3,10 @@
   "written": "2026-09-26",
   "authorship": "Hand-written from PCS_SEMANTIC_BINDING_ARCHITECTURE.md §M and the Phase 3A human decisions D1–D10. Written before the classifier existed. Never regenerate this file from classifier output.",
   "matching": "A referent is matched by its normalized term (lowercase modifiers + singular head; notation as S^k), by symbol, or by term + index when a term repeats. Listed reasons must be a subset of the reasons the gate reports.",
+  "amendments": [
+    { "case": "SC-29", "date": "2026-09-26", "field": "match only", "from": { "term": "cube" }, "to": { "head": "cube" },
+      "why": "The original key contradicted this file's own matching rule (term = modifiers + singular head, so 'two cubes' is 'two cube'). No expected outcome was changed." }
+  ],
   "registry_dependence": "Fields named 'sense' and 'representation.rule' depend on the proposed Semantic Registry. Every other expectation must hold even with an empty non-geometric registry.",
   "cases": [
     {
@@ -217,7 +221,7 @@
     {
       "id": "SC-29", "group": "repo", "text": "Sum of two cubes with a = 1, b = 2, c = 3.",
       "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "cube" }, "semantic_status": "AMBIGUOUS",
+        { "match": { "head": "cube" }, "semantic_status": "AMBIGUOUS",
           "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null },
           "buildability": { "status": "NOT_EVALUATED" } } ] }
     },
