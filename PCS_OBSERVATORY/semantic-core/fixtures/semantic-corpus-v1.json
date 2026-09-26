@@ -4,572 +4,3017 @@
   "authorship": "Hand-written from PCS_SEMANTIC_BINDING_ARCHITECTURE.md §M and the Phase 3A human decisions D1–D10. Written before the classifier existed. Never regenerate this file from classifier output.",
   "matching": "A referent is matched by its normalized term (lowercase modifiers + singular head; notation as S^k), by symbol, or by term + index when a term repeats. Listed reasons must be a subset of the reasons the gate reports.",
   "amendments": [
-    { "case": "SC-29", "date": "2026-09-26", "field": "match only", "from": { "term": "cube" }, "to": { "head": "cube" },
-      "why": "The original key contradicted this file's own matching rule (term = modifiers + singular head, so 'two cubes' is 'two cube'). No expected outcome was changed." }
+    {
+      "case": "SC-29",
+      "date": "2026-09-26",
+      "field": "match only",
+      "from": {
+        "term": "cube"
+      },
+      "to": {
+        "head": "cube"
+      },
+      "why": "The original key contradicted this file's own matching rule (term = modifiers + singular head, so 'two cubes' is 'two cube'). No expected outcome was changed."
+    }
   ],
   "registry_dependence": "Fields named 'sense' and 'representation.rule' depend on the proposed Semantic Registry. Every other expectation must hold even with an empty non-geometric registry.",
   "cases": [
     {
-      "id": "SC-01", "group": "brief", "text": "The nilpotent cone of the Lie algebra g∨ is studied.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "nilpotent cone" }, "semantic_status": "KNOWN", "sense": "ALG.NILPOTENT_CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "representation": { "status": "NOT_BOUND", "reasons": ["NO_REGISTERED_RULE"] },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-02", "group": "brief", "text": "The nilpotent cone has dimension 2 and r = 3 and h = 4.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "nilpotent cone" }, "semantic_status": "KNOWN", "sense": "ALG.NILPOTENT_CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" }, "parameters_not_stated": ["radius", "height"] } ] }
-    },
-    {
-      "id": "SC-03", "group": "brief", "text": "Consider the light cone at the event, with h = 1 and radius 2.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "light cone" }, "semantic_status": "KNOWN", "sense": "PHYS.LIGHT_CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "representation": { "status": "NOT_BOUND", "reasons": ["NO_REGISTERED_RULE"] },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-04", "group": "brief", "text": "A convex cone in R^n is closed under positive scaling.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "convex cone" }, "semantic_status": "KNOWN", "sense": "CONVEX.CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-05", "group": "brief", "text": "The tangent cone at the singular point.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "tangent cone" }, "semantic_status": "KNOWN", "sense": "DG.TANGENT_CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-06", "group": "brief", "text": "The Hilbert cube has side 1.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "hilbert cube" }, "semantic_status": "KNOWN", "sense": "TOP.HILBERT_CUBE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["DIMENSION_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-07", "group": "brief", "text": "A cylinder set in the path space with r = 2 and h = 3.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "cylinder set" }, "semantic_status": "KNOWN", "sense": "MEAS.CYLINDER_SET",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-08", "group": "brief", "text": "The Riemann sphere of radius 1 centered at (0, 0, 0).",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "riemann sphere" }, "semantic_status": "KNOWN", "sense": "CX.RIEMANN_SPHERE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "representation": { "status": "REPRESENTATION_BIND", "rule": "REP.RIEMANN_SPHERE.UNIT_MODEL", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "buildability": { "status": "BUILDABLE" } } ] }
-    },
-    {
-      "id": "SC-09", "group": "brief", "text": "The celestial sphere of radius 1.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "celestial sphere" }, "semantic_status": "KNOWN", "sense": "ASTRO.CELESTIAL_SPHERE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "representation": { "status": "REPRESENTATION_BIND", "rule": "REP.CELESTIAL_SPHERE.DIRECTIONS", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "buildability": { "status": "BUILDABLE" } } ] }
-    },
-    {
-      "id": "SC-10", "group": "brief", "text": "The unit sphere S^2 bounds the unit ball.",
-      "changed_from_architecture_doc": "Doc expected ID(01). D7: 'unit sphere' without a stated ambient space must not automatically become 01 Sphere.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "unit sphere" }, "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null },
-          "representation": { "status": "NOT_BOUND" },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-11", "group": "brief", "text": "Let X be homeomorphic to S^2.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "S^2" }, "semantic_status": "KNOWN", "sense": "TOP.SPHERE_K",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "representation": { "status": "REPRESENTATION_BIND", "rule": "REP.TOPOLOGICAL_S2.ROUND_REPRESENTATIVE", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "buildability": { "status": "BUILDABLE" } } ] }
-    },
-    {
-      "id": "SC-12", "group": "brief", "text": "The manifold is homeomorphic to the three-sphere S^3.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "three-sphere" }, "semantic_status": "KNOWN", "sense": "TOP.SPHERE_K",
-          "identity": { "status": "NOT_BOUND", "reasons": ["DIMENSION_MISMATCH"], "primitive": null },
-          "representation": { "status": "NOT_BOUND", "reasons": ["NO_REGISTERED_RULE"] },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-13", "group": "brief", "text": "Consider the n-dimensional sphere S^n embedded in R^(n+1).",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "n-dimensional sphere" }, "semantic_status": "KNOWN", "sense": "TOP.SPHERE_K",
-          "identity": { "status": "NOT_BOUND", "reasons": ["DIMENSION_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-14", "group": "brief", "text": "A right circular cone with base radius 1 and height 2 has its base centered at (0, 0, −3).",
-      "expect": { "referents": [
-        { "match": { "term": "right circular cone" }, "semantic_status": "KNOWN", "sense": "GEOM.CONE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "PLACED",
-          "parameters": [ { "name": "radius", "value": 1, "unit_text": null, "origin": "STATED" },
-                          { "name": "height", "value": 2, "unit_text": null, "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "SC-15", "group": "brief", "text": "A sphere of radius 1 is centered at the origin.",
-      "expect": { "referents": [
-        { "match": { "term": "sphere" }, "semantic_status": "KNOWN", "sense": "GEOM.SPHERE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "PLACED",
-          "parameters": [ { "name": "radius", "value": 1, "unit_text": null, "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "SC-16", "group": "brief", "text": "A sphere of radius 1 m.",
-      "changed_from_architecture_doc": "Doc expected ID(01). D1: a shape word plus dimensions does not by itself establish geometric identity.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "sphere" }, "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" },
-          "parameters": [ { "name": "radius", "value": 1, "unit_text": "m", "unit": "m", "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "SC-17", "group": "brief", "text": "A sphere of radius 1 km.",
-      "changed_from_architecture_doc": "D1, as SC-16.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "sphere" }, "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null },
-          "parameters": [ { "name": "radius", "value": 1, "unit_text": "km", "unit": "km", "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "SC-18", "group": "brief", "text": "A sphere of radius 1 m. A sphere of radius 1 km.",
-      "changed_from_architecture_doc": "D1 (no identity without context). The unit distinction is unchanged.",
-      "expect": { "referent_count": 2, "referents": [
-        { "match": { "term": "sphere", "index": 0 }, "parameters": [ { "name": "radius", "value": 1, "unit_text": "m", "origin": "STATED" } ] },
-        { "match": { "term": "sphere", "index": 1 }, "parameters": [ { "name": "radius", "value": 1, "unit_text": "km", "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "SC-19", "group": "brief", "text": "A sphere of radius 1 AU.",
-      "expect": { "referents": [
-        { "match": { "term": "sphere" }, "parameters": [ { "name": "radius", "value": 1, "unit_text": "AU", "unit": "au", "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "SC-20", "group": "brief", "text": "A sphere of radius 1 pc.",
-      "expect": { "referents": [
-        { "match": { "term": "sphere" }, "parameters": [ { "name": "radius", "value": 1, "unit_text": "pc", "unit": "pc", "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "SC-21", "group": "repo", "text": "The cone C has property P.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "C" }, "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-22", "group": "repo", "text": "Let C be the nilpotent cone. The cone C has radius 2 and height 3.",
-      "changed_from_architecture_doc": "Doc expected AMBIGUOUS (SEMANTIC_CONFLICT). The human invariant RESOLVED_REFERENT_SEMANTICS > LOCAL_BARE_TERM_MATCH keeps C as the nilpotent cone.",
-      "expect": { "referent_count": 1, "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "C" }, "semantic_status": "KNOWN", "sense": "ALG.NILPOTENT_CONE", "mention_count": 2,
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-23", "group": "repo", "text": "Suppose K is a cone of radius 1 and height 2; we derive a contradiction.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "K" }, "scope": "SUPPOSITION",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SCOPE_NOT_ASSERTED"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-24", "group": "repo", "text": "A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (2, 0, 0).",
-      "note": "The stated base and apex are coordinates in 3-space, which is geometric context (D1). The axis is +x; 05 Cone's canonical axis is +z (D8).",
-      "expect": { "referents": [
-        { "match": { "term": "cone" }, "semantic_status": "KNOWN", "sense": "GEOM.CONE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "ROTATION_REQUIRED" } ] }
-    },
-    {
-      "id": "SC-25", "group": "repo", "text": "A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, 0, 5).",
-      "expect": { "referents": [
-        { "match": { "term": "cone" }, "semantic_status": "KNOWN", "sense": "GEOM.CONE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "NOT_BUILDABLE", "reasons": ["CONFLICTING_PARAMETERS"] }, "placement": "NOT_EVALUATED" } ] }
-    },
-    {
-      "id": "SC-26", "group": "repo", "text": "A cone and a sphere of radius 0.3 appear here.",
-      "changed_from_architecture_doc": "The doc had the sphere as ID(01); D1 makes it INSUFFICIENT_EVIDENCE. The attachment expectation is unchanged.",
-      "expect": { "referent_count": 2, "no_direct_bind": true, "referents": [
-        { "match": { "term": "cone" }, "semantic_status": "AMBIGUOUS", "parameters_not_stated": ["radius"] },
-        { "match": { "term": "sphere" }, "semantic_status": "AMBIGUOUS",
-          "parameters": [ { "name": "radius", "value": 0.3, "unit_text": null, "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "SC-27", "group": "repo", "text": "The domain is the ball of radius 1 bounded by a sphere.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "ball" }, "parameters": [ { "name": "radius", "value": 1, "unit_text": null, "origin": "STATED" } ] },
-        { "match": { "term": "sphere" }, "semantic_status": "AMBIGUOUS", "parameters_not_stated": ["radius"],
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null } } ] }
-    },
-    {
-      "id": "SC-28", "group": "repo", "text": "The cube of x equals 8, where x has side 2.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "cube of x" }, "semantic_status": "KNOWN", "sense": "ARITH.CUBE_POWER",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-29", "group": "repo", "text": "Sum of two cubes with a = 1, b = 2, c = 3.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "head": "cube" }, "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
-    },
-    {
-      "id": "SC-30", "group": "repo", "text": "The Bloch sphere represents a qubit state; its radius is 1.",
-      "expect": { "no_direct_bind": true,
-        "claims_include": [ { "kind": "REPRESENTATION_DIRECTIVE", "origin": "STATED" } ],
+      "id": "SC-01",
+      "group": "brief",
+      "text": "The nilpotent cone of the Lie algebra g∨ is studied.",
+      "expect": {
+        "no_direct_bind": true,
         "referents": [
-        { "match": { "term": "bloch sphere" }, "semantic_status": "KNOWN", "sense": "QI.BLOCH_SPHERE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "representation": { "status": "REPRESENTATION_BIND", "rule": "REP.BLOCH_SPHERE", "primitive": "3D.PRIMITIVE.SPHERE" } } ] }
+          {
+            "match": {
+              "term": "nilpotent cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ALG.NILPOTENT_CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NO_REGISTERED_RULE"
+              ]
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "SC-31", "group": "repo", "text": "The sphere of influence has radius 0.01 AU.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "sphere of influence" }, "semantic_status": "KNOWN", "sense": "PHYS.SPHERE_OF_INFLUENCE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "representation": { "status": "NOT_BOUND", "reasons": ["NO_REGISTERED_RULE"] },
-          "parameters": [ { "name": "radius", "value": 0.01, "unit_text": "AU", "unit": "au", "origin": "STATED" } ] } ] }
+      "id": "SC-02",
+      "group": "brief",
+      "text": "The nilpotent cone has dimension 2 and r = 3 and h = 4.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "nilpotent cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ALG.NILPOTENT_CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            },
+            "parameters_not_stated": [
+              "radius",
+              "height"
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "SC-32", "group": "repo", "text": "The theorem explicitly concerns a unit sphere and its surface topology.",
+      "id": "SC-03",
+      "group": "brief",
+      "text": "Consider the light cone at the event, with h = 1 and radius 2.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "light cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "PHYS.LIGHT_CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NO_REGISTERED_RULE"
+              ]
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-04",
+      "group": "brief",
+      "text": "A convex cone in R^n is closed under positive scaling.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "convex cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "CONVEX.CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-05",
+      "group": "brief",
+      "text": "The tangent cone at the singular point.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "tangent cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "DG.TANGENT_CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-06",
+      "group": "brief",
+      "text": "The Hilbert cube has side 1.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "hilbert cube"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.HILBERT_CUBE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-07",
+      "group": "brief",
+      "text": "A cylinder set in the path space with r = 2 and h = 3.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "cylinder set"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "MEAS.CYLINDER_SET",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-08",
+      "group": "brief",
+      "text": "The Riemann sphere of radius 1 centered at (0, 0, 0).",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "riemann sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "CX.RIEMANN_SPHERE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.RIEMANN_SPHERE.UNIT_MODEL",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-09",
+      "group": "brief",
+      "text": "The celestial sphere of radius 1.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "celestial sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ASTRO.CELESTIAL_SPHERE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.CELESTIAL_SPHERE.DIRECTIONS",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-10",
+      "group": "brief",
+      "text": "The unit sphere S^2 bounds the unit ball.",
+      "changed_from_architecture_doc": "Doc expected ID(01). D7: 'unit sphere' without a stated ambient space must not automatically become 01 Sphere.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "unit sphere"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-11",
+      "group": "brief",
+      "text": "Let X be homeomorphic to S^2.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "S^2"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.SPHERE_K",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.TOPOLOGICAL_S2.ROUND_REPRESENTATIVE",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-12",
+      "group": "brief",
+      "text": "The manifold is homeomorphic to the three-sphere S^3.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "three-sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.SPHERE_K",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NO_REGISTERED_RULE"
+              ]
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-13",
+      "group": "brief",
+      "text": "Consider the n-dimensional sphere S^n embedded in R^(n+1).",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "n-dimensional sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.SPHERE_K",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-14",
+      "group": "brief",
+      "text": "A right circular cone with base radius 1 and height 2 has its base centered at (0, 0, −3).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "right circular cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED",
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": null,
+                "origin": "STATED"
+              },
+              {
+                "name": "height",
+                "value": 2,
+                "unit_text": null,
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-15",
+      "group": "brief",
+      "text": "A sphere of radius 1 is centered at the origin.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED",
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": null,
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-16",
+      "group": "brief",
+      "text": "A sphere of radius 1 m.",
+      "changed_from_architecture_doc": "Doc expected ID(01). D1: a shape word plus dimensions does not by itself establish geometric identity.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "KNOWN",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "m",
+                "unit": "m",
+                "origin": "STATED"
+              }
+            ],
+            "sense": "GEOM.SPHERE",
+            "placement": "LOCAL_FRAME"
+          }
+        ]
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_D1_CORRECTION",
+          "phase": "3A.1",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "no_direct_bind": true,
+            "referents": [
+              {
+                "match": {
+                  "term": "sphere"
+                },
+                "semantic_status": "AMBIGUOUS",
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "INSUFFICIENT_EVIDENCE"
+                  ],
+                  "primitive": null
+                },
+                "buildability": {
+                  "status": "NOT_EVALUATED"
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "m",
+                    "unit": "m",
+                    "origin": "STATED"
+                  }
+                ]
+              }
+            ]
+          },
+          "new_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "term": "sphere"
+                },
+                "semantic_status": "KNOWN",
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "buildability": {
+                  "status": "BUILDABLE"
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "m",
+                    "unit": "m",
+                    "origin": "STATED"
+                  }
+                ],
+                "sense": "GEOM.SPHERE",
+                "placement": "LOCAL_FRAME"
+              }
+            ]
+          },
+          "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. 'sphere of radius 1 m' is identity-eligible; the unit m is retained, not used as evidence."
+        }
+      ]
+    },
+    {
+      "id": "SC-17",
+      "group": "brief",
+      "text": "A sphere of radius 1 km.",
+      "changed_from_architecture_doc": "D1, as SC-16.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "KNOWN",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "km",
+                "unit": "km",
+                "origin": "STATED"
+              }
+            ],
+            "sense": "GEOM.SPHERE",
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "LOCAL_FRAME"
+          }
+        ]
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_D1_CORRECTION",
+          "phase": "3A.1",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "no_direct_bind": true,
+            "referents": [
+              {
+                "match": {
+                  "term": "sphere"
+                },
+                "semantic_status": "AMBIGUOUS",
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "INSUFFICIENT_EVIDENCE"
+                  ],
+                  "primitive": null
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "km",
+                    "unit": "km",
+                    "origin": "STATED"
+                  }
+                ]
+              }
+            ]
+          },
+          "new_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "term": "sphere"
+                },
+                "semantic_status": "KNOWN",
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "km",
+                    "unit": "km",
+                    "origin": "STATED"
+                  }
+                ],
+                "sense": "GEOM.SPHERE",
+                "buildability": {
+                  "status": "BUILDABLE"
+                },
+                "placement": "LOCAL_FRAME"
+              }
+            ]
+          },
+          "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. Same for 1 km."
+        }
+      ]
+    },
+    {
+      "id": "SC-18",
+      "group": "brief",
+      "text": "A sphere of radius 1 m. A sphere of radius 1 km.",
+      "changed_from_architecture_doc": "D1 (no identity without context). The unit distinction is unchanged.",
+      "expect": {
+        "referent_count": 2,
+        "referents": [
+          {
+            "match": {
+              "term": "sphere",
+              "index": 0
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "m",
+                "origin": "STATED"
+              }
+            ],
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            }
+          },
+          {
+            "match": {
+              "term": "sphere",
+              "index": 1
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "km",
+                "origin": "STATED"
+              }
+            ],
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            }
+          }
+        ]
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_D1_CORRECTION",
+          "phase": "3A.1",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referent_count": 2,
+            "referents": [
+              {
+                "match": {
+                  "term": "sphere",
+                  "index": 0
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "m",
+                    "origin": "STATED"
+                  }
+                ]
+              },
+              {
+                "match": {
+                  "term": "sphere",
+                  "index": 1
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "km",
+                    "origin": "STATED"
+                  }
+                ]
+              }
+            ]
+          },
+          "new_expectation": {
+            "referent_count": 2,
+            "referents": [
+              {
+                "match": {
+                  "term": "sphere",
+                  "index": 0
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "m",
+                    "origin": "STATED"
+                  }
+                ],
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                }
+              },
+              {
+                "match": {
+                  "term": "sphere",
+                  "index": 1
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "km",
+                    "origin": "STATED"
+                  }
+                ],
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                }
+              }
+            ]
+          },
+          "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. Both spheres bind, and remain two referents with distinct unit facts (D2 unchanged)."
+        }
+      ]
+    },
+    {
+      "id": "SC-19",
+      "group": "brief",
+      "text": "A sphere of radius 1 AU.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "AU",
+                "unit": "au",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-20",
+      "group": "brief",
+      "text": "A sphere of radius 1 pc.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "pc",
+                "unit": "pc",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-21",
+      "group": "repo",
+      "text": "The cone C has property P.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-22",
+      "group": "repo",
+      "text": "Let C be the nilpotent cone. The cone C has radius 2 and height 3.",
+      "changed_from_architecture_doc": "Doc expected AMBIGUOUS (SEMANTIC_CONFLICT). The human invariant RESOLVED_REFERENT_SEMANTICS > LOCAL_BARE_TERM_MATCH keeps C as the nilpotent cone.",
+      "expect": {
+        "referent_count": 1,
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ALG.NILPOTENT_CONE",
+            "mention_count": 2,
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-23",
+      "group": "repo",
+      "text": "Suppose K is a cone of radius 1 and height 2; we derive a contradiction.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "K"
+            },
+            "scope": "SUPPOSITION",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SCOPE_NOT_ASSERTED"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-24",
+      "group": "repo",
+      "text": "A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (2, 0, 0).",
+      "note": "The stated base and apex are coordinates in 3-space, which is geometric context (D1). The axis is +x; 05 Cone's canonical axis is +z (D8).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "ROTATION_REQUIRED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-25",
+      "group": "repo",
+      "text": "A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, 0, 5).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "CONFLICTING_PARAMETERS"
+              ]
+            },
+            "placement": "NOT_EVALUATED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-26",
+      "group": "repo",
+      "text": "A cone and a sphere of radius 0.3 appear here.",
+      "changed_from_architecture_doc": "The doc had the sphere as ID(01); D1 makes it INSUFFICIENT_EVIDENCE. The attachment expectation is unchanged.",
+      "expect": {
+        "referent_count": 2,
+        "referents": [
+          {
+            "match": {
+              "term": "cone"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "parameters_not_stated": [
+              "radius"
+            ],
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            }
+          },
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "KNOWN",
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 0.3,
+                "unit_text": null,
+                "origin": "STATED"
+              }
+            ],
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_D1_CORRECTION",
+          "phase": "3A.1",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referent_count": 2,
+            "no_direct_bind": true,
+            "referents": [
+              {
+                "match": {
+                  "term": "cone"
+                },
+                "semantic_status": "AMBIGUOUS",
+                "parameters_not_stated": [
+                  "radius"
+                ]
+              },
+              {
+                "match": {
+                  "term": "sphere"
+                },
+                "semantic_status": "AMBIGUOUS",
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 0.3,
+                    "unit_text": null,
+                    "origin": "STATED"
+                  }
+                ]
+              }
+            ]
+          },
+          "new_expectation": {
+            "referent_count": 2,
+            "referents": [
+              {
+                "match": {
+                  "term": "cone"
+                },
+                "semantic_status": "AMBIGUOUS",
+                "parameters_not_stated": [
+                  "radius"
+                ],
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "INSUFFICIENT_EVIDENCE"
+                  ],
+                  "primitive": null
+                }
+              },
+              {
+                "match": {
+                  "term": "sphere"
+                },
+                "semantic_status": "KNOWN",
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 0.3,
+                    "unit_text": null,
+                    "origin": "STATED"
+                  }
+                ],
+                "sense": "GEOM.SPHERE",
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "buildability": {
+                  "status": "BUILDABLE"
+                }
+              }
+            ]
+          },
+          "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. The sphere has an attached radius; the cone has none and stays a bare term (bare matching remains insufficient)."
+        }
+      ]
+    },
+    {
+      "id": "SC-27",
+      "group": "repo",
+      "text": "The domain is the ball of radius 1 bounded by a sphere.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "ball"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": null,
+                "origin": "STATED"
+              }
+            ]
+          },
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "parameters_not_stated": [
+              "radius"
+            ],
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-28",
+      "group": "repo",
+      "text": "The cube of x equals 8, where x has side 2.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "cube of x"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ARITH.CUBE_POWER",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-29",
+      "group": "repo",
+      "text": "Sum of two cubes with a = 1, b = 2, c = 3.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "head": "cube"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-30",
+      "group": "repo",
+      "text": "The Bloch sphere represents a qubit state; its radius is 1.",
+      "expect": {
+        "no_direct_bind": true,
+        "claims_include": [
+          {
+            "kind": "REPRESENTATION_DIRECTIVE",
+            "origin": "STATED"
+          }
+        ],
+        "referents": [
+          {
+            "match": {
+              "term": "bloch sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "QI.BLOCH_SPHERE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.BLOCH_SPHERE",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-31",
+      "group": "repo",
+      "text": "The sphere of influence has radius 0.01 AU.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "sphere of influence"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "PHYS.SPHERE_OF_INFLUENCE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NO_REGISTERED_RULE"
+              ]
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 0.01,
+                "unit_text": "AU",
+                "unit": "au",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SC-32",
+      "group": "repo",
+      "text": "The theorem explicitly concerns a unit sphere and its surface topology.",
       "changed_from_architecture_doc": "Doc allowed REP|REF. D7: AMBIGUOUS, and no automatic representation.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "unit sphere" }, "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null },
-          "representation": { "status": "NOT_BOUND" } } ] }
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "unit sphere"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "SC-33", "group": "repo", "text": "We study a closed three-dimensional manifold and compare it with the unit sphere S^3 through a homeomorphism.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "unit sphere" }, "semantic_status": "KNOWN", "sense": "TOP.SPHERE_K",
-          "identity": { "status": "NOT_BOUND", "reasons": ["DIMENSION_MISMATCH"], "primitive": null } },
-        { "match": { "head": "manifold" }, "sense": "TOP.MANIFOLD", "intrinsic_dimension": 3 } ] }
+      "id": "SC-33",
+      "group": "repo",
+      "text": "We study a closed three-dimensional manifold and compare it with the unit sphere S^3 through a homeomorphism.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "unit sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.SPHERE_K",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ],
+              "primitive": null
+            }
+          },
+          {
+            "match": {
+              "head": "manifold"
+            },
+            "sense": "TOP.MANIFOLD",
+            "intrinsic_dimension": 3
+          }
+        ]
+      }
     },
     {
-      "id": "SC-34", "group": "repo", "text": "A spherical cow of radius 1.",
-      "expect": { "referent_count": 0 }
+      "id": "SC-34",
+      "group": "repo",
+      "text": "A spherical cow of radius 1.",
+      "expect": {
+        "referent_count": 0
+      }
     },
     {
-      "id": "SC-35", "group": "repo", "text": "The domain is roughly spherical and bounded by a cylindrical wall.",
-      "expect": { "referent_count": 0 }
+      "id": "SC-35",
+      "group": "repo",
+      "text": "The domain is roughly spherical and bounded by a cylindrical wall.",
+      "expect": {
+        "referent_count": 0
+      }
     },
     {
-      "id": "SC-36", "group": "repo", "text": "The atmosphere and the hemisphere of the model are not bound as shapes.",
-      "expect": { "referent_count": 0 }
+      "id": "SC-36",
+      "group": "repo",
+      "text": "The atmosphere and the hemisphere of the model are not bound as shapes.",
+      "expect": {
+        "referent_count": 0
+      }
     },
     {
-      "id": "SC-37", "group": "repo", "text": "The Poincaré conjecture concerns the 3-sphere.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "3-sphere" }, "semantic_status": "KNOWN", "sense": "TOP.SPHERE_K",
-          "identity": { "status": "NOT_BOUND", "reasons": ["DIMENSION_MISMATCH"], "primitive": null } } ] }
+      "id": "SC-37",
+      "group": "repo",
+      "text": "The Poincaré conjecture concerns the 3-sphere.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "3-sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.SPHERE_K",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "SC-38", "group": "repo", "text": "The manifold is homeomorphic to the three-sphere S 3 .",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "three-sphere" }, "semantic_status": "KNOWN", "sense": "TOP.SPHERE_K",
-          "identity": { "status": "NOT_BOUND", "reasons": ["DIMENSION_MISMATCH"], "primitive": null } } ] }
+      "id": "SC-38",
+      "group": "repo",
+      "text": "The manifold is homeomorphic to the three-sphere S 3 .",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "three-sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.SPHERE_K",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "SC-39", "group": "repo", "text": "A sphere of radius 2 and diameter 5 cannot both be true.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "sphere" }, "buildability": { "status": "NOT_EVALUATED" },
-          "parameters": [ { "name": "radius", "value": 2, "origin": "STATED", "polarity": "NEGATED" } ] } ] }
+      "id": "SC-39",
+      "group": "repo",
+      "text": "A sphere of radius 2 and diameter 5 cannot both be true.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "origin": "STATED",
+                "polarity": "NEGATED"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "SC-40", "group": "repo", "text": "A cylinder of radius −1 and height 2 is not a valid solid.",
-      "expect": { "no_direct_bind": true,
-        "claims_include": [ { "kind": "TYPE", "polarity": "NEGATED" } ],
-        "referents": [ { "match": { "term": "cylinder" }, "buildability": { "status": "NOT_EVALUATED" } } ] }
+      "id": "SC-40",
+      "group": "repo",
+      "text": "A cylinder of radius −1 and height 2 is not a valid solid.",
+      "expect": {
+        "no_direct_bind": true,
+        "claims_include": [
+          {
+            "kind": "TYPE",
+            "polarity": "NEGATED"
+          }
+        ],
+        "referents": [
+          {
+            "match": {
+              "term": "cylinder"
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "SC-41", "group": "repo", "text": "A right circular cylinder with radius 1 and height 2 is centered at (0, −4, 0).",
-      "expect": { "referents": [
-        { "match": { "term": "right circular cylinder" }, "semantic_status": "KNOWN", "sense": "GEOM.CYLINDER",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CYLINDER" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "PLACED" } ] }
+      "id": "SC-41",
+      "group": "repo",
+      "text": "A right circular cylinder with radius 1 and height 2 is centered at (0, −4, 0).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "right circular cylinder"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CYLINDER",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CYLINDER"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED"
+          }
+        ]
+      }
     },
     {
-      "id": "SC-42", "group": "repo", "text": "一個球體，直徑 3 m，中心在 (1, 2, 3)。",
-      "expect": { "referents": [
-        { "match": { "term": "球體" }, "semantic_status": "KNOWN", "sense": "GEOM.SPHERE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "PLACED",
-          "parameters": [ { "name": "radius", "value": 1.5, "unit_text": "m", "origin": "DERIVED" } ] } ] }
+      "id": "SC-42",
+      "group": "repo",
+      "text": "一個球體，直徑 3 m，中心在 (1, 2, 3)。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "球體"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED",
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1.5,
+                "unit_text": "m",
+                "origin": "DERIVED"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "SC-43", "group": "repo", "text": "光錐的高度為 1，半徑為 2。",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "光錐" }, "semantic_status": "KNOWN", "sense": "PHYS.LIGHT_CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null } } ] }
+      "id": "SC-43",
+      "group": "repo",
+      "text": "光錐的高度為 1，半徑為 2。",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "光錐"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "PHYS.LIGHT_CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "SC-44", "group": "repo", "text": "A sphere S of radius 1. Later, S has radius 2.",
+      "id": "SC-44",
+      "group": "repo",
+      "text": "A sphere S of radius 1. Later, S has radius 2.",
       "changed_from_architecture_doc": "The doc expected NB(CONFLICTING). D1 leaves identity unbound, so buildability is not evaluated. The conflict itself is tested in W-REF-02 with geometric context.",
-      "expect": { "referent_count": 1, "referents": [
-        { "match": { "symbol": "S" }, "mention_count": 2,
-          "parameters": [ { "name": "radius", "value": 1, "origin": "STATED" }, { "name": "radius", "value": 2, "origin": "STATED" } ] } ] }
+      "expect": {
+        "referent_count": 1,
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "mention_count": 2,
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "origin": "STATED"
+              },
+              {
+                "name": "radius",
+                "value": 2,
+                "origin": "STATED"
+              }
+            ],
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "CONFLICTING_PARAMETERS"
+              ]
+            }
+          }
+        ]
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_D1_CORRECTION",
+          "phase": "3A.1",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referent_count": 1,
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "mention_count": 2,
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "origin": "STATED"
+                  },
+                  {
+                    "name": "radius",
+                    "value": 2,
+                    "origin": "STATED"
+                  }
+                ]
+              }
+            ]
+          },
+          "new_expectation": {
+            "referent_count": 1,
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "mention_count": 2,
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "origin": "STATED"
+                  },
+                  {
+                    "name": "radius",
+                    "value": 2,
+                    "origin": "STATED"
+                  }
+                ],
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "buildability": {
+                  "status": "NOT_BUILDABLE",
+                  "reasons": [
+                    "CONFLICTING_PARAMETERS"
+                  ]
+                }
+              }
+            ]
+          },
+          "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. With identity admitted, the two stated radii for one referent are a buildability conflict — the architecture document's original expectation for this case."
+        }
+      ]
     },
     {
-      "id": "SC-45", "group": "repo", "text": "A sphere of radius 1. Another sphere of radius 1.",
-      "decision_basis": ["D2"],
-      "expect": { "referent_count": 2 }
+      "id": "SC-45",
+      "group": "repo",
+      "text": "A sphere of radius 1. Another sphere of radius 1.",
+      "decision_basis": [
+        "D2"
+      ],
+      "expect": {
+        "referent_count": 2
+      }
     },
     {
-      "id": "SC-46", "group": "repo", "text": "Let M be a compact manifold with nontrivial fundamental group; M is not simply connected.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "M" }, "semantic_status": "KNOWN", "sense": "TOP.MANIFOLD",
-          "representation": { "status": "NOT_BOUND", "reasons": ["REPRESENTATION_CONTRADICTS_SOURCE"] } } ] }
+      "id": "SC-46",
+      "group": "repo",
+      "text": "Let M be a compact manifold with nontrivial fundamental group; M is not simply connected.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "M"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.MANIFOLD",
+            "representation": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "REPRESENTATION_CONTRADICTS_SOURCE"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "SC-47", "group": "repo", "text": "The orbit of x under G is a homogeneous space.",
+      "id": "SC-47",
+      "group": "repo",
+      "text": "The orbit of x under G is a homogeneous space.",
       "note": "'orbit of x' is not registered. A group orbit and a dynamical orbit cannot be told apart by 'orbit of'.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "head": "orbit" }, "semantic_status": "UNKNOWN",
-          "identity": { "status": "NOT_BOUND", "reasons": ["UNKNOWN"] },
-          "representation": { "status": "NOT_BOUND" } } ] }
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "head": "orbit"
+            },
+            "semantic_status": "UNKNOWN",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "UNKNOWN"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "SC-48", "group": "repo", "text": "Let R be a rotation matrix in SO(3).",
+      "id": "SC-48",
+      "group": "repo",
+      "text": "Let R be a rotation matrix in SO(3).",
       "note": "The phenomenon layer is outside Phase 3A scope. The only assertion is that no geometry referent is proposed.",
-      "expect": { "referent_count": 0 }
-    },
-
-    {
-      "id": "W-A1", "group": "witness", "text": "A right circular cone has radius 3 cm and height 4 cm.",
-      "expect": { "referents": [
-        { "match": { "term": "right circular cone" }, "semantic_status": "KNOWN", "sense": "GEOM.CONE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "LOCAL_FRAME",
-          "parameters": [ { "name": "radius", "value": 3, "unit_text": "cm", "origin": "STATED" },
-                          { "name": "height", "value": 4, "unit_text": "cm", "origin": "STATED" } ] } ] }
+      "expect": {
+        "referent_count": 0
+      }
     },
     {
-      "id": "W-B1", "group": "witness", "text": "The nilpotent cone has r = 3 and h = 4.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "nilpotent cone" }, "semantic_status": "KNOWN", "sense": "ALG.NILPOTENT_CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" }, "parameters_not_stated": ["radius", "height"] } ] }
+      "id": "W-A1",
+      "group": "witness",
+      "text": "A right circular cone has radius 3 cm and height 4 cm.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "right circular cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "LOCAL_FRAME",
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 3,
+                "unit_text": "cm",
+                "origin": "STATED"
+              },
+              {
+                "name": "height",
+                "value": 4,
+                "unit_text": "cm",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "W-A3", "group": "witness", "text": "Let C be the nilpotent cone. The cone C has radius 2.",
-      "expect": { "referent_count": 1, "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "C" }, "semantic_status": "KNOWN", "sense": "ALG.NILPOTENT_CONE", "basis": "SOURCE_DEFINITION",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "parameters": [ { "name": "radius", "value": 2, "origin": "STATED" } ] } ] }
+      "id": "W-B1",
+      "group": "witness",
+      "text": "The nilpotent cone has r = 3 and h = 4.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "nilpotent cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ALG.NILPOTENT_CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            },
+            "parameters_not_stated": [
+              "radius",
+              "height"
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "W-B3", "group": "witness", "text": "A geometric cone C has radius 2.",
-      "expect": { "referents": [
-        { "match": { "symbol": "C" }, "semantic_status": "KNOWN", "sense": "GEOM.CONE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "NOT_BUILDABLE", "reasons": ["MISSING_PARAMETER"] } } ] }
-    },
-
-    {
-      "id": "W-S1", "group": "scope", "text": "A cone K has radius 2 m.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "K" }, "scope": "ASSERTED", "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null },
-          "parameters": [ { "name": "radius", "value": 2, "unit_text": "m", "origin": "STATED", "polarity": "AFFIRMED" } ] } ] }
-    },
-    {
-      "id": "W-S2", "group": "scope", "text": "Suppose K is a cone with radius 2 m.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "K" }, "scope": "SUPPOSITION",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SCOPE_NOT_ASSERTED"], "primitive": null },
-          "parameters": [ { "name": "radius", "value": 2, "unit_text": "m", "origin": "STATED" } ] } ] }
-    },
-    {
-      "id": "W-S3", "group": "scope", "text": "K is not a cone.",
-      "expect": { "no_direct_bind": true, "claims_include": [ { "kind": "TYPE", "polarity": "NEGATED" } ], "referents": [
-        { "match": { "symbol": "K" }, "semantic_status": "UNKNOWN",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SCOPE_NOT_ASSERTED"], "primitive": null } } ] }
-    },
-    {
-      "id": "W-S4", "group": "scope", "text": "The nilpotent cone K has radius 2.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "K" }, "semantic_status": "KNOWN", "sense": "ALG.NILPOTENT_CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"], "primitive": null },
-          "parameters": [ { "name": "radius", "value": 2, "origin": "STATED" } ] } ] }
+      "id": "W-A3",
+      "group": "witness",
+      "text": "Let C be the nilpotent cone. The cone C has radius 2.",
+      "expect": {
+        "referent_count": 1,
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ALG.NILPOTENT_CONE",
+            "basis": "SOURCE_DEFINITION",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "W-P1", "group": "scope", "text": "K is a right circular cone with radius 2 m and height 3 m.",
-      "expect": { "referents": [
-        { "match": { "symbol": "K" }, "scope": "ASSERTED", "semantic_status": "KNOWN", "sense": "GEOM.CONE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "BUILDABLE" } } ] }
+      "id": "W-B3",
+      "group": "witness",
+      "text": "A geometric cone C has radius 2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "MISSING_PARAMETER"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-P2", "group": "scope", "text": "Suppose K is a right circular cone with radius 2 m and height 3 m.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "K" }, "scope": "SUPPOSITION", "semantic_status": "KNOWN", "sense": "GEOM.CONE",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SCOPE_NOT_ASSERTED"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
+      "id": "W-S1",
+      "group": "scope",
+      "text": "A cone K has radius 2 m.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "K"
+            },
+            "scope": "ASSERTED",
+            "semantic_status": "KNOWN",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "unit_text": "m",
+                "origin": "STATED",
+                "polarity": "AFFIRMED"
+              }
+            ],
+            "sense": "GEOM.CONE",
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "MISSING_PARAMETER"
+              ]
+            }
+          }
+        ]
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_D1_CORRECTION",
+          "phase": "3A.1",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "no_direct_bind": true,
+            "referents": [
+              {
+                "match": {
+                  "symbol": "K"
+                },
+                "scope": "ASSERTED",
+                "semantic_status": "AMBIGUOUS",
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "INSUFFICIENT_EVIDENCE"
+                  ],
+                  "primitive": null
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 2,
+                    "unit_text": "m",
+                    "origin": "STATED",
+                    "polarity": "AFFIRMED"
+                  }
+                ]
+              }
+            ]
+          },
+          "new_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "symbol": "K"
+                },
+                "scope": "ASSERTED",
+                "semantic_status": "KNOWN",
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.CONE"
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 2,
+                    "unit_text": "m",
+                    "origin": "STATED",
+                    "polarity": "AFFIRMED"
+                  }
+                ],
+                "sense": "GEOM.CONE",
+                "buildability": {
+                  "status": "NOT_BUILDABLE",
+                  "reasons": [
+                    "MISSING_PARAMETER"
+                  ]
+                }
+              }
+            ]
+          },
+          "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. A cone with a stated radius is identity-eligible; no height was stated, so it is not buildable."
+        }
+      ]
     },
     {
-      "id": "W-P3", "group": "scope", "text": "K is not a right circular cone with radius 2 m and height 3 m.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "K" }, "semantic_status": "UNKNOWN",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SCOPE_NOT_ASSERTED"], "primitive": null } } ] }
-    },
-
-    {
-      "id": "W-U1", "group": "d7", "text": "The unit sphere is used for comparison.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "unit sphere" }, "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null } } ] }
-    },
-    {
-      "id": "W-U2", "group": "d7", "text": "The unit sphere in R^3 is used for comparison.",
-      "expect": { "referents": [
-        { "match": { "term": "unit sphere" }, "semantic_status": "KNOWN", "sense": "GEOM.SPHERE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "LOCAL_FRAME",
-          "parameters": [ { "name": "radius", "value": 1, "origin": "DERIVED" } ] } ] }
-    },
-    {
-      "id": "W-C1", "group": "d1", "text": "A sphere of radius 2 cm.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "sphere" }, "identity": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"], "primitive": null } } ] }
-    },
-    {
-      "id": "W-C2", "group": "d1", "text": "A solid sphere of radius 2 cm.",
-      "expect": { "referents": [
-        { "match": { "term": "solid sphere" }, "semantic_status": "KNOWN", "sense": "GEOM.SPHERE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" }, "buildability": { "status": "BUILDABLE" } } ] }
-    },
-    {
-      "id": "W-C3", "group": "d1", "text": "A sphere of radius 2 cm in R^3.",
-      "expect": { "referents": [
-        { "match": { "term": "sphere" }, "semantic_status": "KNOWN", "sense": "GEOM.SPHERE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" }, "buildability": { "status": "BUILDABLE" } } ] }
+      "id": "W-S2",
+      "group": "scope",
+      "text": "Suppose K is a cone with radius 2 m.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "K"
+            },
+            "scope": "SUPPOSITION",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SCOPE_NOT_ASSERTED"
+              ],
+              "primitive": null
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "unit_text": "m",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "W-M1", "group": "modifier", "text": "A right circular cone of radius 1 and height 2.",
-      "expect": { "referents": [
-        { "match": { "term": "right circular cone" }, "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" }, "buildability": { "status": "BUILDABLE" } } ] }
+      "id": "W-S3",
+      "group": "scope",
+      "text": "K is not a cone.",
+      "expect": {
+        "no_direct_bind": true,
+        "claims_include": [
+          {
+            "kind": "TYPE",
+            "polarity": "NEGATED"
+          }
+        ],
+        "referents": [
+          {
+            "match": {
+              "symbol": "K"
+            },
+            "semantic_status": "UNKNOWN",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SCOPE_NOT_ASSERTED"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-M2", "group": "modifier", "text": "A Lorentz cone of radius 1 and height 2.",
+      "id": "W-S4",
+      "group": "scope",
+      "text": "The nilpotent cone K has radius 2.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "K"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ALG.NILPOTENT_CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-P1",
+      "group": "scope",
+      "text": "K is a right circular cone with radius 2 m and height 3 m.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "K"
+            },
+            "scope": "ASSERTED",
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-P2",
+      "group": "scope",
+      "text": "Suppose K is a right circular cone with radius 2 m and height 3 m.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "K"
+            },
+            "scope": "SUPPOSITION",
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SCOPE_NOT_ASSERTED"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-P3",
+      "group": "scope",
+      "text": "K is not a right circular cone with radius 2 m and height 3 m.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "K"
+            },
+            "semantic_status": "UNKNOWN",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SCOPE_NOT_ASSERTED"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-U1",
+      "group": "d7",
+      "text": "The unit sphere is used for comparison.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "unit sphere"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-U2",
+      "group": "d7",
+      "text": "The unit sphere in R^3 is used for comparison.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "unit sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "LOCAL_FRAME",
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "origin": "DERIVED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-C1",
+      "group": "d1",
+      "text": "A sphere of radius 2 cm.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.SPHERE",
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_D1_CORRECTION",
+          "phase": "3A.1",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "no_direct_bind": true,
+            "referents": [
+              {
+                "match": {
+                  "term": "sphere"
+                },
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "INSUFFICIENT_EVIDENCE"
+                  ],
+                  "primitive": null
+                }
+              }
+            ]
+          },
+          "new_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "term": "sphere"
+                },
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "semantic_status": "KNOWN",
+                "sense": "GEOM.SPHERE",
+                "buildability": {
+                  "status": "BUILDABLE"
+                }
+              }
+            ]
+          },
+          "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. This witness was written in 3A to show the old strict D1; it now shows the corrected one."
+        }
+      ]
+    },
+    {
+      "id": "W-C2",
+      "group": "d1",
+      "text": "A solid sphere of radius 2 cm.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "solid sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-C3",
+      "group": "d1",
+      "text": "A sphere of radius 2 cm in R^3.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-M1",
+      "group": "modifier",
+      "text": "A right circular cone of radius 1 and height 2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "right circular cone"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-M2",
+      "group": "modifier",
+      "text": "A Lorentz cone of radius 1 and height 2.",
       "note": "'Lorentz cone' is deliberately absent from the registry: default deny must produce UNKNOWN.",
-      "expect": { "no_direct_bind": true, "referents": [
-        { "match": { "term": "lorentz cone" }, "semantic_status": "UNKNOWN",
-          "identity": { "status": "NOT_BOUND", "reasons": ["UNKNOWN"], "primitive": null },
-          "buildability": { "status": "NOT_EVALUATED" } } ] }
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "lorentz cone"
+            },
+            "semantic_status": "UNKNOWN",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "UNKNOWN"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-O1", "group": "orientation", "text": "A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, 0, 2).",
-      "expect": { "referents": [
-        { "match": { "term": "cone" }, "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "PLACED" } ] }
+      "id": "W-O1",
+      "group": "orientation",
+      "text": "A cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, 0, 2).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "cone"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED"
+          }
+        ]
+      }
     },
     {
-      "id": "W-O2", "group": "orientation", "text": "A right circular cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, −2, 0).",
-      "expect": { "referents": [
-        { "match": { "term": "right circular cone" }, "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "ROTATION_REQUIRED" } ] }
+      "id": "W-O2",
+      "group": "orientation",
+      "text": "A right circular cone of radius 1 and height 2 with base centered at (0, 0, 0) and apex at (0, −2, 0).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "right circular cone"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "ROTATION_REQUIRED"
+          }
+        ]
+      }
     },
     {
-      "id": "W-UN1", "group": "units", "text": "A solid sphere of radius 1 m centered at the origin. A solid sphere of radius 1 km centered at the origin.",
-      "expect": { "referent_count": 2, "referents": [
-        { "match": { "term": "solid sphere", "index": 0 }, "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "parameters": [ { "name": "radius", "value": 1, "unit_text": "m", "unit": "m", "origin": "STATED" } ] },
-        { "match": { "term": "solid sphere", "index": 1 }, "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "parameters": [ { "name": "radius", "value": 1, "unit_text": "km", "unit": "km", "origin": "STATED" } ] } ] }
+      "id": "W-UN1",
+      "group": "units",
+      "text": "A solid sphere of radius 1 m centered at the origin. A solid sphere of radius 1 km centered at the origin.",
+      "expect": {
+        "referent_count": 2,
+        "referents": [
+          {
+            "match": {
+              "term": "solid sphere",
+              "index": 0
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "m",
+                "unit": "m",
+                "origin": "STATED"
+              }
+            ]
+          },
+          {
+            "match": {
+              "term": "solid sphere",
+              "index": 1
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "km",
+                "unit": "km",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "W-UN2", "group": "units", "text": "A solid sphere of radius 1 AU. A solid sphere of radius 1 pc.",
-      "expect": { "referent_count": 2, "referents": [
-        { "match": { "term": "solid sphere", "index": 0 }, "parameters": [ { "name": "radius", "value": 1, "unit_text": "AU", "unit": "au", "origin": "STATED" } ] },
-        { "match": { "term": "solid sphere", "index": 1 }, "parameters": [ { "name": "radius", "value": 1, "unit_text": "pc", "unit": "pc", "origin": "STATED" } ] } ] }
+      "id": "W-UN2",
+      "group": "units",
+      "text": "A solid sphere of radius 1 AU. A solid sphere of radius 1 pc.",
+      "expect": {
+        "referent_count": 2,
+        "referents": [
+          {
+            "match": {
+              "term": "solid sphere",
+              "index": 0
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "AU",
+                "unit": "au",
+                "origin": "STATED"
+              }
+            ]
+          },
+          {
+            "match": {
+              "term": "solid sphere",
+              "index": 1
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "pc",
+                "unit": "pc",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "W-UN3", "group": "units", "text": "A solid sphere of radius 3 furlongs.",
+      "id": "W-UN3",
+      "group": "units",
+      "text": "A solid sphere of radius 3 furlongs.",
       "note": "An unrecognized unit is kept verbatim, never dropped.",
-      "expect": { "referents": [
-        { "match": { "term": "solid sphere" }, "parameters": [ { "name": "radius", "value": 3, "unit_text": "furlongs", "unit": "UNRECOGNIZED", "origin": "STATED" } ] } ] }
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "solid sphere"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 3,
+                "unit_text": "furlongs",
+                "unit": "UNRECOGNIZED",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "W-INV1", "group": "buildability", "text": "A solid cylinder of radius −1 and height 2.",
-      "expect": { "referents": [
-        { "match": { "term": "solid cylinder" }, "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CYLINDER" },
-          "buildability": { "status": "NOT_BUILDABLE", "reasons": ["INVALID_PARAMETERS"] } } ] }
+      "id": "W-INV1",
+      "group": "buildability",
+      "text": "A solid cylinder of radius −1 and height 2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "solid cylinder"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CYLINDER"
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "INVALID_PARAMETERS"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-UNIT-MIX", "group": "buildability", "text": "A right circular cylinder with radius 1 m and height 2 cm.",
-      "expect": { "referents": [
-        { "match": { "term": "right circular cylinder" }, "identity": { "status": "DIRECT_BIND" },
-          "buildability": { "status": "NOT_BUILDABLE", "reasons": ["UNIT_INCONSISTENT"] } } ] }
+      "id": "W-UNIT-MIX",
+      "group": "buildability",
+      "text": "A right circular cylinder with radius 1 m and height 2 cm.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "right circular cylinder"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "UNIT_INCONSISTENT"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-REF-01", "group": "referent", "text": "A solid sphere of radius 1. The sphere is red.",
-      "decision_basis": ["D2"],
+      "id": "W-REF-01",
+      "group": "referent",
+      "text": "A solid sphere of radius 1. The sphere is red.",
+      "decision_basis": [
+        "D2"
+      ],
       "note": "A definite description without a symbol is not referential evidence.",
-      "expect": { "referent_count": 2 }
+      "expect": {
+        "referent_count": 2
+      }
     },
     {
-      "id": "W-REF-02", "group": "referent", "text": "A solid sphere S of radius 1. S has radius 2.",
-      "expect": { "referent_count": 1, "referents": [
-        { "match": { "symbol": "S" }, "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "buildability": { "status": "NOT_BUILDABLE", "reasons": ["CONFLICTING_PARAMETERS"] } } ] }
+      "id": "W-REF-02",
+      "group": "referent",
+      "text": "A solid sphere S of radius 1. S has radius 2.",
+      "expect": {
+        "referent_count": 1,
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "CONFLICTING_PARAMETERS"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-REF-03", "group": "referent", "text": "A solid sphere S of radius 1. S is centered at the origin.",
-      "expect": { "referent_count": 1, "referents": [
-        { "match": { "symbol": "S" }, "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.SPHERE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "PLACED" } ] }
+      "id": "W-REF-03",
+      "group": "referent",
+      "text": "A solid sphere S of radius 1. S is centered at the origin.",
+      "expect": {
+        "referent_count": 1,
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED"
+          }
+        ]
+      }
     },
     {
-      "id": "W-REF-04", "group": "referent", "text": "Let C be the nilpotent cone. C is a right circular cone.",
+      "id": "W-REF-04",
+      "group": "referent",
+      "text": "Let C be the nilpotent cone. C is a right circular cone.",
       "note": "Two stated type claims for one referent that disagree: AMBIGUOUS, never a choice.",
-      "expect": { "referent_count": 1, "no_direct_bind": true, "referents": [
-        { "match": { "symbol": "C" }, "semantic_status": "AMBIGUOUS",
-          "identity": { "status": "NOT_BOUND", "reasons": ["AMBIGUOUS"], "primitive": null } } ] }
+      "expect": {
+        "referent_count": 1,
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "AMBIGUOUS"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-R1", "group": "representation", "text": "Let M be a compact simply connected manifold.",
-      "expect": { "referents": [
-        { "match": { "symbol": "M" }, "semantic_status": "KNOWN", "sense": "TOP.MANIFOLD",
-          "identity": { "status": "NOT_BOUND", "reasons": ["SEMANTIC_TYPE_MISMATCH"] },
-          "representation": { "status": "REPRESENTATION_BIND", "rule": "REP.SKETCH.MANIFOLD_CONTRACTING_LOOP" } } ] }
+      "id": "W-R1",
+      "group": "representation",
+      "text": "Let M be a compact simply connected manifold.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "M"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.MANIFOLD",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.SKETCH.MANIFOLD_CONTRACTING_LOOP"
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-R3", "group": "representation", "text": "Let M be a compact manifold.",
-      "expect": { "referents": [
-        { "match": { "symbol": "M" }, "semantic_status": "KNOWN", "sense": "TOP.MANIFOLD",
-          "representation": { "status": "NOT_BOUND", "reasons": ["INSUFFICIENT_EVIDENCE"] } } ] }
+      "id": "W-R3",
+      "group": "representation",
+      "text": "Let M be a compact manifold.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "M"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.MANIFOLD",
+            "representation": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-R4", "group": "representation", "text": "Consider a periodic orbit γ of the flow.",
-      "expect": { "referents": [
-        { "match": { "symbol": "γ" }, "semantic_status": "KNOWN", "sense": "DYN.PERIODIC_ORBIT",
-          "representation": { "status": "REPRESENTATION_BIND", "rule": "REP.SKETCH.CLOSED_ORBIT" } } ] }
+      "id": "W-R4",
+      "group": "representation",
+      "text": "Consider a periodic orbit γ of the flow.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "γ"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "DYN.PERIODIC_ORBIT",
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.SKETCH.CLOSED_ORBIT"
+            }
+          }
+        ]
+      }
     },
     {
-      "id": "W-TP-18", "group": "repo", "text": "一個圓錐，半徑 0.5，高 1，頂點在 (3, 3, 1)。",
-      "expect": { "referents": [
-        { "match": { "term": "圓錐" }, "semantic_status": "KNOWN", "sense": "GEOM.CONE",
-          "identity": { "status": "DIRECT_BIND", "primitive": "3D.PRIMITIVE.CONE" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "PLACED" } ] }
+      "id": "W-TP-18",
+      "group": "repo",
+      "text": "一個圓錐，半徑 0.5，高 1，頂點在 (3, 3, 1)。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "圓錐"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CONE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED"
+          }
+        ]
+      }
     },
     {
-      "id": "W-TP-19", "group": "repo", "text": "A right circular cone of radius 1 and height 3 is centered at (5, 5, 0).",
+      "id": "W-TP-19",
+      "group": "repo",
+      "text": "A right circular cone of radius 1 and height 3 is centered at (5, 5, 0).",
       "note": "A bare 'centered at' on a cone does not say which of C, B, V it names.",
-      "expect": { "referents": [
-        { "match": { "term": "right circular cone" }, "identity": { "status": "DIRECT_BIND" },
-          "buildability": { "status": "BUILDABLE" }, "placement": "REFERENCE_AMBIGUOUS" } ] }
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "right circular cone"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "REFERENCE_AMBIGUOUS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-01",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "A sphere with r = 2.",
+      "note": "r means radius only by PCS convention (PCS_ASSUMPTION); a convention is not a compatible parameter relation stated by the source.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-02",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "We also use a cube of side length 1.5.",
+      "note": "Test-paper sentence 7.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "cube"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CUBE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CUBOID"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "LOCAL_FRAME",
+            "parameters": [
+              {
+                "name": "side",
+                "value": 1.5,
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-03",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "The sphere has property P.",
+      "note": "A bare term is still insufficient.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-04",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "A ball of radius 1.",
+      "note": "Geometric sense established, but no ball primitive is frozen: never drawn as a sphere.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "ball"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.BALL",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-05",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "The nilpotent cone of radius 2 and height 3.",
+      "note": "SPECIALIZED_SEMANTIC_CONTEXT > ORDINARY_GEOMETRIC_INTERPRETATION even with compatible parameters.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "nilpotent cone"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ALG.NILPOTENT_CONE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-06",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "A sphere of radius 1 m and a nilpotent cone with radius 2 appear together.",
+      "expect": {
+        "referent_count": 2,
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            }
+          },
+          {
+            "match": {
+              "term": "nilpotent cone"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-07",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "Let S be the celestial sphere. The sphere S has radius 1 m.",
+      "note": "RESOLVED_REFERENT_SEMANTICS > ordinary sphere + radius.",
+      "expect": {
+        "referent_count": 1,
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "ASTRO.CELESTIAL_SPHERE",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ],
+              "primitive": null
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.CELESTIAL_SPHERE.DIRECTIONS"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-08",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "The manifold is homeomorphic to the three-sphere S^3 of radius 1.",
+      "note": "A compatible parameter never overrides a notation that fixes k = 3.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "three-sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "TOP.SPHERE_K",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-D1-09",
+      "group": "d1-correction",
+      "added_in": "3A.1",
+      "text": "The unit sphere is used for comparison, and the unit ball too.",
+      "note": "D7 unchanged: 'unit' fixes a radius by definition of the word, which is not a stated parameter relation.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "unit sphere"
+            },
+            "semantic_status": "AMBIGUOUS",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "INSUFFICIENT_EVIDENCE"
+              ],
+              "primitive": null
+            }
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "d1_corrections": [
+    {
+      "case": "SC-16",
+      "decision": "HUMAN_DECISION_D1_CORRECTION",
+      "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. 'sphere of radius 1 m' is identity-eligible; the unit m is retained, not used as evidence."
+    },
+    {
+      "case": "SC-17",
+      "decision": "HUMAN_DECISION_D1_CORRECTION",
+      "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. Same for 1 km."
+    },
+    {
+      "case": "SC-18",
+      "decision": "HUMAN_DECISION_D1_CORRECTION",
+      "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. Both spheres bind, and remain two referents with distinct unit facts (D2 unchanged)."
+    },
+    {
+      "case": "SC-26",
+      "decision": "HUMAN_DECISION_D1_CORRECTION",
+      "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. The sphere has an attached radius; the cone has none and stays a bare term (bare matching remains insufficient)."
+    },
+    {
+      "case": "SC-44",
+      "decision": "HUMAN_DECISION_D1_CORRECTION",
+      "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. With identity admitted, the two stated radii for one referent are a buildability conflict — the architecture document's original expectation for this case."
+    },
+    {
+      "case": "W-C1",
+      "decision": "HUMAN_DECISION_D1_CORRECTION",
+      "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. This witness was written in 3A to show the old strict D1; it now shows the corrected one."
+    },
+    {
+      "case": "W-S1",
+      "decision": "HUMAN_DECISION_D1_CORRECTION",
+      "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. A cone with a stated radius is identity-eligible; no height was stated, so it is not buildable."
+    }
+  ],
+  "phase_3a1_note": "Phase 3A.1 added W-D1-01…W-D1-09 and corrected seven expectations under HUMAN_DECISION_D1_CORRECTION (see d1_corrections and each case's history). Written before the gate was changed."
 }
