@@ -293,7 +293,8 @@ export const PRIMITIVES_3D = Object.freeze([
     }),
   }),
   entry(14, "ISOSURFACE", "等值面", "Isosurface", {
-    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
     module: "pcs-primitive-isosurface.js",
     renderer: "pcs-primitive-isosurface-render.js",
     acceptance: "pcs-primitive-isosurface.test.mjs",
@@ -305,7 +306,13 @@ export const PRIMITIVES_3D = Object.freeze([
     // a finer resolution changes the extraction, never the level set. Empty
     // and critical levels are results. The ambiguity policy decides topology,
     // so it is provenance; the three kinds of normal never share a field.
-    known_boundaries: Object.freeze(["MESH_SMOOTHNESS_IS_NOT_EVIDENCE", "EXTRACTION_IS_NOT_THE_LEVEL_SET", "RESOLUTION_CHANGES_THE_EXTRACTION_ONLY", "EMPTY_AND_CRITICAL_ARE_RESULTS", "AMBIGUITY_POLICY_DECIDES_TOPOLOGY", "THREE_NORMALS_NEVER_MERGED", "NO_RECONSTRUCTION_NO_VALUES"]),
+    known_boundaries: Object.freeze(["MESH_SMOOTHNESS_IS_NOT_EVIDENCE", "EXTRACTION_IS_NOT_THE_LEVEL_SET", "RESOLUTION_CHANGES_THE_EXTRACTION_ONLY", "EMPTY_AND_CRITICAL_ARE_RESULTS", "AMBIGUITY_POLICY_DECIDES_TOPOLOGY", "THREE_NORMALS_NEVER_MERGED", "NO_RECONSTRUCTION_NO_VALUES", "UNORIENTED_MESH_HAS_NO_VOLUME", "SHADING_IS_NOT_SMOOTHNESS"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-26",
+      commit: "b8a09a20",
+      record: "記住：Isosurface 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 14.1–14.14 全 PASS，使用者同步觀看；14.9、14.10 先 FAIL，修正後重驗）",
+    }),
   }),
   entry(15, "TRAJECTORY", "三維軌跡", "Trajectory"),
   entry(16, "BOUNDARY_REGION", "三維邊界與區域", "Boundary / Region"),

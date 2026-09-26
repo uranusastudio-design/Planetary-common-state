@@ -2,8 +2,9 @@
 
 Source: GPT, ChatGPT conversation 「分支 · 列舉數位幾何圖」, 2026-09-26 —
 canonical text spec, requested on its own turn with no figure. Recorded
-before any 14 code. Status: **NOT_STARTED** — spec received, nothing built,
-nothing accepted.
+before any 14 code. Status: **FROZEN v1.0** — accepted by Alvin
+2026-09-26 (14.1–14.14 run in his Chrome with the tab in front, all PASS;
+14.9 and 14.10 failed first and were fixed before the re-run).
 
 ### The schematic, asked for on its own turn
 
@@ -292,3 +293,55 @@ refusing the promotion at every arrow of
     Scalar Field → Level Set → Extraction → Mesh → Render
 
 and never reading it backwards.
+
+## What building and accepting this entry found
+
+Four defects. Two came from running the sphere while writing the code, two
+from looking at the page with Alvin.
+
+1. **The first extractor produced an unoriented triangle soup.** Fanning each
+   cell's crossing points in their own best-fit plane looks perfectly smooth
+   and its area converges nicely — 3.67% at 12³ down to 0.28% at 40³. But
+   adjacent cells chord a shared face differently, the edges never match, the
+   winding is arbitrary, and the signed volume cancels: the volume error went
+   91% → 98% → 99.6%, heading for zero as the resolution rose. **A
+   smooth-looking picture with a confidently wrong number, produced by the
+   extractor itself** — exactly what the entry exists to prevent.
+
+   It is now marching tetrahedra: six tets per cell, one decomposition
+   applied identically everywhere, so the tetrahedra meet in the same
+   triangle from both sides of a shared face and the surface closes.
+
+2. **The volume was being computed here**, which walked straight past entry
+   09's `signedVolume`, whose whole job is to refuse a volume for a mesh that
+   is not watertight and consistently wound. That guard would have caught (1)
+   immediately. Area and volume are 09's to report.
+
+3. **The reconstruction refusal was unreachable on the page.** The discrete
+   specimen hard-coded its extraction grid to the field's own, so
+   `ISOSURFACE_INTERPOLATION_REQUIRED` could never fire. Letting the slider
+   apply exposed the other face of the same thing: the slider's minimum was 6
+   and the grid was 4³, so the refusal became *permanent* instead.
+
+4. **Smooth shading was not smooth.** The mode said
+   `SMOOTH_VERTEX_NORMALS` and carried its warning, and the picture was
+   indistinguishable from flat, because the three vertex normals were
+   averaged into one value per face. This entry exists to let a person see
+   how persuasive a shaded isosurface is and distrust it anyway; a mode that
+   claims a smoothness the picture never shows leaves that undemonstrated.
+
+   Each vertex now carries its own light and the painter interpolates. At 10³
+   the same 408 triangles are an obvious polyhedron on one setting and a
+   smooth sphere on the other, with the triangle count and the 11.49% area
+   error identical between them.
+
+### The rule this sharpens
+
+Rule 8 said a control no specimen exercises has not been shown to work.
+Entry 14 adds the other half, from (3):
+
+    a rule is demonstrated only when it can be seen both to fire and not to fire
+
+A refusal that always fires is as undemonstrated as one that never does. The
+discrete field is now sampled on 6³, exactly the slider's minimum, so the
+slider can sit on the field's own grid and on every other position.

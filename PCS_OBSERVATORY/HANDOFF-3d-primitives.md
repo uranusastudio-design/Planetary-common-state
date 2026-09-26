@@ -8,7 +8,7 @@ Updated 2026-09-25（作夢整理過一次：合併重複、保留來源）。�
    背景喚醒不能連網、不能開瀏覽器、不能跑測試（2026-09-23 實測）。
 2. 需要瀏覽器、網路或測試的工作，一律留給 Alvin 在場的互動工作階段。
 
-## 圖元字典：13 / 16 已凍結
+## 圖元字典：14 / 16 已凍結
 
 每一關都是 PASS → Alvin 親眼逐項看過 → 他親口說凍結。**FROZEN 只能由他說。**
 
@@ -22,17 +22,14 @@ Updated 2026-09-25（作夢整理過一次：合併重複、保留來源）。�
 | 11 | 向量 | 09-25 · `7d4940ae` | 分量不是向量；基底必填；自由 ≠ 帶作用點；零向量合法但沒有方向；箭頭長度不是 ‖v‖ |
 | 12 | 向量場 | 09-25 · `6afcfd07` | 場是映射，箭頭是取樣；密度是視圖；沒宣告插值就沒有值；離散估計不是 ∇·F |
 | 13 | 流線／管狀結構 | 09-26 · `14ab378a` | 身分三層；沒宣告插值就不能積；終止不是拒絕；駐點不是失敗；管 glyph 不是 streamtube |
-| 14–16 | 等值面、軌跡、邊界區域 | 未開始 | — |
+| 14 | 等值面 | 09-26 · `b8a09a20` | 網格看起來光滑不證明等值面光滑；萃取不是 S_c；解析度只改萃取；空集合與臨界值是結果；消歧策略決定拓樸 |
+| 15–16 | 軌跡、邊界區域 | 未開始 | — |
 
-**14 Isosurface：文字規格已到手，圖還沒要，程式未開始**。
-`primitive-isosurface-design-notes.md`（17 個拒絕理由、28 條閘門）。
-這一關要防的不是 marching cubes 算錯三角形，是**語義升格**：
-scalar samples → interpolation → level-set extraction → triangle mesh →
-rendered surface，每一個箭頭都加了方法與假設，**不能倒過來讀**。
-一句話寫在筆記最前面：*A mesh may approximate a level set; its visual
-smoothness is not evidence that the level set is a smooth surface.*
-身分**四層**（比 13 多一層：level 本身）。GPT 把規則 8 用得比我嚴：等值控制項
-用球演示就夠，但**消歧策略控制項必須另有一個真的含 ambiguous cell 的樣本**。
+**15 Trajectory 尚未開始**：Alvin 凍結 14 時沒有指定下一個。開工前照老規矩
+先向 GPT 要規格，**先文字、文字好了再要圖**，存成
+`primitive-trajectory-design-notes.md`。13 已經替它劃好界線：**流線不是軌跡**
+——13 完全不碰時間，而 15 處理的正是「一個物體隨時間走到哪裡」。定常場裡兩者
+重合，非定常場裡完全不同，這大概就是 15 最容易出錯的地方。
 
 各關的規格與決定：`primitive-{curve,surface,mesh,volume,vector,vector-field}-design-notes.md`
 （07–12 都含 GPT 給的閘門清單與示意圖記錄）。驗收項目：
@@ -65,6 +62,8 @@ smoothness is not evidence that the level set is a smooth surface.*
    清楚可讀而且錯的讀數。每一關至少要有一項 viewport 驗收，而且**版面測試
    要掃尺寸**——只驗一個視窗大小等於沒驗。
 7. **沒有樣本能演示的功能，等於沒有被證明**（13 學到的）。不騙人 ≠ 演示過。
+8. **要能觸發，也要能不觸發**（14 學到的）。永遠拒絕跟永遠不拒絕一樣沒演示；
+   宣稱了某個假象卻做不出來，也等於沒演示那個假象。
 
 ## 指令語彙的現場紀錄（細節在 `command-vocabulary-field-notes.md`）
 
@@ -112,4 +111,4 @@ smoothness is not evidence that the level set is a smooth surface.*
 - Chrome：工具驅動的分頁在「Claude」分頁群組裡，可能不是 Alvin 正在看的
   那一個。**驗收前要確認 `visibilityState` 是 visible，而且是同一個分頁。**
 - 模組改動後記得更新 `?v=` 快取標籤（瀏覽器會留 4 小時）。
-- 全套測試：`node --test *.test.js *.test.mjs`（目前 1970 項，0 失敗）。
+- 全套測試：`node --test *.test.js *.test.mjs`（目前 2006 項，0 失敗）。

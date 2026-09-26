@@ -352,7 +352,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-streamline.html
 | 13.16 | 看 NOT IMPLEMENTED 區 | `PHYSICAL_STREAMTUBE — NOT_IMPLEMENTED_IN_V1`，說明它是一束鄰近流線掃出來的區域 | |
 | 13.17 | 看 LIVE ACCEPTANCE 十項 | 13.1–13.10 全部 PASS（綠色） | |
 
-## 14 Isosurface 等值面 · 待驗收
+## 14 Isosurface 等值面 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-isosurface.html
 
@@ -393,11 +393,11 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-isosurface.html
 
 全部 PASS：
 
-> 記住：Isosurface 驗收通過，凍結。
+> 記住：Trajectory 驗收通過，凍結。
 
 有 FAIL：
 
-> 停。Isosurface 14.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Trajectory 15.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 
