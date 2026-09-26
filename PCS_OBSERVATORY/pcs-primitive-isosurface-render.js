@@ -123,24 +123,27 @@ export function projectIsosurface(extraction, cam, {
       }
     }
 
-    // Lambert, from whichever normals the caller chose. Smooth shading uses
-    // the average of the three vertex normals, which is a shading device and
-    // not the level set's normal.
+    // Lambert, from whichever normals the caller chose.
+    //
+    // Flat shading gives the triangle one value from its own normal. Smooth
+    // shading gives each *vertex* its own value from the averaged normal
+    // there, and the three are carried separately so the painter can
+    // interpolate across the face. Averaging them into a single number would
+    // still draw a facet, and then the mode would claim a smoothness the
+    // picture never shows — which is the one illusion this entry exists to
+    // let a person see and distrust.
     const shade = (nn) => Math.max(0.12, Math.abs(dot3(nn, L)));
-    let lit;
-    if (smooth) {
-      const vs = [a, b, c].map((v) => smooth.normals[v]).filter(Boolean);
-      const avg = vs.length ? [0, 1, 2].map((k) => vs.reduce((s, v) => s + v[k], 0) / vs.length) : n;
-      const al = len3(avg) || 1;
-      lit = shade(avg.map((x) => x / al));
-    } else {
-      lit = shade(n);
-    }
+    const lit = shade(n);
+    const vertexLight = smooth
+      ? [a, b, c].map((v) => (smooth.normals[v] ? shade(smooth.normals[v]) : lit))
+      : null;
 
     return Object.freeze({
       index: i, a: pa, b: pb, c: pc,
       depth: (pa.depth + pb.depth + pc.depth) / 3,
-      areaPx, facingAway, light: lit,
+      areaPx, facingAway,
+      light: vertexLight ? (vertexLight[0] + vertexLight[1] + vertexLight[2]) / 3 : lit,
+      vertexLight: vertexLight ? Object.freeze(vertexLight) : null,
       normalKind: smooth ? NORMAL_KIND.MESH_VERTEX_SHADING : NORMAL_KIND.MESH_FACE,
     });
   }).sort((p, q) => q.depth - p.depth);
@@ -214,14 +217,22 @@ export function drawIsosurface(ctx, projected, style = ISO_STYLE, { wireframe = 
   ctx.save();
   ctx.globalAlpha = Math.max(0.05, Math.min(1, opacity));
   for (const f of projected.faces) {
-    const shade = f.light;
     // A back face is drawn, in its own colour. Culling it would hide part of
     // what the extraction contains.
     const base = f.facingAway ? style.backface : style.surface;
-    ctx.fillStyle = f.facingAway ? base : shadeColour(base, shade);
     ctx.beginPath();
     ctx.moveTo(f.a.x, f.a.y); ctx.lineTo(f.b.x, f.b.y); ctx.lineTo(f.c.x, f.c.y);
-    ctx.closePath(); ctx.fill();
+    ctx.closePath();
+    if (!f.facingAway && f.vertexLight) {
+      // Interpolate across the face between its lightest and darkest
+      // vertices. It is an approximation of Gouraud shading with one
+      // gradient, and it is enough to make the facets disappear — which is
+      // the point: the viewer should see how convincing it is.
+      ctx.fillStyle = gouraud(ctx, f, base);
+    } else {
+      ctx.fillStyle = f.facingAway ? base : shadeColour(base, f.light);
+    }
+    ctx.fill();
     if (wireframe) {
       ctx.strokeStyle = style.wireframe;
       ctx.lineWidth = 0.5;
@@ -229,6 +240,21 @@ export function drawIsosurface(ctx, projected, style = ISO_STYLE, { wireframe = 
     }
   }
   ctx.restore();
+}
+
+/**
+ * A linear gradient across a triangle, from its darkest vertex to its
+ * lightest. Visual only, like everything else in this module.
+ */
+function gouraud(ctx, f, base) {
+  const pts = [f.a, f.b, f.c], lv = f.vertexLight;
+  let lo = 0, hi = 0;
+  for (let i = 1; i < 3; i += 1) { if (lv[i] < lv[lo]) lo = i; if (lv[i] > lv[hi]) hi = i; }
+  if (lo === hi) return shadeColour(base, lv[0]);
+  const g = ctx.createLinearGradient(pts[lo].x, pts[lo].y, pts[hi].x, pts[hi].y);
+  g.addColorStop(0, shadeColour(base, lv[lo]));
+  g.addColorStop(1, shadeColour(base, lv[hi]));
+  return g;
 }
 
 /** Lambert shading of a hex colour. Visual only. */

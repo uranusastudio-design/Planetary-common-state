@@ -371,7 +371,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-isosurface.html
 | 14.9 | 按「離散場 · 無重建」，解析度停在 **6** | 正常萃取、`WATERTIGHT`、144 個三角形——這是這個場自己的取樣格 | |
 | 14.9b | 把解析度拉離 6 | `ISOSURFACE_INTERPOLATION_REQUIRED`，訊息指出「the field is sampled on a 6×6×6 grid」。離散場只在自己的取樣格上有值 | |
 | 14.9c | 按「離散場 · 有重建」，再拉解析度 | 任何解析度都萃取得出來，`VALUES` 變成 `RECONSTRUCTED_DISCRETE`。宣告了重建，值才存在 | |
-| 14.10 | 按「平滑著色」 | 球看起來明顯更光滑；TIER 4 寫 `MESH_VERTEX_SHADING_NORMAL` 並附橘色警語「**smooth shading … says nothing about whether S_c is smooth**」。**這是最有說服力的假象** | |
+| 14.10 | 解析度拉到 **10**，在「平面著色」與「平滑著色」之間來回切 | 平面著色看得見一格一格的三角面；平滑著色下**同一個網格**看起來像一顆光滑的球。TIER 3 的三角形數、面積誤差**一個數字都沒變**；TIER 4 寫 `MESH_VERTEX_SHADING_NORMAL` 並附橘色警語「**smooth shading … says nothing about whether S_c is smooth**」。**這是整本字典裡最有說服力的假象，這一關就是要讓你親眼看見它** | |
 | 14.11 | 拉「不透明」到 0.3 | 看得到背面；BOUNDARIES 出現 `TRANSPARENCY_STACKED`，說明讀到的是**層疊的總和，不是一個曲面** | |
 | 14.12 | 按 WIREFRAME | 看得到三角形網格本身——那才是實際被畫出來的東西 | |
 | 14.13 | 轉動視角 | BOUNDARIES 同時列出 `BACKFACE_HIDDEN` 與 `SELF_OCCLUSION`，並說明「它們在網格裡，只是被擋住」；**整個曲面始終在畫面內** | |

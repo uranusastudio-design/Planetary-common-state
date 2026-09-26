@@ -649,3 +649,33 @@ test("a specimen can actually reach the reconstruction refusal, and its repair",
   assert.equal(fine.extraction.reconstruction, "TRILINEAR");
   assert.ok(fine.triangles > valid(EXTRACT(ls, OWN)).triangles, "the finer grid really does give more triangles");
 });
+
+test("smooth shading gives each vertex its own light, not one per face", async () => {
+  // Found at 14.10: the mode said SMOOTH_VERTEX_NORMALS and the picture was
+  // identical to flat, because the three vertex normals were averaged into a
+  // single value per triangle. A mode that claims a smoothness the picture
+  // never shows has not demonstrated the illusion this entry exists to let a
+  // person see through.
+  const { projectIsosurface, SHADING } = await RENDER();
+  const e = SPHERE();
+  const cam = await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 });
+
+  const flat = valid(projectIsosurface(e, cam, { cx: 0, cy: 0, scale: 100, shading: SHADING.FLAT_FACE_NORMALS }));
+  const smooth = valid(projectIsosurface(e, cam, { cx: 0, cy: 0, scale: 100, shading: SHADING.SMOOTH_VERTEX_NORMALS }));
+
+  assert.equal(flat.faces[0].vertexLight, null, "flat shading has one value for the face");
+  assert.ok(Array.isArray(smooth.faces[0].vertexLight) && smooth.faces[0].vertexLight.length === 3);
+
+  // The three really differ across a face, which is what makes the facets
+  // disappear when they are interpolated.
+  const varying = smooth.faces.filter((f) => {
+    const [x, y, z] = f.vertexLight;
+    return Math.max(x, y, z) - Math.min(x, y, z) > 1e-6;
+  });
+  assert.ok(varying.length > smooth.faces.length / 2,
+    `only ${varying.length} of ${smooth.faces.length} faces vary across their vertices`);
+
+  // And none of it touched the extraction.
+  assert.deepEqual(flat.levelSetIdentity, smooth.levelSetIdentity);
+  assert.equal(flat.extractionId, smooth.extractionId);
+});
