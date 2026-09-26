@@ -278,6 +278,16 @@ test("T26 [NC] TEMPORAL_COMPRESSION fires on a lopsided time span and not on an 
 
   const even = projectTrajectory(straight(), CAM, { ...VIEW, mode: RENDER_MODE.TIME_COLORED_PATH });
   assert.equal(causes(even).includes(TRAJECTORY_BOUNDARY.TEMPORAL_COMPRESSION), false);
+
+  // The defect this measure was rewritten for: an evenly sampled trajectory
+  // always has span = (N−1) × interval, so measuring the span against the
+  // shortest gap called every dense uniform sampling "compressed". More
+  // samples is not compression, at any count.
+  for (const n of [9, 129, 257]) {
+    const uniform = projectTrajectory(circle(n), CAM, { ...VIEW, mode: RENDER_MODE.TIME_COLORED_PATH });
+    assert.equal(causes(uniform).includes(TRAJECTORY_BOUNDARY.TEMPORAL_COMPRESSION), false,
+      `${n} even samples were reported as temporally compressed`);
+  }
 });
 
 test("T26 [NC] MARKER_OVERLAP fires on a closed loop and not on an open run", () => {
@@ -454,12 +464,15 @@ test("the view scale fits the trajectory into the smaller dimension", () => {
  *   .foot     left 12, bottom 10
  *   .pad      right 12, bottom 12, 144×144 including its 1px borders
  */
-const stageBoxes = (W, H) => ({
-  hud: { x: 12, y: 10, w: 160, h: 36 },
-  rates: { x: 12, y: 64, w: 210, h: 64 },
-  readout: { x: W - 12 - 230, y: 10, w: 230, h: 62 },
-  legend: { x: 12, y: H - 44 - 132, w: 120, h: 132 },
-  foot: { x: 12, y: H - 10 - 16, w: Math.max(0, W - 180), h: 16 },
+const stageBoxes = (W, H, narrow) => ({
+  // The HUD, the rates and the readout are one flex container now, not three
+  // absolute offsets — at 375px the rates box wrapped to 100px tall and ate
+  // the readout pinned below it, and no hand-picked offset survives text that
+  // reflows. The height below is the worst case each arrangement produces.
+  overlays: { x: 12, y: 10, w: W - 24, h: narrow ? 260 : 180 },   // measured 226 narrow, 152 wide; rounded up
+  legend: { x: 12, y: H - 44 - 132, w: 76, h: 132 },
+  // Bounded right of the camera pad and held to one line.
+  foot: { x: 12, y: H - 10 - 22, w: Math.max(0, W - 180), h: 22 },
   pad: { x: W - 12 - 144, y: H - 12 - 144, w: 144, h: 144 },
 });
 const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -470,15 +483,17 @@ const STAGE_SIZES = (() => {
   for (const vw of [320, 420, 768, 820, 1024, 1280, 1600, 1920]) {
     const shell = Math.min(1280, vw - 36);
     const W = vw <= 820 ? shell - 2 : shell - 330 - 1;
-    for (const vh of [640, 800, 1000, 1200]) out.push([Math.max(1, W), Math.max(540, Math.min(Math.round(vh * 0.8), 760))]);
+    for (const vh of [640, 800, 1000, 1200]) {
+      out.push([Math.max(1, W), Math.max(540, Math.min(Math.round(vh * 0.8), 760)), vw <= 820]);
+    }
   }
   return out;
 })();
 
 test("T28 [NC] no two stage overlays cover each other, at any size the layout makes", () => {
   let checked = 0;
-  for (const [W, H] of STAGE_SIZES) {
-    const b = stageBoxes(W, H);
+  for (const [W, H, narrow] of STAGE_SIZES) {
+    const b = stageBoxes(W, H, narrow);
     const names = Object.keys(b);
     for (let i = 0; i < names.length; i += 1) {
       for (let j = i + 1; j < names.length; j += 1) {
@@ -488,12 +503,12 @@ test("T28 [NC] no two stage overlays cover each other, at any size the layout ma
       }
     }
   }
-  assert.ok(checked >= 400, `expected a real sweep, ran ${checked} comparisons`);
+  assert.ok(checked >= 150, `expected a real sweep, ran ${checked} comparisons`);
 });
 
 test("T28 [NC] every overlay stays inside the stage it is drawn on", () => {
-  for (const [W, H] of STAGE_SIZES) {
-    for (const [name, r] of Object.entries(stageBoxes(W, H))) {
+  for (const [W, H, narrow] of STAGE_SIZES) {
+    for (const [name, r] of Object.entries(stageBoxes(W, H, narrow))) {
       assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= W && r.y + r.h <= H,
         `${name} leaves a ${W}×${H} stage: ${JSON.stringify(r)}`);
     }

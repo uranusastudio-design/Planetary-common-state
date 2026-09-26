@@ -382,12 +382,21 @@ export function projectTrajectory(traj, cam, {
 
   // 10 — a long span squeezed into a fixed animation or ramp, so that a short
   //      event inside it cannot be told apart.
-  const span = Math.abs(times[times.length - 1] - times[0]);
-  const shortest = Math.min(...traj.numerical.intervals.map(Math.abs).filter((d) => d > 0), Infinity);
-  if (Number.isFinite(shortest) && shortest > 0 && span / shortest > compressionRatio) {
-    mark(TRAJECTORY_BOUNDARY.TEMPORAL_COMPRESSION,
-      `the span is ${display(span / shortest, { precision: 3 })}× the shortest interval; short events inside it fall below what a fixed ramp or playback can separate`,
-      { ratio: span / shortest, threshold: compressionRatio });
+  //      Measured against the *typical* interval, not the span: an evenly
+  //      sampled trajectory always has span = (N−1) × interval, and that is a
+  //      statement about the sample count, not about compression. What makes a
+  //      short event unresolvable is one interval being far shorter than the
+  //      rest, so the ratio is mean interval to shortest interval — 1 for any
+  //      uniform sampling, however many samples it has.
+  const gaps = traj.numerical.intervals.map(Math.abs).filter((d) => d > 0);
+  if (gaps.length) {
+    const shortest = Math.min(...gaps);
+    const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    if (shortest > 0 && mean / shortest > compressionRatio) {
+      mark(TRAJECTORY_BOUNDARY.TEMPORAL_COMPRESSION,
+        `the typical interval is ${display(mean / shortest, { precision: 3 })}× the shortest one; events inside that shortest gap fall below what a fixed ramp or playback can separate`,
+        { ratio: mean / shortest, threshold: compressionRatio });
+    }
   }
 
   let marker = null;
