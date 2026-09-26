@@ -244,3 +244,31 @@ test("checkpoint 0 is a faithful pre-cutover baseline: its census equals the one
   assert.deepEqual(Object.keys(stages[0]).sort(), Object.keys(recorded).sort());
   for (const [id, c] of Object.entries(stages[0])) assert.deepEqual(c, recorded[id], id);
 });
+
+test("no buildability → no construction, in every renderer: a sphere with conflicting radii authorizes no canonical sphere", async () => {
+  const g = await graphOf("A round sphere S of radius 1. S has radius 2.");
+  assert.deepEqual(drawn(g), []);
+  assert.equal(g.primitiveFigures.figures[0].reason, "CONFLICTING_PARAMETERS");
+  assert.deepEqual(census(g).P03, [], "the canonical profile renderer constructed a sphere the primitive path refused to build");
+  assert.equal(profileDraws(g), false);
+});
+
+test("3B final — SURFACE ≠ SOLID in production: surfaces draw, solids have no primitive and never become 01 Sphere / 02 Ellipsoid", async () => {
+  const cases = [
+    ["A sphere of radius 1.", "SPHERE"], ["一個球面，半徑 1。", "SPHERE"],
+    ["An ellipsoid with semi-axes (2, 1, 1) is centered at (0, 0, 0).", "ELLIPSOID"], ["一個橢球面，半軸為 (3, 2, 1)。", "ELLIPSOID"],
+    ["A solid cylinder of radius 1 and height 2.", "CYLINDER"],
+  ];
+  for (const [text, primitive] of cases) assert.deepEqual(drawn(await graphOf(text)).map((f) => f.primitive), [primitive], text);
+  const solids = [
+    ["A solid sphere of radius 1.", "GEOM.BALL"], ["A ball of radius 1.", "GEOM.BALL"], ["一個球體，半徑 1。", "GEOM.BALL"],
+    ["A solid ellipsoid with semi-axes (2, 1, 1).", "GEOM.SOLID_ELLIPSOID"], ["一個橢球體，半軸為 (3, 2, 1)。", "GEOM.SOLID_ELLIPSOID"],
+    ["A solid spheroid with a = b = 2 and c = 1, centered at (0, 0, 0).", "GEOM.SOLID_ELLIPSOID"],
+  ];
+  for (const [text, sense] of solids) {
+    const g = await graphOf(text);
+    assert.deepEqual(drawn(g), [], text);
+    assert.deepEqual(g.primitiveFigures.figures.map((f) => [f.primitive, f.reason]), [[sense, "REPRESENTATION_NOT_IMPLEMENTED"]], text);
+    assert.deepEqual(census(g).P03, [], `${text}: fell through to the canonical profile`);
+  }
+});

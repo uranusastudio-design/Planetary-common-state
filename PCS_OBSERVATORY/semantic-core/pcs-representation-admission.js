@@ -247,8 +247,10 @@ export function admitDeclaredFigures(cloudFigures, artifact) {
  */
 export function admitMathProfile(profile, gate) {
   const entries = [];
+  // Only an admitted AND buildable referent can authorize a canonical sphere: NO BUILDABILITY → NO CONSTRUCTION,
+  // whichever renderer would construct it (3B final fix: a sphere with conflicting radii authorized it before).
   const sphereAuthority = gate.decisions.find((d) => d.primitive_authorization?.primitive === "3D.PRIMITIVE.SPHERE"
-    && (d.identity.status === "DIRECT_BIND" || d.representation.status === "REPRESENTATION_BIND"));
+    && (d.identity.status === "DIRECT_BIND" || d.representation.status === "REPRESENTATION_BIND") && d.buildability.status === "BUILDABLE");
   const kept = [];
   for (const [i, o] of (profile.objects || []).entries()) {
     const candidate = `profile-object-${i}-${o.type}`;

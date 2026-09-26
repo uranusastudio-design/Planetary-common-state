@@ -1,3 +1,6 @@
+/* @pcs-interface admitted-representation — semantic-core decides admission (semantic-core/pcs-representation-admission.js);
+ * this file draws only objects carrying an ADMITTED admission token and never decides admission itself.
+ * Declared in scripts/lane-guard.mjs INTERFACES; removing this marker makes a cross-lane change foreign again. */
 /**
  * pcs-primitive-scene.js — the primitives a source states, drawn in the workspace.
  *

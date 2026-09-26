@@ -47,8 +47,9 @@ test("S^3: refused by the admission boundary, and no renderer falls through to 0
   assert.match(shadow.comparison_basis, /LEGACY_BINDER_RECOMPUTED/);
 });
 
+// Migrated in the 3B final fix (HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID): "solid sphere" is now the solid B³, so the surface sphere is written "round sphere".
 test("counterpart: a stated geometric sphere raises no canonical-sphere disagreement", async () => {
-  const { artifact, graph } = await production("A solid sphere of radius 2 cm is centered at the origin.");
+  const { artifact, graph } = await production("A round sphere of radius 2 cm is centered at the origin.");
   const shadow = runSemanticShadow({ artifact, graph });
   assert.ok(!shadow.diagnostics.some((d) => d.code === "CANONICAL_SPHERE_DISAGREEMENT"));
   assert.equal(shadow.comparisons[0].difference, DIFFERENCE.SAME);
@@ -112,7 +113,7 @@ test("the shadow writes nothing into the production graph, for every corpus case
 });
 
 test("the shadow's output is frozen, labelled SHADOW, and claims no authority", async () => {
-  const { artifact, graph } = await production("A solid sphere of radius 1 m.");
+  const { artifact, graph } = await production("A round sphere of radius 1 m.");
   const shadow = runSemanticShadow({ artifact, graph });
   assert.equal(shadow.mode, "SHADOW");
   assert.match(shadow.authority, /^NONE/);

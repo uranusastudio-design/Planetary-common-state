@@ -1,3 +1,5 @@
+// @pcs-interface admitted-representation — this test exercises the admission-token contract between
+// semantic-core (which admits) and the figures lane (which draws). See scripts/lane-guard.mjs INTERFACES.
 /**
  * The primitive scene and its wiring into the workspace.
  *

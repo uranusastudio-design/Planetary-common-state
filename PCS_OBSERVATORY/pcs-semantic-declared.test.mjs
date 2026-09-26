@@ -71,8 +71,9 @@ for (const c of WITNESSES.cases) {
   });
 }
 
+// Migrated in the 3B final fix (HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID): "solid sphere" is now the solid B³, so the surface sphere is written "round sphere".
 test("A/B: a source-text sphere and a declared-data sphere stay distinguishable after convergence", () => {
-  const [text] = envelopeFor(WITNESSES.cases.find((c) => c.id === "AW-01").input);
+  const [text] = envelopeFor(WITNESSES.cases.find((c) => c.id === "AW-01-SURFACE").input);
   const [declared] = envelopeFor(WITNESSES.cases.find((c) => c.id === "AW-02").input);
   assert.notEqual(text.source_class, declared.source_class);
   assert.notEqual(text.path, declared.path);
@@ -82,9 +83,10 @@ test("A/B: a source-text sphere and a declared-data sphere stay distinguishable 
   assert.equal(declared.representation.primitive, null, "a declaration names its representation; it is not turned into a PCS primitive identity");
 });
 
+// Migrated in the 3B final fix (HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID): "solid sphere" is now the solid B³, so the surface sphere is written "round sphere".
 test("A/B: a PCS-internal sphere is not a source-derived sphere", async () => {
   const [internal] = (await observations).analysisCore.map((r) => envelopeFromInternal(r));
-  const [derived] = envelopeFor({ path: "A", text: "A solid sphere of radius 2 cm." });
+  const [derived] = envelopeFor({ path: "A", text: "A round sphere of radius 2 cm." });
   assert.equal(internal.path, ADMISSION_PATH.C);
   assert.equal(internal.identity_claim, null);
   assert.equal(internal.authority_basis, AUTHORITY_BASIS.PCS_REPRESENTATION);
@@ -92,10 +94,11 @@ test("A/B: a PCS-internal sphere is not a source-derived sphere", async () => {
   assert.notEqual(internal.source_class, derived.source_class);
 });
 
+// Migrated in the 3B final fix (HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID): "solid sphere" is now the solid B³, so the surface sphere is written "round sphere".
 test("convergence: every path produces the same envelope shape, and none loses provenance", async () => {
   const o = await observations;
   const envelopes = [
-    ...analyseSemantics("A solid sphere of radius 2 cm. The nilpotent cone has r = 3.").decisions.map((d) => envelopeFromDecision(d)),
+    ...analyseSemantics("A round sphere of radius 2 cm. The nilpotent cone has r = 3.").decisions.map((d) => envelopeFromDecision(d)),
     ...o.deepSpace.map(envelopeFromDeclared), ...o.earth.map(envelopeFromDeclared),
     ...o.analysisCore.map(envelopeFromInternal), ...o.builtIn.map(envelopeFromInternal),
   ];
@@ -244,4 +247,17 @@ test("3B no-bypass: every observed producer that can draw names where admission 
     const fn = /^(admit[A-Za-z]+)/.exec(e.pipeline || "")?.[1];
     if (fn) assert.match(src, new RegExp(`export function ${fn}\\(`), fn);
   }
+});
+
+test("3B final: the semantic-core → admitted representation → figures boundary is a declared lane interface", () => {
+  const guard = readFileSync(path.join(here, "..", "scripts", "lane-guard.mjs"), "utf8");
+  assert.match(guard, /"admitted-representation": \{/);
+  assert.match(guard, /lanes: \["semantic-core", "figures"\]/);
+  for (const f of ["pcs-primitive-scene.js", "pcs-structural-scientific-figures-view.js", "pcs-primitive-scene.test.mjs", "pcs-evidence-panel.test.mjs"]) {
+    assert.match(read(f), /@pcs-interface admitted-representation/, `${f} does not declare the interface`);
+    assert.ok(guard.includes(f.replace(/\./g, "\\.")), `${f} is not listed in the interface`);
+  }
+  // The interface files are exactly the renderer entry points that read admission tokens.
+  assert.match(read("pcs-primitive-scene.js"), /isAdmitted\(f\)/);
+  assert.match(read("pcs-structural-scientific-figures-view.js"), /f\.admission\?\.status === "ADMITTED"/);
 });

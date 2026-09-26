@@ -1,3 +1,6 @@
+/* @pcs-interface admitted-representation — semantic-core decides admission (semantic-core/pcs-representation-admission.js);
+ * this file draws only objects carrying an ADMITTED admission token and never decides admission itself.
+ * Declared in scripts/lane-guard.mjs INTERFACES; removing this marker makes a cross-lane change foreign again. */
 const NS = "http://www.w3.org/2000/svg";
 const el = (name, attrs = {}) => { const node = document.createElementNS(NS, name); Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value))); return node; };
 const html = (name, className, text) => { const node = document.createElement(name); if (className) node.className = className; if (text != null) node.textContent = text; return node; };

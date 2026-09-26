@@ -26,7 +26,7 @@ const LANES = {
   "semantic-core": [
     /^PCS_OBSERVATORY\/semantic-core\//,
     /^PCS_OBSERVATORY\/pcs-semantic-[^/]*\.test\.mjs$/,
-    /^PCS_SEMANTIC_[A-Z_]+\.md$/,
+    /^PCS_SEMANTIC_[A-Z0-9_]+\.md$/,
   ],
   "deep-space": [
     /^PCS_OBSERVATORY\/DEEP_SPACE_/,
@@ -48,6 +48,28 @@ const LANES = {
     /^PCS_OBSERVATORY\/pcs-(primitive-|math-renderer-3d)/,
     /^PCS_OBSERVATORY\/(primitive-|renderer-hidpi)/,
   ],
+};
+
+/**
+ * Explicit cross-lane interfaces. A file listed here still belongs to its lane, but a change to it is
+ * permitted from every lane the interface names — and only while the file itself declares the interface
+ * (its `marker` must be present at the pushed revision). An interface is a contract written in the code,
+ * not an exemption: remove the marker and the file is foreign again.
+ */
+const INTERFACES = {
+  // Phase 3B: semantic-core decides admission; the figures lane draws. The renderer entry points read an
+  // ADMITTED admission token (semantic-core/pcs-representation-admission.js) and never decide it.
+  "admitted-representation": {
+    lanes: ["semantic-core", "figures"],
+    marker: "@pcs-interface admitted-representation",
+    contract: "semantic-core → admitted representation (admission token) → figures/render. The renderer draws only ADMITTED tokens; it never decides admission, and semantic-core never draws.",
+    files: [
+      /^PCS_OBSERVATORY\/pcs-primitive-scene\.js$/,
+      /^PCS_OBSERVATORY\/pcs-structural-scientific-figures-view\.js$/,
+      /^PCS_OBSERVATORY\/pcs-primitive-scene\.test\.mjs$/,
+      /^PCS_OBSERVATORY\/pcs-evidence-panel\.test\.mjs$/,
+    ],
+  },
 };
 
 const arg = (name, fallback) => {
@@ -90,10 +112,26 @@ const ignored = existsSync(".assetsignore")
 const foreign = [];
 const shared = [];
 const oversized = [];
+const viaInterface = [];
+
+/** The interface that permits this lane to change `file`, if the file declares it at `head`. */
+function interfaceFor(file) {
+  for (const [name, i] of Object.entries(INTERFACES)) {
+    if (!i.lanes.includes(lane) || !i.files.some((p) => p.test(file))) continue;
+    let content = "";
+    try { content = git("show", `${head}:${file}`); } catch { try { content = readFileSync(file, "utf8"); } catch { content = ""; } }
+    if (content.includes(i.marker)) return name;
+  }
+  return null;
+}
 
 for (const file of changed) {
   const owner = laneOf(file);
-  if (owner !== lane && owner !== "shared") foreign.push({ file, owner });
+  if (owner !== lane && owner !== "shared") {
+    const via = interfaceFor(file);
+    if (via) viaInterface.push({ file, owner, via });
+    else foreign.push({ file, owner });
+  }
   if (owner === "shared") shared.push(file);
 }
 
@@ -113,6 +151,11 @@ console.log(`lane: ${lane}   base: ${base}..${head}   files changed: ${changed.l
 if (foreign.length) {
   console.log(`\nFiles outside your lane (${foreign.length}):`);
   for (const f of foreign) console.log(`  [${f.owner}] ${f.file}`);
+}
+
+if (viaInterface.length) {
+  console.log(`\nCross-lane interface files, permitted (${viaInterface.length}):`);
+  for (const f of viaInterface) console.log(`  [${f.owner} ↔ ${lane} via ${f.via}] ${f.file}`);
 }
 
 if (shared.length) {

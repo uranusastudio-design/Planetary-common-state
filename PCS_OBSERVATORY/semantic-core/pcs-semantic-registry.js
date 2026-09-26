@@ -21,7 +21,7 @@ import { CYLINDER_SPEC, cylinder } from "../pcs-primitive-cylinder.js";
 import { CONE_SPEC, cone } from "../pcs-primitive-cone.js";
 import { deepFreeze } from "./pcs-semantic-schema.js";
 
-export const REGISTRY_VERSION = "pcs-semantic-registry-v3"; // 3B: 球體 → GEOM.BALL (decision E); entries remain PROPOSED
+export const REGISTRY_VERSION = "pcs-semantic-registry-v4"; // 3B final: SURFACE ≠ SOLID (solid sphere → GEOM.BALL, solid ellipsoid); entries remain PROPOSED
 const PROPOSED = "PROPOSED";            // proposed by a model (Phase 3A); awaiting human review
 
 /**
@@ -61,12 +61,18 @@ export const NEUTRAL_MODIFIERS = deepFreeze(["unit", "given", "same", "first", "
  * surface or a solid. Reported with basis SENSE, separately from a dimension the source states.
  */
 const GEOMETRIC = [
-  { id: "GEOM.SPHERE", head: "SPHERE", primitive: "SPHERE", establishing: ["solid", "geometric", "euclidean", "round"],
+  // 3B final: SURFACE ≠ SOLID. "solid" is not a context for a surface sense: it names the solid sense
+  // (`solid_sense`). 01 Sphere and 02 Ellipsoid are surfaces (their own declared intrinsic dimension is 2).
+  { id: "GEOM.SPHERE", head: "SPHERE", primitive: "SPHERE", establishing: ["geometric", "euclidean", "round"], solid_sense: "GEOM.BALL",
     zh: { "球面": "BARE" }, note: "The Euclidean round sphere: the surface S² = ∂B³ (01 Sphere is intrinsic 2). 3B decision E: 球體 is the solid and moved to GEOM.BALL.",
     symbol_schema: { r: "radius", d: "diameter" }, dims: { intrinsic: "2", ambient: "3", carrier: "SURFACE" } },
-  { id: "GEOM.ELLIPSOID", head: "ELLIPSOID", primitive: "ELLIPSOID", establishing: ["solid", "geometric", "euclidean", "triaxial", "tri-axial"],
-    zh: { "橢球": "BARE", "橢球體": "ESTABLISHING", "橢球面": "BARE" },
-    symbol_schema: { a: ["semi_axes", 0], b: ["semi_axes", 1], c: ["semi_axes", 2] } },
+  { id: "GEOM.ELLIPSOID", head: "ELLIPSOID", primitive: "ELLIPSOID", establishing: ["geometric", "euclidean", "triaxial", "tri-axial"], solid_sense: "GEOM.SOLID_ELLIPSOID",
+    zh: { "橢球": "BARE", "橢球面": "BARE" },
+    symbol_schema: { a: ["semi_axes", 0], b: ["semi_axes", 1], c: ["semi_axes", 2] }, dims: { intrinsic: "2", ambient: "3", carrier: "SURFACE" } },
+  { id: "GEOM.SOLID_ELLIPSOID", head: "SOLID_ELLIPSOID", primitive: null, establishing: ["solid"],
+    zh: { "橢球體": "ESTABLISHING" },
+    note: "The solid ellipsoid (3B final: SURFACE ≠ SOLID). No solid-ellipsoid primitive exists: NOT_IMPLEMENTED, never drawn as the 02 Ellipsoid surface.",
+    symbol_schema: { a: ["semi_axes", 0], b: ["semi_axes", 1], c: ["semi_axes", 2] }, dims: { intrinsic: "3", ambient: "3", carrier: "SOLID" } },
   { id: "GEOM.CUBE", head: "CUBE", primitive: "CUBOID", equal_sides: true, establishing: ["solid", "geometric", "euclidean"],
     zh: { "立方體": "ESTABLISHING", "正方體": "ESTABLISHING" }, symbol_schema: { s: "side" } },
   { id: "GEOM.CUBOID", head: "CUBOID", primitive: "CUBOID", establishing: ["solid", "geometric", "euclidean", "rectangular"],

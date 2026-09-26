@@ -1,3 +1,5 @@
+// @pcs-interface admitted-representation — this test exercises the admission-token contract between
+// semantic-core (which admits) and the figures lane (which draws). See scripts/lane-guard.mjs INTERFACES.
 /**
  * Phase L §21: SOURCE EVIDENCE RECORD UNAVAILABLE may appear only when both
  * evidence sources are empty. It used to appear for every structure figure,

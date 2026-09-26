@@ -328,7 +328,7 @@ test("the D1 corrections are exactly the recorded ones, each with its old and ne
   }
   // No other case carries a history entry — except the Phase 3A.2 corrections, which are listed on their own.
   assert.deepEqual(CORPUS.cases.filter((c) => c.history).map((c) => c.id).sort(),
-    [...CORPUS.d1_corrections.map((c) => c.case), ...CORPUS.phase_3a2_corrections.map((c) => c.case), ...CORPUS.phase_3b_corrections.map((c) => c.case)].sort());
+    [...CORPUS.d1_corrections.map((c) => c.case), ...CORPUS.phase_3a2_corrections.map((c) => c.case), ...CORPUS.phase_3b_corrections.map((c) => c.case), ...CORPUS.phase_3b_final_corrections.map((c) => c.case)].sort());
 });
 
 test("3A.2: SC-40 is the only 3A.2 correction, and its history keeps the 3A.1 expectation", () => {
@@ -346,4 +346,22 @@ test("3B: SC-42 is the only 3B correction, recorded under decision E with its ol
   const h = CORPUS.cases.find((x) => x.id === "SC-42").history.at(-1);
   assert.equal(h.old_expectation.referents[0].sense, "GEOM.SPHERE");
   assert.equal(h.new_expectation.referents[0].sense, "GEOM.BALL");
+});
+
+test("3B final: SURFACE ≠ SOLID corrections are exactly the recorded ones, each with a -SURFACE companion", () => {
+  const ids = CORPUS.phase_3b_final_corrections.map((c) => c.case);
+  assert.deepEqual(ids, ["W-C2", "W-UN1", "W-REF-02", "W-REF-03", "W-3A2-SYM-04", "W-3A2-SYM-07", "W-3A2-SYM-08"]);
+  for (const id of ids) {
+    const c = CORPUS.cases.find((x) => x.id === id), h = c.history.at(-1);
+    assert.equal(h.decision, "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID");
+    assert.deepEqual(h.new_expectation, c.expect);
+    const companion = CORPUS.cases.find((x) => x.id === `${id}-SURFACE`);
+    assert.ok(companion && companion.text.includes("round sphere"), `${id} lost the rule it tested`);
+  }
+});
+
+test("3B final: ablation SURFACE_SOLID restores the pre-fix reading — the guard is the rule", () => {
+  const on = one("A solid sphere of radius 1."), off = one("A solid sphere of radius 1.", () => true, { ablate: ["SURFACE_SOLID"] });
+  assert.deepEqual([on.semantic.sense, on.identity.status, on.dimension.carrier], ["GEOM.BALL", "NOT_BOUND", "SOLID"]);
+  assert.deepEqual([off.semantic.sense, off.identity.status], ["GEOM.SPHERE", "DIRECT_BIND"]);
 });

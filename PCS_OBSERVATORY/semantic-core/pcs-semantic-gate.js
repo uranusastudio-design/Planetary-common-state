@@ -26,6 +26,8 @@
  *   COMPATIBLE_PARAMETER   (3A.1, corrected D1) sphere + radius is geometric context; a bare term is not
  *   NEGATION_TARGET        (3A.2) a negation denies its target only: TYPE → identity, VALIDITY → buildability,
  *                          PARAMETER → the parameters; "is not a valid solid" never erases cylinder identity
+ *   SURFACE_SOLID          (3B final) "solid sphere"/ball/球體 and "solid ellipsoid"/橢球體 are solids; 01 Sphere and
+ *                          02 Ellipsoid are surfaces, so the solid never takes their identity (NOT_IMPLEMENTED)
  *   SYMBOL_ANCHOR          (3A.2) a symbol assignment is a parameter only with an anchor: a local definition,
  *                          or the schema of a referent already geometric by other evidence. r = 2 alone is nothing
  *
@@ -44,7 +46,7 @@ import {
 import { REGISTRY, PRIMITIVES, geometricSenseFor, ruleById, nonGeometricByPhrase } from "./pcs-semantic-registry.js";
 import { extractSemantics } from "./pcs-semantic-extract.js";
 
-export const GATE_VERSION = "pcs-semantic-gate-v3"; // 3B: decisions A–E
+export const GATE_VERSION = "pcs-semantic-gate-v4"; // 3B final: SURFACE ≠ SOLID
 export const GATE_MODE = "SHADOW";
 
 const claimsOf = (referent, extraction) => referent.claim_ids.map((id) => extraction.claims.find((c) => c.id === id)).filter(Boolean);
@@ -256,10 +258,14 @@ function senseOfMention(mention, sharedContext, off, registry, relations = new S
       : { status: SEMANTIC_STATUS.AMBIGUOUS, candidates: ["DYN.PERIODIC_ORBIT", "GROUP.ORBIT"], basis: SENSE_BASIS.NONE };
   }
 
-  const geom = geometricSenseFor(head, registry);
+  let geom = geometricSenseFor(head, registry);
   if (!geom) return { status: SEMANTIC_STATUS.UNKNOWN, basis: SENSE_BASIS.NONE };
+  // 3B final: SURFACE ≠ SOLID. "solid sphere" / "solid ellipsoid" name the solid, never the surface primitive.
+  if (geom.solid_sense && all.includes("solid") && !off.has("SURFACE_SOLID")) geom = registry.geometric.find((g) => g.id === geom.solid_sense);
   // 3B decision D: "three-dimensional" states a dimension; it does not change the sense (the gate checks it against the sense).
-  const nonEstablishing = mods.filter((m) => !geom.establishing.includes(m) && !/^(?:\d+|n|k|one|two|three|four|five)-dimensional$/.test(m));
+  // Ablation SURFACE_SOLID restores the pre-fix reading, where "solid" was an establishing modifier of the surface sense.
+  const ablatedSolid = (m) => off.has("SURFACE_SOLID") && m === "solid";
+  const nonEstablishing = mods.filter((m) => !geom.establishing.includes(m) && !ablatedSolid(m) && !/^(?:\d+|n|k|one|two|three|four|five)-dimensional$/.test(m));
   if (nonEstablishing.length && !off.has("FULL_PHRASE_SENSE")) {
     const ng = nonGeometricByPhrase(`${nonEstablishing.join(" ")} ${singular}`, registry)
       ?? nonGeometricByPhrase(`${mods.join(" ")} ${singular}`, registry)
@@ -267,7 +273,7 @@ function senseOfMention(mention, sharedContext, off, registry, relations = new S
     if (ng) return { status: SEMANTIC_STATUS.KNOWN, sense: ng, basis: SENSE_BASIS.PHRASE };
     return { status: SEMANTIC_STATUS.UNKNOWN, basis: SENSE_BASIS.NONE, detail: `"${mention.term}" is not in the registry; the bare head is never a fallback` };
   }
-  const establishingMod = mods.some((m) => geom.establishing.includes(m));
+  const establishingMod = mods.some((m) => geom.establishing.includes(m) || ablatedSolid(m));
   if (establishingMod || context.length || off.has("GEOMETRIC_CONTEXT")) {
     return { status: SEMANTIC_STATUS.KNOWN, sense: geom, basis: SENSE_BASIS.PHRASE, context: establishingMod ? ["ESTABLISHING_MODIFIER", ...context] : context };
   }
@@ -500,7 +506,8 @@ function dimensionRecord(semantic, claims, intro) {
     intrinsic ??= { value: asDim(dims.intrinsic), basis: "DERIVED_FROM_SEMANTIC_SENSE" };
     ambient ??= { value: asDim(dims.ambient), basis: "DERIVED_FROM_SEMANTIC_SENSE" };
   }
-  let carrier = intro?.carrier ?? null;
+  // The sense's own carrier first (a "solid sphere" is SOLID although its head word is "sphere").
+  let carrier = intro?.carrier ?? (semantic.status === SEMANTIC_STATUS.KNOWN ? semantic.sense?.dims?.carrier : null) ?? null;
   if (!carrier && (intro?.head === "SPHERE" || intro?.notation != null)) carrier = /體|体/.test(intro?.term || "") ? "SOLID" : "SURFACE";
   if (!carrier && intro?.head === "BALL") carrier = "SOLID";
   return { intrinsic, ambient, carrier, render_dimension_read: false };

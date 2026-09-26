@@ -91,11 +91,12 @@ test("a negation is not attached to every claim of its sentence: the cylinder's 
 
 // ── 3. symbols ───────────────────────────────────────────────────────────────
 
+// Migrated in the 3B final fix (HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID): "solid sphere" is now the solid B³, so the surface sphere is written "round sphere".
 test("A/B: a symbol with a resolved geometric referent becomes a parameter; the same bare symbol creates nothing", () => {
   for (const id of ["W-3A2-SYM-01", "W-3A2-SYM-02", "W-3A2-SYM-03", "W-3A2-SYM-04", "W-3A2-SYM-05", "W-3A2-SYM-06",
     "W-3A2-SYM-07", "W-3A2-SYM-08", "W-3A2-SYM-09", "W-3A2-SYM-10", "W-3A2-SYM-11", "W-3A2-SYM-12"]) holds(id);
   const bare = one("A sphere with r = 2.");
-  const anchored = one("Let S be a solid sphere. S has r = 2.");
+  const anchored = one("Let S be a round sphere. S has r = 2.");
   assert.equal(bare.identity.status, "NOT_BOUND");
   assert.equal(anchored.identity.status, "DIRECT_BIND");
   assert.equal(anchored.buildability.parameters_used.find((p) => p.name === "radius").method, "SYMBOL_RESOLVED_REFERENT_SCHEMA");
@@ -114,8 +115,9 @@ test("a symbol-derived parameter is never evidence for the sense (no circularity
   assert.ok(!d.semantic.context.some((c) => /COMPATIBLE_PARAMETER/.test(c)));
 });
 
+// Migrated in the 3B final fix (HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID): "solid sphere" is now the solid B³, so the surface sphere is written "round sphere".
 test("symbol locality: the same symbol means different quantities of different referents", () => {
-  const ds = all("Let S be a solid sphere. S has r = 2. Let C be a right circular cone. C has r = 3 and h = 1.");
+  const ds = all("Let S be a round sphere. S has r = 2. Let C be a right circular cone. C has r = 3 and h = 1.");
   const S = ds.find((d) => d.symbol === "S"), C = ds.find((d) => d.symbol === "C");
   assert.deepEqual(S.symbol_parameters.map((x) => [x.symbol, x.name, x.value]), [["r", "radius", 2]]);
   assert.deepEqual(C.symbol_parameters.map((x) => [x.symbol, x.name, x.value]), [["r", "radius", 3], ["h", "height", 1]]);
