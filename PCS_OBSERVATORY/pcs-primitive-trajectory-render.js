@@ -216,10 +216,49 @@ export function timeEncodingPlan(traj, { mode = RENDER_MODE.SPATIAL_POLYLINE, ra
 // Projection
 // ---------------------------------------------------------------------------
 
+/** Centre of the trajectory's bounding box, in world coordinates. */
+function boundsCentre(positions) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of positions) for (let k = 0; k < 3; k += 1) {
+    if (p[k] < lo[k]) lo[k] = p[k];
+    if (p[k] > hi[k]) hi[k] = p[k];
+  }
+  return [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+}
+
+/**
+ * How far the trajectory reaches from its own centre — not from the origin.
+ *
+ * Scaling by the distance to the origin fits a trajectory that happens to
+ * straddle it and wastes half the stage on one that does not: the non-uniform
+ * witness runs from (0,0,0) to (12,0,0) and sat in a corner at half the size
+ * it could have been.
+ */
 export function trajectoryViewScale(traj, { width, height, fill = 0.42 }) {
   if (!traj || !traj.numerical.positions.length) return 1;
-  const reach = traj.numerical.positions.reduce((m, p) => Math.max(m, Math.hypot(p[0], p[1], p[2])), 0);
+  const c = boundsCentre(traj.numerical.positions);
+  const reach = traj.numerical.positions.reduce(
+    (m, p) => Math.max(m, Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])), 0);
   return (Math.min(width, height) * fill) / Math.max(1e-12, reach);
+}
+
+/**
+ * Scale and screen centre that put the trajectory in the middle of the stage.
+ *
+ * The offset is applied to the whole scene, so the grid and the axes move with
+ * it and the origin stays where the origin is. Framing the picture is a render
+ * choice; moving the axes relative to the data would be a lie.
+ */
+export function frameTrajectory(traj, cam, { width, height, fill = 0.42, fov = 800 } = {}) {
+  const scale = trajectoryViewScale(traj, { width, height, fill });
+  if (!traj || !traj.numerical.positions.length) {
+    return Object.freeze({ scale, cx: width / 2, cy: height / 2, centre: null });
+  }
+  const centre = boundsCentre(traj.numerical.positions);
+  const at = project(centre, cam, 0, 0, scale, fov);
+  return Object.freeze({
+    scale, cx: width / 2 - at.x, cy: height / 2 - at.y, centre: Object.freeze(centre),
+  });
 }
 
 /**

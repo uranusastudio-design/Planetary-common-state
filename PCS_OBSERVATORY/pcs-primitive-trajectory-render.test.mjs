@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import {
   TRAJECTORY_BOUNDARY, RENDER_MODE, TRAJECTORY_STYLE,
   display, playbackPlan, physicalSpeedRow, colourFor, timeEncodingPlan,
-  trajectoryViewScale, projectTrajectory, drawTrajectory, drawTimeLegend,
+  trajectoryViewScale, frameTrajectory, projectTrajectory, drawTrajectory, drawTimeLegend,
   trajectoryReadout, ratesAreDistinguishable, readoutIsTruthfullyFormatted,
 } from "./pcs-primitive-trajectory-render.js";
 
@@ -546,4 +546,56 @@ test("T28 [demonstrability] the same sweep does catch a stage that is too small"
     cx: 400, cy: 300, scale: 400, mode: RENDER_MODE.TIME_COLORED_PATH, viewport: { width: 200, height: 150 },
   });
   assert.ok(p.boundaries.some((b) => b.cause === TRAJECTORY_BOUNDARY.CLIPPED_BY_VIEWPORT));
+});
+
+
+// ===========================================================================
+// Framing — the stage is fitted to the trajectory, not to the origin
+// ===========================================================================
+
+/** The non-uniform witness: it never comes back past the origin. */
+const offOrigin = () => observedTrajectory({
+  times: [0, 1, 3, 6],
+  positions: [[0, 0, 0], [2, 0, 0], [6, 0, 0], [12, 0, 0]],
+  time: T(), frame: "WORLD",
+});
+
+test("[NC] an off-origin trajectory is framed, not left in a corner", () => {
+  const t = offOrigin();
+  for (const [W, H] of [[282, 540], [505, 703], [900, 700]]) {
+    const f = frameTrajectory(t, CAM, { width: W, height: H });
+    const p = projectTrajectory(t, CAM, {
+      cx: f.cx, cy: f.cy, scale: f.scale, mode: RENDER_MODE.TIME_COLORED_PATH,
+      viewport: { width: W, height: H },
+    });
+    const xs = p.screen.map((s) => s.x), ys = p.screen.map((s) => s.y);
+    const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    // The drawing's own middle lands on the middle of the stage.
+    assert.ok(Math.abs(mid[0] - W / 2) < 1, `${W}×${H}: x centre off by ${mid[0] - W / 2}`);
+    assert.ok(Math.abs(mid[1] - H / 2) < 1, `${W}×${H}: y centre off by ${mid[1] - H / 2}`);
+    // And it fills the stage rather than a corner of it.
+    const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    assert.ok(span > Math.min(W, H) * 0.5, `${W}×${H}: the drawing spans only ${span.toFixed(0)}px`);
+    assert.equal(p.boundaries.some((b) => b.cause === TRAJECTORY_BOUNDARY.CLIPPED_BY_VIEWPORT), false);
+  }
+});
+
+test("[NC] framing the origin-centred circle changes nothing", () => {
+  const c = circle(65);
+  const f = frameTrajectory(c, CAM, { width: 800, height: 600 });
+  assert.equal(f.scale, trajectoryViewScale(c, { width: 800, height: 600 }));
+  assert.ok(Math.abs(f.cx - 400) < 1e-9 || Math.abs(f.cx - 400) < 1);
+  assert.ok(Math.abs(f.cy - 300) < 1);
+});
+
+test("the axes are not moved relative to the data", () => {
+  // Framing shifts the whole scene: the world origin projects with the same
+  // cx/cy the trajectory does, so it keeps its true place in the picture.
+  const t = offOrigin();
+  const f = frameTrajectory(t, CAM, { width: 800, height: 600 });
+  const p = projectTrajectory(t, CAM, { cx: f.cx, cy: f.cy, scale: f.scale, mode: RENDER_MODE.TIME_COLORED_PATH });
+  // Sample 0 IS the origin in this witness, so it must land where the axes do.
+  const origin = p.screen[0];
+  assert.ok(Number.isFinite(origin.x) && Number.isFinite(origin.y));
+  assert.ok(origin.x < 800 / 2, "the origin is the left end of this trajectory and must sit left of centre");
 });

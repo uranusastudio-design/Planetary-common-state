@@ -200,13 +200,13 @@
     sameTrajectory, spatialImageComparison, spatialSelfIntersections, closedSpatialPath,
     verifyPeriod, spatialArcLength, speedAt, timeDependentField, integratedTrajectory,
     frozenInstantStreamline, equationSolvedTrajectory, streakline,
-  } from "./pcs-primitive-trajectory.js?v=traj-v2";
+  } from "./pcs-primitive-trajectory.js?v=traj-v3";
   import {
     TRAJECTORY_BOUNDARY, RENDER_MODE, TRAJECTORY_STYLE, display, playbackPlan,
-    physicalSpeedRow, timeEncodingPlan, trajectoryViewScale, projectTrajectory,
+    physicalSpeedRow, timeEncodingPlan, trajectoryViewScale, frameTrajectory, projectTrajectory,
     drawTrajectory, drawTimeLegend, trajectoryReadout, ratesAreDistinguishable,
     readoutIsTruthfullyFormatted,
-  } from "./pcs-primitive-trajectory-render.js?v=traj-v2";
+  } from "./pcs-primitive-trajectory-render.js?v=traj-v3";
   import { structuredGrid, sampledField, withInterpolation } from "./pcs-primitive-vector-field.js?v=field-v7";
   import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
@@ -304,19 +304,23 @@
     const playback = playbackPlan({ multiplier: +$("playback").value });
 
     let projected = null, scale = Math.min(W, H) * 0.3, markerT = null, r = null;
+    let cx = W / 2, cy = H / 2;
     if (!refused) {
       const t0 = traj.mathematical.domain.t0, t1 = traj.mathematical.domain.t1;
       markerT = t0 + (t1 - t0) * (+$("marker").value);
-      scale = trajectoryViewScale(traj, { width: W, height: H });
+      // Framed on the trajectory's own extent, not on its distance from the
+      // origin: the whole scene shifts together, so the axes stay put.
+      const frame = frameTrajectory(traj, cam, { width: W, height: H });
+      scale = frame.scale; cx = frame.cx; cy = frame.cy;
       projected = projectTrajectory(traj, cam, {
-        cx: W / 2, cy: H / 2, scale, mode,
+        cx, cy, scale, mode,
         markerAt: markerT, trailLength: +$("trail").value, glyphScale: +$("glyph").value,
         viewport: { width: W, height: H },
       });
       r = trajectoryReadout(traj, projected, { playback, at: markerT, positionUnit: "m" });
     }
 
-    const at = (p) => project(p, cam, W / 2, H / 2, scale);
+    const at = (p) => project(p, cam, cx, cy, scale);
     for (const [p, q] of generateGrid(1.5, 3, 0)) line2(at(p), at(q), "rgba(31,77,120,0.45)");
     const axes = generateAxes(1.5);
     for (const [nm, color] of [["x", "#ef4444"], ["y", "#22c55e"], ["z", "#3b82f6"]]) {
@@ -362,7 +366,7 @@
     const vAn = refused ? null : analyticVelocity(traj, markerT);
     $("t3v").textContent = !vAn ? "—"
       : (vAn.status === TRAJECTORY_STATUS.TRAJECTORY_REFUSED
-        ? `${vAn.reason} — 觀測沒有解析導數`
+        ? `${vAn.reason} — ${traj.provenance.sourceType === "OBSERVED" ? "觀測沒有解析導數" : "這個表示沒有封閉形式的導數"}`
         : `${vAn.source} · (${vAn.vector.map((c) => display(c, { precision: 4 })).join(", ")})`);
     $("t4").innerHTML = refused ? "—"
       : `MODE <b>${r.render.mode}</b><br>TIME ENCODED <b>${r.render.timeEncoded}</b><br><span class="${r.render.timeEncoded ? "n" : "b"}">${r.render.declaration}</span>`;
