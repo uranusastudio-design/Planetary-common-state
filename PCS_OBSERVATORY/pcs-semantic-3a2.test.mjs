@@ -163,7 +163,9 @@ test("RENDER_DIMENSION ≠ OBJECT_DIMENSION: a 3D renderer on S^3 is not evidenc
   const artifact = await Core.normalizeTextArtifact({ id: "render-dim", title: "render-dim", text, pages: [{ page: 1, text }] });
   const graph = buildUnifiedProductionGraph(artifact, Core.buildResearchGraph);
   const shadow = runSemanticShadow({ artifact, graph });
-  assert.equal(shadow.old_math_view.profile_renders_3d, true, "the production renderer is armed for this text");
+  // Migrated in Phase 3B: before cutover the production renderer was armed for this text (profile_renders_3d
+  // true); after cutover the refused canonical sphere never reaches it.
+  assert.equal(shadow.old_math_view.profile_renders_3d, false, "the production renderer is still armed for S^3");
   const s3 = shadow.decisions.find((d) => d.terms.includes("three-sphere"));
   assert.deepEqual(s3.dimension.intrinsic, { value: 3, basis: "NOTATION" });
   assert.equal(s3.dimension.ambient, null, "ℝ⁴ is not stated, so it stays missing");

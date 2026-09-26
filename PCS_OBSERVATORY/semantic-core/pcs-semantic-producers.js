@@ -234,7 +234,8 @@ export const GRAPH_FIELDS = deepFreeze({
   structuralScientificFigures: "P04-S5-STRUCTURAL", dataScientificFigures: "P05-S5-DATA", s5ScientificFigures: "P04 + P05 (concatenation)",
   rendererCapabilities: "P15-CAPABILITY-LABELS", sourceFigures: "META (readiness record; no host reads it)",
   integratedVisualModel: "P11-INTEGRATED-MODEL", phenomenonSignature: "P12-PHENOMENON-SIGNATURE", findInPcs: "P13-FIND-IN-PCS", observationMatching: "P14-OBSERVATION-MATCHING",
-  formulaAlignment: "P17-FORMULA", formulaAlignmentSummary: "P17-FORMULA", semanticShadow: "SHADOW (this system)",
+  formulaAlignment: "P17-FORMULA", formulaAlignmentSummary: "P17-FORMULA", semanticShadow: "SHADOW (this system; DIAGNOSTIC)",
+  representationAdmission: "CANONICAL ADMISSION RESULT (Phase 3B; every covered producer)",
 });
 
 /** Every script a production page loads, classified. */
@@ -260,3 +261,38 @@ export const LOADED_SCRIPTS = deepFreeze({
   "./research-workspace-runtime.js": `${WS} HOST`, "./pcs-papers-models-registry.js": `${WS} (P15 labels)`, "./release-center.js": "UI",
   "./pcs-analysis-core.js": `${OBS} (P23)`, "./pcs-generic-model-space.js": `${WS} HOST`,
 });
+
+/**
+ * Phase 3B: where each producer's candidates pass the canonical admission boundary before drawing.
+ *   pipeline  the admission function in pcs-production-unification.js that decides (semantic-core/pcs-representation-admission.js)
+ *   host      the renderer-side guard that refuses anything without an ADMITTED token
+ * `gap` names what is not enforced, and why. A test keeps this complete.
+ */
+export const ADMISSION_ENFORCEMENT = deepFreeze({
+  "P01-SOURCE-PRIMITIVE": { cutover: "CUTOVER-1/3", pipeline: "admitSourcePrimitives", host: "pcs-primitive-scene.js isAdmitted()", gap: null },
+  "P02-DECLARED-DATA-PRIMITIVE": { cutover: "CUTOVER-7", pipeline: "admitDeclaredFigures", host: "pcs-primitive-scene.js isAdmitted()", gap: null },
+  "P03-CANONICAL-PROFILE-3D": { cutover: "CUTOVER-2", pipeline: "admitMathProfile", host: "pcs-generic-model-space.js profile.admission", gap: null },
+  "P04-S5-STRUCTURAL": { cutover: "CUTOVER-4", pipeline: "admitStructuralFigures", host: "pcs-structural-scientific-figures-view.js", gap: null },
+  "P05-S5-DATA": { cutover: "CUTOVER-7", pipeline: "admitDataFigures", host: "pcs-structural-scientific-figures-view.js", gap: null },
+  "P06-SKETCH-PIPELINE": { cutover: "CUTOVER-3", pipeline: "admitSketches", host: "research-workspace-runtime.js renderPipelineFigures", gap: null },
+  "P07-RESEARCH-GRAPH": { cutover: "CUTOVER-5", pipeline: "admitComposed (ADM.DOCUMENT_STRUCTURE)", host: null, gap: "document structure; admitted by rule, no per-node token" },
+  "P08-PHENOMENON-SCHEMATIC": { cutover: "CUTOVER-5", pipeline: "admitPhenomena", host: "research-workspace-runtime.js phenomenonDisplayProfile (no FIELD fallback)", gap: null },
+  "P09-PHENOMENON-INSPECTOR": { cutover: "CUTOVER-5", pipeline: "admitPhenomena", host: "reads the admitted graph.phenomena", gap: null },
+  "P10-BEHAVIOR-MAP": { cutover: "CUTOVER-5", pipeline: "admitBehaviors (inherited)", host: "reads the admitted graph.behaviors", gap: null },
+  "P11-INTEGRATED-MODEL": { cutover: "CUTOVER-5", pipeline: "composed from admitted inputs only", host: "reads the admitted model", gap: null },
+  "P12-PHENOMENON-SIGNATURE": { cutover: "CUTOVER-5", pipeline: "composed from admitted phenomena", host: "reads the admitted signature", gap: null },
+  "P13-FIND-IN-PCS": { cutover: "CUTOVER-7", pipeline: "admitComposed (PATH B)", host: "reads the admitted search", gap: null },
+  "P14-OBSERVATION-MATCHING": { cutover: "CUTOVER-7", pipeline: "admitComposed (PATH C)", host: "reads the admitted record", gap: null },
+  "P15-CAPABILITY-LABELS": { cutover: "CUTOVER-7", pipeline: "routed from the admitted graph (PATH C)", host: null, gap: null },
+  "P16-MATH-INSPECTOR": { cutover: "CUTOVER-5", pipeline: "admitComposed (TERM_LIST)", host: "pcs-generic-model-space.js ADMISSION row", gap: "lists analyser terms (it draws nothing); the admission result is shown beside them" },
+  "P17-FORMULA": { cutover: "CUTOVER-6", pipeline: "admitComposed (DENIED: NO_ADMISSION_PATH)", host: null, gap: "no visible path exists" },
+  "P18-BUILT-IN-PROFILES": { cutover: "CUTOVER-7", pipeline: null, host: "pcs-generic-model-space.js labels PCS_INTERNAL", gap: "PATH C: author-built demo, labelled; no source identity is involved" },
+  "P19-PRIMITIVE-PREVIEWS": { cutover: null, pipeline: null, host: null, gap: "NOT_APPLICABLE" },
+  "P20-LICENSED-FIGURE": { cutover: null, pipeline: null, host: null, gap: "UNREACHABLE; must get an envelope before being wired" },
+  "P21-KAKEYA-RAIN-VIEWS": { cutover: null, pipeline: null, host: null, gap: "UNREACHABLE" },
+  "P22-CONTRACT-ADMISSION": { cutover: null, pipeline: null, host: null, gap: "UNREACHABLE" },
+  "P23-ANALYSIS-CORE-SPHERE": { cutover: "CUTOVER-7", pipeline: null, host: "index.html data-source-class=PCS_INTERNAL", gap: "PATH C: labelled PCS_INTERNAL; drawSphere reads no source" },
+  "P24-EARTH-LAYERS": { cutover: "CUTOVER-7", pipeline: null, host: null, gap: "declared data observed statically (declared-sources.mjs); the Earth runtime is not gated — unresolved, reported" },
+  "P25-DEEP-SPACE": { cutover: "CUTOVER-7", pipeline: null, host: null, gap: "declared data observed statically; the Deep Space runtime is not gated (lane not modified) — unresolved, reported" },
+});
+

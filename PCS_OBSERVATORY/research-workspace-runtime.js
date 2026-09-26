@@ -19,7 +19,7 @@
   let productionPipelinePromise = null;
   // Must match PRODUCTION_PIPELINE_VERSION in pcs-production-unification.js;
   // a stored graph under any other version is rebuilt.
-  const PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v4";
+  const PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v5";
 
   function productionPipeline() {
     if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=ordered-curve-v1");
@@ -97,8 +97,12 @@
       state.items = Array.isArray(items) ? items : [];
       for (const item of state.items) {
         if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== PRODUCTION_PIPELINE_SCHEMA)) {
+          // Not reinterpreted in place: the stored artifact is re-analysed by the current pipeline, and the
+          // new graph records which stored version it superseded.
+          const superseded = item.graph?.productionPipeline?.schema_version || null;
           Core.enrichArtifact?.(item.artifact);
           item.graph = await buildUnifiedGraph(item.artifact);
+          if (superseded) item.graph.productionPipeline = { ...item.graph.productionPipeline, superseded_schema_version: superseded, reanalysed_at: new Date().toISOString() };
           item.status = "ANALYZED";
           await persist(item);
         }
@@ -147,7 +151,9 @@
     const components = [profile.phenomenon_family, profile.carrier_type, profile.spatial_domain].filter((field) => field?.value && field.value !== "UNKNOWN").map((field,index) => ({ id:`${profile.phenomenon_id}-display-${index}`, label:field.value.replace(/_/g," "), type:index===0?"phenomenon":index===1?"carrier":"domain", status:field.sourceStatus||"SOURCE_DESCRIBED", evidenceIds:field.evidenceIds||profile.evidenceIds||[] }));
     return {
       id: profile.phenomenon_id, label: profile.label, schema_version: profile.schema_version,
-      renderer_type: rendererMap[requirement] || "FIELD", status: profile.confidence_status || "UNKNOWN",
+      // Phase 3B: the schematic renderer is the one the admission boundary licensed. No silent FIELD fallback:
+      // an unlicensed requirement has no schematic (REPRESENTATION_NOT_IMPLEMENTED).
+      renderer_type: profile.admission ? (profile.schematic_renderer || null) : (rendererMap[requirement] || "FIELD"), status: profile.confidence_status || "UNKNOWN",
       phenomenon_type: profile.phenomenon_type, carrier_type: profile.carrier_type,
       spatial_domain: profile.spatial_domain, state_transition: profile.state_transition || { value:"UNKNOWN", evidenceIds:[] },
       temporal_behavior: profile.temporal_requirement || { value:"UNKNOWN", evidenceIds:[] },
@@ -840,6 +846,11 @@
       empty.innerHTML = "<strong>PHENOMENON VIEW UNAVAILABLE</strong><p>The source does not contain enough explicit spatial, physical, field, flow, trajectory, wave, layer, or topology structure.</p><span>NO PHYSICAL REPRESENTATION WAS INVENTED</span>";
       viewport.append(empty); updatePhenomenonStatus(item, graph, null, "UNAVAILABLE"); renderResearchProfile(graph); return;
     }
+    if (!profile.renderer_type) {
+      const empty = document.createElement("div"); empty.className = "mapping-empty-state";
+      empty.innerHTML = `<strong>${Core.escapeHtml(profile.label || "PHENOMENON")}</strong><p>No licensed conceptual schematic exists for this phenomenon's renderer requirement.</p><span>REPRESENTATION_NOT_IMPLEMENTED · NOTHING WAS DRAWN IN ITS PLACE</span>`;
+      viewport.append(empty); updatePhenomenonStatus(item, graph, profile, "REPRESENTATION_NOT_IMPLEMENTED"); renderResearchProfile(graph); return;
+    }
     const earthKey = `${item.id}:${profile.id}`, userEarthMapping = Boolean(state.userEarthMappings[earthKey]);
     const renderer = Core.selectPhenomenonRenderer(profile, { userEarthMapping });
     const svg = svgElement("svg", { class: "phenomenon-svg", viewBox: "0 0 1000 720", role: "img", "aria-label": `${profile.label} ${renderer.toLowerCase()} phenomenon view`, "data-phenomenon-renderer": renderer });
@@ -1078,15 +1089,21 @@
       if (token !== pipelineFigureToken || state.selectedId !== requestedId) return;
       const result = figuresForProfile(graph.mathematicalRepresentation, { limit: 6 });
       if (!result.total) return;
+      // Phase 3B: a sketch is drawn only when the admission boundary admitted its term under a registered
+      // representation rule. The pipeline decides that; this panel only draws what it was given.
+      const admission = graph.representationAdmission?.sketches || {};
+      const admitted = result.figures.filter((figure) => admission[figure.representation]?.status === "ADMITTED");
+      const notAdmitted = result.figures.filter((figure) => !admitted.includes(figure))
+        .map((figure) => `${figure.representation} (${(graph.representationAdmission?.entries || []).find((e) => e.entry_id === admission[figure.representation]?.entry_id)?.reason || "NOT_ADMITTED"})`);
 
       const heading = document.createElement("div");
       heading.className = "pipeline-figures-heading";
-      heading.innerHTML = `<strong>SKETCH PIPELINE</strong><span>${result.drawnCount} of ${result.total} detected representations can be drawn</span>`;
+      heading.innerHTML = `<strong>SKETCH PIPELINE</strong><span>${admitted.length} of ${result.total} detected representations admitted for drawing</span>`;
       host.append(heading);
 
       const grid = document.createElement("div");
       grid.className = "pipeline-figures-grid";
-      for (const figure of result.figures) {
+      for (const figure of admitted) {
         const cell = document.createElement("figure");
         cell.className = "pipeline-figure";
         cell.dataset.representation = figure.representation;
@@ -1100,7 +1117,8 @@
 
       // What was left out is part of what the panel says.
       const lines = [];
-      if (result.notShown.length) lines.push(`Also drawable, not shown: ${result.notShown.join(", ")}`);
+      if (notAdmitted.length) lines.push(`Not admitted: ${notAdmitted.join(", ")}`);
+      if (result.notShown.length) lines.push(`Also traced, not shown: ${result.notShown.join(", ")}`);
       if (result.withheld.length) {
         lines.push(`Not drawn: ${result.withheld.map((w) => `${w.representation} (${w.reason})`).join(", ")}`);
       }

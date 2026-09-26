@@ -247,6 +247,8 @@ function loadProfile(profileId) {
   // (never a parallel re-parse of the paper).
   activeBehaviorProfiles = BUILT_IN_BEHAVIOR_PROFILES[profileId]
     || buildDynamicBehaviorProfilesV1({ id: profileId, title: profile.label, text: profile.label }, activePhenomenonProfiles);
+  // Phase 3B: built-in profiles are PCS_INTERNAL representations (PATH C), never a source's geometry.
+  setTextById("pcs-gms-mode-tag", "PCS_INTERNAL · AUTHOR-BUILT DEMO · NOT ASSERTED BY ANY SOURCE");
 
   updateInfoPanel(profile);
   renderCurrentView(profile);
@@ -350,7 +352,7 @@ function renderProductionMathematical(graph) {
   const profile=graph.mathematicalRepresentation, rendererProfile=graph.mathematicalRendererProfile;
   canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
   let inspector=panel.querySelector(".pcs-gms-production-math");if(!inspector){inspector=document.createElement("div");inspector.className="pcs-gms-production-math";panel.prepend(inspector);}
-  renderDefinitionList(inspector,[["PRIMARY",profile.primary_representation],["OBJECTS",profile.mathematical_objects],["SPACES",profile.spaces],["DIMENSIONALITY",profile.dimensionality],["DYNAMICS",profile.dynamics],["CANDIDATES",profile.representation_candidates],["ROUTING",graph.rendererCapabilities?.records?.filter((entry)=>entry.family==="MATHEMATICAL"&&!String(entry.renderer).startsWith("PRIMITIVE_"))||[]],["SOURCE PRIMITIVES",graph.primitiveFigures?.figures?.length?`${graph.primitiveFigures.counts.bound} DRAWN · ${graph.primitiveFigures.counts.unbound} NOT BUILDABLE`:"NONE STATED"]]);
+  renderDefinitionList(inspector,[["PRIMARY",profile.primary_representation],["OBJECTS",profile.mathematical_objects],["SPACES",profile.spaces],["DIMENSIONALITY",profile.dimensionality],["DYNAMICS",profile.dynamics],["CANDIDATES",profile.representation_candidates],["ROUTING",graph.rendererCapabilities?.records?.filter((entry)=>entry.family==="MATHEMATICAL"&&!String(entry.renderer).startsWith("PRIMITIVE_"))||[]],["SOURCE PRIMITIVES",graph.primitiveFigures?.figures?.length?`${graph.primitiveFigures.counts.bound} DRAWN · ${graph.primitiveFigures.counts.unbound} NOT DRAWN`:"NONE STATED"],["ADMISSION",admissionSummary(graph)]]);
   structuralFiguresView?.destroy();structuralFiguresView=null;
   let structuralHost=panel.querySelector(".pcs-s5-structural-host");
   // Primitives the source states with their parameters take the stage: they
@@ -370,7 +372,7 @@ function renderProductionMathematical(graph) {
     if(drawn){
       structuralHost?.remove();canvas.hidden=true;
       setCameraControlsAvailable(true);
-      setTextById("pcs-gms-math-status",`SOURCE PRIMITIVES · ${primitives.counts.bound} DRAWN FROM SOURCE PARAMETERS · ${primitives.counts.unbound} NOT BUILDABLE`);
+      setTextById("pcs-gms-math-status",`SOURCE PRIMITIVES · ${primitives.counts.bound} DRAWN FROM SOURCE PARAMETERS · ${primitives.counts.unbound} NOT DRAWN`);
       return;
     }
   }
@@ -381,7 +383,9 @@ function renderProductionMathematical(graph) {
     structuralFiguresView=createStructuralScientificFiguresView(structuralHost,s5Figures,{onSelectEvidence:(entry)=>syncChannel?.postMessage({type:"SELECT_S5_EVIDENCE",source:"secondary-model-space",artifactId:graph.artifact.id,evidenceIds:[entry.id]})});
     const structuralCount=(graph.structuralScientificFigures||[]).length,dataCount=(graph.dataScientificFigures||[]).length;
     setTextById("pcs-gms-math-status",`S5 · STRUCTURAL_RENDER ${structuralCount} · DATA_RENDER ${dataCount} · SOURCE-SUPPORTED ONLY`);
-  } else if (rendererProfile && canRender3D(rendererProfile)) {
+  } else if (rendererProfile && canRender3D(rendererProfile) && rendererProfile.admission?.status==="ADMITTED") {
+    // Phase 3B: the profile renderer draws only a profile the admission boundary admitted. A refused
+    // canonical object (e.g. S^3) was removed from the profile before it got here: no fallthrough.
     structuralHost?.remove();canvas.hidden=false;
     syncCanvasSize();
     renderer3D=createRenderer(canvas,rendererProfile,{palette:window.PCSVisualizationPalette?.load("mathematical")||{}});
@@ -390,8 +394,18 @@ function renderProductionMathematical(graph) {
     setTextById("pcs-gms-math-status","PRODUCTION MATHEMATICAL PROFILE · RENDERER ADAPTER ACTIVE");
   } else {
     structuralHost?.remove();canvas.hidden=false;
-    setTextById("pcs-gms-math-status",rendererProfile?.insufficientDataMessage||"PRODUCTION MATHEMATICAL PROFILE · NOT RENDERABLE FROM SOURCE");
+    setTextById("pcs-gms-math-status",rendererProfile?.insufficientDataMessage||`PRODUCTION MATHEMATICAL PROFILE · NOTHING ADMITTED FOR DRAWING${deniedReasons(graph)}`);
   }
+}
+/** The admission result as factual text: what was admitted, what was not, and why (never "ERROR"). */
+function admissionSummary(graph){
+  const a=graph.representationAdmission;if(!a)return "NO ADMISSION RECORD (graph built before Phase 3B)";
+  const denied=a.entries.filter((e)=>e.admission==="DENIED"&&["P01-SOURCE-PRIMITIVE","P03-CANONICAL-PROFILE-3D"].includes(e.producer_id));
+  return `${a.counts.admitted} ADMITTED · ${a.counts.denied} NOT ADMITTED${denied.length?` · ${denied.map((e)=>`${(e.object?.terms||[e.object?.type||e.candidate_id]).join("/")}: ${e.reason}`).join(" · ")}`:""}`;
+}
+function deniedReasons(graph){
+  const d=(graph.representationAdmission?.entries||[]).filter((e)=>e.admission==="DENIED"&&e.producer_id==="P03-CANONICAL-PROFILE-3D");
+  return d.length?` · ${d.map((e)=>`${e.object?.type}: ${e.reason}`).join(" · ")}`:"";
 }
 function evidenceText(ids,evidence){return(ids||[]).map(id=>(evidence||[]).find(e=>e.id===id)?.originalText||id);}
 function renderProductionPhenomena(phenomena,evidence) { const panel=productionPanel(VIEW.PHENOMENON);if(!panel)return;renderDefinitionList(panel,(phenomena||[]).flatMap((p,i)=>[[`PHENOMENON ${i+1}`,p.label||p.phenomenon_id],["FAMILY",p.phenomenon_family],["TYPE",p.phenomenon_type],["CARRIER",p.carrier_type],["SPATIAL DOMAIN",p.spatial_domain],["QUANTITIES",p.quantities],["OBSERVABLE VARIABLES",p.observable_variables],["RENDERER REQUIREMENTS",p.renderer_requirements],["SOURCE STATUS",p.source_status],["EVIDENCE",evidenceText(p.evidenceIds,evidence)]])); }

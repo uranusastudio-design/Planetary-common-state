@@ -15,6 +15,7 @@
  */
 
 import { analyseSemantics, GATE_VERSION } from "./pcs-semantic-gate.js";
+import { bindSourcePrimitives } from "../pcs-primitive-source-binding.js";
 import { envelopeFromDecision, envelopeFromDeclared, ADMISSION_VERSION, SOURCE_CLASS } from "./pcs-semantic-admission.js";
 import { IDENTITY_STATUS, REPRESENTATION_STATUS, BUILDABILITY, deepFreeze } from "./pcs-semantic-schema.js";
 import { canRender3D } from "../pcs-math-profile.js";
@@ -106,7 +107,11 @@ export function runSemanticShadow({ artifact, graph, corpus = null } = {}) {
   const gate = analyseSemantics(source);
   // Declared-data figures (point clouds, curves) carry offset 0 and no text mention: they are observed
   // by their own producer (P02) and never matched to a text referent.
-  const oldFigures = (graph?.primitiveFigures?.figures || []).filter((f) => f.evidence && Number.isFinite(f.evidence.offset) && !["POINT_CLOUD", "CURVE"].includes(f.primitive));
+  // Phase 3B: once the production graph carries the canonical admission result, its figures ARE the new
+  // decisions. The comparison then uses the legacy text binder, recomputed here, as the "old" side.
+  const legacy = Boolean(graph?.representationAdmission);
+  const oldSource = legacy ? bindSourcePrimitives(source).figures : (graph?.primitiveFigures?.figures || []);
+  const oldFigures = oldSource.filter((f) => f.evidence && Number.isFinite(f.evidence.offset) && !["POINT_CLOUD", "CURVE"].includes(f.primitive));
   const matched = new Set();
 
   const comparisons = gate.decisions.map((d) => {
@@ -230,6 +235,7 @@ export function runSemanticShadow({ artifact, graph, corpus = null } = {}) {
 
   return deepFreeze({
     schema: SHADOW_SCHEMA,
+    comparison_basis: legacy ? "LEGACY_BINDER_RECOMPUTED (the production graph is post-cutover)" : "PRODUCTION_GRAPH (pre-cutover)",
     status_flags: SHADOW_STATUS_FLAGS,
     canonical: false,
     notice: SHADOW_NOTICE,

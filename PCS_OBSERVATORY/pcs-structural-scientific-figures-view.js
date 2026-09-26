@@ -218,8 +218,15 @@ function figureSvg(figure) {
   return renderIteration(figure);
 }
 
-export function createStructuralScientificFiguresView(container, figures, options = {}) {
-  container.replaceChildren(); const root = html("section", "pcs-s5-structural-view"); root.setAttribute("aria-label", "S5 structural scientific figures");
+export function createStructuralScientificFiguresView(container, inputFigures, options = {}) {
+  // Phase 3B contract: only figures the admission boundary admitted are drawn. A SUPPORT_REFUSED card is
+  // itself a refusal (it carries no structure content) and is still shown as one.
+  const figures = (inputFigures || []).filter((f) => f.render_status === "SUPPORT_REFUSED" || f.admission?.status === "ADMITTED");
+  container.replaceChildren();
+  if (!figures.length) {
+    const empty = html("section", "pcs-s5-structural-view"); empty.append(html("strong", "", "S5 SCIENTIFIC FIGURES"), html("span", "", "NO FIGURE ADMITTED FOR DRAWING"));
+    container.append(empty); return { destroy() { container.replaceChildren(); } };
+  } const root = html("section", "pcs-s5-structural-view"); root.setAttribute("aria-label", "S5 structural scientific figures");
   const header = html("header", "pcs-s5-structural-header"); header.append(html("strong", "", "S5 SCIENTIFIC FIGURES"), html("span", "", "SOURCE-SUPPORTED · STRUCTURAL AND DATA RENDERING KEPT DISTINCT"));
   const tabs = html("div", "pcs-s5-figure-tabs"); tabs.setAttribute("role", "tablist"); const stage = html("div", "pcs-s5-figure-stage"); const provenance = html("aside", "pcs-s5-figure-provenance"); provenance.setAttribute("aria-label", "Figure evidence and provenance"); root.append(header, tabs, stage, provenance); container.append(root);
   let active = 0;

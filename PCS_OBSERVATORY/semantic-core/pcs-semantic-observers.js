@@ -106,7 +106,27 @@ const phenomenonFields = (info) => ({
 // ── observers ──────────────────────────────────────────────────────────────
 
 export const OBSERVERS = {
-  sourcePrimitives({ comparisons }) {
+  sourcePrimitives({ graph, gate, comparisons }) {
+    // Phase 3B: after cutover the candidates are the production graph's own text figures, each carrying its
+    // admission token; the record says what the canonical boundary decided.
+    if (graph?.representationAdmission) {
+      const entries = new Map(graph.representationAdmission.entries.map((e) => [e.entry_id, e]));
+      return (graph.primitiveFigures?.figures || []).filter((f) => !DATA_PRIMITIVES.has(f.primitive)).map((f) => {
+        const e = entries.get(f.admission?.entry_id);
+        const d = gate.decisions.find((x) => x.referent_id === e?.object?.referent_id);
+        const admitted = f.admission?.status === "ADMITTED";
+        return record("P01-SOURCE-PRIMITIVE", f.id, {
+          label: (e?.object?.terms || [f.primitive]).join(" / "), input_kind: "SOURCE_TEXT",
+          semantic: { status: d?.semantic.status ?? "UNKNOWN", sense: d?.semantic.sense ?? null },
+          relation: f.admission?.binding === "IDENTITY" ? RELATION.IDENTITY : f.admission?.binding === "REPRESENTATION" ? RELATION.REPRESENTATION : RELATION.UNKNOWN,
+          shadow_decision: admitted ? (f.admission.binding === "REPRESENTATION" ? SHADOW_DECISION.REPRESENTATION_BIND : SHADOW_DECISION.DIRECT_BIND) : SHADOW_DECISION.NOT_BOUND,
+          reasons: e?.reasons || [], authorizing_claim: `canonical admission ${f.admission?.status} (${f.admission?.binding})`,
+          old_admission: `CANONICAL ${f.admission?.status}`, visible_today: admitted && f.status !== "UNBOUND" ? true : "CARD_ONLY",
+          source_evidence: e?.provenance || [], scope: d?.scope ?? "UNKNOWN", polarity: "AFFIRMED",
+          diagnostics: [], inherits_from: d ? [d.referent_id] : [],
+        });
+      });
+    }
     // Candidates are the figures the old binder built from text; referents it never figured are not its candidates.
     return comparisons.filter((c) => c.old_decision?.figure_id).map((c) => record("P01-SOURCE-PRIMITIVE", c.old_decision.figure_id, {
       label: (c.terms || []).join(" / "), input_kind: "SOURCE_TEXT",

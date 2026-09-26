@@ -183,7 +183,7 @@ function clauseMentions(c, ci, off = new Set()) {
     const cut = [...pre.matchAll(ZH_DETERMINER)].pop();
     if (cut) pre = pre.slice(cut.index + cut[0].length);
     const headOf = m[0].includes("錐") ? "CONE" : m[0].includes("柱") ? "CYLINDER" : m[0].startsWith("橢") ? "ELLIPSOID"
-      : m[0] === "立方體" || m[0] === "正方體" ? "CUBE" : m[0] === "長方體" ? "CUBOID" : "SPHERE";
+      : m[0] === "立方體" || m[0] === "正方體" ? "CUBE" : m[0] === "長方體" ? "CUBOID" : m[0] === "球體" ? "BALL" : "SPHERE"; // 3B decision E: 球體 is a solid
     const startAt = m.index - pre.length;
     found.push({ lang: "zh", head: headOf, headText: m[0], modifiers: pre ? [pre] : [], compound: null, term: `${pre}${m[0]}`,
       start: startAt, headStart: m.index, end: m.index + m[0].length });
@@ -219,7 +219,9 @@ const TYPE_WORDS = /\b(?:solid|sphere|cone|cube|cuboid|cylinder|ellipsoid|ball|s
 function negationTarget(predicate) {
   if (VALIDITY_WORDS.test(predicate)) return { negation_target: NEGATION_TARGET.VALIDITY };
   const head = /\b(sphere|cone|cube|cuboid|cylinder|ellipsoid|ball|spheroid|box|manifold|orbit)s?\b/i.exec(predicate);
-  if (TYPE_WORDS.test(predicate)) return { negation_target: NEGATION_TARGET.TYPE, predicate_head: head ? HEAD_WORDS[head[1].toLowerCase()] : null };
+  // 3B decision A: "is not a solid" negates the property SOLID (the gate compares it with the primitive's own dimension).
+  const solid = /\bsolids?\b/i.test(predicate) ? "SOLID" : null;
+  if (TYPE_WORDS.test(predicate)) return { negation_target: NEGATION_TARGET.TYPE, predicate_head: head ? HEAD_WORDS[head[1].toLowerCase()] : solid };
   return { negation_target: NEGATION_TARGET.OTHER };
 }
 
@@ -259,6 +261,16 @@ function readRegion(region, regionOffset, context) {
   // MEANS is not decided here (3A.2: symbol meaning is local, and needs a referent, a definition or a schema).
   // The old convention record (r → radius, a PCS_ASSUMPTION that is never evidence) is kept for r, h, d, s.
   const SYMBOL_PARAM = { r: "radius", h: "height", d: "diameter", s: "side" };
+  // 3B decision B: a tuple assignment "(a, b, c) = (3, 2, 1)" is three STATED symbol assignments, and nothing more.
+  for (const m of region.matchAll(new RegExp(String.raw`\(\s*([a-z])\s*,\s*([a-z])\s*,\s*([a-z])\s*\)\s*=\s*${TRIPLE}`, "g"))) {
+    const at = m.index, stop = m.index + m[0].length;
+    if (!free(at, stop)) continue;
+    consumed.push([at, stop]);
+    for (let i = 0; i < 3; i += 1) {
+      found.push({ kind: CLAIM_KIND.EQUATION, origin: ORIGIN.STATED, text: m[0], symbol: m[1 + i], symbols: [m[1 + i]], value: num(m[4 + i]), unit_text: null, unit: "NOT_STATED",
+        tuple: true, start: regionOffset + at, end: regionOffset + stop });
+    }
+  }
   for (const m of region.matchAll(new RegExp(String.raw`(?:^|[^\w])((?:[a-z]\s*=\s*)+)(${NUM})`, "g"))) {
     const symbols = [...m[1].matchAll(/[a-z]/g)].map((x) => x[0]);
     const at = m.index + m[0].indexOf(m[1]), stop = m.index + m[0].length;

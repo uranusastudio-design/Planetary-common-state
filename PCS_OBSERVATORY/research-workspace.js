@@ -1333,14 +1333,22 @@
   }
 
   function createExport(graph, comparison) {
-    return { schema_version: EXPORT_SCHEMA, artifact: graph.artifact, graph, mathematicalRepresentation: graph.mathematicalRepresentation || null, phenomena: graph.phenomena || [], behaviors: graph.behaviors || [], rendererCapabilities: graph.rendererCapabilities || null, comparison: comparison || null, evidence: graph.evidence, validation: { status: "NOT_SCIENTIFICALLY_VALIDATED", externalAiCalls: 0 } };
+    // Phase 3B: the canonical admission result is exported as its own field; graph.semanticShadow (inside
+    // graph) stays the DIAGNOSTIC / NON_CANONICAL / SHADOW_MODE record it always was.
+    return { schema_version: EXPORT_SCHEMA, artifact: graph.artifact, graph, mathematicalRepresentation: graph.mathematicalRepresentation || null, phenomena: graph.phenomena || [], behaviors: graph.behaviors || [], rendererCapabilities: graph.rendererCapabilities || null, representationAdmission: graph.representationAdmission || null, comparison: comparison || null, evidence: graph.evidence, validation: { status: "NOT_SCIENTIFICALLY_VALIDATED", externalAiCalls: 0 } };
   }
 
   function exportMarkdown(graph, comparison) {
     const artifact = graph.artifact;
     const byType = (type) => graph.nodes.filter((node) => node.type === type).map((node) => `- ${node.label}`).join("\n") || "- Unavailable";
     const evidence = graph.evidence.slice(0, 60).map((item) => `- [${item.detectionMethod}] ${item.originalText || "Unavailable"}${item.page ? ` (page ${item.page})` : ""}`).join("\n") || "- Unavailable";
-    return `# PCS RESEARCH CONTEXT\n\n## Artifact\n\n- Title: ${artifact.title || "Unavailable"}\n- Type: ${artifact.type}\n- Source: ${artifact.source || artifact.url || "Unavailable"}\n- Authors: ${Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors || "Unavailable"}\n- Year: ${artifact.year || "Unavailable"}\n- DOI: ${artifact.doi || "Unavailable"}\n- arXiv: ${artifact.arxivId || "Unavailable"}\n\n## Detected Variables\n\n${byType("variable")}\n\n## Equation Candidates\n\n${byType("equation")}\n\n## Explicit Relations\n\n${graph.edges.map((edge) => `- ${edge.type}: ${edge.source} → ${edge.target}`).join("\n") || "- Unavailable"}\n\n## Evidence\n\n${evidence}\n\n## Comparison\n\n${comparison ? `- Exact matches: ${comparison.shared.length}\n- Human validation required: YES` : "- Not performed"}\n\n## Validation Status\n\nNOT SCIENTIFICALLY VALIDATED. Deterministic extraction only; external AI calls: 0.\n`;
+    const admission = graph.representationAdmission;
+    const admissionLines = admission
+      ? admission.entries.filter((e) => ["P01-SOURCE-PRIMITIVE", "P03-CANONICAL-PROFILE-3D", "P06-SKETCH-PIPELINE"].includes(e.producer_id) || e.source_class !== "SOURCE_TEXT")
+        .map((e) => `- ${e.admission} · ${e.source_class} · ${e.binding} · ${e.representation_type || "—"} · ${(e.object?.terms || [e.object?.type || e.object?.term || e.candidate_id]).join("/")}${e.reason ? ` · ${e.reason}` : ""}`).join("\n") || "- None"
+      : "- No admission record (graph built before Phase 3B)";
+    const admissionSection = `\n\n## Representation Admission\n\nCanonical result (${admission?.schema_version || "none"}). SOURCE_TEXT entries are what the source text supports; DECLARED_DATA entries are declared data; PCS_INTERNAL entries are PCS's own representations and are not asserted by the source.\n\n${admissionLines}`;
+    return `# PCS RESEARCH CONTEXT\n\n## Artifact\n\n- Title: ${artifact.title || "Unavailable"}\n- Type: ${artifact.type}\n- Source: ${artifact.source || artifact.url || "Unavailable"}\n- Authors: ${Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors || "Unavailable"}\n- Year: ${artifact.year || "Unavailable"}\n- DOI: ${artifact.doi || "Unavailable"}\n- arXiv: ${artifact.arxivId || "Unavailable"}\n\n## Detected Variables\n\n${byType("variable")}\n\n## Equation Candidates\n\n${byType("equation")}\n\n## Explicit Relations\n\n${graph.edges.map((edge) => `- ${edge.type}: ${edge.source} → ${edge.target}`).join("\n") || "- Unavailable"}\n\n## Evidence\n\n${evidence}\n\n## Comparison\n\n${comparison ? `- Exact matches: ${comparison.shared.length}\n- Human validation required: YES` : "- Not performed"}${admissionSection}\n\n## Validation Status\n\nNOT SCIENTIFICALLY VALIDATED. Deterministic extraction only; external AI calls: 0.\n`;
   }
 
   function copyPrompt(graph, comparison) {

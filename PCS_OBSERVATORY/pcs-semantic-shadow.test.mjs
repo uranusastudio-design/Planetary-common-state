@@ -29,26 +29,22 @@ async function production(text, id = "shadow-test") {
   return { artifact, graph: buildUnifiedProductionGraph(artifact, Core.buildResearchGraph) };
 }
 
-test("S^3: the binder refuses, the canonical-sphere path would draw 01 Sphere, and the shadow names the disagreement", async () => {
+// Migrated in Phase 3B (OBSOLETE_SEMANTICS, human decision: ADMISSION DENIAL IS TERMINAL). In 3A the shadow
+// proved the fallthrough (binder refuses S^3, the canonical-sphere renderer draws 01 Sphere anyway). After
+// cutover the fallthrough is gone; the shadow still records the legacy binder for comparison.
+test("S^3: refused by the admission boundary, and no renderer falls through to 01 Sphere", async () => {
   const { artifact, graph } = await production("The manifold is homeomorphic to the three-sphere S^3.");
   const shadow = runSemanticShadow({ artifact, graph });
-
-  // The old pipeline, as it is: binder UNBOUND, but the profile renderer is armed and would be reached.
   assert.equal(graph.primitiveFigures.counts.bound, 0);
-  assert.equal(shadow.old_math_view.branch, "PROFILE_RENDERER");
-  assert.equal(shadow.old_math_view.canonical_sphere_object, true);
-
-  // The new gate: not 01 Sphere, for a dimension reason, and no registered representation for k = 3.
+  assert.notEqual(shadow.old_math_view.branch, "PROFILE_RENDERER", "the canonical-sphere renderer is still reachable");
+  assert.ok(!graph.mathematicalRendererProfile.objects.some((o) => o.type === "SPHERE"), "the refused canonical sphere reached the renderer's profile");
+  const denied = graph.representationAdmission.entries.find((e) => e.producer_id === "P03-CANONICAL-PROFILE-3D" && e.object.type === "SPHERE");
+  assert.deepEqual([denied.admission, denied.reason], ["DENIED", "DIMENSION_MISMATCH"]);
   const s3 = shadow.decisions.find((d) => d.terms.includes("three-sphere"));
   assert.equal(s3.semantic.sense, "TOP.SPHERE_K");
-  assert.equal(s3.identity.status, "NOT_BOUND");
   assert.ok(s3.identity.reasons.includes("DIMENSION_MISMATCH"));
-  assert.equal(s3.representation.status, "NOT_BOUND");
-
-  const diag = shadow.diagnostics.find((d) => d.code === "CANONICAL_SPHERE_DISAGREEMENT");
-  assert.ok(diag, "the disagreement was not diagnosed");
-  assert.equal(diag.severity, "VISIBLE");
-  assert.ok(diag.new_referents.some((r) => r.referent_id === s3.referent_id));
+  assert.ok(!shadow.diagnostics.some((d) => d.code === "CANONICAL_SPHERE_DISAGREEMENT"), "the 3A disagreement no longer exists");
+  assert.match(shadow.comparison_basis, /LEGACY_BINDER_RECOMPUTED/);
 });
 
 test("counterpart: a stated geometric sphere raises no canonical-sphere disagreement", async () => {
@@ -144,13 +140,25 @@ test("wiring: the runtime attaches graph.semanticShadow inside a try, after the 
   assert.equal((runtime.match(/semanticShadow/g) || []).length, 3, "semanticShadow is written in exactly the try and the catch (and named in one comment)");
 });
 
-test("no renderer, producer or page script reads the semantic gate (shadow has no authority)", () => {
+// Migrated in Phase 3B (OBSOLETE_SEMANTICS: the cutover gives the gate authority). The invariant that remains:
+// production reads semantic-core ONLY through the canonical admission module (pipeline) and the diagnostic
+// shadow (runtime); no renderer or page script reads the gate or the shadow to decide anything.
+test("only the pipeline (canonical admission) and the runtime (diagnostic shadow) read semantic-core", () => {
   const files = readdirSync(here).filter((f) => /\.(js|mjs|html)$/.test(f) && !/\.test\.|\.acceptance\./.test(f));
-  const readers = files.filter((f) => /semantic-core|semanticShadow/.test(read(f)));
-  assert.deepEqual(readers, ["research-workspace-runtime.js"], "only the runtime's shadow call may mention it");
+  // Code only: comments that name the admission module or the shadow are documentation, not reads.
+  const code = (f) => read(f).replace(/\/\*[^]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+  const readers = files.filter((f) => /semantic-core\/|\.semanticShadow\b/.test(code(f)));
+  assert.deepEqual(readers.sort(), ["pcs-production-unification.js", "research-workspace-runtime.js"]);
+  assert.match(read("pcs-production-unification.js"), /semantic-core\/pcs-representation-admission\.js/);
+  assert.doesNotMatch(read("pcs-production-unification.js"), /pcs-semantic-shadow|semanticShadow/);
+  const runtime = read("research-workspace-runtime.js");
+  assert.equal((runtime.match(/semantic-core\//g) || []).length, 1, "the runtime imports only the shadow");
 });
 
-test("the production pipeline version is unchanged, so stored graphs are not rebuilt by Phase 3A", () => {
-  assert.equal(PRODUCTION_PIPELINE_VERSION, "pcs-production-s3-s5-v4");
-  assert.match(read("research-workspace-runtime.js"), /PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v4"/);
+// Migrated in Phase 3B (OBSOLETE_SEMANTICS): the cutover changes stored-output semantics, so the version moves
+// to v5 on purpose; a stored v4 graph is re-analysed from its artifact, and the new graph records what it superseded.
+test("the production pipeline version is v5 in both the pipeline and the runtime; a superseded stored version is recorded", () => {
+  assert.equal(PRODUCTION_PIPELINE_VERSION, "pcs-production-s3-s5-v5");
+  assert.match(read("research-workspace-runtime.js"), /PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v5"/);
+  assert.match(read("research-workspace-runtime.js"), /superseded_schema_version: superseded/);
 });

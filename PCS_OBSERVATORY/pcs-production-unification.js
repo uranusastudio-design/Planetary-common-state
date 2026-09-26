@@ -25,13 +25,22 @@ import { findInPcsV1 } from "./pcs-find-in-pcs.js";
 import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
 import { buildDataScientificFiguresV1, buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
 import { extractSourceNumericDatasets } from "./pcs-source-numeric-data.js?v=source-section-offset-v1";
-import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=dimension-model-v1";
 import { bindPointClouds, mergeBindings } from "./pcs-point-cloud-binding.js?v=ordered-curve-v1";
+// Kept only for the staged cutover census (cutoverCheckpoint 0): the pre-cutover text binder.
+import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=dimension-model-v1";
+// Phase 3B: the canonical representation admission boundary. The legacy text binder
+// (pcs-primitive-source-binding.js) no longer decides what is drawn.
+import {
+  analyseSemantics, admitSourcePrimitives, admitDeclaredFigures, admitMathProfile, admitSketches, admitStructuralFigures,
+  admitDataFigures, admitPhenomena, admitBehaviors, admitComposed, assembleAdmission, legacyPass,
+} from "./semantic-core/pcs-representation-admission.js?v=authority-cutover-3b";
 
 // v3: the graph also carries primitiveFigures. Graphs stored under an older
 // version are rebuilt on load, so a paper analysed before binding existed
 // gains its primitives instead of being shown without them.
-export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v4";
+// v5 (Phase 3B): every covered representation candidate passes the canonical admission boundary;
+// graph.representationAdmission is the authoritative record. Stored v4 graphs are rebuilt from their artifact.
+export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v5";
 export const RENDERER_REGISTRY_VERSION = "pcs-renderer-registry-v1";
 
 export const CAPABILITY_STATUS = Object.freeze({
@@ -322,30 +331,81 @@ export function routeRendererCapabilities(graph, rendererProfile) {
   return { schema_version: RENDERER_REGISTRY_VERSION, artifact_id: graph.artifact.id, records };
 }
 
-/** Run exactly once from the normal production analysis pass. */
-export function buildUnifiedProductionGraph(artifact, buildBaseGraph) {
+/**
+ * Run exactly once from the normal production analysis pass.
+ *
+ * `cutoverCheckpoint` is TEST-ONLY (the staged Phase 3B census): 0 reproduces the pre-cutover pipeline,
+ * n applies CUTOVER-1 … CUTOVER-n. Production never passes it and always runs every cutover; a test checks
+ * that the runtime does not pass it.
+ */
+export function buildUnifiedProductionGraph(artifact, buildBaseGraph, { cutoverCheckpoint = 7 } = {}) {
+  const stage = cutoverCheckpoint;
   if (!artifact || typeof buildBaseGraph !== "function") throw new TypeError("artifact and buildBaseGraph are required");
   artifact.numericDatasets = extractSourceNumericDatasets(artifact);
   const graph = buildBaseGraph(artifact);
-  const preliminaryMath = adaptProductionMathematicalRepresentation(graph.mathematicalRepresentation, artifact);
-  const rawPhenomena = buildPhenomenonProfilesV2(artifact, preliminaryMath);
-  graph.phenomena = rawPhenomena.map((profile) => finalizePhenomenon(profile, graph, artifact));
-  const rawBehaviors = buildDynamicBehaviorProfilesV1(artifact, rawPhenomena);
-  graph.behaviors = rawBehaviors.map((profile) => finalizeBehavior(profile, graph, artifact));
-  graph.mathematicalRendererProfile = preliminaryMath;
   const sourceText = artifact.text != null ? artifact.text : typeof artifact.rawData === "string" ? artifact.rawData : "";
-  // Shapes named in the text, and point clouds from the uploaded CSV or from
-  // tables whose columns name coordinates.
-  graph.primitiveFigures = mergeBindings(bindSourcePrimitives(sourceText), bindPointClouds(artifact, artifact.numericDatasets));
-  graph.structuralScientificFigures = buildStructuralScientificFiguresV1(graph);
-  graph.dataScientificFigures = buildDataScientificFiguresV1(graph);
+  // PATH A: one semantic decision per referent, for every producer below.
+  const gate = analyseSemantics(sourceText);
+  const entries = [];
+  // CUTOVER-2: the profile the renderer receives holds only admitted canonical objects (no S^3 fallthrough).
+  const preliminaryMath = adaptProductionMathematicalRepresentation(graph.mathematicalRepresentation, artifact);
+  const math = stage >= 2 ? admitMathProfile(preliminaryMath, gate)
+    : { profile: { ...preliminaryMath, admission: { status: "ADMITTED", entry_id: "LEGACY" } }, entries: [] };
+  entries.push(...math.entries);
+  const admittedMath = math.profile;
+  // CUTOVER-5: phenomena are admitted before anything is composed from them; behaviors inherit.
+  const rawPhenomena = buildPhenomenonProfilesV2(artifact, admittedMath);
+  const finalPhenomena = rawPhenomena.map((profile) => finalizePhenomenon(profile, graph, artifact));
+  const phenomena = stage >= 5 ? admitPhenomena(finalPhenomena, graph)
+    : (({ items, entries: e }) => ({ phenomena: items.map((p) => ({ ...p, schematic_renderer: undefined })), entries: e }))(legacyPass(finalPhenomena, "P08-PHENOMENON-SCHEMATIC", "CUTOVER-5", (p) => p.phenomenon_id));
+  entries.push(...phenomena.entries);
+  graph.phenomena = phenomena.phenomena;
+  const rawBehaviors = buildDynamicBehaviorProfilesV1(artifact, rawPhenomena);
+  const finalBehaviors = rawBehaviors.map((profile) => finalizeBehavior(profile, graph, artifact));
+  const behaviors = stage >= 5 ? admitBehaviors(finalBehaviors, phenomena.entries) : { behaviors: finalBehaviors, entries: [] };
+  entries.push(...behaviors.entries);
+  graph.behaviors = behaviors.behaviors;
+  graph.mathematicalRendererProfile = admittedMath;
+  // CUTOVER-1 / CUTOVER-3: shapes named in the text, from the semantic gate; point clouds from the uploaded CSV
+  // or from tables whose columns name coordinates, through PATH B.
+  let text;
+  if (stage >= 1) {
+    text = admitSourcePrimitives(gate, sourceText);
+    // Before CUTOVER-3, a REPRESENTATION_BIND is not yet an admission path: shown as not admitted.
+    if (stage < 3) text = { ...text, figures: text.figures.map((f) => (f.admission.binding === "REPRESENTATION" ? { ...f, status: "UNBOUND", reason: "CUTOVER_3_NOT_APPLIED", admission: { ...f.admission, status: "DENIED" } } : f)) };
+  } else {
+    const legacy = legacyPass(bindSourcePrimitives(sourceText).figures, "P01-SOURCE-PRIMITIVE", "CUTOVER-1");
+    text = { figures: legacy.items, entries: legacy.entries };
+  }
+  const clouds = bindPointClouds(artifact, artifact.numericDatasets);
+  const declared = stage >= 7 ? admitDeclaredFigures(clouds, artifact)
+    : (({ items, entries: e }) => ({ figures: items, entries: e }))(legacyPass(clouds, "P02-DECLARED-DATA-PRIMITIVE", "CUTOVER-7"));
+  entries.push(...text.entries, ...declared.entries);
+  const merged = mergeBindings({ schema_version: "pcs-primitive-admission-v1", figures: text.figures }, declared.figures);
+  graph.primitiveFigures = Object.freeze({ ...merged, counts: Object.freeze({
+    bound: merged.figures.filter((f) => f.status !== "UNBOUND" && f.admission?.status === "ADMITTED").length,
+    unbound: merged.figures.filter((f) => !(f.status !== "UNBOUND" && f.admission?.status === "ADMITTED")).length,
+  }) });
+  // CUTOVER-4 (S5 structural, PATH A) and CUTOVER-7 (S5 data, PATH B).
+  const rawStructural = buildStructuralScientificFiguresV1(graph), rawData = buildDataScientificFiguresV1(graph);
+  const structural = stage >= 4 ? admitStructuralFigures(rawStructural) : { figures: rawStructural, entries: [] };
+  const data = stage >= 7 ? admitDataFigures(rawData) : { figures: rawData, entries: [] };
+  entries.push(...structural.entries, ...data.entries);
+  graph.structuralScientificFigures = Object.freeze(structural.figures);
+  graph.dataScientificFigures = Object.freeze(data.figures);
+  // CUTOVER-3: the sketch panel draws only terms a registered representation rule admits.
+  const sketches = stage >= 3 ? admitSketches(graph.mathematicalRepresentation, gate) : { map: null, entries: [] };
+  entries.push(...sketches.entries);
   graph.s5ScientificFigures = Object.freeze([...graph.structuralScientificFigures, ...graph.dataScientificFigures]);
-  graph.rendererCapabilities = routeRendererCapabilities(graph, preliminaryMath);
+  graph.rendererCapabilities = routeRendererCapabilities(graph, admittedMath);
   graph.sourceFigures = { schema_version: "pcs-source-figure-readiness-v1", artifact_id: artifact.id, status: graph.dataScientificFigures.length ? "DATA_RENDER_AVAILABLE" : "NOT_EXTRACTED", figures: graph.dataScientificFigures };
   graph.integratedVisualModel = buildIntegratedVisualModelV1(graph);
   graph.phenomenonSignature = buildPhenomenonSignatureV1(graph);
   graph.findInPcs = findInPcsV1(graph.phenomenonSignature);
   graph.observationMatching = buildObservationMatchingV1({ signature:graph.phenomenonSignature, search:graph.findInPcs, candidate:graph.findInPcs.candidates[0] || null });
+  entries.push(...admitComposed(graph).filter((e) => stage >= 7 || !["P13-FIND-IN-PCS", "P14-OBSERVATION-MATCHING", "P15-CAPABILITY-LABELS"].includes(e.producer_id))
+    .filter((e) => stage >= 6 || e.producer_id !== "P17-FORMULA"));
+  graph.representationAdmission = assembleAdmission({ gate, entries, sketches: sketches.map, checkpoint: stage });
   graph.productionPipeline = { schema_version: PRODUCTION_PIPELINE_VERSION, s3Runs: 1, s4Runs: 1, s5AdapterRuns: 1, externalAiCalls: 0 };
   graph.provenance.detectorVersion = PRODUCTION_PIPELINE_VERSION;
   return graph;

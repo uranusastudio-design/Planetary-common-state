@@ -328,7 +328,7 @@ test("the D1 corrections are exactly the recorded ones, each with its old and ne
   }
   // No other case carries a history entry — except the Phase 3A.2 corrections, which are listed on their own.
   assert.deepEqual(CORPUS.cases.filter((c) => c.history).map((c) => c.id).sort(),
-    [...CORPUS.d1_corrections.map((c) => c.case), ...CORPUS.phase_3a2_corrections.map((c) => c.case)].sort());
+    [...CORPUS.d1_corrections.map((c) => c.case), ...CORPUS.phase_3a2_corrections.map((c) => c.case), ...CORPUS.phase_3b_corrections.map((c) => c.case)].sort());
 });
 
 test("3A.2: SC-40 is the only 3A.2 correction, and its history keeps the 3A.1 expectation", () => {
@@ -339,4 +339,11 @@ test("3A.2: SC-40 is the only 3A.2 correction, and its history keeps the 3A.1 ex
   assert.equal(h.old_expectation.no_direct_bind, true, "the 3A.1 expectation (identity refused) is kept, not rewritten");
   assert.match(h.previous_interpretation, /D4/);
   assert.deepEqual(h.new_expectation, c.expect);
+});
+
+test("3B: SC-42 is the only 3B correction, recorded under decision E with its old expectation kept", () => {
+  assert.deepEqual(CORPUS.phase_3b_corrections, [{ case: "SC-42", decision: "HUMAN_DECISION_3B_E_SPHERE_SURFACE_VS_SOLID" }]);
+  const h = CORPUS.cases.find((x) => x.id === "SC-42").history.at(-1);
+  assert.equal(h.old_expectation.referents[0].sense, "GEOM.SPHERE");
+  assert.equal(h.new_expectation.referents[0].sense, "GEOM.BALL");
 });

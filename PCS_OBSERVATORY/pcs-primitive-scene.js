@@ -8,6 +8,13 @@
  *   CARDS         one per figure: BOUND and BOUND_LOCAL_FRAME drawn in their
  *                 own frame; UNBOUND ones listed with the reason, never drawn
  *
+ * PHASE 3B CONTRACT: the scene draws a figure only when it carries an ADMITTED admission token from
+ * the canonical admission boundary (semantic-core/pcs-representation-admission.js). A figure without
+ * one is listed, never drawn: the scene decides HOW to draw an admitted object — construction,
+ * placement, projection, style — never WHETHER the source authorizes it. A figure whose placement is
+ * ROTATION_REQUIRED carries a `pose`; the canonical primitive is drawn rotated (posedCamera), never
+ * rebuilt with another identity.
+ *
  * Fitting to the view is a similarity transform — one scale, one offset —
  * and the HUD states both, so nothing on screen claims a size the source did
  * not give. A figure without a stated centre never enters the shared scene:
@@ -49,17 +56,62 @@ export function fitted(object, offset, k) {
   }
 }
 
-/** One scale and one offset that put every object inside a half-extent of `target`. */
-export function fitTransform(objects, target = 1.3) {
+/** One scale and one offset that put every object inside a half-extent of `target`. `poses[i]` rotates object i's box. */
+export function fitTransform(objects, target = 1.3, poses = []) {
   if (objects.length === 0) return { offset: [0, 0, 0], k: 1 };
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (const o of objects) {
+  objects.forEach((o, n) => {
     const bb = BOX[o.kind](o);
-    for (let i = 0; i < 3; i += 1) { lo[i] = Math.min(lo[i], bb.min[i]); hi[i] = Math.max(hi[i], bb.max[i]); }
-  }
+    const R = poses[n]?.rotation;
+    const corners = R
+      ? [0, 1, 2, 3, 4, 5, 6, 7].map((m) => { const d = [0, 1, 2].map((i) => ((m >> i) & 1 ? bb.max[i] : bb.min[i]) - o.center[i]); return mul(R, d).map((x, i) => x + o.center[i]); })
+      : [bb.min, bb.max];
+    for (const p of corners) for (let i = 0; i < 3; i += 1) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); }
+  });
   const offset = lo.map((x, i) => (x + hi[i]) / 2);
   const half = Math.max(...hi.map((x, i) => (x - lo[i]) / 2), 1e-12);
   return { offset, k: target / half };
+}
+
+/** True only for a figure the admission boundary admitted. */
+export const isAdmitted = (f) => f?.admission?.status === "ADMITTED" && Boolean(f.admission.entry_id);
+
+const mul = (A, v) => A.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+const transpose = (A) => [0, 1, 2].map((j) => A.map((row) => row[j]));
+
+/** The orbit camera's view matrix (rows: screen-right, screen-up, forward), exactly as project() applies it. */
+export function viewMatrix(cam) {
+  const st = Math.sin(cam.theta), ct = Math.cos(cam.theta), sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
+  return [[ct, st, 0], [-st * sp, ct * sp, cp], [-st * cp, ct * cp, -sp]];
+}
+
+/**
+ * Viewing R·X with camera `cam` equals viewing X with a camera (theta', phi') followed by a screen roll ψ
+ * about the view axis (which perspective leaves alone). Returns { cam, roll } for a rotation R.
+ */
+export function posedCamera(cam, R) {
+  const T = viewMatrix(cam).map((row) => [0, 1, 2].map((j) => row[0] * R[0][j] + row[1] * R[1][j] + row[2] * R[2][j]));
+  const f = T[2];
+  const phi = Math.asin(Math.max(-1, Math.min(1, -f[2])));
+  const theta = Math.abs(Math.cos(phi)) < 1e-12 ? 0 : Math.atan2(-f[0], f[1]);
+  const A = viewMatrix({ theta, phi });
+  const cosPsi = T[0].reduce((s, x, i) => s + x * A[0][i], 0), sinPsi = -T[0].reduce((s, x, i) => s + x * A[1][i], 0);
+  return { cam: { ...cam, theta, phi }, roll: Math.atan2(sinPsi, cosPsi) };
+}
+
+/** Draw a fitted primitive; with a pose, the canonical primitive rotated about its own centre. */
+export function drawPosed(ctx, object, pose, cam, view, options = {}) {
+  if (!pose?.rotation) return drawPrimitive(ctx, object, cam, view, options);
+  const R = pose.rotation;
+  const q = mul(transpose(R), object.center); // build at Rᵀc, so that R·(Rᵀc + v) = c + R·v
+  const canonical = fitted(object, object.center.map((x, i) => x - q[i]), 1);
+  const { cam: posed, roll } = posedCamera(cam, R);
+  ctx.save();
+  ctx.translate(view.cx, view.cy); ctx.rotate(-roll); ctx.translate(-view.cx, -view.cy);
+  drawPrimitive(ctx, canonical, posed, view, options);
+  ctx.restore();
+  const c = project(object.center, cam, view.cx, view.cy, view.scale);
+  return { x: c.x, y: c.y, depth: c.depth };
 }
 
 /** Draw one fitted primitive with its own renderer. */
@@ -192,14 +244,15 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   const doc = host.ownerDocument;
   ensureStyle(doc);
   const figures = binding?.figures || [];
-  const placed = figures.filter((f) => f.status === "BOUND");
-  const drawable = figures.filter((f) => f.status !== "UNBOUND");
-  const refused = figures.filter((f) => f.status === "UNBOUND");
+  // NO ADMISSION → NO DRAW: a figure without an ADMITTED token is never drawn, whatever its status says.
+  const drawable = figures.filter((f) => f.status !== "UNBOUND" && isAdmitted(f));
+  const placed = drawable.filter((f) => f.status === "BOUND");
+  const refused = figures.filter((f) => !drawable.includes(f));
   const number = (f) => figures.indexOf(f) + 1;
-  const fit = fitTransform(placed.map((f) => f.object));
+  const fit = fitTransform(placed.map((f) => f.object), 1.3, placed.map((f) => f.pose));
   const sceneObjects = placed.map((f) => ({ figure: f, object: fitted(f.object, fit.offset, fit.k) }));
   // Each figure alone, centred and scaled to sit well inside the frame.
-  const own = new Map(drawable.map((f) => [f.id, isDataFigure(f) ? f.object : fitted(f.object, f.object.center, fitTransform([f.object], 0.9).k)]));
+  const own = new Map(drawable.map((f) => [f.id, isDataFigure(f) ? f.object : fitted(f.object, f.object.center, fitTransform([f.object], 0.9, [f.pose]).k)]));
 
   let cam = HOME();
   let zoom = 1;
@@ -211,7 +264,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   root.setAttribute("aria-label", "Primitives stated in the source");
   const head = doc.createElement("div");
   head.className = "pcs-prim-head";
-  head.innerHTML = `SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE</span>`;
+  head.innerHTML = `SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT DRAWN</span>`;
   root.append(head);
 
   const canvases = [];
@@ -261,25 +314,29 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   figures.forEach((f) => {
     const li = doc.createElement("li");
     li.className = "pcs-prim-card";
-    li.dataset.status = f.status;
+    const drawn = drawable.includes(f);
+    li.dataset.status = drawn ? f.status : "UNBOUND";
     li.dataset.primitive = f.primitive;
-    li.dataset.drawn = String(f.status !== "UNBOUND");
+    li.dataset.drawn = String(drawn);
+    li.dataset.sourceClass = f.admission?.source_class || "NONE";
     const body = doc.createElement("div");
     const h = doc.createElement("h4");
-    h.textContent = f.status === "UNBOUND"
-      ? `#${number(f)} ${f.primitive} · NOT BUILDABLE · ${f.reason}`
-      : `#${number(f)} ${f.primitive} · ${f.status === "BOUND" ? "PLACED" : isDataFigure(f) ? "DATA · OWN FRAME" : "LOCAL FRAME"}`;
+    // Factual statuses only: NOT ADMITTED (the identity was refused) is not the same as NOT BUILDABLE (it was).
+    const refusal = f.refusal || (f.status === "UNBOUND" ? "NOT_BUILDABLE" : "NOT_ADMITTED");
+    h.textContent = !drawn
+      ? `#${number(f)} ${f.primitive} · ${refusal.replace(/_/g, " ")} · ${f.reason || "NO ADMISSION TOKEN"}`
+      : `#${number(f)} ${f.primitive} · ${f.admission.binding === "REPRESENTATION" ? `REPRESENTATION · ${f.admission.rule} · ` : ""}${f.status === "BOUND" ? (f.pose ? "PLACED · ROTATED" : "PLACED") : isDataFigure(f) ? "DATA · OWN FRAME" : "LOCAL FRAME"}`;
     const p = doc.createElement("p");
-    p.textContent = f.status === "UNBOUND"
+    p.textContent = !drawn
       ? `${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
-      : describeParameters(f);
-    const q = doc.createElement("q"); q.textContent = f.evidence.excerpt;
+      : `${describeParameters(f)}${f.pose ? ` · axis (${f.pose.source_axis.map(fmt).join(", ")}) from the source; canonical +z rotated` : ""}${f.representation ? ` · losses: ${f.representation.losses.join("; ")}` : ""}`;
+    const q = doc.createElement("q"); q.textContent = f.evidence?.excerpt ?? "";
     body.append(h, p, q);
-    if (f.status !== "UNBOUND") {
+    if (drawn) {
       const c = doc.createElement("canvas");
       c.setAttribute("aria-hidden", "true");
       li.append(c);
-      canvases.push({ canvas: c, draw: (ctx, W, H) => drawPrimitive(ctx, own.get(f.id), cam, { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.36 }) });
+      canvases.push({ canvas: c, draw: (ctx, W, H) => drawPosed(ctx, own.get(f.id), f.pose, cam, { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.36 }) });
       li.tabIndex = 0;
       li.setAttribute("role", "button");
       li.setAttribute("aria-label", `Show #${number(f)} ${f.primitive} alone`);
@@ -334,13 +391,13 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     const figure = selected ? figures.find((f) => f.id === selected) : null;
     if (figure) {
       drawFrame(ctx, at, [0, 0, 0]);
-      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true });
+      drawPosed(ctx, own.get(figure.id), figure.pose, cam, view, { labels: true });
       hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${figure.status === "BOUND" ? "PLACED" : isDataFigure(figure) ? "DATA · OWN FRAME" : "LOCAL FRAME"}</b><br><i>${escapeHtml(describeParameters(figure))}</i><br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
       return;
     }
     drawFrame(ctx, at, fit.offset.map((x) => -x * fit.k));
     for (const { figure: f, object } of sceneObjects) {
-      const c = drawPrimitive(ctx, object, cam, view);
+      const c = drawPosed(ctx, object, f.pose, cam, view);
       if (c) { ctx.fillStyle = "#cfe8ff"; ctx.font = "600 11px ui-monospace, monospace"; ctx.fillText(`#${number(f)}`, c.x + 6, c.y - 6); }
     }
     hud.innerHTML = `<b>SOURCE SCENE · 3D</b><br>${sceneObjects.length} PLACED BY THE SOURCE · AXES AT THE SOURCE ORIGIN · FITTED ×${fmt(fit.k)}${drawable.length > placed.length ? `<br>${drawable.length - placed.length} WITHOUT A STATED CENTRE: SELECT TO VIEW ALONE` : ""}`;

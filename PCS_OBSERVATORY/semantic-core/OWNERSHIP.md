@@ -27,6 +27,8 @@ reported as *foreign* and blocks. A change here has to be made on purpose, with
 | `fixtures/semantic-corpus-v1.json` | Independent evidence | A human, or a model under review. It is never regenerated from classifier output. Amendments are logged in the file's `amendments` array. |
 | `fixtures/admission-witnesses-v1.json` (3A.2) | Independent evidence for the admission paths | As for the corpus; amendments in its `amendments` array. |
 | `pcs-semantic-schema.js`, `-extract.js`, `-gate.js`, `-shadow.js`, `-observers.js`, `-producers.js` | Implementation | Semantic-core lane, with tests |
+| `pcs-representation-admission.js` (3B) | Canonical admission boundary: PATH A / B / C decisions, admission tokens, the ADM.* rules (PROPOSED) | Semantic-core lane, with tests; a change to what it admits needs a human decision |
+| `cutover-*.mjs`, `cutover-baseline-v4.json`, `cutover-browser-acceptance.cjs`, `report-3b.mjs` (3B) | Staged cutover census, the recorded pre-cutover baseline, browser acceptance, report tables | Semantic-core lane |
 | `pcs-semantic-admission.js`, `pcs-semantic-declared.js`, `declared-sources.mjs` (3A.2) | Implementation: the PATH A / B / C envelope and the declared-data / PCS-internal observers. They read Earth and Deep Space declarations; they never call or change a calculation, and no page loads them. | Semantic-core lane, with tests |
 
 A runtime process may not extend the registry. The registry is deep-frozen, and
@@ -34,6 +36,8 @@ nothing exports a way to add to it.
 
 ## Phase
 
-**Phase 3A / 3A.1 / 3A.2 — SHADOW.** Nothing in this directory controls what is drawn. The
+**Phase 3B — AUTHORITY CUTOVER (READY_FOR_HUMAN_ACCEPTANCE, not frozen).** `pcs-representation-admission.js` is now the canonical representation admission boundary: the production pipeline (`pcs-production-unification.js`) admits every covered candidate through it, and `graph.representationAdmission` is the authoritative record. `graph.semanticShadow` stays a DIAGNOSTIC, NON_CANONICAL record. Every registry entry and every admission rule is still PROPOSED.
+
+History: **Phase 3A / 3A.1 / 3A.2 — SHADOW.** Nothing in this directory controls what is drawn. The
 runtime attaches `graph.semanticShadow` as a diagnostic only. Authority cutover
 is a separate, human-approved step (Phase 3B).

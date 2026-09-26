@@ -183,20 +183,18 @@ test("no observer invents an authorization: a bind always traces to a gate refer
 
 // ── the paths the brief names ────────────────────────────────────────────────
 
-test("phenomenon: 'rotation matrix in SO(3)' and 'coordinate singularity' are mathematical, and the shadow says so", async () => {
-  const { artifact, graph } = await production(RICH[0]);
-  const recs = runSemanticShadow({ artifact, graph }).producers.records;
-  const rot = recs["P08-PHENOMENON-SCHEMATIC"].find((r) => r.label.startsWith("ROTATION"));
-  const ins = recs["P08-PHENOMENON-SCHEMATIC"].find((r) => r.label.startsWith("INSTABILITY"));
-  assert.deepEqual([rot.semantic.sense, rot.shadow_decision], ["MATH.ROTATION_TRANSFORMATION", "NOT_BOUND"]);
-  assert.ok(rot.diagnostics.includes("MATHEMATICAL_TERM_AS_PHENOMENON"));
-  assert.deepEqual([ins.semantic.sense, ins.shadow_decision], ["MATH.SINGULARITY", "NOT_BOUND"]);
-  assert.ok(ins.diagnostics.some((d) => d.startsWith("RENDERER_FALLBACK_TO_FIELD")), "TRANSITION is drawn as FIELD by the runtime fallback");
-  // Downstream producers inherit the diagnosis.
-  assert.ok(recs["P10-BEHAVIOR-MAP"].some((r) => r.label.startsWith("ROTATION") && r.shadow_decision === "NOT_BOUND"));
-  assert.ok(recs["P12-PHENOMENON-SIGNATURE"].some((r) => r.label === "ROTATION" && r.shadow_decision === "NOT_BOUND"));
-  // Production is untouched: the old pipeline still produces the ROTATION phenomenon.
-  assert.ok(graph.phenomena.some((p) => p.phenomenon_family.value === "ROTATION"));
+// Migrated in Phase 3B (OBSOLETE_SEMANTICS under the core authority rule NO ADMISSION → NO DRAW): in 3A.1 the
+// shadow diagnosed these phenomena while production still drew them. After cutover the admission boundary
+// refuses them, so they never reach graph.phenomena; the assertion moves to the canonical admission result.
+test("phenomenon: 'rotation matrix in SO(3)' and 'coordinate singularity' are refused as mathematical, and nothing downstream inherits them", async () => {
+  const { graph } = await production(RICH[0]);
+  const denied = graph.representationAdmission.entries.filter((e) => e.producer_id === "P08-PHENOMENON-SCHEMATIC" && e.admission === "DENIED");
+  const rot = denied.find((e) => e.object.family === "ROTATION"), ins = denied.find((e) => e.object.family === "INSTABILITY");
+  assert.deepEqual([rot?.semantic.sense, rot?.reason], ["MATH.ROTATION_TRANSFORMATION", "SEMANTIC_TYPE_MISMATCH"]);
+  assert.deepEqual([ins?.semantic.sense, ins?.reason], ["MATH.SINGULARITY", "SEMANTIC_TYPE_MISMATCH"]);
+  assert.ok(!graph.phenomena.some((p) => ["ROTATION", "INSTABILITY"].includes(p.phenomenon_family.value)), "a refused phenomenon reached the graph");
+  assert.ok(!graph.behaviors.some((b) => denied.some((e) => e.candidate_id === b.source_phenomenon_id)), "a behavior of a refused phenomenon survived");
+  assert.ok(!(graph.phenomenonSignature?.phenomenon_families?.values || []).some((v) => ["ROTATION", "INSTABILITY"].includes(v.value ?? v)));
 });
 
 test("phenomenon counterparts: a physical-looking use stays UNKNOWN, never KNOWN physical", () => {

@@ -44,7 +44,7 @@ import {
 import { REGISTRY, PRIMITIVES, geometricSenseFor, ruleById, nonGeometricByPhrase } from "./pcs-semantic-registry.js";
 import { extractSemantics } from "./pcs-semantic-extract.js";
 
-export const GATE_VERSION = "pcs-semantic-gate-v2"; // 3A.2
+export const GATE_VERSION = "pcs-semantic-gate-v3"; // 3B: decisions A–E
 export const GATE_MODE = "SHADOW";
 
 const claimsOf = (referent, extraction) => referent.claim_ids.map((id) => extraction.claims.find((c) => c.id === id)).filter(Boolean);
@@ -174,6 +174,12 @@ function negationsOf(claims, semantic, introHead, off) {
     else if (target === NEGATION_TARGET.PARAMETER) effect = "PARAMETER_NOT_ASSERTED";
     else if (target === NEGATION_TARGET.TYPE) {
       if (semantic.negated_only) effect = "IDENTITY_NOT_ASSERTED";
+      else if (c.payload.predicate_head === "SOLID") {
+        // 3B decision A: compare the negated property with the frozen primitive's own dimension (3 = solid region, 2 = surface).
+        const prim = semantic.status === SEMANTIC_STATUS.KNOWN && semantic.sense?.primitive ? PRIMITIVES[semantic.sense.primitive] : null;
+        const solidSense = semantic.sense?.dims?.carrier === "SOLID";
+        effect = prim ? (prim.dims.intrinsic === 3 ? "IDENTITY_DENIED" : "CONSISTENT_WITH_IDENTITY") : solidSense ? "IDENTITY_DENIED" : "NO_GEOMETRIC_IDENTITY";
+      }
       else if (c.payload.predicate_head && c.payload.predicate_head === introHead) effect = "IDENTITY_DENIED";
       else if (c.payload.predicate_head) effect = "OTHER_TYPE_DENIED";
       else effect = "GENERIC_TYPE_DENIED_NO_EFFECT";
@@ -252,7 +258,8 @@ function senseOfMention(mention, sharedContext, off, registry, relations = new S
 
   const geom = geometricSenseFor(head, registry);
   if (!geom) return { status: SEMANTIC_STATUS.UNKNOWN, basis: SENSE_BASIS.NONE };
-  const nonEstablishing = mods.filter((m) => !geom.establishing.includes(m));
+  // 3B decision D: "three-dimensional" states a dimension; it does not change the sense (the gate checks it against the sense).
+  const nonEstablishing = mods.filter((m) => !geom.establishing.includes(m) && !/^(?:\d+|n|k|one|two|three|four|five)-dimensional$/.test(m));
   if (nonEstablishing.length && !off.has("FULL_PHRASE_SENSE")) {
     const ng = nonGeometricByPhrase(`${nonEstablishing.join(" ")} ${singular}`, registry)
       ?? nonGeometricByPhrase(`${mods.join(" ")} ${singular}`, registry)
@@ -419,6 +426,12 @@ function dimensionReasons(semantic, off, claims = []) {
   if (sense?.primitive && ambient && ambient.payload.value !== "3") {
     return [{ code: BIND_REASON.DIMENSION_MISMATCH, detail: `the source places it in ℝ^${ambient.payload.value}; ${sense.primitive} lives in ℝ³` }];
   }
+  // 3B decision D: a dimension the source states that conflicts with the sense's own is a mismatch, never a silent choice.
+  const statedIntrinsic = claims.find((c) => c.kind === CLAIM_KIND.RELATION && c.payload.property === "INTRINSIC_DIMENSION" && c.polarity === POLARITY.AFFIRMED);
+  const senseIntrinsic = sense?.dims?.intrinsic ?? (sense?.primitive ? String(PRIMITIVES[sense.primitive].dims.intrinsic) : null);
+  if (statedIntrinsic && senseIntrinsic && sense?.primitive && String(statedIntrinsic.payload.value) !== String(senseIntrinsic)) {
+    return [{ code: BIND_REASON.DIMENSION_MISMATCH, detail: `the source states intrinsic dimension ${statedIntrinsic.payload.value}; ${sense.id} is ${senseIntrinsic}-dimensional` }];
+  }
   if (sense?.id === "GEOM.BALL" && semantic.ball_k != null && semantic.ball_k !== "3") {
     return [{ code: BIND_REASON.DIMENSION_MISMATCH, detail: `a ${semantic.ball_k}-ball is ${semantic.ball_k}-dimensional; the 3D primitives are solids in ℝ³` }];
   }
@@ -484,8 +497,8 @@ function dimensionRecord(semantic, claims, intro) {
   // The sense's own dimensions fill what the source leaves unstated — only when the source states no intrinsic
   // dimension (a stated k-ball is not the sense's standard 3-ball) and no ambient that contradicts the sense.
   if (dims && !intrinsic && (!ambient || ambient.value === asDim(dims.ambient))) {
-    intrinsic ??= { value: asDim(dims.intrinsic), basis: "SENSE" };
-    ambient ??= { value: asDim(dims.ambient), basis: "SENSE" };
+    intrinsic ??= { value: asDim(dims.intrinsic), basis: "DERIVED_FROM_SEMANTIC_SENSE" };
+    ambient ??= { value: asDim(dims.ambient), basis: "DERIVED_FROM_SEMANTIC_SENSE" };
   }
   let carrier = intro?.carrier ?? null;
   if (!carrier && (intro?.head === "SPHERE" || intro?.notation != null)) carrier = /體|体/.test(intro?.term || "") ? "SOLID" : "SURFACE";
@@ -586,6 +599,7 @@ function decideReferent(referent, extraction, off, registry) {
     buildability: { status: build.status, reasons: build.reasons, parameters_used: build.parameters_used ?? [], assumed: build.assumed ?? [] },
     parameter_validation: build.validation ?? { status: PARAMETER_VALIDATION.NOT_EVALUATED, reasons: [], validator: null },
     placement: place,
+    positions,
     parameters,
     symbol_parameters: symbols.records,
     negations,

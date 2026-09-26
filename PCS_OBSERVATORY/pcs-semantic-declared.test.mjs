@@ -20,7 +20,7 @@ import { analyseSemantics } from "./semantic-core/pcs-semantic-gate.js";
 import {
   envelopeFromDecision, envelopeFromDeclared, envelopeFromInternal, ENVELOPE_KEYS, SOURCE_CLASS, ADMISSION_PATH, AUTHORITY_BASIS,
 } from "./semantic-core/pcs-semantic-admission.js";
-import { PRODUCERS, SHADOW_STATUS, OBSERVATION } from "./semantic-core/pcs-semantic-producers.js";
+import { PRODUCERS, SHADOW_STATUS, OBSERVATION, ADMISSION_ENFORCEMENT } from "./semantic-core/pcs-semantic-producers.js";
 import { loadDeclaredObservations, loadEarthLayerConfig, indexScripts } from "./semantic-core/declared-sources.mjs";
 import { drawSphereBody, ANALYSIS_CORE_STATE } from "./semantic-core/pcs-semantic-declared.js";
 import { buildUnifiedProductionGraph } from "./pcs-production-unification.js";
@@ -228,4 +228,20 @@ test("no-bypass: each STATIC observation actually yields records from the real d
 test("shadow only: no production page or script loads the declared-data observers or the admission module", () => {
   const files = readdirSync(here).filter((f) => /\.(js|mjs|html)$/.test(f) && !/\.test\.|\.acceptance\./.test(f));
   for (const f of files) assert.doesNotMatch(read(f), /pcs-semantic-declared|declared-sources|pcs-semantic-admission/, `${f} reads a shadow module`);
+});
+
+test("3B no-bypass: every observed producer that can draw names where admission is enforced, or its gap", () => {
+  assert.deepEqual(Object.keys(ADMISSION_ENFORCEMENT).sort(), PRODUCERS.map((p) => p.id).sort());
+  for (const p of PRODUCERS) {
+    const e = ADMISSION_ENFORCEMENT[p.id];
+    if (p.shadow_status === SHADOW_STATUS.SHADOW_OBSERVED && p.visible_now) assert.ok(e.pipeline || e.host || e.gap, `${p.id} has no admission enforcement`);
+    if (p.observation === OBSERVATION.WORKSPACE_GRAPH && p.visible_now) assert.ok(e.pipeline, `${p.id}: a Workspace producer that draws must be admitted in the pipeline`);
+    if (p.shadow_status !== SHADOW_STATUS.SHADOW_OBSERVED) assert.ok(e.gap, `${p.id} must state why it is not enforced`);
+  }
+  // The admission functions named here exist in the canonical module.
+  const src = readFileSync(path.join(here, "semantic-core/pcs-representation-admission.js"), "utf8");
+  for (const e of Object.values(ADMISSION_ENFORCEMENT)) {
+    const fn = /^(admit[A-Za-z]+)/.exec(e.pipeline || "")?.[1];
+    if (fn) assert.match(src, new RegExp(`export function ${fn}\\(`), fn);
+  }
 });

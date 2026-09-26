@@ -41,7 +41,10 @@ const render = (figure) => {
   return collect(host);
 };
 
+// Phase 3B input-contract migration: the view draws only admitted figures, so the fixture carries the token
+// the admission boundary attaches. The expectations below are unchanged.
 const base = (overrides = {}) => ({
+  admission: { status: "ADMITTED", entry_id: "P04-S5-STRUCTURAL#f1", source_class: "SOURCE_TEXT", binding: "REPRESENTATION", rule: "ADM.S5.SOURCE_STRUCTURE" },
   figure_id: "f1", figure_type: "SYMBOLIC_MATRIX", title: "a — SYMBOLIC MATRIX",
   render_status: "STRUCTURAL_RENDER", data_render_status: "UNAVAILABLE",
   numerical_solution_status: "COMPUTE_REQUIRED",

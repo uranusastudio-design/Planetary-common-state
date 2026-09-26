@@ -32,12 +32,24 @@ async function analyse(text, id = "primitive-paper") {
   return buildUnifiedProductionGraph(artifact, Core.buildResearchGraph);
 }
 
-test("uploading the test paper attaches the bound primitives to the production graph", async () => {
+// Migrated in Phase 3B (OBSOLETE_SEMANTICS). Old expectation: { bound: 12, unbound: 7 }, 19 routes, 12 available —
+// the legacy binder's counts, which merged mentions by value and bound 球體, "unit sphere" and the invalid cylinder
+// differently. New expectation follows from explicit human decisions, sentence by sentence:
+//   D2 mention ≠ object (one card per referent, not per value) · D7 "unit sphere" needs context ·
+//   3B-E 球體 is a solid B³, not 01 Sphere · 3A.2/3B identity ≠ buildability (TP13 keeps identity, not buildable) ·
+//   FULL_PHRASE light cone · DIMENSION S³ · 3B core rule NO ADMISSION → NO DRAW.
+test("uploading the test paper attaches the admitted primitives to the production graph", async () => {
   const graph = await analyse(paper);
-  assert.deepEqual({ ...graph.primitiveFigures.counts }, { bound: 12, unbound: 7 });
+  assert.deepEqual({ ...graph.primitiveFigures.counts }, { bound: 10, unbound: 12 });
+  const byExcerpt = (t) => graph.primitiveFigures.figures.filter((f) => f.evidence.excerpt.includes(t));
+  assert.deepEqual(byExcerpt("一個球體").map((f) => [f.primitive, f.status, f.reason]), [["GEOM.BALL", "UNBOUND", "REPRESENTATION_NOT_IMPLEMENTED"]]);
+  assert.deepEqual(byExcerpt("radius −1").map((f) => [f.primitive, f.status, f.reason, f.admission.binding]), [["CYLINDER", "UNBOUND", "INVALID_PARAMETERS", "IDENTITY"]]);
+  assert.deepEqual(byExcerpt("The unit sphere is used").map((f) => f.reason), ["INSUFFICIENT_EVIDENCE"]);
+  assert.deepEqual(byExcerpt("light cone").map((f) => f.reason), ["SEMANTIC_TYPE_MISMATCH"]);
+  assert.deepEqual(byExcerpt("three-sphere").map((f) => f.reason), ["DIMENSION_MISMATCH"]);
   const routes = graph.rendererCapabilities.records.filter((r) => r.renderer.startsWith("PRIMITIVE_"));
-  assert.equal(routes.length, 19);
-  assert.equal(routes.filter((r) => r.status === "AVAILABLE").length, 12);
+  assert.equal(routes.length, 22);
+  assert.equal(routes.filter((r) => r.status === "AVAILABLE").length, 10);
   assert.ok(routes.filter((r) => r.status !== "AVAILABLE").every((r) => r.reason), "a refused primitive has no reason on its route");
 });
 

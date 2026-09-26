@@ -21,7 +21,7 @@ import { CYLINDER_SPEC, cylinder } from "../pcs-primitive-cylinder.js";
 import { CONE_SPEC, cone } from "../pcs-primitive-cone.js";
 import { deepFreeze } from "./pcs-semantic-schema.js";
 
-export const REGISTRY_VERSION = "pcs-semantic-registry-v2"; // 3A.2: symbol_schema and dims on geometric senses (PROPOSED)
+export const REGISTRY_VERSION = "pcs-semantic-registry-v3"; // 3B: 球體 → GEOM.BALL (decision E); entries remain PROPOSED
 const PROPOSED = "PROPOSED";            // proposed by a model (Phase 3A); awaiting human review
 
 /**
@@ -62,7 +62,7 @@ export const NEUTRAL_MODIFIERS = deepFreeze(["unit", "given", "same", "first", "
  */
 const GEOMETRIC = [
   { id: "GEOM.SPHERE", head: "SPHERE", primitive: "SPHERE", establishing: ["solid", "geometric", "euclidean", "round"],
-    zh: { "球體": "ESTABLISHING", "球面": "BARE" }, note: "The Euclidean round sphere. 球體 (a solid) is drawn as its boundary; review.",
+    zh: { "球面": "BARE" }, note: "The Euclidean round sphere: the surface S² = ∂B³ (01 Sphere is intrinsic 2). 3B decision E: 球體 is the solid and moved to GEOM.BALL.",
     symbol_schema: { r: "radius", d: "diameter" }, dims: { intrinsic: "2", ambient: "3", carrier: "SURFACE" } },
   { id: "GEOM.ELLIPSOID", head: "ELLIPSOID", primitive: "ELLIPSOID", establishing: ["solid", "geometric", "euclidean", "triaxial", "tri-axial"],
     zh: { "橢球": "BARE", "橢球體": "ESTABLISHING", "橢球面": "BARE" },
@@ -78,7 +78,8 @@ const GEOMETRIC = [
   { id: "GEOM.CONE", head: "CONE", primitive: "CONE", establishing: ["right", "circular", "solid", "geometric", "euclidean"],
     zh: { "圓錐": "ESTABLISHING", "圓錐體": "ESTABLISHING", "錐": "BARE" }, symbol_schema: { r: "radius", h: "height", d: "diameter" } },
   { id: "GEOM.BALL", head: "BALL", primitive: null, establishing: ["solid", "geometric", "euclidean", "closed", "open"],
-    note: "No ball primitive exists in the frozen dictionary: an established ball is NOT_IMPLEMENTED, never drawn as a sphere.",
+    zh: { "球體": "ESTABLISHING" },
+    note: "The solid B³. No ball primitive exists in the frozen dictionary: an established ball (球體, 三維球) is NOT_IMPLEMENTED, never drawn as the 01 Sphere surface (3B decision E).",
     symbol_schema: { r: "radius", d: "diameter" }, dims: { intrinsic: "3", ambient: "3", carrier: "SOLID" } },
 ];
 
