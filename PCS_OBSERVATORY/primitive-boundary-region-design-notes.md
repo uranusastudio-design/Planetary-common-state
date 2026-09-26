@@ -15,6 +15,28 @@ repair pass is the shorter road. The real fix, if there is one, is to ask for
 the math as plain `$...$` in the answer itself rather than to ask for a
 different file format.
 
+
+## Schematic appendix
+
+GPT redrew these to match the text rather than reusing an AI-generated picture
+of a page. They are in `primitive-specs-raw/16-boundary-region-spec-illustrated.pdf`,
+figure pages 1–8, alongside a copy of this same text (whose math is the broken
+export — read the repaired copy above instead).
+
+| Figure | What it fixes in place |
+| --- | --- |
+| 16-A | Interior / boundary / exterior are three states, and M is their disjoint union |
+| 16-B | A sphere surface and a ball region may share geometry and are not one identity |
+| 16-C | A shell's cavity is **exterior**; its inner and outer outward normals point opposite ways |
+| 16-D | Framing follows the represented geometry, not the world origin — the wrong panel is the 15.6 defect, drawn |
+| 16-E | A viewport window edge is not ∂Ω; the dashed rectangle is a rendering operation |
+| 16-F | A Boolean result's boundary comes from the resulting set; internal seams may vanish |
+| 16-G | Stroke width is display thickness; the mathematical boundary stays an ideal locus |
+| 16-H | A correct refusal is not enough — the message must match the actual cause and provenance |
+
+16-D and 16-H are worth noting: both are defects this project hit during 15's
+acceptance, now drawn into 16's spec before any code exists.
+
 ---
 
 # 16 Boundary / Region --- Canonical Specification v1.0
