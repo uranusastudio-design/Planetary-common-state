@@ -24,16 +24,27 @@
  *   UNIT_IN_COMPARISON     1 m and 1 km are different values
  *   ORIENTATION_SEPARATION the +z of 05 Cone is placement, never a source constraint
  *   COMPATIBLE_PARAMETER   (3A.1, corrected D1) sphere + radius is geometric context; a bare term is not
+ *   NEGATION_TARGET        (3A.2) a negation denies its target only: TYPE → identity, VALIDITY → buildability,
+ *                          PARAMETER → the parameters; "is not a valid solid" never erases cylinder identity
+ *   SYMBOL_ANCHOR          (3A.2) a symbol assignment is a parameter only with an anchor: a local definition,
+ *                          or the schema of a referent already geometric by other evidence. r = 2 alone is nothing
+ *
+ * Phase 3A.2 ordering, after identity:
+ *   PARAMETERS → PARAMETER VALIDATION (the frozen primitive constructor, reused, never re-implemented)
+ *   → BUILDABILITY (validation + the source's own validity claims) → PLACEMENT
+ *
+ * Dimension (3A.2) is recorded as the object's own: intrinsic and ambient, each with its basis
+ * (NOTATION / STATED / SENSE). No renderer dimension is ever read: RENDER_DIMENSION ≠ OBJECT_DIMENSION.
  */
 
 import {
   SEMANTIC_STATUS, SENSE_BASIS, IDENTITY_STATUS, REPRESENTATION_STATUS, BIND_REASON, BUILDABILITY, BUILD_REASON, PLACEMENT,
-  CLAIM_KIND, ORIGIN, SCOPE, POLARITY, IDENTITY_PARAMETER_ORIGINS, deepFreeze,
+  CLAIM_KIND, ORIGIN, SCOPE, POLARITY, IDENTITY_PARAMETER_ORIGINS, NEGATION_TARGET, PARAMETER_VALIDATION, makeClaim, deepFreeze,
 } from "./pcs-semantic-schema.js";
 import { REGISTRY, PRIMITIVES, geometricSenseFor, ruleById, nonGeometricByPhrase } from "./pcs-semantic-registry.js";
 import { extractSemantics } from "./pcs-semantic-extract.js";
 
-export const GATE_VERSION = "pcs-semantic-gate-v1";
+export const GATE_VERSION = "pcs-semantic-gate-v2"; // 3A.2
 export const GATE_MODE = "SHADOW";
 
 const claimsOf = (referent, extraction) => referent.claim_ids.map((id) => extraction.claims.find((c) => c.id === id)).filter(Boolean);
@@ -62,13 +73,118 @@ function contextFor(referent, claims) {
   const evidence = [];
   if (claims.some((c) => c.kind === CLAIM_KIND.RELATION && c.payload.property === "AMBIENT_R3" && c.polarity === POLARITY.AFFIRMED)) evidence.push("AMBIENT_R3_STATED");
   if (claims.some((c) => c.kind === CLAIM_KIND.POSITION && c.polarity === POLARITY.AFFIRMED)) evidence.push("COORDINATES_STATED");
+  // 3A.2: an ambient space of another dimension is still geometric context; the dimension check refuses it.
+  const other = claims.find((c) => c.kind === CLAIM_KIND.RELATION && c.payload.property === "AMBIENT_DIMENSION" && c.polarity === POLARITY.AFFIRMED && c.payload.value !== "3");
+  if (other) evidence.push(`AMBIENT_STATED:${other.payload.value}`);
   return evidence;
 }
 
-/** Parameter names the source relates to this referent, in a way that can establish a geometric sense. */
-function statedParameterRelations(claims) {
-  return new Set(claims.filter((c) => c.kind === CLAIM_KIND.PARAMETER && c.polarity === POLARITY.AFFIRMED
-    && (c.origin === ORIGIN.STATED || (c.origin === ORIGIN.DERIVED && c.method !== "UNIT_MODIFIER"))).map((c) => c.payload.name));
+/**
+ * Parameter names the source relates to this referent, in a way that can establish a geometric sense.
+ * 3A.2: "radius r" (a relation with a symbolic value) counts; so does a symbol a local definition anchors.
+ * A bare symbol read by convention never counts (unless SYMBOL_ANCHOR is ablated, to show the guard).
+ */
+function statedParameterRelations(claims, anchored = [], off = new Set()) {
+  const names = claims.filter((c) => c.kind === CLAIM_KIND.PARAMETER && c.polarity === POLARITY.AFFIRMED
+    && (c.origin === ORIGIN.STATED || (c.origin === ORIGIN.DERIVED && c.method !== "UNIT_MODIFIER"))).map((c) => c.payload.name);
+  for (const c of claims) if (c.kind === CLAIM_KIND.DEFINITION && c.polarity === POLARITY.AFFIRMED && c.payload.as_parameter) names.push(c.payload.as_parameter);
+  for (const a of anchored) if (a.definition && !a.conflict) names.push(a.definition.payload.as_parameter);
+  if (off.has("SYMBOL_ANCHOR")) {
+    for (const c of claims) if (c.kind === CLAIM_KIND.PARAMETER && c.method === "SYMBOL_CONVENTION" && c.polarity === POLARITY.AFFIRMED) names.push(c.payload.name);
+  }
+  return new Set(names);
+}
+
+/**
+ * Symbol assignments attached to this referent, with any local definition (3A.2 §4–§5). Sense-independent:
+ * it only reads what the source says about each symbol. Free-standing definitions reach only their own clause.
+ */
+function symbolCandidates(claims, allClaims) {
+  const eqs = claims.filter((c) => c.kind === CLAIM_KIND.EQUATION && c.polarity === POLARITY.AFFIRMED && c.scope === SCOPE.ASSERTED && c.payload.attached_to);
+  const ownDefs = claims.filter((c) => c.kind === CLAIM_KIND.DEFINITION && c.payload.defines_symbol);
+  const out = [];
+  for (const eq of eqs) {
+    for (const symbol of eq.payload.symbols || [eq.payload.symbol]) {
+      const clauseDefs = allClaims.filter((c) => c.kind === CLAIM_KIND.DEFINITION && c.subject === null && c.payload.defines_symbol === symbol && c.payload.clause === eq.payload.clause);
+      const conflict = clauseDefs.find((d) => !d.payload.as_parameter) ?? null;
+      const definition = ownDefs.find((d) => d.payload.defines_symbol === symbol) ?? clauseDefs.find((d) => d.payload.as_parameter) ?? null;
+      out.push({ symbol, equation: eq, definition, conflict });
+    }
+  }
+  return out;
+}
+
+const SYMBOL_CONVENTION = { r: "radius", h: "height", d: "diameter", s: "side" };
+
+/** Resolve each candidate against the referent's sense (3A.2). Returns records and DERIVED parameter claims. */
+function resolveSymbols(candidates, semantic, referentId, off) {
+  const sense = semantic.status === SEMANTIC_STATUS.KNOWN ? semantic.sense : null;
+  const geometric = Boolean(sense && REGISTRY.geometric.some((g) => g.id === sense.id));
+  const records = [];
+  const scalar = [];
+  const tuples = {};
+  for (const cand of candidates) {
+    const eq = cand.equation;
+    const rec = { symbol: cand.symbol, value: eq.payload.value, unit_text: eq.payload.unit_text ?? null, claim_id: eq.id,
+      status: "UNRESOLVED", name: null, index: null, anchor: null, reason: null, detail: null };
+    const schema = geometric ? (sense.symbol_schema || {}) : {};
+    let entry = null;
+    if (off.has("SYMBOL_ANCHOR") && SYMBOL_CONVENTION[cand.symbol]) { entry = SYMBOL_CONVENTION[cand.symbol]; rec.anchor = "GLOBAL_CONVENTION_ABLATED"; }
+    else if (cand.conflict) { rec.reason = "DEFINED_OTHERWISE"; rec.detail = `the source defines ${cand.symbol} as "${cand.conflict.payload.as}" here`; }
+    else if (cand.definition) { entry = cand.definition.payload.as_parameter; rec.anchor = "LOCAL_DEFINITION"; }
+    else if (!geometric) { rec.reason = "NO_RESOLVED_GEOMETRIC_REFERENT"; rec.detail = "a bare symbol assignment never creates or identifies a geometric object"; }
+    else if (schema[cand.symbol]) { entry = schema[cand.symbol]; rec.anchor = "RESOLVED_REFERENT_SCHEMA"; }
+    else { rec.reason = "NOT_IN_REFERENT_SCHEMA"; }
+    if (entry) {
+      rec.status = "RESOLVED";
+      if (Array.isArray(entry)) { rec.name = entry[0]; rec.index = entry[1]; (tuples[entry[0]] ??= []).push({ rec, cand }); }
+      else { rec.name = entry; scalar.push({ rec, cand }); }
+    }
+    records.push(rec);
+  }
+  const derived = [];
+  const inputsOf = (c) => [c.equation.id, ...(c.definition ? [c.definition.id] : [])];
+  for (const { rec, cand } of scalar) {
+    derived.push(makeClaim({ id: `${cand.equation.id}:${cand.symbol}`, kind: CLAIM_KIND.PARAMETER, origin: ORIGIN.DERIVED, method: `SYMBOL_${rec.anchor}`,
+      inputs: inputsOf(cand), subject: referentId, payload: { name: rec.name, value: rec.value, unit_text: rec.unit_text, unit: cand.equation.payload.unit ?? "NOT_STATED", symbol: cand.symbol } }));
+  }
+  for (const [name, parts] of Object.entries(tuples)) {
+    const value = [0, 1, 2].map((i) => parts.find((p) => p.rec.index === i)?.rec.value);
+    if (value.some((v) => v === undefined)) { for (const p of parts) p.rec.detail = `${name} needs all three components; the source gives ${parts.length}`; continue; }
+    const units = new Set(parts.map((p) => p.rec.unit_text));
+    derived.push(makeClaim({ id: `${parts[0].cand.equation.id}:${name}`, kind: CLAIM_KIND.PARAMETER, origin: ORIGIN.DERIVED, method: `SYMBOL_${parts[0].rec.anchor}`,
+      inputs: [...new Set(parts.flatMap((p) => inputsOf(p.cand)))], subject: referentId,
+      payload: { name, value, unit_text: units.size === 1 ? [...units][0] : null, unit: "NOT_STATED", symbols: parts.map((p) => p.rec.symbol) } }));
+  }
+  return { records, derived };
+}
+
+/**
+ * What each negation in this referent's claims targets, and what it does (3A.2 §2).
+ * With NEGATION_TARGET ablated, the 3A.1 sentence-level reading returns: any negated predicate about a
+ * geometric word denies the geometric reading.
+ */
+function negationsOf(claims, semantic, introHead, off) {
+  const out = [];
+  for (const c of claims) {
+    if (c.polarity !== POLARITY.NEGATED || ![CLAIM_KIND.TYPE, CLAIM_KIND.DEFINITION, CLAIM_KIND.PARAMETER].includes(c.kind)) continue;
+    const target = c.payload.negation_target ?? (c.kind === CLAIM_KIND.PARAMETER ? NEGATION_TARGET.PARAMETER : NEGATION_TARGET.TYPE);
+    let effect = "NO_EFFECT";
+    if (target === NEGATION_TARGET.VALIDITY) effect = "BUILDABILITY_DENIED";
+    else if (target === NEGATION_TARGET.PARAMETER) effect = "PARAMETER_NOT_ASSERTED";
+    else if (target === NEGATION_TARGET.TYPE) {
+      if (semantic.negated_only) effect = "IDENTITY_NOT_ASSERTED";
+      else if (c.payload.predicate_head && c.payload.predicate_head === introHead) effect = "IDENTITY_DENIED";
+      else if (c.payload.predicate_head) effect = "OTHER_TYPE_DENIED";
+      else effect = "GENERIC_TYPE_DENIED_NO_EFFECT";
+    }
+    if (off.has("NEGATION_TARGET") && c.kind === CLAIM_KIND.TYPE && c.payload.predicate
+      && /\b(?:solid|sphere|cone|cube|cuboid|cylinder|ellipsoid|ball|shape|body)s?\b/i.test(c.payload.predicate)) effect = "IDENTITY_DENIED";
+    out.push({ target, effect, predicate: c.payload.predicate ?? c.payload.term ?? c.payload.name ?? null, claim_id: c.id, kind: c.kind });
+  }
+  // One record per claim-kind/target/predicate: a negated parameter tuple is one negation, not one per value.
+  const seen = new Set();
+  return out.filter((n) => { const k = `${n.target}|${n.predicate}|${n.effect}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
 /** The context for one head: shared context plus any compatible stated parameter relation. */
@@ -95,6 +211,11 @@ function senseOfMention(mention, sharedContext, off, registry, relations = new S
       return { status: SEMANTIC_STATUS.AMBIGUOUS, candidates: [geom.id, registry.sphere_k.id], insufficient: true, basis: SENSE_BASIS.NOTATION };
     }
     return { status: SEMANTIC_STATUS.KNOWN, sense: registry.sphere_k, k, basis: SENSE_BASIS.NOTATION };
+  }
+
+  // 3A.2: "三維球" / "二維球": the dimension qualifier makes it a k-ball (a solid), never a sphere surface.
+  if (mention.head === "BALL" && mention.dimension_k != null) {
+    return { status: SEMANTIC_STATUS.KNOWN, sense: geometricSenseFor("BALL", registry), ball_k: mention.dimension_k, basis: SENSE_BASIS.PHRASE, context: ["DIMENSION_QUALIFIER"] };
   }
 
   if (mention.lang === "zh") {
@@ -149,7 +270,7 @@ function senseOfMention(mention, sharedContext, off, registry, relations = new S
 }
 
 /** The referent's sense: sense-bearing mentions first; later bare mentions do not reinterpret it. */
-function senseOfReferent(referent, claims, off, registry) {
+function senseOfReferent(referent, claims, off, registry, anchored = []) {
   const context = contextFor(referent, claims);
   const mentions = referent.mentions.filter((m) => m.head || m.notation != null);
   const affirmed = mentions.filter((m) => m.polarity !== POLARITY.NEGATED || off.has("SCOPE"));
@@ -168,7 +289,7 @@ function senseOfReferent(referent, claims, off, registry) {
     const heads = new Set(considered.map((m) => m.head));
     for (const m of affirmed) if (bare(m) && !heads.has(m.head) && considered.length) considered = [...considered, m];
   }
-  const relations = statedParameterRelations(claims);
+  const relations = statedParameterRelations(claims, anchored, off);
   const results = considered.map((m) => ({ mention: m, ...senseOfMention(m, context, off, registry, relations) }));
   const known = results.filter((r) => r.status === SEMANTIC_STATUS.KNOWN);
   const ids = new Set(known.map((r) => r.sense.id));
@@ -207,11 +328,11 @@ function factsFor(name, params, off) {
   return out;
 }
 
-function buildability(sense, claims, positions, off) {
+function buildability(sense, claims, positions, off, extraParams = [], validityDenied = false) {
   const prim = primitiveFor(sense);
   const reasons = [];
   const used = {};
-  const params = affirmedParams(claims);
+  const params = [...affirmedParams(claims), ...extraParams];
   const units = new Set();
   const need = prim.parameters;
   const values = {};
@@ -243,12 +364,21 @@ function buildability(sense, claims, positions, off) {
     if (Math.abs(length - values.height) > 1e-9 * Math.max(1, values.height)) reasons.push(BUILD_REASON.CONFLICTING_PARAMETERS);
     if (off.has("ORIENTATION_SEPARATION") && (Math.abs(axis[0]) > 1e-9 || Math.abs(axis[1]) > 1e-9)) reasons.push(BUILD_REASON.CONFLICTING_PARAMETERS);
   }
+  // Parameter validation: the frozen primitive's own constructor decides whether the values can instantiate it.
+  // It is asked only when the state is complete and consistent; otherwise what stopped it is reported.
+  let validation;
   if (!reasons.length) {
-    try { prim.build(values); } catch { reasons.push(BUILD_REASON.INVALID_PARAMETERS); }
+    try { prim.build(values); validation = { status: PARAMETER_VALIDATION.VALID, reasons: [], validator: prim.id }; }
+    catch (error) { reasons.push(BUILD_REASON.INVALID_PARAMETERS); validation = { status: PARAMETER_VALIDATION.INVALID, reasons: [BUILD_REASON.INVALID_PARAMETERS], validator: prim.id, detail: String(error?.message || error) }; }
+  } else {
+    validation = { status: PARAMETER_VALIDATION.NOT_EVALUATED, reasons: [...new Set(reasons)], validator: prim.id };
   }
+  // The source's own statement that the object is not valid is a buildability fact, never an identity fact.
+  if (validityDenied) reasons.push(BUILD_REASON.VALIDITY_DENIED_BY_SOURCE);
   return {
     status: reasons.length ? BUILDABILITY.NOT_BUILDABLE : BUILDABILITY.BUILDABLE,
     reasons: [...new Set(reasons)],
+    validation,
     values,
     parameters_used: Object.entries(used).map(([name, f]) => ({ name, value: values[name], unit_text: f.claim.payload.unit_text,
       origin: f.derived ? ORIGIN.DERIVED : f.claim.origin, method: f.derived?.method ?? f.claim.method ?? null, claim_id: f.claim.id })),
@@ -281,9 +411,17 @@ function placement(sense, positions) {
   return positions.CENTER ? { status: PLACEMENT.PLACED, assumptions } : { status: PLACEMENT.LOCAL_FRAME, assumptions };
 }
 
-function dimensionReasons(semantic, off) {
+function dimensionReasons(semantic, off, claims = []) {
   if (off.has("DIMENSION")) return [];
   const sense = semantic.sense;
+  // 3A.2: a geometric sense in a stated ambient space other than ℝ³ is not the 3D primitive ("a sphere in R^4" is S³).
+  const ambient = claims.find((c) => c.kind === CLAIM_KIND.RELATION && c.payload.property === "AMBIENT_DIMENSION" && c.polarity === POLARITY.AFFIRMED);
+  if (sense?.primitive && ambient && ambient.payload.value !== "3") {
+    return [{ code: BIND_REASON.DIMENSION_MISMATCH, detail: `the source places it in ℝ^${ambient.payload.value}; ${sense.primitive} lives in ℝ³` }];
+  }
+  if (sense?.id === "GEOM.BALL" && semantic.ball_k != null && semantic.ball_k !== "3") {
+    return [{ code: BIND_REASON.DIMENSION_MISMATCH, detail: `a ${semantic.ball_k}-ball is ${semantic.ball_k}-dimensional; the 3D primitives are solids in ℝ³` }];
+  }
   if (sense?.id === REGISTRY.sphere_k.id) {
     const k = semantic.k;
     if (k !== "2") return [{ code: BIND_REASON.DIMENSION_MISMATCH, detail: `a ${k}-sphere is ${k}-dimensional in ℝ^${/^\d+$/.test(k) ? Number(k) + 1 : `${k}+1`}; 01 Sphere is 2 in ℝ³${/^\d+$/.test(k) ? "" : " — a symbolic dimension is never resolved to 2"}` }];
@@ -328,20 +466,49 @@ function representationBuild(rule, claims) {
   return { status: BUILDABILITY.BUILDABLE, reasons: [], values: {}, assumed: [] };
 }
 
+const asDim = (v) => (v == null ? null : /^\d+$/.test(String(v)) ? Number(v) : String(v));
+
+/**
+ * The object's own dimension (3A.2 §7), each value with its basis. Nothing here reads a renderer:
+ * a 3D view is never evidence that the object is 3-dimensional.
+ */
+function dimensionRecord(semantic, claims, intro) {
+  const stated = claims.find((c) => c.kind === CLAIM_KIND.RELATION && c.payload.property === "INTRINSIC_DIMENSION" && c.polarity === POLARITY.AFFIRMED);
+  const ambientClaim = claims.find((c) => c.kind === CLAIM_KIND.RELATION && c.payload.property === "AMBIENT_DIMENSION" && c.polarity === POLARITY.AFFIRMED);
+  let intrinsic = null;
+  if (semantic.k != null) intrinsic = { value: asDim(semantic.k), basis: "NOTATION" };
+  else if (semantic.ball_k != null) intrinsic = { value: asDim(semantic.ball_k), basis: "STATED" };
+  else if (stated) intrinsic = { value: asDim(stated.payload.value), basis: "STATED" };
+  let ambient = ambientClaim ? { value: asDim(ambientClaim.payload.value), basis: "STATED" } : null;
+  const dims = semantic.status === SEMANTIC_STATUS.KNOWN ? semantic.sense?.dims : null;
+  // The sense's own dimensions fill what the source leaves unstated — only when the source states no intrinsic
+  // dimension (a stated k-ball is not the sense's standard 3-ball) and no ambient that contradicts the sense.
+  if (dims && !intrinsic && (!ambient || ambient.value === asDim(dims.ambient))) {
+    intrinsic ??= { value: asDim(dims.intrinsic), basis: "SENSE" };
+    ambient ??= { value: asDim(dims.ambient), basis: "SENSE" };
+  }
+  let carrier = intro?.carrier ?? null;
+  if (!carrier && (intro?.head === "SPHERE" || intro?.notation != null)) carrier = /體|体/.test(intro?.term || "") ? "SOLID" : "SURFACE";
+  if (!carrier && intro?.head === "BALL") carrier = "SOLID";
+  return { intrinsic, ambient, carrier, render_dimension_read: false };
+}
+
 function decideReferent(referent, extraction, off, registry) {
   const claims = claimsOf(referent, extraction);
-  const semantic = senseOfReferent(referent, claims, off, registry);
+  const candidates = symbolCandidates(claims, extraction.claims);
+  const semantic = senseOfReferent(referent, claims, off, registry, candidates);
   const intro = referent.mentions.find((m) => m.head || m.notation != null) ?? referent.mentions[0];
   const scope = intro?.scope ?? SCOPE.ASSERTED;
+  const negations = negationsOf(claims, semantic, intro?.head ?? null, off);
 
   const scopeReasons = [];
   if (!off.has("SCOPE")) {
     if (scope === SCOPE.SUPPOSITION) scopeReasons.push({ code: BIND_REASON.SCOPE_NOT_ASSERTED, detail: "introduced as a supposition" });
     if (semantic.negated_only) scopeReasons.push({ code: BIND_REASON.SCOPE_NOT_ASSERTED, detail: "the source says what this is not" });
-    // "A cylinder … is not a valid solid": the source denies that this object is a (valid) geometric body (D4).
-    const denial = claims.find((c) => c.kind === CLAIM_KIND.TYPE && c.polarity === POLARITY.NEGATED && c.payload.predicate
-      && /\b(?:solid|sphere|cone|cube|cuboid|cylinder|ellipsoid|ball|shape|body)s?\b/i.test(c.payload.predicate));
-    if (denial) scopeReasons.push({ code: BIND_REASON.SCOPE_NOT_ASSERTED, detail: `the source says it is not a ${denial.payload.predicate}` });
+    // 3A.2: only a negation whose TARGET is this referent's own type denies identity. "… is not a valid solid"
+    // targets validity and is handled by buildability; it does not reach this list.
+    const denial = negations.find((n) => n.effect === "IDENTITY_DENIED");
+    if (denial) scopeReasons.push({ code: BIND_REASON.SCOPE_NOT_ASSERTED, detail: `the source says it is not a ${denial.predicate}` });
   }
 
   const reasons = [...scopeReasons];
@@ -350,7 +517,7 @@ function decideReferent(referent, extraction, off, registry) {
     reasons.push({ code: semantic.insufficient ? BIND_REASON.INSUFFICIENT_EVIDENCE : BIND_REASON.AMBIGUOUS, detail: semantic.detail ?? null });
   }
   if (semantic.status === SEMANTIC_STATUS.KNOWN) {
-    reasons.push(...dimensionReasons(semantic, off));
+    reasons.push(...dimensionReasons(semantic, off, claims));
     if (!semantic.sense.primitive) {
       const geometric = registry.geometric.some((g) => g.id === semantic.sense.id);
       reasons.push(geometric
@@ -371,17 +538,19 @@ function decideReferent(referent, extraction, off, registry) {
   if (identity.status === IDENTITY_STATUS.NOT_BOUND) rep = representation(semantic, claims, scopeReasons, off, registry);
 
   const positions = positionsOf(claims);
+  const symbols = resolveSymbols(candidates, semantic, referent.id, off);
+  const validityDenied = negations.some((n) => n.effect === "BUILDABILITY_DENIED");
   let build = { status: BUILDABILITY.NOT_EVALUATED, reasons: [] };
   let place = { status: PLACEMENT.NOT_EVALUATED, assumptions: [] };
   if (identity.status === IDENTITY_STATUS.DIRECT_BIND) {
-    build = buildability(semantic.sense, claims, positions, off);
+    build = buildability(semantic.sense, claims, positions, off, symbols.derived, validityDenied);
     if (build.status === BUILDABILITY.BUILDABLE) place = placement(semantic.sense, positions);
   } else if (rep.status === REPRESENTATION_STATUS.REPRESENTATION_BIND) {
     build = representationBuild(rep.rule, claims);
     if (build.status === BUILDABILITY.BUILDABLE) place = positions.CENTER ? { status: PLACEMENT.PLACED, assumptions: [] } : { status: PLACEMENT.LOCAL_FRAME, assumptions: [] };
   }
 
-  const parameters = claims.filter((c) => c.kind === CLAIM_KIND.PARAMETER).map((c) => ({
+  const parameters = [...claims, ...symbols.derived].filter((c) => c.kind === CLAIM_KIND.PARAMETER).map((c) => ({
     name: c.payload.name, value: c.payload.value, unit_text: c.payload.unit_text ?? null, unit: c.payload.unit ?? "NOT_STATED",
     origin: c.origin, method: c.method, polarity: c.polarity, scope: c.scope, span: c.span, claim_id: c.id,
   }));
@@ -415,8 +584,15 @@ function decideReferent(referent, extraction, off, registry) {
       losses: rep.rule?.losses ?? [],
     },
     buildability: { status: build.status, reasons: build.reasons, parameters_used: build.parameters_used ?? [], assumed: build.assumed ?? [] },
+    parameter_validation: build.validation ?? { status: PARAMETER_VALIDATION.NOT_EVALUATED, reasons: [], validator: null },
     placement: place,
     parameters,
+    symbol_parameters: symbols.records,
+    negations,
+    dimension: dimensionRecord(semantic, claims, intro),
+    primitive_authorization: identity.status === IDENTITY_STATUS.DIRECT_BIND ? { primitive: identity.primitive, via: "IDENTITY" }
+      : rep.status === REPRESENTATION_STATUS.REPRESENTATION_BIND ? { primitive: PRIMITIVES[rep.rule.primitive]?.id ?? rep.rule.primitive, via: "REPRESENTATION" }
+        : { primitive: null, via: "NONE" },
     intrinsic_dimension: intrinsic ? (/^\d+$/.test(intrinsic.payload.value) ? Number(intrinsic.payload.value) : intrinsic.payload.value) : null,
     authorized_by: identity.status === IDENTITY_STATUS.DIRECT_BIND
       ? { binding: "IDENTITY", sense: semantic.sense.id, basis: semantic.basis, context: semantic.context ?? [] }

@@ -306,11 +306,14 @@ test("3A.1: what does not count as a stated parameter relation", () => {
   assert.equal(one("A sphere of radius 1.").identity.status, one("A sphere of radius 1 m.").identity.status);
 });
 
-test("3A.1: a source that denies a geometric predicate keeps the object unasserted (D4)", () => {
+// Phase 3A.1 read "is not a valid solid" as a D4 denial of the geometric reading. HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT
+// replaced that: validity is a buildability fact. The 3A.1 assertion (identity NOT_BOUND, SCOPE_NOT_ASSERTED) is superseded.
+test("3A.2 (supersedes the 3A.1 D4-denial test): a validity denial keeps identity and refuses buildability", () => {
   const denied = one("A cylinder of radius 1 and height 2 is not a valid solid.");
-  assert.deepEqual([denied.identity.status, denied.identity.reasons], ["NOT_BOUND", ["SCOPE_NOT_ASSERTED"]]);
-  // Counterpart: the same cylinder with a predicate that is not a geometric kind.
-  assert.equal(one("A cylinder of radius 1 and height 2 is not a good example.").identity.status, "DIRECT_BIND");
+  assert.equal(denied.identity.status, "DIRECT_BIND");
+  assert.deepEqual([denied.buildability.status, denied.buildability.reasons], ["NOT_BUILDABLE", ["VALIDITY_DENIED_BY_SOURCE"]]);
+  // Counterpart: a predicate with no identity or validity target has no effect.
+  assert.equal(one("A cylinder of radius 1 and height 2 is not a good example.").buildability.status, "BUILDABLE");
 });
 
 test("the D1 corrections are exactly the recorded ones, each with its old and new expectation", () => {
@@ -323,6 +326,17 @@ test("the D1 corrections are exactly the recorded ones, each with its old and ne
     assert.deepEqual(h.new_expectation, c.expect, `${id}: the current expectation is the recorded new one`);
     assert.notDeepEqual(h.old_expectation, h.new_expectation);
   }
-  // No other case carries a history entry.
-  assert.deepEqual(CORPUS.cases.filter((c) => c.history).map((c) => c.id).sort(), [...CORPUS.d1_corrections.map((c) => c.case)].sort());
+  // No other case carries a history entry — except the Phase 3A.2 corrections, which are listed on their own.
+  assert.deepEqual(CORPUS.cases.filter((c) => c.history).map((c) => c.id).sort(),
+    [...CORPUS.d1_corrections.map((c) => c.case), ...CORPUS.phase_3a2_corrections.map((c) => c.case)].sort());
+});
+
+test("3A.2: SC-40 is the only 3A.2 correction, and its history keeps the 3A.1 expectation", () => {
+  assert.deepEqual(CORPUS.phase_3a2_corrections, [{ case: "SC-40", decision: "HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT" }]);
+  const c = CORPUS.cases.find((x) => x.id === "SC-40");
+  const h = c.history.at(-1);
+  assert.equal(h.decision, "HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT");
+  assert.equal(h.old_expectation.no_direct_bind, true, "the 3A.1 expectation (identity refused) is kept, not rewritten");
+  assert.match(h.previous_interpretation, /D4/);
+  assert.deepEqual(h.new_expectation, c.expect);
 });

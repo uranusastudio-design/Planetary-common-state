@@ -137,7 +137,7 @@ test("the shadow never throws on a malformed or empty graph", () => {
 test("wiring: the runtime attaches graph.semanticShadow inside a try, after the production graph, and nothing else", () => {
   const runtime = read("research-workspace-runtime.js");
   const body = runtime.slice(runtime.indexOf("async function buildUnifiedGraph"), runtime.indexOf("function openDb"));
-  assert.match(body, /import\("\.\/semantic-core\/pcs-semantic-shadow\.js\?v=semantic-shadow-v2"\)/);
+  assert.match(body, /import\("\.\/semantic-core\/pcs-semantic-shadow\.js\?v=semantic-shadow-v3"\)/);
   assert.match(body, /try \{\s*const shadow = await import[^]*?graph\.semanticShadow = shadow\.runSemanticShadow\(\{ artifact, graph, corpus: corpusBundle\?\.corpus \|\| null \}\);\s*\} catch/);
   assert.match(body, /catch \(error\) \{\s*graph\.semanticShadow = \{ status_flags: \["DIAGNOSTIC", "NON_CANONICAL", "SHADOW_MODE"\], canonical: false/, "even the failure record says it is diagnostic");
   assert.ok(body.indexOf("buildUnifiedProductionGraph") < body.indexOf("semantic-core"), "the shadow must read the finished graph");

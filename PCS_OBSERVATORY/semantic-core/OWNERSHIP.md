@@ -25,13 +25,15 @@ reported as *foreign* and blocks. A change here has to be made on purpose, with
 |---|---|---|
 | `pcs-semantic-registry.js` (senses, representation rules) | Canonical PCS specification (D5) | A human. A model may **propose** an entry; every entry carries `review_status`, and the Phase 3A entries are all `PROPOSED`. |
 | `fixtures/semantic-corpus-v1.json` | Independent evidence | A human, or a model under review. It is never regenerated from classifier output. Amendments are logged in the file's `amendments` array. |
-| `pcs-semantic-schema.js`, `-extract.js`, `-gate.js`, `-shadow.js` | Implementation | Semantic-core lane, with tests |
+| `fixtures/admission-witnesses-v1.json` (3A.2) | Independent evidence for the admission paths | As for the corpus; amendments in its `amendments` array. |
+| `pcs-semantic-schema.js`, `-extract.js`, `-gate.js`, `-shadow.js`, `-observers.js`, `-producers.js` | Implementation | Semantic-core lane, with tests |
+| `pcs-semantic-admission.js`, `pcs-semantic-declared.js`, `declared-sources.mjs` (3A.2) | Implementation: the PATH A / B / C envelope and the declared-data / PCS-internal observers. They read Earth and Deep Space declarations; they never call or change a calculation, and no page loads them. | Semantic-core lane, with tests |
 
 A runtime process may not extend the registry. The registry is deep-frozen, and
 nothing exports a way to add to it.
 
 ## Phase
 
-**Phase 3A — SHADOW.** Nothing in this directory controls what is drawn. The
+**Phase 3A / 3A.1 / 3A.2 — SHADOW.** Nothing in this directory controls what is drawn. The
 runtime attaches `graph.semanticShadow` as a diagnostic only. Authority cutover
 is a separate, human-approved step (Phase 3B).

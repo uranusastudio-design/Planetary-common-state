@@ -19,7 +19,7 @@ import { createRequire } from "node:module";
 
 import "./pcs-math-structure-bridge.js";   // the page loads it; it registers globalThis.PCSMathStructure
 import { buildUnifiedProductionGraph } from "./pcs-production-unification.js";
-import { PRODUCERS, COVERAGE, HOSTS, GRAPH_FIELDS, LOADED_SCRIPTS, PHENOMENON_RENDERER_MAP, scanHostCalls } from "./semantic-core/pcs-semantic-producers.js";
+import { PRODUCERS, COVERAGE, OBSERVATION, HOSTS, GRAPH_FIELDS, LOADED_SCRIPTS, PHENOMENON_RENDERER_MAP, scanHostCalls } from "./semantic-core/pcs-semantic-producers.js";
 import { OBSERVERS, SHADOW_DECISION, phenomenonSense } from "./semantic-core/pcs-semantic-observers.js";
 import { runSemanticShadow } from "./semantic-core/pcs-semantic-shadow.js";
 import { CORPUS } from "./semantic-core/corpus-check.mjs";
@@ -102,9 +102,13 @@ test("the phenomenon renderer map copy matches the runtime, so fallbacks are dia
   assert.deepEqual(runtimeMap, { ...PHENOMENON_RENDERER_MAP });
 });
 
+// 3A.2: P18, P23, P24, P25 are observed outside the Workspace graph (STATIC_* observation, see
+// pcs-semantic-declared.test.mjs). The Workspace-graph checks below apply to WORKSPACE_GRAPH producers only.
+const graphObserved = (p) => p.observation === OBSERVATION.WORKSPACE_GRAPH;
+
 test("every Workspace producer that can draw has an observer; every other one says why not", () => {
   for (const p of PRODUCERS) {
-    if ([COVERAGE.OBSERVED, COVERAGE.OBSERVED_UNCLASSIFIED].includes(p.coverage)) {
+    if (graphObserved(p)) {
       assert.equal(p.lane, "WORKSPACE", p.id);
       assert.ok(p.observer && OBSERVERS[p.observer], `${p.id} has no observer`);
     } else {
@@ -113,7 +117,7 @@ test("every Workspace producer that can draw has an observer; every other one sa
     }
     for (const f of ["id", "module", "entry", "input", "admission", "output", "visible", "coverage", "bypass"]) assert.ok(p[f] !== undefined, `${p.id} lacks ${f}`);
   }
-  const used = new Set(PRODUCERS.map((p) => p.observer).filter(Boolean));
+  const used = new Set(PRODUCERS.filter(graphObserved).map((p) => p.observer).filter(Boolean));
   assert.deepEqual(Object.keys(OBSERVERS).filter((k) => !used.has(k)), [], "an observer is not attached to any producer");
 });
 
@@ -140,7 +144,7 @@ const INDEPENDENT_COUNT = {
 };
 
 test("every draw candidate of every observed producer has exactly one shadow record", async () => {
-  const observed = PRODUCERS.filter((p) => [COVERAGE.OBSERVED, COVERAGE.OBSERVED_UNCLASSIFIED].includes(p.coverage)).map((p) => p.id);
+  const observed = PRODUCERS.filter(graphObserved).map((p) => p.id);
   assert.deepEqual(Object.keys(INDEPENDENT_COUNT).sort(), [...observed].sort(), "a producer lacks an independent candidate count");
   const texts = [...CORPUS.cases.map((c) => c.text), read("primitive-binding-test-paper.md"), ...RICH];
   let total = 0;
@@ -263,7 +267,7 @@ test("coverage summary: observed producers report records; the rest report their
   for (const c of sh.producers.coverage) {
     assert.equal(c.observed, true, c.producer_id);
     const p = PRODUCERS.find((x) => x.id === c.producer_id);
-    if ([COVERAGE.OBSERVED, COVERAGE.OBSERVED_UNCLASSIFIED].includes(p.coverage)) assert.equal(typeof c.records, "number", c.producer_id);
+    if (graphObserved(p)) assert.equal(typeof c.records, "number", c.producer_id);
     else assert.equal(c.records, null, c.producer_id);
   }
 });

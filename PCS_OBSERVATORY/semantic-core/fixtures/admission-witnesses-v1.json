@@ -145,7 +145,10 @@
       "title": "S^3 from source text",
       "input": {
         "path": "A",
-        "text": "The manifold is homeomorphic to the three-sphere S^3."
+        "text": "The manifold is homeomorphic to the three-sphere S^3.",
+        "match": {
+          "term": "three-sphere"
+        }
       },
       "expect": {
         "source_class": "SOURCE_TEXT",
@@ -195,6 +198,17 @@
       "expect": {
         "throws": true
       }
+    }
+  ],
+  "amendments": [
+    {
+      "case": "AW-06",
+      "date": "2026-09-26",
+      "field": "input.match",
+      "added": {
+        "term": "three-sphere"
+      },
+      "reason": "The text has two referents (the manifold and the three-sphere); the case's title and expectation are about the three-sphere, but the witness named no referent. Only a match key was added; the expectation is unchanged."
     }
   ]
 }

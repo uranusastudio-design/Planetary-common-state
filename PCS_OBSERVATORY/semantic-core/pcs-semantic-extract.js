@@ -19,10 +19,10 @@
  * produces no referent, which cannot bind.
  */
 
-import { makeClaim, CLAIM_KIND, ORIGIN, SCOPE, POLARITY, deepFreeze } from "./pcs-semantic-schema.js";
+import { makeClaim, CLAIM_KIND, ORIGIN, SCOPE, POLARITY, NEGATION_TARGET, deepFreeze } from "./pcs-semantic-schema.js";
 import { REGISTRY, LENGTH_UNITS } from "./pcs-semantic-registry.js";
 
-export const EXTRACTOR_VERSION = "pcs-semantic-extract-v1";
+export const EXTRACTOR_VERSION = "pcs-semantic-extract-v2"; // 3A.2: negation targets, symbol anchors, explicit dimension
 
 const HEAD_WORDS = {
   cone: "CONE", cones: "CONE", sphere: "SPHERE", spheres: "SPHERE", ball: "BALL", balls: "BALL",
@@ -79,6 +79,15 @@ const SUPER = { "²": "2", "³": "3", "⁴": "4", "⁵": "5", "ⁿ": "n" };
 const HYPHEN_SPHERE = /\b(?:([0-9]+|[nkm]|zero|one|two|three|four|five|six|seven)-spheres?|(hyperspheres?))\b/gi;
 const ZH_HEAD = /(圓錐體?|錐|球體|球面|圓柱體?|立方體|正方體|長方體|橢球(?:體|面)?)/g;
 const ZH_DETERMINER = /一個|這個|每個|一|個|這|該|此|其|每|的/g;
+/**
+ * Phase 3A.2: Chinese dimension-marked spheres. 球面 is a surface, 球 alone a solid ball:
+ *   二維球面 = S² (intrinsic 2)   三維球面 = S³ (intrinsic 3)   n維球面 = Sⁿ
+ *   三維球 = a solid 3-ball       二維球 = a 2-ball (a disk)
+ * The number is the object's own (intrinsic) dimension. It is never read as an ambient space,
+ * and never turned into SPHERE: 球面 goes to the k-sphere family, 球 to the ball.
+ */
+const ZH_K_SPHERE = /([一二兩三四五六七八九十]|\d+|[nkmNKM])\s*[維维]\s*(球面|球(?![體体面]))/gu;
+const ZH_NUMERAL = { 一: "1", 二: "2", 兩: "2", 三: "3", 四: "4", 五: "5", 六: "6", 七: "7", 八: "8", 九: "9", 十: "10" };
 
 function kOf(raw) {
   if (raw == null) return null;
@@ -88,7 +97,7 @@ function kOf(raw) {
 }
 
 /** Mentions in one clause. */
-function clauseMentions(c, ci) {
+function clauseMentions(c, ci, off = new Set()) {
   const found = [];
   const taken = [];
   const overlaps = (a, b) => taken.some(([s, e]) => a < e && s < b);
@@ -152,6 +161,19 @@ function clauseMentions(c, ci) {
     taken.push([m.index, m.index + m[0].length]);
   }
 
+  // Chinese dimension-marked spheres before the bare Chinese heads: "三維球面" is not "球面".
+  if (!off.has("ZH_DIMENSION")) {
+    for (const m of c.text.matchAll(ZH_K_SPHERE)) {
+      if (overlaps(m.index, m.index + m[0].length)) continue;
+      const k = ZH_NUMERAL[m[1]] ?? m[1].toLowerCase();
+      const surface = m[2] === "球面";
+      found.push({ lang: "zh", head: surface ? "SPHERE" : "BALL", headText: m[2], modifiers: [], compound: null,
+        notation: surface ? k : null, notationKind: surface ? "ZH_DIMENSION" : null, dimension_k: k, carrier: surface ? "SURFACE" : "SOLID",
+        term: m[0].replace(/\s+/g, "").replace("维", "維"), start: m.index, headStart: m.index, end: m.index + m[0].length });
+      taken.push([m.index, m.index + m[0].length]);
+    }
+  }
+
   // Chinese heads; the modifier is the run of Han characters before the head, after the last determiner.
   for (const m of c.text.matchAll(ZH_HEAD)) {
     if (overlaps(m.index, m.index + m[0].length)) continue;
@@ -175,7 +197,7 @@ function clauseMentions(c, ci) {
 /** "K is a", "Let C be the", "K is not a", "C denotes the" immediately before a mention. */
 const COPULA_BEFORE = /(?:^|[\s,(])(let\s+|suppose\s+|assume\s+|if\s+)?([A-Z](?:_?\d+)?|[α-ωΑ-Ω])\s+(be|is|denotes?)\s+(not\s+)?(?:a\s+|an\s+|the\s+)?$/iu;
 
-const ATTACHED = /^\s*(?:,|，|的|of\b|with\b|having\b|has\b|have\b|whose\b|is\s+(?:centered|centred|located)\b|centered\b|centred\b|located\b|in\s+(?:R|ℝ|three|3)|中心|半徑|直徑|高|頂點|底|尺寸|半軸|邊長)/i;
+const ATTACHED = /^\s*(?:,|，|的|of\b|with\b|having\b|has\b|have\b|whose\b|is\s+(?:centered|centred|located)\b|centered\b|centred\b|located\b|embedded\b|in\s+(?:R|ℝ|three|3)|中心|半徑|直徑|高|頂點|底|尺寸|半軸|邊長)/i;
 
 function unitAfter(s) {
   const m = /^\s*([A-Za-zµμÅ][A-Za-z\-]*)/.exec(s);
@@ -186,6 +208,19 @@ function unitAfter(s) {
 function unitRecord(text) {
   if (!text) return { unit_text: null, unit: "NOT_STATED" };
   return { unit_text: text, unit: LENGTH_UNITS[text] ?? LENGTH_UNITS[text.toLowerCase()] ?? "UNRECOGNIZED" };
+}
+
+/**
+ * What "is not a <predicate>" denies (3A.2 §2). Validity words target buildability; a shape or body
+ * word targets the type; anything else is recorded with no effect.
+ */
+const VALIDITY_WORDS = /\b(?:valid|well[- ]defined|admissible|legitimate|realizable|realisable|constructible|possible|allowed|proper)\b/i;
+const TYPE_WORDS = /\b(?:solid|sphere|cone|cube|cuboid|cylinder|ellipsoid|ball|spheroid|box|shape|body|manifold|orbit)s?\b/i;
+function negationTarget(predicate) {
+  if (VALIDITY_WORDS.test(predicate)) return { negation_target: NEGATION_TARGET.VALIDITY };
+  const head = /\b(sphere|cone|cube|cuboid|cylinder|ellipsoid|ball|spheroid|box|manifold|orbit)s?\b/i.exec(predicate);
+  if (TYPE_WORDS.test(predicate)) return { negation_target: NEGATION_TARGET.TYPE, predicate_head: head ? HEAD_WORDS[head[1].toLowerCase()] : null };
+  return { negation_target: NEGATION_TARGET.OTHER };
 }
 
 /** Parameters, positions, ambient-space statements and properties in an attached region. */
@@ -214,16 +249,28 @@ function readRegion(region, regionOffset, context) {
         text: m[0] + (u ? ` ${u}` : ""), start: regionOffset + at, end: regionOffset + stop + (u ? u.length + 1 : 0) });
     }
   }
-  // A bare symbol is a parameter only by convention: r is usually a radius. Recorded as a PCS assumption.
+  // "radius r" (no value): the source states the relation and names its symbol (3A.2 LOCAL_DEFINITION anchor).
+  for (const m of region.matchAll(/\b(?:base\s+)?(radius|diameter|height|side(?:\s+length)?|edge)\s+([a-z])\b(?!\s*=)/gi)) {
+    const name = /^side|^edge/i.test(m[1]) ? "side" : m[1].toLowerCase();
+    found.push({ kind: CLAIM_KIND.DEFINITION, origin: ORIGIN.STATED, defines_symbol: m[2], as_parameter: name, as: m[1].toLowerCase(),
+      text: m[0], start: regionOffset + m.index, end: regionOffset + m.index + m[0].length });
+  }
+  // Symbol assignments, including chains ("a = b = 2"). An assignment is a STATED equation; what the symbol
+  // MEANS is not decided here (3A.2: symbol meaning is local, and needs a referent, a definition or a schema).
+  // The old convention record (r → radius, a PCS_ASSUMPTION that is never evidence) is kept for r, h, d, s.
   const SYMBOL_PARAM = { r: "radius", h: "height", d: "diameter", s: "side" };
-  for (const m of region.matchAll(new RegExp(String.raw`(?:^|[^\w])([rhds])\s*=\s*(${NUM})`, "g"))) {
+  for (const m of region.matchAll(new RegExp(String.raw`(?:^|[^\w])((?:[a-z]\s*=\s*)+)(${NUM})`, "g"))) {
+    const symbols = [...m[1].matchAll(/[a-z]/g)].map((x) => x[0]);
     const at = m.index + m[0].indexOf(m[1]), stop = m.index + m[0].length;
     if (!free(at, stop)) continue;
     consumed.push([at, stop]);
     const u = unitAfter(region.slice(stop));
-    found.push({ kind: CLAIM_KIND.PARAMETER, origin: ORIGIN.PCS_ASSUMPTION, method: "SYMBOL_CONVENTION", name: SYMBOL_PARAM[m[1]],
-      value: num(m[2]), ...unitRecord(u), text: m[0].trim(), start: regionOffset + at, end: regionOffset + stop });
-    found.push({ kind: CLAIM_KIND.EQUATION, origin: ORIGIN.STATED, text: m[0].trim(), symbol: m[1], value: num(m[2]), start: regionOffset + at, end: regionOffset + stop });
+    if (symbols.length === 1 && SYMBOL_PARAM[symbols[0]]) {
+      found.push({ kind: CLAIM_KIND.PARAMETER, origin: ORIGIN.PCS_ASSUMPTION, method: "SYMBOL_CONVENTION", name: SYMBOL_PARAM[symbols[0]], symbol: symbols[0],
+        value: num(m[2]), ...unitRecord(u), text: m[0].trim(), start: regionOffset + at, end: regionOffset + stop });
+    }
+    found.push({ kind: CLAIM_KIND.EQUATION, origin: ORIGIN.STATED, text: m[0].trim(), symbol: symbols[0], symbols, value: num(m[2]), ...unitRecord(u),
+      start: regionOffset + at, end: regionOffset + stop });
   }
   const tuple = new RegExp(String.raw`(\bsemi-?axes\b|\bdimensions\b|\bsize\b|\bside\s+lengths\b|半軸|尺寸|邊長)[^()\d]{0,12}${TRIPLE}`, "i").exec(region);
   if (tuple) {
@@ -255,6 +302,14 @@ function readRegion(region, regionOffset, context) {
   }
   const ambient = /\bin\s+(?:R\s*\^\s*3\b|ℝ\s*\^?\s*3|ℝ³|three-dimensional\s+(?:Euclidean\s+)?space|3D\s+space|Euclidean\s+3-space)/i.exec(region);
   if (ambient) found.push({ kind: CLAIM_KIND.RELATION, origin: ORIGIN.STATED, property: "AMBIENT_R3", text: ambient[0], start: regionOffset + ambient.index, end: regionOffset + ambient.index + ambient[0].length });
+  // 3A.2: the ambient dimension as a number, for any k ("embedded in R^4"). A renderer's dimension is never read here.
+  const ambientK = /\b(?:in|into)\s+(?:R|ℝ)\s*(?:\^\s*\{?\s*(\d+|[nk])\s*\}?|([²³⁴⁵ⁿ]))/i.exec(region);
+  if (ambientK) {
+    found.push({ kind: CLAIM_KIND.RELATION, origin: ORIGIN.STATED, property: "AMBIENT_DIMENSION", value: kOf(ambientK[1] ?? ambientK[2]),
+      text: ambientK[0], start: regionOffset + ambientK.index, end: regionOffset + ambientK.index + ambientK[0].length });
+  } else if (ambient) {
+    found.push({ kind: CLAIM_KIND.RELATION, origin: ORIGIN.STATED, property: "AMBIENT_DIMENSION", value: "3", text: ambient[0], start: regionOffset + ambient.index, end: regionOffset + ambient.index + ambient[0].length });
+  }
   return found;
 }
 
@@ -279,7 +334,7 @@ export function extractSemantics(text, { ablate = [] } = {}) {
   cs.forEach((c, ci) => {
     const scope = clauseScope(c);
     const cannot = /\b(?:cannot|can\s*not|impossible)\b/i.test(c.text);
-    const mentions = clauseMentions(c, ci);
+    const mentions = clauseMentions(c, ci, off);
     const directive = /\b(?:represents?|is\s+represented\s+(?:by|as)|we\s+represent)\b/i;
 
     mentions.forEach((m, mi) => {
@@ -305,7 +360,8 @@ export function extractSemantics(text, { ablate = [] } = {}) {
       referent.claim_ids.push(term.id);
       if (cop) {
         const t = addClaim({ kind: definitional ? CLAIM_KIND.DEFINITION : CLAIM_KIND.TYPE, origin: ORIGIN.STATED, subject: referent.id,
-          scope, polarity: negated ? POLARITY.NEGATED : POLARITY.AFFIRMED, payload: { term: m.term, symbol: copSymbol },
+          scope, polarity: negated ? POLARITY.NEGATED : POLARITY.AFFIRMED,
+          payload: { term: m.term, symbol: copSymbol, ...(negated ? { negation_target: NEGATION_TARGET.TYPE, predicate: m.term, predicate_head: m.head } : {}) },
           span: span(c.offset + m.start - cop[0].length, m.absEnd) });
         referent.claim_ids.push(t.id);
       }
@@ -343,10 +399,13 @@ export function extractSemantics(text, { ablate = [] } = {}) {
         for (const f of readRegion(region, c.offset + m.end, m)) {
           // Inside "K is not a … with radius 2" or "… cannot both be true" the parameters are not asserted either.
           const polarity = (negated || cannot) && f.kind === CLAIM_KIND.PARAMETER ? POLARITY.NEGATED : POLARITY.AFFIRMED;
+          const target = polarity === POLARITY.NEGATED ? { negation_target: negated ? NEGATION_TARGET.TYPE : NEGATION_TARGET.PARAMETER } : {};
           const claim = addClaim({ kind: f.kind, origin: f.origin, method: f.method ?? null, subject: f.kind === CLAIM_KIND.EQUATION ? null : referent.id,
-            scope, polarity, payload: { ...f, kind: undefined, origin: undefined, method: undefined, start: undefined, end: undefined, text: undefined },
+            scope, polarity, payload: { ...f, kind: undefined, origin: undefined, method: undefined, start: undefined, end: undefined, text: undefined, ...target,
+              ...(f.kind === CLAIM_KIND.EQUATION ? { attached_to: referent.id, clause: ci } : {}) },
             span: f.origin === ORIGIN.STATED || f.kind === CLAIM_KIND.PARAMETER ? span(f.start, f.end) : null });
-          if (claim.subject) referent.claim_ids.push(claim.id);
+          // An equation is not ABOUT the referent (subject stays null); it is attached to it by locality only.
+          if (claim.subject || f.kind === CLAIM_KIND.EQUATION) referent.claim_ids.push(claim.id);
         }
       }
       if (directive.test(region.slice(0, 40))) {
@@ -354,14 +413,24 @@ export function extractSemantics(text, { ablate = [] } = {}) {
           payload: { text: region.trim().slice(0, 80) }, span: span(c.offset + m.end, c.offset + regionEnd) });
         referent.claim_ids.push(r.id);
       }
-      // "A cylinder … is not a valid solid": a negated predicate about this referent.
+      // "A cylinder … is not a valid solid": a negated predicate about this referent, with its target (3A.2).
       const neg = /^\s*[^.;]*?\bis\s+not\s+(?:a|an)\s+([\p{L}\s\-]+?)\s*[.;。]?\s*$/iu.exec(region);
       if (neg && !mentions.slice(mi + 1).length) {
+        const predicate = neg[1].trim();
         const r = addClaim({ kind: CLAIM_KIND.TYPE, origin: ORIGIN.STATED, subject: referent.id, scope, polarity: POLARITY.NEGATED,
-          payload: { predicate: neg[1].trim() }, span: span(c.offset + m.end, c.offset + regionEnd) });
+          payload: { predicate, ...negationTarget(predicate) }, span: span(c.offset + m.end, c.offset + regionEnd) });
         referent.claim_ids.push(r.id);
       }
     });
+
+    // Free-standing symbol definitions ("where r is the radial coordinate"). Their scope is this clause only (3A.2 §5).
+    for (const dm of c.text.matchAll(/(?:^|[\s,(])([a-z])\s+(?:is|denotes|stands\s+for)\s+(?:the\s+|a\s+|an\s+)?([\p{L}][\p{L}\s\-]*?)(?=\s*(?:[,.;)]|$|\s+of\b))/gu)) {
+      const as = dm[2].trim().toLowerCase();
+      const param = /^(?:base\s+)?radius$/.test(as) ? "radius" : /^diameter$/.test(as) ? "diameter" : /^height$/.test(as) ? "height" : /^(?:side|edge)(?:\s+length)?$/.test(as) ? "side" : null;
+      const at = dm.index + dm[0].indexOf(dm[1]);
+      addClaim({ kind: CLAIM_KIND.DEFINITION, origin: ORIGIN.STATED, subject: null, scope,
+        payload: { defines_symbol: dm[1], as, as_parameter: param, clause: ci }, span: span(c.offset + at, c.offset + dm.index + dm[0].length) });
+    }
 
     // Bare symbols as subjects: "S has radius 2.", "M is not simply connected."
     for (const [symbol, referent] of bySymbol) {
@@ -374,11 +443,14 @@ export function extractSemantics(text, { ablate = [] } = {}) {
         const region = c.text.slice(at, nextM ? nextM.start : c.text.length);
         referent.mentions.push({ lang: "en", head: null, term: symbol, symbol, via: "SYMBOL_SUBJECT", clause: ci, absStart: c.offset + sm.index, absEnd: c.offset + at, scope, polarity: POLARITY.AFFIRMED });
         for (const f of readRegion(region, c.offset + at, null)) {
+          const negatedParam = cannot && f.kind === CLAIM_KIND.PARAMETER;
           const claim = addClaim({ kind: f.kind, origin: f.origin, method: f.method ?? null, subject: f.kind === CLAIM_KIND.EQUATION ? null : referent.id, scope,
-            polarity: cannot && f.kind === CLAIM_KIND.PARAMETER ? POLARITY.NEGATED : POLARITY.AFFIRMED,
-            payload: { ...f, kind: undefined, origin: undefined, method: undefined, start: undefined, end: undefined, text: undefined },
+            polarity: negatedParam ? POLARITY.NEGATED : POLARITY.AFFIRMED,
+            payload: { ...f, kind: undefined, origin: undefined, method: undefined, start: undefined, end: undefined, text: undefined,
+              ...(negatedParam ? { negation_target: NEGATION_TARGET.PARAMETER } : {}),
+              ...(f.kind === CLAIM_KIND.EQUATION ? { attached_to: referent.id, clause: ci } : {}) },
             span: f.origin === ORIGIN.STATED || f.kind === CLAIM_KIND.PARAMETER ? span(f.start, f.end) : null });
-          if (claim.subject) referent.claim_ids.push(claim.id);
+          if (claim.subject || f.kind === CLAIM_KIND.EQUATION) referent.claim_ids.push(claim.id);
         }
         const prop = /^\s*is\s+(not\s+)?simply[- ]connected\b/i.exec(region);
         if (prop) {

@@ -21,7 +21,7 @@ import { CYLINDER_SPEC, cylinder } from "../pcs-primitive-cylinder.js";
 import { CONE_SPEC, cone } from "../pcs-primitive-cone.js";
 import { deepFreeze } from "./pcs-semantic-schema.js";
 
-export const REGISTRY_VERSION = "pcs-semantic-registry-v1";
+export const REGISTRY_VERSION = "pcs-semantic-registry-v2"; // 3A.2: symbol_schema and dims on geometric senses (PROPOSED)
 const PROPOSED = "PROPOSED";            // proposed by a model (Phase 3A); awaiting human review
 
 /**
@@ -49,22 +49,37 @@ export const NEUTRAL_MODIFIERS = deepFreeze(["unit", "given", "same", "first", "
  * identity. Other context that establishes a geometric sense is decided in the
  * gate: a stated ambient Euclidean ℝ³ and stated coordinates in 3-space.
  */
+/**
+ * `symbol_schema` (Phase 3A.2, PROPOSED): the conventional symbols of the sense's parameters. It is
+ * consulted ONLY for a referent whose geometric sense is already established by other evidence, and
+ * only for an assignment attached to that referent, and never when the source defines the symbol
+ * otherwise. It is not evidence for the sense (BARE_SYMBOL_ASSIGNMENT ≠ GEOMETRIC_IDENTITY). A tuple
+ * entry [name, i] fills component i of a tuple parameter. Parameter DOMAINS (radius > 0, …) are not here:
+ * they stay with the frozen primitive constructors.
+ *
+ * `dims` (Phase 3A.2): the intrinsic / ambient dimension the SENSE itself defines, and whether it is a
+ * surface or a solid. Reported with basis SENSE, separately from a dimension the source states.
+ */
 const GEOMETRIC = [
   { id: "GEOM.SPHERE", head: "SPHERE", primitive: "SPHERE", establishing: ["solid", "geometric", "euclidean", "round"],
-    zh: { "球體": "ESTABLISHING", "球面": "BARE" }, note: "The Euclidean round sphere. 球體 (a solid) is drawn as its boundary; review." },
+    zh: { "球體": "ESTABLISHING", "球面": "BARE" }, note: "The Euclidean round sphere. 球體 (a solid) is drawn as its boundary; review.",
+    symbol_schema: { r: "radius", d: "diameter" }, dims: { intrinsic: "2", ambient: "3", carrier: "SURFACE" } },
   { id: "GEOM.ELLIPSOID", head: "ELLIPSOID", primitive: "ELLIPSOID", establishing: ["solid", "geometric", "euclidean", "triaxial", "tri-axial"],
-    zh: { "橢球": "BARE", "橢球體": "ESTABLISHING", "橢球面": "BARE" } },
+    zh: { "橢球": "BARE", "橢球體": "ESTABLISHING", "橢球面": "BARE" },
+    symbol_schema: { a: ["semi_axes", 0], b: ["semi_axes", 1], c: ["semi_axes", 2] } },
   { id: "GEOM.CUBE", head: "CUBE", primitive: "CUBOID", equal_sides: true, establishing: ["solid", "geometric", "euclidean"],
-    zh: { "立方體": "ESTABLISHING", "正方體": "ESTABLISHING" } },
+    zh: { "立方體": "ESTABLISHING", "正方體": "ESTABLISHING" }, symbol_schema: { s: "side" } },
   { id: "GEOM.CUBOID", head: "CUBOID", primitive: "CUBOID", establishing: ["solid", "geometric", "euclidean", "rectangular"],
-    zh: { "長方體": "ESTABLISHING" } },
-  { id: "GEOM.BOX", head: "BOX", primitive: "CUBOID", establishing: ["rectangular"], requires_establishing: true },
+    zh: { "長方體": "ESTABLISHING" }, symbol_schema: { a: ["sides", 0], b: ["sides", 1], c: ["sides", 2] } },
+  { id: "GEOM.BOX", head: "BOX", primitive: "CUBOID", establishing: ["rectangular"], requires_establishing: true,
+    symbol_schema: { a: ["sides", 0], b: ["sides", 1], c: ["sides", 2] } },
   { id: "GEOM.CYLINDER", head: "CYLINDER", primitive: "CYLINDER", establishing: ["right", "circular", "solid", "geometric", "euclidean"],
-    zh: { "圓柱": "ESTABLISHING", "圓柱體": "ESTABLISHING" } },
+    zh: { "圓柱": "ESTABLISHING", "圓柱體": "ESTABLISHING" }, symbol_schema: { r: "radius", h: "height", d: "diameter" } },
   { id: "GEOM.CONE", head: "CONE", primitive: "CONE", establishing: ["right", "circular", "solid", "geometric", "euclidean"],
-    zh: { "圓錐": "ESTABLISHING", "圓錐體": "ESTABLISHING", "錐": "BARE" } },
+    zh: { "圓錐": "ESTABLISHING", "圓錐體": "ESTABLISHING", "錐": "BARE" }, symbol_schema: { r: "radius", h: "height", d: "diameter" } },
   { id: "GEOM.BALL", head: "BALL", primitive: null, establishing: ["solid", "geometric", "euclidean", "closed", "open"],
-    note: "No ball primitive exists in the frozen dictionary: an established ball is NOT_IMPLEMENTED, never drawn as a sphere." },
+    note: "No ball primitive exists in the frozen dictionary: an established ball is NOT_IMPLEMENTED, never drawn as a sphere.",
+    symbol_schema: { r: "radius", d: "diameter" }, dims: { intrinsic: "3", ambient: "3", carrier: "SOLID" } },
 ];
 
 /**

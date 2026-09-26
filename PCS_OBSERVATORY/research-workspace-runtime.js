@@ -57,7 +57,7 @@
     // on screen reads graph.semanticShadow, and a failure here is recorded,
     // never allowed to stop the analysis.
     try {
-      const shadow = await import("./semantic-core/pcs-semantic-shadow.js?v=semantic-shadow-v2");
+      const shadow = await import("./semantic-core/pcs-semantic-shadow.js?v=semantic-shadow-v3");
       const corpusBundle = await canonicalCorpus();
       graph.semanticShadow = shadow.runSemanticShadow({ artifact, graph, corpus: corpusBundle?.corpus || null });
     } catch (error) {

@@ -15,12 +15,13 @@
  */
 
 import { analyseSemantics, GATE_VERSION } from "./pcs-semantic-gate.js";
+import { envelopeFromDecision, envelopeFromDeclared, ADMISSION_VERSION, SOURCE_CLASS } from "./pcs-semantic-admission.js";
 import { IDENTITY_STATUS, REPRESENTATION_STATUS, BUILDABILITY, deepFreeze } from "./pcs-semantic-schema.js";
 import { canRender3D } from "../pcs-math-profile.js";
 import { observeProducers } from "./pcs-semantic-observers.js";
 import { PRODUCERS, PRODUCERS_VERSION, COVERAGE } from "./pcs-semantic-producers.js";
 
-export const SHADOW_SCHEMA = "pcs-semantic-shadow-v2";
+export const SHADOW_SCHEMA = "pcs-semantic-shadow-v3"; // 3A.2: admission envelopes (PATH A / PATH B), 3A.2 producer status
 
 /**
  * How the shadow record identifies itself to anything that reads it, including
@@ -195,12 +196,38 @@ export function runSemanticShadow({ artifact, graph, corpus = null } = {}) {
     error: producerError,
     coverage: PRODUCERS.map((p) => ({
       producer_id: p.id, lane: p.lane, coverage: p.coverage,
+      shadow_status: p.shadow_status, observation: p.observation, source_class: p.source_class, admission_path: p.admission_path,
       records: producerRecords[p.id] ? producerRecords[p.id].length : null,
-      observed: Boolean(producerRecords[p.id]) || [COVERAGE.NOT_APPLICABLE, COVERAGE.NOT_REACHABLE, COVERAGE.NOT_OBSERVED].includes(p.coverage),
+      // STATIC_* producers are observed from their declarations (declared-sources.mjs), not from this graph.
+      observed: Boolean(producerRecords[p.id]) || [COVERAGE.NOT_APPLICABLE, COVERAGE.NOT_REACHABLE, COVERAGE.NOT_OBSERVED].includes(p.coverage)
+        || String(p.observation || "").startsWith("STATIC_"),
       unclassified: producerRecords[p.id] ? producerRecords[p.id].filter((r) => r.semantic.status === "UNKNOWN").length : null,
     })),
     records: producerRecords,
   };
+  // 3A.2 convergence: every Workspace candidate that could reach the screen, as one admission envelope.
+  let envelopes = [], admissionError = null;
+  try {
+    for (const d of gate.decisions) envelopes.push(envelopeFromDecision(d, { source_id: `${artifact?.id ?? "artifact"}#${d.referent_id}` }));
+    for (const r of producerRecords["P02-DECLARED-DATA-PRIMITIVE"] || []) {
+      envelopes.push(envelopeFromDeclared({ source_id: `${artifact?.id ?? "artifact"}#${r.candidate_id}`, declared_by: r.declaration.declared_by,
+        schema: r.declaration.columns.length ? `declared columns ${r.declaration.columns.join(",")}` : null, declared_representation: r.declaration.representation_type,
+        quantity: r.declaration.units ? `units ${JSON.stringify(r.declaration.units)}` : null, frame: r.declaration.coordinate_system, epoch: null,
+        provenance: r.source_evidence.filter((e) => e.id || e.text), purpose: null }));
+    }
+    for (const r of producerRecords["P05-S5-DATA"] || []) {
+      envelopes.push(envelopeFromDeclared({ source_id: `${artifact?.id ?? "artifact"}#${r.candidate_id}`, declared_by: "SOURCE_NUMERIC_TABLE",
+        schema: null, declared_representation: r.label || null, quantity: null, frame: null, epoch: null,
+        provenance: r.source_evidence.filter((e) => e.id || e.text), purpose: null }));
+    }
+  } catch (error) { admissionError = String(error && error.message || error); }
+  const admission = {
+    envelope_version: ADMISSION_VERSION,
+    error: admissionError,
+    counts: Object.fromEntries(Object.values(SOURCE_CLASS).map((k) => [k, envelopes.filter((e) => e.source_class === k).length])),
+    envelopes,
+  };
+
   return deepFreeze({
     schema: SHADOW_SCHEMA,
     status_flags: SHADOW_STATUS_FLAGS,
@@ -227,5 +254,6 @@ export function runSemanticShadow({ artifact, graph, corpus = null } = {}) {
     diagnostics,
     decisions: gate.decisions,
     producers,
+    admission,
   });
 }

@@ -18,7 +18,7 @@
 
 import { deepFreeze } from "./pcs-semantic-schema.js";
 
-export const PRODUCERS_VERSION = "pcs-semantic-producers-v1";
+export const PRODUCERS_VERSION = "pcs-semantic-producers-v2"; // 3A.2: source class, admission path, shadow status
 
 export const COVERAGE = Object.freeze({
   OBSERVED: "OBSERVED",                           // every candidate gets a shadow record with a semantic decision
@@ -26,6 +26,24 @@ export const COVERAGE = Object.freeze({
   NOT_APPLICABLE: "NOT_APPLICABLE",               // draws no source semantics (fixed specimens, author-built demos)
   NOT_REACHABLE: "NOT_REACHABLE",                 // no production page reaches it (test-only or orphaned)
   NOT_OBSERVED: "NOT_OBSERVED",                   // reachable and visible, deliberately outside this lane: a remaining bypass
+});
+
+/**
+ * Phase 3A.2 no-bypass vocabulary. Every visible producer has exactly one of these; no reachable visible
+ * producer may be unclassified or unobserved without a reason. `coverage` above is kept as it was in 3A.1
+ * for the Workspace graph observers; `shadow_status` is the 3A.2 classification over ALL producers.
+ */
+export const SHADOW_STATUS = Object.freeze({
+  SHADOW_OBSERVED: "SHADOW_OBSERVED",
+  NOT_APPLICABLE: "NOT_APPLICABLE",
+  UNREACHABLE: "UNREACHABLE",
+});
+
+/** How a SHADOW_OBSERVED producer is observed. */
+export const OBSERVATION = Object.freeze({
+  WORKSPACE_GRAPH: "WORKSPACE_GRAPH",       // per candidate, from the production graph, in the browser runtime (graph.semanticShadow)
+  STATIC_DECLARATION: "STATIC_DECLARATION", // per declared record, from the declarations the page loads (declared-sources.mjs); runtime not wired
+  STATIC_INTERNAL: "STATIC_INTERNAL",       // per PCS-internal representation, from the module that draws it
 });
 
 /** The files whose code puts Workspace representations on screen. */
@@ -61,7 +79,7 @@ const P = (id, fields) => ({ id, ...fields });
  * The producers. `lane: WORKSPACE` producers are drawn from an uploaded artifact
  * and must be observed. `calls` are the draw sites a host test matches.
  */
-export const PRODUCERS = deepFreeze([
+const RAW_PRODUCERS = [
   P("P01-SOURCE-PRIMITIVE", { lane: "WORKSPACE", module: "pcs-primitive-source-binding.js", entry: "bindSourcePrimitives", input: "SOURCE_TEXT",
     admission: "G3 BOUND / BOUND_LOCAL_FRAME / UNBOUND (shape word + sentence numbers)", output: "graph.primitiveFigures (text figures)",
     visible: "pcs-generic-model-space.js renderProductionMathematical → createPrimitiveScene (stage + cards)", calls: ["createPrimitiveScene"],
@@ -129,7 +147,8 @@ export const PRODUCERS = deepFreeze([
   // ── not artifact-driven, or not reachable ──
   P("P18-BUILT-IN-PROFILES", { lane: "WORKSPACE_DEMO", module: "pcs-math-profile.js, pcs-phenomenon-profile.js, pcs-dynamic-behavior-profile.js", entry: "BUILT_IN_* profiles",
     input: "AUTHOR_BUILT_IN", admission: "authored", output: "profiles", visible: "pcs-generic-model-space.js renderMathView (no production artifact selected), popout",
-    calls: ["createRenderer"], coverage: COVERAGE.NOT_APPLICABLE, bypass: "author-authored representations (R-J4), not source semantics" }),
+    calls: ["createRenderer"], coverage: COVERAGE.OBSERVED, observer: "builtInProfiles (declared-sources.mjs)",
+    bypass: "no — author-authored representations (R-J4), observed as PCS_INTERNAL; 3A.1 listed this NOT_APPLICABLE" }),
   P("P19-PRIMITIVE-PREVIEWS", { lane: "FIGURES_SPECIMEN", module: "primitive-*.html", entry: "page modules", input: "FIXED_SPECIMENS", admission: "none",
     output: "canvas", visible: "primitive preview pages", calls: [], coverage: COVERAGE.NOT_APPLICABLE, bypass: "fixed geometry specimens with no source text" }),
   P("P20-LICENSED-FIGURE", { lane: "WORKSPACE", module: "pcs-licensed-figure.js", entry: "buildLicensedFigure", input: "DECISION", admission: "G1",
@@ -141,14 +160,64 @@ export const PRODUCERS = deepFreeze([
     bypass: "no runtime caller; declared data reaches production only through P02 (CSV / in-text tables)" }),
   P("P23-ANALYSIS-CORE-SPHERE", { lane: "OBSERVATORY", module: "pcs-analysis-core.js", entry: "drawSphere", input: "PCS_ENGINE state",
     admission: "none", output: "canvas: an abstract system-state sphere", visible: "Observatory analysis core panel", calls: [],
-    coverage: COVERAGE.NOT_OBSERVED, bypass: "YES — a sphere used as a REPRESENTATION of an abstract state, outside the Workspace pipeline" }),
+    coverage: COVERAGE.OBSERVED, observer: "analysisCore (declared-sources.mjs)",
+    bypass: "no — a PCS_INTERNAL emblem of S(t); drawSphere reads no engine or observation state (checked); 3A.1 listed this NOT_OBSERVED" }),
   P("P24-EARTH-LAYERS", { lane: "OBSERVATORY", module: "app.js, owid-geographic-layer.js, geographic-markers.js", entry: "Cesium layers", input: "REMOTE / DECLARED DATA",
-    admission: "backend and catalog status", output: "Cesium globe", visible: "Earth view", calls: [], coverage: COVERAGE.NOT_OBSERVED,
-    bypass: "YES — scientific data layers; no source-text semantics; outside this lane" }),
+    admission: "backend and catalog status", output: "Cesium globe", visible: "Earth view", calls: [], coverage: COVERAGE.OBSERVED, observer: "earth (declared-sources.mjs)",
+    bypass: "partial — the static layer config is observed per layer; the backend /api/layers payload only when one is supplied; the runtime is not wired; 3A.1 listed this NOT_OBSERVED" }),
   P("P25-DEEP-SPACE", { lane: "DEEP_SPACE", module: "deep-space.js and its layers, scientific-cartography/, forensic pages", entry: "Deep Space manager",
-    input: "DECLARED CATALOG DATA", admission: "catalog manifests", output: "Cesium / canvas", visible: "Deep Space", calls: [], coverage: COVERAGE.NOT_OBSERVED,
-    bypass: "YES — the lane must not be modified in this phase" }),
-]);
+    input: "DECLARED CATALOG DATA", admission: "catalog manifests", output: "Cesium / canvas", visible: "Deep Space", calls: [], coverage: COVERAGE.OBSERVED, observer: "deepSpace (declared-sources.mjs)",
+    bypass: "partial — dataset manifests and the body registry are observed per record; catalogue layer modules only at module level; the Deep Space lane is not modified; 3A.1 listed this NOT_OBSERVED" }),
+];
+
+/**
+ * Phase 3A.2 classification of every producer (§15). `semantic_classification_required`: the producer's
+ * candidates must pass through the semantic gate (PATH A). `declared_contract_required`: they must carry a
+ * declared-data record (PATH B). A PCS_INTERNAL producer needs neither — it needs a stated purpose (PATH C).
+ */
+const S = "SOURCE_TEXT", D = "DECLARED_DATA", I = "PCS_INTERNAL";
+const A_ = "PATH_A_SOURCE_TEXT", B_ = "PATH_B_DECLARED_DATA", C_ = "PATH_C_PCS_INTERNAL";
+const CLASSIFICATION = {
+  "P01-SOURCE-PRIMITIVE": [S, A_, true, false, true],
+  "P02-DECLARED-DATA-PRIMITIVE": [D, B_, false, true, true],
+  "P03-CANONICAL-PROFILE-3D": [S, A_, true, false, true],
+  "P04-S5-STRUCTURAL": [S, A_, true, false, true],
+  "P05-S5-DATA": [D, B_, false, true, true],
+  "P06-SKETCH-PIPELINE": [S, A_, true, false, true],
+  "P07-RESEARCH-GRAPH": [S, A_, false, false, true],
+  "P08-PHENOMENON-SCHEMATIC": [S, A_, true, false, true],
+  "P09-PHENOMENON-INSPECTOR": [S, A_, true, false, true],
+  "P10-BEHAVIOR-MAP": [S, A_, true, false, true],
+  "P11-INTEGRATED-MODEL": [S, A_, true, false, true],
+  "P12-PHENOMENON-SIGNATURE": [S, A_, true, false, true],
+  "P13-FIND-IN-PCS": [D, B_, false, true, true],
+  "P14-OBSERVATION-MATCHING": [I, C_, false, false, true],
+  "P15-CAPABILITY-LABELS": [I, C_, false, false, true],
+  "P16-MATH-INSPECTOR": [S, A_, true, false, true],
+  "P17-FORMULA": [S, A_, true, true, false],
+  "P18-BUILT-IN-PROFILES": [I, C_, false, false, true],
+  "P19-PRIMITIVE-PREVIEWS": [I, C_, false, false, true],
+  "P20-LICENSED-FIGURE": [S, A_, true, true, false],
+  "P21-KAKEYA-RAIN-VIEWS": [I, C_, false, false, false],
+  "P22-CONTRACT-ADMISSION": [D, B_, false, true, false],
+  "P23-ANALYSIS-CORE-SPHERE": [I, C_, false, false, true],
+  "P24-EARTH-LAYERS": [D, B_, false, true, true],
+  "P25-DEEP-SPACE": [D, B_, false, true, true],
+};
+const STATUS_OF = {
+  [COVERAGE.OBSERVED]: SHADOW_STATUS.SHADOW_OBSERVED, [COVERAGE.OBSERVED_UNCLASSIFIED]: SHADOW_STATUS.SHADOW_OBSERVED,
+  [COVERAGE.NOT_APPLICABLE]: SHADOW_STATUS.NOT_APPLICABLE, [COVERAGE.NOT_REACHABLE]: SHADOW_STATUS.UNREACHABLE,
+};
+const OBSERVATION_OF = { "P18-BUILT-IN-PROFILES": OBSERVATION.STATIC_INTERNAL, "P23-ANALYSIS-CORE-SPHERE": OBSERVATION.STATIC_INTERNAL,
+  "P24-EARTH-LAYERS": OBSERVATION.STATIC_DECLARATION, "P25-DEEP-SPACE": OBSERVATION.STATIC_DECLARATION };
+
+export const PRODUCERS = deepFreeze(RAW_PRODUCERS.map((p) => {
+  const [source_class, admission_path, semantic, declared, visible] = CLASSIFICATION[p.id];
+  const shadow_status = STATUS_OF[p.coverage] ?? null;   // NOT_OBSERVED has no 3A.2 status: a test forbids it
+  return { ...p, source_class, admission_path, shadow_status,
+    observation: shadow_status === SHADOW_STATUS.SHADOW_OBSERVED ? (OBSERVATION_OF[p.id] ?? OBSERVATION.WORKSPACE_GRAPH) : null,
+    semantic_classification_required: semantic, declared_contract_required: declared, visible_now: visible };
+}));
 
 /**
  * Every field a production graph can carry, and what it is for. A new field

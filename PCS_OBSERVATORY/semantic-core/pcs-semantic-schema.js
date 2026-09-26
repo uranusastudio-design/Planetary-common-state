@@ -17,7 +17,7 @@
  *   IDENTITY decision ≠ REPRESENTATION decision — two records, two status fields
  */
 
-export const SEMANTIC_SCHEMA_VERSION = "pcs-semantic-schema-v1";
+export const SEMANTIC_SCHEMA_VERSION = "pcs-semantic-schema-v2"; // 3A.2: negation target, parameter validation
 
 /** What a claim is about. A claim supports only claims of its own kind. */
 export const CLAIM_KIND = Object.freeze({
@@ -100,6 +100,29 @@ export const BUILD_REASON = Object.freeze({
   CONFLICTING_PARAMETERS: "CONFLICTING_PARAMETERS",
   INVALID_PARAMETERS: "INVALID_PARAMETERS",
   UNIT_INCONSISTENT: "UNIT_INCONSISTENT",
+  VALIDITY_DENIED_BY_SOURCE: "VALIDITY_DENIED_BY_SOURCE", // 3A.2: the source says the stated object is not a valid one
+});
+
+/**
+ * Phase 3A.2: what a negation denies. A negation has a target; it is never attached to
+ * every claim of its sentence.
+ *   TYPE       "C is not a cylinder"              → identity
+ *   VALIDITY   "… is not a valid solid"           → buildability, never identity
+ *   PARAMETER  "radius 2 and diameter 5 cannot both be true" → the parameters are not asserted
+ *   OTHER      "… is not a good example"          → recorded, no effect
+ */
+export const NEGATION_TARGET = Object.freeze({
+  TYPE: "TYPE",
+  VALIDITY: "VALIDITY",
+  PARAMETER: "PARAMETER",
+  OTHER: "OTHER",
+});
+
+/** Phase 3A.2: whether stated values satisfy the frozen primitive's own constructor. */
+export const PARAMETER_VALIDATION = Object.freeze({
+  VALID: "VALID",
+  INVALID: "INVALID",
+  NOT_EVALUATED: "NOT_EVALUATED",
 });
 
 /** Asked only after buildability. Canonical primitive orientation is not source evidence (D8). */
