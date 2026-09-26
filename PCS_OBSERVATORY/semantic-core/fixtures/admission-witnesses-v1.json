@@ -22,10 +22,47 @@
   "cases": [
     {
       "id": "AW-01",
-      "title": "source-text sphere",
+      "title": "source-text solid sphere (B³; no primitive)",
       "input": {
         "path": "A",
         "text": "A solid sphere of radius 2 cm."
+      },
+      "expect": {
+        "source_class": "SOURCE_TEXT",
+        "path": "PATH_A_SOURCE_TEXT",
+        "admission_status": "SHADOW_NOT_ADMITTED",
+        "identity_sense": "GEOM.BALL",
+        "representation_primitive": null
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID",
+          "old_expectation": {
+            "source_class": "SOURCE_TEXT",
+            "path": "PATH_A_SOURCE_TEXT",
+            "authority_basis": "SEMANTIC_IDENTITY",
+            "identity_sense": "GEOM.SPHERE",
+            "representation_primitive": "3D.PRIMITIVE.SPHERE",
+            "admission_status": "SHADOW_CANDIDATE",
+            "provenance_nonempty": true
+          },
+          "new_expectation": {
+            "source_class": "SOURCE_TEXT",
+            "path": "PATH_A_SOURCE_TEXT",
+            "admission_status": "SHADOW_NOT_ADMITTED",
+            "identity_sense": "GEOM.BALL",
+            "representation_primitive": null
+          },
+          "reason": "Human decision (Phase 3B final acceptance fix): SURFACE ≠ SOLID. 'solid sphere' / ball / 球體 is the solid B³ and 'solid ellipsoid' / 橢球體 is a solid ellipsoid; 01 Sphere and 02 Ellipsoid are surfaces (intrinsic 2). There is no solid-ball or solid-ellipsoid primitive, so the identity is NOT_IMPLEMENTED; 01 Sphere is never used as a solid-ball identity. The parameters are still read. A companion case (-SURFACE) keeps the rule this case was written to test, with the surface sphere."
+        }
+      ]
+    },
+    {
+      "id": "AW-01-SURFACE",
+      "title": "source-text sphere (surface)",
+      "input": {
+        "path": "A",
+        "text": "A round sphere of radius 2 cm."
       },
       "expect": {
         "source_class": "SOURCE_TEXT",

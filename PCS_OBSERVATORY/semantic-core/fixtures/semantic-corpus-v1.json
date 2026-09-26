@@ -2424,17 +2424,65 @@
               "term": "solid sphere"
             },
             "semantic_status": "KNOWN",
-            "sense": "GEOM.SPHERE",
+            "sense": "GEOM.BALL",
             "identity": {
-              "status": "DIRECT_BIND",
-              "primitive": "3D.PRIMITIVE.SPHERE"
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
             },
-            "buildability": {
-              "status": "BUILDABLE"
-            }
+            "sphere_01_authorization": "NONE"
           }
-        ]
-      }
+        ],
+        "no_direct_bind": true
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID",
+          "phase": "3B-final",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "term": "solid sphere"
+                },
+                "semantic_status": "KNOWN",
+                "sense": "GEOM.SPHERE",
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "buildability": {
+                  "status": "BUILDABLE"
+                }
+              }
+            ]
+          },
+          "new_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "term": "solid sphere"
+                },
+                "semantic_status": "KNOWN",
+                "sense": "GEOM.BALL",
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "sphere_01_authorization": "NONE"
+              }
+            ],
+            "no_direct_bind": true
+          },
+          "reason": "Human decision (Phase 3B final acceptance fix): SURFACE ≠ SOLID. 'solid sphere' / ball / 球體 is the solid B³ and 'solid ellipsoid' / 橢球體 is a solid ellipsoid; 01 Sphere and 02 Ellipsoid are surfaces (intrinsic 2). There is no solid-ball or solid-ellipsoid primitive, so the identity is NOT_IMPLEMENTED; 01 Sphere is never used as a solid-ball identity. The parameters are still read. A companion case (-SURFACE) keeps the rule this case was written to test, with the surface sphere."
+        }
+      ]
     },
     {
       "id": "W-C3",
@@ -2564,8 +2612,11 @@
               "index": 0
             },
             "identity": {
-              "status": "DIRECT_BIND",
-              "primitive": "3D.PRIMITIVE.SPHERE"
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
             },
             "parameters": [
               {
@@ -2575,7 +2626,8 @@
                 "unit": "m",
                 "origin": "STATED"
               }
-            ]
+            ],
+            "sphere_01_authorization": "NONE"
           },
           {
             "match": {
@@ -2583,8 +2635,11 @@
               "index": 1
             },
             "identity": {
-              "status": "DIRECT_BIND",
-              "primitive": "3D.PRIMITIVE.SPHERE"
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
             },
             "parameters": [
               {
@@ -2594,10 +2649,115 @@
                 "unit": "km",
                 "origin": "STATED"
               }
-            ]
+            ],
+            "sphere_01_authorization": "NONE"
           }
-        ]
-      }
+        ],
+        "no_direct_bind": true
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID",
+          "phase": "3B-final",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referent_count": 2,
+            "referents": [
+              {
+                "match": {
+                  "term": "solid sphere",
+                  "index": 0
+                },
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "m",
+                    "unit": "m",
+                    "origin": "STATED"
+                  }
+                ]
+              },
+              {
+                "match": {
+                  "term": "solid sphere",
+                  "index": 1
+                },
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "km",
+                    "unit": "km",
+                    "origin": "STATED"
+                  }
+                ]
+              }
+            ]
+          },
+          "new_expectation": {
+            "referent_count": 2,
+            "referents": [
+              {
+                "match": {
+                  "term": "solid sphere",
+                  "index": 0
+                },
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "m",
+                    "unit": "m",
+                    "origin": "STATED"
+                  }
+                ],
+                "sphere_01_authorization": "NONE"
+              },
+              {
+                "match": {
+                  "term": "solid sphere",
+                  "index": 1
+                },
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 1,
+                    "unit_text": "km",
+                    "unit": "km",
+                    "origin": "STATED"
+                  }
+                ],
+                "sphere_01_authorization": "NONE"
+              }
+            ],
+            "no_direct_bind": true
+          },
+          "reason": "Human decision (Phase 3B final acceptance fix): SURFACE ≠ SOLID. 'solid sphere' / ball / 球體 is the solid B³ and 'solid ellipsoid' / 橢球體 is a solid ellipsoid; 01 Sphere and 02 Ellipsoid are surfaces (intrinsic 2). There is no solid-ball or solid-ellipsoid primitive, so the identity is NOT_IMPLEMENTED; 01 Sphere is never used as a solid-ball identity. The parameters are still read. A companion case (-SURFACE) keeps the rule this case was written to test, with the surface sphere."
+        }
+      ]
     },
     {
       "id": "W-UN2",
@@ -2734,18 +2894,64 @@
               "symbol": "S"
             },
             "identity": {
-              "status": "DIRECT_BIND",
-              "primitive": "3D.PRIMITIVE.SPHERE"
-            },
-            "buildability": {
-              "status": "NOT_BUILDABLE",
+              "status": "NOT_BOUND",
               "reasons": [
-                "CONFLICTING_PARAMETERS"
-              ]
-            }
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
+            },
+            "sphere_01_authorization": "NONE"
           }
-        ]
-      }
+        ],
+        "no_direct_bind": true
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID",
+          "phase": "3B-final",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referent_count": 1,
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "buildability": {
+                  "status": "NOT_BUILDABLE",
+                  "reasons": [
+                    "CONFLICTING_PARAMETERS"
+                  ]
+                }
+              }
+            ]
+          },
+          "new_expectation": {
+            "referent_count": 1,
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "sphere_01_authorization": "NONE"
+              }
+            ],
+            "no_direct_bind": true
+          },
+          "reason": "Human decision (Phase 3B final acceptance fix): SURFACE ≠ SOLID. 'solid sphere' / ball / 球體 is the solid B³ and 'solid ellipsoid' / 橢球體 is a solid ellipsoid; 01 Sphere and 02 Ellipsoid are surfaces (intrinsic 2). There is no solid-ball or solid-ellipsoid primitive, so the identity is NOT_IMPLEMENTED; 01 Sphere is never used as a solid-ball identity. The parameters are still read. A companion case (-SURFACE) keeps the rule this case was written to test, with the surface sphere."
+        }
+      ]
     },
     {
       "id": "W-REF-03",
@@ -2759,16 +2965,62 @@
               "symbol": "S"
             },
             "identity": {
-              "status": "DIRECT_BIND",
-              "primitive": "3D.PRIMITIVE.SPHERE"
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
             },
-            "buildability": {
-              "status": "BUILDABLE"
-            },
-            "placement": "PLACED"
+            "sphere_01_authorization": "NONE"
           }
-        ]
-      }
+        ],
+        "no_direct_bind": true
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID",
+          "phase": "3B-final",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referent_count": 1,
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.SPHERE"
+                },
+                "buildability": {
+                  "status": "BUILDABLE"
+                },
+                "placement": "PLACED"
+              }
+            ]
+          },
+          "new_expectation": {
+            "referent_count": 1,
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "sphere_01_authorization": "NONE"
+              }
+            ],
+            "no_direct_bind": true
+          },
+          "reason": "Human decision (Phase 3B final acceptance fix): SURFACE ≠ SOLID. 'solid sphere' / ball / 球體 is the solid B³ and 'solid ellipsoid' / 橢球體 is a solid ellipsoid; 01 Sphere and 02 Ellipsoid are surfaces (intrinsic 2). There is no solid-ball or solid-ellipsoid primitive, so the identity is NOT_IMPLEMENTED; 01 Sphere is never used as a solid-ball identity. The parameters are still read. A companion case (-SURFACE) keeps the rule this case was written to test, with the surface sphere."
+        }
+      ]
     },
     {
       "id": "W-REF-04",
@@ -3507,9 +3759,13 @@
             "match": {
               "symbol": "S"
             },
-            "sense": "GEOM.SPHERE",
+            "sense": "GEOM.BALL",
             "identity": {
-              "status": "DIRECT_BIND"
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
             },
             "symbol_parameters": [
               {
@@ -3527,13 +3783,87 @@
                 "origin": "DERIVED"
               }
             ],
-            "buildability": {
-              "status": "BUILDABLE"
-            }
+            "sphere_01_authorization": "NONE"
           }
-        ]
+        ],
+        "no_direct_bind": true
       },
-      "note": "The referent is geometric by its own modifier; the symbol then resolves against that referent's primitive schema."
+      "note": "The referent is geometric by its own modifier; the symbol then resolves against that referent's primitive schema.",
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID",
+          "phase": "3B-final",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "sense": "GEOM.SPHERE",
+                "identity": {
+                  "status": "DIRECT_BIND"
+                },
+                "symbol_parameters": [
+                  {
+                    "symbol": "r",
+                    "status": "RESOLVED",
+                    "name": "radius",
+                    "value": 2,
+                    "anchor": "RESOLVED_REFERENT_SCHEMA"
+                  }
+                ],
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 2,
+                    "origin": "DERIVED"
+                  }
+                ],
+                "buildability": {
+                  "status": "BUILDABLE"
+                }
+              }
+            ]
+          },
+          "new_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "sense": "GEOM.BALL",
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "symbol_parameters": [
+                  {
+                    "symbol": "r",
+                    "status": "RESOLVED",
+                    "name": "radius",
+                    "value": 2,
+                    "anchor": "RESOLVED_REFERENT_SCHEMA"
+                  }
+                ],
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": 2,
+                    "origin": "DERIVED"
+                  }
+                ],
+                "sphere_01_authorization": "NONE"
+              }
+            ],
+            "no_direct_bind": true
+          },
+          "reason": "Human decision (Phase 3B final acceptance fix): SURFACE ≠ SOLID. 'solid sphere' / ball / 球體 is the solid B³ and 'solid ellipsoid' / 橢球體 is a solid ellipsoid; 01 Sphere and 02 Ellipsoid are surfaces (intrinsic 2). There is no solid-ball or solid-ellipsoid primitive, so the identity is NOT_IMPLEMENTED; 01 Sphere is never used as a solid-ball identity. The parameters are still read. A companion case (-SURFACE) keeps the rule this case was written to test, with the surface sphere."
+        }
+      ]
     },
     {
       "id": "W-3A2-SYM-05",
@@ -3634,19 +3964,65 @@
               "symbol": "S"
             },
             "identity": {
-              "status": "DIRECT_BIND"
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
             },
             "symbol_parameters_none": true,
-            "buildability": {
-              "status": "NOT_BUILDABLE",
-              "reasons": [
-                "MISSING_PARAMETER"
-              ]
-            }
+            "sphere_01_authorization": "NONE"
           }
-        ]
+        ],
+        "no_direct_bind": true
       },
-      "note": "Locality: an assignment not attached to S is not a parameter of S."
+      "note": "Locality: an assignment not attached to S is not a parameter of S.",
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID",
+          "phase": "3B-final",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "identity": {
+                  "status": "DIRECT_BIND"
+                },
+                "symbol_parameters_none": true,
+                "buildability": {
+                  "status": "NOT_BUILDABLE",
+                  "reasons": [
+                    "MISSING_PARAMETER"
+                  ]
+                }
+              }
+            ]
+          },
+          "new_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "symbol_parameters_none": true,
+                "sphere_01_authorization": "NONE"
+              }
+            ],
+            "no_direct_bind": true
+          },
+          "reason": "Human decision (Phase 3B final acceptance fix): SURFACE ≠ SOLID. 'solid sphere' / ball / 球體 is the solid B³ and 'solid ellipsoid' / 橢球體 is a solid ellipsoid; 01 Sphere and 02 Ellipsoid are surfaces (intrinsic 2). There is no solid-ball or solid-ellipsoid primitive, so the identity is NOT_IMPLEMENTED; 01 Sphere is never used as a solid-ball identity. The parameters are still read. A companion case (-SURFACE) keeps the rule this case was written to test, with the surface sphere."
+        }
+      ]
     },
     {
       "id": "W-3A2-SYM-08",
@@ -3660,7 +4036,11 @@
               "symbol": "S"
             },
             "identity": {
-              "status": "DIRECT_BIND"
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
             },
             "symbol_parameters": [
               {
@@ -3669,16 +4049,70 @@
                 "reason": "DEFINED_OTHERWISE"
               }
             ],
-            "buildability": {
-              "status": "NOT_BUILDABLE",
-              "reasons": [
-                "MISSING_PARAMETER"
-              ]
-            }
+            "sphere_01_authorization": "NONE"
           }
-        ]
+        ],
+        "no_direct_bind": true
       },
-      "note": "A local definition that gives r another meaning blocks the schema convention."
+      "note": "A local definition that gives r another meaning blocks the schema convention.",
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID",
+          "phase": "3B-final",
+          "date": "2026-09-26",
+          "old_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "identity": {
+                  "status": "DIRECT_BIND"
+                },
+                "symbol_parameters": [
+                  {
+                    "symbol": "r",
+                    "status": "UNRESOLVED",
+                    "reason": "DEFINED_OTHERWISE"
+                  }
+                ],
+                "buildability": {
+                  "status": "NOT_BUILDABLE",
+                  "reasons": [
+                    "MISSING_PARAMETER"
+                  ]
+                }
+              }
+            ]
+          },
+          "new_expectation": {
+            "referents": [
+              {
+                "match": {
+                  "symbol": "S"
+                },
+                "identity": {
+                  "status": "NOT_BOUND",
+                  "reasons": [
+                    "NOT_IMPLEMENTED"
+                  ],
+                  "primitive": null
+                },
+                "symbol_parameters": [
+                  {
+                    "symbol": "r",
+                    "status": "UNRESOLVED",
+                    "reason": "DEFINED_OTHERWISE"
+                  }
+                ],
+                "sphere_01_authorization": "NONE"
+              }
+            ],
+            "no_direct_bind": true
+          },
+          "reason": "Human decision (Phase 3B final acceptance fix): SURFACE ≠ SOLID. 'solid sphere' / ball / 球體 is the solid B³ and 'solid ellipsoid' / 橢球體 is a solid ellipsoid; 01 Sphere and 02 Ellipsoid are surfaces (intrinsic 2). There is no solid-ball or solid-ellipsoid primitive, so the identity is NOT_IMPLEMENTED; 01 Sphere is never used as a solid-ball identity. The parameters are still read. A companion case (-SURFACE) keeps the rule this case was written to test, with the surface sphere."
+        }
+      ]
     },
     {
       "id": "W-3A2-SYM-09",
@@ -4720,6 +5154,472 @@
         ]
       },
       "note": "An UNKNOWN phrase is never guessed into 05 Cone, even with cone parameters."
+    },
+    {
+      "id": "W-C2-SURFACE",
+      "group": "d1",
+      "added_in": "3B-final",
+      "text": "A round sphere of radius 2 cm.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "round sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "Companion of W-C2: the rule W-C2 was written to test, with the surface sphere ('round' is an establishing modifier of GEOM.SPHERE)."
+    },
+    {
+      "id": "W-UN1-SURFACE",
+      "group": "units",
+      "added_in": "3B-final",
+      "text": "A round sphere of radius 1 m centered at the origin. A round sphere of radius 1 km centered at the origin.",
+      "expect": {
+        "referent_count": 2,
+        "referents": [
+          {
+            "match": {
+              "term": "round sphere",
+              "index": 0
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "m",
+                "unit": "m",
+                "origin": "STATED"
+              }
+            ]
+          },
+          {
+            "match": {
+              "term": "round sphere",
+              "index": 1
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "unit_text": "km",
+                "unit": "km",
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      },
+      "note": "Companion of W-UN1: the rule W-UN1 was written to test, with the surface sphere ('round' is an establishing modifier of GEOM.SPHERE)."
+    },
+    {
+      "id": "W-REF-02-SURFACE",
+      "group": "referent",
+      "added_in": "3B-final",
+      "text": "A round sphere S of radius 1. S has radius 2.",
+      "expect": {
+        "referent_count": 1,
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "CONFLICTING_PARAMETERS"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "Companion of W-REF-02: the rule W-REF-02 was written to test, with the surface sphere ('round' is an establishing modifier of GEOM.SPHERE)."
+    },
+    {
+      "id": "W-REF-03-SURFACE",
+      "group": "referent",
+      "added_in": "3B-final",
+      "text": "A round sphere S of radius 1. S is centered at the origin.",
+      "expect": {
+        "referent_count": 1,
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED"
+          }
+        ]
+      },
+      "note": "Companion of W-REF-03: the rule W-REF-03 was written to test, with the surface sphere ('round' is an establishing modifier of GEOM.SPHERE)."
+    },
+    {
+      "id": "W-3A2-SYM-04-SURFACE",
+      "group": "symbol",
+      "added_in": "3B-final",
+      "text": "Let S be a round sphere. S has r = 2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "RESOLVED",
+                "name": "radius",
+                "value": 2,
+                "anchor": "RESOLVED_REFERENT_SCHEMA"
+              }
+            ],
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "origin": "DERIVED"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "Companion of W-3A2-SYM-04: the rule W-3A2-SYM-04 was written to test, with the surface sphere ('round' is an establishing modifier of GEOM.SPHERE)."
+    },
+    {
+      "id": "W-3A2-SYM-07-SURFACE",
+      "group": "symbol",
+      "added_in": "3B-final",
+      "text": "Let S be a round sphere. In the metric, r = 2 is the radial coordinate.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters_none": true,
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "MISSING_PARAMETER"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "Companion of W-3A2-SYM-07: the rule W-3A2-SYM-07 was written to test, with the surface sphere ('round' is an establishing modifier of GEOM.SPHERE)."
+    },
+    {
+      "id": "W-3A2-SYM-08-SURFACE",
+      "group": "symbol",
+      "added_in": "3B-final",
+      "text": "A round sphere S has r = 2, where r is the radial coordinate.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "UNRESOLVED",
+                "reason": "DEFINED_OTHERWISE"
+              }
+            ],
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "MISSING_PARAMETER"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "Companion of W-3A2-SYM-08: the rule W-3A2-SYM-08 was written to test, with the surface sphere ('round' is an establishing modifier of GEOM.SPHERE)."
+    },
+    {
+      "id": "W-3BF-01",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "A solid sphere of radius 1.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "solid sphere"
+            },
+            "sense": "GEOM.BALL",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ]
+            },
+            "dimension": {
+              "carrier": "SOLID"
+            },
+            "sphere_01_authorization": "NONE",
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 1,
+                "origin": "STATED"
+              }
+            ]
+          }
+        ]
+      },
+      "note": "solid sphere = B³; no ball primitive."
+    },
+    {
+      "id": "W-3BF-02",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "A sphere of radius 1.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "dimension": {
+              "carrier": "SURFACE"
+            },
+            "sphere_01_authorization": "IDENTITY"
+          }
+        ]
+      },
+      "note": "A/B: the surface sphere is 01 Sphere."
+    },
+    {
+      "id": "W-3BF-03",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "A ball of radius 1.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "ball"
+            },
+            "sense": "GEOM.BALL",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ]
+            },
+            "dimension": {
+              "carrier": "SOLID"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "ball = B³."
+    },
+    {
+      "id": "W-3BF-04",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "An ellipsoid with semi-axes (2, 1, 1) is centered at (0, 0, 0).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "ellipsoid"
+            },
+            "sense": "GEOM.ELLIPSOID",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.ELLIPSOID"
+            },
+            "dimension": {
+              "carrier": "SURFACE"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "02 Ellipsoid is the surface."
+    },
+    {
+      "id": "W-3BF-05",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "A solid ellipsoid with semi-axes (2, 1, 1).",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "solid ellipsoid"
+            },
+            "sense": "GEOM.SOLID_ELLIPSOID",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ],
+              "primitive": null
+            },
+            "dimension": {
+              "carrier": "SOLID"
+            }
+          }
+        ]
+      },
+      "note": "A/B: the solid ellipsoid has no primitive; 02 Ellipsoid is never its identity."
+    },
+    {
+      "id": "W-3BF-06",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "一個橢球體，半軸為 (3, 2, 1)。",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "橢球體"
+            },
+            "sense": "GEOM.SOLID_ELLIPSOID",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ]
+            },
+            "dimension": {
+              "carrier": "SOLID"
+            }
+          }
+        ]
+      },
+      "note": "橢球體 is the solid."
+    },
+    {
+      "id": "W-3BF-07",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "一個橢球面，半軸為 (3, 2, 1)。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "橢球面"
+            },
+            "sense": "GEOM.ELLIPSOID",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.ELLIPSOID"
+            },
+            "dimension": {
+              "carrier": "SURFACE"
+            }
+          }
+        ]
+      },
+      "note": "A/B: 橢球面 is the surface."
+    },
+    {
+      "id": "W-3BF-08",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "A solid spheroid with a = b = 2 and c = 1, centered at (0, 0, 0).",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "solid spheroid"
+            },
+            "sense": "GEOM.SOLID_ELLIPSOID",
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "solid spheroid is a solid ellipsoid."
+    },
+    {
+      "id": "W-3BF-09",
+      "group": "3b-surface-solid",
+      "added_in": "3B-final",
+      "text": "A solid cylinder of radius 1 and height 2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "solid cylinder"
+            },
+            "sense": "GEOM.CYLINDER",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CYLINDER"
+            },
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "Counterpart: 04 Cylinder is itself a solid region, so 'solid' agrees with it."
     }
   ],
   "d1_corrections": [
@@ -4773,5 +5673,36 @@
       "decision": "HUMAN_DECISION_3B_E_SPHERE_SURFACE_VS_SOLID"
     }
   ],
-  "phase_3b_note": "Phase 3B cases (W-3B-*) and the SC-42 correction were written before the 3B gate changes, from the Phase 3B final human decisions A–E."
+  "phase_3b_note": "Phase 3B cases (W-3B-*) and the SC-42 correction were written before the 3B gate changes, from the Phase 3B final human decisions A–E.",
+  "phase_3b_final_corrections": [
+    {
+      "case": "W-C2",
+      "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID"
+    },
+    {
+      "case": "W-UN1",
+      "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID"
+    },
+    {
+      "case": "W-REF-02",
+      "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID"
+    },
+    {
+      "case": "W-REF-03",
+      "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID"
+    },
+    {
+      "case": "W-3A2-SYM-04",
+      "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID"
+    },
+    {
+      "case": "W-3A2-SYM-07",
+      "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID"
+    },
+    {
+      "case": "W-3A2-SYM-08",
+      "decision": "HUMAN_DECISION_3B_FINAL_SURFACE_NE_SOLID"
+    }
+  ],
+  "phase_3b_final_note": "Phase 3B final acceptance fix: SURFACE ≠ SOLID for sphere and ellipsoid. Cases corrected with history, companions (-SURFACE) and W-3BF-* written before the gate change."
 }
