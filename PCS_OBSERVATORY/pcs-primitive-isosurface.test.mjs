@@ -624,3 +624,28 @@ test("I27 [NC] the readout's claims check out against fixed witnesses", async ()
   // And the point it names as on the level really is: f(1,0,0) = 1.
   close(valid(evaluateScalar(ls.field, [1, 0, 0])).value, r.levelSet.isovalue);
 });
+
+test("a specimen can actually reach the reconstruction refusal, and its repair", async () => {
+  // Found at 14.9: the preview's discrete specimen hard-coded its extraction
+  // grid to the field's own, so ISOSURFACE_INTERPOLATION_REQUIRED — a rule
+  // the page states plainly — could never fire on the page. Rule 8 again: a
+  // rule no specimen exercises has not been shown to hold.
+  const OWN = [4, 4, 4], OTHER = [8, 8, 8];
+  const grid = valid(structuredGrid({ origin: [-1.5, -1.5, -1.5], spacing: [1, 1, 1], counts: OWN, name: "grid 4³" }));
+  const f = valid(sampledScalarField(grid, grid.points.map(([x, y, z]) => x * x + y * y + z * z), { name: "sampled r2" }));
+  const ls = valid(levelSet(f, 1));
+
+  // On its own grid it extracts; on any other it is refused, by name.
+  valid(EXTRACT(ls, OWN));
+  const moved = EXTRACT(ls, OTHER);
+  refused(moved, ISO_REASON.INTERPOLATION_REQUIRED);
+  assert.ok(/no reconstruction was declared/.test(moved.detail));
+
+  // And the repair is visible too: with a reconstruction the same field
+  // extracts on the finer grid, and says the values were reconstructed.
+  const g = valid(withReconstruction(f, { method: "TRILINEAR", evaluator: ([x, y, z]) => x * x + y * y + z * z }));
+  const fine = valid(EXTRACT(valid(levelSet(g, 1)), OTHER));
+  assert.equal(fine.levelSetIdentity.valueSource, "RECONSTRUCTED_DISCRETE");
+  assert.equal(fine.extraction.reconstruction, "TRILINEAR");
+  assert.ok(fine.triangles > valid(EXTRACT(ls, OWN)).triangles, "the finer grid really does give more triangles");
+});

@@ -116,6 +116,7 @@
             <button data-family="TWOBLOBS">兩團 · 拓樸會變</button>
             <button data-family="AMBIGUOUS">模糊格 · 策略會變</button>
             <button data-family="DISCRETE">離散場 · 無重建</button>
+            <button data-family="DISCRETE_RECON">離散場 · 有重建</button>
           </div>
           <label class="param">等值 c <input type="range" id="iso" min="0" max="4" step="0.05" value="1"><output for="iso"></output></label>
           <label class="param">解析度 <input type="range" id="res" min="6" max="40" step="2" value="20"><output for="res"></output></label>
@@ -168,11 +169,11 @@
     AMBIGUITY_POLICY, NORMAL_CONVENTION, analyticScalarField, sampledScalarField,
     withReconstruction, evaluateScalar, levelSet, sameLevelSet, regularity, extract,
     sameExtraction, analyticNormal, meshEstimates,
-  } from "./pcs-primitive-isosurface.js?v=iso-v1";
+  } from "./pcs-primitive-isosurface.js?v=iso-v3";
   import {
     projectIsosurface, drawIsosurface, drawCriticalPoint, isoReadout, isoViewScale,
     viewDirectionOf, SHADING, ISO_STYLE,
-  } from "./pcs-primitive-isosurface-render.js?v=iso-v1";
+  } from "./pcs-primitive-isosurface-render.js?v=iso-v3";
   import { analyticDomain, structuredGrid } from "./pcs-primitive-vector-field.js?v=field-v7";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
   import { MESH_STATUS } from "./pcs-primitive-mesh.js";
@@ -202,8 +203,12 @@
     const d = structuredGrid({ origin: [0,0,0], spacing: [1,1,1], counts: [2,2,2], name: "one cell" });
     return sampledScalarField(d, [1,-1,-1,1,-1,-1,-1,-1], { name: "one ambiguous face" });
   };
+  // 6³, which is exactly the resolution slider's minimum — so the slider can
+  // reach this field's own grid, where it extracts, and every other position
+  // shows the refusal. A grid the slider cannot reach would have made the
+  // refusal permanent and the rule undemonstrated either way.
   const discreteField = () => {
-    const d = structuredGrid({ origin: [-1.5,-1.5,-1.5], spacing: [1,1,1], counts: [4,4,4], name: "grid 4³" });
+    const d = structuredGrid({ origin: [-1.8,-1.8,-1.8], spacing: [0.72,0.72,0.72], counts: [6,6,6], name: "grid 6³" });
     return sampledScalarField(d, d.points.map(([x,y,z]) => x*x+y*y+z*z), { name: "sampled r2" });
   };
 
@@ -214,7 +219,12 @@
       case "TORUS": return { field: TORUS(), c: Math.max(0.02, c*0.25), probe: [[1.3+Math.sqrt(Math.max(c*0.25,0)),0,0]], refA: null, refV: null };
       case "TWOBLOBS": return { field: TWOBLOBS(), c: Math.max(0.05, c*0.6), probe: [[0,0,0]], refA: null, refV: null };
       case "AMBIGUOUS": return { field: gridField(), c: 0, probe: null, refA: null, refV: null, counts: [2,2,2] };
-      case "DISCRETE": return { field: discreteField(), c: Math.max(0.2, c), probe: null, refA: null, refV: null, counts: [4,4,4] };
+      // The resolution slider really applies here, so moving it off the
+      // field's own 4³ grid triggers the refusal the page claims. Hard-coding
+      // counts made that rule unreachable: the page stated it and no specimen
+      // could show it.
+      case "DISCRETE": return { field: discreteField(), c: Math.max(0.2, c), probe: null, refA: null, refV: null };
+      case "DISCRETE_RECON": return { field: withReconstruction(discreteField(), { method: "TRILINEAR", evaluator: ([x,y,z]) => x*x+y*y+z*z }), c: Math.max(0.2, c), probe: null, refA: null, refV: null };
       default: throw new Error(family);
     }
   }

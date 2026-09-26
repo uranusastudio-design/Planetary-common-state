@@ -368,7 +368,9 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-isosurface.html
 | 14.6 | 按「環面」 | 甜甜圈形狀；`WATERTIGHT`；VOLUME 標 `ESTIMATE`（沒有解析參考值可對） | |
 | 14.7 | 按「兩團 · 拓樸會變」，再拉 c | 兩顆分開的團在某個 c 之後**合併成一體**——拓樸真的變了，但那是不同的 c、不同的等值面 | |
 | 14.8 | 按「模糊格 · 策略會變」，切 `分解 0–7` / `分解 1–6` | **同樣的資料，兩種策略給出不同的三角形數**（8 vs 4）；`AMBIGUOUS 1 / 1 cells`。這就是為什麼策略必須記進 provenance | |
-| 14.9 | 按「離散場 · 無重建」，再拉解析度 | `ISOSURFACE_INTERPOLATION_REQUIRED`：離散場只在自己的取樣格上有值，換網格就要先宣告重建 | |
+| 14.9 | 按「離散場 · 無重建」，解析度停在 **6** | 正常萃取、`WATERTIGHT`、144 個三角形——這是這個場自己的取樣格 | |
+| 14.9b | 把解析度拉離 6 | `ISOSURFACE_INTERPOLATION_REQUIRED`，訊息指出「the field is sampled on a 6×6×6 grid」。離散場只在自己的取樣格上有值 | |
+| 14.9c | 按「離散場 · 有重建」，再拉解析度 | 任何解析度都萃取得出來，`VALUES` 變成 `RECONSTRUCTED_DISCRETE`。宣告了重建，值才存在 | |
 | 14.10 | 按「平滑著色」 | 球看起來明顯更光滑；TIER 4 寫 `MESH_VERTEX_SHADING_NORMAL` 並附橘色警語「**smooth shading … says nothing about whether S_c is smooth**」。**這是最有說服力的假象** | |
 | 14.11 | 拉「不透明」到 0.3 | 看得到背面；BOUNDARIES 出現 `TRANSPARENCY_STACKED`，說明讀到的是**層疊的總和，不是一個曲面** | |
 | 14.12 | 按 WIREFRAME | 看得到三角形網格本身——那才是實際被畫出來的東西 | |
