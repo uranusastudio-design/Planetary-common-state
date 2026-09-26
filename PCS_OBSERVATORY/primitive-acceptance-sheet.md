@@ -389,7 +389,7 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-isosurface.html
 
 ---
 
-## 15 Trajectory 軌跡 ◻ 待驗收
+## 15 Trajectory 軌跡 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-trajectory.html
 
@@ -433,11 +433,11 @@ SPEED 4 m/s   是物體的速度      單位：公尺/秒
 
 全部 PASS：
 
-> 記住：Trajectory 驗收通過，凍結。
+> 記住：Boundary / Region 驗收通過，凍結。
 
 有 FAIL：
 
-> 停。Trajectory 15.x FAIL：看到＿＿＿，預期＿＿＿
+> 停。Boundary / Region 16.x FAIL：看到＿＿＿，預期＿＿＿
 
 只想先看、還沒決定：
 

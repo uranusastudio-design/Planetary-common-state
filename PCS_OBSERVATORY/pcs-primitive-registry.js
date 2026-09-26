@@ -314,7 +314,31 @@ export const PRIMITIVES_3D = Object.freeze([
       record: "記住：Isosurface 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 14.1–14.14 全 PASS，使用者同步觀看；14.9、14.10 先 FAIL，修正後重驗）",
     }),
   }),
-  entry(15, "TRAJECTORY", "三維軌跡", "Trajectory"),
+  entry(15, "TRAJECTORY", "三維軌跡", "Trajectory", {
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
+    module: "pcs-primitive-trajectory.js",
+    renderer: "pcs-primitive-trajectory-render.js",
+    acceptance: "pcs-primitive-trajectory.test.mjs",
+    preview: "primitive-trajectory.html",
+    design_notes: "primitive-trajectory-design-notes.md",
+    // Γ = {(t, r(t))}. The first entry in which physical time enters
+    // identity: t carries a unit and an origin, and an absolute origin must
+    // name its scale. Dropping the time is π_space, which is lossy — one 3D
+    // curve is the image of infinitely many trajectories — so the module
+    // refuses to decide image equality and reports a sampled comparison that
+    // says it is sampled. A finite difference is ESTIMATED even where it is
+    // exact; Δtᵢ is read from the data and never assumed constant. Streamline,
+    // pathline and streakline stay three identities, and playback rate is not
+    // physical speed.
+    known_boundaries: Object.freeze(["SAME_PATH_IS_NOT_SAME_TRAJECTORY", "PROJECTION_TO_SPACE_IS_LOSSY", "TIME_NEEDS_A_UNIT_AND_A_SCALE", "ESTIMATED_IS_NOT_ANALYTIC", "NO_ASSUMED_CONSTANT_TIMESTEP", "PATHLINE_IS_NOT_STREAMLINE", "STREAKLINE_RESERVED", "PLAYBACK_IS_NOT_SPEED", "SPATIAL_SELF_INTERSECTION_IS_A_DIAGNOSTIC", "SAMPLED_COMPARISON_IS_NOT_PROOF"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-26",
+      commit: "d2e9c3aa",
+      record: "記住 驗收 凍結（Claude 於使用者 Chrome 前景分頁逐項驗收 15.1–15.17 含 15.7b 全 PASS，使用者同步觀看；15.6 取景以原點而非軌跡為中心、15.10 拒絕訊息誤稱「觀測」先 FAIL，修正部署為 traj-v3 後重驗）",
+    }),
+  }),
   entry(16, "BOUNDARY_REGION", "三維邊界與區域", "Boundary / Region"),
 ]);
 

@@ -98,7 +98,7 @@
 </head>
 <body>
 <div class="shell">
-  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>15 / 16 · TRAJECTORY · v1.0 DRAFT · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>15 / 16 · TRAJECTORY · FROZEN v1.0 · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
   <header>
     <h1>TRAJECTORY 軌跡</h1>
     <p class="sub"><b>同一條空間路徑，不代表同一條軌跡。</b>Γ = {(t, r(t)) : t ∈ I}。字典到這一關，<b>物理時間第一次進入 identity</b>——07 的 t 只是參數，15 的 t 有單位、有原點，絕對時間還要有 time scale。把時間拿掉是 π_space，那是<b>有損</b>的投影：一條 3D 曲線對應無限多條軌跡。身分<b>四層</b>：數學狀態 → 來源 → 取樣 → 繪圖。<b>PLAYBACK ×4 不是 SPEED ×4</b>；拖播放速度動不到物理速度。有限差分永遠叫 ESTIMATED，即使它剛好精確。Δtᵢ 一律從資料讀，不假設等間距。</p>
@@ -122,7 +122,7 @@
       </div>
     </div>
     <aside>
-      <section><h2>STATUS</h2><span class="status" id="status">v1.0 DRAFT · 待驗收</span></section>
+      <section><h2>STATUS</h2><span class="status" id="status">FROZEN v1.0 · ACCEPTED 2026-09-26</span></section>
       <section><h2>DEFINITION</h2><div class="eq">Γ = {(t, r(t)) : t ∈ I} · 身分四層 · π_space 有損</div></section>
       <section>
         <h2>SPECIMEN</h2>
@@ -200,13 +200,13 @@
     sameTrajectory, spatialImageComparison, spatialSelfIntersections, closedSpatialPath,
     verifyPeriod, spatialArcLength, speedAt, timeDependentField, integratedTrajectory,
     frozenInstantStreamline, equationSolvedTrajectory, streakline,
-  } from "./pcs-primitive-trajectory.js?v=traj-v3";
+  } from "./pcs-primitive-trajectory.js?v=traj-v4";
   import {
     TRAJECTORY_BOUNDARY, RENDER_MODE, TRAJECTORY_STYLE, display, playbackPlan,
     physicalSpeedRow, timeEncodingPlan, trajectoryViewScale, frameTrajectory, projectTrajectory,
     drawTrajectory, drawTimeLegend, trajectoryReadout, ratesAreDistinguishable,
     readoutIsTruthfullyFormatted,
-  } from "./pcs-primitive-trajectory-render.js?v=traj-v3";
+  } from "./pcs-primitive-trajectory-render.js?v=traj-v4";
   import { structuredGrid, sampledField, withInterpolation } from "./pcs-primitive-vector-field.js?v=field-v7";
   import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
