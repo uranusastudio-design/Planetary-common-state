@@ -352,6 +352,29 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-streamline.html
 | 13.16 | 看 NOT IMPLEMENTED 區 | `PHYSICAL_STREAMTUBE — NOT_IMPLEMENTED_IN_V1`，說明它是一束鄰近流線掃出來的區域 | |
 | 13.17 | 看 LIVE ACCEPTANCE 十項 | 13.1–13.10 全部 PASS（綠色） | |
 
+## 14 Isosurface 等值面 · 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-isosurface.html
+
+這一關的一句話：**網格可以近似等值面；它看起來光滑，不證明等值面是光滑曲面**。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 14.1 | 初始畫面（球，c = 1） | 一顆藍色的球；TIER 1–2 寫 `r2 · f = x²+y²+z²`、`ISOVALUE 1.000`、`VALUES ANALYTIC`、`REGULARITY REGULAR_SURFACE`；TIER 3 寫 `MARCHING_TETRAHEDRA/20x20x20/ABOVE/DIAGONAL_0_7`、`WATERTIGHT` | |
+| 14.2 | 拉「解析度」從 6 到 40 | 三角形數大增、球變光滑；**TIER 1–2 四行完全不動**，只有 TIER 3 的 EXTRACTION 與 TRIANGLES 變。面積與體積的誤差百分比**下降** | |
+| 14.3 | 看 AREA 與 VOLUME 那兩行 | 都標著「誤差 x%（對 …）」——4π 與 4π/3 是**參考值**，網格只報估計值與誤差 | |
+| 14.4 | 拉「等值 c」從 1 到 4 | 球變大（半徑 √c）；TIER 2 的 ISOVALUE 跟著變。這是**另一個等值面**，不是同一個 | |
+| 14.5 | 把 c 拉到 0 | 畫面上只剩一個**橘色十字圈**的標記，沒有曲面；`REGULARITY CRITICAL_LEVEL_PRESENT`。**不是失敗，而且不畫成小球** | |
+| 14.6 | 按「環面」 | 甜甜圈形狀；`WATERTIGHT`；VOLUME 標 `ESTIMATE`（沒有解析參考值可對） | |
+| 14.7 | 按「兩團 · 拓樸會變」，再拉 c | 兩顆分開的團在某個 c 之後**合併成一體**——拓樸真的變了，但那是不同的 c、不同的等值面 | |
+| 14.8 | 按「模糊格 · 策略會變」，切 `分解 0–7` / `分解 1–6` | **同樣的資料，兩種策略給出不同的三角形數**（8 vs 4）；`AMBIGUOUS 1 / 1 cells`。這就是為什麼策略必須記進 provenance | |
+| 14.9 | 按「離散場 · 無重建」，再拉解析度 | `ISOSURFACE_INTERPOLATION_REQUIRED`：離散場只在自己的取樣格上有值，換網格就要先宣告重建 | |
+| 14.10 | 按「平滑著色」 | 球看起來明顯更光滑；TIER 4 寫 `MESH_VERTEX_SHADING_NORMAL` 並附橘色警語「**smooth shading … says nothing about whether S_c is smooth**」。**這是最有說服力的假象** | |
+| 14.11 | 拉「不透明」到 0.3 | 看得到背面；BOUNDARIES 出現 `TRANSPARENCY_STACKED`，說明讀到的是**層疊的總和，不是一個曲面** | |
+| 14.12 | 按 WIREFRAME | 看得到三角形網格本身——那才是實際被畫出來的東西 | |
+| 14.13 | 轉動視角 | BOUNDARIES 同時列出 `BACKFACE_HIDDEN` 與 `SELF_OCCLUSION`，並說明「它們在網格裡，只是被擋住」；**整個曲面始終在畫面內** | |
+| 14.14 | 看 LIVE ACCEPTANCE 十項 | 14.1–14.10 全部 PASS（綠色） | |
+
 判讀規則（資料決定它代表什麼）：
 
 ```

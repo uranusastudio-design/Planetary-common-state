@@ -483,3 +483,144 @@ test("I28 the isovalue control really changes the level set", () => {
     close(reach, r, 0.05);
   }
 });
+
+// ───────────── the renderer: the fourth layer, and what it may not claim ───
+
+const RENDER = () => import("./pcs-primitive-isosurface-render.js");
+const CAMERA = async (o) => (await import("./pcs-math-renderer-3d.js")).makeCamera(o);
+const SPHERE = () => valid(EXTRACT(valid(levelSet(valid(R2()), 1)), [16, 16, 16]));
+
+test("smooth shading is a rendering choice and says so", async () => {
+  // The most persuasive picture in the dictionary, and evidence of nothing:
+  // the normals that make it smooth are averaged face normals, not ∇f/‖∇f‖.
+  const { projectIsosurface, isoReadout, SHADING } = await RENDER();
+  const ls = valid(levelSet(valid(R2()), 1));
+  const e = SPHERE();
+  const cam = await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 });
+
+  const flat = valid(projectIsosurface(e, cam, { cx: 0, cy: 0, scale: 100, shading: SHADING.FLAT_FACE_NORMALS }));
+  const smooth = valid(projectIsosurface(e, cam, { cx: 0, cy: 0, scale: 100, shading: SHADING.SMOOTH_VERTEX_NORMALS }));
+
+  assert.equal(flat.faces[0].normalKind, NORMAL_KIND.MESH_FACE);
+  assert.equal(smooth.faces[0].normalKind, NORMAL_KIND.MESH_VERTEX_SHADING);
+  assert.notEqual(flat.faces[0].light, smooth.faces[0].light, "the two really do shade differently");
+
+  const r = isoReadout(ls, e, smooth);
+  assert.equal(r.render.normalsDrawn, NORMAL_KIND.MESH_VERTEX_SHADING);
+  assert.ok(/says nothing about whether S_c is smooth/.test(r.render.note));
+  assert.equal(isoReadout(ls, e, flat).render.note, null);
+
+  // And neither touches the extraction or the level set.
+  assert.deepEqual(flat.levelSetIdentity, smooth.levelSetIdentity);
+  assert.equal(flat.extractionId, smooth.extractionId);
+});
+
+test("the readout carries all four layers, in order", async () => {
+  const { projectIsosurface, isoReadout } = await RENDER();
+  const ls = valid(levelSet(valid(R2()), 1));
+  const e = SPHERE();
+  const p = valid(projectIsosurface(e, await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }), { cx: 0, cy: 0, scale: 100 }));
+  const r = isoReadout(ls, e, p, { referenceArea: 4 * Math.PI, referenceVolume: (4 * Math.PI) / 3 });
+
+  assert.ok(r.field && r.levelSet && r.extraction && r.render, "four layers, side by side");
+  assert.equal(r.levelSet.isovalue, 1);
+  assert.equal(r.extraction.id, e.extractionId);
+  assert.equal(r.watertight, MESH_STATUS.WATERTIGHT);
+  assert.ok(r.estimates.areaError < 0.05 && r.estimates.volumeError < 0.05);
+  // The estimate is named an estimate even here.
+  assert.equal(r.estimates.quantity, "MESH_ESTIMATE");
+});
+
+test("a back face is reported, not culled away", async () => {
+  const { projectIsosurface, ISO_BOUNDARY } = await RENDER();
+  const e = SPHERE();
+  const p = valid(projectIsosurface(e, await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }), { cx: 0, cy: 0, scale: 100 }));
+  assert.equal(p.faces.length, e.mesh.faceCount, "every face is still there");
+  const back = p.boundaries.find((b) => b.cause === ISO_BOUNDARY.BACKFACE_HIDDEN);
+  assert.ok(back && back.count > 0);
+  assert.ok(/they are in the mesh/.test(back.note));
+  assert.ok(p.boundaries.some((b) => b.cause === ISO_BOUNDARY.SELF_OCCLUSION));
+});
+
+test("I25 several boundaries hold at once and all are reported", async () => {
+  const { projectIsosurface, ISO_BOUNDARY } = await RENDER();
+  const e = SPHERE();
+  const p = valid(projectIsosurface(e, await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }), {
+    cx: 40, cy: 40, scale: 300, opacity: 0.4, subpixel: 4,
+    viewport: { width: 80, height: 80 },
+    legendBox: { x: 10, y: 10, width: 50, height: 60 },
+    padBox: { x: 20, y: 20, width: 50, height: 50 },
+  }));
+  const causes = p.boundaries.map((b) => b.cause);
+  for (const c of [ISO_BOUNDARY.BACKFACE_HIDDEN, ISO_BOUNDARY.SUBPIXEL_FACE, ISO_BOUNDARY.OUTSIDE_VIEWPORT, ISO_BOUNDARY.TRANSPARENCY_STACKED, ISO_BOUNDARY.LEGEND_OCCLUDED]) {
+    assert.ok(causes.includes(c), `${c} was not reported; got ${causes.join(", ")}`);
+  }
+  assert.equal(new Set(causes).size, causes.length, "each cause appears once");
+  // And none of it made the extraction invalid.
+  assert.equal(e.status, ISO_STATUS.ISO_VALID);
+});
+
+test("transparency says what it does to a reading", async () => {
+  const { projectIsosurface, ISO_BOUNDARY } = await RENDER();
+  const e = SPHERE();
+  const cam = await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 });
+  const solid = valid(projectIsosurface(e, cam, { cx: 0, cy: 0, scale: 100, opacity: 1 }));
+  assert.equal(solid.boundaries.some((b) => b.cause === ISO_BOUNDARY.TRANSPARENCY_STACKED), false);
+  const clear = valid(projectIsosurface(e, cam, { cx: 0, cy: 0, scale: 100, opacity: 0.3 }));
+  const t = clear.boundaries.find((b) => b.cause === ISO_BOUNDARY.TRANSPARENCY_STACKED);
+  assert.ok(t && /a sum of layers, not one surface/.test(t.note));
+});
+
+test("an empty extraction draws nothing and says why", async () => {
+  const { projectIsosurface } = await RENDER();
+  const ls = valid(levelSet(valid(R2()), -1));
+  const e = valid(EXTRACT(ls, [10, 10, 10]));
+  const p = valid(projectIsosurface(e, await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }), { cx: 0, cy: 0, scale: 100 }));
+  assert.equal(p.empty, true);
+  assert.equal(p.faces.length, 0);
+  assert.ok(/not by itself proof that S_c is empty/.test(p.note));
+});
+
+test("I26 [NC] the viewport gate sweeps the sizes the page can produce", async () => {
+  const { projectIsosurface, isoViewScale } = await RENDER();
+  const e = SPHERE();
+  const cams = await Promise.all([
+    CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }),
+    CAMERA({ theta: 2.4, phi: -0.9, radius: 4 }),
+    CAMERA({ theta: 0, phi: 1.4, radius: 4 }),
+  ]);
+  let checked = 0;
+  for (const [W, H] of [[282, 540], [362, 607], [655, 614], [1200, 760], [1600, 540]]) {
+    const scale = isoViewScale(e, { width: W, height: H });
+    for (const cam of cams) {
+      const p = valid(projectIsosurface(e, cam, { cx: W / 2, cy: H / 2, scale, viewport: { width: W, height: H } }));
+      for (const f of p.faces) for (const pt of [f.a, f.b, f.c]) {
+        assert.ok(pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= H,
+          `a face fell outside a ${W}×${H} stage at (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      }
+      assert.equal(p.boundaries.some((b) => b.cause === "ISOSURFACE_OUTSIDE_VIEWPORT"), false);
+      checked += 1;
+    }
+  }
+  assert.equal(checked, 15);
+});
+
+test("I27 [NC] the readout's claims check out against fixed witnesses", async () => {
+  // Every expectation here is written from the spec, not read back.
+  const { projectIsosurface, isoReadout } = await RENDER();
+  const ISOVALUE = 1, COUNTS = [16, 16, 16];
+  const ls = valid(levelSet(valid(R2()), ISOVALUE));
+  const e = valid(EXTRACT(ls, COUNTS));
+  const p = valid(projectIsosurface(e, await CAMERA({ theta: 0.6, phi: 0.45, radius: 4 }), { cx: 0, cy: 0, scale: 100 }));
+  const r = isoReadout(ls, e, p, { referenceArea: 4 * Math.PI, referenceVolume: (4 * Math.PI) / 3 });
+
+  assert.equal(r.levelSet.isovalue, ISOVALUE, "the isovalue it claims is the one it was given");
+  assert.equal(r.field.id, "r2");
+  assert.equal(r.field.valueSource, "ANALYTIC");
+  assert.deepEqual([...r.extraction.counts], COUNTS);
+  assert.equal(r.extraction.ambiguity, AMBIGUITY_POLICY.DIAGONAL_0_7);
+  assert.equal(r.extraction.comparison, ISO_COMPARISON.ABOVE);
+  close(r.estimates.referenceArea, 4 * Math.PI);
+  // And the point it names as on the level really is: f(1,0,0) = 1.
+  close(valid(evaluateScalar(ls.field, [1, 0, 0])).value, r.levelSet.isovalue);
+});

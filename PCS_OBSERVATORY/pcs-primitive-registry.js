@@ -292,7 +292,21 @@ export const PRIMITIVES_3D = Object.freeze([
       record: "記住：Streamline 驗收通過，凍結。（Claude 於使用者 Chrome 前景分頁逐項驗收 13.1–13.17 全 PASS，使用者同步觀看；13.6、13.11、13.14 先 FAIL，修正後重驗）",
     }),
   }),
-  entry(14, "ISOSURFACE", "等值面", "Isosurface"),
+  entry(14, "ISOSURFACE", "等值面", "Isosurface", {
+    status: PRIMITIVE_STATUS.IN_PROGRESS,
+    module: "pcs-primitive-isosurface.js",
+    renderer: "pcs-primitive-isosurface-render.js",
+    acceptance: "pcs-primitive-isosurface.test.mjs",
+    preview: "primitive-isosurface.html",
+    design_notes: "primitive-isosurface-design-notes.md",
+    // A level set (f, Ω, c), and a mesh that approximates it. The entry
+    // refuses semantic promotion: a smooth-looking mesh is not evidence that
+    // S_c is a smooth surface, an extraction is not S_c, and re-extracting at
+    // a finer resolution changes the extraction, never the level set. Empty
+    // and critical levels are results. The ambiguity policy decides topology,
+    // so it is provenance; the three kinds of normal never share a field.
+    known_boundaries: Object.freeze(["MESH_SMOOTHNESS_IS_NOT_EVIDENCE", "EXTRACTION_IS_NOT_THE_LEVEL_SET", "RESOLUTION_CHANGES_THE_EXTRACTION_ONLY", "EMPTY_AND_CRITICAL_ARE_RESULTS", "AMBIGUITY_POLICY_DECIDES_TOPOLOGY", "THREE_NORMALS_NEVER_MERGED", "NO_RECONSTRUCTION_NO_VALUES"]),
+  }),
   entry(15, "TRAJECTORY", "三維軌跡", "Trajectory"),
   entry(16, "BOUNDARY_REGION", "三維邊界與區域", "Boundary / Region"),
 ]);
