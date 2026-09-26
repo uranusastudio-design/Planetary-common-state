@@ -3,8 +3,41 @@
 Source: GPT, ChatGPT conversation 「分支 · 列舉數位幾何圖」, 2026-09-26 —
 canonical text spec, requested on its own turn with no figure. Recorded
 before any 14 code. Status: **NOT_STARTED** — spec received, nothing built,
-nothing accepted. The schematic is asked for separately; **where it and this
-text disagree, this text wins.**
+nothing accepted.
+
+### The schematic, asked for on its own turn
+
+Requested with seven specific things to show, and **all seven landed.**
+
+- The promotion chain is headed "Semantic Pipeline and Assumptions
+  **(One-way, not reverse)**", each arrow listing what it adds — the
+  extraction step adds isovalue, extraction algorithm, iso-comparison policy
+  and ambiguity resolution; the mesh step adds grid/resolution, numerical
+  approximation and "mesh topology (depends on algorithm and policy)". Below
+  them a red crossed arrow runs backwards, labelled **NOT EVIDENCE (cannot
+  infer)**: "A visually smooth mesh or rendering does not prove the original
+  field is smooth, nor that the extracted mesh equals the true S_c."
+- The four identity layers are separate boxes, with the resolution panel
+  stating "Same level-set identity (f, Ω, c) — only the extraction (mesh
+  representation) changes", and the coarsest extraction annotated as possibly
+  getting the topology wrong.
+- The three normals sit under the heading **"Three Types of Normals (Do Not
+  Merge)"**: the analytic ∇f/‖∇f‖ with its orientation convention, the face
+  normal "depends on triangle winding order", and the vertex shading normal
+  "used for smooth shading. Not equal to analytic normal."
+- c = 1, c = 0 and c = −1 are each marked **VALID RESULT** — 2D surface,
+  degenerate point, and empty — not errors.
+- The ambiguous-cell panel shows the corner-sign configuration with two
+  strategies producing different connectivity, captioned "Different ambiguity
+  resolution strategies can produce different topology. **The strategy MUST
+  be recorded in provenance.**"
+- The mathematics is right: S_c = {P ∈ Ω | f(P) = c} with the regularity
+  condition stated, ∇f = (2x, 2y, 2z), ‖∇f(P)‖ = 2 at (1,0,0), n_f = (1,0,0),
+  A = 4π, V = 4π/3.
+
+Second clean figure in a row, after three that were not. That still does not
+change the rule: **where the figure and this text disagree, this text wins,
+and nothing reaches the code from the picture.**
 
 ## The line this entry holds
 
