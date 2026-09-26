@@ -1442,7 +1442,6 @@
       "group": "repo",
       "text": "A cylinder of radius −1 and height 2 is not a valid solid.",
       "expect": {
-        "no_direct_bind": true,
         "claims_include": [
           {
             "kind": "TYPE",
@@ -1454,12 +1453,126 @@
             "match": {
               "term": "cylinder"
             },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CYLINDER",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CYLINDER"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": -1,
+                "origin": "STATED"
+              },
+              {
+                "name": "height",
+                "value": 2,
+                "origin": "STATED"
+              }
+            ],
+            "negations": [
+              {
+                "target": "VALIDITY"
+              }
+            ],
+            "parameter_validation": {
+              "status": "INVALID",
+              "reasons": [
+                "INVALID_PARAMETERS"
+              ]
+            },
             "buildability": {
-              "status": "NOT_EVALUATED"
-            }
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "INVALID_PARAMETERS",
+                "VALIDITY_DENIED_BY_SOURCE"
+              ]
+            },
+            "sphere_01_authorization": "NONE"
           }
         ]
-      }
+      },
+      "history": [
+        {
+          "decision": "HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT",
+          "phase": "3A.2",
+          "date": "2026-09-26",
+          "previous_interpretation": "Phase 3A.1: a NEGATED TYPE claim whose predicate is a geometric solid/shape ('is not a valid solid') was read under D4 as a denial of the geometric reading, so identity was NOT_BOUND with SCOPE_NOT_ASSERTED and buildability was not evaluated.",
+          "old_expectation": {
+            "no_direct_bind": true,
+            "claims_include": [
+              {
+                "kind": "TYPE",
+                "polarity": "NEGATED"
+              }
+            ],
+            "referents": [
+              {
+                "match": {
+                  "term": "cylinder"
+                },
+                "buildability": {
+                  "status": "NOT_EVALUATED"
+                }
+              }
+            ]
+          },
+          "new_expectation": {
+            "claims_include": [
+              {
+                "kind": "TYPE",
+                "polarity": "NEGATED"
+              }
+            ],
+            "referents": [
+              {
+                "match": {
+                  "term": "cylinder"
+                },
+                "semantic_status": "KNOWN",
+                "sense": "GEOM.CYLINDER",
+                "identity": {
+                  "status": "DIRECT_BIND",
+                  "primitive": "3D.PRIMITIVE.CYLINDER"
+                },
+                "parameters": [
+                  {
+                    "name": "radius",
+                    "value": -1,
+                    "origin": "STATED"
+                  },
+                  {
+                    "name": "height",
+                    "value": 2,
+                    "origin": "STATED"
+                  }
+                ],
+                "negations": [
+                  {
+                    "target": "VALIDITY"
+                  }
+                ],
+                "parameter_validation": {
+                  "status": "INVALID",
+                  "reasons": [
+                    "INVALID_PARAMETERS"
+                  ]
+                },
+                "buildability": {
+                  "status": "NOT_BUILDABLE",
+                  "reasons": [
+                    "INVALID_PARAMETERS",
+                    "VALIDITY_DENIED_BY_SOURCE"
+                  ]
+                },
+                "sphere_01_authorization": "NONE"
+              }
+            ]
+          },
+          "reason": "Human decision (Phase 3A.2): SEMANTIC_IDENTITY != PARAMETER_VALIDITY != BUILDABILITY. The sentence describes a geometric cylinder whose supplied parameters are invalid; 'is not a valid solid' negates VALIDITY, not cylinder identity. Identity stays eligible (D1: head + compatible parameters); the frozen 04 Cylinder constructor rejects radius −1 (INVALID_PARAMETERS) and the source's own validity denial is recorded as VALIDITY_DENIED_BY_SOURCE in the buildability layer."
+        }
+      ]
     },
     {
       "id": "SC-41",
@@ -2977,6 +3090,1181 @@
           }
         ]
       }
+    },
+    {
+      "id": "W-3A2-IB-01",
+      "group": "identity-buildability",
+      "added_in": "3A.2",
+      "text": "C is a cylinder with radius -1 and is not a valid solid.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.CYLINDER",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "parameters": [
+              {
+                "name": "radius",
+                "value": -1,
+                "origin": "STATED"
+              }
+            ],
+            "negations": [
+              {
+                "target": "VALIDITY"
+              }
+            ],
+            "parameter_validation": {
+              "status": "NOT_EVALUATED",
+              "reasons": [
+                "MISSING_PARAMETER"
+              ]
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "MISSING_PARAMETER",
+                "VALIDITY_DENIED_BY_SOURCE"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "The spec's own sentence. Height is not given, so the frozen validator cannot be asked; the validity denial still reaches buildability, never identity."
+    },
+    {
+      "id": "W-3A2-IB-02",
+      "group": "identity-buildability",
+      "added_in": "3A.2",
+      "text": "A cylinder of radius -1 and height 2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "cylinder"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "negations_none": true,
+            "parameter_validation": {
+              "status": "INVALID",
+              "reasons": [
+                "INVALID_PARAMETERS"
+              ]
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "INVALID_PARAMETERS"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "A: invalid parameters, no validity claim — the primitive validator alone refuses construction."
+    },
+    {
+      "id": "W-3A2-IB-03",
+      "group": "identity-buildability",
+      "added_in": "3A.2",
+      "text": "A cylinder of radius 1 and height 2 is not a valid solid.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "cylinder"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "negations": [
+              {
+                "target": "VALIDITY"
+              }
+            ],
+            "parameter_validation": {
+              "status": "VALID"
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "VALIDITY_DENIED_BY_SOURCE"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "B: valid parameters, the source denies validity — buildability is refused by the source's claim, identity is not."
+    },
+    {
+      "id": "W-3A2-IB-04",
+      "group": "identity-buildability",
+      "added_in": "3A.2",
+      "text": "A sphere of radius -2 cm.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "semantic_status": "KNOWN",
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "parameter_validation": {
+              "status": "INVALID",
+              "reasons": [
+                "INVALID_PARAMETERS"
+              ]
+            },
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "INVALID_PARAMETERS"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "Negative dimension: identity is kept; the frozen 01 Sphere constructor refuses radius -2."
+    },
+    {
+      "id": "W-3A2-NEG-01",
+      "group": "negation",
+      "added_in": "3A.2",
+      "text": "C is not a cylinder.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SCOPE_NOT_ASSERTED"
+              ]
+            },
+            "negations": [
+              {
+                "target": "TYPE"
+              }
+            ],
+            "buildability": {
+              "status": "NOT_EVALUATED"
+            }
+          }
+        ]
+      },
+      "note": "Type negation: the source denies cylinder identity."
+    },
+    {
+      "id": "W-3A2-NEG-02",
+      "group": "negation",
+      "added_in": "3A.2",
+      "text": "C is a cylinder of radius 1 and height 2. C is not a cone.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "sense": "GEOM.CYLINDER",
+            "identity": {
+              "status": "DIRECT_BIND",
+              "primitive": "3D.PRIMITIVE.CYLINDER"
+            },
+            "negations": [
+              {
+                "target": "TYPE"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "Negating another type does not negate the stated one."
+    },
+    {
+      "id": "W-3A2-NEG-03",
+      "group": "negation",
+      "added_in": "3A.2",
+      "text": "A cylinder of radius 2 and height 3 is not a good example.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "cylinder"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "negations": [
+              {
+                "target": "OTHER"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "A negated predicate with no identity or validity target has no effect."
+    },
+    {
+      "id": "W-3A2-NEG-04",
+      "group": "negation",
+      "added_in": "3A.2",
+      "text": "A sphere of radius 2 and diameter 5 cannot both be true.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "negations": [
+              {
+                "target": "PARAMETER"
+              }
+            ],
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "polarity": "NEGATED"
+              }
+            ]
+          }
+        ]
+      },
+      "note": "Parameter negation: the parameters are not asserted, so they are not D1 evidence either."
+    },
+    {
+      "id": "W-3A2-SYM-01",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "A sphere with r = 2.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "UNRESOLVED",
+                "reason": "NO_RESOLVED_GEOMETRIC_REFERENT"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-SYM-02",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "The spheroid has a = b = 2 and c = 1.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "spheroid"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "a",
+                "status": "UNRESOLVED"
+              },
+              {
+                "symbol": "b",
+                "status": "UNRESOLVED"
+              },
+              {
+                "symbol": "c",
+                "status": "UNRESOLVED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-SYM-03",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "A cuboid with a = 3, b = 2, c = 0.5.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "term": "cuboid"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "a",
+                "status": "UNRESOLVED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-SYM-04",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "Let S be a solid sphere. S has r = 2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "RESOLVED",
+                "name": "radius",
+                "value": 2,
+                "anchor": "RESOLVED_REFERENT_SCHEMA"
+              }
+            ],
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "origin": "DERIVED"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "The referent is geometric by its own modifier; the symbol then resolves against that referent's primitive schema."
+    },
+    {
+      "id": "W-3A2-SYM-05",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "Let S be a sphere of radius r. S has r = 2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "RESOLVED",
+                "name": "radius",
+                "value": 2,
+                "anchor": "LOCAL_DEFINITION"
+              }
+            ],
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 2,
+                "origin": "DERIVED"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "'radius r' states the relation (symbolic value) and defines the symbol locally."
+    },
+    {
+      "id": "W-3A2-SYM-06",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "Let C be a right circular cone. C has r = 3 and h = 4.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "sense": "GEOM.CONE",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "RESOLVED",
+                "name": "radius",
+                "value": 3
+              },
+              {
+                "symbol": "h",
+                "status": "RESOLVED",
+                "name": "height",
+                "value": 4
+              }
+            ],
+            "parameters": [
+              {
+                "name": "radius",
+                "value": 3,
+                "origin": "DERIVED"
+              },
+              {
+                "name": "height",
+                "value": 4,
+                "origin": "DERIVED"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-SYM-07",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "Let S be a solid sphere. In the metric, r = 2 is the radial coordinate.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters_none": true,
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "MISSING_PARAMETER"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "Locality: an assignment not attached to S is not a parameter of S."
+    },
+    {
+      "id": "W-3A2-SYM-08",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "A solid sphere S has r = 2, where r is the radial coordinate.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "symbol": "S"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "UNRESOLVED",
+                "reason": "DEFINED_OTHERWISE"
+              }
+            ],
+            "buildability": {
+              "status": "NOT_BUILDABLE",
+              "reasons": [
+                "MISSING_PARAMETER"
+              ]
+            }
+          }
+        ]
+      },
+      "note": "A local definition that gives r another meaning blocks the schema convention."
+    },
+    {
+      "id": "W-3A2-SYM-09",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "The spheroid has a = b = 2 and c = 1, centered at (0, 0, 0).",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "spheroid"
+            },
+            "sense": "GEOM.ELLIPSOID",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "a",
+                "status": "RESOLVED",
+                "name": "semi_axes"
+              },
+              {
+                "symbol": "c",
+                "status": "RESOLVED",
+                "name": "semi_axes"
+              }
+            ],
+            "parameters": [
+              {
+                "name": "semi_axes",
+                "value": [
+                  2,
+                  2,
+                  1
+                ],
+                "origin": "DERIVED"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            },
+            "placement": "PLACED"
+          }
+        ]
+      },
+      "note": "Identity comes from stated coordinates (geometric context), never from the symbols; the symbols only parameterise it. NEEDS_HUMAN_REVIEW: whether coordinates suffice as the anchor."
+    },
+    {
+      "id": "W-3A2-SYM-10",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "Let C be the nilpotent cone. C has r = 3.",
+      "expect": {
+        "no_direct_bind": true,
+        "referents": [
+          {
+            "match": {
+              "symbol": "C"
+            },
+            "sense": "ALG.NILPOTENT_CONE",
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "UNRESOLVED",
+                "reason": "NO_RESOLVED_GEOMETRIC_REFERENT"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-SYM-11",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "A sphere with r = 2, where r is the radius.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "sense": "GEOM.SPHERE",
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "symbol_parameters": [
+              {
+                "symbol": "r",
+                "status": "RESOLVED",
+                "name": "radius",
+                "value": 2,
+                "anchor": "LOCAL_DEFINITION"
+              }
+            ],
+            "buildability": {
+              "status": "BUILDABLE"
+            }
+          }
+        ]
+      },
+      "note": "A local definition anchors the symbol, and the anchored relation is D1 evidence (unlike a bare convention)."
+    },
+    {
+      "id": "W-3A2-SYM-12",
+      "group": "symbol",
+      "added_in": "3A.2",
+      "text": "r = 2.",
+      "expect": {
+        "referent_count": 0
+      },
+      "note": "A bare assignment creates no object at all."
+    },
+    {
+      "id": "W-3A2-DIM-01",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "The space is homeomorphic to S^2.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "S^2"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 2,
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.TOPOLOGICAL_S2.ROUND_REPRESENTATIVE",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "sphere_01_authorization": "REPRESENTATION"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-DIM-02",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "The space is homeomorphic to S^3.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "S^3"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 3,
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "Ambient ℝ⁴ is common but not stated: it stays missing."
+    },
+    {
+      "id": "W-3A2-DIM-03",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "The space is homeomorphic to S^n.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "S^n"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": "n",
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-DIM-04",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "The space is homeomorphic to the two-sphere.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "two-sphere"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 2,
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.TOPOLOGICAL_S2.ROUND_REPRESENTATIVE",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "sphere_01_authorization": "REPRESENTATION"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-DIM-05",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "The space is homeomorphic to the three-sphere.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "three-sphere"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 3,
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-DIM-06",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "The space is homeomorphic to the n-sphere.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "n-sphere"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": "n",
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-DIM-07",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "該空間同胚於二維球面。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "二維球面"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 2,
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.TOPOLOGICAL_S2.ROUND_REPRESENTATIVE",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "sphere_01_authorization": "REPRESENTATION"
+          }
+        ]
+      },
+      "note": "二維球面 = S²: intrinsic 2 (a surface), not 'a sphere in 2-space'."
+    },
+    {
+      "id": "W-3A2-DIM-08",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "該流形同胚於三維球面。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "三維球面"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 3,
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "The Phase 3A.1 open TRUE_REGRESSION."
+    },
+    {
+      "id": "W-3A2-DIM-09",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "該流形同胚於n維球面。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "n維球面"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": "n",
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-DIM-10",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "考慮一個三維球。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "三維球"
+            },
+            "sense": "GEOM.BALL",
+            "dimension": {
+              "intrinsic": 3,
+              "ambient": null,
+              "carrier": "SOLID"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "三維球 is a solid 3-ball, not the 2-sphere surface; there is no ball primitive."
+    },
+    {
+      "id": "W-3A2-DIM-11",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "考慮一個二維球。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "二維球"
+            },
+            "sense": "GEOM.BALL",
+            "dimension": {
+              "intrinsic": 2,
+              "ambient": null,
+              "carrier": "SOLID"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "NOT_IMPLEMENTED",
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "A 2-ball is a disk."
+    },
+    {
+      "id": "W-3A2-DIM-12",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "Consider a sphere in R^3.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "sense": "GEOM.SPHERE",
+            "dimension": {
+              "intrinsic": 2,
+              "ambient": 3,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "DIRECT_BIND"
+            },
+            "representation": {
+              "status": "NOT_EVALUATED"
+            },
+            "sphere_01_authorization": "IDENTITY"
+          }
+        ]
+      },
+      "note": "Intrinsic 2 comes from the registered sense (basis SENSE); ambient 3 is stated. No radius: identity is authorized, buildability is not."
+    },
+    {
+      "id": "W-3A2-DIM-13",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "Consider a 2-sphere embedded in R^3.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "2-sphere"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 2,
+              "ambient": 3,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "SEMANTIC_TYPE_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "REPRESENTATION_BIND",
+              "rule": "REP.TOPOLOGICAL_S2.ROUND_REPRESENTATIVE",
+              "primitive": "3D.PRIMITIVE.SPHERE"
+            },
+            "sphere_01_authorization": "REPRESENTATION"
+          }
+        ]
+      },
+      "note": "An embedding is stated, not a round metric: representation, not identity."
+    },
+    {
+      "id": "W-3A2-DIM-14",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "Consider a 3-sphere embedded in R^4.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "3-sphere"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 3,
+              "ambient": 4,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W-3A2-DIM-15",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "Consider a sphere in R^4.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "sphere"
+            },
+            "sense": "GEOM.SPHERE",
+            "dimension": {
+              "intrinsic": null,
+              "ambient": 4,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "A round sphere in ℝ⁴ is 3-dimensional; the 01 Sphere lives in ℝ³."
+    },
+    {
+      "id": "W-3A2-DIM-16",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "一個三維球面 appears here.",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "三維球面"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 3,
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "The exact input of pcs-primitive-source-binding.test.mjs:178."
+    },
+    {
+      "id": "W-3A2-DIM-17",
+      "group": "dimension",
+      "added_in": "3A.2",
+      "text": "該流形同胚於 3 維球面。",
+      "expect": {
+        "referents": [
+          {
+            "match": {
+              "term": "3維球面"
+            },
+            "sense": "TOP.SPHERE_K",
+            "dimension": {
+              "intrinsic": 3,
+              "ambient": null,
+              "carrier": "SURFACE"
+            },
+            "identity": {
+              "status": "NOT_BOUND",
+              "reasons": [
+                "DIMENSION_MISMATCH"
+              ]
+            },
+            "representation": {
+              "status": "NOT_BOUND"
+            },
+            "sphere_01_authorization": "NONE"
+          }
+        ]
+      },
+      "note": "Arabic numeral and spacing variant."
     }
   ],
   "d1_corrections": [
@@ -3016,5 +4304,12 @@
       "reason": "Human decision D1 correction (Phase 3A.1): an ordinary geometric head with a compatible geometric parameter relation (e.g. sphere + radius) and no conflicting specialised semantics is a geometric sense candidate eligible for identity. Units are not the evidence; the parameter relation is. A cone with a stated radius is identity-eligible; no height was stated, so it is not buildable."
     }
   ],
-  "phase_3a1_note": "Phase 3A.1 added W-D1-01…W-D1-09 and corrected seven expectations under HUMAN_DECISION_D1_CORRECTION (see d1_corrections and each case's history). Written before the gate was changed."
+  "phase_3a1_note": "Phase 3A.1 added W-D1-01…W-D1-09 and corrected seven expectations under HUMAN_DECISION_D1_CORRECTION (see d1_corrections and each case's history). Written before the gate was changed.",
+  "phase_3a2_corrections": [
+    {
+      "case": "SC-40",
+      "decision": "HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT"
+    }
+  ],
+  "phase_3a2_note": "Phase 3A.2 cases (W-3A2-*) were written before the 3A.2 implementation, from the human decisions in the Phase 3A.2 instructions (identity != buildability; negation has a target; symbols need an anchor; dimension is explicit). SC-40 is corrected under HUMAN_DECISION_3A2_IDENTITY_BUILDABILITY_SPLIT with its old expectation kept in history."
 }

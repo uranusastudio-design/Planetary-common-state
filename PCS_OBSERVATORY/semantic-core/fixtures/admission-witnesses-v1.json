@@ -1,0 +1,200 @@
+{
+  "schema": "pcs-admission-witnesses-v1",
+  "written": "2026-09-26",
+  "phase": "3A.2",
+  "authorship": "Hand-written before the admission module existed, from the Phase 3A.2 instructions §9–§14. Never regenerate from module output.",
+  "vocabulary": {
+    "source_class": [
+      "SOURCE_TEXT",
+      "DECLARED_DATA",
+      "PCS_INTERNAL"
+    ],
+    "path": [
+      "PATH_A_SOURCE_TEXT",
+      "PATH_B_DECLARED_DATA",
+      "PATH_C_PCS_INTERNAL"
+    ],
+    "admission_status": [
+      "SHADOW_CANDIDATE",
+      "SHADOW_NOT_ADMITTED"
+    ]
+  },
+  "cases": [
+    {
+      "id": "AW-01",
+      "title": "source-text sphere",
+      "input": {
+        "path": "A",
+        "text": "A solid sphere of radius 2 cm."
+      },
+      "expect": {
+        "source_class": "SOURCE_TEXT",
+        "path": "PATH_A_SOURCE_TEXT",
+        "authority_basis": "SEMANTIC_IDENTITY",
+        "identity_sense": "GEOM.SPHERE",
+        "representation_primitive": "3D.PRIMITIVE.SPHERE",
+        "admission_status": "SHADOW_CANDIDATE",
+        "provenance_nonempty": true
+      }
+    },
+    {
+      "id": "AW-02",
+      "title": "declared-data sphere",
+      "input": {
+        "path": "B",
+        "record": {
+          "source_class": "DECLARED_DATA",
+          "source_id": "fixture:declared-body-1",
+          "schema": "fixture-contract-v1",
+          "declared_representation": "SPHERE",
+          "quantity": "body radius (6371 km)",
+          "provenance": [
+            {
+              "source": "fixture table",
+              "field": "radius_km"
+            }
+          ],
+          "purpose": "declared body outline"
+        }
+      },
+      "expect": {
+        "source_class": "DECLARED_DATA",
+        "path": "PATH_B_DECLARED_DATA",
+        "authority_basis": "DECLARATION",
+        "identity_sense": null,
+        "semantic_status": "NOT_APPLICABLE",
+        "representation_type": "SPHERE",
+        "admission_status": "SHADOW_CANDIDATE",
+        "missing": [
+          "frame",
+          "epoch"
+        ],
+        "provenance_nonempty": true
+      }
+    },
+    {
+      "id": "AW-03",
+      "title": "declared data without provenance",
+      "input": {
+        "path": "B",
+        "record": {
+          "source_class": "DECLARED_DATA",
+          "source_id": "fixture:no-provenance",
+          "declared_representation": "POINT_CLOUD"
+        }
+      },
+      "expect": {
+        "source_class": "DECLARED_DATA",
+        "admission_status": "SHADOW_NOT_ADMITTED",
+        "reasons": [
+          "MISSING_PROVENANCE"
+        ],
+        "missing": [
+          "schema",
+          "quantity",
+          "frame",
+          "epoch",
+          "provenance",
+          "purpose"
+        ]
+      }
+    },
+    {
+      "id": "AW-04",
+      "title": "PCS-internal sphere (analysis core)",
+      "input": {
+        "path": "C",
+        "record": {
+          "source_class": "PCS_INTERNAL",
+          "source_id": "pcs-analysis-core.js#drawSphere",
+          "representation": "SYSTEM_STATE_EMBLEM",
+          "purpose": "UI emblem for the abstract PCS state S(t)",
+          "provenance": [
+            {
+              "module": "pcs-analysis-core.js",
+              "function": "drawSphere"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "source_class": "PCS_INTERNAL",
+        "path": "PATH_C_PCS_INTERNAL",
+        "authority_basis": "PCS_REPRESENTATION",
+        "identity_sense": null,
+        "semantic_status": "NOT_APPLICABLE",
+        "admission_status": "SHADOW_CANDIDATE",
+        "provenance_nonempty": true
+      }
+    },
+    {
+      "id": "AW-05",
+      "title": "source-text sphere with no identity",
+      "input": {
+        "path": "A",
+        "text": "The sphere has property P."
+      },
+      "expect": {
+        "source_class": "SOURCE_TEXT",
+        "admission_status": "SHADOW_NOT_ADMITTED",
+        "representation_primitive": null
+      }
+    },
+    {
+      "id": "AW-06",
+      "title": "S^3 from source text",
+      "input": {
+        "path": "A",
+        "text": "The manifold is homeomorphic to the three-sphere S^3."
+      },
+      "expect": {
+        "source_class": "SOURCE_TEXT",
+        "admission_status": "SHADOW_NOT_ADMITTED",
+        "representation_primitive": null,
+        "reasons_include": "DIMENSION_MISMATCH"
+      }
+    },
+    {
+      "id": "AW-07",
+      "title": "a declaration cannot carry a semantic identity",
+      "input": {
+        "path": "B",
+        "record": {
+          "source_class": "DECLARED_DATA",
+          "source_id": "fixture:smuggled",
+          "declared_representation": "SPHERE",
+          "provenance": [
+            {
+              "source": "fixture"
+            }
+          ],
+          "semantic_sense": "GEOM.SPHERE"
+        }
+      },
+      "expect": {
+        "throws": true
+      }
+    },
+    {
+      "id": "AW-08",
+      "title": "a PCS-internal record cannot claim a source class",
+      "input": {
+        "path": "C",
+        "record": {
+          "source_class": "SOURCE_TEXT",
+          "source_id": "fixture:pretend",
+          "representation": "SPHERE",
+          "purpose": "x",
+          "provenance": [
+            {
+              "module": "x"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "throws": true
+      }
+    }
+  ]
+}

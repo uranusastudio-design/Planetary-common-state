@@ -47,6 +47,31 @@ export function checkCase(c, options = {}) {
     if (want.representation) { eq("representation.status", d.representation.status, want.representation.status); has("representation.reasons", d.representation.reasons, want.representation.reasons); eq("representation.rule", d.representation.rule, want.representation.rule); eq("representation.primitive", d.representation.primitive, want.representation.primitive); }
     if (want.buildability) { eq("buildability.status", d.buildability.status, want.buildability.status); has("buildability.reasons", d.buildability.reasons, want.buildability.reasons); }
     eq("placement", d.placement.status, want.placement);
+    // Phase 3A.2 fields
+    if (want.dimension) {
+      const dm = d.dimension || {};
+      if ("intrinsic" in want.dimension) eq("dimension.intrinsic", dm.intrinsic?.value ?? null, want.dimension.intrinsic);
+      if ("ambient" in want.dimension) eq("dimension.ambient", dm.ambient?.value ?? null, want.dimension.ambient);
+      if ("carrier" in want.dimension) eq("dimension.carrier", dm.carrier ?? null, want.dimension.carrier);
+    }
+    if (want.sphere_01_authorization !== undefined) {
+      const pa = d.primitive_authorization || {};
+      eq("sphere_01_authorization", pa.primitive === "3D.PRIMITIVE.SPHERE" ? pa.via : "NONE", want.sphere_01_authorization);
+    }
+    for (const n of want.negations || []) {
+      if (!(d.negations || []).some((x) => Object.entries(n).every(([k, v]) => x[k] === v))) out.push(`${tag} negation ${JSON.stringify(n)} not found in ${JSON.stringify(d.negations)}`);
+    }
+    if (want.negations_none && (d.negations || []).length) out.push(`${tag} negations must be empty, got ${JSON.stringify(d.negations)}`);
+    if (want.parameter_validation) {
+      eq("parameter_validation.status", d.parameter_validation?.status, want.parameter_validation.status);
+      has("parameter_validation.reasons", d.parameter_validation?.reasons || [], want.parameter_validation.reasons);
+    }
+    for (const sp of want.symbol_parameters || []) {
+      if (!(d.symbol_parameters || []).some((x) => Object.entries(sp).every(([k, v]) => JSON.stringify(x[k]) === JSON.stringify(v)))) {
+        out.push(`${tag} symbol parameter ${JSON.stringify(sp)} not found in ${JSON.stringify(d.symbol_parameters)}`);
+      }
+    }
+    if (want.symbol_parameters_none && (d.symbol_parameters || []).length) out.push(`${tag} symbol_parameters must be empty, got ${JSON.stringify(d.symbol_parameters)}`);
     for (const p of want.parameters || []) {
       const hit = d.parameters.find((q) => q.name === p.name && JSON.stringify(q.value) === JSON.stringify(p.value)
         && (p.unit_text === undefined || q.unit_text === p.unit_text) && (p.unit === undefined || q.unit === p.unit)
