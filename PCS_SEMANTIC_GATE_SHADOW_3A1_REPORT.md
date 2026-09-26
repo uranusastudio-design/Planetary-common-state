@@ -458,8 +458,8 @@ No historical analysis record is changed by this phase.
 | Corpus | 91 / 91 cases hold |
 | Full Observatory suite (`cd PCS_OBSERVATORY && node --test *.test.js *.test.mjs`) | **2163 tests, 2139 pass, 0 fail, 24 skipped** |
 | 16 tests outside the glob: alignment-gate, conformance, scientific-cartography, horizons-adapter, manifesto | **145 tests, 145 pass, 0 fail** |
-| Lane guard, `semantic-core` lane, over this phase's commits | see the commit note below |
-| Lane guard, `figures` lane, over the same range | blocks: reports the semantic-core files as outside the lane (negative control) |
+| Lane guard, `semantic-core` lane, `0dfc8d1..a9c8494` | exit 0: nothing outside the lane. Two files are flagged as **shared**: `research-workspace-runtime.js` (the one shadow call site) and this report, whose name contains digits (`3A1`) that the lane pattern `^PCS_SEMANTIC_[A-Z_]+\.md$` does not match. Both need coordination, not reassignment. |
+| Lane guard, `figures` lane, over the same range | exit 1: blocks, and reports the 10 semantic-core files as outside the lane (negative control) |
 | Chromium module smoke: `index.html` over `http.server`, then `import("./semantic-core/pcs-semantic-shadow.js?v=semantic-shadow-v2")` and the producers module | flags `DIAGNOSTIC, NON_CANONICAL, SHADOW_MODE`; `canonical:false`; 25 producer coverage rows; `sphere → DIRECT_BIND`, `nilpotent cone → NOT_BOUND`; **0 page errors** |
 
 **Skipped (24), reported separately. 0 failures does not mean these are validated.**
