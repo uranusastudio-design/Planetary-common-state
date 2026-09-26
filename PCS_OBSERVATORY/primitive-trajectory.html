@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Primitive · Trajectory | PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; border-top: 1px solid rgba(89,214,255,.18); }
+  .stage { position: relative; height: min(80vh, 760px); min-height: 540px; border-right: 1px solid rgba(89,214,255,.18); }
+  canvas#view { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .hud { position: absolute; left: 12px; top: 10px; font: .66rem/1.6 var(--mono); letter-spacing: .06em; pointer-events: none; }
+  .hud .v { color: var(--violet); }
+  .hud .a { color: #f97316; }
+  .readout { position: absolute; right: 12px; top: 10px; font: .66rem/1.7 var(--mono); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(5,25,38,.85); pointer-events: none; }
+  .readout b { color: var(--text); font-weight: 600; }
+  /* The two rates, kept apart in the picture as well as in the data. */
+  .rates { position: absolute; left: 12px; top: 64px; font: .66rem/1.8 var(--mono);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(5,25,38,.85); pointer-events: none; }
+  .rates .k { color: var(--muted); letter-spacing: .1em; }
+  .rates .play { color: #a78bfa; }
+  .rates .phys { color: var(--green); }
+  .rates .u { color: var(--muted); font-size: .9em; }
+  .legend { position: absolute; left: 12px; bottom: 44px; pointer-events: none; }
+  .foot { position: absolute; left: 12px; bottom: 10px; font: .66rem var(--mono); color: var(--muted); }
+  .pad { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 38px); gap: 6px;
+    padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: rgba(5,25,38,.85); }
+  .pad button { height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; background: rgba(8,24,39,.9);
+    color: var(--text); font: 600 .85rem var(--mono); cursor: pointer; }
+  .pad button:hover { border-color: var(--cyan); }
+  .pad .blank { visibility: hidden; }
+  aside { padding: 14px; display: grid; gap: 14px; align-content: start; max-height: min(80vh, 760px); overflow-y: auto; }
+  section h2 { margin: 0 0 8px; font: 700 .66rem var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; margin: 0; font-size: .78rem; }
+  dt { color: var(--muted); font: .66rem/1.8 var(--mono); letter-spacing: .08em; }
+  dd { margin: 0; }
+  .eq { font: .8rem/1.7 var(--mono); color: var(--text); padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: rgba(5,25,38,.7); }
+  label.param { display: grid; grid-template-columns: 52px 1fr 66px; align-items: center; gap: 8px; font: .72rem var(--mono); color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  output { text-align: right; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { font: .64rem var(--mono); letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: rgba(8,24,39,.9); color: var(--muted); }
+  .chips button[aria-pressed=true] { color: var(--text); border-color: var(--cyan); background: rgba(34,211,238,.14); }
+  .not { display: flex; flex-wrap: wrap; gap: 5px; }
+  .not span { font: .64rem var(--mono); letter-spacing: .06em; padding: 2px 7px; border: 1px solid rgba(239,68,68,.45);
+    border-radius: 999px; color: #fca5a5; }
+  ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: .7rem/1.4 var(--mono); }
+  ul.checks li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
+  .pass { color: var(--green); } .fail { color: var(--red); }
+  .status { display: inline-block; font: 700 .66rem var(--mono); letter-spacing: .12em; padding: 3px 9px; border-radius: 4px;
+    border: 1px solid rgba(245,158,11,.55); color: var(--amber); }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .stage { border-right: 0; border-bottom: 1px solid rgba(89,214,255,.18); } }
+  dl.tight { grid-template-columns: 104px 1fr; }
+  .mark { font: .64rem var(--mono); line-height: 1.7; }
+  .mark .b { color: var(--amber); } .mark .n { color: var(--muted); }
+  .refuse { font: .68rem/1.7 var(--mono); color: #fca5a5; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>15 / 16 · TRAJECTORY · v1.0 DRAFT · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <header>
+    <h1>TRAJECTORY 軌跡</h1>
+    <p class="sub"><b>同一條空間路徑，不代表同一條軌跡。</b>Γ = {(t, r(t)) : t ∈ I}。字典到這一關，<b>物理時間第一次進入 identity</b>——07 的 t 只是參數，15 的 t 有單位、有原點，絕對時間還要有 time scale。把時間拿掉是 π_space，那是<b>有損</b>的投影：一條 3D 曲線對應無限多條軌跡。身分<b>四層</b>：數學狀態 → 來源 → 取樣 → 繪圖。<b>PLAYBACK ×4 不是 SPEED ×4</b>；拖播放速度動不到物理速度。有限差分永遠叫 ESTIMATED，即使它剛好精確。Δtᵢ 一律從資料讀，不假設等間距。</p>
+  </header>
+  <div class="layout">
+    <div class="stage">
+      <canvas id="view" aria-label="Trajectory primitive projection"></canvas>
+      <div class="hud"><div class="v">3D SOURCE SPACE</div><div class="a">PRIMITIVE · NO ARTIFACT LOADED</div></div>
+      <div class="rates" id="rates"></div>
+      <div class="readout" id="readout"></div>
+      <canvas class="legend" id="legend" width="120" height="132"></canvas>
+      <div class="foot" id="foot">drag to orbit</div>
+      <div class="pad" aria-label="Camera">
+        <span class="blank"></span><button data-orbit="0,-0.12" aria-label="Orbit up">▲</button><span class="blank"></span>
+        <button data-orbit="-0.12,0" aria-label="Orbit left">◀</button><button data-reset aria-label="Reset view">●</button><button data-orbit="0.12,0" aria-label="Orbit right">▶</button>
+        <span class="blank"></span><button data-orbit="0,0.12" aria-label="Orbit down">▼</button><span class="blank"></span>
+      </div>
+    </div>
+    <aside>
+      <section><h2>STATUS</h2><span class="status" id="status">v1.0 DRAFT · 待驗收</span></section>
+      <section><h2>DEFINITION</h2><div class="eq">Γ = {(t, r(t)) : t ∈ I} · 身分四層 · π_space 有損</div></section>
+      <section>
+        <h2>SPECIMEN</h2>
+        <div style="display:grid;gap:6px">
+          <div class="chips" id="families">
+            <button data-family="CIRCLE_1" aria-pressed="true">圓 · 速率 1</button>
+            <button data-family="CIRCLE_2">同一個圓 · 速率 2</button>
+            <button data-family="NONUNIFORM">不均勻 Δt · 觀測</button>
+            <button data-family="FIGURE8">空間自交</button>
+            <button data-family="SHEAR">非定常場 · pathline</button>
+            <button data-family="KEPLER">方程解 · r̈ = −r/‖r‖³</button>
+            <button data-family="DISCRETE">離散場 · 無重建</button>
+            <button data-family="DISCRETE_RECON">離散場 · 有重建</button>
+          </div>
+          <div class="chips" id="modes">
+            <button data-mode="TIME_COLORED_PATH" aria-pressed="true">時間色階</button>
+            <button data-mode="SPATIAL_POLYLINE">純空間折線</button>
+            <button data-mode="MOVING_MARKER">移動標記</button>
+            <button data-mode="TRAIL">拖尾</button>
+            <button data-mode="POINT_SAMPLES">取樣點</button>
+            <button data-mode="VELOCITY_GLYPHS">速度箭頭</button>
+          </div>
+          <label class="param">播放 ×<input type="range" id="playback" min="0.25" max="16" step="0.25" value="1"><output for="playback"></output></label>
+          <label class="param">時刻 t<input type="range" id="marker" min="0" max="1" step="0.005" value="0.35"><output for="marker"></output></label>
+          <label class="param">取樣數<input type="range" id="samples" min="5" max="257" step="4" value="129"><output for="samples"></output></label>
+          <label class="param">拖尾<input type="range" id="trail" min="1" max="80" step="1" value="20"><output for="trail"></output></label>
+          <label class="param">箭頭×<input type="range" id="glyph" min="0.05" max="40" step="0.05" value="0.4"><output for="glyph"></output></label>
+        </div>
+      </section>
+      <section>
+        <h2>T1 · 數學狀態</h2>
+        <dl class="tight">
+          <dt>TRAJECTORY</dt><dd id="t1id"></dd>
+          <dt>TIME DOMAIN</dt><dd id="t1dom"></dd>
+          <dt>TIME SCALE</dt><dd id="t1scale"></dd>
+          <dt>DIRECTION</dt><dd id="t1dir"></dd>
+          <dt>FRAME</dt><dd id="t1frame"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>T2 · 來源</h2>
+        <dl class="tight">
+          <dt>SOURCE TYPE</dt><dd id="t2src"></dd>
+          <dt>DETAIL</dt><dd id="t2det"></dd>
+          <dt>TERMINATION</dt><dd id="t2term"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>T3 · 取樣</h2>
+        <dl class="tight">
+          <dt>SAMPLES</dt><dd id="t3n"></dd>
+          <dt>Δt</dt><dd id="t3dt"></dd>
+          <dt>SOLVER</dt><dd id="t3solver"></dd>
+          <dt>v̂ ESTIMATED</dt><dd id="t3vhat"></dd>
+          <dt>v ANALYTIC</dt><dd id="t3v"></dd>
+        </dl>
+      </section>
+      <section><h2>T4 · 繪圖</h2><div class="mark" id="t4"></div></section>
+      <section><h2>π_space · 有損</h2><div class="mark" id="proj"></div></section>
+      <section><h2>BOUNDARIES</h2><div class="mark" id="bounds"></div></section>
+      <section><h2>REFUSED</h2><div class="refuse" id="refused"></div></section>
+      <section><h2>LIVE ACCEPTANCE</h2><ul class="checks" id="checks"></ul></section>
+      <section><h2>REPRESENTS</h2><dl><dt>REPRESENTS</dt><dd>null — set by data, not by the primitive</dd></dl><div class="not" id="not" style="margin-top:8px"></div></section>
+    </aside>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    TRAJECTORY_SPEC, TRAJECTORY_STATUS, TRAJECTORY_REASON, TIME_DIRECTION, TIME_SCALE,
+    DERIVATIVE_SOURCE, ESTIMATOR, NOT_DEFINED_FROM_SPATIAL_PATH_ALONE, SEMANTIC_TYPE,
+    timeCoordinate, observedTrajectory, analyticTrajectory, analyticVelocity,
+    analyticAcceleration, estimatedVelocity, spatialProjection, fromSpatialPathAlone,
+    sameTrajectory, spatialImageComparison, spatialSelfIntersections, closedSpatialPath,
+    verifyPeriod, spatialArcLength, speedAt, timeDependentField, integratedTrajectory,
+    frozenInstantStreamline, equationSolvedTrajectory, streakline,
+  } from "./pcs-primitive-trajectory.js?v=traj-v1";
+  import {
+    TRAJECTORY_BOUNDARY, RENDER_MODE, TRAJECTORY_STYLE, display, playbackPlan,
+    physicalSpeedRow, timeEncodingPlan, trajectoryViewScale, projectTrajectory,
+    drawTrajectory, drawTimeLegend, trajectoryReadout, ratesAreDistinguishable,
+    readoutIsTruthfullyFormatted,
+  } from "./pcs-primitive-trajectory-render.js?v=traj-v1";
+  import { structuredGrid, sampledField, withInterpolation } from "./pcs-primitive-vector-field.js?v=field-v7";
+  import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+
+  const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
+  const legend = document.getElementById("legend"), lctx = legend.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+  const HOME = () => makeCamera({ theta: 0.6, phi: 0.45, radius: 4 });
+  let cam = HOME();
+  let family = "CIRCLE_1", mode = RENDER_MODE.TIME_COLORED_PATH;
+  const T = () => timeCoordinate({ unit: "second", origin: 0 });
+  $("not").innerHTML = TRAJECTORY_SPEC.is_not.map((w) => `<span>NOT ${w}</span>`).join("");
+
+  const SHEAR = () => timeDependentField({ name: "F(x,t) = (1, t, 0)", F: (_P, t) => [1, t, 0] });
+  const gridField = ({ reconstructed }) => {
+    const g = structuredGrid({ origin: [-1, -1, -1], spacing: [1, 1, 1], counts: [3, 3, 3], name: "grid 3³" });
+    const f = sampledField(g, g.points.map(() => freeVector([1, 0, 0], STANDARD_BASIS)), { name: "discrete uniform-x" });
+    return reconstructed ? withInterpolation(f, { method: "TRILINEAR", evaluator: () => [1, 0, 0] }) : f;
+  };
+
+  function specimen() {
+    const n = +$("samples").value;
+    switch (family) {
+      case "CIRCLE_1": return analyticTrajectory({
+        name: "unit-circle-rate-1",
+        r: (t) => [Math.cos(t), Math.sin(t), 0],
+        velocity: (t) => [-Math.sin(t), Math.cos(t), 0],
+        acceleration: (t) => [-Math.cos(t), -Math.sin(t), 0],
+        domain: [0, 2 * Math.PI], time: T(), frame: "WORLD", samples: n, positionUnits: ["m", "m", "m"],
+      });
+      case "CIRCLE_2": return analyticTrajectory({
+        name: "unit-circle-rate-2",
+        r: (t) => [Math.cos(2 * t), Math.sin(2 * t), 0],
+        velocity: (t) => [-2 * Math.sin(2 * t), 2 * Math.cos(2 * t), 0],
+        acceleration: (t) => [-4 * Math.cos(2 * t), -4 * Math.sin(2 * t), 0],
+        domain: [0, Math.PI], time: T(), frame: "WORLD", samples: n, positionUnits: ["m", "m", "m"],
+      });
+      // Written out by hand, not generated: x = 2t on Δt = 1, 2, 3.
+      case "NONUNIFORM": return observedTrajectory({
+        times: [0, 1, 3, 6],
+        positions: [[0, 0, 0], [0.4, 0, 0], [1.2, 0, 0], [2.4, 0, 0]],
+        time: T(), frame: "WORLD", instrument: "hand-written", positionUnits: ["m", "m", "m"],
+      });
+      case "FIGURE8": return analyticTrajectory({
+        name: "lemniscate",
+        r: (t) => [Math.sin(2 * t), Math.sin(t) * 1.2, 0],
+        velocity: (t) => [2 * Math.cos(2 * t), Math.cos(t) * 1.2, 0],
+        acceleration: (t) => [-4 * Math.sin(2 * t), -Math.sin(t) * 1.2, 0],
+        domain: [0, 2 * Math.PI], time: T(), frame: "WORLD", samples: n, positionUnits: ["m", "m", "m"],
+      });
+      case "SHEAR": return integratedTrajectory(SHEAR(), {
+        initialPosition: [-1, -1, 0], initialTime: 0, step: 2 / Math.max(4, n - 1), steps: Math.max(4, n - 1),
+        time: T(), frame: "WORLD", positionUnits: ["m", "m", "m"],
+      });
+      case "KEPLER": return equationSolvedTrajectory({
+        equationIdentity: "r̈ = −r/‖r‖³",
+        acceleration: (r) => { const d = Math.hypot(r[0], r[1], r[2]) ** 3 || 1e-12; return [-r[0] / d, -r[1] / d, -r[2] / d]; },
+        initialPosition: [1.2, 0, 0], initialVelocity: [0, 0.82, 0.12],
+        step: 8 / Math.max(4, n - 1), steps: Math.max(4, n - 1),
+        time: T(), frame: "WORLD", positionUnits: ["m", "m", "m"],
+      });
+      case "DISCRETE": return integratedTrajectory(gridField({ reconstructed: false }), {
+        initialPosition: [-0.5, 0, 0], step: 0.05, steps: 20, time: T(), frame: "WORLD",
+      });
+      case "DISCRETE_RECON": return integratedTrajectory(gridField({ reconstructed: true }), {
+        initialPosition: [-0.5, 0, 0], step: 0.05, steps: 20, time: T(), frame: "WORLD",
+      });
+      default: throw new Error(family);
+    }
+  }
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function line2(a, b, color, width = 1) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); }
+  const PAD_BOX = (W, H) => ({ x: W - 12 - 144, y: H - 12 - 144, width: 144, height: 144 });
+
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+    lctx.clearRect(0, 0, legend.width, legend.height);
+
+    const traj = specimen();
+    const refused = traj.status === TRAJECTORY_STATUS.TRAJECTORY_REFUSED;
+    const playback = playbackPlan({ multiplier: +$("playback").value });
+
+    let projected = null, scale = Math.min(W, H) * 0.3, markerT = null, r = null;
+    if (!refused) {
+      const t0 = traj.mathematical.domain.t0, t1 = traj.mathematical.domain.t1;
+      markerT = t0 + (t1 - t0) * (+$("marker").value);
+      scale = trajectoryViewScale(traj, { width: W, height: H });
+      projected = projectTrajectory(traj, cam, {
+        cx: W / 2, cy: H / 2, scale, mode,
+        markerAt: markerT, trailLength: +$("trail").value, glyphScale: +$("glyph").value,
+        viewport: { width: W, height: H },
+      });
+      r = trajectoryReadout(traj, projected, { playback, at: markerT, positionUnit: "m" });
+    }
+
+    const at = (p) => project(p, cam, W / 2, H / 2, scale);
+    for (const [p, q] of generateGrid(1.5, 3, 0)) line2(at(p), at(q), "rgba(31,77,120,0.45)");
+    const axes = generateAxes(1.5);
+    for (const [nm, color] of [["x", "#ef4444"], ["y", "#22c55e"], ["z", "#3b82f6"]]) {
+      const [a, b] = axes[`${nm}Axis`]; line2(at(a), at(b), color, 1.2);
+      const en = at(b); ctx.fillStyle = color; ctx.font = "11px ui-monospace, monospace"; ctx.fillText(nm, en.x + 4, en.y - 4);
+    }
+
+    // For the unsteady field, the streamline of the frozen instant is drawn
+    // beside the pathline — two curves, two names, never one identity.
+    if (family === "SHEAR") {
+      const s = frozenInstantStreamline(SHEAR(), { seed: [-1, -1, 0], instant: 0, step: 0.02, steps: 100 });
+      ctx.save(); ctx.strokeStyle = "rgba(157,124,255,0.85)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      s.points.forEach((p, i) => { const q = at(p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
+      ctx.stroke(); ctx.restore();
+      const end = at(s.points[s.points.length - 1]);
+      ctx.fillStyle = "#9d7cff"; ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText("STREAMLINE t₀ = 0 (13)", end.x + 6, end.y);
+    }
+
+    if (projected && projected.status === TRAJECTORY_STATUS.TRAJECTORY_VALID) {
+      drawTrajectory(ctx, projected, TRAJECTORY_STYLE, { lineWidth: 2.2, markerRadius: 6, sampleRadius: 2.5 });
+      drawTimeLegend(lctx, projected.encoding, { x: 8, y: 6, width: 14, height: 118 });
+    }
+    legend.style.display = projected && projected.encoding.encodesTime ? "block" : "none";
+
+    // ── the side panel ────────────────────────────────────────────────────
+    $("t1id").textContent = refused ? "—" : traj.mathematical.trajectoryId;
+    $("t1dom").textContent = refused ? "—" : `[${r.mathematical.domain.t0}, ${r.mathematical.domain.t1}] ${r.mathematical.domain.unit}`;
+    $("t1scale").textContent = refused ? "—" : r.mathematical.timeScale;
+    $("t1dir").textContent = refused ? "—" : r.mathematical.timeDirection;
+    $("t1frame").textContent = refused ? "—" : r.mathematical.frame;
+    $("t2src").textContent = refused ? "—" : r.provenance.sourceType;
+    $("t2det").textContent = refused ? "—" : (r.provenance.detail ?? "—");
+    $("t2term").textContent = refused ? "—" : (r.provenance.termination ?? "—");
+    $("t3n").textContent = refused ? "—" : r.numerical.samples;
+    $("t3dt").textContent = refused ? "—"
+      : (traj.numerical.uniformSampling ? "等間距" : `不等間距 · ${traj.numerical.intervals.slice(0, 4).map((d) => display(d, { precision: 3 })).join(", ")}${traj.numerical.intervals.length > 4 ? " …" : ""}`);
+    $("t3solver").textContent = refused ? "—" : (r.numerical.solver ?? "—");
+    const vhat = refused ? null : estimatedVelocity(traj, { estimator: ESTIMATOR.FORWARD_DIFFERENCE });
+    $("t3vhat").textContent = !vhat ? "—"
+      : `${vhat.source} · ${vhat.estimator} · (${vhat.vectors[0].map((c) => display(c, { precision: 4 })).join(", ")}) …`;
+    const vAn = refused ? null : analyticVelocity(traj, markerT);
+    $("t3v").textContent = !vAn ? "—"
+      : (vAn.status === TRAJECTORY_STATUS.TRAJECTORY_REFUSED
+        ? `${vAn.reason} — 觀測沒有解析導數`
+        : `${vAn.source} · (${vAn.vector.map((c) => display(c, { precision: 4 })).join(", ")})`);
+    $("t4").innerHTML = refused ? "—"
+      : `MODE <b>${r.render.mode}</b><br>TIME ENCODED <b>${r.render.timeEncoded}</b><br><span class="${r.render.timeEncoded ? "n" : "b"}">${r.render.declaration}</span>`;
+
+    const proj = refused ? null : spatialProjection(traj);
+    $("proj").innerHTML = !proj ? "—"
+      : `LOST <span class="b">${proj.informationLost.join(", ")}</span><br>這條曲線對應無限多條軌跡<br>` +
+        `<span class="n">${proj.notDefinedFromThisAlone.join(" · ")} → ${NOT_DEFINED_FROM_SPATIAL_PATH_ALONE}</span>`;
+
+    $("bounds").innerHTML = projected && projected.boundaries.length
+      ? projected.boundaries.map((b) => `<span class="b">${b.cause}</span><br><span class="n">${b.note}</span>`).join("<br>")
+      : "<span class='n'>目前沒有可見性邊界</span>";
+
+    $("refused").innerHTML = refused
+      ? `<b>${traj.reason}</b><br>${traj.detail || ""}`
+      : `重複時間戳就拒絕 · 宣告 forward 卻倒退就拒絕 · 離散場沒重建就不能積分 · 方程沒具名就不解 · streakline 保留未實作（${streakline().reason}）`;
+
+    $("readout").innerHTML = refused
+      ? `<b>${family}</b><br>REFUSED<br>${traj.reason}`
+      : `<b>${family}</b><br>${r.numerical.samples} samples · ${r.provenance.sourceType}<br>SPATIAL PATH + TIME = TRAJECTORY`;
+
+    // The two rates, printed apart, with units, so neither can be read as the other.
+    $("rates").innerHTML = refused ? "" :
+      `<div><span class="k">ANIMATION</span> <span class="play">${r.playback.label}</span><br><span class="u">${r.playback.unit}</span></div>` +
+      `<div style="margin-top:6px"><span class="k">PHYSICAL</span> <span class="phys">${r.physicalSpeed.label}</span><br><span class="u">object speed at t = ${display(markerT, { precision: 4 })} s</span></div>`;
+
+    document.querySelector("output[for=playback]").textContent = `×${display(+$("playback").value, { precision: 3 })}`;
+    document.querySelector("output[for=marker]").textContent = refused ? "—" : `${display(markerT, { precision: 4 })} s`;
+    document.querySelector("output[for=samples]").textContent = $("samples").value;
+    document.querySelector("output[for=trail]").textContent = $("trail").value;
+    document.querySelector("output[for=glyph]").textContent = `×${display(+$("glyph").value, { precision: 3 })}`;
+
+    // ── the ten live acceptance items ─────────────────────────────────────
+    const A = analyticTrajectory({
+      name: "unit-circle-rate-1",
+      r: (t) => [Math.cos(t), Math.sin(t), 0], velocity: (t) => [-Math.sin(t), Math.cos(t), 0],
+      acceleration: (t) => [-Math.cos(t), -Math.sin(t), 0],
+      domain: [0, 2 * Math.PI], time: T(), frame: "WORLD", samples: 129,
+    });
+    const Bt = analyticTrajectory({
+      name: "unit-circle-rate-2",
+      r: (t) => [Math.cos(2 * t), Math.sin(2 * t), 0], velocity: (t) => [-2 * Math.sin(2 * t), 2 * Math.cos(2 * t), 0],
+      domain: [0, Math.PI], time: T(), frame: "WORLD", samples: 129,
+    });
+    const C = observedTrajectory({
+      times: [0, 1, 3, 6], positions: [[0, 0, 0], [2, 0, 0], [6, 0, 0], [12, 0, 0]], time: T(), frame: "WORLD",
+    });
+    const dup = observedTrajectory({ times: [0, 1, 1, 2], positions: [[0,0,0],[1,0,0],[2,0,0],[3,0,0]], time: T(), frame: "WORLD" });
+    const back = observedTrajectory({
+      times: [6, 3, 1, 0], positions: [[12,0,0],[6,0,0],[2,0,0],[0,0,0]],
+      time: T(), frame: "WORLD", timeDirection: TIME_DIRECTION.BACKWARD,
+    });
+    const noScale = timeCoordinate({ unit: "second", origin: "UTC epoch" });
+    const withScale = timeCoordinate({ unit: "second", origin: "UTC epoch", scale: TIME_SCALE.UTC });
+    const cmp = spatialImageComparison(A, Bt, { tolerance: 1e-6 });
+    const vC = estimatedVelocity(C);
+    const collapsedP = projectTrajectory(A, cam, { cx: W/2, cy: H/2, scale: 100, mode: RENDER_MODE.SPATIAL_POLYLINE });
+    const encodedP = projectTrajectory(A, cam, { cx: W/2, cy: H/2, scale: 100, mode: RENDER_MODE.TIME_COLORED_PATH });
+    const collapsed = collapsedP.boundaries.some((b) => b.cause === TRAJECTORY_BOUNDARY.TIME_COLLAPSED_IN_SPATIAL_VIEW);
+    const notCollapsed = !encodedP.boundaries.some((b) => b.cause === TRAJECTORY_BOUNDARY.TIME_COLLAPSED_IN_SPATIAL_VIEW);
+    const pathShear = integratedTrajectory(SHEAR(), { initialPosition: [0,0,0], step: 0.001, steps: 2000, time: T(), frame: "WORLD" });
+    const strShear = frozenInstantStreamline(SHEAR(), { seed: [0,0,0], instant: 0, step: 0.01, steps: 200 });
+    const disc = integratedTrajectory(gridField({ reconstructed: false }), { initialPosition: [-0.5,0,0], step: 0.05, steps: 5, time: T(), frame: "WORLD" });
+    const discOk = integratedTrajectory(gridField({ reconstructed: true }), { initialPosition: [-0.5,0,0], step: 0.05, steps: 5, time: T(), frame: "WORLD" });
+    const bare = fromSpatialPathAlone(spatialProjection(A).curve);
+    const inView = projected && projected.status === TRAJECTORY_STATUS.TRAJECTORY_VALID
+      ? projected.screen.every((p) => p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H) : true;
+
+    const checks = [
+      [cmp.verdict === "INDISTINGUISHABLE_AT_TOLERANCE" && sameTrajectory(A, Bt) === false,
+        "15.1 同一條 unit circle：取樣分不出 image，identity 仍然不同"],
+      [Math.abs(speedAt(A, 0.7).value - 1) < 1e-12 && Math.abs(speedAt(Bt, 0.7).value - 2) < 1e-12
+        && verifyPeriod(A, 2*Math.PI).holds && verifyPeriod(Bt, Math.PI).holds && !verifyPeriod(A, Math.PI).holds,
+        "15.2 手算見證：‖v‖ = 1 對 2，週期 2π 對 π"],
+      [Math.abs(analyticVelocity(A,0).vector[1]-1) < 1e-12 && Math.abs(analyticAcceleration(A,0).vector[0]+1) < 1e-12
+        && Math.abs(spatialArcLength(A).value - 2*Math.PI) < 1e-9,
+        "15.3 v(0) = (0,1,0)、a(0) = (−1,0,0)、L = 2π"],
+      [vC && vC.vectors.every((u) => Math.abs(u[0]-2) < 1e-12) && vC.assumedUniformTimestep === false,
+        "15.4 Δt = 1,2,3 的 x = 2t，差分一律得 2（沒假設等間距）"],
+      [vC && vC.source === DERIVATIVE_SOURCE.ESTIMATED_VELOCITY
+        && analyticVelocity(C, 1).reason === TRAJECTORY_REASON.DERIVATIVE_NOT_DEFINED
+        && C.status === TRAJECTORY_STATUS.TRAJECTORY_VALID,
+        "15.5 精確的差分仍叫 ESTIMATED；拒絕落在問題上，軌跡本身仍 VALID"],
+      [dup.reason === TRAJECTORY_REASON.TIME_DUPLICATE && back.status === TRAJECTORY_STATUS.TRAJECTORY_VALID,
+        "15.6 重複時間戳拒絕；宣告 BACKWARD 的遞減時間合法"],
+      [noScale.reason === TRAJECTORY_REASON.TIME_SCALE_REQUIRED && withScale.status === TRAJECTORY_STATUS.TRAJECTORY_VALID,
+        "15.7 絕對時間沒宣告 scale 就拒絕；宣告了就通過"],
+      [collapsed && notCollapsed,
+        "15.8 時間塌陷邊界：純折線會觸發，時間色階不會觸發"],
+      [pathShear.status === TRAJECTORY_STATUS.TRAJECTORY_VALID
+        && Math.abs(pathShear.positions[pathShear.positions.length-1][1] - 2) < 1e-6
+        && Math.abs(strShear.points[strShear.points.length-1][1]) < 1e-12
+        && disc.reason === TRAJECTORY_REASON.FIELD_INTERPOLATION_REQUIRED
+        && discOk.status === TRAJECTORY_STATUS.TRAJECTORY_VALID,
+        "15.9 非定常場：pathline 到 (2,2,0)，streamline 停在 y = 0；離散場無重建拒絕、有重建通過"],
+      [inView && ratesAreDistinguishable(r || { physicalSpeed: { quantity: "PHYSICAL_SPEED", isPlaybackRate: false } })
+        && readoutIsTruthfullyFormatted(r || {}) && bare.speed().reason === NOT_DEFINED_FROM_SPATIAL_PATH_ALONE
+        && TRAJECTORY_SPEC.represents === null,
+        "15.10 整條軌跡在視野內；PLAYBACK 與 SPEED 不互冒充；沒有裸浮點；純路徑不給速度；represents: null"],
+    ];
+    $("checks").innerHTML = checks.map(([ok, text]) => `<li><span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span><span>${text}</span></li>`).join("");
+    $("foot").textContent = `θ ${cam.theta.toFixed(2)} · φ ${cam.phi.toFixed(2)} · 已縮放到視野內，軌跡本身不變 · drag to orbit`;
+  }
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; cam = orbitCamera(cam, (e.clientX - drag.x) * 0.008, (e.clientY - drag.y) * 0.008); drag = { x: e.clientX, y: e.clientY }; draw(); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  document.querySelectorAll("[data-orbit]").forEach((b) => b.addEventListener("click", () => { const [dt, dp] = b.dataset.orbit.split(",").map(Number); cam = orbitCamera(cam, dt, dp); draw(); }));
+  document.querySelector("[data-reset]").addEventListener("click", () => { cam = HOME(); draw(); });
+  const group = (id, attr, set) => $(id).addEventListener("click", (ev) => { const el = ev.target.closest(`[data-${attr}]`); if (!el) return; set(el.dataset[attr]); document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute("aria-pressed", String(b === el))); draw(); });
+  group("families", "family", (v) => { family = v; });
+  group("modes", "mode", (v) => { mode = v; });
+  for (const k of ["playback", "marker", "samples", "trail", "glyph"]) $(k).addEventListener("input", draw);
+  new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
+  resize(); draw();
+  window.PCSTrajectoryPreview = { draw, set family(f) { family = f; draw(); }, set mode(m) { mode = m; draw(); } };
+</script>
+</body>
+</html>

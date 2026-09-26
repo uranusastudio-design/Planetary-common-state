@@ -436,3 +436,99 @@ test("the view scale fits the trajectory into the smaller dimension", () => {
     assert.ok(Math.min(w, h) * 0.42 - s <= 1e-9);            // reach is 1 for the unit circle
   }
 });
+
+// ===========================================================================
+// T28 [NC] — the viewport, swept across the sizes the page can actually make
+// ===========================================================================
+
+/**
+ * The stage's overlay boxes, in the page's own CSS arithmetic. Entry 11's
+ * 11.1 and entry 12's 12.7 were both a thing drawn where nobody could see it,
+ * so these are checked at every width the layout can produce rather than at
+ * one convenient size.
+ *
+ *   .hud      left 12, top 10
+ *   .rates    left 12, top 64
+ *   .readout  right 12, top 10
+ *   .legend   left 12, bottom 44, a 120×132 canvas
+ *   .foot     left 12, bottom 10
+ *   .pad      right 12, bottom 12, 144×144 including its 1px borders
+ */
+const stageBoxes = (W, H) => ({
+  hud: { x: 12, y: 10, w: 160, h: 36 },
+  rates: { x: 12, y: 64, w: 210, h: 64 },
+  readout: { x: W - 12 - 230, y: 10, w: 230, h: 62 },
+  legend: { x: 12, y: H - 44 - 132, w: 120, h: 132 },
+  foot: { x: 12, y: H - 10 - 16, w: Math.max(0, W - 180), h: 16 },
+  pad: { x: W - 12 - 144, y: H - 12 - 144, w: 144, h: 144 },
+});
+const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** The stage sizes the layout produces: 1280 shell, 330 aside, 18px body pad. */
+const STAGE_SIZES = (() => {
+  const out = [];
+  for (const vw of [320, 420, 768, 820, 1024, 1280, 1600, 1920]) {
+    const shell = Math.min(1280, vw - 36);
+    const W = vw <= 820 ? shell - 2 : shell - 330 - 1;
+    for (const vh of [640, 800, 1000, 1200]) out.push([Math.max(1, W), Math.max(540, Math.min(Math.round(vh * 0.8), 760))]);
+  }
+  return out;
+})();
+
+test("T28 [NC] no two stage overlays cover each other, at any size the layout makes", () => {
+  let checked = 0;
+  for (const [W, H] of STAGE_SIZES) {
+    const b = stageBoxes(W, H);
+    const names = Object.keys(b);
+    for (let i = 0; i < names.length; i += 1) {
+      for (let j = i + 1; j < names.length; j += 1) {
+        assert.equal(overlaps(b[names[i]], b[names[j]]), false,
+          `${names[i]} and ${names[j]} overlap on a ${W}×${H} stage`);
+        checked += 1;
+      }
+    }
+  }
+  assert.ok(checked >= 400, `expected a real sweep, ran ${checked} comparisons`);
+});
+
+test("T28 [NC] every overlay stays inside the stage it is drawn on", () => {
+  for (const [W, H] of STAGE_SIZES) {
+    for (const [name, r] of Object.entries(stageBoxes(W, H))) {
+      assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= W && r.y + r.h <= H,
+        `${name} leaves a ${W}×${H} stage: ${JSON.stringify(r)}`);
+    }
+  }
+});
+
+test("T28 [NC] the trajectory itself never leaves the viewport, at any size or camera", () => {
+  const c = circle(65);
+  const cams = [
+    { theta: 0.6, phi: 0.45, radius: 4 },
+    { theta: 2.4, phi: -0.9, radius: 4 },
+    { theta: 0, phi: 1.4, radius: 4 },
+  ];
+  let checked = 0;
+  for (const [W, H] of STAGE_SIZES) {
+    const scale = trajectoryViewScale(c, { width: W, height: H });
+    for (const cam of cams) {
+      const p = projectTrajectory(c, cam, {
+        cx: W / 2, cy: H / 2, scale, mode: RENDER_MODE.TIME_COLORED_PATH, viewport: { width: W, height: H },
+      });
+      for (const s of p.screen) {
+        assert.ok(s.x >= 0 && s.x <= W && s.y >= 0 && s.y <= H,
+          `a sample fell outside a ${W}×${H} stage at (${s.x.toFixed(1)}, ${s.y.toFixed(1)})`);
+      }
+      assert.equal(p.boundaries.some((b) => b.cause === TRAJECTORY_BOUNDARY.CLIPPED_BY_VIEWPORT), false);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 90, `expected a real sweep, ran ${checked} projections`);
+});
+
+test("T28 [demonstrability] the same sweep does catch a stage that is too small", () => {
+  const c = circle(65);
+  const p = projectTrajectory(c, { theta: 0.6, phi: 0.45, radius: 4 }, {
+    cx: 400, cy: 300, scale: 400, mode: RENDER_MODE.TIME_COLORED_PATH, viewport: { width: 200, height: 150 },
+  });
+  assert.ok(p.boundaries.some((b) => b.cause === TRAJECTORY_BOUNDARY.CLIPPED_BY_VIEWPORT));
+});
