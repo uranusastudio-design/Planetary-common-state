@@ -429,6 +429,50 @@ SPEED 4 m/s   是物體的速度      單位：公尺/秒
 
 ---
 
+## 16 Boundary / Region 邊界與區域 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-boundary-region.html
+
+這一關的一句話：**佔據一個區域的東西，不等於把它和外部分開的那個東西**。
+
+字典的最後一關。驗收方式從這關起改成：**Claude 跑完 16.1–16.26 並回報**，
+下面 16.27–16.30 四條規格明定要 Alvin 本人前景看過，Claude 不代打勾。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 16.1 | 初始畫面（球） | 綠色點是 INTERIOR、橘色點是 ∂Ω 附近的取樣、紫色是 UNKNOWN —— **圖例的顏色和畫面上的顏色一致**。T1 寫 `ANALYTIC_PREDICATE`、`INTERIOR SIDE NEGATIVE`、`DIMENSIONS (3, 3, 2)` | |
+| 16.2 | 看 T3 的 DISPLAY BAND 那行 | 有一個具體長度，而且 `IS THE REGION` 寫 **false — 這是取樣，不是區域本身**。畫面上的橘點是「∂Ω 附近」的取樣，不是 ∂Ω | |
+| 16.3 | 按「沒宣告內側」 | 什麼都不畫；`AMBIGUOUS_INSIDE_OUTSIDE`。**f、∇f、ambient、名字全都齊了，只差沒說哪一側是內部** | |
+| 16.4 | 按「球殼 · 空腔」 | T2 的 ∂ COMPONENTS 寫 **2 · CONSTRUCTION**；中心是空的 —— 空腔是 EXTERIOR，不是 INTERIOR | |
+| 16.5 | 把「不透明」拉到 1（球殼） | 可見性標記出現 `INNER_BOUNDARY_HIDDEN_BY_FILL` 與 `CAVITY_READS_AS_INTERIOR`。**拉回 0.45，兩條都消失** | |
+| 16.6 | 按「剖切」，拉「剖面」滑桿 | 球殼被切開，看得見裡面的空腔與內邊界；`INNER_BOUNDARY_HIDDEN_BY_FILL` 不再出現。T1、T2 一個字都沒變 | |
+| 16.7 | 按「長方體 · 稜與角」 | 面、稜、角都是 BOUNDARY。**稜和角沒有唯一外法向，但那不是錯誤** —— REGULARITY 寫 `PIECEWISE_SMOOTH` | |
+| 16.8 | 按「半空間 · 無界」 | BOUNDED 寫 **false**；標記出現 `UNBOUNDED_REGION_TRUNCATED` 與 `VIEWPORT_EDGE_RESEMBLES_BOUNDARY`；畫面上有**紅色虛線框**寫「visualization window — not ∂Ω」。**回到球，兩條都消失、虛線框不見** | |
+| 16.9 | 按「兩個分量」 | T2 的 COMPONENTS 寫 **2 · CONSTRUCTION**。回到球，寫 **未知 · INSUFFICIENT_EVIDENCE** —— 任意區域的分量數**拒絕回答，不猜** | |
+| 16.10 | 按「聯集 · 接縫消失」 | 兩球相交處**沒有邊界點** —— (1,0,0) 在 ∂A 上，在 ∂(A∪B) 上卻是 INTERIOR。接縫自己消失，沒有人去修剪它 | |
+| 16.11 | 按「遠離原點」 | 球在 (500, −300, 400)，**畫面正中央、撐滿舞台**；底下那行寫「相機對準所繪幾何，原點可能不在畫面內」。座標軸跟著移動，因為相機看的是區域 | |
+| 16.12 | 把「線寬」拉到 60 | 標記出現 `STROKE_READ_AS_THICKNESS`。**拉回 3，消失** | |
+| 16.13 | 按「分類器說 UNKNOWN」 | 中間帶是**紫色**的 UNKNOWN 點，計數 `unknown` 不是 0；`∂附近 0`（分類器從不說 BOUNDARY）。標記出現 `MEMBERSHIP_PROBE_UNRESOLVED` | |
+| 16.14 | 按「開放網格」 | `OPEN_BOUNDARY_CANNOT_ENCLOSE`，訊息指出有 boundary edge | |
+| 16.15 | 按「繞向不一致」 | `INCONSISTENT_ORIENTATION` —— **跟上一條是不同的碼**。同樣的頂點、只差一個面反向 | |
+| 16.16 | 切過七種 mode | 每一種畫面都不同，但 T1「關係」六行與 T2「來源」四行**一個字都沒變** | |
+| 16.17 | 按「切片」 | 標記出現 `SLICE_PRESENTED_AS_GEOMETRY`，寫明「Ω ∩ P 是導出的視圖，它的平面內輪廓不宣稱等於 ∂Ω ∩ P」 | |
+| 16.18 | 轉視角、縮到手機寬度 | 區域始終在畫面內；上方三個框、圖例、底部那行、相機鍵盤互相不遮 | |
+| 16.19 | 看 LIVE ACCEPTANCE 十項 | 16.1–16.10 全部 PASS（綠色） | |
+
+### 要 Alvin 本人看的四條（Claude 不代打勾）
+
+規格 §33 原文：**Automated tests do not substitute for gates 16.27–16.30.**
+
+| # | 你要親眼判斷的事 |
+|---|---|
+| 16.27 | 取景／framing 是否誠實 —— 遠離原點的區域有沒有被框成一個不起眼的小點 |
+| 16.28 | 空腔與多重邊界是否真的看得見 —— 不是「程式說有」，是你看得到 |
+| 16.29 | 裁切看起來是不是像一道真的牆 |
+| 16.30 | 不同來源的拒絕訊息是不是都講真話，而不是同一句話套到底 |
+
+---
+
 ## 驗收結果怎麼回報
 
 全部 PASS：
