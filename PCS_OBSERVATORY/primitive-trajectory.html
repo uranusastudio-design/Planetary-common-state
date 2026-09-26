@@ -132,6 +132,7 @@
             <button data-family="CIRCLE_2">同一個圓 · 速率 2</button>
             <button data-family="NONUNIFORM">不均勻 Δt · 觀測</button>
             <button data-family="FIGURE8">空間自交</button>
+            <button data-family="LONG_SPAN">長時距 · 短事件</button>
             <button data-family="SHEAR">非定常場 · pathline</button>
             <button data-family="KEPLER">方程解 · r̈ = −r/‖r‖³</button>
             <button data-family="DISCRETE">離散場 · 無重建</button>
@@ -199,13 +200,13 @@
     sameTrajectory, spatialImageComparison, spatialSelfIntersections, closedSpatialPath,
     verifyPeriod, spatialArcLength, speedAt, timeDependentField, integratedTrajectory,
     frozenInstantStreamline, equationSolvedTrajectory, streakline,
-  } from "./pcs-primitive-trajectory.js?v=traj-v1";
+  } from "./pcs-primitive-trajectory.js?v=traj-v2";
   import {
     TRAJECTORY_BOUNDARY, RENDER_MODE, TRAJECTORY_STYLE, display, playbackPlan,
     physicalSpeedRow, timeEncodingPlan, trajectoryViewScale, projectTrajectory,
     drawTrajectory, drawTimeLegend, trajectoryReadout, ratesAreDistinguishable,
     readoutIsTruthfullyFormatted,
-  } from "./pcs-primitive-trajectory-render.js?v=traj-v1";
+  } from "./pcs-primitive-trajectory-render.js?v=traj-v2";
   import { structuredGrid, sampledField, withInterpolation } from "./pcs-primitive-vector-field.js?v=field-v7";
   import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
@@ -246,7 +247,16 @@
       // Written out by hand, not generated: x = 2t on Δt = 1, 2, 3.
       case "NONUNIFORM": return observedTrajectory({
         times: [0, 1, 3, 6],
-        positions: [[0, 0, 0], [0.4, 0, 0], [1.2, 0, 0], [2.4, 0, 0]],
+        positions: [[0, 0, 0], [2, 0, 0], [6, 0, 0], [12, 0, 0]],   // x = 2t, the spec's own witness
+        time: T(), frame: "WORLD", instrument: "hand-written", positionUnits: ["m", "m", "m"],
+      });
+      // Ten minutes of drift with a half-second event in the middle of it. The
+      // gaps are 300, 0.5, 300, 300 s: the typical interval is 600× the
+      // shortest, so a fixed ramp or a fixed playback cannot separate what
+      // happened inside that half second. Written out by hand.
+      case "LONG_SPAN": return observedTrajectory({
+        times: [0, 300, 300.5, 600.5, 900.5],
+        positions: [[-1.4, -0.6, 0], [0, -0.2, 0], [0.05, 0.9, 0], [0.9, 0.5, 0], [1.4, -0.4, 0]],
         time: T(), frame: "WORLD", instrument: "hand-written", positionUnits: ["m", "m", "m"],
       });
       case "FIGURE8": return analyticTrajectory({

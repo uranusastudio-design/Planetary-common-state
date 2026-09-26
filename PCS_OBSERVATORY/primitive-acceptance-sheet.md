@@ -389,6 +389,46 @@ https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-isosurface.html
 
 ---
 
+## 15 Trajectory 軌跡 ◻ 待驗收
+
+https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-trajectory.html
+
+這一關的一句話：**同一條空間路徑，不代表同一條軌跡**。把時間拿掉是有損的投影。
+
+| # | 操作 | 應該看到 | PASS / FAIL |
+|---|---|---|---|
+| 15.1 | 初始畫面（圓 · 速率 1、時間色階） | 一個彩虹漸層的圓——藍在起點、紅在終點，左下有時間色階圖例標 `0` 到 `6.283`。T1 寫 `unit-circle-rate-1`、`[0, 6.28319] second`、`ELAPSED`、`FORWARD` | |
+| 15.2 | 看左上兩個框 | **上面是 `ANIMATION PLAYBACK ×1`**，底下小字「second of trajectory per second of wall clock」；**下面是 `PHYSICAL SPEED 1 m/second`**，底下小字「object speed at t = …」。兩個是分開的、各自有單位 | |
+| 15.3 | 把「播放 ×」從 0.25 拉到 16 | **PLAYBACK 的數字變，SPEED 的數字一個都不動**，永遠是 1。拖播放速度動不到物理速度 | |
+| 15.4 | 按「同一個圓 · 速率 2」 | **畫面上的圓長得一模一樣**（同一條空間路徑）；但 T1 的 TRAJECTORY 變成 `unit-circle-rate-2`、TIME DOMAIN 變成 `[0, 3.14159]`，SPEED 變成 **2**。這就是這一關的核心 | |
+| 15.5 | 按「純空間折線」 | 顏色全部變成單一灰色、時間圖例消失；BOUNDARIES 出現 `TRAJECTORY_TIME_COLLAPSED_IN_SPATIAL_VIEW`；T4 寫 `TIME COLLAPSED`。**切回「時間色階」，這條邊界就消失**——它會觸發，也會不觸發 | |
+| 15.6 | 按「不均勻 Δt · 觀測」 | T3 的 `Δt` 寫 **`不等間距 · 1, 2, 3`**；`v̂ ESTIMATED` 三段全都是 `(2, 0, 0)`——間隔不同，速度一樣。**`v ANALYTIC` 那行寫 `TRAJECTORY_DERIVATIVE_NOT_DEFINED — 觀測沒有解析導數`，而軌跡本身仍然有效** | |
+| 15.7 | 按「空間自交」 | 一條 8 字形；BOUNDARIES 出現 `TRAJECTORY_SPATIAL_SELF_INTERSECTION`，說明「同一個 xyz 在兩個時間是兩個狀態」。**這是 diagnostic，不是拒絕**——軌跡照畫 | |
+| 15.7b | 按「長時距 · 短事件」 | T3 的 `Δt` 寫 **`不等間距 · 300, 0.5, 300, 300`**；BOUNDARIES 出現 `TRAJECTORY_TEMPORAL_COMPRESSION`，寫「the typical interval is 450× the shortest」。十五分鐘的路徑中間有半秒的事件，固定色階和固定播放倍率都分不出那半秒裡發生了什麼。**回到「圓 · 速率 1」，不論取樣數拉到多少，這條都不會出現**——取樣多不是壓縮 | |
+| 15.8 | 按「非定常場 · pathline」 | 一條彩虹曲線**往上彎**，旁邊一條**紫色虛線**標著 `STREAMLINE t₀ = 0 (13)` **是直的**。同一個場、同一個起點，兩條不同的曲線、兩個不同的名字 | |
+| 15.9 | 按「離散場 · 無重建」 | 畫面上**什麼都不畫**，只剩格線和座標軸；右上寫 `REFUSED / TRAJECTORY_FIELD_INTERPOLATION_REQUIRED`；T1 四行全是 `—`。**按「離散場 · 有重建」，同一條就畫得出來** | |
+| 15.10 | 按「方程解 · r̈ = −r/‖r‖³」 | 一個傾斜的橢圓軌道；T2 寫 `EQUATION_SOLVED`，DETAIL 寫出方程本身；T3 的 SOLVER 寫 `RK4`。**方程和它的數值解是兩層** | |
+| 15.11 | 切到「移動標記」，拉「時刻 t」 | 一個橘點沿著軌跡走；SPEED 那行跟著 t 變（圓上永遠是 1）。切「拖尾」，拉「拖尾」滑桿，只有標記後面那一段被畫出來 | |
+| 15.12 | 切到「取樣點」，把「取樣數」拉到最大 | 點密到擋住結構；BOUNDARIES 出現 `TRAJECTORY_DENSE_SAMPLING_OCCLUSION`。**把取樣數拉小，這條消失** | |
+| 15.13 | 把「取樣數」拉到最小（5） | 圓變成明顯的多邊形；BOUNDARIES 出現 `TRAJECTORY_SPARSE_SAMPLING_LINEARIZATION`，說明「取樣之間折線是直的，運動不是」 | |
+| 15.14 | 切到「速度箭頭」，把「箭頭×」拉到 40 | 箭頭長到蓋住軌跡；BOUNDARIES 出現 `TRAJECTORY_DIRECTION_GLYPH_OCCLUSION`。**拉回 0.4，這條消失** | |
+| 15.15 | 看 π_space 那一段 | 寫 `LOST TEMPORAL_COORDINATE`、「這條曲線對應無限多條軌跡」，以及 `velocity · acceleration · speed · period → NOT_DEFINED_FROM_SPATIAL_PATH_ALONE` | |
+| 15.16 | 轉動視角、縮到手機寬度 | 軌跡始終完整在畫面內；左上三個框、時間圖例、底部那行、相機鍵盤**互相不遮** | |
+| 15.17 | 看 LIVE ACCEPTANCE 十項 | 15.1–15.10 全部 PASS（綠色） | |
+
+這一關特別要盯的三件事：
+
+```
+PLAYBACK ×4   是動畫倍率        單位：秒/秒
+SPEED 4 m/s   是物體的速度      單位：公尺/秒
+——兩個永遠不共用一欄，也不共用一個標籤
+
+有限差分永遠叫 ESTIMATED，即使它剛好精確
+Δtᵢ 一律從資料讀，不假設等間距
+```
+
+---
+
 ## 驗收結果怎麼回報
 
 全部 PASS：
