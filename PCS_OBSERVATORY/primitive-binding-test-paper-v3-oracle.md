@@ -5,7 +5,8 @@ as a statement. Feeding this would add figures the paper never stated.
 
 ## What the paper should produce, as of 2026-09-27
 
-Twenty drawn, twenty-three refused. Twelve of the sixteen entries are reachable.
+Twenty-one drawn, twenty-five refused. Thirteen of the sixteen entries are
+reachable.
 
 The generated sheet `primitive-binding-acceptance-report.md` carries the full
 per-card expectation and is regenerated from the binder; this file states what
@@ -57,15 +58,19 @@ stays absent until it has a reader of its own.
 
 | Entry | Item | Needs |
 | --- | --- | --- |
-| 13 Streamline | 13, 29 | binder pattern + reader; scene case |
 | 14 Isosurface | 14, 30 | binder pattern + reader; scene case |
 | 15 Trajectory | 15, 28 | binder pattern + reader; scene case |
 | 16 Boundary / Region | 16, 31 | binder pattern + reader; scene case |
 | 17 4D Point / State | 32 | not frozen; out of scope until it is |
 
 Entries 06 and 07 needed extraction only — the scene already drew them.
-Entries 08, 09, 10, 11 and 12 needed both halves.
-The four above still need both.
+Entries 08, 09, 10, 11, 12 and 13 needed both halves.
+The three above still need both.
+
+Entry 13 was the first object defined by naming another: a streamline of U,
+where U is stated in a different sentence. Readers now see what the document
+has already bound, and a name that resolves to nothing is UNRESOLVED_REFERENCE
+rather than an integration against whichever field was at hand.
 
 Entry 12 forced a line this binder now holds everywhere: a formula in a
 manuscript is recognised against a closed list of forms, never compiled into

@@ -97,24 +97,28 @@ system refuses it rather than inventing the samples.
     −2 ≤ x, y, z ≤ 2.
 47. A vector field U(x, y, z) = (−y, x, 0) is discussed, and no region is
     given for it.
+48. A streamline of V is integrated from the seed point (1, 0, 0) with step
+    0.05, using RK4, and V is not defined anywhere in this manuscript.
+49. A streamline of U is integrated from the seed point (1, 0, 0) with step
+    0.05, and the integrator is not stated.
 
 ## 4. Must not bind — adversarial near-matches
 
-48. The phrase "nilpotent cone" refers to an algebraic object and is not the
+50. The phrase "nilpotent cone" refers to an algebraic object and is not the
     geometric cone primitive.
-49. A "light cone" is a causal structure and does not authorise primitive 05
+51. A "light cone" is a causal structure and does not authorise primitive 05
     without a compatible declared geometry.
-50. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
+52. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
     dictionary draws.
-51. The domain is roughly spherical and is bounded by a cylindrical wall; no
+53. The domain is roughly spherical and is bounded by a cylindrical wall; no
     shape is stated.
-52. The atmosphere and the hemisphere of the model are not bound as shapes.
-53. A Möbius band of radius 1 and half-width 0.3 is centred at (0, 0, −8). It
+54. The atmosphere and the hemisphere of the model are not bound as shapes.
+55. A Möbius band of radius 1 and half-width 0.3 is centred at (0, 0, −8). It
     must not be treated as an orientable enclosing boundary.
-54. An open mesh with one face removed must not be accepted as a watertight
+56. An open mesh with one face removed must not be accepted as a watertight
     solid enclosure.
-55. A viewport edge cutting an unbounded half-space is clipping only, not a
+57. A viewport edge cutting an unbounded half-space is clipping only, not a
     mathematical boundary.
-56. The observed structure resembles a closed surface around the anomaly. The
+58. The observed structure resembles a closed surface around the anomaly. The
     text does not establish watertightness, orientation, or an inside/outside
     relation.

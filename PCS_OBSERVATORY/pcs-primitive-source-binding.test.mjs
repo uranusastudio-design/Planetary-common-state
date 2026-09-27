@@ -283,11 +283,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches twelve entries, and says which", () => {
+test("the sixteen-entry paper reaches thirteen entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "SURFACE", "VECTOR", "VECTOR_FIELD"]);
-  assert.equal(v3drawn.length, 20, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 23, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "VECTOR", "VECTOR_FIELD"]);
+  assert.equal(v3drawn.length, 21, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 25, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -477,7 +477,7 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
 test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
     SOURCE_CONTRADICTION: 4,
-    SOURCE_INCOMPLETE: 7,
+    SOURCE_INCOMPLETE: 9,
     SOURCE_SILENT: 8,
     DICTIONARY_LIMIT: 3,
     // Rule 8: a class that never fires is as undemonstrated as one that
@@ -551,4 +551,55 @@ test("a function's argument list is not its value", () => {
 
   const radial = one("A vector field is given by U(x, y, z) = (x, y, z) on the box -1 <= x, y, z <= 1.");
   assert.equal(radial.object.name, "RADIAL");
+});
+
+// ── 13 streamline: one object defined by naming another ─────────────────────
+
+const FIELD_SENTENCE = "A vector field is given by U(x, y, z) = (-y, x, 0) on the box -2 <= x, y, z <= 2.\n";
+const withField = (sentence) => {
+  const figs = bindSourcePrimitives(FIELD_SENTENCE + sentence).figures.filter((f) => f.primitive === "STREAMLINE");
+  assert.equal(figs.length, 1, `${figs.length} streamlines from: ${sentence}`);
+  return figs[0];
+};
+
+test("a streamline integrates the field the source named, resolved in the source", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const line = withField("A streamline of U is integrated from the seed point (1, 0, 0) with step 0.05, for at most 400 steps, using RK4.");
+  assert.equal(line.object.kind, "STREAMLINE");
+  assert.equal(line.object.mathematical.sourceFieldId, "RIGID_ROTATION", "the field came from another sentence");
+  assert.deepEqual(line.object.mathematical.seedPoint, [1, 0, 0]);
+  assert.equal(line.object.numerical.integrator, "RK4");
+  assert.equal(line.object.numerical.stepSize, 0.05);
+  assert.match(describeParameters(line), /RK4 · step 0\.05 · at most 400 steps/);
+
+  // A name that resolves to nothing is not quietly integrated against
+  // whichever field happens to be at hand.
+  const missing = withField("A streamline of V is integrated from the seed point (1, 0, 0) with step 0.05, using RK4.");
+  assert.equal(missing.reason, UNBOUND_REASON.UNRESOLVED_REFERENCE);
+  assert.match(missing.detail, /is not bound anywhere in this source/);
+
+  const unnamed = bindSourcePrimitives("A streamline appears in Figure 9.").figures[0];
+  assert.equal(unnamed.reason, UNBOUND_REASON.UNRESOLVED_REFERENCE);
+});
+
+test("the integrator and the step are part of the curve, and are not chosen here", () => {
+  for (const [sentence, wanted] of [
+    ["A streamline of U is integrated from the seed point (1, 0, 0) with step 0.05.", /integrator the source used/],
+    ["A streamline of U is integrated from the seed point (1, 0, 0), using RK4.", /step the source integrated with/],
+    ["A streamline of U is integrated with step 0.05, using RK4.", /point it is seeded from/],
+  ]) {
+    const f = withField(sentence);
+    assert.equal(f.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS, sentence);
+    assert.match(f.detail, wanted);
+  }
+});
+
+test("a discrete field with no declared reconstruction carries no integral curve", () => {
+  const discrete = bindSourcePrimitives("A streamline is mentioned for a field that is sampled only at grid points, and no interpolation method is declared.").figures[0];
+  assert.equal(discrete.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(discrete.detail, /between the samples the field says nothing/);
+
+  // The same rule must not fire on an analytic field, which needs none.
+  const analytic = withField("A streamline of U is integrated from the seed point (1, 0, 0) with step 0.05, using RK4.");
+  assert.equal(analytic.object.mathematical.fieldValueSource, "ANALYTIC");
 });

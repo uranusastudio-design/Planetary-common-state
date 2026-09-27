@@ -41,7 +41,7 @@ import {
   insufficientBehaviorSummary,
 } from "./pcs-dynamic-behavior-profile.js";
 import { createRenderer } from "./pcs-math-renderer-3d.js";
-import { createPrimitiveScene } from "./pcs-primitive-scene.js?v=binding-12-field-v1";
+import { createPrimitiveScene } from "./pcs-primitive-scene.js?v=binding-13-streamline-v1";
 import {
   createD4Controller,
   createD5Controller,

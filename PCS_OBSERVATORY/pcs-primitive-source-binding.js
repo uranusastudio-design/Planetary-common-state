@@ -30,6 +30,7 @@ import { mesh } from "./pcs-primitive-mesh.js";
 import { parametricSurface } from "./pcs-primitive-surface.js";
 import { implicitSolid } from "./pcs-primitive-volume.js";
 import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js";
+import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -59,6 +60,10 @@ export const UNBOUND_REASON = Object.freeze({
   // break. Until extraction can prove it consumed the whole statement, this
   // is not the source's fault and must not be reported as one.
   EXTRACTION_SHORT_OF_DECLARED: "EXTRACTION_SHORT_OF_DECLARED",
+  // One object is defined by naming another — a streamline of U — and the
+  // name does not resolve to anything this source bound. Guessing which
+  // field was meant would invent the object's identity, not its numbers.
+  UNRESOLVED_REFERENCE: "UNRESOLVED_REFERENCE",
 });
 
 /**
@@ -102,6 +107,7 @@ const ATTRIBUTION_OF = Object.freeze({
   [UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY]: ATTRIBUTION.DICTIONARY_LIMIT,
   [UNBOUND_REASON.DIMENSION_MISMATCH]: ATTRIBUTION.DICTIONARY_LIMIT,
   [UNBOUND_REASON.EXTRACTION_SHORT_OF_DECLARED]: ATTRIBUTION.UNATTRIBUTED,
+  [UNBOUND_REASON.UNRESOLVED_REFERENCE]: ATTRIBUTION.SOURCE_INCOMPLETE,
 });
 
 /** Whose finding this refusal is. Every reason has one; none is left blank. */
@@ -147,6 +153,7 @@ const SHAPES = Object.freeze([
   // keeps its own kind.
   // "solid" and "voxel" are the discriminators. A bare "volume" is claimed
   // too, so that a stated grid with no values is reported rather than unseen.
+  { primitive: "STREAMLINE", pattern: /\bstream\s?lines?\b|\bintegral\s+curves?\b|流線|積分曲線/gi },
   { primitive: "VECTOR_FIELD", pattern: /\bvector\s+fields?\b|\bflow\s+fields?\b|向量場|矢量場/gi },
   { primitive: "SOLID", pattern: /\b(?:solid\s+(?:balls?|spheres?|cuboids?|boxe?s?)|balls?|(?:spherical\s+)?shells?|voxel\s+(?:grids?|solids?)|voxels?|volumes?)\b|實心球|球殼|體素|體積/gi },
   { primitive: "SURFACE", pattern: /\b(?:tor(?:us|i)|M(?:ö|o)bius\s+(?:strips?|bands?)|plane\s+patch(?:es)?|surfaces?)\b|環面|莫比烏斯(?:帶|環)?|平面片|曲面/gi },
@@ -277,6 +284,54 @@ const FIELD_FORMS = Object.freeze([
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // A streamline is an integral curve OF something. The field it integrates
+  // is named in another sentence, so the name is resolved against what this
+  // source has already bound — and when it does not resolve, the refusal
+  // says so instead of quietly integrating whichever field was handy.
+  STREAMLINE(chunk, _name, context) {
+    const named = /\b(?:of|for)\s+(?:the\s+(?:field|vector\s+field)\s+)?([A-Za-z])\b/.exec(chunk);
+    const discrete = /\bsampled\s+only\s+at\s+grid\s+points\b|\bonly\s+at\s+(?:the\s+)?grid\s+points\b|只在格點/i.test(chunk);
+    const noInterp = /\bno\s+interpolation\b|\bwithout\s+(?:a\s+|an\s+)?(?:declared\s+)?interpolation\b|未宣告內插|沒有(?:宣告)?內插/i.test(chunk);
+    if (discrete || noInterp) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: "the field is discrete and no reconstruction is declared; between the samples the field says nothing, and an integral curve cannot be drawn through what is not stated",
+      };
+    }
+    if (!named) {
+      return { reason: UNBOUND_REASON.UNRESOLVED_REFERENCE, detail: "the streamline does not name the field it integrates" };
+    }
+    const field = context?.byName?.get(named[1]);
+    if (!field) {
+      return { reason: UNBOUND_REASON.UNRESOLVED_REFERENCE, detail: `the field ${named[1]} is named here and is not bound anywhere in this source` };
+    }
+    const seed = new RegExp(String.raw`(?:seed(?:\s+point)?|from|starting\s+at)\s*(?:the\s+point\s*)?` + triple, "i").exec(chunk);
+    if (!seed) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a streamline needs the point it is seeded from" };
+    const stepM = first(chunk, [String.raw`\bstep(?:\s+size)?${SEP}(${NUM})${UNIT}`]);
+    if (!stepM) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a streamline needs the step the source integrated with; a step chosen here would be this picture's number, not the paper's" };
+    const stepsM = first(chunk, [String.raw`\b(?:at\s+most\s+|up\s+to\s+|maximum\s+of\s+)?(${NUM})\s*steps\b`]);
+    const integrator = /\bRK4\b|Runge[-\s]?Kutta/i.test(chunk) ? INTEGRATOR.RK4 : /\bEuler\b/i.test(chunk) ? INTEGRATOR.EULER : null;
+    if (!integrator) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a streamline needs the integrator the source used; the curve depends on it and it is not guessed" };
+    const point = [num(seed[1]), num(seed[2]), num(seed[3])];
+    const maxSteps = stepsM ? Math.round(stepsM.value) : 2000;
+    return {
+      parameters: {
+        field: { value: named[1], unit: null, source: "RESOLVED_IN_SOURCE", text: named[0].trim() },
+        seed: { value: point, unit: null, source: "EXPLICIT", text: seed[0].trim() },
+        step: { value: stepM.value, unit: stepM.unit, source: "EXPLICIT", text: stepM.text },
+        integrator: { value: integrator, unit: null, source: "EXPLICIT", text: integrator },
+        ...(stepsM ? { maxSteps: { value: maxSteps, unit: null, source: "EXPLICIT", text: stepsM.text } } : {}),
+      },
+      center: null,
+      extra: { integratesField: field.id ?? named[1], fieldForm: field.fieldForm ?? null },
+      build: () => {
+        const line = streamline(field.object, point, { integrator, step: stepM.value, maxSteps });
+        if (line.status !== STREAMLINE_STATUS.STREAMLINE_VALID) throw new TypeError(line.detail || line.reason);
+        return line;
+      },
+    };
+  },
+
   // A source states a field as a formula. This binder never turns that text
   // into an executable evaluator: compiling a manuscript's own words into
   // running code is the same mistake as taking a control word out of an
@@ -312,7 +367,7 @@ const READERS = {
         box: { value: [lo, hi], unit: null, source: "EXPLICIT", text: box[0].trim() },
       },
       center: null,
-      extra: { fieldForm: named.name, sourceFormula: formula },
+      extra: { fieldForm: named.name, sourceFormula: formula, symbol: stated?.[1]?.match(/^\s*([A-Za-z])/)?.[1] ?? null },
       build: () => {
         const domain = analyticDomain({
           contains: (P) => P.every((x) => x >= lo && x <= hi),
@@ -714,6 +769,10 @@ export function bindSourcePrimitives(text) {
   const source = typeof text === "string" ? text : "";
   const bound = new Map();
   const unbound = new Map();
+  // What the document has bound so far. One object may be defined by naming
+  // another, and a name is resolved against what the source itself stated —
+  // never against a guess.
+  const context = { bound: [], byName: new Map() };
 
   for (const s of sentences(source)) {
     const ms = mentions(s.text);
@@ -727,7 +786,7 @@ export function bindSourcePrimitives(text) {
             reason: UNBOUND_REASON.DIMENSION_MISMATCH,
             detail: `${m.name.trim()} is ${m.higherDimensional.intrinsic}-dimensional in ℝ^${m.higherDimensional.ambient}; this dictionary draws ${m.primitive.toLowerCase()}s in ℝ³ · ND_PROJECTION_REQUIRED`,
           }
-        : READERS[m.primitive](chunk, m.name);
+        : READERS[m.primitive](chunk, m.name, context);
 
       const reject = (reason, detail = null) => {
         const key = `${m.primitive}|${reason}`;
@@ -746,7 +805,7 @@ export function bindSourcePrimitives(text) {
 
       const key = JSON.stringify([m.primitive, Object.values(read.parameters).map((p) => p.value), center?.value ?? null]);
       if (bound.has(key)) { bound.get(key).mentions += 1; return; }
-      bound.set(key, {
+      const figure = {
         primitive: m.primitive,
         status: center ? BINDING_STATUS.BOUND : BINDING_STATUS.BOUND_LOCAL_FRAME,
         reason: null,
@@ -757,7 +816,10 @@ export function bindSourcePrimitives(text) {
         ...(read.extra || {}),
         evidence,
         mentions: 1,
-      });
+      };
+      bound.set(key, figure);
+      context.bound.push(figure);
+      if (figure.symbol) context.byName.set(figure.symbol, figure);
     });
   }
 

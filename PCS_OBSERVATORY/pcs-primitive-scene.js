@@ -38,6 +38,7 @@ import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitiv
 import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js";
 import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js";
 import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -45,7 +46,7 @@ const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
@@ -139,6 +140,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "STREAMLINE": {
+      const k = streamlineViewScale(object, { width: view.scale * 2, height: view.scale * 2 });
+      const p = projectStreamline(object, cam, { ...view, scale: typeof k === "number" ? k : view.scale * 0.7 });
+      if (p.status !== "STREAMLINE_VALID") return null;
+      drawStreamline(ctx, p); return null;
+    }
     case "VECTOR_FIELD": {
       // The glyphs are scaled so the arrows stay apart; the field's own
       // magnitudes are never touched to achieve that.
@@ -215,6 +222,21 @@ export function describeParameters(figure) {
       `columns ${(f.columns || []).join(", ")}`,
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "STREAMLINE" && figure.object) {
+    const l = figure.object, m = l.mathematical, n = l.numerical;
+    return [
+      `${l.points.length} points · arc length ${fmt(l.arcLength)}`,
+      `seeded at (${m.seedPoint.map(fmt).join(", ")}) · ${m.integrationDirection}`,
+      `of ${m.sourceFieldId} · field values ${m.fieldValueSource}`,
+      // The integrator and the step are the picture's identity as much as the
+      // field is: the same field with another step is another curve.
+      `${n.integrator} · step ${fmt(n.stepSize)} · at most ${n.terminationPolicy.maxSteps} steps`,
+      `ended ${l.termination}`,
+      l.failure ? `numerical failure ${l.failure}` : null,
+      n.interpolationProvenance ? `interpolation ${n.interpolationProvenance}` : "no interpolation needed · the field is analytic",
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }
