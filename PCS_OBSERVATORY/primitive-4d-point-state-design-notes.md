@@ -47,7 +47,7 @@ tests follow the text. GPT redrew E to match before producing the PDF.
 
 ---
 
-Status: SPECIFICATION DRAFT — NOT FROZEN
+Status: FROZEN v1.0 — 2026-09-27
 Primitive / Layer ID: 17
 Canonical Name: 4D Point / State
 Stage: 4D Representation Layer
@@ -1228,12 +1228,41 @@ reports zero failures with every skip explicitly marked unverified, the
 acceptance page is deployed, human-only or semantic defects are corrected and
 rechecked, and Alvin explicitly declares Primitive 17 frozen.
 
-Until that explicit declaration:
+Declared frozen by Alvin on 2026-09-27.
 
 ```
 17 POINT_STATE_4D
-STATUS: NOT FROZEN
+STATUS: FROZEN v1.0
 ```
+
+### 71.1 Acceptance provenance
+
+§58 requires that human-only gates stay distinguishable in this record, so
+how each one was accepted is written out rather than summarised.
+
+| Gate | How it was accepted |
+| --- | --- |
+| 17.43 | Walked on the deployed page with Alvin present; his verdict, "pass" |
+| 17.44 | Set up and never given an individual verdict. Accepted under the blanket declaration below, not by a separate look |
+| 17.45–17.50 | Accepted by Alvin's blanket "17 pass", not gate by gate |
+
+On 2026-09-27 Alvin was offered two paths — freeze on the blanket pass, or
+re-walk 17.44 first — and chose to freeze, with a general acceptance (總驗收)
+to follow. That is the explicit declaration §71 requires, and this table is
+what it covers. A later general acceptance may still find a defect in
+17.44–17.50; that would be a defect in a frozen entry, which is a heavier
+thing than a defect found before freezing, and it is recorded here so that
+nobody reads this freeze as eight gates individually walked.
+
+Mechanical conditions at the moment of freezing: specification in the
+repository; implementation matching the canonical contract; semantic,
+buildability and representation boundaries tested; single-defect specimens
+and true guard ablations passing; projection-collision identity preservation
+passing; heterogeneous-coordinate adversarial tests passing; scale mutation
+passing; frozen 01–16 verified untouched since the entry 16 freeze commit
+7b4c76c4; full regression 2405 tests, 0 failures, 1 skip explicitly listed as
+environment-gated and unverified; acceptance page deployed and confirmed live
+by content.
 
 ## 72. Canonical Invariants
 
@@ -1284,4 +1313,4 @@ The canonical epistemic principle is:
 > a four-coordinate state with an UNKNOWN semantic role — not permission to
 > invent a fourth dimension.
 
-Status: 17 — 4D Point / State — SPECIFICATION DRAFT — NOT FROZEN.
+Status: 17 — 4D Point / State — FROZEN v1.0, 2026-09-27.

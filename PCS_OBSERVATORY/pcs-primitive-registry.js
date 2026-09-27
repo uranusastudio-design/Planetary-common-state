@@ -18,8 +18,9 @@
 
 export const ROADMAP = Object.freeze([
   Object.freeze({ stage: "2D_VOCABULARY", status: "FROZEN" }),
-  Object.freeze({ stage: "3D_PRIMITIVE_DICTIONARY", status: "IN_PROGRESS" }),
-  Object.freeze({ stage: "ND_PROJECTION", status: "NOT_STARTED",
+  Object.freeze({ stage: "3D_PRIMITIVE_DICTIONARY", status: "FROZEN",
+    note: "all sixteen frozen; currentPrimitive() is null" }),
+  Object.freeze({ stage: "ND_PROJECTION", status: "IN_PROGRESS",
     note: "includes the 3D+t and 4D-source stages of the dimension ladder" }),
   Object.freeze({ stage: "ABSTRACT_REPRESENTATION", status: "NOT_STARTED" }),
 ]);
@@ -362,6 +363,52 @@ export const PRIMITIVES_3D = Object.freeze([
       date: "2026-09-27",
       commit: "4a10c736",
       record: "記住 驗收 凍結（驗收方式自本關改為 Claude 跑完 16.1–16.26 並回報，使用者據報告裁決；規格 §33 指定 16.27–16.30 為人眼判斷，Claude 未代為勾選，於頁面單獨列出）",
+    }),
+  }),
+]);
+
+/**
+ * The 4D representation layer. Its entries are not 3D primitives and are kept
+ * out of PRIMITIVES_3D deliberately: the dictionary's sixteen are complete,
+ * and putting a seventeenth beside them would make currentPrimitive() point
+ * back into a finished list.
+ */
+export const REPRESENTATION_LAYER_4D = Object.freeze([
+  Object.freeze({
+    order: 17,
+    id: "4D.REPRESENTATION.POINT_STATE",
+    zh: "四維點 / 狀態",
+    en: "4D Point / State",
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
+    module: "pcs-primitive-4d-point-state.js",
+    renderer: "pcs-primitive-4d-point-state-render.js",
+    acceptance: "pcs-primitive-4d-point-state.test.mjs",
+    preview: "primitive-4d-point-state.html",
+    design_notes: "primitive-4d-point-state-design-notes.md",
+    // Four coordinates kept whole. A 3D projection is a view of the state and
+    // never the state itself; x₄ is not time unless the source says so;
+    // coordinates are not a metric; hidden is not absent; encoded is not
+    // spatial; equal projections are not equal sources; the camera is not the
+    // 4D projection.
+    known_boundaries: Object.freeze([
+      "IDENTITY_IS_NOT_PROJECTION", "FOURTH_IS_NOT_TIME_BY_DEFAULT", "COORDINATES_ARE_NOT_A_METRIC",
+      "HIDDEN_IS_NOT_ABSENT", "ENCODED_IS_NOT_SPATIAL", "PROJECTED_EQUALITY_IS_NOT_SOURCE_EQUALITY",
+      "CAMERA_IS_NOT_THE_4D_PROJECTION",
+    ]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-27",
+      commit: "2fa56a4f",
+      // Written as it happened. §58 requires the human-only gates to stay
+      // distinguishable, so a blanket pass is recorded as a blanket pass.
+      record: "凍結（17.43 於頁面與使用者同步逐項走過，判定 pass；17.44 設置完成但未取得個別判定；17.45–17.50 由使用者一句「17 pass」整批接受。2026-09-27 使用者在「直接凍結」與「先重走 17.44」之間選擇直接凍結，總驗收留待後面。此紀錄不得被讀成八個人眼閘門各自走過。）",
+      gates: Object.freeze({
+        "17.43": "WALKED_TOGETHER_PASS",
+        "17.44": "NO_INDIVIDUAL_VERDICT_ACCEPTED_UNDER_BLANKET_PASS",
+        "17.45-17.50": "ACCEPTED_UNDER_BLANKET_PASS",
+      }),
+      general_acceptance: "PENDING",
     }),
   }),
 ]);
