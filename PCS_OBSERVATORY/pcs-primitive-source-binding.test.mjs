@@ -283,11 +283,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches thirteen entries, and says which", () => {
+test("the sixteen-entry paper reaches fourteen entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "VECTOR", "VECTOR_FIELD"]);
-  assert.equal(v3drawn.length, 21, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 25, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "VECTOR", "VECTOR_FIELD"]);
+  assert.equal(v3drawn.length, 22, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 28, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -477,9 +477,9 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
 test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
     SOURCE_CONTRADICTION: 4,
-    SOURCE_INCOMPLETE: 9,
-    SOURCE_SILENT: 8,
-    DICTIONARY_LIMIT: 3,
+    SOURCE_INCOMPLETE: 10,
+    SOURCE_SILENT: 9,
+    DICTIONARY_LIMIT: 4,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
     UNATTRIBUTED: 1,
@@ -602,4 +602,54 @@ test("a discrete field with no declared reconstruction carries no integral curve
   // The same rule must not fire on an analytic field, which needs none.
   const analytic = withField("A streamline of U is integrated from the seed point (1, 0, 0) with step 0.05, using RK4.");
   assert.equal(analytic.object.mathematical.fieldValueSource, "ANALYTIC");
+});
+
+// ── 14 isosurface, and a chunking fault it surfaced ─────────────────────────
+
+test("two shapes in one sentence do not share one shape's numbers", () => {
+  // The comment in the binder claimed this all along and the code did not do
+  // it: the second sphere's stretch began at the end of the FIRST name, so it
+  // read radius 1, and the two collapsed into one figure with two mentions —
+  // one object wearing another's numbers.
+  const both = bindSourcePrimitives("A sphere of radius 1 is centred at (0,0,0) and a sphere of radius 2 is centred at (5,0,0).").figures;
+  assert.equal(both.length, 2, both.map((f) => `${f.primitive} r=${f.object?.radius}`).join(" · "));
+  assert.deepEqual(both.map((f) => f.object.radius).sort(), [1, 2]);
+  assert.deepEqual(both.find((f) => f.object.radius === 2).center.value, [5, 0, 0]);
+
+  // And a reading that needs the words BEFORE the name still works: "the unit
+  // sphere" puts its radius in front, and the name must stay attached to it.
+  const unit = bindSourcePrimitives("The unit sphere S2 bounds the unit ball.").figures.find((f) => f.primitive === "SPHERE");
+  assert.equal(unit.object.radius, 1);
+  assert.equal(unit.parameters.radius.source, "DEFINITION_UNIT");
+});
+
+test("an isosurface needs a field, an isovalue and a region", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const iso = one("An isosurface is the level set f(x, y, z) = x^2 + y^2 + z^2 at the isovalue c = 1, extracted on a grid of 20 x 20 x 20 cells over -2 <= x, y, z <= 2.");
+  assert.equal(iso.object.kind, "ISOSURFACE_EXTRACTION");
+  assert.ok(iso.object.mesh.faceCount > 0);
+  assert.equal(iso.parameters.isovalue.value, 1);
+
+  const noValue = one("An isosurface is the level set f(x, y, z) = x^2 + y^2 + z^2 over -2 <= x, y, z <= 2.");
+  assert.equal(noValue.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(noValue.detail, /this picture's level, not the paper's/);
+
+  const noRegion = one("An isosurface is the level set f(x, y, z) = x^2 + y^2 + z^2 at the isovalue c = 1 on a grid of 20 x 20 x 20 cells.");
+  assert.match(noRegion.detail, /a grid count alone says how finely, not where/);
+
+  const unknownForm = one("An isosurface of f(x, y, z) = sin x + cos y at the isovalue c = 0 over -2 <= x, y, z <= 2.");
+  assert.equal(unknownForm.reason, UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY);
+
+  // The policies entry 14 refuses to extract without are the picture's, and
+  // the card must not let them read as the manuscript's.
+  assert.match(describeParameters(iso), /declared by this picture, not by the source/);
+});
+
+test("one object named twice in a sentence is one figure", () => {
+  const once = bindSourcePrimitives("An isosurface is the level set f(x, y, z) = x^2 + y^2 + z^2 at the isovalue c = 1 over -2 <= x, y, z <= 2.").figures;
+  assert.equal(once.length, 1, "isosurface and level set are the same object here");
+
+  // The rule must not fire for shapes: two spheres in one sentence stay two.
+  const twice = bindSourcePrimitives("A sphere of radius 1 is centred at (0,0,0) and a sphere of radius 2 is centred at (5,0,0).").figures;
+  assert.equal(twice.length, 2);
 });

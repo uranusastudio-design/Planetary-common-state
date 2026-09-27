@@ -36,7 +36,7 @@ system refuses it rather than inventing the samples.
 14. A streamline of U is integrated from the seed point (1, 0, 0) with step
     0.05, for at most 400 steps, using RK4.
 15. An isosurface is the level set f(x, y, z) = x² + y² + z² at the isovalue
-    c = 1, extracted on a grid of 20 × 20 × 20 cells.
+    c = 1, extracted on a grid of 20 × 20 × 20 cells over −2 ≤ x, y, z ≤ 2.
 16. A trajectory is r(t) = (cos t, sin t, 0) for t from 0 to 6.283 seconds,
     sampled at 129 instants; t is physical time in seconds.
 17. A region is the spherical shell Ω = {x : 1 < ‖x − c‖ < 2} centred at
@@ -101,24 +101,28 @@ system refuses it rather than inventing the samples.
     0.05, using RK4, and V is not defined anywhere in this manuscript.
 49. A streamline of U is integrated from the seed point (1, 0, 0) with step
     0.05, and the integrator is not stated.
+50. An isosurface of f(x, y, z) = sin x + cos y at the isovalue c = 0 over
+    −2 ≤ x, y, z ≤ 2.
+51. An isosurface is the level set f(x, y, z) = x² + y² + z² over
+    −2 ≤ x, y, z ≤ 2, and no isovalue is stated for it.
 
 ## 4. Must not bind — adversarial near-matches
 
-50. The phrase "nilpotent cone" refers to an algebraic object and is not the
+52. The phrase "nilpotent cone" refers to an algebraic object and is not the
     geometric cone primitive.
-51. A "light cone" is a causal structure and does not authorise primitive 05
+53. A "light cone" is a causal structure and does not authorise primitive 05
     without a compatible declared geometry.
-52. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
+54. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
     dictionary draws.
-53. The domain is roughly spherical and is bounded by a cylindrical wall; no
+55. The domain is roughly spherical and is bounded by a cylindrical wall; no
     shape is stated.
-54. The atmosphere and the hemisphere of the model are not bound as shapes.
-55. A Möbius band of radius 1 and half-width 0.3 is centred at (0, 0, −8). It
+56. The atmosphere and the hemisphere of the model are not bound as shapes.
+57. A Möbius band of radius 1 and half-width 0.3 is centred at (0, 0, −8). It
     must not be treated as an orientable enclosing boundary.
-56. An open mesh with one face removed must not be accepted as a watertight
+58. An open mesh with one face removed must not be accepted as a watertight
     solid enclosure.
-57. A viewport edge cutting an unbounded half-space is clipping only, not a
+59. A viewport edge cutting an unbounded half-space is clipping only, not a
     mathematical boundary.
-58. The observed structure resembles a closed surface around the anomaly. The
+60. The observed structure resembles a closed surface around the anomaly. The
     text does not establish watertightness, orientation, or an inside/outside
     relation.

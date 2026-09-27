@@ -31,6 +31,7 @@ import { parametricSurface } from "./pcs-primitive-surface.js";
 import { implicitSolid } from "./pcs-primitive-volume.js";
 import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js";
 import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js";
+import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -153,6 +154,11 @@ const SHAPES = Object.freeze([
   // keeps its own kind.
   // "solid" and "voxel" are the discriminators. A bare "volume" is claimed
   // too, so that a stated grid with no values is reported rather than unseen.
+  // "the isosurface is the level set f = …" names one object twice, and the
+  // reader needs the whole statement, so the second name is not a second
+  // figure. Shapes are not marked this way: two spheres in one sentence are
+  // two spheres.
+  { primitive: "ISOSURFACE", pattern: /\biso-?surfaces?\b|\blevel\s+sets?\b|等值面|等位面/gi, oncePerSentence: true },
   { primitive: "STREAMLINE", pattern: /\bstream\s?lines?\b|\bintegral\s+curves?\b|流線|積分曲線/gi },
   { primitive: "VECTOR_FIELD", pattern: /\bvector\s+fields?\b|\bflow\s+fields?\b|向量場|矢量場/gi },
   { primitive: "SOLID", pattern: /\b(?:solid\s+(?:balls?|spheres?|cuboids?|boxe?s?)|balls?|(?:spherical\s+)?shells?|voxel\s+(?:grids?|solids?)|voxels?|volumes?)\b|實心球|球殼|體素|體積/gi },
@@ -273,6 +279,21 @@ function frameOf(chunk) {
  * a paper that states a form outside it is refused by representation, which
  * says the limit is the dictionary's, and its formula is still recorded.
  */
+
+/**
+ * Scalar forms this binder recognises, on the same closed-list rule as the
+ * vector fields: the evaluator is written here, the source's formula is kept
+ * beside it, and a form outside the list is the dictionary's limit.
+ */
+const SCALAR_FORMS = Object.freeze([
+  {
+    name: "SUM_OF_SQUARES",
+    pattern: /x\s*[²^]\s*2?\s*\+\s*y\s*[²^]\s*2?\s*\+\s*z\s*[²^]\s*2?/i,
+    evaluator: (P) => P[0] ** 2 + P[1] ** 2 + P[2] ** 2,
+    gradient: (P) => [2 * P[0], 2 * P[1], 2 * P[2]],
+  },
+]);
+
 const FIELD_FORMS = Object.freeze([
   { name: "RIGID_ROTATION", pattern: /\(\s*[-−]\s*y\s*,\s*x\s*,\s*0\s*\)/i, evaluator: (P) => [-P[1], P[0], 0] },
   { name: "RADIAL", pattern: /\(\s*x\s*,\s*y\s*,\s*z\s*\)/i, evaluator: (P) => [...P] },
@@ -284,6 +305,60 @@ const FIELD_FORMS = Object.freeze([
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // An isosurface is a level set of a scalar field at a stated value, and
+  // entry 14 will not extract one until the comparison and ambiguity policies
+  // are declared — identical data resolves to different topology under
+  // different policies. The source never states them, so this picture
+  // declares them and the card says they are the picture's, not the paper's.
+  ISOSURFACE(chunk) {
+    const rhs = /=\s*([^,.;]+?)(?:\s+(?:at|on|over)\b|[,.;]|$)/.exec(chunk)?.[1]?.trim() ?? null;
+    const named = rhs ? SCALAR_FORMS.find((f) => f.pattern.test(rhs)) : null;
+    const iso = first(chunk, [String.raw`\b(?:isovalue|level|value)\s*(?:c\s*)?=?\s*(${NUM})`, String.raw`\bc\s*=\s*(${NUM})`]);
+    if (!named) {
+      return rhs
+        ? { reason: UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY, detail: `${rhs} is not one of the scalar forms this binder carries (${SCALAR_FORMS.map((f) => f.name).join(", ")}); a formula is never compiled from the source's own text` }
+        : { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "an isosurface is named and no scalar field is written for it" };
+    }
+    if (!iso) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "an isosurface needs its isovalue; without one the surface is not identified, and a value chosen here would be this picture's level, not the paper's" };
+    const box = new RegExp(String.raw`(${NUM})\s*(?:≤|<=|<)\s*[xyz](?:\s*,\s*[xyz])*\s*(?:≤|<=|<)\s*(${NUM})`, "i").exec(chunk);
+    if (!box) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "an isosurface needs the region it is extracted over; a grid count alone says how finely, not where" };
+    const cells = timesTriple(chunk);
+    const lo = num(box[1]), hi = num(box[2]);
+    const counts = cells ? cells.values.map((n) => Math.max(2, Math.round(n))) : [16, 16, 16];
+    return {
+      parameters: {
+        field: { value: named.name, unit: null, source: "RECOGNISED_FORM", text: rhs },
+        isovalue: { value: iso.value, unit: iso.unit, source: "EXPLICIT", text: iso.text },
+        grid: { value: counts, unit: null, source: cells ? "EXPLICIT" : "CHOSEN_BY_THIS_PICTURE", text: cells ? cells.text : "16 × 16 × 16" },
+        region: { value: [lo, hi], unit: null, source: "EXPLICIT", text: box[0].trim() },
+      },
+      center: null,
+      extra: {
+        scalarForm: named.name,
+        sourceFormula: rhs,
+        // Declared here because entry 14 refuses to extract without them, and
+        // recorded as this picture's declaration so nobody reads them as the
+        // manuscript's.
+        declaredByThePicture: Object.freeze({ comparison: ISO_COMPARISON.ABOVE, ambiguity: AMBIGUITY_POLICY.DIAGONAL_0_7 }),
+      },
+      build: () => {
+        const domain = analyticDomain({
+          contains: (P) => P.every((x) => x >= lo && x <= hi),
+          bounds: [[lo, lo, lo], [hi, hi, hi]],
+          name: `box ${lo} ≤ x, y, z ≤ ${hi}`,
+        });
+        if (domain.status !== FIELD_STATUS.FIELD_VALID) throw new TypeError(domain.detail || domain.reason);
+        const field = analyticScalarField(domain, named.evaluator, { gradient: named.gradient, name: named.name, formula: rhs });
+        if (field.status !== ISO_STATUS.ISO_VALID) throw new TypeError(field.detail || field.reason);
+        const ls = levelSet(field, iso.value);
+        if (ls.status !== ISO_STATUS.ISO_VALID) throw new TypeError(ls.detail || ls.reason);
+        const ex = extract(ls, { counts, comparison: ISO_COMPARISON.ABOVE, ambiguity: AMBIGUITY_POLICY.DIAGONAL_0_7 });
+        if (ex.status !== ISO_STATUS.ISO_VALID) throw new TypeError(ex.detail || ex.reason);
+        return ex;
+      },
+    };
+  },
+
   // A streamline is an integral curve OF something. The field it integrates
   // is named in another sentence, so the name is resolved against what this
   // source has already bound — and when it does not resolve, the refusal
@@ -748,10 +823,11 @@ function mentions(sentence) {
       found.push({ primitive: kind.primitive, name: m[0], span: [m.index, m.index + m[0].length], higherDimensional: kind.of(m[0]) });
     }
   }
-  for (const { primitive, pattern } of SHAPES) {
+  for (const { primitive, pattern, oncePerSentence } of SHAPES) {
     for (const m of sentence.matchAll(pattern)) {
       const span = [m.index, m.index + m[0].length];
       if (found.some((f) => span[0] < f.span[1] && f.span[0] < span[1])) continue;
+      if (oncePerSentence && found.some((f) => f.primitive === primitive)) continue;
       found.push({ primitive, name: m[0], span });
     }
   }
@@ -779,7 +855,19 @@ export function bindSourcePrimitives(text) {
     ms.forEach((m, i) => {
       const from = i === 0 ? 0 : ms[i - 1].span[1];
       const to = i + 1 < ms.length ? ms[i + 1].span[0] : s.text.length;
-      const chunk = s.text.slice(from, to);
+      // A shape's numbers are the ones that FOLLOW its name. What sits before
+      // it is read only when nothing follows — "the unit sphere" puts its
+      // radius in front, while "a sphere of radius 1 … and a sphere of radius
+      // 2" puts each shape's numbers after its own name. Reading the whole
+      // stretch in written order gave the second sphere the first one's
+      // radius and collapsed the two into one figure: one object wearing
+      // another's numbers, which is the one thing this binder must not do.
+      // The name stays attached to both stretches, because some readings need
+      // the phrase whole: "the unit sphere" puts the radius in the word before
+      // the name, and cutting the name off splits it.
+      const after = s.text.slice(m.span[0], to);
+      const before = `${s.text.slice(from, m.span[0])}${m.name}`;
+      const chunk = `${after} ${before}`;
       const evidence = Object.freeze({ excerpt: excerpt(s.text), offset: s.offset + m.span[0], name: m.name });
       const read = m.higherDimensional
         ? {

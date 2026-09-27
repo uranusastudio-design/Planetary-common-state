@@ -39,6 +39,7 @@ import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js";
 import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js";
 import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js";
 import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -46,7 +47,7 @@ const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE", "ISOSURFACE"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
@@ -140,6 +141,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "ISOSURFACE": {
+      const k = isoViewScale(object, { width: view.scale * 2, height: view.scale * 2 });
+      const p = projectIsosurface(object, cam, { ...view, scale: typeof k === "number" ? k : view.scale * 0.7 });
+      if (p.status !== "ISO_VALID") return null;
+      drawIsosurface(ctx, p, undefined, { wireframe: !!options.labels }); return null;
+    }
     case "STREAMLINE": {
       const k = streamlineViewScale(object, { width: view.scale * 2, height: view.scale * 2 });
       const p = projectStreamline(object, cam, { ...view, scale: typeof k === "number" ? k : view.scale * 0.7 });
@@ -222,6 +229,22 @@ export function describeParameters(figure) {
       `columns ${(f.columns || []).join(", ")}`,
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "ISOSURFACE" && figure.object) {
+    const e = figure.object, id = e.levelSetIdentity || {}, p = figure.parameters || {};
+    const chosen = figure.declaredByThePicture;
+    return [
+      e.mesh ? `${e.mesh.vertexCount} vertices · ${e.mesh.faceCount} faces` : `empty extraction · ${e.note || "no surface at this level"}`,
+      `${id.fieldId ?? p.field?.value} at isovalue ${fmt(p.isovalue?.value)}`,
+      figure.sourceFormula ? `as the source writes it: ${figure.sourceFormula}` : null,
+      `grid ${(p.grid?.value || []).join(" × ")}${p.grid?.source === "CHOSEN_BY_THIS_PICTURE" ? " · chosen here, not stated" : ""}`,
+      `values ${id.valueSource ?? "ANALYTIC"}`,
+      // Two extractions that differ in these differ as objects, and the source
+      // states neither, so the card says who chose them.
+      chosen ? `comparison ${chosen.comparison} · ambiguity ${chosen.ambiguity} · declared by this picture, not by the source` : null,
+      `extraction ${e.extractionId}`,
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }

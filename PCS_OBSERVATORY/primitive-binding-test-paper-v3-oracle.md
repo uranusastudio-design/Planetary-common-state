@@ -5,7 +5,7 @@ as a statement. Feeding this would add figures the paper never stated.
 
 ## What the paper should produce, as of 2026-09-27
 
-Twenty-one drawn, twenty-five refused. Thirteen of the sixteen entries are
+Twenty-two drawn, twenty-eight refused. Fourteen of the sixteen entries are
 reachable.
 
 The generated sheet `primitive-binding-acceptance-report.md` carries the full
@@ -58,14 +58,18 @@ stays absent until it has a reader of its own.
 
 | Entry | Item | Needs |
 | --- | --- | --- |
-| 14 Isosurface | 14, 30 | binder pattern + reader; scene case |
 | 15 Trajectory | 15, 28 | binder pattern + reader; scene case |
 | 16 Boundary / Region | 16, 31 | binder pattern + reader; scene case |
 | 17 4D Point / State | 32 | not frozen; out of scope until it is |
 
 Entries 06 and 07 needed extraction only — the scene already drew them.
-Entries 08, 09, 10, 11, 12 and 13 needed both halves.
-The three above still need both.
+Entries 08, 09, 10, 11, 12, 13 and 14 needed both halves.
+The two above still need both.
+
+Entry 14 will not extract until the comparison and ambiguity policies are
+declared, because identical data resolves to different topology under
+different policies. No manuscript states them, so this picture declares them
+and the card says whose they are.
 
 Entry 13 was the first object defined by naming another: a streamline of U,
 where U is stated in a different sentence. Readers now see what the document
