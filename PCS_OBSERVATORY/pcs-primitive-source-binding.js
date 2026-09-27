@@ -51,6 +51,12 @@ export const UNBOUND_REASON = Object.freeze({
   // Filing that as a missing parameter would blame the source for a limit
   // that is the dictionary's own, and would hide which limit it is.
   REPRESENTATION_NOT_IN_DICTIONARY: "REPRESENTATION_NOT_IN_DICTIONARY",
+  // The source declares a count and fewer items were read out of it. Which
+  // side lost them is not decidable here: the text may be short, or this
+  // binder may have stopped early — as it did, for months, at every line
+  // break. Until extraction can prove it consumed the whole statement, this
+  // is not the source's fault and must not be reported as one.
+  EXTRACTION_SHORT_OF_DECLARED: "EXTRACTION_SHORT_OF_DECLARED",
 });
 
 /**
@@ -68,12 +74,22 @@ export const UNBOUND_REASON = Object.freeze({
  *                         defect and must never be reported as one
  *   DICTIONARY_LIMIT      the manuscript is fine. This dictionary does not
  *                         carry the object, and the work to do is ours
+ *   UNATTRIBUTED          nobody can be blamed yet. The evidence read does
+ *                         not match the evidence declared, and until this
+ *                         binder can show it consumed the whole statement,
+ *                         the loss is as likely ours as the source's
+ *
+ * The last one exists because of a real fault: a coordinate list wrapped
+ * across two lines was truncated here, and the binder then reported the
+ * source as claiming nine points and writing four. A system must prove it
+ * did not drop evidence before it may hold a contradiction against a paper.
  */
 export const ATTRIBUTION = Object.freeze({
   SOURCE_CONTRADICTION: "SOURCE_CONTRADICTION",
   SOURCE_INCOMPLETE: "SOURCE_INCOMPLETE",
   SOURCE_SILENT: "SOURCE_SILENT",
   DICTIONARY_LIMIT: "DICTIONARY_LIMIT",
+  UNATTRIBUTED: "UNATTRIBUTED",
 });
 
 const ATTRIBUTION_OF = Object.freeze({
@@ -83,6 +99,7 @@ const ATTRIBUTION_OF = Object.freeze({
   [UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE]: ATTRIBUTION.SOURCE_SILENT,
   [UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY]: ATTRIBUTION.DICTIONARY_LIMIT,
   [UNBOUND_REASON.DIMENSION_MISMATCH]: ATTRIBUTION.DICTIONARY_LIMIT,
+  [UNBOUND_REASON.EXTRACTION_SHORT_OF_DECLARED]: ATTRIBUTION.UNATTRIBUTED,
 });
 
 /** Whose finding this refusal is. Every reason has one; none is left blank. */
@@ -384,10 +401,13 @@ const READERS = {
     }
     const claimed = stated ? Number(stated[1] || stated[2]) : null;
     if (claimed !== null && claimed !== pts.length) {
-      return {
-        reason: UNBOUND_REASON.CONFLICTING_PARAMETERS,
-        detail: `the source claims ${claimed} points and writes ${pts.length}`,
-      };
+      // More written than claimed is the source's own contradiction: this
+      // binder cannot invent a coordinate, so the extra ones were in the text.
+      // Fewer written than claimed proves nothing about the source — the
+      // reader may have stopped early, which is exactly what it used to do.
+      return pts.length > claimed
+        ? { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: `the source claims ${claimed} points and writes ${pts.length}; a coordinate cannot be invented, so the text holds more than it declares` }
+        : { reason: UNBOUND_REASON.EXTRACTION_SHORT_OF_DECLARED, detail: `${claimed} points are declared and ${pts.length} were read; whether the rest are absent from the source or were missed here is not settled, so neither side is blamed` };
     }
     return {
       parameters: { points: { value: pts, unit: null, source: "EXPLICIT", text: `${pts.length} coordinates written out` } },

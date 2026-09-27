@@ -26,7 +26,7 @@ test("the test paper binds twelve figures and refuses seven", () => {
   assert.deepEqual({ ...result.counts }, {
     bound: 12,
     unbound: 7,
-    byAttribution: { SOURCE_CONTRADICTION: 2, SOURCE_INCOMPLETE: 1, SOURCE_SILENT: 3, DICTIONARY_LIMIT: 1 },
+    byAttribution: { SOURCE_CONTRADICTION: 2, SOURCE_INCOMPLETE: 1, SOURCE_SILENT: 3, DICTIONARY_LIMIT: 1, UNATTRIBUTED: 0 },
   });
 });
 
@@ -285,7 +285,7 @@ test("the sixteen-entry paper reaches ten entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
   assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SPHERE", "SURFACE", "VECTOR"]);
   assert.equal(v3drawn.length, 17, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 18, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.equal(v3refused.length, 19, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -354,7 +354,7 @@ test("every refusal in the sixteen-entry paper names its own reason", () => {
   ]) assert.ok(reasons.includes(r), `${r} is not demonstrated by the paper`);
 
   const cloudRefusals = v3refused.filter((f) => f.primitive === "POINT_CLOUD").map((f) => f.reason).sort();
-  assert.deepEqual(cloudRefusals, [UNBOUND_REASON.CONFLICTING_PARAMETERS, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE]);
+  assert.deepEqual(cloudRefusals, [UNBOUND_REASON.CONFLICTING_PARAMETERS, UNBOUND_REASON.EXTRACTION_SHORT_OF_DECLARED, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE]);
 });
 
 test("a mesh needs its faces; vertices alone are a point set", () => {
@@ -471,11 +471,31 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
   assert.equal(broken.counts.byAttribution.SOURCE_SILENT, 0);
 });
 
-test("the sixteen-entry paper splits its refusals four ways", () => {
+test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
     SOURCE_CONTRADICTION: 4,
     SOURCE_INCOMPLETE: 5,
     SOURCE_SILENT: 7,
     DICTIONARY_LIMIT: 2,
+    // Rule 8: a class that never fires is as undemonstrated as one that
+    // always does, so the paper carries a reading that comes up short.
+    UNATTRIBUTED: 1,
   });
+});
+
+test("a short reading is not a contradiction in the source", async () => {
+  const { ATTRIBUTION, UNBOUND_REASON: R } = await import("./pcs-primitive-source-binding.js");
+
+  // Fewer read than declared: this binder truncated a wrapped list for months,
+  // so it has no standing to call this the paper's fault.
+  const short = one("A point cloud of 9 samples is listed as (7,0,0), (7,1,0), (7,0,1) and (7,1,1).");
+  assert.equal(short.reason, R.EXTRACTION_SHORT_OF_DECLARED);
+  assert.equal(short.attribution, ATTRIBUTION.UNATTRIBUTED);
+  assert.match(short.detail, /neither side is blamed/);
+
+  // More read than declared: a coordinate cannot be invented here, so the
+  // extra ones were in the text and the contradiction is the source's.
+  const over = one("A point cloud of 3 samples is listed as (7,0,0), (7,1,0), (7,0,1) and (7,1,1).");
+  assert.equal(over.reason, R.CONFLICTING_PARAMETERS);
+  assert.equal(over.attribution, ATTRIBUTION.SOURCE_CONTRADICTION);
 });

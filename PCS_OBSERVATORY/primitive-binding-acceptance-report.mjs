@@ -51,7 +51,7 @@ out.push("");
 out.push("```");
 out.push(`SOURCE PRIMITIVES  ${drawn.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE`);
 const by = counts.byAttribution || {};
-out.push(`OF THOSE  ${by.SOURCE_CONTRADICTION} CONTRADICTION · ${by.SOURCE_INCOMPLETE} INCOMPLETE · ${by.SOURCE_SILENT} SILENT · NOT A DEFECT · ${by.DICTIONARY_LIMIT} THIS DICTIONARY`);
+out.push(`OF THOSE  ${by.SOURCE_CONTRADICTION} CONTRADICTION · ${by.SOURCE_INCOMPLETE} INCOMPLETE · ${by.SOURCE_SILENT} SILENT · NOT A DEFECT · ${by.DICTIONARY_LIMIT} THIS DICTIONARY · ${by.UNATTRIBUTED} NOT SETTLED`);
 out.push("```");
 out.push("");
 out.push(`Entries reachable: **${reachable.length} of 16** — ${reachable.map((p) => `${ENTRY[p] || "??"} ${p}`).join(", ")}.`);
@@ -72,6 +72,9 @@ out.push("");
 out.push("Each is grouped by whose finding it is. The first two groups are things to");
 out.push("take back to the author. The third is not a defect at all — prose names a");
 out.push("cylindrical domain without measuring it every day. The fourth is ours.");
+out.push("The fifth blames nobody: the reading came up short of what the source");
+out.push("declared, and until extraction can prove it consumed the whole statement,");
+out.push("the loss is as likely ours as the paper's.");
 out.push("");
 for (const a of Object.values(ATTRIBUTION)) {
   const rows = refused.filter((f) => f.attribution === a);

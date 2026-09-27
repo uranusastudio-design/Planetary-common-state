@@ -87,24 +87,26 @@ system refuses it rather than inventing the samples.
 40. A surface appears in Figure 6, and the source never says which surface it
     is.
 41. A torus with major radius 2 is mentioned without its minor radius.
+42. A point cloud of 9 samples is listed as (9,0,0), (9,1,0), (9,0,1) and
+    (9,1,1).
 
 ## 4. Must not bind — adversarial near-matches
 
-42. The phrase "nilpotent cone" refers to an algebraic object and is not the
+43. The phrase "nilpotent cone" refers to an algebraic object and is not the
     geometric cone primitive.
-43. A "light cone" is a causal structure and does not authorise primitive 05
+44. A "light cone" is a causal structure and does not authorise primitive 05
     without a compatible declared geometry.
-44. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
+45. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
     dictionary draws.
-45. The domain is roughly spherical and is bounded by a cylindrical wall; no
+46. The domain is roughly spherical and is bounded by a cylindrical wall; no
     shape is stated.
-46. The atmosphere and the hemisphere of the model are not bound as shapes.
-47. A Möbius band of radius 1 and half-width 0.3 is centred at (0, 0, −8). It
+47. The atmosphere and the hemisphere of the model are not bound as shapes.
+48. A Möbius band of radius 1 and half-width 0.3 is centred at (0, 0, −8). It
     must not be treated as an orientable enclosing boundary.
-48. An open mesh with one face removed must not be accepted as a watertight
+49. An open mesh with one face removed must not be accepted as a watertight
     solid enclosure.
-49. A viewport edge cutting an unbounded half-space is clipping only, not a
+50. A viewport edge cutting an unbounded half-space is clipping only, not a
     mathematical boundary.
-50. The observed structure resembles a closed surface around the anomaly. The
+51. The observed structure resembles a closed surface around the anomaly. The
     text does not establish watertightness, orientation, or an inside/outside
     relation.

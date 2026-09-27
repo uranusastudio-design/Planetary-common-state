@@ -64,6 +64,7 @@ export const ATTRIBUTION_TEXT = Object.freeze({
   SOURCE_INCOMPLETE: "THE SOURCE IS MISSING A PARAMETER",
   SOURCE_SILENT: "THE SOURCE GIVES NO NUMBERS · NOT A DEFECT",
   DICTIONARY_LIMIT: "THIS DICTIONARY DOES NOT CARRY IT · OURS TO FIX",
+  UNATTRIBUTED: "NOT SETTLED · THE READING MAY BE SHORT, NOT THE SOURCE",
 });
 
 /** What a figure's state is called on its card and in the readout. */
@@ -319,6 +320,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     [by.SOURCE_INCOMPLETE, "INCOMPLETE"],
     [by.SOURCE_SILENT, "SILENT · NOT A DEFECT"],
     [by.DICTIONARY_LIMIT, "THIS DICTIONARY"],
+    [by.UNATTRIBUTED, "NOT SETTLED"],
   ].filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}`).join(" · ");
   head.innerHTML = `SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE</span>`
     + (share ? `<br>OF THOSE <span>${share}</span>` : "");

@@ -25,13 +25,13 @@ import { findInPcsV1 } from "./pcs-find-in-pcs.js";
 import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
 import { buildDataScientificFiguresV1, buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
 import { extractSourceNumericDatasets } from "./pcs-source-numeric-data.js?v=source-section-offset-v1";
-import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=binding-attribution-v1";
-import { bindPointClouds, mergeBindings } from "./pcs-point-cloud-binding.js?v=binding-attribution-v1";
+import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=binding-unattributed-v1";
+import { bindPointClouds, mergeBindings } from "./pcs-point-cloud-binding.js?v=binding-unattributed-v1";
 
 // v3: the graph also carries primitiveFigures. Graphs stored under an older
 // version are rebuilt on load, so a paper analysed before binding existed
 // gains its primitives instead of being shown without them.
-export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v9";
+export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v10";
 export const RENDERER_REGISTRY_VERSION = "pcs-renderer-registry-v1";
 
 export const CAPABILITY_STATUS = Object.freeze({

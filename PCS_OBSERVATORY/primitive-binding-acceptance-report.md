@@ -13,8 +13,8 @@ whichever side is wrong.
 ## The line the page must show
 
 ```
-SOURCE PRIMITIVES  17 DRAWN · 6 PLACED · 18 NOT BUILDABLE
-OF THOSE  4 CONTRADICTION · 5 INCOMPLETE · 7 SILENT · NOT A DEFECT · 2 THIS DICTIONARY
+SOURCE PRIMITIVES  17 DRAWN · 6 PLACED · 19 NOT BUILDABLE
+OF THOSE  4 CONTRADICTION · 5 INCOMPLETE · 7 SILENT · NOT A DEFECT · 2 THIS DICTIONARY · 1 NOT SETTLED
 ```
 
 Entries reachable: **10 of 16** — 05 CONE, 03 CUBOID, 07 CURVE, 04 CYLINDER, 02 ELLIPSOID, 09 MESH, 06 POINT_CLOUD, 01 SPHERE, 08 SURFACE, 11 VECTOR.
@@ -49,6 +49,9 @@ its own reason; a figure here would mean the system invented one.
 Each is grouped by whose finding it is. The first two groups are things to
 take back to the author. The third is not a defect at all — prose names a
 cylindrical domain without measuring it every day. The fourth is ours.
+The fifth blames nobody: the reading came up short of what the source
+declared, and until extraction can prove it consumed the whole statement,
+the loss is as likely ours as the paper's.
 
 ### THE SOURCE CONTRADICTS ITSELF — 4
 
@@ -56,7 +59,7 @@ cylindrical domain without measuring it every day. The fourth is ours.
 | --- | --- | --- | --- |
 | 20 | SPHERE | CONFLICTING_PARAMETERS | radius 2 and diameter 5 disagree |
 | 21 | CYLINDER | INVALID_PARAMETERS | cylinder radius must be finite and greater than zero |
-| 23 | POINT_CLOUD | CONFLICTING_PARAMETERS | the source claims 3 points and writes 4 |
+| 23 | POINT_CLOUD | CONFLICTING_PARAMETERS | the source claims 3 points and writes 4; a coordinate cannot be invented, so the text holds more than it declares |
 | 28 | MESH | INVALID_PARAMETERS | face 0 indexes a vertex that does not exist: 0, 1, 9 |
 
 ### THE SOURCE IS MISSING A PARAMETER — 5
@@ -77,16 +80,22 @@ cylindrical domain without measuring it every day. The fourth is ours.
 | 22 | POINT_CLOUD | PARAMETERS_NOT_IN_SOURCE | 500 points are claimed, but the single coordinate written reads as a location, not a list of points |
 | 25 | VECTOR | PARAMETERS_NOT_IN_SOURCE | the vector is named but its components are not written in the source |
 | 30 | SURFACE | PARAMETERS_NOT_IN_SOURCE | a surface is named but the source does not say which surface it is · 3 mentions |
-| 32 | CONE | PARAMETERS_NOT_IN_SOURCE |  · 3 mentions |
-| 34 | SPHERE | PARAMETERS_NOT_IN_SOURCE |  |
-| 35 | MESH | PARAMETERS_NOT_IN_SOURCE | the mesh is named but no vertex is written in the source |
+| 33 | CONE | PARAMETERS_NOT_IN_SOURCE |  · 3 mentions |
+| 35 | SPHERE | PARAMETERS_NOT_IN_SOURCE |  |
+| 36 | MESH | PARAMETERS_NOT_IN_SOURCE | the mesh is named but no vertex is written in the source |
 
 ### THIS DICTIONARY DOES NOT CARRY IT · OURS TO FIX — 2
 
 | # | Primitive | Reason | What the card reads |
 | --- | --- | --- | --- |
 | 29 | SURFACE | REPRESENTATION_NOT_IN_DICTIONARY | a general graph z = f(x, y) is not one of entry 08's families (plane patch, sphere, cylinder, torus, Möbius, implicit sphere, implicit cone) |
-| 33 | SPHERE | DIMENSION_MISMATCH | three-sphere is 3-dimensional in ℝ^4; this dictionary draws spheres in ℝ³ · ND_PROJECTION_REQUIRED · 2 mentions |
+| 34 | SPHERE | DIMENSION_MISMATCH | three-sphere is 3-dimensional in ℝ^4; this dictionary draws spheres in ℝ³ · ND_PROJECTION_REQUIRED · 2 mentions |
+
+### NOT SETTLED · THE READING MAY BE SHORT, NOT THE SOURCE — 1
+
+| # | Primitive | Reason | What the card reads |
+| --- | --- | --- | --- |
+| 32 | POINT_CLOUD | EXTRACTION_SHORT_OF_DECLARED | 9 points are declared and 4 were read; whether the rest are absent from the source or were missed here is not settled, so neither side is blamed |
 
 
 ## What no card can tell you
