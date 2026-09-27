@@ -135,3 +135,65 @@ test("a cone fits into the shared scene like every other primitive", async () =>
   assert.equal(moved.kind, "CONE");
   assert.ok(Math.abs(moved.height / moved.radius - 2) < 1e-12, "the fit changed the cone's proportions");
 });
+
+// ── every drawable figure must actually draw ────────────────────────────────
+
+/**
+ * A canvas that records which methods were called. Property reads return a
+ * string so that assignments like ctx.fillStyle = … behave, and every known
+ * method is a function, because a stub that returns "" for lineTo silently
+ * produces the very result this test exists to catch.
+ */
+const CANVAS_METHODS = new Set([
+  "save", "restore", "beginPath", "closePath", "moveTo", "lineTo", "arc", "arcTo",
+  "rect", "fill", "stroke", "fillRect", "strokeRect", "clearRect", "fillText",
+  "strokeText", "setLineDash", "clip", "translate", "rotate", "scale",
+  "setTransform", "resetTransform", "measureText", "bezierCurveTo",
+  "quadraticCurveTo", "ellipse", "drawImage", "createLinearGradient",
+  "createRadialGradient", "createPattern",
+]);
+
+const recordingCanvas = () => {
+  const calls = [];
+  const ctx = new Proxy({}, {
+    get: (_, k) => {
+      if (k === "canvas") return { width: 84, height: 84 };
+      if (CANVAS_METHODS.has(k)) return (...args) => { calls.push(k); return { addColorStop() {}, width: 10 }; };
+      return "";
+    },
+    set: () => true,
+  });
+  return { ctx, calls };
+};
+
+test("every figure the page says it drew puts marks on the canvas", async () => {
+  const { bindSourcePrimitives, BINDING_STATUS } = await import("./pcs-primitive-source-binding.js");
+  const { drawPrimitive } = await import("./pcs-primitive-scene.js");
+  const { makeCamera } = await import("./pcs-math-renderer-3d.js");
+  const { readFileSync } = await import("node:fs");
+  const { default: path } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const v3 = readFileSync(path.join(here, "primitive-binding-test-paper-v3.md"), "utf8");
+  const drawn = bindSourcePrimitives(v3).figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
+  const cam = makeCamera({});
+  const MARKS = new Set(["fill", "stroke", "fillRect", "arc", "moveTo", "lineTo", "fillText"]);
+
+  const silent = [];
+  const seen = new Set();
+  for (const f of drawn) {
+    const { ctx, calls } = recordingCanvas();
+    drawPrimitive(ctx, f.object, cam, { cx: 42, cy: 42, scale: 30 });
+    if (calls.filter((c) => MARKS.has(c)).length === 0) silent.push(`${f.primitive} (${f.object.kind})`);
+    seen.add(f.primitive);
+  }
+
+  // drawPrimitive switches on object.kind, which is not always the entry's
+  // name: an isosurface's kind is ISOSURFACE_EXTRACTION and a region's is
+  // BOUNDARY_REGION. Both once fell through to the default and drew nothing,
+  // with the counts, the card text and the tests all still correct — a right
+  // number beside an empty picture, found by a person looking at a thumbnail.
+  assert.deepEqual(silent, [], `these figures drew nothing: ${silent.join(", ")}`);
+  assert.equal(seen.size, 16, `only ${seen.size} of the sixteen entries were exercised`);
+});

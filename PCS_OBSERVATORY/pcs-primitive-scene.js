@@ -144,7 +144,7 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
-    case "REGION": {
+    case "BOUNDARY_REGION": {
       // The window is the picture's, and so is the display band: a lattice
       // never lands within 1e-9 of ∂Ω, so what is drawn near the boundary is
       // "samples near ∂Ω" and not the boundary itself.
@@ -168,7 +168,10 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       if (p.status && p.status !== "TRAJECTORY_VALID") return null;
       drawTrajectory(ctx, p); return null;
     }
-    case "ISOSURFACE": {
+    // The extraction's own kind, not the entry's name: they differ here and
+    // in BOUNDARY_REGION, and a switch on the wrong label draws nothing and
+    // says nothing.
+    case "ISOSURFACE_EXTRACTION": {
       const k = isoViewScale(object, { width: view.scale * 2, height: view.scale * 2 });
       const p = projectIsosurface(object, cam, { ...view, scale: typeof k === "number" ? k : view.scale * 0.7 });
       if (p.status !== "ISO_VALID") return null;
