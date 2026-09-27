@@ -292,3 +292,31 @@ test("the scene classifies figures by one key, not two", async () => {
     assert.equal(scene.isSelfFitting(f), scene.isSelfFitting(byName));
   }
 });
+
+test("the 4D card passes entry 17's own checks, including the machine half of 17.43 and 17.44", async () => {
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const R = await import("./pcs-primitive-4d-point-state-render.js");
+  const state = bindSourcePrimitives(
+    "A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth coordinate means is never stated.",
+  ).figures[0].object;
+
+  // The scene declares the selection [1, 2, 3], not the equivalent general
+  // matrix. Both are legal, and only the selection lets the readout say which
+  // coordinate each axis carries and which is hidden — a general linear map
+  // mixes them, so entry 17 answers null rather than guessing, and the gate
+  // would have nothing to check.
+  const projected = R.projectStates([state], [1, 2, 3], R.camera3D({}), { cx: 42, cy: 42, scale: 15 });
+  assert.equal(projected.status, "STATE_VALID");
+  const readout = R.stateReadout(state, projected);
+
+  assert.equal(R.axesAreAttributed(readout), true, "17.43 and 17.44, the half a machine can check");
+  assert.deepEqual(readout.representation.axes, ["q1 (role UNKNOWN)", "q2 (role UNKNOWN)", "q3 (role UNKNOWN)"]);
+  assert.deepEqual(readout.representation.hidden, [4], "the hidden coordinate is named, not dropped");
+  assert.equal(R.projectionAndCameraDistinguished(readout), true, "the camera is not the 4D projection");
+  assert.equal(R.readoutIsTruthfullyFormatted(readout), true);
+
+  // A general matrix is refused the attribution rather than given a guess.
+  const { linearProjection } = await import("./pcs-primitive-4d-point-state.js");
+  const general = R.projectStates([state], linearProjection([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]), R.camera3D({}), { cx: 42, cy: 42, scale: 15 });
+  assert.equal(R.axesAreAttributed(R.stateReadout(state, general)), false, "a mixing map has no per-axis answer, and none is invented");
+});

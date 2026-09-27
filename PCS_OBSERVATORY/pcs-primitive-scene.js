@@ -43,7 +43,6 @@ import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive
 import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js";
 import { dimensionalContract } from "./pcs-primitive-boundary-region.js";
 import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js";
-import { linearProjection } from "./pcs-primitive-4d-point-state.js";
 import { projectStates, drawStates, camera3D as camera4D } from "./pcs-primitive-4d-point-state-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
@@ -191,9 +190,14 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // it is written out rather than smuggled in, and its provenance stays
       // PCS_REPRESENTATION: this is how the picture shows the state, not how
       // the source projected it.
-      const P123 = linearProjection([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], { name: "P123" });
-      if (P123.status !== "STATE_VALID") return null;
-      const p = projectStates([object], P123, camera4D({}), { ...view, scale: view.scale * 0.45 });
+      // Declared as the selection [1, 2, 3] rather than as the equivalent
+      // general matrix. Both are legal 4D→3D operations and P123 is written
+      // out on the card either way — but only a selection lets the readout
+      // say which coordinate each axis carries and which one is hidden, and
+      // that is the machine-checkable half of gates 17.43 and 17.44. A
+      // general linear map mixes the coordinates, so the question has no
+      // answer, and entry 17 answers null rather than guessing.
+      const p = projectStates([object], [1, 2, 3], camera4D({}), { ...view, scale: view.scale * 0.45 });
       if (p.status !== "STATE_VALID") return null;
       drawStates(ctx, p); return null;
     }
