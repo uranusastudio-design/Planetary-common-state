@@ -199,3 +199,69 @@ test("every figure the page says it drew puts marks on the canvas", async () => 
   // Seventeen now: the sixteen of the dictionary plus the 4D layer.
   assert.equal(seen.size, 17, `only ${seen.size} entries were exercised`);
 });
+
+// ── one witness, from the source to the line the page shows ─────────────────
+
+/**
+ * A paper small enough to read at a glance, carrying one refusal of each
+ * attribution. It goes through the real pipeline — normalizeTextArtifact and
+ * buildUnifiedProductionGraph, the same calls ANALYZE makes — and then
+ * through the function that builds the header's text.
+ *
+ * It exists because deployment continuity had been verified and information
+ * continuity had not: every module was live and a field was being dropped in
+ * the middle, so a number that existed in the code never reached the page.
+ */
+const WITNESS = [
+  "A sphere of radius 2 and diameter 5 cannot both be true.",
+  "An ellipsoid with a = 2 and b = 1 is mentioned without its third semi-axis.",
+  "A cylinder appears in Figure 7, but its size is not given anywhere in the text.",
+  "The three-sphere S3 is a manifold in R4 and is not the sphere this dictionary draws.",
+  "A point cloud of 9 samples is listed as (9,0,0), (9,1,0), (9,0,1) and (9,1,1).",
+].join("\n\n");
+
+test("one of each attribution survives the whole pipeline and reaches the header", async () => {
+  const { sourcePrimitiveHeadline } = await import("./pcs-primitive-scene.js");
+  const graph = await analyse(WITNESS, "attribution-witness");
+  const binding = graph.primitiveFigures;
+
+  const by = binding.counts.byAttribution;
+  assert.equal(by.SOURCE_CONTRADICTION, 1, "radius 2 and diameter 5");
+  assert.equal(by.SOURCE_INCOMPLETE, 1, "two of three semi-axes");
+  assert.ok(by.SOURCE_SILENT >= 1, "a cylinder named with no size");
+  assert.equal(by.DICTIONARY_LIMIT, 1, "S³ is not this dictionary's sphere");
+  assert.equal(by.UNATTRIBUTED, 1, "nine declared, four read");
+
+  // Conservation holds across the merge, which is where the split was lost.
+  assert.equal(binding.counts.conservation.holds, true);
+  assert.equal(binding.counts.conservation.sum, binding.counts.unbound);
+
+  // And the line the page shows carries every one of them, by name.
+  const headline = sourcePrimitiveHeadline(binding);
+  assert.match(headline.share, /1 CONTRADICTION/);
+  assert.match(headline.share, /1 INCOMPLETE/);
+  assert.match(headline.share, /SILENT · NOT A DEFECT/);
+  assert.match(headline.share, /1 THIS DICTIONARY/);
+  assert.match(headline.share, /1 NOT SETTLED/);
+  assert.equal(headline.conservation, null, "nothing was lost, so nothing is announced");
+});
+
+test("a split that loses entries is announced, not absorbed", async () => {
+  const { sourcePrimitiveHeadline } = await import("./pcs-primitive-scene.js");
+  const graph = await analyse(WITNESS, "attribution-witness-broken");
+  const binding = graph.primitiveFigures;
+
+  // The failure this guards against: the counts survive, three of the five
+  // classes do not, and the page reads as a smaller paper.
+  const damaged = {
+    figures: binding.figures,
+    counts: {
+      ...binding.counts,
+      byAttribution: { ...binding.counts.byAttribution, SOURCE_SILENT: 0, DICTIONARY_LIMIT: 0 },
+      conservation: { classified: binding.counts.unbound, sum: binding.counts.unbound - 2, holds: false },
+    },
+  };
+  const headline = sourcePrimitiveHeadline(damaged);
+  assert.match(headline.conservation, /ATTRIBUTION NOT CONSERVED/);
+  assert.match(headline.conservation, /a fault in the reading, not in the source/);
+});

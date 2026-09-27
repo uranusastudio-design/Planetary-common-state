@@ -78,6 +78,40 @@ export const ATTRIBUTION_TEXT = Object.freeze({
   UNATTRIBUTED: "NOT SETTLED · THE READING MAY BE SHORT, NOT THE SOURCE",
 });
 
+
+/**
+ * The lines the source-primitive header shows, as text.
+ *
+ * Extracted from the header's markup because the markup was never reachable
+ * by a test: a line that could never have appeared went live once, and the
+ * only thing that noticed was a person looking at the page. What the page
+ * says about its own reading should be checkable without a DOM.
+ */
+export function sourcePrimitiveHeadline(binding) {
+  const all = binding?.figures || [];
+  const drawableCount = all.filter((f) => f.status !== "UNBOUND").length;
+  const placedCount = all.filter((f) => f.status === "BOUND" && isMergeable(f)).length;
+  const refusedCount = all.filter((f) => f.status === "UNBOUND").length;
+  const split = binding?.counts?.byAttribution || {};
+  const share = [
+    [split.SOURCE_CONTRADICTION, "CONTRADICTION"],
+    [split.SOURCE_INCOMPLETE, "INCOMPLETE"],
+    [split.SOURCE_SILENT, "SILENT · NOT A DEFECT"],
+    [split.DICTIONARY_LIMIT, "THIS DICTIONARY"],
+    [split.UNATTRIBUTED, "NOT SETTLED"],
+  ].filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}`).join(" · ");
+  const kept = binding?.counts?.conservation;
+  return Object.freeze({
+    counts: `SOURCE PRIMITIVES ${drawableCount} DRAWN · ${placedCount} PLACED · ${refusedCount} NOT BUILDABLE`,
+    share: share ? `OF THOSE ${share}` : null,
+    // Shown only when it fails, and then loudly: a split that quietly loses
+    // entries would read as a smaller paper rather than a fault in the reading.
+    conservation: kept && kept.holds === false
+      ? `ATTRIBUTION NOT CONSERVED ${kept.sum} classified into ${kept.classified} · this is a fault in the reading, not in the source`
+      : null,
+  });
+}
+
 /** What a figure's state is called on its card and in the readout. */
 export function stateLabel(f) {
   if (f.status === "UNBOUND") return `NOT BUILDABLE · ${f.reason}`;
@@ -496,23 +530,11 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   root.setAttribute("aria-label", "Primitives stated in the source");
   const head = doc.createElement("div");
   head.className = "pcs-prim-head";
-  const by = binding?.counts?.byAttribution || {};
-  const share = [
-    [by.SOURCE_CONTRADICTION, "CONTRADICTION"],
-    [by.SOURCE_INCOMPLETE, "INCOMPLETE"],
-    [by.SOURCE_SILENT, "SILENT · NOT A DEFECT"],
-    [by.DICTIONARY_LIMIT, "THIS DICTIONARY"],
-    [by.UNATTRIBUTED, "NOT SETTLED"],
-  ].filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}`).join(" · ");
-  // Conservation is shown only when it fails, and then it is shown loudly:
-  // a split that quietly loses entries would otherwise read as a smaller
-  // paper rather than as a fault in the reading.
-  const cons = binding?.counts?.conservation;
-  const broken = cons && cons.holds === false
-    ? `<br>ATTRIBUTION NOT CONSERVED <span>${cons.sum} classified into ${cons.classified} · this is a fault in the reading, not in the source</span>`
-    : "";
-  head.innerHTML = `SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE</span>`
-    + (share ? `<br>OF THOSE <span>${share}</span>` : "") + broken;
+  const headline = sourcePrimitiveHeadline(binding);
+  const asSpan = (line, lead) => `${lead}<span>${escapeHtml(line.slice(lead.length))}</span>`;
+  head.innerHTML = asSpan(headline.counts, "SOURCE PRIMITIVES ")
+    + (headline.share ? `<br>${asSpan(headline.share, "OF THOSE ")}` : "")
+    + (headline.conservation ? `<br>${asSpan(headline.conservation, "ATTRIBUTION NOT CONSERVED ")}` : "");
   root.append(head);
 
   const canvases = [];
