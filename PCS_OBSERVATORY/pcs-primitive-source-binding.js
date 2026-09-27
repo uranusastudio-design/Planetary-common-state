@@ -27,6 +27,7 @@ import { pointCloud } from "./pcs-primitive-point-cloud.js";
 import { polyline } from "./pcs-primitive-curve.js";
 import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js";
 import { mesh } from "./pcs-primitive-mesh.js";
+import { parametricSurface } from "./pcs-primitive-surface.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -45,6 +46,11 @@ export const UNBOUND_REASON = Object.freeze({
   // ℝ⁴, not the 2-sphere in ℝ³ this dictionary draws. Refusing it as "no
   // radius given" would file a dimension error as a missing parameter.
   DIMENSION_MISMATCH: "DIMENSION_MISMATCH",
+  // The source states a representation this dictionary does not carry — a
+  // general graph z = f(x, y), say, against a fixed list of surface families.
+  // Filing that as a missing parameter would blame the source for a limit
+  // that is the dictionary's own, and would hide which limit it is.
+  REPRESENTATION_NOT_IN_DICTIONARY: "REPRESENTATION_NOT_IN_DICTIONARY",
 });
 
 /**
@@ -81,6 +87,7 @@ const SHAPES = Object.freeze([
   // Two-word names are claimed before the one-word shapes they contain, so
   // that "point cloud" is never read as a bare point and "spatial curve"
   // keeps its own kind.
+  { primitive: "SURFACE", pattern: /\b(?:tor(?:us|i)|M(?:ö|o)bius\s+(?:strips?|bands?)|plane\s+patch(?:es)?|surfaces?)\b|環面|莫比烏斯(?:帶|環)?|平面片|曲面/gi },
   { primitive: "MESH", pattern: /\b(?:triangulated\s+|triangle\s+|polygon(?:al)?\s+|surface\s+)?meshe?s?\b|三角網格|網格/gi },
   { primitive: "POINT_CLOUD", pattern: /\bpoint[-\s]?clouds?\b|點雲|点云/gi },
   // "vector field" is entry 12 and is not a vector; the name is not claimed
@@ -195,6 +202,61 @@ function frameOf(chunk) {
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // Entry 08 carries a fixed list of families. A source that states a surface
+  // outside it is refused by representation, not by a missing number: the
+  // limit is this dictionary's, and saying "no parameters" would hide that.
+  SURFACE(chunk) {
+    const graph = /\bz\s*=\s*f\s*\(\s*x\s*,\s*y\s*\)|\bgraph\s+of\b|\bz\s*=\s*[^,;]*\bx\b/i.test(chunk);
+    const torus = /\btor(?:us|i)\b|環面/i.test(chunk);
+    const mobius = /\bM(?:ö|o)bius\b|莫比烏斯/i.test(chunk);
+    const patch = /\bplane\s+patch(?:es)?\b|平面片/i.test(chunk);
+    if (!torus && !mobius && !patch) {
+      return graph
+        ? {
+            reason: UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY,
+            detail: "a general graph z = f(x, y) is not one of entry 08's families (plane patch, sphere, cylinder, torus, Möbius, implicit sphere, implicit cone)",
+          }
+        : { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "a surface is named but the source does not say which surface it is" };
+    }
+    const center = centerOf(chunk);
+    const c = center ? center.value : [0, 0, 0];
+    const numberNamed = (words) => first(chunk, [String.raw`\b(?:${words})(?:\s+of)?${SEP}(${NUM})${UNIT}`]);
+    if (torus) {
+      const major = numberNamed("major\\s+radius|outer\\s+radius|R");
+      const minor = numberNamed("minor\\s+radius|tube\\s+radius|r");
+      if (!major || !minor) {
+        return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: `a torus needs both radii; the source gives ${major ? "only the major" : minor ? "only the minor" : "neither"}` };
+      }
+      return {
+        parameters: { majorRadius: { value: major.value, unit: major.unit, source: "EXPLICIT", text: major.text }, minorRadius: { value: minor.value, unit: minor.unit, source: "EXPLICIT", text: minor.text } },
+        center,
+        extra: { surfaceFamily: "TORUS" },
+        build: (at) => parametricSurface("TORUS", { center: center ? at : c, majorRadius: major.value, minorRadius: minor.value }),
+      };
+    }
+    if (mobius) {
+      const radius = numberNamed("radius");
+      const half = numberNamed("half-?width|halfWidth");
+      if (!radius || !half) {
+        return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a Möbius band needs a radius and a half-width" };
+      }
+      return {
+        parameters: { radius: { value: radius.value, unit: radius.unit, source: "EXPLICIT", text: radius.text }, halfWidth: { value: half.value, unit: half.unit, source: "EXPLICIT", text: half.text } },
+        center,
+        extra: { surfaceFamily: "MOBIUS" },
+        build: (at) => parametricSurface("MOBIUS", { center: center ? at : c, radius: radius.value, halfWidth: half.value }),
+      };
+    }
+    const w = numberNamed("half-?width|halfWidth"), h = numberNamed("half-?height|halfHeight");
+    if (!w || !h) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a plane patch needs a half-width and a half-height" };
+    return {
+      parameters: { halfWidth: { value: w.value, unit: w.unit, source: "EXPLICIT", text: w.text }, halfHeight: { value: h.value, unit: h.unit, source: "EXPLICIT", text: h.text } },
+      center,
+      extra: { surfaceFamily: "PLANE_PATCH" },
+      build: (at) => parametricSurface("PLANE_PATCH", { center: center ? at : c, halfWidth: w.value, halfHeight: h.value }),
+    };
+  },
+
   // A mesh is a vertex list and a face list, and the second is not optional:
   // vertices alone are a point set. Whether the result is closed, oriented or
   // watertight is measured from the faces, never taken from the prose.

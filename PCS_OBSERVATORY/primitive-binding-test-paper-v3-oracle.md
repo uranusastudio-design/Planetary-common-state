@@ -5,7 +5,7 @@ as a statement. Feeding this would add figures the paper never stated.
 
 ## What the paper should produce, as of 2026-09-27
 
-Fifteen drawn, fifteen refused. Nine of the sixteen entries are reachable.
+Seventeen drawn, eighteen refused. Ten of the sixteen entries are reachable.
 
 The generated sheet `primitive-binding-acceptance-report.md` carries the full
 per-card expectation and is regenerated from the binder; this file states what
@@ -57,7 +57,6 @@ stays absent until it has a reader of its own.
 
 | Entry | Item | Needs |
 | --- | --- | --- |
-| 08 Surface | 8 | binder pattern + reader; scene case |
 | 10 Volume | 10 | binder pattern + reader; scene case |
 | 12 Vector Field | 12 | binder pattern + reader; scene case |
 | 13 Streamline | 13, 29 | binder pattern + reader; scene case |
@@ -67,8 +66,14 @@ stays absent until it has a reader of its own.
 | 17 4D Point / State | 32 | not frozen; out of scope until it is |
 
 Entries 06 and 07 needed extraction only — the scene already drew them.
-Entries 09 and 11 needed both halves.
-The seven above still need both.
+Entries 08, 09 and 11 needed both halves.
+The six above still need both.
+
+Entry 08 carries a fixed list of families and no general graph z = f(x, y).
+The paper's first surface statement named one, and the paper was wrong, not
+the code: a frozen entry is not widened to make a fixture pass. The graph
+statement now stands as a refusal witness under
+REPRESENTATION_NOT_IN_DICTIONARY, which says whose limit it is.
 
 ### Must produce no figure at all
 

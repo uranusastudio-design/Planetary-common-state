@@ -32,6 +32,8 @@ import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js";
 import { boundVector, glyph } from "./pcs-primitive-vector.js";
 import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js";
 import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js";
+import { orientability } from "./pcs-primitive-surface.js";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -39,10 +41,27 @@ const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
+
+/**
+ * Primitives that can be carried into the shared scene. A surface fits itself
+ * from its own iso-lines and has no transform that keeps it honest, so a
+ * surface with a stated centre is still shown alone — which the label says.
+ */
+const MERGEABLE = new Set(["VECTOR", "SPHERE", "ELLIPSOID", "CUBOID", "CYLINDER", "CONE"]);
+export const isMergeable = (f) => MERGEABLE.has(f.object?.kind);
+
+/** What a figure's state is called on its card and in the readout. */
+export function stateLabel(f) {
+  if (f.status === "UNBOUND") return `NOT BUILDABLE · ${f.reason}`;
+  if (f.status === "BOUND" && isMergeable(f)) return "PLACED";
+  if (isDataFigure(f)) return "DATA · OWN FRAME";
+  if (f.status === "BOUND") return "CENTRE STATED · OWN FRAME";
+  return "LOCAL FRAME";
+}
 
 /** The primitive moved by −offset and scaled by k about the origin. */
 export function fitted(object, offset, k) {
@@ -103,6 +122,11 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "SURFACE": {
+      // The surface fits itself to the view from its own iso-lines.
+      const p = projectSurface(object, cam, { ...view, scale: view.scale * 0.7, loop: !!options.labels });
+      drawSurface(ctx, p); return null;
+    }
     case "MESH": {
       // The mesh fits itself to the view from its own vertices.
       const p = projectMesh(object, cam, { ...view, scale: view.scale * 0.7, faceNormals: !!options.labels });
@@ -155,6 +179,17 @@ export function describeParameters(figure) {
       `columns ${(f.columns || []).join(", ")}`,
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "SURFACE" && figure.object) {
+    const s2 = figure.object, o = orientability(s2), t = s2.topology;
+    return [
+      `${s2.family} · ${s2.representation}`,
+      Object.entries(s2.params).filter(([k]) => k !== "center").map(([k, v]) => `${k} = ${fmt(v)}`).join(" · "),
+      figure.center ? `centre (${figure.center.value.map(fmt).join(", ")})` : "centre not stated",
+      `orientability ${o.status}`,
+      t.hasBoundary ? "has a boundary" : "closed",
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }
@@ -247,7 +282,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   const doc = host.ownerDocument;
   ensureStyle(doc);
   const figures = binding?.figures || [];
-  const placed = figures.filter((f) => f.status === "BOUND");
+  const placed = figures.filter((f) => f.status === "BOUND" && isMergeable(f));
   const drawable = figures.filter((f) => f.status !== "UNBOUND");
   const refused = figures.filter((f) => f.status === "UNBOUND");
   const number = (f) => figures.indexOf(f) + 1;
@@ -323,7 +358,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     const h = doc.createElement("h4");
     h.textContent = f.status === "UNBOUND"
       ? `#${number(f)} ${f.primitive} · NOT BUILDABLE · ${f.reason}`
-      : `#${number(f)} ${f.primitive} · ${f.status === "BOUND" ? "PLACED" : isDataFigure(f) ? "DATA · OWN FRAME" : "LOCAL FRAME"}`;
+      : `#${number(f)} ${f.primitive} · ${stateLabel(f)}`;
     const p = doc.createElement("p");
     p.textContent = f.status === "UNBOUND"
       ? `${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
@@ -390,7 +425,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     if (figure) {
       drawFrame(ctx, at, [0, 0, 0]);
       drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true });
-      hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${figure.status === "BOUND" ? "PLACED" : isDataFigure(figure) ? "DATA · OWN FRAME" : "LOCAL FRAME"}</b><br><i>${escapeHtml(describeParameters(figure))}</i><br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
+      hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${stateLabel(figure)}</b><br><i>${escapeHtml(describeParameters(figure))}</i><br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
       return;
     }
     drawFrame(ctx, at, fit.offset.map((x) => -x * fit.k));

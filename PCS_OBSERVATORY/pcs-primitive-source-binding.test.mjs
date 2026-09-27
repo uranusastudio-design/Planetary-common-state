@@ -277,11 +277,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches nine entries, and says which", () => {
+test("the sixteen-entry paper reaches ten entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SPHERE", "VECTOR"]);
-  assert.equal(v3drawn.length, 15, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 15, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SPHERE", "SURFACE", "VECTOR"]);
+  assert.equal(v3drawn.length, 17, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 18, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -384,4 +384,47 @@ test("a prose claim of enclosure does not make a mesh watertight", async () => {
   // The same readout must say WATERTIGHT when the faces close.
   const closed = one("A triangulated mesh has vertices (0,0,0), (1,0,0), (0,1,0) and (0,0,1), with faces (0,2,1), (0,3,2), (0,1,3) and (1,2,3).");
   assert.match(describeParameters(closed), /watertight WATERTIGHT · χ = 2/);
+});
+
+test("a surface outside entry 08's families is refused by representation", () => {
+  const graph = one("A surface is given by the graph z = f(x, y) = 0.4 x - 0.2 y over the square domain.");
+  assert.equal(graph.reason, UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY);
+  assert.match(graph.detail, /not one of entry 08's families/);
+  assert.notEqual(graph.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, "the limit is the dictionary's, not the source's");
+
+  // The same rule must not fire for a family the dictionary does carry.
+  const torus = one("A torus with major radius 2 and minor radius 0.5 is centred at (0, 0, 8).");
+  assert.equal(torus.status, BINDING_STATUS.BOUND);
+  assert.equal(torus.object.family, "TORUS");
+
+  const unnamed = one("A surface appears in Figure 6.");
+  assert.equal(unnamed.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+
+  const halfTorus = one("A torus with major radius 2 is mentioned.");
+  assert.equal(halfTorus.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(halfTorus.detail, /only the major/);
+});
+
+test("a Mobius band is not made orientable by being drawn", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const band = one("A Mobius band of radius 1 and half-width 0.3 is centred at (0, 0, -8).");
+  assert.equal(band.object.family, "MOBIUS");
+  const line = describeParameters(band);
+  assert.match(line, /orientability NON_ORIENTABLE/);
+  assert.match(line, /has a boundary/);
+
+  // The same readout must say ORIENTABLE where the surface is.
+  const torus = one("A torus with major radius 2 and minor radius 0.5 is centred at (0, 0, 8).");
+  assert.match(describeParameters(torus), /orientability ORIENTABLE · closed/);
+});
+
+test("a surface with a stated centre is still shown alone, and says so", async () => {
+  const { stateLabel } = await import("./pcs-primitive-scene.js");
+  const torus = one("A torus with major radius 2 and minor radius 0.5 is centred at (0, 0, 8).");
+  assert.equal(torus.status, BINDING_STATUS.BOUND, "the centre is stated");
+  assert.equal(stateLabel(torus), "CENTRE STATED · OWN FRAME", "and it is still not merged into the shared scene");
+
+  // A sphere with a stated centre is merged, so the label must differ.
+  const sphere = one("A sphere of radius 2 is centred at (10, 0, 3).");
+  assert.equal(stateLabel(sphere), "PLACED");
 });
