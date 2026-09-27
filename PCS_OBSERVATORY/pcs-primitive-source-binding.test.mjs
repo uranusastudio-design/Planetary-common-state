@@ -29,6 +29,7 @@ test("the test paper binds thirteen figures and refuses seven", () => {
     bound: 13,
     unbound: 7,
     byAttribution: { SOURCE_CONTRADICTION: 2, SOURCE_INCOMPLETE: 1, SOURCE_SILENT: 3, DICTIONARY_LIMIT: 1, UNATTRIBUTED: 0 },
+    conservation: { classified: 7, sum: 7, holds: true },
   });
 });
 
@@ -816,4 +817,32 @@ test("the projection shown is the picture's, written out as a matrix", async () 
   assert.match(line, /PCS_REPRESENTATION/);
   assert.match(line, /present, not on an axis/, "hidden is not absent");
   assert.match(line, /loss YES/);
+});
+
+// ── conservation ────────────────────────────────────────────────────────────
+
+test("every refusal is counted exactly once, and the sum says so", async () => {
+  const { attributionSplit } = await import("./pcs-primitive-source-binding.js");
+
+  assert.equal(v3.counts.conservation.holds, true);
+  assert.equal(v3.counts.conservation.classified, v3refused.length);
+  assert.equal(v3.counts.conservation.sum, v3refused.length);
+
+  // The quieter failure a schema test passes: the split survives but loses
+  // entries. UI wording can change and the DOM can change; this cannot.
+  const short = attributionSplit(v3refused.slice(0, 5));
+  assert.equal(short.conservation.holds, true, "a smaller input is still conserved");
+
+  const withStranger = attributionSplit([...v3refused, { attribution: "SOMETHING_NOT_DECLARED" }]);
+  assert.equal(withStranger.conservation.holds, false, "an attribution outside the declared set is not silently dropped");
+  assert.equal(withStranger.conservation.classified, v3refused.length + 1);
+  assert.equal(withStranger.conservation.sum, v3refused.length);
+});
+
+test("the merge carries the split through, computed by one function", async () => {
+  const { mergeBindings } = await import("./pcs-point-cloud-binding.js");
+  const merged = mergeBindings(bindSourcePrimitives("A sphere of radius 2 and diameter 5 cannot both be true. A cylinder appears in Figure 7."), []);
+  assert.ok(merged.counts.byAttribution, "the split survived the merge");
+  assert.equal(merged.counts.conservation.holds, true);
+  assert.equal(merged.counts.conservation.sum, merged.counts.unbound);
 });

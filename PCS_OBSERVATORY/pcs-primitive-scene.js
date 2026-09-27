@@ -504,8 +504,15 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     [by.DICTIONARY_LIMIT, "THIS DICTIONARY"],
     [by.UNATTRIBUTED, "NOT SETTLED"],
   ].filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}`).join(" · ");
+  // Conservation is shown only when it fails, and then it is shown loudly:
+  // a split that quietly loses entries would otherwise read as a smaller
+  // paper rather than as a fault in the reading.
+  const cons = binding?.counts?.conservation;
+  const broken = cons && cons.holds === false
+    ? `<br>ATTRIBUTION NOT CONSERVED <span>${cons.sum} classified into ${cons.classified} · this is a fault in the reading, not in the source</span>`
+    : "";
   head.innerHTML = `SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE</span>`
-    + (share ? `<br>OF THOSE <span>${share}</span>` : "");
+    + (share ? `<br>OF THOSE <span>${share}</span>` : "") + broken;
   root.append(head);
 
   const canvases = [];

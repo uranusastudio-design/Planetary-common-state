@@ -11,7 +11,7 @@ sixteen of sixteen. Next session resumes at **4D**.
 | **Observatory binder** | **16 / 16 reachable** — every entry can be called out of a paper |
 | 17 4D Point / State | **FROZEN v1.0**, 2026-09-27, by Alvin's word · general acceptance PENDING |
 | Full suite | 2417 tests · 0 fail · 1 skipped (environment-gated, listed as unverified) |
-| Live | deploying `binding-17-4d-v1` / pipeline `s3-s5-v16` |
+| Live | deploying `binding-conservation-v1` / pipeline `s3-s5-v16` |
 
 ## What the live page shows on the v3 paper
 

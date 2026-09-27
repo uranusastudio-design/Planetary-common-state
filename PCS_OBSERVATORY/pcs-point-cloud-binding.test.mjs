@@ -99,5 +99,6 @@ test("merging renumbers ids and recounts", () => {
     // recomputes it; a merge that dropped it left the page unable to say
     // whose finding a refusal was.
     byAttribution: { SOURCE_CONTRADICTION: 0, SOURCE_INCOMPLETE: 0, SOURCE_SILENT: 1, DICTIONARY_LIMIT: 0, UNATTRIBUTED: 0 },
+    conservation: { classified: 1, sum: 1, holds: true },
   });
 });

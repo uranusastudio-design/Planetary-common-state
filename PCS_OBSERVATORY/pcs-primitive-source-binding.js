@@ -114,6 +114,34 @@ const ATTRIBUTION_OF = Object.freeze({
   [UNBOUND_REASON.UNRESOLVED_REFERENCE]: ATTRIBUTION.SOURCE_INCOMPLETE,
 });
 
+
+/**
+ * The attribution split, and the sum that must equal it.
+ *
+ * Computed in one place because it used to be computed in two: a merge
+ * downstream rebuilt these counts and dropped the split entirely, so a number
+ * that was live in the code never reached the page. A schema test passes such
+ * a merge. Conservation does not, and it also catches the quieter version —
+ * a split that survives but loses three of its five entries.
+ *
+ *   Σ_a N_a = N_classified
+ *
+ * `holds` is carried rather than thrown, because a binder that refuses to
+ * return leaves the reader with nothing at all; the picture is expected to say
+ * out loud when it does not hold.
+ */
+export function attributionSplit(figures) {
+  const classified = figures.filter((f) => f.attribution != null).length;
+  const byAttribution = Object.fromEntries(
+    Object.values(ATTRIBUTION).map((a) => [a, figures.filter((f) => f.attribution === a).length]),
+  );
+  const sum = Object.values(byAttribution).reduce((t, n) => t + n, 0);
+  return Object.freeze({
+    byAttribution: Object.freeze(byAttribution),
+    conservation: Object.freeze({ classified, sum, holds: sum === classified }),
+  });
+}
+
 /** Whose finding this refusal is. Every reason has one; none is left blank. */
 export function attributionOf(reason) {
   const a = ATTRIBUTION_OF[reason];
@@ -1178,8 +1206,9 @@ export function bindSourcePrimitives(text) {
       bound: figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND).length,
       unbound: figures.filter((f) => f.status === BINDING_STATUS.UNBOUND).length,
       // Split by whose finding it is, so a reader of someone else's paper can
-      // tell a defect to report from a limit of ours.
-      byAttribution: Object.fromEntries(Object.values(ATTRIBUTION).map((a) => [a, figures.filter((f) => f.attribution === a).length])),
+      // tell a defect to report from a limit of ours, with the sum that must
+      // equal the number classified.
+      ...attributionSplit(figures),
     },
   });
 }

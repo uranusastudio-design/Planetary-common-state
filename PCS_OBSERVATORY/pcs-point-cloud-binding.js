@@ -250,7 +250,7 @@ export function bindPointClouds(artifact, numericDatasets = []) {
 }
 
 /** Merge point-cloud figures into the text binding, renumbering ids and counts. */
-import { ATTRIBUTION } from "./pcs-primitive-source-binding.js";
+import { attributionSplit } from "./pcs-primitive-source-binding.js";
 
 export function mergeBindings(textBinding, cloudFigures) {
   const figures = [...(textBinding?.figures || []), ...cloudFigures].map((f, i) => Object.freeze({ ...f, id: `primitive-${i + 1}` }));
@@ -261,12 +261,11 @@ export function mergeBindings(textBinding, cloudFigures) {
     counts: Object.freeze({
       bound: figures.filter((f) => f.status !== "UNBOUND").length,
       unbound: figures.filter((f) => f.status === "UNBOUND").length,
-      // Recomputed here rather than copied: cloud figures join the text's
-      // after the split was taken, and a merge that dropped this left the
-      // page unable to say whose finding each refusal was.
-      byAttribution: Object.freeze(Object.fromEntries(
-        Object.values(ATTRIBUTION).map((a) => [a, figures.filter((f) => f.attribution === a).length]),
-      )),
+      // Recomputed through the one function that computes it, rather than a
+      // second copy of the same arithmetic: cloud figures join after the
+      // text's split was taken, and the copy that used to live here dropped
+      // it altogether.
+      ...attributionSplit(figures),
     }),
   });
 }

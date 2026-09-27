@@ -38,6 +38,7 @@ test("uploading the test paper attaches the bound primitives to the production g
     bound: 13,
     unbound: 7,
     byAttribution: { SOURCE_CONTRADICTION: 2, SOURCE_INCOMPLETE: 1, SOURCE_SILENT: 3, DICTIONARY_LIMIT: 1, UNATTRIBUTED: 0 },
+    conservation: { classified: 7, sum: 7, holds: true },
   });
   const routes = graph.rendererCapabilities.records.filter((r) => r.renderer.startsWith("PRIMITIVE_"));
   // Twenty since entry 10: the unit ball in "the unit sphere S² bounds the
