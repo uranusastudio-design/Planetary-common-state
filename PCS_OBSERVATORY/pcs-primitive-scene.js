@@ -36,6 +36,8 @@ import { orientability } from "./pcs-primitive-surface.js";
 import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js";
 import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js";
 import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -43,7 +45,7 @@ const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
@@ -137,6 +139,19 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "VECTOR_FIELD": {
+      // The glyphs are scaled so the arrows stay apart; the field's own
+      // magnitudes are never touched to achieve that.
+      const n = options.labels ? 5 : 4;
+      const sampling = sampleField(object, { counts: [n, n, n] });
+      if (sampling.status !== "FIELD_VALID") return null;
+      const colour = colourPlan(sampling);
+      const plan = glyphPlan(sampling, { mode: "LINEAR", scale: 0.35 });
+      const placed = placeGlyphs(plan, sampling);
+      const p = projectField(placed, cam, { ...view, scale: view.scale * 0.5 });
+      drawField(ctx, p, colour);
+      return null;
+    }
     case "SOLID": {
       // The solid fits itself from the points it finds inside its own bounds.
       const p = projectSolid(object, cam, { ...view, scale: view.scale * 0.7, samples: options.labels ? 18 : 12 });
@@ -200,6 +215,20 @@ export function describeParameters(figure) {
       `columns ${(f.columns || []).join(", ")}`,
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "VECTOR_FIELD" && figure.object) {
+    const f = figure.object, d = divergence(f), c = curl(f);
+    const [lo, hi] = f.domain.bounds;
+    return [
+      `${f.name} · ${f.representation}`,
+      f.formula ? `as the source writes it: ${f.formula}` : "form recognised, formula not written",
+      `on ${lo.map(fmt).join(", ")} … ${hi.map(fmt).join(", ")}`,
+      // Entry 12 reserves these names and makes no claim; the card repeats
+      // that rather than showing a number the primitive refuses to compute.
+      `${d.quantity} and ${c.quantity} ${d.status}`,
+      f.interpolation ? `interpolation ${f.interpolation.method}` : "no interpolation declared",
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }

@@ -29,6 +29,7 @@ import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS }
 import { mesh } from "./pcs-primitive-mesh.js";
 import { parametricSurface } from "./pcs-primitive-surface.js";
 import { implicitSolid } from "./pcs-primitive-volume.js";
+import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -146,6 +147,7 @@ const SHAPES = Object.freeze([
   // keeps its own kind.
   // "solid" and "voxel" are the discriminators. A bare "volume" is claimed
   // too, so that a stated grid with no values is reported rather than unseen.
+  { primitive: "VECTOR_FIELD", pattern: /\bvector\s+fields?\b|\bflow\s+fields?\b|向量場|矢量場/gi },
   { primitive: "SOLID", pattern: /\b(?:solid\s+(?:balls?|spheres?|cuboids?|boxe?s?)|balls?|(?:spherical\s+)?shells?|voxel\s+(?:grids?|solids?)|voxels?|volumes?)\b|實心球|球殼|體素|體積/gi },
   { primitive: "SURFACE", pattern: /\b(?:tor(?:us|i)|M(?:ö|o)bius\s+(?:strips?|bands?)|plane\s+patch(?:es)?|surfaces?)\b|環面|莫比烏斯(?:帶|環)?|平面片|曲面/gi },
   { primitive: "MESH", pattern: /\b(?:triangulated\s+|triangle\s+|polygon(?:al)?\s+|surface\s+)?meshe?s?\b|三角網格|網格/gi },
@@ -257,11 +259,74 @@ function frameOf(chunk) {
   };
 }
 
+
+/**
+ * The field forms this binder recognises, each with an evaluator written
+ * here rather than parsed from the source. The list is closed on purpose:
+ * a paper that states a form outside it is refused by representation, which
+ * says the limit is the dictionary's, and its formula is still recorded.
+ */
+const FIELD_FORMS = Object.freeze([
+  { name: "RIGID_ROTATION", pattern: /\(\s*[-−]\s*y\s*,\s*x\s*,\s*0\s*\)/i, evaluator: (P) => [-P[1], P[0], 0] },
+  { name: "RADIAL", pattern: /\(\s*x\s*,\s*y\s*,\s*z\s*\)/i, evaluator: (P) => [...P] },
+  { name: "UNIFORM_Z", pattern: /\(\s*0\s*,\s*0\s*,\s*1\s*\)/i, evaluator: () => [0, 0, 1] },
+]);
+
 /**
  * Read one shape's parameters out of the text around its name. Returns the
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // A source states a field as a formula. This binder never turns that text
+  // into an executable evaluator: compiling a manuscript's own words into
+  // running code is the same mistake as taking a control word out of an
+  // uploaded document. It recognises a closed list of named forms instead,
+  // supplies the evaluator itself, and keeps the source's formula as
+  // provenance. Anything else is refused as this dictionary's limit.
+  VECTOR_FIELD(chunk) {
+    // The right-hand side only. A field written U(x, y, z) = … carries its own
+    // argument list on the left, and matching a form against the whole chunk
+    // read "U(x, y, z)" as the radial field (x, y, z) — the parameters of the
+    // function mistaken for its value.
+    const stated = /([A-Za-z]\s*\([^)]*\))?\s*=\s*(\([^()]*\))/.exec(chunk);
+    const rhs = stated ? stated[2] : null;
+    const formula = stated ? stated[0].trim() : null;
+    const box = new RegExp(String.raw`(${NUM})\s*(?:≤|<=|<)\s*[xyz](?:\s*,\s*[xyz])*\s*(?:≤|<=|<)\s*(${NUM})`, "i").exec(chunk);
+    const named = rhs ? FIELD_FORMS.find((f) => f.pattern.test(rhs)) : null;
+    if (!named) {
+      return rhs
+        ? {
+            reason: UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY,
+            detail: `${rhs} is not one of the forms this binder carries (${FIELD_FORMS.map((f) => f.name).join(", ")}); a formula is never compiled from the source's own text`,
+          }
+        : { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "a vector field is named and no formula for it is written in the source" };
+    }
+    if (!box) {
+      return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a field needs the region it is defined on; the source states the formula and not the domain" };
+    }
+    const lo = num(box[1]), hi = num(box[2]);
+    if (!(hi > lo)) return { reason: UNBOUND_REASON.INVALID_PARAMETERS, detail: `the stated box ${lo} … ${hi} is empty or inverted` };
+    return {
+      parameters: {
+        form: { value: named.name, unit: null, source: "RECOGNISED_FORM", text: formula || named.name },
+        box: { value: [lo, hi], unit: null, source: "EXPLICIT", text: box[0].trim() },
+      },
+      center: null,
+      extra: { fieldForm: named.name, sourceFormula: formula },
+      build: () => {
+        const domain = analyticDomain({
+          contains: (P) => P.every((x) => x >= lo && x <= hi),
+          bounds: [[lo, lo, lo], [hi, hi, hi]],
+          name: `box ${lo} ≤ x, y, z ≤ ${hi}`,
+        });
+        if (domain.status !== FIELD_STATUS.FIELD_VALID) throw new TypeError(domain.detail || domain.reason);
+        const field = analyticField(domain, named.evaluator, { name: named.name, formula });
+        if (field.status !== FIELD_STATUS.FIELD_VALID) throw new TypeError(field.detail || field.reason);
+        return field;
+      },
+    };
+  },
+
   // Entry 10 has two representations and they fail differently. An implicit
   // solid is a family and its numbers. A voxel solid IS its occupancy: a grid
   // without values is a container, and the values are what makes it a volume.

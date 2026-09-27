@@ -283,11 +283,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches eleven entries, and says which", () => {
+test("the sixteen-entry paper reaches twelve entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "SURFACE", "VECTOR"]);
-  assert.equal(v3drawn.length, 19, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 21, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "SURFACE", "VECTOR", "VECTOR_FIELD"]);
+  assert.equal(v3drawn.length, 20, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 23, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -325,7 +325,8 @@ test("components without a declared frame are not a vector", () => {
 
 test("a vector field is not claimed by the vector reader", () => {
   const field = bindSourcePrimitives("A vector field is given by U(x, y, z) = (-y, x, 0) on the box -2 <= x, y, z <= 2.");
-  assert.equal(field.figures.length, 0, "entry 12 is unseen, not mislabelled as a vector");
+  assert.equal(field.figures.length, 1, "one figure, and it is the field");
+  assert.equal(field.figures[0].primitive, "VECTOR_FIELD", "entry 12 is its own primitive, never a vector");
 });
 
 test("the paper's own front matter states no shape, and so produces no figure", () => {
@@ -476,9 +477,9 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
 test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
     SOURCE_CONTRADICTION: 4,
-    SOURCE_INCOMPLETE: 6,
+    SOURCE_INCOMPLETE: 7,
     SOURCE_SILENT: 8,
-    DICTIONARY_LIMIT: 2,
+    DICTIONARY_LIMIT: 3,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
     UNATTRIBUTED: 1,
@@ -519,4 +520,35 @@ test("a grid is a container; a sampled volume is its values", async () => {
 
   const halfShell = one("A shell with outer radius 2 is mentioned.");
   assert.equal(halfShell.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+});
+
+test("a field's formula is recognised, never compiled", () => {
+  const rotation = one("A vector field is given by U(x, y, z) = (-y, x, 0) on the box -2 <= x, y, z <= 2.");
+  assert.equal(rotation.object.kind, "VECTOR_FIELD");
+  assert.equal(rotation.object.name, "RIGID_ROTATION");
+  assert.equal(rotation.object.formula, "U(x, y, z) = (-y, x, 0)", "the source's own words are kept as provenance");
+  const at = rotation.object.evaluator([1, 0, 0]);
+  assert.ok(at[0] === 0 && at[1] === 1 && at[2] === 0, `the evaluator is this binder's, not the paper's: ${at}`);
+
+  // A form outside the closed list is the dictionary's limit, not the
+  // paper's fault, and the text is never turned into running code.
+  const unknown = one("A vector field is given by U(x, y, z) = (sin x, cos y, z^2) on the box -2 <= x, y, z <= 2.");
+  assert.equal(unknown.reason, UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY);
+  assert.match(unknown.detail, /never compiled from the source/);
+
+  const noDomain = one("A vector field U(x, y, z) = (-y, x, 0) is discussed, with no region given.");
+  assert.equal(noDomain.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+
+  const noFormula = one("A vector field is shown in Figure 5.");
+  assert.equal(noFormula.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+});
+
+test("a function's argument list is not its value", () => {
+  // "U(x, y, z)" contains the radial field's own text, and matching a form
+  // against the whole sentence read the parameters as the value.
+  const notRadial = one("A vector field is given by U(x, y, z) = (sin x, cos y, z^2) on the box -2 <= x, y, z <= 2.");
+  assert.notEqual(notRadial.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+
+  const radial = one("A vector field is given by U(x, y, z) = (x, y, z) on the box -1 <= x, y, z <= 1.");
+  assert.equal(radial.object.name, "RADIAL");
 });

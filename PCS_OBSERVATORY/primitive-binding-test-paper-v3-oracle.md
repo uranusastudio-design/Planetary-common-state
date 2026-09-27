@@ -5,7 +5,7 @@ as a statement. Feeding this would add figures the paper never stated.
 
 ## What the paper should produce, as of 2026-09-27
 
-Seventeen drawn, eighteen refused. Ten of the sixteen entries are reachable.
+Twenty drawn, twenty-three refused. Twelve of the sixteen entries are reachable.
 
 The generated sheet `primitive-binding-acceptance-report.md` carries the full
 per-card expectation and is regenerated from the binder; this file states what
@@ -57,8 +57,6 @@ stays absent until it has a reader of its own.
 
 | Entry | Item | Needs |
 | --- | --- | --- |
-| 10 Volume | 10 | binder pattern + reader; scene case |
-| 12 Vector Field | 12 | binder pattern + reader; scene case |
 | 13 Streamline | 13, 29 | binder pattern + reader; scene case |
 | 14 Isosurface | 14, 30 | binder pattern + reader; scene case |
 | 15 Trajectory | 15, 28 | binder pattern + reader; scene case |
@@ -66,8 +64,14 @@ stays absent until it has a reader of its own.
 | 17 4D Point / State | 32 | not frozen; out of scope until it is |
 
 Entries 06 and 07 needed extraction only — the scene already drew them.
-Entries 08, 09 and 11 needed both halves.
-The six above still need both.
+Entries 08, 09, 10, 11 and 12 needed both halves.
+The four above still need both.
+
+Entry 12 forced a line this binder now holds everywhere: a formula in a
+manuscript is recognised against a closed list of forms, never compiled into
+running code. The evaluator is written here; the source's own formula is kept
+beside it as provenance. A form outside the list is the dictionary's limit and
+says so.
 
 Entry 08 carries a fixed list of families and no general graph z = f(x, y).
 The paper's first surface statement named one, and the paper was wrong, not

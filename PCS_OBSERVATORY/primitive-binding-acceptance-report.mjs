@@ -27,7 +27,7 @@ const reachable = [...new Set(drawn.map((f) => f.primitive))].sort();
 
 const ENTRY = {
   SPHERE: "01", ELLIPSOID: "02", CUBOID: "03", CYLINDER: "04", CONE: "05",
-  POINT_CLOUD: "06", CURVE: "07", SURFACE: "08", MESH: "09", SOLID: "10", VECTOR: "11",
+  POINT_CLOUD: "06", CURVE: "07", SURFACE: "08", MESH: "09", SOLID: "10", VECTOR: "11", VECTOR_FIELD: "12",
 };
 const label = (f) => stateLabel(f);
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -95,7 +95,7 @@ out.push("An entry the binder cannot see produces no card at all — not an oran
 out.push("Absence from both tables above is the open gap, and it is the only part of");
 out.push("this sheet you cannot check by looking at the page.");
 out.push("");
-const missing = ["12 Vector Field", "13 Streamline", "14 Isosurface", "15 Trajectory", "16 Boundary/Region", "17 4D Point/State"]
+const missing = ["13 Streamline", "14 Isosurface", "15 Trajectory", "16 Boundary/Region", "17 4D Point/State"]
   .filter((e) => !reachable.some((p) => (ENTRY[p] || "") === e.slice(0, 2)));
 out.push(missing.map((e) => `- ${e} — stated in the paper, no card produced`).join("\n"));
 out.push("");

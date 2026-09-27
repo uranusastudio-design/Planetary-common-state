@@ -93,24 +93,28 @@ system refuses it rather than inventing the samples.
     0.25 m, whose origin is (−1, −1, −1), and the sample values are supplied
     in an accompanying array that this manuscript does not print.
 45. A shell with outer radius 2 is mentioned without its inner radius.
+46. A vector field is given by U(x, y, z) = (sin x, cos y, z²) on the box
+    −2 ≤ x, y, z ≤ 2.
+47. A vector field U(x, y, z) = (−y, x, 0) is discussed, and no region is
+    given for it.
 
 ## 4. Must not bind — adversarial near-matches
 
-46. The phrase "nilpotent cone" refers to an algebraic object and is not the
+48. The phrase "nilpotent cone" refers to an algebraic object and is not the
     geometric cone primitive.
-47. A "light cone" is a causal structure and does not authorise primitive 05
+49. A "light cone" is a causal structure and does not authorise primitive 05
     without a compatible declared geometry.
-48. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
+50. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
     dictionary draws.
-49. The domain is roughly spherical and is bounded by a cylindrical wall; no
+51. The domain is roughly spherical and is bounded by a cylindrical wall; no
     shape is stated.
-50. The atmosphere and the hemisphere of the model are not bound as shapes.
-51. A Möbius band of radius 1 and half-width 0.3 is centred at (0, 0, −8). It
+52. The atmosphere and the hemisphere of the model are not bound as shapes.
+53. A Möbius band of radius 1 and half-width 0.3 is centred at (0, 0, −8). It
     must not be treated as an orientable enclosing boundary.
-52. An open mesh with one face removed must not be accepted as a watertight
+54. An open mesh with one face removed must not be accepted as a watertight
     solid enclosure.
-53. A viewport edge cutting an unbounded half-space is clipping only, not a
+55. A viewport edge cutting an unbounded half-space is clipping only, not a
     mathematical boundary.
-54. The observed structure resembles a closed surface around the anomaly. The
+56. The observed structure resembles a closed surface around the anomaly. The
     text does not establish watertightness, orientation, or an inside/outside
     relation.
