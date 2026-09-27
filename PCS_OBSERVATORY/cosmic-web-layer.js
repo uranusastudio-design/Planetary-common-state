@@ -293,13 +293,15 @@
       const ring = `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="25" fill="none" stroke="#d19cff" stroke-width="5" stroke-dasharray="7 5"/></svg>')}`;
       for (const record of catalog.voids) {
         const position = scenePosition(record.positionIcrsComovingHinvMpc, mode);
-        const baseSize = Math.min(30, 12 + Math.log2(record.effectiveRadiusHinvMpc));
+        // Display-only centre marker. Its screen-space size deliberately does not
+        // encode the catalogued effective radius or imply a boundary/volume.
+        const baseSize = 18;
         const primitive = collections.voids.add({
           position, image: ring, width: baseSize, height: baseSize,
           color: Cesium.Color.WHITE.withAlpha(0.8),
           translucencyByDistance: new Cesium.NearFarScalar(nearRange * 0.55, 0.02, farRange * 2.2, 0.9),
           scaleByDistance: new Cesium.NearFarScalar(nearRange * 0.55, 0.55, farRange * 2.2, 1.35),
-          id: { phase4Object: record, phase4Reconstruction: "zobov-void-effective-radius" },
+          id: { phase4Object: record, phase4Reconstruction: "zobov-void-centre-marker" },
         });
         this.remember(record, primitive, position, { kind: "void", baseScale: 1, baseColor: Cesium.Color.WHITE.withAlpha(0.8) });
       }

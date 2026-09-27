@@ -147,6 +147,7 @@
       this.previousCameraPercentageChanged = null;
       this.lodBlend = { innerSurvey: 1, epochs: 0.7, horizons: 1, catalog: 0.9 };
       this.outerRadius = 0;
+      this.lastScatteringRadius = 0;
       this.cmbBundle = null;
       this.cmbAbort = null;
     }
@@ -177,6 +178,7 @@
       this.unload();
       this.mode = mode;
       this.outerRadius = mappedRadius(catalog.horizons.at(-1).comovingMpc, mode);
+      this.lastScatteringRadius = mappedRadius(catalog.horizons.find((record) => record.id.endsWith("last-scattering")).comovingMpc, mode);
       this.collections.shells = this.viewer.scene.primitives.add(new Cesium.PolylineCollection());
       this.collections.guides = this.viewer.scene.primitives.add(new Cesium.PolylineCollection());
       this.collections.landmarks = this.viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
@@ -395,6 +397,7 @@
       this.scenePositions = new Map();
       this.selectedId = null;
       this.outerRadius = 0;
+      this.lastScatteringRadius = 0;
       this.lodBlend = { innerSurvey: 1, epochs: 0.7, horizons: 1, catalog: 0.9 };
       this.cmbBundle = null;
     }
@@ -416,6 +419,9 @@
         allSkyFill: false,
         cmbMapLoaded: Boolean(this.collections.cmb),
         cmbPoints: this.cmbBundle?.nPoints ?? 0,
+        lastScatteringRadius: this.lastScatteringRadius,
+        cmbClassification: "REPRESENTATIVE / SYNTHETIC",
+        cmbObserverCentered: true,
         coverageGapLoaded: Boolean(this.collections.coverageGap),
       };
     }

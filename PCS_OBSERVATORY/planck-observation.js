@@ -101,7 +101,7 @@
     inspect(pick){const data=pick?.id?.planckPixel;if(!data)return null;const sky=galacticAngles(data.vector);this.selected={...data,galacticLongitudeDeg:sky.l,galacticLatitudeDeg:sky.b,maskStatus:data.value==null?"MASKED":"VALID",inpaintingStatus:"UNKNOWN_FROM_CURRENT_DERIVED_FIELD"};return this.selected;}
     unload(){this.abort?.abort();this.abort=null;if(this.collection&&!this.collection.isDestroyed?.())this.viewer.scene.primitives.remove(this.collection);this.collection=null;this.layer=null;this.chunks=[];this.selected=null;this.viewer?.scene?.requestRender?.();}
     dispose(){this.unload();}
-    debug(){return {loaded:Boolean(this.collection),layerId:this.layerId,nside:this.nside,points:this.collection?.length||0,chunks:this.chunks.length,renderer:"SAMPLED_HEALPIX_POINT_SKY",selectedPixel:this.selected?.pixel??null,scientificStatus:this.layer?.scientificStatus||null};}
+    debug(){const level=this.layer?.levels?.find(item=>item.nside===this.nside)||null;return {loaded:Boolean(this.collection),layerId:this.layerId,nside:this.nside,total:level?.npix||0,valid:level?.validPixels||0,masked:level?.maskedPixels||0,points:this.collection?.length||0,chunks:this.chunks.length,renderer:"SAMPLED_HEALPIX_POINT_SKY",classification:"PLANCK FREQUENCY MAP",observerCentered:true,displayRadius:this.radius,selectedPixel:this.selected?.pixel??null,scientificStatus:this.layer?.scientificStatus||null};}
   }
 
   class PlanckLayer{
@@ -120,7 +120,7 @@
     inspect(){return this.selected;}
     unload(){this.abort?.abort();this.abort=null;if(this.stage&&!this.stage.isDestroyed?.())this.viewer.scene.postProcessStages.remove(this.stage);this.stage=null;this.store.unload();this.layer=null;this.selected=null;this.viewer?.scene?.requestRender?.();}
     dispose(){this.unload();}
-    debug(){return {loaded:Boolean(this.stage&&this.layer),layerId:this.layerId,nside:this.layer?.numerical?.nside||null,npix:this.layer?.numerical?.npix||0,renderer:"ONE_POST_PROCESS_ANGULAR_SKY_STAGE",primitives:0,selectedPixel:this.selected?.pixel??null,scientificStatus:this.layer?.scientificStatus||null};}
+    debug(){return {loaded:Boolean(this.stage&&this.layer),layerId:this.layerId,nside:this.layer?.numerical?.nside||null,npix:this.layer?.numerical?.npix||0,renderer:"ONE_POST_PROCESS_ANGULAR_SKY_STAGE",classification:"PLANCK COMPONENT-SEPARATED CMB",observerCentered:true,displayRadius:"CELESTIAL_SKY",primitives:0,selectedPixel:this.selected?.pixel??null,scientificStatus:this.layer?.scientificStatus||null};}
   }
 
   global.PCSPlanckObservation=Object.freeze({COPY,copy,ASSET_VERSION,SAMPLED_ASSET_VERSION,POST_PROCESS_SHADER,NumericalStore,SampledSkyLayer,PlanckLayer,debugActive:()=>activeLayer?.debug()||null});
