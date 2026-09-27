@@ -265,3 +265,30 @@ test("a split that loses entries is announced, not absorbed", async () => {
   assert.match(headline.conservation, /ATTRIBUTION NOT CONSERVED/);
   assert.match(headline.conservation, /a fault in the reading, not in the source/);
 });
+
+test("the scene classifies figures by one key, not two", async () => {
+  const scene = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives, BINDING_STATUS } = await import("./pcs-primitive-source-binding.js");
+  const { readFileSync } = await import("node:fs");
+  const { default: path } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const drawn = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-test-paper-v3.md"), "utf8"))
+    .figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
+
+  // Two entries have an object whose kind is not the entry's name. Every
+  // classifier must read the same key, or one of them silently answers about
+  // a different thing — which is how two figures came to draw nothing.
+  const differing = drawn.filter((f) => f.object.kind !== f.primitive).map((f) => `${f.primitive}/${f.object.kind}`);
+  assert.deepEqual([...new Set(differing)].sort(), ["ISOSURFACE/ISOSURFACE_EXTRACTION", "REGION/BOUNDARY_REGION"]);
+
+  for (const f of drawn) {
+    const byName = { ...f, object: { ...f.object, kind: f.primitive } };
+    assert.equal(
+      scene.isMergeable(f), scene.isMergeable(byName),
+      `${f.primitive} is classified differently depending on whether its kind matches its name`,
+    );
+    assert.equal(scene.isDataFigure(f), scene.isDataFigure(byName));
+    assert.equal(scene.isSelfFitting(f), scene.isSelfFitting(byName));
+  }
+});

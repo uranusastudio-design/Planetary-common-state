@@ -63,7 +63,12 @@ const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.w
  * surface with a stated centre is still shown alone — which the label says.
  */
 const MERGEABLE = new Set(["VECTOR", "SPHERE", "ELLIPSOID", "CUBOID", "CYLINDER", "CONE"]);
-export const isMergeable = (f) => MERGEABLE.has(f.object?.kind);
+// Keyed by the entry's name, like isDataFigure and isSelfFitting. It used to
+// read object.kind, and the two conventions sat side by side in one file
+// working only because every mergeable entry happens to share its name with
+// its kind — which is exactly the coincidence that hid the empty isosurface
+// and the empty region.
+export const isMergeable = (f) => MERGEABLE.has(f.primitive);
 
 /**
  * How a refusal's attribution reads to someone holding the manuscript. The
