@@ -76,6 +76,14 @@ test("the 4D→3D step must be declared, not defaulted", () => {
   assert.match(r.detail, /does not pick which coordinates to discard/);
 });
 
+test("a refused projection reports its own fault through the renderer too", () => {
+  const broken = linearProjection([[1, 0, 0, 0], [0, 1, 0, 0]]);
+  const r = projectStates([generic()], broken, CAM, VIEW);
+  assert.equal(r.status, STATE_STATUS.STATE_REFUSED);
+  assert.equal(r.reason, STATE_REASON.PROJECTION_DIMENSION_MISMATCH);
+  assert.notEqual(r.reason, STATE_REASON.INVALID_PROJECTION);
+});
+
 test("a coordinate selection and a linear projection are both legal", () => {
   const X = generic();
   const bySelect = valid(projectStates([X], [1, 2, 3], CAM, VIEW));

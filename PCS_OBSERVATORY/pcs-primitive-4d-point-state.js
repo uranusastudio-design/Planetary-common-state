@@ -497,11 +497,18 @@ export function project(state, projection) {
   if (!state || state.status !== STATE_STATUS.STATE_VALID) {
     return refuse(state?.reason ?? STATE_REASON.INSUFFICIENT_EVIDENCE, state?.detail ?? "no valid state");
   }
-  if (!projection || projection.kind !== "LINEAR_PROJECTION_4_TO_3") {
+  // Status before kind. A refused projection carries its own reason, and
+  // checking the kind first would replace it with a generic one — the mistake
+  // entries 11 and 12 each made once, where a refused sub-object masked the
+  // very fault it had detected.
+  if (!projection) {
     return refuse(STATE_REASON.INVALID_PROJECTION, "a declared 3×4 projection is required");
   }
-  if (projection.status !== STATE_STATUS.STATE_VALID) {
+  if (projection.status === STATE_STATUS.STATE_REFUSED) {
     return refuse(projection.reason, `the projection was refused: ${projection.detail}`);
+  }
+  if (projection.kind !== "LINEAR_PROJECTION_4_TO_3") {
+    return refuse(STATE_REASON.INVALID_PROJECTION, "a declared 3×4 projection is required");
   }
   if (state.completeness !== COMPLETENESS.COMPLETE) {
     return refuse(STATE_REASON.MISSING_COORDINATE,

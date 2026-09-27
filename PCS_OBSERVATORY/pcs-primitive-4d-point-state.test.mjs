@@ -531,6 +531,21 @@ test("17.36 [NC] a malformed projection is rejected by shape", () => {
   valid(linearProjection([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]));
 });
 
+test("17.36 [NC] a refused projection reports its own fault, not a generic one", () => {
+  // The mistake entries 11 and 12 each made once: checking the kind before the
+  // status, so a refused sub-object was replaced by a vaguer message than the
+  // one it had already produced.
+  const broken = linearProjection([[1, 0, 0, 0], [0, 1, 0, 0]]);
+  refused(broken, STATE_REASON.PROJECTION_DIMENSION_MISMATCH);
+  const out = project(valid(generic()), broken);
+  refused(out, STATE_REASON.PROJECTION_DIMENSION_MISMATCH);
+  assert.match(out.detail, /3×4 matrix; this one has 2 rows/);
+  assert.notEqual(out.reason, STATE_REASON.INVALID_PROJECTION);
+
+  // Something that is not a projection at all still gets the generic reason.
+  refused(project(valid(generic()), { kind: "NOT_A_PROJECTION" }), STATE_REASON.INVALID_PROJECTION);
+});
+
 test("17.39 [NC] each guard has a control and a one-defect specimen", () => {
   const base = { stateId: "control", coordinates: coords([1, 2, 3, 4]), frame: "SOURCE" };
   valid(pointState4D(base));

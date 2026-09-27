@@ -175,6 +175,11 @@ export function projectStates(states, operation, cam, {
     return refuse(STATE_REASON.INVALID_PROJECTION,
       "the 4D→3D step must be declared; this module does not pick which coordinates to discard");
   }
+  // Status before kind, for the same reason as in project(): a refused
+  // projection must report what it detected, not a generic message.
+  if (!Array.isArray(operation) && operation.status === STATE_STATUS.STATE_REFUSED) {
+    return refuse(operation.reason, `the declared projection was refused: ${operation.detail}`);
+  }
 
   // Apply the declared operation to every state. A selection and a linear map
   // are both legal, and each produces its own kind of loss record.
