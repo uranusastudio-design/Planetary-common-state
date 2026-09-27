@@ -23,6 +23,8 @@ import { ellipsoid } from "./pcs-primitive-ellipsoid.js";
 import { cuboid } from "./pcs-primitive-cuboid.js";
 import { cylinder } from "./pcs-primitive-cylinder.js";
 import { cone } from "./pcs-primitive-cone.js";
+import { pointCloud } from "./pcs-primitive-point-cloud.js";
+import { polyline } from "./pcs-primitive-curve.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -74,6 +76,11 @@ const HIGHER_DIMENSIONAL = Object.freeze([
 
 /** The primitives a source can place, and the words that name them. Longer names first. */
 const SHAPES = Object.freeze([
+  // Two-word names are claimed before the one-word shapes they contain, so
+  // that "point cloud" is never read as a bare point and "spatial curve"
+  // keeps its own kind.
+  { primitive: "POINT_CLOUD", pattern: /\bpoint[-\s]?clouds?\b|點雲|点云/gi },
+  { primitive: "CURVE", pattern: /\b(?:ordered\s+)?(?:spatial\s+|space\s+)?(?:curves?|polylines?|paths?)\b|空間曲線|曲線|折線/gi },
   { primitive: "ELLIPSOID", pattern: /\b(?:tri-?axial\s+)?(?:ellipsoids?|spheroids?)\b|橢球(?:體|面)?/gi },
   { primitive: "CUBOID", pattern: /\b(?:cubes?|cuboids?|rectangular\s+(?:box|boxes|prisms?|parallelepipeds?))\b|立方體|長方體|正方體/gi },
   { primitive: "CYLINDER", pattern: /\b(?:right\s+circular\s+)?cylinders?\b|圓柱(?:體)?/gi },
@@ -157,11 +164,88 @@ function radiusOf(chunk) {
   return null;
 }
 
+
+/** Every (x, y, z) written out in a stretch of text, in the order written. */
+function triplesIn(chunk) {
+  const re = new RegExp(triple, "g");
+  const out = [];
+  for (const m of chunk.matchAll(re)) out.push([num(m[1]), num(m[2]), num(m[3])]);
+  return out;
+}
+
+/** What the source says about the frame its coordinates are written in. */
+function frameOf(chunk) {
+  const sys = /\b(?:in|the)\s+(world|body|inertial|camera|local|ecliptic|equatorial)\s+frame\b/i.exec(chunk);
+  const unit = new RegExp(String.raw`\b(?:in|of)?\s*(nm|µm|um|mm|cm|km|m|units?)\b`, "i").exec(chunk);
+  return {
+    columns: ["x", "y", "z"],
+    coordinate_system: sys ? sys[1].toUpperCase() : null,
+    units: unit ? unit[1] : null,
+  };
+}
+
 /**
  * Read one shape's parameters out of the text around its name. Returns the
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // A point cloud IS its points. A sentence that says how many there are and
+  // how wide they spread states a summary, not a cloud: the positions are
+  // absent, and 500 of them are not invented to make a figure appear.
+  POINT_CLOUD(chunk) {
+    const pts = triplesIn(chunk);
+    const stated = /\b(\d+)\s*(?:samples?|points?|rows?)\b|(\d+)\s*(?:個)?(?:樣本|點)/i.exec(chunk);
+    // A cloud is read from a list, and two is the fewest that reads as one.
+    // A lone triple after "recorded at" names a place, not a member point,
+    // and calling that a conflict would misname the refusal.
+    if (pts.length < 2) {
+      const claim = stated ? `${stated[1] || stated[2]} points are claimed, but ` : "";
+      return {
+        reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+        detail: pts.length === 0
+          ? `${claim}not one coordinate is written in the source; a cloud is its points`
+          : `${claim}the single coordinate written reads as a location, not a list of points`,
+      };
+    }
+    const claimed = stated ? Number(stated[1] || stated[2]) : null;
+    if (claimed !== null && claimed !== pts.length) {
+      return {
+        reason: UNBOUND_REASON.CONFLICTING_PARAMETERS,
+        detail: `the source claims ${claimed} points and writes ${pts.length}`,
+      };
+    }
+    return {
+      parameters: { points: { value: pts, unit: null, source: "EXPLICIT", text: `${pts.length} coordinates written out` } },
+      center: null,
+      extra: { frame: frameOf(chunk) },
+      build: () => pointCloud(pts),
+    };
+  },
+
+  // A curve is an ordered list of positions. Two are the fewest that can be
+  // ordered; one names a place, not a path.
+  CURVE(chunk) {
+    const pts = triplesIn(chunk);
+    if (pts.length === 0) {
+      return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "the curve is named but no point on it is written in the source" };
+    }
+    if (pts.length === 1) {
+      return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "one point is written; a curve needs at least two, in order" };
+    }
+    const ordered = /\bin\s+that\s+order\b|\bordered\b|\bpasses?\s+through\b|\bthen\b|依序|按順序/i.test(chunk);
+    return {
+      parameters: { points: { value: pts, unit: null, source: "EXPLICIT", text: `${pts.length} ordered points` } },
+      center: null,
+      extra: {
+        frame: frameOf(chunk),
+        // Order is only recorded when the source states it. Written order is
+        // not the same claim as declared order, and the difference is kept.
+        order: ordered ? { by: "SOURCE_TEXT", declared_in: "the sentence that lists the points", range: [0, pts.length - 1], unit: null, time: false } : null,
+      },
+      build: () => polyline(pts),
+    };
+  },
+
   SPHERE(chunk) {
     const r = radiusOf(chunk);
     if (!r) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE };
@@ -343,6 +427,7 @@ export function bindSourcePrimitives(text) {
         center: center ? { value: center.value, source: center.source, text: center.text, ...(center.from ? { from: center.from } : {}) } : null,
         reference: read.reference || null,
         object,
+        ...(read.extra || {}),
         evidence,
         mentions: 1,
       });

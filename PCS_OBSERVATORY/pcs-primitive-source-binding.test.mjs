@@ -197,3 +197,71 @@ test("every primitive states its intrinsic and ambient dimension", async () => {
     assert.ok(spec.dimensions.note.length > 0);
   }
 });
+
+// ── 06 point cloud, 07 curve ────────────────────────────────────────────────
+// These two primitives are their data. The tests below are paired, as rule 8
+// requires: for every refusal there is a sentence that binds, and for every
+// binding there is a sentence that must not.
+
+const one = (text) => {
+  const figs = bindSourcePrimitives(text).figures;
+  assert.equal(figs.length, 1, `${figs.length} figures from: ${text}`);
+  return figs[0];
+};
+
+test("a point cloud binds from a list of coordinates, and only from one", () => {
+  const drawnCloud = one("A point cloud has points (0,0,0), (1,0,0), (0,1,0) and (0,0,1), in the world frame.");
+  assert.equal(drawnCloud.primitive, "POINT_CLOUD");
+  assert.equal(drawnCloud.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(drawnCloud.object.kind, "POINT_CLOUD");
+  assert.equal(drawnCloud.object.count, 4);
+  assert.deepEqual(drawnCloud.object.points[2], [0, 1, 0]);
+  assert.equal(drawnCloud.frame.coordinate_system, "WORLD");
+
+  // Same shape of sentence, no list: the cloud is reported, never invented.
+  const summary = one("A point cloud of 500 samples is recorded at (0, 0, -6), with a bounding extent of 3 x 3 x 3 units.");
+  assert.equal(summary.status, BINDING_STATUS.UNBOUND);
+  assert.equal(summary.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+  assert.match(summary.detail, /location, not a list of points/);
+
+  const bare = one("A point cloud is shown in Figure 2.");
+  assert.equal(bare.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+  assert.match(bare.detail, /a cloud is its points/);
+});
+
+test("a cloud whose stated count disagrees with its written points is a conflict", () => {
+  const conflict = one("A point cloud of 3 samples at (0,0,0), (1,0,0), (0,1,0) and (0,0,1).");
+  assert.equal(conflict.reason, UNBOUND_REASON.CONFLICTING_PARAMETERS);
+  assert.match(conflict.detail, /claims 3 points and writes 4/);
+
+  // The same rule must also not fire: agreement binds.
+  const agrees = one("A point cloud of 4 samples at (0,0,0), (1,0,0), (0,1,0) and (0,0,1).");
+  assert.equal(agrees.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(agrees.object.count, 4);
+});
+
+test("a curve needs at least two points, in order", () => {
+  const curve = one("An ordered spatial curve passes through (0,0,0), (1,0.6,0), (2,1.4,0.5) and (3,2.1,1.0), in that order.");
+  assert.equal(curve.primitive, "CURVE");
+  assert.equal(curve.object.kind, "CURVE");
+  assert.equal(curve.object.representation, "POLYLINE");
+  assert.equal(curve.object.count, 4);
+  assert.equal(curve.order.by, "SOURCE_TEXT");
+  assert.equal(curve.order.time, false, "written order is not a time coordinate");
+
+  const single = one("A curve is anchored at (1,1,1) only.");
+  assert.equal(single.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(single.detail, /at least two, in order/);
+
+  const none = one("A spatial curve is discussed at length but no point on it is given.");
+  assert.equal(none.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+});
+
+test("order is recorded only when the source states it", () => {
+  const stated = one("A curve passes through (0,0,0), (1,0,0) and (2,0,0), in that order.");
+  assert.ok(stated.order, "an order was declared");
+
+  const unstated = one("A polyline has vertices (0,0,0), (1,0,0) and (2,0,0).");
+  assert.equal(unstated.order, null, "written order is not a declared order");
+  assert.equal(unstated.object.count, 3, "the points are still bound");
+});
