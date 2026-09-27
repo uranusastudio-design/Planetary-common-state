@@ -41,6 +41,8 @@ import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-fie
 import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js";
 import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js";
 import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -48,7 +50,7 @@ const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE", "ISOSURFACE", "TRAJECTORY"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE", "ISOSURFACE", "TRAJECTORY", "REGION"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
@@ -141,6 +143,24 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // The cloud fits itself to the view; scaled to sit like the other figures.
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
+    }
+    case "REGION": {
+      // The window is the picture's, and so is the display band: a lattice
+      // never lands within 1e-9 of ∂Ω, so what is drawn near the boundary is
+      // "samples near ∂Ω" and not the boundary itself.
+      const r = object.ambient.characteristicLength * 1.35;
+      const win = { min: [-r, -r, -r], max: [r, r, r] };
+      const sampling = sampleRegion(object, { window: win, resolution: options.labels ? 22 : 16 });
+      if (sampling.status !== "REGION_VALID") return null;
+      const framed = frameRegion(object, cam, { width: view.scale * 2, height: view.scale * 2, window: win, sampling });
+      const p = projectRegion(object, sampling, cam, {
+        ...view,
+        scale: typeof framed?.scale === "number" ? framed.scale : view.scale * 0.7,
+        centre: framed?.centre ?? [0, 0, 0],
+        declaredWindow: win,
+      });
+      if (p.status && p.status !== "REGION_VALID") return null;
+      drawRegion(ctx, p); return null;
     }
     case "TRAJECTORY": {
       const k = trajectoryViewScale(object, { width: view.scale * 2, height: view.scale * 2 });
@@ -236,6 +256,20 @@ export function describeParameters(figure) {
       `columns ${(f.columns || []).join(", ")}`,
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "REGION" && figure.object) {
+    const r = figure.object, d = dimensionalContract(r);
+    return [
+      `${r.name} · ${r.definitionClass}`,
+      figure.center ? `centred at (${figure.center.value.map(fmt).join(", ")})` : "centre not stated",
+      // The one thing entry 16 will not infer, shown as what it is.
+      `interior side ${r.interiorSide} · declared by the source`,
+      `boundary ${r.boundaryMembership} · ${r.boundaryProvenance}`,
+      `ambient ${d.ambient_dimension}D · region ${d.region_intrinsic_dimension}D · boundary ${d.boundary_intrinsic_dimension}D`,
+      `regularity ${r.regularity}`,
+      "boundary shown as samples near ∂Ω · a lattice does not land on it",
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }

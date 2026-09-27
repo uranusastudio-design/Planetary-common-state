@@ -5,8 +5,7 @@ as a statement. Feeding this would add figures the paper never stated.
 
 ## What the paper should produce, as of 2026-09-27
 
-Twenty-three drawn, thirty-one refused. Fifteen of the sixteen entries are
-reachable.
+Twenty-four drawn, thirty-four refused. **All sixteen entries are reachable.**
 
 The generated sheet `primitive-binding-acceptance-report.md` carries the full
 per-card expectation and is regenerated from the binder; this file states what
@@ -58,12 +57,23 @@ stays absent until it has a reader of its own.
 
 | Entry | Item | Needs |
 | --- | --- | --- |
-| 16 Boundary / Region | 16, 31 | binder pattern + reader; scene case |
 | 17 4D Point / State | 32 | not frozen; out of scope until it is |
 
 Entries 06 and 07 needed extraction only — the scene already drew them.
-Entries 08 through 15 needed both halves, except 06 and 07.
-One above still needs both.
+Every entry of the dictionary now has both halves. 06 and 07 needed
+extraction only; the rest needed a reader and a scene case.
+
+Entry 16 stores a relation rather than a shape, and the one thing it refuses
+to infer is which side of ∂Ω is the interior — f < 0 is a common convention,
+not a universal one. A source that does not declare it is refused in those
+words. What the notation does say is read: strict inequalities put ∂Ω outside
+the set and non-strict ones put it inside.
+
+Known limit, recorded rather than hidden: an attribute stated in a FOLLOWING
+sentence is not yet read. "Ω = … centred at c. Its interior is declared to be
+the shell material." binds only when the declaration is in the same sentence.
+Cross-sentence resolution exists for a named reference (entry 13's field U)
+and not yet for an attribute.
 
 Entry 15 refuses a bare number as time — that is a curve parameter, which is
 entry 07 — and refuses positions with no spatial frame. Both refusals are

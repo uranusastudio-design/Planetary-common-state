@@ -283,11 +283,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches fifteen entries, and says which", () => {
+test("the sixteen-entry paper reaches all sixteen entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_FIELD"]);
-  assert.equal(v3drawn.length, 23, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 31, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_FIELD"]);
+  assert.equal(v3drawn.length, 24, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 34, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -476,9 +476,9 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
 
 test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
-    SOURCE_CONTRADICTION: 4,
-    SOURCE_INCOMPLETE: 11,
-    SOURCE_SILENT: 10,
+    SOURCE_CONTRADICTION: 5,
+    SOURCE_INCOMPLETE: 12,
+    SOURCE_SILENT: 11,
     DICTIONARY_LIMIT: 5,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
@@ -536,7 +536,10 @@ test("a field's formula is recognised, never compiled", () => {
   assert.equal(unknown.reason, UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY);
   assert.match(unknown.detail, /never compiled from the source/);
 
-  const noDomain = one("A vector field U(x, y, z) = (-y, x, 0) is discussed, with no region given.");
+  // "with no region given" also names a region, and a bare term is reported
+  // rather than drawn — the same treatment as "nilpotent cone".
+  const noDomain = bindSourcePrimitives("A vector field U(x, y, z) = (-y, x, 0) is discussed, with no region given.")
+    .figures.find((f) => f.primitive === "VECTOR_FIELD");
   assert.equal(noDomain.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
 
   const noFormula = one("A vector field is shown in Figure 5.");
@@ -690,4 +693,44 @@ test("the closed form and its samples stay apart on the card", async () => {
   assert.match(line, /EQUATION_SOLVED/);
   assert.match(line, /the samples below are one representation of it/);
   assert.match(line, /frame WORLD/);
+});
+
+// ── 16 boundary / region: the relation, and the one thing never inferred ────
+
+test("which side is the interior is read, never chosen", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const shell = one("A region is the spherical shell \u03a9 = {x : 1 < \u2016x \u2212 c\u2016 < 2} centred at c = (0, 0, 0), whose interior is declared to be the shell material.");
+  assert.equal(shell.status, BINDING_STATUS.BOUND);
+  assert.equal(shell.object.kind, "BOUNDARY_REGION");
+  assert.equal(shell.object.interiorSide, "NEGATIVE");
+
+  // Strict inequalities put the boundary outside the set; the source writes
+  // which it means, so this is read rather than assumed.
+  assert.equal(shell.object.boundaryMembership, "EXCLUDED");
+  const closed = one("A region is the ball \u03a9 = {x : \u2016x \u2212 c\u2016 \u2264 2} centred at c = (0, 0, 0), whose interior is declared to be the material.");
+  assert.equal(closed.object.boundaryMembership, "INCLUDED");
+
+  // And with no declaration at all, entry 16's own words.
+  const undeclared = one("A region is the spherical shell \u03a9 = {x : 1 < \u2016x \u2212 c\u2016 < 2} centred at c = (4, 0, 0).");
+  assert.equal(undeclared.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(undeclared.detail, /f < 0 is a common convention rather than a universal one/);
+
+  assert.match(describeParameters(shell), /interior side NEGATIVE · declared by the source/);
+  assert.match(describeParameters(shell), /samples near ∂Ω/);
+});
+
+test("a region claims the solid and the surface that are the same set", () => {
+  const one_ = bindSourcePrimitives("A region is the spherical shell \u03a9 = {x : 1 < \u2016x \u2212 c\u2016 < 2} centred at c = (0, 0, 0), whose interior is declared to be the shell material.").figures;
+  assert.equal(one_.length, 1, one_.map((f) => f.primitive).join(" · "));
+  assert.equal(one_[0].primitive, "REGION");
+
+  // Without the word region, the same shell is entry 10's solid.
+  const solid = bindSourcePrimitives("A spherical shell with outer radius 2 and inner radius 1 is centred at (0, 12, 0).").figures;
+  assert.equal(solid[0].primitive, "SOLID");
+});
+
+test("a shell whose radii cross is a contradiction in the source", () => {
+  const crossed = one("A region is the spherical shell \u03a9 = {x : 3 < \u2016x \u2212 c\u2016 < 2} centred at c = (0, 0, 0), whose interior is declared to be the shell material.");
+  assert.equal(crossed.reason, UNBOUND_REASON.CONFLICTING_PARAMETERS);
+  assert.equal(crossed.attribution, "SOURCE_CONTRADICTION");
 });

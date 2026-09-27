@@ -33,6 +33,7 @@ import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vec
 import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js";
 import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js";
 import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js";
+import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -159,6 +160,10 @@ const SHAPES = Object.freeze([
   // reader needs the whole statement, so the second name is not a second
   // figure. Shapes are not marked this way: two spheres in one sentence are
   // two spheres.
+  // A sentence that says "a region is the spherical shell Ω = …" states one
+  // set described twice. The solid and the surface in it are that same set,
+  // so the region claims them rather than standing beside two duplicates.
+  { primitive: "REGION", pattern: /\bregions?\b|\bdomains?\s+Ω\b|\bΩ\b|區域|區間/gi, oncePerSentence: true, suppresses: Object.freeze(["SOLID", "SURFACE"]) },
   { primitive: "TRAJECTORY", pattern: /\btrajector(?:y|ies)\b|\borbital?\s+paths?\b|軌跡|軌道/gi, oncePerSentence: true },
   { primitive: "ISOSURFACE", pattern: /\biso-?surfaces?\b|\blevel\s+sets?\b|等值面|等位面/gi, oncePerSentence: true },
   { primitive: "STREAMLINE", pattern: /\bstream\s?lines?\b|\bintegral\s+curves?\b|流線|積分曲線/gi },
@@ -323,6 +328,76 @@ const FIELD_FORMS = Object.freeze([
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // Entry 16 stores a relation, not a shape: a set, its boundary, and which
+  // of three states a point is in. f = 0 is a level set, and which side is
+  // the interior is a declaration — f < 0 is a common convention, not a
+  // universal one — so a source that does not say is refused in those words.
+  REGION(chunk) {
+    const shell = /\bshells?\b|殼/i.test(chunk);
+    const ball = /\bballs?\b|\bsolid\s+spheres?\b|實心球/i.test(chunk);
+    const declared = /\binterior\s+is\s+(?:declared|stated|taken)\b|\bthe\s+interior\s+is\b|內部(?:被)?(?:宣告|指定)/i.test(chunk);
+    if (!shell && !ball) {
+      return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "a region is named and the set it stands for is not written in a form this binder carries" };
+    }
+    if (!declared) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: "f = 0 is a level set; which side is the interior is a declaration, and f < 0 is a common convention rather than a universal one — this source does not make it",
+      };
+    }
+    const center = centerOf(chunk) || (new RegExp(String.raw`\bc\s*=\s*` + triple, "i").exec(chunk)
+      ? (() => { const m = new RegExp(String.raw`\bc\s*=\s*` + triple, "i").exec(chunk); return { value: [num(m[1]), num(m[2]), num(m[3])], source: "EXPLICIT", text: m[0].trim() }; })()
+      : null);
+    const frameM = /\b(?:in|the)\s+(world|body|inertial)\s+frame\b/i.exec(chunk);
+    const radii = [...chunk.matchAll(new RegExp(String.raw`(${NUM})\s*(?:<|≤|<=)\s*(?:‖|\|\||\|)`, "gi"))].map((m) => num(m[1]));
+    const outer = [...chunk.matchAll(new RegExp(String.raw`(?:‖|\|\||\|)[^<≤]*(?:<|≤|<=)\s*(${NUM})`, "gi"))].map((m) => num(m[1]));
+    const rIn = shell ? (radii[0] ?? first(chunk, [String.raw`\binner\s+radius${SEP}(${NUM})${UNIT}`])?.value ?? null) : 0;
+    const rOut = shell
+      ? (outer[0] ?? first(chunk, [String.raw`\bouter\s+radius${SEP}(${NUM})${UNIT}`])?.value ?? null)
+      : (outer[0] ?? radiusOf(chunk)?.value ?? null);
+    if (rOut == null || (shell && rIn == null)) {
+      return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: shell ? "a shell region needs both radii" : "a ball region needs its radius" };
+    }
+    if (shell && !(rOut > rIn)) {
+      return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: `the shell's inner radius ${rIn} is not less than its outer radius ${rOut}` };
+    }
+    const c = center ? center.value : [0, 0, 0];
+    const name = shell ? `SHELL_REGION` : `BALL_REGION`;
+    // Strict inequalities put ∂Ω outside the set and non-strict ones put it
+    // inside. The source writes which it means, so this is read, not chosen;
+    // notation that says neither leaves it UNSPECIFIED.
+    const strict = /(?:‖|\|\||\|)[^<≤]*<\s*[-−+]?\d/.test(chunk) || /\d\s*<\s*(?:‖|\|\||\|)/.test(chunk);
+    const nonStrict = /(?:≤|<=)/.test(chunk);
+    const membership = nonStrict ? BOUNDARY_MEMBERSHIP.INCLUDED : strict ? BOUNDARY_MEMBERSHIP.EXCLUDED : BOUNDARY_MEMBERSHIP.UNSPECIFIED;
+    return {
+      parameters: {
+        set: { value: name, unit: null, source: "RECOGNISED_FORM", text: shell ? "spherical shell" : "ball" },
+        ...(shell ? { innerRadius: { value: rIn, unit: null, source: "EXPLICIT", text: `${rIn}` } } : {}),
+        radius: { value: rOut, unit: null, source: "EXPLICIT", text: `${rOut}` },
+        interior: { value: "DECLARED_BY_THE_SOURCE", unit: null, source: "EXPLICIT", text: "the interior is declared" },
+      },
+      center,
+      extra: { regionForm: name, declaredInterior: true, boundaryMembership: membership },
+      build: (at) => {
+        const ambient = ambientSpace({ dimension: 3, frame: frameM ? frameM[1].toUpperCase() : "WORLD", characteristicLength: rOut });
+        if (ambient.status !== REGION_STATUS.REGION_VALID) throw new TypeError(ambient.detail || ambient.reason);
+        const o = center ? at : c;
+        const d2 = (P) => (P[0] - o[0]) ** 2 + (P[1] - o[1]) ** 2 + (P[2] - o[2]) ** 2;
+        // Negative inside: for the shell, both walls must be cleared at once.
+        const f = shell
+          ? (P) => Math.max(rIn ** 2 - d2(P), d2(P) - rOut ** 2)
+          : (P) => d2(P) - rOut ** 2;
+        const region = implicitRegion({
+          f, ambient, name,
+          interiorSide: INTERIOR_SIDE.NEGATIVE,
+          boundaryMembership: membership,
+        });
+        if (region.status !== REGION_STATUS.REGION_VALID) throw new TypeError(region.detail || region.reason);
+        return region;
+      },
+    };
+  },
+
   // A trajectory is a path IN TIME. Entry 15 refuses a bare number as time —
   // that is a curve parameter, which is entry 07 — and refuses positions with
   // no spatial frame. Both refusals are carried here in the primitive's own
@@ -906,7 +981,12 @@ function mentions(sentence) {
       found.push({ primitive, name: m[0], span });
     }
   }
-  return found.sort((a, b) => a.span[0] - b.span[0]);
+  const suppressed = new Set();
+  for (const { primitive, suppresses } of SHAPES) {
+    if (!suppresses || !found.some((f) => f.primitive === primitive)) continue;
+    for (const p of suppresses) suppressed.add(p);
+  }
+  return found.filter((f) => !suppressed.has(f.primitive)).sort((a, b) => a.span[0] - b.span[0]);
 }
 
 const excerpt = (s) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > 240 ? `${t.slice(0, 237)}…` : t; };

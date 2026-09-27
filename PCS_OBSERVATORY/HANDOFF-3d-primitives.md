@@ -47,7 +47,7 @@ VECTOR_FIELD 爬到 STREAMLINES 再到 BOUNDARY_REGION，現在字典裡已經�
   科學契約的 topology ORDERED、上傳 metadata，或 CSV 開頭 `# order_by: t`。
   沒有宣告就還是點雲；列序與座標欄永遠不算順序；平手與非有限值拒絕；時間欄
   只記錄，不宣稱軌跡。測試 `pcs-ordered-curve-binding.test.mjs`。
-- 管線版本 `s3-s5-v14`，快取標籤 `binding-15-trajectory-v1`。
+- 管線版本 `s3-s5-v15`，快取標籤 `binding-16-region-v1`。
 - 整合計畫與進度：`research-figure-integration-notes.md`
   （步驟 1 維度模型 ✓、2 CSV → 點雲 ✓、3 曲線 + 有序綁定 ✓、4 契約驗證器 ✓；
   步驟 5 = 12/13，然後 nD）。
