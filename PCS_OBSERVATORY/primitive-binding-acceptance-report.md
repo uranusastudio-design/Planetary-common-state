@@ -17,7 +17,7 @@ SOURCE PRIMITIVES  19 DRAWN · 6 PLACED · 21 NOT BUILDABLE
 OF THOSE  4 CONTRADICTION · 6 INCOMPLETE · 8 SILENT · NOT A DEFECT · 2 THIS DICTIONARY · 1 NOT SETTLED
 ```
 
-Entries reachable: **11 of 16** — 05 CONE, 03 CUBOID, 07 CURVE, 04 CYLINDER, 02 ELLIPSOID, 09 MESH, 06 POINT_CLOUD, ?? SOLID, 01 SPHERE, 08 SURFACE, 11 VECTOR.
+Entries reachable: **11 of 16** — 05 CONE, 03 CUBOID, 07 CURVE, 04 CYLINDER, 02 ELLIPSOID, 09 MESH, 06 POINT_CLOUD, 10 SOLID, 01 SPHERE, 08 SURFACE, 11 VECTOR.
 
 ## Cards that must carry a figure
 
@@ -108,7 +108,6 @@ An entry the binder cannot see produces no card at all — not an orange one.
 Absence from both tables above is the open gap, and it is the only part of
 this sheet you cannot check by looking at the page.
 
-- 10 Volume — stated in the paper, no card produced
 - 12 Vector Field — stated in the paper, no card produced
 - 13 Streamline — stated in the paper, no card produced
 - 14 Isosurface — stated in the paper, no card produced
