@@ -11,7 +11,7 @@ end in production — after it turned out not to be connected.
 | 3D dictionary 01–16 | FROZEN v1.0 · verified untouched since the entry 16 freeze `7b4c76c4` |
 | 17 4D Point / State | **FROZEN v1.0**, 2026-09-27, by Alvin's word · general acceptance PENDING |
 | Source binder | **17 / 17 reachable** — sixteen dictionary entries and the 4D layer |
-| Full suite | 2432 tests · 0 fail · 1 skipped (environment-gated, listed as unverified) |
+| Full suite | 2436 tests · 0 fail · 1 skipped (environment-gated, listed as unverified) |
 | Live | `binding-witness-v1` · pipeline `s3-s5-v18` · whole import chain verified link by link |
 
 What the page reports on `primitive-binding-test-paper-v3.md`:
@@ -87,17 +87,31 @@ been proven to truncate.
 | A6 | **#17 region shows interior and a band near ∂Ω** — same |
 | A7 | #18 open mesh looks open where #9 looks closed |
 | A8 | **#19 the 4D state: one point, with the card saying q₄ is present and off the axes** |
+| A9 | the header's second line reads `OF THOSE 6 CONTRADICTION · 13 INCOMPLETE · 11 SILENT · NOT A DEFECT · 5 THIS DICTIONARY · 1 NOT SETTLED` |
 | 17.44–17.50 | entry 17's human gates, accepted under a blanket pass; general acceptance PENDING |
+
+## Guardrails, all three now standing
+
+| | What it catches | Born from |
+| --- | --- | --- |
+| Canvas census | a figure that is counted, described, and draws nothing | #15 and #17 with empty thumbnails, found by eye |
+| Conservation | Σ attributions ≠ classified — a split that vanishes, and the quieter one that loses three of five | `mergeBindings()` dropping `byAttribution` |
+| End-to-end witness | a value that lives in the code and never reaches the page | verifying deployment continuity and calling it information continuity |
+
+The witness is five sentences carrying one refusal of each attribution, run
+through the same two calls ANALYZE makes and out to the header's text. To make
+that last link testable the header's lines moved out of inline markup into
+`sourcePrimitiveHeadline()`: that markup was unreachable from any test, which
+is why a line that could never have appeared went live and only a person
+noticed.
 
 ## Not built, and named as not built
 
-- **A conservation invariant**: Σ attributions = total classified, checked at
-  every stage. It would catch a merge that drops three of five counts, which a
-  schema test passes.
-- **One end-to-end witness** carrying one of each attribution from the source
-  all the way to the rendered page.
 - **Cross-sentence attributes.** A name resolves across sentences (entry 13's
-  field U); an attribute does not.
+  field U); an attribute does not. The paper was rewritten to state entry 16's
+  interior declaration in one sentence rather than teach the binder to guess.
+- **A schematic for the 17 binding.** The text spec was taken from GPT and
+  followed; the figure was deliberately left for later, per the routine.
 
 ## Files
 
