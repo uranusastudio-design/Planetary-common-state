@@ -19,10 +19,10 @@
   let productionPipelinePromise = null;
   // Must match PRODUCTION_PIPELINE_VERSION in pcs-production-unification.js;
   // a stored graph under any other version is rebuilt.
-  const PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v4";
+  const PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v5";
 
   function productionPipeline() {
-    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=ordered-curve-v1");
+    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=binding-06-07-v1");
     return productionPipelinePromise;
   }
 
