@@ -319,7 +319,10 @@ test("the cone is entry 5, frozen with its boundary policy recorded", () => {
   assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
   assert.equal(k.human_visual_acceptance.by, "Alvin");
   assert.ok(k.known_boundaries.includes("SILHOUETTE_IS_VISIBILITY_BOUNDARY"));
-  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.CONE");
+  // A frozen entry is never the one currently open. With all sixteen
+  // frozen there is nothing open at all, and currentPrimitive() is null —
+  // which satisfies this more strongly than any other id would.
+  assert.ok(currentPrimitive() === null || currentPrimitive().id !== "3D.PRIMITIVE.CONE");
   assert.deepEqual(orderViolations(), []);
 });
 

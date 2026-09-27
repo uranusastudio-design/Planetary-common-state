@@ -429,7 +429,7 @@ SPEED 4 m/s   是物體的速度      單位：公尺/秒
 
 ---
 
-## 16 Boundary / Region 邊界與區域 ◻ 待驗收
+## 16 Boundary / Region 邊界與區域 ✓ FROZEN
 
 https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-boundary-region.html
 

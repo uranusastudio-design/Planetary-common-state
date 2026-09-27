@@ -91,7 +91,7 @@
 </head>
 <body>
 <div class="shell">
-  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>16 / 16 · BOUNDARY / REGION · v1.0 DRAFT · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>16 / 16 · BOUNDARY / REGION · FROZEN v1.0 · 字典完成 · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
   <header>
     <h1>BOUNDARY / REGION 邊界與區域</h1>
     <p class="sub"><b>佔據一個區域的東西，不等於把它和外部分開的那個東西。</b>M = int(Ω) ⊍ ∂Ω ⊍ ext(Ω)。字典的最後一關存的不是形狀，是<b>關係</b>：一個集合、它的邊界，以及回答「這一點屬於三態中哪一態」的分類器。兩條不變量雙向成立：<code>region identity ≠ boundary representation</code>，反過來 <code>boundary identity ≠ region fill</code>。四件不猜：內部是哪一側要<b>宣告</b>；曲面要先成立包覆關係才算邊界；空腔屬於<b>外部</b>；分量數從構造來，不從取樣猜。<b>UNKNOWN 是答案</b>，不是缺答案。</p>
@@ -115,7 +115,7 @@
       </div>
     </div>
     <aside>
-      <section><h2>STATUS</h2><span class="status" id="status">v1.0 DRAFT · 待驗收</span></section>
+      <section><h2>STATUS</h2><span class="status" id="status">FROZEN v1.0 · ACCEPTED 2026-09-27</span></section>
       <section><h2>DEFINITION</h2><div class="eq">M = int(Ω) ⊍ ∂Ω ⊍ ext(Ω) · 關係，不是形狀</div></section>
       <section>
         <h2>SPECIMEN</h2>
@@ -204,12 +204,12 @@
     ambientSpace, implicitRegion, classifierRegion, meshRegion, booleanRegion,
     classify, contains, boundaryOf, outwardNormal, regionComponents,
     boundaryComponents, dimensionalContract, displayThickness,
-  } from "./pcs-primitive-boundary-region.js?v=region-v2";
+  } from "./pcs-primitive-boundary-region.js?v=region-v3";
   import {
     RENDER_MODE, REGION_BOUNDARY_MARK, REGION_STYLE, MEMBERSHIP_COLOUR,
     display, sampleRegion, frameRegion, projectRegion, drawRegion,
     drawWindowEdge, regionReadout, identityUnchangedAcross, readoutIsTruthfullyFormatted,
-  } from "./pcs-primitive-boundary-region-render.js?v=region-v2";
+  } from "./pcs-primitive-boundary-region-render.js?v=region-v3";
   import { mesh } from "./pcs-primitive-mesh.js";
   import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 

@@ -220,7 +220,10 @@ test("the mesh is entry 9, frozen with its boundary policy recorded", () => {
   assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
   assert.equal(k.human_visual_acceptance.by, "Alvin");
   assert.ok(k.known_boundaries.includes("MESH_IS_NOT_SURFACE"));
-  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.MESH");
+  // A frozen entry is never the one currently open. With all sixteen
+  // frozen there is nothing open at all, and currentPrimitive() is null —
+  // which satisfies this more strongly than any other id would.
+  assert.ok(currentPrimitive() === null || currentPrimitive().id !== "3D.PRIMITIVE.MESH");
   assert.deepEqual(orderViolations(), []);
   for (const key of ["module", "renderer", "acceptance", "preview", "design_notes"]) assert.doesNotThrow(() => readFileSync(path.join(here, k[key])), key);
 });

@@ -344,7 +344,10 @@ test("the cylinder is entry 4, frozen with its boundaries recorded", () => {
   assert.equal(k.status, PRIMITIVE_STATUS.FROZEN);
   assert.equal(k.human_visual_acceptance.by, "Alvin");
   assert.deepEqual([...k.known_boundaries], ["RIM_NORMAL_NOT_UNIQUE", "GRAZING_CAP", "DEGENERATE_LIMITS_REFUSED"]);
-  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.CYLINDER");
+  // A frozen entry is never the one currently open. With all sixteen
+  // frozen there is nothing open at all, and currentPrimitive() is null —
+  // which satisfies this more strongly than any other id would.
+  assert.ok(currentPrimitive() === null || currentPrimitive().id !== "3D.PRIMITIVE.CYLINDER");
   assert.deepEqual(orderViolations(), []);
 });
 

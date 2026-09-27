@@ -226,7 +226,10 @@ test("the sphere is frozen, and the freeze names the person who looked at it", (
   const s = primitive("3D.PRIMITIVE.SPHERE");
   assert.equal(s.status, PRIMITIVE_STATUS.FROZEN);
   assert.equal(s.human_visual_acceptance.by, "Alvin");
-  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.SPHERE");
+  // A frozen entry is never the one currently open. With all sixteen
+  // frozen there is nothing open at all, and currentPrimitive() is null —
+  // which satisfies this more strongly than any other id would.
+  assert.ok(currentPrimitive() === null || currentPrimitive().id !== "3D.PRIMITIVE.SPHERE");
 });
 
 test("the build order holds: one primitive open at a time, and no freeze without a human", () => {

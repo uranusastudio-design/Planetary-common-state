@@ -339,7 +339,31 @@ export const PRIMITIVES_3D = Object.freeze([
       record: "記住 驗收 凍結（Claude 於使用者 Chrome 前景分頁逐項驗收 15.1–15.17 含 15.7b 全 PASS，使用者同步觀看；15.6 取景以原點而非軌跡為中心、15.10 拒絕訊息誤稱「觀測」先 FAIL，修正部署為 traj-v3 後重驗）",
     }),
   }),
-  entry(16, "BOUNDARY_REGION", "三維邊界與區域", "Boundary / Region"),
+  entry(16, "BOUNDARY_REGION", "三維邊界與區域", "Boundary / Region", {
+    status: PRIMITIVE_STATUS.FROZEN,
+    version: "1.0",
+    module: "pcs-primitive-boundary-region.js",
+    renderer: "pcs-primitive-boundary-region-render.js",
+    acceptance: "pcs-primitive-boundary-region.test.mjs",
+    preview: "primitive-boundary-region.html",
+    design_notes: "primitive-boundary-region-design-notes.md",
+    // M = int(Ω) ⊍ ∂Ω ⊍ ext(Ω). The last entry stores a relation rather than a
+    // shape: a set, its boundary, and the classifier that says which of three
+    // states a point is in. Both invariants hold in both directions — region
+    // identity is not boundary representation, and boundary identity is not
+    // region fill. Which side is interior is declared or the region is refused;
+    // a surface becomes a boundary only once the enclosure relation holds; a
+    // cavity is enclosed exterior; component counts come from the construction
+    // or are refused. UNKNOWN is a result, and a crease is an answer rather
+    // than a failure.
+    known_boundaries: Object.freeze(["REGION_IS_NOT_BOUNDARY", "BOUNDARY_IS_NOT_REGION_FILL", "INTERIOR_SIDE_IS_DECLARED", "SURFACE_IS_NOT_A_REGION_BOUNDARY", "CAVITY_IS_ENCLOSED_EXTERIOR", "VIEWPORT_EDGE_IS_NOT_BOUNDARY", "DISPLAY_THICKNESS_IS_NOT_GEOMETRY", "BOOLEAN_BOUNDARY_IS_DERIVED", "COMPONENT_COUNT_IS_NOT_SAMPLED", "UNKNOWN_IS_A_RESULT"]),
+    human_visual_acceptance: Object.freeze({
+      by: "Alvin",
+      date: "2026-09-27",
+      commit: "4a10c736",
+      record: "記住 驗收 凍結（驗收方式自本關改為 Claude 跑完 16.1–16.26 並回報，使用者據報告裁決；規格 §33 指定 16.27–16.30 為人眼判斷，Claude 未代為勾選，於頁面單獨列出）",
+    }),
+  }),
 ]);
 
 /**

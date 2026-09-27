@@ -380,7 +380,10 @@ test("the ellipsoid is entry 2, frozen with its known boundary recorded", () => 
   assert.equal(e.human_visual_acceptance.by, "Alvin");
   assert.deepEqual([...e.known_boundaries], ["GRAZING_SILHOUETTE"]);
   assert.equal(primitive("3D.PRIMITIVE.SPHERE").status, PRIMITIVE_STATUS.FROZEN);
-  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.ELLIPSOID");
+  // A frozen entry is never the one currently open. With all sixteen
+  // frozen there is nothing open at all, and currentPrimitive() is null —
+  // which satisfies this more strongly than any other id would.
+  assert.ok(currentPrimitive() === null || currentPrimitive().id !== "3D.PRIMITIVE.ELLIPSOID");
   assert.deepEqual(orderViolations(), []);
 });
 

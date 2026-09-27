@@ -327,7 +327,10 @@ test("the cuboid is entry 3, frozen with its boundary policy recorded", () => {
   assert.equal(q.status, PRIMITIVE_STATUS.FROZEN);
   assert.equal(q.human_visual_acceptance.by, "Alvin");
   assert.deepEqual([...q.known_boundaries], ["EDGE_NORMAL_NOT_UNIQUE", "VERTEX_NORMAL_NOT_UNIQUE", "GRAZING_FACE"]);
-  assert.notEqual(currentPrimitive().id, "3D.PRIMITIVE.CUBOID");
+  // A frozen entry is never the one currently open. With all sixteen
+  // frozen there is nothing open at all, and currentPrimitive() is null —
+  // which satisfies this more strongly than any other id would.
+  assert.ok(currentPrimitive() === null || currentPrimitive().id !== "3D.PRIMITIVE.CUBOID");
   assert.deepEqual(orderViolations(), []);
 });
 

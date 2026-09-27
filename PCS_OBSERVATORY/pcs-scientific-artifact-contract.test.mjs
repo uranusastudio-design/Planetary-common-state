@@ -72,12 +72,15 @@ const CASES = [
   ["science label as representation", { "representation.type": "LOCAL_COSMIC_WEB" }, CONTRACT_REASON.SCIENTIFIC_LABEL_NOT_REPRESENTATION],
   ["unknown representation", { "representation.type": "BLOB" }, CONTRACT_REASON.UNKNOWN_REPRESENTATION_TYPE],
   ["wrong dimension (a solid, not points)", { "representation.dimensions.intrinsic": 3 }, CONTRACT_REASON.DIMENSION_MISMATCH],
-  // This specimen names a primitive that is genuinely not frozen yet, so it
-  // moves up the dictionary as each entry is accepted — and failing here is
-  // the correct signal that one just was. It has been VECTOR_FIELD (frozen
-  // 2026-09-25) and STREAMLINES (frozen 2026-09-26); BOUNDARY_REGION is
-  // entry 16, the last of them.
-  ["representation without a frozen primitive", { "representation.type": "BOUNDARY_REGION", "representation.dimensions.intrinsic": 3 }, CONTRACT_REASON.REPRESENTATION_NOT_SUPPORTED_YET],
+  // This specimen names a representation with no frozen primitive behind it.
+  // It moved up the dictionary as each entry was accepted — VECTOR_FIELD
+  // (frozen 2026-09-25), STREAMLINES (2026-09-26), BOUNDARY_REGION (entry 16,
+  // 2026-09-27) — and breaking each time was the correct signal that one just
+  // had been. With all sixteen frozen there is no entry left for it to name,
+  // so it now names ND_PROJECTION, which belongs to the stage after this
+  // dictionary rather than inside it. That the fixture had to leave the
+  // dictionary is what finishing the dictionary looks like from here.
+  ["representation without a frozen primitive", { "representation.type": "ND_PROJECTION" }, CONTRACT_REASON.REPRESENTATION_NOT_SUPPORTED_YET],
   ["a curve without a declared order", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1 }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],
   ["a curve ordered by the row order", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1, "geometry_binding.topology": "ORDERED", "geometry_binding.order_by": "ROW_ORDER" }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],
   ["a curve ordered by a coordinate", { "representation.type": "CURVE", "representation.dimensions.intrinsic": 1, "geometry_binding.topology": "ORDERED", "geometry_binding.order_by": "SGX" }, CONTRACT_REASON.GEOMETRY_BINDING_INVALID],
