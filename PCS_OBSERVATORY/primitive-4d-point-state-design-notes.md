@@ -15,7 +15,35 @@ GPT declined to emit a file, on the grounds that regenerating seventy-odd
 sections risks drift and it has no verbatim-copy path. That was the right
 refusal, and its own answer is the canonical source.
 
-Status: spec received. Schematic not yet requested. Module not yet written.
+Status: spec and schematic received; module, tests and renderer written. Page,
+deployment and acceptance still to do.
+
+
+## Schematic appendix
+
+Twelve panels in `primitive-specs-raw/17-4d-point-state-illustrative-diagrams.pdf`,
+redrawn by GPT against this text rather than generated to look like it. Its own
+note on the file: *程式重畫的技術示意圖，不是 AI 生成圖；共 2 頁，已實際重新渲染檢查.*
+
+| Panel | What it fixes in place |
+| --- | --- |
+| A | One source state, two coordinate selections, two different 3D pictures — and the state does not change |
+| B | X = (1,2,3,4) and Y = (1,2,3,9) both land on (1,2,3): projected equality ≠ source equality |
+| C | Three states differing only in q₄ map to one visible point — hidden, not absent |
+| D | q₄ as colour is `PCS_REPRESENTATION`; the object is not that colour |
+| E | The canonical heterogeneous state (1 m, 2 m, 3 m, 300 K) is not a Euclidean ℝ⁴ point |
+| F | Camera rotation changes the view; a projection change changes the 4D→3D map itself |
+| G | Preserve → project → render, in that order |
+| H | TIME vs PARAMETER vs UNKNOWN: coordinate position decides nothing |
+| I | A missing q₄ is `PARTIAL`, never (1,2,3,0) |
+| J | Coordinates ≠ metric; without one, `MISSING_METRIC` |
+| K | The projection matrix is representation metadata; changing P does not mutate X |
+| L | The chain back: source → semantics → admission → 4D→3D map → camera → screen |
+
+One correction was needed and made. The first version of panel E used
+(kg, kg, kg, K) — three masses and a temperature. That proves the same point,
+but §51.7's canonical example is (1 m, 2 m, 3 m, 300 K), and the module and its
+tests follow the text. GPT redrew E to match before producing the PDF.
 
 ---
 
