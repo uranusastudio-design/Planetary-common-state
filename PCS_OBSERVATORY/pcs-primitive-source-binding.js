@@ -25,6 +25,7 @@ import { cylinder } from "./pcs-primitive-cylinder.js";
 import { cone } from "./pcs-primitive-cone.js";
 import { pointCloud } from "./pcs-primitive-point-cloud.js";
 import { polyline } from "./pcs-primitive-curve.js";
+import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -80,6 +81,9 @@ const SHAPES = Object.freeze([
   // that "point cloud" is never read as a bare point and "spatial curve"
   // keeps its own kind.
   { primitive: "POINT_CLOUD", pattern: /\bpoint[-\s]?clouds?\b|點雲|点云/gi },
+  // "vector field" is entry 12 and is not a vector; the name is not claimed
+  // here, so the field is left unseen rather than mislabelled.
+  { primitive: "VECTOR", pattern: /\bvectors?\b(?!\s*fields?\b)|向量(?!場)|矢量(?!場)/gi },
   { primitive: "CURVE", pattern: /\b(?:ordered\s+)?(?:spatial\s+|space\s+)?(?:curves?|polylines?|paths?)\b|空間曲線|曲線|折線/gi },
   { primitive: "ELLIPSOID", pattern: /\b(?:tri-?axial\s+)?(?:ellipsoids?|spheroids?)\b|橢球(?:體|面)?/gi },
   { primitive: "CUBOID", pattern: /\b(?:cubes?|cuboids?|rectangular\s+(?:box|boxes|prisms?|parallelepipeds?))\b|立方體|長方體|正方體/gi },
@@ -189,6 +193,48 @@ function frameOf(chunk) {
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // A vector's components are its identity; where it is applied is a second,
+  // separate claim. A free vector has no place, and drawing it from the
+  // origin is the picture's choice, never the source's statement.
+  VECTOR(chunk) {
+    const named = new RegExp(String.raw`(?:\b[a-zA-Z]\s*=\s*|\bcomponents${SEP}|\bis${SEP})?` + triple, "i").exec(chunk);
+    if (!named) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "the vector is named but its components are not written in the source" };
+    const components = [num(named[1]), num(named[2]), num(named[3])];
+    const applied = new RegExp(String.raw`(?:applied\s+at|at\s+the\s+point|acts?\s+at|作用(?:點|於))\s*(?:the\s+point\s*)?` + triple, "i").exec(chunk);
+    const label = /\b([a-zA-Z])\s*=\s*\(/.exec(chunk)?.[1] ?? null;
+    const unitMatch = new RegExp(String.raw`\b(nm|µm|um|mm|cm|km|m|units?)\b`, "i").exec(chunk);
+    const unit = unitMatch ? unitMatch[1] : null;
+    const point = applied ? [num(applied[1]), num(applied[2]), num(applied[3])] : null;
+    // Entry 11's own rule: three numbers are components in a basis. A source
+    // that does not name the frame has not stated a vector, and the frame it
+    // does name may be one this picture cannot realise — which is a different
+    // outcome from not having one.
+    const frame = frameOf(chunk).coordinate_system;
+    if (!frame) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: "three numbers are components in a basis, not a vector — the source does not say which frame they are written in",
+      };
+    }
+    const declared = frame === "WORLD" ? STANDARD_BASIS : abstractFrame(frame);
+    const parameters = {
+      components: { value: components, unit, source: "EXPLICIT", text: named[0].trim() },
+      ...(point ? { appliedAt: { value: point, unit: null, source: "EXPLICIT", text: applied[0].trim() } } : {}),
+    };
+    return {
+      parameters,
+      // A bound vector is placed by its point of application, which is not a
+      // centre; a free vector is placed by nothing at all.
+      center: point ? { value: point, source: "POINT_OF_APPLICATION", text: applied[0].trim() } : null,
+      extra: { vectorKind: point ? "BOUND_VECTOR" : "FREE_VECTOR", declaredFrame: frame },
+      build: () => {
+        const v = point ? boundVector(point, components, declared, { unit, label }) : freeVector(components, declared, { unit, label });
+        if (v.status === VECTOR_STATUS.VECTOR_REFUSED) throw new TypeError(v.detail || v.reason);
+        return v;
+      },
+    };
+  },
+
   // A point cloud IS its points. A sentence that says how many there are and
   // how wide they spread states a summary, not a cloud: the positions are
   // absent, and 500 of them are not invented to make a figure appear.

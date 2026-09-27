@@ -5,7 +5,7 @@ as a statement. Feeding this would add figures the paper never stated.
 
 ## What the paper should produce, as of 2026-09-27
 
-Eleven drawn, ten refused. Seven of the sixteen entries are reachable.
+Thirteen drawn, twelve refused. Eight of the sixteen entries are reachable.
 
 ### Drawn
 
@@ -22,6 +22,8 @@ Eleven drawn, ten refused. Seven of the sixteen entries are reachable.
 | 18 | 球體, no centre | 01 | BOUND_LOCAL_FRAME |
 | 19 | cone, no centre | 05 | BOUND_LOCAL_FRAME |
 | 20 | three-vertex polyline | 07 | BOUND_LOCAL_FRAME · order NOT declared |
+| 11 | vector a = (1,2,3) at (0,0,0), world frame | 11 | BOUND — placed by its point of application, which is not a centre |
+| 21 | vector b = (0,0,4), world frame, no point | 11 | BOUND_LOCAL_FRAME — a free vector has no place; the tail at the origin is the picture's choice |
 
 ### Refused, each for its own reason
 
@@ -34,20 +36,26 @@ Eleven drawn, ten refused. Seven of the sixteen entries are reachable.
 | 25 | PARAMETERS_NOT_IN_SOURCE — a lone triple after "recorded at" is a location, not a list of points |
 | 26 | CONFLICTING_PARAMETERS — claims 3, writes 4 |
 | 27 | INCOMPLETE_PARAMETERS — one point is not a path |
+| 33 | PARAMETERS_NOT_IN_SOURCE — a vector named without components |
+| 34 | INCOMPLETE_PARAMETERS — three numbers are components in a basis; no frame is named |
 | 35 | DIMENSION_MISMATCH — S³ is not this dictionary's sphere |
 
 ### Not yet reachable — the open gap
 
-Items 8, 9, 10, 11, 12, 13, 14, 15, 16 and the refusals 28–32 state entries
-08 through 17 with enough detail to be built or refused, and the binder
-produces nothing for them at all. They are not refused; they are unseen.
+Items 8, 9, 10, 12, 13, 14, 15, 16 and their matching refusals state entries
+08, 09, 10, 12, 13, 14, 15, 16 and 17 with enough detail to be built or
+refused, and the binder produces nothing for them at all. They are not
+refused; they are unseen.
+
+The vector field is deliberately left unseen rather than mislabelled: the
+vector pattern refuses to claim the word inside "vector field", so entry 12
+stays absent until it has a reader of its own.
 
 | Entry | Item | Needs |
 | --- | --- | --- |
 | 08 Surface | 8 | binder pattern + reader; scene case |
 | 09 Mesh | 9 | binder pattern + reader; scene case |
 | 10 Volume | 10 | binder pattern + reader; scene case |
-| 11 Vector | 11 | binder pattern + reader; scene case |
 | 12 Vector Field | 12 | binder pattern + reader; scene case |
 | 13 Streamline | 13, 29 | binder pattern + reader; scene case |
 | 14 Isosurface | 14, 30 | binder pattern + reader; scene case |
@@ -56,7 +64,8 @@ produces nothing for them at all. They are not refused; they are unseen.
 | 17 4D Point / State | 32 | not frozen; out of scope until it is |
 
 Entries 06 and 07 needed extraction only — the scene already drew them.
-The nine above need both halves.
+Entry 11 needed both halves, and was the first to need a scene case.
+The eight above still need both.
 
 ### Must produce no figure at all
 

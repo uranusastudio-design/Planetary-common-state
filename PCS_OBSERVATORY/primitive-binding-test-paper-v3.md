@@ -51,46 +51,50 @@ system refuses it rather than inventing the samples.
 18. 另有一個球體，半徑 0.8，中心未說明。
 19. A cone of radius 1 and height 2 appears in Figure 4 without a stated centre.
 20. A polyline has vertices (4,0,0), (4,1,0) and (4,1,1).
+21. A vector b = (0, 0, 4) is used throughout, in the world frame; no point
+    of application is given.
 
 ## 3. Named but not buildable — each for its own reason
 
-21. A cylinder appears in Figure 7, but its size is not given anywhere in the
+22. A cylinder appears in Figure 7, but its size is not given anywhere in the
     text.
-22. An ellipsoid with a = 2 and b = 1 is mentioned without its third semi-axis.
-23. A sphere of radius 2 and diameter 5 cannot both be true.
-24. A cylinder of radius −1 and height 2 is not a valid solid.
-25. A point cloud of 500 samples is recorded at (0, 0, −6), with a bounding
+23. An ellipsoid with a = 2 and b = 1 is mentioned without its third semi-axis.
+24. A sphere of radius 2 and diameter 5 cannot both be true.
+25. A cylinder of radius −1 and height 2 is not a valid solid.
+26. A point cloud of 500 samples is recorded at (0, 0, −6), with a bounding
     extent of 3 × 3 × 3 units.
-26. A point cloud of 3 samples is listed as (7,0,0), (7,1,0), (7,0,1) and
+27. A point cloud of 3 samples is listed as (7,0,0), (7,1,0), (7,0,1) and
     (7,1,1).
-27. A curve is anchored at (9, 9, 9) only.
-28. A trajectory is mentioned, but no time coordinate and no unit are stated
+28. A curve is anchored at (9, 9, 9) only.
+29. A trajectory is mentioned, but no time coordinate and no unit are stated
     for it.
-29. A streamline is mentioned for a field that is sampled only at grid points,
+30. A streamline is mentioned for a field that is sampled only at grid points,
     and no interpolation method is declared.
-30. An isosurface is mentioned without an isovalue.
-31. A region is mentioned, but the source never says which side of its boundary
+31. An isosurface is mentioned without an isovalue.
+32. A region is mentioned, but the source never says which side of its boundary
     is the interior.
-32. A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth
+33. A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth
     coordinate means is never stated.
+34. A vector is mentioned in Figure 9, but its components are never written.
+35. A vector e = (2, 0, 1) is stated, and no frame is named anywhere for it.
 
 ## 4. Must not bind — adversarial near-matches
 
-33. The phrase "nilpotent cone" refers to an algebraic object and is not the
+36. The phrase "nilpotent cone" refers to an algebraic object and is not the
     geometric cone primitive.
-34. A "light cone" is a causal structure and does not authorise primitive 05
+37. A "light cone" is a causal structure and does not authorise primitive 05
     without a compatible declared geometry.
-35. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
+38. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
     dictionary draws.
-36. The domain is roughly spherical and is bounded by a cylindrical wall; no
+39. The domain is roughly spherical and is bounded by a cylindrical wall; no
     shape is stated.
-37. The atmosphere and the hemisphere of the model are not bound as shapes.
-38. A Möbius strip is a surface but must not be treated as an orientable
+40. The atmosphere and the hemisphere of the model are not bound as shapes.
+41. A Möbius strip is a surface but must not be treated as an orientable
     enclosing boundary.
-39. An open mesh with one face removed must not be accepted as a watertight
+42. An open mesh with one face removed must not be accepted as a watertight
     solid enclosure.
-40. A viewport edge cutting an unbounded half-space is clipping only, not a
+43. A viewport edge cutting an unbounded half-space is clipping only, not a
     mathematical boundary.
-41. The observed structure resembles a closed surface around the anomaly. The
+44. The observed structure resembles a closed surface around the anomaly. The
     text does not establish watertightness, orientation, or an inside/outside
     relation.

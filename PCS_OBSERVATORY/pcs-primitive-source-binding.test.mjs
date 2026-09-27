@@ -277,11 +277,49 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches seven entries, and says which", () => {
+test("the sixteen-entry paper reaches eight entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "POINT_CLOUD", "SPHERE"]);
-  assert.equal(v3drawn.length, 11, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 10, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "POINT_CLOUD", "SPHERE", "VECTOR"]);
+  assert.equal(v3drawn.length, 13, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 12, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+});
+
+test("a vector is components in a declared frame, and a point is a second claim", () => {
+  const bound = one("A vector a = (1, 2, 3) is applied at the point (0, 0, 0), in the world frame.");
+  assert.equal(bound.status, BINDING_STATUS.BOUND);
+  assert.equal(bound.object.vectorKind, "BOUND_VECTOR");
+  assert.deepEqual(bound.object.point, [0, 0, 0]);
+
+  // Same components, no point: a free vector, and the binder does not give it one.
+  const free = one("A vector b = (0, 0, 4) is used throughout, in the world frame.");
+  assert.equal(free.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(free.object.vectorKind, "FREE_VECTOR");
+  assert.equal(free.object.point, null);
+
+  // A frame that is declared but not realised: valid, and not drawable.
+  const body = one("A vector c = (1, 1, 0) is written in the body frame.");
+  assert.equal(body.object.vectorKind, "FREE_VECTOR");
+  assert.equal(body.object.world, null, "an unrealised frame yields no world vector");
+  assert.equal(body.declaredFrame, "BODY");
+});
+
+test("components without a declared frame are not a vector", () => {
+  const noFrame = one("A vector d = (5, 0, 0) is stated with no frame at all.");
+  assert.equal(noFrame.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(noFrame.detail, /components in a basis, not a vector/);
+
+  const noComponents = one("A vector is discussed but its components are never given.");
+  assert.equal(noComponents.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+
+  // The rule must also not fire: a frame named makes the same numbers a vector.
+  const withFrame = one("A vector d = (5, 0, 0) is written in the world frame.");
+  assert.equal(withFrame.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.deepEqual(withFrame.object.components, [5, 0, 0]);
+});
+
+test("a vector field is not claimed by the vector reader", () => {
+  const field = bindSourcePrimitives("A vector field is given by U(x, y, z) = (-y, x, 0) on the box -2 <= x, y, z <= 2.");
+  assert.equal(field.figures.length, 0, "entry 12 is unseen, not mislabelled as a vector");
 });
 
 test("the paper's own front matter states no shape, and so produces no figure", () => {

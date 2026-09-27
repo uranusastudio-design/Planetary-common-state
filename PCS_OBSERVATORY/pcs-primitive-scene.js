@@ -29,15 +29,26 @@ import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.
 import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js";
 import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js";
 import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js";
+import { boundVector, glyph } from "./pcs-primitive-vector.js";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
-const BOX = { SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
+/** Primitives whose renderer fits itself to the frame; never scaled by hand. */
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR"]);
+export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
+
+const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
 
 /** The primitive moved by −offset and scaled by k about the origin. */
 export function fitted(object, offset, k) {
+  // A vector is moved, never rescaled: its components are the data, and the
+  // arrow's length is the picture's choice, carried as arrowScale instead.
+  if (object.kind === "VECTOR") {
+    return boundVector(object.point.map((x, i) => (x - offset[i]) * k), object.components, object.basis, { unit: object.unit, label: object.label });
+  }
   const center = object.center.map((x, i) => (x - offset[i]) * k);
   switch (object.kind) {
     case "SPHERE": return sphere({ center, radius: object.radius * k });
@@ -90,6 +101,17 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "VECTOR": {
+      // Without a scale from the caller the arrow is fitted to the frame; the
+      // vector's own magnitude is never touched to make it fit.
+      const g = glyph(object);
+      if (g.status === "VECTOR_REFUSED") return null;
+      const arrowScale = options.arrowScale ?? (g.geometryMagnitude > 0 ? 1.2 / g.geometryMagnitude : 1);
+      const p = projectVector(object, cam, { ...view, arrowScale });
+      if (p.refused) return null;
+      drawVector(ctx, p, undefined, { label: options.labels ? object.label : null });
+      return p.head;
+    }
     case "CURVE": {
       // Fits itself to the view like the cloud; a polyline shows its vertices, no smooth frame.
       const p = projectCurve(object, cam, { ...view, scale: view.scale * 0.7 });
@@ -128,6 +150,18 @@ export function describeParameters(figure) {
       `units ${f.units || "unstated"}`,
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "VECTOR" && figure.object) {
+    const v = figure.object;
+    const comps = `(${v.components.map(fmt).join(", ")})`;
+    const frame = figure.declaredFrame || (v.basis?.name ?? "UNSTATED");
+    return [
+      `${v.vectorKind === "BOUND_VECTOR" ? "bound" : "free"} vector ${comps}${v.unit ? ` ${v.unit}` : ""}`,
+      `components in the ${frame} frame`,
+      v.point ? `applied at (${v.point.map(fmt).join(", ")})` : "no point of application · the tail drawn at the origin is the picture's choice",
+      v.world ? `magnitude ${fmt(Math.hypot(...v.world))}` : "the declared frame has no world realisation · not drawn",
+      v.physicalDimension ? `dimension ${v.physicalDimension}` : "physical dimension not declared",
+    ].join(" · ");
   }
   const p = figure.parameters || {};
   const val = (x) => `${fmt(x.value)}${x.unit ? ` ${x.unit}` : ""}${x.source === "DERIVED_FROM_DIAMETER" ? " (from diameter)" : x.source === "DEFINITION_UNIT" ? " (unit)" : ""}`;
@@ -199,7 +233,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   const fit = fitTransform(placed.map((f) => f.object));
   const sceneObjects = placed.map((f) => ({ figure: f, object: fitted(f.object, fit.offset, fit.k) }));
   // Each figure alone, centred and scaled to sit well inside the frame.
-  const own = new Map(drawable.map((f) => [f.id, isDataFigure(f) ? f.object : fitted(f.object, f.object.center, fitTransform([f.object], 0.9).k)]));
+  const own = new Map(drawable.map((f) => [f.id, isSelfFitting(f) ? f.object : fitted(f.object, f.object.center, fitTransform([f.object], 0.9).k)]));
 
   let cam = HOME();
   let zoom = 1;
@@ -340,7 +374,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     }
     drawFrame(ctx, at, fit.offset.map((x) => -x * fit.k));
     for (const { figure: f, object } of sceneObjects) {
-      const c = drawPrimitive(ctx, object, cam, view);
+      const c = drawPrimitive(ctx, object, cam, view, { arrowScale: fit.k });
       if (c) { ctx.fillStyle = "#cfe8ff"; ctx.font = "600 11px ui-monospace, monospace"; ctx.fillText(`#${number(f)}`, c.x + 6, c.y - 6); }
     }
     hud.innerHTML = `<b>SOURCE SCENE · 3D</b><br>${sceneObjects.length} PLACED BY THE SOURCE · AXES AT THE SOURCE ORIGIN · FITTED ×${fmt(fit.k)}${drawable.length > placed.length ? `<br>${drawable.length - placed.length} WITHOUT A STATED CENTRE: SELECT TO VIEW ALONE` : ""}`;
