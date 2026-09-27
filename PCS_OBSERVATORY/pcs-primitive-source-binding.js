@@ -348,11 +348,23 @@ READERS.CONE = function readCone(chunk) {
   };
 };
 
+/**
+ * A hard-wrapped paragraph is one sentence. Every line break inside one
+ * becomes a space of the same width, so offsets into the result are offsets
+ * into the source; a blank line stays a break. Without this a list of
+ * coordinates that wraps loses its tail, and a cloud of nine points is read
+ * as four.
+ */
+function unwrap(text) {
+  return text.replace(/\n/g, (m, i) => (/\n[ \t]*$/.test(text.slice(0, i)) || /^[ \t]*\n/.test(text.slice(i + 1)) ? "\n" : " "));
+}
+
 /** Sentences, with their offsets. Decimal points do not end a sentence. */
 function sentences(text) {
   const out = [];
+  const flat = unwrap(text);
   const re = /[^.;。；!?！？\n]+(?:\.(?=\d)[^.;。；!?！？\n]*)*[.;。；!?！？]?/g;
-  for (const m of text.matchAll(re)) if (m[0].trim()) out.push({ text: m[0], offset: m.index });
+  for (const m of flat.matchAll(re)) if (m[0].trim()) out.push({ text: m[0], offset: m.index });
   return out;
 }
 

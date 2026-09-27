@@ -265,3 +265,52 @@ test("order is recorded only when the source states it", () => {
   assert.equal(unstated.order, null, "written order is not a declared order");
   assert.equal(unstated.object.count, 3, "the points are still bound");
 });
+
+// ── the sixteen-entry paper ─────────────────────────────────────────────────
+// primitive-binding-test-paper.md covers the five shapes the binder started
+// with, so it could never show what was missing. This fixture states all
+// sixteen entries with enough detail to be built, and the test records how
+// many of them are reachable today. When a reader is added, this number moves
+// — and if it moves without the table below moving with it, the test fails.
+
+const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-test-paper-v3.md"), "utf8"));
+const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
+const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
+
+test("the sixteen-entry paper reaches seven entries, and says which", () => {
+  const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "POINT_CLOUD", "SPHERE"]);
+  assert.equal(v3drawn.length, 11, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 10, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+});
+
+test("the paper's own front matter states no shape, and so produces no figure", () => {
+  const front = readFileSync(path.join(here, "primitive-binding-test-paper-v3.md"), "utf8").split("## 1.")[0];
+  assert.equal(bindSourcePrimitives(front).figures.length, 0, "commentary that names a shape is read as a statement");
+});
+
+test("a hard-wrapped list keeps every point it writes", () => {
+  const wrapped = v3drawn.find((f) => f.primitive === "POINT_CLOUD");
+  assert.equal(wrapped.object.count, 9, "the nine-point cloud wraps across two lines");
+
+  // The same rule must not run past a paragraph break.
+  const twoParagraphs = "A point cloud has points (0,0,0), (1,0,0)\nand (0,1,0).\n\nA sphere of radius 1 is centred at (9, 9, 9).";
+  const figs = bindSourcePrimitives(twoParagraphs).figures;
+  assert.equal(figs.length, 2);
+  assert.equal(figs.find((f) => f.primitive === "POINT_CLOUD").object.count, 3);
+  assert.deepEqual(figs.find((f) => f.primitive === "SPHERE").center.value, [9, 9, 9]);
+});
+
+test("every refusal in the sixteen-entry paper names its own reason", () => {
+  const reasons = v3refused.map((f) => f.reason);
+  for (const r of [
+    UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+    UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+    UNBOUND_REASON.CONFLICTING_PARAMETERS,
+    UNBOUND_REASON.INVALID_PARAMETERS,
+    UNBOUND_REASON.DIMENSION_MISMATCH,
+  ]) assert.ok(reasons.includes(r), `${r} is not demonstrated by the paper`);
+
+  const cloudRefusals = v3refused.filter((f) => f.primitive === "POINT_CLOUD").map((f) => f.reason).sort();
+  assert.deepEqual(cloudRefusals, [UNBOUND_REASON.CONFLICTING_PARAMETERS, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE]);
+});
