@@ -734,3 +734,23 @@ test("a shell whose radii cross is a contradiction in the source", () => {
   assert.equal(crossed.reason, UNBOUND_REASON.CONFLICTING_PARAMETERS);
   assert.equal(crossed.attribution, "SOURCE_CONTRADICTION");
 });
+
+test("a region that says it shows samples near ∂Ω has some", async () => {
+  const { sampleRegion } = await import("./pcs-primitive-boundary-region-render.js");
+  const shell = one("A region is the spherical shell Ω = {x : 1 < ‖x − c‖ < 2} centred at c = (0, 0, 0), whose interior is declared to be the shell material.");
+
+  // Entry 16 evaluates the display band only where ∇f is available, and with
+  // no gradient every point is classified by sign alone. The card kept saying
+  // "boundary shown as samples near ∂Ω" while the count was zero.
+  assert.equal(typeof shell.object.gradient, "function", "no gradient means the band is never evaluated");
+  const r = shell.object.ambient.characteristicLength * 1.35;
+  const sampling = sampleRegion(shell.object, { window: { min: [-r, -r, -r], max: [r, r, r] }, resolution: 16 });
+  assert.ok(sampling.counts.NEAR_BOUNDARY > 0, `NEAR_BOUNDARY is ${sampling.counts.NEAR_BOUNDARY}`);
+  assert.ok(sampling.counts.INTERIOR > 0);
+
+  // f must be a distance, not a square: the band is a width in f's own units,
+  // and |d² − r²| near ∂Ω is far wider than the band a lattice can land in.
+  const onBoundary = shell.object.evaluate([2, 0, 0]);
+  assert.ok(Math.abs(onBoundary) < 1e-12, `f on ∂Ω is ${onBoundary}`);
+  assert.ok(Math.abs(shell.object.evaluate([2.1, 0, 0]) - 0.1) < 1e-9, "f grows like a distance");
+});

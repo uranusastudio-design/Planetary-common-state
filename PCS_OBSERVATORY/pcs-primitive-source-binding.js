@@ -382,13 +382,26 @@ const READERS = {
         const ambient = ambientSpace({ dimension: 3, frame: frameM ? frameM[1].toUpperCase() : "WORLD", characteristicLength: rOut });
         if (ambient.status !== REGION_STATUS.REGION_VALID) throw new TypeError(ambient.detail || ambient.reason);
         const o = center ? at : c;
-        const d2 = (P) => (P[0] - o[0]) ** 2 + (P[1] - o[1]) ** 2 + (P[2] - o[2]) ** 2;
+        // Distances, not squares. Entry 16's display band is a width in f's
+        // own units, so a squared f makes |f| near ∂Ω far larger than the
+        // band and the lattice never lands in it — the picture would then
+        // claim to show samples near the boundary and show none.
+        const d = (P) => Math.hypot(P[0] - o[0], P[1] - o[1], P[2] - o[2]);
         // Negative inside: for the shell, both walls must be cleared at once.
         const f = shell
-          ? (P) => Math.max(rIn ** 2 - d2(P), d2(P) - rOut ** 2)
-          : (P) => d2(P) - rOut ** 2;
+          ? (P) => Math.max(rIn - d(P), d(P) - rOut)
+          : (P) => d(P) - rOut;
+        // Entry 16 uses the sign of f for which side, and ∇f only for the
+        // narrower question of whether a point is too near ∂Ω to trust that
+        // sign. Without a gradient the band is never evaluated, and the
+        // picture would go on saying it shows samples near ∂Ω while showing
+        // none — so the gradient is supplied rather than left out.
+        const unit = (P) => { const L = d(P); return L > 0 ? [(P[0] - o[0]) / L, (P[1] - o[1]) / L, (P[2] - o[2]) / L] : null; };
+        const gradient = shell
+          ? (P) => { const u = unit(P); if (!u) return null; return rIn - d(P) >= d(P) - rOut ? u.map((c) => -c) : u; }
+          : (P) => unit(P);
         const region = implicitRegion({
-          f, ambient, name,
+          f, gradient, ambient, name,
           interiorSide: INTERIOR_SIDE.NEGATIVE,
           boundaryMembership: membership,
         });
