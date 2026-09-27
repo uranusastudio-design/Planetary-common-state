@@ -32,6 +32,7 @@ import { implicitSolid } from "./pcs-primitive-volume.js";
 import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js";
 import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js";
 import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js";
+import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -158,6 +159,7 @@ const SHAPES = Object.freeze([
   // reader needs the whole statement, so the second name is not a second
   // figure. Shapes are not marked this way: two spheres in one sentence are
   // two spheres.
+  { primitive: "TRAJECTORY", pattern: /\btrajector(?:y|ies)\b|\borbital?\s+paths?\b|軌跡|軌道/gi, oncePerSentence: true },
   { primitive: "ISOSURFACE", pattern: /\biso-?surfaces?\b|\blevel\s+sets?\b|等值面|等位面/gi, oncePerSentence: true },
   { primitive: "STREAMLINE", pattern: /\bstream\s?lines?\b|\bintegral\s+curves?\b|流線|積分曲線/gi },
   { primitive: "VECTOR_FIELD", pattern: /\bvector\s+fields?\b|\bflow\s+fields?\b|向量場|矢量場/gi },
@@ -285,6 +287,22 @@ function frameOf(chunk) {
  * vector fields: the evaluator is written here, the source's formula is kept
  * beside it, and a form outside the list is the dictionary's limit.
  */
+
+/**
+ * Trajectory forms, on the same closed-list rule. The derivatives are written
+ * here beside r(t), because entry 15 keeps an analytic derivative and an
+ * estimated one apart and will not pass one off as the other.
+ */
+const TRAJECTORY_FORMS = Object.freeze([
+  {
+    name: "UNIT_CIRCLE",
+    pattern: /\(\s*cos\s*t\s*,\s*sin\s*t\s*,\s*0\s*\)/i,
+    r: (t) => [Math.cos(t), Math.sin(t), 0],
+    velocity: (t) => [-Math.sin(t), Math.cos(t), 0],
+    acceleration: (t) => [-Math.cos(t), -Math.sin(t), 0],
+  },
+]);
+
 const SCALAR_FORMS = Object.freeze([
   {
     name: "SUM_OF_SQUARES",
@@ -305,6 +323,58 @@ const FIELD_FORMS = Object.freeze([
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // A trajectory is a path IN TIME. Entry 15 refuses a bare number as time —
+  // that is a curve parameter, which is entry 07 — and refuses positions with
+  // no spatial frame. Both refusals are carried here in the primitive's own
+  // words rather than flattened into "a parameter is missing".
+  TRAJECTORY(chunk) {
+    const rhs = /=\s*(\([^()]*\))/.exec(chunk)?.[1] ?? null;
+    const named = rhs ? TRAJECTORY_FORMS.find((f) => f.pattern.test(rhs)) : null;
+    if (!named) {
+      return rhs
+        ? { reason: UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY, detail: `${rhs} is not one of the trajectory forms this binder carries (${TRAJECTORY_FORMS.map((f) => f.name).join(", ")}); a formula is never compiled from the source's own text` }
+        : { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "a trajectory is named and no r(t) is written for it" };
+    }
+    const span = new RegExp(String.raw`\bt\s*(?:from|=)\s*(${NUM})\s*(?:to|…|\.\.\.|-|–)\s*(${NUM})${UNIT}`, "i").exec(chunk);
+    if (!span) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a trajectory needs the time interval it runs over" };
+    const unitM = new RegExp(String.raw`\b(seconds?|s|minutes?|min|hours?|h|days?|d|years?|yr)\b`, "i").exec(chunk);
+    if (!unitM || !/\b(?:physical\s+time|time\s+in|in\s+(?:seconds?|minutes?|hours?|days?|years?))\b/i.test(chunk)) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: "physical time must carry a unit; a bare number is a curve parameter, which is entry 07 — this source states neither a unit nor that its parameter is time",
+      };
+    }
+    const frameM = /\b(?:in|the)\s+(world|body|inertial|barycentric|heliocentric|geocentric)\s+frame\b/i.exec(chunk);
+    if (!frameM) {
+      return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "positions without a spatial frame do not name any place; the source states no frame for this trajectory" };
+    }
+    const samplesM = first(chunk, [String.raw`\b(?:sampled\s+at\s+)?(${NUM})\s*(?:instants?|samples?|epochs?|points?)\b`]);
+    const samples = samplesM ? Math.round(samplesM.value) : 128;
+    const unit = unitM[1].toLowerCase();
+    const frame = frameM[1].toUpperCase();
+    return {
+      parameters: {
+        form: { value: named.name, unit: null, source: "RECOGNISED_FORM", text: rhs },
+        interval: { value: [num(span[1]), num(span[2])], unit, source: "EXPLICIT", text: span[0].trim() },
+        timeUnit: { value: unit, unit: null, source: "EXPLICIT", text: unitM[0] },
+        frame: { value: frame, unit: null, source: "EXPLICIT", text: frameM[0].trim() },
+        samples: { value: samples, unit: null, source: samplesM ? "EXPLICIT" : "CHOSEN_BY_THIS_PICTURE", text: samplesM ? samplesM.text : "128" },
+      },
+      center: null,
+      extra: { trajectoryForm: named.name, sourceFormula: rhs },
+      build: () => {
+        const time = timeCoordinate({ unit });
+        if (time.status === TRAJECTORY_STATUS.TRAJECTORY_REFUSED) throw new TypeError(time.detail || time.reason);
+        const traj = analyticTrajectory({
+          name: named.name, r: named.r, velocity: named.velocity, acceleration: named.acceleration,
+          domain: [num(span[1]), num(span[2])], time, frame, samples,
+        });
+        if (traj.status === TRAJECTORY_STATUS.TRAJECTORY_REFUSED) throw new TypeError(traj.detail || traj.reason);
+        return traj;
+      },
+    };
+  },
+
   // An isosurface is a level set of a scalar field at a stated value, and
   // entry 14 will not extract one until the comparison and ambiguity policies
   // are declared — identical data resolves to different topology under
@@ -808,7 +878,12 @@ function unwrap(text) {
 function sentences(text) {
   const out = [];
   const flat = unwrap(text);
-  const re = /[^.;。；!?！？\n]+(?:\.(?=\d)[^.;。；!?！？\n]*)*[.;。；!?！？]?/g;
+  // A semicolon joins clauses of one statement; it does not end it. Treating
+  // it as a full stop cut "r(t) = …; t is physical time in seconds" in two and
+  // the binder then reported the source as stating no unit — the same fault
+  // as the line break, and the same rule: do not blame a source for a
+  // statement this reader declined to finish reading.
+  const re = /[^.。!?！？\n]+(?:\.(?=\d)[^.。!?！？\n]*)*[.。!?！？]?/g;
   for (const m of flat.matchAll(re)) if (m[0].trim()) out.push({ text: m[0], offset: m.index });
   return out;
 }

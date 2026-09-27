@@ -283,11 +283,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches fourteen entries, and says which", () => {
+test("the sixteen-entry paper reaches fifteen entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "VECTOR", "VECTOR_FIELD"]);
-  assert.equal(v3drawn.length, 22, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 28, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_FIELD"]);
+  assert.equal(v3drawn.length, 23, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 31, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -477,9 +477,9 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
 test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
     SOURCE_CONTRADICTION: 4,
-    SOURCE_INCOMPLETE: 10,
-    SOURCE_SILENT: 9,
-    DICTIONARY_LIMIT: 4,
+    SOURCE_INCOMPLETE: 11,
+    SOURCE_SILENT: 10,
+    DICTIONARY_LIMIT: 5,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
     UNATTRIBUTED: 1,
@@ -652,4 +652,42 @@ test("one object named twice in a sentence is one figure", () => {
   // The rule must not fire for shapes: two spheres in one sentence stay two.
   const twice = bindSourcePrimitives("A sphere of radius 1 is centred at (0,0,0) and a sphere of radius 2 is centred at (5,0,0).").figures;
   assert.equal(twice.length, 2);
+});
+
+// ── 15 trajectory: a path in time, and a semicolon ──────────────────────────
+
+test("a semicolon joins a statement, it does not end one", () => {
+  // "r(t) = …; t is physical time in seconds" was cut in two, and the binder
+  // then reported the source as stating no unit. The unit was right there.
+  const joined = one("A trajectory is r(t) = (cos t, sin t, 0) for t from 0 to 6.283 seconds, sampled at 129 instants, in the world frame; t is physical time in seconds.");
+  assert.equal(joined.object.kind, "TRAJECTORY");
+  assert.equal(joined.object.mathematical.time.unit, "seconds");
+  assert.equal(joined.object.numerical.sampleCount, 129);
+
+  // A full stop still ends one.
+  const two = bindSourcePrimitives("A sphere of radius 1 is centred at (0,0,0). A sphere of radius 2 is centred at (5,0,0).").figures;
+  assert.equal(two.length, 2);
+});
+
+test("a bare parameter is not time, and positions need a frame", () => {
+  const noUnit = one("A trajectory is r(t) = (cos t, sin t, 0) for t from 0 to 6.283, sampled at 129 instants, in the world frame.");
+  assert.equal(noUnit.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(noUnit.detail, /a bare number is a curve parameter, which is entry 07/);
+
+  const noFrame = one("A trajectory is r(t) = (cos t, sin t, 0) for t from 0 to 6.283 seconds, sampled at 129 instants; t is physical time in seconds.");
+  assert.match(noFrame.detail, /do not name any place/);
+
+  const unknownForm = one("A trajectory is r(t) = (t, t^2, 0) for t from 0 to 1 seconds, in the world frame; t is physical time in seconds.");
+  assert.equal(unknownForm.reason, UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY);
+
+  const bare = bindSourcePrimitives("A trajectory is mentioned, but no time coordinate and no unit are stated for it.").figures[0];
+  assert.equal(bare.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+});
+
+test("the closed form and its samples stay apart on the card", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const line = describeParameters(one("A trajectory is r(t) = (cos t, sin t, 0) for t from 0 to 6.283 seconds, sampled at 129 instants, in the world frame; t is physical time in seconds."));
+  assert.match(line, /EQUATION_SOLVED/);
+  assert.match(line, /the samples below are one representation of it/);
+  assert.match(line, /frame WORLD/);
 });

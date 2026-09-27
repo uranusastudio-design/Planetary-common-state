@@ -40,6 +40,7 @@ import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-prim
 import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js";
 import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js";
 import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -47,7 +48,7 @@ const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE", "ISOSURFACE"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE", "ISOSURFACE", "TRAJECTORY"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
@@ -141,6 +142,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "TRAJECTORY": {
+      const k = trajectoryViewScale(object, { width: view.scale * 2, height: view.scale * 2 });
+      const p = projectTrajectory(object, cam, { ...view, scale: typeof k === "number" ? k : view.scale * 0.7 });
+      if (p.status && p.status !== "TRAJECTORY_VALID") return null;
+      drawTrajectory(ctx, p); return null;
+    }
     case "ISOSURFACE": {
       const k = isoViewScale(object, { width: view.scale * 2, height: view.scale * 2 });
       const p = projectIsosurface(object, cam, { ...view, scale: typeof k === "number" ? k : view.scale * 0.7 });
@@ -229,6 +236,20 @@ export function describeParameters(figure) {
       `columns ${(f.columns || []).join(", ")}`,
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "TRAJECTORY" && figure.object) {
+    const t = figure.object, m = t.mathematical, pv = t.provenance;
+    return [
+      `${t.numerical.sampleCount} samples · t from ${fmt(m.domain.t0)} to ${fmt(m.domain.t1)} ${m.time.unit}`,
+      figure.sourceFormula ? `as the source writes it: ${figure.sourceFormula}` : null,
+      // Entry 15 keeps the closed form and its samples apart, and keeps an
+      // analytic derivative apart from an estimated one.
+      `${pv.sourceType} · ${pv.note}`,
+      `frame ${m.frame} · time ${m.time.scale}${m.time.absolute ? " · absolute" : " · elapsed"}`,
+      `ended ${t.termination}`,
+      figure.parameters?.samples?.source === "CHOSEN_BY_THIS_PICTURE" ? "sample count chosen here, not stated" : null,
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }

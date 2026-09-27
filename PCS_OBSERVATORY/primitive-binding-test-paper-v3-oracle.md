@@ -5,7 +5,7 @@ as a statement. Feeding this would add figures the paper never stated.
 
 ## What the paper should produce, as of 2026-09-27
 
-Twenty-two drawn, twenty-eight refused. Fourteen of the sixteen entries are
+Twenty-three drawn, thirty-one refused. Fifteen of the sixteen entries are
 reachable.
 
 The generated sheet `primitive-binding-acceptance-report.md` carries the full
@@ -58,13 +58,19 @@ stays absent until it has a reader of its own.
 
 | Entry | Item | Needs |
 | --- | --- | --- |
-| 15 Trajectory | 15, 28 | binder pattern + reader; scene case |
 | 16 Boundary / Region | 16, 31 | binder pattern + reader; scene case |
 | 17 4D Point / State | 32 | not frozen; out of scope until it is |
 
 Entries 06 and 07 needed extraction only — the scene already drew them.
-Entries 08, 09, 10, 11, 12, 13 and 14 needed both halves.
-The two above still need both.
+Entries 08 through 15 needed both halves, except 06 and 07.
+One above still needs both.
+
+Entry 15 refuses a bare number as time — that is a curve parameter, which is
+entry 07 — and refuses positions with no spatial frame. Both refusals are
+carried in the primitive's own words. Writing it found the last of the
+reading faults: a semicolon was treated as a full stop, so "r(t) = …; t is
+physical time in seconds" was cut in two and the unit, which was right there,
+was reported as absent.
 
 Entry 14 will not extract until the comparison and ambiguity policies are
 declared, because identical data resolves to different topology under
