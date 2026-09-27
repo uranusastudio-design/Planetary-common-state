@@ -26,6 +26,7 @@ import { cone } from "./pcs-primitive-cone.js";
 import { pointCloud } from "./pcs-primitive-point-cloud.js";
 import { polyline } from "./pcs-primitive-curve.js";
 import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js";
+import { mesh } from "./pcs-primitive-mesh.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -80,6 +81,7 @@ const SHAPES = Object.freeze([
   // Two-word names are claimed before the one-word shapes they contain, so
   // that "point cloud" is never read as a bare point and "spatial curve"
   // keeps its own kind.
+  { primitive: "MESH", pattern: /\b(?:triangulated\s+|triangle\s+|polygon(?:al)?\s+|surface\s+)?meshe?s?\b|三角網格|網格/gi },
   { primitive: "POINT_CLOUD", pattern: /\bpoint[-\s]?clouds?\b|點雲|点云/gi },
   // "vector field" is entry 12 and is not a vector; the name is not claimed
   // here, so the field is left unseen rather than mislabelled.
@@ -193,6 +195,32 @@ function frameOf(chunk) {
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // A mesh is a vertex list and a face list, and the second is not optional:
+  // vertices alone are a point set. Whether the result is closed, oriented or
+  // watertight is measured from the faces, never taken from the prose.
+  MESH(chunk) {
+    const vAt = /\b(?:vertices|vertexes|points|頂點)\b/i.exec(chunk);
+    const fAt = /\b(?:faces|triangles|facets|面|三角形)\b/i.exec(chunk);
+    if (!vAt) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "the mesh is named but no vertex is written in the source" };
+    const vEnd = fAt && fAt.index > vAt.index ? fAt.index : chunk.length;
+    const vertices = triplesIn(chunk.slice(vAt.index, vEnd));
+    if (vertices.length === 0) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "the vertex list is named but not written out" };
+    if (!fAt || fAt.index < vAt.index) {
+      return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: `${vertices.length} vertices are written and no face is; a vertex list is a point set, not a mesh` };
+    }
+    const faces = triplesIn(chunk.slice(fAt.index)).map((f) => f.map((x) => x));
+    if (faces.length === 0) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "the face list is named but not written out" };
+    return {
+      parameters: {
+        vertices: { value: vertices, unit: null, source: "EXPLICIT", text: `${vertices.length} vertices` },
+        faces: { value: faces, unit: null, source: "EXPLICIT", text: `${faces.length} faces` },
+      },
+      center: null,
+      extra: { frame: frameOf(chunk) },
+      build: () => mesh(vertices, faces),
+    };
+  },
+
   // A vector's components are its identity; where it is applied is a second,
   // separate claim. A free vector has no place, and drawing it from the
   // origin is the picture's choice, never the source's statement.

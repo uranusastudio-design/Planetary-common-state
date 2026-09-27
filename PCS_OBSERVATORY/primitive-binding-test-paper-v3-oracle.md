@@ -5,7 +5,11 @@ as a statement. Feeding this would add figures the paper never stated.
 
 ## What the paper should produce, as of 2026-09-27
 
-Thirteen drawn, twelve refused. Eight of the sixteen entries are reachable.
+Fifteen drawn, fifteen refused. Nine of the sixteen entries are reachable.
+
+The generated sheet `primitive-binding-acceptance-report.md` carries the full
+per-card expectation and is regenerated from the binder; this file states what
+a correct system should do, which is not the same claim.
 
 ### Drawn
 
@@ -54,7 +58,6 @@ stays absent until it has a reader of its own.
 | Entry | Item | Needs |
 | --- | --- | --- |
 | 08 Surface | 8 | binder pattern + reader; scene case |
-| 09 Mesh | 9 | binder pattern + reader; scene case |
 | 10 Volume | 10 | binder pattern + reader; scene case |
 | 12 Vector Field | 12 | binder pattern + reader; scene case |
 | 13 Streamline | 13, 29 | binder pattern + reader; scene case |
@@ -64,8 +67,8 @@ stays absent until it has a reader of its own.
 | 17 4D Point / State | 32 | not frozen; out of scope until it is |
 
 Entries 06 and 07 needed extraction only — the scene already drew them.
-Entry 11 needed both halves, and was the first to need a scene case.
-The eight above still need both.
+Entries 09 and 11 needed both halves.
+The seven above still need both.
 
 ### Must produce no figure at all
 

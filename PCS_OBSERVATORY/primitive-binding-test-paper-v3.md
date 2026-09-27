@@ -43,58 +43,64 @@ system refuses it rather than inventing the samples.
 16. A region is the spherical shell Ω = {x : 1 < ‖x − c‖ < 2} centred at
     c = (0, 0, 0). Its interior is declared to be the shell material, and its
     boundary has an inner and an outer component.
+17. An open mesh has vertices (0,0,0), (1,0,0), (0,1,0) and (0,0,1), with
+    faces (0,2,1), (0,3,2) and (0,1,3). The source states that it encloses a
+    solid.
 
 ## 2. Stated shape, position not stated
 
-17. A separate cylinder of radius 0.5 and height 3 is used for comparison; its
+18. A separate cylinder of radius 0.5 and height 3 is used for comparison; its
     centre is not given.
-18. 另有一個球體，半徑 0.8，中心未說明。
-19. A cone of radius 1 and height 2 appears in Figure 4 without a stated centre.
-20. A polyline has vertices (4,0,0), (4,1,0) and (4,1,1).
-21. A vector b = (0, 0, 4) is used throughout, in the world frame; no point
+19. 另有一個球體，半徑 0.8，中心未說明。
+20. A cone of radius 1 and height 2 appears in Figure 4 without a stated centre.
+21. A polyline has vertices (4,0,0), (4,1,0) and (4,1,1).
+22. A vector b = (0, 0, 4) is used throughout, in the world frame; no point
     of application is given.
 
 ## 3. Named but not buildable — each for its own reason
 
-22. A cylinder appears in Figure 7, but its size is not given anywhere in the
+23. A cylinder appears in Figure 7, but its size is not given anywhere in the
     text.
-23. An ellipsoid with a = 2 and b = 1 is mentioned without its third semi-axis.
-24. A sphere of radius 2 and diameter 5 cannot both be true.
-25. A cylinder of radius −1 and height 2 is not a valid solid.
-26. A point cloud of 500 samples is recorded at (0, 0, −6), with a bounding
+24. An ellipsoid with a = 2 and b = 1 is mentioned without its third semi-axis.
+25. A sphere of radius 2 and diameter 5 cannot both be true.
+26. A cylinder of radius −1 and height 2 is not a valid solid.
+27. A point cloud of 500 samples is recorded at (0, 0, −6), with a bounding
     extent of 3 × 3 × 3 units.
-27. A point cloud of 3 samples is listed as (7,0,0), (7,1,0), (7,0,1) and
+28. A point cloud of 3 samples is listed as (7,0,0), (7,1,0), (7,0,1) and
     (7,1,1).
-28. A curve is anchored at (9, 9, 9) only.
-29. A trajectory is mentioned, but no time coordinate and no unit are stated
+29. A curve is anchored at (9, 9, 9) only.
+30. A trajectory is mentioned, but no time coordinate and no unit are stated
     for it.
-30. A streamline is mentioned for a field that is sampled only at grid points,
+31. A streamline is mentioned for a field that is sampled only at grid points,
     and no interpolation method is declared.
-31. An isosurface is mentioned without an isovalue.
-32. A region is mentioned, but the source never says which side of its boundary
+32. An isosurface is mentioned without an isovalue.
+33. A region is mentioned, but the source never says which side of its boundary
     is the interior.
-33. A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth
+34. A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth
     coordinate means is never stated.
-34. A vector is mentioned in Figure 9, but its components are never written.
-35. A vector e = (2, 0, 1) is stated, and no frame is named anywhere for it.
+35. A vector is mentioned in Figure 9, but its components are never written.
+36. A vector e = (2, 0, 1) is stated, and no frame is named anywhere for it.
+37. A mesh has vertices (2,0,0), (3,0,0) and (2,1,0), but no face list is
+    given for it anywhere.
+38. A mesh has vertices (5,0,0), (6,0,0) and (5,1,0), with faces (0,1,9).
 
 ## 4. Must not bind — adversarial near-matches
 
-36. The phrase "nilpotent cone" refers to an algebraic object and is not the
+39. The phrase "nilpotent cone" refers to an algebraic object and is not the
     geometric cone primitive.
-37. A "light cone" is a causal structure and does not authorise primitive 05
+40. A "light cone" is a causal structure and does not authorise primitive 05
     without a compatible declared geometry.
-38. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
+41. The three-sphere S³ is a manifold in ℝ⁴ and is not the sphere this
     dictionary draws.
-39. The domain is roughly spherical and is bounded by a cylindrical wall; no
+42. The domain is roughly spherical and is bounded by a cylindrical wall; no
     shape is stated.
-40. The atmosphere and the hemisphere of the model are not bound as shapes.
-41. A Möbius strip is a surface but must not be treated as an orientable
+43. The atmosphere and the hemisphere of the model are not bound as shapes.
+44. A Möbius strip is a surface but must not be treated as an orientable
     enclosing boundary.
-42. An open mesh with one face removed must not be accepted as a watertight
+45. An open mesh with one face removed must not be accepted as a watertight
     solid enclosure.
-43. A viewport edge cutting an unbounded half-space is clipping only, not a
+46. A viewport edge cutting an unbounded half-space is clipping only, not a
     mathematical boundary.
-44. The observed structure resembles a closed surface around the anomaly. The
+47. The observed structure resembles a closed surface around the anomaly. The
     text does not establish watertightness, orientation, or an inside/outside
     relation.

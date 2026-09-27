@@ -1,0 +1,77 @@
+# Acceptance sheet — primitive-binding-test-paper-v3.md
+
+Generated 2026-09-27 from the binder in this worktree.
+Compare it against the page line by line. A disagreement is a finding,
+whichever side is wrong.
+
+## The line the page must show
+
+```
+SOURCE PRIMITIVES  15 DRAWN · 6 PLACED · 15 NOT BUILDABLE
+```
+
+Entries reachable: **9 of 16** — 05 CONE, 03 CUBOID, 07 CURVE, 04 CYLINDER, 02 ELLIPSOID, 09 MESH, 06 POINT_CLOUD, 01 SPHERE, 11 VECTOR.
+
+## Cards that must carry a figure
+
+| # | Primitive | State | What the card reads |
+| --- | --- | --- | --- |
+| 1 | SPHERE | PLACED | radius = 2 · centre (10, 0, 3) |
+| 2 | ELLIPSOID | PLACED | a = 3 · b = 2 · c = 1 · centre (0, 6, 0) |
+| 3 | CUBOID | PLACED | a = 4 · b = 2 · c = 1 · centre (-6, 0, 0) |
+| 4 | CYLINDER | PLACED | radius = 1 · height = 5 · centre (0, -6, 0) |
+| 5 | CONE | PLACED | radius = 1.5 · height = 4 · centre (6, 6, 2) · derived from base centre (6, 6, 0) |
+| 6 | POINT_CLOUD | DATA · OWN FRAME | 9 points · 9 unique · rank 3 · columns x, y, z · frame WORLD · units unstated · own frame · not merged |
+| 7 | CURVE | DATA · OWN FRAME | 4 ordered points · length 3.86 · OPEN · ordered by SOURCE_TEXT (declared in the sentence that lists the points) · range 0–3 · columns x, y, z · frame UNSTATED · units unstated · own frame · not merged |
+| 8 | MESH | DATA · OWN FRAME | 4 vertices · 4 faces · 6 edges · area 2.366 · boundary edges 0 · non-manifold 0 · orientation ORIENTATION_CONSISTENT · watertight WATERTIGHT · χ = 2 · measured from the faces · not read from the text… |
+| 9 | VECTOR | PLACED | bound vector (1, 2, 3) · components in the WORLD frame · applied at (0, 0, 0) · magnitude 3.742 · physical dimension not declared |
+| 10 | MESH | DATA · OWN FRAME | 4 vertices · 3 faces · 6 edges · area 1.5 · boundary edges 3 · non-manifold 0 · orientation ORIENTATION_CONSISTENT · watertight NOT_WATERTIGHT · χ = 1 · measured from the faces · not read from the te… |
+| 11 | CYLINDER | LOCAL FRAME | radius = 0.5 · height = 3 · centre not stated · local frame |
+| 12 | SPHERE | LOCAL FRAME | radius = 0.8 · centre not stated · local frame |
+| 13 | CONE | LOCAL FRAME | radius = 1 · height = 2 · centre not stated · local frame |
+| 14 | CURVE | DATA · OWN FRAME | 3 ordered points · length 2 · OPEN · columns x, y, z · frame UNSTATED · units unstated · own frame · not merged |
+| 15 | VECTOR | LOCAL FRAME | free vector (0, 0, 4) · components in the WORLD frame · no point of application · the tail drawn at the origin is the picture's choice · magnitude 4 · physical dimension not declared |
+
+## Cards that must carry no figure
+
+Orange is not a missing drawing. Each of these was seen, and refused for
+its own reason; a figure here would mean the system invented one.
+
+| # | Primitive | Reason | What the card reads |
+| --- | --- | --- | --- |
+| 16 | CYLINDER | PARAMETERS_NOT_IN_SOURCE |  |
+| 17 | ELLIPSOID | INCOMPLETE_PARAMETERS | only a, b stated |
+| 18 | SPHERE | CONFLICTING_PARAMETERS | radius 2 and diameter 5 disagree |
+| 19 | CYLINDER | INVALID_PARAMETERS | cylinder radius must be finite and greater than zero |
+| 20 | POINT_CLOUD | PARAMETERS_NOT_IN_SOURCE | 500 points are claimed, but the single coordinate written reads as a location, not a list of points |
+| 21 | POINT_CLOUD | CONFLICTING_PARAMETERS | the source claims 3 points and writes 4 |
+| 22 | CURVE | INCOMPLETE_PARAMETERS | one point is written; a curve needs at least two, in order |
+| 23 | VECTOR | PARAMETERS_NOT_IN_SOURCE | the vector is named but its components are not written in the source |
+| 24 | VECTOR | INCOMPLETE_PARAMETERS | three numbers are components in a basis, not a vector — the source does not say which frame they are written in |
+| 25 | MESH | INCOMPLETE_PARAMETERS | 3 vertices are written and no face is; a vertex list is a point set, not a mesh |
+| 26 | MESH | INVALID_PARAMETERS | face 0 indexes a vertex that does not exist: 0, 1, 9 |
+| 27 | CONE | PARAMETERS_NOT_IN_SOURCE |  · 3 mentions |
+| 28 | SPHERE | DIMENSION_MISMATCH | three-sphere is 3-dimensional in ℝ^4; this dictionary draws spheres in ℝ³ · ND_PROJECTION_REQUIRED · 2 mentions |
+| 29 | SPHERE | PARAMETERS_NOT_IN_SOURCE |  |
+| 30 | MESH | PARAMETERS_NOT_IN_SOURCE | the mesh is named but no vertex is written in the source |
+
+## What no card can tell you
+
+An entry the binder cannot see produces no card at all — not an orange one.
+Absence from both tables above is the open gap, and it is the only part of
+this sheet you cannot check by looking at the page.
+
+- 08 Surface — stated in the paper, no card produced
+- 10 Volume — stated in the paper, no card produced
+- 12 Vector Field — stated in the paper, no card produced
+- 13 Streamline — stated in the paper, no card produced
+- 14 Isosurface — stated in the paper, no card produced
+- 15 Trajectory — stated in the paper, no card produced
+- 16 Boundary/Region — stated in the paper, no card produced
+- 17 4D Point/State — stated in the paper, no card produced
+
+## What this sheet does not settle
+
+Whether the drawings are right. The nine-point cloud must look like the
+corners of a cube with one point at its centre; the bound vector must be an
+arrow leaving its stated point of application. No count proves either.

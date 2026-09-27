@@ -30,14 +30,16 @@ import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-r
 import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js";
 import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js";
 import { boundVector, glyph } from "./pcs-primitive-vector.js";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
-const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE"]);
+const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
@@ -101,6 +103,11 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "MESH": {
+      // The mesh fits itself to the view from its own vertices.
+      const p = projectMesh(object, cam, { ...view, scale: view.scale * 0.7, faceNormals: !!options.labels });
+      drawMesh(ctx, p); return null;
+    }
     case "VECTOR": {
       // Without a scale from the caller the arrow is fitted to the frame; the
       // vector's own magnitude is never touched to make it fit.
@@ -150,6 +157,20 @@ export function describeParameters(figure) {
       `units ${f.units || "unstated"}`,
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "MESH" && figure.object) {
+    const m = figure.object, e = edgeReport(m), o = orientationReport(m), w = watertightness(m);
+    // Every one of these is measured from the faces. None is read off the prose.
+    return [
+      `${m.vertexCount} vertices · ${m.faceCount} faces · ${m.edgeCount} edges`,
+      `area ${fmt(meshArea(m).total)}`,
+      `boundary edges ${e.boundary.length} · non-manifold ${e.nonManifold.length}`,
+      `orientation ${o.status}`,
+      `watertight ${w.status}`,
+      `χ = ${eulerCharacteristic(m).chi}`,
+      "measured from the faces · not read from the text",
+      "own frame · not merged",
+    ].join(" · ");
   }
   if (figure.primitive === "VECTOR" && figure.object) {
     const v = figure.object;

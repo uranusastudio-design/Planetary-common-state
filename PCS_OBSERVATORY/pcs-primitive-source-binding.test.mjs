@@ -277,11 +277,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches eight entries, and says which", () => {
+test("the sixteen-entry paper reaches nine entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "POINT_CLOUD", "SPHERE", "VECTOR"]);
-  assert.equal(v3drawn.length, 13, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 12, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SPHERE", "VECTOR"]);
+  assert.equal(v3drawn.length, 15, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 15, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -351,4 +351,37 @@ test("every refusal in the sixteen-entry paper names its own reason", () => {
 
   const cloudRefusals = v3refused.filter((f) => f.primitive === "POINT_CLOUD").map((f) => f.reason).sort();
   assert.deepEqual(cloudRefusals, [UNBOUND_REASON.CONFLICTING_PARAMETERS, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE]);
+});
+
+test("a mesh needs its faces; vertices alone are a point set", () => {
+  const closed = one("A triangulated mesh has vertices (0,0,0), (1,0,0), (0,1,0) and (0,0,1), with faces (0,2,1), (0,3,2), (0,1,3) and (1,2,3).");
+  assert.equal(closed.object.kind, "MESH");
+  assert.equal(closed.object.vertexCount, 4);
+  assert.equal(closed.object.faceCount, 4);
+  assert.equal(closed.object.edgeCount, 6);
+
+  const noFaces = one("A mesh has vertices (0,0,0), (1,0,0) and (0,1,0), but no face list is given.");
+  assert.equal(noFaces.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(noFaces.detail, /a point set, not a mesh/);
+
+  const noVertices = one("A mesh is shown in Figure 3.");
+  assert.equal(noVertices.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+
+  // The mesh's own validity rule, carried through with its own message.
+  const badIndex = one("A mesh has vertices (0,0,0), (1,0,0), (0,1,0) with faces (0,1,9).");
+  assert.equal(badIndex.reason, UNBOUND_REASON.INVALID_PARAMETERS);
+  assert.match(badIndex.detail, /indexes a vertex that does not exist/);
+});
+
+test("a prose claim of enclosure does not make a mesh watertight", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const open = one("An open mesh has vertices (0,0,0), (1,0,0), (0,1,0) and (0,0,1), with faces (0,2,1), (0,3,2) and (0,1,3). The source states that it encloses a solid.");
+  assert.equal(open.status, BINDING_STATUS.BOUND_LOCAL_FRAME, "it binds: the lists are there");
+  const line = describeParameters(open);
+  assert.match(line, /watertight NOT_WATERTIGHT/, "the measurement contradicts the prose, and the measurement is what is shown");
+  assert.match(line, /boundary edges 3/);
+
+  // The same readout must say WATERTIGHT when the faces close.
+  const closed = one("A triangulated mesh has vertices (0,0,0), (1,0,0), (0,1,0) and (0,0,1), with faces (0,2,1), (0,3,2), (0,1,3) and (1,2,3).");
+  assert.match(describeParameters(closed), /watertight WATERTIGHT · χ = 2/);
 });
