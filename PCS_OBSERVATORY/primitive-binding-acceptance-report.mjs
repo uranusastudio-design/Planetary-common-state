@@ -27,7 +27,7 @@ const reachable = [...new Set(drawn.map((f) => f.primitive))].sort();
 
 const ENTRY = {
   SPHERE: "01", ELLIPSOID: "02", CUBOID: "03", CYLINDER: "04", CONE: "05",
-  POINT_CLOUD: "06", CURVE: "07", SURFACE: "08", MESH: "09", SOLID: "10", VECTOR: "11", VECTOR_FIELD: "12", STREAMLINE: "13", ISOSURFACE: "14", TRAJECTORY: "15", REGION: "16",
+  POINT_CLOUD: "06", CURVE: "07", SURFACE: "08", MESH: "09", SOLID: "10", VECTOR: "11", VECTOR_FIELD: "12", STREAMLINE: "13", ISOSURFACE: "14", TRAJECTORY: "15", REGION: "16", POINT_STATE_4D: "17",
 };
 const label = (f) => stateLabel(f);
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -54,7 +54,7 @@ const by = counts.byAttribution || {};
 out.push(`OF THOSE  ${by.SOURCE_CONTRADICTION} CONTRADICTION · ${by.SOURCE_INCOMPLETE} INCOMPLETE · ${by.SOURCE_SILENT} SILENT · NOT A DEFECT · ${by.DICTIONARY_LIMIT} THIS DICTIONARY · ${by.UNATTRIBUTED} NOT SETTLED`);
 out.push("```");
 out.push("");
-out.push(`Entries reachable: **${reachable.length} of 16** — ${reachable.map((p) => `${ENTRY[p] || "??"} ${p}`).join(", ")}.`);
+out.push(`Entries reachable: **${reachable.length} of 17** (sixteen dictionary entries and the 4D layer) — ${reachable.map((p) => `${ENTRY[p] || "??"} ${p}`).join(", ")}.`);
 out.push("");
 out.push("## Cards that must carry a figure");
 out.push("");
@@ -95,11 +95,11 @@ out.push("An entry the binder cannot see produces no card at all — not an oran
 out.push("Absence from both tables above is the open gap, and it is the only part of");
 out.push("this sheet you cannot check by looking at the page.");
 out.push("");
-const missing = ["17 4D Point/State"]
+const missing = []
   .filter((e) => !reachable.some((p) => (ENTRY[p] || "") === e.slice(0, 2)));
 out.push(missing.length
   ? missing.map((e) => `- ${e} — stated in the paper, no card produced`).join("\n")
-  : "All sixteen dictionary entries produce a card. Nothing in the paper is unseen.");
+  : "Every entry produces a card — the sixteen of the dictionary and 17, the 4D layer. Nothing in the paper is unseen.");
 out.push("");
 out.push("## What this sheet does not settle");
 out.push("");

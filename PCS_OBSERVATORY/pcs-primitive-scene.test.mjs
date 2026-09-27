@@ -195,5 +195,6 @@ test("every figure the page says it drew puts marks on the canvas", async () => 
   // with the counts, the card text and the tests all still correct — a right
   // number beside an empty picture, found by a person looking at a thumbnail.
   assert.deepEqual(silent, [], `these figures drew nothing: ${silent.join(", ")}`);
-  assert.equal(seen.size, 16, `only ${seen.size} of the sixteen entries were exercised`);
+  // Seventeen now: the sixteen of the dictionary plus the 4D layer.
+  assert.equal(seen.size, 17, `only ${seen.size} entries were exercised`);
 });

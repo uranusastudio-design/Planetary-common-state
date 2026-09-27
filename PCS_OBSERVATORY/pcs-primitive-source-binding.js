@@ -34,6 +34,7 @@ import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-strea
 import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js";
 import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js";
 import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js";
+import { coordinate, pointState4D, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -163,6 +164,10 @@ const SHAPES = Object.freeze([
   // A sentence that says "a region is the spherical shell Ω = …" states one
   // set described twice. The solid and the surface in it are that same set,
   // so the region claims them rather than standing beside two duplicates.
+  // The source has to call it one. Four numbers are not a four-coordinate
+  // state: they may be four measurements, four parameters, a matrix row, a
+  // quaternion or an index.
+  { primitive: "POINT_STATE_4D", pattern: /\bfour[-\s]coordinate\s+(?:states?|points?)\b|\bfour[-\s]component\s+states?\b|\b4D\s+(?:points?|states?)\b|\bstates?\s+with\s+four\s+coordinates\b|四座標(?:狀態|點)|四維(?:點|狀態)/gi, oncePerSentence: true },
   { primitive: "REGION", pattern: /\bregions?\b|\bdomains?\s+Ω\b|\bΩ\b|區域|區間/gi, oncePerSentence: true, suppresses: Object.freeze(["SOLID", "SURFACE"]) },
   { primitive: "TRAJECTORY", pattern: /\btrajector(?:y|ies)\b|\borbital?\s+paths?\b|軌跡|軌道/gi, oncePerSentence: true },
   { primitive: "ISOSURFACE", pattern: /\biso-?surfaces?\b|\blevel\s+sets?\b|等值面|等位面/gi, oncePerSentence: true },
@@ -187,6 +192,12 @@ const NUM = String.raw`[-−+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?`;
 const UNIT = String.raw`(?:\s*(nm|µm|um|mm|cm|km|m|units?)\b)?`;
 const SEP = String.raw`\s*(?:=|:|：|is|of|為|为|equal\s+to)?\s*`;
 const num = (s) => Number(String(s).replace("−", "-"));
+// Each coordinate may carry its own unit inside the tuple, because a state's
+// coordinates need not share one: (1 m, 2 m, 3 m, 300 K) is entry 17's
+// canonical heterogeneous witness.
+const UNIT_WORD = String.raw`nm|µm|um|mm|cm|km|m|s|K|kg`;
+const QUAD_PART = String.raw`(${NUM})\s*(${UNIT_WORD})?`;
+const quadruple = String.raw`\(\s*${QUAD_PART}\s*,\s*${QUAD_PART}\s*,\s*${QUAD_PART}\s*,\s*${QUAD_PART}\s*\)`;
 const triple = String.raw`\(\s*(${NUM})\s*,\s*(${NUM})\s*,\s*(${NUM})\s*\)`;
 
 /** The first match of any pattern, as { value, unit, text }. */
@@ -328,6 +339,86 @@ const FIELD_FORMS = Object.freeze([
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // Entry 17, bound to entry 17's own rule: the four-coordinate state is
+  // established BEFORE the fourth coordinate is interpreted. Silence about
+  // meaning is not absence of the coordinate. Nothing here names a coordinate
+  // or gives it a role the source did not state — not x, y, z, t, and not
+  // "the first three are space because they carry a length".
+  POINT_STATE_4D(chunk) {
+    const q = new RegExp(quadruple).exec(chunk);
+    const t3 = new RegExp(triple).exec(chunk);
+    if (!q) {
+      // Declaring four and writing three is the source contradicting itself.
+      // Writing none at all is only incompleteness.
+      return t3
+        ? { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: `four coordinates are declared and three are written: ${t3[0].trim()}` }
+        : { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a four-coordinate state is named and no coordinate values are written for it" };
+    }
+    const values = [num(q[1]), num(q[3]), num(q[5]), num(q[7])];
+    // Units are read where the source attaches them and left null where it
+    // does not. They are not an identity requirement.
+    const units = [q[2] ?? null, q[4] ?? null, q[6] ?? null, q[8] ?? null];
+    // Nothing said about the fourth coordinate stays UNKNOWN: q₄ is not time
+    // because a picture would find time convenient.
+    const saysTime = /\bfourth\s+coordinate\s+is\s+(?:the\s+)?time\b|\bq\s*4\s*=\s*t\b|第四(?:個)?座標(?:是|為)時間/i.test(chunk);
+    const role = saysTime ? SEMANTIC_ROLE.TIME : SEMANTIC_ROLE.UNKNOWN;
+    const claimsR4 = /\bpoint\s+of\s+(?:ℝ|R)\s*\^?\s*4\b|\bEuclidean\s+(?:ℝ|R)\s*\^?\s*4\b|歐氏\s*ℝ⁴/i.test(chunk);
+    const homogeneous = units.every((u) => u === units[0]);
+    if (claimsR4 && !homogeneous) {
+      return {
+        reason: UNBOUND_REASON.CONFLICTING_PARAMETERS,
+        detail: `a Euclidean ℝ⁴ point needs one unit across all four coordinates; the source writes ${units.map((u) => u ?? "—").join(", ")} and claims ℝ⁴`,
+      };
+    }
+    const spaceClass = claimsR4 ? SPACE_CLASS.EUCLIDEAN_R4_POINT : SPACE_CLASS.FOUR_COORDINATE_STATE;
+    const frameM = /\b(?:in|the)\s+(world|body|inertial)\s+frame\b/i.exec(chunk);
+    return {
+      parameters: {
+        coordinates: { value: values, unit: units[0], source: "EXPLICIT", text: q[0].trim() },
+        fourthRole: { value: role, unit: null, source: saysTime ? "EXPLICIT" : "UNSTATED_IN_SOURCE", text: saysTime ? "stated as time" : "the source does not say" },
+        identity: { value: spaceClass, unit: null, source: claimsR4 ? "EXPLICIT" : "FOUR_COORDINATES_ONLY", text: claimsR4 ? "claimed a point of ℝ⁴" : "four coordinates, no ℝ⁴ claim" },
+      },
+      center: null,
+      extra: {
+        fourthCoordinateRole: role,
+        spaceClass,
+        sourceProjection: null,
+        // Entry 17 takes a declared 3×4 matrix, and a coordinate selection IS
+        // one. Writing it out keeps the frozen contract intact and keeps the
+        // choice attributable: it is this picture's, not the manuscript's.
+        representationProjection: Object.freeze({
+          name: "P123",
+          matrix: Object.freeze([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]),
+          shows: Object.freeze([1, 2, 3]),
+          hides: 4,
+          provenance: STATE_PROVENANCE.PCS_REPRESENTATION,
+        }),
+      },
+      build: () => {
+        const coords = values.map((v, i) => {
+          const c = coordinate({
+            index: i + 1,
+            symbol: `q${i + 1}`,
+            value: v,
+            unit: units[i],
+            semanticRole: i === 3 ? role : SEMANTIC_ROLE.UNKNOWN,
+            frame: frameM ? frameM[1].toUpperCase() : null,
+          });
+          if (c.status !== STATE_STATUS.STATE_VALID) throw new TypeError(c.detail || c.reason);
+          return c;
+        });
+        const state = pointState4D({
+          stateId: `SOURCE_STATE_${values.join("_")}`,
+          coordinates: coords,
+          frame: frameM ? frameM[1].toUpperCase() : null,
+          spaceClass,
+        });
+        if (state.status !== STATE_STATUS.STATE_VALID) throw new TypeError(state.detail || state.reason);
+        return state;
+      },
+    };
+  },
+
   // Entry 16 stores a relation, not a shape: a set, its boundary, and which
   // of three states a point is in. f = 0 is a level set, and which side is
   // the interior is a declaration — f < 0 is a common convention, not a

@@ -283,11 +283,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches all sixteen entries, and says which", () => {
+test("the paper reaches all sixteen dictionary entries and the 4D layer", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_FIELD"]);
-  assert.equal(v3drawn.length, 24, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 34, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_FIELD"]);
+  assert.equal(v3drawn.length, 26, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 36, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -476,8 +476,8 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
 
 test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
-    SOURCE_CONTRADICTION: 5,
-    SOURCE_INCOMPLETE: 12,
+    SOURCE_CONTRADICTION: 6,
+    SOURCE_INCOMPLETE: 13,
     SOURCE_SILENT: 11,
     DICTIONARY_LIMIT: 5,
     // Rule 8: a class that never fires is as undemonstrated as one that
@@ -753,4 +753,67 @@ test("a region that says it shows samples near ∂Ω has some", async () => {
   const onBoundary = shell.object.evaluate([2, 0, 0]);
   assert.ok(Math.abs(onBoundary) < 1e-12, `f on ∂Ω is ${onBoundary}`);
   assert.ok(Math.abs(shell.object.evaluate([2.1, 0, 0]) - 0.1) < 1e-9, "f grows like a distance");
+});
+
+// ── 17 the 4D layer: identity before interpretation ─────────────────────────
+
+test("a four-coordinate state binds before its fourth coordinate is understood", () => {
+  const silent = one("A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth coordinate means is never stated.");
+  assert.equal(silent.status, BINDING_STATUS.BOUND_LOCAL_FRAME, "unknown meaning is not unknown identity");
+  assert.equal(silent.object.kind, "POINT_STATE_4D");
+  assert.equal(silent.object.spaceClass, "FOUR_COORDINATE_STATE");
+  assert.equal(silent.object.coordinates[3].semanticRole, "UNKNOWN");
+
+  // Names are claims. q₄ is not t, and the first three are not x, y, z.
+  assert.deepEqual(silent.object.coordinates.map((c) => c.symbol), ["q1", "q2", "q3", "q4"]);
+  assert.deepEqual(silent.object.coordinates.map((c) => c.semanticRole), ["UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN"]);
+
+  // And when the source does say, it is read.
+  const stated = one("A four-coordinate state (1, 2, 3, 4) is recorded; the fourth coordinate is the time.");
+  assert.equal(stated.object.coordinates[3].semanticRole, "TIME");
+});
+
+test("four numbers are not a four-coordinate state", () => {
+  const row = bindSourcePrimitives("The matrix row (1, 2, 3, 4) appears in the table.").figures;
+  assert.equal(row.filter((f) => f.primitive === "POINT_STATE_4D").length, 0, "four values alone are four values");
+});
+
+test("units do not decide identity, and an R4 claim needs them to agree", () => {
+  // Entry 17's canonical heterogeneous witness: a valid state, not an ℝ⁴ point.
+  const mixed = one("A four-coordinate state (1 m, 2 m, 3 m, 300 K) is recorded.");
+  assert.equal(mixed.object.spaceClass, "FOUR_COORDINATE_STATE");
+  assert.deepEqual(mixed.object.coordinates.map((c) => c.unit), ["m", "m", "m", "K"]);
+
+  const claimed = one("A four-coordinate state (1 m, 2 m, 3 m, 300 K) is a point of R^4.");
+  assert.equal(claimed.reason, UNBOUND_REASON.CONFLICTING_PARAMETERS);
+  assert.equal(claimed.attribution, "SOURCE_CONTRADICTION");
+
+  const homogeneous = one("A four-coordinate state (1 m, 2 m, 3 m, 4 m) is a point of R^4.");
+  assert.equal(homogeneous.object.spaceClass, "EUCLIDEAN_R4_POINT");
+});
+
+test("declaring four and writing three is the source's contradiction", () => {
+  const short = one("A four-coordinate state (1, 2, 3) is recorded.");
+  assert.equal(short.reason, UNBOUND_REASON.CONFLICTING_PARAMETERS);
+  assert.equal(short.attribution, "SOURCE_CONTRADICTION");
+
+  // Writing none at all is only incompleteness, not a contradiction.
+  const none = one("A four-coordinate state is recorded in Figure 13.");
+  assert.equal(none.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.equal(none.attribution, "SOURCE_INCOMPLETE");
+});
+
+test("the projection shown is the picture's, written out as a matrix", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const state = one("A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth coordinate means is never stated.");
+  const rep = state.representationProjection;
+  assert.equal(state.sourceProjection, null, "the source states none");
+  assert.deepEqual(rep.matrix, [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]);
+  assert.equal(rep.provenance, "PCS_REPRESENTATION");
+
+  const line = describeParameters(state);
+  assert.match(line, /source projection NOT STATED/);
+  assert.match(line, /PCS_REPRESENTATION/);
+  assert.match(line, /present, not on an axis/, "hidden is not absent");
+  assert.match(line, /loss YES/);
 });

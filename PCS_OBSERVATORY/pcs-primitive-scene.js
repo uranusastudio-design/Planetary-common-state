@@ -43,6 +43,8 @@ import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive
 import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js";
 import { dimensionalContract } from "./pcs-primitive-boundary-region.js";
 import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js";
+import { linearProjection } from "./pcs-primitive-4d-point-state.js";
+import { projectStates, drawStates, camera3D as camera4D } from "./pcs-primitive-4d-point-state-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -50,7 +52,7 @@ const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE", "ISOSURFACE", "TRAJECTORY", "REGION"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID", "VECTOR_FIELD", "STREAMLINE", "ISOSURFACE", "TRAJECTORY", "REGION", "POINT_STATE_4D"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
@@ -143,6 +145,18 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // The cloud fits itself to the view; scaled to sit like the other figures.
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
+    }
+    case "POINT_STATE_4D": {
+      // Entry 17 takes a declared 3×4 matrix and will not accept "just pick
+      // three coordinates" as a projection. A selection IS such a matrix, so
+      // it is written out rather than smuggled in, and its provenance stays
+      // PCS_REPRESENTATION: this is how the picture shows the state, not how
+      // the source projected it.
+      const P123 = linearProjection([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], { name: "P123" });
+      if (P123.status !== "STATE_VALID") return null;
+      const p = projectStates([object], P123, camera4D({}), { ...view, scale: view.scale * 0.45 });
+      if (p.status !== "STATE_VALID") return null;
+      drawStates(ctx, p); return null;
     }
     case "BOUNDARY_REGION": {
       // The window is the picture's, and so is the display band: a lattice
@@ -259,6 +273,23 @@ export function describeParameters(figure) {
       `columns ${(f.columns || []).join(", ")}`,
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "POINT_STATE_4D" && figure.object) {
+    const st = figure.object, c = st.coordinates, q4 = c[3];
+    const shown = c.slice(0, 3).map((x) => `${x.symbol} = ${fmt(x.value)}${x.unit ? ` ${x.unit}` : ""}`).join(" · ");
+    const rep = figure.representationProjection;
+    return [
+      `${st.spaceClass}`,
+      shown,
+      // Hidden is not absent. q₄ has a value and is off the axes.
+      `${q4.symbol} = ${fmt(q4.value)}${q4.unit ? ` ${q4.unit}` : ""} · role ${q4.semanticRole} · present, not on an axis`,
+      q4.semanticRole === "UNKNOWN" ? "the source does not say what the fourth coordinate means, and this picture does not decide" : null,
+      st.spaceClass === "FOUR_COORDINATE_STATE" ? "four coordinates · no ℝ⁴ claim · coordinates are not a metric" : null,
+      "source projection NOT STATED",
+      rep ? `representation ${rep.name} = [1 0 0 0 · 0 1 0 0 · 0 0 1 0] · shows q${rep.shows.join(" q")} · hides q${rep.hides} · ${rep.provenance}` : null,
+      "loss YES · a rank-3 map cannot carry four independent degrees of freedom",
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }
