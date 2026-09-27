@@ -54,6 +54,18 @@ const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.w
 const MERGEABLE = new Set(["VECTOR", "SPHERE", "ELLIPSOID", "CUBOID", "CYLINDER", "CONE"]);
 export const isMergeable = (f) => MERGEABLE.has(f.object?.kind);
 
+/**
+ * How a refusal's attribution reads to someone holding the manuscript. The
+ * wording is deliberate: a source that simply gives no numbers has done
+ * nothing wrong, and must never be shown as though it had.
+ */
+export const ATTRIBUTION_TEXT = Object.freeze({
+  SOURCE_CONTRADICTION: "THE SOURCE CONTRADICTS ITSELF",
+  SOURCE_INCOMPLETE: "THE SOURCE IS MISSING A PARAMETER",
+  SOURCE_SILENT: "THE SOURCE GIVES NO NUMBERS · NOT A DEFECT",
+  DICTIONARY_LIMIT: "THIS DICTIONARY DOES NOT CARRY IT · OURS TO FIX",
+});
+
 /** What a figure's state is called on its card and in the readout. */
 export function stateLabel(f) {
   if (f.status === "UNBOUND") return `NOT BUILDABLE · ${f.reason}`;
@@ -301,7 +313,15 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   root.setAttribute("aria-label", "Primitives stated in the source");
   const head = doc.createElement("div");
   head.className = "pcs-prim-head";
-  head.innerHTML = `SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE</span>`;
+  const by = binding?.counts?.byAttribution || {};
+  const share = [
+    [by.SOURCE_CONTRADICTION, "CONTRADICTION"],
+    [by.SOURCE_INCOMPLETE, "INCOMPLETE"],
+    [by.SOURCE_SILENT, "SILENT · NOT A DEFECT"],
+    [by.DICTIONARY_LIMIT, "THIS DICTIONARY"],
+  ].filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}`).join(" · ");
+  head.innerHTML = `SOURCE PRIMITIVES <span>${drawable.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE</span>`
+    + (share ? `<br>OF THOSE <span>${share}</span>` : "");
   root.append(head);
 
   const canvases = [];
@@ -361,7 +381,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
       : `#${number(f)} ${f.primitive} · ${stateLabel(f)}`;
     const p = doc.createElement("p");
     p.textContent = f.status === "UNBOUND"
-      ? `${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
+      ? `${ATTRIBUTION_TEXT[f.attribution] || f.attribution} · ${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
       : describeParameters(f);
     const q = doc.createElement("q"); q.textContent = f.evidence.excerpt;
     body.append(h, p, q);

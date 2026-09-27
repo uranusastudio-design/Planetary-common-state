@@ -54,6 +54,45 @@ export const UNBOUND_REASON = Object.freeze({
 });
 
 /**
+ * Whose finding a refusal is. Reading someone else's manuscript, the
+ * difference is the whole value: "your paper contradicts itself" and "this
+ * dictionary does not draw that" are not the same sentence, and a system that
+ * says NOT BUILDABLE to both has said neither.
+ *
+ *   SOURCE_CONTRADICTION  the manuscript states an object that cannot exist
+ *                         as stated — a defect to take back to the author
+ *   SOURCE_INCOMPLETE     the manuscript names an object and gives some but
+ *                         not all of what that object needs
+ *   SOURCE_SILENT         the manuscript simply gives no numbers. Prose says
+ *                         "a cylindrical domain" all the time; this is not a
+ *                         defect and must never be reported as one
+ *   DICTIONARY_LIMIT      the manuscript is fine. This dictionary does not
+ *                         carry the object, and the work to do is ours
+ */
+export const ATTRIBUTION = Object.freeze({
+  SOURCE_CONTRADICTION: "SOURCE_CONTRADICTION",
+  SOURCE_INCOMPLETE: "SOURCE_INCOMPLETE",
+  SOURCE_SILENT: "SOURCE_SILENT",
+  DICTIONARY_LIMIT: "DICTIONARY_LIMIT",
+});
+
+const ATTRIBUTION_OF = Object.freeze({
+  [UNBOUND_REASON.CONFLICTING_PARAMETERS]: ATTRIBUTION.SOURCE_CONTRADICTION,
+  [UNBOUND_REASON.INVALID_PARAMETERS]: ATTRIBUTION.SOURCE_CONTRADICTION,
+  [UNBOUND_REASON.INCOMPLETE_PARAMETERS]: ATTRIBUTION.SOURCE_INCOMPLETE,
+  [UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE]: ATTRIBUTION.SOURCE_SILENT,
+  [UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY]: ATTRIBUTION.DICTIONARY_LIMIT,
+  [UNBOUND_REASON.DIMENSION_MISMATCH]: ATTRIBUTION.DICTIONARY_LIMIT,
+});
+
+/** Whose finding this refusal is. Every reason has one; none is left blank. */
+export function attributionOf(reason) {
+  const a = ATTRIBUTION_OF[reason];
+  if (!a) throw new RangeError(`no attribution declared for ${reason} — a refusal without one would read as the source's fault by default`);
+  return a;
+}
+
+/**
  * Why a cone with every parameter is still drawn only in its own frame: the
  * source gave a point, but not which point of the cone it is. A cone has
  * three reference points — axis midpoint C, base centre B, vertex V — and
@@ -554,7 +593,7 @@ export function bindSourcePrimitives(text) {
         const key = `${m.primitive}|${reason}`;
         const prior = unbound.get(key);
         if (prior) prior.mentions += 1;
-        else unbound.set(key, { primitive: m.primitive, status: BINDING_STATUS.UNBOUND, reason, detail, evidence, mentions: 1 });
+        else unbound.set(key, { primitive: m.primitive, status: BINDING_STATUS.UNBOUND, reason, attribution: attributionOf(reason), detail, evidence, mentions: 1 });
       };
 
       if (read.reason) { reject(read.reason, read.detail); return; }
@@ -589,6 +628,9 @@ export function bindSourcePrimitives(text) {
     counts: {
       bound: figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND).length,
       unbound: figures.filter((f) => f.status === BINDING_STATUS.UNBOUND).length,
+      // Split by whose finding it is, so a reader of someone else's paper can
+      // tell a defect to report from a limit of ours.
+      byAttribution: Object.fromEntries(Object.values(ATTRIBUTION).map((a) => [a, figures.filter((f) => f.attribution === a).length])),
     },
   });
 }

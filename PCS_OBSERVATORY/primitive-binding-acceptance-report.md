@@ -14,6 +14,7 @@ whichever side is wrong.
 
 ```
 SOURCE PRIMITIVES  17 DRAWN · 6 PLACED · 18 NOT BUILDABLE
+OF THOSE  4 CONTRADICTION · 5 INCOMPLETE · 7 SILENT · NOT A DEFECT · 2 THIS DICTIONARY
 ```
 
 Entries reachable: **10 of 16** — 05 CONE, 03 CUBOID, 07 CURVE, 04 CYLINDER, 02 ELLIPSOID, 09 MESH, 06 POINT_CLOUD, 01 SPHERE, 08 SURFACE, 11 VECTOR.
@@ -45,26 +46,48 @@ Entries reachable: **10 of 16** — 05 CONE, 03 CUBOID, 07 CURVE, 04 CYLINDER, 0
 Orange is not a missing drawing. Each of these was seen, and refused for
 its own reason; a figure here would mean the system invented one.
 
+Each is grouped by whose finding it is. The first two groups are things to
+take back to the author. The third is not a defect at all — prose names a
+cylindrical domain without measuring it every day. The fourth is ours.
+
+### THE SOURCE CONTRADICTS ITSELF — 4
+
+| # | Primitive | Reason | What the card reads |
+| --- | --- | --- | --- |
+| 20 | SPHERE | CONFLICTING_PARAMETERS | radius 2 and diameter 5 disagree |
+| 21 | CYLINDER | INVALID_PARAMETERS | cylinder radius must be finite and greater than zero |
+| 23 | POINT_CLOUD | CONFLICTING_PARAMETERS | the source claims 3 points and writes 4 |
+| 28 | MESH | INVALID_PARAMETERS | face 0 indexes a vertex that does not exist: 0, 1, 9 |
+
+### THE SOURCE IS MISSING A PARAMETER — 5
+
+| # | Primitive | Reason | What the card reads |
+| --- | --- | --- | --- |
+| 19 | ELLIPSOID | INCOMPLETE_PARAMETERS | only a, b stated |
+| 24 | CURVE | INCOMPLETE_PARAMETERS | one point is written; a curve needs at least two, in order |
+| 26 | VECTOR | INCOMPLETE_PARAMETERS | three numbers are components in a basis, not a vector — the source does not say which frame they are written in |
+| 27 | MESH | INCOMPLETE_PARAMETERS | 3 vertices are written and no face is; a vertex list is a point set, not a mesh |
+| 31 | SURFACE | INCOMPLETE_PARAMETERS | a torus needs both radii; the source gives only the major |
+
+### THE SOURCE GIVES NO NUMBERS · NOT A DEFECT — 7
+
 | # | Primitive | Reason | What the card reads |
 | --- | --- | --- | --- |
 | 18 | CYLINDER | PARAMETERS_NOT_IN_SOURCE |  |
-| 19 | ELLIPSOID | INCOMPLETE_PARAMETERS | only a, b stated |
-| 20 | SPHERE | CONFLICTING_PARAMETERS | radius 2 and diameter 5 disagree |
-| 21 | CYLINDER | INVALID_PARAMETERS | cylinder radius must be finite and greater than zero |
 | 22 | POINT_CLOUD | PARAMETERS_NOT_IN_SOURCE | 500 points are claimed, but the single coordinate written reads as a location, not a list of points |
-| 23 | POINT_CLOUD | CONFLICTING_PARAMETERS | the source claims 3 points and writes 4 |
-| 24 | CURVE | INCOMPLETE_PARAMETERS | one point is written; a curve needs at least two, in order |
 | 25 | VECTOR | PARAMETERS_NOT_IN_SOURCE | the vector is named but its components are not written in the source |
-| 26 | VECTOR | INCOMPLETE_PARAMETERS | three numbers are components in a basis, not a vector — the source does not say which frame they are written in |
-| 27 | MESH | INCOMPLETE_PARAMETERS | 3 vertices are written and no face is; a vertex list is a point set, not a mesh |
-| 28 | MESH | INVALID_PARAMETERS | face 0 indexes a vertex that does not exist: 0, 1, 9 |
-| 29 | SURFACE | REPRESENTATION_NOT_IN_DICTIONARY | a general graph z = f(x, y) is not one of entry 08's families (plane patch, sphere, cylinder, torus, Möbius, implicit sphere, implicit cone) |
 | 30 | SURFACE | PARAMETERS_NOT_IN_SOURCE | a surface is named but the source does not say which surface it is · 3 mentions |
-| 31 | SURFACE | INCOMPLETE_PARAMETERS | a torus needs both radii; the source gives only the major |
 | 32 | CONE | PARAMETERS_NOT_IN_SOURCE |  · 3 mentions |
-| 33 | SPHERE | DIMENSION_MISMATCH | three-sphere is 3-dimensional in ℝ^4; this dictionary draws spheres in ℝ³ · ND_PROJECTION_REQUIRED · 2 mentions |
 | 34 | SPHERE | PARAMETERS_NOT_IN_SOURCE |  |
 | 35 | MESH | PARAMETERS_NOT_IN_SOURCE | the mesh is named but no vertex is written in the source |
+
+### THIS DICTIONARY DOES NOT CARRY IT · OURS TO FIX — 2
+
+| # | Primitive | Reason | What the card reads |
+| --- | --- | --- | --- |
+| 29 | SURFACE | REPRESENTATION_NOT_IN_DICTIONARY | a general graph z = f(x, y) is not one of entry 08's families (plane patch, sphere, cylinder, torus, Möbius, implicit sphere, implicit cone) |
+| 33 | SPHERE | DIMENSION_MISMATCH | three-sphere is 3-dimensional in ℝ^4; this dictionary draws spheres in ℝ³ · ND_PROJECTION_REQUIRED · 2 mentions |
+
 
 ## What no card can tell you
 

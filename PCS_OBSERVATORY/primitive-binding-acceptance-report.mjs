@@ -12,8 +12,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bindSourcePrimitives, BINDING_STATUS } from "./pcs-primitive-source-binding.js";
-import { describeParameters, stateLabel, isMergeable } from "./pcs-primitive-scene.js";
+import { bindSourcePrimitives, BINDING_STATUS, ATTRIBUTION } from "./pcs-primitive-source-binding.js";
+import { describeParameters, stateLabel, isMergeable, ATTRIBUTION_TEXT } from "./pcs-primitive-scene.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = process.argv[2] || path.join(here, "primitive-binding-test-paper-v3.md");
@@ -50,6 +50,8 @@ out.push("## The line the page must show");
 out.push("");
 out.push("```");
 out.push(`SOURCE PRIMITIVES  ${drawn.length} DRAWN · ${placed.length} PLACED · ${refused.length} NOT BUILDABLE`);
+const by = counts.byAttribution || {};
+out.push(`OF THOSE  ${by.SOURCE_CONTRADICTION} CONTRADICTION · ${by.SOURCE_INCOMPLETE} INCOMPLETE · ${by.SOURCE_SILENT} SILENT · NOT A DEFECT · ${by.DICTIONARY_LIMIT} THIS DICTIONARY`);
 out.push("```");
 out.push("");
 out.push(`Entries reachable: **${reachable.length} of 16** — ${reachable.map((p) => `${ENTRY[p] || "??"} ${p}`).join(", ")}.`);
@@ -67,10 +69,21 @@ out.push("");
 out.push("Orange is not a missing drawing. Each of these was seen, and refused for");
 out.push("its own reason; a figure here would mean the system invented one.");
 out.push("");
-out.push("| # | Primitive | Reason | What the card reads |");
-out.push("| --- | --- | --- | --- |");
-for (const f of refused) {
-  out.push(`| ${figures.indexOf(f) + 1} | ${f.primitive} | ${f.reason} | ${cell(cut(f.detail || "", 160))}${f.mentions > 1 ? ` · ${f.mentions} mentions` : ""} |`);
+out.push("Each is grouped by whose finding it is. The first two groups are things to");
+out.push("take back to the author. The third is not a defect at all — prose names a");
+out.push("cylindrical domain without measuring it every day. The fourth is ours.");
+out.push("");
+for (const a of Object.values(ATTRIBUTION)) {
+  const rows = refused.filter((f) => f.attribution === a);
+  if (!rows.length) continue;
+  out.push(`### ${ATTRIBUTION_TEXT[a]} — ${rows.length}`);
+  out.push("");
+  out.push("| # | Primitive | Reason | What the card reads |");
+  out.push("| --- | --- | --- | --- |");
+  for (const f of rows) {
+    out.push(`| ${figures.indexOf(f) + 1} | ${f.primitive} | ${f.reason} | ${cell(cut(f.detail || "", 160))}${f.mentions > 1 ? ` · ${f.mentions} mentions` : ""} |`);
+  }
+  out.push("");
 }
 out.push("");
 out.push("## What no card can tell you");

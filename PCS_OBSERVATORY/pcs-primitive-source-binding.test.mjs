@@ -23,7 +23,11 @@ const find = (primitive, pred) => drawn.find((f) => f.primitive === primitive &&
 test("the test paper binds twelve figures and refuses seven", () => {
   assert.equal(drawn.length, 12, drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
   assert.equal(refused.length, 7, refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
-  assert.deepEqual({ ...result.counts }, { bound: 12, unbound: 7 });
+  assert.deepEqual({ ...result.counts }, {
+    bound: 12,
+    unbound: 7,
+    byAttribution: { SOURCE_CONTRADICTION: 2, SOURCE_INCOMPLETE: 1, SOURCE_SILENT: 3, DICTIONARY_LIMIT: 1 },
+  });
 });
 
 test("sentences 1–6: shape, parameters and centre all stated → BOUND, with exactly the stated numbers", () => {
@@ -427,4 +431,51 @@ test("a surface with a stated centre is still shown alone, and says so", async (
   // A sphere with a stated centre is merged, so the label must differ.
   const sphere = one("A sphere of radius 2 is centred at (10, 0, 3).");
   assert.equal(stateLabel(sphere), "PLACED");
+});
+
+// ── whose finding a refusal is ──────────────────────────────────────────────
+
+test("every refusal declares whose finding it is", async () => {
+  const { ATTRIBUTION, attributionOf, UNBOUND_REASON: R } = await import("./pcs-primitive-source-binding.js");
+  for (const f of v3refused) {
+    assert.ok(f.attribution, `${f.primitive} ${f.reason} has no attribution`);
+    assert.equal(f.attribution, attributionOf(f.reason));
+  }
+  // A reason with no declared attribution must not silently default to the
+  // source's fault; it must throw and be declared.
+  assert.throws(() => attributionOf("SOME_NEW_REASON"), /no attribution declared/);
+
+  assert.equal(attributionOf(R.CONFLICTING_PARAMETERS), ATTRIBUTION.SOURCE_CONTRADICTION);
+  assert.equal(attributionOf(R.INVALID_PARAMETERS), ATTRIBUTION.SOURCE_CONTRADICTION);
+  assert.equal(attributionOf(R.INCOMPLETE_PARAMETERS), ATTRIBUTION.SOURCE_INCOMPLETE);
+  assert.equal(attributionOf(R.PARAMETERS_NOT_IN_SOURCE), ATTRIBUTION.SOURCE_SILENT);
+  assert.equal(attributionOf(R.REPRESENTATION_NOT_IN_DICTIONARY), ATTRIBUTION.DICTIONARY_LIMIT);
+  assert.equal(attributionOf(R.DIMENSION_MISMATCH), ATTRIBUTION.DICTIONARY_LIMIT);
+});
+
+test("a paper that says nothing numeric is not a paper with defects", () => {
+  // Nouns, not adjectives: "cylindrical" binds nothing by an older rule, and
+  // this test is about what happens once a shape really is named.
+  const prose = bindSourcePrimitives("The model uses a cylinder bounded by a sphere.");
+  const refusals = prose.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
+  assert.ok(refusals.length > 0, "the shapes are named, so they are reported");
+  for (const f of refusals) {
+    assert.equal(f.attribution, "SOURCE_SILENT", `${f.primitive} was reported as a defect`);
+  }
+  assert.equal(prose.counts.byAttribution.SOURCE_CONTRADICTION, 0);
+  assert.equal(prose.counts.byAttribution.SOURCE_INCOMPLETE, 0);
+
+  // And the same counter must be able to report a defect when there is one.
+  const broken = bindSourcePrimitives("A sphere of radius 2 and diameter 5 is centred at the origin.");
+  assert.equal(broken.counts.byAttribution.SOURCE_CONTRADICTION, 1);
+  assert.equal(broken.counts.byAttribution.SOURCE_SILENT, 0);
+});
+
+test("the sixteen-entry paper splits its refusals four ways", () => {
+  assert.deepEqual(v3.counts.byAttribution, {
+    SOURCE_CONTRADICTION: 4,
+    SOURCE_INCOMPLETE: 5,
+    SOURCE_SILENT: 7,
+    DICTIONARY_LIMIT: 2,
+  });
 });
