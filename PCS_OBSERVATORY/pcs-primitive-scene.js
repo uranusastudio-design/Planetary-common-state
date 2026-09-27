@@ -34,6 +34,8 @@ import { edgeReport, orientationReport, watertightness, eulerCharacteristic, mes
 import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js";
 import { orientability } from "./pcs-primitive-surface.js";
 import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -41,7 +43,7 @@ const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
 export const isDataFigure = (f) => DATA_PRIMITIVES.has(f.primitive);
 
 /** Primitives whose renderer fits itself to the frame; never scaled by hand. */
-const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE"]);
+const SELF_FITTING = new Set(["POINT_CLOUD", "CURVE", "VECTOR", "MESH", "SURFACE", "SOLID"]);
 export const isSelfFitting = (f) => SELF_FITTING.has(f.primitive);
 
 const BOX = { VECTOR: (v) => ({ min: v.point, max: v.point.map((x, i) => x + v.world[i]) }), SPHERE: sphereBox, ELLIPSOID: ellipsoidBox, CUBOID: cuboidBox, CYLINDER: cylinderBox, CONE: coneBox };
@@ -135,6 +137,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectPointCloud(object, cam, { ...view, scale: view.scale * 0.7, pointSize: options.labels ? 2.5 : 1.5, overlays: { box: true, centroid: true } });
       drawPointCloud(ctx, p); return p.overlays.centroid || null;
     }
+    case "SOLID": {
+      // The solid fits itself from the points it finds inside its own bounds.
+      const p = projectSolid(object, cam, { ...view, scale: view.scale * 0.7, samples: options.labels ? 18 : 12 });
+      if (p.refused) return null;
+      drawSolid(ctx, p); return p.centroid;
+    }
     case "SURFACE": {
       // The surface fits itself to the view from its own iso-lines.
       const p = projectSurface(object, cam, { ...view, scale: view.scale * 0.7, loop: !!options.labels });
@@ -192,6 +200,17 @@ export function describeParameters(figure) {
       `columns ${(f.columns || []).join(", ")}`,
       `frame ${f.coordinate_system || "UNSTATED"}`,
       `units ${f.units || "unstated"}`,
+      "own frame · not merged",
+    ].filter(Boolean).join(" · ");
+  }
+  if (figure.primitive === "SOLID" && figure.object) {
+    const v = figure.object, vol = solidVolume(v), c = solidCentroid(v);
+    return [
+      `${v.family || v.representation} · ${v.representation}`,
+      Object.entries(v.params || {}).filter(([k]) => k !== "center").map(([k, x]) => `${k} = ${Array.isArray(x) ? x.map(fmt).join(", ") : fmt(x)}`).join(" · "),
+      figure.center ? `centre (${figure.center.value.map(fmt).join(", ")})` : "centre not stated",
+      `volume ${fmt(vol.value)} · ${vol.quantity}${vol.of ? ` · of ${vol.of}` : ""}`,
+      `centroid (${c.value.map(fmt).join(", ")})`,
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }

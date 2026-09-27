@@ -28,6 +28,7 @@ import { polyline } from "./pcs-primitive-curve.js";
 import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js";
 import { mesh } from "./pcs-primitive-mesh.js";
 import { parametricSurface } from "./pcs-primitive-surface.js";
+import { implicitSolid } from "./pcs-primitive-volume.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -143,6 +144,9 @@ const SHAPES = Object.freeze([
   // Two-word names are claimed before the one-word shapes they contain, so
   // that "point cloud" is never read as a bare point and "spatial curve"
   // keeps its own kind.
+  // "solid" and "voxel" are the discriminators. A bare "volume" is claimed
+  // too, so that a stated grid with no values is reported rather than unseen.
+  { primitive: "SOLID", pattern: /\b(?:solid\s+(?:balls?|spheres?|cuboids?|boxe?s?)|balls?|(?:spherical\s+)?shells?|voxel\s+(?:grids?|solids?)|voxels?|volumes?)\b|實心球|球殼|體素|體積/gi },
   { primitive: "SURFACE", pattern: /\b(?:tor(?:us|i)|M(?:ö|o)bius\s+(?:strips?|bands?)|plane\s+patch(?:es)?|surfaces?)\b|環面|莫比烏斯(?:帶|環)?|平面片|曲面/gi },
   { primitive: "MESH", pattern: /\b(?:triangulated\s+|triangle\s+|polygon(?:al)?\s+|surface\s+)?meshe?s?\b|三角網格|網格/gi },
   { primitive: "POINT_CLOUD", pattern: /\bpoint[-\s]?clouds?\b|點雲|点云/gi },
@@ -258,6 +262,57 @@ function frameOf(chunk) {
  * parameters found, or the reason they could not all be found.
  */
 const READERS = {
+  // Entry 10 has two representations and they fail differently. An implicit
+  // solid is a family and its numbers. A voxel solid IS its occupancy: a grid
+  // without values is a container, and the values are what makes it a volume.
+  SOLID(chunk) {
+    const gridded = /\b(?:grid|cells?|spacing|voxels?|sampled)\b|格點|間距|體素/i.test(chunk);
+    const ball = /\bballs?\b|實心球|\bsolid\s+spheres?\b/i.test(chunk);
+    const shell = /\bshells?\b|殼/i.test(chunk);
+    const box = /\bsolid\s+(?:cuboids?|boxe?s?)\b/i.test(chunk);
+    const radius = radiusOf(chunk);
+    if (radius?.conflict) return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: radius.conflict };
+    const center = centerOf(chunk);
+
+    if (shell) {
+      const outer = first(chunk, [String.raw`\b(?:outer\s+radius)${SEP}(${NUM})${UNIT}`]) || radius;
+      const inner = first(chunk, [String.raw`\b(?:inner\s+radius)${SEP}(${NUM})${UNIT}`]);
+      if (!outer || !inner) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a shell needs both an outer and an inner radius" };
+      return {
+        parameters: { radius: { value: outer.value, unit: outer.unit, source: "EXPLICIT", text: outer.text }, innerRadius: { value: inner.value, unit: inner.unit, source: "EXPLICIT", text: inner.text } },
+        center,
+        extra: { solidFamily: "SHELL" },
+        build: (at) => implicitSolid("SHELL", { center: at, radius: outer.value, innerRadius: inner.value }),
+      };
+    }
+    if (ball) {
+      if (!radius) return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "a ball is named and no radius is written in the source" };
+      return {
+        parameters: { radius: { value: radius.value, unit: radius.unit, source: radius.source, text: radius.text } },
+        center,
+        extra: { solidFamily: "BALL" },
+        build: (at) => implicitSolid("BALL", { center: at, radius: radius.value }),
+      };
+    }
+    if (box) {
+      const t = timesTriple(chunk);
+      if (!t) return { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a solid cuboid needs its three sizes" };
+      return {
+        parameters: { halfSizes: { value: t.values.map((x) => x / 2), unit: t.unit, source: "DERIVED_FROM_SIZES", text: t.text } },
+        center,
+        extra: { solidFamily: "CUBOID" },
+        build: (at) => implicitSolid("CUBOID", { center: at, halfSizes: t.values.map((x) => x / 2) }),
+      };
+    }
+    if (gridded) {
+      return {
+        reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+        detail: "the grid is stated and the occupancy is not; a sampled volume is its values, and a grid without them is a container",
+      };
+    }
+    return { reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, detail: "a volume is named but the source does not say which solid it is" };
+  },
+
   // Entry 08 carries a fixed list of families. A source that states a surface
   // outside it is refused by representation, not by a missing number: the
   // limit is this dictionary's, and saying "no parameters" would hide that.

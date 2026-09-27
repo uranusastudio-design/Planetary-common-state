@@ -92,5 +92,12 @@ test("a coordinate table inside a paper's text binds too, and non-coordinate tab
 test("merging renumbers ids and recounts", () => {
   const merged = mergeBindings(bindSourcePrimitives("A sphere of radius 1. A cone."), [csv("x,y,z\n0,0,0\n1,1,1")]);
   assert.deepEqual(merged.figures.map((f) => f.id), ["primitive-1", "primitive-2", "primitive-3"]);
-  assert.deepEqual({ ...merged.counts }, { bound: 2, unbound: 1 });
+  assert.deepEqual({ ...merged.counts }, {
+    bound: 2,
+    unbound: 1,
+    // A cloud figure joins after the text's split was taken, so the merge
+    // recomputes it; a merge that dropped it left the page unable to say
+    // whose finding a refusal was.
+    byAttribution: { SOURCE_CONTRADICTION: 0, SOURCE_INCOMPLETE: 0, SOURCE_SILENT: 1, DICTIONARY_LIMIT: 0, UNATTRIBUTED: 0 },
+  });
 });

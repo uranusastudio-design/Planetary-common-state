@@ -20,11 +20,13 @@ const drawn = result.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const refused = result.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 const find = (primitive, pred) => drawn.find((f) => f.primitive === primitive && pred(f));
 
-test("the test paper binds twelve figures and refuses seven", () => {
-  assert.equal(drawn.length, 12, drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+test("the test paper binds thirteen figures and refuses seven", () => {
+  // Thirteen since entry 10: "the unit sphere S² bounds the unit ball" states a
+  // solid ball as well as a sphere, and the ball used to be invisible.
+  assert.equal(drawn.length, 13, drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
   assert.equal(refused.length, 7, refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
   assert.deepEqual({ ...result.counts }, {
-    bound: 12,
+    bound: 13,
     unbound: 7,
     byAttribution: { SOURCE_CONTRADICTION: 2, SOURCE_INCOMPLETE: 1, SOURCE_SILENT: 3, DICTIONARY_LIMIT: 1, UNATTRIBUTED: 0 },
   });
@@ -281,11 +283,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the sixteen-entry paper reaches ten entries, and says which", () => {
+test("the sixteen-entry paper reaches eleven entries, and says which", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SPHERE", "SURFACE", "VECTOR"]);
-  assert.equal(v3drawn.length, 17, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 19, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "MESH", "POINT_CLOUD", "SOLID", "SPHERE", "SURFACE", "VECTOR"]);
+  assert.equal(v3drawn.length, 19, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 21, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {
@@ -474,8 +476,8 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
 test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
     SOURCE_CONTRADICTION: 4,
-    SOURCE_INCOMPLETE: 5,
-    SOURCE_SILENT: 7,
+    SOURCE_INCOMPLETE: 6,
+    SOURCE_SILENT: 8,
     DICTIONARY_LIMIT: 2,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
@@ -498,4 +500,23 @@ test("a short reading is not a contradiction in the source", async () => {
   const over = one("A point cloud of 3 samples is listed as (7,0,0), (7,1,0), (7,0,1) and (7,1,1).");
   assert.equal(over.reason, R.CONFLICTING_PARAMETERS);
   assert.equal(over.attribution, ATTRIBUTION.SOURCE_CONTRADICTION);
+});
+
+test("a grid is a container; a sampled volume is its values", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const gridOnly = one("A volume is sampled on a regular grid of 8 x 8 x 8 cells with spacing 0.25 m, whose origin is (-1, -1, -1).");
+  assert.equal(gridOnly.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+  assert.match(gridOnly.detail, /a grid without them is a container/);
+
+  // The same reader binds when the source states a solid it can build.
+  const ball = one("A solid ball of radius 2 is centred at (0, 0, 12).");
+  assert.equal(ball.status, BINDING_STATUS.BOUND);
+  assert.equal(ball.object.family, "BALL");
+  assert.match(describeParameters(ball), /EXACT_ANALYTIC_VOLUME/);
+
+  const shell = one("A spherical shell with outer radius 2 and inner radius 1 is centred at (0, 12, 0).");
+  assert.equal(shell.object.family, "SHELL");
+
+  const halfShell = one("A shell with outer radius 2 is mentioned.");
+  assert.equal(halfShell.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
 });

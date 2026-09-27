@@ -34,10 +34,16 @@ async function analyse(text, id = "primitive-paper") {
 
 test("uploading the test paper attaches the bound primitives to the production graph", async () => {
   const graph = await analyse(paper);
-  assert.deepEqual({ ...graph.primitiveFigures.counts }, { bound: 12, unbound: 7 });
+  assert.deepEqual({ ...graph.primitiveFigures.counts }, {
+    bound: 13,
+    unbound: 7,
+    byAttribution: { SOURCE_CONTRADICTION: 2, SOURCE_INCOMPLETE: 1, SOURCE_SILENT: 3, DICTIONARY_LIMIT: 1, UNATTRIBUTED: 0 },
+  });
   const routes = graph.rendererCapabilities.records.filter((r) => r.renderer.startsWith("PRIMITIVE_"));
-  assert.equal(routes.length, 19);
-  assert.equal(routes.filter((r) => r.status === "AVAILABLE").length, 12);
+  // Twenty since entry 10: the unit ball in "the unit sphere S² bounds the
+  // unit ball" is a figure of its own, and it used to be invisible.
+  assert.equal(routes.length, 20);
+  assert.equal(routes.filter((r) => r.status === "AVAILABLE").length, 13);
   assert.ok(routes.filter((r) => r.status !== "AVAILABLE").every((r) => r.reason), "a refused primitive has no reason on its route");
 });
 
@@ -78,7 +84,16 @@ test("a figure without a stated centre never enters the shared scene", () => {
   assert.equal(placed.length, 8);
   assert.ok(placed.every((f) => f.center), "a placed figure has no centre");
   const local = binding.figures.filter((f) => f.status === "BOUND_LOCAL_FRAME");
-  for (const f of local) assert.match(describeParameters(f), /(centre not stated|not which point of the cone) · local frame$/);
+  for (const f of local) {
+    // A self-fitting primitive says "own frame"; one the scene could have
+    // merged says "local frame". Both refuse to claim a place they were
+    // never given, and the two wordings must not be mixed up.
+    assert.match(
+      describeParameters(f),
+      /((centre not stated|not which point of the cone) · local frame|own frame · not merged)$/,
+      `${f.primitive} said: ${describeParameters(f)}`,
+    );
+  }
 });
 
 test("the card text reads back the source's own numbers, units and derivations", () => {
