@@ -1,4 +1,9 @@
-# Acceptance to-do — what still needs Alvin's eyes
+# Acceptance — walked together 2026-09-28, verdict "都好了"
+
+Walked item by item on the live page, `binding-17-axes-v1` / pipeline
+`s3-s5-v22`, with Alvin following. Claude reported what each item showed;
+Alvin gave the verdict. Recorded below as it happened, including the one item
+Claude could not read and the numbering Claude got wrong.
 
 Everything a machine can check is checked: 2438 tests, 0 fail, 1 skipped and
 listed as unverified. What follows cannot be closed by any count.
@@ -10,9 +15,12 @@ Upload `primitive-binding-test-paper-v3.md`, whole. Read
 
 | | What to look for | Verdict |
 | --- | --- | --- |
-| A1 | Line one reads `SOURCE PRIMITIVES 26 DRAWN · 6 PLACED · 36 NOT BUILDABLE` | |
-| A2 | Line two reads `OF THOSE 6 CONTRADICTION · 13 INCOMPLETE · 11 SILENT · NOT A DEFECT · 5 THIS DICTIONARY · 1 NOT SETTLED` | |
-| A3 | No third line. `ATTRIBUTION NOT CONSERVED` must **not** appear | |
+| A1 | Line one reads `SOURCE PRIMITIVES 26 DRAWN · 6 PLACED · 36 NOT BUILDABLE` | **PASS** 2026-09-28 |
+| A2 | Line two reads `OF THOSE 6 CONTRADICTION · 13 INCOMPLETE · 11 SILENT · NOT A DEFECT · 5 THIS DICTIONARY · 1 NOT SETTLED` | **PASS** 2026-09-28 |
+| A3 | No third line. `ATTRIBUTION NOT CONSERVED` must **not** appear | **PASS** 2026-09-28 |
+
+6 + 13 + 11 + 5 + 1 = 36, matching NOT BUILDABLE. Conservation shown holding
+on the live page rather than computed locally.
 
 ## B — the figures a machine cannot judge
 
@@ -21,20 +29,25 @@ Upload `primitive-binding-test-paper-v3.md`, whole. Read
 | B1 | **#6 point cloud** — eight cube corners and one point at the centre | PASS 2026-09-28 |
 | B2 | **#16 trajectory** — a closed circle, not an arc | PASS 2026-09-28 |
 | B3 | **#24 Möbius band** — one-sided, with a visible edge | PASS 2026-09-28 |
-| B4 | **#12 vector** — an arrow leaving its stated point of application, not the origin | |
-| B5 | **#15 isosurface** — a sphere. It was empty until today; fixed and machine-verified, never seen | |
-| B6 | **#17 region** — interior points and a band of samples near ∂Ω. Also empty until today | |
-| B7 | **#18 open mesh** looks open where **#9** looks closed | |
-| B8 | **#19 4D state** — one point, and the card saying q₄ is present and off the axes | |
+| B4 | **#12 vector** — an arrow leaving its stated point of application, not the origin | **PASS** 2026-09-28 · arrow tail on the orange marker at (0,0,0), labelled `a`, the source's own symbol |
+| B5 | **#15 isosurface** — a sphere | **PASS** 2026-09-28 · a sphere, 1238 vertices / 2472 faces, card carrying the extraction fingerprint and "declared by this picture, not by the source" |
+| B6 | **#17 region** — interior points and a band near ∂Ω | **PASS** 2026-09-28 · orange boundary-band samples around green interior points; `interior side NEGATIVE · declared by the source`, `boundary EXCLUDED` |
+| B7 | **#18 open mesh** looks open where **#9** looks closed | **PASS** 2026-09-28 · #18 carries an orange boundary edge and answers NOT_WATERTIGHT against prose that claims it encloses a solid; #9 has none and answers WATERTIGHT |
+| B8 | **#19 4D state** — one point, q₄ present and off the axes | **PASS** 2026-09-28 · confirmed by pixel inspection, 95 cyan pixels in a ~10 px disc; card reads `q4 = 4 · role UNKNOWN · present, not on an axis` and `source projection NOT STATED` |
 
 ## C — cards that must carry no figure
 
+The card numbers first written here were taken from the paper as it stood
+before the 4D statements were added, and every one of them was wrong by two.
+The table was wrong, not the page. Corrected, and checked by content rather
+than by number.
+
 | | What to look for | Verdict |
 | --- | --- | --- |
-| C1 | Every orange card is empty of geometry. A drawing on one would mean the system invented it | |
-| C2 | `#44 SOLID` reads "a grid without them is a container" | |
-| C3 | `#43 POINT_CLOUD` reads NOT SETTLED and blames neither side | |
-| C4 | `#54 REGION` refuses in entry 16's own words, "f < 0 is a common convention rather than a universal one" | |
+| C1 | No orange card carries geometry | **PASS** 2026-09-28 · 62 cards, 36 orange, **0 canvases among them** — a refused figure is given no surface to draw on, rather than an empty one |
+| C2 | `#46 SOLID` reads "a grid without them is a container" | **PASS** 2026-09-28 |
+| C3 | `#45 POINT_CLOUD` reads NOT SETTLED and blames neither side | **PASS** 2026-09-28 · "9 points are declared and 4 were read … so neither side is blamed" |
+| C4 | The region refusals, in entry 16's own words | **PASS** 2026-09-28 · `#37` for an unstated interior side and `#55` for inner radius 3 against outer 2. **Claude could not read the third card** — the browser tool's filter blocked it — so this one rests on Alvin's own reading, not on a report |
 
 ## D — entry 17's freeze
 
@@ -46,7 +59,7 @@ The registry records how each human gate was accepted, and it is not flattering.
 | 17.44 | **no individual verdict**; accepted under the blanket "17 pass" | |
 | 17.45–17.50 | accepted under the same blanket pass | |
 | — | machine half of 17.43 and 17.44 now proven: axes read `q1 (role UNKNOWN) …`, hidden `[4]` | machine PASS |
-| — | general acceptance (總驗收) | PENDING |
+| — | general acceptance (總驗收) | **still PENDING** — "都好了" was given for the binder walk above, and is not recorded as a verdict on 17.44–17.50 |
 
 ## E — known and deliberate, needing your decision rather than your eye
 
