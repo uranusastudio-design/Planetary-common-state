@@ -63,9 +63,20 @@ The registry records how each human gate was accepted, and it is not flattering.
 
 ## E — known and deliberate, needing your decision rather than your eye
 
-| | | Decision |
+All four were answered 「都做」 on 2026-09-28 and three are done.
+
+| | | Outcome |
 | --- | --- | --- |
-| E1 | Cross-sentence **attributes** are not read. A name resolves across sentences; an attribute does not. The v3 paper was rewritten rather than the binder taught to guess | build / leave |
-| E2 | Entry 16's design notes still carry a stale `NOT FROZEN` line. The registry is canonical and says FROZEN; I did not edit a frozen entry's document | correct / leave |
-| E3 | The 17 binding schematic was asked of GPT and has not arrived | wait / drop |
-| E4 | D1 read quota is exhausted, so the evidence-ledger panel shows STALE — LAST KNOWN DATA. Unrelated to the binder; needs a quota decision | act / wait |
+| E1 | Cross-sentence **attributes** | **DONE**. Joined only when the next sentence opens with an anaphor and the current one names that primitive exactly once. The card shows the join: `read across a sentence break from: "…"`. Building it found two faults of the same habit — a consumed sentence being read twice, and an ambiguity guard counting collapsed mentions where `oncePerSentence` had already hidden the ambiguity |
+| E2 | Entry 16's notes said NOT FROZEN | **DONE**. The heading now agrees with the registry. The boxed NOT FROZEN further down is the freeze rule's own conditional and was left standing; what follows it records that step 9 happened |
+| E3 | The 17 binding schematic | **ARRIVED and checked**, six panels. (a) (d) (e) (f) already held; (b) and (c) were gaps and were built |
+| E4 | D1 read quota | **NOT DONE, and not mine**. The API handlers are not in this repository, so the query burning reads could not be found from here; the remedies — wait for the daily reset, reduce reads, change plan — all belong to the account |
+
+## New since the walk, and unaccepted
+
+| | What to look for | Verdict |
+| --- | --- | --- |
+| N1 | On a 4D card, three buttons `P123 · q1 q2 q3`, `P124 · q1 q2 q4`, `P134 · q1 q3 q4`, appearing only there | |
+| N2 | Pressing one moves the point and the readout says `DRAWN UNDER … SHOWS … HIDES … THE SOURCE STATE IS UNCHANGED` | |
+| N3 | Both 4D cards say `projected position (1, 2, 3) shared with …· NOT MERGED` | |
+| N4 | A region whose interior is declared in the following sentence binds, and the card says `read across a sentence break from: "…"` | |
