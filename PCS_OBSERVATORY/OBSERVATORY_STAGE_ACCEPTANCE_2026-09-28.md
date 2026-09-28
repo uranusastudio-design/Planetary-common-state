@@ -12,7 +12,7 @@ end in production — after it turned out not to be connected.
 | 17 4D Point / State | **FROZEN v1.0**, 2026-09-27, by Alvin's word · general acceptance PENDING |
 | Source binder | **17 / 17 reachable** — sixteen dictionary entries and the 4D layer |
 | Full suite | 2436 tests · 0 fail · 1 skipped (environment-gated, listed as unverified) |
-| Live | `binding-continuation-v1` · pipeline `s3-s5-v18` · whole import chain verified link by link |
+| Live | `binding-17-switcher-v1` · pipeline `s3-s5-v18` · whole import chain verified link by link |
 
 What the page reports on `primitive-binding-test-paper-v3.md`:
 

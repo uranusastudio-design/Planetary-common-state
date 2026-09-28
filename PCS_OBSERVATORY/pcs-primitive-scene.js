@@ -218,14 +218,18 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // it is written out rather than smuggled in, and its provenance stays
       // PCS_REPRESENTATION: this is how the picture shows the state, not how
       // the source projected it.
-      // Declared as the selection [1, 2, 3] rather than as the equivalent
+      // Which declared projection the picture is drawing. The default is
+      // P123; the stage offers the others, and choosing one changes the view
+      // and nothing else.
+      const chosen = DECLARED_PROJECTIONS.find((d) => d.name === (options.projection ?? "P123")) ?? DECLARED_PROJECTIONS[0];
+      // Declared as a coordinate selection rather than as the equivalent
       // general matrix. Both are legal 4D→3D operations and P123 is written
       // out on the card either way — but only a selection lets the readout
       // say which coordinate each axis carries and which one is hidden, and
       // that is the machine-checkable half of gates 17.43 and 17.44. A
       // general linear map mixes the coordinates, so the question has no
       // answer, and entry 17 answers null rather than guessing.
-      const p = projectStates([object], [1, 2, 3], camera4D({}), { ...view, scale: view.scale * 0.45 });
+      const p = projectStates([object], [...chosen.shows], camera4D({}), { ...view, scale: view.scale * 0.45 });
       if (p.status !== "STATE_VALID") return null;
       drawStates(ctx, p); return null;
     }
@@ -527,6 +531,10 @@ const CSS = `
 .pcs-prim-hud { position: absolute; left: 10px; top: 8px; max-width: calc(100% - 20px); font: .62rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: #9fb7d5; pointer-events: none; }
 .pcs-prim-hud b { color: #9d7cff; font-weight: 600; }
 .pcs-prim-hud i { color: #cfe8ff; font-style: normal; }
+.pcs-prim-projections { position: absolute; left: 8px; bottom: 34px; z-index: 1; display: flex; gap: 4px; }
+.pcs-prim-projections[hidden] { display: none; }
+.pcs-prim-projections button { padding: 3px 8px; border: 1px solid rgba(34,211,238,.35); border-radius: 999px; background: rgba(8,24,39,.9); color: #9fb7d5; font: 600 .58rem ui-monospace, monospace; letter-spacing: .05em; cursor: pointer; }
+.pcs-prim-projections button[aria-pressed=true] { color: #fff; border-color: #22d3ee; background: rgba(34,211,238,.16); }
 .pcs-prim-reset { position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 10px; border: 1px solid rgba(34,211,238,.42); border-radius: 6px; background: rgba(8,24,39,.9); color: #fff; font: 600 .62rem ui-monospace, monospace; letter-spacing: .08em; cursor: pointer; }
 .pcs-prim-cards { flex: 0 1 auto; max-height: 30%; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; list-style: none; margin: 0; padding: 0; }
 .pcs-prim-side { height: auto; padding: 8px 12px 16px; }
@@ -577,6 +585,9 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
 
   let cam = HOME();
   let zoom = 1;
+  // Which declared projection the 4D stage draws. A choice of view, and the
+  // card says whose choice it is; changing it must never change a state.
+  let drawnProjection = "P123";
   // ALL when anything is placed; otherwise the first drawable figure.
   let selected = placed.length ? null : drawable[0]?.id ?? null;
 
@@ -594,6 +605,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
 
   const canvases = [];
   let hud = null, tabs = null, stageCanvas = null, stageEl = null;
+  let projectionSync = () => {};
 
   if (drawable.length) {
     tabs = doc.createElement("div");
@@ -618,7 +630,31 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     const reset = doc.createElement("button");
     reset.type = "button"; reset.className = "pcs-prim-reset"; reset.textContent = "RESET VIEW";
     reset.addEventListener("click", () => resetView());
-    stage.append(stageCanvas, hud, reset);
+    // One button per declared projection, shown only while a 4D state is the
+    // selected figure. It changes the view and nothing else: the buttons are
+    // labelled with what each shows and hides, so pressing one is a question
+    // about the picture rather than about the state.
+    const projections = doc.createElement("div");
+    projections.className = "pcs-prim-projections";
+    projections.setAttribute("role", "group");
+    projections.setAttribute("aria-label", "Declared 4D to 3D projection");
+    for (const d of DECLARED_PROJECTIONS) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.textContent = `${d.name} · q${d.shows.join(" q")}`;
+      b.title = `${d.matrix} — shows q${d.shows.join(", q")}, hides q${d.hides}. The source state is unchanged.`;
+      b.dataset.projection = d.name;
+      b.addEventListener("click", () => { drawnProjection = d.name; syncProjections(); redraw(); });
+      projections.append(b);
+    }
+    const syncProjections = () => {
+      const f = selected ? figures.find((x) => x.id === selected) : null;
+      const on = !!f && f.primitive === "POINT_STATE_4D";
+      projections.hidden = !on;
+      for (const b of projections.children) b.setAttribute("aria-pressed", String(b.dataset.projection === drawnProjection));
+    };
+    projectionSync = syncProjections;
+    stage.append(stageCanvas, hud, reset, projections);
     stageEl = stage;
     canvases.push({ canvas: stageCanvas, draw: (ctx, W, H) => drawStage(ctx, W, H) });
 
@@ -712,8 +748,12 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     const figure = selected ? figures.find((f) => f.id === selected) : null;
     if (figure) {
       drawFrame(ctx, at, [0, 0, 0]);
-      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true });
-      hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${stateLabel(figure)}</b><br><i>${escapeHtml(describeParameters(figure))}</i><br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
+      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection });
+      const shownNow = figure.primitive === "POINT_STATE_4D"
+        ? (() => { const d = DECLARED_PROJECTIONS.find((x) => x.name === drawnProjection) ?? DECLARED_PROJECTIONS[0];
+            return `<br>DRAWN UNDER <b>${d.name}</b> ${escapeHtml(d.matrix)} · SHOWS q${d.shows.join(" q")} · HIDES q${d.hides} · THE SOURCE STATE IS UNCHANGED`; })()
+        : "";
+      hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${stateLabel(figure)}</b><br><i>${escapeHtml(describeParameters(figure))}</i>${shownNow}<br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
       return;
     }
     drawFrame(ctx, at, fit.offset.map((x) => -x * fit.k));
@@ -749,6 +789,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     if (id === null && !placed.length) return;
     selected = id;
     reflectSelection();
+    projectionSync();
     redraw();
   }
   function orbitBy(dTheta, dPhi) { cam = orbitCamera(cam, dTheta, dPhi); redraw(); }

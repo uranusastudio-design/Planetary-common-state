@@ -320,3 +320,34 @@ test("the 4D card passes entry 17's own checks, including the machine half of 17
   const general = R.projectStates([state], linearProjection([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]), R.camera3D({}), { cx: 42, cy: 42, scale: 15 });
   assert.equal(R.axesAreAttributed(R.stateReadout(state, general)), false, "a mixing map has no per-axis answer, and none is invented");
 });
+
+test("choosing a projection changes the picture and not the state", async () => {
+  const { drawPrimitive, DECLARED_PROJECTIONS } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { makeCamera } = await import("./pcs-math-renderer-3d.js");
+  const state = bindSourcePrimitives("A four-coordinate state (1, 2, 3, 4) is recorded.").figures[0].object;
+  const before = JSON.stringify(state.coordinates.map((c) => [c.index, c.value, c.unit, c.semanticRole]));
+  const cam = makeCamera({});
+
+  const where = [];
+  for (const d of DECLARED_PROJECTIONS) {
+    const { ctx, calls } = recordingCanvas();
+    let at = null;
+    const spy = new Proxy(ctx, { get: (t, k) => (k === "arc" ? (x, y, ...rest) => { at = [Math.round(x), Math.round(y)]; return t.arc(x, y, ...rest); } : t[k]) });
+    drawPrimitive(spy, state, cam, { cx: 42, cy: 42, scale: 30 }, { projection: d.name });
+    assert.ok(calls.filter((c) => c === "fill" || c === "arc").length > 0, `${d.name} drew nothing`);
+    where.push(at);
+  }
+
+  // Three declared projections, three different points on screen.
+  assert.equal(new Set(where.map((w) => JSON.stringify(w))).size, 3, `the three projections drew at ${JSON.stringify(where)}`);
+
+  // And the state is the same object afterwards. This is the whole claim of
+  // the panel: the view is a choice, the source is not.
+  assert.equal(JSON.stringify(state.coordinates.map((c) => [c.index, c.value, c.unit, c.semanticRole])), before);
+
+  // An unknown name falls back rather than drawing nothing at all.
+  const { ctx, calls } = recordingCanvas();
+  drawPrimitive(ctx, state, cam, { cx: 42, cy: 42, scale: 30 }, { projection: "P999" });
+  assert.ok(calls.filter((c) => c === "fill" || c === "arc").length > 0);
+});
