@@ -41,7 +41,7 @@ acceptance, now drawn into 16's spec before any code exists.
 
 # 16 Boundary / Region --- Canonical Specification v1.0
 
-**Status:** SPECIFICATION DRAFT --- NOT FROZEN\
+**Status:** FROZEN v1.0 --- 2026-09-27\
 **Primitive ID:** 16\
 **Canonical name:** Boundary / Region\
 **Position:** Final primitive in the 3D Primitive Dictionary\
@@ -1517,6 +1517,21 @@ Until step 9:
 $$
 \boxed{\text{BOUNDARY / REGION — NOT FROZEN}}
 $$
+
+Step 9 happened on 2026-09-27: Alvin said 「記住 驗收 凍結」 and entry 16 was
+frozen at v1.0, commit `4a10c736`, freeze commit `7b4c76c4`. The box above is
+the rule's own conditional and is left standing as written; what changed is
+that the condition is no longer in force.
+
+The canonical record is `pcs-primitive-registry.js`, whose entry for
+`3D.PRIMITIVE.BOUNDARY_REGION` carries the status, the version and the
+human_visual_acceptance — including that §33's gates 16.27–16.30 were listed
+for Alvin rather than ticked by Claude. This heading went on saying
+SPECIFICATION DRAFT --- NOT FROZEN from the freeze on 2026-09-27 until the day
+after, because the notes were never updated when the registry was. A day is
+short; the hazard is not. A document that contradicts the canonical
+record is a hazard of exactly the kind this dictionary exists to prevent, and
+it was corrected on 2026-09-28 rather than left for a reader to trip over.
 
 
 ------------------------------------------------------------------------
