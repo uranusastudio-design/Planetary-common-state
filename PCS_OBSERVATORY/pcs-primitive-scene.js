@@ -333,6 +333,13 @@ export function describeParameters(figure) {
       "source projection NOT STATED",
       rep ? `representation ${rep.name} = [1 0 0 0 · 0 1 0 0 · 0 0 1 0] · shows q${rep.shows.join(" q")} · hides q${rep.hides} · ${rep.provenance}` : null,
       "loss YES · a rank-3 map cannot carry four independent degrees of freedom",
+      // Two states on one screen point. Shown because the picture draws each
+      // alone, so nothing else would tell the reader they overlap — and said
+      // in entry 17's words, because the overlap is a fact about the
+      // projection and not a reason to treat them as one state.
+      figure.projectionCollision
+        ? `projected position (${figure.projectionCollision.position.map(fmt).join(", ")}) shared with ${figure.projectionCollision.sharesWith.join(", ")} · NOT MERGED · ${figure.projectionCollision.note}`
+        : null,
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }

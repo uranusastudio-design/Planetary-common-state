@@ -846,3 +846,43 @@ test("the merge carries the split through, computed by one function", async () =
   assert.equal(merged.counts.conservation.holds, true);
   assert.equal(merged.counts.conservation.sum, merged.counts.unbound);
 });
+
+test("two states on one screen point are told apart, and told about", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const states = v3.figures.filter((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  assert.equal(states.length, 2);
+
+  // (1,2,3,4) and (1 m,2 m,3 m,300 K) both land on (1,2,3) under P123.
+  for (const f of states) {
+    assert.ok(f.projectionCollision, `${f.object.stateId} does not know it overlaps`);
+    assert.deepEqual(f.projectionCollision.position, [1, 2, 3]);
+    assert.equal(f.projectionCollision.merged, false);
+    assert.equal(f.projectionCollision.sharesWith.length, 1);
+    assert.notEqual(f.projectionCollision.sharesWith[0], f.object.stateId, "a state does not collide with itself");
+    assert.match(describeParameters(f), /NOT MERGED/);
+    assert.match(describeParameters(f), /never a reason to merge them/);
+  }
+
+  // They remain two figures with two identities. Projected equality is not
+  // source identity, and the binder's own de-duplication must not take them
+  // for one statement said twice.
+  assert.notEqual(states[0].object.stateId, states[1].object.stateId);
+  assert.notDeepEqual(
+    states[0].object.coordinates.map((c) => c.value),
+    states[1].object.coordinates.map((c) => c.value),
+  );
+});
+
+test("a state that overlaps nothing says nothing about overlapping", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const alone = one("A four-coordinate state (5, 6, 7, 8) is recorded.");
+  assert.equal(alone.projectionCollision, undefined, "no collision, no claim of one");
+  assert.doesNotMatch(describeParameters(alone), /NOT MERGED/);
+
+  // Two states that differ in the shown coordinates do not collide either.
+  const apart = bindSourcePrimitives(
+    "A four-coordinate state (1, 2, 3, 4) is recorded.\n\nA four-coordinate state (9, 9, 9, 4) is recorded.",
+  ).figures.filter((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  assert.equal(apart.length, 2);
+  for (const f of apart) assert.equal(f.projectionCollision, undefined);
+});

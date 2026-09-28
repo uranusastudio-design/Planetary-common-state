@@ -34,7 +34,7 @@ import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-strea
 import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js";
 import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js";
 import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js";
-import { coordinate, pointState4D, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js";
+import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -1123,6 +1123,41 @@ function mentions(sentence) {
 
 const excerpt = (s) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > 240 ? `${t.slice(0, 237)}…` : t; };
 
+
+/**
+ * Which 4D states land on the same 3D point once the picture's projection is
+ * applied. A property of the whole source rather than of any one statement,
+ * so it is computed after every figure is bound.
+ *
+ * Two distinct states sharing a projected position is a fact about the
+ * projection and never a reason to merge them — entry 17 says so in its own
+ * words, and the card repeats them. The picture draws each state alone, so
+ * without this a reader sees two cards and no hint that they occupy one point
+ * on screen.
+ */
+function annotateProjectionCollisions(figures) {
+  const states = figures.filter((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  if (states.length < 2) return;
+  const P = linearProjection([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], { name: "P123" });
+  if (P.status !== STATE_STATUS.STATE_VALID) return;
+  const report = projectionCollision(states.map((f) => f.object), (st) => project4D(st, P));
+  if (report.status !== STATE_STATUS.STATE_VALID || !report.collision) return;
+  const byId = new Map(states.map((f) => [f.object.stateId, f]));
+  for (const group of report.groups) {
+    if (group.count < 2) continue;
+    for (const id of group.stateIds) {
+      const f = byId.get(id);
+      if (!f) continue;
+      f.projectionCollision = Object.freeze({
+        position: Object.freeze([...group.position]),
+        sharesWith: Object.freeze(group.stateIds.filter((x) => x !== id)),
+        merged: false,
+        note: report.note,
+      });
+    }
+  }
+}
+
 /**
  * Bind every shape a source names. Each mention reads its parameters from its
  * own stretch of the sentence — from the end of the previous shape name to
@@ -1198,7 +1233,10 @@ export function bindSourcePrimitives(text) {
     });
   }
 
-  const figures = [...bound.values(), ...unbound.values()].map((f, i) => deepFreeze({ id: `primitive-${i + 1}`, ...f }));
+  const collected = [...bound.values(), ...unbound.values()];
+  // After everything is bound, because a collision belongs to the document.
+  annotateProjectionCollisions(collected);
+  const figures = collected.map((f, i) => deepFreeze({ id: `primitive-${i + 1}`, ...f }));
   return deepFreeze({
     schema_version: PRIMITIVE_BINDING_VERSION,
     figures,

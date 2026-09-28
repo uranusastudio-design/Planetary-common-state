@@ -6,7 +6,7 @@
 > figures the paper never stated — the v2 preamble's mistake, larger.
 > The file to upload is `primitive-binding-test-paper-v3.md`.
 
-Generated 2026-09-27 from the binder in this worktree.
+Generated 2026-09-28 from the binder in this worktree.
 Compare it against the page line by line. A disagreement is a finding,
 whichever side is wrong.
 
