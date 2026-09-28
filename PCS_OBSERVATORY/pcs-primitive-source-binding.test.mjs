@@ -287,8 +287,21 @@ const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 test("the paper reaches all sixteen dictionary entries and the 4D layer", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
   assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_FIELD"]);
-  assert.equal(v3drawn.length, 26, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3drawn.length, 27, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
   assert.equal(v3refused.length, 36, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+});
+
+// Item 70 is the half of the sentence-break rule that must not fire. It is a
+// region refused for the same reason as an earlier one, and REGION is
+// mergeable, so it does not arrive as a card of its own — it raises that
+// card's mention count. The refusal total therefore does not move, and the
+// only visible trace on the page is the 2. Assert it, so a future change that
+// silently drops one of the two mentions is caught here and not on the stage.
+test("the sentence-break counter-example is recorded as a second mention", () => {
+  const incomplete = v3refused.filter((f) => f.primitive === "REGION" && f.reason === UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.equal(incomplete.length, 1);
+  assert.equal(incomplete[0].mentions, 2);
+  assert.equal(v3.figures.filter((f) => f.attributeFromNextSentence).length, 1, "exactly one statement in the paper is read across a sentence break");
 });
 
 test("a vector is components in a declared frame, and a point is a second claim", () => {

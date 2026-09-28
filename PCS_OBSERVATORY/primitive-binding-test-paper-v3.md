@@ -141,3 +141,10 @@ system refuses it rather than inventing the samples.
 68. The observed structure resembles a closed surface around the anomaly. The
     text does not establish watertightness, orientation, or an inside/outside
     relation.
+
+## 5. One statement written across two sentences
+
+69. A region is the spherical shell Ω = {x : 1 < ‖x − c‖ < 2} centred at
+    c = (0, 0, −4). Its interior is declared to be the shell material.
+70. A region is the spherical shell Ψ = {x : 1 < ‖x − d‖ < 2} centred at
+    d = (0, 0, −7). The interior of some other set is declared.

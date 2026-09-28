@@ -111,6 +111,18 @@ compound noun that merely contains a shape word, and a described-but-not-
 established structure each bind nothing. An UNBOUND report naming the term
 is acceptable; a drawn figure is not.
 
+### One statement written across two sentences
+
+Item 69 binds one REGION with interiorSide NEGATIVE, and its card must carry
+`read across a sentence break from: "Its interior is declared to be the shell
+material."` — the interior is stated in the second sentence and reading only
+the first would report the source as silent about something it said.
+
+Item 70 must NOT join. The following sentence names some other set, so the
+region stays UNBOUND under INCOMPLETE_PARAMETERS with no continuation
+recorded. The pair is the demonstrability requirement for this rule: one
+sample that fires it and one that does not.
+
 ## Pass criteria
 
 Automated agreement with this table is evidence only. It does not replace the
