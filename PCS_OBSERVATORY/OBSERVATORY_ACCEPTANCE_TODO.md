@@ -1,6 +1,6 @@
 # Acceptance — walked together 2026-09-28, verdict "都好了"
 
-Walked item by item on the live page, `binding-17-switcher-v1` / pipeline
+Walked item by item on the live page, `binding-17-switcher-v2` / pipeline
 `s3-s5-v22`, with Alvin following. Claude reported what each item showed;
 Alvin gave the verdict. Recorded below as it happened, including the one item
 Claude could not read and the numbering Claude got wrong.

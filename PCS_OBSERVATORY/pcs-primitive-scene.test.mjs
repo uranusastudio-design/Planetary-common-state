@@ -351,3 +351,29 @@ test("choosing a projection changes the picture and not the state", async () => 
   drawPrimitive(ctx, state, cam, { cx: 42, cy: 42, scale: 30 }, { projection: "P999" });
   assert.ok(calls.filter((c) => c === "fill" || c === "arc").length > 0);
 });
+
+test("the projection buttons belong to a 4D state, and to no other selection", async () => {
+  // The control was synchronised when the selection changed and not when the
+  // scene was built, so on a freshly analysed paper it stood open offering a
+  // choice about a figure nobody had selected. Found by looking at the page.
+  // The DOM could not answer this in a test, so the decision is a function.
+  const { projectionControlVisible } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives, BINDING_STATUS } = await import("./pcs-primitive-source-binding.js");
+  const { readFileSync } = await import("node:fs");
+  const { default: path } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const drawn = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-test-paper-v3.md"), "utf8"))
+    .figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
+
+  // Nothing selected, and the ALL view, are the same answer: not shown.
+  assert.equal(projectionControlVisible(null), false);
+  assert.equal(projectionControlVisible(undefined), false);
+
+  const fourD = drawn.filter((f) => f.primitive === "POINT_STATE_4D");
+  assert.ok(fourD.length >= 1);
+  for (const f of fourD) assert.equal(projectionControlVisible(f), true);
+  for (const f of drawn.filter((f) => f.primitive !== "POINT_STATE_4D")) {
+    assert.equal(projectionControlVisible(f), false, `${f.primitive} offered a 4D projection control`);
+  }
+});

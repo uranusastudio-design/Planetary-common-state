@@ -144,6 +144,19 @@ export function projectionAlternatives(state, drawnName = "P123") {
   }));
 }
 
+/**
+ * Whether the declared-projection control belongs on screen for a selection.
+ *
+ * A pure answer, because the DOM version of this question was wrong and no
+ * test could see it: the control was synchronised when the selection changed
+ * and not when the scene was first built, so on a freshly analysed paper it
+ * stood open offering a choice about a figure nobody had selected. Passing
+ * null — nothing selected, or the ALL view — is the case that was broken.
+ */
+export function projectionControlVisible(figure) {
+  return !!figure && figure.primitive === "POINT_STATE_4D";
+}
+
 /** What a figure's state is called on its card and in the readout. */
 export function stateLabel(f) {
   if (f.status === "UNBOUND") return `NOT BUILDABLE · ${f.reason}`;
@@ -649,8 +662,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     }
     const syncProjections = () => {
       const f = selected ? figures.find((x) => x.id === selected) : null;
-      const on = !!f && f.primitive === "POINT_STATE_4D";
-      projections.hidden = !on;
+      projections.hidden = !projectionControlVisible(f);
       for (const b of projections.children) b.setAttribute("aria-pressed", String(b.dataset.projection === drawnProjection));
     };
     projectionSync = syncProjections;
@@ -803,6 +815,11 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   observer?.observe(root);
   if (cardsRoot) observer?.observe(cardsRoot);
   reflectSelection();
+  // The projection buttons belong to a 4D state and to nothing else, so they
+  // are synchronised at the start as well as on every selection. Without this
+  // they were visible before anything had been selected — offering a choice
+  // about a figure that was not on screen.
+  projectionSync();
   redraw();
 
   return Object.freeze({
