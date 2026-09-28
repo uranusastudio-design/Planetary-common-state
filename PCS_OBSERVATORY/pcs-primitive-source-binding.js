@@ -1124,6 +1124,37 @@ function mentions(sentence) {
 const excerpt = (s) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > 240 ? `${t.slice(0, 237)}…` : t; };
 
 
+
+/**
+ * A following sentence that continues the one before it about the same object.
+ *
+ * "Ω = … centred at c. Its interior is declared to be the shell material."
+ * states one thing across two sentences, and a reader that stops at the full
+ * stop reports the declaration as absent — the source's own words held against
+ * it. The join is deliberately narrow, because the alternative is guessing:
+ *
+ *   the next sentence must open with an anaphor — Its, The … of it, 它的, 其
+ *   the current sentence must name the primitive exactly once, so that the
+ *     anaphor has one possible referent and not a choice
+ *
+ * Anything looser and the binder would be deciding which object a pronoun
+ * means, which is not reading. Where the rule does not apply the attribute
+ * stays unread, and the refusal says so.
+ */
+const ANAPHORIC_OPENING = /^\s*(?:its\b|it\s+is\b|the\s+\w+\s+of\s+it\b|它的|其(?![他它])|該)/i;
+
+function continuationOf(sentenceList, index, primitive, sentenceText) {
+  const next = sentenceList[index + 1];
+  if (!next || !ANAPHORIC_OPENING.test(next.text)) return null;
+  // Counted in the raw sentence, not in the collapsed mentions: a primitive
+  // marked oncePerSentence reports one mention for two objects, and counting
+  // those would make the ambiguity invisible at exactly the moment it matters.
+  const entry = SHAPES.find((sh) => sh.primitive === primitive);
+  if (!entry) return null;
+  const occurrences = [...sentenceText.matchAll(entry.pattern)].length;
+  return occurrences === 1 ? next.text : null;
+}
+
 /**
  * Which 4D states land on the same 3D point once the picture's projection is
  * applied. A property of the whole source rather than of any one statement,
@@ -1172,7 +1203,13 @@ export function bindSourcePrimitives(text) {
   // never against a guess.
   const context = { bound: [], byName: new Map() };
 
-  for (const s of sentences(source)) {
+  const sentenceList = sentences(source);
+  // A sentence read as a continuation is not read again on its own. "Its
+  // interior is declared to be the shell material" carries the word shell,
+  // and reading it twice produced a second figure the source never stated.
+  const consumed = new Set();
+  sentenceList.forEach((s, sentenceIndex) => {
+    if (consumed.has(sentenceIndex)) return;
     const ms = mentions(s.text);
     ms.forEach((m, i) => {
       const from = i === 0 ? 0 : ms[i - 1].span[1];
@@ -1189,7 +1226,12 @@ export function bindSourcePrimitives(text) {
       // the name, and cutting the name off splits it.
       const after = s.text.slice(m.span[0], to);
       const before = `${s.text.slice(from, m.span[0])}${m.name}`;
-      const chunk = `${after} ${before}`;
+      // Only an unambiguous anaphoric continuation is joined, judged per
+      // mention: "its" is resolvable when the sentence names that primitive
+      // exactly once, and not otherwise.
+      const continuation = continuationOf(sentenceList, sentenceIndex, m.primitive, s.text);
+      if (continuation) consumed.add(sentenceIndex + 1);
+      const chunk = `${after} ${before}${continuation ? ` ${continuation}` : ""}`;
       const evidence = Object.freeze({ excerpt: excerpt(s.text), offset: s.offset + m.span[0], name: m.name });
       const read = m.higherDimensional
         ? {
@@ -1227,11 +1269,12 @@ export function bindSourcePrimitives(text) {
         evidence,
         mentions: 1,
       };
+      if (continuation) figure.attributeFromNextSentence = excerpt(continuation);
       bound.set(key, figure);
       context.bound.push(figure);
       if (figure.symbol) context.byName.set(figure.symbol, figure);
     });
-  }
+  });
 
   const collected = [...bound.values(), ...unbound.values()];
   // After everything is bound, because a collision belongs to the document.

@@ -389,6 +389,10 @@ export function describeParameters(figure) {
       `ambient ${d.ambient_dimension}D · region ${d.region_intrinsic_dimension}D · boundary ${d.boundary_intrinsic_dimension}D`,
       `regularity ${r.regularity}`,
       "boundary shown as samples near ∂Ω · a lattice does not land on it",
+      // Where an attribute came from, when it came from the sentence after
+      // the one that names the object. Read, not guessed — and said, so that
+      // a reader can check the join for themselves.
+      figure.attributeFromNextSentence ? `read across a sentence break from: "${figure.attributeFromNextSentence}"` : null,
       "own frame · not merged",
     ].filter(Boolean).join(" · ");
   }

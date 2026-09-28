@@ -912,3 +912,36 @@ test("a different declared projection is a different picture and the same state"
   for (const p of DECLARED_PROJECTIONS) assert.ok(!p.matrix.includes("·"), `${p.name} uses the card separator inside its matrix`);
   assert.match(line, /P124 \[1 0 0 0 \| 0 1 0 0 \| 0 0 0 1\]/);
 });
+
+// ── an attribute stated in the next sentence ────────────────────────────────
+
+test("an anaphoric continuation is read, and anything looser is not", async () => {
+  const { describeParameters } = await import("./pcs-primitive-scene.js");
+  const shell = "A region is the spherical shell Ω = {x : 1 < ‖x − c‖ < 2} centred at c = (0, 0, 0).";
+
+  // "Its …" after a sentence naming exactly one region: one statement in two
+  // sentences, and reading only the first reports the source as silent about
+  // something it said.
+  const joined = one(`${shell} Its interior is declared to be the shell material.`);
+  assert.equal(joined.status, BINDING_STATUS.BOUND);
+  assert.equal(joined.object.interiorSide, "NEGATIVE");
+  assert.match(joined.attributeFromNextSentence, /Its interior is declared/);
+  assert.match(describeParameters(joined), /read across a sentence break from/);
+
+  // No anaphor: the next sentence is about something else and is not joined.
+  const notMine = one(`${shell} The interior of some other set is declared.`);
+  assert.equal(notMine.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.equal(notMine.attributeFromNextSentence, undefined);
+
+  // Two regions in one sentence: "its" has two possible referents, so the
+  // binder does not pick one. Deciding what a pronoun means is not reading.
+  const ambiguous = bindSourcePrimitives(
+    "A region is the spherical shell Ω = {x : 1 < ‖x − c‖ < 2} centred at c = (0,0,0) and a second region is the ball ‖x‖ ≤ 5. Its interior is declared to be the shell material.",
+  ).figures.filter((f) => f.primitive === "REGION");
+  for (const f of ambiguous) assert.equal(f.attributeFromNextSentence, undefined, "a pronoun with two referents is not resolved");
+
+  // And a statement whole in one sentence still binds without any join.
+  const inOne = one(`${shell.slice(0, -1)}, whose interior is declared to be the shell material.`);
+  assert.equal(inOne.status, BINDING_STATUS.BOUND);
+  assert.equal(inOne.attributeFromNextSentence, undefined);
+});
