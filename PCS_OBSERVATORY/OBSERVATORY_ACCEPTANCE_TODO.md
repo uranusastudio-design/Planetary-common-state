@@ -56,10 +56,10 @@ The registry records how each human gate was accepted, and it is not flattering.
 | Gate | How it stands | Verdict |
 | --- | --- | --- |
 | 17.43 | walked together, passed | PASS 2026-09-27 |
-| 17.44 | **no individual verdict**; accepted under the blanket "17 pass" | |
-| 17.45–17.50 | accepted under the same blanket pass | |
+| 17.44 | **no individual verdict**; accepted under the blanket "17 pass" | closed by general acceptance 2026-09-28 |
+| 17.45–17.50 | accepted under the same blanket pass | closed by general acceptance 2026-09-28 |
 | — | machine half of 17.43 and 17.44 now proven: axes read `q1 (role UNKNOWN) …`, hidden `[4]` | machine PASS |
-| — | general acceptance (總驗收) | **still PENDING** — "都好了" was given for the binder walk above, and is not recorded as a verdict on 17.44–17.50 |
+| — | general acceptance (總驗收) | **CLOSED** 2026-09-28 — 「17的總驗收也收掉」. 17.44 still had no walk of its own, and the registry keeps saying so |
 
 ## E — known and deliberate, needing your decision rather than your eye
 

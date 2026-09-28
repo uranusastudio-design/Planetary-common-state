@@ -408,7 +408,18 @@ export const REPRESENTATION_LAYER_4D = Object.freeze([
         "17.44": "NO_INDIVIDUAL_VERDICT_ACCEPTED_UNDER_BLANKET_PASS",
         "17.45-17.50": "ACCEPTED_UNDER_BLANKET_PASS",
       }),
-      general_acceptance: "PENDING",
+      // Closed by Alvin on 2026-09-28, after the binder walk of that day and
+      // after the machine-checkable half of 17.43 and 17.44 was shown on the
+      // page's own rendering: the axes read q1 (role UNKNOWN), q2, q3 and the
+      // hidden coordinate is named [4], so no axis carries a bare letter and
+      // hidden is distinguishable from absent. The visual half was his.
+      general_acceptance: Object.freeze({
+        by: "Alvin",
+        date: "2026-09-28",
+        record: "17的總驗收也收掉",
+        machine_evidence: "axesAreAttributed, projectionAndCameraDistinguished and readoutIsTruthfullyFormatted all pass against what the Observatory draws",
+        note: "17.44 still had no individual verdict of its own; this closes it by general acceptance rather than by a separate walk, and that distinction is kept rather than smoothed away",
+      }),
     }),
   }),
 ]);

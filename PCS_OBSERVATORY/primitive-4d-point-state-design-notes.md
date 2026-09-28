@@ -1246,6 +1246,15 @@ how each one was accepted is written out rather than summarised.
 | 17.44 | Set up and never given an individual verdict. Accepted under the blanket declaration below, not by a separate look |
 | 17.45–17.50 | Accepted by Alvin's blanket "17 pass", not gate by gate |
 
+General acceptance closed by Alvin on 2026-09-28: 「17的總驗收也收掉」. It
+followed the binder acceptance walk of that day and the machine evidence for
+the half of 17.43 and 17.44 a machine can carry — on the Observatory's own
+rendering the axes read `q1 (role UNKNOWN)`, `q2 (role UNKNOWN)`,
+`q3 (role UNKNOWN)` and the hidden coordinate is named `[4]`, so no axis is
+captioned with a bare letter and hidden stays distinguishable from absent.
+17.44 never had an individual verdict; it is closed by general acceptance, and
+that remains written here rather than smoothed into eight separate walks.
+
 On 2026-09-27 Alvin was offered two paths — freeze on the blanket pass, or
 re-walk 17.44 first — and chose to freeze, with a general acceptance (總驗收)
 to follow. That is the explicit declaration §71 requires, and this table is

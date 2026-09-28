@@ -30,6 +30,12 @@ test("17's acceptance record says how each human gate was accepted", async () =>
   assert.equal(a.gates["17.43"], "WALKED_TOGETHER_PASS");
   assert.match(a.gates["17.44"], /NO_INDIVIDUAL_VERDICT/);
   assert.match(a.gates["17.45-17.50"], /BLANKET_PASS/);
-  assert.equal(a.general_acceptance, "PENDING");
+  assert.equal(a.general_acceptance.by, "Alvin");
+  assert.equal(a.general_acceptance.date, "2026-09-28");
+  // Closed by general acceptance, and the record still says 17.44 never had
+  // a walk of its own. A freeze is allowed to be closed this way; it is not
+  // allowed to be written as something tidier than it was.
+  assert.match(a.general_acceptance.note, /no individual verdict of its own/);
+  assert.match(a.gates["17.44"], /NO_INDIVIDUAL_VERDICT/);
   assert.equal(a.by, "Alvin", "only the author's own words freeze an entry");
 });
