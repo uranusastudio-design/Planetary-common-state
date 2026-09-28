@@ -886,3 +886,29 @@ test("a state that overlaps nothing says nothing about overlapping", async () =>
   assert.equal(apart.length, 2);
   for (const f of apart) assert.equal(f.projectionCollision, undefined);
 });
+
+test("a different declared projection is a different picture and the same state", async () => {
+  const { projectionAlternatives, DECLARED_PROJECTIONS, describeParameters } = await import("./pcs-primitive-scene.js");
+  const f = one("A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth coordinate means is never stated.");
+  const before = JSON.stringify(f.object.coordinates.map((c) => [c.index, c.value, c.unit, c.semanticRole]));
+
+  const alts = projectionAlternatives(f.object, "P123");
+  assert.equal(alts.length, 3);
+  assert.deepEqual(alts.find((a) => a.name === "P123").displays, [1, 2, 3]);
+  assert.deepEqual(alts.find((a) => a.name === "P124").displays, [1, 2, 4]);
+  assert.deepEqual(alts.find((a) => a.name === "P134").displays, [1, 3, 4]);
+  assert.equal(alts.filter((a) => a.drawn).length, 1, "exactly one is the one drawn");
+
+  // Each hides a different coordinate, and the hidden one still has a value.
+  assert.deepEqual(alts.map((a) => a.hides).sort(), [2, 3, 4]);
+  assert.equal(alts.find((a) => a.name === "P124").hiddenValue, 3);
+
+  // The point of the panel: the view changed and the source did not.
+  assert.equal(JSON.stringify(f.object.coordinates.map((c) => [c.index, c.value, c.unit, c.semanticRole])), before);
+
+  const line = describeParameters(f);
+  assert.match(line, /the source state is unchanged by any of them/);
+  // A matrix cut in half by the card's own separator is worse than none.
+  for (const p of DECLARED_PROJECTIONS) assert.ok(!p.matrix.includes("·"), `${p.name} uses the card separator inside its matrix`);
+  assert.match(line, /P124 \[1 0 0 0 \| 0 1 0 0 \| 0 0 0 1\]/);
+});

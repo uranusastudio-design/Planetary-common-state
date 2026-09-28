@@ -116,6 +116,34 @@ export function sourcePrimitiveHeadline(binding) {
   });
 }
 
+
+/**
+ * The declared projections this picture carries, and what each would show.
+ *
+ * All three are coordinate selections written as 3×4 matrices, so entry 17's
+ * contract is satisfied by each. They exist to make one thing visible: the
+ * same source state under a different declared projection is a different
+ * picture and the same state. The source does not change when the view does.
+ */
+// Rows are separated by "|", not by the middle dot the card joins its own
+// clauses with: a matrix written with the separator was cut in half on the
+// card, and half a matrix is worse than none.
+export const DECLARED_PROJECTIONS = Object.freeze([
+  Object.freeze({ name: "P123", shows: Object.freeze([1, 2, 3]), hides: 4, matrix: "[1 0 0 0 | 0 1 0 0 | 0 0 1 0]" }),
+  Object.freeze({ name: "P124", shows: Object.freeze([1, 2, 4]), hides: 3, matrix: "[1 0 0 0 | 0 1 0 0 | 0 0 0 1]" }),
+  Object.freeze({ name: "P134", shows: Object.freeze([1, 3, 4]), hides: 2, matrix: "[1 0 0 0 | 0 0 1 0 | 0 0 0 1]" }),
+]);
+
+/** What each declared projection would display for one state. */
+export function projectionAlternatives(state, drawnName = "P123") {
+  return DECLARED_PROJECTIONS.map((p) => Object.freeze({
+    ...p,
+    drawn: p.name === drawnName,
+    displays: Object.freeze(p.shows.map((i) => state.coordinates[i - 1].value)),
+    hiddenValue: state.coordinates[p.hides - 1].value,
+  }));
+}
+
 /** What a figure's state is called on its card and in the readout. */
 export function stateLabel(f) {
   if (f.status === "UNBOUND") return `NOT BUILDABLE · ${f.reason}`;
@@ -331,7 +359,14 @@ export function describeParameters(figure) {
       q4.semanticRole === "UNKNOWN" ? "the source does not say what the fourth coordinate means, and this picture does not decide" : null,
       st.spaceClass === "FOUR_COORDINATE_STATE" ? "four coordinates · no ℝ⁴ claim · coordinates are not a metric" : null,
       "source projection NOT STATED",
-      rep ? `representation ${rep.name} = [1 0 0 0 · 0 1 0 0 · 0 0 1 0] · shows q${rep.shows.join(" q")} · hides q${rep.hides} · ${rep.provenance}` : null,
+      rep ? `representation ${rep.name} = [1 0 0 0 | 0 1 0 0 | 0 0 1 0] · shows q${rep.shows.join(" q")} · hides q${rep.hides} · ${rep.provenance}` : null,
+      // Every declared projection this picture carries, and what each would
+      // display. The same state under a different one is a different picture
+      // and the same state: the view changes, the source does not.
+      `under the other declared projections · ${projectionAlternatives(st, rep?.name ?? "P123")
+        .filter((p) => !p.drawn)
+        .map((p) => `${p.name} ${p.matrix} would show (${p.displays.map(fmt).join(", ")}) and hide q${p.hides} = ${fmt(p.hiddenValue)}`)
+        .join(" · ")} · the source state is unchanged by any of them`,
       "loss YES · a rank-3 map cannot carry four independent degrees of freedom",
       // Two states on one screen point. Shown because the picture draws each
       // alone, so nothing else would tell the reader they overlap — and said
