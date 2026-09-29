@@ -526,7 +526,7 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // first; the label text itself is still entry 17's.
       const inset = ends.map((e) => ({
         x: Math.min(Math.max(e.x, 6), view.cx * 2 - 96),
-        y: Math.min(Math.max(e.y, 16), view.cy * 2 - 8),
+        y: Math.min(Math.max(e.y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8),
       }));
       if (p.axes) drawAxisLabels(ctx, p, inset, STATE_STYLE);
       // A dot floating in an empty frame reads as unplaced. The dropped line
@@ -544,19 +544,21 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       drawStates(ctx, p);
       // The coordinate this projection hides, kept visible as information.
       const width = view.scale * 2;
-      const readout = drawHiddenCoordinateReadout(ctx, object, chosen.hides, view, { width, x: 8, y: 14 });
+      const top = (options.safeTop ?? 0) + 14;
+      const readout = drawHiddenCoordinateReadout(ctx, object, chosen.hides, view, { width, x: 8, y: top });
       // Both states' hidden values when two stand at one position, below the
       // first readout rather than beside a moved point.
-      if (together.length > 1) drawCollisionReadout(ctx, together, chosen.hides, { x: 8, y: 14 + readout.length * 12 + 6 });
+      if (together.length > 1) drawCollisionReadout(ctx, together, chosen.hides, { x: 8, y: top + readout.length * 12 + 6 });
       // The source's own tuple, in the frame, so two pictures can be compared
       // without going back to the card.
-      if (view.cy > 90) drawStateTuple(ctx, object, { x: 8, y: view.cy * 2 - 30 });
+      const bottom = (options.frameHeight ?? view.cy * 2) - 30;
+      if (bottom > (options.safeTop ?? 0) + 60) drawStateTuple(ctx, object, { x: 8, y: bottom });
       // A coordinate whose role the source never stated is not coloured unless
       // someone asks for it: mapping an unexplained quantity onto a ramp is an
       // interpretation, and an undeclared one.
       if (options.encodeHidden) {
         const coordinate = (object.coordinates || []).find((c) => c.index === chosen.hides);
-        drawEncodingLegend(ctx, coordinate, together, { x: 8, y: (options.labels ? width * 0.55 : width * 0.5) });
+        drawEncodingLegend(ctx, coordinate, together, { x: 8, y: Math.max(top + readout.length * 12 + (together.length > 1 ? 60 : 24), view.cy) });
       }
       // Returns false when there is nothing to label, so a badge never appears
       // over a state that collided with nothing.
@@ -1167,17 +1169,28 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   }
 
   function drawStage(ctx, W, H) {
-    const view = { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.26 * zoom };
-    const at = (p) => project(p, cam, view.cx, view.cy, view.scale);
+    let view = { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.26 * zoom };
+    let at = (p) => project(p, cam, view.cx, view.cy, view.scale);
     const figure = selected ? figures.find((f) => f.id === selected) : null;
     if (figure) {
-      drawFrame(ctx, at, [0, 0, 0]);
-      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection, collidesWith: collidesWith(figure), intuition: intuitionOn, encodeHidden: encodeHiddenOn });
       const shownNow = figure.primitive === "POINT_STATE_4D"
         ? (() => { const d = DECLARED_PROJECTIONS.find((x) => x.name === drawnProjection) ?? DECLARED_PROJECTIONS[0];
             return `<br>DRAWN UNDER <b>${d.name}</b> ${escapeHtml(d.matrix)} · SHOWS q${d.shows.join(" q")} · HIDES q${d.hides} · THE SOURCE STATE IS UNCHANGED`; })()
         : "";
+      // The caption is written before the picture, and then measured: it is an
+      // overlay, and a long one covered the drawing completely — the figure was
+      // there, underneath, which is the same as not being there. Entry 17's
+      // caption is the longest in the dictionary, so it found this first.
       hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${stateLabel(figure)}</b><br><i>${escapeHtml(describeParameters(figure))}</i>${shownNow}<br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
+      const ratio = H / Math.max(1, stageCanvas.clientHeight || H);
+      // Never more than three fifths of the frame: a caption long enough to
+      // take the rest of it has a scrollbar instead of the picture's room.
+      const safeTop = Math.min(H * 0.6, (hud.offsetHeight + 12) * ratio);
+      const band = Math.max(60, H - safeTop - 8);
+      view = { cx: W / 2, cy: safeTop + band / 2, scale: Math.min(W, band) * 0.26 * zoom };
+      at = (p) => project(p, cam, view.cx, view.cy, view.scale);
+      drawFrame(ctx, at, [0, 0, 0]);
+      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection, collidesWith: collidesWith(figure), intuition: intuitionOn, encodeHidden: encodeHiddenOn, safeTop, frameHeight: H });
       return;
     }
     drawFrame(ctx, at, fit.offset.map((x) => -x * fit.k));

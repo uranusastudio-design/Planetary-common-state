@@ -629,3 +629,24 @@ test("the intuition layer is off by default, and leaves nothing behind when off"
   spy({ intuition: true });
   assert.equal(positions.join(" "), withoutAid, "an aid that moves the point is drawing a different state");
 });
+
+test("the readouts stay clear of the caption that sits over the picture", async () => {
+  const { drawPrimitive } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { camera3D } = await import("./pcs-primitive-4d-point-state-render.js");
+
+  const figure = bindSourcePrimitives("A four-coordinate state (1, 2, 3, 9) is recorded, but what the fourth coordinate means is never stated.").figures.find((f) => f.primitive === "POINT_STATE_4D" && f.object);
+
+  // The stage's caption is an overlay. Entry 17's is long enough to cover the
+  // whole frame, and it did: the drawing was underneath it, which is the same
+  // as not being drawn. The stage now hands down where the caption ends.
+  const placed = [];
+  const ctx = new Proxy({}, { get: (_, k) => (k === "fillText" ? (t, x, y) => placed.push([String(t), Math.round(y)]) : k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? undefined : () => {}), set: () => true });
+  const safeTop = 220;
+  drawPrimitive(ctx, figure.object, camera3D({}), { cx: 300, cy: 220 + (600 - 220) / 2, scale: 150 }, { safeTop, frameHeight: 600 });
+
+  const above = placed.filter(([, y]) => y < safeTop);
+  assert.deepEqual(above, [], `nothing may be written under the caption: ${JSON.stringify(above)}`);
+  assert.ok(placed.some(([t]) => /HIDDEN COORDINATE/.test(t)), "the hidden coordinate is still shown");
+  assert.ok(placed.every(([, y]) => y <= 600), "nothing is written past the bottom of the frame");
+});
