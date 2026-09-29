@@ -77,6 +77,50 @@ The two points share a screen position; a test asserts they are not separated.
     27 figures carry a drawing; none is blank (least 754 marks)
     the word "Unavailable" appears 0 times
 
+
+## C · Entry 17's two layers, walked on the live page
+
+Alvin's words on A and B: 通過, 凍結. C was walked after that, and what it
+turned up is below. Nothing in C is recorded as passed.
+
+    C1  the control group is hidden until a figure is selected      hidden: true
+    C2  P124 switches the axes to q1 q2 q4 and the readout to q3 = 3
+    C3  4D AID on → tesseract, cue, three-line label
+        4D AID off → nothing of it remains (empty)
+    C4  COLOUR → legend names coordinate, unit, role UNKNOWN,
+        Encoding: PCS REPRESENTATION
+    C5  #19 and #20 name each other in the collision list
+
+### Four defects found by looking, none of which a test had caught
+
+1. **The caption covered the figure.** Entry 17's is the longest in the
+   dictionary; on #19 and #20 it covered the drawing completely. Found by
+   Alvin opening the card. The card census could never have seen it — it reads
+   thumbnails, and thumbnails carry no caption.
+
+2. **The first fix did not fix it.** Capping how far down the drawing started
+   kept the picture from being squeezed to nothing and let the caption go on
+   covering it. The sentence written in that commit — a caption this long
+   should be given a scrollbar — had not been implemented. Found by Claude
+   drawing it large locally, after having already reported it fixed.
+
+3. **Two frames on one figure, one labelled x.** The stage drew its generic
+   x/y/z frame under the state's own q1/q2/q3 frame. Alvin saw it as ghosting
+   while dragging; standing still they overlapped. The ghost was made of an
+   axis labelled x, printed on the figure whose first rule is that a name is a
+   claim.
+
+4. **The colour switch was named q4 whatever it coloured.** Under P124 it
+   colours q3 and still said q4. Alvin's call: the label follows the
+   projection.
+
+### And one thing Alvin asked for that was better than what preceded it
+
+The caption folds away behind a control instead of being measured and drawn
+around. 196px of a 340px stage became 64px. What is folded is the whole
+reading, not a shortened one: a caption that abbreviates what it hides is a
+caption that lies about the figure.
+
 ## 7 · One thing to look at
 
 In the collision readout a state's tuple prints its raw values,

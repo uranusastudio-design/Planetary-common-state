@@ -180,6 +180,20 @@ export function captionParts(figure, describe, stateOf, projection) {
   return Object.freeze({ head, detail: describe(figure), now, frame: "SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW" });
 }
 
+
+/**
+ * What the colour switch should be called right now.
+ *
+ * It encodes whichever coordinate the current projection hides, so a label
+ * fixed at "q4" was wrong under P124 and P134 — and wrong in the way this
+ * dictionary minds most, since a name is a claim. The switch says which
+ * coordinate it is about to colour.
+ */
+export function encodeButtonLabel(projectionName) {
+  const declared = DECLARED_PROJECTIONS.find((d) => d.name === projectionName) ?? DECLARED_PROJECTIONS[0];
+  return `COLOUR q${declared.hides}`;
+}
+
 export function drawsOwnFrame(figure) {
   return !!figure && figure.primitive === "POINT_STATE_4D";
 }
@@ -1108,7 +1122,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     // what it turns on, and both start off.
     for (const [key, text, title] of [
       ["intuition", "4D AID", "A tesseract and a cue along the coordinate this projection does not draw. An aid to imagining the state — not the source's geometry, and not a fourth spatial axis."],
-      ["encode", "COLOUR q4", "Colour the point by the hidden coordinate's value. A display channel, never a claim about what that coordinate means."],
+      ["encode", encodeButtonLabel("P123"), "Colour the point by the hidden coordinate's value. A display channel, never a claim about what that coordinate means."],
     ]) {
       const b = doc.createElement("button");
       b.type = "button";
@@ -1129,6 +1143,9 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
       for (const b of projections.children) {
         if (b.dataset.projection) b.setAttribute("aria-pressed", String(b.dataset.projection === drawnProjection));
         if (b.dataset.toggle) b.setAttribute("aria-pressed", String(b.dataset.toggle === "intuition" ? intuitionOn : encodeHiddenOn));
+        // The switch is named after the coordinate it would colour, which
+        // changes with the projection.
+        if (b.dataset.toggle === "encode") b.textContent = encodeButtonLabel(drawnProjection);
       }
     };
     projectionSync = syncProjections;

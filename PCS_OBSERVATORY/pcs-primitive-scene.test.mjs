@@ -695,3 +695,21 @@ test("the caption folds its long reading away and never truncates it", async () 
   const sphere = bindSourcePrimitives("A sphere of radius 2 is centred at (0, 0, 0).").figures.find((f) => f.primitive === "SPHERE");
   assert.equal(captionParts({ ...sphere, number: 1 }, describeParameters, stateLabel, null).now, null);
 });
+
+test("the colour switch is named after the coordinate it would colour", async () => {
+  const { encodeButtonLabel, DECLARED_PROJECTIONS } = await import("./pcs-primitive-scene.js");
+
+  // Fixed at q4 the label was false under two of the three declared
+  // projections, and false about a name — which is the claim entry 17 is most
+  // careful with.
+  assert.equal(encodeButtonLabel("P123"), "COLOUR q4");
+  assert.equal(encodeButtonLabel("P124"), "COLOUR q3");
+  assert.equal(encodeButtonLabel("P134"), "COLOUR q2");
+
+  // Every declared projection has a label, and it always names the hidden one.
+  for (const d of DECLARED_PROJECTIONS) assert.equal(encodeButtonLabel(d.name), `COLOUR q${d.hides}`);
+
+  // An unknown name falls back to the default projection rather than inventing
+  // a coordinate.
+  assert.equal(encodeButtonLabel("nonsense"), `COLOUR q${DECLARED_PROJECTIONS[0].hides}`);
+});
