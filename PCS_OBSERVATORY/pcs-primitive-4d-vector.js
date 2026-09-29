@@ -488,14 +488,12 @@ export function proportionalDirection(a, b, { tolerance = 1e-12 } = {}) {
  * default to blaming the source — the same guard entry 17's binder keeps.
  */
 const ATTRIBUTION = Object.freeze({
-  MISSING_COMPONENT: "SOURCE_INCOMPLETE",
   COMPONENT_COUNT_MISMATCH: "SOURCE_INCOMPLETE",
   INVALID_COMPONENT: "SOURCE_INCOMPLETE",
   CONFLICTING_METRIC: "SOURCE_CONTRADICTION",
   // Not a defect. A vector without a metric is a vector; it has no length, and
   // the source was never obliged to give it one.
   MISSING_METRIC: "SOURCE_SILENT",
-  MISSING_BASIS: "SOURCE_SILENT",
   UNIT_MISMATCH: "SOURCE_SILENT",
   REPRESENTATION_NOT_IMPLEMENTED: "DICTIONARY_LIMIT",
   INVALID_PROJECTION: "DICTIONARY_LIMIT",
@@ -507,7 +505,38 @@ const ATTRIBUTION = Object.freeze({
   UNKNOWN: "UNATTRIBUTED",
 });
 
-export function attributionOf(reason) {
+/**
+ * Two refusals whose class is not a property of the refusal alone.
+ *
+ * A missing basis is the source being silent when nothing needed a basis, and
+ * the source being incomplete for the operation that did. A missing component
+ * is the source being incomplete when the source itself supplied three — and
+ * nobody's fault when a parser read three and truncation has not been ruled
+ * out. Entry 17's binder learned that the hard way: N_read < N_declared has
+ * never proved that the source omitted anything.
+ *
+ * Neither question can be answered inside this module, which sees neither the
+ * request nor the parser. So they are asked for, and in their absence the
+ * answer is UNATTRIBUTED — never the source.
+ */
+const CONTEXT_DEPENDENT = Object.freeze({
+  MISSING_BASIS: (context) => (context.operationRequiresBasis === true ? "SOURCE_INCOMPLETE" : "SOURCE_SILENT"),
+  MISSING_COMPONENT: (context) => {
+    if (context.countFrom === "SOURCE_DECLARATION") return "SOURCE_INCOMPLETE";
+    if (context.countFrom === "PARSER_READING") return "UNATTRIBUTED";
+    return "UNATTRIBUTED";
+  },
+});
+
+/**
+ * Whose limit a refusal is.
+ *
+ * @param {string} reason
+ * @param {{operationRequiresBasis?: boolean, countFrom?: "SOURCE_DECLARATION"|"PARSER_READING"}} [context]
+ */
+export function attributionOf(reason, context = {}) {
+  const contextual = CONTEXT_DEPENDENT[reason];
+  if (contextual) return contextual(context);
   const attribution = ATTRIBUTION[reason];
   if (!attribution) {
     throw new Error(`entry 18 has no attribution for ${reason}; classify it rather than letting it fall to the source`);

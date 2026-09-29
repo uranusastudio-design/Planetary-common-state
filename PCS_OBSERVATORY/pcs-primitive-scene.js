@@ -132,6 +132,11 @@ export const DECLARED_PROJECTIONS = Object.freeze([
   Object.freeze({ name: "P123", shows: Object.freeze([1, 2, 3]), hides: 4, matrix: "[1 0 0 0 | 0 1 0 0 | 0 0 1 0]" }),
   Object.freeze({ name: "P124", shows: Object.freeze([1, 2, 4]), hides: 3, matrix: "[1 0 0 0 | 0 1 0 0 | 0 0 0 1]" }),
   Object.freeze({ name: "P134", shows: Object.freeze([1, 3, 4]), hides: 2, matrix: "[1 0 0 0 | 0 0 1 0 | 0 0 0 1]" }),
+  // Added for entry 18. With three projections q1 could never be the hidden
+  // coordinate, so "the hidden one follows the projection" was demonstrable
+  // for three coordinates out of four — a rule with a quarter of itself
+  // unreachable on the page.
+  Object.freeze({ name: "P234", shows: Object.freeze([2, 3, 4]), hides: 1, matrix: "[0 1 0 0 | 0 0 1 0 | 0 0 0 1]" }),
 ]);
 
 /** What each declared projection would display for one state. */

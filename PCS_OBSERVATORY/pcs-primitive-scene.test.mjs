@@ -339,8 +339,15 @@ test("choosing a projection changes the picture and not the state", async () => 
     where.push(at);
   }
 
-  // Three declared projections, three different points on screen.
-  assert.equal(new Set(where.map((w) => JSON.stringify(w))).size, 3, `the three projections drew at ${JSON.stringify(where)}`);
+  // One picture per declared projection, and no two alike: a switch that
+  // redrew the same point would be demonstrating nothing.
+  assert.equal(where.length, DECLARED_PROJECTIONS.length);
+  assert.equal(new Set(where.map((w) => JSON.stringify(w))).size, DECLARED_PROJECTIONS.length, `the projections drew at ${JSON.stringify(where)}`);
+
+  // Every coordinate can be the hidden one. With P234 absent, q1 never could,
+  // and "the hidden one follows the projection" was unreachable for a quarter
+  // of the coordinates it speaks about.
+  assert.deepEqual(DECLARED_PROJECTIONS.map((d) => d.hides).sort(), [1, 2, 3, 4]);
 
   // And the state is the same object afterwards. This is the whole claim of
   // the panel: the view is a choice, the source is not.

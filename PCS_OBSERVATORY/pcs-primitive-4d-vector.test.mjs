@@ -66,7 +66,12 @@ test("a declared vector missing a component is incomplete, and says which", () =
   });
   assert.equal(v.reason, VECTOR_4D_REASON.MISSING_COMPONENT);
   assert.deepEqual([...v.missingComponents], [2, 4]);
-  assert.equal(attributionOf(v.reason), "SOURCE_INCOMPLETE");
+  // The class depends on who counted. The source supplying three is the source
+  // being incomplete; a parser reading three is nobody's fault until the
+  // truncation is ruled out, and with no answer at all the safe class holds.
+  assert.equal(attributionOf(v.reason, { countFrom: "SOURCE_DECLARATION" }), "SOURCE_INCOMPLETE");
+  assert.equal(attributionOf(v.reason, { countFrom: "PARSER_READING" }), "UNATTRIBUTED");
+  assert.equal(attributionOf(v.reason), "UNATTRIBUTED", "unasked, it never falls to the source");
 });
 
 test("free and anchored are different objects, and a chosen tail says whose it is", () => {
@@ -218,6 +223,13 @@ test("every refusal is classified, and an unclassified one throws", () => {
   assert.equal(attributionOf(VECTOR_4D_REASON.MISSING_METRIC), "SOURCE_SILENT");
   assert.equal(attributionOf(VECTOR_4D_REASON.VECTORHOOD_NOT_ESTABLISHED), "UNATTRIBUTED");
   assert.equal(attributionOf(VECTOR_4D_REASON.REPRESENTATION_NOT_IMPLEMENTED), "DICTIONARY_LIMIT");
+
+  // A basis nobody needed is the source being silent; a basis the operation
+  // needed is the source being incomplete for that operation, and the vector's
+  // identity survives either way.
+  assert.equal(attributionOf(VECTOR_4D_REASON.MISSING_BASIS), "SOURCE_SILENT");
+  assert.equal(attributionOf(VECTOR_4D_REASON.MISSING_BASIS, { operationRequiresBasis: false }), "SOURCE_SILENT");
+  assert.equal(attributionOf(VECTOR_4D_REASON.MISSING_BASIS, { operationRequiresBasis: true }), "SOURCE_INCOMPLETE");
   assert.throws(() => attributionOf("SOMETHING_NOBODY_CLASSIFIED"), /classify it rather than letting it fall to the source/);
 });
 

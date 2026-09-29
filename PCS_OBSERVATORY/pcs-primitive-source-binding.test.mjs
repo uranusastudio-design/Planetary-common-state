@@ -906,14 +906,19 @@ test("a different declared projection is a different picture and the same state"
   const before = JSON.stringify(f.object.coordinates.map((c) => [c.index, c.value, c.unit, c.semanticRole]));
 
   const alts = projectionAlternatives(f.object, "P123");
-  assert.equal(alts.length, 3);
+  assert.equal(alts.length, DECLARED_PROJECTIONS.length);
   assert.deepEqual(alts.find((a) => a.name === "P123").displays, [1, 2, 3]);
   assert.deepEqual(alts.find((a) => a.name === "P124").displays, [1, 2, 4]);
   assert.deepEqual(alts.find((a) => a.name === "P134").displays, [1, 3, 4]);
+  // P234 joined the declared set for entry 18, so that q1 can be the hidden
+  // coordinate too — the rule is about every coordinate, not three of them.
+  assert.deepEqual(alts.find((a) => a.name === "P234").displays, [2, 3, 4]);
   assert.equal(alts.filter((a) => a.drawn).length, 1, "exactly one is the one drawn");
 
-  // Each hides a different coordinate, and the hidden one still has a value.
-  assert.deepEqual(alts.map((a) => a.hides).sort(), [2, 3, 4]);
+  // Each hides a different coordinate, and between them they cover all four:
+  // there is no coordinate this dictionary can never hide, and so none the
+  // rule cannot be demonstrated on.
+  assert.deepEqual(alts.map((a) => a.hides).sort(), [1, 2, 3, 4]);
   assert.equal(alts.find((a) => a.name === "P124").hiddenValue, 3);
 
   // The point of the panel: the view changed and the source did not.
