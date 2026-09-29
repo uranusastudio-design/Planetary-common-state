@@ -1343,9 +1343,49 @@
     return `# PCS RESEARCH CONTEXT\n\n## Artifact\n\n- Title: ${artifact.title || "Unavailable"}\n- Type: ${artifact.type}\n- Source: ${artifact.source || artifact.url || "Unavailable"}\n- Authors: ${Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors || "Unavailable"}\n- Year: ${artifact.year || "Unavailable"}\n- DOI: ${artifact.doi || "Unavailable"}\n- arXiv: ${artifact.arxivId || "Unavailable"}\n\n## Detected Variables\n\n${byType("variable")}\n\n## Equation Candidates\n\n${byType("equation")}\n\n## Explicit Relations\n\n${graph.edges.map((edge) => `- ${edge.type}: ${edge.source} → ${edge.target}`).join("\n") || "- Unavailable"}\n\n## Evidence\n\n${evidence}\n\n## Comparison\n\n${comparison ? `- Exact matches: ${comparison.shared.length}\n- Human validation required: YES` : "- Not performed"}\n\n## Validation Status\n\nNOT SCIENTIFICALLY VALIDATED. Deterministic extraction only; external AI calls: 0.\n`;
   }
 
+
+  // A printable report of the same context the markdown export carries. It is
+  // HTML rather than a PDF byte stream on purpose: this page loads nothing from
+  // a CDN, so there is no PDF library here, and the browser's own print pipeline
+  // is also the only one that lays out CJK titles correctly. The caller prints
+  // it; the person chooses where the file lands.
+  function exportPdfDocument(graph, comparison, signedOn) {
+    const artifact = graph.artifact;
+    const date = typeof signedOn === "string" ? signedOn : new Date(signedOn || Date.now()).toISOString().slice(0, 10);
+    const rows = (pairs) => pairs.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v == null || v === "" ? "Unavailable" : String(v))}</td></tr>`).join("");
+    const list = (items) => (items.length ? `<ul>${items.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : `<p class="none">Unavailable</p>`);
+    const byType = (type) => list(graph.nodes.filter((node) => node.type === type).map((node) => node.label));
+    const evidence = list(graph.evidence.slice(0, 60).map((item) => `[${item.detectionMethod}] ${item.originalText || "Unavailable"}${item.page ? ` (page ${item.page})` : ""}`));
+    const edges = list(graph.edges.map((edge) => `${edge.type}: ${edge.source} → ${edge.target}`));
+    return `<!doctype html><html><head><meta charset="utf-8"><title>PCS RESEARCH CONTEXT — ${escapeHtml(artifact.title || "Untitled")}</title><style>
+@page { margin: 18mm 16mm 22mm; }
+body { font: 11pt/1.55 "Helvetica Neue", Arial, "PingFang TC", "Noto Sans CJK TC", sans-serif; color: #111; margin: 0; }
+h1 { font-size: 16pt; letter-spacing: .04em; margin: 0 0 2mm; }
+h2 { font-size: 11pt; letter-spacing: .12em; text-transform: uppercase; margin: 8mm 0 2mm; border-bottom: .4pt solid #999; padding-bottom: 1mm; }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; width: 26%; font-weight: 600; vertical-align: top; padding: .8mm 3mm .8mm 0; }
+td { padding: .8mm 0; vertical-align: top; }
+ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
+.none { color: #666; margin: 0; }
+.status { margin-top: 6mm; padding: 3mm; border: .4pt solid #111; font-size: 10pt; }
+.sign { margin-top: 10mm; padding-top: 3mm; border-top: .8pt solid #111; font-size: 9.5pt; letter-spacing: .08em; }
+.sign b { letter-spacing: .14em; }
+</style></head><body>
+<h1>PCS RESEARCH CONTEXT</h1>
+<h2>Artifact</h2><table>${rows([["Title", artifact.title], ["Type", artifact.type], ["Source", artifact.source || artifact.url], ["Authors", Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors], ["Year", artifact.year], ["DOI", artifact.doi], ["arXiv", artifact.arxivId]])}</table>
+<h2>Detected Variables</h2>${byType("variable")}
+<h2>Equation Candidates</h2>${byType("equation")}
+<h2>Explicit Relations</h2>${edges}
+<h2>Evidence</h2>${evidence}
+<h2>Comparison</h2>${comparison ? `<p>Exact matches: ${comparison.shared.length} · Human validation required: YES</p>` : `<p class="none">Not performed</p>`}
+<p class="status">NOT SCIENTIFICALLY VALIDATED. Deterministic extraction only; external AI calls: 0.</p>
+<p class="sign"><b>URANUS A STUDIO</b> · planetarycommonstate.org<br>${escapeHtml(date)}</p>
+</body></html>`;
+  }
+
   function copyPrompt(graph, comparison) {
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, exportPdfDocument, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });

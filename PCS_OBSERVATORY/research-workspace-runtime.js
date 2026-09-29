@@ -1286,12 +1286,37 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+
+  // The print window is the PDF writer. Nothing is loaded from a CDN on this
+  // page, so there is no PDF library to call; the browser's print pipeline also
+  // lays out CJK titles correctly, which a hand-rolled writer would not.
+  function printDocument(html, suggestedName) {
+    const status = $("research-export-status");
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+    document.body.appendChild(frame);
+    frame.onload = () => {
+      try {
+        frame.contentDocument.title = suggestedName.replace(/\.pdf$/, "");
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+        if (status) status.textContent = "PDF — SAVE FROM THE PRINT DIALOG";
+      } catch {
+        if (status) status.textContent = "PDF UNAVAILABLE — use MARKDOWN or JSON";
+      }
+      setTimeout(() => frame.remove(), 60000);
+    };
+    frame.srcdoc = html;
+  }
+
   function exportAction(kind) {
     const item = currentItem(); if (!item?.graph) return;
     const markdown = Core.exportMarkdown(item.graph, state.comparison), base = `pcs-research-context-${Core.slug(item.artifact.title)}`;
     if (kind === "copy") navigator.clipboard.writeText(Core.copyPrompt(item.graph, state.comparison)).then(() => $("research-export-status").textContent = "COPIED FOR AI").catch(() => $("research-export-status").textContent = "COPY UNAVAILABLE — use downloads");
     if (kind === "markdown") { download(`${base}.md`, "text/markdown", markdown); $("research-export-status").textContent = "MARKDOWN DOWNLOADED"; }
     if (kind === "json") { download(`${base}.json`, "application/json", JSON.stringify(Core.createExport(item.graph, state.comparison), null, 2)); $("research-export-status").textContent = "JSON DOWNLOADED"; }
+    if (kind === "pdf") printDocument(Core.exportPdfDocument(item.graph, state.comparison), `${base}.pdf`);
   }
 
   function bind() {
