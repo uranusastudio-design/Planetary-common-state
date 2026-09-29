@@ -650,3 +650,26 @@ test("the readouts stay clear of the caption that sits over the picture", async 
   assert.ok(placed.some(([t]) => /HIDDEN COORDINATE/.test(t)), "the hidden coordinate is still shown");
   assert.ok(placed.every(([, y]) => y <= 600), "nothing is written past the bottom of the frame");
 });
+
+test("a four-coordinate state is not drawn on top of a generic x, y, z frame", async () => {
+  const { drawsOwnFrame, drawPrimitive } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { camera3D } = await import("./pcs-primitive-4d-point-state-render.js");
+
+  const binding = bindSourcePrimitives("A sphere of radius 2 is centred at (0, 0, 0). A four-coordinate state (1, 2, 3, 9) is recorded, but what the fourth coordinate means is never stated.");
+  const sphere = binding.figures.find((f) => f.primitive === "SPHERE");
+  const state = binding.figures.find((f) => f.primitive === "POINT_STATE_4D" && f.object);
+
+  // The stage's own frame is right for a sphere and wrong for a state: those
+  // three axes carry q1 q2 q3 under a declared projection, and the generic
+  // frame labels them x, y and z on top of the figure that forbids it.
+  assert.equal(drawsOwnFrame(sphere), false);
+  assert.equal(drawsOwnFrame(state), true);
+
+  // And the figure really does draw a frame of its own, so skipping the
+  // generic one does not leave it without axes.
+  const texts = [];
+  const ctx = new Proxy({}, { get: (_, k) => (k === "fillText" ? (t) => texts.push(String(t)) : k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? undefined : () => {}), set: () => true });
+  drawPrimitive(ctx, state.object, camera3D({}), { cx: 200, cy: 200, scale: 120 }, {});
+  assert.equal(texts.filter((t) => /^q[123] \(role/.test(t)).length, 3);
+});

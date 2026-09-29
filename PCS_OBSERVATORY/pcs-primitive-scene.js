@@ -153,6 +153,20 @@ export function projectionAlternatives(state, drawnName = "P123") {
  * stood open offering a choice about a figure nobody had selected. Passing
  * null — nothing selected, or the ALL view — is the case that was broken.
  */
+
+/**
+ * Does this figure draw its own frame?
+ *
+ * The stage draws a generic x/y/z frame for everything. A four-coordinate
+ * state draws its own, because under a declared projection those three axes
+ * carry q1 q2 q3 — and the generic one was being drawn underneath it, so the
+ * picture had two grids of different sizes turning together, and an axis
+ * labelled x on a figure where entry 17 forbids exactly that reading.
+ */
+export function drawsOwnFrame(figure) {
+  return !!figure && figure.primitive === "POINT_STATE_4D";
+}
+
 export function projectionControlVisible(figure) {
   return !!figure && figure.primitive === "POINT_STATE_4D";
 }
@@ -1200,7 +1214,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
       const band = Math.max(60, H - safeTop - 8);
       view = { cx: W / 2, cy: safeTop + band / 2, scale: Math.min(W, band) * 0.26 * zoom };
       at = (p) => project(p, cam, view.cx, view.cy, view.scale);
-      drawFrame(ctx, at, [0, 0, 0]);
+      if (!drawsOwnFrame(figure)) drawFrame(ctx, at, [0, 0, 0]);
       drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection, collidesWith: collidesWith(figure), intuition: intuitionOn, encodeHidden: encodeHiddenOn, safeTop, frameHeight: safeTop + band, frameWidth: W });
       return;
     }
