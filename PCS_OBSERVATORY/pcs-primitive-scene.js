@@ -378,6 +378,35 @@ export function drawIntuitionLayer(ctx, cam, view, options = {}) {
   return Object.freeze([cue, ...label]);
 }
 
+
+/**
+ * The whole state, written where the picture can be read beside it.
+ *
+ * The axes show three coordinates and the readout shows the fourth; neither
+ * shows the state. A reader comparing two pictures needs the tuple the source
+ * actually wrote, in the frame, in the source's own order.
+ */
+export function drawStateTuple(ctx, object, options = {}) {
+  const coords = object?.coordinates || [];
+  if (!coords.length) return Object.freeze([]);
+  const lines = [
+    "STATE (4D)",
+    `(${coords.map((c) => c.symbol).join(", ")}) = (${coords.map((c) => `${c.value}${c.unit ? ` ${c.unit}` : ""}`).join(", ")})`,
+  ];
+  const x = options.x ?? 8;
+  let y = options.y ?? 0;
+  ctx.save();
+  ctx.textAlign = "left";
+  for (const [i, line] of lines.entries()) {
+    ctx.font = i === 0 ? "600 10px ui-monospace, monospace" : "10px ui-monospace, monospace";
+    ctx.fillStyle = i === 0 ? "#0f766e" : "#3f3f46";
+    ctx.fillText(line, x, y);
+    y += 12;
+  }
+  ctx.restore();
+  return Object.freeze(lines);
+}
+
 export function drawPrimitive(ctx, object, cam, view, options = {}) {
   switch (object.kind) {
     case "SPHERE": {
@@ -428,23 +457,56 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // them shows a point where there are two.
       const together = [object, ...(options.collidesWith || [])];
       const cam4 = camera4D({});
-      const view4 = { ...view, scale: view.scale * 0.45 };
-      const p = projectStates(together, [...chosen.shows], cam4, view4);
+      // Framed from the coordinates the projection shows, so the point never
+      // sits on the edge of its own grid and the axis labels stay inside the
+      // canvas. A picture whose labels fall off the frame has stopped being
+      // for a reader.
+      // Framed from all four coordinates, not from the three this projection
+      // shows. Scaling to the shown three would resize the frame with every
+      // switch and the point would land in the same place under each — the
+      // picture would stop showing that a different projection is a different
+      // picture, which is the one thing the switcher exists to demonstrate.
+      // Framed from the coordinates this projection draws. The hidden one does
+      // not set the frame: a state whose fourth coordinate is 300 K would
+      // otherwise squash the three that are shown into the origin.
+      const shownValues = together.flatMap((st) => chosen.shows.map((i) => Math.abs(st.values?.[i - 1] ?? 0)));
+      const reach4 = Math.max(1.2, ...shownValues);
+      const halfFrame = Math.min(view.cx, view.cy);
+      // The margin is a share of the frame, not a fixed number of pixels: on a
+      // card thumbnail a 34px inset is most of the picture.
+      const margin = Math.min(34, halfFrame * 0.18);
+      // A perspective projection does not scale distances evenly, so a frame
+      // computed from the coordinates alone still let the point sit outside it.
+      // Project once, measure what was actually drawn, shrink to fit, project
+      // again. Two passes, and the picture contains its own subject.
+      const fitFor = (scale) => projectStates(together, [...chosen.shows], cam4, { ...view, scale });
+      let view4 = { ...view, scale: Math.min(view.scale * 0.45, ((halfFrame - margin) / reach4) * 0.92) };
+      let p = fitFor(view4.scale);
       if (p.status !== "STATE_VALID") return null;
+      const overflow = Math.max(
+        ...p.points.map((q) => Math.max(Math.abs(q.at.x - view.cx), Math.abs(q.at.y - view.cy))),
+        1,
+      );
+      const room = halfFrame - margin;
+      if (overflow > room) {
+        view4 = { ...view, scale: view4.scale * (room / overflow) };
+        const refit = fitFor(view4.scale);
+        if (refit.status === "STATE_VALID") p = refit;
+      }
 
       // Beneath everything, and only when asked for. Off by default: the exact
       // representation is what the page owes a reader, and the aid is what it
       // offers them.
       if (options.intuition) {
         const hiddenSymbol = (object.coordinates || []).find((c) => c.index === chosen.hides)?.symbol || `q${chosen.hides}`;
-        drawIntuitionLayer(ctx, cam4, view4, { hiddenSymbol });
+        drawIntuitionLayer(ctx, cam4, view4, { hiddenSymbol, scale: reach4 * 0.62 });
       }
 
       // The scaffold is drawn here rather than borrowed from the stage: these
       // axes carry q₁ q₂ q₃ under this projection, not x, y and z, and an
       // unlabelled axis is exactly the reading entry 17 forbids.
       const at = (q) => project(q, cam4, view4.cx, view4.cy, view4.scale);
-      const reach = Math.max(1.2, p.points.reduce((m, q) => Math.max(m, Math.hypot(...q.position3)), 0));
+      const reach = reach4;
       ctx.save();
       ctx.lineWidth = 1;
       ctx.strokeStyle = "rgba(31,77,120,0.45)";
@@ -459,7 +521,26 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
         ends.push(v);
       });
       ctx.restore();
-      if (p.axes) drawAxisLabels(ctx, p, ends, STATE_STYLE);
+      // The frozen helper writes each label at a fixed offset from the axis
+      // end, which falls outside a small frame. The ends are nudged inward
+      // first; the label text itself is still entry 17's.
+      const inset = ends.map((e) => ({
+        x: Math.min(Math.max(e.x, 6), view.cx * 2 - 96),
+        y: Math.min(Math.max(e.y, 16), view.cy * 2 - 8),
+      }));
+      if (p.axes) drawAxisLabels(ctx, p, inset, STATE_STYLE);
+      // A dot floating in an empty frame reads as unplaced. The dropped line
+      // ties it to the plane the grid draws — it is a depth cue about the three
+      // coordinates already shown, and carries nothing about the hidden one.
+      ctx.save();
+      ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = "rgba(100,116,139,0.55)";
+      ctx.lineWidth = 1;
+      for (const q of p.points) {
+        const foot = at([q.position3[0], q.position3[1], 0]);
+        ctx.beginPath(); ctx.moveTo(q.at.x, q.at.y); ctx.lineTo(foot.x, foot.y); ctx.stroke();
+      }
+      ctx.restore();
       drawStates(ctx, p);
       // The coordinate this projection hides, kept visible as information.
       const width = view.scale * 2;
@@ -467,6 +548,9 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // Both states' hidden values when two stand at one position, below the
       // first readout rather than beside a moved point.
       if (together.length > 1) drawCollisionReadout(ctx, together, chosen.hides, { x: 8, y: 14 + readout.length * 12 + 6 });
+      // The source's own tuple, in the frame, so two pictures can be compared
+      // without going back to the card.
+      if (view.cy > 90) drawStateTuple(ctx, object, { x: 8, y: view.cy * 2 - 30 });
       // A coordinate whose role the source never stated is not coloured unless
       // someone asks for it: mapping an unexplained quantity onto a ramp is an
       // interpretation, and an undeclared one.
