@@ -163,6 +163,23 @@ export function projectionAlternatives(state, drawnName = "P123") {
  * picture had two grids of different sizes turning together, and an axis
  * labelled x on a figure where entry 17 forbids exactly that reading.
  */
+
+/**
+ * The caption, in the two parts a reader wants separately.
+ *
+ * `headline` and `now` are what this picture is and what it is currently
+ * drawn under — short, and always worth the room. `detail` is the figure's
+ * full reading, which for entry 17 runs to a dozen lines and pushed the
+ * drawing off its own stage. It is kept, and folded away until asked for.
+ */
+export function captionParts(figure, describe, stateOf, projection) {
+  const head = `#${figure.number} ${figure.primitive} · ${stateOf(figure)}`;
+  const now = projection
+    ? `DRAWN UNDER ${projection.name} ${projection.matrix} · SHOWS q${projection.shows.join(" q")} · HIDES q${projection.hides} · THE SOURCE STATE IS UNCHANGED`
+    : null;
+  return Object.freeze({ head, detail: describe(figure), now, frame: "SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW" });
+}
+
 export function drawsOwnFrame(figure) {
   return !!figure && figure.primitive === "POINT_STATE_4D";
 }
@@ -883,6 +900,8 @@ const CSS = `
    longest entries, and a figure underneath its own description is not a
    figure. It takes pointer events now because a scrollbar needs them. */
 .pcs-prim-hud { position: absolute; left: 10px; top: 8px; right: 10px; max-width: calc(100% - 20px); max-height: 58%; overflow-y: auto; overscroll-behavior: contain; font: .62rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: #9fb7d5; pointer-events: auto; }
+.pcs-prim-hud button[data-hud-toggle] { margin-left: 6px; padding: 1px 7px; border: 1px solid rgba(34,211,238,.35); border-radius: 999px; background: rgba(8,24,39,.9); color: #9fb7d5; font: 600 .58rem ui-monospace, monospace; letter-spacing: .05em; cursor: pointer; }
+.pcs-prim-hud button[data-hud-toggle][aria-expanded=true] { color: #fff; border-color: #22d3ee; background: rgba(34,211,238,.16); }
 .pcs-prim-hud::-webkit-scrollbar { width: 6px; }
 .pcs-prim-hud::-webkit-scrollbar-thumb { background: rgba(159,183,213,.35); border-radius: 3px; }
 .pcs-prim-hud b { color: #9d7cff; font-weight: 600; }
@@ -1015,6 +1034,8 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   // The aid and the colour channel are both off until a reader asks: the exact
   // representation is what the page owes them, and these are what it offers.
   let intuitionOn = false;
+  // The long reading starts folded: the picture is what the stage is for.
+  let hudExpanded = false;
   let encodeHiddenOn = false;
   // ALL when anything is placed; otherwise the first drawable figure.
   let selected = placed.length ? null : drawable[0]?.id ?? null;
@@ -1055,6 +1076,13 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     stageCanvas.setAttribute("aria-label", "Source primitives in 3D. Drag to orbit.");
     hud = doc.createElement("div");
     hud.className = "pcs-prim-hud";
+    // Delegated, because the caption's markup is rebuilt on every draw.
+    hud.addEventListener("click", (e) => {
+      const b = e.target.closest?.("[data-hud-toggle]");
+      if (!b) return;
+      hudExpanded = !hudExpanded;
+      redraw();
+    });
     const reset = doc.createElement("button");
     reset.type = "button"; reset.className = "pcs-prim-reset"; reset.textContent = "RESET VIEW";
     reset.addEventListener("click", () => resetView());
@@ -1197,15 +1225,19 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     let at = (p) => project(p, cam, view.cx, view.cy, view.scale);
     const figure = selected ? figures.find((f) => f.id === selected) : null;
     if (figure) {
-      const shownNow = figure.primitive === "POINT_STATE_4D"
-        ? (() => { const d = DECLARED_PROJECTIONS.find((x) => x.name === drawnProjection) ?? DECLARED_PROJECTIONS[0];
-            return `<br>DRAWN UNDER <b>${d.name}</b> ${escapeHtml(d.matrix)} · SHOWS q${d.shows.join(" q")} · HIDES q${d.hides} · THE SOURCE STATE IS UNCHANGED`; })()
-        : "";
-      // The caption is written before the picture, and then measured: it is an
-      // overlay, and a long one covered the drawing completely — the figure was
-      // there, underneath, which is the same as not being there. Entry 17's
-      // caption is the longest in the dictionary, so it found this first.
-      hud.innerHTML = `<b>#${number(figure)} ${figure.primitive} · ${stateLabel(figure)}</b><br><i>${escapeHtml(describeParameters(figure))}</i>${shownNow}<br>SHOWN ALONE IN ITS OWN FRAME · FITTED TO VIEW`;
+      const declared = figure.primitive === "POINT_STATE_4D"
+        ? (DECLARED_PROJECTIONS.find((x) => x.name === drawnProjection) ?? DECLARED_PROJECTIONS[0])
+        : null;
+      const parts = captionParts({ ...figure, number: number(figure) }, describeParameters, stateLabel, declared);
+      // The reading is folded away by default. It is the longest text on the
+      // page, it was taking the picture's room, and a reader who wants it opens
+      // it — it is never cut short, only put away.
+      hud.innerHTML = [
+        `<b>${escapeHtml(parts.head)}</b> <button type="button" data-hud-toggle aria-expanded="${hudExpanded}">${hudExpanded ? "\u25b4 HIDE READING" : "\u25be READING"}</button>`,
+        hudExpanded ? `<i>${escapeHtml(parts.detail)}</i>` : "",
+        parts.now ? `DRAWN UNDER <b>${escapeHtml(declared.name)}</b> ${escapeHtml(declared.matrix)} \u00b7 SHOWS q${declared.shows.join(" q")} \u00b7 HIDES q${declared.hides} \u00b7 THE SOURCE STATE IS UNCHANGED` : "",
+        escapeHtml(parts.frame),
+      ].filter(Boolean).join("<br>");
       const ratio = H / Math.max(1, stageCanvas.clientHeight || H);
       // Never more than three fifths of the frame: a caption long enough to
       // take the rest of it has a scrollbar instead of the picture's room.

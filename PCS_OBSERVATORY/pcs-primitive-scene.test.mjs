@@ -673,3 +673,25 @@ test("a four-coordinate state is not drawn on top of a generic x, y, z frame", a
   drawPrimitive(ctx, state.object, camera3D({}), { cx: 200, cy: 200, scale: 120 }, {});
   assert.equal(texts.filter((t) => /^q[123] \(role/.test(t)).length, 3);
 });
+
+test("the caption folds its long reading away and never truncates it", async () => {
+  const { captionParts, DECLARED_PROJECTIONS, describeParameters, stateLabel } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+
+  const figure = bindSourcePrimitives("A four-coordinate state (1, 2, 3, 9) is recorded, but what the fourth coordinate means is never stated.").figures.find((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  const parts = captionParts({ ...figure, number: 19 }, describeParameters, stateLabel, DECLARED_PROJECTIONS[0]);
+
+  // What stays visible is short: what this is, and what it is drawn under.
+  assert.equal(parts.head, `#19 POINT_STATE_4D · ${stateLabel(figure)}`);
+  assert.match(parts.now, /DRAWN UNDER P123 .* SHOWS q1 q2 q3 · HIDES q4 · THE SOURCE STATE IS UNCHANGED/);
+  assert.ok(parts.head.length < 60, "the visible headline must stay short");
+
+  // What is folded is the whole reading, character for character. A caption
+  // that shortens what it hides is a caption that lies about the figure.
+  assert.equal(parts.detail, describeParameters(figure));
+  assert.ok(parts.detail.length > 200, "entry 17's reading is the long one this was built for");
+
+  // A figure with no declared projection has no "drawn under" line to show.
+  const sphere = bindSourcePrimitives("A sphere of radius 2 is centred at (0, 0, 0).").figures.find((f) => f.primitive === "SPHERE");
+  assert.equal(captionParts({ ...sphere, number: 1 }, describeParameters, stateLabel, null).now, null);
+});
