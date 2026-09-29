@@ -74,17 +74,33 @@ test("a page that cannot render the reading does not report the source as empty"
   assert.match(genuinelyEmpty, /No figure was read from this source/);
 });
 
-test("a missing DOI says whether anyone looked", async () => {
-  const withDoi = Core.buildResearchGraph(await Core.normalizeTextArtifact({ title: "Paper", text: "Methods\nE = T\nPublished as 10.1234/example.2026 and arXiv:2401.01234." }));
-  const found = Core.exportPdfDocument(withDoi, null, "2026-09-29", null);
-  assert.match(found, /10\.1234\/example\.2026 — read from the document/);
-  assert.match(found, /2401\.01234 — read from the document/);
+test("the artifact table states each field's provenance, end to end", async () => {
+  const artifact = await Core.normalizeTextArtifact({
+    name: "paper_v9_FINAL.pdf",
+    text: "A STUDY OF SOMETHING\nSecond Line Of The Title\nThis sentence ends the title block.\nJANE Q. PUBLIC\nORCID: 0000-0002-1825-0097\nDOI: 10.1234/example.003\n(Version 2.0 is DOI 10.1234/example.002)\nMay 2026 · Version 3.0",
+  });
+  const html = Core.exportPdfDocument(Core.buildResearchGraph(artifact), null, "2026-09-29", null);
 
-  const supplied = Core.buildResearchGraph(await Core.normalizeTextArtifact({ title: "Paper", text: "Methods\nE = T.", doi: "10.9999/typed.in" }));
-  assert.match(Core.exportPdfDocument(supplied, null, "2026-09-29", null), /10\.9999\/typed\.in — supplied with the upload/);
-
-  const neither = Core.buildResearchGraph(await Core.normalizeTextArtifact({ title: "Paper", text: "Methods\nE = T." }));
-  const html = Core.exportPdfDocument(neither, null, "2026-09-29", null);
-  assert.match(html, /Not supplied, and none found in the document/);
+  assert.match(html, /A STUDY OF SOMETHING Second Line Of The Title — read from the document/);
+  assert.ok(!/paper_v9_FINAL/.test(html), "a filename must not stand where the document states a title");
+  assert.match(html, /JANE Q\. PUBLIC — read from the document/);
+  assert.match(html, /10\.1234\/example\.003 — read from the document/);
+  assert.match(html, /0000-0002-1825-0097 — read from the document/);
+  assert.match(html, /2026 — read from the document/);
+  assert.match(html, /Related Identifiers/);
+  assert.match(html, /10\.1234\/example\.002 — other version/);
   assert.ok(!/Unavailable/.test(html), "a report must not say a thing is unavailable when nobody looked for it");
+});
+
+test("a disagreement between the page and the PDF's metadata is printed as one", async () => {
+  const artifact = await Core.normalizeTextArtifact({
+    name: "x.pdf",
+    text: "A TITLE HERE\nThis sentence ends the title block.\nJ. Doe\nORCID: 0000-0002-1825-0097\nDOI: 10.1234/from.page",
+    embeddedMetadata: { doi: "10.9999/from.metadata" },
+  });
+  const html = Core.exportPdfDocument(Core.buildResearchGraph(artifact), null, "2026-09-29", null);
+  assert.match(html, /THE SOURCE GIVES TWO/);
+  assert.match(html, /10\.1234\/from\.page/);
+  assert.match(html, /10\.9999\/from\.metadata/);
+  assert.match(html, /does not choose between them/);
 });

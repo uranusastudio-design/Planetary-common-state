@@ -390,15 +390,31 @@
     }
     const text = pages.map((page) => page.text).join("\n");
     if (text.replace(/\s/g, "").length < 20) throw new Error("TEXT EXTRACTION UNAVAILABLE — This PDF may require OCR.");
-    return { pages, pageCount: pdf.numPages, layoutTokens };
+    // The PDF's own metadata dictionary, read so that it can agree or disagree
+    // with the cover page. Unread, a disagreement between the two could never
+    // have been detected at all.
+    let embeddedMetadata = null;
+    try {
+      const meta = await pdf.getMetadata();
+      const info = (meta && meta.info) || {};
+      const authors = String(info.Author || "").trim();
+      embeddedMetadata = {
+        title: String(info.Title || "").trim() || null,
+        authors: authors ? authors.split(/\s*[;,]\s*/).filter(Boolean) : null,
+        doi: (String(info.Subject || "").match(/\b10\.\d{4,9}\/[^\s)"']+/) || [null])[0],
+      };
+    } catch { embeddedMetadata = null; }
+    return { pages, pageCount: pdf.numPages, layoutTokens, embeddedMetadata };
   }
 
   async function readPaperFile(file) {
     const extension = file.name.split(".").pop().toLowerCase();
     if (extension === "pdf" || file.type === "application/pdf") {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const { pages, pageCount, layoutTokens } = await parsePdfBytes(bytes);
-      return Core.normalizePdfPages({ name: file.name, title: file.name.replace(/\.pdf$/i, ""), pages, layoutTokens, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: file.name, mimeType: file.type, pageCount } });
+      const { pages, pageCount, layoutTokens, embeddedMetadata } = await parsePdfBytes(bytes);
+      // The filename is handed over as a filename, not as a title. It may still
+      // stand in when the document states none, and then it says so.
+      return Core.normalizePdfPages({ name: file.name, pages, layoutTokens, embeddedMetadata, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: file.name, mimeType: file.type, pageCount } });
     }
     const text = await file.text();
     return Core.normalizeTextArtifact({ name: file.name, title: file.name.replace(/\.(txt|md|markdown)$/i, ""), text, source: extension === "md" || extension === "markdown" ? "MARKDOWN UPLOAD" : "TXT UPLOAD", provenance: { method: "USER_PROVIDED", filename: file.name, mimeType: file.type } });

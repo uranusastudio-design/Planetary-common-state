@@ -957,13 +957,176 @@
     };
   }
 
+
+  // ── source metadata contract ───────────────────────────────────────────────
+  //
+  // The fields were not lost in transit. They were never in that channel: the
+  // body text carried the DOI, the ORCID and the paper's own title all along,
+  // and nothing was ever asked to look at it. This is that channel.
+  //
+  // Every field carries its own status, where it came from, and the line it was
+  // read from, because "Unavailable" was doing two jobs — the source has none,
+  // and nobody looked — and those must never share a word again.
+  const METADATA_STATUS = Object.freeze({ PRESENT: "PRESENT", ABSENT: "ABSENT", CONFLICTING: "CONFLICTING", EXTRACTION_UNCERTAIN: "EXTRACTION_UNCERTAIN" });
+  const METADATA_PROVENANCE = Object.freeze({
+    SOURCE_TEXT: "SOURCE_TEXT", PDF_EMBEDDED_METADATA: "PDF_EMBEDDED_METADATA",
+    EXTERNAL_METADATA: "EXTERNAL_METADATA", USER_SUPPLIED: "USER_SUPPLIED",
+    FILENAME_FALLBACK: "FILENAME_FALLBACK", UNKNOWN: "UNKNOWN",
+  });
+
+  const field = (value, status, provenance, evidence, extra) => Object.assign({ value: value ?? null, status, provenance: provenance || METADATA_PROVENANCE.UNKNOWN, evidence: evidence || null }, extra || {});
+  const absent = () => field(null, METADATA_STATUS.ABSENT, METADATA_PROVENANCE.SOURCE_TEXT, null);
+  const headLines = (text, n = 60) => String(text || "").split("\n").slice(0, n).map((line) => line.replace(/\s+/g, " ").trim());
+
+  // A DOI in a parenthesis that names another version is a related identifier,
+  // not a rival claim. Regex alone would call the pair a contradiction and
+  // report the paper as self-inconsistent for citing its own earlier release.
+  function readDois(lines) {
+    const found = [];
+    for (const line of lines) {
+      for (const match of line.matchAll(/\b(10\.\d{4,9}\/[^\s)"'<>,]+)/gi)) {
+        const doi = match[1].replace(/[.,;]+$/, "");
+        const related = /version\s*\d|previous|earlier|superseded|v\d\s*doi/i.test(line) && !/^doi\s*[::]/i.test(line);
+        if (!found.some((entry) => entry.value === doi)) found.push({ value: doi, related, evidence: line });
+      }
+    }
+    const primary = found.filter((entry) => !entry.related);
+    const relatedIdentifiers = found.filter((entry) => entry.related).map((entry) => ({ value: entry.value, relation: "OTHER_VERSION", evidence: entry.evidence }));
+    if (!found.length) return { doi: absent(), relatedIdentifiers: [] };
+    if (primary.length > 1) {
+      return {
+        doi: field(null, METADATA_STATUS.CONFLICTING, METADATA_PROVENANCE.SOURCE_TEXT, primary.map((entry) => entry.evidence).join(" | "), { candidates: primary.map((entry) => entry.value) }),
+        relatedIdentifiers,
+      };
+    }
+    if (!primary.length) return { doi: field(null, METADATA_STATUS.EXTRACTION_UNCERTAIN, METADATA_PROVENANCE.SOURCE_TEXT, found[0].evidence, { candidates: found.map((entry) => entry.value) }), relatedIdentifiers };
+    return { doi: field(primary[0].value, METADATA_STATUS.PRESENT, METADATA_PROVENANCE.SOURCE_TEXT, primary[0].evidence), relatedIdentifiers };
+  }
+
+  // The title block is the run of lines a cover page opens with, before the
+  // first sentence and before the script changes. Anything less conservative
+  // starts inventing titles out of abstracts.
+  function readTitle(lines) {
+    const block = [];
+    const cjk = (line) => /[　-鿿＀-￯]/.test(line);
+    for (const line of lines.slice(0, 8)) {
+      if (!line) break;
+      if (/[.。]$/.test(line) || line.length > 90) break;
+      if (block.length && cjk(line) !== cjk(block[0])) break;
+      block.push(line);
+      if (block.length >= 6) break;
+    }
+    if (!block.length) return absent();
+    if (block.length === 1 && block[0].length < 4) return field(null, METADATA_STATUS.EXTRACTION_UNCERTAIN, METADATA_PROVENANCE.SOURCE_TEXT, block[0]);
+    return field(block.join(" "), METADATA_STATUS.PRESENT, METADATA_PROVENANCE.SOURCE_TEXT, block.join(" / "));
+  }
+
+  // Names are only read where the page itself vouches for them — an ORCID or a
+  // contact address on an adjacent line. A bare capitalised line is a heading
+  // as often as it is a person.
+  function readAuthors(lines) {
+    const NAME = /^[A-Z][A-Za-z.'’-]*(?:\s+[A-Z][A-Za-z.'’-]*)*(?:\s*\/\s*[A-Z][A-Za-z.'’-]*(?:\s+[A-Z][A-Za-z.'’-]*)*)*$/;
+    const anchor = lines.findIndex((line) => /\bORCID\b/i.test(line) || /[\w.+-]+@[\w-]+\.[\w.-]+/.test(line));
+    if (anchor < 1) return field(null, METADATA_STATUS.EXTRACTION_UNCERTAIN, METADATA_PROVENANCE.SOURCE_TEXT, null);
+    const names = [];
+    for (let i = anchor - 1; i >= 0 && anchor - i <= 3; i -= 1) {
+      const line = lines[i];
+      if (!line) break;
+      if (NAME.test(line) && line.length <= 80) names.unshift(line);
+      else if (/^[一-鿿々]{2,8}$/.test(line)) names.unshift(line);
+      else break;
+    }
+    if (!names.length) return field(null, METADATA_STATUS.EXTRACTION_UNCERTAIN, METADATA_PROVENANCE.SOURCE_TEXT, lines[anchor]);
+    return field(names, METADATA_STATUS.PRESENT, METADATA_PROVENANCE.SOURCE_TEXT, names.join(" / "));
+  }
+
+  function readLabelled(lines, pattern) {
+    for (const line of lines) {
+      const match = line.match(pattern);
+      if (match) return field(match[1], METADATA_STATUS.PRESENT, METADATA_PROVENANCE.SOURCE_TEXT, line);
+    }
+    return absent();
+  }
+
+  function readYear(lines) {
+    const MONTHS = /(January|February|March|April|May|June|July|August|September|October|November|December)\s+((?:19|20)\d{2})/i;
+    for (const line of lines) {
+      const dated = line.match(MONTHS);
+      if (dated) return field(dated[2], METADATA_STATUS.PRESENT, METADATA_PROVENANCE.SOURCE_TEXT, line);
+    }
+    // A loose four-digit number on a cover page is as likely to be a citation
+    // year or a problem number as a date of publication.
+    for (const line of lines) {
+      const loose = line.match(/\b((?:19|20)\d{2})\b/);
+      if (loose) return field(loose[1], METADATA_STATUS.EXTRACTION_UNCERTAIN, METADATA_PROVENANCE.SOURCE_TEXT, line);
+    }
+    return absent();
+  }
+
+  // Two readings of the same field disagreeing is a fact about the source, and
+  // it is kept as one. Picking the more plausible of them would erase it.
+  function reconcile(fromText, embeddedValue, provenanceOfEmbedded) {
+    if (embeddedValue == null || embeddedValue === "") return fromText;
+    if (fromText.status !== METADATA_STATUS.PRESENT) return field(embeddedValue, METADATA_STATUS.PRESENT, provenanceOfEmbedded, null);
+    const same = String(fromText.value).trim().toLowerCase() === String(embeddedValue).trim().toLowerCase();
+    if (same) return Object.assign({}, fromText, { corroboratedBy: provenanceOfEmbedded });
+    return field(null, METADATA_STATUS.CONFLICTING, METADATA_PROVENANCE.SOURCE_TEXT, fromText.evidence, { candidates: [{ value: fromText.value, provenance: fromText.provenance }, { value: embeddedValue, provenance: provenanceOfEmbedded }] });
+  }
+
+  /**
+   * The canonical metadata of one artifact, with every field's provenance.
+   *
+   * @param {{text?: string, embedded?: object, supplied?: object, filename?: string}} input
+   */
+  function buildSourceMetadata(input) {
+    const lines = headLines(input && input.text);
+    const embedded = (input && input.embedded) || {};
+    const supplied = (input && input.supplied) || {};
+    const filename = (input && input.filename) || null;
+
+    const dois = readDois(lines);
+    const record = {
+      title: reconcile(readTitle(lines), embedded.title, METADATA_PROVENANCE.PDF_EMBEDDED_METADATA),
+      authors: reconcile(readAuthors(lines), embedded.authors, METADATA_PROVENANCE.PDF_EMBEDDED_METADATA),
+      doi: reconcile(dois.doi, embedded.doi, METADATA_PROVENANCE.PDF_EMBEDDED_METADATA),
+      orcid: readLabelled(lines, /\bORCID:?\s*(\d{4}-\d{4}-\d{4}-\d{3}[\dX])/i),
+      // A version named inside a line that cites another identifier is that
+      // other release's number, not this document's.
+      version: readLabelled(lines.filter((line) => !/10\.\d{4,9}\//.test(line)), /\bversion\s+(\d+(?:\.\d+)?)/i),
+      year: readYear(lines),
+      email: readLabelled(lines, /([\w.+-]+@[\w-]+\.[\w.-]+)/),
+      relatedIdentifiers: dois.relatedIdentifiers,
+    };
+
+    // What the person typed outranks what a reader inferred, and is recorded as
+    // theirs. What the filename says outranks nothing at all.
+    for (const key of ["title", "authors", "doi", "year"]) {
+      const given = supplied[key];
+      if (given != null && given !== "") record[key] = field(given, METADATA_STATUS.PRESENT, METADATA_PROVENANCE.USER_SUPPLIED, null);
+    }
+    if (record.title.status !== METADATA_STATUS.PRESENT && filename) {
+      record.title = field(String(filename).replace(/\.[a-z0-9]+$/i, ""), METADATA_STATUS.PRESENT, METADATA_PROVENANCE.FILENAME_FALLBACK, filename);
+    }
+    return record;
+  }
+
   async function normalizeTextArtifact(input) {
     const text = String(input.text || "");
     const sections = detectSections(text, input.pages);
+    // One metadata channel, built before the record is, so that every reader
+    // downstream sees the same fields with the same provenance.
+    const metadata = buildSourceMetadata({
+      text, embedded: input.embeddedMetadata, filename: input.name || null,
+      supplied: { title: input.title, authors: input.authors, doi: input.doi, year: input.year },
+    });
     const artifact = {
       id: input.id || stableId("paper", input.name || input.title || text.slice(0, 80), Date.now()),
-      hash: await sha256(text), type: "paper", title: input.title || input.name || "Untitled paper", authors: input.authors || null,
-      year: input.year || null, doi: input.doi || null, arxivId: input.arxivId || null, url: input.url || null,
+      hash: await sha256(text), type: "paper", title: metadata.title.value || "Untitled paper",
+      authors: metadata.authors.value || null,
+      year: metadata.year.status === METADATA_STATUS.PRESENT ? metadata.year.value : null,
+      doi: metadata.doi.status === METADATA_STATUS.PRESENT ? metadata.doi.value : null,
+      sourceMetadata: metadata,
+      arxivId: input.arxivId || null, url: input.url || null,
       source: input.source || "USER_UPLOAD", text, pages: input.pages || null, sections,
       structuralBlocks: detectStructuralBlocks(text, input.pages, sections),
       equations: detectEquations(text, input.pages), variables: detectVariables(text), units: detectUnits(text), references: detectReferences(text, input.pages),
@@ -1291,7 +1454,9 @@
   }
 
   function summarizeArtifact(artifact) {
-    return { id: artifact.id, hash: artifact.hash, type: artifact.type, title: artifact.title, authors: artifact.authors || null, year: artifact.year || null, doi: artifact.doi || null, arxivId: artifact.arxivId || null, url: artifact.url || null, source: artifact.source || null, importedAt: artifact.importedAt };
+    // sourceMetadata travels with the summary. A reader that has the fields but
+    // not where they came from is exactly the reader that printed Unavailable.
+    return { id: artifact.id, hash: artifact.hash, type: artifact.type, title: artifact.title, authors: artifact.authors || null, year: artifact.year || null, doi: artifact.doi || null, arxivId: artifact.arxivId || null, url: artifact.url || null, source: artifact.source || null, sourceMetadata: artifact.sourceMetadata || null, importedAt: artifact.importedAt };
   }
 
   function normalizedTerms(graph) {
@@ -1339,31 +1504,37 @@
   function exportMarkdown(graph, comparison) {
     const artifact = graph.artifact;
     const byType = (type) => graph.nodes.filter((node) => node.type === type).map((node) => `- ${node.label}`).join("\n") || "- Unavailable";
-    const evidence = graph.evidence.slice(0, 60).map((item) => `- [${item.detectionMethod}] ${item.originalText || "Unavailable"}${item.page ? ` (page ${item.page})` : ""}`).join("\n") || "- Unavailable";
+    const evidence = graph.evidence.slice(0, 60).map((item) => `- [${item.detectionMethod}] ${item.originalText || "(no text recorded)"}${item.page ? ` (page ${item.page})` : ""}`).join("\n") || "- Unavailable";
     return `# PCS RESEARCH CONTEXT\n\n## Artifact\n\n- Title: ${artifact.title || "Unavailable"}\n- Type: ${artifact.type}\n- Source: ${artifact.source || artifact.url || "Unavailable"}\n- Authors: ${Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors || "Unavailable"}\n- Year: ${artifact.year || "Unavailable"}\n- DOI: ${artifact.doi || "Unavailable"}\n- arXiv: ${artifact.arxivId || "Unavailable"}\n\n## Detected Variables\n\n${byType("variable")}\n\n## Equation Candidates\n\n${byType("equation")}\n\n## Explicit Relations\n\n${graph.edges.map((edge) => `- ${edge.type}: ${edge.source} → ${edge.target}`).join("\n") || "- Unavailable"}\n\n## Evidence\n\n${evidence}\n\n## Comparison\n\n${comparison ? `- Exact matches: ${comparison.shared.length}\n- Human validation required: YES` : "- Not performed"}\n\n## Validation Status\n\nNOT SCIENTIFICALLY VALIDATED. Deterministic extraction only; external AI calls: 0.\n`;
   }
 
 
-  // "Unavailable" was doing two jobs: the document has no DOI, and nobody
-  // looked in the document for one. Only the upload form was ever read. This
-  // looks, and the report says which of the two happened.
-  function detectArtifactIdentity(text) {
-    const body = String(text || "");
-    const doi = body.match(/\b(10\.\d{4,9}\/[-._;()/:A-Z0-9]+)/i);
-    const arxiv = body.match(/\barXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i) || body.match(/\barxiv\.org\/abs\/(\d{4}\.\d{4,5}(?:v\d+)?)/i);
-    return {
-      doi: doi ? doi[1].replace(/[.,;]+$/, "") : null,
-      arxivId: arxiv ? arxiv[1] : null,
-    };
-  }
-
   // One field of the artifact table, with its provenance attached. A value the
-  // person typed and a value found in the document are different claims, and a
-  // signed report should not flatten them into the same line.
-  function identityField(supplied, found) {
-    if (supplied) return `${supplied} — supplied with the upload`;
-    if (found) return `${found} — read from the document`;
-    return "Not supplied, and none found in the document";
+  // person typed, a value the document states and a value nobody has are three
+  // different claims, and a signed report may not flatten them into one word.
+  const PROVENANCE_PHRASE = Object.freeze({
+    SOURCE_TEXT: "read from the document",
+    PDF_EMBEDDED_METADATA: "from the PDF's own metadata",
+    EXTERNAL_METADATA: "from an external record",
+    USER_SUPPLIED: "supplied with the upload",
+    FILENAME_FALLBACK: "the filename — the document states no title",
+    UNKNOWN: "provenance unrecorded",
+  });
+  function metadataLine(record, fallback) {
+    if (!record) return fallback == null || fallback === "" ? "Not stated" : String(fallback);
+    const value = Array.isArray(record.value) ? record.value.join(" / ") : record.value;
+    if (record.status === METADATA_STATUS.PRESENT) {
+      const corroborated = record.corroboratedBy ? `, agreeing with ${PROVENANCE_PHRASE[record.corroboratedBy] || record.corroboratedBy}` : "";
+      return `${value} — ${PROVENANCE_PHRASE[record.provenance] || record.provenance}${corroborated}`;
+    }
+    if (record.status === METADATA_STATUS.CONFLICTING) {
+      const candidates = (record.candidates || []).map((c) => (typeof c === "string" ? c : `${c.value} (${PROVENANCE_PHRASE[c.provenance] || c.provenance})`));
+      return `THE SOURCE GIVES TWO — ${candidates.join(" and ")} — and this report does not choose between them`;
+    }
+    if (record.status === METADATA_STATUS.EXTRACTION_UNCERTAIN) {
+      return record.value ? `${value} — read, but not confidently enough to assert` : "Present in the document but not read reliably";
+    }
+    return "Not stated in the document";
   }
 
   // An equation candidate is whatever the parser cut out, and some cuts are
@@ -1399,11 +1570,13 @@
     const artifact = graph.artifact;
     const date = typeof signedOn === "string" ? signedOn : new Date(signedOn || Date.now()).toISOString().slice(0, 10);
     const rows = (pairs) => pairs.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v == null || v === "" ? "Not stated" : String(v))}</td></tr>`).join("");
-    // The graph's artifact is a trimmed record and does not carry the text, so
-    // the caller hands over what it uploaded; failing that, what the reader
-    // quoted out of it.
-    const identity = detectArtifactIdentity(sourceText || graph.evidence.map((e) => e.originalText || "").join("\n"));
-    const list = (items) => (items.length ? `<ul>${items.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : `<p class="none">Unavailable</p>`);
+    // One metadata channel, read here rather than re-derived. A second reader
+    // of the same source is how the arithmetic came to exist in two places and
+    // disagree; metadata does not get to repeat that.
+    const meta = artifact.sourceMetadata || null;
+    // An empty detector result is "the reader found none", never "unavailable":
+    // the same two-jobs word that hid the DOI for a day.
+    const list = (items) => (items.length ? `<ul>${items.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : `<p class="none">None detected by the reader</p>`);
     const byType = (type) => list(graph.nodes.filter((node) => node.type === type).map((node) => node.label));
     const equations = partitionEquationCandidates(graph.nodes.filter((node) => node.type === "equation").map((node) => node.label));
     const evidence = list(graph.evidence.slice(0, 60).map((item) => `[${item.detectionMethod}] ${item.originalText || "Unavailable"}${item.page ? ` (page ${item.page})` : ""}`));
@@ -1436,8 +1609,9 @@ ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
 .tail { break-inside: avoid; page-break-inside: avoid; }
 </style></head><body>
 <h1>PCS ANALYSIS</h1>
-<h2>Artifact</h2><table>${rows([["Title", artifact.title], ["Type", artifact.type], ["Source", artifact.source || artifact.url], ["Authors", Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors], ["Year", artifact.year], ["DOI", identityField(artifact.doi, identity.doi)], ["arXiv", identityField(artifact.arxivId, identity.arxivId)]])}</table>
+<h2>Artifact</h2><table>${rows([["Title", metadataLine(meta && meta.title, artifact.title)], ["Type", artifact.type], ["Source", artifact.source || artifact.url], ["Authors", metadataLine(meta && meta.authors, artifact.authors)], ["Year", metadataLine(meta && meta.year, artifact.year)], ["DOI", metadataLine(meta && meta.doi, artifact.doi)], ["ORCID", metadataLine(meta && meta.orcid, null)], ["Version", metadataLine(meta && meta.version, null)], ["arXiv", artifact.arxivId || "Not stated"]])}</table>
 ${analysisSection}
+${meta && meta.relatedIdentifiers && meta.relatedIdentifiers.length ? `<h2>Related Identifiers</h2>${list(meta.relatedIdentifiers.map((r) => `${r.value} — ${r.relation.toLowerCase().replace(/_/g, " ")}, read from: ${r.evidence}`))}` : ""}
 <h2>Comparison</h2>${comparison ? `<p>Exact matches: ${comparison.shared.length} · Human validation required: YES</p>` : `<p class="none">Not performed</p>`}
 <p class="appendix">The rest of this report is the research graph the deterministic reader built from the same source.</p>
 <h2>Appendix · Detected Variables</h2>${byType("variable")}
@@ -1456,5 +1630,5 @@ ${equations.fragments.length ? `<h2>Appendix · Incomplete Fragments</h2><p clas
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, detectArtifactIdentity, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, buildSourceMetadata, METADATA_STATUS, METADATA_PROVENANCE, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });
