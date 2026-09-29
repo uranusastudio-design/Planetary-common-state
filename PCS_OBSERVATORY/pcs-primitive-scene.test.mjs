@@ -466,3 +466,166 @@ test("a 4D state is drawn with labelled axes, and a collided pair says so on the
   drawPrimitive(ctx, states[0].object, camera3D({}), view, { collidesWith: companions });
   assert.match(texts.join(" | "), /2 states · 1 position/);
 });
+
+test("the hidden coordinate is in the viewport, and never becomes a direction", async () => {
+  const { drawPrimitive, drawHiddenCoordinateReadout } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { camera3D } = await import("./pcs-primitive-4d-point-state-render.js");
+
+  const figure = bindSourcePrimitives("A four-coordinate state (1 m, 2 m, 3 m, 300 K) is recorded.").figures.find((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  assert.ok(figure, "the sentence states a four-coordinate state");
+
+  // 17.V1 — the value is legible without the card beside it.
+  const wide = drawHiddenCoordinateReadout({ save() {}, restore() {}, fillText() {} }, figure.object, 4, {}, { width: 600 });
+  assert.deepEqual([...wide], ["HIDDEN COORDINATE", "q4 = 300 K", "(not shown on an axis)"]);
+  assert.match(wide.join(" "), /not shown on an axis/, "the reader is told why it is not among the axes");
+
+  // A card thumbnail has no room for a panel; it still carries the value.
+  const small = drawHiddenCoordinateReadout({ save() {}, restore() {}, fillText() {} }, figure.object, 4, {}, { width: 168 });
+  assert.equal(small.length, 1);
+  assert.match(small[0], /q4 = 300 K · hidden/);
+
+  // 17.V2 — three axes, and no fourth. The drawn text is the whole of what a
+  // reader can see, so it is the whole of what this asserts.
+  const texts = [];
+  const ctx = new Proxy({}, {
+    get: (_, k) => {
+      if (k === "fillText") return (t) => texts.push(String(t));
+      if (k === "measureText") return () => ({ width: 10 });
+      if (k === "canvas") return undefined;
+      return () => {};
+    },
+    set: () => true,
+  });
+  drawPrimitive(ctx, figure.object, camera3D({}), { cx: 200, cy: 200, scale: 120 }, {});
+  const axisLabels = texts.filter((t) => /^q\d/.test(t) && /role/.test(t));
+  assert.equal(axisLabels.length, 3, `exactly three axes carry coordinates: ${texts.join(" | ")}`);
+  assert.ok(!axisLabels.some((t) => t.startsWith("q4")), "q4 must never label an axis");
+  assert.ok(texts.some((t) => /q4 = 300 K/.test(t)), "q4's value is in the viewport");
+
+  // Under P124 the hidden one is q3, and the readout follows the projection
+  // rather than naming the fourth coordinate by habit.
+  texts.length = 0;
+  drawPrimitive(ctx, figure.object, camera3D({}), { cx: 200, cy: 200, scale: 120 }, { projection: "P124" });
+  assert.ok(texts.some((t) => /q3 = 3 m/.test(t)), `P124 hides q3: ${texts.join(" | ")}`);
+  assert.ok(!texts.some((t) => /q4 = 300 K · hidden|HIDDEN COORDINATE[\s\S]*q4/.test(t)), "q4 is shown under P124 and is not the hidden one");
+});
+
+test("a collision is resolved in the readout, never by moving the points apart", async () => {
+  const { drawPrimitive, companionsOf } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { camera3D, projectStates } = await import("./pcs-primitive-4d-point-state-render.js");
+
+  const binding = bindSourcePrimitives(
+    "A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth coordinate means is never stated. A four-coordinate state (1, 2, 3, 9) is recorded, but what the fourth coordinate means is never stated.",
+  );
+  const states = binding.figures.filter((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  const together = [states[0].object, ...companionsOf(binding.figures, states[0])];
+
+  // The geometry itself: one position for two states. If a later change nudges
+  // them apart to make the picture readable, the picture starts asserting that
+  // the two projections differ, and they do not.
+  const projected = projectStates(together, [1, 2, 3], camera3D({}), { cx: 200, cy: 200, scale: 120 });
+  const [a, b] = projected.points;
+  assert.equal(a.at.x, b.at.x, "the two states must share a screen position");
+  assert.equal(a.at.y, b.at.y);
+
+  const texts = [];
+  const ctx = new Proxy({}, { get: (_, k) => (k === "fillText" ? (t) => texts.push(String(t)) : k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? undefined : () => {}), set: () => true });
+  drawPrimitive(ctx, states[0].object, camera3D({}), { cx: 200, cy: 200, scale: 120 }, { collidesWith: companionsOf(binding.figures, states[0]) });
+  const shown = texts.join(" | ");
+  assert.match(shown, /STATES AT THIS POSITION \(2\)/);
+  assert.match(shown, /A : \(1, 2, 3, 4\) · q4 = 4/);
+  assert.match(shown, /B : \(1, 2, 3, 9\) · q4 = 9/);
+  assert.match(shown, /2 states · 1 position/);
+});
+
+test("colour encoding is off until asked for, and says what it is when it is on", async () => {
+  const { drawPrimitive, encodingLegendLines } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { camera3D } = await import("./pcs-primitive-4d-point-state-render.js");
+
+  const figure = bindSourcePrimitives("A four-coordinate state (1 m, 2 m, 3 m, 300 K) is recorded.").figures.find((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  const q4 = figure.object.coordinates.find((c) => c.index === 4);
+
+  const texts = [];
+  const ctx = new Proxy({}, { get: (_, k) => (k === "fillText" ? (t) => texts.push(String(t)) : k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? undefined : () => {}), set: () => true });
+
+  // 17.V3 — nothing about q4 reaches the picture by default.
+  drawPrimitive(ctx, figure.object, camera3D({}), { cx: 200, cy: 200, scale: 120 }, {});
+  assert.ok(!texts.some((t) => /ENCODING/.test(t)), "an unasked-for encoding appeared");
+
+  // 17.V4 — asked for, it names the coordinate, the channel, the unit, the
+  // role the source left unstated, and whose mapping it is.
+  texts.length = 0;
+  drawPrimitive(ctx, figure.object, camera3D({}), { cx: 200, cy: 200, scale: 120 }, { encodeHidden: true });
+  const legend = texts.join(" | ");
+  assert.match(legend, /q4 ENCODING \(COLOUR\)/);
+  assert.match(legend, /Unit: K/);
+  assert.match(legend, /Semantic role: UNKNOWN/);
+  assert.match(legend, /Encoding: PCS REPRESENTATION/);
+  assert.ok(!/TEMPERATURE|temperature/.test(legend), "a unit of K must not become a semantic role");
+
+  // One state has no range. A gradient between two ends would invent one.
+  assert.match(encodingLegendLines(q4, [figure.object]).join(" | "), /value: 300 K · no range implied/);
+
+  // Two states do have one, and it is theirs rather than a rounded invention.
+  const pair = bindSourcePrimitives("A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth coordinate means is never stated. A four-coordinate state (1, 2, 3, 9) is recorded, but what the fourth coordinate means is never stated.").figures.filter((f) => f.primitive === "POINT_STATE_4D" && f.object).map((f) => f.object);
+  assert.match(encodingLegendLines(pair[0].coordinates.find((c) => c.index === 4), pair).join(" | "), /4 ─ 9/);
+});
+
+test("the intuition layer is off by default, and leaves nothing behind when off", async () => {
+  const { drawPrimitive, drawIntuitionLayer } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { camera3D } = await import("./pcs-primitive-4d-point-state-render.js");
+
+  const figure = bindSourcePrimitives("A four-coordinate state (1, 2, 3, 9) is recorded, but what the fourth coordinate means is never stated.").figures.find((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  const record = () => {
+    const calls = [];
+    const ctx = new Proxy({}, {
+      get: (_, k) => {
+        if (k === "fillText") return (t) => calls.push(`text:${t}`);
+        if (k === "measureText") return () => ({ width: 10 });
+        if (k === "canvas") return undefined;
+        if (k === "stroke") return () => calls.push("stroke");
+        if (k === "setLineDash") return (pattern) => calls.push(`dash:${(pattern || []).join(",")}`);
+        return () => {};
+      },
+      set: () => true,
+    });
+    return { ctx, calls };
+  };
+  const view = { cx: 200, cy: 200, scale: 120 };
+
+  const off = record();
+  drawPrimitive(off.ctx, figure.object, camera3D({}), view, {});
+  const on = record();
+  drawPrimitive(on.ctx, figure.object, camera3D({}), view, { intuition: true });
+
+  // Off: not one stroke, not one word of it.
+  assert.ok(!off.calls.some((c) => /INTUITION|projection cue/.test(c)), "the aid drew itself without being asked");
+  assert.ok(on.calls.filter((c) => c === "stroke").length > off.calls.filter((c) => c === "stroke").length + 20, "the tesseract's edges were not drawn");
+
+  // On: it says what it is, in the three lines the spec fixes, and the cue is
+  // never called an axis.
+  const label = drawIntuitionLayer({ save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, setLineDash() {}, fillText() {} }, camera3D({}), view, { hiddenSymbol: "q4" });
+  assert.deepEqual([...label].slice(1), ["4D INTUITION AID", "PCS REPRESENTATION", "NOT A LITERAL FOURTH SPATIAL AXIS"]);
+  assert.match(label[0], /q4 projection cue · not a spatial axis/);
+  assert.ok(!label.some((l) => /^q4 axis|fourth axis/i.test(l)), "the cue must never be named an axis");
+
+  // The aid is dashed, which is the difference a reader is asked to see
+  // between the exact representation and the help.
+  assert.ok(on.calls.some((c) => /^dash:\d/.test(c)), "the aid must be drawn in a different stroke from the source geometry");
+
+  // 17.V3 again, under the aid: the point does not move because the aid is on.
+  const positions = [];
+  const spy = (opts) => {
+    const ctx = new Proxy({}, { get: (_, k) => (k === "arc" ? (x, y) => positions.push(`${Math.round(x)},${Math.round(y)}`) : k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? undefined : () => {}), set: () => true });
+    drawPrimitive(ctx, figure.object, camera3D({}), view, opts);
+  };
+  spy({});
+  const withoutAid = positions.join(" ");
+  positions.length = 0;
+  spy({ intuition: true });
+  assert.equal(positions.join(" "), withoutAid, "an aid that moves the point is drawing a different state");
+});

@@ -198,6 +198,186 @@ export function fitTransform(objects, target = 1.3) {
 }
 
 /** Draw one fitted primitive with its own renderer. */
+
+/**
+ * The hidden coordinate, written inside the picture.
+ *
+ * A reader who screenshots the viewport takes the geometry and leaves the card
+ * behind, and with it every word about the coordinate that is not on an axis.
+ * So q₄ is shown here — in the viewport, never in the geometry. It is a
+ * readout, not a direction: no axis is drawn for it and no stroke is placed
+ * anywhere because of its value.
+ *
+ * Returns the lines it wrote, so a test can read what a person would see.
+ */
+export function drawHiddenCoordinateReadout(ctx, object, hiddenIndex, view, options = {}) {
+  const coordinate = (object?.coordinates || []).find((c) => c.index === hiddenIndex);
+  if (!coordinate) return Object.freeze([]);
+  const unit = coordinate.unit ? ` ${coordinate.unit}` : "";
+  const compact = (options.width || 0) < 260;
+  const lines = compact
+    ? [`${coordinate.symbol} = ${coordinate.value}${unit} · hidden`]
+    : ["HIDDEN COORDINATE", `${coordinate.symbol} = ${coordinate.value}${unit}`, "(not shown on an axis)"];
+  const x = options.x ?? 8;
+  let y = options.y ?? 14;
+  ctx.save();
+  ctx.textAlign = "left";
+  for (const [i, line] of lines.entries()) {
+    // The heading is set apart from the axis labels on purpose: an axis label
+    // sits at the end of a drawn axis, and this sits in the corner of the
+    // frame, so it cannot be read as a legend for a fourth one.
+    ctx.font = i === 0 && !compact ? "600 10px ui-monospace, monospace" : "10px ui-monospace, monospace";
+    ctx.fillStyle = i === 0 && !compact ? "#6d28d9" : "#3f3f46";
+    ctx.fillText(line, x, y);
+    y += 12;
+  }
+  ctx.restore();
+  return Object.freeze(lines);
+}
+
+
+/**
+ * Every state standing at one projected position, listed.
+ *
+ * The two points are not moved apart. Separating them would draw a picture in
+ * which P123(X) ≠ P123(Y), which is false, and it would be done only to make
+ * the picture easier to look at — the geometry would be wrong so that the
+ * eye would be comfortable. The collision is resolved in the readout instead.
+ */
+export function drawCollisionReadout(ctx, states, hiddenIndex, options = {}) {
+  if (!Array.isArray(states) || states.length < 2) return Object.freeze([]);
+  const valueOf = (state) => {
+    const c = (state.coordinates || []).find((x) => x.index === hiddenIndex);
+    return c ? `${c.symbol} = ${c.value}${c.unit ? ` ${c.unit}` : ""}` : `${hiddenIndex} unavailable`;
+  };
+  const lines = [`STATES AT THIS POSITION (${states.length})`, ...states.map((state, i) => `${String.fromCharCode(65 + i)} : (${(state.values || []).join(", ")}) · ${valueOf(state)}`)];
+  const x = options.x ?? 8;
+  let y = options.y ?? 14;
+  ctx.save();
+  ctx.textAlign = "left";
+  for (const [i, line] of lines.entries()) {
+    ctx.font = i === 0 ? "600 10px ui-monospace, monospace" : "10px ui-monospace, monospace";
+    ctx.fillStyle = i === 0 ? "#b45309" : "#3f3f46";
+    ctx.fillText(line, x, y);
+    y += 12;
+  }
+  ctx.restore();
+  return Object.freeze(lines);
+}
+
+/**
+ * The legend a colour channel must carry before it may be used.
+ *
+ * Colour is a channel, not a meaning. Left unlabelled, a continuous ramp reads
+ * as a property of the thing — and a coordinate whose role the source never
+ * stated would acquire one from the picture. So the legend names the
+ * coordinate, the channel, the unit (or says there is none), keeps the role as
+ * the source left it, and says the mapping is ours.
+ *
+ * With a single state there is no range to show. A full gradient would imply
+ * one, so only the value is drawn.
+ */
+export function encodingLegendLines(coordinate, states) {
+  if (!coordinate) return Object.freeze([]);
+  const unit = coordinate.unit ? coordinate.unit : "(none)";
+  const values = states.map((s) => (s.coordinates || []).find((c) => c.index === coordinate.index)?.value).filter((v) => typeof v === "number");
+  const spread = values.length > 1 && Math.min(...values) !== Math.max(...values);
+  return Object.freeze([
+    `${coordinate.symbol} ENCODING (COLOUR)`,
+    spread ? `${Math.min(...values)} ─ ${Math.max(...values)}${coordinate.unit ? ` ${coordinate.unit}` : ""}` : `value: ${coordinate.value}${coordinate.unit ? ` ${coordinate.unit}` : ""} · no range implied`,
+    `Source coordinate: ${coordinate.symbol}`,
+    `Unit: ${unit}`,
+    `Semantic role: ${coordinate.semanticRole || "UNKNOWN"}`,
+    "Encoding: PCS REPRESENTATION",
+  ]);
+}
+
+export function drawEncodingLegend(ctx, coordinate, states, options = {}) {
+  const lines = encodingLegendLines(coordinate, states);
+  if (!lines.length) return lines;
+  const x = options.x ?? 8;
+  let y = options.y ?? 14;
+  ctx.save();
+  ctx.textAlign = "left";
+  for (const [i, line] of lines.entries()) {
+    ctx.font = i === 0 ? "600 10px ui-monospace, monospace" : "10px ui-monospace, monospace";
+    ctx.fillStyle = i === 0 ? "#1d4ed8" : "#3f3f46";
+    ctx.fillText(line, x, y);
+    y += 12;
+  }
+  ctx.restore();
+  return lines;
+}
+
+
+// The four-cube's sixteen vertices, as a 3D drawing: an outer cube, an inner
+// cube, and the edges between them. It is the usual picture of a tesseract and
+// it is not a fourth spatial direction — the inner cube is the same cube seen
+// along a coordinate the screen does not have.
+const TESSERACT_EDGES = (() => {
+  const corners = [];
+  for (let i = 0; i < 16; i += 1) corners.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
+  const edges = [];
+  for (let a = 0; a < 16; a += 1) {
+    for (let b = a + 1; b < 16; b += 1) {
+      let differing = 0;
+      for (let k = 0; k < 4; k += 1) if (corners[a][k] !== corners[b][k]) differing += 1;
+      if (differing === 1) edges.push([corners[a], corners[b]]);
+    }
+  }
+  return Object.freeze(edges.map((e) => Object.freeze(e)));
+})();
+
+/**
+ * The intuition layer: a tesseract, a cue along the coordinate that is not
+ * drawn, and the three lines that say what they are.
+ *
+ * It exists because a person cannot see four directions and a picture of one
+ * point tells them nothing about the state's shape. It is drawn faded and
+ * dashed, always beneath the exact representation, and it can be switched off
+ * — with it off, nothing it drew remains. It is never the source's geometry,
+ * and it never moves the point.
+ *
+ * Returns the label it wrote, so a test can read what a reader would.
+ */
+export function drawIntuitionLayer(ctx, cam, view, options = {}) {
+  const k = (options.scale ?? 0.55);
+  const shrink = 0.55; // how far the inner cube sits along the undrawn coordinate
+  const at = (v4) => {
+    const w = v4[3] > 0 ? 1 : shrink;
+    return project([v4[0] * w * k, v4[1] * w * k, v4[2] * w * k], cam, view.cx, view.cy, view.scale);
+  };
+  ctx.save();
+  ctx.globalAlpha = 0.34;
+  ctx.setLineDash([3, 3]);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#8b8b9a";
+  for (const [a, b] of TESSERACT_EDGES) {
+    const p = at(a), q = at(b);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+  }
+  // The cue runs through the point. It is deliberately not drawn as an axis:
+  // no arrowhead, no origin, no tick marks, and its label never says "axis".
+  ctx.strokeStyle = "#a855f7";
+  ctx.beginPath();
+  ctx.moveTo(view.cx, view.cy - view.scale * 0.9);
+  ctx.lineTo(view.cx, view.cy + view.scale * 0.9);
+  ctx.stroke();
+  ctx.restore();
+
+  const label = ["4D INTUITION AID", "PCS REPRESENTATION", "NOT A LITERAL FOURTH SPATIAL AXIS"];
+  const cue = `${options.hiddenSymbol || "q4"} projection cue · not a spatial axis`;
+  ctx.save();
+  ctx.textAlign = "left";
+  ctx.font = "9px ui-monospace, monospace";
+  ctx.fillStyle = "#7c3aed";
+  ctx.fillText(cue, view.cx + 6, view.cy - view.scale * 0.9 + 10);
+  let y = view.cy + view.scale * 0.95;
+  for (const line of label) { ctx.fillStyle = "#6b7280"; ctx.fillText(line, view.cx - view.scale * 0.95, y); y += 11; }
+  ctx.restore();
+  return Object.freeze([cue, ...label]);
+}
+
 export function drawPrimitive(ctx, object, cam, view, options = {}) {
   switch (object.kind) {
     case "SPHERE": {
@@ -252,6 +432,14 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const p = projectStates(together, [...chosen.shows], cam4, view4);
       if (p.status !== "STATE_VALID") return null;
 
+      // Beneath everything, and only when asked for. Off by default: the exact
+      // representation is what the page owes a reader, and the aid is what it
+      // offers them.
+      if (options.intuition) {
+        const hiddenSymbol = (object.coordinates || []).find((c) => c.index === chosen.hides)?.symbol || `q${chosen.hides}`;
+        drawIntuitionLayer(ctx, cam4, view4, { hiddenSymbol });
+      }
+
       // The scaffold is drawn here rather than borrowed from the stage: these
       // axes carry q₁ q₂ q₃ under this projection, not x, y and z, and an
       // unlabelled axis is exactly the reading entry 17 forbids.
@@ -273,6 +461,19 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       ctx.restore();
       if (p.axes) drawAxisLabels(ctx, p, ends, STATE_STYLE);
       drawStates(ctx, p);
+      // The coordinate this projection hides, kept visible as information.
+      const width = view.scale * 2;
+      const readout = drawHiddenCoordinateReadout(ctx, object, chosen.hides, view, { width, x: 8, y: 14 });
+      // Both states' hidden values when two stand at one position, below the
+      // first readout rather than beside a moved point.
+      if (together.length > 1) drawCollisionReadout(ctx, together, chosen.hides, { x: 8, y: 14 + readout.length * 12 + 6 });
+      // A coordinate whose role the source never stated is not coloured unless
+      // someone asks for it: mapping an unexplained quantity onto a ramp is an
+      // interpretation, and an undeclared one.
+      if (options.encodeHidden) {
+        const coordinate = (object.coordinates || []).find((c) => c.index === chosen.hides);
+        drawEncodingLegend(ctx, coordinate, together, { x: 8, y: (options.labels ? width * 0.55 : width * 0.5) });
+      }
       // Returns false when there is nothing to label, so a badge never appears
       // over a state that collided with nothing.
       drawCollisionBadge(ctx, p, STATE_STYLE);
@@ -701,6 +902,10 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   // Which declared projection the 4D stage draws. A choice of view, and the
   // card says whose choice it is; changing it must never change a state.
   let drawnProjection = "P123";
+  // The aid and the colour channel are both off until a reader asks: the exact
+  // representation is what the page owes them, and these are what it offers.
+  let intuitionOn = false;
+  let encodeHiddenOn = false;
   // ALL when anything is placed; otherwise the first drawable figure.
   let selected = placed.length ? null : drawable[0]?.id ?? null;
 
@@ -760,10 +965,33 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
       b.addEventListener("click", () => { drawnProjection = d.name; syncProjections(); redraw(); });
       projections.append(b);
     }
+    // Two switches, beside the projection buttons and under the same rule: they
+    // belong to a four-coordinate state and appear with one. Each says plainly
+    // what it turns on, and both start off.
+    for (const [key, text, title] of [
+      ["intuition", "4D AID", "A tesseract and a cue along the coordinate this projection does not draw. An aid to imagining the state — not the source's geometry, and not a fourth spatial axis."],
+      ["encode", "COLOUR q4", "Colour the point by the hidden coordinate's value. A display channel, never a claim about what that coordinate means."],
+    ]) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.textContent = text;
+      b.title = title;
+      b.dataset.toggle = key;
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        if (key === "intuition") intuitionOn = !intuitionOn; else encodeHiddenOn = !encodeHiddenOn;
+        syncProjections();
+        redraw();
+      });
+      projections.append(b);
+    }
     const syncProjections = () => {
       const f = selected ? figures.find((x) => x.id === selected) : null;
       projections.hidden = !projectionControlVisible(f);
-      for (const b of projections.children) b.setAttribute("aria-pressed", String(b.dataset.projection === drawnProjection));
+      for (const b of projections.children) {
+        if (b.dataset.projection) b.setAttribute("aria-pressed", String(b.dataset.projection === drawnProjection));
+        if (b.dataset.toggle) b.setAttribute("aria-pressed", String(b.dataset.toggle === "intuition" ? intuitionOn : encodeHiddenOn));
+      }
     };
     projectionSync = syncProjections;
     stage.append(stageCanvas, hud, reset, projections);
@@ -860,7 +1088,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     const figure = selected ? figures.find((f) => f.id === selected) : null;
     if (figure) {
       drawFrame(ctx, at, [0, 0, 0]);
-      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection, collidesWith: collidesWith(figure) });
+      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection, collidesWith: collidesWith(figure), intuition: intuitionOn, encodeHidden: encodeHiddenOn });
       const shownNow = figure.primitive === "POINT_STATE_4D"
         ? (() => { const d = DECLARED_PROJECTIONS.find((x) => x.name === drawnProjection) ?? DECLARED_PROJECTIONS[0];
             return `<br>DRAWN UNDER <b>${d.name}</b> ${escapeHtml(d.matrix)} · SHOWS q${d.shows.join(" q")} · HIDES q${d.hides} · THE SOURCE STATE IS UNCHANGED`; })()
