@@ -224,3 +224,77 @@ and only when a metric is established may it become `SOURCE METRIC QUANTITY`.
 
     A correct card cannot rescue a misleading picture.
     A correct renderer cannot rescue an unreadable viewport.
+
+---
+
+# Canonical additions
+
+The spec above was recorded from GPT's first written answer. The canonical
+version adds the sections below. Nothing in them contradicts what precedes;
+they make the C-round lessons binding on 18 before it is built.
+
+## §3.1 · The hidden component follows the projection
+
+    P123 → hidden v4
+    P124 → hidden v3
+    P134 → hidden v2
+    P234 → hidden v1
+
+`HIDDEN COMPONENT = the component the current projection excludes`. It may not
+be written as `HIDDEN COMPONENT = q4`, and no control that depends on it —
+the colour encoding switch above all — may hard-code q4 either. The UI follows
+the representation state, not entry 17's worked example.
+
+(Entry 17's own switch had exactly this defect and it is already fixed; the
+rule is written here so 18 cannot reintroduce it.)
+
+## §4 ⑪ · A symbol's name is not evidence
+
+A component the source writes as t, x, p or v does not thereby acquire the role
+TIME, SPACE, MOMENTUM or VELOCITY. The source's context or definition is the
+evidence; the letter is not.
+
+## §8 · The C round's four defects, as acceptance guards for 18
+
+**C1 — the explanation covered the figure.**
+
+    EXPLANATION = COLLAPSIBLE
+    COLLAPSED → the geometry viewport remains usable
+
+An entry's own description may not eat the visual evidence it describes, and
+entry 17's was the longest in the dictionary.
+
+**C2 — reported complete while still half fixed.**
+
+    PATCH → DEPLOY → REOPEN THE ACTUAL PRODUCTION VIEW
+          → INSPECT THE ORIGINAL FAILURE CONDITION → REPORT
+
+A green test run does not stand in for the last step.
+
+**C3 — generic axes drawn over the entry's own.**
+
+    THE ENTRY OWNS ITS SEMANTIC FRAME
+    generic stage semantic axis count = 0 while an entry frame is active
+
+**C4 — a control hard-coded to q4.**
+
+Every hidden-component-dependent control is derived from the current
+projection. The UI may not assume `hidden = q4`.
+
+## §9 · What a first-time reader must be able to tell — the last line
+
+If the projection changes, the hidden component, the axis names, the readout
+and the encoding control all change with it, rather than treating q4 as a
+permanently special coordinate.
+
+## The compression
+
+    4D Vector --declared projection--> 3D vector representation
+
+    P(V) != V                    P(V) is a representation of V, not a substitute
+    P(V) = P(W) ⇏ V = W
+    no metric → components exist and the source norm stays unclaimed
+
+    17 teaches a reader to see that high-dimensional information has not
+    disappeared. 18, in the same language, teaches them to see a
+    high-dimensional direction projected into a single arrow.
