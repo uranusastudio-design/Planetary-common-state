@@ -19,7 +19,7 @@
     const t = clamp01((value - start) / Math.max(end - start, 1));
     return t * t * (3 - 2 * t);
   };
-  const scenePosition = (xyz, mode) => new Cesium.Cartesian3(...Coordinates.scenePosition(xyz, mode, "cosmic-web"));
+  const scenePosition = (xyz, mode, displayDomain) => new Cesium.Cartesian3(...Coordinates.scenePosition(xyz, mode, displayDomain));
   const color = (name, alpha) => Cesium.Color.fromCssColorString(COLORS[name]).withAlpha(alpha);
 
   function common(record, sourceId, doi) {
@@ -211,6 +211,7 @@
     constructor(viewer) {
       this.viewer = viewer;
       this.mode = "exhibition";
+      this.displayDomain = "cosmic-web";
       this.collections = { density: null, galaxies: null, groups: null, filaments: null, voids: null };
       this.flags = { density: true, galaxies: true, groups: true, filaments: true, walls: false, voids: true };
       this.lod = "survey";
@@ -226,11 +227,12 @@
       this.lodMetrics = { hotPathUpdates: 0, visualUpdates: 0, hotPathTotalMs: 0, visualTotalMs: 0, maximumMs: 0 };
     }
 
-    load(catalog, mode = "exhibition") {
+    load(catalog, mode = "exhibition", displayDomain = "cosmic-web") {
       this.unload();
       this.mode = mode;
-      const nearRange = Coordinates.sceneRadiusMpc(95, mode, "cosmic-web");
-      const farRange = Coordinates.sceneRadiusMpc(760, mode, "cosmic-web");
+      this.displayDomain = displayDomain;
+      const nearRange = Coordinates.sceneRadiusMpc(95, mode, displayDomain);
+      const farRange = Coordinates.sceneRadiusMpc(760, mode, displayDomain);
       const collections = this.collections;
       collections.density = this.viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
       collections.galaxies = this.viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
@@ -239,7 +241,7 @@
       collections.voids = this.viewer.scene.primitives.add(new Cesium.BillboardCollection());
 
       for (const record of catalog.densityCells) {
-        const position = scenePosition(record.positionIcrsComovingHinvMpc, mode);
+        const position = scenePosition(record.positionIcrsComovingHinvMpc, mode, displayDomain);
         const basePixelSize = Math.min(12, 2 + Math.log2(record.galaxyCount + 1));
         const primitive = collections.density.add({
           position, pixelSize: basePixelSize, color: color("density", 0.76),
@@ -251,7 +253,7 @@
       }
 
       for (const record of catalog.galaxies) {
-        const position = scenePosition(record.positionIcrsComovingHinvMpc, mode);
+        const position = scenePosition(record.positionIcrsComovingHinvMpc, mode, displayDomain);
         const basePixelSize = 2.2;
         const primitive = collections.galaxies.add({
           position, pixelSize: basePixelSize, color: color("galaxy", 0.92),
@@ -263,7 +265,7 @@
       }
 
       for (const record of catalog.groups) {
-        const position = scenePosition(record.positionIcrsComovingHinvMpc, mode);
+        const position = scenePosition(record.positionIcrsComovingHinvMpc, mode, displayDomain);
         const basePixelSize = Math.min(11, 4 + Math.log2(record.richness));
         const primitive = collections.groups.add({
           position, pixelSize: basePixelSize, color: color("group", 0.94),
@@ -276,14 +278,14 @@
       }
 
       for (const record of catalog.filaments) {
-        const positions = record.positionsIcrsComovingHinvMpc.map((xyz) => scenePosition(xyz, mode));
+        const positions = record.positionsIcrsComovingHinvMpc.map((xyz) => scenePosition(xyz, mode, displayDomain));
         const baseWidth = 1.15;
         const primitive = collections.filaments.add({
           positions, width: baseWidth,
           material: Cesium.Material.fromType("Color", { color: color("filament", 0.45) }),
           id: { phase4Object: record, phase4Reconstruction: "bisous-filament" },
         });
-        const midpoint = scenePosition(record.positionIcrsComovingHinvMpc, mode);
+        const midpoint = scenePosition(record.positionIcrsComovingHinvMpc, mode, displayDomain);
         const entry = { primitive, record, position: midpoint, kind: "filament", baseWidth, baseAlpha: 0.45 };
         this.lookup.set(record.id, entry);
         this.scenePositions.set(record.id, midpoint);
@@ -292,7 +294,7 @@
 
       const ring = `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="25" fill="none" stroke="#d19cff" stroke-width="5" stroke-dasharray="7 5"/></svg>')}`;
       for (const record of catalog.voids) {
-        const position = scenePosition(record.positionIcrsComovingHinvMpc, mode);
+        const position = scenePosition(record.positionIcrsComovingHinvMpc, mode, displayDomain);
         // Display-only centre marker. Its screen-space size deliberately does not
         // encode the catalogued effective radius or imply a boundary/volume.
         const baseSize = 18;
@@ -330,8 +332,8 @@
     updateLod(applyVisual = false) {
       if (!this.viewer) return;
       const started = performance.now();
-      const near = Coordinates.sceneRadiusMpc(95, this.mode, "cosmic-web");
-      const far = Coordinates.sceneRadiusMpc(760, this.mode, "cosmic-web");
+      const near = Coordinates.sceneRadiusMpc(95, this.mode, this.displayDomain);
+      const far = Coordinates.sceneRadiusMpc(760, this.mode, this.displayDomain);
       const range = this.currentRange();
       const mediumMix = smoothstep(near * 0.72, near * 1.22, range);
       const surveyMix = smoothstep(far * 0.78, far * 1.18, range);
@@ -437,6 +439,8 @@
     }
 
     debug() {
+      let maximumDisplayedRadius = 0;
+      for (const position of this.scenePositions.values()) maximumDisplayedRadius = Math.max(maximumDisplayedRadius, Cesium.Cartesian3.magnitude(position));
       return {
         density: this.collections.density?.length || 0,
         galaxies: this.collections.galaxies?.length || 0,
@@ -445,6 +449,9 @@
         walls: 0,
         wallStatus: WALL_STATUS,
         voids: this.collections.voids?.length || 0,
+        visibleVoids: this.collections.voids?.show === false ? 0 : this.collections.voids?.length || 0,
+        displayDomain: this.displayDomain,
+        maximumDisplayedRadius,
         lod: this.lod,
         lodRange: this.lodRange,
         lodBlend: { ...this.lodBlend },

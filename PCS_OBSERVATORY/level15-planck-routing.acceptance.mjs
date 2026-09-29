@@ -8,8 +8,9 @@ const require=createRequire(import.meta.url),{chromium}=require("playwright");
 const root=path.dirname(new URL(import.meta.url).pathname);
 const url=process.env.QA_URL||"http://127.0.0.1:9000/PCS_OBSERVATORY/";
 const output=process.env.QA_OUTPUT||path.join(root,"test-results/level15-planck-routing-local");
+const sourceAssetPath=path.join(root,"assets/deep-space/phase-4d/cosmic-web.json"),sourceAssetBefore=fs.readFileSync(sourceAssetPath),sourceHashBefore=crypto.createHash("sha256").update(sourceAssetBefore).digest("hex");
 fs.mkdirSync(output,{recursive:true});
-const browser=await chromium.launch({headless:true,args:["--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
+const browser=await chromium.launch({headless:true,executablePath:process.env.QA_BROWSER_EXECUTABLE||undefined,args:["--use-angle=swiftshader","--enable-webgl","--ignore-gpu-blocklist"]});
 const context=await browser.newContext({viewport:{width:1920,height:1080}}),page=await context.newPage(),consoleErrors=[],failedRequests=[],httpErrors=[];
 page.setDefaultTimeout(120000);
 const cdp=await context.newCDPSession(page);
@@ -31,7 +32,7 @@ await page.evaluate(()=>void window.PCSDeepSpaceManager.enterObservableUniverse(
 console.log("QA_STEP wait-observable");
 await page.waitForFunction(()=>window.PCSDeepSpaceManager.debug().scaleContext==="observable-universe"&&window.PCSDeepSpaceManager.debug().observableUniverse?.loaded,{timeout:120000});
 console.log("QA_STEP open-panel");
-await page.locator("[data-planck-panel] details").evaluate(node=>{node.open=true;});
+await page.locator("[data-planck-panel] summary").click();
 console.log("QA_STEP wait-cmb");
 await page.waitForFunction(()=>window.PCSDeepSpaceManager.debug().observableUniverse?.cmbPoints===3072,{timeout:120000});
 console.log("QA_STEP capture-as-landed");
@@ -39,29 +40,41 @@ const initialCamera=await page.evaluate(()=>({position:{x:cesiumViewer.camera.po
 const camera=await page.evaluate(()=>{const c=window.PCSDeepSpaceManager.debug();return{distance:Cesium.Cartesian3.magnitude(cesiumViewer.camera.positionWC),near:c.frustum.near,far:c.frustum.far};});
 await screen("01-as-landed");
 
-async function setState({family,zobov=true,frequency="857",method="cmb-smica-pr3-i_stokes"}){
-  await page.evaluate(({family,zobov,frequency,method})=>{const set=(selector,value)=>{const node=document.querySelector(selector);node.value=value;node.dispatchEvent(new Event("change",{bubbles:true}));};const z=document.querySelector("[data-ds-zobov-centres]");z.checked=zobov;z.dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("[data-planck-enable]").checked=true;if(family==="frequency")document.querySelector("[data-planck-frequency]").value=`frequency-${frequency.padStart(3,"0")}-pr3-i_stokes`;if(family==="component")document.querySelector("[data-planck-method]").value=method;set("[data-planck-family]",family);},{family,zobov,frequency,method});
+const cameraState=()=>page.evaluate(()=>({position:[cesiumViewer.camera.positionWC.x,cesiumViewer.camera.positionWC.y,cesiumViewer.camera.positionWC.z],direction:[cesiumViewer.camera.directionWC.x,cesiumViewer.camera.directionWC.y,cesiumViewer.camera.directionWC.z],up:[cesiumViewer.camera.upWC.x,cesiumViewer.camera.upWC.y,cesiumViewer.camera.upWC.z]}));
+const cameraEqual=(a,b)=>["position","direction","up"].every(key=>a[key].every((value,index)=>Math.abs(value-b[key][index])<=Math.max(1e-6,Math.abs(value)*1e-12)));
+const zobov=page.locator("[data-ds-zobov-centres]");
+const zobovLabel=page.locator('[data-observable-class="void-centres"]');
+await zobovLabel.scrollIntoViewIfNeeded();
+const visibleControl=await zobovLabel.evaluate(node=>{const rect=node.getBoundingClientRect(),style=getComputedStyle(node),input=node.querySelector("input"),inputStyle=getComputedStyle(input);return{rect:{top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right,width:rect.width,height:rect.height},viewport:{width:innerWidth,height:innerHeight},display:style.display,visibility:style.visibility,opacity:style.opacity,pointerEvents:inputStyle.pointerEvents,disabled:input.disabled,label:node.textContent.replace(/\s+/g," ").trim()};});
+const duplicateControls=await page.locator("[data-ds-zobov-centres]").count();
+const beforePointerCamera=await cameraState();
+const pointerStates=[];
+pointerStates.push({name:"A-zobov-on",debug:await debug()});await screen("02-a-zobov-on");
+await zobov.click();await page.waitForFunction(()=>window.PCSDeepSpaceManager.debug().cosmicWeb?.visibleVoids===0);pointerStates.push({name:"B-zobov-off",debug:await debug()});await screen("03-b-zobov-off");
+await zobov.click();await page.waitForFunction(()=>window.PCSDeepSpaceManager.debug().cosmicWeb?.visibleVoids===1228);pointerStates.push({name:"C-zobov-on-restored",debug:await debug()});await screen("04-c-zobov-on-restored");
+const afterPointerCamera=await cameraState();
+const level15PointerTransformStable=pointerStates.every(item=>item.debug.cosmic?.displayDomain==="level15-cosmic-web"&&item.debug.cosmic?.maximumDisplayedRadius===pointerStates[0].debug.cosmic?.maximumDisplayedRadius);
+
+async function setState({family,frequency="857",method="cmb-smica-pr3-i_stokes"}){
+  await page.evaluate(({family,frequency,method})=>{const set=(selector,value)=>{const node=document.querySelector(selector);node.value=value;node.dispatchEvent(new Event("change",{bubbles:true}));};document.querySelector("[data-planck-enable]").checked=true;if(family==="frequency")document.querySelector("[data-planck-frequency]").value=`frequency-${frequency.padStart(3,"0")}-pr3-i_stokes`;if(family==="component")document.querySelector("[data-planck-method]").value=method;set("[data-planck-family]",family);},{family,frequency,method});
   if(family==="representative")await page.waitForFunction(()=>window.PCSPlanckRoutingRuntimeDebug().family==="representative"&&window.PCSDeepSpaceManager.debug().observableUniverse?.cmbPoints===3072,{timeout:120000});
   else await page.waitForFunction(expected=>window.PCSPlanckRoutingRuntimeDebug().family===expected&&window.PCSPlanckRoutingRuntimeDebug().active?.loaded===true,family,{timeout:180000});
   await wait(900);return debug();
 }
 
 const cases=[
-  ["02-a-zobov-on-representative",{family:"representative",zobov:true}],
-  ["03-b-zobov-off-representative",{family:"representative",zobov:false}],
-  ["04-c-zobov-on-857ghz",{family:"frequency",frequency:"857",zobov:true}],
-  ["05-d-zobov-off-857ghz",{family:"frequency",frequency:"857",zobov:false}],
-  ["06-e-zobov-on-smica",{family:"component",zobov:true}],
-  ["07-f-zobov-off-smica",{family:"component",zobov:false}],
+  ["05-d-representative-cmb",{family:"representative"}],
+  ["06-e-857ghz",{family:"frequency",frequency:"857"}],
+  ["07-f-smica",{family:"component"}],
+  ["08-g-143ghz",{family:"frequency",frequency:"143"}],
 ];
 const states=[];
 for(const [name,state] of cases){states.push({name,state,debug:await setState(state)});await screen(name);}
 
 const switches=[];
-for(const state of [{family:"representative"},{family:"frequency",frequency:"857"},{family:"component"},{family:"frequency",frequency:"143"},{family:"component"},{family:"representative"}])switches.push({state,debug:await setState({...state,zobov:true})});
-await screen("08-planck-143ghz");
+for(const state of [{family:"representative"},{family:"frequency",frequency:"857"},{family:"component"},{family:"frequency",frequency:"143"},{family:"component"},{family:"representative"}])switches.push({state,debug:await setState(state)});
 
-await setState({family:"component",zobov:true});
+await setState({family:"component"});
 const beforeSpectrum=await debug();
 for(const spectrum of ["TT","TE","EE"]){await page.selectOption("[data-planck-spectrum]",spectrum);await wait(250);}
 const afterSpectrum=await debug();
@@ -81,11 +94,13 @@ const inScopeUrl=url=>/\/PCS_OBSERVATORY\/(?:assets\/deep-space\/|deep-space|cos
 const inScopeConsoleErrors=consoleErrors.filter(item=>inScopeUrl(item.url)||/(?:Deep Space|Planck|ZOBOV|Observable Universe|Cosmic Web)/i.test(item.text));
 const requiredNetworkFailures=failedRequests.filter(item=>/^https?:/.test(item.url)&&item.error!=="net::ERR_ABORTED"&&inScopeUrl(item.url));
 const requiredHttpErrors=httpErrors.filter(item=>inScopeUrl(item.url));
-const asset=JSON.parse(fs.readFileSync(path.join(root,"assets/deep-space/phase-4d/cosmic-web.json"),"utf8"));
+const sourceAssetAfter=fs.readFileSync(sourceAssetPath),sourceHashAfter=crypto.createHash("sha256").update(sourceAssetAfter).digest("hex"),asset=JSON.parse(sourceAssetAfter);
 const voidIds=asset.voids.map(row=>`${row[0]}:${row[1]}`),voidCoordinates=asset.voids.map(row=>row.slice(2,5));
 const voidHash=crypto.createHash("sha256").update(JSON.stringify({voidIds,voidCoordinates})).digest("hex");
+const sourceRadius=xyz=>Math.hypot(...xyz),level15Radius=radius=>105000000*Math.log10(1+radius),allSurveyCoordinates=[...asset.galaxies.map(row=>row[9]),...asset.groups.map(row=>row[11]),...asset.densityCells.map(row=>row[2]),...asset.filaments.flatMap(row=>row[5]),...asset.voids.map(row=>row[13])];let maxBossSourceRadius=0,maxZobovSourceRadius=0;for(const xyz of allSurveyCoordinates)maxBossSourceRadius=Math.max(maxBossSourceRadius,sourceRadius(xyz));for(const row of asset.voids)maxZobovSourceRadius=Math.max(maxZobovSourceRadius,sourceRadius(row[13]));const maxLevel15BossRadius=level15Radius(maxBossSourceRadius),maxLevel15ZobovRadius=level15Radius(maxZobovSourceRadius),cmbDisplayRadius=pointerStates[0].debug.observable.lastScatteringRadius,bossSamples=Object.fromEntries([...new Set(asset.voids.map(row=>row[0]))].map(sample=>[sample,asset.voids.filter(row=>row[0]===sample).length]));
+const controlInsideViewport=visibleControl.rect.width>0&&visibleControl.rect.height>0&&visibleControl.rect.top>=0&&visibleControl.rect.left>=0&&visibleControl.rect.bottom<=visibleControl.viewport.height&&visibleControl.rect.right<=visibleControl.viewport.width;
 const stateBy=name=>states.find(item=>item.name===name)?.debug;
-const report={candidate:process.env.QA_CANDIDATE||"LOCAL_WORKTREE",url,camera,source:{zobovRecords:asset.voids.length,zobovIdentityCoordinateHash:voidHash,bossFootprint:"PRESERVED — source asset unchanged"},sameViewCases:states,productSwitches:switches,directions,responsive,ttTeEe:{before:beforeSpectrum.planck,after:afterSpectrum.planck,spatialIdentityMutation:beforeSpectrum.planck.layerId!==afterSpectrum.planck.layerId},consoleErrors,inScopeConsoleErrors,failedRequests,httpErrors,requiredNetworkFailures,requiredHttpErrors,acceptance:{zobovOnCount:stateBy("02-a-zobov-on-representative")?.cosmic?.voids===1228,zobovOffVisible:stateBy("03-b-zobov-off-representative")?.cosmic?.flags?.voids===false,zobovRestore:stateBy("04-c-zobov-on-857ghz")?.cosmic?.flags?.voids===true,representative:stateBy("02-a-zobov-on-representative")?.planck?.representative?.cmbClassification==="REPRESENTATIVE / SYNTHETIC",frequency857:stateBy("04-c-zobov-on-857ghz")?.planck?.active?.layerId==="frequency-857-pr3-i_stokes",smica:stateBy("06-e-zobov-on-smica")?.planck?.active?.layerId==="cmb-smica-pr3-i_stokes"&&stateBy("06-e-zobov-on-smica")?.planck?.active?.renderer==="ONE_POST_PROCESS_ANGULAR_SKY_STAGE",frequency143:switches.some(item=>item.debug.planck.active?.layerId==="frequency-143-pr3-i_stokes"),healpixCounts:stateBy("04-c-zobov-on-857ghz")?.planck?.active?.total===49152&&stateBy("04-c-zobov-on-857ghz")?.planck?.active?.valid===49084&&stateBy("04-c-zobov-on-857ghz")?.planck?.active?.masked===68,ttTeEeIndependent:beforeSpectrum.planck.layerId===afterSpectrum.planck.layerId,directionsEight:directions.length===8&&directions.every(item=>item.debug.planck.active?.loaded),responsive:responsive.every(item=>item.debug.overflow<=0),inScopeConsoleErrorsZero:inScopeConsoleErrors.length===0,requiredNetworkFailuresZero:requiredNetworkFailures.length===0&&requiredHttpErrors.length===0}};
+const report={candidate:process.env.QA_CANDIDATE||"LOCAL_WORKTREE",url,camera,source:{zobovRecords:asset.voids.length,zobovIdentityCoordinateHash:voidHash,assetHashBefore:sourceHashBefore,assetHashAfter:sourceHashAfter,bossSamples,bossFootprint:"PRESERVED — source asset unchanged"},topology:{level15Expression:"105000000 * log10(1 + r_source)",cosmicWebExpression:"r_source * 1000000",cmbExpression:"120000000 * log10(1 + r_source)",maxBossSourceRadius,maxZobovSourceRadius,maxLevel15BossRadius,maxLevel15ZobovRadius,cmbDisplayRadius,invariant:maxLevel15BossRadius<cmbDisplayRadius},zobovUi:{visibleControl,duplicateControls,pointerStates: pointerStates.map(item=>({name:item.name,visibleGlyphs:item.debug.cosmic.visibleVoids,checked:item.debug.planck.zobovVisible})),cameraBefore:beforePointerCamera,cameraAfter:afterPointerCamera,cameraUnchanged:cameraEqual(beforePointerCamera,afterPointerCamera),displayTransformUnchanged:level15PointerTransformStable},sameViewCases:[...pointerStates,...states],productSwitches:switches,directions,responsive,ttTeEe:{before:beforeSpectrum.planck,after:afterSpectrum.planck,spatialIdentityMutation:beforeSpectrum.planck.layerId!==afterSpectrum.planck.layerId},consoleErrors,inScopeConsoleErrors,failedRequests,httpErrors,requiredNetworkFailures,requiredHttpErrors,acceptance:{zobovControlVisible:controlInsideViewport&&visibleControl.display!=="none"&&visibleControl.visibility!=="hidden"&&visibleControl.opacity!=="0",zobovPointerInteractable:visibleControl.pointerEvents!=="none"&&!visibleControl.disabled,zobovNoDuplicate:duplicateControls===1,zobovOnCount:pointerStates[0].debug.cosmic.visibleVoids===1228,zobovOffVisible:pointerStates[1].debug.cosmic.visibleVoids===0,zobovRestore:pointerStates[2].debug.cosmic.visibleVoids===1228,zobovCameraUnchanged:cameraEqual(beforePointerCamera,afterPointerCamera),zobovDisplayTransformUnchanged:level15PointerTransformStable,bossFootprintUnchanged:sourceHashBefore===sourceHashAfter&&bossSamples["CMASS North"]===584&&bossSamples["CMASS South"]===190&&bossSamples["LOWZ North"]===319&&bossSamples["LOWZ South"]===135,canonicalCoordinatesUnchanged:sourceHashBefore===sourceHashAfter,topologyInvariant:maxLevel15BossRadius<cmbDisplayRadius&&Math.abs(pointerStates[0].debug.cosmic.maximumDisplayedRadius-maxLevel15BossRadius)<1e-5,representative:stateBy("05-d-representative-cmb")?.planck?.representative?.cmbClassification==="REPRESENTATIVE / SYNTHETIC",frequency857:stateBy("06-e-857ghz")?.planck?.active?.layerId==="frequency-857-pr3-i_stokes",smica:stateBy("07-f-smica")?.planck?.active?.layerId==="cmb-smica-pr3-i_stokes"&&stateBy("07-f-smica")?.planck?.active?.renderer==="ONE_POST_PROCESS_ANGULAR_SKY_STAGE",frequency143:stateBy("08-g-143ghz")?.planck?.active?.layerId==="frequency-143-pr3-i_stokes",healpixCounts:stateBy("06-e-857ghz")?.planck?.active?.total===49152&&stateBy("06-e-857ghz")?.planck?.active?.valid===49084&&stateBy("06-e-857ghz")?.planck?.active?.masked===68,ttTeEeIndependent:beforeSpectrum.planck.layerId===afterSpectrum.planck.layerId,directionsEight:directions.length===8&&directions.every(item=>item.debug.planck.active?.loaded),responsive:responsive.every(item=>item.debug.overflow<=0),inScopeConsoleErrorsZero:inScopeConsoleErrors.length===0,requiredNetworkFailuresZero:requiredNetworkFailures.length===0&&requiredHttpErrors.length===0}};
 report.automatedVerdict=Object.values(report.acceptance).every(Boolean)?"PASS":"FAIL";report.humanAcceptance="PENDING";
 fs.writeFileSync(path.join(output,"machine-report.json"),JSON.stringify(report,null,2)+"\n");
 const images=fs.readdirSync(output).filter(name=>name.endsWith(".png")).sort();
