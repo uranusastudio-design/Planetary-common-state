@@ -44,3 +44,31 @@ Alvin, 2026-09-29: whatever Claude and GPT work out together is for a person
 to read. GPT's own restatement: 21–24 must not become four pieces of
 mathematical infrastructure; each one has to answer what a person sees and
 therefore understands.
+
+## One visual language, agreed before anything is drawn
+
+Alvin, 2026-09-29: 「畫圖要有共識 基於數據 不能有兩套視覺語言」.
+
+Every entry from 18 onward draws in the vocabulary entry 17 established, and
+the vocabulary is agreed before the drawing starts — not settled afterwards by
+whichever module happened to render last.
+
+What is already fixed by 17 and is not to be re-invented:
+
+- **Axes carry coordinate names, never x, y, z.** A name is a claim.
+- **One frame per figure.** The stage's generic frame and a figure's own frame
+  are two visual languages on one picture; drawn together they produced an
+  axis labelled x on the figure that forbids it, and it took Alvin reporting
+  ghosting to find it.
+- **Exact and aid are told apart by stroke**, solid against dashed and faded,
+  and the aid carries its three lines and can be switched off.
+- **A hidden coordinate is a readout, never a direction**, and it lives in the
+  viewport so a screenshot of the geometry still carries it.
+- **A display channel is labelled as one** — the coordinate, the channel, the
+  unit or its absence, the role as the source left it, and whose mapping it is.
+- **Nothing is moved to make a picture easier to read.** Two states at one
+  projected position stay at one position.
+
+Every line of it comes from the data: what the source stated, what the reader
+read, what the projection did. None of it is decoration, and none of it may be
+restated differently by a later entry.
