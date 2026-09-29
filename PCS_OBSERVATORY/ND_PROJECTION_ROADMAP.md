@@ -72,3 +72,20 @@ What is already fixed by 17 and is not to be re-invented:
 Every line of it comes from the data: what the source stated, what the reader
 read, what the projection did. None of it is decoration, and none of it may be
 restated differently by a later entry.
+
+## Text first, and the two are compared rather than reconciled
+
+GPT answered entry 18 with a picture before writing a word, which is the wrong
+half of 老規矩. Asked about it, it put the reason better than the note above
+had:
+
+    Text–Visual Agreement is not validation. Independent disagreement is evidence.
+    先定義，再畫；畫完再互相找錯。
+
+Agreement reached by writing the two together is not verification — it can be
+a shared bias that merely looks like agreement. So the text spec is sealed
+first, the drawing is made afterwards from nothing but the text, and where
+they disagree the disagreement is shown rather than smoothed out.
+
+That first picture is recorded as VISUAL DRAFT / NON-AUTHORITATIVE. Entry 18's
+text spec is `primitive-4d-vector-text-spec.md`, written without it.
