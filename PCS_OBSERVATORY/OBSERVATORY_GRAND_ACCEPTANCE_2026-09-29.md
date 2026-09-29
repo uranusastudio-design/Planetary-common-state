@@ -1,7 +1,19 @@
 # Grand acceptance — 2026-09-29
 
-Run by Claude on the live site, reported for Alvin's judgement. Nothing here is
-recorded as passed; the verdicts are his.
+Run by Claude on the live site, reported for Alvin's judgement. The verdicts
+below are his own words and nothing else is recorded as passed.
+
+    A  dictionary, tests, attribution conservation     通過 · 凍結
+    B  counts, five classes, 63-card ink census        通過 · 凍結
+    C  entry 17's two layers, C1–C5                    凍結
+    D  the report export, five blocks                  凍結
+
+All four given on 2026-09-29, in that order, C and D after the four defects
+the C walk turned up had been fixed and deployed.
+
+Not covered by this freeze, and still open: gate 17.44, which has no verdict
+of its own and is carried by the general acceptance of 2026-09-28; and the
+covered-label question, which needs a person who has not read the spec.
 
 Live build: `4d-two-layer-v2` · main at `da198988`
 
