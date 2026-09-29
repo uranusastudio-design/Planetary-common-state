@@ -543,22 +543,27 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       ctx.restore();
       drawStates(ctx, p);
       // The coordinate this projection hides, kept visible as information.
-      const width = view.scale * 2;
+      const width = options.frameWidth ?? view.cx * 2;
       const top = (options.safeTop ?? 0) + 14;
       const readout = drawHiddenCoordinateReadout(ctx, object, chosen.hides, view, { width, x: 8, y: top });
       // Both states' hidden values when two stand at one position, below the
       // first readout rather than beside a moved point.
-      if (together.length > 1) drawCollisionReadout(ctx, together, chosen.hides, { x: 8, y: top + readout.length * 12 + 6 });
+      let cursor = top + readout.length * 12 + 6;
+      if (together.length > 1) cursor += drawCollisionReadout(ctx, together, chosen.hides, { x: 8, y: cursor }).length * 12 + 6;
       // The source's own tuple, in the frame, so two pictures can be compared
       // without going back to the card.
-      const bottom = (options.frameHeight ?? view.cy * 2) - 30;
-      if (bottom > (options.safeTop ?? 0) + 60) drawStateTuple(ctx, object, { x: 8, y: bottom });
+      // At the foot of the frame when there is room for it there, and directly
+      // under the readouts when there is not. Pinned to the bottom regardless,
+      // it printed itself across the collision list.
+      const floor = (options.frameHeight ?? view.cy * 2) - (options.labels ? 46 : 30);
+      if (floor > cursor + 18) drawStateTuple(ctx, object, { x: 8, y: floor });
+      else drawStateTuple(ctx, object, { x: 8, y: cursor });
       // A coordinate whose role the source never stated is not coloured unless
       // someone asks for it: mapping an unexplained quantity onto a ramp is an
       // interpretation, and an undeclared one.
       if (options.encodeHidden) {
         const coordinate = (object.coordinates || []).find((c) => c.index === chosen.hides);
-        drawEncodingLegend(ctx, coordinate, together, { x: 8, y: Math.max(top + readout.length * 12 + (together.length > 1 ? 60 : 24), view.cy) });
+        drawEncodingLegend(ctx, coordinate, together, { x: 8, y: cursor + 30 });
       }
       // Returns false when there is nothing to label, so a badge never appears
       // over a state that collided with nothing.
@@ -860,7 +865,12 @@ const CSS = `
 .pcs-prim-tabs button[aria-pressed=true] { color: #fff; border-color: #22d3ee; background: rgba(34,211,238,.16); }
 .pcs-prim-stage { position: relative; flex: 1 1 340px; min-height: 300px; border: 1px solid rgba(31,77,120,.78); border-radius: 8px; background: #030712; overflow: hidden; }
 .pcs-prim-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.pcs-prim-hud { position: absolute; left: 10px; top: 8px; max-width: calc(100% - 20px); font: .62rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: #9fb7d5; pointer-events: none; }
+/* The caption is capped and scrolls. Uncapped it covered the drawing on the
+   longest entries, and a figure underneath its own description is not a
+   figure. It takes pointer events now because a scrollbar needs them. */
+.pcs-prim-hud { position: absolute; left: 10px; top: 8px; right: 10px; max-width: calc(100% - 20px); max-height: 58%; overflow-y: auto; overscroll-behavior: contain; font: .62rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; color: #9fb7d5; pointer-events: auto; }
+.pcs-prim-hud::-webkit-scrollbar { width: 6px; }
+.pcs-prim-hud::-webkit-scrollbar-thumb { background: rgba(159,183,213,.35); border-radius: 3px; }
 .pcs-prim-hud b { color: #9d7cff; font-weight: 600; }
 .pcs-prim-hud i { color: #cfe8ff; font-style: normal; }
 .pcs-prim-projections { position: absolute; left: 8px; bottom: 34px; z-index: 1; display: flex; gap: 4px; }
@@ -1185,12 +1195,13 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
       const ratio = H / Math.max(1, stageCanvas.clientHeight || H);
       // Never more than three fifths of the frame: a caption long enough to
       // take the rest of it has a scrollbar instead of the picture's room.
-      const safeTop = Math.min(H * 0.6, (hud.offsetHeight + 12) * ratio);
+      // offsetHeight is the capped box now, so the band below it is really free.
+      const safeTop = Math.min(H * 0.62, (hud.offsetHeight + 12) * ratio);
       const band = Math.max(60, H - safeTop - 8);
       view = { cx: W / 2, cy: safeTop + band / 2, scale: Math.min(W, band) * 0.26 * zoom };
       at = (p) => project(p, cam, view.cx, view.cy, view.scale);
       drawFrame(ctx, at, [0, 0, 0]);
-      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection, collidesWith: collidesWith(figure), intuition: intuitionOn, encodeHidden: encodeHiddenOn, safeTop, frameHeight: H });
+      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection, collidesWith: collidesWith(figure), intuition: intuitionOn, encodeHidden: encodeHiddenOn, safeTop, frameHeight: safeTop + band, frameWidth: W });
       return;
     }
     drawFrame(ctx, at, fit.offset.map((x) => -x * fit.k));
