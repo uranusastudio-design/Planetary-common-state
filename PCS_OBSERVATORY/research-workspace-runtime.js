@@ -1314,7 +1314,9 @@
     // different facts, and the report must not print the first when it means
     // the second.
     if (!window.PCSPrimitiveReport) return { counts: "SOURCE PRIMITIVES — READING NOT AVAILABLE ON THIS PAGE", share: null, conservation: null, figures: [], unavailable: true };
-    try { return window.PCSPrimitiveReport(binding); } catch { return { counts: "SOURCE PRIMITIVES — READING FAILED TO RENDER", share: null, conservation: null, figures: [], unavailable: true }; }
+    // The report draws its own pictures, off screen, at print resolution.
+    const createCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+    try { return window.PCSPrimitiveReport(binding, { createCanvas }); } catch { return { counts: "SOURCE PRIMITIVES — READING FAILED TO RENDER", share: null, conservation: null, figures: [], unavailable: true }; }
   }
 
   // The print window is the PDF writer. Nothing is loaded from a CDN on this

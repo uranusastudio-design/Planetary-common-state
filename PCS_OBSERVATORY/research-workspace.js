@@ -1561,39 +1561,74 @@
     return [...byType.entries()].sort((a, b) => b[1] - a[1]).map(([type, n]) => `${type} × ${n}`);
   }
 
-  // A printable report of the analysis, with the research graph behind it as an
-  // appendix. It is HTML rather than a PDF byte stream on purpose: this page
-  // loads nothing from a CDN, so there is no PDF library here, and the
-  // browser's print pipeline is also the only one that lays out CJK correctly.
-  // The caller prints it; the person chooses where the file lands.
+  // What the five attribution classes mean to someone holding the paper, in
+  // the two groups that matter to them: the ones they could act on, and the
+  // ones that are not theirs to act on.
+  const AUTHOR_ACTIONABLE = Object.freeze(["SOURCE_CONTRADICTION", "SOURCE_INCOMPLETE"]);
+
+  function boundarySections(analysis) {
+    const figures = (analysis && analysis.figures) || [];
+    const drawn = figures.filter((f) => !/NOT BUILDABLE/.test(f.title));
+    const refused = figures.filter((f) => /NOT BUILDABLE/.test(f.title));
+    const byClass = (names) => refused.filter((f) => names.some((n) => f.title.includes(n) || (f.attribution && names.includes(f.attribution))));
+    return {
+      derived: drawn,
+      undetermined: byClass(AUTHOR_ACTIONABLE),
+      unrepresented: refused.filter((f) => /DICTIONARY_LIMIT|REPRESENTATION_NOT|NOT_IMPLEMENTED/.test(`${f.title} ${f.detail || ""}`)),
+    };
+  }
+
+  /**
+   * A portable research report of one analysis.
+   *
+   * Written for someone who has the PDF and not the Observatory: a reader who
+   * should be able to say what the paper is, what was read out of it, and what
+   * the reading would not claim — without running anything. The parser dump
+   * that used to open the report is still here, at the back, where it serves
+   * the reader who wants to audit rather than the reader who wants to know.
+   */
   function exportPdfDocument(graph, comparison, signedOn, analysis, sourceText) {
     const artifact = graph.artifact;
     const date = typeof signedOn === "string" ? signedOn : new Date(signedOn || Date.now()).toISOString().slice(0, 10);
-    const rows = (pairs) => pairs.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v == null || v === "" ? "Not stated" : String(v))}</td></tr>`).join("");
-    // One metadata channel, read here rather than re-derived. A second reader
-    // of the same source is how the arithmetic came to exist in two places and
-    // disagree; metadata does not get to repeat that.
     const meta = artifact.sourceMetadata || null;
+    const rows = (pairs) => pairs.filter(([, v]) => v != null && v !== "").map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(String(v))}</td></tr>`).join("");
     // An empty detector result is "the reader found none", never "unavailable":
     // the same two-jobs word that hid the DOI for a day.
     const list = (items) => (items.length ? `<ul>${items.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : `<p class="none">None detected by the reader</p>`);
-    const byType = (type) => list(graph.nodes.filter((node) => node.type === type).map((node) => node.label));
-    const equations = partitionEquationCandidates(graph.nodes.filter((node) => node.type === "equation").map((node) => node.label));
-    const evidence = list(graph.evidence.slice(0, 60).map((item) => `[${item.detectionMethod}] ${item.originalText || "Unavailable"}${item.page ? ` (page ${item.page})` : ""}`));
+    const labels = (type) => graph.nodes.filter((node) => node.type === type).map((node) => node.label);
+    const equations = partitionEquationCandidates(labels("equation"));
+    const evidence = list(graph.evidence.slice(0, 60).map((item) => `[${item.detectionMethod}] ${item.originalText || "(no text recorded)"}${item.page ? ` (page ${item.page})` : ""}`));
 
-    const figures = (analysis?.figures || []).map((f) => `<div class="fig"><h3>${escapeHtml(f.title)}</h3><p>${escapeHtml(f.detail || "")}</p>${f.excerpt ? `<blockquote>${escapeHtml(f.excerpt)}</blockquote>` : ""}</div>`).join("");
-    const analysisSection = analysis
-      ? `<h2>Source Primitives</h2><p class="counts">${escapeHtml(analysis.counts)}</p>${analysis.share ? `<p class="counts">${escapeHtml(analysis.share)}</p>` : ""}${analysis.conservation ? `<p class="alarm">${escapeHtml(analysis.conservation)}</p>` : ""}${figures || `<p class="none">${analysis.unavailable ? "The figures were read; this page could not render them into the report." : "No figure was read from this source."}</p>`}`
-      : `<h2>Source Primitives</h2><p class="none">This artifact was not read for geometric primitives.</p>`;
+    const figureBlock = (f) => `<div class="fig"><h3>${escapeHtml(f.title)}</h3><p>${escapeHtml(f.detail || "")}</p>${f.excerpt ? `<blockquote>${escapeHtml(f.excerpt)}</blockquote>` : ""}${f.image ? `<figure><img src="${f.image}" alt=""><figcaption>PCS REPRESENTATION — not a source figure</figcaption></figure>` : ""}</div>`;
+    const bounds = boundarySections(analysis);
+    const drawn = bounds.derived;
+    const refused = ((analysis && analysis.figures) || []).filter((f) => /NOT BUILDABLE/.test(f.title));
+
+    const identity = rows([
+      ["Title", metadataLine(meta && meta.title, artifact.title)],
+      ["Authors", metadataLine(meta && meta.authors, artifact.authors)],
+      ["Year", metadataLine(meta && meta.year, artifact.year)],
+      ["Version", meta && meta.version ? metadataLine(meta.version, null) : null],
+      ["DOI", metadataLine(meta && meta.doi, artifact.doi)],
+      ["arXiv", artifact.arxivId || null],
+      ["ORCID", meta && meta.orcid ? metadataLine(meta.orcid, null) : null],
+      ["Source", artifact.source || null],
+    ]);
+    const secondary = rows([
+      ["Contact", meta && meta.email && meta.email.value],
+      ["Other identifiers", meta && meta.relatedIdentifiers && meta.relatedIdentifiers.length ? meta.relatedIdentifiers.map((r) => `${r.value} (${r.relation.toLowerCase().replace(/_/g, " ")})`).join(", ") : null],
+      ["Analysed", date],
+    ]);
 
     return `<!doctype html><html><head><meta charset="utf-8"><title>PCS ANALYSIS — ${escapeHtml(artifact.title || "Untitled")}</title><style>
 @page { margin: 18mm 16mm 22mm; }
 body { font: 11pt/1.55 "Helvetica Neue", Arial, "PingFang TC", "Noto Sans CJK TC", sans-serif; color: #111; margin: 0; }
-h1 { font-size: 16pt; letter-spacing: .04em; margin: 0 0 2mm; }
+h1 { font-size: 16pt; letter-spacing: .04em; margin: 0 0 1mm; }
 h2 { font-size: 11pt; letter-spacing: .12em; text-transform: uppercase; margin: 8mm 0 2mm; border-bottom: .4pt solid #999; padding-bottom: 1mm; }
 h3 { font-size: 10pt; margin: 0 0 1mm; }
+.lead { color: #444; font-size: 9.5pt; margin: 0 0 4mm; }
 table { border-collapse: collapse; width: 100%; }
-th { text-align: left; width: 26%; font-weight: 600; vertical-align: top; padding: .8mm 3mm .8mm 0; }
+th { text-align: left; width: 22%; font-weight: 600; vertical-align: top; padding: .8mm 3mm .8mm 0; }
 td { padding: .8mm 0; vertical-align: top; }
 ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
 .none { color: #666; margin: 0; }
@@ -1602,6 +1637,9 @@ ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
 .fig { break-inside: avoid; page-break-inside: avoid; margin: 0 0 3mm; padding-left: 3mm; border-left: 1.2pt solid #ccc; }
 .fig p { margin: 0; font-size: 9.5pt; }
 .fig blockquote { margin: 1mm 0 0; font-size: 9pt; color: #444; font-style: italic; }
+.fig figure { margin: 2mm 0 0; }
+.fig img { width: 52mm; height: auto; border: .4pt solid #ddd; display: block; }
+.fig figcaption { font-size: 8pt; letter-spacing: .06em; color: #666; margin-top: 1mm; }
 .appendix { color: #444; font-size: 9.5pt; margin: 8mm 0 0; }
 .status { margin-top: 6mm; padding: 3mm; border: .4pt solid #111; font-size: 10pt; }
 .sign { margin-top: 8mm; padding-top: 3mm; border-top: .8pt solid #111; font-size: 9.5pt; letter-spacing: .08em; break-inside: avoid; page-break-inside: avoid; }
@@ -1609,16 +1647,36 @@ ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
 .tail { break-inside: avoid; page-break-inside: avoid; }
 </style></head><body>
 <h1>PCS ANALYSIS</h1>
-<h2>Artifact</h2><table>${rows([["Title", metadataLine(meta && meta.title, artifact.title)], ["Type", artifact.type], ["Source", artifact.source || artifact.url], ["Authors", metadataLine(meta && meta.authors, artifact.authors)], ["Year", metadataLine(meta && meta.year, artifact.year)], ["DOI", metadataLine(meta && meta.doi, artifact.doi)], ["ORCID", metadataLine(meta && meta.orcid, null)], ["Version", metadataLine(meta && meta.version, null)], ["arXiv", artifact.arxivId || "Not stated"]])}</table>
-${analysisSection}
-${meta && meta.relatedIdentifiers && meta.relatedIdentifiers.length ? `<h2>Related Identifiers</h2>${list(meta.relatedIdentifiers.map((r) => `${r.value} — ${r.relation.toLowerCase().replace(/_/g, " ")}, read from: ${r.evidence}`))}` : ""}
-<h2>Comparison</h2>${comparison ? `<p>Exact matches: ${comparison.shared.length} · Human validation required: YES</p>` : `<p class="none">Not performed</p>`}
-<p class="appendix">The rest of this report is the research graph the deterministic reader built from the same source.</p>
-<h2>Appendix · Detected Variables</h2>${byType("variable")}
-<h2>Appendix · Equation Candidates</h2>${list(equations.whole)}
-${equations.fragments.length ? `<h2>Appendix · Incomplete Fragments</h2><p class="none">Cut by the parser with one side missing; kept because they were found, listed apart because they are not equations.</p>${list(equations.fragments)}` : ""}
-<h2>Appendix · Explicit Relations</h2><p class="none">Counted by kind; the pairs themselves are node identifiers and are in the JSON export.</p>${list(summariseRelations(graph.edges))}
+<p class="lead">A portable report of one analysis. Everything below was read from the source named here; nothing was supplied by a language model, and no external service was called.</p>
+
+<h2>1 · Paper identity</h2><table>${identity}</table>
+${secondary ? `<h2>Secondary metadata</h2><table>${secondary}</table>` : ""}
+
+<h2>2 · Source structure</h2>
+<h3>Sections</h3>${list((artifact.sections || []).map((section) => section.title).filter(Boolean))}
+<h3>Variables</h3>${list(labels("variable"))}
+<h3>Equations</h3>${list(equations.whole)}
+${equations.fragments.length ? `<h3>Fragments the parser could not close</h3><p class="none">One side missing. Kept because they were found, listed apart because they are not equations, and never reconstructed.</p>${list(equations.fragments)}` : ""}
+<h3>References</h3>${list((artifact.references || []).map((r) => r.text || r.originalText || r.value).filter(Boolean))}
+
+<h2>3 · What PCS read as geometry</h2>
+${analysis ? `<p class="counts">${escapeHtml(analysis.counts)}</p>${analysis.share ? `<p class="counts">${escapeHtml(analysis.share)}</p>` : ""}${analysis.conservation ? `<p class="alarm">${escapeHtml(analysis.conservation)}</p>` : ""}${analysis.unavailable ? `<p class="none">The figures were read; this page could not render them into the report.</p>` : ""}` : `<p class="none">This artifact was not read for geometric primitives.</p>`}
+${refused.length ? `<h3>Stated, and not buildable</h3>${refused.map(figureBlock).join("")}` : ""}
+
+<h2>4 · Representations</h2>
+${drawn.length
+  ? `<p class="none">Each picture below is PCS's own representation of what the sentence states. It is not a figure taken from the paper.</p>${drawn.map(figureBlock).join("")}`
+  : `<p class="none">${analysis && analysis.unavailable ? "The figures were read; this page could not render them into the report." : "Nothing in this source was buildable as a geometric primitive."}</p>`}
+
+<h2>5 · Boundaries</h2>
+<h3>What the source states</h3>${list(drawn.map((f) => f.title))}
+<h3>What PCS could not determine</h3>${list(bounds.undetermined.map((f) => f.title))}
+<h3>What remains unrepresented by this dictionary</h3>${list(bounds.unrepresented.map((f) => f.title))}
+<h3>Comparison</h3>${comparison ? `<p>Exact matches: ${comparison.shared.length} · Human validation required: YES</p>` : `<p class="none">Not performed</p>`}
+
+<p class="appendix">Appendix — analysis audit. The reader's own record, kept for anyone who wants to check the reading rather than read it.</p>
 <h2>Appendix · Evidence</h2>${evidence}
+<h2>Appendix · Explicit relations</h2><p class="none">Counted by kind; the pairs themselves are node identifiers and are in the JSON export.</p>${list(summariseRelations(graph.edges))}
 <div class="tail">
 <p class="status">NOT SCIENTIFICALLY VALIDATED. Deterministic extraction only; external AI calls: 0.</p>
 <p class="sign"><b>URANUS A STUDIO</b> · planetarycommonstate.org<br>${escapeHtml(date)}</p>

@@ -590,7 +590,7 @@ const HOME = () => makeCamera({ theta: 0.6, phi: 0.35, radius: 4 });
  * one function, so a card and a signed report can never disagree about what
  * the source was found to say.
  */
-export function primitiveReport(binding) {
+export function primitiveReport(binding, options = {}) {
   const figures = binding?.figures || [];
   const headline = sourcePrimitiveHeadline(binding);
   return Object.freeze({
@@ -605,8 +605,35 @@ export function primitiveReport(binding) {
         ? `${ATTRIBUTION_TEXT[f.attribution] || f.attribution} · ${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
         : describeParameters(f),
       excerpt: f.evidence?.excerpt || null,
+      image: f.status !== "UNBOUND" ? thumbnail(f, options) : null,
     }))),
   });
+}
+
+/**
+ * One figure, drawn alone, as a data URL a printed report can carry.
+ *
+ * A report that describes a shape in words and shows nothing is the same
+ * failure as a card whose canvas stayed empty: the description was never the
+ * proof that anything could be drawn. The picture travels with the sentence.
+ */
+function thumbnail(figure, options) {
+  const make = options && options.createCanvas;
+  if (!make || !figure.object) return null;
+  try {
+    const size = (options && options.size) || 520;
+    const canvas = make(size, size);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    const object = isSelfFitting(figure) ? figure.object : fitted(figure.object, figure.object.center, fitTransform([figure.object], 0.9).k);
+    drawPrimitive(ctx, object, makeCamera({ theta: 0.6, phi: 0.35, radius: 4 }), { cx: size / 2, cy: size / 2, scale: size * 0.34 }, { print: true });
+    return canvas.toDataURL("image/png");
+  } catch {
+    // A picture that cannot be drawn is left out. It is never replaced by one
+    // of something else, and never by a caption claiming a drawing exists.
+    return null;
+  }
 }
 
 export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {

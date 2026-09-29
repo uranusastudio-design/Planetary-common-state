@@ -398,3 +398,29 @@ test("the report a card prints and the card itself read one function", async () 
   // No binding at all is not the same as a source with no geometry in it.
   assert.equal(primitiveReport(null).figures.length, 0);
 });
+
+test("a report figure carries its own picture, or nothing at all", async () => {
+  const { primitiveReport } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const binding = bindSourcePrimitives("A sphere of radius 2 is centred at (0, 0, 0). A cylinder appears in Figure 7, but its size is not given anywhere in the text.");
+
+  // Without a way to make a canvas — a report built outside a browser — every
+  // figure says so by carrying no picture, rather than by carrying a caption
+  // for a drawing that does not exist.
+  for (const row of primitiveReport(binding).figures) assert.equal(row.image, null);
+
+  // With one, a drawable figure gets a picture and a refused figure does not:
+  // there is nothing to draw for a shape the source never finished stating.
+  const calls = [];
+  const createCanvas = (w, h) => ({
+    width: w, height: h,
+    getContext: () => new Proxy({}, { get: (_, key) => (key === "canvas" ? undefined : (...args) => { calls.push(String(key)); return key === "measureText" ? { width: 0 } : undefined; }) }),
+    toDataURL: () => "data:image/png;base64,STUB",
+  });
+  const drawn = primitiveReport(binding, { createCanvas });
+  const bound = binding.figures.findIndex((f) => f.status !== "UNBOUND");
+  const refused = binding.figures.findIndex((f) => f.status === "UNBOUND");
+  assert.equal(drawn.figures[bound].image, "data:image/png;base64,STUB");
+  assert.equal(drawn.figures[refused].image, null);
+  assert.ok(calls.length > 0, "the figure was actually drawn, not merely asked for");
+});
