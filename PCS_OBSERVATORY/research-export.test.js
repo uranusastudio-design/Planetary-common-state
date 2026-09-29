@@ -63,3 +63,13 @@ test("the report leads with the analysis and keeps the graph as an appendix", as
   // An artifact never read for primitives says so instead of showing nothing.
   assert.match(Core.exportPdfDocument(graph, null, "2026-09-29", null), /was not read for geometric primitives/);
 });
+
+test("a page that cannot render the reading does not report the source as empty", () => {
+  const graph = { artifact: { title: "t", type: "paper" }, nodes: [], edges: [], evidence: [] };
+  const unavailable = Core.exportPdfDocument(graph, null, "2026-09-29", { counts: "SOURCE PRIMITIVES — READING NOT AVAILABLE ON THIS PAGE", share: null, conservation: null, figures: [], unavailable: true });
+  assert.match(unavailable, /could not render them into the report/);
+  assert.ok(!/No figure was read from this source/.test(unavailable), "a rendering limit must not be reported as a silent source");
+
+  const genuinelyEmpty = Core.exportPdfDocument(graph, null, "2026-09-29", { counts: "SOURCE PRIMITIVES 0 DRAWN · 0 PLACED · 0 NOT BUILDABLE", share: null, conservation: null, figures: [] });
+  assert.match(genuinelyEmpty, /No figure was read from this source/);
+});

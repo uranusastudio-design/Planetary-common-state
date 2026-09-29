@@ -1384,7 +1384,7 @@
 
     const figures = (analysis?.figures || []).map((f) => `<div class="fig"><h3>${escapeHtml(f.title)}</h3><p>${escapeHtml(f.detail || "")}</p>${f.excerpt ? `<blockquote>${escapeHtml(f.excerpt)}</blockquote>` : ""}</div>`).join("");
     const analysisSection = analysis
-      ? `<h2>Source Primitives</h2><p class="counts">${escapeHtml(analysis.counts)}</p>${analysis.share ? `<p class="counts">${escapeHtml(analysis.share)}</p>` : ""}${analysis.conservation ? `<p class="alarm">${escapeHtml(analysis.conservation)}</p>` : ""}${figures || `<p class="none">No figure was read from this source.</p>`}`
+      ? `<h2>Source Primitives</h2><p class="counts">${escapeHtml(analysis.counts)}</p>${analysis.share ? `<p class="counts">${escapeHtml(analysis.share)}</p>` : ""}${analysis.conservation ? `<p class="alarm">${escapeHtml(analysis.conservation)}</p>` : ""}${figures || `<p class="none">${analysis.unavailable ? "The figures were read; this page could not render them into the report." : "No figure was read from this source."}</p>`}`
       : `<h2>Source Primitives</h2><p class="none">This artifact was not read for geometric primitives.</p>`;
 
     return `<!doctype html><html><head><meta charset="utf-8"><title>PCS ANALYSIS — ${escapeHtml(artifact.title || "Untitled")}</title><style>
