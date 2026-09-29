@@ -112,3 +112,28 @@ colour switch, already fixed there: the label now follows the projection
 symbol named t proves nothing — is already a test in this module.
 
 So the canonical spec introduced one new disagreement and confirmed the rest.
+
+## Recognised, and not yet drawn
+
+The binder reads four-component vectors and entry 18's module builds them, but
+the stage has no renderer for `VECTOR_4D`. Wiring the two together made the
+canvas census go red at once — the guard written after #15 and #17 shipped with
+correct cards over empty canvases.
+
+The honest report is the one the dictionary already has a name for: the source
+is complete, PCS recognised what it stated, and this dictionary cannot draw it
+yet. `REPRESENTATION_NOT_IN_DICTIONARY → DICTIONARY_LIMIT`, which is not a
+fault of the source. The card says so in words.
+
+It stays that way until the renderer exists, and the renderer waits on the two
+undrawn questions above — what a negative metric quantity looks like, and what
+a refusal looks like. Drawing before those are settled would mean inventing a
+visual language for them, which is the one thing this entry may not do.
+
+## Divergence between entries 17 and 18, left standing
+
+A sentence that declares four and writes three is `SOURCE_CONTRADICTION` in
+entry 17's binder and `SOURCE_INCOMPLETE` in entry 18's spec. 18 follows its
+own spec; 17 is frozen and was not touched. The same shape of sentence
+therefore receives two different attributions depending on which entry reads
+it. Recorded rather than reconciled: GPT has been asked to settle it.

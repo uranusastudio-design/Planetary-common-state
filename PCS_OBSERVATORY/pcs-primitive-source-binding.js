@@ -35,6 +35,7 @@ import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMB
 import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js";
 import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js";
 import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js";
+import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -196,6 +197,10 @@ const SHAPES = Object.freeze([
   // state: they may be four measurements, four parameters, a matrix row, a
   // quaternion or an index.
   { primitive: "POINT_STATE_4D", pattern: /\bfour[-\s]coordinate\s+(?:states?|points?)\b|\bfour[-\s]component\s+states?\b|\b4D\s+(?:points?|states?)\b|\bstates?\s+with\s+four\s+coordinates\b|四座標(?:狀態|點)|四維(?:點|狀態)/gi, oncePerSentence: true },
+  // The word "vector" is the whole of the evidence. Four numbers in a row can
+  // be a point, a state or a list, and entry 18 may not read one as a vector
+  // because it would like to — so nothing here matches a bare tuple.
+  { primitive: "VECTOR_4D", pattern: /\bfour[-\s]component\s+vectors?\b|\bfour[-\s]vectors?\b|\b4D\s+vectors?\b|\bvectors?\s+with\s+four\s+components\b|四分量向量|四維向量/gi, oncePerSentence: true },
   { primitive: "REGION", pattern: /\bregions?\b|\bdomains?\s+Ω\b|\bΩ\b|區域|區間/gi, oncePerSentence: true, suppresses: Object.freeze(["SOLID", "SURFACE"]) },
   { primitive: "TRAJECTORY", pattern: /\btrajector(?:y|ies)\b|\borbital?\s+paths?\b|軌跡|軌道/gi, oncePerSentence: true },
   { primitive: "ISOSURFACE", pattern: /\biso-?surfaces?\b|\blevel\s+sets?\b|等值面|等位面/gi, oncePerSentence: true },
@@ -372,6 +377,100 @@ const READERS = {
   // meaning is not absence of the coordinate. Nothing here names a coordinate
   // or gives it a role the source did not state — not x, y, z, t, and not
   // "the first three are space because they carry a length".
+  VECTOR_4D(chunk) {
+    const q = new RegExp(quadruple).exec(chunk);
+    const t3 = new RegExp(triple).exec(chunk);
+    if (!q) {
+      // Entry 18's spec parts company with entry 17 here. Seventeen calls a
+      // sentence that declares four coordinates and writes three a source
+      // contradiction; eighteen's spec calls the same shape SOURCE_INCOMPLETE.
+      // The difference is recorded in the comparison note rather than settled
+      // by whichever module was written last — 17 is frozen and is not touched.
+      return t3
+        ? { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: `a four-component vector is named and three components are written: ${t3[0].trim()}` }
+        : { reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS, detail: "a four-component vector is named and no components are written for it" };
+    }
+    const values = [num(q[1]), num(q[3]), num(q[5]), num(q[7])];
+    const units = [q[2] ?? null, q[4] ?? null, q[6] ?? null, q[8] ?? null];
+
+    // A metric is read only where the source declares one. Matching units are
+    // not a declaration, and neither is the reader's convenience.
+    const euclidean = /\bEuclidean\s+metric\b|\bg\s*=\s*diag\s*\(\s*1\s*,\s*1\s*,\s*1\s*,\s*1\s*\)|歐氏度規/i.test(chunk);
+    const minkowski = /\bMinkowski\s+metric\b|\bg\s*=\s*diag\s*\(\s*-\s*1\s*,\s*1\s*,\s*1\s*,\s*1\s*\)|閔可夫斯基度規/i.test(chunk);
+    if (euclidean && minkowski) {
+      return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: "the source declares two incompatible metrics for one vector" };
+    }
+    const metric = euclidean
+      ? { diagonal: [1, 1, 1, 1], signature: SIGNATURE.POSITIVE_DEFINITE }
+      : minkowski ? { diagonal: [-1, 1, 1, 1], signature: SIGNATURE.INDEFINITE } : null;
+
+    // A tail the source gives. Without one the vector is free, and any tail the
+    // picture later uses is the picture's own.
+    const anchorM = new RegExp(String.raw`(?:anchored|applied|based)\s+at\s*${quadruple}`, "i").exec(chunk);
+    const tail = anchorM ? [num(anchorM[1]), num(anchorM[3]), num(anchorM[5]), num(anchorM[7])] : null;
+
+    // Entry 18's identity, metric and projection semantics are settled and
+    // tested; its renderer is not written, because the schematic that decides
+    // how a negative metric quantity and a refusal are drawn has not been
+    // agreed. Until it is, the honest report is that this dictionary
+    // recognised the vector and cannot yet draw it — a card claiming a figure
+    // over an empty canvas is the failure this project has made five times.
+    return {
+      reason: UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY,
+      detail: `a four-component vector ${q[0].trim()} is stated${metric ? " with a declared metric" : " with no declared metric"}; entry 18 reads it and has no renderer for it yet`,
+      parameters: {
+        components: { value: values, unit: units[0], source: "EXPLICIT", text: q[0].trim() },
+        placement: {
+          value: tail ? "SOURCE_ANCHORED" : "FREE",
+          unit: null,
+          source: tail ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: tail ? `anchored at (${tail.join(", ")})` : "the source does not place it; any drawn tail is the picture's",
+        },
+        metric: {
+          value: metric ? (euclidean ? "EUCLIDEAN" : "MINKOWSKI") : "NOT_DECLARED",
+          unit: null,
+          source: metric ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          // The sentence a reader most needs: no metric is not a fault, it is
+          // simply a vector that has components and no length.
+          text: metric ? "declared by the source" : "no metric is declared, so this vector has components and no source norm",
+        },
+      },
+      center: null,
+      extra: {
+        vectorKind: tail ? "SOURCE_ANCHORED" : "FREE",
+        metricDeclared: !!metric,
+        sourceNormClaimed: false,
+        representationProjection: Object.freeze({
+          name: "P123",
+          matrix: Object.freeze([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]),
+          shows: Object.freeze([1, 2, 3]),
+          hides: 4,
+          provenance: STATE_PROVENANCE.PCS_REPRESENTATION,
+        }),
+      },
+      build: () => {
+        const components = values.map((v, i) => {
+          const c = vectorComponent({ index: i + 1, symbol: `v${i + 1}`, value: v, unit: units[i] });
+          if (c.status !== VECTOR_4D_STATUS.VECTOR_VALID) throw new TypeError(c.detail || c.reason);
+          return c;
+        });
+        const g = metric ? declaredMetric(metric) : null;
+        if (g && g.status !== VECTOR_4D_STATUS.VECTOR_VALID) throw new TypeError(g.detail || g.reason);
+        const v = vector4D({
+          components,
+          // The pattern matched on the word "vector"; that match is the
+          // source's own statement and is what is passed as evidence here.
+          vectorhood: { stated: true, evidence: q.input?.slice(0, 120) ?? "the source calls it a vector" },
+          tail,
+          metric: g,
+          label: `SOURCE_VECTOR_${values.join("_")}`,
+        });
+        if (v.status !== VECTOR_4D_STATUS.VECTOR_VALID) throw new TypeError(v.detail || v.reason);
+        return v;
+      },
+    };
+  },
+
   POINT_STATE_4D(chunk) {
     const q = new RegExp(quadruple).exec(chunk);
     const t3 = new RegExp(triple).exec(chunk);
@@ -1078,7 +1177,13 @@ READERS.CONE = function readCone(chunk) {
  * as four.
  */
 function unwrap(text) {
-  return text.replace(/\n/g, (m, i) => (/\n[ \t]*$/.test(text.slice(0, i)) || /^[ \t]*\n/.test(text.slice(i + 1)) ? "\n" : " "));
+  // A markdown heading is the manuscript's own scaffolding, not a sentence the
+  // source wrote about a shape. Left in, "## Four-component vectors" bound as a
+  // figure and was refused for having no components — a card about a heading.
+  // The line is blanked rather than deleted so every offset after it still
+  // points where it did.
+  const withoutHeadings = text.replace(/^[ \t]*#{1,6}[ \t].*$/gm, (line) => " ".repeat(line.length));
+  return withoutHeadings.replace(/\n/g, (m, i) => (/\n[ \t]*$/.test(withoutHeadings.slice(0, i)) || /^[ \t]*\n/.test(withoutHeadings.slice(i + 1)) ? "\n" : " "));
 }
 
 /** Sentences, with their offsets. Decimal points do not end a sentence. */

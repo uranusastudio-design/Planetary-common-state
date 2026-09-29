@@ -288,7 +288,7 @@ test("the paper reaches all sixteen dictionary entries and the 4D layer", () => 
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
   assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_FIELD"]);
   assert.equal(v3drawn.length, 27, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 36, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.equal(v3refused.length, 38, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 // Item 70 is the half of the sentence-break rule that must not fire. It is a
@@ -491,9 +491,9 @@ test("a paper that says nothing numeric is not a paper with defects", () => {
 test("the sixteen-entry paper splits its refusals five ways", () => {
   assert.deepEqual(v3.counts.byAttribution, {
     SOURCE_CONTRADICTION: 6,
-    SOURCE_INCOMPLETE: 13,
+    SOURCE_INCOMPLETE: 14,
     SOURCE_SILENT: 11,
-    DICTIONARY_LIMIT: 5,
+    DICTIONARY_LIMIT: 6,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
     UNATTRIBUTED: 1,

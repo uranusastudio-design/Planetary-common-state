@@ -148,3 +148,20 @@ system refuses it rather than inventing the samples.
     c = (0, 0, −4). Its interior is declared to be the shell material.
 70. A region is the spherical shell Ψ = {x : 1 < ‖x − d‖ < 2} centred at
     d = (0, 0, −7). The interior of some other set is declared.
+
+## 6. Four-component vectors — entry 18
+
+71. A four-component vector V = (1, 2, 3, 4) is recorded, and no metric is
+    declared for it.
+72. A four-component vector W = (1, 2, 3, 9) is recorded; it shares the first
+    three components with V and no metric is declared.
+73. A four-component vector anchored at (5, 0, 0, 0) has components
+    (1, 1, 1, 1).
+74. A four-component vector (1, 2, 2, 4) is given with the Euclidean metric
+    g = diag(1, 1, 1, 1).
+75. A four-component vector (3, 1, 0, 0) is given with the Minkowski metric
+    g = diag(-1, 1, 1, 1).
+76. A four-component vector is named and its components (7, 8, 9) are written.
+77. A four-vector appears in Figure 11, and its components are never written.
+78. The tuple (2, 4, 6, 8) appears in a table and the source never says what
+    kind of object it is.
