@@ -1330,7 +1330,7 @@
     if (kind === "copy") navigator.clipboard.writeText(Core.copyPrompt(item.graph, state.comparison)).then(() => $("research-export-status").textContent = "COPIED FOR AI").catch(() => $("research-export-status").textContent = "COPY UNAVAILABLE — use downloads");
     if (kind === "markdown") { download(`${base}.md`, "text/markdown", markdown); $("research-export-status").textContent = "MARKDOWN DOWNLOADED"; }
     if (kind === "json") { download(`${base}.json`, "application/json", JSON.stringify(Core.createExport(item.graph, state.comparison), null, 2)); $("research-export-status").textContent = "JSON DOWNLOADED"; }
-    if (kind === "pdf") printDocument(Core.exportPdfDocument(item.graph, state.comparison, undefined, primitiveAnalysis(item.graph)), `pcs-analysis-${Core.slug(item.artifact.title)}.pdf`);
+    if (kind === "pdf") printDocument(Core.exportPdfDocument(item.graph, state.comparison, undefined, primitiveAnalysis(item.graph), item.artifact?.text), `pcs-analysis-${Core.slug(item.artifact.title)}.pdf`);
   }
 
   function bind() {

@@ -73,3 +73,18 @@ test("a page that cannot render the reading does not report the source as empty"
   const genuinelyEmpty = Core.exportPdfDocument(graph, null, "2026-09-29", { counts: "SOURCE PRIMITIVES 0 DRAWN · 0 PLACED · 0 NOT BUILDABLE", share: null, conservation: null, figures: [] });
   assert.match(genuinelyEmpty, /No figure was read from this source/);
 });
+
+test("a missing DOI says whether anyone looked", async () => {
+  const withDoi = Core.buildResearchGraph(await Core.normalizeTextArtifact({ title: "Paper", text: "Methods\nE = T\nPublished as 10.1234/example.2026 and arXiv:2401.01234." }));
+  const found = Core.exportPdfDocument(withDoi, null, "2026-09-29", null);
+  assert.match(found, /10\.1234\/example\.2026 — read from the document/);
+  assert.match(found, /2401\.01234 — read from the document/);
+
+  const supplied = Core.buildResearchGraph(await Core.normalizeTextArtifact({ title: "Paper", text: "Methods\nE = T.", doi: "10.9999/typed.in" }));
+  assert.match(Core.exportPdfDocument(supplied, null, "2026-09-29", null), /10\.9999\/typed\.in — supplied with the upload/);
+
+  const neither = Core.buildResearchGraph(await Core.normalizeTextArtifact({ title: "Paper", text: "Methods\nE = T." }));
+  const html = Core.exportPdfDocument(neither, null, "2026-09-29", null);
+  assert.match(html, /Not supplied, and none found in the document/);
+  assert.ok(!/Unavailable/.test(html), "a report must not say a thing is unavailable when nobody looked for it");
+});

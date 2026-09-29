@@ -1344,6 +1344,28 @@
   }
 
 
+  // "Unavailable" was doing two jobs: the document has no DOI, and nobody
+  // looked in the document for one. Only the upload form was ever read. This
+  // looks, and the report says which of the two happened.
+  function detectArtifactIdentity(text) {
+    const body = String(text || "");
+    const doi = body.match(/\b(10\.\d{4,9}\/[-._;()/:A-Z0-9]+)/i);
+    const arxiv = body.match(/\barXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i) || body.match(/\barxiv\.org\/abs\/(\d{4}\.\d{4,5}(?:v\d+)?)/i);
+    return {
+      doi: doi ? doi[1].replace(/[.,;]+$/, "") : null,
+      arxivId: arxiv ? arxiv[1] : null,
+    };
+  }
+
+  // One field of the artifact table, with its provenance attached. A value the
+  // person typed and a value found in the document are different claims, and a
+  // signed report should not flatten them into the same line.
+  function identityField(supplied, found) {
+    if (supplied) return `${supplied} — supplied with the upload`;
+    if (found) return `${found} — read from the document`;
+    return "Not supplied, and none found in the document";
+  }
+
   // An equation candidate is whatever the parser cut out, and some cuts are
   // stumps: "F =", "= 1". Printing a stump beside a real equation in a signed
   // report invites the reader to trust both. They are kept, and kept apart.
@@ -1373,10 +1395,14 @@
   // loads nothing from a CDN, so there is no PDF library here, and the
   // browser's print pipeline is also the only one that lays out CJK correctly.
   // The caller prints it; the person chooses where the file lands.
-  function exportPdfDocument(graph, comparison, signedOn, analysis) {
+  function exportPdfDocument(graph, comparison, signedOn, analysis, sourceText) {
     const artifact = graph.artifact;
     const date = typeof signedOn === "string" ? signedOn : new Date(signedOn || Date.now()).toISOString().slice(0, 10);
-    const rows = (pairs) => pairs.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v == null || v === "" ? "Unavailable" : String(v))}</td></tr>`).join("");
+    const rows = (pairs) => pairs.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v == null || v === "" ? "Not stated" : String(v))}</td></tr>`).join("");
+    // The graph's artifact is a trimmed record and does not carry the text, so
+    // the caller hands over what it uploaded; failing that, what the reader
+    // quoted out of it.
+    const identity = detectArtifactIdentity(sourceText || graph.evidence.map((e) => e.originalText || "").join("\n"));
     const list = (items) => (items.length ? `<ul>${items.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : `<p class="none">Unavailable</p>`);
     const byType = (type) => list(graph.nodes.filter((node) => node.type === type).map((node) => node.label));
     const equations = partitionEquationCandidates(graph.nodes.filter((node) => node.type === "equation").map((node) => node.label));
@@ -1410,7 +1436,7 @@ ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
 .tail { break-inside: avoid; page-break-inside: avoid; }
 </style></head><body>
 <h1>PCS ANALYSIS</h1>
-<h2>Artifact</h2><table>${rows([["Title", artifact.title], ["Type", artifact.type], ["Source", artifact.source || artifact.url], ["Authors", Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors], ["Year", artifact.year], ["DOI", artifact.doi], ["arXiv", artifact.arxivId]])}</table>
+<h2>Artifact</h2><table>${rows([["Title", artifact.title], ["Type", artifact.type], ["Source", artifact.source || artifact.url], ["Authors", Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors], ["Year", artifact.year], ["DOI", identityField(artifact.doi, identity.doi)], ["arXiv", identityField(artifact.arxivId, identity.arxivId)]])}</table>
 ${analysisSection}
 <h2>Comparison</h2>${comparison ? `<p>Exact matches: ${comparison.shared.length} · Human validation required: YES</p>` : `<p class="none">Not performed</p>`}
 <p class="appendix">The rest of this report is the research graph the deterministic reader built from the same source.</p>
@@ -1430,5 +1456,5 @@ ${equations.fragments.length ? `<h2>Appendix · Incomplete Fragments</h2><p clas
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, detectArtifactIdentity, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });
