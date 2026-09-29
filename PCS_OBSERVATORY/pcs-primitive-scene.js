@@ -43,7 +43,7 @@ import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive
 import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js";
 import { dimensionalContract } from "./pcs-primitive-boundary-region.js";
 import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js";
-import { projectStates, drawStates, camera3D as camera4D } from "./pcs-primitive-4d-point-state-render.js";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -242,9 +242,41 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // that is the machine-checkable half of gates 17.43 and 17.44. A
       // general linear map mixes the coordinates, so the question has no
       // answer, and entry 17 answers null rather than guessing.
-      const p = projectStates([object], [...chosen.shows], camera4D({}), { ...view, scale: view.scale * 0.45 });
+      // Every state this one lands on top of under the chosen projection is
+      // projected with it. Two source states at one screen position is the
+      // thing entry 17 most needs a reader to see, and a picture of one of
+      // them shows a point where there are two.
+      const together = [object, ...(options.collidesWith || [])];
+      const cam4 = camera4D({});
+      const view4 = { ...view, scale: view.scale * 0.45 };
+      const p = projectStates(together, [...chosen.shows], cam4, view4);
       if (p.status !== "STATE_VALID") return null;
-      drawStates(ctx, p); return null;
+
+      // The scaffold is drawn here rather than borrowed from the stage: these
+      // axes carry q₁ q₂ q₃ under this projection, not x, y and z, and an
+      // unlabelled axis is exactly the reading entry 17 forbids.
+      const at = (q) => project(q, cam4, view4.cx, view4.cy, view4.scale);
+      const reach = Math.max(1.2, p.points.reduce((m, q) => Math.max(m, Math.hypot(...q.position3)), 0));
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(31,77,120,0.45)";
+      for (const [a, b] of generateGrid(reach, 3, 0)) { const u = at(a), v = at(b); ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke(); }
+      const axes4 = generateAxes(reach);
+      const ends = [];
+      ["x", "y", "z"].forEach((name, i) => {
+        const [a, b] = axes4[`${name}Axis`];
+        const u = at(a), v = at(b);
+        ctx.strokeStyle = STATE_STYLE.axis[i]; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke();
+        ends.push(v);
+      });
+      ctx.restore();
+      if (p.axes) drawAxisLabels(ctx, p, ends, STATE_STYLE);
+      drawStates(ctx, p);
+      // Returns false when there is nothing to label, so a badge never appears
+      // over a state that collided with nothing.
+      drawCollisionBadge(ctx, p, STATE_STYLE);
+      return null;
     }
     case "BOUNDARY_REGION": {
       // The window is the picture's, and so is the display band: a lattice
@@ -605,9 +637,19 @@ export function primitiveReport(binding, options = {}) {
         ? `${ATTRIBUTION_TEXT[f.attribution] || f.attribution} · ${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
         : describeParameters(f),
       excerpt: f.evidence?.excerpt || null,
-      image: f.status !== "UNBOUND" ? thumbnail(f, options) : null,
+      image: f.status !== "UNBOUND" ? thumbnail(f, options, companionsOf(figures, f)) : null,
     }))),
   });
+}
+
+
+// Shared by the stage and the printed report: which other states this one is
+// drawn on top of. One function, so a badge on screen and a badge on paper
+// cannot come from two different readings.
+export function companionsOf(figures, figure) {
+  const ids = figure?.projectionCollision?.sharesWith || [];
+  if (!ids.length) return [];
+  return figures.filter((x) => x.primitive === "POINT_STATE_4D" && x.object && ids.includes(x.object.stateId)).map((x) => x.object);
 }
 
 /**
@@ -617,7 +659,7 @@ export function primitiveReport(binding, options = {}) {
  * failure as a card whose canvas stayed empty: the description was never the
  * proof that anything could be drawn. The picture travels with the sentence.
  */
-function thumbnail(figure, options) {
+function thumbnail(figure, options, companions) {
   const make = options && options.createCanvas;
   if (!make || !figure.object) return null;
   try {
@@ -627,7 +669,7 @@ function thumbnail(figure, options) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, size, size);
     const object = isSelfFitting(figure) ? figure.object : fitted(figure.object, figure.object.center, fitTransform([figure.object], 0.9).k);
-    drawPrimitive(ctx, object, makeCamera({ theta: 0.6, phi: 0.35, radius: 4 }), { cx: size / 2, cy: size / 2, scale: size * 0.34 }, { print: true });
+    drawPrimitive(ctx, object, makeCamera({ theta: 0.6, phi: 0.35, radius: 4 }), { cx: size / 2, cy: size / 2, scale: size * 0.34 }, { print: true, collidesWith: companions || [] });
     return canvas.toDataURL("image/png");
   } catch {
     // A picture that cannot be drawn is left out. It is never replaced by one
@@ -644,6 +686,11 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   const drawable = figures.filter((f) => f.status !== "UNBOUND");
   const refused = figures.filter((f) => f.status === "UNBOUND");
   const number = (f) => figures.indexOf(f) + 1;
+  // The states this figure lands on top of, resolved from the binder's own
+  // collision record so the picture and the card cannot disagree about which
+  // states share a position.
+  const collidesWith = (f) => companionsOf(figures, f);
+
   const fit = fitTransform(placed.map((f) => f.object));
   const sceneObjects = placed.map((f) => ({ figure: f, object: fitted(f.object, fit.offset, fit.k) }));
   // Each figure alone, centred and scaled to sit well inside the frame.
@@ -758,7 +805,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
       const c = doc.createElement("canvas");
       c.setAttribute("aria-hidden", "true");
       li.append(c);
-      canvases.push({ canvas: c, draw: (ctx, W, H) => drawPrimitive(ctx, own.get(f.id), cam, { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.36 }) });
+      canvases.push({ canvas: c, draw: (ctx, W, H) => drawPrimitive(ctx, own.get(f.id), cam, { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.36 }, { collidesWith: collidesWith(f) }) });
       li.tabIndex = 0;
       li.setAttribute("role", "button");
       li.setAttribute("aria-label", `Show #${number(f)} ${f.primitive} alone`);
@@ -813,7 +860,7 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
     const figure = selected ? figures.find((f) => f.id === selected) : null;
     if (figure) {
       drawFrame(ctx, at, [0, 0, 0]);
-      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection });
+      drawPrimitive(ctx, own.get(figure.id), cam, view, { labels: true, projection: drawnProjection, collidesWith: collidesWith(figure) });
       const shownNow = figure.primitive === "POINT_STATE_4D"
         ? (() => { const d = DECLARED_PROJECTIONS.find((x) => x.name === drawnProjection) ?? DECLARED_PROJECTIONS[0];
             return `<br>DRAWN UNDER <b>${d.name}</b> ${escapeHtml(d.matrix)} · SHOWS q${d.shows.join(" q")} · HIDES q${d.hides} · THE SOURCE STATE IS UNCHANGED`; })()

@@ -424,3 +424,45 @@ test("a report figure carries its own picture, or nothing at all", async () => {
   assert.equal(drawn.figures[refused].image, null);
   assert.ok(calls.length > 0, "the figure was actually drawn, not merely asked for");
 });
+
+test("a 4D state is drawn with labelled axes, and a collided pair says so on the picture", async () => {
+  const { drawPrimitive, companionsOf } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { camera3D } = await import("./pcs-primitive-4d-point-state-render.js");
+
+  // Two states that differ only in q4: under P123 they land on one position.
+  const binding = bindSourcePrimitives(
+    "A four-coordinate state (1, 2, 3, 4) is recorded, but what the fourth coordinate means is never stated. A four-coordinate state (1, 2, 3, 9) is recorded, but what the fourth coordinate means is never stated.",
+  );
+  const states = binding.figures.filter((f) => f.primitive === "POINT_STATE_4D" && f.object);
+  assert.equal(states.length, 2, binding.figures.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+
+  const texts = [];
+  const ctx = new Proxy({}, {
+    get: (_, key) => {
+      if (key === "fillText") return (t) => texts.push(String(t));
+      if (key === "measureText") return () => ({ width: 10 });
+      if (key === "canvas") return undefined;
+      if (typeof key === "string" && /^(font|fillStyle|strokeStyle|lineWidth|globalAlpha|lineCap|lineJoin|textAlign|textBaseline|setLineDash)$/.test(key)) return key === "setLineDash" ? () => {} : "";
+      return () => {};
+    },
+    set: () => true,
+  });
+  const view = { cx: 200, cy: 200, scale: 120 };
+
+  // Drawn alone: the axes carry coordinate names, never x/y/z, and no badge
+  // claims a collision the picture is not showing.
+  drawPrimitive(ctx, states[0].object, camera3D({}), view, {});
+  const alone = texts.join(" | ");
+  assert.match(alone, /q1/); assert.match(alone, /q2/); assert.match(alone, /q3/);
+  assert.ok(!/\bx\b|\by\b|\bz\b/.test(alone), `an axis must not be labelled x, y or z: ${alone}`);
+  assert.ok(!/states · /.test(alone), "a badge appeared over a state drawn by itself");
+
+  // Drawn with the state it lands on: the badge counts both, and says there is
+  // one position — projected equality is not source identity.
+  texts.length = 0;
+  const companions = companionsOf(binding.figures, states[0]);
+  assert.equal(companions.length, 1, "the binder recorded no collision for a pair that has one");
+  drawPrimitive(ctx, states[0].object, camera3D({}), view, { collidesWith: companions });
+  assert.match(texts.join(" | "), /2 states · 1 position/);
+});
