@@ -16,7 +16,12 @@ test("Markdown, JSON, and copy context share the real graph", async () => {
 
 test("the printable report carries the signature and escapes what the source wrote", async () => {
   const graph = Core.buildResearchGraph(await Core.normalizeTextArtifact({ title: "Ocean heat <script>", text: "Methods\nE = T\nTemperature T in K." }));
-  const html = Core.exportPdfDocument(graph, null, "2026-09-29");
+  const html = Core.exportPdfDocument(graph, null, "2026-09-29", {
+    counts: "SOURCE PRIMITIVES 2 DRAWN · 0 PLACED · 1 NOT BUILDABLE",
+    share: "OF THOSE 1 INCOMPLETE",
+    conservation: null,
+    figures: [{ title: "#1 SPHERE · PLACED", detail: "radius = 2 · centre (0, 0, 0)", excerpt: "A sphere of radius 2." }],
+  });
 
   // The signature is Alvin's wording, and the date is stated rather than implied.
   assert.match(html, /URANUS A STUDIO/);
@@ -34,4 +39,27 @@ test("the printable report carries the signature and escapes what the source wro
   // A comparison that was not performed says so rather than printing a zero.
   assert.match(html, /Not performed/);
   assert.match(Core.exportPdfDocument(graph, { shared: [1, 2] }, "2026-09-29"), /Exact matches: 2/);
+});
+
+test("the report leads with the analysis and keeps the graph as an appendix", async () => {
+  const graph = Core.buildResearchGraph(await Core.normalizeTextArtifact({ title: "Shell study", text: "Methods\nF =\nE = m c ^ 2\nTemperature T in K." }));
+  const analysed = Core.exportPdfDocument(graph, null, "2026-09-29", { counts: "SOURCE PRIMITIVES 1 DRAWN · 0 PLACED · 0 NOT BUILDABLE", share: null, conservation: null, figures: [{ title: "#1 REGION · CENTRE STATED", detail: "interior side NEGATIVE", excerpt: null }] });
+
+  // The analysis comes before the graph it was read from, not after it.
+  assert.ok(analysed.indexOf("Source Primitives") < analysed.indexOf("Appendix · Detected Variables"));
+  assert.match(analysed, /#1 REGION · CENTRE STATED/);
+
+  // A stump is not printed beside an equation as though it were one.
+  const split = Core.partitionEquationCandidates(["E = m c ^ 2", "F =", "= 1", "\u03c9 = \u2207 \u00d7 u"]);
+  assert.deepEqual(split.whole, ["E = m c ^ 2", "\u03c9 = \u2207 \u00d7 u"]);
+  assert.deepEqual(split.fragments, ["F =", "= 1"]);
+  const stumped = Core.exportPdfDocument(graph, null, "2026-09-29", null).replace("</body>", "");
+  assert.ok(!/Incomplete Fragments/.test(stumped) || /kept because they were found/.test(stumped));
+
+  // Relations are counted, not enumerated: the pairs are node ids.
+  assert.match(analysed, /contains × \d+/);
+  assert.ok(!/unknown-/.test(analysed), "node identifiers do not belong in a signed report");
+
+  // An artifact never read for primitives says so instead of showing nothing.
+  assert.match(Core.exportPdfDocument(graph, null, "2026-09-29", null), /was not read for geometric primitives/);
 });

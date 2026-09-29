@@ -1287,6 +1287,16 @@
   }
 
 
+  // The cards on the stage and the report on paper read one function, published
+  // by the module that draws them. When it is absent — an artifact that was
+  // never read for primitives — the report says so rather than printing an
+  // empty section that looks like a source with no geometry in it.
+  function primitiveAnalysis(graph) {
+    const binding = graph?.primitiveFigures;
+    if (!binding || !window.PCSPrimitiveReport) return null;
+    try { return window.PCSPrimitiveReport(binding); } catch { return null; }
+  }
+
   // The print window is the PDF writer. Nothing is loaded from a CDN on this
   // page, so there is no PDF library to call; the browser's print pipeline also
   // lays out CJK titles correctly, which a hand-rolled writer would not.
@@ -1316,7 +1326,7 @@
     if (kind === "copy") navigator.clipboard.writeText(Core.copyPrompt(item.graph, state.comparison)).then(() => $("research-export-status").textContent = "COPIED FOR AI").catch(() => $("research-export-status").textContent = "COPY UNAVAILABLE — use downloads");
     if (kind === "markdown") { download(`${base}.md`, "text/markdown", markdown); $("research-export-status").textContent = "MARKDOWN DOWNLOADED"; }
     if (kind === "json") { download(`${base}.json`, "application/json", JSON.stringify(Core.createExport(item.graph, state.comparison), null, 2)); $("research-export-status").textContent = "JSON DOWNLOADED"; }
-    if (kind === "pdf") printDocument(Core.exportPdfDocument(item.graph, state.comparison), `${base}.pdf`);
+    if (kind === "pdf") printDocument(Core.exportPdfDocument(item.graph, state.comparison, undefined, primitiveAnalysis(item.graph)), `pcs-analysis-${Core.slug(item.artifact.title)}.pdf`);
   }
 
   function bind() {

@@ -377,3 +377,24 @@ test("the projection buttons belong to a 4D state, and to no other selection", a
     assert.equal(projectionControlVisible(f), false, `${f.primitive} offered a 4D projection control`);
   }
 });
+
+test("the report a card prints and the card itself read one function", async () => {
+  const { primitiveReport, describeParameters, stateLabel } = await import("./pcs-primitive-scene.js");
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const binding = bindSourcePrimitives("A sphere of radius 2 is centred at (0, 0, 0). A cylinder appears in Figure 7, but its size is not given anywhere in the text.");
+  const report = primitiveReport(binding);
+
+  assert.match(report.counts, /SOURCE PRIMITIVES \d+ DRAWN/);
+  assert.equal(report.figures.length, binding.figures.length);
+
+  const drawn = binding.figures.find((f) => f.status !== "UNBOUND");
+  const row = report.figures[binding.figures.indexOf(drawn)];
+  assert.equal(row.title, `#${binding.figures.indexOf(drawn) + 1} ${drawn.primitive} · ${stateLabel(drawn)}`);
+  assert.equal(row.detail, describeParameters(drawn), "the paper and the card must not describe the same figure differently");
+
+  const refused = binding.figures.find((f) => f.status === "UNBOUND");
+  assert.match(report.figures[binding.figures.indexOf(refused)].title, /NOT BUILDABLE · [A-Z_]+$/);
+
+  // No binding at all is not the same as a source with no geometry in it.
+  assert.equal(primitiveReport(null).figures.length, 0);
+});

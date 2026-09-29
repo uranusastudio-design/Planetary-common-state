@@ -1344,42 +1344,85 @@
   }
 
 
-  // A printable report of the same context the markdown export carries. It is
-  // HTML rather than a PDF byte stream on purpose: this page loads nothing from
-  // a CDN, so there is no PDF library here, and the browser's own print pipeline
-  // is also the only one that lays out CJK titles correctly. The caller prints
-  // it; the person chooses where the file lands.
-  function exportPdfDocument(graph, comparison, signedOn) {
+  // An equation candidate is whatever the parser cut out, and some cuts are
+  // stumps: "F =", "= 1". Printing a stump beside a real equation in a signed
+  // report invites the reader to trust both. They are kept, and kept apart.
+  function partitionEquationCandidates(labels) {
+    const whole = [], fragments = [];
+    for (const label of labels) {
+      const text = String(label).trim();
+      const [left, ...rest] = text.split(/=(?!=)/);
+      const complete = rest.length > 0 && left.trim().length > 0 && rest.join("=").trim().length > 0;
+      (complete && text.length > 3 ? whole : fragments).push(text);
+    }
+    return { whole, fragments };
+  }
+
+  // The relation list is node id to node id. Printed in full it was four and a
+  // half pages of "contains: document-brtcqb -> unknown-dca2jk" in an
+  // eighteen-page report — true, and unreadable. The report states how many of
+  // each kind there are; whoever needs the pairs takes the JSON export.
+  function summariseRelations(edges) {
+    const byType = new Map();
+    for (const edge of edges) byType.set(edge.type, (byType.get(edge.type) || 0) + 1);
+    return [...byType.entries()].sort((a, b) => b[1] - a[1]).map(([type, n]) => `${type} × ${n}`);
+  }
+
+  // A printable report of the analysis, with the research graph behind it as an
+  // appendix. It is HTML rather than a PDF byte stream on purpose: this page
+  // loads nothing from a CDN, so there is no PDF library here, and the
+  // browser's print pipeline is also the only one that lays out CJK correctly.
+  // The caller prints it; the person chooses where the file lands.
+  function exportPdfDocument(graph, comparison, signedOn, analysis) {
     const artifact = graph.artifact;
     const date = typeof signedOn === "string" ? signedOn : new Date(signedOn || Date.now()).toISOString().slice(0, 10);
     const rows = (pairs) => pairs.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v == null || v === "" ? "Unavailable" : String(v))}</td></tr>`).join("");
     const list = (items) => (items.length ? `<ul>${items.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : `<p class="none">Unavailable</p>`);
     const byType = (type) => list(graph.nodes.filter((node) => node.type === type).map((node) => node.label));
+    const equations = partitionEquationCandidates(graph.nodes.filter((node) => node.type === "equation").map((node) => node.label));
     const evidence = list(graph.evidence.slice(0, 60).map((item) => `[${item.detectionMethod}] ${item.originalText || "Unavailable"}${item.page ? ` (page ${item.page})` : ""}`));
-    const edges = list(graph.edges.map((edge) => `${edge.type}: ${edge.source} → ${edge.target}`));
-    return `<!doctype html><html><head><meta charset="utf-8"><title>PCS RESEARCH CONTEXT — ${escapeHtml(artifact.title || "Untitled")}</title><style>
+
+    const figures = (analysis?.figures || []).map((f) => `<div class="fig"><h3>${escapeHtml(f.title)}</h3><p>${escapeHtml(f.detail || "")}</p>${f.excerpt ? `<blockquote>${escapeHtml(f.excerpt)}</blockquote>` : ""}</div>`).join("");
+    const analysisSection = analysis
+      ? `<h2>Source Primitives</h2><p class="counts">${escapeHtml(analysis.counts)}</p>${analysis.share ? `<p class="counts">${escapeHtml(analysis.share)}</p>` : ""}${analysis.conservation ? `<p class="alarm">${escapeHtml(analysis.conservation)}</p>` : ""}${figures || `<p class="none">No figure was read from this source.</p>`}`
+      : `<h2>Source Primitives</h2><p class="none">This artifact was not read for geometric primitives.</p>`;
+
+    return `<!doctype html><html><head><meta charset="utf-8"><title>PCS ANALYSIS — ${escapeHtml(artifact.title || "Untitled")}</title><style>
 @page { margin: 18mm 16mm 22mm; }
 body { font: 11pt/1.55 "Helvetica Neue", Arial, "PingFang TC", "Noto Sans CJK TC", sans-serif; color: #111; margin: 0; }
 h1 { font-size: 16pt; letter-spacing: .04em; margin: 0 0 2mm; }
 h2 { font-size: 11pt; letter-spacing: .12em; text-transform: uppercase; margin: 8mm 0 2mm; border-bottom: .4pt solid #999; padding-bottom: 1mm; }
+h3 { font-size: 10pt; margin: 0 0 1mm; }
 table { border-collapse: collapse; width: 100%; }
 th { text-align: left; width: 26%; font-weight: 600; vertical-align: top; padding: .8mm 3mm .8mm 0; }
 td { padding: .8mm 0; vertical-align: top; }
 ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
 .none { color: #666; margin: 0; }
+.counts { font-family: ui-monospace, Menlo, monospace; font-size: 9.5pt; margin: 0 0 1.5mm; }
+.alarm { font-family: ui-monospace, Menlo, monospace; font-size: 9.5pt; border: .8pt solid #111; padding: 2mm; }
+.fig { break-inside: avoid; page-break-inside: avoid; margin: 0 0 3mm; padding-left: 3mm; border-left: 1.2pt solid #ccc; }
+.fig p { margin: 0; font-size: 9.5pt; }
+.fig blockquote { margin: 1mm 0 0; font-size: 9pt; color: #444; font-style: italic; }
+.appendix { color: #444; font-size: 9.5pt; margin: 8mm 0 0; }
 .status { margin-top: 6mm; padding: 3mm; border: .4pt solid #111; font-size: 10pt; }
-.sign { margin-top: 10mm; padding-top: 3mm; border-top: .8pt solid #111; font-size: 9.5pt; letter-spacing: .08em; }
+.sign { margin-top: 8mm; padding-top: 3mm; border-top: .8pt solid #111; font-size: 9.5pt; letter-spacing: .08em; break-inside: avoid; page-break-inside: avoid; }
 .sign b { letter-spacing: .14em; }
+.tail { break-inside: avoid; page-break-inside: avoid; }
 </style></head><body>
-<h1>PCS RESEARCH CONTEXT</h1>
+<h1>PCS ANALYSIS</h1>
 <h2>Artifact</h2><table>${rows([["Title", artifact.title], ["Type", artifact.type], ["Source", artifact.source || artifact.url], ["Authors", Array.isArray(artifact.authors) ? artifact.authors.join(", ") : artifact.authors], ["Year", artifact.year], ["DOI", artifact.doi], ["arXiv", artifact.arxivId]])}</table>
-<h2>Detected Variables</h2>${byType("variable")}
-<h2>Equation Candidates</h2>${byType("equation")}
-<h2>Explicit Relations</h2>${edges}
-<h2>Evidence</h2>${evidence}
+${analysisSection}
 <h2>Comparison</h2>${comparison ? `<p>Exact matches: ${comparison.shared.length} · Human validation required: YES</p>` : `<p class="none">Not performed</p>`}
+<p class="appendix">The rest of this report is the research graph the deterministic reader built from the same source.</p>
+<h2>Appendix · Detected Variables</h2>${byType("variable")}
+<h2>Appendix · Equation Candidates</h2>${list(equations.whole)}
+${equations.fragments.length ? `<h2>Appendix · Incomplete Fragments</h2><p class="none">Cut by the parser with one side missing; kept because they were found, listed apart because they are not equations.</p>${list(equations.fragments)}` : ""}
+<h2>Appendix · Explicit Relations</h2><p class="none">Counted by kind; the pairs themselves are node identifiers and are in the JSON export.</p>${list(summariseRelations(graph.edges))}
+<h2>Appendix · Evidence</h2>${evidence}
+<div class="tail">
 <p class="status">NOT SCIENTIFICALLY VALIDATED. Deterministic extraction only; external AI calls: 0.</p>
 <p class="sign"><b>URANUS A STUDIO</b> · planetarycommonstate.org<br>${escapeHtml(date)}</p>
+</div>
 </body></html>`;
   }
 
@@ -1387,5 +1430,5 @@ ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, exportPdfDocument, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });

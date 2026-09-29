@@ -583,6 +583,32 @@ const HOME = () => makeCamera({ theta: 0.6, phi: 0.35, radius: 4 });
  * figure — from the tabs or its card — shows it alone, large, in its own
  * frame; that is also the only way a LOCAL FRAME figure reaches the stage.
  */
+/**
+ * The same reading the cards show, as plain data a report can print.
+ *
+ * The page renders this into DOM and the PDF renders it into paper; both read
+ * one function, so a card and a signed report can never disagree about what
+ * the source was found to say.
+ */
+export function primitiveReport(binding) {
+  const figures = binding?.figures || [];
+  const headline = sourcePrimitiveHeadline(binding);
+  return Object.freeze({
+    counts: headline.counts,
+    share: headline.share,
+    conservation: headline.conservation,
+    figures: Object.freeze(figures.map((f, i) => Object.freeze({
+      title: f.status === "UNBOUND"
+        ? `#${i + 1} ${f.primitive} · NOT BUILDABLE · ${f.reason}`
+        : `#${i + 1} ${f.primitive} · ${stateLabel(f)}`,
+      detail: f.status === "UNBOUND"
+        ? `${ATTRIBUTION_TEXT[f.attribution] || f.attribution} · ${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
+        : describeParameters(f),
+      excerpt: f.evidence?.excerpt || null,
+    }))),
+  });
+}
+
 export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
   const doc = host.ownerDocument;
   ensureStyle(doc);
