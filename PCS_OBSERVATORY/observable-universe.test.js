@@ -67,7 +67,8 @@ test("Phase 4E keeps the inner Phase 4D survey and unloads nested camera state i
   const manager = fs.readFileSync(path.join(root, "deep-space.js"), "utf8");
   const enter = manager.match(/async function enterObservableUniverse[\s\S]*?\n  function selectPhase4/)?.[0] || "";
   assert.match(enter, /cosmicWebCatalog\.load\(\)/);
-  assert.match(enter, /cosmicWebLayer\.load\(cosmicWebCatalog,mode\)/);
+  assert.match(enter, /cosmicWebLayer\.load\(cosmicWebCatalog,mode,"level15-cosmic-web"\)/);
+  assert.match(enter, /\[data-ds-zobov-centres\].*scrollIntoView/);
   assert.match(enter, /observableUniverseLayer\.load\(observableUniverseCatalog,mode\)/);
   const clear = manager.match(/function clearScaleLayers\(\)\{([^}]*)\}/)?.[1] || "";
   assert.ok(clear.indexOf("observableUniverseLayer?.unload()") < clear.indexOf("cosmicWebLayer?.unload()"));
