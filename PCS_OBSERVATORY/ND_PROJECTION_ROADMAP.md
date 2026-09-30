@@ -89,3 +89,19 @@ they disagree the disagreement is shown rather than smoothed out.
 
 That first picture is recorded as VISUAL DRAFT / NON-AUTHORITATIVE. Entry 18's
 text spec is `primitive-4d-vector-text-spec.md`, written without it.
+
+## The pace
+
+Alvin, 2026-09-30: 「PCS 是要給人類看跟使用的 所以視覺語言要有共識 我知道你跟
+GPT很聰明 但還不到時候 PCS 我們穩扎穩打的做好」.
+
+Consensus includes him. Two models agreeing with each other is not consensus,
+and a rule derived is not a moment arrived. Entry 18's refusal and metric
+visuals were settled in words on 2026-09-30; there is no picture of them and
+nobody has looked at one. That is not enough to build a renderer on, however
+sound the rules read.
+
+So the order stands, and it is not shortened when the reasoning runs ahead of
+it: text sealed → picture → agreed with Alvin → built → deployed → walked with
+him → frozen by his own words. Where the two of us can move faster than he can
+look, moving faster is the error and not the achievement.
