@@ -145,3 +145,107 @@ Refusal has two levels, and until now the dictionary only had the first:
 This matters beyond entry 18. `VECTOR_4D` is currently refused whole for
 lacking a renderer, and a vector with no declared metric is currently refused
 whole as well — when what should stop is only the talk of length.
+
+---
+
+# The ruling round, 2026-09-30 — text before any picture
+
+Three things, and GPT's own summary of why they are one thing:
+
+> **The mathematical quantity, the source's state and the drawn geometry must
+> be kept apart.**
+
+## Three zeros that entry 18 must never conflate
+
+    V = 0        ≠        g(V,V) = 0        ≠        P(V) = 0
+
+A non-zero vector whose metric quantity is zero is still drawn from P(V), and
+the arrow may never shrink to a point. Beside it:
+
+    SOURCE VECTOR     NONZERO
+    METRIC QUANTITY   g(V,V) = 0
+    NORM              NOT CLAIMED
+    ZERO VECTOR       NO
+    METRIC CLASS      NULL        [only where the source or the mathematics
+                                   supports the name]
+
+A true zero vector is V = (0,0,0,0), and that is the one whose projected arrow
+degenerates.
+
+## Refusal is a shared language for the whole dictionary
+
+Not an entry-18 red arrow.
+
+> Refusal is not drawing a wrong geometry. It is drawing clearly **why PCS has
+> not acquired the right to draw this geometry.**
+
+    NO ADMISSION → NO DRAW
+
+**But the viewport may not simply be blank** — a blank frame leaves a reader
+unable to tell a refusal from a bug or a page still loading.
+
+And the rule that names the temptation exactly:
+
+> Do not draw a faded fourth axis, and do not complete v₄ with a dashed line.
+> That begins imagining the missing content on the source's behalf. **The
+> reader is shown the gap, not PCS's guess at the gap.**
+
+### Three refusals that must look different from one another
+
+    identity unknown  ≠  identity known / data absent  ≠  identity known / data incomplete
+
+**A short component record** (declared four, wrote three):
+
+    4D VECTOR · REPRESENTATION NOT ADMITTED
+    EXPECTED        4 components
+    SOURCE RECORD   v1 = … · v2 = … · v3 = … · v4 = MISSING
+    ATTRIBUTION     SOURCE_INCOMPLETE
+    NO GEOMETRY DRAWN
+
+**A vector with no components at all:**
+
+    4D VECTOR · REPRESENTATION NOT ADMITTED
+    VECTOR IDENTITY   ESTABLISHED
+    COMPONENT RECORD  NOT PROVIDED
+    ATTRIBUTION       SOURCE_INCOMPLETE
+    NO GEOMETRY DRAWN
+
+**A bare tuple** — and this one is not missing components at all; all four
+values are there. What is missing is the evidence for calling them a vector:
+
+    SOURCE RECORD    (1, 2, 3, 4)
+    VECTOR IDENTITY  NOT ESTABLISHED
+    ATTRIBUTION      UNATTRIBUTED / NOT SETTLED
+    NO GEOMETRY DRAWN
+
+### And the second level, which 19–24 should share
+
+    Object / representation refusal  → no geometry
+    Derived-operation refusal        → keep the valid geometry,
+                                       refuse only the derived claim
+
+For a legal V with a contradictory metric:
+
+    VECTOR REPRESENTATION  ADMITTED
+    METRIC OPERATION       NOT ADMITTED
+    REASON                 CONTRADICTORY METRIC EVIDENCE
+    NORM                   NOT COMPUTED
+
+## The taxonomy ruling — and entry 17 is left alone
+
+    MISSING REQUIRED CLAIM       → SOURCE_INCOMPLETE
+    INCOMPATIBLE PRESENT CLAIMS  → SOURCE_CONTRADICTION
+
+Declaring four and writing three is the first: the fourth value never formed a
+second, opposing claim. A contradiction needs two claims that both exist and
+cannot both hold.
+
+Entry 17 classifies that same shape as a contradiction, and **stays as it is**:
+
+    CROSS-ENTRY ATTRIBUTION DIFFERENCE
+    ENTRY 17   declared 4 / written 3 → SOURCE_CONTRADICTION  [FROZEN BEHAVIOR]
+    ENTRY 18   declared 4 / written 3 → SOURCE_INCOMPLETE     [CURRENT CANONICAL RULE]
+    ACTION     do not reopen Entry 17 solely for taxonomy normalization
+
+Registered as a frozen semantic debt rather than tidied away. A freeze that is
+reopened to make a taxonomy neat was never a freeze.
