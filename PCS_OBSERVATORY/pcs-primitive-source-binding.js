@@ -397,10 +397,12 @@ const READERS = {
     // not a declaration, and neither is the reader's convenience.
     const euclidean = /\bEuclidean\s+metric\b|\bg\s*=\s*diag\s*\(\s*1\s*,\s*1\s*,\s*1\s*,\s*1\s*\)|歐氏度規/i.test(chunk);
     const minkowski = /\bMinkowski\s+metric\b|\bg\s*=\s*diag\s*\(\s*-\s*1\s*,\s*1\s*,\s*1\s*,\s*1\s*\)|閔可夫斯基度規/i.test(chunk);
-    if (euclidean && minkowski) {
-      return { reason: UNBOUND_REASON.CONFLICTING_PARAMETERS, detail: "the source declares two incompatible metrics for one vector" };
-    }
-    const metric = euclidean
+    // Two incompatible metrics do not make the components illegal. The
+    // contradiction stops the metric and everything derived from it; the
+    // vector the source wrote is still the vector the source wrote, and
+    // answering with a blank frame would say otherwise.
+    const metricContradiction = euclidean && minkowski;
+    const metric = metricContradiction ? null : euclidean
       ? { diagonal: [1, 1, 1, 1], signature: SIGNATURE.POSITIVE_DEFINITE }
       : minkowski ? { diagonal: [-1, 1, 1, 1], signature: SIGNATURE.INDEFINITE } : null;
 
@@ -427,18 +429,21 @@ const READERS = {
           text: tail ? `anchored at (${tail.join(", ")})` : "the source does not place it; any drawn tail is the picture's",
         },
         metric: {
-          value: metric ? (euclidean ? "EUCLIDEAN" : "MINKOWSKI") : "NOT_DECLARED",
+          value: metricContradiction ? "CONTRADICTORY" : metric ? (euclidean ? "EUCLIDEAN" : "MINKOWSKI") : "NOT_DECLARED",
           unit: null,
-          source: metric ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          source: metricContradiction ? "EXPLICIT" : metric ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
           // The sentence a reader most needs: no metric is not a fault, it is
           // simply a vector that has components and no length.
-          text: metric ? "declared by the source" : "no metric is declared, so this vector has components and no source norm",
+          text: metricContradiction
+            ? "the source declares two incompatible metrics; no norm, angle or metric classification is computed, and the components stand as written"
+            : metric ? "declared by the source" : "no metric is declared, so this vector has components and no source norm",
         },
       },
       center: null,
       extra: {
         vectorKind: tail ? "SOURCE_ANCHORED" : "FREE",
         metricDeclared: !!metric,
+        metricContradiction,
         sourceNormClaimed: false,
         representationProjection: Object.freeze({
           name: "P123",

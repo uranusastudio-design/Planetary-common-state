@@ -63,6 +63,20 @@ export const VECTOR_4D_REASON = Object.freeze({
 });
 
 /** A vector with a tail the source gave, or one with none. */
+/**
+ * What a refusal takes away.
+ *
+ * Refusing an identity takes the geometry with it — there is nothing to draw.
+ * Refusing an operation leaves the geometry standing and removes only the
+ * layer that depended on what is missing. A source that contradicts itself
+ * about a metric has not thereby written illegal components, and answering it
+ * with a blank frame would say that it had.
+ */
+export const REFUSAL_LEVEL = Object.freeze({
+  IDENTITY: "IDENTITY",
+  OPERATION: "OPERATION",
+});
+
 export const VECTOR_KIND = Object.freeze({
   FREE: "FREE",
   SOURCE_ANCHORED: "SOURCE_ANCHORED",
@@ -202,10 +216,10 @@ export function vector4D({
   if (basis != null && !isBasis(basis)) {
     return refuse(VECTOR_4D_REASON.MISSING_BASIS, "a declared basis must name four basis elements");
   }
-  if (metric != null) {
-    const bad = metricFault(metric);
-    if (bad) return bad;
-  }
+  // A metric the source contradicts itself about does not make its components
+  // illegal. The vector is built, the metric is not, and the operations that
+  // needed it stop — one refusal, at the level where the fault actually is.
+  const metricProblem = metric != null ? metricFault(metric) : null;
 
   const units = ordered.map((c) => c.unit);
   return Object.freeze({
@@ -224,7 +238,9 @@ export function vector4D({
     // components are a record, not a decomposition in anybody's basis.
     basis: basis ? Object.freeze({ ...basis }) : null,
     basisRelation: basis ? "SOURCE_DECLARED" : "NOT_STATED",
-    metric: metric ? Object.freeze({ ...metric }) : null,
+    metric: metric && !metricProblem ? Object.freeze({ ...metric }) : null,
+    metricStatus: metric == null ? "NOT_DECLARED" : metricProblem ? "CONTRADICTORY" : "DECLARED",
+    metricFault: metricProblem ? Object.freeze({ reason: metricProblem.reason, detail: metricProblem.detail }) : null,
     frame, provenance,
     vectorhood: Object.freeze({ ...vectorhood }),
   });
@@ -274,9 +290,15 @@ export function metricQuantity(vector) {
   if (!vector || vector.kind !== "VECTOR_4D" || vector.status !== VECTOR_4D_STATUS.VECTOR_VALID) {
     return refuse(VECTOR_4D_REASON.INSUFFICIENT_EVIDENCE, "a valid four-component vector is required");
   }
+  if (vector.metricStatus === "CONTRADICTORY") {
+    return refuse(VECTOR_4D_REASON.CONFLICTING_METRIC,
+      `the source contradicts itself about the metric, so no metric quantity is computed; the components remain what the source wrote — ${vector.metricFault.detail}`,
+      { level: REFUSAL_LEVEL.OPERATION });
+  }
   if (!vector.metric) {
     return refuse(VECTOR_4D_REASON.MISSING_METRIC,
-      "the source declares no metric, so this vector has components and no length; nothing here is a defect in the source");
+      "the source declares no metric, so this vector has components and no length; nothing here is a defect in the source",
+      { level: REFUSAL_LEVEL.OPERATION });
   }
   const g = vector.metric.diagonal;
   const quantity = vector.values.reduce((sum, v, i) => sum + g[i] * v * v, 0);
@@ -489,6 +511,9 @@ export function proportionalDirection(a, b, { tolerance = 1e-12 } = {}) {
  */
 const ATTRIBUTION = Object.freeze({
   COMPONENT_COUNT_MISMATCH: "SOURCE_INCOMPLETE",
+  // Recorded, never diagnosed here. See attributionOf.
+  MISSING_COMPONENT: "UNATTRIBUTED",
+  MISSING_BASIS: "SOURCE_SILENT",
   INVALID_COMPONENT: "SOURCE_INCOMPLETE",
   CONFLICTING_METRIC: "SOURCE_CONTRADICTION",
   // Not a defect. A vector without a metric is a vector; it has no length, and
@@ -506,37 +531,19 @@ const ATTRIBUTION = Object.freeze({
 });
 
 /**
- * Two refusals whose class is not a property of the refusal alone.
- *
- * A missing basis is the source being silent when nothing needed a basis, and
- * the source being incomplete for the operation that did. A missing component
- * is the source being incomplete when the source itself supplied three — and
- * nobody's fault when a parser read three and truncation has not been ruled
- * out. Entry 17's binder learned that the hard way: N_read < N_declared has
- * never proved that the source omitted anything.
- *
- * Neither question can be answered inside this module, which sees neither the
- * request nor the parser. So they are asked for, and in their absence the
- * answer is UNATTRIBUTED — never the source.
- */
-const CONTEXT_DEPENDENT = Object.freeze({
-  MISSING_BASIS: (context) => (context.operationRequiresBasis === true ? "SOURCE_INCOMPLETE" : "SOURCE_SILENT"),
-  MISSING_COMPONENT: (context) => {
-    if (context.countFrom === "SOURCE_DECLARATION") return "SOURCE_INCOMPLETE";
-    if (context.countFrom === "PARSER_READING") return "UNATTRIBUTED";
-    return "UNATTRIBUTED";
-  },
-});
-
-/**
  * Whose limit a refusal is.
  *
- * @param {string} reason
- * @param {{operationRequiresBasis?: boolean, countFrom?: "SOURCE_DECLARATION"|"PARSER_READING"}} [context]
+ * Two of these were ruled to belong elsewhere, and the ruling moved the
+ * responsibility rather than passing it in. A missing basis is recorded as the
+ * source being silent and nothing more: an operation that wants a basis may
+ * not rewrite that silence into the source's incompleteness. A short component
+ * record is UNATTRIBUTED here, because whether the shortfall is in the
+ * manuscript or in the reading is a question about evidence this module has
+ * never seen.
+ *
+ *     Binder detects insufficiency. Evidence layer attributes causality.
  */
-export function attributionOf(reason, context = {}) {
-  const contextual = CONTEXT_DEPENDENT[reason];
-  if (contextual) return contextual(context);
+export function attributionOf(reason) {
   const attribution = ATTRIBUTION[reason];
   if (!attribution) {
     throw new Error(`entry 18 has no attribution for ${reason}; classify it rather than letting it fall to the source`);

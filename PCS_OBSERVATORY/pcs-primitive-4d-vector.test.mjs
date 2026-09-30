@@ -7,6 +7,7 @@ const M = await import("./pcs-primitive-4d-vector.js");
 const {
   VECTOR_4D_SPEC, VECTOR_4D_STATUS, VECTOR_4D_REASON, VECTOR_KIND, SIGNATURE,
   SEMANTIC_ROLE, PROVENANCE, MISSING,
+  REFUSAL_LEVEL,
   component, vector4D, declaredMetric, metricQuantity, projectVector,
   projectedCollision, displayAnchor, displayLength, proportionalDirection,
   attributionOf, ATTRIBUTION_CLASSES,
@@ -66,12 +67,10 @@ test("a declared vector missing a component is incomplete, and says which", () =
   });
   assert.equal(v.reason, VECTOR_4D_REASON.MISSING_COMPONENT);
   assert.deepEqual([...v.missingComponents], [2, 4]);
-  // The class depends on who counted. The source supplying three is the source
-  // being incomplete; a parser reading three is nobody's fault until the
-  // truncation is ruled out, and with no answer at all the safe class holds.
-  assert.equal(attributionOf(v.reason, { countFrom: "SOURCE_DECLARATION" }), "SOURCE_INCOMPLETE");
-  assert.equal(attributionOf(v.reason, { countFrom: "PARSER_READING" }), "UNATTRIBUTED");
-  assert.equal(attributionOf(v.reason), "UNATTRIBUTED", "unasked, it never falls to the source");
+  // The module reports the shortage and does not name its cause: whether the
+  // manuscript omitted them or the reading truncated is a question about
+  // evidence it has never seen. The evidence layer decides.
+  assert.equal(attributionOf(v.reason), "UNATTRIBUTED");
 });
 
 test("free and anchored are different objects, and a chosen tail says whose it is", () => {
@@ -136,6 +135,40 @@ test("a signature that contradicts its own diagonal is a source contradiction", 
 
   // And the half that must not fire.
   assert.equal(declaredMetric({ diagonal: [1, 1, 1, 1], signature: SIGNATURE.POSITIVE_DEFINITE }).status, VECTOR_4D_STATUS.VECTOR_VALID);
+});
+
+test("a contradictory metric refuses the operation, not the vector", () => {
+  // The components are perfectly legal, and answering a self-contradicting
+  // metric with a blank frame would say the source had written illegal ones.
+  const v = V([1, 2, 3, 4], { metric: { diagonal: [-1, 1, 1, 1], signature: SIGNATURE.POSITIVE_DEFINITE } });
+  assert.equal(v.status, VECTOR_4D_STATUS.VECTOR_VALID, "identity survives a metric the source contradicts");
+  assert.deepEqual([...v.values], [1, 2, 3, 4]);
+  assert.equal(v.metricStatus, "CONTRADICTORY");
+  assert.equal(v.metric, null, "no metric is built from a contradiction");
+
+  // What stops is the layer that needed it, and it says why.
+  const q = metricQuantity(v);
+  assert.equal(q.status, VECTOR_4D_STATUS.VECTOR_REFUSED);
+  assert.equal(q.reason, VECTOR_4D_REASON.CONFLICTING_METRIC);
+  assert.equal(q.level, REFUSAL_LEVEL.OPERATION);
+  assert.match(q.detail, /the components remain what the source wrote/);
+  assert.equal(attributionOf(q.reason), "SOURCE_CONTRADICTION");
+
+  // The projection never needed the metric, so it still works.
+  assert.equal(projectVector(v, [1, 2, 3]).status, VECTOR_4D_STATUS.VECTOR_VALID);
+
+  // A declared metric with no fault is still built and used.
+  const fine = V([1, 2, 2, 4], { metric: declaredMetric({ diagonal: [1, 1, 1, 1], signature: SIGNATURE.POSITIVE_DEFINITE }) });
+  assert.equal(fine.metricStatus, "DECLARED");
+  assert.equal(metricQuantity(fine).norm, 5);
+});
+
+test("a missing metric stops the length, not the vector", () => {
+  const v = V([1, 2, 3, 4]);
+  const q = metricQuantity(v);
+  assert.equal(q.level, REFUSAL_LEVEL.OPERATION, "the geometry stands; only the talk of length stops");
+  assert.equal(v.metricStatus, "NOT_DECLARED");
+  assert.equal(projectVector(v, [1, 2, 3]).status, VECTOR_4D_STATUS.VECTOR_VALID);
 });
 
 test("the projected vector is labelled P(V), never V", () => {
@@ -224,12 +257,10 @@ test("every refusal is classified, and an unclassified one throws", () => {
   assert.equal(attributionOf(VECTOR_4D_REASON.VECTORHOOD_NOT_ESTABLISHED), "UNATTRIBUTED");
   assert.equal(attributionOf(VECTOR_4D_REASON.REPRESENTATION_NOT_IMPLEMENTED), "DICTIONARY_LIMIT");
 
-  // A basis nobody needed is the source being silent; a basis the operation
-  // needed is the source being incomplete for that operation, and the vector's
-  // identity survives either way.
+  // An operation that wants a basis may not rewrite the source's silence into
+  // the source's incompleteness. The binder records the silence; whether an
+  // operation can proceed is the operation's own question.
   assert.equal(attributionOf(VECTOR_4D_REASON.MISSING_BASIS), "SOURCE_SILENT");
-  assert.equal(attributionOf(VECTOR_4D_REASON.MISSING_BASIS, { operationRequiresBasis: false }), "SOURCE_SILENT");
-  assert.equal(attributionOf(VECTOR_4D_REASON.MISSING_BASIS, { operationRequiresBasis: true }), "SOURCE_INCOMPLETE");
   assert.throws(() => attributionOf("SOMETHING_NOBODY_CLASSIFIED"), /classify it rather than letting it fall to the source/);
 });
 
