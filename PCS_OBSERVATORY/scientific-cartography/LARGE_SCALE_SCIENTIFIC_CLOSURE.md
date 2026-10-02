@@ -1,6 +1,6 @@
 # PCS Large-Scale Scientific Closure
 
-Base: `3ff1f0b44db9b31aff403c506c948311fde21824`
+Base: `f606f67b7f2fd6e308e67648054ebd600e543967`
 Production checkpoint supplied by operator: `5cee1aa92a1924349ae363473abab0ba87d1f2cc`
 Validation date: 2026-10-03
 
