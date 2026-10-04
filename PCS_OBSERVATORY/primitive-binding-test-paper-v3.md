@@ -187,3 +187,14 @@ system refuses it rather than inventing the samples.
     for it.
 87. The 4D trajectory endpoints (1, 0, 0, 0) and (5, 0, 0, 0) are tabulated
     and the source never says they follow one another.
+
+## 8. Four-dimensional fields — entry 20
+
+88. A 4D scalar field F is defined on the positions (0, 0, 0, 0),
+    (1, 0, 0, 0) and (2, 0, 0, 0), with values 1, 2 and 5 respectively.
+89. A four-dimensional field is discussed throughout the section and no
+    domain is established for it to be defined on.
+90. A 4D vector field is named over the positions (1, 0, 0, 0) and
+    (0, 1, 0, 0), and no values are written for either of them.
+91. A 4D tensor field is declared over the four positions listed in Table 3,
+    and the table supplies three values for them.

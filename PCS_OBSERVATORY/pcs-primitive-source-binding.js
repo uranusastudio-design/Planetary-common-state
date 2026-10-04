@@ -40,6 +40,10 @@ import {
   trajectorySample, trajectory4D, PROGRESSION, CONTINUITY,
   TRAJECTORY_4D_STATUS,
 } from "./pcs-primitive-4d-trajectory.js";
+import {
+  fieldSample, field4D, DOMAIN_KIND, VALUE_TYPE, ASSIGNMENT_KIND,
+  FIELD_4D_STATUS,
+} from "./pcs-primitive-4d-field.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -209,6 +213,12 @@ const SHAPES = Object.freeze([
   // coordinates. "Worldline" counts, and buys only the name — the direction
   // and the metric are still asked for separately.
   { primitive: "TRAJECTORY_4D", pattern: /\bworld[-\s]?lines?\b|\b4D\s+trajector(?:y|ies)\b|\bfour[-\s]dimensional\s+trajector(?:y|ies)\b|世界線|四維軌跡/gi, oncePerSentence: true },
+  // Entry 20. The words must say four dimensions: a bare "vector field" is
+  // entry 12 and stays entry 12. A phrase like "4D vector field" matches
+  // here and, being earlier in this list, suppresses the 3D reading of the
+  // same words — which is the right way round, because 20 is upstream of
+  // the 3D representation rather than an upgrade of it.
+  { primitive: "FIELD_4D", pattern: /\b(?:4D|four[-\s]dimensional)\s+(?:scalar\s+|vector\s+|tensor\s+)?fields?\b|\bfields?\s+on\s+(?:a\s+)?(?:4D|four[-\s]dimensional)\b|\bfields?\s+over\s+four\s+coordinates\b|四維(?:純量|向量|張量)?場/gi, oncePerSentence: true },
   { primitive: "VECTOR_4D", pattern: /\bfour[-\s]component\s+vectors?\b|\bfour[-\s]vectors?\b|\b4D\s+vectors?\b|\bvectors?\s+with\s+four\s+components\b|四分量向量|四維向量/gi, oncePerSentence: true },
   { primitive: "REGION", pattern: /\bregions?\b|\bdomains?\s+Ω\b|\bΩ\b|區域|區間/gi, oncePerSentence: true, suppresses: Object.freeze(["SOLID", "SURFACE"]) },
   { primitive: "TRAJECTORY", pattern: /\btrajector(?:y|ies)\b|\borbital?\s+paths?\b|軌跡|軌道/gi, oncePerSentence: true },
@@ -513,6 +523,62 @@ const READERS = {
         });
         if (t.status !== TRAJECTORY_4D_STATUS.TRAJECTORY_VALID) throw new TypeError(t.detail || t.reason);
         return t;
+      },
+    };
+  },
+
+  FIELD_4D(chunk) {
+    // Positions the source wrote. A metric declaration is written the same way
+    // and is not a position — the lesson entry 19 paid for.
+    const domainText = chunk.replace(/\bdiag\s*\([^)]*\)/gi, " ");
+    const positions = [...domainText.matchAll(new RegExp(quadruple, "g"))]
+      .map((m) => [num(m[1]), num(m[3]), num(m[5]), num(m[7])]);
+
+    const continuousM = /\bcontinuous\b|連續/i.test(chunk);
+    const typeM = /\b(scalar|vector|tensor)\s+field\b/i.exec(chunk)
+      || (/純量場/.test(chunk) ? [null, "scalar"] : /向量場/.test(chunk) ? [null, "vector"] : /張量場/.test(chunk) ? [null, "tensor"] : null);
+    // Values are read from the clause that announces them, with any
+    // parenthesised group removed first: a tuple written after the word
+    // "values" is a position being restated, not a fifth value.
+    const valuesM = /\bvalues?\s+(?:of\s+)?/i.exec(chunk);
+    const valuesText = valuesM
+      ? chunk.slice(valuesM.index + valuesM[0].length).split(/[.。;；]/)[0].replace(/\([^)]*\)/g, " ")
+      : "";
+    const values = [...valuesText.matchAll(/[-+−]?\d+(?:\.\d+)?/g)].map((m) => num(m[0]));
+
+    if (!positions.length && !continuousM) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: "a four-dimensional field is named and no domain is established for it to be defined on",
+      };
+    }
+    if (!values.length) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: positions.length
+          ? `a four-dimensional field is named over ${positions.length} stated position${positions.length === 1 ? "" : "s"} and no values are written for it`
+          : "a four-dimensional field is named and no values are written for it",
+      };
+    }
+    if (positions.length && values.length !== positions.length) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: `${positions.length} positions are stated and ${values.length} value${values.length === 1 ? " is" : "s are"} written for them`,
+      };
+    }
+
+    // Identity, domain and values are all here. What is missing is a picture:
+    // entry 20 has no renderer yet, and saying so as a dictionary limit is the
+    // honest answer — the source did nothing wrong.
+    return {
+      reason: UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY,
+      detail: `a ${typeM ? typeM[1].toLowerCase() + "-valued " : ""}four-dimensional field over ${positions.length} stated position${positions.length === 1 ? "" : "s"} is established and this dictionary has no representation for a 4D field yet`,
+      extra: {
+        fieldIdentityEstablished: true,
+        domainKind: positions.length ? DOMAIN_KIND.DISCRETE : DOMAIN_KIND.CONTINUOUS,
+        valueType: typeM ? typeM[1].toUpperCase() : VALUE_TYPE.UNTYPED,
+        statedPositions: positions.length,
+        continuityStated: continuousM,
       },
     };
   },
