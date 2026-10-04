@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "pcs-large-scale-product-view-v1",
+  "id": "cosmic-web-density",
+  "productId": "pcs-cartography:view:cosmic-web-density:v1",
+  "canonicalProductId": "pcs-cartography:data:cosmic-web-density:v1",
+  "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+  "canonicalName": "Cosmic Web survey context",
+  "productType": "DENSITY_CELLS",
+  "title": "DENSITY CELLS",
+  "physicalScale": "COSMIC_WEB",
+  "viewClassification": "GEOMETRIC_RENDERABLE",
+  "cartographyViewStatus": "REGISTERED",
+  "humanVisualAcceptance": "PENDING",
+  "scientificDataStatus": "SCIENTIFIC_DATA_FROZEN",
+  "source": "assets/deep-space/phase-4d/cosmic-web.json",
+  "sourceLabel": "SDSS DR8 / BOSS DR12",
+  "frame": "Observer-centered ICRS Cartesian",
+  "units": "comoving Mpc/h",
+  "epoch": "SDSS DR8",
+  "fidelity": "DERIVED MEASUREMENT",
+  "canonicalHash": "d22f50256a324e93c0cdca66ed7860b4dd31296126bf4767cf74a7ccde8744f6",
+  "renderInputHash": "6644c8212a42eabb4108503e793a50f3b281640745be70afa277768f63c580b9",
+  "projection": "ORTHOGRAPHIC",
+  "scientificValuesModified": false,
+  "canonicalCoordinatesModified": false,
+  "sourceDataChanged": false,
+  "syntheticScientificGeometryAdded": 0,
+  "unknownPreserved": true,
+  "diagnostics": [
+    {
+      "id": "isometric",
+      "file": "diagnostics/isometric.svg",
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "frame": "Observer-centered ICRS Cartesian"
+    },
+    {
+      "id": "plus-sgx",
+      "file": "diagnostics/plus-sgx.svg",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "frame": "Observer-centered ICRS Cartesian"
+    },
+    {
+      "id": "minus-sgx",
+      "file": "diagnostics/minus-sgx.svg",
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "frame": "Observer-centered ICRS Cartesian"
+    },
+    {
+      "id": "plus-sgy",
+      "file": "diagnostics/plus-sgy.svg",
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "frame": "Observer-centered ICRS Cartesian"
+    },
+    {
+      "id": "minus-sgy",
+      "file": "diagnostics/minus-sgy.svg",
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "frame": "Observer-centered ICRS Cartesian"
+    },
+    {
+      "id": "plus-sgz",
+      "file": "diagnostics/plus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "frame": "Observer-centered ICRS Cartesian"
+    },
+    {
+      "id": "minus-sgz",
+      "file": "diagnostics/minus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "frame": "Observer-centered ICRS Cartesian"
+    }
+  ]
+}

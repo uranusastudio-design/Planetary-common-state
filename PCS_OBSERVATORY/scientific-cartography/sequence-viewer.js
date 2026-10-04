@@ -2,8 +2,8 @@
 const VALID=Array.from({length:15},(_,i)=>8+4*i);
 function install(){
  const root=document.querySelector('[data-sequence-player]');if(!root)return;
- const image=root.querySelector('[data-frame]'),counter=root.querySelector('[data-counter]'),status=root.querySelector('[data-player-status]');
- const range=document.querySelector('[data-view-count]'),summary=document.querySelector('[data-product-summary]'),select=root.querySelector('[data-select-frame]'),links=root.querySelector('[data-bundle-links]');
+ const image=root.querySelector('[data-frame]'),empty=root.querySelector('[data-viewer-empty]'),counter=root.querySelector('[data-counter]'),status=root.querySelector('[data-player-status]');
+ const range=document.querySelector('[data-view-count]'),summary=document.querySelector('[data-product-summary]'),select=root.querySelector('[data-select-frame]'),links=root.querySelector('[data-bundle-links]'),diagnosticControls=root.querySelector('[data-diagnostic-controls]'),diagnosticDescription=root.querySelector('[data-diagnostic-description]');
  const objectSelect=document.querySelector('[data-object-event]'),productSelect=document.querySelector('[data-product-type]'),description=document.querySelector('[data-sequence-description]'),sequenceTitle=document.querySelector('[data-sequence-title]');
  const profiles={
   'pcs:watershed:laniakea|WATERSHED_MAP':{folder:'output/laniakea-multiview-v2/',name:'CF4 Laniakea watershed',short:'Laniakea',identity:'pcs:watershed:laniakea',fidelity:'RECONSTRUCTED',countField:'voxelCount',count:4079,unit:'4,079 membership voxels',diagnosticAxes:'SG',availableCounts:VALID},
@@ -18,6 +18,13 @@ function install(){
   'sbdb:1000036|ORBIT_ONLY':{folder:'output/halley-multiview-v1/',name:'1P/Halley — Orbit only',short:'1P/Halley — Orbit only',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE',countField:'orbitSampleCount',count:1081,unit:'1,081 Halley orbital samples',diagnosticAxes:'XYZ',availableCounts:[8,16,32,64]},
   'sbdb:1000036|SOLAR_SYSTEM_CONTEXT':{folder:'output/halley-solar-system-context-v1/',name:'1P/Halley + Solar System Context',short:'1P/Halley + Solar System Context',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED REFERENCE ORBITS + OBSERVATION-DERIVED EPOCH STATES',countField:'contextObjectCount',count:14,unit:'Sun + 8 planets + 5 dwarf planets + Halley',diagnosticAxes:'XYZ',availableCounts:[8,16,32,64]}
  };
+ function labelDiagnostics(axes='SG'){
+  root.querySelectorAll('[data-diagnostic]').forEach(button=>{
+   const id=button.dataset.diagnostic;
+   if(id==='isometric'){button.textContent='ISOMETRIC';return;}
+   const sign=id.startsWith('plus-')?'+':'−',axis=id.at(-1).toUpperCase();button.textContent=sign+(axes==='XYZ'?axis:'SG'+axis);
+  });
+ }
  const cometProfiles=[
   ['2p','2P/Encke','sbdb:1000025'],['21p','21P/Giacobini–Zinner','sbdb:1000032'],['55p','55P/Tempel–Tuttle','sbdb:1000095'],['67p','67P/Churyumov–Gerasimenko','sbdb:1000012'],['96p','96P/Machholz 1','sbdb:1000061'],['109p','109P/Swift–Tuttle','sbdb:1000140'],['c-1995-o1','C/1995 O1 Hale–Bopp','sbdb:1000132']
  ];
@@ -28,17 +35,19 @@ function install(){
  }
  const interstellarProfiles=[['1i','1I/2017 U1 (ʻOumuamua)','interstellar:1I',1791],['2i','2I/Borisov','interstellar:2I',671],['3i','3I/ATLAS','interstellar:3I',595]];
  for(const [slug,name,identity,count] of interstellarProfiles)for(const [mode,type,label] of [['open-trajectory','OPEN_TRAJECTORY','Open Trajectory'],['inbound-outbound-context','INBOUND_OUTBOUND_CONTEXT','Inbound / Outbound Context'],['solar-system-context','SOLAR_SYSTEM_CONTEXT','Solar System Context']])profiles[identity+'|'+type]={folder:`output/interstellar-cartography-v1/${slug}/${mode}/`,name:name+' — '+label,short:name+' — '+label,identity,fidelity:'EPHEMERIS-DERIVED OPEN HYPERBOLIC TRAJECTORY',countField:'trajectorySampleCount',count,unit:`${count.toLocaleString()} cached Horizons trajectory samples`,diagnosticAxes:'XYZ',availableCounts:[8,16,32,64],description:`${name}: source-supported open hyperbolic Horizons trajectory. The path stops at cached coverage; no closure, extrapolation, or future propagation.`};
- let manifest=null,folder='',index=0,revision=0,frameRevision=0,timer=null,controller=null,diagnostic=null,selectedProduct=null;
+ let manifest=null,folder='',index=0,revision=0,frameRevision=0,timer=null,controller=null,diagnostic=null,selectedProduct=null,selectedProductId=null,displayedProductId=null,metadataProductId=null;
  const cache=new Map(),metrics={switchLatencyMs:[],bundleLoads:0};
- const controls=[...root.querySelectorAll('button,select')];
+ const controls=[...document.querySelectorAll('[data-sequence-player] button,[data-sequence-player] select,[data-count-minus],[data-count-plus],[data-view-preset]')];
  function pause(){clearInterval(timer);timer=null;root.querySelector('[data-play]').setAttribute('aria-pressed','false');}
+ function clearFrame(message){image.removeAttribute('src');image.alt='';image.hidden=true;empty.hidden=false;empty.textContent=message;displayedProductId=null;folder='';index=0;diagnostic=null;select.replaceChildren();links.replaceChildren();const specLink=document.querySelector('[data-download-view-spec]');if(specLink)specLink.removeAttribute('href');}
+ function showFrame(url,alt,productId){image.src=url;image.alt=alt;image.hidden=false;empty.hidden=true;displayedProductId=productId;}
  function loadImage(url){
   if(cache.has(url))return cache.get(url).promise;
   const item={image:new Image()};
   item.promise=new Promise((resolve,reject)=>{item.image.onload=async()=>{try{await item.image.decode();resolve(item.image);}catch(e){reject(e);}};item.image.onerror=()=>reject(Error('Frame unavailable'));});
   item.promise.catch(()=>{});item.image.src=url;cache.set(url,item);return item.promise;
  }
- function profile(){return profiles[(objectSelect?.value||'')+'|'+(productSelect?.value||'')]||null;}
+ function profile(){const objectId=selectedProduct?.canonicalObjectId||objectSelect?.value||'',productType=selectedProduct?.productType||productSelect?.value||'';return profiles[objectId+'|'+productType]||null;}
  function downloads(view){
   links.replaceChildren();
   const pdfs=manifest.pdfVolumes?.map((item,index)=>[`Multi-page PDF ${manifest.pdfVolumes.length>1?`vol. ${index+1} (${item.firstView}–${item.lastView})`:''}`.trim(),item.file])||[['Multi-page PDF','product.pdf']];
@@ -54,12 +63,13 @@ function install(){
  async function showPlate(product,ticket){
   const url=product.files?.PNG||product.previewPath;if(!url)throw Error('Plate unavailable');
   status.textContent='Loading scientific plate…';await loadImage(url);if(ticket!==revision)return;
-  image.src=url;image.alt=product.title+' scientific plate';counter.textContent='1 / 1';select.replaceChildren(new Option('1: scientific plate','0'));select.value='0';
+  showFrame(url,product.title+' scientific plate',selectedProductId);counter.textContent='1 / 1';select.replaceChildren(new Option('1: scientific plate','0'));select.value='0';
   sequenceTitle.textContent='SCIENTIFIC PLATE — '+product.title.toUpperCase();description.textContent=[product.coordinateFrame,product.units,product.scientificFidelity].filter(Boolean).join(' · ')+' · Source-backed static Cartography product.';
   summary.textContent=[product.title,'1 view',(product.availableFormats||[]).join(' / '),product.coordinateFrame,product.units,product.scientificFidelity].filter(Boolean).join(' · ');
   plateDownloads(product);const specLink=document.querySelector('[data-download-view-spec]');if(specLink)specLink.href=product.files?.JSON||product.manifestPath||url;
-  controls.forEach(e=>e.disabled=true);range.replaceChildren(new Option('1','1'));range.value='1';range.disabled=true;status.textContent='SCIENTIFIC PLATE · PRE-RENDERED · NO CESIUM · '+product.scientificFidelity;
+  controls.forEach(e=>e.disabled=true);const diagnostics=product.diagnosticViews||[];diagnosticControls.hidden=!diagnostics.length;diagnosticDescription.hidden=!diagnostics.length;labelDiagnostics(product.diagnosticAxes);root.querySelectorAll('[data-diagnostic]').forEach(button=>{button.disabled=!diagnostics.some(view=>view.id===button.dataset.diagnostic);});range.replaceChildren(new Option('1','1'));range.value='1';range.disabled=true;status.textContent='SCIENTIFIC PLATE · PRE-RENDERED · NO CESIUM · '+product.scientificFidelity;
  }
+ async function showPlateDiagnostic(view){if(!view?.path)return;pause();status.textContent='Loading diagnostic view…';await loadImage(view.path);showFrame(view.path,(selectedProduct?.title||'Scientific plate')+' '+view.id,selectedProductId);counter.textContent='DIAGNOSTIC · '+view.id;status.textContent='DIAGNOSTIC VIEW · '+(selectedProduct?.diagnosticAxes||'SOURCE FRAME')+' · '+selectedProduct.scientificFidelity;}
  async function show(next,guide=null){
   if(!manifest)return;const ticket=++frameRevision,start=performance.now();
   index=(next+manifest.views.length)%manifest.views.length;diagnostic=guide;
@@ -69,7 +79,7 @@ function install(){
   status.textContent='Loading scientific view…';
   try{
    await loadImage(url);if(ticket!==frameRevision)return;
-   const active=profile();if(!active)return;image.src=url;image.alt=active.name+' '+view.viewId+', azimuth '+view.azimuth+', elevation '+view.pitch+' degrees';
+   const active=profile();if(!active)return;showFrame(url,active.name+' '+view.viewId+', azimuth '+view.azimuth+', elevation '+view.pitch+' degrees',selectedProductId);
    counter.textContent=guide?'DIAGNOSTIC · '+view.viewId:(index+1)+' / '+manifest.viewCount;
    select.value=String(index);downloads(view);
    status.textContent='PRE-RENDERED MULTI-VIEW SEQUENCE · NO CESIUM · '+active.fidelity;
@@ -78,13 +88,13 @@ function install(){
   }catch(e){if(ticket===frameRevision){pause();status.textContent='FRAME UNAVAILABLE — retry selection';}}
  }
  async function choose(event){
-  pause();if(event?.detail?.selectedProduct!==undefined)selectedProduct=event.detail.selectedProduct;const active=profile(),plate=!active&&selectedProduct?.canonicalObjectId===objectSelect?.value&&selectedProduct?.productType===productSelect?.value&&selectedProduct?.viewCount===1?selectedProduct:null;
-  if(active){const previous=Number(range.value),counts=active.availableCounts;range.replaceChildren(...counts.map(count=>{const item=document.createElement('option');item.value=String(count);item.textContent=String(count);return item;}));range.value=String(counts.includes(previous)?previous:(counts.includes(32)?32:counts[0]));}const count=Number(range.value);
-  const ticket=++revision;++frameRevision;controller?.abort();controller=new AbortController();manifest=null;cache.clear();image.removeAttribute('src');links.replaceChildren();
-  if(plate){try{await showPlate(plate,ticket);}catch(e){if(ticket===revision){counter.textContent='0 / 1';status.textContent='PLATE UNAVAILABLE — failed to load; no substitute image';}}return;}
+  pause();if(event?.detail?.selectedProduct!==undefined){selectedProduct=event.detail.selectedProduct;selectedProductId=event.detail.selectedProductId||null;}const active=profile(),plate=!active&&selectedProduct?.viewCount===1?selectedProduct:null;
+  if(active){diagnosticControls.hidden=false;diagnosticDescription.hidden=false;labelDiagnostics(active.diagnosticAxes);const previous=Number(range.value),counts=active.availableCounts;range.replaceChildren(...counts.map(count=>{const item=document.createElement('option');item.value=String(count);item.textContent=String(count);return item;}));range.value=String(counts.includes(previous)?previous:(counts.includes(32)?32:counts[0]));}const count=Number(range.value);
+  const ticket=++revision;++frameRevision;controller?.abort();controller=new AbortController();manifest=null;cache.clear();metadataProductId=selectedProductId;clearFrame('LOADING SELECTED CARTOGRAPHY PRODUCT');controls.forEach(e=>e.disabled=true);range.disabled=true;
+  if(plate){try{await showPlate(plate,ticket);}catch(e){if(ticket===revision){clearFrame('REGISTERED CARTOGRAPHY VIEW UNAVAILABLE');counter.textContent='0 / 1';sequenceTitle.textContent='REGISTERED CARTOGRAPHY VIEW UNAVAILABLE';description.textContent='The selected product has a registered static view, but its image failed to load. No previous product frame is retained.';summary.textContent=selectedProduct?.title||'Selected Cartography product';status.textContent='PLATE UNAVAILABLE — failed to load; no substitute image';}}return;}
+  if(!active){controls.forEach(e=>e.disabled=true);range.replaceChildren(new Option('0','0'));range.value='0';range.disabled=true;counter.textContent='0 / 0';const canonicalData=Boolean(selectedProduct);clearFrame(canonicalData?'NO GEOMETRIC VIEW REGISTERED':'NO REGISTERED CARTOGRAPHY VIEW');sequenceTitle.textContent=canonicalData?'NO REGISTERED CARTOGRAPHY VIEW':'NO REGISTERED SCIENTIFIC VIEW SEQUENCE';description.textContent=canonicalData?'Canonical scientific data exists, but no rendered Cartography sequence is registered for this product. No previous product frame is retained.':'Deep Space data may exist, but no matching Cartography product is registered. No substitute frames are displayed.';summary.textContent=canonicalData?selectedProduct.title+' · CANONICAL SCIENTIFIC DATA · registry/data product only':'No registered product for the selected canonical object and product type.';status.textContent=canonicalData?'NO GEOMETRIC VIEW REGISTERED — canonical data remains available':'BUNDLE UNAVAILABLE — no registered Cartography adapter; no substitute frames';return;}
   if(!VALID.includes(count))return;
-  if(!active){controls.forEach(e=>e.disabled=true);range.disabled=false;counter.textContent='0 / 0';sequenceTitle.textContent='NO REGISTERED SCIENTIFIC VIEW SEQUENCE';description.textContent='Deep Space data may exist, but no matching Cartography product is registered. No substitute frames are displayed.';summary.textContent='No registered product for the selected canonical object and product type.';status.textContent='BUNDLE UNAVAILABLE — no registered Cartography adapter; no substitute frames';return;}
-  controls.forEach(e=>e.disabled=true);status.textContent='Loading '+count+'-view bundle…';
+  status.textContent='Loading '+count+'-view bundle…';
   summary.textContent=active.name+' · '+count+' views · '+active.unit+' · PNG / SVG / PDF / JSON / CSV · fixed orthographic scale · '+active.fidelity;
   sequenceTitle.textContent='SCIENTIFIC VIEW SEQUENCE — '+active.short.toUpperCase();
   description.textContent=active.description||(active.identity==='sbdb:1000036'&&productSelect.value==='ORBIT_ONLY'?'1P/Halley orbit only: source-supported 3D orbit derived from deployed JPL SBDB osculating elements, with the current state from JPL Horizons. Select 8–64 deterministic views; only camera orientation changes.':active.identity==='sbdb:1000036'&&productSelect.value==='SOLAR_SYSTEM_CONTEXT'?'1P/Halley + Solar System Context: the same Halley orbit with Sun, eight planets, and five source-supported dwarf planets. Reference orbits and epoch states remain distinct. Physical linear AU scale; Moon excluded because its deployed state is Earth-centered. HUMAN REVIEW PENDING.':'Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). Select 8–64 deterministic views; scientific data, scale, target and bounds stay fixed.');
@@ -95,13 +105,13 @@ function install(){
    if(data.viewCount!==count||data.views.length!==count||data.canonicalObjectId!==active.identity||data[active.countField]!==active.count||data.scientificFidelity!==active.fidelity)throw Error('Bundle mismatch');
    manifest=data;metrics.bundleLoads++;index=0;select.replaceChildren(...data.views.map((v,i)=>{const option=document.createElement('option');option.value=i;option.textContent=(i+1)+': az '+v.azimuth.toFixed(1)+'°, elev '+v.pitch.toFixed(1)+'°';return option;}));
    document.querySelector('[data-download-view-spec]').href=folder+'spec.json';root.querySelectorAll('[data-diagnostic]').forEach(button=>{if(active.diagnosticAxes!=='SG')button.textContent=button.dataset.diagnostic.replace('plus-sg','+').replace('minus-sg','−').replace('isometric','ISOMETRIC').toUpperCase();else button.textContent=button.dataset.diagnostic.replace('plus-','+').replace('minus-','−').toUpperCase();});
-   controls.forEach(e=>e.disabled=false);await show(0);
-  }catch(e){if(ticket===revision&&e.name!=='AbortError'){counter.textContent='0 / '+count;status.textContent='BUNDLE UNAVAILABLE — not built or failed to load; no substitute frames';}}
+   controls.forEach(e=>e.disabled=false);range.disabled=false;await show(0);
+  }catch(e){if(ticket===revision&&e.name!=='AbortError'){clearFrame('REGISTERED CARTOGRAPHY VIEW UNAVAILABLE');counter.textContent='0 / '+count;status.textContent='BUNDLE UNAVAILABLE — not built or failed to load; no substitute frames';}}
  }
  root.querySelector('[data-prev]').onclick=()=>{pause();show(index-1);};root.querySelector('[data-next]').onclick=()=>{pause();show(index+1);};
  root.querySelector('[data-play]').onclick=()=>{if(timer||!manifest)return;root.querySelector('[data-play]').setAttribute('aria-pressed','true');timer=setInterval(()=>show(index+1),1200);};
  root.querySelector('[data-pause]').onclick=pause;select.onchange=()=>{pause();show(Number(select.value));};
- root.querySelectorAll('[data-diagnostic]').forEach(b=>b.onclick=()=>{pause();const v=manifest?.diagnostics.find(v=>v.viewId===b.dataset.diagnostic);if(v)show(index,v);});
+ root.querySelectorAll('[data-diagnostic]').forEach(b=>b.onclick=()=>{pause();const v=manifest?.diagnostics.find(v=>v.viewId===b.dataset.diagnostic);if(v)show(index,v);else showPlateDiagnostic(selectedProduct?.diagnosticViews?.find(view=>view.id===b.dataset.diagnostic));});
  let dragX=null;image.draggable=false;image.onpointerdown=e=>{dragX=e.clientX;image.setPointerCapture(e.pointerId);};image.onpointerup=e=>{if(dragX!==null&&Math.abs(e.clientX-dragX)>30){pause();show(index+(e.clientX<dragX?1:-1));}dragX=null;};image.onpointercancel=()=>{dragX=null;};
  range.oninput=()=>{summary.textContent='Selected '+range.value+' views — release control to load corresponding bundle';};range.onchange=choose;
  global.addEventListener('pcs-cartography-selection',choose);
@@ -109,7 +119,7 @@ function install(){
  document.querySelector('[data-count-minus]').onclick=()=>{const counts=profile()?.availableCounts||[],position=counts.indexOf(Number(range.value));if(position>0){range.value=String(counts[position-1]);choose();}};
  document.querySelector('[data-count-plus]').onclick=()=>{const counts=profile()?.availableCounts||[],position=counts.indexOf(Number(range.value));if(position>=0&&position<counts.length-1){range.value=String(counts[position+1]);choose();}};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});global.addEventListener('pagehide',()=>{pause();controller?.abort();cache.clear();});
- global.PCSCartographySequenceDebug=()=>({objectId:manifest?.canonicalObjectId||objectSelect?.value||null,objectName:manifest?.canonicalName||profile()?.name||null,productType:productSelect?.value||null,viewCount:manifest?.viewCount,requestedCount:Number(range.value),frame:manifest?index+1:0,diagnostic:diagnostic?.viewId||null,cachedFrames:cache.size,cacheUrls:[...cache.keys()],cesiumLoaded:Boolean(global.Cesium),canvases:document.querySelectorAll('canvas').length,playing:Boolean(timer),...metrics});
+ global.PCSCartographySequenceDebug=()=>({objectId:selectedProduct?.canonicalObjectId||objectSelect?.value||null,objectName:manifest?.canonicalName||profile()?.name||selectedProduct?.title||null,productType:selectedProduct?.productType||productSelect?.value||null,selectedProductId,displayedProductId,metadataProductId,frameSource:image.getAttribute('src')||null,emptyState:empty.hidden?null:empty.textContent,viewCount:manifest?.viewCount,requestedCount:Number(range.value),frame:manifest?index+1:0,diagnostic:diagnostic?.viewId||null,cachedFrames:cache.size,cacheUrls:[...cache.keys()],cesiumLoaded:Boolean(global.Cesium),canvases:document.querySelectorAll('canvas').length,playing:Boolean(timer),...metrics});
  choose();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();

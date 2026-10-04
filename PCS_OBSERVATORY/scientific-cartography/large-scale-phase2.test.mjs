@@ -63,8 +63,9 @@ test('all Phase 2 manifests enumerate existing files with matching checksums',as
 
 test('gallery registry exposes only registered large-scale products',async()=>{
  const registry=await read('product-gallery-registry.json');
- assert.equal(registry.products.filter(item=>item.canonicalObjectId==='pcs:watershed:laniakea').length,5);
- assert.equal(registry.products.filter(item=>item.canonicalObjectId==='pcs:local-cosmic-web:context').length,7);
+ const rendered=registry.products.filter(item=>!item.productId.startsWith('pcs-cartography:data:'));
+ assert.equal(rendered.filter(item=>item.canonicalObjectId==='pcs:watershed:laniakea').length,5);
+ assert.equal(rendered.filter(item=>item.canonicalObjectId==='pcs:local-cosmic-web:context').length,7);
  for(const type of ['GROUPS_MAP','PECULIAR_VELOCITY_MAP','COMPOSITE_MAP'])assert.deepEqual(registry.products.find(item=>item.canonicalObjectId==='pcs:watershed:laniakea'&&item.productType===type).availableViewCounts,[8,16,32,64]);
  for(const type of ['LOCAL_COSMIC_WEB_GROUPS_MAP','LOCAL_COSMIC_WEB_VELOCITY_CONTEXT','LOCAL_COSMIC_WEB_COMPOSITE_MAP'])assert.deepEqual(registry.products.find(item=>item.canonicalObjectId==='pcs:local-cosmic-web:context'&&item.productType===type).availableViewCounts,[8,16,32,64]);
  assert.ok(registry.objects.some(item=>item.canonicalObjectId==='pcs:local-cosmic-web:context'));

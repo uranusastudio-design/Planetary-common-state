@@ -9,11 +9,11 @@ const viewer=await readFile(new URL('./sequence-viewer.js',import.meta.url),'utf
 const gallery=await readFile(new URL('./product-gallery.js',import.meta.url),'utf8');
 
 test('registry preserves canonical object identity and product separation',()=>{
- assert.equal(registry.objects.length,14);assert.equal(registry.products.length,59);
+ assert.equal(registry.objects.length,19);assert.equal(registry.products.length,84);
  for(const product of registry.products)assert(registry.objects.some(object=>object.canonicalObjectId===product.canonicalObjectId));
  assert.equal(registry.products.filter(p=>p.canonicalObjectId==='sbdb:1000036').length,9);
  assert.equal(registry.products.filter(p=>p.canonicalObjectId==='sbdb:1000012').length,2);
- const cosmic=registry.products.filter(p=>p.canonicalObjectId==='pcs:survey-region:cosmic-web-context');assert.equal(cosmic.length,6);assert(cosmic.some(p=>p.productType==='COSMIC_WEB_STRUCTURE_MAP'&&p.availableViewCounts.join(',')==='32,64'));
+ const cosmic=registry.products.filter(p=>p.canonicalObjectId==='pcs:survey-region:cosmic-web-context');assert.equal(cosmic.length,11);assert(cosmic.some(p=>p.productType==='COSMIC_WEB_STRUCTURE_MAP'&&p.availableViewCounts.join(',')==='32,64'));
 });
 test('interstellar objects are a separate class with only registered products',()=>{
  const objects=registry.objects.filter(o=>o.objectClass==='INTERSTELLAR_OBJECT');assert.equal(objects.length,3);
@@ -27,7 +27,8 @@ test('interstellar audit preserves trajectory coverage, state and uncertainty li
  for(const record of audit.records){assert.equal(record.historicalEphemeris,'COMPLETE');assert.equal(record.futurePropagation,'BLOCKED');assert.equal(record.uncertainty.covarianceSamples,'MISSING');assert(record.sampleCount>500);}
 });
 test('taxonomy includes scalable physical scales and scientific classes',()=>{
- assert.equal(registry.physicalScales.length,6);assert(registry.objectClasses.length>=20);
+ assert.equal(registry.physicalScales.length,11);assert(registry.objectClasses.length>=20);
+ for(const id of ['LOCAL_GROUP','NEARBY_GALAXY_GROUPS','VIRGO_CLUSTER','LANIAKEA','LOCAL_COSMIC_WEB','COSMIC_WEB','OBSERVABLE_UNIVERSE'])assert(registry.physicalScales.some(item=>item.id===id));
  for(const id of ['COMET','INTERSTELLAR_OBJECT','WATERSHED_STRUCTURE','GALAXY','BLACK_HOLE'])assert(registry.objectClasses.some(item=>item.id===id));
  assert.equal(registry.timeModes.find(mode=>mode.id==='REFERENCE').enabled,true);
  assert.equal(registry.timeModes.find(mode=>mode.id==='MODEL_FUTURE').enabled,false);
@@ -35,9 +36,20 @@ test('taxonomy includes scalable physical scales and scientific classes',()=>{
 test('HTML gallery is metadata-driven and contains separated selectors',()=>{
  for(const attribute of ['data-physical-scale','data-object-class','data-object-event','data-time-epoch','data-product-type','data-file-format','data-fidelity','data-product-gallery'])assert(html.includes(attribute));
  assert(!html.includes('HALLEY ORBIT ANALYSIS — FULL'));
- assert.match(html,/product-gallery\.js\?v=plate-viewer-v1/);
+ assert.match(html,/product-gallery\.js\?v=large-scale-product-views-v1/);
 });
 test('viewer has no cross-object fallback and gallery declares no substitute products',()=>{
  assert(!viewer.includes('||profiles.laniakea'));assert.match(viewer,/NO REGISTERED SCIENTIFIC VIEW SEQUENCE/);
  assert.match(gallery,/NO SUBSTITUTE PRODUCT/);assert.match(gallery,/canonicalObjectId/);
+});
+test('viewer clears stale frames and exposes authoritative selected/displayed product identity',()=>{
+ for(const token of ['selectedProductId','displayedProductId','metadataProductId','frameSource','NO GEOMETRIC VIEW REGISTERED','NO REGISTERED CARTOGRAPHY VIEW'])assert.match(viewer,new RegExp(token));
+ assert.match(viewer,/image\.removeAttribute\('src'\)/);assert.match(viewer,/image\.alt=''/);assert.match(viewer,/image\.hidden=true/);
+ assert.match(gallery,/selectedProductId/);assert.match(html,/data-viewer-empty/);
+});
+
+test('diagnostic axis labels reset between Cartesian plates and Supergalactic sequences',()=>{
+ assert.match(viewer,/function labelDiagnostics\(axes='SG'\)/);
+ assert.match(viewer,/labelDiagnostics\(product\.diagnosticAxes\)/);
+ assert.match(viewer,/labelDiagnostics\(active\.diagnosticAxes\)/);
 });

@@ -1,0 +1,45 @@
+{
+  "projection": "EQUIRECTANGULAR_ICRS",
+  "model": {
+    "id": "pcs-cmb-synthetic-planck18-seeds-v1",
+    "description": "Synthetic CMB temperature realization using an isotropic Gaussian random field with angular correlation scale θ_c = 2.5°, normalized to Planck18 CMB temperature fluctuation RMS ≈ 110 μK.",
+    "baseTemperatureK": 2.7255,
+    "targetRmsUK": 110,
+    "correlationScaleDeg": 2.5,
+    "seedCount": 512,
+    "generatorSeed": "0xC0FFEE42",
+    "planck18Doi": "10.1051/0004-6361/201833910"
+  },
+  "recordCount": 3072,
+  "coordinateHash": "eafaf0ba2bfc378cb53f3cf0b96515c56d1ffaa6b4b460e530bf54fd42d4b018",
+  "valueHash": "6427c7e7c86e9cad8911ff914b882fbccc21a740ed8660e857302ca158e5fcbb",
+  "sample": [
+    {
+      "index": 0,
+      "point": [
+        0,
+        1,
+        0
+      ],
+      "value": -3
+    },
+    {
+      "index": 1,
+      "point": [
+        -0.026608,
+        0.999349,
+        0.024375
+      ],
+      "value": -1
+    },
+    {
+      "index": 2,
+      "point": [
+        0.004461,
+        0.998697,
+        -0.050827
+      ],
+      "value": -22
+    }
+  ]
+}

@@ -34,4 +34,4 @@ test('Halley SVG and manifest contain no Laniakea identity, geometry or text',()
 
 test('invalid or planar substitutes fail the scientific capability gate',()=>{const wrong=structuredClone(product);wrong.objectId='fake';assert.throws(()=>halleyModel(wrong,registry));const planar=structuredClone(product);planar.paths.find(path=>path.id==='sbdb:1000036').points.forEach(point=>point[2]=0);assert.throws(()=>halleyModel(planar,registry));});
 
-test('gallery uses the current plate-aware sequence-player cache key',()=>{assert.match(gallery,/sequence-viewer\.js\?v=plate-viewer-v1/);assert.doesNotMatch(gallery,/sequence-viewer\.js\?v=multiview-v2/);});
+test('gallery uses the current stale-frame-safe sequence-player cache key',()=>{assert.match(gallery,/sequence-viewer\.js\?v=large-scale-product-views-v1/);assert.doesNotMatch(gallery,/sequence-viewer\.js\?v=multiview-v2/);});
