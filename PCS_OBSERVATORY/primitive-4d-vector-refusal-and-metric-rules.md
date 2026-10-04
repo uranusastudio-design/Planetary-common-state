@@ -249,3 +249,106 @@ Entry 17 classifies that same shape as a contradiction, and **stays as it is**:
 
 Registered as a frozen semantic debt rather than tidied away. A freeze that is
 reopened to make a taxonomy neat was never a freeze.
+
+---
+
+# The three rulings on the schematic, 2026-10-04
+
+The six panels were compared against the sealed text. Five held; one panel's
+arithmetic did not, and two cases were missing. GPT settled all three in words
+and deliberately did not redraw yet.
+
+## 1 · The null witness is replaced
+
+The schematic's panel (b) gave V = (1,2,0,1) under g = diag(-1,1,1,1), which
+is g(V,V) = -1 + 4 + 0 + 1 = **4**, not 0. The panel existed to prove
+g(V,V) = 0 with V ≠ 0, and its own numbers did not do that.
+
+Canonical null witness, fixed:
+
+    SOURCE VECTOR        V = (3, 1, 2, 2)
+    METRIC               diag(-1, 1, 1, 1)
+    METRIC QUANTITY      g(V,V) = -9 + 1 + 4 + 4 = 0
+    SOURCE VECTOR ZERO   NO
+    DISPLAYED PROJECTION P123(V) = (3, 1, 2)
+    ARROW LENGTH         DISPLAY SCALE ONLY
+
+Chosen over (1,1,0,0) because its projected arrow is plainly non-degenerate: a
+reader cannot confuse "null" with "its projection happened to be simple".
+
+It proves one thing only:
+
+    g(V,V) = 0  ⇏  V = 0
+
+## 2 · The third refusal is not optional
+
+The refusal vocabulary names three epistemic states. Two were drawn.
+
+| state | identity | component record | geometry |
+|---|---|---|---|
+| bare tuple | NOT ESTABLISHED | values present | no |
+| declared 4, provided 3 | ESTABLISHED | INCOMPLETE | no |
+| vector declared, no components | ESTABLISHED | **ABSENT** | no |
+
+    4D VECTOR · REPRESENTATION NOT ADMITTED
+    VECTOR IDENTITY    ESTABLISHED
+    COMPONENT RECORD   NOT PROVIDED
+    BUILDABILITY       NO
+    ATTRIBUTION        SOURCE_INCOMPLETE
+    NO GEOMETRY DRAWN
+
+> **Knowing what the object is does not mean PCS has enough data to construct it.**
+
+    IDENTITY ESTABLISHED ≠ REPRESENTATION BUILDABLE
+
+## 3 · The three must differ in the viewport, not only in the side panel
+
+Ruled: the identical grey "NO GEOMETRY DRAWN" box is not enough. Cover the
+text and (d) and (e) become one visual state, which says only *nothing was
+drawn* and never *why, and how far PCS got before it stopped*.
+
+**And not by colour.** Three colours would invent `colour → rejection
+semantics`, a second visual language to learn. The difference comes from the
+data structure itself — each picture shows where the evidence stopped:
+
+    bare tuple           SOURCE RECORD (1,2,3,4) → VECTOR IDENTITY ?
+                         stops at the identity gate
+
+    declared 4, got 3    VECTOR IDENTITY ✓
+                         [v1] [v2] [v3] [ ? ] ← MISSING
+                         stops at the completeness gate
+
+    no components        VECTOR IDENTITY ✓ · COMPONENT RECORD ∅
+                         stops at the data-presence gate
+
+Read as three sentences:
+
+    VALUES EXIST   → IDENTITY UNKNOWN    → STOP
+    IDENTITY KNOWN → COMPONENTS PARTIAL  → STOP
+    IDENTITY KNOWN → COMPONENTS ABSENT   → STOP
+
+### Why (f) must sit beside them
+
+Only together do the two levels of refusal become visible:
+
+    (d) (e) (new)   gate failed before geometry   → no arrow
+    (f)             geometry gate passed          → the arrow remains,
+                                                    the metric operation fails later
+
+A first-time reader, without reading a word, should see that the first three
+stop before the arrow forms and the fourth stops after it already has. This is
+the pipeline PCS already has, made into a visual grammar rather than a new
+notation:
+
+    Evidence → Identity → Components → Representation → Derived operation
+
+### The human gate for this round
+
+> Cover every word of explanation and leave only the viewport. A first-time
+> reader should still be able to tell apart: identity not established,
+> components incomplete, components absent, and geometry established with a
+> derived operation refused.
+
+A machine can assert that the four produce different marks. **It cannot claim
+a person understood them.** That one is Alvin's, and it needs someone who has
+not read any of this.
