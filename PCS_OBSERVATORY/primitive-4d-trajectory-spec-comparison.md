@@ -214,17 +214,20 @@ such copy, and its comparison file now points at a schematic nobody can open.
 - **The covered-text test by a reader who has not read the specification.**
   Alvin's four-for-four settles that the picture is self-consistent; it does
   not settle that it teaches.
-- **(b2)'s short dashed connectors**, for that same reader. They no longer
-  form a path through every point, and Alvin read them correctly as adjacency.
-  Whether someone meeting them cold takes a stroke between two points as "it
-  went along here" is not a machine test.
+- **(b2)'s short dashed connectors** — closed on 2026-10-07, on the deployed
+  page rather than the schematic. Asked directly whether the two stubs read as
+  a path or as neighbours, Alvin said 「看得出來是鄰居 不像路」. The gate that
+  remains is the same question put to someone who has not read the
+  specification.
 
 The worldline arrowhead is no longer open. It was ruled on and is being
 redrawn.
 
 ## Status
 
-Text sealed · module built from the text alone (32 tests, each rule with a
-witness that fires and one that does not) · schematic at v3, agreed with one
-registered defect that the renderer settles · not frozen.
+Text sealed · module and renderer built from the text alone (43 tests, each
+rule with a witness that fires and one that does not) · schematic at v3 ·
+walked on the deployed page 2026-10-07 and passed by Alvin · **not frozen**:
+he said 通過 and did not say 凍結, and the second is a separate act.
+See `ENTRY_19_WALK_2026-10-07.md`.
 Only Alvin's own words freeze an entry.
