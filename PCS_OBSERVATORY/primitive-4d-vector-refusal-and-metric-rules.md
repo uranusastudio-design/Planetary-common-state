@@ -352,3 +352,83 @@ notation:
 A machine can assert that the four produce different marks. **It cannot claim
 a person understood them.** That one is Alvin's, and it needs someone who has
 not read any of this.
+
+---
+
+# The gate order, and a rule larger than entry 18
+
+Two disagreements between the schematic and the independent implementation,
+both settled on 2026-10-04. GPT's framing: do not erase an epistemic
+distinction that already exists in order to make a pipeline look simpler.
+
+## The five gates stay, and the order was wrong
+
+    IDENTITY → DATA_PRESENCE → COMPLETENESS → REPRESENTATION → DERIVED_OPERATION
+
+A record must exist before it can be asked whether it is whole. The module had
+completeness first; the schematic's bar had four gates with presence and
+completeness merged. Both were wrong, and in the same direction.
+
+    ABSENT ≠ INCOMPLETE
+
+A record with a hole in it and no record at all are different states for the
+source, for the attribution and for the reader. Entries 19 to 21 meet the same
+split — trajectory samples absent against incomplete, field values absent
+against incomplete, a basis absent against partly specified — so flattening it
+here to save one gate only moves the work later.
+
+How far each refusal travelled is now the thing a picture draws:
+
+    d1  bare tuple          passes nothing        stops at IDENTITY
+    d3  no component record passes IDENTITY       stops at DATA_PRESENCE
+    d2  one component short passes IDENTITY, DATA stops at COMPLETENESS
+
+> The schematic's four gates were a defect in the visual draft, and the data
+> model is what revealed it.
+>
+> Text–Visual Agreement is not validation. Independent disagreement is evidence.
+
+## d1 was drawing a schema the evidence had not admitted
+
+The panel drew the bare tuple as `[1] [2] [3] [4]` — four boxes in a row with
+fixed slots, which *is* the picture of a four-component record. The panel
+existed to prove
+
+    VALUES PRESENT ⇏ VECTOR COMPONENTS
+
+and its own layout asserted the opposite while the caption denied it.
+
+> **Splitting the values into slots is itself an interpretation.**
+
+A bare tuple keeps the source's own form — one record token, undivided:
+
+    ( 1, 2, 3, 4 )  →  IDENTITY ?  ✕
+
+Component slots become legitimate only at d2, where the source has established
+a four-component vector and the schema is therefore admitted.
+
+## The general rule this produced
+
+> **Visualization must not instantiate a schema before the evidence has
+> admitted that schema.**
+
+    NO ADMISSION         → NO DRAW
+    NO SCHEMA ADMISSION  → NO SCHEMA-SHAPED VISUALIZATION
+
+    bare tuple            → no component slots
+    unknown identity      → no vector arrow
+    unknown metric        → no metric length
+    unknown frame         → no semantic frame
+
+Stronger than what we had. The old rule stopped PCS drawing an object it had
+no right to; this one stops the *arrangement of the page* from quietly making
+an inference on the source's behalf — no arrow need appear for the layout to
+have already decided something.
+
+## Still open
+
+The pictures are being redrawn. When they come back, the covered-text test is
+Alvin's: with every word hidden, can a first-time reader tell apart a source
+tuple whose schema is not yet admitted, an identity with an empty record, a
+record with a hole, and geometry that stands with a derived operation refused?
+Only then do the two levels of refusal hold.

@@ -85,12 +85,19 @@ export const REFUSAL_LEVEL = Object.freeze({
  * a colour — it is how far the evidence got: values with no identity, an
  * identity with a gap in its record, an identity with no record at all.
  *
- *     Evidence → Identity → Components → Representation → Derived operation
+ *     Identity → Data presence → Completeness → Representation → Derived operation
+ *
+ * Presence stays separate from completeness because ABSENT is not INCOMPLETE:
+ * a record with a hole in it and no record at all are different states for the
+ * source, for the attribution and for the reader. Entries 19 to 21 meet the
+ * same split — trajectory samples absent against incomplete, field values
+ * absent against incomplete, a basis absent against partly specified — so
+ * flattening it here to save a gate only moves the work.
  */
 export const ADMISSION_GATE = Object.freeze({
   IDENTITY: "IDENTITY",
-  COMPLETENESS: "COMPLETENESS",
   DATA_PRESENCE: "DATA_PRESENCE",
+  COMPLETENESS: "COMPLETENESS",
   REPRESENTATION: "REPRESENTATION",
   DERIVED_OPERATION: "DERIVED_OPERATION",
 });
@@ -618,7 +625,11 @@ export const ATTRIBUTION_CLASSES = Object.freeze([
  * Accepts a vector or any refusal this module produces.
  */
 export function admissionTrace(result) {
-  const ORDER = [ADMISSION_GATE.IDENTITY, ADMISSION_GATE.COMPLETENESS, ADMISSION_GATE.DATA_PRESENCE, ADMISSION_GATE.REPRESENTATION, ADMISSION_GATE.DERIVED_OPERATION];
+  // Presence before completeness: a record must exist before it can be asked
+  // whether it is whole. My own order had them the other way round, which the
+  // schematic's four-gate bar then agreed with — two readings agreeing is not
+  // verification, and it took the dependency to settle it.
+  const ORDER = [ADMISSION_GATE.IDENTITY, ADMISSION_GATE.DATA_PRESENCE, ADMISSION_GATE.COMPLETENESS, ADMISSION_GATE.REPRESENTATION, ADMISSION_GATE.DERIVED_OPERATION];
   const admitted = result && result.status === VECTOR_4D_STATUS.VECTOR_VALID;
   // A valid vector has passed everything up to its representation; whether a
   // derived operation succeeds is a separate question nobody has asked yet.

@@ -356,3 +356,29 @@ test("the canonical null witness is null, and its projection is not", () => {
   assert.equal(metricQuantity(zero).quantity, 0);
   assert.deepEqual([...projectVector(zero, [1, 2, 3]).components3], [0, 0, 0]);
 });
+
+
+test("presence is asked before completeness, and how far each refusal got differs", () => {
+  // A record must exist before it can be asked whether it is whole. My own
+  // order had completeness first and the schematic's gate bar agreed with it;
+  // two readings agreeing is not verification, and the dependency settled it.
+  const d1 = vector4D({ components: comps([1, 2, 3, 4]) });
+  const d3 = vector4D({ components: [], vectorhood: stated });
+  const d2 = vector4D({
+    components: [component({ index: 1, value: 1 }), component({ index: 2, value: 2 }), component({ index: 3, value: 3 }), component({ index: 4, value: MISSING })],
+    vectorhood: stated,
+  });
+
+  const passed = (r) => admissionTrace(r).steps.filter((s) => s.passed).map((s) => s.gate);
+  assert.deepEqual(passed(d1), []);
+  assert.deepEqual(passed(d3), [ADMISSION_GATE.IDENTITY]);
+  assert.deepEqual(passed(d2), [ADMISSION_GATE.IDENTITY, ADMISSION_GATE.DATA_PRESENCE]);
+
+  // Which is the thing a picture draws: not three identical blanks, but three
+  // different distances travelled before the reading stopped.
+  assert.equal(new Set([passed(d1).length, passed(d3).length, passed(d2).length]).size, 3);
+
+  // ABSENT is not INCOMPLETE. Flattening the two would save one gate here and
+  // cost the same split again in entries 19 to 21.
+  assert.notEqual(d3.gate, d2.gate);
+});
