@@ -16,7 +16,9 @@
  * neither and adds only the relations between them — progression, continuity,
  * orientation, and the tangent's attachment to a curve.
  *
- * NOT FROZEN. Alvin freezes; this file says DRAFT until he does.
+ * FROZEN v1.0, accepted by Alvin 2026-10-07 after the nine-item walk recorded
+ * in ENTRY_19_WALK_2026-10-07.md. He passed the walk first and froze it
+ * separately, which is why this line changed two days after that one did.
  */
 
 import {
@@ -33,7 +35,8 @@ export const TRAJECTORY_4D_SPEC = Object.freeze({
   id: "TRAJECTORY_4D",
   ordinal: 19,
   stage: "FOUR_D_REPRESENTATION",
-  version: "0.1-DRAFT",
+  version: "1.0-FROZEN",
+  frozen_on: "2026-10-07",
   identity: "FOUR_D_TRAJECTORY",
   definition: "states the source placed in a progression it established itself",
   invariant: "samples ≠ curve · order ≠ orientation · identity ≠ classification",
