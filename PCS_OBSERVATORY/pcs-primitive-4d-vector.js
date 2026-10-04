@@ -77,6 +77,24 @@ export const REFUSAL_LEVEL = Object.freeze({
   OPERATION: "OPERATION",
 });
 
+/**
+ * Where the evidence stopped.
+ *
+ * Three refusals that all draw no geometry are not one refusal. A reader who
+ * covers the words should still see the difference, and the difference is not
+ * a colour — it is how far the evidence got: values with no identity, an
+ * identity with a gap in its record, an identity with no record at all.
+ *
+ *     Evidence → Identity → Components → Representation → Derived operation
+ */
+export const ADMISSION_GATE = Object.freeze({
+  IDENTITY: "IDENTITY",
+  COMPLETENESS: "COMPLETENESS",
+  DATA_PRESENCE: "DATA_PRESENCE",
+  REPRESENTATION: "REPRESENTATION",
+  DERIVED_OPERATION: "DERIVED_OPERATION",
+});
+
 export const VECTOR_KIND = Object.freeze({
   FREE: "FREE",
   SOURCE_ANCHORED: "SOURCE_ANCHORED",
@@ -180,6 +198,23 @@ export function vector4D({
   frame = null,
   provenance = PROVENANCE.SOURCE_STATED,
 } = {}) {
+  // A vector the source names and never writes down. Its identity is
+  // established and its record is empty — which is not the same as a record
+  // with a hole in it, and not the same as four numbers nobody called a
+  // vector. Three states, three different pictures.
+  if (components == null || (Array.isArray(components) && components.length === 0)) {
+    if (vectorhood && vectorhood.stated === true) {
+      return refuse(VECTOR_4D_REASON.MISSING_COMPONENT,
+        "the source names a four-component vector and writes no components for it at all",
+        {
+          gate: ADMISSION_GATE.DATA_PRESENCE,
+          level: REFUSAL_LEVEL.IDENTITY,
+          identityEstablished: true,
+          componentRecord: "ABSENT",
+          slots: Object.freeze([]),
+        });
+    }
+  }
   if (!Array.isArray(components) || components.length !== 4) {
     return refuse(VECTOR_4D_REASON.COMPONENT_COUNT_MISMATCH,
       `a four-component vector needs four components, got ${Array.isArray(components) ? components.length : typeof components}`);
@@ -200,14 +235,28 @@ export function vector4D({
   // PCS one, and reading four numbers is not evidence that it did.
   if (!vectorhood || vectorhood.stated !== true) {
     return refuse(VECTOR_4D_REASON.VECTORHOOD_NOT_ESTABLISHED,
-      "four components alone do not establish a vector: the same tuple may be a point, a state or an unrelated list, and only the source may decide");
+      "four components alone do not establish a vector: the same tuple may be a point, a state or an unrelated list, and only the source may decide",
+      {
+        gate: ADMISSION_GATE.IDENTITY,
+        level: REFUSAL_LEVEL.IDENTITY,
+        // The values are kept and shown. Nothing is missing here — what is
+        // missing is the evidence for calling them a vector.
+        sourceRecord: Object.freeze(ordered.map((c) => (c.present ? c.value : null))),
+      });
   }
 
   const missing = ordered.filter((c) => !c.present).map((c) => c.index);
   if (missing.length) {
     return refuse(VECTOR_4D_REASON.MISSING_COMPONENT,
       `the source names a four-component vector and leaves component${missing.length > 1 ? "s" : ""} ${missing.join(", ")} without a value`,
-      { missingComponents: Object.freeze(missing) });
+      {
+        gate: ADMISSION_GATE.COMPLETENESS,
+        level: REFUSAL_LEVEL.IDENTITY,
+        missingComponents: Object.freeze(missing),
+        // The slots, so a picture can show which one is empty rather than
+        // saying only that something is.
+        slots: Object.freeze(ordered.map((c) => Object.freeze({ index: c.index, symbol: c.symbol, present: c.present, value: c.present ? c.value : null }))),
+      });
   }
 
   if (tail != null && !isTail(tail)) {
@@ -293,12 +342,12 @@ export function metricQuantity(vector) {
   if (vector.metricStatus === "CONTRADICTORY") {
     return refuse(VECTOR_4D_REASON.CONFLICTING_METRIC,
       `the source contradicts itself about the metric, so no metric quantity is computed; the components remain what the source wrote — ${vector.metricFault.detail}`,
-      { level: REFUSAL_LEVEL.OPERATION });
+      { level: REFUSAL_LEVEL.OPERATION, gate: ADMISSION_GATE.DERIVED_OPERATION });
   }
   if (!vector.metric) {
     return refuse(VECTOR_4D_REASON.MISSING_METRIC,
       "the source declares no metric, so this vector has components and no length; nothing here is a defect in the source",
-      { level: REFUSAL_LEVEL.OPERATION });
+      { level: REFUSAL_LEVEL.OPERATION, gate: ADMISSION_GATE.DERIVED_OPERATION });
   }
   const g = vector.metric.diagonal;
   const quantity = vector.values.reduce((sum, v, i) => sum + g[i] * v * v, 0);
@@ -555,3 +604,42 @@ export const ATTRIBUTION_CLASSES = Object.freeze([
   "SOURCE_CONTRADICTION", "SOURCE_INCOMPLETE", "SOURCE_SILENT",
   "DICTIONARY_LIMIT", "UNATTRIBUTED",
 ]);
+
+/**
+ * The pipeline, with the point it stopped at.
+ *
+ * This is what a refusal picture draws. PCS already had the sequence —
+ * evidence, identity, components, representation, derived operation — and a
+ * refusal is simply the place it got to. Drawing that is drawing the reason,
+ * which is the whole of what a refusal owes a reader; a grey box saying
+ * "nothing was drawn" says only that something is absent and never how far
+ * the reading got.
+ *
+ * Accepts a vector or any refusal this module produces.
+ */
+export function admissionTrace(result) {
+  const ORDER = [ADMISSION_GATE.IDENTITY, ADMISSION_GATE.COMPLETENESS, ADMISSION_GATE.DATA_PRESENCE, ADMISSION_GATE.REPRESENTATION, ADMISSION_GATE.DERIVED_OPERATION];
+  const admitted = result && result.status === VECTOR_4D_STATUS.VECTOR_VALID;
+  // A valid vector has passed everything up to its representation; whether a
+  // derived operation succeeds is a separate question nobody has asked yet.
+  const stoppedAt = admitted ? null : (result && result.gate) || null;
+  const index = stoppedAt ? ORDER.indexOf(stoppedAt) : ORDER.length;
+  const steps = ORDER.map((gate, i) => Object.freeze({
+    gate,
+    passed: stoppedAt ? i < index : gate !== ADMISSION_GATE.DERIVED_OPERATION,
+    stoppedHere: gate === stoppedAt,
+  }));
+  return Object.freeze({
+    kind: "ADMISSION_TRACE_4D",
+    steps: Object.freeze(steps),
+    stoppedAt,
+    // Whether anything may be drawn at all. A refusal before the
+    // representation gate leaves nothing to draw; one after it leaves the
+    // geometry standing and removes only what depended on the missing thing.
+    geometryAdmitted: admitted || (!!stoppedAt && ORDER.indexOf(stoppedAt) > ORDER.indexOf(ADMISSION_GATE.REPRESENTATION)),
+    level: admitted ? null : (result && result.level) || null,
+    reason: admitted ? null : (result && result.reason) || null,
+    attribution: admitted ? null : attributionOf(result.reason),
+  });
+}
+

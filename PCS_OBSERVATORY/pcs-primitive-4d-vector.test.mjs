@@ -7,7 +7,7 @@ const M = await import("./pcs-primitive-4d-vector.js");
 const {
   VECTOR_4D_SPEC, VECTOR_4D_STATUS, VECTOR_4D_REASON, VECTOR_KIND, SIGNATURE,
   SEMANTIC_ROLE, PROVENANCE, MISSING,
-  REFUSAL_LEVEL,
+  REFUSAL_LEVEL, ADMISSION_GATE, admissionTrace,
   component, vector4D, declaredMetric, metricQuantity, projectVector,
   projectedCollision, displayAnchor, displayLength, proportionalDirection,
   attributionOf, ATTRIBUTION_CLASSES,
@@ -271,4 +271,88 @@ test("the entry says what it is not, and is not frozen yet", () => {
     assert.ok(VECTOR_4D_SPEC.does_not_imply.includes(claim), `${claim} must be disclaimed`);
   }
   assert.ok(VECTOR_4D_SPEC.is_not.includes("4D Point / State"), "the same tuple is not the same object");
+});
+
+
+test("three refusals that draw nothing are still three different pictures", () => {
+  // The ruling: covered of their words, a grey box saying NO GEOMETRY DRAWN is
+  // one visual state, not three. The difference is not a colour — it is how
+  // far the evidence got, and each refusal carries the structure that shows it.
+  const bare = vector4D({ components: comps([1, 2, 3, 4]) });
+  const partial = vector4D({
+    components: [component({ index: 1, value: 1 }), component({ index: 2, value: 2 }), component({ index: 3, value: 3 }), component({ index: 4, value: MISSING })],
+    vectorhood: stated,
+  });
+  const none = vector4D({ components: [], vectorhood: stated });
+
+  assert.equal(bare.gate, ADMISSION_GATE.IDENTITY);
+  assert.equal(partial.gate, ADMISSION_GATE.COMPLETENESS);
+  assert.equal(none.gate, ADMISSION_GATE.DATA_PRESENCE);
+  assert.equal(new Set([bare.gate, partial.gate, none.gate]).size, 3);
+
+  // A bare tuple is missing nothing: all four values are there, and what is
+  // absent is the evidence for calling them a vector. The picture keeps them.
+  assert.deepEqual([...bare.sourceRecord], [1, 2, 3, 4]);
+  assert.equal(bare.slots, undefined, "there are no component slots before an identity");
+
+  // A short record shows which slot is empty, not merely that one is.
+  assert.deepEqual(partial.slots.map((s) => s.present), [true, true, true, false]);
+  assert.deepEqual([...partial.missingComponents], [4]);
+
+  // An absent record is empty rather than holed, and says the identity stands.
+  assert.equal(none.identityEstablished, true);
+  assert.equal(none.componentRecord, "ABSENT");
+  assert.deepEqual([...none.slots], []);
+});
+
+test("the trace says where the reading stopped, and whether anything may be drawn", () => {
+  const good = V([1, 2, 3, 4]);
+  const bare = vector4D({ components: comps([1, 2, 3, 4]) });
+
+  // Before the representation gate there is nothing to draw.
+  for (const refusal of [bare, vector4D({ components: [], vectorhood: stated })]) {
+    const t = admissionTrace(refusal);
+    assert.equal(t.geometryAdmitted, false);
+    assert.equal(t.steps.find((s) => s.stoppedHere).gate, refusal.gate);
+    assert.ok(t.steps.filter((s) => s.passed).length < t.steps.length);
+  }
+
+  // After it, the geometry stands and only the derived layer is missing. This
+  // is the contrast the two levels of refusal exist for.
+  const noMetric = admissionTrace(metricQuantity(good));
+  assert.equal(noMetric.stoppedAt, ADMISSION_GATE.DERIVED_OPERATION);
+  assert.equal(noMetric.geometryAdmitted, true, "the arrow remains when a derived operation is refused");
+  assert.equal(noMetric.level, REFUSAL_LEVEL.OPERATION);
+  assert.equal(noMetric.attribution, "SOURCE_SILENT");
+
+  // An admitted vector stopped nowhere.
+  const whole = admissionTrace(good);
+  assert.equal(whole.stoppedAt, null);
+  assert.equal(whole.geometryAdmitted, true);
+  assert.equal(whole.attribution, null);
+});
+
+test("the canonical null witness is null, and its projection is not", () => {
+  // The schematic's first witness, V = (1,2,0,1), gave g(V,V) = 4 under
+  // diag(-1,1,1,1) and so proved nothing. This one was chosen over (1,1,0,0)
+  // because its projected arrow is plainly non-degenerate: a reader cannot
+  // mistake "null" for "its projection happened to come out simple".
+  const minkowski = declaredMetric({ diagonal: [-1, 1, 1, 1], signature: SIGNATURE.INDEFINITE });
+  const nullVector = V([3, 1, 2, 2], { metric: minkowski });
+  const q = metricQuantity(nullVector);
+  assert.equal(q.quantity, 0);
+  assert.equal(q.sign, "ZERO");
+  assert.deepEqual([...nullVector.values], [3, 1, 2, 2], "a null vector is not a zero vector");
+
+  const p = projectVector(nullVector, [1, 2, 3]);
+  assert.deepEqual([...p.components3], [3, 1, 2]);
+  assert.ok(p.components3.some((v) => v !== 0), "the arrow may not collapse because g(V,V) is zero");
+
+  // And the witness the schematic used proves nothing at all.
+  assert.equal(metricQuantity(V([1, 2, 0, 1], { metric: minkowski })).quantity, 4);
+
+  // A real zero vector is the one whose projection degenerates.
+  const zero = V([0, 0, 0, 0], { metric: minkowski });
+  assert.equal(metricQuantity(zero).quantity, 0);
+  assert.deepEqual([...projectVector(zero, [1, 2, 3]).components3], [0, 0, 0]);
 });
