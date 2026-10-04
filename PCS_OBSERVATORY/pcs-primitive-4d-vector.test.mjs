@@ -264,9 +264,13 @@ test("every refusal is classified, and an unclassified one throws", () => {
   assert.throws(() => attributionOf("SOMETHING_NOBODY_CLASSIFIED"), /classify it rather than letting it fall to the source/);
 });
 
-test("the entry says what it is not, and is not frozen yet", () => {
+test("the entry says what it is not, and records who froze it", () => {
   assert.equal(VECTOR_4D_SPEC.ordinal, 18);
-  assert.match(VECTOR_4D_SPEC.version, /DRAFT/, "only Alvin freezes an entry");
+  // Alvin accepted the walk on 2026-10-04 and said 凍結. The version moved
+  // because he said so, and the date is kept here so a later reader can find
+  // the acceptance record rather than take the word FROZEN on trust.
+  assert.match(VECTOR_4D_SPEC.version, /FROZEN/, "only Alvin freezes an entry");
+  assert.equal(VECTOR_4D_SPEC.frozen_on, "2026-10-04");
   for (const claim of ["metric", "signature", "norm", "four_velocity", "time_as_fourth_component", "movement"]) {
     assert.ok(VECTOR_4D_SPEC.does_not_imply.includes(claim), `${claim} must be disclaimed`);
   }

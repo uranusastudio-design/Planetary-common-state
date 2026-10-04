@@ -5,7 +5,7 @@ the stage has a stated end and nobody discovers a twenty-fifth entry after
 finishing the twenty-fourth.
 
     17  4D Point / State                  FROZEN 2026-09-27
-    18  4D Vector                         OPEN
+    18  4D Vector                         FROZEN 2026-10-04
     19  4D Trajectory / Worldline         not open
     20  4D Field                          not open
     21  nD Coordinates / Basis            not open

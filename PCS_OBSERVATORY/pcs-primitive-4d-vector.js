@@ -10,14 +10,17 @@
  * components as a displacement, a direction, and a norm that exists only when
  * a metric does. It establishes no second 4D language.
  *
- * NOT FROZEN. Alvin freezes; this file says DRAFT until he does.
+ * FROZEN v1.0, accepted by Alvin 2026-10-04 (「通過 凍結」) after the acceptance
+ * walk recorded in ENTRY_18_ACCEPTANCE_2026-10-04.md. Claude does not freeze an
+ * entry; this line changed because he said so.
  */
 
 export const VECTOR_4D_SPEC = Object.freeze({
   id: "VECTOR_4D",
   ordinal: 18,
   stage: "FOUR_D_REPRESENTATION",
-  version: "0.1-DRAFT",
+  version: "1.0-FROZEN",
+  frozen_on: "2026-10-04",
   identity: "FOUR_COMPONENT_VECTOR",
   definition: "V = (v₁, v₂, v₃, v₄) — four declared components the source calls a vector",
   component_count: 4,
