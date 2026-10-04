@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "pcs-large-scale-product-view-v1",
+  "id": "local-web-composite",
+  "productId": "pcs-cartography:view:local-web-composite:v1",
+  "canonicalProductId": "pcs-cartography:data:local-web-composite:v1",
+  "canonicalObjectId": "pcs:local-cosmic-web:context",
+  "canonicalName": "Local Cosmic Web",
+  "productType": "LOCAL_COSMIC_WEB_COMPOSITE",
+  "title": "LOCAL COSMIC WEB COMPOSITE",
+  "physicalScale": "LOCAL_COSMIC_WEB",
+  "viewClassification": "GEOMETRIC_RENDERABLE",
+  "cartographyViewStatus": "REGISTERED",
+  "humanVisualAcceptance": "PENDING",
+  "scientificDataStatus": "SCIENTIFIC_DATA_FROZEN",
+  "source": "assets/deep-space/local-cosmic-web/local-cosmic-web.json",
+  "sourceLabel": "Cosmicflows-4 / 2MRS",
+  "frame": "Supergalactic Cartesian",
+  "units": "Mpc; Mpc/h; km/s",
+  "epoch": "CF4 / 2MRS snapshots",
+  "fidelity": "OBSERVED CATALOG + RECONSTRUCTED WATERSHED LAYERS; LAYERS DISTINCT",
+  "canonicalHash": "c9ddb01e8126a7c6e4c0bdf95e9e7ec1af1fc95979b2be49fe6b8b75a0fa8c31",
+  "renderInputHash": "f7324f1c69e9f38be810539d90111de63932ff601b6476e63f59f14b5d787a0f",
+  "projection": "ORTHOGRAPHIC",
+  "scientificValuesModified": false,
+  "canonicalCoordinatesModified": false,
+  "sourceDataChanged": false,
+  "syntheticScientificGeometryAdded": 0,
+  "unknownPreserved": true,
+  "diagnostics": [
+    {
+      "id": "isometric",
+      "file": "diagnostics/isometric.svg",
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgx",
+      "file": "diagnostics/plus-sgx.svg",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgx",
+      "file": "diagnostics/minus-sgx.svg",
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgy",
+      "file": "diagnostics/plus-sgy.svg",
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgy",
+      "file": "diagnostics/minus-sgy.svg",
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgz",
+      "file": "diagnostics/plus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgz",
+      "file": "diagnostics/minus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "frame": "Supergalactic Cartesian"
+    }
+  ]
+}

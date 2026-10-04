@@ -1,0 +1,38 @@
+{
+  "projection": "ORTHOGRAPHIC",
+  "coordinateFrame": "ICRS/J2000 + Supergalactic Cartesian",
+  "sourceGeometryHash": "ae25211068845c7ecdfc98d9d082f53ac5815cba41ee399a024a349cd2176748",
+  "pointCount": 228,
+  "polylineCount": 0,
+  "polylineVertexCount": 0,
+  "samplePoints": [
+    [
+      -11.42344922,
+      -2.2360572,
+      2.27254399
+    ],
+    [
+      3.1024538,
+      2.49130029,
+      0.09275397
+    ],
+    [
+      2.60219399,
+      5.42531604,
+      2.51096242
+    ]
+  ],
+  "lod": {
+    "method": "DETERMINISTIC_STRIDE",
+    "maximumDisplayedPoints": 12000,
+    "maximumDisplayedPolylines": 900,
+    "maximumVerticesPerPolyline": 120
+  },
+  "productFilter": {
+    "id": "nearby-member-distance",
+    "productType": "MEMBER_DISTANCE_MAP",
+    "selector": "galaxies",
+    "filter": "distanceMpc",
+    "renderKind": "SCALAR_DISTANCE"
+  }
+}

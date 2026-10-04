@@ -1,0 +1,38 @@
+{
+  "projection": "ORTHOGRAPHIC",
+  "coordinateFrame": "ICRS/J2000 + heliocentric Galactic Cartesian",
+  "sourceGeometryHash": "0f81466f240e239879c2dc290e827388535b94b5ba62f4b6ea1559260e0795ef",
+  "pointCount": 86,
+  "polylineCount": 0,
+  "polylineVertexCount": 0,
+  "samplePoints": [
+    [
+      -3.4671403708582176,
+      -6.002566359745558,
+      -0.9737221107071754
+    ],
+    [
+      -250.03940205947183,
+      707.6358296739379,
+      -131.81741151884108
+    ],
+    [
+      -577.5919113103675,
+      197.73600488948932,
+      2887.1593402955086
+    ]
+  ],
+  "lod": {
+    "method": "DETERMINISTIC_STRIDE",
+    "maximumDisplayedPoints": 12000,
+    "maximumDisplayedPolylines": 900,
+    "maximumVerticesPerPolyline": 120
+  },
+  "productFilter": {
+    "id": "local-group-radial-velocity",
+    "productType": "RADIAL_VELOCITY_MAP",
+    "selector": "records",
+    "filter": "radialVelocityKmS",
+    "renderKind": "SCALAR_VELOCITY"
+  }
+}
