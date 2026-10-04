@@ -6,7 +6,7 @@ finishing the twenty-fourth.
 
     17  4D Point / State                  FROZEN 2026-09-27
     18  4D Vector                         FROZEN 2026-10-04
-    19  4D Trajectory / Worldline         not open
+    19  4D Trajectory / Worldline         OPEN  text sealed 2026-10-04
     20  4D Field                          not open
     21  nD Coordinates / Basis            not open
     22  nD → 3D Projection                not open
