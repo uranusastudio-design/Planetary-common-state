@@ -389,9 +389,15 @@ export function pathAdmission(trajectory, { pcsInterpolation = null } = {}) {
   }
   if (pcsInterpolation) {
     if (!pcsInterpolation.method) {
+      // The interpolation is refused; the adjacency the source established is
+      // not. Dropping it here would repeat the schematic's round-2 error in
+      // code — told to stop drawing a path, stop drawing — and would answer a
+      // source that stated an order with an empty frame.
       return Object.freeze({
         admitted: false, reason: TRAJECTORY_4D_REASON.MISSING_INTERPOLATION_METHOD,
-        pathProvenance: null, note: "an interpolation that will not name its method may not be drawn",
+        pathProvenance: null,
+        adjacencyAdmitted: true,
+        note: "an interpolation that will not name its method may not be drawn; the stated adjacency stands",
       });
     }
     return Object.freeze({
@@ -856,16 +862,31 @@ export function admissionTrace(result) {
   ];
   if (!result || result.status === TRAJECTORY_4D_STATUS.TRAJECTORY_VALID) {
     return Object.freeze({
+      kind: "ADMISSION_TRACE_4D",
       stoppedAt: null, passed: Object.freeze([...order]), passedCount: order.length,
+      // A valid trajectory has passed everything up to its representation.
+      // Whether a derived operation succeeds is a question nobody asked yet,
+      // so that gate is not marked passed on its behalf.
+      steps: Object.freeze(order.map((g) => Object.freeze({
+        gate: g, passed: g !== ADMISSION_GATE.DERIVED_OPERATION, stoppedHere: false,
+      }))),
       geometryAdmitted: true, level: null, attribution: null,
     });
   }
   const gate = result.gate || ADMISSION_GATE.IDENTITY;
   const idx = order.indexOf(gate);
   return Object.freeze({
+    kind: "ADMISSION_TRACE_4D",
     stoppedAt: gate,
     passed: Object.freeze(order.slice(0, Math.max(idx, 0))),
     passedCount: Math.max(idx, 0),
+    // The same per-gate shape entry 18 publishes, so one gate strip can draw
+    // both entries. The schematic drew this panel with a letter in one row and
+    // a tick in another for the same state; sharing the implementation is how
+    // that stops being possible rather than merely discouraged.
+    steps: Object.freeze(order.map((g, i) => Object.freeze({
+      gate: g, passed: i < idx, stoppedHere: g === gate,
+    }))),
     geometryAdmitted: result.level === REFUSAL_LEVEL.OPERATION,
     level: result.level || REFUSAL_LEVEL.IDENTITY,
     attribution: attributionOf(result.reason),

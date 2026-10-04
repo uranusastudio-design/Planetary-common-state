@@ -182,6 +182,25 @@ test("an interpolation that will not name its method may not be drawn", () => {
   assert.equal(pathAdmission(sampled, { pcsInterpolation: { method: "SPLINE" } }).admitted, true);
 });
 
+test("refusing the interpolation does not retract the adjacency", () => {
+  // Found by the renderer: an unnamed interpolation was refused and the frame
+  // came back empty, although the source had stated the order. The same shape
+  // as the schematic's round-2 error — told to stop drawing a path, it stopped
+  // drawing — and the same answer: only the path goes.
+  const sampled = ordered([{ v: [0, 0, 0, 0] }, { v: [1, 0, 0, 0] }]);
+  const refused = pathAdmission(sampled, { pcsInterpolation: {} });
+  assert.equal(refused.admitted, false);
+  assert.equal(refused.adjacencyAdmitted, true, "the stated order survives the refusal");
+  assert.match(refused.note, /the stated adjacency stands/);
+
+  // Doesn't fire: with no progression there is no adjacency to survive.
+  const unordered = trajectory4D({
+    samples: [sample([0, 0, 0, 0], 0), sample([1, 0, 0, 0], 1)],
+    progression: PROGRESSION.NONE,
+  });
+  assert.equal(pathAdmission(unordered, { pcsInterpolation: {} }).adjacencyAdmitted, undefined);
+});
+
 test("a source that asks for an interpolation and names none is incomplete; two is a contradiction", () => {
   const unnamed = ordered([{ v: [0, 0, 0, 0] }, { v: [1, 0, 0, 0] }], {
     continuity: CONTINUITY.SOURCE_DECLARED_INTERPOLATION,

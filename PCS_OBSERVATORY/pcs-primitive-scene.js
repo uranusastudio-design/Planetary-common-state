@@ -45,6 +45,10 @@ import { dimensionalContract } from "./pcs-primitive-boundary-region.js";
 import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js";
 import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js";
 import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js";
+import {
+  projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
+  drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
+} from "./pcs-primitive-4d-trajectory-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -205,7 +209,8 @@ export function drawsOwnFrame(figure) {
   // declared projection those three axes carry q₁ q₂ q₃, and the stage's
   // generic frame would label them x, y and z on top of a figure whose first
   // rule is that a name is a claim.
-  return !!figure && (figure.primitive === "POINT_STATE_4D" || figure.primitive === "VECTOR_4D");
+  return !!figure && (figure.primitive === "POINT_STATE_4D" || figure.primitive === "VECTOR_4D"
+    || figure.primitive === "TRAJECTORY_4D");
 }
 
 export function projectionControlVisible(figure) {
@@ -675,6 +680,52 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
         ctx.fillStyle = VECTOR_STYLE.label;
         ctx.fillText(`${object.symbols[chosen4.hides - 1]} = ${object.values[chosen4.hides - 1]} · hidden`, 8, (options.safeTop ?? 0) + 14);
         ctx.restore();
+      }
+      return null;
+    }
+    case "TRAJECTORY_4D": {
+      // One frame, drawn here, named by the coordinates this projection shows.
+      // Never the stage's x/y/z: a name is a claim, and the source made none.
+      const chosenT = DECLARED_PROJECTIONS.find((d) => d.name === (options.projection ?? "P123")) ?? DECLARED_PROJECTIONS[0];
+      const camT = camera4D({});
+      const shownT = object.samples.flatMap((s) => chosenT.shows.map((i) => Math.abs(s.values[i - 1])));
+      const reachT = Math.max(1.2, ...shownT);
+      const halfT = Math.min(view.cx, view.cy);
+      const marginT = Math.min(34, halfT * 0.18);
+      const viewT = { ...view, scale: Math.min(view.scale * 0.45, ((halfT - marginT) / reachT) * 0.92) };
+
+      const atT = (q) => project(q, camT, viewT.cx, viewT.cy, viewT.scale);
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(31,77,120,0.45)";
+      for (const [a, b] of generateGrid(reachT, 3, 0)) { const u = atT(a), v = atT(b); ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke(); }
+      const axesT = generateAxes(reachT);
+      const endsT = [];
+      ["x", "y", "z"].forEach((name, i) => {
+        const [a, b] = axesT[`${name}Axis`];
+        const u = atT(a), v = atT(b);
+        ctx.strokeStyle = VECTOR_STYLE.axis[i]; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke();
+        endsT.push(v);
+      });
+      ctx.restore();
+      ctx.save();
+      ctx.font = "11px ui-monospace, monospace";
+      chosenT.shows.forEach((coord, i) => {
+        ctx.fillStyle = VECTOR_STYLE.axis[i];
+        ctx.fillText(`q${coord}`, Math.min(Math.max(endsT[i].x, 6), view.cx * 2 - 110), Math.min(Math.max(endsT[i].y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8));
+      });
+      ctx.restore();
+
+      const poly = projectedPolyline(object, chosenT, camT, viewT);
+      // Order matters: the path goes under the states, and the crossing ring
+      // over both — it marks a place, and must not be mistaken for one.
+      drawPath(ctx, poly, pathModel(object));
+      drawSamples(ctx, poly);
+      drawOrientation(ctx, poly, object);
+      drawCrossings(ctx, object, poly);
+      if ((options.frameWidth ?? view.cx * 2) >= 260) {
+        drawTrajectoryReadout(ctx, trajectoryReadout(object, chosenT, { polyline: poly }), { x: 8, y: (options.safeTop ?? 0) + 14 });
       }
       return null;
     }

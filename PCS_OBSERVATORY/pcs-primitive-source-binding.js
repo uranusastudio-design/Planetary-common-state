@@ -36,6 +36,10 @@ import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-pri
 import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js";
 import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js";
 import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js";
+import {
+  trajectorySample, trajectory4D, PROGRESSION, CONTINUITY,
+  TRAJECTORY_4D_STATUS,
+} from "./pcs-primitive-4d-trajectory.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -200,6 +204,11 @@ const SHAPES = Object.freeze([
   // The word "vector" is the whole of the evidence. Four numbers in a row can
   // be a point, a state or a list, and entry 18 may not read one as a vector
   // because it would like to — so nothing here matches a bare tuple.
+  // Entry 19. The words are the evidence, as in 18: a run of four-tuples is
+  // a run of four-tuples until a source calls it a trajectory through four
+  // coordinates. "Worldline" counts, and buys only the name — the direction
+  // and the metric are still asked for separately.
+  { primitive: "TRAJECTORY_4D", pattern: /\bworld[-\s]?lines?\b|\b4D\s+trajector(?:y|ies)\b|\bfour[-\s]dimensional\s+trajector(?:y|ies)\b|世界線|四維軌跡/gi, oncePerSentence: true },
   { primitive: "VECTOR_4D", pattern: /\bfour[-\s]component\s+vectors?\b|\bfour[-\s]vectors?\b|\b4D\s+vectors?\b|\bvectors?\s+with\s+four\s+components\b|四分量向量|四維向量/gi, oncePerSentence: true },
   { primitive: "REGION", pattern: /\bregions?\b|\bdomains?\s+Ω\b|\bΩ\b|區域|區間/gi, oncePerSentence: true, suppresses: Object.freeze(["SOLID", "SURFACE"]) },
   { primitive: "TRAJECTORY", pattern: /\btrajector(?:y|ies)\b|\borbital?\s+paths?\b|軌跡|軌道/gi, oncePerSentence: true },
@@ -377,6 +386,122 @@ const READERS = {
   // meaning is not absence of the coordinate. Nothing here names a coordinate
   // or gives it a role the source did not state — not x, y, z, t, and not
   // "the first three are space because they carry a length".
+  TRAJECTORY_4D(chunk) {
+    // Every four-tuple the sentence writes, in the order the sentence writes
+    // them — which is evidence location and nothing more until the source says
+    // they follow one another.
+    const found = [...chunk.matchAll(new RegExp(quadruple, "g"))]
+      .map((m) => [num(m[1]), num(m[3]), num(m[5]), num(m[7])]);
+
+    // The source's own claim that one state follows another. Reading order is
+    // not this, and never becomes it.
+    const orientedM = /→|->|\bsuccessive\b|\bin\s+increasing\b|\bthen\b|\bfollowed\s+by\b|依序|接著/i.exec(chunk);
+    const adjacentM = /\bordered\b|\bsequence\b|\bsampled\s+at\b|\badjacent\b|\bconsecutive\b|有序|相鄰/i.exec(chunk);
+    const progression = orientedM ? PROGRESSION.ORIENTED : adjacentM ? PROGRESSION.ADJACENCY : PROGRESSION.NONE;
+
+    if (progression === PROGRESSION.NONE) {
+      return {
+        // Silent, not incomplete. A source that writes several states and
+        // never says they follow one another has answered a question PCS did
+        // not ask; filing it as a missing parameter would blame the author for
+        // a trajectory they never claimed.
+        reason: found.length
+          ? UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE
+          : UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: found.length
+          ? `${found.length} four-coordinate states are written and the source establishes no progression between them; the order they appear in is where the evidence sits, not a trajectory`
+          : "a four-dimensional trajectory is named and no states are written for it",
+      };
+    }
+    if (found.length < 2) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: found.length === 1
+          ? "a progression is established and one state is written; one state is a state"
+          : "a four-dimensional trajectory is named and no states are written for it",
+      };
+    }
+
+    const continuousM = /\bcontinuous\s+(?:curve|trajectory|path)\b|γ\s*\(\s*λ\s*\)|連續曲線/i.exec(chunk);
+    const interpM = /\b(linear|cubic|spline)(?:ly)?\s+interpolat/i.exec(chunk);
+    const euclidean = /\bEuclidean\s+metric\b|歐氏度規/i.test(chunk);
+    const minkowski = /\bMinkowski\s+metric\b|閔可夫斯基度規/i.test(chunk);
+    const metric = euclidean && minkowski ? null : euclidean
+      ? { diagonal: [1, 1, 1, 1], signature: SIGNATURE.POSITIVE_DEFINITE }
+      : minkowski ? { diagonal: [-1, 1, 1, 1], signature: SIGNATURE.INDEFINITE } : null;
+    // The word buys the name and nothing else. A source that says "worldline"
+    // and leaves no temporal coordinate to resolve it against has said a word,
+    // and the module refuses the identity rather than binding on vocabulary.
+    const worldlineM = /\bworld[-\s]?lines?\b|世界線/i.test(chunk);
+    const temporalM = /\bTIME\s+role\b|\btemporal\s+coordinate\b|\bq\s*1\s+is\s+time\b|時間座標/i.exec(chunk);
+
+    const continuity = continuousM
+      ? CONTINUITY.SOURCE_CONTINUOUS
+      : interpM ? CONTINUITY.SOURCE_DECLARED_INTERPOLATION : CONTINUITY.SAMPLED;
+
+    return {
+      parameters: {
+        states: {
+          value: found.length, unit: null, source: "EXPLICIT",
+          text: found.map((v) => `(${v.join(", ")})`).join(" → "),
+        },
+        progression: {
+          value: progression, unit: null, source: "EXPLICIT",
+          text: progression === PROGRESSION.ORIENTED
+            ? "the source states which way the progression runs"
+            : "the source states adjacency and not a direction; no arrowhead is drawn",
+        },
+        continuity: {
+          value: continuity, unit: null,
+          source: continuity === CONTINUITY.SAMPLED ? "UNSTATED_IN_SOURCE" : "EXPLICIT",
+          text: continuity === CONTINUITY.SAMPLED
+            ? "nothing between the states was stated; a drawn path would be the picture's"
+            : continuity === CONTINUITY.SOURCE_CONTINUOUS
+              ? "the source gives a continuous curve"
+              : `the source declares the interpolation · ${interpM[1].toUpperCase()}`,
+        },
+        metric: {
+          value: metric ? (euclidean ? "EUCLIDEAN" : "MINKOWSKI") : "NOT_DECLARED",
+          unit: null,
+          source: metric ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: metric ? "declared by the source" : "no metric is declared, so no arc length and no causal class",
+        },
+      },
+      center: null,
+      extra: {
+        trajectoryKind4D: continuity,
+        worldlineClaimed: worldlineM,
+        orientation: progression,
+      },
+      build: () => {
+        const samples = found.map((v, i) => {
+          const st = pointState4D({
+            stateId: `TRAJ_${i}_${v.join("_")}`,
+            coordinates: v.map((n, k) => coordinate({ index: k + 1, value: n })),
+          });
+          const sm = trajectorySample({ state: st, position: i });
+          if (sm.status !== TRAJECTORY_4D_STATUS.TRAJECTORY_VALID) throw new TypeError(sm.detail || sm.reason);
+          return sm;
+        });
+        const t = trajectory4D({
+          samples,
+          progression,
+          progressionEvidence: (orientedM || adjacentM)[0],
+          trajectoryhood: { stated: true },
+          continuity,
+          interpolationMethod: interpM ? interpM[1].toUpperCase() : null,
+          metric: metric ? declaredMetric(metric) : null,
+          worldlineClaim: worldlineM
+            ? { spacetimeSemanticsStated: true, temporalCoordinate: temporalM ? 1 : null }
+            : null,
+          label: `SOURCE_TRAJECTORY_${found.length}`,
+        });
+        if (t.status !== TRAJECTORY_4D_STATUS.TRAJECTORY_VALID) throw new TypeError(t.detail || t.reason);
+        return t;
+      },
+    };
+  },
+
   VECTOR_4D(chunk) {
     const q = new RegExp(quadruple).exec(chunk);
     const t3 = new RegExp(triple).exec(chunk);
