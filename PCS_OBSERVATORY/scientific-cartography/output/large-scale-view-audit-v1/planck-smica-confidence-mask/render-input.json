@@ -1,0 +1,27 @@
+{
+  "projection": "EQUIRECTANGULAR_GALACTIC_MASK",
+  "mask": {
+    "confidence": "TMASK: 1 is inside the product confidence support; fractional runtime values record downgraded coverage",
+    "inpainting": "TMASKINP: zero-valued source support identifies pixels requiring inpainting/reconstruction handling; the inpainted temperature stays a separate field",
+    "renderPolicy": "Only TMASK-supported coverage contributes opacity; masked coverage is not displayed as equally observed"
+  },
+  "confidenceMask": {
+    "file": "tmask.u8",
+    "encoding": "uint8-fraction",
+    "bytes": 786432,
+    "sha256": "42bec4e313580e789f46bc9962cf08c03323f3ddecb89a127131bf39a84d2552"
+  },
+  "nativeCounts": {
+    "zero": 7931835,
+    "one": 42399813,
+    "other": 0
+  },
+  "displayAlphaSourceSha256": "ae073c1356a552b23beb85817fd86bca72b6eff073bd2f602264969a3b823e43",
+  "productFilter": {
+    "id": "planck-smica-confidence-mask",
+    "productType": "SMICA_CONFIDENCE_COVERAGE_MAP",
+    "selector": "smica-mask",
+    "filter": null,
+    "renderKind": "MASK"
+  }
+}

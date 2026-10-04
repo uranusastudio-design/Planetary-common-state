@@ -1,0 +1,147 @@
+{
+  "projection": "EQUIRECTANGULAR_GALACTIC",
+  "level": {
+    "nside": 64,
+    "ordering": "NESTED",
+    "npix": 49152,
+    "nativeNside": 1024,
+    "aggregation": "CDS HiPS true-value FITS -> Galactic CAR -> nearest PCS HEALPix centre",
+    "validPixels": 49084,
+    "maskedPixels": 68,
+    "chunks": [
+      {
+        "file": "chunk-0000.json",
+        "startPixel": 0,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0001.json",
+        "startPixel": 4096,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0002.json",
+        "startPixel": 8192,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0003.json",
+        "startPixel": 12288,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0004.json",
+        "startPixel": 16384,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0005.json",
+        "startPixel": 20480,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0006.json",
+        "startPixel": 24576,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0007.json",
+        "startPixel": 28672,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0008.json",
+        "startPixel": 32768,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0009.json",
+        "startPixel": 36864,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0010.json",
+        "startPixel": 40960,
+        "count": 4096
+      },
+      {
+        "file": "chunk-0011.json",
+        "startPixel": 45056,
+        "count": 4096
+      }
+    ]
+  },
+  "recordCount": 49152,
+  "sourceChunks": [
+    {
+      "file": "chunk-0000.json",
+      "startPixel": 0,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0001.json",
+      "startPixel": 4096,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0002.json",
+      "startPixel": 8192,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0003.json",
+      "startPixel": 12288,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0004.json",
+      "startPixel": 16384,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0005.json",
+      "startPixel": 20480,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0006.json",
+      "startPixel": 24576,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0007.json",
+      "startPixel": 28672,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0008.json",
+      "startPixel": 32768,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0009.json",
+      "startPixel": 36864,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0010.json",
+      "startPixel": 40960,
+      "count": 4096
+    },
+    {
+      "file": "chunk-0011.json",
+      "startPixel": 45056,
+      "count": 4096
+    }
+  ],
+  "sourceValueHash": "974a9c34f90436f6e54586ea5b491a7cbbba3de607ea22b6125cf3689b6c3dbb",
+  "sourceVectorHash": "c60e418bf3f03810bda34b0c85436bf15ea8f048cc4056bbcb16b2de2bf976a0",
+  "displaySampleStride": 4,
+  "productFilter": {
+    "id": "planck-044-frequency-map",
+    "productType": "PLANCK_FREQUENCY_MAP_44_GHZ",
+    "selector": "planck-frequency",
+    "filter": null,
+    "renderKind": "SKY"
+  }
+}

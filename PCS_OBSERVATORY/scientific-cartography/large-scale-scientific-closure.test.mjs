@@ -12,8 +12,8 @@ const exactMatches=(a,b)=>{const index=new Map(b.map(record=>[norm(record.canoni
 
 test('inventory is complete, source hashes/counts are current, and freezes are individual',async()=>{
  const registry=await read('scientific-cartography/large-scale-scientific-registry.json');
- assert.equal(registry.products.length,25);
- assert.equal(registry.products.filter(item=>item.freezeState==='SCIENTIFIC_DATA_FROZEN').length,24);
+ assert.equal(registry.products.length,55);
+ assert.equal(registry.products.filter(item=>item.freezeState==='SCIENTIFIC_DATA_FROZEN').length,54);
  assert.equal(registry.products.find(item=>item.id==='representative-cmb').freezeState,'NOT_FROZEN');
  for(const def of PRODUCTS){const entry=registry.products.find(item=>item.id===def.id),loaded=await loadProduct(def);assert.ok(entry,def.id);assert.equal(entry.actualCount,def.count,def.id);assert.equal(entry.sourceHash,await hash(def.sourceFile),def.id);assert.equal(loaded.recordCount,def.count,def.id);assert.equal(entry.canonicalStatus,'VERIFIED',def.id);}
 });
@@ -51,7 +51,20 @@ test('Observable Universe keeps representative, Planck frequency, SMICA, and spe
  assert.match(byId('representative-cmb').fidelity,/REPRESENTATIVE \/ SYNTHETIC/);assert.equal(byId('representative-cmb').freezeState,'NOT_FROZEN');
  assert.match(byId('planck-143-frequency-map').product,/PLANCK_FREQUENCY_MAP_143_GHZ/);assert.match(byId('planck-857-frequency-map').product,/PLANCK_FREQUENCY_MAP_857_GHZ/);assert.match(byId('planck-smica').product,/COMPONENT_SEPARATED_CMB_SMICA/);
  for(const name of ['tt','te','ee'])assert.match(byId(`planck-${name}-spectrum`).product,/ANGULAR_POWER_SPECTRUM/);
+ for(const name of ['030','044','070','100','217','353','545'])assert.match(byId(`planck-${name}-frequency-map`).product,/PLANCK_FREQUENCY_MAP/);
+ assert.match(byId('planck-smica-confidence-mask').fidelity,/MASKED SKY UNFILLED/);
  const smica=await read('assets/deep-space/planck/derived/cmb-smica-pr3-i_stokes/layer.json');assert.match(smica.mask.renderPolicy,/masked coverage is not displayed as equally observed/);
+});
+
+test('Phase 2 product decomposition is source-supported and fail-closed',async()=>{
+ const registry=await read('scientific-cartography/large-scale-scientific-registry.json'),byId=id=>registry.products.find(item=>item.id===id);
+ assert.equal(byId('local-group-distance').actualCount,101);assert.equal(byId('local-group-radial-velocity').actualCount,86);
+ assert.equal(byId('nearby-member-distance').actualCount,228);
+ for(const id of ['virgo-membership','virgo-radial-velocity']){assert.equal(byId(id).actualCount,1589);assert.match(byId(id).frame,/ICRS/);}
+ assert.equal(byId('local-web-2mrs').actualCount,4361);assert.equal(byId('local-web-anchors').actualCount,9);
+ assert.equal(byId('cosmic-web-composite').actualCount,72315);
+ assert.ok(registry.unsupported.some(item=>item.product==='WALL_GEOMETRY'));
+ assert.ok(registry.unsupported.some(item=>item.product==='UNOBSERVED_OR_MASKED_COMPLETION'));
 });
 
 test('Cosmic Web to Observable Universe retains the z=0.7 boundary without unit conflation',async()=>{

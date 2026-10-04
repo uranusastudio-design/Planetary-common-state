@@ -9,15 +9,21 @@ const read=async path=>JSON.parse(await readFile(resolve(ROOT,path)));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const base='scientific-cartography/output/large-scale-view-audit-v1';
 
-test('all 25 canonical products have separately registered Cartography views',async()=>{
- const audit=await read(`${base}/audit.json`);assert.equal(audit.products.length,25);assert.deepEqual(audit.counts,{total:25,geometricRenderable:17,angularSkyRenderable:5,statisticalSpectral:3,nonGeometric:0,insufficientData:0,actualViewsRegistered:25});
+test('all 55 canonical products have separately registered Cartography views',async()=>{
+ const audit=await read(`${base}/audit.json`);assert.equal(audit.products.length,55);assert.deepEqual(audit.counts,{total:55,geometricRenderable:35,angularSkyRenderable:17,statisticalSpectral:3,nonGeometric:0,insufficientData:0,actualViewsRegistered:55});
  for(const item of audit.products){assert.equal(item.viewRegisteredBefore,false,item.id);assert.equal(item.viewRegisteredAfter,true,item.id);assert.equal(item.cartographyViewStatus,'REGISTERED',item.id);assert.equal(item.humanVisualAcceptance,'PENDING',item.id);assert.equal(item.scientificValuesModified,false,item.id);assert.equal(item.canonicalCoordinatesModified,false,item.id);assert.equal(item.sourceDataChanged,false,item.id);assert.equal(item.syntheticScientificGeometryAdded,0,item.id);assert.match(item.canonicalHash,/^[a-f0-9]{64}$/);assert.match(item.renderInputHash,/^[a-f0-9]{64}$/);}
 });
 
 test('every manifest verifies and render-input hashes remain product-specific',async()=>{
  const audit=await read(`${base}/audit.json`),hashes=new Set();
  for(const item of audit.products){const folder=resolve(ROOT,`${base}/${item.id}`),manifest=await read(`${base}/${item.id}/manifest.json`);for(const file of manifest.files){const bytes=await readFile(resolve(folder,file));assert.equal(bytes.length,manifest.checksums[file].bytes,`${item.id}:${file}:bytes`);assert.equal(hash(bytes),manifest.checksums[file].sha256,`${item.id}:${file}:hash`);}assert.equal(manifest.canonicalHash,item.canonicalHash);assert.equal(manifest.renderInputHash,item.renderInputHash);hashes.add(item.renderInputHash);}
- assert.equal(hashes.size,25);
+ assert.equal(hashes.size,55);
+});
+
+test('Phase 2 sky masks and Planck frequency maps remain non-geometric',async()=>{
+ const audit=await read(`${base}/audit.json`),byId=id=>audit.products.find(item=>item.id===id);
+ for(const name of ['030','044','070','100','217','353','545']){const item=byId(`planck-${name}-frequency-map`);assert.equal(item.viewClassification,'POST_PROCESS_SKY');assert.equal(item.diagnostics.length,0);}
+ const mask=byId('planck-smica-confidence-mask'),input=await read(`${base}/planck-smica-confidence-mask/render-input.json`);assert.equal(mask.viewClassification,'POST_PROCESS_SKY');assert.equal(input.projection,'EQUIRECTANGULAR_GALACTIC_MASK');assert.match(input.mask.renderPolicy,/masked coverage is not displayed as equally observed/);
 });
 
 test('Virgo is an ICRS angular catalog view and never receives inferred radial geometry',async()=>{
