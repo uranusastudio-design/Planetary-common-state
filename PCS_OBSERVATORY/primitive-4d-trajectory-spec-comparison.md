@@ -167,6 +167,48 @@ that the behaviour is now pinned by the witness pair GPT specified, which is
 the difference between code that happens to be right and code that will stay
 right.
 
+## Round 5 — v3, and what a redraw costs
+
+The arrowhead came off (a)'s worldline panel. The ladder, the `Metric not
+required` line and the panel's place as the fourth rung were untouched, which
+was the whole of the request.
+
+But v3 is not v2 with one edit. Compared pixel by pixel, all seven panels were
+re-rendered and the text shifted throughout — so Alvin's covered-text pass on
+v2 does not strictly carry over to v3. Re-checked by eye against what that
+pass established: (b) still offers four distinct shapes, (c) left still has no
+arrowhead, (e) is still one dot in both panels, (d) and (f) are unchanged in
+substance.
+
+**(g) regressed.** The same state is now drawn with different glyphs in
+different rows:
+
+    (b2)        ✓  D  C  R  O(grey)
+    Tangent     ✓  D  ✓  R  ✗
+    Arc length  ✓  ✓  ✓  R  ✗
+
+In v2 the scheme was consistent — blue letter passed, grey letter never
+reached, red cross stopped here. Now a blue `R` could mean either of the first
+two, and a reader cannot tell how far the evidence got by looking, which is
+the single thing that panel exists to show. It is also a panel the request
+said not to touch, and one that had already passed a human reading.
+
+**Alvin's decision, 2026-10-05: keep v3 and register the defect** rather than
+spend a fourth round on it. The reasoning is that three redraws have each
+fixed one panel and damaged another, and (g) is the one panel of the seven
+that is destined to be replaced by code — it draws `admissionTrace`'s output,
+not geometry. A round spent repairing a figure that will be thrown away buys
+nothing, and costs six verified panels their verification.
+
+So the renderer owes this: **the gate strip is drawn from `admissionTrace`,
+with one glyph per state and the same glyph every time.** That is where (g) is
+settled, not in another schematic.
+
+The agreed picture is stored at
+`assets/primitive-schematics/entry-19-trajectory-schematic-v3.webp` so that
+what the renderer was built against can still be seen later. Entry 18 kept no
+such copy, and its comparison file now points at a schematic nobody can open.
+
 ## Still open, and both belong to a person
 
 - **The covered-text test by a reader who has not read the specification.**
@@ -183,6 +225,6 @@ redrawn.
 ## Status
 
 Text sealed · module built from the text alone (32 tests, each rule with a
-witness that fires and one that does not) · schematic at v2, with (a)'s
-arrowhead ruled against and a v3 requested · not frozen.
+witness that fires and one that does not) · schematic at v3, agreed with one
+registered defect that the renderer settles · not frozen.
 Only Alvin's own words freeze an entry.
