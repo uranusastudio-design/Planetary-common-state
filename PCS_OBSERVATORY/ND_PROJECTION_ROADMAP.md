@@ -69,6 +69,26 @@ What is already fixed by 17 and is not to be re-invented:
 - **Nothing is moved to make a picture easier to read.** Two states at one
   projected position stay at one position.
 
+Added by 19 and 20, and inherited from here on:
+
+- **A stroke's continuity is a claim.** Solid continuous is the source's own
+  curve, dashed continuous is an interpolation that names whose it is, and
+  adjacency is drawn as marks that stop short of both states so nothing spans
+  the gap. Alvin separated the three with the captions covered, by continuity
+  and by stroke, with colour carrying none of it.
+- **An arrowhead is a second claim.** A line says these two are neighbours; a
+  head says one comes after the other, and needs its own evidence. Neither a
+  worldline's identity nor a TIME role supplies it.
+- **A field picture declares two PCS choices, not one.** 17 established the
+  encoding channel — *how* a value was turned into a mark. Entry 20 adds
+  `DISPLAY SUPPORT` — *where* PCS sampled in order to draw at all. A display
+  grid that passes for the source's data grid invents a measurement campaign
+  nobody ran, and neither choice may hide in a disclaimer line.
+- **The gate strip has one glyph per state, drawn by one function.** The
+  entry 19 schematic gave one state a letter in one row and a tick in
+  another; the renderer settled it by sharing entry 18's implementation
+  rather than by agreeing to be careful.
+
 Every line of it comes from the data: what the source stated, what the reader
 read, what the projection did. None of it is decoration, and none of it may be
 restated differently by a later entry.
