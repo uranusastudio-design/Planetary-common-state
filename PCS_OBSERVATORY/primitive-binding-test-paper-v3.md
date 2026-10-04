@@ -165,3 +165,25 @@ system refuses it rather than inventing the samples.
 77. A four-vector appears in Figure 11, and its components are never written.
 78. The tuple (2, 4, 6, 8) appears in a table and the source never says what
     kind of object it is.
+
+## 7. Four-dimensional trajectories — entry 19
+
+79. The particle's worldline passes through successive states (0, 0, 0, 0),
+    (1, 2, 0, 1) and (2, 3, 1, 2), and q1 is the temporal coordinate.
+80. The 4D trajectory is an ordered sequence of the states (0, 0, 0, 0),
+    (1, 1, 0, 0) and (2, 1, 1, 0); the source does not say which way it runs.
+81. A continuous 4D trajectory is given through the successive states
+    (0, 0, 0, 0), (1, 2, 1, 0) and (3, 1, 2, 0), and is continuous.
+82. The samples (0, 0, 0, 0), (2, 1, 0, 0) and (3, 3, 1, 0) of this 4D
+    trajectory are successive and are linearly interpolated by the source.
+83. A worldline through the successive states (0, 0, 0, 0), (0, 3, 0, 0) and
+    (5, 3, 0, 0) is given with the Minkowski metric g = diag(-1, 1, 1, 1),
+    and q1 is the temporal coordinate.
+84. A 4D trajectory passes through the successive states (1, 1, 1, 0),
+    (1, 1, 1, 4) and (1, 1, 1, 9), in that stated order.
+85. A 4D trajectory passes through the successive states (1, 1, 1, 0),
+    (2, 2, 2, 0) and (1, 1, 1, 9), in the order written here.
+86. The worldline of the test mass is discussed and no states are written
+    for it.
+87. The 4D trajectory endpoints (1, 0, 0, 0) and (5, 0, 0, 0) are tabulated
+    and the source never says they follow one another.

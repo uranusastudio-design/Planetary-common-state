@@ -390,7 +390,12 @@ const READERS = {
     // Every four-tuple the sentence writes, in the order the sentence writes
     // them — which is evidence location and nothing more until the source says
     // they follow one another.
-    const found = [...chunk.matchAll(new RegExp(quadruple, "g"))]
+    // A metric declaration is written as a four-tuple and is not a state. The
+    // first paper to carry both read diag(-1, 1, 1, 1) as a fourth state on a
+    // three-state worldline, which is the source's own notation being counted
+    // as its own data.
+    const stateText = chunk.replace(/\bdiag\s*\([^)]*\)/gi, " ");
+    const found = [...stateText.matchAll(new RegExp(quadruple, "g"))]
       .map((m) => [num(m[1]), num(m[3]), num(m[5]), num(m[7])]);
 
     // The source's own claim that one state follows another. Reading order is
@@ -422,7 +427,10 @@ const READERS = {
       };
     }
 
-    const continuousM = /\bcontinuous\s+(?:curve|trajectory|path)\b|γ\s*\(\s*λ\s*\)|連續曲線/i.exec(chunk);
+    // "continuous 4D trajectory" and "is continuous" are the same claim as
+    // "continuous curve"; the first version of this only read the last and
+    // answered a source that had said so plainly with adjacency marks.
+    const continuousM = /\bcontinuous(?:\s+\S+){0,2}\s+(?:curve|trajectory|path)\b|\bis\s+continuous\b|γ\s*\(\s*λ\s*\)|連續曲線/i.exec(chunk);
     const interpM = /\b(linear|cubic|spline)(?:ly)?\s+interpolat/i.exec(chunk);
     const euclidean = /\bEuclidean\s+metric\b|歐氏度規/i.test(chunk);
     const minkowski = /\bMinkowski\s+metric\b|閔可夫斯基度規/i.test(chunk);
@@ -442,7 +450,11 @@ const READERS = {
     return {
       parameters: {
         states: {
-          value: found.length, unit: null, source: "EXPLICIT",
+          // The states themselves, not how many there are. Two different
+          // three-state trajectories in one paper carry the same count, and
+          // the binder keys a figure on its parameter values — so a count
+          // here made the second one vanish into the first.
+          value: found, unit: null, source: "EXPLICIT",
           text: found.map((v) => `(${v.join(", ")})`).join(" → "),
         },
         progression: {
@@ -494,7 +506,10 @@ const READERS = {
           worldlineClaim: worldlineM
             ? { spacetimeSemanticsStated: true, temporalCoordinate: temporalM ? 1 : null }
             : null,
-          label: `SOURCE_TRAJECTORY_${found.length}`,
+          // The states, not their count. Two different three-state
+          // trajectories in one paper share a count and are not the same
+          // object; labelling them alike made one of them disappear.
+          label: `SOURCE_TRAJECTORY_${found.map((v) => v.join("_")).join("__")}`,
         });
         if (t.status !== TRAJECTORY_4D_STATUS.TRAJECTORY_VALID) throw new TypeError(t.detail || t.reason);
         return t;
