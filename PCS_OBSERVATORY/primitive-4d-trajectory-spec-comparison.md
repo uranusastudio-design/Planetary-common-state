@@ -114,22 +114,75 @@ and it was not mine to decide — and it came out anyway. (e) is now one dot in
 both panels, with the right-hand caption reading *Distinguished from the left
 case by the source record*.
 
+## Round 4 — the covered-text test, run by the person
+
+Alvin ran it on 2026-10-05. The captions and titles were cut away and the
+panels shuffled, so no answer could be recovered from where a panel had sat.
+
+**(b), four panels, four choices, no labels: four out of four.** And not by a
+coin toss between two shapes — the redraw had left three kinds of stroke, and
+he used two independent cues to separate them:
+
+    solid, continuous    the source's curve
+    dashed, continuous   PCS's interpolation
+    dashed, broken       adjacency only
+
+Continuity separated the two dashed panels; stroke separated the two
+continuous ones. No panel was told apart by colour. Had round 1's dashed curve
+through every point survived, two of these four would have been one picture.
+
+Asked whether he could tell the source's line from ours by eye alone, or only
+by reasoning from the rule, his answer was **「一眼就知道」**.
+
+One caveat recorded rather than argued away: he has read the specification.
+This establishes that the picture does not contradict itself for someone who
+knows it. The gate for a reader who does not know it is still open.
+
+**The second test found the defect.** Three panels mixed together — adjacency,
+oriented progression, and the worldline panel from (a) — captions removed,
+order shuffled, one question: which of these claim a direction? His answer put
+the worldline panel with the oriented one.
+
+So the arrowhead was not a rules-lawyer's point. A person looked at the
+picture and read the claim off it.
+
+## The ruling that followed
+
+GPT ruled against the arrowhead, and added two invariants:
+
+    WORLDLINE IDENTITY ⇏ PROGRESSION ORIENTATION
+    TIME ROLE          ⇏ TIME ORIENTATION
+
+A source can establish that a curve is a worldline, and that a coordinate
+carries a TIME role, without ever stating which way progression runs. A role
+says what a coordinate is, not which direction one travels along it. Its own
+summary of why this is not a demotion:
+
+    Removing the arrowhead does not make a WORLDLINE an ordinary trajectory.
+    It refuses one orientation mark that no evidence supports.
+
+The module already behaved this way — `worldlineClaim` and `PROGRESSION` were
+separate fields — so nothing changed in the implementation. What changed is
+that the behaviour is now pinned by the witness pair GPT specified, which is
+the difference between code that happens to be right and code that will stay
+right.
+
 ## Still open, and both belong to a person
 
-- **(b2)'s short dashed connectors.** They no longer form a path through every
-  point. Whether a first-time reader takes a stroke drawn between two points
-  as "it went along here" is not a machine test.
-- **The arrowhead on the worldline panel in (a).** Its caption establishes
-  spacetime/history semantics and a TIME role, and says nothing about
-  progression direction — while panel (c) exists to teach that an arrowhead
-  requires exactly that. "History" may carry direction to a human ear; a
-  human ear is not the source.
+- **The covered-text test by a reader who has not read the specification.**
+  Alvin's four-for-four settles that the picture is self-consistent; it does
+  not settle that it teaches.
+- **(b2)'s short dashed connectors**, for that same reader. They no longer
+  form a path through every point, and Alvin read them correctly as adjacency.
+  Whether someone meeting them cold takes a stroke between two points as "it
+  went along here" is not a machine test.
 
-Neither was ruled on. The covered-text test on (b)'s four panels has not been
-run by anyone who has not read the specification.
+The worldline arrowhead is no longer open. It was ruled on and is being
+redrawn.
 
 ## Status
 
-Text sealed · module built from the text alone (30 tests, each rule with a
-witness that fires and one that does not) · schematic at v2 · not frozen.
+Text sealed · module built from the text alone (32 tests, each rule with a
+witness that fires and one that does not) · schematic at v2, with (a)'s
+arrowhead ruled against and a v3 requested · not frozen.
 Only Alvin's own words freeze an entry.

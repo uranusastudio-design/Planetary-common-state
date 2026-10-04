@@ -481,3 +481,66 @@ test("the entry says what it is not, and is not frozen yet", () => {
   assert.ok(TRAJECTORY_4D_SPEC.is_not.includes("4D Vector"));
   assert.ok(TRAJECTORY_4D_SPEC.is_not.includes("an equation of motion"));
 });
+
+// ---------------------------------------------------------------------------
+// 11 · The arrowhead a worldline does not get for free
+// ---------------------------------------------------------------------------
+
+/**
+ * GPT's ruling of 2026-10-05, after Alvin read the schematic with its captions
+ * covered and saw the worldline panel assert a direction its caption never
+ * established:
+ *
+ *     WORLDLINE IDENTITY ⇏ PROGRESSION ORIENTATION
+ *     TIME ROLE          ⇏ TIME ORIENTATION
+ *
+ * Refusing the arrowhead does not demote a worldline to an ordinary
+ * trajectory. It refuses one mark that no evidence supports, and the identity
+ * is untouched — the same shape as a metric-less worldline keeping its name
+ * and losing only its causal classification.
+ */
+test("a worldline gets no arrowhead for being a worldline", () => {
+  // Doesn't fire: "This curve is the particle's worldline in spacetime."
+  // Worldline identity stands. Nothing was said about which way it runs.
+  const unoriented = trajectory4D({
+    samples: [sample([0, 0, 0, 0], 0), sample([1, 0, 0, 1], 1)],
+    progression: PROGRESSION.ADJACENCY,
+    trajectoryhood: { stated: true },
+    worldlineClaim: { spacetimeSemanticsStated: true, temporalCoordinate: 1 },
+  });
+  assert.equal(worldlineIdentity(unoriented).worldline, true, "the identity survives");
+  const a = orientationAdmission(unoriented);
+  assert.equal(a.arrowhead, false, "a worldline does not imply a direction");
+  assert.equal(a.adjacencyAdmitted, true, "and it is still drawn");
+  assert.equal(attributionOf(a.reason), "SOURCE_SILENT", "not the author's fault");
+
+  // Fires: "This worldline is parameterized by λ, with progression in
+  // increasing λ." Now λ₁ < λ₂ is stated and the mark has evidence.
+  const oriented = trajectory4D({
+    samples: [sample([0, 0, 0, 0], 0, 0), sample([1, 0, 0, 1], 1, 1)],
+    progression: PROGRESSION.ORIENTED,
+    progressionEvidence: "progression in increasing λ",
+    trajectoryhood: { stated: true },
+    parameterName: "λ",
+    worldlineClaim: { spacetimeSemanticsStated: true, temporalCoordinate: 1 },
+  });
+  assert.equal(worldlineIdentity(oriented).worldline, true);
+  assert.equal(orientationAdmission(oriented).arrowhead, true);
+});
+
+test("a TIME role does not orient anything either", () => {
+  // A coordinate's role answers what it is, never which way progression runs
+  // along it. The states carry a TIME role and the source orders nothing.
+  const timed = trajectory4D({
+    samples: [
+      trajectorySample({ state: state([0, 0, 0, 0], [SEMANTIC_ROLE.TIME, SEMANTIC_ROLE.SPACE, SEMANTIC_ROLE.SPACE, SEMANTIC_ROLE.SPACE]), position: 0 }),
+      trajectorySample({ state: state([5, 0, 0, 0], [SEMANTIC_ROLE.TIME, SEMANTIC_ROLE.SPACE, SEMANTIC_ROLE.SPACE, SEMANTIC_ROLE.SPACE]), position: 1 }),
+    ],
+    progression: PROGRESSION.ADJACENCY,
+    trajectoryhood: { stated: true },
+  });
+  assert.equal(orientationAdmission(timed).arrowhead, false);
+  // And a larger first coordinate is not a direction either: the reader may
+  // see 0 before 5 and the source still said nothing about going that way.
+  assert.equal(timed.oriented, false);
+});

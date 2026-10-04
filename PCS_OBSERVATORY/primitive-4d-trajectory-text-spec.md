@@ -289,6 +289,8 @@ length (no metric) at `DERIVED_OPERATION`, with the trajectory still standing.
     TANGENT              ≠ VELOCITY
     WORLDLINE IDENTITY   ≠ METRIC CLASSIFICATION
     TIME ROLE + METRIC   ⇏ WORLDLINE
+    WORLDLINE IDENTITY   ⇏ PROGRESSION ORIENTATION
+    TIME ROLE            ⇏ TIME ORIENTATION
     NO METRIC            ⇒ NO ARC-LENGTH CLAIM
     Pγ(λ₁) = Pγ(λ₂)      ⇏ γ(λ₁) = γ(λ₂)
     P∘γ = constant       ⇏ γ = constant
@@ -302,6 +304,34 @@ Inherited and still obeyed:
 And 19's own, the hard edge against joining the dots:
 
     NO CONTINUITY ADMISSION → NO CONTINUOUS-PATH-SHAPED VISUALIZATION
+
+## 15 · Added 2026-10-05 — the arrowhead a worldline does not get for free
+
+Ruled after Alvin read the schematic with its captions covered and saw the
+worldline panel assert a direction its caption never established.
+
+    WORLDLINE IDENTITY ⇏ PROGRESSION ORIENTATION
+    TIME ROLE          ⇏ TIME ORIENTATION
+
+A source may establish that γ ⊂ M is a worldline, and may establish that one
+coordinate carries a TIME role, without ever stating γ(λ₁) → γ(λ₂) → γ(λ₃).
+Those are different claims. A role answers *what this coordinate is*; it does
+not answer *which way progression runs along it*.
+
+Refusing the arrowhead does not demote the worldline:
+
+    Removing the arrowhead does not make a WORLDLINE an ordinary trajectory.
+    It refuses one orientation mark that no evidence supports.
+
+The same shape as a metric-less worldline keeping its name and losing only its
+causal classification.
+
+**Rule 8 witnesses.** Does not fire: *"This curve is the particle's worldline
+in spacetime."* — worldline identity, no orientation evidence, no arrowhead.
+Fires: *"This worldline is parameterized by λ, with progression in increasing
+λ."* — λ₁ < λ₂ establishes progression orientation, and the mark is admitted.
+
+Both are asserted in `pcs-primitive-4d-trajectory.test.mjs`.
 
 ## Status
 
