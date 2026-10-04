@@ -284,11 +284,11 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the paper reaches all sixteen dictionary entries and the 4D layer", () => {
+test("the paper reaches all sixteen dictionary entries and both 4D entries", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_FIELD"]);
-  assert.equal(v3drawn.length, 27, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 38, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"]);
+  assert.equal(v3drawn.length, 32, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 37, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 // Item 70 is the half of the sentence-break rule that must not fire. It is a
@@ -493,7 +493,7 @@ test("the sixteen-entry paper splits its refusals five ways", () => {
     SOURCE_CONTRADICTION: 6,
     SOURCE_INCOMPLETE: 14,
     SOURCE_SILENT: 11,
-    DICTIONARY_LIMIT: 6,
+    DICTIONARY_LIMIT: 5,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
     UNATTRIBUTED: 1,

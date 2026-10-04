@@ -411,15 +411,11 @@ const READERS = {
     const anchorM = new RegExp(String.raw`(?:anchored|applied|based)\s+at\s*${quadruple}`, "i").exec(chunk);
     const tail = anchorM ? [num(anchorM[1]), num(anchorM[3]), num(anchorM[5]), num(anchorM[7])] : null;
 
-    // Entry 18's identity, metric and projection semantics are settled and
-    // tested; its renderer is not written, because the schematic that decides
-    // how a negative metric quantity and a refusal are drawn has not been
-    // agreed. Until it is, the honest report is that this dictionary
-    // recognised the vector and cannot yet draw it — a card claiming a figure
-    // over an empty canvas is the failure this project has made five times.
+    // The renderer exists now: the schematic was drawn, compared against the
+    // sealed text, three disagreements settled, and Alvin looked at the result
+    // and passed it. So the figure is built rather than refused for want of a
+    // picture.
     return {
-      reason: UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY,
-      detail: `a four-component vector ${q[0].trim()} is stated${metric ? " with a declared metric" : " with no declared metric"}; entry 18 reads it and has no renderer for it yet`,
       parameters: {
         components: { value: values, unit: units[0], source: "EXPLICIT", text: q[0].trim() },
         placement: {

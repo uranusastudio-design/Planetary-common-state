@@ -44,6 +44,7 @@ import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-pr
 import { dimensionalContract } from "./pcs-primitive-boundary-region.js";
 import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js";
 import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -200,7 +201,11 @@ export function encodeButtonLabel(projectionName) {
 }
 
 export function drawsOwnFrame(figure) {
-  return !!figure && figure.primitive === "POINT_STATE_4D";
+  // Entry 18 owns its frame for the same reason entry 17 does: under a
+  // declared projection those three axes carry q₁ q₂ q₃, and the stage's
+  // generic frame would label them x, y and z on top of a figure whose first
+  // rule is that a name is a claim.
+  return !!figure && (figure.primitive === "POINT_STATE_4D" || figure.primitive === "VECTOR_4D");
 }
 
 export function projectionControlVisible(figure) {
@@ -618,6 +623,59 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // Returns false when there is nothing to label, so a badge never appears
       // over a state that collided with nothing.
       drawCollisionBadge(ctx, p, STATE_STYLE);
+      return null;
+    }
+    case "VECTOR_4D": {
+      // One frame, drawn here, with the coordinate names this projection
+      // shows. Never the stage's x/y/z.
+      const chosen4 = DECLARED_PROJECTIONS.find((d) => d.name === (options.projection ?? "P123")) ?? DECLARED_PROJECTIONS[0];
+      const camV = camera4D({});
+      const shown = chosen4.shows.map((i) => Math.abs(object.values[i - 1]));
+      const tailAbs = object.tail ? chosen4.shows.map((i) => Math.abs(object.tail[i - 1])) : [0];
+      const reachV = Math.max(1.2, ...shown, ...tailAbs);
+      const halfV = Math.min(view.cx, view.cy);
+      const marginV = Math.min(34, halfV * 0.18);
+      const viewV = { ...view, scale: Math.min(view.scale * 0.45, ((halfV - marginV) / reachV) * 0.92) };
+
+      const atV = (q) => project(q, camV, viewV.cx, viewV.cy, viewV.scale);
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(31,77,120,0.45)";
+      for (const [a, b] of generateGrid(reachV, 3, 0)) { const u = atV(a), v = atV(b); ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke(); }
+      const axesV = generateAxes(reachV);
+      const endsV = [];
+      ["x", "y", "z"].forEach((name, i) => {
+        const [a, b] = axesV[`${name}Axis`];
+        const u = atV(a), v = atV(b);
+        ctx.strokeStyle = VECTOR_STYLE.axis[i]; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke();
+        endsV.push(v);
+      });
+      ctx.restore();
+      // Axis names come from the coordinates this projection shows, and carry
+      // the role the source left on them.
+      ctx.save();
+      ctx.font = "11px ui-monospace, monospace";
+      chosen4.shows.forEach((coord, i) => {
+        ctx.fillStyle = VECTOR_STYLE.axis[i];
+        const label = `${object.symbols[coord - 1]} (role ${object.semanticRoles[coord - 1]})`;
+        ctx.fillText(label, Math.min(Math.max(endsV[i].x, 6), view.cx * 2 - 110), Math.min(Math.max(endsV[i].y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8));
+      });
+      ctx.restore();
+
+      const arrow = projectedArrow(object, chosen4, camV, viewV);
+      drawArrow(ctx, arrow);
+      // The readout is part of the picture: a screenshot of the geometry must
+      // carry what the geometry does not say by itself.
+      if ((options.frameWidth ?? view.cx * 2) >= 260) {
+        drawReadout(ctx, vectorReadout(object, chosen4), { x: 8, y: (options.safeTop ?? 0) + 14 });
+      } else {
+        ctx.save();
+        ctx.font = "10px ui-monospace, monospace";
+        ctx.fillStyle = VECTOR_STYLE.label;
+        ctx.fillText(`${object.symbols[chosen4.hides - 1]} = ${object.values[chosen4.hides - 1]} · hidden`, 8, (options.safeTop ?? 0) + 14);
+        ctx.restore();
+      }
       return null;
     }
     case "BOUNDARY_REGION": {

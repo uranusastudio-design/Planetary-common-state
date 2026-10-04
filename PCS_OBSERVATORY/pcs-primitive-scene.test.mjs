@@ -196,8 +196,11 @@ test("every figure the page says it drew puts marks on the canvas", async () => 
   // with the counts, the card text and the tests all still correct — a right
   // number beside an empty picture, found by a person looking at a thumbnail.
   assert.deepEqual(silent, [], `these figures drew nothing: ${silent.join(", ")}`);
-  // Seventeen now: the sixteen of the dictionary plus the 4D layer.
-  assert.equal(seen.size, 17, `only ${seen.size} entries were exercised`);
+  // Eighteen now: the sixteen of the dictionary, the 4D state and the 4D
+  // vector. The number is asserted rather than inferred so that an entry
+  // quietly dropping out of the paper is caught here too.
+  assert.equal(seen.size, 18, `only ${seen.size} entries were exercised`);
+  assert.ok(seen.has("VECTOR_4D"), "entry 18 draws, and is exercised by the paper");
 });
 
 // ── one witness, from the source to the line the page shows ─────────────────
