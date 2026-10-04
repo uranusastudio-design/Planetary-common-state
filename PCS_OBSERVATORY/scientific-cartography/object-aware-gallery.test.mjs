@@ -36,7 +36,7 @@ test('taxonomy includes scalable physical scales and scientific classes',()=>{
 test('HTML gallery is metadata-driven and contains separated selectors',()=>{
  for(const attribute of ['data-physical-scale','data-object-class','data-object-event','data-time-epoch','data-product-type','data-file-format','data-fidelity','data-product-gallery'])assert(html.includes(attribute));
  assert(!html.includes('HALLEY ORBIT ANALYSIS — FULL'));
- assert.match(html,/product-gallery\.js\?v=stale-product-frame-v1/);
+ assert.match(html,/product-gallery\.js\?v=large-scale-product-views-v1/);
 });
 test('viewer has no cross-object fallback and gallery declares no substitute products',()=>{
  assert(!viewer.includes('||profiles.laniakea'));assert.match(viewer,/NO REGISTERED SCIENTIFIC VIEW SEQUENCE/);
@@ -46,4 +46,10 @@ test('viewer clears stale frames and exposes authoritative selected/displayed pr
  for(const token of ['selectedProductId','displayedProductId','metadataProductId','frameSource','NO GEOMETRIC VIEW REGISTERED','NO REGISTERED CARTOGRAPHY VIEW'])assert.match(viewer,new RegExp(token));
  assert.match(viewer,/image\.removeAttribute\('src'\)/);assert.match(viewer,/image\.alt=''/);assert.match(viewer,/image\.hidden=true/);
  assert.match(gallery,/selectedProductId/);assert.match(html,/data-viewer-empty/);
+});
+
+test('diagnostic axis labels reset between Cartesian plates and Supergalactic sequences',()=>{
+ assert.match(viewer,/function labelDiagnostics\(axes='SG'\)/);
+ assert.match(viewer,/labelDiagnostics\(product\.diagnosticAxes\)/);
+ assert.match(viewer,/labelDiagnostics\(active\.diagnosticAxes\)/);
 });

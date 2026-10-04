@@ -3,7 +3,7 @@ const VALID=Array.from({length:15},(_,i)=>8+4*i);
 function install(){
  const root=document.querySelector('[data-sequence-player]');if(!root)return;
  const image=root.querySelector('[data-frame]'),empty=root.querySelector('[data-viewer-empty]'),counter=root.querySelector('[data-counter]'),status=root.querySelector('[data-player-status]');
- const range=document.querySelector('[data-view-count]'),summary=document.querySelector('[data-product-summary]'),select=root.querySelector('[data-select-frame]'),links=root.querySelector('[data-bundle-links]');
+ const range=document.querySelector('[data-view-count]'),summary=document.querySelector('[data-product-summary]'),select=root.querySelector('[data-select-frame]'),links=root.querySelector('[data-bundle-links]'),diagnosticControls=root.querySelector('[data-diagnostic-controls]'),diagnosticDescription=root.querySelector('[data-diagnostic-description]');
  const objectSelect=document.querySelector('[data-object-event]'),productSelect=document.querySelector('[data-product-type]'),description=document.querySelector('[data-sequence-description]'),sequenceTitle=document.querySelector('[data-sequence-title]');
  const profiles={
   'pcs:watershed:laniakea|WATERSHED_MAP':{folder:'output/laniakea-multiview-v2/',name:'CF4 Laniakea watershed',short:'Laniakea',identity:'pcs:watershed:laniakea',fidelity:'RECONSTRUCTED',countField:'voxelCount',count:4079,unit:'4,079 membership voxels',diagnosticAxes:'SG',availableCounts:VALID},
@@ -18,6 +18,13 @@ function install(){
   'sbdb:1000036|ORBIT_ONLY':{folder:'output/halley-multiview-v1/',name:'1P/Halley — Orbit only',short:'1P/Halley — Orbit only',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE',countField:'orbitSampleCount',count:1081,unit:'1,081 Halley orbital samples',diagnosticAxes:'XYZ',availableCounts:[8,16,32,64]},
   'sbdb:1000036|SOLAR_SYSTEM_CONTEXT':{folder:'output/halley-solar-system-context-v1/',name:'1P/Halley + Solar System Context',short:'1P/Halley + Solar System Context',identity:'sbdb:1000036',fidelity:'MODEL-DERIVED REFERENCE ORBITS + OBSERVATION-DERIVED EPOCH STATES',countField:'contextObjectCount',count:14,unit:'Sun + 8 planets + 5 dwarf planets + Halley',diagnosticAxes:'XYZ',availableCounts:[8,16,32,64]}
  };
+ function labelDiagnostics(axes='SG'){
+  root.querySelectorAll('[data-diagnostic]').forEach(button=>{
+   const id=button.dataset.diagnostic;
+   if(id==='isometric'){button.textContent='ISOMETRIC';return;}
+   const sign=id.startsWith('plus-')?'+':'−',axis=id.at(-1).toUpperCase();button.textContent=sign+(axes==='XYZ'?axis:'SG'+axis);
+  });
+ }
  const cometProfiles=[
   ['2p','2P/Encke','sbdb:1000025'],['21p','21P/Giacobini–Zinner','sbdb:1000032'],['55p','55P/Tempel–Tuttle','sbdb:1000095'],['67p','67P/Churyumov–Gerasimenko','sbdb:1000012'],['96p','96P/Machholz 1','sbdb:1000061'],['109p','109P/Swift–Tuttle','sbdb:1000140'],['c-1995-o1','C/1995 O1 Hale–Bopp','sbdb:1000132']
  ];
@@ -60,8 +67,9 @@ function install(){
   sequenceTitle.textContent='SCIENTIFIC PLATE — '+product.title.toUpperCase();description.textContent=[product.coordinateFrame,product.units,product.scientificFidelity].filter(Boolean).join(' · ')+' · Source-backed static Cartography product.';
   summary.textContent=[product.title,'1 view',(product.availableFormats||[]).join(' / '),product.coordinateFrame,product.units,product.scientificFidelity].filter(Boolean).join(' · ');
   plateDownloads(product);const specLink=document.querySelector('[data-download-view-spec]');if(specLink)specLink.href=product.files?.JSON||product.manifestPath||url;
-  controls.forEach(e=>e.disabled=true);range.replaceChildren(new Option('1','1'));range.value='1';range.disabled=true;status.textContent='SCIENTIFIC PLATE · PRE-RENDERED · NO CESIUM · '+product.scientificFidelity;
+  controls.forEach(e=>e.disabled=true);const diagnostics=product.diagnosticViews||[];diagnosticControls.hidden=!diagnostics.length;diagnosticDescription.hidden=!diagnostics.length;labelDiagnostics(product.diagnosticAxes);root.querySelectorAll('[data-diagnostic]').forEach(button=>{button.disabled=!diagnostics.some(view=>view.id===button.dataset.diagnostic);});range.replaceChildren(new Option('1','1'));range.value='1';range.disabled=true;status.textContent='SCIENTIFIC PLATE · PRE-RENDERED · NO CESIUM · '+product.scientificFidelity;
  }
+ async function showPlateDiagnostic(view){if(!view?.path)return;pause();status.textContent='Loading diagnostic view…';await loadImage(view.path);showFrame(view.path,(selectedProduct?.title||'Scientific plate')+' '+view.id,selectedProductId);counter.textContent='DIAGNOSTIC · '+view.id;status.textContent='DIAGNOSTIC VIEW · '+(selectedProduct?.diagnosticAxes||'SOURCE FRAME')+' · '+selectedProduct.scientificFidelity;}
  async function show(next,guide=null){
   if(!manifest)return;const ticket=++frameRevision,start=performance.now();
   index=(next+manifest.views.length)%manifest.views.length;diagnostic=guide;
@@ -81,7 +89,7 @@ function install(){
  }
  async function choose(event){
   pause();if(event?.detail?.selectedProduct!==undefined){selectedProduct=event.detail.selectedProduct;selectedProductId=event.detail.selectedProductId||null;}const active=profile(),plate=!active&&selectedProduct?.viewCount===1?selectedProduct:null;
-  if(active){const previous=Number(range.value),counts=active.availableCounts;range.replaceChildren(...counts.map(count=>{const item=document.createElement('option');item.value=String(count);item.textContent=String(count);return item;}));range.value=String(counts.includes(previous)?previous:(counts.includes(32)?32:counts[0]));}const count=Number(range.value);
+  if(active){diagnosticControls.hidden=false;diagnosticDescription.hidden=false;labelDiagnostics(active.diagnosticAxes);const previous=Number(range.value),counts=active.availableCounts;range.replaceChildren(...counts.map(count=>{const item=document.createElement('option');item.value=String(count);item.textContent=String(count);return item;}));range.value=String(counts.includes(previous)?previous:(counts.includes(32)?32:counts[0]));}const count=Number(range.value);
   const ticket=++revision;++frameRevision;controller?.abort();controller=new AbortController();manifest=null;cache.clear();metadataProductId=selectedProductId;clearFrame('LOADING SELECTED CARTOGRAPHY PRODUCT');controls.forEach(e=>e.disabled=true);range.disabled=true;
   if(plate){try{await showPlate(plate,ticket);}catch(e){if(ticket===revision){clearFrame('REGISTERED CARTOGRAPHY VIEW UNAVAILABLE');counter.textContent='0 / 1';sequenceTitle.textContent='REGISTERED CARTOGRAPHY VIEW UNAVAILABLE';description.textContent='The selected product has a registered static view, but its image failed to load. No previous product frame is retained.';summary.textContent=selectedProduct?.title||'Selected Cartography product';status.textContent='PLATE UNAVAILABLE — failed to load; no substitute image';}}return;}
   if(!active){controls.forEach(e=>e.disabled=true);range.replaceChildren(new Option('0','0'));range.value='0';range.disabled=true;counter.textContent='0 / 0';const canonicalData=Boolean(selectedProduct);clearFrame(canonicalData?'NO GEOMETRIC VIEW REGISTERED':'NO REGISTERED CARTOGRAPHY VIEW');sequenceTitle.textContent=canonicalData?'NO REGISTERED CARTOGRAPHY VIEW':'NO REGISTERED SCIENTIFIC VIEW SEQUENCE';description.textContent=canonicalData?'Canonical scientific data exists, but no rendered Cartography sequence is registered for this product. No previous product frame is retained.':'Deep Space data may exist, but no matching Cartography product is registered. No substitute frames are displayed.';summary.textContent=canonicalData?selectedProduct.title+' · CANONICAL SCIENTIFIC DATA · registry/data product only':'No registered product for the selected canonical object and product type.';status.textContent=canonicalData?'NO GEOMETRIC VIEW REGISTERED — canonical data remains available':'BUNDLE UNAVAILABLE — no registered Cartography adapter; no substitute frames';return;}
@@ -103,7 +111,7 @@ function install(){
  root.querySelector('[data-prev]').onclick=()=>{pause();show(index-1);};root.querySelector('[data-next]').onclick=()=>{pause();show(index+1);};
  root.querySelector('[data-play]').onclick=()=>{if(timer||!manifest)return;root.querySelector('[data-play]').setAttribute('aria-pressed','true');timer=setInterval(()=>show(index+1),1200);};
  root.querySelector('[data-pause]').onclick=pause;select.onchange=()=>{pause();show(Number(select.value));};
- root.querySelectorAll('[data-diagnostic]').forEach(b=>b.onclick=()=>{pause();const v=manifest?.diagnostics.find(v=>v.viewId===b.dataset.diagnostic);if(v)show(index,v);});
+ root.querySelectorAll('[data-diagnostic]').forEach(b=>b.onclick=()=>{pause();const v=manifest?.diagnostics.find(v=>v.viewId===b.dataset.diagnostic);if(v)show(index,v);else showPlateDiagnostic(selectedProduct?.diagnosticViews?.find(view=>view.id===b.dataset.diagnostic));});
  let dragX=null;image.draggable=false;image.onpointerdown=e=>{dragX=e.clientX;image.setPointerCapture(e.pointerId);};image.onpointerup=e=>{if(dragX!==null&&Math.abs(e.clientX-dragX)>30){pause();show(index+(e.clientX<dragX?1:-1));}dragX=null;};image.onpointercancel=()=>{dragX=null;};
  range.oninput=()=>{summary.textContent='Selected '+range.value+' views — release control to load corresponding bundle';};range.onchange=choose;
  global.addEventListener('pcs-cartography-selection',choose);

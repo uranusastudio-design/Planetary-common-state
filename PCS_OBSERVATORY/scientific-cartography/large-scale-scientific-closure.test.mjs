@@ -59,8 +59,8 @@ test('Cosmic Web to Observable Universe retains the z=0.7 boundary without unit 
  assert.match(web.coverage.boss,/0.2≤z≤0.7/);assert.equal(marker.role,'Inner survey connector');assert.equal(marker.comovingMpc,2579.197110865);assert.equal(web.coordinateContract.renderUnit,'source-native comoving Mpc/h');
 });
 
-test('Cartography registry exposes all seven scales through JSON products without duplicating canonical data',async()=>{
+test('Cartography registry exposes all seven scales through source-backed views without duplicating canonical data',async()=>{
  const gallery=await read('scientific-cartography/product-gallery-registry.json'),closure=await read('scientific-cartography/large-scale-scientific-registry.json');
  for(const scale of ['LOCAL_GROUP','NEARBY_GALAXY_GROUPS','VIRGO_CLUSTER','LANIAKEA','LOCAL_COSMIC_WEB','COSMIC_WEB','OBSERVABLE_UNIVERSE'])assert.ok(gallery.physicalScales.some(item=>item.id===scale),scale);
- for(const item of closure.products){const product=gallery.products.find(candidate=>candidate.productId===`pcs-cartography:data:${item.id}:v1`);assert.ok(product,item.id);assert.deepEqual(product.availableFormats,['JSON']);assert.equal(product.files.JSON,`../${item.sourceFile}`);}
+ for(const item of closure.products){const product=gallery.products.find(candidate=>candidate.productId===`pcs-cartography:data:${item.id}:v1`);assert.ok(product,item.id);assert.deepEqual(product.availableFormats,['SVG','JSON']);assert.equal(product.viewCount,1);assert.equal(product.cartographyViewStatus,'REGISTERED');assert.match(product.previewPath,new RegExp(`large-scale-view-audit-v1/${item.id}/plate\\.svg$`));}
 });
