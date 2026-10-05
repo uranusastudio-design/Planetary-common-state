@@ -1,6 +1,10 @@
 # Deep Space 4D Phase 2 — Trajectory / Evolution Field
 
-Status: **IMPLEMENTED CANDIDATE / NOT HUMAN ACCEPTED / NOT FROZEN**
+Status: **PRODUCTION / VERIFIED / HUMAN ACCEPTED / FROZEN**
+
+Human acceptance: **PASS — Alvin Lin, 2026-10-05 (Asia/Taipei)**
+
+Accepted implementation: `ba3cd70304a9cbe1bb709188e5f1b908280cc28d`
 
 ## Scientific chain
 
@@ -42,4 +46,12 @@ The displayed scientific clock is the epoch used to reconstruct body state. Came
 
 ## Acceptance state
 
-Automated and local browser evidence must pass before release. Human scientific/visual acceptance remains pending after production deployment. Phase 2 must not be frozen automatically.
+Automated and local browser evidence passed before release. Alvin explicitly accepted
+and froze the deployed Phase 2 implementation on 2026-10-05. This freeze records that
+human decision; it does not reinterpret any source, state, trajectory, or temporal mode.
+
+## Change control
+
+The Phase 2 implementation and the meanings of `OBSERVED`, `SYNCHRONIZED`, and
+`EVOLVED` are frozen. Any incompatible change requires an explicit unfreeze decision,
+documented scope and risk, rollback path, and complete Phase 1 and Phase 2 revalidation.
