@@ -350,3 +350,65 @@ test("the readout draws at any width, because here the readout is the figure", (
   assert.ok(height > 0);
   assert.ok(ctx.calls.filter((c) => c[0] === "fillText").length >= 10);
 });
+
+// A measuring context, because the defect below is geometric and a recorder
+// that answers 10 to every measureText cannot see it.
+const measuringCanvas = () => {
+  const draws = [];
+  let font = "";
+  const ctx = {
+    save() {}, restore() {},
+    measureText: (t) => ({ width: String(t).length * (/600/.test(font) ? 5.6 : 5.0) }),
+    fillText: (t, x, y) => draws.push({ text: String(t), x, y, bold: /600/.test(font) }),
+    canvas: { width: 440, height: 320 },
+    set font(v) { font = v; }, get font() { return font; },
+    set fillStyle(v) {}, set textAlign(v) {},
+  };
+  return { ctx, draws };
+};
+
+test("a label never has its own value drawn on top of it", () => {
+  // Found on the live page and by nothing else. The gutter was a constant
+  // 108px and REPRESENTATION INTEGRITY is wider than that, so the verdict
+  // was painted over its own label and read "INTEGRPASS" — the single most
+  // important line in the entry, unreadable, with the suite green.
+  const { ctx, draws } = measuringCanvas();
+  drawReadout(ctx, projectionReadout(subset(9, [0, 1, 2])), { width: 440 });
+
+  const byRow = new Map();
+  for (const d of draws) {
+    if (!byRow.has(d.y)) byRow.set(d.y, []);
+    byRow.get(d.y).push(d);
+  }
+  for (const row of byRow.values()) {
+    const label = row.find((d) => d.bold);
+    const value = row.find((d) => !d.bold);
+    if (!label || !value) continue;
+    const labelEnd = label.x + label.text.length * 5.6;
+    assert.ok(value.x >= labelEnd,
+      `"${value.text}" starts at ${value.x}, inside "${label.text}" which ends at ${labelEnd}`);
+  }
+  assert.ok(draws.some((d) => d.text === "REPRESENTATION INTEGRITY"), "the long label is present");
+});
+
+test("no value runs off the edge of the card", () => {
+  const { ctx, draws } = measuringCanvas();
+  const width = 440;
+  drawReadout(ctx, projectionReadout(subset(9, [0, 1, 2])), { width });
+  for (const d of draws) {
+    const end = d.x + d.text.length * (d.bold ? 5.6 : 5.0);
+    assert.ok(end <= width, `"${d.text}" ends at ${end}, past the card edge at ${width}`);
+  }
+});
+
+test("a long value wraps rather than being cut, because a truncated loss record discloses nothing", () => {
+  const { ctx, draws } = measuringCanvas();
+  const lines = projectionReadout(subset(9, [0, 1, 2]));
+  drawReadout(ctx, lines, { width: 300 });
+  // More drawn pieces than rows: at a narrow width the values ran onto
+  // continuation lines instead of being clipped.
+  const values = draws.filter((d) => !d.bold);
+  assert.ok(values.length > lines.length, `${values.length} value pieces for ${lines.length} lines`);
+  // And nothing ends in an ellipsis.
+  for (const d of draws) assert.ok(!/…|\.\.\.$/.test(d.text), d.text);
+});

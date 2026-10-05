@@ -900,7 +900,7 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // Drawn at every width, as at entry 21: here the readout is the figure.
       const projLines = projectionReadout(proj || object, { integrity: object.integrity });
       drawProjectionReadout(ctx, narrowP ? projLines.slice(0, 3) : projLines,
-        { x: 8, y: safeTopP + 14, step: narrowP ? 11 : 12 });
+        { x: 8, y: safeTopP + 14, step: narrowP ? 11 : 12, width: frameWidthP });
       return null;
     }
     case "BOUNDARY_REGION": {

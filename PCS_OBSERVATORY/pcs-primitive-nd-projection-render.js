@@ -416,18 +416,63 @@ export function projectionReadout(proj, {
   return Object.freeze(lines.map((l) => Object.freeze(l)));
 }
 
-export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12 } = {}) {
+/**
+ * The readout, laid out rather than placed at a fixed offset.
+ *
+ * The fixed 108px gutter and the unwrapped value were both found on the live
+ * page and by nothing else: REPRESENTATION INTEGRITY is longer than the
+ * gutter, so its verdict was drawn on top of its own label and read
+ * "INTEGRPASS", and every value longer than the card ran off the edge. The
+ * single most important line in the entry was the one that became
+ * unreadable, and a green suite had nothing to say about it.
+ *
+ * So the gutter is measured from the labels actually present and the values
+ * wrap inside the frame. Nothing is truncated: a loss record that ends in an
+ * ellipsis is a loss record that did not disclose the loss.
+ */
+export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null } = {}) {
+  if (!lines || lines.length === 0) return 0;
   ctx.save();
   ctx.textAlign = "left";
+
+  const measure = (text, font) => {
+    ctx.font = font;
+    const m = ctx.measureText ? ctx.measureText(String(text)) : null;
+    return m && Number.isFinite(m.width) ? m.width : String(text).length * 5.4;
+  };
+  const labelFont = "600 9px ui-monospace, monospace";
+  const valueFont = "9px ui-monospace, monospace";
+
+  // The gutter is as wide as the widest label present, never a constant that
+  // a later entry's vocabulary can outgrow.
+  const gutter = Math.ceil(Math.max(...lines.map(([label]) => measure(label, labelFont)))) + 10;
+  const frame = width ?? (ctx.canvas && ctx.canvas.width ? ctx.canvas.width : 420);
+  const valueWidth = Math.max(60, frame - x - gutter - 8);
+
+  const wrap = (text) => {
+    const words = String(text).split(" ");
+    const out = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? `${line} ${w}` : w;
+      if (line && measure(next, valueFont) > valueWidth) { out.push(line); line = w; }
+      else line = next;
+    }
+    if (line) out.push(line);
+    return out;
+  };
+
   let row = y;
   for (const [label, value] of lines) {
     ctx.fillStyle = PROJECTION_STYLE.sealed;
-    ctx.font = "600 9px ui-monospace, monospace";
+    ctx.font = labelFont;
     ctx.fillText(label, x, row);
     ctx.fillStyle = PROJECTION_STYLE.point;
-    ctx.font = "9px ui-monospace, monospace";
-    ctx.fillText(String(value), x + 108, row);
-    row += step;
+    ctx.font = valueFont;
+    for (const piece of wrap(value)) {
+      ctx.fillText(piece, x + gutter, row);
+      row += step;
+    }
   }
   ctx.restore();
   return row - y;
