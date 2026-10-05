@@ -54,6 +54,10 @@ import {
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
 } from "./pcs-primitive-4d-field-render.js";
+import {
+  basisSketch, drawBasisSketch, representationReadout,
+  drawReadout as drawNdReadout,
+} from "./pcs-primitive-nd-coordinates-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -215,7 +219,8 @@ export function drawsOwnFrame(figure) {
   // generic frame would label them x, y and z on top of a figure whose first
   // rule is that a name is a claim.
   return !!figure && (figure.primitive === "POINT_STATE_4D" || figure.primitive === "VECTOR_4D"
-    || figure.primitive === "TRAJECTORY_4D" || figure.primitive === "FIELD_4D");
+    || figure.primitive === "TRAJECTORY_4D" || figure.primitive === "FIELD_4D"
+    || figure.primitive === "ND_COORDINATES");
 }
 
 export function projectionControlVisible(figure) {
@@ -781,6 +786,51 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
         drawFieldReadout(ctx, fieldReadout(object, chosenF), { x: 8, y: (options.safeTop ?? 0) + 14 });
       }
+      return null;
+    }
+    case "ND_COORDINATES": {
+      // Entry 21's primary view is the record. A small frame is drawn only
+      // because a stated basis has directions worth showing; when the source
+      // stated none, nothing geometric appears and that is the honest result.
+      // Nothing here projects n dimensions into three — that is entry 22.
+      const camN = camera4D({});
+      const halfN = Math.min(view.cx, view.cy);
+      const viewN = { ...view, scale: Math.min(view.scale * 0.32, halfN * 0.5) };
+      const sketch = object.statedBasis ? basisSketch(object.statedBasis) : null;
+
+      if (sketch) {
+        const atN = (q) => project(q, camN, viewN.cx, viewN.cy, viewN.scale);
+        ctx.save();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(31,77,120,0.35)";
+        const axesN = generateAxes(1.2);
+        const endsN = [];
+        ["x", "y", "z"].forEach((name, i) => {
+          const [a, b] = axesN[`${name}Axis`];
+          const u = atN(a), v = atN(b);
+          ctx.strokeStyle = VECTOR_STYLE.axis[i]; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke();
+          endsN.push(v);
+        });
+        ctx.restore();
+        ctx.save();
+        ctx.font = "10px ui-monospace, monospace";
+        [1, 2, 3].forEach((coord, i) => {
+          ctx.fillStyle = VECTOR_STYLE.axis[i];
+          ctx.fillText(`q${coord}`, Math.min(Math.max(endsN[i].x, 6), view.cx * 2 - 110), Math.min(Math.max(endsN[i].y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8));
+        });
+        ctx.restore();
+        const origin = project([0, 0, 0], camN, viewN.cx, viewN.cy, viewN.scale);
+        drawBasisSketch(ctx, sketch, { x: origin.x, y: origin.y, scale: viewN.scale * 0.7 });
+      }
+
+      // Drawn at every width, unlike entries 17 to 20. There the readout
+      // accompanies a geometry that carries the figure; here it *is* the
+      // figure, and gating it on frame width left a source with no stated
+      // basis as a blank card — a record that exists, showing nothing.
+      const ndLines = representationReadout(object.coordinates, { basis: object.statedBasis });
+      const narrow = (options.frameWidth ?? view.cx * 2) < 260;
+      drawNdReadout(ctx, narrow ? ndLines.slice(0, 3) : ndLines, { x: 8, y: (options.safeTop ?? 0) + 14, step: narrow ? 11 : 12 });
       return null;
     }
     case "BOUNDARY_REGION": {

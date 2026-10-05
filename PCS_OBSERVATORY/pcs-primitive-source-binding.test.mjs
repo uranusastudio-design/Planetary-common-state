@@ -284,10 +284,10 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the paper reaches all sixteen dictionary entries and all three 4D entries", () => {
+test("the paper reaches all sixteen dictionary entries and the five beyond them", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
-  assert.equal(v3drawn.length, 41, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "ND_COORDINATES", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
+  assert.equal(v3drawn.length, 46, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
   assert.equal(v3refused.length, 40, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 

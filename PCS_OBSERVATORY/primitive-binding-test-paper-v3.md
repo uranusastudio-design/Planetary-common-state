@@ -201,3 +201,15 @@ system refuses it rather than inventing the samples.
 92. The samples (0, 0, 0, 0), (1, 1, 0, 0) and (2, 0, 1, 0) of a 4D scalar
     field, with values 3, 4 and 6, are stated to come from a continuous
     field, and no values are given between them.
+
+## 9. Coordinates, bases and charts — entry 21
+
+93. Let {u1, u2, u3} be a basis of W, with u1 = (1, 0, 0), u2 = (0, 1, 0)
+    and u3 = (0, 0, 1) in the representation used throughout.
+94. Let {w1, w2} be a basis of the plane, and no components are written for
+    either of them anywhere in the text.
+95. The vectors w1 = (1, 0) and w2 = (2, 0) are taken as a basis of the
+    plane in the following derivation.
+96. Throughout this section we use spherical coordinates, which are known to
+    degenerate at the origin.
+97. The space V is 7-dimensional and no basis is written for it anywhere.

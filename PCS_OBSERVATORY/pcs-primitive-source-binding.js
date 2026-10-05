@@ -44,6 +44,10 @@ import {
   fieldSample, field4D, DOMAIN_KIND, VALUE_TYPE, ASSIGNMENT_KIND,
   FIELD_4D_STATUS,
 } from "./pcs-primitive-4d-field.js";
+import {
+  dimension as ndDimension, coordinateRecord, basis as ndBasis,
+  DIMENSION_SOURCE, ND_STATUS,
+} from "./pcs-primitive-nd-coordinates.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -218,6 +222,14 @@ const SHAPES = Object.freeze([
   // here and, being earlier in this list, suppresses the 3D reading of the
   // same words — which is the right way round, because 20 is upstream of
   // the 3D representation rather than an upgrade of it.
+  // Entry 21. The words must say a basis, a coordinate system or a
+  // dimension — never a bare tuple, because reading n off a count is the
+  // one thing this entry exists to refuse.
+  // The first alternative starts at the brace so that "let {e₁, e₂, e₃} be a
+  // basis of V, with e₁ = …" arrives as one chunk. Matching only the word
+  // "basis" cut the named vectors off the front and the components off the
+  // back, and the dimension the source had established went unknown.
+  { primitive: "ND_COORDINATES", pattern: /\{[^}]*\}\s*(?:be|is|are|as|form[s]?)\s+(?:an?\s+)?(?:ordered\s+)?bas[ei]s\b|\bbas[ei]s\s+of\b|\bbasis\s*\{|\bordered\s+basis\b|\bcoordinate\s+system\b|\b(?:\d+|n)[-\s]dimensional\b|\bspherical\s+coordinates\b|\bcylindrical\s+coordinates\b|基底|座標系|維空間/gi, oncePerSentence: true },
   { primitive: "FIELD_4D", pattern: /\b(?:4D|four[-\s]dimensional)\s+(?:scalar\s+|vector\s+|tensor\s+)?fields?\b|\bfields?\s+on\s+(?:a\s+)?(?:4D|four[-\s]dimensional)\b|\bfields?\s+over\s+four\s+coordinates\b|四維(?:純量|向量|張量)?場/gi, oncePerSentence: true },
   { primitive: "VECTOR_4D", pattern: /\bfour[-\s]component\s+vectors?\b|\bfour[-\s]vectors?\b|\b4D\s+vectors?\b|\bvectors?\s+with\s+four\s+components\b|四分量向量|四維向量/gi, oncePerSentence: true },
   { primitive: "REGION", pattern: /\bregions?\b|\bdomains?\s+Ω\b|\bΩ\b|區域|區間/gi, oncePerSentence: true, suppresses: Object.freeze(["SOLID", "SURFACE"]) },
@@ -523,6 +535,157 @@ const READERS = {
         });
         if (t.status !== TRAJECTORY_4D_STATUS.TRAJECTORY_VALID) throw new TypeError(t.detail || t.reason);
         return t;
+      },
+    };
+  },
+
+  ND_COORDINATES(chunk) {
+    // How the source established the dimension, which is never a count of
+    // what the parser happened to read.
+    const explicitN = /\b(\d+)[-\s]dimensional\b|\bdim\s*[A-Za-z]*\s*=\s*(\d+)|≅\s*(?:ℝ|R)\s*\^?\s*(\d+)/i.exec(chunk);
+    const spanM = /\bspan\s*\{([^}]*)\}|\bbasis\s*\{([^}]*)\}|\bbasis\s+of\b/i.exec(chunk);
+    const basisStated = /\bbas[ei]s\s+of\b|\bbasis\s*\{|\bordered\s+basis\b|基底/i.test(chunk);
+    const systemM = /\b(spherical|cylindrical|Cartesian)\s+coordinates\b/i.exec(chunk);
+
+    // Basis vectors written as component tuples, if any were written at all.
+    const vectorText = chunk.replace(/\bdim\s*[A-Za-z]*\s*=\s*\d+/gi, " ");
+    const vectors = [...vectorText.matchAll(/\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*(?:,\s*(-?\d+(?:\.\d+)?)\s*)?\)/g)]
+      .map((m) => [num(m[1]), num(m[2]), ...(m[3] !== undefined ? [num(m[3])] : [])]);
+
+    const braceM = /\{([^}]*)\}/.exec(chunk);
+    const listed = spanM && (spanM[1] || spanM[2]) ? (spanM[1] || spanM[2])
+      : (basisStated && braceM ? braceM[1] : null);
+    const namedCount = listed
+      ? listed.split(",").filter((t) => t.trim()).length
+      : null;
+
+    // The basis is built here, before the dimension, because a dimension may
+    // be derived from a basis only when that basis holds. A dependent set is
+    // not a basis and establishes no dimension — deriving one from it would
+    // take a number from a claim the evidence has already refuted.
+    const probe = basisStated
+      ? ndBasis({
+        vectors: vectors.length ? vectors : null,
+        basishood: { stated: true },
+        declaredSize: namedCount ?? (vectors.length || null),
+      })
+      : null;
+    const basisHolds = !!probe && probe.status === ND_STATUS.ND_VALID
+      && probe.verification === "VERIFIED";
+
+    let n = null;
+    let from = null;
+    if (explicitN) {
+      n = num(explicitN[1] ?? explicitN[2] ?? explicitN[3]);
+      from = DIMENSION_SOURCE.STATED;
+    } else if (basisHolds && (probe.size || namedCount)) {
+      n = probe.size ?? namedCount;
+      from = DIMENSION_SOURCE.DERIVED_FROM_BASIS;
+    }
+
+    if (!basisStated && !systemM && n === null) {
+      return {
+        // Numbers were written and nothing established what they are. Not a
+        // defect: most sources never say, and counting them is not deriving.
+        reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+        detail: "coordinates or a dimension are named and the source establishes neither a basis, a coordinate system nor a dimension; counting the numbers written is not a derivation",
+      };
+    }
+
+    // A derivation has to be handed what it derives from. Omitting basisSize
+    // made dimension() refuse every derived case, and the binder reported the
+    // dimension as unknown for sources that had established it.
+    const dim = n !== null
+      ? ndDimension({
+        n, from,
+        basisSize: from === DIMENSION_SOURCE.DERIVED_FROM_BASIS ? n : null,
+        evidence: explicitN ? explicitN[0] : spanM?.[0],
+      })
+      : null;
+
+    return {
+      parameters: {
+        dimension: {
+          value: n, unit: null,
+          source: n === null ? "UNSTATED_IN_SOURCE" : "EXPLICIT",
+          text: n === null
+            ? "the source establishes no dimension; a count of written numbers is not one"
+            : from === DIMENSION_SOURCE.STATED
+              ? `stated by the source · n = ${n}`
+              : `derived from the stated basis · n = ${n}`,
+        },
+        basis: {
+          // The verification outcome belongs in the parameter value, not only
+          // in the built object. The binder keys a figure on its parameter
+          // values, so a stated basis PCS refuted and a stated basis PCS could
+          // not check were the same key — and the second silently became a
+          // mention of the first. Third time this class of bug has appeared:
+          // a count in 19, a count in 20, and here a state left out entirely.
+          value: basisStated
+            ? `SOURCE_STATED:${probe ? probe.verification : "UNKNOWN"}:${vectors.map((v) => v.join("_")).join("|")}`
+            : "NOT_STATED",
+          unit: null,
+          source: basisStated ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: basisStated
+            ? (vectors.length
+              ? `stated, with ${vectors.length} component tuple${vectors.length === 1 ? "" : "s"} to check it against`
+              : "stated, and no components are written to check it against; PCS being unable to verify is not the source's failing")
+            : "no basis is stated; coordinates without one are an ordinary state",
+        },
+        system: {
+          value: systemM ? systemM[1].toUpperCase() : "NOT_NAMED",
+          unit: null,
+          source: systemM ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: systemM
+            ? `${systemM[1].toLowerCase()} coordinates · the name establishes the system and not its convention`
+            : "no coordinate system is named",
+        },
+      },
+      center: null,
+      extra: {
+        ndDimensionFrom: from,
+        ndBasisStated: basisStated,
+        ndVectorsWritten: vectors.length,
+      },
+      build: () => {
+        const b = basisStated
+          ? ndBasis({
+            vectors: vectors.length ? vectors : null,
+            basishood: { stated: true, evidence: spanM ? spanM[0] : "the source calls it a basis" },
+            declaredSize: namedCount ?? (vectors.length || null),
+            dimension: dim,
+          })
+          : null;
+        if (b && b.status !== ND_STATUS.ND_VALID) throw new TypeError(b.detail || b.reason);
+        // Coordinates only when the source wrote some. A stated basis with no
+        // components, or a named system with no numbers, is a complete
+        // representation record on its own — and manufacturing a tuple of
+        // zeros to fill the slot would invent coordinates nobody wrote. The
+        // first draft did exactly that and refused the one state this entry
+        // exists to admit.
+        const c = vectors.length
+          ? coordinateRecord({
+            values: vectors[0],
+            dimension: dim,
+            coordinatehood: { stated: true, evidence: "the source writes components in a stated system" },
+            systemName: systemM ? systemM[1].toLowerCase() : null,
+          })
+          : null;
+        if (c && c.status !== ND_STATUS.ND_VALID) throw new TypeError(c.detail || c.reason);
+        return Object.freeze({
+          // The object's kind matches the primitive's name. The scene
+          // switches on this, and the suite asserts the two agree except for
+          // two historical pairs — a third mismatch would have been a new
+          // exception rather than a reason.
+          kind: "ND_COORDINATES",
+          status: ND_STATUS.ND_VALID,
+          structureKind: "REPRESENTATION_RECORD",
+          coordinates: c,
+          statedBasis: b,
+          dimension: dim && dim.status === ND_STATUS.ND_VALID ? dim : null,
+          systemName: systemM ? systemM[1].toLowerCase() : null,
+          conventionStated: false,
+        });
       },
     };
   },
