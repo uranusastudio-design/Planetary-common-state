@@ -198,3 +198,6 @@ system refuses it rather than inventing the samples.
     (0, 1, 0, 0), and no values are written for either of them.
 91. A 4D tensor field is declared over the four positions listed in Table 3,
     and the table supplies three values for them.
+92. The samples (0, 0, 0, 0), (1, 1, 0, 0) and (2, 0, 1, 0) of a 4D scalar
+    field, with values 3, 4 and 6, are stated to come from a continuous
+    field, and no values are given between them.

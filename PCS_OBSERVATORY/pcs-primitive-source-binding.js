@@ -572,7 +572,14 @@ const READERS = {
     // no extent, and three distinct marks for present, undefined and missing —
     // are implemented. So the figure is built rather than refused for want of
     // a picture.
-    const domainKind = positions.length ? DOMAIN_KIND.DISCRETE : DOMAIN_KIND.CONTINUOUS;
+    // A source that says its samples come from a continuous field has not
+    // declared a finite domain — it has given a sample support on a domain
+    // whose extent it never stated. Reading the written positions as the
+    // domain would draw membership marks that say "the domain is these three
+    // places", which is the very assertion those marks exist to avoid.
+    const domainKind = continuousM || !positions.length
+      ? DOMAIN_KIND.CONTINUOUS
+      : DOMAIN_KIND.DISCRETE;
     const valueType = typeM ? typeM[1].toUpperCase() : VALUE_TYPE.UNTYPED;
     return {
       parameters: {

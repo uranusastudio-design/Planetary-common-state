@@ -74,6 +74,26 @@ test("nothing is drawn between samples, and the three things that change it", ()
 // 2 · Membership marks say membership and not extent
 // ---------------------------------------------------------------------------
 
+test("samples from a continuous field get no membership marks", () => {
+  // Found by adding a witness to the paper rather than by a unit test: the
+  // binder was reading the written positions of a continuous field as a
+  // declared finite domain, so three membership marks appeared saying "the
+  // domain is these three places". The source said they were samples of a
+  // field whose extent it never stated.
+  const sampled = field4D({
+    samples: [sample([0, 0, 0, 0], 3), sample([1, 1, 0, 0], 4)],
+    fieldhood: { stated: true },
+    domain: CONTINUOUS,
+    continuityStated: true,
+    valueTypeClaim: { stated: true, type: VALUE_TYPE.SCALAR },
+  });
+  const m = membershipMarks(sampled);
+  assert.equal(m.marks.length, 0, "a sample support is not a declared domain");
+  assert.match(m.note, /its extent was not stated/);
+  // And the readout still says the claim was made.
+  assert.match(headingOf(fieldReadout(sampled, P123), "CONTINUITY"), /adds no mark/);
+});
+
 test("a declared discrete domain gets independent marks; a continuous one gets none", () => {
   const m = membershipMarks(scalar());
   assert.equal(m.marks.length, 3);
