@@ -8,7 +8,7 @@ finishing the twenty-fourth.
     18  4D Vector                         FROZEN 2026-10-04
     19  4D Trajectory / Worldline         FROZEN 2026-10-05
     20  4D Field                          FROZEN 2026-10-05
-    21  nD Coordinates / Basis            not open
+    21  nD Coordinates / Basis            OPEN  text sealed 2026-10-05
     22  nD → 3D Projection                not open
     23  Slice                             not open
     24  Time / Parameter Animation        not open
@@ -84,6 +84,13 @@ Added by 19 and 20, and inherited from here on:
   `DISPLAY SUPPORT` — *where* PCS sampled in order to draw at all. A display
   grid that passes for the source's data grid invents a measurement campaign
   nobody ran, and neither choice may hide in a disclaimer line.
+- **Identity does not donate classification.** A valid identity establishes
+  what the object is. It does not donate unstated classification, geometry,
+  metric, orientation, semantics or representation structure. Five entries
+  met this wall from five directions — a 4D state does not make q₄ time, a
+  vector does not carry a norm, a worldline does not carry a direction, four
+  values are not a vector value, a coordinate count is not a dimension — and
+  entry 21 is where it stopped being any one entry's rule.
 - **Two epistemic states may share one picture, on purpose.** Where the
   source's extra claim supplies no geometry, the geometry stays identical and
   the caption says it is identical by design —
