@@ -60,6 +60,8 @@ into a solid. The entry's own rule:
 
     NO RECONSTRUCTION ADMISSION
       → NO RECONSTRUCTED-FIELD-SHAPED VISUALIZATION
+    NO DOMAIN-EXTENT EVIDENCE
+      → NO DOMAIN-EXTENT-SHAPED VISUALIZATION
 
 With sample values only, the Truth Layer may show what is known on the sample
 support and nothing else. None of these comes free: a smooth colour volume, a
@@ -315,6 +317,10 @@ field's identity.
     FIELD ON 3D+t          ≠ TIME-EVOLUTION LAW
     ZERO ≠ UNDEFINED ≠ MISSING ≠ PROJECTED ZERO
     EMPTY DOMAIN           ≠ MISSING DOMAIN
+    CONTINUITY CLAIM ALONE ⇏ DOMAIN SHAPE ADMISSION
+    DISCRETE DOMAIN MEMBERSHIP ≠ DOMAIN GEOMETRY
+    EPISTEMIC DIFFERENCE   ≠ GEOMETRIC DIFFERENCE
+    SAME VISIBLE EVIDENCE + DIFFERENT SOURCE CLAIM ⇒ SAME GEOMETRY
 
 Inherited:
 
@@ -326,6 +332,8 @@ And 20's own:
 
     NO RECONSTRUCTION ADMISSION
       → NO RECONSTRUCTED-FIELD-SHAPED VISUALIZATION
+    NO DOMAIN-EXTENT EVIDENCE
+      → NO DOMAIN-EXTENT-SHAPED VISUALIZATION
 
 A source that gave discrete samples does not get a sheet of colour, a field
 of arrows, an isosurface or a streamline grown for it and a caption saying
@@ -342,6 +350,48 @@ Recorded because it was its own observation, not mine:
 That bug — a figure keyed on a parameter whose value was a count, so the
 second of two three-state trajectories silently became a mention of the first
 — was found only because nine witness sentences existed to find it with.
+
+## 16 · Added 2026-10-07 — what a continuity claim does not buy, and why two panels may look alike
+
+Settled in the schematic round, after the first drawing enclosed a continuous
+field's samples in a dashed outline.
+
+A source saying "these samples come from a continuous field" establishes that
+the field is continuous. It says nothing about where the domain reaches.
+
+    CONTINUITY CLAIM ALONE    ⇏ DOMAIN SHAPE ADMISSION
+    NO DOMAIN-EXTENT EVIDENCE → NO DOMAIN-EXTENT-SHAPED VISUALIZATION
+
+So the picture draws no box, no ball, no closed outline and nothing that reads
+as an extent. **The domain's existence is said in the readout; its shape stays
+UNKNOWN.** And membership in a declared discrete domain is not an extent
+either, so the marks that say "these positions were declared" may not become a
+lattice or a region:
+
+    DISCRETE DOMAIN MEMBERSHIP ≠ DOMAIN GEOMETRY
+
+**The consequence, which is the point rather than an accident.** Once the
+outline goes, a panel showing samples-with-a-continuity-claim is pixel for
+pixel the panel showing samples alone. That is correct, and GPT's name for it
+is better than describing it after the fact:
+
+    intentional indistinguishability
+
+    SAME VISIBLE EVIDENCE + DIFFERENT SOURCE CLAIM ⇒ SAME GEOMETRY
+    EPISTEMIC DIFFERENCE ≠ GEOMETRIC DIFFERENCE
+
+The caption says so outright rather than leaving a reader to think the figure
+failed:
+
+> Visually identical to B1. The source additionally establishes that a
+> continuous field exists, but provides no values between the samples and no
+> domain extent. Therefore no additional field geometry is admitted. The
+> difference exists in the field-identity record, not in the drawn geometry.
+
+This is entry 19's projection-collapse ruling under another name — a curve
+moving only in the hidden coordinate and a curve that never moved are one
+point, and are drawn as one point. Neither entry may manufacture geometry the
+source did not give in order to make two epistemic states look different.
 
 ## Status
 

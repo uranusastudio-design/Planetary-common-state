@@ -84,6 +84,14 @@ Added by 19 and 20, and inherited from here on:
   `DISPLAY SUPPORT` — *where* PCS sampled in order to draw at all. A display
   grid that passes for the source's data grid invents a measurement campaign
   nobody ran, and neither choice may hide in a disclaimer line.
+- **Two epistemic states may share one picture, on purpose.** Where the
+  source's extra claim supplies no geometry, the geometry stays identical and
+  the caption says it is identical by design —
+  `SAME VISIBLE EVIDENCE + DIFFERENT SOURCE CLAIM ⇒ SAME GEOMETRY`. Entry 19
+  reached it with a curve that moves only in the hidden coordinate; entry 20
+  reached it again with a continuity claim that buys no domain extent. The
+  temptation both times was to invent a difference so the panels would not
+  look alike, and inventing one is the failure, not the resemblance.
 - **The gate strip has one glyph per state, drawn by one function.** The
   entry 19 schematic gave one state a letter in one row and a tick in
   another; the renderer settled it by sharing entry 18's implementation
