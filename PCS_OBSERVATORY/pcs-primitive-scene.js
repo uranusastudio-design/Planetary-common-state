@@ -58,6 +58,13 @@ import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
 } from "./pcs-primitive-nd-coordinates-render.js";
+import {
+  axisNames as projectionAxisNames,
+  sealedStage as projectionSealedStage,
+  drawSealedStage as drawProjectionSealedStage,
+  projectionReadout,
+  drawReadout as drawProjectionReadout,
+} from "./pcs-primitive-nd-projection-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -220,7 +227,12 @@ export function drawsOwnFrame(figure) {
   // rule is that a name is a claim.
   return !!figure && (figure.primitive === "POINT_STATE_4D" || figure.primitive === "VECTOR_4D"
     || figure.primitive === "TRAJECTORY_4D" || figure.primitive === "FIELD_4D"
-    || figure.primitive === "ND_COORDINATES");
+    || figure.primitive === "ND_COORDINATES"
+    // Entry 22 owns its frame for the sharpest version of that reason: its
+    // three axes are named by whoever owns the projection, and the stage's
+    // generic frame would call them x, y and z over a figure whose first
+    // rule is DISPLAY AXIS ≠ SOURCE COORDINATE.
+    || figure.primitive === "ND_PROJECTION");
 }
 
 export function projectionControlVisible(figure) {
@@ -831,6 +843,64 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const ndLines = representationReadout(object.coordinates, { basis: object.statedBasis, chart: object.chart });
       const narrow = (options.frameWidth ?? view.cx * 2) < 260;
       drawNdReadout(ctx, narrow ? ndLines.slice(0, 3) : ndLines, { x: 8, y: (options.safeTop ?? 0) + 14, step: narrow ? 11 : 12 });
+      return null;
+    }
+    case "ND_PROJECTION": {
+      // The entry where PCS is allowed to throw information away, so the
+      // card's job is to say what it discarded and whose projection did it.
+      //
+      // The object's kind matches the primitive's name. Entry 21's cards
+      // drew nothing for a while because the switch read "ND_STRUCTURE"
+      // while the case said "ND_COORDINATES", and that is not paid twice.
+      const proj = object.projection;
+      const refusedP = !proj || proj.status !== "PROJECTION_VALID";
+      const safeTopP = options.safeTop ?? 0;
+      const frameWidthP = options.frameWidth ?? view.cx * 2;
+      const narrowP = frameWidthP < 260;
+
+      if (refusedP) {
+        const stage = projectionSealedStage(proj || object);
+        const originP = project([0, 0, 0], camera4D({}), view.cx, view.cy * 0.9, view.scale);
+        // A sealed stage, with nothing inside it. NO PROJECTION ADMISSION →
+        // NO nD-AS-3D GEOMETRY, and an empty stage is not an empty canvas.
+        drawProjectionSealedStage(ctx, stage, { x: originP.x, y: originP.y });
+      } else {
+        // The axes carry the names the projection owns: the selected source
+        // coordinates for a subset, PC for a PCA, z for anything that mixes
+        // them. The schematic needed three rounds to hold this rule and the
+        // renderer holds it by construction.
+        const names = projectionAxisNames(proj);
+        const camP = camera4D({});
+        const halfP = Math.min(view.cx, view.cy);
+        const viewP = { ...view, scale: Math.min(view.scale * 0.32, halfP * 0.5) };
+        const atP = (q) => project(q, camP, viewP.cx, viewP.cy, viewP.scale);
+        const axesP = generateAxes(1.2);
+        const endsP = [];
+        ctx.save();
+        ["x", "y", "z"].forEach((name, i) => {
+          const [a, b] = axesP[`${name}Axis`];
+          const u = atP(a), v = atP(b);
+          ctx.strokeStyle = VECTOR_STYLE.axis[i]; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke();
+          endsP.push(v);
+        });
+        ctx.font = "10px ui-monospace, monospace";
+        names.names.forEach((label, i) => {
+          ctx.fillStyle = VECTOR_STYLE.axis[i];
+          ctx.fillText(label,
+            Math.min(Math.max(endsP[i].x, 6), view.cx * 2 - 110),
+            Math.min(Math.max(endsP[i].y, safeTopP + 16), (options.frameHeight ?? view.cy * 2) - 8));
+        });
+        ctx.restore();
+        // No points are drawn: a source that declares a projection in prose
+        // has given no records to project, and inventing some would be the
+        // undisclosed PCS representation this entry calls a failure.
+      }
+
+      // Drawn at every width, as at entry 21: here the readout is the figure.
+      const projLines = projectionReadout(proj || object, { integrity: object.integrity });
+      drawProjectionReadout(ctx, narrowP ? projLines.slice(0, 3) : projLines,
+        { x: 8, y: safeTopP + 14, step: narrowP ? 11 : 12 });
       return null;
     }
     case "BOUNDARY_REGION": {
