@@ -9,7 +9,7 @@ finishing the twenty-fourth.
     19  4D Trajectory / Worldline         FROZEN 2026-10-05
     20  4D Field                          FROZEN 2026-10-05
     21  nD Coordinates / Basis            FROZEN 2026-10-06
-    22  nD → 3D Projection                OPEN  text sealed 2026-10-06
+    22  nD → 3D Projection                OPEN  built · awaiting acceptance
     23  Slice                             not open
     24  Time / Parameter Animation        not open
 
@@ -103,6 +103,27 @@ Added by 19 and 20, and inherited from here on:
   entry 19 schematic gave one state a letter in one row and a tick in
   another; the renderer settled it by sharing entry 18's implementation
   rather than by agreeing to be careful.
+- **A display axis is named by whoever owns the projection.**
+  `DISPLAY AXIS ≠ SOURCE COORDINATE`. A coordinate-subset projection's axes
+  are the source coordinates it selected — onto (q₂, q₅, q₇) the first axis
+  is q₂, and numbering the axes by their display slot renames the source's
+  coordinate to a number. A data-derived projection's axes are not source
+  coordinates and are never called q₁ q₂ q₃. Entry 22's schematic broke this
+  in both directions before it held it, so the renderer takes the names from
+  the projection rather than from the hand.
+- **A collision is one mark, never two.** Two records at one display position
+  are one dot carrying its multiplicity. Drawing them apart says the
+  projection separated them, which is the opposite of what a collision is.
+- **No hull without a claim.** A cluster outline asserts extent and
+  membership. It is drawn only where a clustering has actually been claimed,
+  and whose claim it is rides on the hull; `VISIBLE CLUSTER ⇏ SOURCE CLUSTER`.
+- **Attribution and integrity are two lines, never one verdict.**
+  `SOURCE ATTRIBUTION ⊥ PCS REPRESENTATION INTEGRITY`. Entry 22 added a second
+  axis rather than a sixth attribution class: the five classes answer *why
+  could this source's object not be built*, and they cannot answer *PCS made a
+  representation — did it describe itself honestly*. A reader who sees only
+  one of the two learns the wrong thing from every row where they disagree,
+  so they never share a row.
 
 Every line of it comes from the data: what the source stated, what the reader
 read, what the projection did. None of it is decoration, and none of it may be
