@@ -92,7 +92,10 @@ test("Milky Way cards preserve motion evidence behind four compact information g
     const group=cards.GROUP_COPY[language];
     for(const key of ["primary","scientific","provenance","limitations","motionClass","modelEpoch","velocitySource","integrationMethod","validityRange","modelVersion"])assert.ok(group[key],`${language}:${key}`);
   }
-  assert.match(source,/appendGroup\(groupCopy\.primary,primary,true\)/);
-  assert.match(source,/appendGroup\(groupCopy\.scientific,scientific\)/);
+  assert.match(source,/expandedGroups\.has\(key\)/);
+  assert.match(source,/appendGroup\("primary",groupCopy\.primary,primary,true\)/);
+  assert.match(source,/appendGroup\("scientific",groupCopy\.scientific,scientific\)/);
+  assert.match(source,/appendGroup\("provenance",groupCopy\.provenance,provenance\)/);
+  assert.match(source,/appendGroup\("limitations",groupCopy\.limitations,limitations\)/);
   assert.match(source,/details\.className="deep-space-card-group"/);
 });
