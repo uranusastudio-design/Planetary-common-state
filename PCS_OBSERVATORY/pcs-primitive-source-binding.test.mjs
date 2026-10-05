@@ -969,3 +969,129 @@ test("an anaphoric continuation is read, and anything looser is not", async () =
   assert.equal(inOne.status, BINDING_STATUS.BOUND);
   assert.equal(inOne.attributeFromNextSentence, undefined);
 });
+
+// ---------------------------------------------------------------------------
+// Entry 22 — nD → 3D Projection
+//
+// The binder's own temptation here is the one the entry exists to name: a
+// paper that never mentioned a projection is SOURCE_SILENT, and a reader that
+// manufactured one would be exactly the undisclosed PCS representation that
+// fails the second axis.
+// ---------------------------------------------------------------------------
+
+const projections = (text) => bindSourcePrimitives(text).figures
+  .filter((f) => f.primitive === "ND_PROJECTION");
+const oneProjection = (text) => {
+  const all = projections(text);
+  assert.equal(all.length, 1, `expected one projection card, got ${all.length}`);
+  return all[0];
+};
+
+test("a declared coordinate-subset projection is read as the source's, with its loss", async () => {
+  const f = oneProjection("The 9-dimensional feature vectors are projected onto (q2, q5, q7) for display.");
+  assert.equal(f.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(f.object.kind, "ND_PROJECTION");
+  assert.equal(f.object.projection.provenance, "SOURCE_DECLARED");
+  assert.equal(f.object.projection.method, "COORDINATE_SUBSET");
+  assert.equal(f.object.projection.sourceDimension, 9);
+  assert.deepEqual([...f.object.projection.selection], [1, 4, 6]);
+  // rank 3, so six independent directions are invisible in this picture.
+  assert.equal(f.object.projection.loss.rank, 3);
+  assert.equal(f.object.projection.loss.kernelDimension, 6);
+  // And nowhere does the card carry a list of the six.
+  assert.equal(f.object.projection.loss.hiddenValues, undefined);
+});
+
+test("the dimension is read from the front of the sentence, not lost with the chunk", () => {
+  // Matching only "projected onto" cut "9-dimensional" off the front and the
+  // card then reported that it could not say what it discarded, although the
+  // source had said n in the same sentence. This is entry 21's brace trap.
+  const f = oneProjection("The 12-dimensional records are projected onto (q1, q2, q3).");
+  assert.equal(f.object.projection.sourceDimension, 12);
+  assert.equal(f.object.projection.loss.kernelDimension, 9);
+});
+
+test("two different projections of one dataset are two cards", () => {
+  // The third time this class of bug appeared it was a figure key built from
+  // a count. Two projections of nine dimensions share a count and are not the
+  // same map, so the key carries the selection.
+  const both = projections(
+    "The 9-dimensional records are projected onto (q1, q2, q3). The same 9-dimensional records are also projected onto (q4, q5, q6).",
+  );
+  assert.equal(both.length, 2);
+  assert.deepEqual(both.map((f) => f.parameters.selection.value), ["1,2,3", "4,5,6"]);
+});
+
+test("a paper that mentions no projection produces no projection", () => {
+  // The binder's version of the entry's own rule. SOURCE_SILENT is not an
+  // invitation to choose one quietly.
+  assert.equal(projections("Let {e1, e2, e3} be a basis of V, with dim V = 3.").length, 0);
+  assert.equal(projections("The dataset has 40 variables and three outliers.").length, 0);
+});
+
+test("a stated matrix shape is not a matrix, and no entries are invented", () => {
+  const f = oneProjection("A 3x7 projection matrix P is applied to each of the 7-dimensional records.");
+  assert.equal(f.status, BINDING_STATUS.UNBOUND);
+  // Declared, incompletely. Not contradicted, and not silent either — the
+  // source did say it had a projection matrix.
+  assert.equal(f.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.equal(f.attribution, "SOURCE_INCOMPLETE");
+  assert.match(f.detail, /a stated shape is not a matrix/);
+});
+
+test("a silence about the dimension is a silence, not a contradiction", () => {
+  // Everything that throws inside build() is reported as INVALID_PARAMETERS,
+  // whose attribution is SOURCE_CONTRADICTION. A source that merely never
+  // stated its dimension would then be recorded as contradicting itself.
+  const all = projections("The data are projected onto a plane.");
+  assert.equal(all.length, 1);
+  assert.equal(all[0].status, BINDING_STATUS.UNBOUND);
+  assert.equal(all[0].reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+  assert.equal(all[0].attribution, "SOURCE_SILENT");
+  assert.match(all[0].detail, /a count of coordinates is not a dimension/);
+
+  // And a projection named with no method at all is a gap, not a silence:
+  // the source did say it projected something.
+  const noMethod = projections("The 9-dimensional data underwent dimensionality reduction.");
+  assert.equal(noMethod[0].reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.equal(noMethod[0].attribution, "SOURCE_INCOMPLETE");
+});
+
+test("a t-SNE sentence is read, and its own silence fails the second axis", () => {
+  const f = oneProjection(
+    "We reduce the 128-dimensional embeddings with t-SNE, perplexity 30, seed 42, on log-transformed inputs.",
+  );
+  // The analysis is shown rather than refused — the correction to my blanket
+  // t-SNE refusal.
+  assert.equal(f.object.projection.method, "TSNE");
+  assert.equal(f.object.projection.provenance, "PCS_DERIVED");
+  assert.equal(f.object.projection.seed, 42, "the seed is provenance");
+  assert.equal(f.object.projection.preprocessing, "log-transformed");
+  // Attribution says nothing against the source; integrity does.
+  assert.equal(f.object.integrity.verdict, "FAIL");
+  assert.ok(f.object.integrity.reasons.includes("LOSS_NOT_DISCLOSED"));
+  assert.equal(f.object.integrity.sourceAtFault, false);
+});
+
+test("a PCA sentence without loadings stands, and says the rank is not recorded", () => {
+  const f = oneProjection("The 50-dimensional data was analysed with PCA; the first three components are shown.");
+  assert.equal(f.object.projection.method, "PCA");
+  assert.equal(f.object.projection.matrixRecorded, false);
+  // Not nonlinear, and not a comfortable number.
+  assert.equal(f.object.projection.loss.lossCharacterisation, "RANK_NOT_RECORDED");
+  assert.equal(f.object.projection.loss.kernelDimension, null);
+  assert.equal(f.object.integrity.verdict, "FAIL");
+  assert.ok(f.object.integrity.reasons.includes("PARAMETERS_MISSING"));
+});
+
+test("a projection sentence does not also produce a coordinates card", () => {
+  // One sentence, one statement. The projection card already carries the
+  // dimension, and two cards would say the source wrote two things.
+  const figs = bindSourcePrimitives("The 9-dimensional vectors are projected onto (q1, q2, q3).").figures;
+  assert.equal(figs.filter((f) => f.primitive === "ND_PROJECTION").length, 1);
+  assert.equal(figs.filter((f) => f.primitive === "ND_COORDINATES").length, 0);
+
+  // And a basis sentence with no projection still produces the entry 21 card.
+  const basis = bindSourcePrimitives("Let {e1, e2, e3} be a basis of V, with dim V = 3.").figures;
+  assert.equal(basis.filter((f) => f.primitive === "ND_COORDINATES").length, 1);
+});

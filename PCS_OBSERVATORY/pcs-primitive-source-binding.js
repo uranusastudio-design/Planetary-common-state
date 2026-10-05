@@ -48,6 +48,10 @@ import {
   dimension as ndDimension, coordinateRecord, basis as ndBasis,
   chart as ndChart, DIMENSION_SOURCE, ND_STATUS,
 } from "./pcs-primitive-nd-coordinates.js";
+import {
+  projection as ndProjection, representationIntegrity,
+  PROJECTION_PROVENANCE, PROJECTION_METHOD, PROJECTION_STATUS,
+} from "./pcs-primitive-nd-projection.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -229,6 +233,27 @@ const SHAPES = Object.freeze([
   // basis of V, with e₁ = …" arrives as one chunk. Matching only the word
   // "basis" cut the named vectors off the front and the components off the
   // back, and the dimension the source had established went unknown.
+  // Entry 22. Placed before ND_COORDINATES and suppressing it, because a
+  // sentence that declares a projection usually states its dimension too and
+  // the projection card already carries that record — two cards for one
+  // sentence would say the source wrote two things.
+  //
+  // The reader below emits nothing when the source declares no projection.
+  // That is the entry's own rule enforced at the door: a paper that never
+  // mentioned a projection is SOURCE_SILENT, and a binder that manufactured
+  // one would be the undisclosed PCS representation the entry calls a
+  // representation-integrity failure.
+  {
+    primitive: "ND_PROJECTION",
+    // The first alternative starts at the dimensional phrase so that "the
+    // 9-dimensional vectors are projected onto (q2, q5, q7)" arrives as one
+    // chunk. Matching only "projected onto" cut the dimension off the front,
+    // and a projection whose n the source had stated reported that it could
+    // not say what it discarded — entry 21's brace trap, in a new sentence.
+    pattern: /\b\d+[-\s]dimensional\b[^.。;；]{0,100}?\bproject\w*\s+(?:onto|into|to)\b[^.。;；]{0,60}|\bprojects?\s+(?:it|them|the\s+data)?\s*(?:onto|into|to)\b|\bprojected\s+(?:onto|into|to)\b|\bprojection\s+(?:matrix|map|onto)\b|\bprincipal\s+components?\s+analysis\b|\bPCA\b|\bt-?SNE\b|\bUMAP\b|\bmultidimensional\s+scaling\b|\bMDS\b|\bautoencoder\b|\bdimensionality\s+reduction\b|投影|降維|主成分/gi,
+    oncePerSentence: true,
+    suppresses: Object.freeze(["ND_COORDINATES"]),
+  },
   { primitive: "ND_COORDINATES", pattern: /\{[^}]*\}\s*(?:be|is|are|as|form[s]?)\s+(?:an?\s+)?(?:ordered\s+)?bas[ei]s\b|\bbas[ei]s\s+of\b|\bbasis\s*\{|\bordered\s+basis\b|\bcoordinate\s+system\b|\b(?:\d+|n)[-\s]dimensional\b|\bspherical\s+coordinates\b|\bcylindrical\s+coordinates\b|基底|座標系|維空間/gi, oncePerSentence: true },
   { primitive: "FIELD_4D", pattern: /\b(?:4D|four[-\s]dimensional)\s+(?:scalar\s+|vector\s+|tensor\s+)?fields?\b|\bfields?\s+on\s+(?:a\s+)?(?:4D|four[-\s]dimensional)\b|\bfields?\s+over\s+four\s+coordinates\b|四維(?:純量|向量|張量)?場/gi, oncePerSentence: true },
   { primitive: "VECTOR_4D", pattern: /\bfour[-\s]component\s+vectors?\b|\bfour[-\s]vectors?\b|\b4D\s+vectors?\b|\bvectors?\s+with\s+four\s+components\b|四分量向量|四維向量/gi, oncePerSentence: true },
@@ -714,6 +739,195 @@ const READERS = {
           systemName: systemM ? systemM[1].toLowerCase() : null,
           conventionStated: false,
           chart: ch,
+        });
+      },
+    };
+  },
+
+  ND_PROJECTION(chunk) {
+    // The dimension the source established, never a count of what the parser
+    // happened to read. Entry 21's rule, and entry 22 depends on it: a
+    // projection out of n dimensions cannot state its own loss without n.
+    const explicitN = /\b(\d+)[-\s]dimensional\b|\bdim\s*[A-Za-z]*\s*=\s*(\d+)|\b(\d+)\s*(?:features|variables|coordinates)\b|≅\s*(?:ℝ|R)\s*\^?\s*(\d+)/i.exec(chunk);
+    const n = explicitN
+      ? num(explicitN[1] ?? explicitN[2] ?? explicitN[3] ?? explicitN[4])
+      : null;
+
+    // Which method, read from the words rather than assumed. The order
+    // matters only in that "principal components" and "PCA" are one method.
+    const method = /\bt-?SNE\b/i.test(chunk) ? PROJECTION_METHOD.TSNE
+      : /\bUMAP\b/i.test(chunk) ? PROJECTION_METHOD.UMAP
+        : /\bautoencoder\b/i.test(chunk) ? PROJECTION_METHOD.AUTOENCODER
+          : /\bPCA\b|\bprincipal\s+components?\b|主成分/i.test(chunk) ? PROJECTION_METHOD.PCA
+            : /\bMDS\b|\bmultidimensional\s+scaling\b/i.test(chunk) ? PROJECTION_METHOD.MDS
+              : /\bprojection\s+matrix\b|\blinear\s+projection\b/i.test(chunk) ? PROJECTION_METHOD.LINEAR_MAP
+                : /\bproject\w*\s+(?:onto|into|to)\b|投影/i.test(chunk) ? PROJECTION_METHOD.COORDINATE_SUBSET
+                  : null;
+
+    // A named selection: "onto (q2, q5, q7)" or "onto q1, q3 and q8". The
+    // names are one-based in prose and zero-based in the record.
+    const selectionM = /\b(?:onto|into|to)\s*\(?\s*((?:[qxe]_?\d+\s*(?:,|and|、|\s)\s*){1,}[qxe]_?\d+)\s*\)?/i.exec(chunk);
+    const selection = selectionM
+      ? [...selectionM[1].matchAll(/[qxe]_?(\d+)/gi)].map((m) => num(m[1]) - 1)
+      : null;
+
+    // A stated shape is not the matrix. "a 3×7 projection matrix" tells PCS
+    // the map exists and nothing about what it does, so nothing is invented
+    // to fill it — the entry has a place for exactly that.
+    const shapeM = /\b(\d+)\s*[×x]\s*(\d+)\s+projection\s+matrix\b/i.exec(chunk);
+
+    const seedM = /\b(?:seed|random[_\s]state)\s*(?:=|:|\s)\s*(\d+)/i.exec(chunk);
+    const preM = /\b(centred|centered|standardi[sz]ed|z-?scored|normali[sz]ed|log[-\s]?transformed|unit\s+variance)\b/i.exec(chunk);
+    const perplexityM = /\bperplexity\s*(?:=|:|\s+of\s+|\s)\s*(\d+)/i.exec(chunk);
+    const neighboursM = /\bn_?neighbou?rs\s*(?:=|:|\s)\s*(\d+)/i.exec(chunk);
+
+    // Whose projection it is, and the default matters. A method name in a
+    // paper is the paper declaring what it did; PCS has not chosen anything
+    // here, and a reading that quietly filed the source's own analysis as a
+    // PCS display choice would misattribute it in the other direction.
+    const provenance = method === PROJECTION_METHOD.COORDINATE_SUBSET
+      || method === PROJECTION_METHOD.LINEAR_MAP
+      ? PROJECTION_PROVENANCE.SOURCE_DECLARED
+      : PROJECTION_PROVENANCE.PCS_DERIVED;
+
+    const parameters = {};
+    if (perplexityM || neighboursM) {
+      parameters.hyperparameters = {
+        ...(perplexityM ? { perplexity: num(perplexityM[1]) } : {}),
+        ...(neighboursM ? { nNeighbors: num(neighboursM[1]) } : {}),
+      };
+    }
+    if (method === PROJECTION_METHOD.PCA && /\bfirst\s+three\b|\bthree\s+components?\b|\bPC1\b/i.test(chunk)) {
+      parameters.components = [1, 2, 3];
+    }
+
+    // Pre-flight, so that each refusal reaches the right attribution.
+    //
+    // Everything that fails inside build() is reported as INVALID_PARAMETERS,
+    // whose attribution is SOURCE_CONTRADICTION. A source that simply did not
+    // state its dimension would then be recorded as contradicting itself,
+    // which is the exact mistake this dictionary exists to refuse. So the
+    // silences and the gaps are named here, before build() is reached.
+    if (!method) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: "a projection is mentioned and no method is named; a projection without a method has no definition",
+      };
+    }
+    if (n === null) {
+      return {
+        reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+        detail: "the source states no dimension to project out of, so this projection cannot say what it discards · a count of coordinates is not a dimension",
+      };
+    }
+    if (method === PROJECTION_METHOD.LINEAR_MAP && !shapeM) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: "a linear projection is declared and neither its shape nor its entries are stated",
+      };
+    }
+    if (method === PROJECTION_METHOD.LINEAR_MAP) {
+      return {
+        // The shape is stated and the entries are not. The map is declared,
+        // incompletely — not contradicted, and not silent either.
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: `the source declares a ${shapeM[1]}×${shapeM[2]} projection matrix and does not give its entries · a stated shape is not a matrix, and no entries are invented to fill it`,
+      };
+    }
+    if (method === PROJECTION_METHOD.COORDINATE_SUBSET && !selection) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: "a projection onto coordinates is declared and the coordinates are not named",
+      };
+    }
+
+    return {
+      // The figure key is built from these parameter *values*, so they have
+      // to carry what distinguishes one projection from another. Two
+      // projections of one dataset share a count and are not the same map;
+      // keying on a count made a figure disappear in entry 19, and the
+      // method, the dimension and the selection are all here so the cost is
+      // not paid a fourth time.
+      parameters: {
+        method: {
+          value: method || "NOT_NAMED",
+          unit: null,
+          source: method ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: method
+            ? `the source names ${method} · the method is part of the projection's identity, not metadata`
+            : "a projection is mentioned and no method is named",
+        },
+        sourceDimension: {
+          value: n ?? "NOT_ESTABLISHED",
+          unit: null,
+          source: n ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: n
+            ? `${n} source dimensions · n − rank of them will be invisible in the picture`
+            : "no source dimension is established, so this projection cannot state what it discards",
+        },
+        selection: {
+          value: selection ? selection.map((i) => i + 1).join(",") : shapeM ? `${shapeM[1]}x${shapeM[2]}` : "NOT_STATED",
+          unit: null,
+          source: selection || shapeM ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: selection
+            ? `the source selects coordinates ${selection.map((i) => `q${i + 1}`).join(", ")} · a selection is not a preference`
+            : shapeM
+              ? `the source states a ${shapeM[1]}×${shapeM[2]} matrix and not its entries · a stated shape is not a matrix`
+              : "no selection is stated",
+        },
+        provenance: {
+          value: provenance,
+          unit: null,
+          source: "DERIVED",
+          text: provenance === PROJECTION_PROVENANCE.SOURCE_DECLARED
+            ? "the source declared this projection · PCS records the relation, never the projected geometry as source geometry"
+            : "this is a derived transform and a representation, both of them PCS's",
+        },
+      },
+      center: null,
+      extra: {
+        ndProjectionMethod: method,
+        ndProjectionProvenance: provenance,
+        ndProjectionSeedStated: Boolean(seedM),
+      },
+      build() {
+        if (!method) {
+          // A sentence matched the pattern and names no method. Nothing is
+          // built: the alternative is PCS inventing a projection the source
+          // did not declare.
+          throw new TypeError("a projection is mentioned and no method is named");
+        }
+        const p = ndProjection({
+          sourceDimension: n,
+          provenance,
+          method,
+          selection,
+          preprocessing: preM ? preM[1].toLowerCase() : null,
+          seed: seedM ? num(seedM[1]) : null,
+          parameters: Object.keys(parameters).length > 0 ? parameters : null,
+          declaredBy: provenance === PROJECTION_PROVENANCE.SOURCE_DECLARED ? "the source" : null,
+        });
+        if (p.status !== PROJECTION_STATUS.PROJECTION_VALID) {
+          throw new TypeError(p.detail || p.reason);
+        }
+        return Object.freeze({
+          // The object's kind matches the primitive's name, as the scene
+          // requires and the suite asserts.
+          kind: "ND_PROJECTION",
+          status: PROJECTION_STATUS.PROJECTION_VALID,
+          projection: p,
+          // Both axes travel together from here. The card shows the source's
+          // attribution and PCS's own integrity side by side, because a
+          // reader who sees only one of them learns the wrong thing from
+          // every row where they disagree.
+          integrity: representationIntegrity(p, {
+            provenanceShown: true,
+            lossShown: p.loss.disclosed === true,
+            claimsMade: [],
+          }),
+          // A stated shape without entries, kept as the source's words and
+          // not promoted to a matrix.
+          declaredShape: shapeM ? Object.freeze([num(shapeM[1]), num(shapeM[2])]) : null,
         });
       },
     };
