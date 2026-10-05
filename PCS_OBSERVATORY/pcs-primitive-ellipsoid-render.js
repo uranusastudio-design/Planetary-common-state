@@ -17,8 +17,8 @@
  * only strokes it.
  */
 
-import { project } from "./pcs-math-renderer-3d.js";
-import { normalAt, surfacePoints, wireframe, crossSections } from "./pcs-primitive-ellipsoid.js";
+import { project } from "./pcs-math-renderer-3d.js?v=entry-22-projection-v4";
+import { normalAt, surfacePoints, wireframe, crossSections } from "./pcs-primitive-ellipsoid.js?v=entry-22-projection-v4";
 
 export const ELLIPSOID_STYLE = Object.freeze({
   outline: "#22d3ee",
