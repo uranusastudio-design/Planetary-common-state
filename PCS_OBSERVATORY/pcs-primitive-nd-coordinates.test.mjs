@@ -231,6 +231,23 @@ test("a source calling its chart valid where its own formula is singular contrad
   assert.equal(attributionOf(clash.reason), "SOURCE_CONTRADICTION");
 });
 
+test("a singularity stated in words is kept, and is not testable against a position", () => {
+  // Found by adding a witness to the paper: sources write "it degenerates at
+  // the origin", not "(0, 0, 0)". Both state where the chart fails; only one
+  // can be checked against a position. Keeping them in one list let a record
+  // claim a singularity that chartValidityAt could never match.
+  const ch = chart({ name: "spherical", singularAt: ["origin"] });
+  assert.equal(ch.singularSet.length, 0, "a phrase is not a position");
+  assert.deepEqual([...ch.singularDescriptions], ["origin"]);
+  assert.equal(ch.singularStated, true, "the source did state one");
+
+  // And a located one still works as before.
+  const located = chart({ name: "spherical", singularAt: [[0, 0, 0]] });
+  assert.equal(located.singularSet.length, 1);
+  assert.equal(located.singularDescriptions.length, 0);
+  assert.equal(chartValidityAt(located, [0, 0, 0]).objectSingular, false);
+});
+
 test("a chart is never assumed global", () => {
   const ch = chart({ name: "stereographic" });
   assert.equal(ch.globalAssumed, false);

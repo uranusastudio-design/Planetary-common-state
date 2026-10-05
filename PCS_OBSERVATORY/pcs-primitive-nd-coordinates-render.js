@@ -175,6 +175,12 @@ export function representationReadout(structure, { basis: b = null, chart: ch = 
     lines.push(["CHART DOMAIN", ch.domainStated ? ch.domainDescription : "NOT STATED · global coverage is not assumed"]);
     if (ch.singularSet.length) {
       lines.push(["COORDINATE SINGULARITY", `${ch.singularSet.length} stated position${ch.singularSet.length === 1 ? "" : "s"} · the chart fails there and the object does not`]);
+    } else if (ch.singularDescriptions && ch.singularDescriptions.length) {
+      // Said in the source's own words, and said to be untestable: PCS can
+      // repeat where the author said the chart breaks and cannot check a
+      // position against a phrase.
+      lines.push(["COORDINATE SINGULARITY", `${ch.singularDescriptions.join(", ")} · stated in words · the chart fails there and the object does not`]);
+      lines.push(["SINGULARITY TEST", "NOT AVAILABLE · the source names the place and gives no coordinates for it"]);
     }
   }
 

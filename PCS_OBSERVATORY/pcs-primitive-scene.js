@@ -828,7 +828,7 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // accompanies a geometry that carries the figure; here it *is* the
       // figure, and gating it on frame width left a source with no stated
       // basis as a blank card — a record that exists, showing nothing.
-      const ndLines = representationReadout(object.coordinates, { basis: object.statedBasis });
+      const ndLines = representationReadout(object.coordinates, { basis: object.statedBasis, chart: object.chart });
       const narrow = (options.frameWidth ?? view.cx * 2) < 260;
       drawNdReadout(ctx, narrow ? ndLines.slice(0, 3) : ndLines, { x: 8, y: (options.safeTop ?? 0) + 14, step: narrow ? 11 : 12 });
       return null;

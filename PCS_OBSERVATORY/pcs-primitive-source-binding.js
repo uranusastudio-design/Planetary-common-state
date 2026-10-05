@@ -46,7 +46,7 @@ import {
 } from "./pcs-primitive-4d-field.js";
 import {
   dimension as ndDimension, coordinateRecord, basis as ndBasis,
-  DIMENSION_SOURCE, ND_STATUS,
+  chart as ndChart, DIMENSION_SOURCE, ND_STATUS,
 } from "./pcs-primitive-nd-coordinates.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
@@ -546,6 +546,12 @@ const READERS = {
     const spanM = /\bspan\s*\{([^}]*)\}|\bbasis\s*\{([^}]*)\}|\bbasis\s+of\b/i.exec(chunk);
     const basisStated = /\bbas[ei]s\s+of\b|\bbasis\s*\{|\bordered\s+basis\b|基底/i.test(chunk);
     const systemM = /\b(spherical|cylindrical|Cartesian)\s+coordinates\b/i.exec(chunk);
+    // A chart's domain is evidence, not disposable metadata. When the source
+    // says where its own representation fails, that sentence is the chart's
+    // singular set and belongs in the record — otherwise the picture reports
+    // the object as broken wherever the coordinates are.
+    const singularM = /\b(?:degenerat\w*|singular|undefined|ill[-\s]defined|break\w*\s+down)\s+(?:at|on|near)\s+(the\s+)?([^,.;]{1,40})/i.exec(chunk);
+    const domainM = /\b(?:valid|defined|holds?)\s+(?:only\s+)?(?:for|on|in|where)\s+([^,.;]{1,60})/i.exec(chunk);
 
     // Basis vectors written as component tuples, if any were written at all.
     const vectorText = chunk.replace(/\bdim\s*[A-Za-z]*\s*=\s*\d+/gi, " ");
@@ -632,6 +638,16 @@ const READERS = {
               : "stated, and no components are written to check it against; PCS being unable to verify is not the source's failing")
             : "no basis is stated; coordinates without one are an ordinary state",
         },
+        chart: {
+          value: singularM ? `SINGULAR_AT:${singularM[2].trim()}` : domainM ? "DOMAIN_STATED" : "NOT_STATED",
+          unit: null,
+          source: singularM || domainM ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: singularM
+            ? `the source states its representation degenerates at ${singularM[2].trim()}; the chart fails there and the object does not`
+            : domainM
+              ? `the source states where the chart holds: ${domainM[1].trim()}`
+              : "no chart domain is stated; global coverage is not assumed",
+        },
         system: {
           value: systemM ? systemM[1].toUpperCase() : "NOT_NAMED",
           unit: null,
@@ -672,6 +688,18 @@ const READERS = {
           })
           : null;
         if (c && c.status !== ND_STATUS.ND_VALID) throw new TypeError(c.detail || c.reason);
+        const ch = (systemM || singularM || domainM)
+          ? ndChart({
+            name: systemM ? systemM[1].toLowerCase() : null,
+            dimension: dim,
+            domainStated: !!domainM,
+            domainDescription: domainM ? domainM[1].trim() : null,
+            // One stated position, named rather than computed: PCS does not
+            // work out where a chart breaks, it records where the source said.
+            singularAt: singularM ? [singularM[2].trim()] : null,
+            conventionStated: false,
+          })
+          : null;
         return Object.freeze({
           // The object's kind matches the primitive's name. The scene
           // switches on this, and the suite asserts the two agree except for
@@ -685,6 +713,7 @@ const READERS = {
           dimension: dim && dim.status === ND_STATUS.ND_VALID ? dim : null,
           systemName: systemM ? systemM[1].toLowerCase() : null,
           conventionStated: false,
+          chart: ch,
         });
       },
     };

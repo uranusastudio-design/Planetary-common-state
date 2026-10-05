@@ -486,13 +486,23 @@ export function chart({
   singularAt = null,
   conventionStated = false,
 } = {}) {
+  // A source usually says "it degenerates at the origin", not
+  // "(0, 0, 0)". Both are the source stating where its chart fails, and they
+  // are not the same evidence: one can be tested against a position and the
+  // other cannot. Keeping them in one list let the record claim a
+  // singularity that chartValidityAt could never match.
+  const stated = singularAt ? [...singularAt] : [];
+  const located = stated.filter((x) => Array.isArray(x));
+  const described = stated.filter((x) => typeof x === "string");
   return ok({
     structureKind: STRUCTURE_KIND.CHART,
     name,
     dimension: dim && dim.status === ND_STATUS.ND_VALID ? dim : null,
     domainStated: !!domainStated,
     domainDescription: domainStated ? domainDescription : null,
-    singularSet: Object.freeze(singularAt ? [...singularAt] : []),
+    singularSet: Object.freeze(located),
+    singularDescriptions: Object.freeze(described),
+    singularStated: stated.length > 0,
     conventionStated: !!conventionStated,
     // A name establishes the system and not θ's range, φ's role or handedness.
     conventionNote: conventionStated ? null : "the system is named and its convention was not stated",
