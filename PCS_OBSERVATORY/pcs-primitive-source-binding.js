@@ -567,18 +567,65 @@ const READERS = {
       };
     }
 
-    // Identity, domain and values are all here. What is missing is a picture:
-    // entry 20 has no renderer yet, and saying so as a dictionary limit is the
-    // honest answer — the source did nothing wrong.
+    // The renderer exists now: the text was sealed, the schematic settled over
+    // three rounds, and the two things it owed — membership marks that assert
+    // no extent, and three distinct marks for present, undefined and missing —
+    // are implemented. So the figure is built rather than refused for want of
+    // a picture.
+    const domainKind = positions.length ? DOMAIN_KIND.DISCRETE : DOMAIN_KIND.CONTINUOUS;
+    const valueType = typeM ? typeM[1].toUpperCase() : VALUE_TYPE.UNTYPED;
     return {
-      reason: UNBOUND_REASON.REPRESENTATION_NOT_IN_DICTIONARY,
-      detail: `a ${typeM ? typeM[1].toLowerCase() + "-valued " : ""}four-dimensional field over ${positions.length} stated position${positions.length === 1 ? "" : "s"} is established and this dictionary has no representation for a 4D field yet`,
+      parameters: {
+        domain: {
+          value: positions, unit: null, source: "EXPLICIT",
+          text: positions.map((v) => `(${v.join(", ")})`).join(", "),
+        },
+        values: {
+          value: values, unit: null, source: "EXPLICIT",
+          text: values.join(", "),
+        },
+        valueType: {
+          value: valueType, unit: null,
+          source: typeM ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: typeM
+            ? `the source calls it a ${typeM[1].toLowerCase()} field`
+            : "the source writes numbers and does not say what they are; arity is not type",
+        },
+        continuity: {
+          value: continuousM ? "STATED" : "NOT_STATED", unit: null,
+          source: continuousM ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: continuousM
+            ? "the source says the field is continuous; this adds no mark, because it supplies no value between the samples"
+            : "nothing between the stated positions was claimed",
+        },
+      },
+      center: null,
       extra: {
-        fieldIdentityEstablished: true,
-        domainKind: positions.length ? DOMAIN_KIND.DISCRETE : DOMAIN_KIND.CONTINUOUS,
-        valueType: typeM ? typeM[1].toUpperCase() : VALUE_TYPE.UNTYPED,
-        statedPositions: positions.length,
+        fieldDomainKind: domainKind,
+        fieldValueType: valueType,
         continuityStated: continuousM,
+      },
+      build: () => {
+        const samples = positions.map((pos, i) => {
+          const st = pointState4D({
+            stateId: `FIELD_${i}_${pos.join("_")}`,
+            coordinates: pos.map((n, k) => coordinate({ index: k + 1, value: n })),
+          });
+          const sm = fieldSample({ at: st, value: values[i] });
+          if (sm.status !== FIELD_4D_STATUS.FIELD_VALID) throw new TypeError(sm.detail || sm.reason);
+          return sm;
+        });
+        const f = field4D({
+          samples,
+          fieldhood: { stated: true, evidence: "the source calls it a four-dimensional field" },
+          domain: { kind: domainKind, size: positions.length },
+          valueTypeClaim: typeM ? { stated: true, type: valueType, evidence: typeM[0] } : null,
+          assignmentKind: ASSIGNMENT_KIND.SAMPLED,
+          continuityStated: continuousM,
+          label: `SOURCE_FIELD_${positions.map((v) => v.join("_")).join("__")}`,
+        });
+        if (f.status !== FIELD_4D_STATUS.FIELD_VALID) throw new TypeError(f.detail || f.reason);
+        return f;
       },
     };
   },

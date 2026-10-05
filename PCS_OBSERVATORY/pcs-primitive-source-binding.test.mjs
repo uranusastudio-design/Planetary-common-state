@@ -286,9 +286,9 @@ const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
 test("the paper reaches all sixteen dictionary entries and all three 4D entries", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "ISOSURFACE", "MESH", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"]);
-  assert.equal(v3drawn.length, 39, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 41, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
+  assert.equal(v3drawn.length, 40, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 40, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 // Item 70 is the half of the sentence-break rule that must not fire. It is a
@@ -496,10 +496,10 @@ test("the sixteen-entry paper splits its refusals five ways", () => {
     // defect and a silence, which is the pair the entry turns on.
     SOURCE_INCOMPLETE: 16,
     SOURCE_SILENT: 12,
-    // Six, not five. Entry 20 can be read and cannot yet be drawn, so the
-    // dictionary's own count of what it cannot do went up by one. It goes
-    // back down when the renderer lands, and that movement is the point.
-    DICTIONARY_LIMIT: 6,
+    // Back to five. It went to six when entry 20 could be read and not drawn,
+    // and the renderer brought it down again. A count that only ever falls is
+    // a count nobody is keeping honestly; this one moved both ways.
+    DICTIONARY_LIMIT: 5,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
     UNATTRIBUTED: 1,

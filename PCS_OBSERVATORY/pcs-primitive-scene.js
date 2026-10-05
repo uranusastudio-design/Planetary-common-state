@@ -49,6 +49,11 @@ import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
 } from "./pcs-primitive-4d-trajectory-render.js";
+import {
+  projectedField, membershipMarks, drawMembershipMarks,
+  drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
+  fieldReadout, drawReadout as drawFieldReadout,
+} from "./pcs-primitive-4d-field-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
@@ -210,7 +215,7 @@ export function drawsOwnFrame(figure) {
   // generic frame would label them x, y and z on top of a figure whose first
   // rule is that a name is a claim.
   return !!figure && (figure.primitive === "POINT_STATE_4D" || figure.primitive === "VECTOR_4D"
-    || figure.primitive === "TRAJECTORY_4D");
+    || figure.primitive === "TRAJECTORY_4D" || figure.primitive === "FIELD_4D");
 }
 
 export function projectionControlVisible(figure) {
@@ -726,6 +731,55 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       drawCrossings(ctx, object, poly);
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
         drawTrajectoryReadout(ctx, trajectoryReadout(object, chosenT, { polyline: poly }), { x: 8, y: (options.safeTop ?? 0) + 14 });
+      }
+      return null;
+    }
+    case "FIELD_4D": {
+      // One frame, named by the coordinates this projection shows. The domain
+      // itself is never outlined: its extent was not stated, and a boundary
+      // would be a shape nobody gave.
+      const chosenF = DECLARED_PROJECTIONS.find((d) => d.name === (options.projection ?? "P123")) ?? DECLARED_PROJECTIONS[0];
+      const camF = camera4D({});
+      const shownF = object.samples.flatMap((s) => chosenF.shows.map((i) => Math.abs(s.position[i - 1])));
+      const reachF = Math.max(1.2, ...shownF);
+      const halfF = Math.min(view.cx, view.cy);
+      const marginF = Math.min(34, halfF * 0.18);
+      const viewF = { ...view, scale: Math.min(view.scale * 0.45, ((halfF - marginF) / reachF) * 0.92) };
+
+      const atF = (q) => project(q, camF, viewF.cx, viewF.cy, viewF.scale);
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(31,77,120,0.45)";
+      for (const [a, b] of generateGrid(reachF, 3, 0)) { const u = atF(a), v = atF(b); ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke(); }
+      const axesF = generateAxes(reachF);
+      const endsF = [];
+      ["x", "y", "z"].forEach((name, i) => {
+        const [a, b] = axesF[`${name}Axis`];
+        const u = atF(a), v = atF(b);
+        ctx.strokeStyle = VECTOR_STYLE.axis[i]; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(v.x, v.y); ctx.stroke();
+        endsF.push(v);
+      });
+      ctx.restore();
+      ctx.save();
+      ctx.font = "11px ui-monospace, monospace";
+      chosenF.shows.forEach((coord, i) => {
+        ctx.fillStyle = VECTOR_STYLE.axis[i];
+        ctx.fillText(`q${coord}`, Math.min(Math.max(endsF[i].x, 6), view.cx * 2 - 110), Math.min(Math.max(endsF[i].y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8));
+      });
+      ctx.restore();
+
+      const pf = projectedField(object, chosenF, camF, viewF);
+      // Membership marks first, under the samples: they say which positions
+      // were declared, and they connect to nothing.
+      drawMembershipMarks(ctx, membershipMarks(object), (pos) => {
+        const k = pf ? pf.displayScale : 1;
+        return project(chosenF.shows.map((i) => pos[i - 1] * k), camF, viewF.cx, viewF.cy, viewF.scale);
+      });
+      drawFieldSamples(ctx, object, pf);
+      drawFieldCollisions(ctx, pf);
+      if ((options.frameWidth ?? view.cx * 2) >= 260) {
+        drawFieldReadout(ctx, fieldReadout(object, chosenF), { x: 8, y: (options.safeTop ?? 0) + 14 });
       }
       return null;
     }
