@@ -213,3 +213,19 @@ system refuses it rather than inventing the samples.
 96. Throughout this section we use spherical coordinates, which are known to
     degenerate at the origin.
 97. The space V is 7-dimensional and no basis is written for it anywhere.
+
+## 10. Projection from n dimensions to three — entry 22
+
+98. The 9-dimensional feature vectors are projected onto (q2, q5, q7) for
+    display throughout this section.
+99. The same 9-dimensional feature vectors are also projected onto
+    (q1, q2, q3) in Figure 6.
+100. The 128-dimensional embeddings are reduced with t-SNE, perplexity 30,
+     seed 42, on log-transformed inputs.
+101. The 50-dimensional measurements were analysed with PCA and the first
+     three components are shown.
+102. A 3x7 projection matrix P is applied to each of the 7-dimensional
+     records, and its entries are not given here.
+103. The measurements are projected onto a plane for display.
+104. The dataset has 40 variables and three outliers, and the authors draw
+     no figure from it.

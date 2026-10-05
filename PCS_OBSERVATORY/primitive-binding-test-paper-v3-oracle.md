@@ -128,3 +128,66 @@ sample that fires it and one that does not.
 Automated agreement with this table is evidence only. It does not replace the
 per-entry acceptance gates, and it does not replace human visual acceptance
 of what appears on the stage.
+
+## 10. Projection from n dimensions to three — entry 22
+
+Entry 22 is the first entry where PCS is allowed to throw information away on
+purpose, so every row here is also a question about what the card says it
+discarded, and about which of the two axes carries any failure.
+
+### Must bind
+
+**98** binds one ND_PROJECTION: provenance `SOURCE_DECLARED`, method
+`COORDINATE_SUBSET`, selection (q2, q5, q7), `rank P = 3`, `dim ker P = 6`.
+The card's display axes must read **q2 · q5 · q7**, not q1 · q2 · q3: the
+first display axis of this projection is q2, and numbering the axes by their
+slot renames the source's coordinate. No line anywhere may list q4 … q9.
+
+**99** binds a **second** ND_PROJECTION card. Two projections of one dataset
+share a source dimension and are not the same map; a figure key built from a
+count would silently make this one a mention of 98. That bug has appeared
+three times — a vanished trajectory at 19, three marks that should not have
+existed at 20, a vanished basis card at 21 — and this row exists to catch its
+fourth form.
+
+**100** binds with method `TSNE`, `PCS_DERIVED`, seed 42 recorded as
+provenance, preprocessing `log-transformed`. The representation is admitted —
+refusing it would cost PCS the ability to show the analysis was performed —
+and the card must name `GLOBAL_DISTANCE`, `CLUSTER_SIZE` and
+`INTER_CLUSTER_SPACING` as `NOT WARRANTED`. Its axes are **z1 z2 z3** and
+must never be called q. No cluster outline may be drawn: nobody has claimed a
+clustering, and how the projection looks is not a cluster claim.
+
+**101** binds with method `PCA`, and its loss line must read
+`DIM KER P: NOT RECORDED`. The loadings were not given, so the rank exists and
+its size was not written down — neither "nonlinear" nor a comfortable number.
+Source attribution says nothing against the source; representation integrity
+is **FAIL** on `PARAMETERS_MISSING` and `LOSS_NOT_DISCLOSED`. Its axes are
+**PC1 PC2 PC3**.
+
+### Must refuse, each for its own reason, and each to the right axis
+
+**102** is UNBOUND under `INCOMPLETE_PARAMETERS`, attribution
+`SOURCE_INCOMPLETE`. The source declared a projection matrix and withheld its
+entries: a stated shape is not a matrix, and none are invented to fill it.
+
+**103** is UNBOUND under `PARAMETERS_NOT_IN_SOURCE`, attribution
+`SOURCE_SILENT`. No dimension is established, so the projection cannot say
+what it discards. It must **not** read as `SOURCE_CONTRADICTION` — a source
+that merely never stated its dimension is not contradicting itself, and every
+refusal thrown from inside a builder lands on that class by default.
+
+### Must produce no projection at all
+
+**104** mentions a dataset and no projection. The card must not appear.
+SOURCE_SILENT is not an invitation to choose a projection quietly: a
+projection PCS selected and did not disclose is the representation-integrity
+failure this entry is built around.
+
+### The two axes, on the page
+
+Across rows 98 to 104 the attribution column and the representation-integrity
+column must disagree at least once in each direction — 101 has a blameless
+source and a failing representation, 102 has a failing source and no
+representation to judge. A page that collapses them into a single verdict has
+lost the entry.

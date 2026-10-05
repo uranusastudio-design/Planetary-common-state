@@ -196,15 +196,82 @@ test("every figure the page says it drew puts marks on the canvas", async () => 
   // with the counts, the card text and the tests all still correct — a right
   // number beside an empty picture, found by a person looking at a thumbnail.
   assert.deepEqual(silent, [], `these figures drew nothing: ${silent.join(", ")}`);
-  // Twenty-one now: the sixteen of the dictionary, the 4D state, vector,
-  // trajectory and field, and the nD representation record. The number is
-  // asserted rather than inferred so that an entry quietly dropping out of
-  // the paper is caught here too.
-  assert.equal(seen.size, 21, `only ${seen.size} entries were exercised`);
+  // Twenty-two now: the sixteen of the dictionary, the 4D state, vector,
+  // trajectory and field, the nD representation record, and the projection.
+  // The number is asserted rather than inferred so that an entry quietly
+  // dropping out of the paper is caught here too.
+  assert.equal(seen.size, 22, `only ${seen.size} entries were exercised`);
   assert.ok(seen.has("VECTOR_4D"), "entry 18 draws, and is exercised by the paper");
   assert.ok(seen.has("TRAJECTORY_4D"), "entry 19 draws, and is exercised by the paper");
   assert.ok(seen.has("FIELD_4D"), "entry 20 draws, and is exercised by the paper");
   assert.ok(seen.has("ND_COORDINATES"), "entry 21 draws its record, and is exercised by the paper");
+  assert.ok(seen.has("ND_PROJECTION"), "entry 22 draws, and is exercised by the paper");
+});
+
+// ── entry 22 on the page ───────────────────────────────────────────────────
+
+test("the projection cards say on the page what each one discarded", async () => {
+  const scene = await import("./pcs-primitive-scene.js");
+  const { drawPrimitive } = scene;
+  const { bindSourcePrimitives, BINDING_STATUS } = await import("./pcs-primitive-source-binding.js");
+  const { default: assert2 } = await import("node:assert/strict");
+  const { readFileSync } = await import("node:fs");
+  const { default: path } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const figures = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-test-paper-v3.md"), "utf8")).figures;
+  const cards = figures.filter((f) => f.primitive === "ND_PROJECTION" && f.status !== BINDING_STATUS.UNBOUND);
+
+  // Items 98 and 99 are two projections of one nine-dimensional dataset.
+  // They share a source dimension and are not the same map; a figure key
+  // built from a count would make the second a mention of the first. That
+  // bug has now appeared at 19, 20 and 21, and this is where its fourth
+  // form would show.
+  const subsets = cards.filter((f) => f.object.projection.method === "COORDINATE_SUBSET");
+  assert2.equal(subsets.length, 2, "two projections of one dataset are two cards");
+  assert2.deepEqual(subsets.map((f) => f.parameters.selection.value).sort(), ["1,2,3", "2,5,7"]);
+
+  const { makeCamera } = await import("./pcs-math-renderer-3d.js");
+  // recordingCanvas counts marks; this one also keeps the words, because
+  // what entry 22 must not say is as important as that it drew.
+  const speakingCanvas = () => {
+    const calls = [];
+    const texts = [];
+    const ctx = new Proxy({}, {
+      get: (_, k) => {
+        if (k === "canvas") return { width: 84, height: 84 };
+        if (k === "fillText" || k === "strokeText") {
+          return (...args) => { calls.push(k); texts.push(String(args[0])); return undefined; };
+        }
+        if (CANVAS_METHODS.has(k)) return (...args) => { calls.push(k); return { addColorStop() {}, width: 10 }; };
+        return "";
+      },
+      set: () => true,
+    });
+    return { ctx, calls, texts };
+  };
+
+  const cam = makeCamera({});
+  for (const f of cards) {
+    const { ctx, calls, texts } = speakingCanvas();
+    drawPrimitive(ctx, f.object, cam, { cx: 150, cy: 100, scale: 60 }, { frameWidth: 420, safeTop: 0 });
+    const printed = (texts || []).join(" ");
+    assert2.ok(calls.length > 0, "the card draws");
+
+    // Whatever else is on the card, no projection may list the coordinates
+    // it discarded. That is the thing entry 22 exists to replace with a
+    // loss record.
+    assert2.ok(!/\bq(?:[4-9]|\d\d)\b/.test(printed.replace(/q[257]\b/g, "")),
+      `a card listed hidden coordinates: ${printed}`);
+
+    const proj = f.object.projection;
+    if (proj.traits.dataDerived) {
+      // DISPLAY AXIS ≠ SOURCE COORDINATE, on the page and not only in the
+      // module. The schematic wrote q1 q2 q3 on a PCA plot whose own caption
+      // denied it, twice.
+      assert2.ok(!/\bq\d/.test(printed), `a data-derived card named a source coordinate: ${printed}`);
+    }
+  }
 });
 
 // ── one witness, from the source to the line the page shows ─────────────────

@@ -284,11 +284,13 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the paper reaches all sixteen dictionary entries and the five beyond them", () => {
+test("the paper reaches all sixteen dictionary entries and the six beyond them", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "ND_COORDINATES", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
-  assert.equal(v3drawn.length, 46, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 40, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "ND_COORDINATES", "ND_PROJECTION", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
+  // Four projections bind at entry 22: two coordinate subsets of one dataset
+  // that must not collapse into one card, a t-SNE and a PCA.
+  assert.equal(v3drawn.length, 50, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 42, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 // Item 70 is the half of the sentence-break rule that must not fire. It is a
@@ -494,8 +496,13 @@ test("the sixteen-entry paper splits its refusals five ways", () => {
     // Entry 19's section added one source that claims a trajectory and writes
     // no states, and one that writes states and claims no progression — a
     // defect and a silence, which is the pair the entry turns on.
-    SOURCE_INCOMPLETE: 16,
-    SOURCE_SILENT: 12,
+    // Entry 22 adds one of each, and which one is which is the point: a
+    // declared 3×7 matrix with no entries is a gap in the source, and a
+    // projection out of an unstated dimension is a silence. Both used to
+    // land on SOURCE_CONTRADICTION, because every refusal thrown from
+    // inside a builder does.
+    SOURCE_INCOMPLETE: 17,
+    SOURCE_SILENT: 13,
     // Back to five. It went to six when entry 20 could be read and not drawn,
     // and the renderer brought it down again. A count that only ever falls is
     // a count nobody is keeping honestly; this one moved both ways.
