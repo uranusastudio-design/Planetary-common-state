@@ -20,7 +20,9 @@
  * assignment — and three levels are never collapsed: field identity, field
  * samples, field representation.
  *
- * NOT FROZEN. Alvin freezes; this file says DRAFT until he does.
+ * FROZEN v1.0, accepted by Alvin 2026-10-05 after the eight-item walk recorded
+ * in ENTRY_20_WALK_2026-10-05.md. He passed the walk and froze it in the same
+ * breath this time; 19 took two.
  */
 
 import { pointState4D, STATE_STATUS, SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js";
@@ -34,7 +36,8 @@ export const FIELD_4D_SPEC = Object.freeze({
   id: "FIELD_4D",
   ordinal: 20,
   stage: "FOUR_D_REPRESENTATION",
-  version: "0.1-DRAFT",
+  version: "1.0-FROZEN",
+  frozen_on: "2026-10-05",
   identity: "FOUR_D_FIELD",
   definition: "F : D → V — an assignment the source established over a domain it established",
   invariant: "domain ≠ value type ≠ assignment · samples ≠ reconstruction · arity ≠ type",

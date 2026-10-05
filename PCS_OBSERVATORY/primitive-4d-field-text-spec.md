@@ -1,6 +1,6 @@
 # Entry 20 — 4D Field · text specification
 
-From GPT, 2026-10-07, asked for text only and answered with text only. No
+From GPT, 2026-10-05, asked for text only and answered with text only. No
 picture was made with it and none was requested; the schematic is a separate
 round, opened after this file is sealed and after an independent
 implementation exists to disagree with it.
@@ -351,7 +351,7 @@ That bug — a figure keyed on a parameter whose value was a count, so the
 second of two three-state trajectories silently became a mention of the first
 — was found only because nine witness sentences existed to find it with.
 
-## 16 · Added 2026-10-07 — what a continuity claim does not buy, and why two panels may look alike
+## 16 · Added 2026-10-05 — what a continuity claim does not buy, and why two panels may look alike
 
 Settled in the schematic round, after the first drawing enclosed a continuous
 field's samples in a dashed outline.

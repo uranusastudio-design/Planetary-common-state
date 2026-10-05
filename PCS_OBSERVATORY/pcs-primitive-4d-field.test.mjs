@@ -398,9 +398,10 @@ test("the seven silences that are not defects", () => {
   }
 });
 
-test("the entry says what it is not, and is not frozen yet", () => {
+test("the entry says what it is not, and records who froze it", () => {
   assert.equal(FIELD_4D_SPEC.ordinal, 20);
-  assert.match(FIELD_4D_SPEC.version, /DRAFT/, "only Alvin freezes an entry");
+  assert.match(FIELD_4D_SPEC.version, /FROZEN/, "only Alvin freezes an entry");
+  assert.equal(FIELD_4D_SPEC.frozen_on, "2026-10-05");
   for (const claim of ["dynamics", "time", "metric", "continuity", "interpolation",
                        "curl", "streamline", "physical_field"]) {
     assert.ok(FIELD_4D_SPEC.does_not_imply.includes(claim), `${claim} must be disclaimed`);

@@ -492,12 +492,12 @@ test("the four silences that are not defects", () => {
 
 test("the entry says what it is not, and records who froze it", () => {
   assert.equal(TRAJECTORY_4D_SPEC.ordinal, 19);
-  // Walked on 2026-10-07 and frozen the same day, in two separate acts: he
+  // Walked on 2026-10-05 and frozen the same day, in two separate acts: he
   // said 通過 at the end of the walk and 凍結 only when asked what to do next.
   // The date is kept here so a later reader can find the walk rather than take
   // the word FROZEN on trust.
   assert.match(TRAJECTORY_4D_SPEC.version, /FROZEN/, "only Alvin freezes an entry");
-  assert.equal(TRAJECTORY_4D_SPEC.frozen_on, "2026-10-07");
+  assert.equal(TRAJECTORY_4D_SPEC.frozen_on, "2026-10-05");
   for (const claim of ["motion", "causality", "time", "worldline", "metric",
                        "arc_length", "continuity_between_samples", "velocity"]) {
     assert.ok(TRAJECTORY_4D_SPEC.does_not_imply.includes(claim), `${claim} must be disclaimed`);
