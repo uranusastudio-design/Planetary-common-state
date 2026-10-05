@@ -1645,7 +1645,22 @@ ul { margin: 0; padding-left: 5mm; } li { margin: .6mm 0; }
 .sign { margin-top: 8mm; padding-top: 3mm; border-top: .8pt solid #111; font-size: 9.5pt; letter-spacing: .08em; break-inside: avoid; page-break-inside: avoid; }
 .sign b { letter-spacing: .14em; }
 .tail { break-inside: avoid; page-break-inside: avoid; }
+/* A watermark, not a label. It sits behind the text on every printed page,
+   faint enough to read through and dark enough to survive a photocopy, and
+   it carries both marks: the studio that made the reading and the address
+   the reading can be checked against. The browser's own print footer is the
+   browser's; this is the document's. */
+.mark { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.mark .rot { transform: rotate(-30deg); text-align: center; white-space: nowrap; }
+.mark .top { font-size: 21pt; letter-spacing: .20em; font-weight: 700;
+  color: rgba(17, 17, 17, .06); }
+.mark .sub { margin-top: 3mm; font-size: 8.5pt; letter-spacing: .20em;
+  font-weight: 400; color: rgba(17, 17, 17, .055); }
+body > :not(.mark) { position: relative; z-index: 1; }
+@media print { .mark span, .mark .sub { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style></head><body>
+<div class="mark" aria-hidden="true"><div class="rot"><div class="top">URANUS A STUDIO</div><div class="sub">planetarycommonstate.org/PCS_OBSERVATORY</div></div></div>
 <h1>PCS ANALYSIS</h1>
 <p class="lead">A portable report of one analysis. Everything below was read from the source named here; nothing was supplied by a language model, and no external service was called.</p>
 
@@ -1679,7 +1694,7 @@ ${drawn.length
 <h2>Appendix · Explicit relations</h2><p class="none">Counted by kind; the pairs themselves are node identifiers and are in the JSON export.</p>${list(summariseRelations(graph.edges))}
 <div class="tail">
 <p class="status">NOT SCIENTIFICALLY VALIDATED. Deterministic extraction only; external AI calls: 0.</p>
-<p class="sign"><b>URANUS A STUDIO</b> · planetarycommonstate.org<br>${escapeHtml(date)}</p>
+<p class="sign"><b>URANUS A STUDIO</b> · planetarycommonstate.org/PCS_OBSERVATORY<br>${escapeHtml(date)}</p>
 </div>
 </body></html>`;
   }
