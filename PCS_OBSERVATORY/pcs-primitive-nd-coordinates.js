@@ -19,7 +19,8 @@
  *
  *     NO PROJECTION ADMISSION → NO nD-AS-3D GEOMETRY
  *
- * NOT FROZEN. Alvin freezes; this file says DRAFT until he does.
+ * FROZEN v1.0, accepted by Alvin 2026-10-06 after the six-item walk recorded
+ * in ENTRY_21_WALK_2026-10-06.md.
  */
 
 import {
@@ -33,7 +34,8 @@ export const ND_SPEC = Object.freeze({
   id: "ND_COORDINATES",
   ordinal: 21,
   stage: "ND_REPRESENTATION",
-  version: "0.1-DRAFT",
+  version: "1.0-FROZEN",
+  frozen_on: "2026-10-06",
   identity: "N_DIMENSIONAL_REPRESENTATION_STRUCTURE",
   definition: "the coordinates, basis, frame and chart a source used — kept apart from the object they represent",
   invariant: "representation metadata is not identity · a change of basis is not a change of object",

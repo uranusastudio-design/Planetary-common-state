@@ -295,9 +295,10 @@ test("every reason is classified, except the one that is deliberately not", () =
     /classify it rather than letting it fall to the source/);
 });
 
-test("the entry says what it is not, and is not frozen yet", () => {
+test("the entry says what it is not, and records who froze it", () => {
   assert.equal(ND_SPEC.ordinal, 21);
-  assert.match(ND_SPEC.version, /DRAFT/, "only Alvin freezes an entry");
+  assert.match(ND_SPEC.version, /FROZEN/, "only Alvin freezes an entry");
+  assert.equal(ND_SPEC.frozen_on, "2026-10-06");
   for (const claim of ["metric", "orthonormality", "physical_space", "time",
                        "global_validity", "complete_convention", "handedness"]) {
     assert.ok(ND_SPEC.does_not_imply.includes(claim), `${claim} must be disclaimed`);

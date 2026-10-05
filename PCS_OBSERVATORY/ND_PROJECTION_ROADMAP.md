@@ -8,7 +8,7 @@ finishing the twenty-fourth.
     18  4D Vector                         FROZEN 2026-10-04
     19  4D Trajectory / Worldline         FROZEN 2026-10-05
     20  4D Field                          FROZEN 2026-10-05
-    21  nD Coordinates / Basis            OPEN  text sealed 2026-10-05
+    21  nD Coordinates / Basis            FROZEN 2026-10-06
     22  nD → 3D Projection                not open
     23  Slice                             not open
     24  Time / Parameter Animation        not open
