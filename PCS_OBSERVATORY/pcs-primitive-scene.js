@@ -63,6 +63,8 @@ import {
   sealedStage as projectionSealedStage,
   drawSealedStage as drawProjectionSealedStage,
   projectionReadout,
+  compactReadout as compactProjectionReadout,
+  readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
 } from "./pcs-primitive-nd-projection-render.js";
 import { projectVector, drawVector } from "./pcs-primitive-vector-render.js";
@@ -898,9 +900,18 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       }
 
       // Drawn at every width, as at entry 21: here the readout is the figure.
+      //
+      // When it will not fit, the card keeps the lines the entry cannot be
+      // read without rather than clipping at its own edge. Clipping loses
+      // whichever line happened to be last, and here the last line is the
+      // integrity verdict.
       const projLines = projectionReadout(proj || object, { integrity: object.integrity });
-      drawProjectionReadout(ctx, narrowP ? projLines.slice(0, 3) : projLines,
-        { x: 8, y: safeTopP + 14, step: narrowP ? 11 : 12, width: frameWidthP });
+      const stepP = narrowP ? 11 : 12;
+      const topP = safeTopP + 14;
+      const bandP = (options.frameHeight ?? view.cy * 2) - topP - 6;
+      const optsP = { x: 8, y: topP, step: stepP, width: frameWidthP };
+      const fits = projectionReadoutHeight(ctx, projLines, optsP) <= bandP;
+      drawProjectionReadout(ctx, fits ? projLines : compactProjectionReadout(projLines), optsP);
       return null;
     }
     case "BOUNDARY_REGION": {

@@ -17,6 +17,7 @@ import {
   gateStripModel, axisNames, sealedStage, drawSealedStage,
   pointMarks, drawPointMarks, clickModel, clusterHulls,
   lossLines, projectionReadout, drawReadout,
+  compactReadout, readoutHeight,
 } from "./pcs-primitive-nd-projection-render.js";
 
 const subset = (n, selection) => projection({
@@ -411,4 +412,73 @@ test("a long value wraps rather than being cut, because a truncated loss record 
   assert.ok(values.length > lines.length, `${values.length} value pieces for ${lines.length} lines`);
   // And nothing ends in an ellipsis.
   for (const d of draws) assert.ok(!/…|\.\.\.$/.test(d.text), d.text);
+});
+
+// ---------------------------------------------------------------------------
+// 7 · Layout at widths the card actually gets
+// ---------------------------------------------------------------------------
+
+test("no line leaves the card at any width, including one too narrow for two columns", () => {
+  const t = projection({
+    sourceDimension: 128, provenance: PROJECTION_PROVENANCE.PCS_DERIVED,
+    method: PROJECTION_METHOD.TSNE, preprocessing: "log", seed: 42,
+    parameters: { hyperparameters: { perplexity: 30 } },
+  });
+  for (const width of [440, 300, 240, 180]) {
+    const { ctx, draws } = measuringCanvas();
+    drawReadout(ctx, projectionReadout(t), { width });
+    for (const d of draws) {
+      const end = d.x + d.text.length * (d.bold ? 5.6 : 5.0);
+      assert.ok(end <= width, `at ${width}px, "${d.text}" ends at ${end.toFixed(0)}`);
+    }
+  }
+});
+
+test("a token with no break in it is broken rather than allowed off the edge", () => {
+  const { ctx, draws } = measuringCanvas();
+  // INTER_CLUSTER_SPACING is one token and is wider than a narrow column.
+  const t = projection({
+    sourceDimension: 64, provenance: PROJECTION_PROVENANCE.PCS_DERIVED,
+    method: PROJECTION_METHOD.TSNE, preprocessing: "log", seed: 1,
+    parameters: { hyperparameters: { perplexity: 30 } },
+  });
+  drawReadout(ctx, projectionReadout(t), { width: 170 });
+  for (const d of draws) {
+    assert.ok(d.x + d.text.length * (d.bold ? 5.6 : 5.0) <= 170, d.text);
+  }
+  // And the token survives across the break: its pieces still spell it.
+  const joined = draws.map((d) => d.text).join("");
+  assert.ok(joined.includes("INTER_CLUSTER_SPACING"), "the broken token is still all there");
+});
+
+test("the compact readout keeps the lines the entry cannot be read without", () => {
+  const full = projectionReadout(pca(9));
+  const compact = compactReadout(full);
+  const labels = compact.map((l) => l[0]);
+  assert.ok(labels.includes("PROVENANCE"));
+  assert.ok(labels.includes("DISPLAY AXES"));
+  assert.ok(labels.includes("REPRESENTATION INTEGRITY"),
+    "the verdict is the line a clipped readout would have lost");
+  assert.ok(compact.length < full.length);
+
+  // A refused projection keeps its own four.
+  const refusedCompact = compactReadout(projectionReadout(projection({ sourceDimension: 9 })));
+  const rl = refusedCompact.map((l) => l[0]);
+  assert.ok(rl.includes("PROJECTION"));
+  assert.ok(rl.includes("ATTRIBUTION"));
+});
+
+test("the compact readout fits where the full one does not", () => {
+  const t = projection({
+    sourceDimension: 128, provenance: PROJECTION_PROVENANCE.PCS_DERIVED,
+    method: PROJECTION_METHOD.TSNE, preprocessing: "log", seed: 42,
+    parameters: { hyperparameters: { perplexity: 30 } },
+  });
+  const { ctx } = measuringCanvas();
+  const lines = projectionReadout(t);
+  const band = 300;
+  const full = readoutHeight(ctx, lines, { width: 240 });
+  const compact = readoutHeight(ctx, compactReadout(lines), { width: 240 });
+  assert.ok(full > band, `the full readout is ${full}px, which is why the choice exists`);
+  assert.ok(compact <= band, `the compact readout is ${compact}px`);
 });

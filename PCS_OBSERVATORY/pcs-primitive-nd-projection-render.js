@@ -447,16 +447,47 @@ export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null
   // a later entry's vocabulary can outgrow.
   const gutter = Math.ceil(Math.max(...lines.map(([label]) => measure(label, labelFont)))) + 10;
   const frame = width ?? (ctx.canvas && ctx.canvas.width ? ctx.canvas.width : 420);
-  const valueWidth = Math.max(60, frame - x - gutter - 8);
+
+  // When the labels would eat most of the card, the value goes under its
+  // label at full width instead of into a sliver beside it. Two columns in
+  // 240px is how a value ends up one word per line, or outside the frame.
+  const stacked = gutter > frame * 0.4;
+  const valueX = stacked ? x + 6 : x + gutter;
+  const valueWidth = Math.max(40, frame - valueX - 8);
+
+  // A single token wider than the column has no break in it, so it is broken
+  // where it must be rather than allowed off the edge. Nothing is dropped.
+  const hardBreak = (word) => {
+    const out = [];
+    let rest = String(word);
+    while (measure(rest, valueFont) > valueWidth && rest.length > 1) {
+      let cut = rest.length;
+      while (cut > 1 && measure(rest.slice(0, cut), valueFont) > valueWidth) cut -= 1;
+      out.push(rest.slice(0, cut));
+      rest = rest.slice(cut);
+    }
+    out.push(rest);
+    return out;
+  };
 
   const wrap = (text) => {
-    const words = String(text).split(" ");
     const out = [];
     let line = "";
-    for (const w of words) {
+    for (const w of String(text).split(" ")) {
       const next = line ? `${line} ${w}` : w;
-      if (line && measure(next, valueFont) > valueWidth) { out.push(line); line = w; }
-      else line = next;
+      if (line && measure(next, valueFont) > valueWidth) {
+        out.push(line);
+        line = "";
+        const pieces = hardBreak(w);
+        for (let i = 0; i < pieces.length - 1; i += 1) out.push(pieces[i]);
+        line = pieces[pieces.length - 1];
+      } else if (!line && measure(w, valueFont) > valueWidth) {
+        const pieces = hardBreak(w);
+        for (let i = 0; i < pieces.length - 1; i += 1) out.push(pieces[i]);
+        line = pieces[pieces.length - 1];
+      } else {
+        line = next;
+      }
     }
     if (line) out.push(line);
     return out;
@@ -467,13 +498,51 @@ export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null
     ctx.fillStyle = PROJECTION_STYLE.sealed;
     ctx.font = labelFont;
     ctx.fillText(label, x, row);
+    if (stacked) row += step;
     ctx.fillStyle = PROJECTION_STYLE.point;
     ctx.font = valueFont;
     for (const piece of wrap(value)) {
-      ctx.fillText(piece, x + gutter, row);
+      ctx.fillText(piece, valueX, row);
       row += step;
     }
   }
   ctx.restore();
   return row - y;
+}
+
+/**
+ * The four lines a card keeps when it cannot keep them all.
+ *
+ * Not the first four of the full readout, and not a clipped version of it: a
+ * readout cut off at the frame's edge loses whichever line happened to be
+ * last, and here the last line is the integrity verdict. These are the four
+ * the entry cannot be read without — who owns the projection, what the axes
+ * are, what was discarded, and whether PCS described itself honestly.
+ */
+export const ESSENTIAL_LINES = Object.freeze([
+  "PROVENANCE", "DISPLAY AXES", "DIM KER P", "LOSS", "REPRESENTATION INTEGRITY",
+  "PROJECTION", "REASON", "ATTRIBUTION",
+]);
+
+export function compactReadout(lines) {
+  if (!lines) return Object.freeze([]);
+  const keep = lines.filter(([label]) => ESSENTIAL_LINES.includes(label));
+  return Object.freeze(keep.length > 0 ? keep : lines.slice(0, 3));
+}
+
+/**
+ * How tall a readout would be, so a card can choose the full one or the
+ * essential one rather than discovering the answer by drawing off its edge.
+ */
+export function readoutHeight(ctx, lines, options = {}) {
+  const probe = {
+    save() {}, restore() {},
+    measureText: ctx && ctx.measureText ? ctx.measureText.bind(ctx) : undefined,
+    fillText() {},
+    canvas: ctx && ctx.canvas ? ctx.canvas : { width: 420 },
+    set font(v) { if (ctx) ctx.font = v; },
+    get font() { return ctx ? ctx.font : ""; },
+    set fillStyle(v) {}, set textAlign(v) {},
+  };
+  return drawReadout(probe, lines, options);
 }
