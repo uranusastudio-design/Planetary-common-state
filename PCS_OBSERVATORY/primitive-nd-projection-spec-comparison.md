@@ -92,9 +92,48 @@ misrepresented itself* — was answered without a sixth class, by a second
 orthogonal axis. That answer is the entry's architecture, and it came from the
 text, not from me.
 
-## Status
+## Three rounds, and what each one cost
 
-Schematic v1 reviewed, four changes requested, not kept. The greyscale
-conversion passed on both panels that carry a verdict: (G)'s refusal list and
-(H)'s PASS/FAIL both survive the loss of colour, because the words are inside
-the chips.
+**v2** fixed all four: (E) became one sphere with both records attached to it
+and is now visibly unlike (F); (G)'s cluster ellipses are gone; H1 reads
+`— no refusal —`; the PCA panel's axes are `PC1 PC2 PC3`.
+
+It also broke things elsewhere, because the whole image is regenerated rather
+than edited — the same mechanism that turned entry 21's `No nD` into `NonD`.
+The axis relabelling was over-applied: (B1), (B2), (C), (D), (E) and (F) are
+coordinate-subset projections whose display axes genuinely *are* source
+coordinates, and they were relabelled `z`, so (B1) read `Display axes:
+(q₂, q₅, q₇)` above three axes labelled `z1 z2 z3` — the mirror image of the
+defect being fixed. (G), the one panel the instruction was about, came back
+least consistent of all: its horizontal axis still said `q1`. And `seed = 42`
+was mangled to `4= seed ≈ (example)`.
+
+**v3** is the version kept. Every rule now holds:
+
+- (B1) (B2) (C) (D) (E) (F) — `q` axes, matching their own captions
+- (B3) — `PC1 PC2 PC3`, matching "Axes are data-derived, not source coordinates"
+- (G) — all three axes `z`, no `q` anywhere, `seed = 42` restored, no ellipses
+- (E) — one sphere, both records returned from it, "Do not merge"
+- (H) — H1 `— no refusal —`, H3 the witness
+
+Greyscale passed on v3: (E) and (F) are distinguishable without colour (one
+sphere versus two joined by a dashed line), and (G)'s refusal list and (H)'s
+PASS/FAIL carry their verdicts as words inside the chips.
+
+## The defects kept rather than chased
+
+Three rounds of regeneration did not produce clean typography, and a fourth
+would risk the rules that are now right. So, as at entry 21, the picture is
+kept and the defects are registered:
+
+- (A1)'s heading reads `3D PROEJECTION`. Misspelled in all three versions,
+  and asked for twice.
+- (H)'s column header reads `representation integribillity`.
+- Several axis labels render with a stray descender — `ς1`, `ʐ2` — rather
+  than clean `q1` and `z2`. They are legible and unambiguous as to which
+  family they belong to, which is what the rule turns on, but they are not
+  clean.
+- (B1)'s middle display-axis subscript is ambiguous between 5 and 9.
+
+None of these changes a rule, and none of them is what the renderer will
+draw. The renderer carries the rule; the schematic records the agreement.
