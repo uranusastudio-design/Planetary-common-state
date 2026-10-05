@@ -120,6 +120,24 @@ Greyscale passed on v3: (E) and (F) are distinguishable without colour (one
 sphere versus two joined by a dashed line), and (G)'s refusal list and (H)'s
 PASS/FAIL carry their verdicts as words inside the chips.
 
+## Where the renderer is deliberately stricter than the picture
+
+One disagreement is not a defect in either reading and was not resolved by
+changing the picture.
+
+The schematic labels a coordinate-subset projection's axes `q1 q2 q3` — the
+three display slots — while the same panel's caption gives the selection as
+(q₂, q₅, q₇). Both halves are defensible on their own: the slots really are
+the first, second and third axes of the frame. But the first display axis of
+*that* projection is q₂, and calling it q₁ renames the source's coordinate to
+a number. It is the quietest misrepresentation available in this entry, and it
+is one the module can simply not make: the renderer takes the names from the
+projection, so a subset card reads **q2 · q5 · q7**.
+
+The picture is kept as agreed and the code is stricter. The divergence is
+recorded here and in `UNFROZEN_2026-10-05.md` so that a later reader does not
+take it for drift.
+
 ## The defects kept rather than chased
 
 Three rounds of regeneration did not produce clean typography, and a fourth
