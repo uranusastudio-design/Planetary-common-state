@@ -299,3 +299,58 @@ column carries the chip `SOURCE_SILENT` and the sentence *the parameter role
 is not established by the source* — printed directly under the words
 **λ = temperature**. The chip says nobody said what λ is; the body says what
 λ is. Nothing marks the second as a label someone chose.
+
+---
+
+# v3 — the agreed picture, and two things no version could do
+
+`assets/primitive-schematics/entry-24-animation-schematic-v3.webp`
+
+Everything that could be fixed by asking was fixed.
+
+- **(B) is back**, and better than v1. *Playback spacing vs. parameter
+  spacing*, the same t = 0, 1, 2, 10 under two rhythms, each with its own τ
+  axis beneath it: B1's at 0s, 1s, 2s, 3s evenly, B2's at 0s, 0.3s, 0.6s,
+  3.0s with the long gap drawn long. The entry's equation A(τ) = V(λ(τ)) has
+  a picture again, and entry 23's slice panel is out of entry 24's sheet.
+- **(C) no longer registers.** Tick centres, measured along each axis:
+  λ at 10.5, 44.5, 101.5, 190.5 · t at 10.5, 68.5, 127.5, 198.5 · τ at 10.5,
+  71.5, 131, 200. λ's 100 is thrown far right, so the vertical reading that
+  made λ = 10 ↔ t = 10 is gone. t and τ still fall within a few pixels of each
+  other, and that one is left standing on purpose: four frames played a second
+  apart *is* τ = 0, 1, 2, 3 against t = 0, 2, 4, 10, which is what (B1) draws.
+  The axiom says the three are not the same quantity, not that no mapping
+  between them exists.
+- **(H)'s ramp is monotonic** in greyscale now, light at 0 to dark at 100.
+- **(H)'s self-contradiction is gone.** The *Parameter role* chip reads
+  `USER_SELECTED` and the sentence beneath reads *the parameter role is user
+  selected, not established by the source* — so the column no longer prints
+  λ = temperature under a chip claiming nobody said what λ is.
+- **(A1)**, **(D)**, **(E)**, **(F)** and **(G)** kept their v2 form.
+
+## The two the picture could not do
+
+**1. The frames that must be identical are alike and not equal.** Measured
+across (B)'s four pairs in v3, with ±4px searched for the best alignment:
+
+| pair | best RMSE | ink |
+|---|---|---|
+| t = 0 | 0.175 | 322 vs 313 |
+| t = 1 | 0.212 | 337 vs 338 |
+| t = 2 | 0.203 | 332 vs 341 |
+| t = 10 | 0.219 | 293 vs 295 |
+
+The counts agree to 3% where v1's first pair was 45% apart. The pixels do not
+agree at all, and across two entries and five versions they never have.
+
+**2. (C)'s heading still reads `Three clocks: λ ≠ t ≠`.** The τ has been
+dropped from the heading of the panel about τ in v1, v2 and v3, while the
+same request fixed (F)'s spelling on the first try. Asked twice, never taken.
+
+Both are now the renderer's. `clocks()` already returns all three symbols, so
+the axiom arrives complete in the program whatever the picture's heading says;
+and a frame that repeats in a sequence will be the same object drawn twice,
+not two drawings — which `duplicateFrames()` and `displayStationary()` need
+anyway, since both turn on frames being equal rather than alike.
+
+This is the picture the renderer is built against.
