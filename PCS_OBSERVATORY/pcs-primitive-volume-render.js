@@ -14,10 +14,10 @@
  * for a B-rep. Nothing is converted to another representation to be drawn.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=entry-22-projection-v4";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=entry-22-projection-v4";
-import { edgeReport } from "./pcs-primitive-mesh.js?v=entry-22-projection-v4";
-import { SOLID_STATUS } from "./pcs-primitive-volume.js?v=entry-22-projection-v4";
+import { project } from "./pcs-math-renderer-3d.js?v=entry-22-projection-v5";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=entry-22-projection-v5";
+import { edgeReport } from "./pcs-primitive-mesh.js?v=entry-22-projection-v5";
+import { SOLID_STATUS } from "./pcs-primitive-volume.js?v=entry-22-projection-v5";
 
 export const SOLID_STYLE = Object.freeze({
   interior: "rgba(56, 189, 248, 0.55)",

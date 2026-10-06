@@ -29,13 +29,13 @@
  * never as a list.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-22-projection-v4";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-22-projection-v5";
 import {
   PROJECTION_STATUS, PROJECTION_PROVENANCE, PROJECTION_METHOD,
   GEOMETRIC_CLAIM, WARRANT, INTEGRITY,
   admissionTrace, isRoadmapBoundary, claimWarrant, methodDisclosure,
   injectivityClaim, preimagesAt, representationIntegrity,
-} from "./pcs-primitive-nd-projection.js?v=entry-22-projection-v4";
+} from "./pcs-primitive-nd-projection.js?v=entry-22-projection-v5";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -357,8 +357,8 @@ export function projectionReadout(proj, {
     const trace = admissionTrace(proj);
     lines.push(["PROJECTION", "REFUSED"]);
     lines.push(["REASON", proj.detail || proj.reason]);
-    lines.push(["ATTRIBUTION", trace.roadmapBoundary
-      ? "none · a roadmap boundary is not a statement about any source"
+    lines.push(["SOURCE ATTRIBUTION", trace.roadmapBoundary
+      ? "— no refusal — · a roadmap boundary is not a statement about any source"
       : trace.attribution]);
     lines.push(["SOURCE OBJECT", trace.sourceObjectStands
       ? "STANDS · the projection was refused, not the object"
@@ -368,6 +368,12 @@ export function projectionReadout(proj, {
   }
 
   const names = axisNames(proj, { coordinateNames });
+  // Both axes are always stated, each able to say that nothing happened on
+  // it. An omitted line and an unrecorded one look identical to a reader, and
+  // ABSENT ≠ INCOMPLETE is the second gate — so the card may not express
+  // "nothing was refused" by leaving the row out. The agreed schematic had
+  // this right at H1 and wrote `— no refusal —`; this renderer dropped it.
+  lines.push(["SOURCE ATTRIBUTION", "— no refusal — · nothing about this source was declined"]);
   lines.push(["PROVENANCE", proj.provenance === PROJECTION_PROVENANCE.SOURCE_DECLARED
     ? "SOURCE_DECLARED · the source's projection relation, not its geometry"
     : proj.provenance === PROJECTION_PROVENANCE.PCS_SELECTED
@@ -520,8 +526,12 @@ export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null
  * are, what was discarded, and whether PCS described itself honestly.
  */
 export const ESSENTIAL_LINES = Object.freeze([
-  "PROVENANCE", "DISPLAY AXES", "DIM KER P", "LOSS", "REPRESENTATION INTEGRITY",
-  "PROJECTION", "REASON", "ATTRIBUTION",
+  // Both halves of the pair are essential, including the half that says
+  // nothing happened on it: a compact card that kept only the failing axis
+  // would be back to expressing "no refusal" as a missing row.
+  "SOURCE ATTRIBUTION", "REPRESENTATION INTEGRITY",
+  "PROVENANCE", "DISPLAY AXES", "DIM KER P", "LOSS",
+  "PROJECTION", "REASON",
 ]);
 
 export function compactReadout(lines) {

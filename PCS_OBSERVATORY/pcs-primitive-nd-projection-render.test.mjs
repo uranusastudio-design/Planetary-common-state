@@ -258,9 +258,31 @@ test("attribution and integrity are separate lines and are never merged", () => 
   const integrity = lines.find((l) => l[0] === "REPRESENTATION INTEGRITY")[1];
   assert.match(integrity, /^FAIL/);
   assert.match(integrity, /PCS's own failing, not the source's/);
-  // Nothing was refused, so there is no attribution line at all on a valid
-  // projection — the two axes do not share a row.
-  assert.equal(lines.find((l) => l[0] === "ATTRIBUTION"), undefined);
+  // Two rows, never one.
+  assert.notEqual(lines.find((l) => l[0] === "SOURCE ATTRIBUTION"), undefined);
+});
+
+test("an axis with nothing on it says so, and is never expressed by a missing row", () => {
+  // An omitted line and an unrecorded one look identical to a reader, and
+  // ABSENT ≠ INCOMPLETE is the second gate. So "nothing was refused" is a
+  // stated state, not a gap where a row would be.
+  const valid = projectionReadout(subset(9, [0, 1, 2]));
+  const vmap = Object.fromEntries(valid);
+  assert.match(vmap["SOURCE ATTRIBUTION"], /— no refusal —/);
+  assert.match(vmap["REPRESENTATION INTEGRITY"], /PASS/);
+
+  // And the mirror: a refusal states both too, one of them saying that
+  // nothing has been represented yet.
+  const refused = Object.fromEntries(projectionReadout(projection({ sourceDimension: 9 })));
+  assert.equal(refused["SOURCE ATTRIBUTION"], "SOURCE_SILENT");
+  assert.match(refused["REPRESENTATION INTEGRITY"], /N\/A/);
+
+  // Every card carries both labels, whatever happened on it.
+  for (const card of [valid, projectionReadout(pca(9)), projectionReadout(projection({ sourceDimension: 9 }))]) {
+    const labels = card.map((l) => l[0]);
+    assert.ok(labels.includes("SOURCE ATTRIBUTION"), labels.join(","));
+    assert.ok(labels.includes("REPRESENTATION INTEGRITY"), labels.join(","));
+  }
 });
 
 test("a refused projection reports its attribution and says integrity does not apply", () => {
@@ -268,7 +290,7 @@ test("a refused projection reports its attribution and says integrity does not a
   const lines = projectionReadout(refused);
   const map = Object.fromEntries(lines);
   assert.equal(map.PROJECTION, "REFUSED");
-  assert.equal(map.ATTRIBUTION, "SOURCE_SILENT");
+  assert.equal(map["SOURCE ATTRIBUTION"], "SOURCE_SILENT");
   assert.match(map["REPRESENTATION INTEGRITY"], /N\/A/);
 });
 
@@ -465,7 +487,7 @@ test("the compact readout keeps the lines the entry cannot be read without", () 
   const refusedCompact = compactReadout(projectionReadout(projection({ sourceDimension: 9 })));
   const rl = refusedCompact.map((l) => l[0]);
   assert.ok(rl.includes("PROJECTION"));
-  assert.ok(rl.includes("ATTRIBUTION"));
+  assert.ok(rl.includes("SOURCE ATTRIBUTION"));
 });
 
 test("the compact readout fits where the full one does not", () => {
