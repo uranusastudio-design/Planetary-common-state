@@ -113,7 +113,58 @@ The subtitle's *No additional geometry is invented beyond what is admitted by
 the source* came out partly as garbage, and D1's horizontal axis reads `q13`.
 Both are the regeneration damage that 21 and 22 also suffered.
 
+## Three rounds, and what each one cost
+
+**v2** closed most of the gap in (D) — the two knots went from a 17% ink
+difference to 7%, with their widths matching to within a pixel. (E2) was
+answered in its own caption rather than by removing the outline: *It is not
+zero, and no domain extent is inferred from the samples.* That is a different
+resolution from entry 20's B3, where an outline asserted a domain and said
+nothing; here the inference is denied in words on the panel.
+
+It also broke panel (B)'s titles badly — the heading became
+`(T'l)ee similar-looking operations`, a duplicate ghost sub-heading
+`(B2) Threai…similar-looking operations` was laid over the real B2, and the
+subtitle changed from one wrong sentence to another: *is **is admitted**
+beyond what is admitted*, where the word should be *invented*.
+
+**v3 is the version kept.** Panel (B)'s titles are clean and the ghost is
+gone, the subtitle reads correctly, nothing else was damaged, and (D) closed
+a little further.
+
+    round        D ink difference    (B) titles    subtitle
+    v1           17%                 correct       garbled
+    v2            7%                 broken        differently wrong
+    v3            5.1%               correct       correct
+
+Greyscale passed on v3: panel (C)'s four kinds of empty are told apart by
+their words, not by colour.
+
+## The residual, and why it belongs to the renderer
+
+Three rounds did not produce one render drawn twice. In v3, D1's knot is
+183×139 with 15068 ink pixels and D2's is 180×134 with 14301 — about 5%
+apart, small enough that a reader is unlikely to see it, and still not the
+thing the panel claims.
+
+It is registered rather than chased for a reason that is not fatigue. **An
+image cannot do what that panel asks.** Every regeneration is a fresh
+drawing, so "the same geometry twice" is outside what the medium can
+guarantee. A renderer is the opposite case: it calls one function twice and
+the two are identical by construction, down to the pixel.
+
+So this defect is not a drawing failure. It is the point at which the
+schematic can only record that the rule exists, and the renderer is where the
+rule is actually kept:
+
+    SLICE GEOMETRY MAY BE VISUALLY IDENTICAL TO STANDALONE GEOMETRY
+    SLICE CONTEXT IS A FIRST-CLASS DISPLAY STATE
+
+The renderer must draw the sliced object and the unsliced object through one
+path, and differ only in the frame's context state.
+
 ## Status
 
-Round 1 reviewed. Three changes requested, one of them the first defect in
-six entries to land squarely on a panel's own thesis.
+Schematic agreed at v3 and kept. The residual (D) mismatch and the remaining
+`strictty` typo are registered. The renderer is next, and it carries the one
+rule the picture could not.
