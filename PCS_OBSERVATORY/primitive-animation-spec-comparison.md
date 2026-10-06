@@ -104,3 +104,109 @@ an entry whose whole subject is that looking like movement is not movement.
 
 Text sealed, module built from it alone, schematic requested. The schematic
 review follows.
+
+---
+
+# The schematic, v1 — measured, not eyeballed
+
+v1 arrived as eight panels (A)–(H), 1536×1024. Every panel's *reasoning* is
+right: the rules it draws are the rules the text sealed, and three of them —
+(E2)'s **do not choose either sample**, (F1)'s replay loop, (H)'s six separate
+owners — are drawn exactly as the module decides them, having been read from
+the text independently. The collision is therefore not about what the picture
+believes. It is about what the picture *does* while saying it.
+
+Measurements below use `magick compare -metric RMSE` and a thresholded ink
+count (dark pixels at 60%), not an impression.
+
+## 1. Three places where the picture denies an identity it prints
+
+The request named two of these explicitly: 「(B) 兩格的畫格內容本來就該一模一樣，
+差別只在時間軸上的間距；(D) 前兩格的端點也該一樣。」 A third was found by
+reading (F2)'s own equation.
+
+| where | what is claimed identical | RMSE | ink |
+|---|---|---|---|
+| (B1) vs (B2) frame 1 | same sample t = 0, two rhythms | 0.198 | 198 vs 287 |
+| (B1) vs (B2) frame 2 | same sample t = 1 | 0.188 | 241 vs 244 |
+| (B1) vs (B2) frame 3 | same sample t = 2 | 0.231 | 302 vs 264 |
+| (B1) vs (B2) frame 4 | same sample t = 10 | 0.212 | 315 vs 302 |
+| (D1) vs (D2) at t = 0 | the same admitted endpoint | 0.205 | 348 vs 432 |
+| (D1) vs (D2) at t = 1 | the same admitted endpoint | 0.150 | 490 vs 438 |
+| (F2) frame 1 vs frame 4 | **both labelled X₁**, under X(λ+T) = X(λ) | 0.236 | 116 vs 189 |
+
+(F2) is the worst of the three, and was not in the request. Its caption does
+not merely imply sameness — it prints the equation **X(λ + T) = X(λ)** and then
+draws the two sides of that equation as two different states, one with 63% more
+ink than the other. A reader who trusts the picture learns that a source may
+declare periodicity while returning somewhere else.
+
+This is entry 23's panel (D) again, for the third entry running: *an image
+cannot draw the same geometry twice, because every regeneration is a fresh
+drawing.* Entry 23 settled it by moving the rule into the renderer, where one
+function called twice produces one geometry twice. Entry 24 inherits that
+settlement and extends it — a frame reused in a sequence must be the **same
+object**, not a second drawing of it.
+
+## 2. One place where the layout asserts what the heading denies
+
+Panel (C) is headed **λ ≠ t ≠ τ** and draws three axes. Tick centres, measured
+by column darkness along each axis:
+
+```
+λ  :  17.0   60.5   105.0   212.5
+t  :  17.0   60.5   105.5   212.5
+τ  :  17.0   84.0   151.0   217.5
+```
+
+λ and t are in register to within half a pixel at all four ticks. τ is not, and
+is right to not be. So the panel that exists to say the three clocks are
+different quantities invites the reader to run a finger down the column and
+read λ = 0 ↔ t = 0, λ = 10 ↔ t = 10 — a correspondence it spends its caption
+denying. The sixth sighting of **caption denies, layout asserts** (19, 20, 21,
+22, 23, 24).
+
+The fix is not a longer caption. Give λ and t different sample values, or break
+the register, so that no vertical reading is available to be made.
+
+## 3. One place where the picture under-draws its own notation
+
+(A1) is captioned *Unordered set* and prints **{ X₁, X₂, X₃ }** — three
+elements — then draws a single dashed box containing nine undifferentiated
+points. The three X's are not visible, so (A1) cannot be compared with (A2)
+beside it, and the panel's actual contrast — *the same three states, with and
+without an order claim* — is unavailable to the eye. (A1) should show the same
+three frames as (A2), scattered rather than lined up.
+
+## 4. Greyscale
+
+`magick -colorspace Gray` across the sheet:
+
+- (H) survives. The six owner chips stay legible; the two `USER_SELECTED` chips
+  share a darker tone, which is a true grouping, so the tone asserts nothing
+  false. Its text carries the distinctions, as the shared layer requires.
+- (F1) and (F2) do **not** survive. Red arc versus green arc is the only thing
+  separating *display choice* from *source-established*; in greyscale the two
+  arcs are the same stroke. The distinction must be carried by the mark — a
+  dashed arc for the display choice, solid for the source's own claim — not by
+  hue alone.
+- (H)'s `λ = temperature` bar is non-monotonic in tone: dark at 0, light in the
+  middle, dark at 100. Two different λ values share a grey. A colour ramp that
+  cannot be read in greyscale states a value it cannot defend.
+
+## 5. Two words
+
+- (F) is headed **"Replay vs. source periducity"**. The sub-label two lines
+  below spells it *periodicity*.
+- (C) is headed **"Three clocks: λ ≠ t ≠"**. The τ is missing from the heading
+  of the panel about τ.
+
+## What this review does not ask to change
+
+Nothing about the rules. (E2) refusing to pick between equidistant samples is
+the same refusal the module's `scrubTo` makes, arrived at independently — the
+test that exposed PCS silently picking the first of two was written before this
+picture was seen. (G)'s four controls each deny a source claim in the words the
+text sealed. (H) splits provenance six ways, one owner per part, and says in
+plain words that the whole is a composite claim. (A3) refuses file-name order.
+The reading matched. It is the drawing that has to be redone.
