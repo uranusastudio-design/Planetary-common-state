@@ -35,7 +35,7 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=entry-23-slice-v1";
+} from "./pcs-primitive-4d-vector.js?v=entry-23-slice-v2";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL };
 

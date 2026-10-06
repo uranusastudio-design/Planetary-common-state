@@ -10,7 +10,7 @@ finishing the twenty-fourth.
     20  4D Field                          FROZEN 2026-10-05
     21  nD Coordinates / Basis            FROZEN 2026-10-06
     22  nD → 3D Projection                FROZEN 2026-10-06
-    23  Slice                             OPEN  text sealed 2026-10-06
+    23  Slice                             FROZEN 2026-10-07
     24  Time / Parameter Animation        not open
 
     24 frozen → ND_PROJECTION stage complete

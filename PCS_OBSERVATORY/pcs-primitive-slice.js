@@ -28,15 +28,16 @@
  *     SLICE GEOMETRY MAY BE VISUALLY IDENTICAL TO STANDALONE GEOMETRY
  *     SLICE CONTEXT IS A FIRST-CLASS DISPLAY STATE
  *
- * Draft v0.1 — nothing here is frozen until Alvin says so.
+ * FROZEN v1.0, accepted by Alvin 2026-10-07 after the three-item walk
+ * recorded in ENTRY_23_WALK_2026-10-07.md.
  */
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=entry-23-slice-v1";
+} from "./pcs-primitive-4d-vector.js?v=entry-23-slice-v2";
 import {
   INTEGRITY, INTEGRITY_REASON, INTEGRITY_REASONS,
-} from "./pcs-primitive-nd-projection.js?v=entry-23-slice-v1";
+} from "./pcs-primitive-nd-projection.js?v=entry-23-slice-v2";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, INTEGRITY, INTEGRITY_REASON };
 
@@ -44,8 +45,8 @@ export const SLICE_SPEC = Object.freeze({
   id: "SLICE",
   ordinal: 23,
   stage: "ND_REPRESENTATION",
-  version: "0.1-DRAFT",
-  frozen_on: null,
+  version: "1.0-FROZEN",
+  frozen_on: "2026-10-07",
   identity: "RESTRICTION_TO_AN_ADMITTED_SUBSET",
   definition: "the layer a source declared or PCS chose to take out of an object — kept apart from the object it was taken from",
   invariant: "a slice excludes rather than compresses · its loss is outside the picture · identity is not evaluability",

@@ -561,5 +561,6 @@ test("the spec declares what it is not, and nothing is frozen yet", () => {
   assert.ok(SLICE_SPEC.is_not.includes("Time / Parameter Animation"));
   assert.ok(SLICE_SPEC.does_not_imply.includes("codimension_one"));
   assert.ok(SLICE_SPEC.does_not_imply.includes("evaluability_from_available_samples"));
-  assert.equal(SLICE_SPEC.frozen_on, null, "nothing is frozen until Alvin says so");
+  assert.equal(SLICE_SPEC.version, "1.0-FROZEN");
+  assert.equal(SLICE_SPEC.frozen_on, "2026-10-07", "frozen_on points at the walk that earned it");
 });
