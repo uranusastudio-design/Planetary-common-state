@@ -210,3 +210,92 @@ picture was seen. (G)'s four controls each deny a source claim in the words the
 text sealed. (H) splits provenance six ways, one owner per part, and says in
 plain words that the whole is a composite claim. (A3) refuses file-name order.
 The reading matched. It is the drawing that has to be redone.
+
+---
+
+# v2 — what asking fixed, and what asking cannot
+
+v2 arrived in 1m 24s. Five of the seven findings were taken, and the two
+that were not are the two that matter most for what happens next.
+
+## Taken
+
+| finding | v1 | v2 |
+|---|---|---|
+| (A1) draws one cloud for a three-element set | nine undifferentiated points | three frames, scattered, inside the dashed boundary |
+| (F) heading misspelt | *periducity* | *periodicity* |
+| (F1)/(F2) separated by hue alone | red arc vs green arc | **dashed** arc for the display choice, **solid** for the source's claim — survives greyscale |
+| (H) chips name an owner and stop | six chips | six chips, each with a sentence under it |
+| the frames that must be identical | see below | see below |
+
+## The identity, measured again
+
+| where | v1 | v2 |
+|---|---|---|
+| (D1) vs (D2) at t = 0, ink | 348 vs 432 (+24%) | 453 vs 458 (+1%) |
+| (D1) vs (D2) at t = 1, ink | 490 vs 438 (−11%) | 449 vs 472 (+5%) |
+| (D1) vs (D2) at t = 0, best-aligned RMSE | 0.205 | **0.080** |
+| (F2) X₁ vs X₁, ink | 116 vs 189 (+63%) | 187 vs 182 (−3%) |
+
+The dot counts agree now, and so does the arrangement at a glance. The pixels
+still do not: 0.080 after searching ±3px for the best alignment, against 0 for
+a reused object. Entry 23 walked this same path and stopped at 5–7%.
+
+**So this is where asking stops.** Two entries have now shown that an image
+generator cannot draw one geometry twice, however exactly it is told to. The
+rule leaves the picture and goes into the renderer, where a frame reused in a
+sequence is the same object and not a second drawing of it — which is what
+entry 23 settled for its own panel (D), and what entry 24 needs anyway, since
+`duplicateFrames()` and `displayStationary()` both turn on frames being
+*identical* rather than merely alike.
+
+## Not taken, and one of them went backwards
+
+**1. Panel (B) was replaced by entry 23's panel.** v1's (B) was *Playback
+spacing vs. parameter spacing* — the same four samples under two rhythms,
+which is the drawing of this entry's own equation
+
+```
+A(τ) = V(λ(τ))
+```
+
+v2's (B) is *Three similar-looking operations*: exact slice, thick
+restriction, aggregated slab, at q₄ = 0 and |q₄| ≤ 0.2. That is entry 23,
+frozen on 2026-10-07, pasted into the open entry. The sheet lost the only
+panel that drew the mapping, and gained a second visual language with it —
+(B)'s red/green/blue axis triads are nothing else on this sheet uses.
+
+The findings about (B) were about four pairs of frames inside it. Removing
+the panel answered them, and that is not what any of them asked.
+
+**2. (C) registers harder than before.** The tick *labels* changed as asked —
+λ now reads 0, 5, 20, 100 and t reads 0, 2, 4, 10 — but the *marks* did not
+move. Measured along all three axes:
+
+```
+λ  :  13   57   103   178
+t  :  13   57   103   178
+τ  :  13   57   103   178
+```
+
+identical to the pixel on all three rows. v1 had λ and t in register and τ
+free; v2 puts all three in register, so the vertical reading the panel exists
+to deny is now available on every pair. Changing the numbers under the dots
+did not change what a finger drawn down the column reads.
+
+And the new numbers brought their own: **λ's 0, 5, 20, 100 are drawn at equal
+spacing**, which is a non-linear axis drawn as a linear one, in the panel
+whose subject is spacing.
+
+**3. (C)'s heading is still `Three clocks: λ ≠ t ≠`.** The τ is still missing
+from the heading of the panel about τ, in the same sheet that fixed (F)'s
+spelling. Asked once, not taken.
+
+**4. (H)'s `λ = temperature` ramp is still non-monotonic in greyscale** — dark
+at 0, light in the middle, dark at 100, so two values share a grey.
+
+**5. New, and found by reading (H) against itself.** The *Parameter role*
+column carries the chip `SOURCE_SILENT` and the sentence *the parameter role
+is not established by the source* — printed directly under the words
+**λ = temperature**. The chip says nobody said what λ is; the body says what
+λ is. Nothing marks the second as a label someone chose.
