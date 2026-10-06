@@ -29,13 +29,13 @@
  * never as a list.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-22-projection-v5";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-22-projection-v6";
 import {
   PROJECTION_STATUS, PROJECTION_PROVENANCE, PROJECTION_METHOD,
   GEOMETRIC_CLAIM, WARRANT, INTEGRITY,
   admissionTrace, isRoadmapBoundary, claimWarrant, methodDisclosure,
   injectivityClaim, preimagesAt, representationIntegrity,
-} from "./pcs-primitive-nd-projection.js?v=entry-22-projection-v5";
+} from "./pcs-primitive-nd-projection.js?v=entry-22-projection-v6";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -319,24 +319,25 @@ export function lossLines(proj) {
   }
   if (loss.lossCharacterisation === "RANK_AND_KERNEL") {
     return [
-      ["SOURCE DIMENSION", `n = ${loss.sourceDimension}`],
-      ["DISPLAY DIMENSION", `${loss.displaySlots}`],
-      ["RANK P", `${loss.rank}${loss.rankDeficient ? " · the image is lower-dimensional than the frame" : ""}`],
-      ["DIM KER P", `${loss.kernelDimension} · independent directions completely invisible here`],
-      ["HIDDEN VALUES", "per record, on request · not listed"],
+      ["DIRECTIONS IN THE SOURCE", `${loss.sourceDimension}`],
+      ["DIRECTIONS IN THIS PICTURE", `${loss.rank}${loss.rankDeficient
+        ? ` · fewer than the ${loss.displaySlots} the frame suggests (rank P = ${loss.rank})`
+        : ` (rank P = ${loss.rank})`}`],
+      ["DIRECTIONS NOT SHOWN", `${loss.kernelDimension} of the ${loss.sourceDimension} · not on this picture at all (dim ker P = ${loss.kernelDimension})`],
+      ["THE HIDDEN VALUES", "per record, on request · not listed here"],
     ];
   }
   if (loss.lossCharacterisation === "RANK_NOT_RECORDED") {
     return [
-      ["SOURCE DIMENSION", `n = ${loss.sourceDimension}`],
-      ["DIM KER P", "NOT RECORDED · this projection has a kernel and PCS did not record the matrix that gives its size"],
+      ["DIRECTIONS IN THE SOURCE", `${loss.sourceDimension}`],
+      ["DIRECTIONS NOT SHOWN", "there is a number here and PCS did not write it down"],
     ];
   }
   return [
-    ["SOURCE DIMENSION", `n = ${loss.sourceDimension}`],
-    ["LOSS", loss.disclosed
-      ? `${loss.hiddenStructure} · not expressible as a kernel dimension`
-      : "NOT DISCLOSED · a nonlinear method's loss is disclosed in words or it is not disclosed"],
+    ["DIRECTIONS IN THE SOURCE", `${loss.sourceDimension}`],
+    ["WHAT WAS DISCARDED", loss.disclosed
+      ? `${loss.hiddenStructure} · this method has no such number to give`
+      : "NOT SAID · this method has no number to give, so it is said in words or it is not said"],
   ];
 }
 
@@ -357,13 +358,13 @@ export function projectionReadout(proj, {
     const trace = admissionTrace(proj);
     lines.push(["PROJECTION", "REFUSED"]);
     lines.push(["REASON", proj.detail || proj.reason]);
-    lines.push(["SOURCE ATTRIBUTION", trace.roadmapBoundary
-      ? "— no refusal — · a roadmap boundary is not a statement about any source"
+    lines.push(["THE SOURCE'S PART", trace.roadmapBoundary
+      ? "— nothing was refused — · this is the roadmap's division of labour, not the source's doing"
       : trace.attribution]);
     lines.push(["SOURCE OBJECT", trace.sourceObjectStands
       ? "STANDS · the projection was refused, not the object"
       : "not admitted"]);
-    lines.push(["REPRESENTATION INTEGRITY", "N/A · nothing has been represented"]);
+    lines.push(["PCS'S OWN PART", "nothing to judge yet · PCS has not drawn anything"]);
     return Object.freeze(lines.map((l) => Object.freeze(l)));
   }
 
@@ -373,7 +374,7 @@ export function projectionReadout(proj, {
   // ABSENT ≠ INCOMPLETE is the second gate — so the card may not express
   // "nothing was refused" by leaving the row out. The agreed schematic had
   // this right at H1 and wrote `— no refusal —`; this renderer dropped it.
-  lines.push(["SOURCE ATTRIBUTION", "— no refusal — · nothing about this source was declined"]);
+  lines.push(["THE SOURCE'S PART", "— nothing was refused —"]);
   lines.push(["PROVENANCE", proj.provenance === PROJECTION_PROVENANCE.SOURCE_DECLARED
     ? "SOURCE_DECLARED · the source's projection relation, not its geometry"
     : proj.provenance === PROJECTION_PROVENANCE.PCS_SELECTED
@@ -414,11 +415,11 @@ export function projectionReadout(proj, {
   const integ = integrity || representationIntegrity(proj, {
     provenanceShown: true, lossShown: proj.loss.disclosed === true, claimsMade: [],
   });
-  lines.push(["REPRESENTATION INTEGRITY", integ.verdict === INTEGRITY.PASS
-    ? "PASS"
+  lines.push(["PCS'S OWN PART", integ.verdict === INTEGRITY.PASS
+    ? "PCS said what it did"
     : integ.verdict === INTEGRITY.NOT_APPLICABLE
-      ? "N/A"
-      : `FAIL · ${integ.reasons.join(" · ")} · PCS's own failing, not the source's`]);
+      ? "nothing to judge yet · PCS has not drawn anything"
+      : `PCS did NOT say what it did · ${integ.reasons.join(" · ")} · this is PCS's doing, not the source's`]);
   return Object.freeze(lines.map((l) => Object.freeze(l)));
 }
 
@@ -529,8 +530,8 @@ export const ESSENTIAL_LINES = Object.freeze([
   // Both halves of the pair are essential, including the half that says
   // nothing happened on it: a compact card that kept only the failing axis
   // would be back to expressing "no refusal" as a missing row.
-  "SOURCE ATTRIBUTION", "REPRESENTATION INTEGRITY",
-  "PROVENANCE", "DISPLAY AXES", "DIM KER P", "LOSS",
+  "THE SOURCE'S PART", "PCS'S OWN PART",
+  "PROVENANCE", "DISPLAY AXES", "DIRECTIONS NOT SHOWN", "WHAT WAS DISCARDED",
   "PROJECTION", "REASON",
 ]);
 

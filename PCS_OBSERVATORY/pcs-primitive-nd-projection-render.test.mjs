@@ -218,10 +218,10 @@ test("the readout carries the cluster line even when no hull is drawn", () => {
 test("loss is reported as rank and kernel, and the hidden values are not listed", () => {
   const lines = lossLines(subset(9, [0, 1, 2]));
   const map = Object.fromEntries(lines);
-  assert.equal(map["SOURCE DIMENSION"], "n = 9");
-  assert.match(map["RANK P"], /^3/);
-  assert.match(map["DIM KER P"], /^6 · independent directions completely invisible here/);
-  assert.match(map["HIDDEN VALUES"], /not listed/);
+  assert.equal(map["DIRECTIONS IN THE SOURCE"], "9");
+  assert.match(map["DIRECTIONS IN THIS PICTURE"], /^3/);
+  assert.match(map["DIRECTIONS NOT SHOWN"], /^6 of the 9 · not on this picture at all/);
+  assert.match(map["THE HIDDEN VALUES"], /not listed/);
   // And no line anywhere names q4 … q9.
   for (const [, v] of lines) assert.ok(!/q[4-9]/.test(String(v)), v);
 });
@@ -233,7 +233,7 @@ test("a rank-deficient projection says the image is smaller than the frame", () 
     method: PROJECTION_METHOD.LINEAR_MAP,
     matrix: [[1, 0, 0, 0], [0, 1, 0, 0], [1, 1, 0, 0]],
   });
-  assert.match(Object.fromEntries(lossLines(p))["RANK P"], /the image is lower-dimensional than the frame/);
+  assert.match(Object.fromEntries(lossLines(p))["DIRECTIONS IN THIS PICTURE"], /fewer than the 3 the frame suggests/);
 });
 
 test("an unrecorded rank is said to be unrecorded, not reported as a number", () => {
@@ -243,8 +243,8 @@ test("an unrecorded rank is said to be unrecorded, not reported as a number", ()
     parameters: { components: [1, 2, 3], hiddenStructure: "variance beyond PC3" },
   });
   const map = Object.fromEntries(lossLines(p));
-  assert.match(map["DIM KER P"], /NOT RECORDED/);
-  assert.ok(!("RANK P" in map));
+  assert.match(map["DIRECTIONS NOT SHOWN"], /PCS did not write it down/);
+  assert.ok(!("DIRECTIONS IN THIS PICTURE" in map));
 });
 
 // ---------------------------------------------------------------------------
@@ -255,11 +255,11 @@ test("attribution and integrity are separate lines and are never merged", () => 
   const p = subset(9, [0, 1, 2]);
   const failing = representationIntegrity(p, { provenanceShown: false, lossShown: true });
   const lines = projectionReadout(p, { integrity: failing });
-  const integrity = lines.find((l) => l[0] === "REPRESENTATION INTEGRITY")[1];
-  assert.match(integrity, /^FAIL/);
-  assert.match(integrity, /PCS's own failing, not the source's/);
+  const integrity = lines.find((l) => l[0] === "PCS'S OWN PART")[1];
+  assert.match(integrity, /PCS did NOT say what it did/);
+  assert.match(integrity, /this is PCS's doing, not the source's/);
   // Two rows, never one.
-  assert.notEqual(lines.find((l) => l[0] === "SOURCE ATTRIBUTION"), undefined);
+  assert.notEqual(lines.find((l) => l[0] === "THE SOURCE'S PART"), undefined);
 });
 
 test("an axis with nothing on it says so, and is never expressed by a missing row", () => {
@@ -268,30 +268,29 @@ test("an axis with nothing on it says so, and is never expressed by a missing ro
   // stated state, not a gap where a row would be.
   const valid = projectionReadout(subset(9, [0, 1, 2]));
   const vmap = Object.fromEntries(valid);
-  assert.match(vmap["SOURCE ATTRIBUTION"], /— no refusal —/);
-  assert.match(vmap["REPRESENTATION INTEGRITY"], /PASS/);
+  assert.match(vmap["THE SOURCE'S PART"], /— nothing was refused —/);
+  assert.match(vmap["PCS'S OWN PART"], /PCS said what it did/);
 
   // And the mirror: a refusal states both too, one of them saying that
   // nothing has been represented yet.
   const refused = Object.fromEntries(projectionReadout(projection({ sourceDimension: 9 })));
-  assert.equal(refused["SOURCE ATTRIBUTION"], "SOURCE_SILENT");
-  assert.match(refused["REPRESENTATION INTEGRITY"], /N\/A/);
+  assert.equal(refused["THE SOURCE'S PART"], "SOURCE_SILENT");
+  assert.match(refused["PCS'S OWN PART"], /nothing to judge yet/);
 
   // Every card carries both labels, whatever happened on it.
   for (const card of [valid, projectionReadout(pca(9)), projectionReadout(projection({ sourceDimension: 9 }))]) {
     const labels = card.map((l) => l[0]);
-    assert.ok(labels.includes("SOURCE ATTRIBUTION"), labels.join(","));
-    assert.ok(labels.includes("REPRESENTATION INTEGRITY"), labels.join(","));
+    assert.ok(labels.includes("THE SOURCE'S PART"), labels.join(","));
+    assert.ok(labels.includes("PCS'S OWN PART"), labels.join(","));
   }
 });
 
 test("a refused projection reports its attribution and says integrity does not apply", () => {
   const refused = projection({ sourceDimension: 9 });
-  const lines = projectionReadout(refused);
-  const map = Object.fromEntries(lines);
+  const map = Object.fromEntries(projectionReadout(refused));
   assert.equal(map.PROJECTION, "REFUSED");
-  assert.equal(map["SOURCE ATTRIBUTION"], "SOURCE_SILENT");
-  assert.match(map["REPRESENTATION INTEGRITY"], /N\/A/);
+  assert.equal(map["THE SOURCE'S PART"], "SOURCE_SILENT");
+  assert.match(map["PCS'S OWN PART"], /nothing to judge yet/);
 });
 
 test("a refused operation leaves the source object standing", () => {
@@ -411,7 +410,7 @@ test("a label never has its own value drawn on top of it", () => {
     assert.ok(value.x >= labelEnd,
       `"${value.text}" starts at ${value.x}, inside "${label.text}" which ends at ${labelEnd}`);
   }
-  assert.ok(draws.some((d) => d.text === "REPRESENTATION INTEGRITY"), "the long label is present");
+  assert.ok(draws.some((d) => d.text === "PCS'S OWN PART"), "the long label is present");
 });
 
 test("no value runs off the edge of the card", () => {
@@ -479,7 +478,7 @@ test("the compact readout keeps the lines the entry cannot be read without", () 
   const labels = compact.map((l) => l[0]);
   assert.ok(labels.includes("PROVENANCE"));
   assert.ok(labels.includes("DISPLAY AXES"));
-  assert.ok(labels.includes("REPRESENTATION INTEGRITY"),
+  assert.ok(labels.includes("PCS'S OWN PART"),
     "the verdict is the line a clipped readout would have lost");
   assert.ok(compact.length < full.length);
 
@@ -487,7 +486,7 @@ test("the compact readout keeps the lines the entry cannot be read without", () 
   const refusedCompact = compactReadout(projectionReadout(projection({ sourceDimension: 9 })));
   const rl = refusedCompact.map((l) => l[0]);
   assert.ok(rl.includes("PROJECTION"));
-  assert.ok(rl.includes("SOURCE ATTRIBUTION"));
+  assert.ok(rl.includes("THE SOURCE'S PART"));
 });
 
 test("the compact readout fits where the full one does not", () => {
