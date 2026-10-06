@@ -14,50 +14,50 @@
  * placing it there would invent a position.
  */
 
-import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-23-plain-language-v1";
-import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-23-plain-language-v1";
-import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-23-plain-language-v1";
-import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-23-plain-language-v1";
-import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-23-plain-language-v1";
-import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-23-plain-language-v1";
-import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-23-plain-language-v1";
-import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-23-plain-language-v1";
-import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-23-plain-language-v1";
-import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-23-plain-language-v1";
-import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-23-plain-language-v1";
-import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-23-plain-language-v1";
-import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-23-plain-language-v1";
-import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-23-plain-language-v1";
-import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-23-plain-language-v1";
-import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-23-plain-language-v1";
-import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-23-plain-language-v1";
-import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-23-plain-language-v1";
-import { orientability } from "./pcs-primitive-surface.js?v=entry-23-plain-language-v1";
-import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-23-plain-language-v1";
-import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-23-plain-language-v1";
-import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-23-plain-language-v1";
-import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-23-plain-language-v1";
-import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-23-plain-language-v1";
-import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-23-plain-language-v1";
-import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-23-plain-language-v1";
-import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-23-plain-language-v1";
-import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-23-plain-language-v1";
-import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-23-plain-language-v1";
-import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-23-plain-language-v1";
-import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-23-plain-language-v1";
+import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-23-slice-v1";
+import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-23-slice-v1";
+import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-23-slice-v1";
+import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-23-slice-v1";
+import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-23-slice-v1";
+import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-23-slice-v1";
+import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-23-slice-v1";
+import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-23-slice-v1";
+import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-23-slice-v1";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-23-slice-v1";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-23-slice-v1";
+import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-23-slice-v1";
+import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-23-slice-v1";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-23-slice-v1";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-23-slice-v1";
+import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-23-slice-v1";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-23-slice-v1";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-23-slice-v1";
+import { orientability } from "./pcs-primitive-surface.js?v=entry-23-slice-v1";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-23-slice-v1";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-23-slice-v1";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-23-slice-v1";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-23-slice-v1";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-23-slice-v1";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-23-slice-v1";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-23-slice-v1";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-23-slice-v1";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-23-slice-v1";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-23-slice-v1";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-23-slice-v1";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-23-slice-v1";
 import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
-} from "./pcs-primitive-4d-trajectory-render.js?v=entry-23-plain-language-v1";
+} from "./pcs-primitive-4d-trajectory-render.js?v=entry-23-slice-v1";
 import {
   projectedField, membershipMarks, drawMembershipMarks,
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
-} from "./pcs-primitive-4d-field-render.js?v=entry-23-plain-language-v1";
+} from "./pcs-primitive-4d-field-render.js?v=entry-23-slice-v1";
 import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
-} from "./pcs-primitive-nd-coordinates-render.js?v=entry-23-plain-language-v1";
+} from "./pcs-primitive-nd-coordinates-render.js?v=entry-23-slice-v1";
 import {
   axisNames as projectionAxisNames,
   sealedStage as projectionSealedStage,
@@ -66,8 +66,17 @@ import {
   compactReadout as compactProjectionReadout,
   readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=entry-23-plain-language-v1";
-import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-23-plain-language-v1";
+} from "./pcs-primitive-nd-projection-render.js?v=entry-23-slice-v1";
+import {
+  sliceContext,
+  drawObject as drawSliceObject,
+  exclusionNote,
+  drawExclusionNote,
+  emptyMark as sliceEmptyMark,
+  drawEmptyMark as drawSliceEmptyMark,
+  sliceReadout,
+} from "./pcs-primitive-slice-render.js?v=entry-23-slice-v1";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-23-slice-v1";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
@@ -234,7 +243,12 @@ export function drawsOwnFrame(figure) {
     // three axes are named by whoever owns the projection, and the stage's
     // generic frame would call them x, y and z over a figure whose first
     // rule is DISPLAY AXIS ≠ SOURCE COORDINATE.
-    || figure.primitive === "ND_PROJECTION");
+    || figure.primitive === "ND_PROJECTION"
+    // Entry 23 owns its frame because the frame is the whole point. A slice
+    // of a 4D object can look exactly like an ordinary 3D object, so the
+    // status rides on the frame and cannot be dismissed:
+    //     SLICE CONTEXT IS A FIRST-CLASS DISPLAY STATE
+    || figure.primitive === "SLICE");
 }
 
 export function projectionControlVisible(figure) {
@@ -845,6 +859,45 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const ndLines = representationReadout(object.coordinates, { basis: object.statedBasis, chart: object.chart });
       const narrow = (options.frameWidth ?? view.cx * 2) < 260;
       drawNdReadout(ctx, narrow ? ndLines.slice(0, 3) : ndLines, { x: 8, y: (options.safeTop ?? 0) + 14, step: narrow ? 11 : 12 });
+      return null;
+    }
+    case "SLICE": {
+      // The frame carries the slice status, and the geometry does not. That
+      // is the rule the schematic could not keep: panel (D) asks for the same
+      // object drawn twice, and three rounds never got the two knots closer
+      // than 5% because every regeneration is a fresh drawing. Here the
+      // sliced and unsliced object go through one call — drawSliceObject —
+      // and differ only in whether a context header was drawn first.
+      const s23 = object.slice;
+      const refusedS = !s23 || s23.status !== "SLICE_VALID";
+      const safeTopS = options.safeTop ?? 0;
+      const frameWidthS = options.frameWidth ?? view.cx * 2;
+      const narrowS = frameWidthS < 260;
+      const context = refusedS ? null : sliceContext(s23);
+
+      // A slice read from prose carries a condition and no records: a paper
+      // that says where it cut has not thereby handed over what lies on the
+      // cut. So nothing is drawn into the stage, and the card says that
+      // rather than inventing points to fill it.
+      const headerHeight = context && context.active
+        ? drawSliceObject(ctx, [], null, {
+          context,
+          frame: { x: 0, y: safeTopS, w: frameWidthS, h: 18 },
+        }).contextHeight
+        : 0;
+
+      if (refusedS) {
+        const markS = sliceEmptyMark("NO_SAMPLE_MATCH");
+        const atS = project([0, 0, 0], camera4D({}), view.cx, view.cy * 1.05, view.scale);
+        drawSliceEmptyMark(ctx, markS, { x: atS.x, y: atS.y });
+      } else {
+        const note = exclusionNote(null);
+        if (note) drawExclusionNote(ctx, note, { x: frameWidthS - 104, y: safeTopS + headerHeight + 8 });
+      }
+
+      const sliceLines = sliceReadout(s23 || object, {});
+      drawProjectionReadout(ctx, narrowS ? compactProjectionReadout(sliceLines) : sliceLines,
+        { x: 8, y: safeTopS + headerHeight + 14, step: narrowS ? 11 : 12, width: frameWidthS });
       return null;
     }
     case "ND_PROJECTION": {

@@ -284,13 +284,13 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the paper reaches all sixteen dictionary entries and the six beyond them", () => {
+test("the paper reaches all sixteen dictionary entries and the seven beyond them", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "ND_COORDINATES", "ND_PROJECTION", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
-  // Four projections bind at entry 22: two coordinate subsets of one dataset
-  // that must not collapse into one card, a t-SNE and a PCA.
-  assert.equal(v3drawn.length, 50, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 42, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "ND_COORDINATES", "ND_PROJECTION", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SLICE", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
+  // Seven slices bind at entry 23, including the pair the entry turns on: a
+  // band whose records are all kept and a band collapsed to one value.
+  assert.equal(v3drawn.length, 58, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 43, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
 });
 
 // Item 70 is the half of the sentence-break rule that must not fire. It is a
@@ -502,7 +502,9 @@ test("the sixteen-entry paper splits its refusals five ways", () => {
     // land on SOURCE_CONTRADICTION, because every refusal thrown from
     // inside a builder does.
     SOURCE_INCOMPLETE: 17,
-    SOURCE_SILENT: 13,
+    // Entry 23 adds one: a paper that takes a slice and never says where is
+    // silent, and PCS does not choose a cut on its behalf.
+    SOURCE_SILENT: 14,
     // Back to five. It went to six when entry 20 could be read and not drawn,
     // and the renderer brought it down again. A count that only ever falls is
     // a count nobody is keeping honestly; this one moved both ways.

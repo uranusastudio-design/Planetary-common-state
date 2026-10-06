@@ -196,16 +196,17 @@ test("every figure the page says it drew puts marks on the canvas", async () => 
   // with the counts, the card text and the tests all still correct — a right
   // number beside an empty picture, found by a person looking at a thumbnail.
   assert.deepEqual(silent, [], `these figures drew nothing: ${silent.join(", ")}`);
-  // Twenty-two now: the sixteen of the dictionary, the 4D state, vector,
-  // trajectory and field, the nD representation record, and the projection.
-  // The number is asserted rather than inferred so that an entry quietly
-  // dropping out of the paper is caught here too.
-  assert.equal(seen.size, 22, `only ${seen.size} entries were exercised`);
+  // Twenty-three now: the sixteen of the dictionary, the 4D state, vector,
+  // trajectory and field, the nD representation record, the projection, and
+  // the slice. The number is asserted rather than inferred so that an entry
+  // quietly dropping out of the paper is caught here too.
+  assert.equal(seen.size, 23, `only ${seen.size} entries were exercised`);
   assert.ok(seen.has("VECTOR_4D"), "entry 18 draws, and is exercised by the paper");
   assert.ok(seen.has("TRAJECTORY_4D"), "entry 19 draws, and is exercised by the paper");
   assert.ok(seen.has("FIELD_4D"), "entry 20 draws, and is exercised by the paper");
   assert.ok(seen.has("ND_COORDINATES"), "entry 21 draws its record, and is exercised by the paper");
   assert.ok(seen.has("ND_PROJECTION"), "entry 22 draws, and is exercised by the paper");
+  assert.ok(seen.has("SLICE"), "entry 23 draws, and is exercised by the paper");
 });
 
 // ── entry 22 on the page ───────────────────────────────────────────────────
@@ -228,8 +229,13 @@ test("the projection cards say on the page what each one discarded", async () =>
   // bug has now appeared at 19, 20 and 21, and this is where its fourth
   // form would show.
   const subsets = cards.filter((f) => f.object.projection.method === "COORDINATE_SUBSET");
-  assert2.equal(subsets.length, 2, "two projections of one dataset are two cards");
-  assert2.deepEqual(subsets.map((f) => f.parameters.selection.value).sort(), ["1,2,3", "2,5,7"]);
+  assert2.equal(subsets.length, 3, "projections of one dataset do not collapse into one card");
+  assert2.deepEqual(subsets.map((f) => f.parameters.selection.value).sort(), ["1,2,3", "1,2,3", "2,5,7"]);
+  // Two of the three select the same coordinates and come from sources of
+  // different dimension. Same selection, different source, two cards — the
+  // key is built from what distinguishes the maps, not from a count.
+  const sameSelection = subsets.filter((f) => f.parameters.selection.value === "1,2,3");
+  assert2.equal(new Set(sameSelection.map((f) => f.object.projection.sourceDimension)).size, 2);
 
   const { makeCamera } = await import("./pcs-math-renderer-3d.js");
   // recordingCanvas counts marks; this one also keeps the words, because

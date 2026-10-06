@@ -191,3 +191,58 @@ column must disagree at least once in each direction — 101 has a blameless
 source and a failing representation, 102 has a failing source and no
 representation to judge. A page that collapses them into a single verdict has
 lost the entry.
+
+## 11. Slices — entry 23
+
+A slice is a restriction, so every row here is also a question about what was
+left out — and that part is not anywhere on the canvas. Entry 22's loss shows
+up in the picture as a collision; entry 23's is an absence, and an absence
+nobody counted is invisible.
+
+### Must bind
+
+**105** binds one SLICE: condition `q4 = 0`, `EXACT_SLICE`, thickness 0,
+source dimension 9. The card's frame must carry a header that cannot be
+dismissed — `SLICE OF THE SOURCE OBJECT · q4 = 0` — because a slice of a 4D
+object can look exactly like an ordinary 3D object and the readout is the part
+nobody reads.
+
+**106** binds a **second** card. Two cuts of one dataset share a dimension and
+are not the same restriction.
+
+**107 and 108 are the pair this entry exists for.** They read almost alike:
+
+    restricted to within 0.2 of q4 = 0, and every included record is kept
+    values are averaged over the slab |q4 − 0| ≤ 0.2
+
+107 is `THICK_RESTRICTION` with `aggregates: false`; 108 is `AGGREGATED_SLAB`
+with method `MEAN`. Only the collapsing words tell them apart, and a renderer
+that treated a thickness as permission to average would produce 108 from 107
+with nothing to say so.
+
+**109** binds with a `COORDINATE_FREE` condition, `F(x) = 0`. A chart failing
+where that cut falls would not refute it.
+
+**110** binds with a `CATEGORICAL` condition. `isHyperplane` must be false: a
+slice is not hard-coded as plane geometry, and `SLICE ≠ CODIMENSION 1`.
+
+**112** binds **two** cards — a SLICE and an ND_PROJECTION. Overlapping
+matches are normally dropped so that two readings of the same words cannot
+both fire, and this pair is declared because the sentence reports two
+operations whose order is part of what was done. It also gives the projection
+section a third coordinate subset: 99 and 112 select the same three
+coordinates from sources of different dimension, so the same selection yields
+two cards.
+
+### Must refuse
+
+**111** is UNBOUND under `PARAMETERS_NOT_IN_SOURCE`, attribution
+`SOURCE_SILENT`. A paper that takes a slice and never says where has said
+nothing PCS may complete: choosing a cut on its behalf would be the
+undisclosed PCS representation entry 22 calls an integrity failure.
+
+### What no row may produce
+
+No slice card may list what it excluded as though it were on the picture, and
+none may state a share of the object. Without a measure there is no
+domain fraction to give — and it is not zero.

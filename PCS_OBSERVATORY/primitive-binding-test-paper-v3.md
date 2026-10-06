@@ -229,3 +229,16 @@ system refuses it rather than inventing the samples.
 103. The measurements are projected onto a plane for display.
 104. The dataset has 40 variables and three outliers, and the authors draw
      no figure from it.
+
+## 11. Slices — entry 23
+
+105. The 9-dimensional records are sliced at q4 = 0 for display.
+106. The same 9-dimensional records are also sliced at q4 = 3.
+107. The field is restricted to within 0.2 of q4 = 0, and every included
+     record is kept.
+108. Values are averaged over the slab |q4 - 0| <= 0.2.
+109. The object is restricted to the set where F(x) = 0.
+110. Readings are restricted to instrument = "spectrometer".
+111. The authors take a slice but never say where.
+112. The 12-dimensional records are sliced at q4 = 0 and then projected onto
+     (q1, q2, q3).
