@@ -162,6 +162,38 @@ export function drawFrameStrip(ctx, objects, positions, { x = 0, y = 0, w = 44, 
   });
 }
 
+/**
+ * The contact sheet for a declaration — frames counted but not handed over.
+ *
+ * A paper that says it animated forty snapshots over temperature has not
+ * thereby given PCS forty display states. The sheet draws forty *slots*, so
+ * that the count and the rhythm are visible and no slot pretends to hold a
+ * state nobody admitted.
+ */
+export function declaredSlots(a) {
+  if (!a || a.status !== ANIMATION_STATUS.ANIMATION_VALID) return null;
+  if (Array.isArray(a.frames)) return null;
+  return Object.freeze({
+    kind: "DECLARED_SLOTS",
+    count: a.frameCount,
+    holdsAdmittedStates: false,
+    line: `${a.frameCount} frames declared · the slots are empty because no state was admitted here`,
+  });
+}
+
+export function drawDeclaredSlots(ctx, slots, positions, { x = 0, y = 0, w = 28, h = 36 } = {}) {
+  if (!slots) return 0;
+  const at = Array.isArray(positions) ? positions : Array.from({ length: slots.count }, (_, i) => i * (w + 6));
+  ctx.save();
+  ctx.strokeStyle = ANIMATION_STYLE.frameEdge;
+  ctx.setLineDash([3, 3]);
+  ctx.lineWidth = 1;
+  for (let i = 0; i < slots.count; i += 1) ctx.strokeRect(x + (at[i] ?? i * (w + 6)), y, w, h);
+  ctx.setLineDash([]);
+  ctx.restore();
+  return slots.count;
+}
+
 // ---------------------------------------------------------------------------
 // Order is a claim — the schematic's (A)
 // ---------------------------------------------------------------------------
@@ -492,8 +524,13 @@ export function animationReadout(a, {
   const track = playbackTrack(a);
   const strip = clockStrip(a);
   const arc = loopArc(a);
-  const dup = duplicateFrames(a);
+  // A card built from prose carries the three records and no frames: entry 24
+  // admits nothing itself, so the binder leaves the sequence unassembled and
+  // the readout says so rather than filling the gap.
+  const declaration = !Array.isArray(a.frames);
+  const dup = declaration ? null : duplicateFrames(a);
   const still = displayStationary({ distinctDisplayPositions, frameCount: a.frameCount });
+
 
   lines.push(["WHAT CHANGES BETWEEN FRAMES", a.parameter.role === PARAMETER_ROLE.UNKNOWN
     ? "not established · nobody said what varies"
@@ -504,6 +541,9 @@ export function animationReadout(a, {
   if (t) lines.push(["BETWEEN TWO FRAMES", transitionMark(t).line]);
   if (scrub) lines.push(["WHERE THE HANDLE LANDED", scrubMark(scrub).line]);
   lines.push(["GOING BACK TO THE START", arc.line]);
+  if (declaration) {
+    lines.push(["THE FRAMES THEMSELVES", `${a.frameCount} declared · they are admitted by the entry that draws them, not by this one`]);
+  }
   if (dup && dup.groups.length > 0) lines.push(["FRAMES THAT LOOK ALIKE", dup.line]);
   if (still.displayStationary) lines.push(["NOTHING MOVES ON SCREEN", still.line]);
   lines.push(["WHOSE ANIMATION IS THIS", `${provenanceStrip(a, provenance).distinctOwners} different owners · the whole is a composite claim`]);

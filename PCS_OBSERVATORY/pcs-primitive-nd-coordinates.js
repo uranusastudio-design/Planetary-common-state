@@ -25,8 +25,8 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=entry-23-slice-v2";
-import { SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=entry-23-slice-v2";
+} from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v1";
+import { SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=entry-24-animation-v1";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, SEMANTIC_ROLE };
 
