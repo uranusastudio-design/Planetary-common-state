@@ -24,14 +24,14 @@
  * purpose.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-22-projection-v7";
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-22-projection-v7";
-import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=entry-22-projection-v7";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-23-plain-language-v1";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-23-plain-language-v1";
+import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=entry-23-plain-language-v1";
 import {
   FIELD_4D_STATUS, VALUE_TYPE, DOMAIN_KIND, SUPPORT_PROVENANCE, FIELD_DEGENERATION,
   admissionTrace, reconstructionAdmission, displaySupport, projectField,
   degenerationOf, streamlineAdmission, UNDEFINED, MISSING,
-} from "./pcs-primitive-4d-field.js?v=entry-22-projection-v7";
+} from "./pcs-primitive-4d-field.js?v=entry-23-plain-language-v1";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -242,7 +242,7 @@ export function fieldReadout(field, projection, { pcsReconstruction = null, grid
   lines.push(["DISPLAYED", `${projection.name} · ${projection.shows.map((i) => `q${i}`).join(", ")}`]);
   lines.push(["HIDDEN COORDINATE", `q${projection.hides} · not shown on an axis`]);
 
-  lines.push(["DISPLAY SUPPORT", support.provenance === SUPPORT_PROVENANCE.SOURCE_SAMPLES
+  lines.push(["WHERE THE MARKS ARE", support.provenance === SUPPORT_PROVENANCE.SOURCE_SAMPLES
     ? `${support.description} · the source's own`
     : `${support.description} · PCS chose these positions`]);
 
@@ -257,7 +257,7 @@ export function fieldReadout(field, projection, { pcsReconstruction = null, grid
   // set must still learn that this source said more.
   if (field.continuityStated) {
     lines.push(["CONTINUITY", "the source says the field is continuous · this adds no mark, because it supplies no value"]);
-    lines.push(["DOMAIN EXTENT", "NOT STATED · the domain's shape is UNKNOWN and is not drawn"]);
+    lines.push(["HOW FAR THE DOMAIN GOES", "NOT STATED · the shape of the domain is unknown, so none is drawn"]);
   }
 
   if (field.metric) lines.push(["METRIC", "declared by the source"]);

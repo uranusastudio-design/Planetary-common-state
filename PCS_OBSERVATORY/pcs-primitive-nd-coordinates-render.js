@@ -19,11 +19,11 @@
  * shrink to nothing, because nothing is what the evidence supports.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-22-projection-v7";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-23-plain-language-v1";
 import {
   ND_STATUS, VERIFICATION, STRUCTURE_KIND, INDEX_POSITION, OBJECT_TYPE,
   DIMENSION_SOURCE, admissionTrace, isRoadmapBoundary, projectionRequest,
-} from "./pcs-primitive-nd-coordinates.js?v=entry-22-projection-v7";
+} from "./pcs-primitive-nd-coordinates.js?v=entry-23-plain-language-v1";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -160,7 +160,7 @@ export function representationReadout(structure, { basis: b = null, chart: ch = 
 
   if (b && b.status === ND_STATUS.ND_VALID) {
     lines.push(["BASIS CLAIM", "stated by the source"]);
-    lines.push(["PCS VERIFICATION", b.verification === VERIFICATION.VERIFIED
+    lines.push(["WHAT PCS CHECKED", b.verification === VERIFICATION.VERIFIED
       ? "independent and spanning"
       : b.verification === VERIFICATION.CONTRADICTED
         ? `${b.verificationNote} · the claim is kept beside the contradiction`
@@ -180,7 +180,7 @@ export function representationReadout(structure, { basis: b = null, chart: ch = 
       // repeat where the author said the chart breaks and cannot check a
       // position against a phrase.
       lines.push(["COORDINATE SINGULARITY", `${ch.singularDescriptions.join(", ")} · stated in words · the chart fails there and the object does not`]);
-      lines.push(["SINGULARITY TEST", "NOT AVAILABLE · the source names the place and gives no coordinates for it"]);
+      lines.push(["COULD PCS CHECK IT", "NO · the source names the place in words and gives no coordinates for it"]);
     }
   }
 

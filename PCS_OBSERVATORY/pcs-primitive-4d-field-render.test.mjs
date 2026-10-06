@@ -56,7 +56,7 @@ test("a continuity claim changes the readout and not a single mark", () => {
   // And the claim is said, precisely because it is invisible.
   assert.equal(headingOf(fieldReadout(bare, P123), "CONTINUITY"), undefined);
   assert.match(headingOf(fieldReadout(claimed, P123), "CONTINUITY"), /adds no mark/);
-  assert.match(headingOf(fieldReadout(claimed, P123), "DOMAIN EXTENT"), /UNKNOWN and is not drawn/);
+  assert.match(headingOf(fieldReadout(claimed, P123), "HOW FAR THE DOMAIN GOES"), /the shape of the domain is unknown/);
 });
 
 test("nothing is drawn between samples, and the three things that change it", () => {
@@ -135,8 +135,8 @@ test("an undefined value is reported as not zero", () => {
 
 test("a display grid says it is PCS's choice", () => {
   const f = scalar();
-  assert.match(headingOf(fieldReadout(f, P123), "DISPLAY SUPPORT"), /the source's own/);
-  assert.match(headingOf(fieldReadout(f, P123, { grid: { positions: 1728, description: "regular grid, 12×12×12" } }), "DISPLAY SUPPORT"),
+  assert.match(headingOf(fieldReadout(f, P123), "WHERE THE MARKS ARE"), /the source's own/);
+  assert.match(headingOf(fieldReadout(f, P123, { grid: { positions: 1728, description: "regular grid, 12×12×12" } }), "WHERE THE MARKS ARE"),
     /PCS chose these positions/);
 });
 

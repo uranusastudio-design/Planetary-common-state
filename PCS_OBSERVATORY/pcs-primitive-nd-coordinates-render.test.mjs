@@ -103,7 +103,7 @@ test("no basis is an ordinary state and says so", () => {
   const withBasis = representationReadout(coords([1, 2]), {
     basis: basis({ vectors: [[1, 0], [0, 1]], basishood: { stated: true } }),
   });
-  assert.match(headingOf(withBasis, "PCS VERIFICATION"), /independent and spanning/);
+  assert.match(headingOf(withBasis, "WHAT PCS CHECKED"), /independent and spanning/);
   assert.match(headingOf(withBasis, "ORTHONORMAL"), /a basis is not an orthonormal basis/);
 });
 
@@ -112,14 +112,14 @@ test("a contradicted basis keeps its claim in the readout", () => {
     basis: basis({ vectors: [[1, 0], [2, 0]], basishood: { stated: true } }),
   });
   assert.equal(headingOf(lines, "BASIS CLAIM"), "stated by the source");
-  assert.match(headingOf(lines, "PCS VERIFICATION"), /kept beside the contradiction/);
+  assert.match(headingOf(lines, "WHAT PCS CHECKED"), /kept beside the contradiction/);
 });
 
 test("a check that could not be run is not reported as the source's failing", () => {
   const lines = representationReadout(coords([1, 2]), {
     basis: basis({ basishood: { stated: true }, declaredSize: 2 }),
   });
-  assert.match(headingOf(lines, "PCS VERIFICATION"), /not the source's failing/);
+  assert.match(headingOf(lines, "WHAT PCS CHECKED"), /not the source's failing/);
 });
 
 test("a chart's domain and singular set are in the record", () => {
