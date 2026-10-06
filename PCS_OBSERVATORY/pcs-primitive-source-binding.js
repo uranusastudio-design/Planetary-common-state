@@ -56,6 +56,10 @@ import {
   sliceCondition, slice as ndSlice, SLICE_PROVENANCE, SLICE_STATUS,
   CONDITION_KIND, AGGREGATION_METHOD,
 } from "./pcs-primitive-slice.js";
+import {
+  animationParameter, frameOrder, playbackMapping, animation as ndAnimation,
+  PARAMETER_ROLE, MAPPING_KIND, OWNER, LOOP_KIND, ANIMATION_STATUS,
+} from "./pcs-primitive-animation.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -214,8 +218,17 @@ const HIGHER_DIMENSIONAL = Object.freeze([
  * relaxed: every undeclared overlap is still dropped.
  */
 const OVERLAP_ALLOWED = Object.freeze({
-  SLICE: Object.freeze(["ND_PROJECTION"]),
-  ND_PROJECTION: Object.freeze(["SLICE"]),
+  SLICE: Object.freeze(["ND_PROJECTION", "ANIMATION"]),
+  ND_PROJECTION: Object.freeze(["SLICE", "ANIMATION"]),
+  // Entry 24 is the one entry whose subject is a sequence of *other* entries'
+  // objects, so its trigger word sits inside sentences that already belong to
+  // someone. "The 9-dimensional vectors are projected onto (q2, q5, q7) and
+  // animated over pressure" is one sentence reporting two operations, and
+  // entry 22's pattern has a trailing window wide enough to cover the word
+  // "animated" — which silently took the projection card away the first time
+  // this pair met, exactly as entry 23's greedy pattern had taken its
+  // neighbour's. The pairs are declared rather than the patterns widened.
+  ANIMATION: Object.freeze(["ND_PROJECTION", "SLICE"]),
 });
 
 /** The primitives a source can place, and the words that name them. Longer names first. */
@@ -261,6 +274,23 @@ const SHAPES = Object.freeze([
   // when it is, the order of the two is the thing entry 23 says must be
   // recorded. Two cards for that sentence is the correct reading, not a
   // double count.
+  // Entry 24. Trigger words only, and suppressing nothing: an animation is a
+  // sequence *of* objects some other entry admitted, so the sentence "the 4D
+  // trajectory is animated over temperature" names two things and should
+  // produce two cards. The spans do not overlap, so no pair has to be
+  // declared — entry 23 paid for the lesson that a pattern wide enough to
+  // swallow its neighbour's words takes the neighbour's figure away.
+  //
+  // "time series" earns its place here. It is not a word about playback, but
+  // it is a source establishing an order over its own states, which is the
+  // one thing entry 24 may not invent. A paper that never said any of these
+  // words is SOURCE_SILENT, and the reader emits nothing rather than making
+  // an animation out of a list.
+  {
+    primitive: "ANIMATION",
+    pattern: /\banimations?\b|\banimated\b|\btime[-\s]series\b|\bframe\s+sequences?\b|\bsequences?\s+of\s+(?:frames|snapshots)\b|\btime\s+evolution\b|\bevolution\s+(?:over|with|in)\s+(?:time|temperature|pressure)\b|\bsnapshots?\s+(?:at|taken\s+at)\b|\bframes?\s+(?:are\s+)?(?:stored|named|numbered|labelled|labeled)\b|\bplayback\b|\bplayed\s+back\b|動畫|時間序列|時間演化|逐幀|影格序列/gi,
+    oncePerSentence: true,
+  },
   {
     primitive: "SLICE",
     // The match is only the trigger word. The reader is handed a window of
@@ -783,6 +813,243 @@ const READERS = {
           systemName: systemM ? systemM[1].toLowerCase() : null,
           conventionStated: false,
           chart: ch,
+        });
+      },
+    };
+  },
+
+  ANIMATION(chunk) {
+    // Entry 24 plays what other entries admitted and admits nothing itself,
+    // so this reader never assembles a playable animation. It reads the three
+    // records a source can actually state about one — what varies, what order
+    // the frames are in, and how playback time maps onto the parameter — and
+    // says plainly that frame admission belongs to whichever entry drew the
+    // frames. Assembling here would have had the binder admit display states
+    // on the strength of a sentence that only counted them.
+
+    // How many frames. A count the source stated, never a count of what the
+    // parser happened to read: entry 21's rule, which 22 and 23 both inherit.
+    const countM = /\b(\d+)\s*(?:frames?|snapshots?|time\s*steps?|timesteps?|states?|images?|configurations?)\b|\b(?:series|sequence)\s+of\s+(\d+)\b/i.exec(chunk);
+    let count = countM ? num(countM[1] ?? countM[2]) : null;
+
+    // What λ is. The list is ordered so that a sentence naming both the word
+    // "time" and a physical quantity resolves to the quantity: "a time series
+    // over temperature" varies temperature, and reading it as time would be
+    // the entry's own axiom broken in its own binder —
+    //
+    //     ANIMATION PARAMETER ≠ TIME
+    //
+    // TIME is last, and is reached only when nothing else is named.
+    const ROLES = [
+      [PARAMETER_ROLE.TEMPERATURE, /\btemperatures?\b|溫度/i, "T", /\bK\b|°C|℃/],
+      [PARAMETER_ROLE.PRESSURE, /\bpressures?\b|壓力/i, "p", /\b(?:Pa|kPa|MPa|GPa|bar|atm)\b/],
+      [PARAMETER_ROLE.PHASE, /\bphases?\b|相位/i, "φ", /\brad\b|°/],
+      [PARAMETER_ROLE.SCALE, /\bscales?\b|\bzoom\s+levels?\b|尺度/i, "s", null],
+      [PARAMETER_ROLE.SLICE_POSITION, /\bslice\s+positions?\b|\bdepths?\b|切片位置/i, "z", /\b(?:nm|µm|um|mm|cm|m)\b/],
+      [PARAMETER_ROLE.EXPERIMENTAL_CONTROL, /\bcontrol\s+(?:parameters?|variables?)\b|\bapplied\s+(?:field|voltage|strain|stress)\b|控制參數/i, "c", null],
+      [PARAMETER_ROLE.MODEL_PARAMETER, /\bmodel\s+parameters?\b|\bcoupling\s+(?:constants?|strengths?)\b|模型參數/i, "θ", null],
+      [PARAMETER_ROLE.INDEX, /\bframe\s+(?:index|number)e?s?\b|\bindices\b|索引/i, "i", null],
+      [PARAMETER_ROLE.TIME, /\btimes?\b|\btemporal\b|\bworld[-\s]?lines?\b|\bt\s*=\s*-?\d|時間/i, "t", /\b(?:s|ms|µs|us|ns|min|h)\b/],
+    ];
+    const hit = ROLES.find(([, re]) => re.test(chunk));
+    const role = hit ? hit[0] : null;
+    const unitM = hit && hit[3] ? hit[3].exec(chunk) : null;
+
+    // The values, when the source listed them. "t = 0, 1, 2, 10" is a list the
+    // source wrote; a range with a step count is arithmetic on what it wrote,
+    // and is marked as derived so the two are never read as the same evidence.
+    const listM = new RegExp(String.raw`\b[A-Za-zλτθφ]\s*=\s*((?:${NUM}\s*,\s*){2,}${NUM})`).exec(chunk);
+    // "from 300 K to 500 K at 5 values" states five frames. "in 5 steps" does
+    // not: five steps between two endpoints is five frames or six, depending
+    // on whether the source counts intervals or samples, and it does not say.
+    // The ambiguous phrasing is caught below and refused by name rather than
+    // resolved by picking the reading that happens to parse.
+    // A looser unit than the dictionary's own: a sweep parameter carries K,
+    // Pa, rad or nothing at all, and the shared UNIT list is lengths. It is
+    // read for the record, never used to decide anything.
+    const SWEEP_UNIT = String.raw`(?:\s*([A-Za-zµ°Ω%][A-Za-zµ°Ω/·]*)\b)?`;
+    const rangeM = new RegExp(String.raw`\bfrom\s+(${NUM})${SWEEP_UNIT}\s+to\s+(${NUM})${SWEEP_UNIT}\s+(?:at|in|over|across)\s+(\d+)\s+(?:equally\s+spaced\s+|equal\s+)?(?:values|points|samples|frames|snapshots)\b`, "i").exec(chunk);
+    const stepsM = new RegExp(String.raw`\bfrom\s+(?:${NUM})${SWEEP_UNIT}\s+to\s+(?:${NUM})${SWEEP_UNIT}\s+in\s+(\d+)\s+(?:equal\s+)?steps?\b`, "i").exec(chunk);
+    let values = null;
+    let valuesSource = null;
+    let listedSymbol = null;
+    if (listM) {
+      values = listM[1].split(/\s*,\s*/).map(num);
+      valuesSource = "EXPLICIT";
+      listedSymbol = listM[0].trim()[0];
+    } else if (rangeM) {
+      const a = num(rangeM[1]); const b = num(rangeM[3]); const n = num(rangeM[5]);
+      if (n >= 2) {
+        values = Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
+        valuesSource = "DERIVED_FROM_STATED_RANGE";
+      }
+    }
+
+    // A stated range with a stated number of values has stated the frame count
+    // as surely as the word "frames" would have.
+    if (count === null && values) count = values.length;
+
+    // The symbol the source itself wrote wins over the role's default letter:
+    // a sweep written as T = 300, 400, 500 is called T on the card.
+    const symbol = listedSymbol ?? (hit ? hit[2] : null);
+
+    // Where the order came from. A file's order is not on the list, and the
+    // sentence that only names files is the entry's own witness for it.
+    const statedOrder = /\bin\s+(?:chronological|temporal|increasing|ascending|the\s+stated|the\s+given|the\s+listed)\s+order\b|\bordered\s+by\b|\bsequentially\b|\bin\s+the\s+order\s+(?:given|listed|stated)\b|依序|按順序/i.test(chunk);
+    const storageOrderOnly = /\bframe_?\d|\bfile\s*names?\b|\bstorage\s+order\b|\bdirectory\s+(?:order|listing)\b|檔名順序/i.test(chunk);
+
+    // Pre-flight, so that each refusal reaches its own attribution class
+    // rather than falling through build() to INVALID_PARAMETERS, whose class
+    // is SOURCE_CONTRADICTION. Entry 22 filed "the source never stated its
+    // dimension" as the source contradicting itself, and the cost of that is
+    // not paid again here.
+    if (!role) {
+      return {
+        reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+        detail: "an animation is spoken of and the source does not say what varies between the frames · PCS does not assume it is time",
+      };
+    }
+    if (stepsM && !rangeM && count === null) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: `the source sweeps a range in ${stepsM[3]} steps · ${stepsM[3]} steps between two endpoints is ${stepsM[3]} frames or ${num(stepsM[3]) + 1}, and the source does not say which`,
+      };
+    }
+    if (count === null) {
+      return {
+        reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+        detail: "an animation is spoken of and the source states no number of frames",
+      };
+    }
+    if (values && values.length !== count) {
+      return {
+        reason: UNBOUND_REASON.EXTRACTION_SHORT_OF_DECLARED,
+        detail: `the source declares ${count} frames and ${values.length} parameter values were read out of it · which side lost them is not decidable here`,
+      };
+    }
+    if (!statedOrder && !values) {
+      return {
+        reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+        detail: storageOrderOnly
+          ? "the frames are named by file and the source states no order · a file order is not a source order"
+          : "the source gives a number of frames and no order among them · an order is a claim and PCS does not make this one",
+      };
+    }
+
+    // The playback mapping always exists, because PCS is the one playing it.
+    // What varies is whose it is. A source that states its own rate owns it;
+    // otherwise PCS owns it and the card says so, because the integrity
+    // failure this entry names is an *undisclosed* PCS representation, not a
+    // disclosed one.
+    const fpsM = /\b(\d+(?:\.\d+)?)\s*(?:fps|frames\s+per\s+second)\b/i.exec(chunk);
+    const realTime = /\breal[-\s]?time\b|\bin\s+real\s+time\b|即時播放/i.test(chunk);
+    const mappingKind = realTime ? MAPPING_KIND.PARAMETER_PROPORTIONAL : MAPPING_KIND.UNIFORM_FRAME;
+    const mappingOwner = (fpsM || realTime) ? OWNER.SOURCE_EVIDENCE : OWNER.PCS_REPRESENTATION;
+    const secondsPerFrame = fpsM ? 1 / num(fpsM[1]) : null;
+
+    const periodicityStated = /\bperiodic\b|\bwith\s+period\b|\bperiod\s+T\b|週期性|具週期/i.test(chunk);
+    const loopWord = /\bloops?\b|\brepeats?\b|\breplay\w*\b|循環|重播/i.test(chunk);
+    const loop = periodicityStated ? LOOP_KIND.SOURCE_PERIODICITY
+      : loopWord ? LOOP_KIND.UI_REPLAY : LOOP_KIND.NONE;
+
+    // A sentence that reads a rate off the playback. Recorded on the card
+    // rather than refused: the source said it, and what the card must not do
+    // is let it pass as established.
+    const dynamicsWord = /\bspeeds?\s+up\b|\baccelerat\w+|\bslows?\s+down\b|\bfaster\b|\bslower\b|\bspeeding\s+up\b|加速|減速/i.exec(chunk);
+    const lawStated = /\bgoverned\s+by\b|\bobeys\b|\bequation\s+of\s+motion\b|\brate\s+law\b|\bd[A-Za-z]\s*\/\s*d[A-Za-z]\s*=/i.test(chunk);
+
+    return {
+      parameters: {
+        frameCount: {
+          value: count, unit: null, source: "EXPLICIT",
+          text: `${count} frames · a frame set is not a sequence until something orders it`,
+        },
+        parameterRole: {
+          value: role, unit: unitM ? unitM[0] : null, source: "EXPLICIT",
+          text: role === PARAMETER_ROLE.TIME
+            ? "the source varies time · it is one of eleven roles and was read, not assumed"
+            : `the source varies ${role.toLowerCase().replace(/_/g, " ")} · playing it does not make it a clock`,
+        },
+        parameterValues: {
+          value: values ? values.join(", ") : "NOT_LISTED",
+          unit: unitM ? unitM[0] : null,
+          source: values ? valuesSource : "UNSTATED_IN_SOURCE",
+          text: values
+            ? (valuesSource === "EXPLICIT"
+              ? "the source lists the parameter values"
+              : "the values follow from a range and a step count the source stated · derived, and marked as derived")
+            : "the source states an order without listing the values · the order stands and the spacing is unknown",
+        },
+        orderSource: {
+          value: statedOrder ? "SOURCE_STATED" : "SOURCE_PARAMETER_VALUES",
+          unit: null, source: "EXPLICIT",
+          text: statedOrder
+            ? "the source states the order"
+            : "the order follows from the parameter values the source gave",
+        },
+        playbackMapping: {
+          value: mappingKind, unit: null,
+          source: mappingOwner === OWNER.SOURCE_EVIDENCE ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: mappingOwner === OWNER.SOURCE_EVIDENCE
+            ? `the source states its own playback rate · ${fpsM ? `${fpsM[1]} frames per second` : "real time"}`
+            : "the source says nothing about playback · PCS plays one frame per step and this card says so",
+        },
+        loop: {
+          value: loop, unit: null,
+          source: periodicityStated ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: loop === LOOP_KIND.SOURCE_PERIODICITY
+            ? "the source declares its own periodicity · the loop is evidence"
+            : loop === LOOP_KIND.UI_REPLAY
+              ? "a replay restarts the frames · it does not join the last to the first"
+              : "nothing loops",
+        },
+      },
+      center: null,
+      extra: {
+        animationParameterRole: role,
+        animationFrameCount: count,
+        animationMappingOwner: mappingOwner,
+        animationLoop: loop,
+        // Said on the card rather than thrown away, and said as not established.
+        animationDynamicsClaimed: Boolean(dynamicsWord),
+        animationDynamicsEstablished: Boolean(dynamicsWord) && lawStated,
+      },
+      build() {
+        const p = animationParameter({
+          symbol, role, values, unit: unitM ? unitM[0] : null,
+        });
+        if (p.status !== ANIMATION_STATUS.ANIMATION_VALID) throw new TypeError(p.detail || p.reason);
+        const o = frameOrder({
+          count, stated: statedOrder,
+          parameterValues: values, storageOrderOnly,
+        });
+        if (o.status !== ANIMATION_STATUS.ANIMATION_VALID) throw new TypeError(o.detail || o.reason);
+        const mp = playbackMapping({
+          kind: mappingKind, owner: mappingOwner,
+          secondsPerFrame, secondsPerUnit: realTime ? 1 : null,
+        });
+        if (mp.status !== ANIMATION_STATUS.ANIMATION_VALID) throw new TypeError(mp.detail || mp.reason);
+        return Object.freeze({
+          // The object's kind matches the primitive's name, as the scene
+          // requires and the suite asserts.
+          kind: "ANIMATION",
+          status: ANIMATION_STATUS.ANIMATION_VALID,
+          structureKind: "DISPLAY_EVOLUTION_DECLARATION",
+          parameter: p,
+          order: o,
+          mapping: mp,
+          frameCount: count,
+          loop,
+          periodicityStated,
+          // The line this binder will not cross. ndAnimation() requires every
+          // frame to be an admitted display state, and one sentence counting
+          // its frames is not that admission. The declaration is complete and
+          // the assembly is left to whichever entry drew the frames.
+          assembled: false,
+          framesAdmittedHere: false,
+          assemblyNote: "the three records are read · the frames are admitted by the entry that draws them, not by this one",
+          dynamicsClaimed: Boolean(dynamicsWord),
+          dynamicsEstablished: Boolean(dynamicsWord) && lawStated,
         });
       },
     };

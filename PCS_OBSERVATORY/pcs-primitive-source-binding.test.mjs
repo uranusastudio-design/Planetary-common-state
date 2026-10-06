@@ -1209,3 +1209,168 @@ test("a cross-section is a cut, and a slice sentence produces no coordinates car
   const figs = bindSourcePrimitives("The 9-dimensional records are sliced at q4 = 0.").figures;
   assert.equal(figs.filter((f) => f.primitive === "ND_COORDINATES").length, 0);
 });
+
+// ---------------------------------------------------------------------------
+// Entry 24 · time / parameter animation
+//
+// The entry plays what other entries admitted and admits nothing itself, so
+// the binder's job here is narrower than it looks: read the three records a
+// source can actually state — what varies, what orders the frames, how
+// playback time maps onto the parameter — and refuse, by name, each of the
+// things a source leaves out. The two axioms the reader is built to keep are
+//
+//     ANIMATION PARAMETER ≠ TIME
+//     a file order is not a source order
+//
+// and each has a witness here that fires and one that does not.
+// ---------------------------------------------------------------------------
+
+const anims = (text) => bindSourcePrimitives(text).figures.filter((f) => f.primitive === "ANIMATION");
+const oneAnim = (text) => {
+  const all = anims(text);
+  assert.equal(all.length, 1, `expected one animation card, got ${all.length}`);
+  return all[0];
+};
+
+test("a declared sweep is read with its parameter, its order and its frame count", () => {
+  const f = oneAnim("The 4D trajectory is animated over temperature at T = 300, 400, 500 across 3 frames.");
+  assert.equal(f.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(f.object.kind, "ANIMATION");
+  assert.equal(f.object.frameCount, 3);
+  assert.equal(f.object.parameter.role, "TEMPERATURE");
+  // The symbol the source itself wrote, not the role's default letter.
+  assert.equal(f.object.parameter.symbol, "T");
+  assert.equal(f.object.order.orderSource, "SOURCE_PARAMETER_VALUES");
+  assert.equal(f.object.order.owner, "SOURCE_EVIDENCE");
+});
+
+test("the parameter is read, never assumed to be time", () => {
+  // Fires: the sentence says "time series" and varies temperature. Reading the
+  // word "time" as the parameter would break the entry's own axiom inside the
+  // entry's own binder.
+  const sweep = oneAnim("A time series of 3 frames is animated over temperature at T = 300, 400, 500.");
+  assert.equal(sweep.object.parameter.role, "TEMPERATURE");
+
+  // Does not fire: a source that varies time has said so, and TIME is one of
+  // eleven roles rather than the default.
+  const clock = oneAnim("The animation has 4 snapshots at t = 0, 1, 2, 10.");
+  assert.equal(clock.object.parameter.role, "TIME");
+});
+
+test("an animation with nothing varying is the source's silence, not a clock", () => {
+  const f = oneAnim("An animation of 20 frames is included.");
+  assert.equal(f.status, BINDING_STATUS.UNBOUND);
+  assert.equal(f.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+  assert.equal(f.attribution, "SOURCE_SILENT");
+  assert.match(f.detail, /does not assume it is time/);
+});
+
+test("a file order is not a source order", () => {
+  const f = oneAnim("The animation has 12 snapshots over time and the frames are named frame_1.png through frame_12.png.");
+  assert.equal(f.status, BINDING_STATUS.UNBOUND);
+  assert.equal(f.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+  assert.match(f.detail, /a file order is not a source order/);
+
+  // The same sentence with the values stated binds, so the refusal above is
+  // about the missing order and not about the file names.
+  const ok = oneAnim("The animation has 4 snapshots at t = 0, 1, 2, 10, named frame_1.png through frame_4.png.");
+  assert.equal(ok.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(ok.object.order.orderSource, "SOURCE_PARAMETER_VALUES");
+});
+
+test("a range swept in N steps is ambiguous and is refused by name", () => {
+  // Five steps between two endpoints is five frames or six. The source does
+  // not say, and picking the reading that happens to parse would put a frame
+  // count on the card that nobody stated.
+  const f = oneAnim("The simulation was animated over temperature from 300 K to 500 K in 5 equal steps.");
+  assert.equal(f.status, BINDING_STATUS.UNBOUND);
+  assert.equal(f.reason, UNBOUND_REASON.INCOMPLETE_PARAMETERS);
+  assert.match(f.detail, /5 frames or 6/);
+
+  // A range with a stated number of values is not ambiguous, and the derived
+  // values are marked as derived.
+  const ok = oneAnim("The simulation was animated over temperature from 300 K to 500 K at 5 values.");
+  assert.equal(ok.object.frameCount, 5);
+  assert.equal(ok.parameters.parameterValues.source, "DERIVED_FROM_STATED_RANGE");
+  assert.deepEqual([...ok.object.parameter.values], [300, 350, 400, 450, 500]);
+});
+
+test("a declared count with fewer values read is not blamed on the source", () => {
+  const f = oneAnim("The field is shown as a time series of 40 snapshots at t = 0, 1, 2.");
+  assert.equal(f.reason, UNBOUND_REASON.EXTRACTION_SHORT_OF_DECLARED);
+  assert.equal(f.attribution, "UNATTRIBUTED");
+});
+
+test("the playback mapping always has an owner, and PCS's ownership is disclosed", () => {
+  // PCS is the one playing it, so a mapping exists whatever the source said.
+  // What this entry calls an integrity failure is an *undisclosed* PCS
+  // representation, so the card names PCS rather than staying quiet.
+  const mine = oneAnim("The animation has 4 snapshots at t = 0, 1, 2, 10.");
+  assert.equal(mine.object.mapping.owner, "PCS_REPRESENTATION");
+  assert.equal(mine.parameters.playbackMapping.source, "UNSTATED_IN_SOURCE");
+  assert.match(mine.parameters.playbackMapping.text, /PCS plays one frame per step and this card says so/);
+  assert.equal(mine.object.mapping.rateIsEvidence, false);
+
+  // A source that states its own rate owns it.
+  const theirs = oneAnim("The animation has 4 snapshots at t = 0, 1, 2, 10 and is played back at 30 fps.");
+  assert.equal(theirs.object.mapping.owner, "SOURCE_EVIDENCE");
+  assert.equal(theirs.object.mapping.rateIsEvidence, true);
+  assert.equal(theirs.object.mapping.secondsPerFrame, 1 / 30);
+});
+
+test("a declared periodicity is the source's loop and a replay word is not", () => {
+  const periodic = oneAnim("A periodic time series of 4 configurations at t = 0, 1, 2, 3 is shown.");
+  assert.equal(periodic.object.loop, "SOURCE_PERIODICITY");
+  assert.equal(periodic.object.periodicityStated, true);
+
+  const replay = oneAnim("The animation of 4 snapshots at t = 0, 1, 2, 3 loops when it reaches the end.");
+  assert.equal(replay.object.loop, "UI_REPLAY");
+  assert.equal(replay.object.periodicityStated, false);
+});
+
+test("a rate read off the playback is recorded and is not established", () => {
+  const f = oneAnim("The animation of 4 snapshots at t = 0, 1, 2, 10 shows the system speeding up.");
+  assert.equal(f.object.dynamicsClaimed, true);
+  assert.equal(f.object.dynamicsEstablished, false);
+
+  const quiet = oneAnim("The animation has 4 snapshots at t = 0, 1, 2, 10.");
+  assert.equal(quiet.object.dynamicsClaimed, false);
+});
+
+test("the binder reads an animation and does not assemble one", () => {
+  // Entry 24 admits nothing itself. One sentence counting its frames is not
+  // the admission of four display states, so the card carries the three
+  // records and says plainly that the assembly belongs elsewhere.
+  const f = oneAnim("The animation has 4 snapshots at t = 0, 1, 2, 10.");
+  assert.equal(f.object.assembled, false);
+  assert.equal(f.object.framesAdmittedHere, false);
+  assert.match(f.object.assemblyNote, /admitted by the entry that draws them/);
+});
+
+test("one sentence that projects and then animates produces both cards", () => {
+  // Entry 22's pattern carries a trailing window wide enough to cover the word
+  // "animated", and an undeclared overlap is dropped — which took the
+  // projection card away the first time this pair met. The pair is declared,
+  // so the sentence reports both operations the source performed.
+  const figs = bindSourcePrimitives(
+    "The 9-dimensional vectors are projected onto (q2, q5, q7) and animated over pressure, ordered by increasing pressure, in 3 frames.",
+  ).figures;
+  assert.equal(figs.filter((f) => f.primitive === "ND_PROJECTION" && f.status !== BINDING_STATUS.UNBOUND).length, 1);
+  assert.equal(figs.filter((f) => f.primitive === "ANIMATION" && f.status !== BINDING_STATUS.UNBOUND).length, 1);
+});
+
+test("one sentence that slices and then animates produces both cards", () => {
+  const figs = bindSourcePrimitives(
+    "The dataset is sliced at q4 = 0 and animated over temperature at T = 300, 400, 500 across 3 frames.",
+  ).figures;
+  assert.equal(figs.filter((f) => f.primitive === "SLICE" && f.status !== BINDING_STATUS.UNBOUND).length, 1);
+  assert.equal(figs.filter((f) => f.primitive === "ANIMATION" && f.status !== BINDING_STATUS.UNBOUND).length, 1);
+});
+
+test("a source that never spoke of an animation gets no animation card", () => {
+  // The entry's own rule enforced at the door: a paper that said nothing is
+  // SOURCE_SILENT, and a binder that made an animation out of an ordered list
+  // would be the undisclosed PCS representation the entry refuses.
+  assert.equal(anims("The trajectory passes through (0, 0, 0), (1, 1, 1) and (2, 4, 8).").length, 0);
+  assert.equal(anims("We measured the sphere of radius 2 at the origin.").length, 0);
+});
