@@ -125,9 +125,54 @@ Added by 19 and 20, and inherited from here on:
   one of the two learns the wrong thing from every row where they disagree,
   so they never share a row.
 
+- **A plain label is not a translation of the source.**
+  `HUMAN-FACING LABEL ≠ SOURCE TERMINOLOGY REPLACEMENT`. Entry 22's walk found
+  the readout written for engineers — 「你的語言太工程 我看不懂」 — and the rule
+  that came out of it is a split, not a rewrite: *the source's words stay,
+  PCS's own accounting is said plainly*. A paper that says curl gets `CURL`;
+  `DIM KER P` was PCS's own and became `DIRECTIONS NOT SHOWN`, with the
+  technical term kept in parentheses. `WHERE THE MARKS ARE` sits beside
+  `GRADIENT VECTOR` on the same card without either giving way, and that is
+  the shape the rule is meant to have.
+
 Every line of it comes from the data: what the source stated, what the reader
 read, what the projection did. None of it is decoration, and none of it may be
 restated differently by a later entry.
+
+## Three kinds of correct, and each can fail alone
+
+    COMPUTATIONAL CORRECTNESS ≠ READABLE CORRECTNESS ≠ DEPLOYED CORRECTNESS
+
+GPT's formulation, after entry 22, and these entries have now proved each
+layer can fail while the other two hold.
+
+**Computed and unreadable.** 2749 tests green, and on the deployed card
+`REPRESENTATION INTEGRITY` was drawn over its own value and read
+`INTEGRPASS` — the most important line in the entry, unreadable.
+
+**Drawn and absent.** Entry 21's cards computed correctly and drew nothing,
+because the scene switched on a kind the case did not name. Entries 19 and 20
+each lost a figure the same way. Four consecutive entries have had their worst
+defect be invisible to the suite and visible only on a page:
+
+    the suite tests what was computed · the page is where it is read
+
+**Correct here and broken there.** A deploy is not a copy, it is a
+*version closure*:
+
+    VERSIONED ENTRY POINT ≠ VERSIONED MODULE GRAPH
+    DEPLOYMENT CONSISTENCY ⇒ ONE COHERENT MODULE VERSION CLOSURE
+
+The token on `index.html` always fetched a fresh scene; the scene then
+imported forty-six siblings by bare path, which Cloudflare serves with
+`max-age=14400`. The danger is not that someone sees an old picture. It is
+GPT's fourth state:
+
+    NEW SCENE + OLD DEPENDENCY ⇒ INVALID PROGRAM ⇒ BLANK STAGE
+
+`stamp-scene-imports.mjs` therefore guards version *coherence*, not freshness,
+and `scene-import-tokens.test.mjs` fails when one import falls out of the
+closure.
 
 ## Text first, and the two are compared rather than reconciled
 
