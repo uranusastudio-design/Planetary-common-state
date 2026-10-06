@@ -52,6 +52,10 @@ import {
   projection as ndProjection, representationIntegrity,
   PROJECTION_PROVENANCE, PROJECTION_METHOD, PROJECTION_STATUS,
 } from "./pcs-primitive-nd-projection.js";
+import {
+  sliceCondition, slice as ndSlice, SLICE_PROVENANCE, SLICE_STATUS,
+  CONDITION_KIND, AGGREGATION_METHOD,
+} from "./pcs-primitive-slice.js";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
@@ -195,6 +199,25 @@ const HIGHER_DIMENSIONAL = Object.freeze([
   }),
 ]);
 
+/**
+ * Pairs of entries that may both fire on one sentence.
+ *
+ * The overlap rule exists so that two readings of the same words do not both
+ * produce a figure. "Sliced at q4 = 0 and then projected onto (q1, q2, q3)"
+ * is not that: it is two operations the source performed, and entry 23 says
+ * their *order* is part of what was done —
+ *
+ *     OPERATION ORDER IS REPRESENTATION PROVENANCE
+ *
+ * so a reading that kept only one of them would lose the very thing the
+ * sentence is evidence for. The pair is declared rather than the rule being
+ * relaxed: every undeclared overlap is still dropped.
+ */
+const OVERLAP_ALLOWED = Object.freeze({
+  SLICE: Object.freeze(["ND_PROJECTION"]),
+  ND_PROJECTION: Object.freeze(["SLICE"]),
+});
+
 /** The primitives a source can place, and the words that name them. Longer names first. */
 const SHAPES = Object.freeze([
   // Two-word names are claimed before the one-word shapes they contain, so
@@ -233,6 +256,27 @@ const SHAPES = Object.freeze([
   // basis of V, with e₁ = …" arrives as one chunk. Matching only the word
   // "basis" cut the named vectors off the front and the components off the
   // back, and the dimension the source had established went unknown.
+  // Entry 23. Placed before ND_PROJECTION and deliberately *not* suppressing
+  // it: one sentence may legitimately be both a slice and a projection, and
+  // when it is, the order of the two is the thing entry 23 says must be
+  // recorded. Two cards for that sentence is the correct reading, not a
+  // double count.
+  {
+    primitive: "SLICE",
+    // The match is only the trigger word. The reader is handed a window of
+    // the sentence around it, so a pattern that swallowed the rest of the
+    // clause would buy nothing and cost something real: overlapping matches
+    // are dropped, and a greedy slice pattern ate the projection in
+    // "sliced at q4 = 0 and then projected onto (q1, q2, q3)" — which is the
+    // one sentence where both cards must appear, because the order of the two
+    // is what entry 23 says has to be recorded.
+    // "level set" is deliberately absent. A level set is a restriction in the
+    // mathematics and entry 14 already owns it, so claiming the phrase here
+    // took an isosurface's sentence away from the entry that holds it.
+    pattern: /\bslic(?:e|es|ed|ing)\b|\brestricted\s+to\b|\bcross[-\s]?sections?\b|\bslabs?\b|\bevaluated\s+on\s+the\s+(?:plane|surface|set)\b|切片|截面|限制在/gi,
+    oncePerSentence: true,
+    suppresses: Object.freeze(["ND_COORDINATES"]),
+  },
   // Entry 22. Placed before ND_COORDINATES and suppressing it, because a
   // sentence that declares a projection usually states its dimension too and
   // the projection card already carries that record — two cards for one
@@ -739,6 +783,156 @@ const READERS = {
           systemName: systemM ? systemM[1].toLowerCase() : null,
           conventionStated: false,
           chart: ch,
+        });
+      },
+    };
+  },
+
+  SLICE(chunk) {
+    // Which coordinate is cut, and at what. A slice is a restriction, so the
+    // reader's whole job is to find the condition the source stated and to
+    // refuse rather than guess when it did not state one.
+    const eqM = /\b([qxyzt]_?\d*|[a-z])\s*=\s*(-?\d+(?:\.\d+)?)/i.exec(chunk);
+    const bandM = /\|\s*([qxyzt]_?\d*)\s*(?:−|-)\s*(-?\d+(?:\.\d+)?)\s*\|\s*(?:≤|<=)\s*(\d+(?:\.\d+)?)|\bwithin\s+(\d+(?:\.\d+)?)\s+of\s+([qxyzt]_?\d*)\s*=\s*(-?\d+(?:\.\d+)?)/i.exec(chunk);
+    const freeM = /\b([A-Z])\s*\(\s*[x𝑥]\s*\)\s*=\s*(-?\d+(?:\.\d+)?)/.exec(chunk);
+    const categoricalM = /\b([a-z][a-z_]{2,})\s*=\s*"([^"]+)"|\b([a-z][a-z_]{2,})\s*=\s*'([^']+)'/i.exec(chunk);
+
+    // A slab that is collapsed to one value is a different object from a slab
+    // whose records are all kept. The words that collapse it are the only
+    // thing that tells them apart.
+    const aggM = /\b(average[ds]?|averaging|mean|median|maximum|minimum|summed|collapsed)\b[^.。]{0,40}\b(?:over|across|within|through)\b|\b(?:over|across)\s+the\s+slab\b[^.。]{0,30}\b(average[ds]?|mean|median|max\w*|min\w*|sum\w*)\b/i.exec(chunk);
+    const aggMethod = aggM
+      ? (/median/i.test(aggM[0]) ? AGGREGATION_METHOD.MEDIAN
+        : /max/i.test(aggM[0]) ? AGGREGATION_METHOD.MAX
+          : /min/i.test(aggM[0]) ? AGGREGATION_METHOD.MIN
+            : /sum/i.test(aggM[0]) ? AGGREGATION_METHOD.SUM
+              : AGGREGATION_METHOD.MEAN)
+      : null;
+
+    // The dimension, by entry 21's rule: established or derived, never a
+    // count of what the parser happened to read.
+    const dimM = /\b(\d+)[-\s]dimensional\b|\bdim\s*[A-Za-z]*\s*=\s*(\d+)/i.exec(chunk);
+
+    // Whose cut it is. A source that says it took one has taken one; PCS
+    // choosing a display cut is not what a paper's sentence reports.
+    const provenance = SLICE_PROVENANCE.SOURCE_DECLARED;
+
+    let kind = null;
+    let coordinate = null;
+    let value = null;
+    let thickness = 0;
+    let expression = null;
+    if (bandM) {
+      kind = CONDITION_KIND.COORDINATE_EQUALITY;
+      coordinate = (bandM[1] || bandM[5] || "").toLowerCase();
+      value = num(bandM[2] ?? bandM[6]);
+      thickness = num(bandM[3] ?? bandM[4]);
+    } else if (freeM && freeM[1]) {
+      kind = CONDITION_KIND.COORDINATE_FREE;
+      expression = `${freeM[1]}(x) = ${freeM[2]}`;
+    } else if (categoricalM) {
+      kind = CONDITION_KIND.CATEGORICAL;
+      coordinate = (categoricalM[1] || categoricalM[3] || "").toLowerCase();
+      value = categoricalM[2] ?? categoricalM[4];
+    } else if (eqM) {
+      kind = CONDITION_KIND.COORDINATE_EQUALITY;
+      coordinate = eqM[1].toLowerCase();
+      value = num(eqM[2]);
+    }
+
+    // Pre-flight, so each refusal reaches the right attribution rather than
+    // falling to INVALID_PARAMETERS, whose class is SOURCE_CONTRADICTION.
+    if (!kind) {
+      return {
+        reason: UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE,
+        detail: "a slice is spoken of and the source states no condition for it · PCS does not choose one on its behalf",
+      };
+    }
+    if (kind !== CONDITION_KIND.COORDINATE_FREE && (value === null || value === undefined)) {
+      return {
+        reason: UNBOUND_REASON.INCOMPLETE_PARAMETERS,
+        detail: `the source restricts ${coordinate} and does not say to what`,
+      };
+    }
+
+    const conditionText = kind === CONDITION_KIND.COORDINATE_FREE
+      ? expression
+      : thickness > 0 ? `|${coordinate} − ${value}| ≤ ${thickness}` : `${coordinate} = ${value}`;
+
+    return {
+      // Keyed on what distinguishes one cut from another. Two slices of one
+      // dataset share a dimension and are not the same restriction; a key
+      // built from a count made a figure disappear at 19, and the cost is not
+      // paid a fifth time.
+      parameters: {
+        condition: {
+          value: conditionText,
+          unit: null,
+          source: "EXPLICIT",
+          text: `the source restricts the object to ${conditionText}`,
+        },
+        thickness: {
+          value: thickness === 0 ? "EXACT" : thickness,
+          unit: null,
+          source: thickness === 0 ? "EXPLICIT" : "EXPLICIT",
+          text: thickness === 0
+            ? "a cut at one value · zero thickness is legal and is not the same as being evaluable"
+            : `a band of half-width ${thickness} · a thickness is not permission to average`,
+        },
+        aggregation: {
+          value: aggMethod ?? "NONE",
+          unit: null,
+          source: aggMethod ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: aggMethod
+            ? `the slab is collapsed by ${aggMethod} · that is a derived representation and a claim`
+            : "every included record is kept as it stands · no value was synthesised",
+        },
+        sourceDimension: {
+          value: dimM ? num(dimM[1] ?? dimM[2]) : "NOT_ESTABLISHED",
+          unit: null,
+          source: dimM ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: dimM
+            ? `${num(dimM[1] ?? dimM[2])} source dimensions`
+            : "no source dimension is established · a slice does not require one",
+        },
+      },
+      center: null,
+      extra: {
+        sliceConditionKind: kind,
+        sliceAggregates: Boolean(aggMethod),
+        sliceThickness: thickness,
+      },
+      build() {
+        const c = sliceCondition({
+          kind,
+          coordinate,
+          coordinateAdmitted: kind !== CONDITION_KIND.COORDINATE_FREE,
+          value,
+          thickness,
+          expression,
+          // The source named the coordinate and gave it a value; what it did
+          // not give is recorded below rather than used to refuse the cut.
+          semanticsStated: true,
+        });
+        if (c.status !== SLICE_STATUS.SLICE_VALID) throw new TypeError(c.detail || c.reason);
+        const s = ndSlice({
+          sourceObject: { id: "SOURCE_OBJECT" },
+          condition: c,
+          provenance,
+          aggregation: aggMethod ? { method: aggMethod } : null,
+          declaredBy: "the source",
+        });
+        if (s.status !== SLICE_STATUS.SLICE_VALID) throw new TypeError(s.detail || s.reason);
+        return Object.freeze({
+          // The object's kind matches the primitive's name, as the scene
+          // requires and the suite asserts.
+          kind: "SLICE",
+          status: SLICE_STATUS.SLICE_VALID,
+          slice: s,
+          sourceDimension: dimM ? num(dimM[1] ?? dimM[2]) : null,
+          // Recorded rather than refused: a unit the source never gave is a
+          // silence about the unit, not a reason to throw the cut away.
+          unitStated: false,
         });
       },
     };
@@ -1877,10 +2071,17 @@ function mentions(sentence) {
       found.push({ primitive: kind.primitive, name: m[0], span: [m.index, m.index + m[0].length], higherDimensional: kind.of(m[0]) });
     }
   }
-  for (const { primitive, pattern, oncePerSentence } of SHAPES) {
+  for (const { primitive, pattern, oncePerSentence, mayOverlap } of SHAPES) {
     for (const m of sentence.matchAll(pattern)) {
       const span = [m.index, m.index + m[0].length];
-      if (found.some((f) => span[0] < f.span[1] && f.span[0] < span[1])) continue;
+      // Overlapping matches are dropped, because two readings of the *same
+      // words* must not both produce a figure. But some entries describe two
+      // different operations in one sentence, and one of the two patterns is
+      // wide enough to cover the other's words. Those pairs declare each
+      // other, and only each other: an undeclared overlap is still dropped.
+      const clash = found.find((f) => span[0] < f.span[1] && f.span[0] < span[1]);
+      if (clash && !(mayOverlap || []).includes(clash.primitive)
+        && !((OVERLAP_ALLOWED[clash.primitive] || []).includes(primitive))) continue;
       if (oncePerSentence && found.some((f) => f.primitive === primitive)) continue;
       found.push({ primitive, name: m[0], span });
     }

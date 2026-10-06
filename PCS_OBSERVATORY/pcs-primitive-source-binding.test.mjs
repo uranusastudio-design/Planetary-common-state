@@ -1102,3 +1102,108 @@ test("a projection sentence does not also produce a coordinates card", () => {
   const basis = bindSourcePrimitives("Let {e1, e2, e3} be a basis of V, with dim V = 3.").figures;
   assert.equal(basis.filter((f) => f.primitive === "ND_COORDINATES").length, 1);
 });
+
+// ---------------------------------------------------------------------------
+// Entry 23 — Slice
+//
+// The pair this entry turns on is a prose distinction: a slab whose records
+// are all kept and a slab collapsed to one value read almost alike, and only
+// the collapsing words tell them apart.
+// ---------------------------------------------------------------------------
+
+const slices = (text) => bindSourcePrimitives(text).figures.filter((f) => f.primitive === "SLICE");
+const oneSlice = (text) => {
+  const all = slices(text);
+  assert.equal(all.length, 1, `expected one slice card, got ${all.length}`);
+  return all[0];
+};
+
+test("a declared cut is read with its condition", () => {
+  const f = oneSlice("The 9-dimensional records are sliced at q4 = 0 for display.");
+  assert.equal(f.status, BINDING_STATUS.BOUND_LOCAL_FRAME);
+  assert.equal(f.object.kind, "SLICE");
+  assert.equal(f.parameters.condition.value, "q4 = 0");
+  assert.equal(f.object.slice.restrictionKind, "EXACT_SLICE");
+  assert.equal(f.object.slice.thickness, 0);
+  assert.equal(f.object.sourceDimension, 9);
+});
+
+test("a thickness is read, and is not read as permission to average", () => {
+  // The rule the entry turns on. Keeping every record inside a band is a
+  // restriction; a renderer that treats a thickness as a licence starts
+  // averaging quietly, and nothing else would say so.
+  const kept = oneSlice("The field is restricted to within 0.2 of q4 = 0, and every included record is kept.");
+  assert.equal(kept.object.slice.thickness, 0.2);
+  assert.equal(kept.object.slice.aggregates, false);
+  assert.equal(kept.object.slice.restrictionKind, "THICK_RESTRICTION");
+  assert.match(kept.parameters.thickness.text, /not permission to average/);
+  assert.equal(kept.parameters.aggregation.value, "NONE");
+
+  const collapsed = oneSlice("Values are averaged over the slab |q4 - 0| <= 0.2.");
+  assert.equal(collapsed.object.slice.thickness, 0.2);
+  assert.equal(collapsed.object.slice.aggregates, true);
+  assert.equal(collapsed.object.slice.restrictionKind, "AGGREGATED_SLAB");
+  assert.equal(collapsed.parameters.aggregation.value, "MEAN");
+  assert.match(collapsed.parameters.aggregation.text, /a derived representation and a claim/);
+});
+
+test("two cuts of one dataset are two cards", () => {
+  const both = slices("The 9-dimensional records are sliced at q4 = 0. The same records are also sliced at q4 = 3.");
+  assert.equal(both.length, 2);
+  assert.deepEqual(both.map((f) => f.parameters.condition.value), ["q4 = 0", "q4 = 3"]);
+});
+
+test("a slice and a projection in one sentence are two cards, in order", () => {
+  // Overlapping matches are normally dropped so that two readings of the same
+  // words cannot both fire. This pair is declared, because the sentence
+  // reports two operations and entry 23 says their order is part of what was
+  // done — a reading that kept one would lose what the sentence is evidence
+  // for.
+  const figs = bindSourcePrimitives(
+    "The 9-dimensional records are sliced at q4 = 0 and then projected onto (q1, q2, q3).",
+  ).figures;
+  const slice = figs.find((f) => f.primitive === "SLICE");
+  const projection = figs.find((f) => f.primitive === "ND_PROJECTION");
+  assert.ok(slice, "the slice is read");
+  assert.ok(projection, "the projection is read");
+  assert.equal(slice.parameters.condition.value, "q4 = 0");
+  assert.equal(projection.parameters.selection.value, "1,2,3");
+});
+
+test("a cut nobody located is a silence, and PCS does not choose one", () => {
+  const f = oneSlice("The authors take a slice but never say where.");
+  assert.equal(f.status, BINDING_STATUS.UNBOUND);
+  assert.equal(f.reason, UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE);
+  assert.equal(f.attribution, "SOURCE_SILENT");
+  assert.match(f.detail, /PCS does not choose one on its behalf/);
+});
+
+test("a coordinate-free condition and a categorical one are both legal cuts", () => {
+  // A slice is not hard-coded as hyperplane geometry.
+  const free = oneSlice("The object is restricted to the set where F(x) = 0.");
+  assert.equal(free.parameters.condition.value, "F(x) = 0");
+  assert.equal(free.extra === undefined ? free.sliceConditionKind : free.sliceConditionKind, "COORDINATE_FREE");
+
+  const categorical = oneSlice('Readings are restricted to instrument = "spectrometer".');
+  assert.equal(categorical.parameters.condition.value, "instrument = spectrometer");
+  assert.equal(categorical.object.slice.condition.isHyperplane, false);
+});
+
+test("a level set stays entry 14's, and is not taken for a cut", () => {
+  // A level set is a restriction in the mathematics, and the dictionary
+  // already has an entry for it. Claiming the phrase here took an
+  // isosurface's own sentence away from the entry that holds it.
+  const figs = bindSourcePrimitives(
+    "An isosurface is the level set f(x, y, z) = x^2 + y^2 + z^2 at the isovalue c = 1, extracted on a grid of 20 x 20 x 20 cells over -2 <= x, y, z <= 2.",
+  ).figures;
+  assert.equal(figs.filter((f) => f.primitive === "SLICE").length, 0);
+  assert.equal(figs.filter((f) => f.primitive === "ISOSURFACE").length, 1);
+});
+
+test("a cross-section is a cut, and a slice sentence produces no coordinates card", () => {
+  const cs = oneSlice("A cross-section at t = 2 is shown.");
+  assert.equal(cs.parameters.condition.value, "t = 2");
+
+  const figs = bindSourcePrimitives("The 9-dimensional records are sliced at q4 = 0.").figures;
+  assert.equal(figs.filter((f) => f.primitive === "ND_COORDINATES").length, 0);
+});
