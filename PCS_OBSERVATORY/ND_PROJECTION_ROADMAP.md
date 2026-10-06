@@ -206,3 +206,42 @@ So the order stands, and it is not shortened when the reasoning runs ahead of
 it: text sealed → picture → agreed with Alvin → built → deployed → walked with
 him → frozen by his own words. Where the two of us can move faster than he can
 look, moving faster is the error and not the achievement.
+
+## Entry 24, and the picture reaching its limit twice
+
+Entry 24 is the last of the stage. Text sealed 2026-10-07, module built from
+it alone, schematic agreed at v3, module and renderer and binder and scene
+built and wired. **Not frozen** — only Alvin's own words freeze an entry, and
+the deploy and the walk have not happened.
+
+Two things came out of this entry that belong to the project rather than to
+the entry, because both are now evidence rather than suspicion.
+
+**An image generator cannot draw one geometry twice.** Entry 23 asked for it
+in panel (D) and got 17% → 7% → 5% apart. Entry 24 asked for it in three
+panels at once — (B)'s four sample pairs, (D)'s two endpoints, (F2)'s two X₁
+under the equation X(λ + T) = X(λ) — and got the ink within 3% and the pixels
+0.18–0.22 RMSE apart at best alignment. Five versions across two entries,
+never once equal.
+
+So the rule stops being asked for and starts being built. A frame that repeats
+in a sequence is **one object handed back twice**, and a witness checks it with
+`===` rather than with a percentage. That is not a workaround: `duplicateFrames()`
+and `displayStationary()` both turn on frames being equal rather than alike, so
+a renderer that redrew them would have made the module's own questions
+unanswerable.
+
+**Some text in a picture cannot be fixed by asking.** The heading of panel (C)
+reads `Three clocks: λ ≠ t ≠` in v1, v2 and v3 — the τ dropped from the heading
+of the panel about τ, three times, while the same request fixed a misspelling
+in another panel on the first try. `clockStrip()` assembles the heading from
+the three symbols, so the axiom arrives whole in the program whatever the
+picture prints.
+
+The general form, and the one to carry into whatever comes after this stage:
+
+**when a picture cannot keep a rule after being told twice, the rule moves
+into the code and the picture's job is reduced to saying that the rule
+exists.** The schematic is still where the two readings collide, and the
+collision is still what finds the defects — v3 fixed five findings that no
+test would ever have caught. It is simply not where every rule can live.
