@@ -788,7 +788,8 @@ test("the spec declares what it is not, including the thing it must not become",
     "canonical_choice", "source_geometry", "irrelevance_of_hidden_dimensions"]) {
     assert.ok(PROJECTION_SPEC.does_not_imply.includes(d), d);
   }
-  assert.equal(PROJECTION_SPEC.frozen_on, null, "nothing is frozen until Alvin says so");
+  assert.equal(PROJECTION_SPEC.version, "1.0-FROZEN");
+  assert.equal(PROJECTION_SPEC.frozen_on, "2026-10-06", "frozen_on points at the walk that earned it");
 });
 
 // ---------------------------------------------------------------------------

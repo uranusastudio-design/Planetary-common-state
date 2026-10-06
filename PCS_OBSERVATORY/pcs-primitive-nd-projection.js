@@ -35,7 +35,7 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=entry-22-projection-v6";
+} from "./pcs-primitive-4d-vector.js?v=entry-22-projection-v7";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL };
 
@@ -43,8 +43,8 @@ export const PROJECTION_SPEC = Object.freeze({
   id: "ND_PROJECTION",
   ordinal: 22,
   stage: "ND_REPRESENTATION",
-  version: "0.1-DRAFT",
-  frozen_on: null,
+  version: "1.0-FROZEN",
+  frozen_on: "2026-10-06",
   identity: "N_TO_THREE_DIMENSIONAL_PROJECTION_RELATION",
   definition: "the relation a source declared or PCS chose for showing n dimensions in three — kept apart from the geometry it produces",
   invariant: "admission is not truth · the discarded part is part of the representation · attribution and integrity are orthogonal",
