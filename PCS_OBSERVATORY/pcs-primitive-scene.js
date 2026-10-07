@@ -931,24 +931,31 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const strip = animationClocks(object, { width: Math.max(60, frameWidthA - 180) });
       const arc = animationLoop(object);
 
-      let usedA = 0;
+      // A running cursor rather than a constant. The first version of this
+      // block set the header height to 46 while drawing a baseline at 54, so
+      // the clock heading was painted into the readout's first label — which
+      // every test passed and a screenshot showed at once. That is entry 22's
+      // defect exactly: a fixed number standing in for a measurement.
+      const SLOT_H = 34;
+      const LINE_A = 12;
+      let yA = safeTopA + 8;
       if (slots && track) {
-        usedA = 46;
-        drawDeclaredSlots(ctx, slots, track.offsets, {
-          x: 12, y: safeTopA + 8, w: slotW, h: 34,
-        });
+        drawDeclaredSlots(ctx, slots, track.offsets, { x: 12, y: yA, w: slotW, h: SLOT_H });
+        yA += SLOT_H + LINE_A;
         // The heading the picture dropped three times, built from the symbols.
         ctx.save();
         ctx.fillStyle = "#cfe8ff";
-        ctx.font = "600 10px ui-monospace, monospace";
+        ctx.font = `600 10px ui-monospace, monospace`;
         ctx.textAlign = "left";
-        ctx.fillText(strip.heading, 12, safeTopA + 54);
+        ctx.fillText(strip.heading, 12, yA);
+        yA += LINE_A;
         if (arc && arc.drawn) {
-          ctx.fillText(arc.loop === "SOURCE_PERIODICITY" ? "⟲ the source's own period" : "⟲ replay · a display choice", 12, safeTopA + 66);
-          usedA = 60;
+          ctx.fillText(arc.loop === "SOURCE_PERIODICITY" ? "⟲ the source's own period" : "⟲ replay · a display choice", 12, yA);
+          yA += LINE_A;
         }
         ctx.restore();
       }
+      const usedA = yA - safeTopA;
 
       const animLines = animationReadout(object, { slots });
       drawProjectionReadout(ctx, narrowA ? compactProjectionReadout(animLines) : animLines,

@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>entry 24 card</title>
+<style>body{margin:0;background:#0b1020;font:12px ui-monospace,monospace;color:#cfe8ff}
+.row{display:flex;gap:14px;padding:12px;align-items:flex-start;flex-wrap:wrap}
+figure{margin:0}figcaption{padding:4px 0;color:#7aa2d0}
+canvas{background:#0e1526;border:1px solid #243}</style>
+<div class="row" id="out"></div>
+<script type="module">
+import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js";
+import { drawPrimitive } from "./pcs-primitive-scene.js";
+import { makeCamera } from "./pcs-math-renderer-3d.js";
+const cases = [
+  ["3 frames over temperature", "The field is animated over temperature at T = 300, 400, 500 across 3 frames."],
+  ["4 snapshots, source periodicity", "A periodic time series of 4 configurations at t = 0, 1, 2, 3 is shown."],
+  ["4 snapshots, UI replay", "The animation of 4 snapshots at t = 0, 1, 2, 3 loops when it reaches the end."],
+  ["40 snapshots at 24 fps", "The animation has 40 snapshots over time, ordered by increasing time, played at 24 fps."],
+];
+const out = document.getElementById("out");
+for (const [name, text] of cases) {
+  for (const W of [260, 420]) {
+    const f = bindSourcePrimitives(text).figures.find((x) => x.primitive === "ANIMATION" && x.status !== "UNBOUND");
+    const fig = document.createElement("figure");
+    const cap = document.createElement("figcaption");
+    cap.textContent = `${name} · ${W}px`;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = 300;
+    const ctx = c.getContext("2d");
+    if (f) drawPrimitive(ctx, f.object, makeCamera({}), { cx: W / 2, cy: 150, scale: 30 }, { frameWidth: W, safeTop: 6 });
+    fig.append(cap, c); out.append(fig);
+  }
+}
+</script>

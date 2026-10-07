@@ -431,3 +431,69 @@ test("the slots that are drawn do not overlap each other at any card width", asy
     assert.ok(Math.max(...rects.map((r) => r[0] + r[1])) <= width, `the strip stays inside the card at ${width}px`);
   }
 });
+
+test("nothing the animation card draws is painted on top of anything else it draws", async () => {
+  // Entry 22 shipped INTEGRPASS to a live page — a verdict painted over its
+  // own label — with 2749 tests green, because the gutter was a fixed number.
+  // Entry 24 did the same thing in its first draft: the clock heading's
+  // baseline was 54 while the header height was 46, so the heading landed in
+  // the readout's first label. Every test passed and a screenshot showed it
+  // at once.
+  //
+  // So the witness is not "the header height is 60". It is that no two pieces
+  // of text the card draws overlap, at any width, for every shape of card the
+  // paper can produce.
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { drawPrimitive } = await import("./pcs-primitive-scene.js");
+  const { makeCamera } = await import("./pcs-math-renderer-3d.js");
+
+  const sentences = [
+    "The field is animated over temperature at T = 300, 400, 500 across 3 frames.",
+    "A periodic time series of 4 configurations at t = 0, 1, 2, 3 is shown.",
+    "The animation of 4 snapshots at t = 0, 1, 2, 3 loops when it reaches the end.",
+    "The animation has 40 snapshots over time, ordered by increasing time, played at 24 fps.",
+    "The animation of 4 snapshots at t = 0, 1, 2, 10 shows the system speeding up.",
+  ];
+
+  for (const text of sentences) {
+    const card = bindSourcePrimitives(text).figures.find((f) => f.primitive === "ANIMATION" && f.status !== "UNBOUND");
+    assert.ok(card, `"${text.slice(0, 40)}…" binds`);
+    for (const width of [180, 220, 260, 320, 420, 640]) {
+      const texts = [];
+      const rects = [];
+      let font = "10px monospace";
+      const ctx = {
+        save() {}, restore() {}, beginPath() {}, arc() {}, fill() {}, stroke() {},
+        moveTo() {}, lineTo() {}, fillRect() {}, setLineDash() {},
+        strokeRect(x, y, w, h) { rects.push({ x, y, w, h }); },
+        fillText(t, x, y) {
+          const size = Number((/(\d+(?:\.\d+)?)px/.exec(font) || [])[1] ?? 10);
+          texts.push({ t: String(t), x, y, w: String(t).length * size * 0.56, size });
+        },
+        measureText: (t) => ({ width: String(t).length * 5.4 }),
+        canvas: { width, height: 300 },
+        set fillStyle(v) {}, set strokeStyle(v) {}, set lineWidth(v) {},
+        set font(v) { font = v; }, set textAlign(v) {},
+      };
+      drawPrimitive(ctx, card.object, makeCamera({}), { cx: width / 2, cy: 150, scale: 30 }, { frameWidth: width, safeTop: 6 });
+
+      for (let i = 0; i < texts.length; i += 1) {
+        for (let j = i + 1; j < texts.length; j += 1) {
+          const a = texts[i]; const b = texts[j];
+          // Two baselines closer than a line box, with overlapping x ranges,
+          // is one string painted into another.
+          const sameLine = Math.abs(a.y - b.y) < Math.max(a.size, b.size) * 0.9;
+          const overlapX = a.x < b.x + b.w && b.x < a.x + a.w;
+          assert.ok(!(sameLine && overlapX),
+            `"${a.t.slice(0, 28)}" and "${b.t.slice(0, 28)}" collide at ${width}px (y ${a.y} vs ${b.y})`);
+        }
+      }
+      // And no text starts underneath the slot strip it is supposed to sit below.
+      const slotBottom = rects.length ? Math.max(...rects.map((r) => r.y + r.h)) : 0;
+      for (const t of texts) {
+        assert.ok(t.y - t.size >= slotBottom - 1 || t.x + t.w <= Math.min(...rects.map((r) => r.x), width),
+          `"${t.t.slice(0, 28)}" sits inside the slot strip at ${width}px`);
+      }
+    }
+  }
+});
