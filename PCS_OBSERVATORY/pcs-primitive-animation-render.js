@@ -170,28 +170,79 @@ export function drawFrameStrip(ctx, objects, positions, { x = 0, y = 0, w = 44, 
  * that the count and the rhythm are visible and no slot pretends to hold a
  * state nobody admitted.
  */
-export function declaredSlots(a) {
+/**
+ * Which of a track's offsets can hold a separate box, taken left to right and
+ * always keeping the last so the final frame stays where the mapping puts it.
+ */
+export function slotPicks(offsets, minPitch = 6) {
+  const list = Array.isArray(offsets) ? offsets : [];
+  if (list.length === 0) return Object.freeze([]);
+  const out = [0];
+  for (let i = 1; i < list.length - 1; i += 1) {
+    if (list[i] - list[out[out.length - 1]] >= minPitch) out.push(i);
+  }
+  const last = list.length - 1;
+  if (last > 0) {
+    // The last frame is kept, and whatever it would have crowded is dropped
+    // rather than drawn on top of it.
+    while (out.length > 0 && list[last] - list[out[out.length - 1]] < minPitch) out.pop();
+    out.push(last);
+  }
+  return Object.freeze(out);
+}
+
+export function declaredSlots(a, { width = null, offsets = null, minPitch = 6 } = {}) {
   if (!a || a.status !== ANIMATION_STATUS.ANIMATION_VALID) return null;
   if (Array.isArray(a.frames)) return null;
+  const count = a.frameCount;
+  // How many slots the strip can hold and still have them be separate boxes.
+  //
+  // A card 180px wide gives the strip about 80px, and forty slots drawn into
+  // 80px are not forty slots — they are one smudge with about seven edges in
+  // it, and a reader counts the edges. That is a right number beside a wrong
+  // picture, which is the defect entry 22 shipped to a live page and entry 19
+  // shipped before it.
+  //
+  // So the strip draws what it can draw and says what it did not. The module
+  // already has the word for this: renderedFrameCount below frameCount is
+  // DISPLAY_SUBSAMPLED, which `degenerationOf()` reports.
+  // The pick is made from the track's own offsets whenever they are to hand,
+  // greedily and from the left, always keeping the last: an index-based guess
+  // can round two picks onto one offset, which is how this fix failed its own
+  // witness at 320px before the witness was believed.
+  const picked = Array.isArray(offsets) && offsets.length === count
+    ? slotPicks(offsets, minPitch)
+    : null;
+  const fits = picked ? picked.length
+    : Number.isFinite(width) ? Math.max(1, Math.floor(width / minPitch) + 1) : count;
+  const rendered = Math.min(count, fits);
+  const subsampled = rendered < count;
   return Object.freeze({
     kind: "DECLARED_SLOTS",
-    count: a.frameCount,
+    count,
+    rendered,
+    subsampled,
     holdsAdmittedStates: false,
-    line: `${a.frameCount} frames declared · the slots are empty because no state was admitted here`,
+    line: subsampled
+      ? `${count} frames declared · ${rendered} slots are drawn because ${count} will not fit here as separate boxes, and the rest are not shown`
+      : `${count} frames declared · the slots are empty because no state was admitted here`,
   });
 }
 
 export function drawDeclaredSlots(ctx, slots, positions, { x = 0, y = 0, w = 28, h = 36 } = {}) {
   if (!slots) return 0;
-  const at = Array.isArray(positions) ? positions : Array.from({ length: slots.count }, (_, i) => i * (w + 6));
+  const n = slots.rendered ?? slots.count;
+  const pick = Array.isArray(positions) && positions.length === slots.count
+    ? (slots.subsampled ? slotPicks(positions, Math.max(w, 2)).map((i) => positions[i]) : positions)
+    : Array.from({ length: n }, (_, i) => i * (w + 6));
   ctx.save();
   ctx.strokeStyle = ANIMATION_STYLE.frameEdge;
   ctx.setLineDash([3, 3]);
   ctx.lineWidth = 1;
-  for (let i = 0; i < slots.count; i += 1) ctx.strokeRect(x + (at[i] ?? i * (w + 6)), y, w, h);
+  for (let i = 0; i < pick.length; i += 1) ctx.strokeRect(x + pick[i], y, w, h);
   ctx.setLineDash([]);
   ctx.restore();
-  return slots.count;
+  return pick.length;
 }
 
 // ---------------------------------------------------------------------------
@@ -503,7 +554,7 @@ export function provenanceStrip(a, opts = {}) {
  */
 export function animationReadout(a, {
   integrity = null, transition: t = null, scrub = null,
-  distinctDisplayPositions = null, provenance = {},
+  distinctDisplayPositions = null, provenance = {}, slots = null,
 } = {}) {
   const lines = [];
   if (!a) return Object.freeze([]);
@@ -543,6 +594,9 @@ export function animationReadout(a, {
   lines.push(["GOING BACK TO THE START", arc.line]);
   if (declaration) {
     lines.push(["THE FRAMES THEMSELVES", `${a.frameCount} declared · they are admitted by the entry that draws them, not by this one`]);
+    if (slots && slots.subsampled) {
+      lines.push(["HOW MANY ARE DRAWN", slots.line]);
+    }
   }
   if (dup && dup.groups.length > 0) lines.push(["FRAMES THAT LOOK ALIKE", dup.line]);
   if (still.displayStationary) lines.push(["NOTHING MOVES ON SCREEN", still.line]);

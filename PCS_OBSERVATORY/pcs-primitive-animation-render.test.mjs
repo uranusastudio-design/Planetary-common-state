@@ -367,3 +367,67 @@ test("the style is the dictionary's, extended rather than replaced", () => {
   assert.notEqual(ANIMATION_STYLE.parameter, ANIMATION_STYLE.playbackTime);
   assert.notEqual(ANIMATION_STYLE.sourceTime, ANIMATION_STYLE.playbackTime);
 });
+
+// ---------------------------------------------------------------------------
+// 7 · The count is right and the picture is wrong
+// ---------------------------------------------------------------------------
+
+test("a strip too narrow for its frames draws fewer and says how many", async () => {
+  // Found by measuring the card at real widths rather than by looking at it.
+  // A card 180px wide gives the strip about 80px, and forty slots drawn into
+  // 80px are not forty slots — they are one smudge with about seven edges in
+  // it, and a reader counts the edges. Entry 19 and entry 22 each shipped a
+  // right number beside a wrong picture; this is the same defect caught
+  // before it reached a page.
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { declaredSlots, drawDeclaredSlots, playbackTrack } = await import("./pcs-primitive-animation-render.js");
+  const card = bindSourcePrimitives(
+    "The animation has 40 snapshots over time, ordered by increasing time, played at 24 fps.",
+  ).figures.find((f) => f.primitive === "ANIMATION" && f.status !== "UNBOUND");
+  assert.ok(card, "the sentence binds");
+  assert.equal(card.object.frameCount, 40);
+
+  const narrow = declaredSlots(card.object, { width: 80, minPitch: 8 });
+  assert.equal(narrow.count, 40);
+  assert.ok(narrow.rendered < 40, "fewer slots are drawn than were declared");
+  assert.equal(narrow.subsampled, true);
+  assert.match(narrow.line, /40 frames declared/);
+  assert.match(narrow.line, /the rest are not shown/);
+
+  // Does not fire: given room, every declared frame gets its own slot and
+  // nothing is said about subsampling.
+  const wide = declaredSlots(card.object, { width: 500, minPitch: 8 });
+  assert.equal(wide.rendered, 40);
+  assert.equal(wide.subsampled, false);
+  assert.doesNotMatch(wide.line, /not shown/);
+});
+
+test("the slots that are drawn do not overlap each other at any card width", async () => {
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { drawPrimitive } = await import("./pcs-primitive-scene.js");
+  const { makeCamera } = await import("./pcs-math-renderer-3d.js");
+  const card = bindSourcePrimitives(
+    "The animation has 40 snapshots over time, ordered by increasing time, played at 24 fps.",
+  ).figures.find((f) => f.primitive === "ANIMATION" && f.status !== "UNBOUND");
+
+  for (const width of [180, 220, 260, 320, 420, 640]) {
+    const rects = [];
+    const ctx = {
+      save() {}, restore() {}, beginPath() {}, arc() {}, fill() {}, stroke() {},
+      moveTo() {}, lineTo() {}, fillRect() {}, setLineDash() {}, fillText() {},
+      strokeRect(x, y, w) { rects.push([x, w]); },
+      measureText: (t) => ({ width: String(t).length * 5.4 }),
+      canvas: { width, height: 300 },
+      set fillStyle(v) {}, set strokeStyle(v) {}, set lineWidth(v) {}, set font(v) {}, set textAlign(v) {},
+    };
+    drawPrimitive(ctx, card.object, makeCamera({}), { cx: width / 2, cy: 150, scale: 30 }, { frameWidth: width, safeTop: 0 });
+    assert.ok(rects.length > 0, `slots are drawn at ${width}px`);
+    const xs = rects.map((r) => r[0]).sort((a, b) => a - b);
+    const w = rects[0][1];
+    for (let i = 1; i < xs.length; i += 1) {
+      assert.ok(xs[i] - xs[i - 1] >= w, `slots ${i - 1} and ${i} are separate boxes at ${width}px`);
+    }
+    // And nothing runs off the right edge of the card.
+    assert.ok(Math.max(...rects.map((r) => r[0] + r[1])) <= width, `the strip stays inside the card at ${width}px`);
+  }
+});

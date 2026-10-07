@@ -922,8 +922,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const safeTopA = options.safeTop ?? 0;
       const frameWidthA = options.frameWidth ?? view.cx * 2;
       const narrowA = frameWidthA < 260;
-      const slots = declaredSlots(object);
-      const track = animationTrack(object, { width: Math.max(80, frameWidthA - 140) });
+      const trackWidthA = Math.max(80, frameWidthA - 140);
+      const track = animationTrack(object, { width: trackWidthA });
+      // The slot width is settled before the pick, because the pick's spacing
+      // rule is "at least one box apart" and a box has to have a width first.
+      const slotW = Math.max(6, Math.min(28, trackWidthA / Math.max(1, object.frameCount) - 4));
+      const slots = declaredSlots(object, { offsets: track ? track.offsets : null, width: trackWidthA, minPitch: slotW + 2 });
       const strip = animationClocks(object, { width: Math.max(60, frameWidthA - 180) });
       const arc = animationLoop(object);
 
@@ -931,7 +935,7 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       if (slots && track) {
         usedA = 46;
         drawDeclaredSlots(ctx, slots, track.offsets, {
-          x: 12, y: safeTopA + 8, w: Math.max(14, Math.min(28, (frameWidthA - 140) / Math.max(1, slots.count) - 6)), h: 34,
+          x: 12, y: safeTopA + 8, w: slotW, h: 34,
         });
         // The heading the picture dropped three times, built from the symbols.
         ctx.save();
@@ -946,7 +950,7 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
         ctx.restore();
       }
 
-      const animLines = animationReadout(object, {});
+      const animLines = animationReadout(object, { slots });
       drawProjectionReadout(ctx, narrowA ? compactProjectionReadout(animLines) : animLines,
         { x: 8, y: safeTopA + usedA + 16, step: narrowA ? 11 : 12, width: frameWidthA });
       return null;
