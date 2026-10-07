@@ -49,10 +49,13 @@ export function createStateVector(evaluator,{objectId,epoch=DEFAULT_EPOCHS[0]}){
     scientific_coordinates:scientific,display_coordinates:null,field_admission:'NOT_REQUESTED',source_contract:'PCSDeepSpaceTemporalEvolution.stateAt'});
 }
 
-export function addDisplayCoordinates(product,{width=1200,height=760,padding=90}={}){
+export function addDisplayCoordinates(product,{width=1200,height=760,padding=90,headerClearance=150,footerClearance=90}={}){
   const points=product.product_type==='TRAJECTORY'?product.scientific_coordinates.samples.map(sample=>sample.position):
     product.product_type==='MULTI_EPOCH_STATE'?product.scientific_coordinates.states.map(state=>state.position):[product.product_type==='STATE_VECTOR'?[product.scientific_coordinates.r_x,product.scientific_coordinates.r_y,product.scientific_coordinates.r_z]:product.scientific_coordinates.position];
-  const extent=Math.max(...points.flatMap(point=>[Math.abs(point[0]),Math.abs(point[1])]),Number.EPSILON),scale=Math.min(width-2*padding,height-2*padding)/(2*extent);
-  const mapped=points.map(point=>({x:width/2+point[0]*scale,y:height/2-point[1]*scale,source:[...point]}));
-  return Object.freeze({...product,display_coordinates:{projection:'XY_ORTHOGRAPHIC',width,height,padding,scale_px_per_au:scale,points:mapped}});
+  const plotBounds={left:padding,right:width-padding,top:headerClearance,bottom:height-footerClearance},
+    center={x:(plotBounds.left+plotBounds.right)/2,y:(plotBounds.top+plotBounds.bottom)/2},
+    extent=Math.max(...points.flatMap(point=>[Math.abs(point[0]),Math.abs(point[1])]),Number.EPSILON),
+    scale=Math.min(plotBounds.right-plotBounds.left,plotBounds.bottom-plotBounds.top)/(2*extent);
+  const mapped=points.map(point=>({x:center.x+point[0]*scale,y:center.y-point[1]*scale,source:[...point]}));
+  return Object.freeze({...product,display_coordinates:{projection:'XY_ORTHOGRAPHIC',width,height,padding,plot_bounds:plotBounds,scale_px_per_au:scale,points:mapped}});
 }
