@@ -152,10 +152,20 @@ layer can fail while the other two hold.
 
 **Drawn and absent.** Entry 21's cards computed correctly and drew nothing,
 because the scene switched on a kind the case did not name. Entries 19 and 20
-each lost a figure the same way. Four consecutive entries have had their worst
-defect be invisible to the suite and visible only on a page:
+each lost a figure the same way. **Six** consecutive entries — 19, 20, 21, 22,
+23, 24 — have now had their worst defect be invisible to the suite and visible
+only on a page:
 
     the suite tests what was computed · the page is where it is read
+
+Entry 24's was found on a local canvas rather than a deployed one, which is a
+difference worth keeping: the check that found it is `card-harness.html`,
+twelve renders of the card at real widths, and it cost minutes rather than a
+deploy. **A page check does not require a page to be published.** That is the
+cheapest lesson in this list and it took six entries to notice.
+
+What it does not replace: the deployed page is still where the module graph,
+the cache tokens and the real fonts meet, and a local canvas has none of those.
 
 **Correct here and broken there.** A deploy is not a copy, it is a
 *version closure*:

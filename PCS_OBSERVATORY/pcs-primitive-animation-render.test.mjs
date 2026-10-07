@@ -497,3 +497,50 @@ test("nothing the animation card draws is painted on top of anything else it dra
     }
   }
 });
+
+test("the card draws exactly as many slots as it says it drew", async () => {
+  // The count and the picture are the same claim, and this mechanism exists
+  // because they can come apart. They came apart inside it: the record chose
+  // its pick at one pitch and the drawer made its own at another, so at 420px
+  // the card said twenty and drew forty.
+  const { bindSourcePrimitives } = await import("./pcs-primitive-source-binding.js");
+  const { drawPrimitive } = await import("./pcs-primitive-scene.js");
+  const { makeCamera } = await import("./pcs-math-renderer-3d.js");
+  const { declaredSlots, playbackTrack } = await import("./pcs-primitive-animation-render.js");
+
+  const card = bindSourcePrimitives(
+    "The animation has 40 snapshots over time, ordered by increasing time, played at 24 fps.",
+  ).figures.find((f) => f.primitive === "ANIMATION" && f.status !== "UNBOUND");
+
+  for (const width of [180, 220, 260, 320, 420, 640]) {
+    const rects = [];
+    const texts = [];
+    const ctx = {
+      save() {}, restore() {}, beginPath() {}, arc() {}, fill() {}, stroke() {},
+      moveTo() {}, lineTo() {}, fillRect() {}, setLineDash() {},
+      strokeRect(x, y, w, h) { rects.push({ x, y, w, h }); },
+      fillText(t) { texts.push(String(t)); },
+      measureText: (t) => ({ width: String(t).length * 5.4 }),
+      canvas: { width, height: 300 },
+      set fillStyle(v) {}, set strokeStyle(v) {}, set lineWidth(v) {}, set font(v) {}, set textAlign(v) {},
+    };
+    drawPrimitive(ctx, card.object, makeCamera({}), { cx: width / 2, cy: 150, scale: 30 }, { frameWidth: width, safeTop: 6 });
+
+    // Rebuild the record the scene builds, and check the drawing matches it.
+    const trackWidth = Math.max(80, width - 140);
+    const slotW = Math.max(6, Math.min(28, trackWidth / 40 - 4));
+    const track = playbackTrack(card.object, { width: trackWidth });
+    const slots = declaredSlots(card.object, { offsets: track.offsets, width: trackWidth, minPitch: slotW + 2 });
+    assert.equal(rects.length, slots.rendered,
+      `at ${width}px the record says ${slots.rendered} slots and ${rects.length} were drawn`);
+
+    // And when fewer were drawn than declared, the card says so in words.
+    if (slots.subsampled) {
+      assert.ok(texts.some((t) => /the rest are not shown/.test(t)) || slots.line.includes("the rest are not shown"),
+        `at ${width}px the card states that it drew fewer than were declared`);
+      assert.ok(slots.rendered < 40);
+    }
+    // The last declared frame keeps its place whatever was dropped.
+    assert.equal(rects[rects.length - 1].x - 12, track.offsets[track.offsets.length - 1]);
+  }
+});

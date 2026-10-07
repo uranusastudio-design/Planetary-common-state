@@ -213,6 +213,11 @@ export function declaredSlots(a, { width = null, offsets = null, minPitch = 6 } 
   const picked = Array.isArray(offsets) && offsets.length === count
     ? slotPicks(offsets, minPitch)
     : null;
+  // The indices travel with the record. The first version let the drawer make
+  // its own pick with its own pitch, and at 420px the card said twenty slots
+  // were drawn while forty were drawn — the count right and the picture
+  // wrong, which is the defect this whole mechanism exists to prevent,
+  // arriving inside the fix for it.
   const fits = picked ? picked.length
     : Number.isFinite(width) ? Math.max(1, Math.floor(width / minPitch) + 1) : count;
   const rendered = Math.min(count, fits);
@@ -222,6 +227,7 @@ export function declaredSlots(a, { width = null, offsets = null, minPitch = 6 } 
     count,
     rendered,
     subsampled,
+    indices: picked,
     holdsAdmittedStates: false,
     line: subsampled
       ? `${count} frames declared · ${rendered} slots are drawn because ${count} will not fit here as separate boxes, and the rest are not shown`
@@ -232,8 +238,10 @@ export function declaredSlots(a, { width = null, offsets = null, minPitch = 6 } 
 export function drawDeclaredSlots(ctx, slots, positions, { x = 0, y = 0, w = 28, h = 36 } = {}) {
   if (!slots) return 0;
   const n = slots.rendered ?? slots.count;
+  // One source of truth: the indices the record already chose, never a second
+  // pick made here with a different pitch.
   const pick = Array.isArray(positions) && positions.length === slots.count
-    ? (slots.subsampled ? slotPicks(positions, Math.max(w, 2)).map((i) => positions[i]) : positions)
+    ? (slots.indices ? slots.indices.map((i) => positions[i]) : positions)
     : Array.from({ length: n }, (_, i) => i * (w + 6));
   ctx.save();
   ctx.strokeStyle = ANIMATION_STYLE.frameEdge;
