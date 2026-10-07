@@ -242,3 +242,28 @@ system refuses it rather than inventing the samples.
 111. The authors take a slice but never say where.
 112. The 12-dimensional records are sliced at q4 = 0 and then projected onto
      (q1, q2, q3).
+
+## 12. Time and parameter animation — entry 24
+
+113. The field is animated over temperature at T = 300, 400, 500 across 3
+     frames.
+114. The same field is also animated over pressure at p = 1, 2, 5 across 3
+     frames.
+115. The records are given as a time series of 4 snapshots at t = 0, 1, 2, 10.
+116. The animation has 12 snapshots over time and the frames are named
+     frame_1.png through frame_12.png.
+117. An animation of 20 frames is included.
+118. The simulation was animated over temperature from 300 K to 500 K in 5
+     equal steps.
+119. The field is shown as a time series of 40 snapshots at t = 0, 1, 2.
+120. The animation of 4 snapshots at t = 0, 1, 2, 10 is played back at 30 fps.
+121. A periodic time series of 4 configurations at t = 0, 1, 2, 3 is shown.
+122. The animation of 4 snapshots at t = 0, 1, 2, 3 loops when it reaches the
+     end.
+123. The 12-dimensional records are sliced at q4 = 0 and animated over
+     temperature at T = 10, 20, 40, 80 across 4 frames.
+124. The 9-dimensional vectors are projected onto (q2, q5, q7) and animated
+     over pressure, ordered by increasing pressure, in 3 frames.
+125. The animation of 4 snapshots at t = 0, 1, 2, 10 shows the system speeding
+     up.
+126. The vertices are listed in the order they were measured.

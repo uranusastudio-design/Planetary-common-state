@@ -246,3 +246,86 @@ undisclosed PCS representation entry 22 calls an integrity failure.
 No slice card may list what it excluded as though it were on the picture, and
 none may state a share of the object. Without a measure there is no
 domain fraction to give — and it is not zero.
+
+## 12. Time and parameter animation — entry 24
+
+Entry 24 plays what other entries admitted and admits nothing itself, so no
+row here may produce a playable animation. Each binding row produces a
+*declaration* — what varies, what orders the frames, how playback time maps
+onto the parameter — and says on the card that the frames are admitted by the
+entry that draws them.
+
+### Must bind
+
+**113** binds one ANIMATION: parameter `T`, role `TEMPERATURE`, 3 frames,
+order `SOURCE_PARAMETER_VALUES`. The role is read and not assumed: playing a
+temperature sweep does not give it a clock.
+
+**114** binds a **second** card. Two sweeps of one dataset over two parameters
+are two animations, for the same reason 105 and 106 are two slices.
+
+**115** binds with role `TIME` — which is one of eleven roles reached by the
+source saying so, not the default. 113 and 115 are the pair that proves it:
+the same machinery reads temperature from one and time from the other.
+
+**120** binds with `mapping.owner = SOURCE_EVIDENCE` and
+`secondsPerFrame = 1/30`. Everywhere else the mapping is PCS's, and the card
+says so rather than staying quiet — the failure this entry names is an
+*undisclosed* PCS representation, not a disclosed one.
+
+**121 and 122 are the pair this entry turns on.** They both go round again:
+
+    a periodic time series of 4 configurations
+    the animation of 4 snapshots loops when it reaches the end
+
+121 is `SOURCE_PERIODICITY` — the source declares X(λ + T) = X(λ), and the arc
+is evidence. 122 is `UI_REPLAY` — a replay restarts the frames and joins
+nothing. The renderer tells them apart by the dash pattern and not by colour,
+so the distinction survives greyscale.
+
+**123** binds **two** cards, a SLICE and an ANIMATION. **124** binds two, an
+ND_PROJECTION and an ANIMATION. Overlapping matches are normally dropped so
+that two readings of the same words cannot both fire; both pairs are declared,
+because entry 22's pattern carries a trailing window wide enough to cover the
+word "animated" and silently took the projection card away the first time the
+pair met.
+
+**125** binds, and records `dynamicsClaimed: true` with
+`dynamicsEstablished: false`. The source said the system speeds up; the card
+carries that it said so and that nothing establishes it.
+
+### Must refuse, each for its own reason
+
+**116** is UNBOUND under `PARAMETERS_NOT_IN_SOURCE`, attribution
+`SOURCE_SILENT`, detail naming the file order. A file order is not a source
+order, and the sentence has the values nowhere.
+
+**117** is UNBOUND under `PARAMETERS_NOT_IN_SOURCE`, `SOURCE_SILENT`, because
+nothing says what varies between the frames. The refusal must say so in those
+words: a binder that filled it in with time would have broken the entry's own
+axiom in the entry's own reader.
+
+**118** is UNBOUND under `INCOMPLETE_PARAMETERS`, `SOURCE_INCOMPLETE`. Five
+steps between two endpoints is five frames or six and the source does not say
+which, so it is refused by name rather than resolved by whichever reading
+parses.
+
+**119** is UNBOUND under `EXTRACTION_SHORT_OF_DECLARED`, `UNATTRIBUTED`. The
+source declares 40 and three values were read out of it, and which side lost
+them is not decidable here — the text may be short, or this binder may have
+stopped early, as it has before.
+
+### Must produce no animation at all
+
+**126** names an order and no animation. A list measured in order is a list
+measured in order; a binder that made an animation out of it would be the
+undisclosed PCS representation this entry refuses, arriving at the door.
+
+### What no row may produce
+
+No animation card may be assembled: `assembled` is false and
+`framesAdmittedHere` is false on every one of them. No card may state a
+physical duration, because a playback second is a physical second only under a
+1:1 mapping nobody here declared. And no card may give a dynamics claim as
+established — 125 is the only row that mentions one, and it carries it as a
+claim.

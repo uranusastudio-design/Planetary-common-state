@@ -994,6 +994,33 @@ const READERS = {
             ? `the source states its own playback rate · ${fpsM ? `${fpsM[1]} frames per second` : "real time"}`
             : "the source says nothing about playback · PCS plays one frame per step and this card says so",
         },
+        playbackOwner: {
+          // Its own row, for the same reason the schematic's (H) gives the
+          // owner its own row: it is the distinguishing fact, not a footnote
+          // on the kind. It is also what the figure key is built from, and
+          // without it a 30 fps mapping the source stated and a uniform
+          // mapping PCS chose were one figure, because both are UNIFORM_FRAME.
+          value: mappingOwner, unit: null,
+          source: mappingOwner === OWNER.SOURCE_EVIDENCE ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: mappingOwner === OWNER.SOURCE_EVIDENCE
+            ? "the rate is the source's and is evidence"
+            : "the rate is PCS's own representation · it is disclosed here rather than left quiet",
+        },
+        dynamics: {
+          // In `parameters` rather than only on the card, because this is one
+          // of the things that makes two otherwise identical declarations two
+          // declarations — and because the figure key is built from these
+          // values. Entry 19 lost a figure to a key that could not tell two
+          // objects apart, and the cost is not paid a second time.
+          value: dynamicsWord ? (lawStated ? "STATED_LAW" : "READ_OFF_THE_PLAYBACK") : "NONE",
+          unit: null,
+          source: dynamicsWord ? "EXPLICIT" : "UNSTATED_IN_SOURCE",
+          text: !dynamicsWord
+            ? "the source makes no claim about how fast anything happens"
+            : lawStated
+              ? "the source states a law · the rate is the source's claim and is answerable to it"
+              : "a rate is read off the playback · the source said it and nothing establishes it",
+        },
         loop: {
           value: loop, unit: null,
           source: periodicityStated ? "EXPLICIT" : "UNSTATED_IN_SOURCE",

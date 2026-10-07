@@ -196,17 +196,24 @@ test("every figure the page says it drew puts marks on the canvas", async () => 
   // with the counts, the card text and the tests all still correct — a right
   // number beside an empty picture, found by a person looking at a thumbnail.
   assert.deepEqual(silent, [], `these figures drew nothing: ${silent.join(", ")}`);
-  // Twenty-three now: the sixteen of the dictionary, the 4D state, vector,
-  // trajectory and field, the nD representation record, the projection, and
-  // the slice. The number is asserted rather than inferred so that an entry
-  // quietly dropping out of the paper is caught here too.
-  assert.equal(seen.size, 23, `only ${seen.size} entries were exercised`);
+  // Twenty-four now: the sixteen of the dictionary, the 4D state, vector,
+  // trajectory and field, the nD representation record, the projection, the
+  // slice and the animation. The number is asserted rather than inferred so
+  // that an entry quietly dropping out of the paper is caught here too.
+  //
+  // Entry 24 is the reason this test exists in the form it does. Its figures
+  // are the first that draw *slots* rather than states — the binder reads
+  // three records and assembles nothing, because the entry admits nothing
+  // itself — and a card that drew empty slots and no marks at all would look
+  // exactly like a card that was correct and look nothing like one.
+  assert.equal(seen.size, 24, `only ${seen.size} entries were exercised`);
   assert.ok(seen.has("VECTOR_4D"), "entry 18 draws, and is exercised by the paper");
   assert.ok(seen.has("TRAJECTORY_4D"), "entry 19 draws, and is exercised by the paper");
   assert.ok(seen.has("FIELD_4D"), "entry 20 draws, and is exercised by the paper");
   assert.ok(seen.has("ND_COORDINATES"), "entry 21 draws its record, and is exercised by the paper");
   assert.ok(seen.has("ND_PROJECTION"), "entry 22 draws, and is exercised by the paper");
   assert.ok(seen.has("SLICE"), "entry 23 draws, and is exercised by the paper");
+  assert.ok(seen.has("ANIMATION"), "entry 24 draws, and is exercised by the paper");
 });
 
 // ── entry 22 on the page ───────────────────────────────────────────────────

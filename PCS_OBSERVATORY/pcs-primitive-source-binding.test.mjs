@@ -284,13 +284,44 @@ const v3 = bindSourcePrimitives(readFileSync(path.join(here, "primitive-binding-
 const v3drawn = v3.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
 const v3refused = v3.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND);
 
-test("the paper reaches all sixteen dictionary entries and the seven beyond them", () => {
+test("the paper reaches all sixteen dictionary entries and the eight beyond them", () => {
   const reachable = [...new Set(v3drawn.map((f) => f.primitive))].sort();
-  assert.deepEqual(reachable, ["CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "ND_COORDINATES", "ND_PROJECTION", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SLICE", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
+  assert.deepEqual(reachable, ["ANIMATION", "CONE", "CUBOID", "CURVE", "CYLINDER", "ELLIPSOID", "FIELD_4D", "ISOSURFACE", "MESH", "ND_COORDINATES", "ND_PROJECTION", "POINT_CLOUD", "POINT_STATE_4D", "REGION", "SLICE", "SOLID", "SPHERE", "STREAMLINE", "SURFACE", "TRAJECTORY", "TRAJECTORY_4D", "VECTOR", "VECTOR_4D", "VECTOR_FIELD"].sort());
   // Seven slices bind at entry 23, including the pair the entry turns on: a
   // band whose records are all kept and a band collapsed to one value.
-  assert.equal(v3drawn.length, 58, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
-  assert.equal(v3refused.length, 43, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+  // Nine animations bind at entry 24, including its own pair: a source that
+  // declares its periodicity and a UI that replays.
+  assert.equal(v3drawn.length, 68, v3drawn.map((f) => `${f.primitive} ${f.status}`).join("\n"));
+  assert.equal(v3refused.length, 46, v3refused.map((f) => `${f.primitive} ${f.reason}`).join("\n"));
+});
+
+test("entry 24's nine animations are nine, and the figure key can tell them apart", () => {
+  // Three times now a figure has gone missing because the key could not
+  // distinguish two objects: a count at entry 19, a dimension at entry 23,
+  // and here a 30 fps mapping the source stated against a uniform one PCS
+  // chose — both UNIFORM_FRAME, and for a while one figure.
+  const anims = v3drawn.filter((f) => f.primitive === "ANIMATION");
+  assert.equal(anims.length, 9, anims.map((f) => `${f.object.parameter.symbol} ${f.object.frameCount} ${f.object.mapping.owner} ${f.object.loop}`).join("\n"));
+  for (const f of anims) assert.equal(f.mentions, 1, "no two of the nine were folded together");
+
+  // The pair the entry turns on, and the pair that exposed the key.
+  const loops = anims.map((f) => f.object.loop);
+  assert.ok(loops.includes("SOURCE_PERIODICITY"));
+  assert.ok(loops.includes("UI_REPLAY"));
+  const owners = anims.map((f) => f.object.mapping.owner);
+  assert.ok(owners.includes("SOURCE_EVIDENCE"));
+  assert.ok(owners.includes("PCS_REPRESENTATION"));
+
+  // Not one of them is assembled. Entry 24 admits nothing itself.
+  for (const f of anims) {
+    assert.equal(f.object.assembled, false);
+    assert.equal(f.object.framesAdmittedHere, false);
+  }
+});
+
+test("an ordered list is not an animation, and the paper has a row that proves it", () => {
+  const figs = bindSourcePrimitives("The vertices are listed in the order they were measured.").figures;
+  assert.equal(figs.filter((f) => f.primitive === "ANIMATION").length, 0);
 });
 
 // Item 70 is the half of the sentence-break rule that must not fire. It is a
@@ -501,17 +532,31 @@ test("the sixteen-entry paper splits its refusals five ways", () => {
     // projection out of an unstated dimension is a silence. Both used to
     // land on SOURCE_CONTRADICTION, because every refusal thrown from
     // inside a builder does.
-    SOURCE_INCOMPLETE: 17,
+    // Entry 24 adds one: a sweep "from 300 K to 500 K in 5 equal steps" is
+    // five frames or six and the source does not say which, so the gap is in
+    // the source rather than in the reading.
+    SOURCE_INCOMPLETE: 18,
     // Entry 23 adds one: a paper that takes a slice and never says where is
     // silent, and PCS does not choose a cut on its behalf.
-    SOURCE_SILENT: 14,
+    // Entry 24 adds one more, counted once for two sentences: frames named by
+    // file with no order stated, and an animation that never says what varies.
+    // Both are silences, and the second is the entry's own axiom at the door —
+    // a binder that filled it in with time would have broken
+    // ANIMATION PARAMETER ≠ TIME inside the entry that states it.
+    SOURCE_SILENT: 15,
     // Back to five. It went to six when entry 20 could be read and not drawn,
     // and the renderer brought it down again. A count that only ever falls is
     // a count nobody is keeping honestly; this one moved both ways.
+    // Held at five across 22, 23 and 24. Entry 24 adds none, and could not:
+    // it is the last entry of the stage, so there is no later one to hand a
+    // refusal to. A roadmap boundary was never an incapacity, and now there
+    // is no boundary left to mistake for one.
     DICTIONARY_LIMIT: 5,
     // Rule 8: a class that never fires is as undemonstrated as one that
     // always does, so the paper carries a reading that comes up short.
-    UNATTRIBUTED: 1,
+    // Entry 24 adds the second: a source declaring 40 snapshots with three
+    // values written out. Which side lost the other 37 is not decidable here.
+    UNATTRIBUTED: 2,
   });
 });
 
