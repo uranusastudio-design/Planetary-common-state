@@ -1,6 +1,13 @@
 # Temporal / 4D Scientific Products — Phase 1
 
-Status: **IMPLEMENTED / AUTOMATED TESTED / HUMAN REVIEW PENDING / NOT FROZEN**
+Status: **PRODUCTION / VERIFIED / HUMAN ACCEPTED / FROZEN**
+
+Human acceptance was recorded on 2026-10-07 after cross-track parity, reversibility,
+fail-closed behavior, product identity, production delivery, and rendered trajectory
+clearance were verified. The freeze applies to the Track B temporal product contract,
+its 68 accepted scientific products, and their display-only projection boundary. It
+does not promote object states or trajectories to Field products and does not freeze
+unrelated Scientific Cartography candidates.
 
 ## Scientific position
 
