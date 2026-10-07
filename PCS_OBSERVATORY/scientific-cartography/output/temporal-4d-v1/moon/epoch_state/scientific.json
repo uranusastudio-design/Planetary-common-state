@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "semantic_type": "OBJECT_STATE",
+  "product_type": "EPOCH_STATE",
+  "object_id": "moon",
+  "epoch": "2026-06-01T00:00:00.000Z",
+  "scientific_coordinates": {
+    "object_id": "moon",
+    "epoch": "2026-06-01T00:00:00.000Z",
+    "time_standard": "TDB",
+    "time_mode": "EVOLVED",
+    "reference_frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+    "position": [
+      -0.0006038732673486605,
+      -0.002638376145892317,
+      -0.00022941445676969552
+    ],
+    "position_units": "AU",
+    "velocity": [
+      0.0005464019510304864,
+      -0.00012696213681614467,
+      0.000011599458788143349
+    ],
+    "velocity_units": "AU/day",
+    "source_model": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+    "provenance": {
+      "source": "NASA/JPL Horizons API",
+      "solutionId": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+      "sourceEpochTdb": "Hermite bracket 2461192.5–2461193 JDTDB",
+      "method": "Cached ephemeris · cubic Hermite state"
+    },
+    "fidelity": "ephemeris-derived",
+    "validated_temporal_domain": {
+      "start": "2025-01-01T00:00:00.000Z",
+      "end": "2028-01-01T00:00:00.000Z",
+      "source": "pcs-ss02b-horizons-de441-2025-2028"
+    }
+  },
+  "display_coordinates": {
+    "projection": "XY_ORTHOGRAPHIC",
+    "width": 1200,
+    "height": 760,
+    "padding": 90,
+    "scale_px_per_au": 109916.09382593172,
+    "points": [
+      {
+        "x": 533.6246092871327,
+        "y": 670,
+        "source": [
+          -0.0006038732673486605,
+          -0.002638376145892317,
+          -0.00022941445676969552
+        ]
+      }
+    ]
+  },
+  "field_admission": "NOT_REQUESTED",
+  "source_contract": "PCSDeepSpaceTemporalEvolution.stateAt",
+  "scientific_hash": "51369d27c0edb906cad859d1f488d0b9e5c8b74fd033bf6f3f166d2e107540cb"
+}

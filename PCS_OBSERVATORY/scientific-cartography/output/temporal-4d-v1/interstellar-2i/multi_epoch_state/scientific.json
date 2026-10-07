@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "semantic_type": "OBJECT_STATE_SERIES",
+  "product_type": "MULTI_EPOCH_STATE",
+  "object_id": "interstellar:2I",
+  "epochs": [
+    "2026-06-01T00:00:00.000Z",
+    "2026-07-01T00:00:00.000Z",
+    "2026-08-01T00:00:00.000Z"
+  ],
+  "scientific_coordinates": {
+    "states": [
+      {
+        "object_id": "interstellar:2i",
+        "epoch": "2026-06-01T00:00:00.000Z",
+        "time_standard": "TDB",
+        "time_mode": "EVOLVED",
+        "reference_frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+        "position": [
+          0.4264033403407387,
+          -39.90674845554585,
+          -23.50994818693524
+        ],
+        "position_units": "AU",
+        "velocity": [
+          0.001087885095492159,
+          -0.016627261645638113,
+          -0.009093971519395973
+        ],
+        "velocity_units": "AU/day",
+        "source_model": "JPL#54",
+        "provenance": {
+          "source": "NASA/JPL Horizons API",
+          "solutionId": "JPL#54",
+          "sourceEpochTdb": null,
+          "method": "Cached Horizons vectors · cubic Hermite state"
+        },
+        "fidelity": "ephemeris-derived",
+        "validated_temporal_domain": null
+      },
+      {
+        "object_id": "interstellar:2i",
+        "epoch": "2026-07-01T00:00:00.000Z",
+        "time_standard": "TDB",
+        "time_mode": "EVOLVED",
+        "reference_frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+        "position": [
+          0.459042104722964,
+          -40.40551680719504,
+          -23.78273612757122
+        ],
+        "position_units": "AU",
+        "velocity": [
+          0.0010880298206039794,
+          -0.01662396715745473,
+          -0.009091899513543658
+        ],
+        "velocity_units": "AU/day",
+        "source_model": "JPL#54",
+        "provenance": {
+          "source": "NASA/JPL Horizons API",
+          "solutionId": "JPL#54",
+          "sourceEpochTdb": null,
+          "method": "Cached Horizons vectors · cubic Hermite state"
+        },
+        "fidelity": "ephemeris-derived",
+        "validated_temporal_domain": null
+      },
+      {
+        "object_id": "interstellar:2i",
+        "epoch": "2026-08-01T00:00:00.000Z",
+        "time_standard": "TDB",
+        "time_mode": "EVOLVED",
+        "reference_frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+        "position": [
+          0.49277297661064845,
+          -40.920807610603234,
+          -24.064552489057576
+        ],
+        "position_units": "AU",
+        "velocity": [
+          0.0010881477474970775,
+          -0.016620612282917897,
+          -0.00908980972157141
+        ],
+        "velocity_units": "AU/day",
+        "source_model": "JPL#54",
+        "provenance": {
+          "source": "NASA/JPL Horizons API",
+          "solutionId": "JPL#54",
+          "sourceEpochTdb": null,
+          "method": "Cached Horizons vectors · cubic Hermite state"
+        },
+        "fidelity": "ephemeris-derived",
+        "validated_temporal_domain": null
+      }
+    ]
+  },
+  "display_coordinates": {
+    "projection": "XY_ORTHOGRAPHIC",
+    "width": 1200,
+    "height": 760,
+    "padding": 90,
+    "scale_px_per_au": 7.086859153895496,
+    "points": [
+      {
+        "x": 603.0218604157454,
+        "y": 662.8135055943901,
+        "source": [
+          0.4264033403407387,
+          -39.90674845554585,
+          -23.50994818693524
+        ]
+      },
+      {
+        "x": 603.2531667418793,
+        "y": 666.3482066529484,
+        "source": [
+          0.459042104722964,
+          -40.40551680719504,
+          -23.78273612757122
+        ]
+      },
+      {
+        "x": 603.4922126800855,
+        "y": 670,
+        "source": [
+          0.49277297661064845,
+          -40.920807610603234,
+          -24.064552489057576
+        ]
+      }
+    ]
+  },
+  "field_admission": "NOT_REQUESTED",
+  "source_contract": "PCSDeepSpaceTemporalEvolution.stateAt",
+  "scientific_hash": "cc5bf0400b64e734a0993cf1d700c4f5e5e765bb949f4e2c308809f95163d635"
+}

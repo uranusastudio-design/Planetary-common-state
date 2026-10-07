@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "semantic_type": "OBJECT_STATE",
+  "product_type": "EPOCH_STATE",
+  "object_id": "interstellar:3I",
+  "epoch": "2026-06-01T00:00:00.000Z",
+  "scientific_coordinates": {
+    "object_id": "interstellar:3i",
+    "epoch": "2026-06-01T00:00:00.000Z",
+    "time_standard": "TDB",
+    "time_mode": "EVOLVED",
+    "reference_frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+    "position": [
+      -2.204928402099209,
+      7.354738228341762,
+      -0.3788167723572816
+    ],
+    "position_units": "AU",
+    "velocity": [
+      -0.003083988619087926,
+      0.034416514179305364,
+      -0.0021350260498496573
+    ],
+    "velocity_units": "AU/day",
+    "source_model": "JPL#54",
+    "provenance": {
+      "source": "NASA/JPL Horizons API",
+      "solutionId": "JPL#54",
+      "sourceEpochTdb": null,
+      "method": "Cached Horizons vectors · cubic Hermite state"
+    },
+    "fidelity": "ephemeris-derived",
+    "validated_temporal_domain": null
+  },
+  "display_coordinates": {
+    "projection": "XY_ORTHOGRAPHIC",
+    "width": 1200,
+    "height": 760,
+    "padding": 90,
+    "scale_px_per_au": 39.430363256502325,
+    "points": [
+      {
+        "x": 513.058872150649,
+        "y": 90,
+        "source": [
+          -2.204928402099209,
+          7.354738228341762,
+          -0.3788167723572816
+        ]
+      }
+    ]
+  },
+  "field_admission": "NOT_REQUESTED",
+  "source_contract": "PCSDeepSpaceTemporalEvolution.stateAt",
+  "scientific_hash": "ea64fad4d541c1881df77154079d109bf945bef50482a3807fdd3c469d912771"
+}

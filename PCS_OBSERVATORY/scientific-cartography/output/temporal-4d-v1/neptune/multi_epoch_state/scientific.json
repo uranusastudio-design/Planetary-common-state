@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "semantic_type": "OBJECT_STATE_SERIES",
+  "product_type": "MULTI_EPOCH_STATE",
+  "object_id": "neptune",
+  "epochs": [
+    "2026-06-01T00:00:00.000Z",
+    "2026-07-01T00:00:00.000Z",
+    "2026-08-01T00:00:00.000Z"
+  ],
+  "scientific_coordinates": {
+    "states": [
+      {
+        "object_id": "neptune",
+        "epoch": "2026-06-01T00:00:00.000Z",
+        "time_standard": "TDB",
+        "time_mode": "EVOLVED",
+        "reference_frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+        "position": [
+          29.85602168574429,
+          0.9954679464556678,
+          -0.7085151847048387
+        ],
+        "position_units": "AU",
+        "velocity": [
+          -0.00013089419105863676,
+          0.003154557077755032,
+          -0.00006218562793297984
+        ],
+        "velocity_units": "AU/day",
+        "source_model": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+        "provenance": {
+          "source": "NASA/JPL Horizons API",
+          "solutionId": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+          "sourceEpochTdb": "Hermite bracket 2461192.5–2461196.5 JDTDB",
+          "method": "Cached ephemeris · cubic Hermite state"
+        },
+        "fidelity": "ephemeris-derived",
+        "validated_temporal_domain": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z",
+          "source": "pcs-ss02b-horizons-de441-2025-2028"
+        }
+      },
+      {
+        "object_id": "neptune",
+        "epoch": "2026-07-01T00:00:00.000Z",
+        "time_standard": "TDB",
+        "time_mode": "EVOLVED",
+        "reference_frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+        "position": [
+          29.85193505589357,
+          1.0900900376974436,
+          -0.7103714673467801
+        ],
+        "position_units": "AU",
+        "velocity": [
+          -0.00014079849606458392,
+          0.003153714686055592,
+          -0.00006207675625163932
+        ],
+        "velocity_units": "AU/day",
+        "source_model": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+        "provenance": {
+          "source": "NASA/JPL Horizons API",
+          "solutionId": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+          "sourceEpochTdb": "Hermite bracket 2461220.5–2461224.5 JDTDB",
+          "method": "Cached ephemeris · cubic Hermite state"
+        },
+        "fidelity": "ephemeris-derived",
+        "validated_temporal_domain": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z",
+          "source": "pcs-ss02b-horizons-de441-2025-2028"
+        }
+      },
+      {
+        "object_id": "neptune",
+        "epoch": "2026-08-01T00:00:00.000Z",
+        "time_standard": "TDB",
+        "time_mode": "EVOLVED",
+        "reference_frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+        "position": [
+          29.847404181086382,
+          1.187848270283112,
+          -0.7122822843696461
+        ],
+        "position_units": "AU",
+        "velocity": [
+          -0.00015150341686032126,
+          0.003152987075766634,
+          -0.00006146888359222252
+        ],
+        "velocity_units": "AU/day",
+        "source_model": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+        "provenance": {
+          "source": "NASA/JPL Horizons API",
+          "solutionId": "pcs-ss02b-horizons-de441-2025-2028:hermite",
+          "sourceEpochTdb": "Hermite bracket 2461252.5–2461256.5 JDTDB",
+          "method": "Cached ephemeris · cubic Hermite state"
+        },
+        "fidelity": "ephemeris-derived",
+        "validated_temporal_domain": {
+          "start": "2025-01-01T00:00:00.000Z",
+          "end": "2028-01-01T00:00:00.000Z",
+          "source": "pcs-ss02b-horizons-de441-2025-2028"
+        }
+      }
+    ]
+  },
+  "display_coordinates": {
+    "projection": "XY_ORTHOGRAPHIC",
+    "width": 1200,
+    "height": 760,
+    "padding": 90,
+    "scale_px_per_au": 9.713283405687964,
+    "points": [
+      {
+        "x": 890,
+        "y": 370.33073771479786,
+        "source": [
+          29.85602168574429,
+          0.9954679464556678,
+          -0.7085151847048387
+        ]
+      },
+      {
+        "x": 889.9603054060858,
+        "y": 369.41164652612764,
+        "source": [
+          29.85193505589357,
+          1.0900900376974436,
+          -0.7103714673467801
+        ]
+      },
+      {
+        "x": 889.9162957350079,
+        "y": 368.4620931077839,
+        "source": [
+          29.847404181086382,
+          1.187848270283112,
+          -0.7122822843696461
+        ]
+      }
+    ]
+  },
+  "field_admission": "NOT_REQUESTED",
+  "source_contract": "PCSDeepSpaceTemporalEvolution.stateAt",
+  "scientific_hash": "d8568fa379eb41c89366eef0781d66db313aa483261e9a8ea4ed923a0c80c186"
+}
