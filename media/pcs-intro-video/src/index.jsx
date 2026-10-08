@@ -1,7 +1,7 @@
 import {Composition, registerRoot} from 'remotion';
 import {PcsIntro, DURATION} from './PcsIntro';
 import {PcsFeature, FEATURE_DURATION} from './PcsFeature';
-import {Mascot, MASCOT_LOOP} from './Mascot';
+import {Mascot, MASCOT_ACTIONS} from './Mascot';
 
 const Root = () => (
   <>
@@ -21,7 +21,18 @@ const Root = () => (
       width={1920}
       height={1080}
     />
-    <Composition id="Mascot" component={Mascot} durationInFrames={MASCOT_LOOP} fps={30} width={512} height={512} />
+    {Object.entries(MASCOT_ACTIONS).map(([action, frames]) => (
+      <Composition
+        key={action}
+        id={`Mascot-${action}`}
+        component={Mascot}
+        defaultProps={{action}}
+        durationInFrames={frames}
+        fps={30}
+        width={512}
+        height={640}
+      />
+    ))}
   </>
 );
 
