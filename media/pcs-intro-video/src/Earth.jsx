@@ -1,12 +1,12 @@
 import {random} from 'remotion';
 
 const DEG = Math.PI / 180;
-const TILT = 23.4 * DEG; // axial tilt, rotates the globe in the image plane
-const PITCH = 18 * DEG; // viewer sits slightly above the equator
+export const TILT = 23.4 * DEG; // axial tilt, rotates the globe in the image plane
+export const PITCH = 18 * DEG; // viewer sits slightly above the equator
 
 // Unit-sphere point for (lat, lon) after spin, pitch and tilt.
 // Returns screen offsets in units of the radius plus a depth (z > 0 is visible).
-const project = (lat, lon, spin) => {
+export const project = (lat, lon, spin) => {
   const l = lon * DEG + spin;
   const x0 = Math.cos(lat * DEG) * Math.sin(l);
   const y0 = Math.sin(lat * DEG);
@@ -44,7 +44,7 @@ const MERIDIANS = range(0, 345, 15).map((lon) => range(-90, 90, 3).map((lat) => 
 const PARALLELS = range(-75, 75, 15).map((lat) => range(0, 360, 3).map((lon) => [lat, lon]));
 
 // Observation sites: deterministic pseudo-random, denser at mid-latitudes.
-const SITES = Array.from({length: 140}, (_, i) => ({
+export const SITES = Array.from({length: 140}, (_, i) => ({
   lat: Math.asin(2 * random(`lat${i}`) - 1) / DEG * 0.9,
   lon: random(`lon${i}`) * 360,
   phase: random(`ph${i}`) * Math.PI * 2,
@@ -122,7 +122,7 @@ export const Earth = ({size, frame, glow = 1}) => {
   );
 };
 
-const OrbitRing = ({R, angle, front}) => {
+export const OrbitRing = ({R, angle, front}) => {
   const rx = R * 1.32;
   const ry = R * 0.32;
   const rot = -16;

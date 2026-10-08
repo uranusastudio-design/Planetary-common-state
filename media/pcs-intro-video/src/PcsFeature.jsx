@@ -5,7 +5,7 @@ import '@fontsource/noto-serif-tc/900.css';
 import {AbsoluteFill, Audio, Easing, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import * as CONTENT from './content';
 import {Backdrop} from './Backdrop';
-import {Earth} from './Earth';
+import {RealEarth} from './RealEarth';
 import {SCENE_COMPONENTS} from './FeatureScenes';
 
 const {PALETTES, SCENES} = CONTENT;
@@ -74,6 +74,20 @@ const Aurora = ({pal, frame}) => {
   );
 };
 
+// Atmosphere glow takes the accent colour of whichever scene dominates.
+const atmoAt = (frame) => {
+  let best = SCENES[0];
+  let bw = -1;
+  for (const s of SCENES) {
+    const w = weight(s, frame);
+    if (w > bw) {
+      bw = w;
+      best = s;
+    }
+  }
+  return PALETTES[best.pal].a;
+};
+
 export const PcsFeature = () => {
   const frame = useCurrentFrame();
   const g = globeAt(frame);
@@ -96,10 +110,9 @@ export const PcsFeature = () => {
           top: g.y + interpolate(frame, [0, 60], [240, 0], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)}),
           transform: 'translate(-50%, -50%)',
           opacity: g.opacity * interpolate(frame, [0, 40], [0, 1], {extrapolateRight: 'clamp'}),
-          filter: `hue-rotate(${g.hue}deg) saturate(1.35)`,
         }}
       >
-        <Earth size={g.size} frame={frame} />
+        <RealEarth size={g.size} frame={frame} atmo={atmoAt(frame)} />
       </div>
       {SCENES.map((s, i) => {
         const Scene = SCENE_COMPONENTS[s.id];

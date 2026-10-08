@@ -4,6 +4,18 @@ A 28-second, 1920×1080 intro film for Planetary Common State, written as code w
 [Remotion](https://www.remotion.dev/) (React). The soundtrack is original and
 synthesised by `scripts/make_music.py` (numpy only), so it carries no licensing.
 
+Two compositions:
+
+- `PcsIntro`: 28 s English teaser with a vector grid globe.
+- `PcsFeature`: 4-minute Traditional Chinese feature in five chapters with a
+  photoreal globe (`src/RealEarth.jsx`) and its own soundtrack
+  (`scripts/make_music_feature.py`). Build with `npm run music:feature`,
+  `npm run render:feature`, `npm run finalize:feature`.
+
+Earth textures in `public/earth-*.jpg` are NASA Blue Marble (day), NASA Black
+Marble (night lights) and a cloud layer, all public domain, taken from the
+example assets of the `three-globe` npm package and resized to 2048×1024.
+
 | Time | Scene |
 |---|---|
 | 0–5 s | Title over the rotating observation globe |

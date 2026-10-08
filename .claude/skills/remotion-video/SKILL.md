@@ -27,6 +27,10 @@ description: 用程式（Remotion + React）製作有原創配樂的動態影片
    要檢查：文字有沒有溢出、換行、被裁切；全形標點（。，）在大字級時是否突兀；地球或背景是否壓到文字。
 5. **全片渲染放背景執行**（4 分鐘片約 10 分鐘），完成後執行 `finalize` 轉成 yuv420p + faststart（Remotion 的輸出是 yuvj420p，部分手機播不了）。
 6. 原始碼 commit；`out/`、`public/*.wav`、`node_modules/` 都在 .gitignore，可以重新產生。
+7. **寫工作紀錄（每出一支影片都要寫，使用者指定）**：
+   - 本機工作階段：寫到 `/Users/alvin/社群/工作紀錄/`
+   - 雲端工作階段（讀不到 Mac）：寫到 repo 的 `社群/工作紀錄/` 並 commit，使用者會用 git pull 同步
+   - 檔名：`YYYY-MM-DD_影片名稱_長度.md`。格式照 `社群/工作紀錄/` 裡現有的檔案：規格、原始碼位置、重新產生指令、內容大綱（含時間點）、素材與授權、YouTube 標題／章節／說明欄建議、可剪成的 Shorts、營利策略備註、下一步。
 
 ## 環境
 
@@ -44,7 +48,8 @@ description: 用程式（Remotion + React）製作有原創配樂的動態影片
 ## 視覺手法（PcsFeature 已實作）
 
 - 每章一組色盤 `{a, b, c, hue}`；背景用三團 radial-gradient 極光（不要用 blur filter，渲染很慢）。
-- 地球用 `filter: hue-rotate(hue) saturate(1.35)` 依章節換色，位置和大小在幕與幕之間 ease 過渡。
+- **真實地球**：`src/RealEarth.jsx` 用 canvas 逐像素把 NASA Blue Marble（白天）、Black Marble（夜燈）和雲層材質（`public/earth-*.jpg`，2048×1024 等距圓柱投影）投影成球體，包含晨昏線、雲層漂移和邊緣大氣光；每個像素的幾何只算一次並快取，每格只做材質查表，所以很快。大氣光暈用該章主色（`atmo` prop）。不要對真實地球用 hue-rotate，海陸顏色會失真。位置和大小在幕與幕之間 ease 過渡。
+- 舊的向量經緯網格地球在 `src/Earth.jsx`（`PcsIntro` 使用），適合比較抽象的科技風。
 - 文字入場用 `spring`（damping 200 = 不彈跳）加 translateY；強調句用 scale 1.4→1 搭配全畫面閃光，並對準配樂重拍。
 - 數值長條差距太大時改用平方根比例，並在旁邊標上實際數值。
 
