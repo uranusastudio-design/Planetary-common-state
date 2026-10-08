@@ -1,6 +1,6 @@
 # PCS 4D Semantic Field Admission Adapter
 
-Status: **IMPLEMENTED / AUTOMATED TESTED / HUMAN ACCEPTANCE PENDING / NOT FROZEN**
+Status: **IMPLEMENTED / AUTOMATED TESTED / HUMAN ACCEPTED / FROZEN**
 
 ## Scope
 
@@ -69,5 +69,6 @@ Universe past-light-cone products are refused as
 
 ## Change control
 
-This adapter remains **NOT FROZEN** until explicit human acceptance. Entry 20 and the
-Entry 21 renderer remain unchanged. A later consumer connection is a separate phase.
+Human acceptance was recorded on 2026-10-06. The adapter implementation and semantic
+contract are **FROZEN**. Entry 20 and the Entry 21 renderer remain unchanged. Any
+later consumer connection is a separate phase and must not alter this frozen gate.
