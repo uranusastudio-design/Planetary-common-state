@@ -7,7 +7,10 @@
     "music": "python3 scripts/make_music.py public/music.wav",
     "studio": "remotion studio src/index.jsx",
     "render": "remotion render src/index.jsx PcsIntro out/pcs-intro.mp4 --codec=h264 --crf=18 --browser-executable=/opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell",
-    "finalize": "ffmpeg -y -i out/pcs-intro.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 18 -preset slow -movflags +faststart -c:a copy out/pcs-intro-final.mp4"
+    "finalize": "ffmpeg -y -i out/pcs-intro.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 18 -preset slow -movflags +faststart -c:a copy out/pcs-intro-final.mp4",
+    "music:feature": "python3 scripts/make_music_feature.py public/music-feature.wav",
+    "render:feature": "remotion render src/index.jsx PcsFeature out/pcs-feature.mp4 --codec=h264 --crf=20 --browser-executable=/opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell",
+    "finalize:feature": "ffmpeg -y -i out/pcs-feature.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 20 -preset medium -movflags +faststart -c:a copy out/pcs-feature-final.mp4"
   },
   "dependencies": {
     "@fontsource/noto-sans-tc": "^5.3.0",
