@@ -13,7 +13,7 @@ export const MASCOT_ACTIONS = {
 
 const SRC = 384;
 const PIVOT = {x: 192, y: 206}; // head pivot (neck)
-const SHOULDER = {x: 248, y: 246}; // right-arm pivot (sleeve cuff)
+const SHOULDER = {x: 246, y: 241}; // right-arm pivot, inside the sleeve
 const FEET = {x: 192, y: 362};
 const EYES = [
   {x: 141, y: 152},
@@ -24,12 +24,11 @@ const EYE_HOLES =
   "path('M 120 152 a 21 21 0 1 0 42 0 a 21 21 0 1 0 -42 0 Z M 222 152 a 21 21 0 1 0 42 0 a 21 21 0 1 0 -42 0 Z')";
 // Head cut-out follows the jaw, so the collar never turns with the head.
 const HEAD_CLIP = "path('M 70 0 H 314 V 180 C 314 210 270 217 192 217 C 114 217 70 210 70 180 Z')";
-// Right arm below the sleeve; there is a gap between arm and torso, so the
-// polygon never takes shirt or shorts pixels.
-const ARM = 'M 233 251 L 250 241 L 257 240 L 263 252 L 263 312 L 236 312 L 236 282 L 232 276 L 231 256 Z';
-const ARM_CLIP = `path('${ARM}')`;
-// Body: below the collar plus the neck, minus the arm.
-const BODY_CLIP = `path(evenodd, 'M 0 217 H 168 V 205 H 216 V 217 H 384 V 384 H 0 Z ${ARM}')`;
+// Body (public/mascot-body.png = cut-out minus the right arm): below the
+// collar plus the neck. The arm (public/mascot-arm.png) was separated pixel
+// by pixel along the transparent gap beside the torso, and carries an
+// upper-arm stub that hides inside the sleeve; see scripts/split_mascot.py.
+const BODY_CLIP = "polygon(0 217px, 168px 217px, 168px 205px, 216px 205px, 216px 217px, 384px 217px, 384px 384px, 0 384px)";
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
 const ease = Easing.inOut(Easing.cubic);
@@ -53,7 +52,7 @@ const poseFor = (action, f) => {
   if (action === 'wave') {
     const up = interpolate(f, [0, 14, 76, 90], [0, 1, 1, 0], {...clamp, easing: ease});
     const wag = interpolate(f, [14, 76], [0, 3 * TAU], clamp); // three waves
-    p.arm = up * -150 + up * 20 * Math.sin(wag);
+    p.arm = up * -140 + up * 18 * Math.sin(wag);
     p.tilt = up * -5 + 1.5 * Math.sin(wag);
     p.bob = 1.5 * Math.sin(t * 2);
     p.blink = blinkPulse(f, [40]);
@@ -118,10 +117,11 @@ export const MascotFigure = ({frame, action = 'idle', scale = 1}) => {
         <div style={{...img, transform: `translateY(${-p.lift}px) scale(${p.sx}, ${p.sy})`, transformOrigin: `${FEET.x}px ${FEET.y}px`}}>
           {/* Body and arm breathe together. */}
           <div style={{...img, transform: `scaleY(${p.breathe})`, transformOrigin: `${FEET.x}px ${FEET.y}px`}}>
-            <Img src={mascot} style={{...img, clipPath: BODY_CLIP}} />
+            {/* Arm under the body, so the sleeve always covers the joint. */}
             <div style={{...img, transform: `rotate(${p.arm}deg)`, transformOrigin: `${SHOULDER.x}px ${SHOULDER.y}px`}}>
-              <Img src={mascot} style={{...img, clipPath: ARM_CLIP}} />
+              <Img src={staticFile('mascot-arm.png')} style={img} />
             </div>
+            <Img src={staticFile('mascot-body.png')} style={{...img, clipPath: BODY_CLIP}} />
           </div>
           {/* Head: tilts about the neck and bobs, riding on the breathing body. */}
           <div
