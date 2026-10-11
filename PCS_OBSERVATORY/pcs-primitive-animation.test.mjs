@@ -578,9 +578,22 @@ test("a refused derived operation leaves the admitted frames standing", () => {
   assert.equal(admissionTrace(identity).sourceFramesStand, false);
 });
 
-test("the spec declares what it is not, and nothing is frozen yet", () => {
+test("the spec declares what it is not, and carries how it was frozen", () => {
   assert.ok(ANIMATION_SPEC.is_not.includes("a dynamical law"));
   assert.ok(ANIMATION_SPEC.does_not_imply.includes("causality"));
   assert.ok(ANIMATION_SPEC.does_not_imply.includes("physical_speed_from_playback_speed"));
-  assert.equal(ANIMATION_SPEC.frozen_on, null, "nothing is frozen until Alvin says so");
+
+  // Frozen 2026-10-11 by Alvin's words, which are the only thing that freezes
+  // anything here. The assertion that used to stand in this place — that
+  // nothing is frozen until he says so — did its job and is replaced by the
+  // record of him saying it.
+  assert.equal(ANIMATION_SPEC.version, "1.0-FROZEN");
+  assert.equal(ANIMATION_SPEC.frozen_on, "2026-10-11");
+
+  // And the part of the freeze that is unlike every entry before it. 17 to 23
+  // were each walked on a served page first; this one has never been served,
+  // and the walk's four items were not answered. The flag is on the spec so
+  // that a reader of the frozen record cannot miss it, and so that nobody
+  // later infers a live walk from the freeze.
+  assert.equal(ANIMATION_SPEC.frozen_without_live_walk, true);
 });

@@ -221,8 +221,17 @@ look, moving faster is the error and not the achievement.
 
 Entry 24 is the last of the stage. Text sealed 2026-10-07, module built from
 it alone, schematic agreed at v3, module and renderer and binder and scene
-built and wired. **Not frozen** — only Alvin's own words freeze an entry, and
-the deploy and the walk have not happened.
+built and wired. **FROZEN 2026-10-11** by Alvin's words.
+
+It is the only entry of the stage frozen without a live walk. It has never
+been deployed; the walk's four items were not answered; and six consecutive
+entries before it had their worst defect be invisible to the suite and visible
+only on a page. He was told all three before he froze it. `ANIMATION_SPEC`
+carries `frozen_without_live_walk: true`, so the record cannot be mistaken for
+the usual one, and `ENTRY_24_WALK_2026-10-11.md` keeps the unanswered items
+rather than striking them out.
+
+**The stage is closed.** Seventeen through twenty-four, all frozen.
 
 Two things came out of this entry that belong to the project rather than to
 the entry, because both are now evidence rather than suspicion.

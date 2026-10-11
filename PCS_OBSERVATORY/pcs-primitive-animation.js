@@ -44,8 +44,14 @@ export const ANIMATION_SPEC = Object.freeze({
   id: "ANIMATION",
   ordinal: 24,
   stage: "ND_REPRESENTATION",
-  version: "0.1-DRAFT",
-  frozen_on: null,
+  version: "1.0-FROZEN",
+  frozen_on: "2026-10-11",
+  // Frozen by Alvin's words, and the record says what the freeze did and did
+  // not cover. Entries 17 to 23 were each walked on a served page before he
+  // froze them. This one was not: it has never been deployed, and the four
+  // items in ENTRY_24_WALK_2026-10-11.md were not answered. He was told that
+  // before he said it, and said it again.
+  frozen_without_live_walk: true,
   identity: "PARAMETERIZED_DISPLAY_EVOLUTION",
   definition: "the order and the playback mapping by which admitted frame states are shown one after another",
   invariant: "an animation adds a rhythm nobody supplied · order is a claim · playback time is not source time",
