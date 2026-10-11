@@ -14,52 +14,52 @@
  * placing it there would invent a position.
  */
 
-import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v11";
-import { allocate, drawOverflowNote, readoutFloor } from "./pcs-card-layout.js?v=entry-24-animation-v11";
-import { wrapToWidth } from "./pcs-readout-wrap.js?v=entry-24-animation-v11";
-import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-24-animation-v11";
-import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-24-animation-v11";
-import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-24-animation-v11";
-import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-24-animation-v11";
-import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-24-animation-v11";
-import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-24-animation-v11";
-import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-24-animation-v11";
-import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-24-animation-v11";
-import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-24-animation-v11";
-import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-24-animation-v11";
-import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-24-animation-v11";
-import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-24-animation-v11";
-import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-24-animation-v11";
-import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-24-animation-v11";
-import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-24-animation-v11";
-import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-24-animation-v11";
-import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-24-animation-v11";
-import { orientability } from "./pcs-primitive-surface.js?v=entry-24-animation-v11";
-import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-24-animation-v11";
-import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-24-animation-v11";
-import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-24-animation-v11";
-import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-24-animation-v11";
-import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-24-animation-v11";
-import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-24-animation-v11";
-import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-24-animation-v11";
-import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-24-animation-v11";
-import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-24-animation-v11";
-import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-24-animation-v11";
-import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-24-animation-v11";
-import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v11";
+import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v13";
+import { allocate, drawOverflowNote, readoutFloor } from "./pcs-card-layout.js?v=entry-24-animation-v13";
+import { wrapToWidth } from "./pcs-readout-wrap.js?v=entry-24-animation-v13";
+import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-24-animation-v13";
+import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-24-animation-v13";
+import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-24-animation-v13";
+import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-24-animation-v13";
+import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-24-animation-v13";
+import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-24-animation-v13";
+import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-24-animation-v13";
+import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-24-animation-v13";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-24-animation-v13";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-24-animation-v13";
+import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-24-animation-v13";
+import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-24-animation-v13";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-24-animation-v13";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-24-animation-v13";
+import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-24-animation-v13";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-24-animation-v13";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-24-animation-v13";
+import { orientability } from "./pcs-primitive-surface.js?v=entry-24-animation-v13";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-24-animation-v13";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-24-animation-v13";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-24-animation-v13";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-24-animation-v13";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-24-animation-v13";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-24-animation-v13";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-24-animation-v13";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-24-animation-v13";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-24-animation-v13";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-24-animation-v13";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-24-animation-v13";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v13";
 import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
-} from "./pcs-primitive-4d-trajectory-render.js?v=entry-24-animation-v11";
+} from "./pcs-primitive-4d-trajectory-render.js?v=entry-24-animation-v13";
 import {
   projectedField, membershipMarks, drawMembershipMarks,
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
-} from "./pcs-primitive-4d-field-render.js?v=entry-24-animation-v11";
+} from "./pcs-primitive-4d-field-render.js?v=entry-24-animation-v13";
 import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
-} from "./pcs-primitive-nd-coordinates-render.js?v=entry-24-animation-v11";
+} from "./pcs-primitive-nd-coordinates-render.js?v=entry-24-animation-v13";
 import {
   axisNames as projectionAxisNames,
   sealedStage as projectionSealedStage,
@@ -68,7 +68,7 @@ import {
   compactReadout as compactProjectionReadout,
   readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v11";
+} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v13";
 import {
   sliceContext,
   drawObject as drawSliceObject,
@@ -77,12 +77,12 @@ import {
   emptyMark as sliceEmptyMark,
   drawEmptyMark as drawSliceEmptyMark,
   sliceReadout,
-} from "./pcs-primitive-slice-render.js?v=entry-24-animation-v11";
+} from "./pcs-primitive-slice-render.js?v=entry-24-animation-v13";
 import {
   declaredSlots, drawDeclaredSlots, playbackTrack as animationTrack,
   clockStrip as animationClocks, loopArc as animationLoop, animationReadout,
-} from "./pcs-primitive-animation-render.js?v=entry-24-animation-v11";
-import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-24-animation-v11";
+} from "./pcs-primitive-animation-render.js?v=entry-24-animation-v13";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-24-animation-v13";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
@@ -786,8 +786,15 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // The readout is part of the picture: a screenshot of the geometry must
       // carry what the geometry does not say by itself.
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
-        drawReadout(ctx, linesV, { x: lanesV.readout.x0, y: lanesV.readout.y0 + 10, width: frameWv - (lanesV.readout.x0 - 8), step: stepV, maxY: readoutFloor(lanesV) });
-        drawOverflowNote(ctx, lanesV);
+        {
+          const topV2 = lanesV.readout.y0 + 10;
+          const floorV = Math.min(readoutFloor(lanesV), frameHv - 20);
+          // The exact test: the readout returns how many entries it drew.
+          // Comparing a predicted height against a floor was close enough to
+          // be wrong on 389 cards, which said "more below" with room to spare.
+          const drewV = drawReadout(ctx, linesV, { x: lanesV.readout.x0, y: topV2, width: frameWv - (lanesV.readout.x0 - 8), step: stepV, maxY: floorV });
+          if (drewV < linesV.length) drawOverflowNote(ctx, { content: { x0: 8, x1: frameWv - 8, y0: lanesV.content.y0, y1: frameHv - 6 }, everythingShown: false, shortfall: Math.round(topV2 + readoutHv - floorV) });
+        }
       } else {
         ctx.save();
         ctx.font = "10px ui-monospace, monospace";
@@ -812,9 +819,20 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       //     READOUT REGION ∩ GEOMETRY LABEL REGION = ∅
       const frameWT = options.frameWidth ?? view.cx * 2;
       const frameHT = options.frameHeight ?? view.cy * 2;
+      // Measured: the readout's own wrapped height, not a fraction of the card.
+      // Sized without the polyline, because the polyline needs the lane this
+      // sizing produces. The line count does not depend on it; the values do,
+      // and the note below is decided at draw time from the real lines.
+      const linesT = trajectoryReadout(object, chosenT, {});
+      const readoutNeedT = linesT.reduce((a, [, v]) => {
+        ctx.save(); ctx.font = "9px ui-monospace, monospace";
+        const n = wrapToWidth(ctx, v, "9px ui-monospace, monospace", Math.max(40, frameWT - 16)).length;
+        ctx.restore();
+        return a + (12 - 2) + n * 12;
+      }, 0) + 14;
       const lanesT = allocate({
         width: frameWT, height: frameHT, safeTop: options.safeTop ?? 0,
-        readoutWidthNeeded: frameWT - 16, readoutHeightNeeded: Math.min(frameHT * 0.52, 150),
+        readoutWidthNeeded: frameWT - 16, readoutHeightNeeded: readoutNeedT,
         geometryWidthNeeded: 120,
         geometryHeightNeeded: Math.max(90, (halfT - marginT) * 1.1),
       });
@@ -863,8 +881,18 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       drawOrientation(ctx, poly, object);
       drawCrossings(ctx, object, poly);
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
-        drawTrajectoryReadout(ctx, trajectoryReadout(object, chosenT, { polyline: poly }), { x: lanesT.readout.x0, y: lanesT.readout.y0 + 10, width: frameWT - (lanesT.readout.x0 - 8), maxY: readoutFloor(lanesT) });
-        drawOverflowNote(ctx, lanesT);
+        {
+          const realT = trajectoryReadout(object, chosenT, { polyline: poly });
+          const topT2 = lanesT.readout.y0 + 10;
+          const floorT = Math.min(readoutFloor(lanesT), frameHT - 20);
+          const needT = realT.reduce((a, [, v]) => {
+            ctx.save(); ctx.font = "9px ui-monospace, monospace";
+            const n = wrapToWidth(ctx, v, "9px ui-monospace, monospace", Math.max(40, frameWT - 16)).length;
+            ctx.restore(); return a + 10 + n * 12;
+          }, 0);
+          const drewT = drawTrajectoryReadout(ctx, realT, { x: lanesT.readout.x0, y: topT2, width: frameWT - (lanesT.readout.x0 - 8), maxY: floorT });
+          if (drewT < realT.length) drawOverflowNote(ctx, { content: { x0: 8, x1: frameWT - 8, y0: lanesT.content.y0, y1: frameHT - 6 }, everythingShown: false, shortfall: Math.round(topT2 + needT - floorT) });
+        }
       }
       return null;
     }
@@ -884,9 +912,17 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       //     READOUT REGION ∩ GEOMETRY LABEL REGION = ∅
       const frameWF = options.frameWidth ?? view.cx * 2;
       const frameHF = options.frameHeight ?? view.cy * 2;
+      // Measured: the readout's own wrapped height, not a fraction of the card.
+      const linesF = fieldReadout(object, chosenF);
+      const readoutNeedF = linesF.reduce((a, [, v]) => {
+        ctx.save(); ctx.font = "9px ui-monospace, monospace";
+        const n = wrapToWidth(ctx, v, "9px ui-monospace, monospace", Math.max(40, frameWF - 16)).length;
+        ctx.restore();
+        return a + (12 - 2) + n * 12;
+      }, 0) + 14;
       const lanesF = allocate({
         width: frameWF, height: frameHF, safeTop: options.safeTop ?? 0,
-        readoutWidthNeeded: frameWF - 16, readoutHeightNeeded: Math.min(frameHF * 0.52, 150),
+        readoutWidthNeeded: frameWF - 16, readoutHeightNeeded: readoutNeedF,
         geometryWidthNeeded: 120,
         geometryHeightNeeded: Math.max(90, (halfF - marginF) * 1.1),
       });
@@ -937,8 +973,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       drawFieldSamples(ctx, object, pf);
       drawFieldCollisions(ctx, pf);
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
-        drawFieldReadout(ctx, fieldReadout(object, chosenF), { x: lanesF.readout.x0, y: lanesF.readout.y0 + 10, width: frameWF - (lanesF.readout.x0 - 8), maxY: readoutFloor(lanesF) });
-        drawOverflowNote(ctx, lanesF);
+        {
+          const topF2 = lanesF.readout.y0 + 10;
+          const floorF = Math.min(readoutFloor(lanesF), frameHF - 20);
+          const drewF = drawFieldReadout(ctx, linesF, { x: lanesF.readout.x0, y: topF2, width: frameWF - (lanesF.readout.x0 - 8), maxY: floorF });
+          if (drewF < linesF.length) drawOverflowNote(ctx, { content: { x0: 8, x1: frameWF - 8, y0: lanesF.content.y0, y1: frameHF - 6 }, everythingShown: false, shortfall: Math.round(topF2 + readoutNeedF - floorF) });
+        }
       }
       return null;
     }
@@ -1005,8 +1045,19 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // basis as a blank card — a record that exists, showing nothing.
       const ndLines = representationReadout(object.coordinates, { basis: object.statedBasis, chart: object.chart });
       const narrow = (options.frameWidth ?? view.cx * 2) < 260;
-      drawNdReadout(ctx, narrow ? ndLines.slice(0, 3) : ndLines, { x: lanesN.readout.x0, y: lanesN.readout.y0 + 10, step: narrow ? 11 : 12, width: frameWN - (lanesN.readout.x0 - 8), maxY: readoutFloor(lanesN) });
-      drawOverflowNote(ctx, lanesN);
+      {
+        const shownN = narrow ? ndLines.slice(0, 3) : ndLines;
+        const topN2 = lanesN.readout.y0 + 10;
+        const floorN = Math.min(readoutFloor(lanesN), frameHN - 20);
+        const stepN = narrow ? 11 : 12;
+        const needN = shownN.reduce((a, [, v]) => {
+          ctx.save(); ctx.font = "9px ui-monospace, monospace";
+          const n = wrapToWidth(ctx, v, "9px ui-monospace, monospace", Math.max(40, frameWN - 16)).length;
+          ctx.restore(); return a + (stepN - 2) + n * stepN;
+        }, 0);
+        const drewN = drawNdReadout(ctx, shownN, { x: lanesN.readout.x0, y: topN2, step: stepN, width: frameWN - (lanesN.readout.x0 - 8), maxY: floorN });
+        if (drewN < shownN.length) drawOverflowNote(ctx, { content: { x0: 8, x1: frameWN - 8, y0: lanesN.content.y0, y1: frameHN - 6 }, everythingShown: false, shortfall: Math.round(topN2 + needN - floorN) });
+      }
       return null;
     }
     case "SLICE": {
@@ -1044,10 +1095,14 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       }
 
       const sliceLines = sliceReadout(s23 || object, {});
-      drawProjectionReadout(ctx, narrowS ? compactProjectionReadout(sliceLines) : sliceLines,
-        { x: 8, y: safeTopS + headerHeight + 14, step: narrowS ? 11 : 12, width: frameWidthS,
-          maxY: (options.frameHeight ?? view.cy * 2) - 20 });
-      drawOverflowNote(ctx, { content: { x0: 8, x1: frameWidthS - 8, y0: safeTopS, y1: (options.frameHeight ?? view.cy * 2) - 6 }, everythingShown: false, shortfall: 0 });
+      const shownS = narrowS ? compactProjectionReadout(sliceLines) : sliceLines;
+      const topS = safeTopS + headerHeight + 14;
+      const floorS = (options.frameHeight ?? view.cy * 2) - 20;
+      const neededS = projectionReadoutHeight(ctx, shownS, { x: 8, y: topS, step: narrowS ? 11 : 12, width: frameWidthS });
+      drawProjectionReadout(ctx, shownS, { x: 8, y: topS, step: narrowS ? 11 : 12, width: frameWidthS, maxY: floorS });
+      if (topS + neededS > floorS) {
+        drawOverflowNote(ctx, { content: { x0: 8, x1: frameWidthS - 8, y0: safeTopS, y1: (options.frameHeight ?? view.cy * 2) - 6 }, everythingShown: false, shortfall: Math.round(topS + neededS - floorS) });
+      }
       return null;
     }
     case "ANIMATION": {
@@ -1100,10 +1155,18 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const usedA = yA - safeTopA;
 
       const animLines = animationReadout(object, { slots });
-      drawProjectionReadout(ctx, narrowA ? compactProjectionReadout(animLines) : animLines,
-        { x: 8, y: safeTopA + usedA + 16, step: narrowA ? 11 : 12, width: frameWidthA,
-          maxY: (options.frameHeight ?? view.cy * 2) - 20 });
-      drawOverflowNote(ctx, { content: { x0: 8, x1: frameWidthA - 8, y0: safeTopA, y1: (options.frameHeight ?? view.cy * 2) - 6 }, everythingShown: false, shortfall: 0 });
+      // Measured, not assumed. A note saying "more below" on a card with room
+      // to spare is a false statement, which is the one thing this project
+      // spends its whole time refusing to make. The height is taken without
+      // the bound, then compared with the room there actually is.
+      const shownA = narrowA ? compactProjectionReadout(animLines) : animLines;
+      const topA = safeTopA + usedA + 16;
+      const floorA = (options.frameHeight ?? view.cy * 2) - 20;
+      const neededA = projectionReadoutHeight(ctx, shownA, { x: 8, y: topA, step: narrowA ? 11 : 12, width: frameWidthA });
+      drawProjectionReadout(ctx, shownA, { x: 8, y: topA, step: narrowA ? 11 : 12, width: frameWidthA, maxY: floorA });
+      if (topA + neededA > floorA) {
+        drawOverflowNote(ctx, { content: { x0: 8, x1: frameWidthA - 8, y0: safeTopA, y1: (options.frameHeight ?? view.cy * 2) - 6 }, everythingShown: false, shortfall: Math.round(topA + neededA - floorA) });
+      }
       return null;
     }
     case "ND_PROJECTION": {
@@ -1193,8 +1256,13 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // card never collapses to nothing.
       const optsP = { x: lanesP.readout.x0, y: lanesP.readout.y0 + 10, step: stepP, width: frameWidthP - (lanesP.readout.x0 - 8), maxY: readoutFloor(lanesP) };
       const fits = projectionReadoutHeight(ctx, projLines, optsP) <= bandP;
-      drawProjectionReadout(ctx, fits ? projLines : compactProjectionReadout(projLines), optsP);
-      drawOverflowNote(ctx, lanesP);
+      {
+        const shownP = fits ? projLines : compactProjectionReadout(projLines);
+        const floorP = Math.min(optsP.maxY ?? Infinity, (options.frameHeight ?? view.cy * 2) - 20);
+        const needP = projectionReadoutHeight(ctx, shownP, { ...optsP, maxY: null });
+        drawProjectionReadout(ctx, shownP, { ...optsP, maxY: floorP });
+        if (optsP.y + needP > floorP) drawOverflowNote(ctx, { content: { x0: 8, x1: frameWidthP - 8, y0: safeTopP, y1: (options.frameHeight ?? view.cy * 2) - 6 }, everythingShown: false, shortfall: Math.round(optsP.y + needP - floorP) });
+      }
       return null;
     }
     case "BOUNDARY_REGION": {
