@@ -200,5 +200,35 @@ export function verifyLayout({ readout = [], geometry = [], card = null, gap = M
   });
 }
 
+/**
+ * Draw the one line a card owes its reader when it cannot hold its contents.
+ *
+ * It is drawn *inside* the card, at the bottom of the readout lane, and the
+ * readout is told to stop above it. That is the whole of OVERFLOW_REFUSAL in
+ * practice: the card says it is too short, and says that nothing was thrown
+ * away, instead of quietly drawing its last lines past the edge where the
+ * canvas eats them.
+ */
+export function drawOverflowNote(ctx, layout, { canExpand = false, colour = "#b45309" } = {}) {
+  const note = overflowRefusal(layout, { canExpand });
+  if (!note) return 0;
+  const y = layout.content.y1 - 2;
+  ctx.save();
+  ctx.font = "600 9px ui-monospace, monospace";
+  ctx.textAlign = "left";
+  ctx.fillStyle = colour;
+  const text = "⌄ more below · nothing was dropped";
+  ctx.fillText(text, layout.content.x0, y);
+  ctx.restore();
+  return 12;
+}
+
+/** Where a readout must stop so the overflow note has room. */
+export function readoutFloor(layout, { canExpand = false } = {}) {
+  if (!layout) return null;
+  const note = overflowRefusal(layout, { canExpand });
+  return note ? layout.content.y1 - 14 : layout.content.y1;
+}
+
 /** The widths a card must survive. 420×300 was worse than 280×200, so the smallest is not enough. */
 export const CONTRACT_WIDTHS = Object.freeze([280, 320, 360, 390, 420, 480, 640]);

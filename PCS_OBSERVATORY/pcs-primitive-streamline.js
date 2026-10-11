@@ -36,9 +36,9 @@
 
 import {
   FIELD_STATUS, FIELD_REASON, DOMAIN_TYPE, evaluate as evaluateField,
-} from "./pcs-primitive-vector-field.js?v=entry-24-animation-v5";
-import { VECTOR_STATUS, norm } from "./pcs-primitive-vector.js?v=entry-24-animation-v5";
-import { polyline } from "./pcs-primitive-curve.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-vector-field.js?v=entry-24-animation-v11";
+import { VECTOR_STATUS, norm } from "./pcs-primitive-vector.js?v=entry-24-animation-v11";
+import { polyline } from "./pcs-primitive-curve.js?v=entry-24-animation-v11";
 
 export const STREAMLINE_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.STREAMLINE_TUBE",

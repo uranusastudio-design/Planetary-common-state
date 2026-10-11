@@ -24,15 +24,15 @@
  * purpose.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v5";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v5";
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v5";
-import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v5";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v11";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v11";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v11";
+import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v11";
 import {
   FIELD_4D_STATUS, VALUE_TYPE, DOMAIN_KIND, SUPPORT_PROVENANCE, FIELD_DEGENERATION,
   admissionTrace, reconstructionAdmission, displaySupport, projectField,
   degenerationOf, streamlineAdmission, UNDEFINED, MISSING,
-} from "./pcs-primitive-4d-field.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-4d-field.js?v=entry-24-animation-v11";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -303,24 +303,37 @@ export function fieldReadout(field, projection, { pcsReconstruction = null, grid
  *
  * Nothing is dropped or shortened; a long value continues on the next line.
  */
-export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null } = {}) {
+export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null, maxY = null } = {}) {
   ctx.save();
   ctx.textAlign = "left";
   const column = valueColumn(ctx, { x, width });
   const valueFont = "9px ui-monospace, monospace";
+  // The bound the card allocated. Passing it and not honouring it is worse
+  // than not having one: the card drew its own overflow note at the floor and
+  // the readout came down through it, which is how this was caught.
+  const limit = Number.isFinite(maxY) ? maxY : Infinity;
   let cursor = y;
+  let shown = 0;
   for (const [heading, value] of lines) {
+    const pieces = wrapToWidth(ctx, value, valueFont, column);
+    const blockH = (step - 2) + pieces.length * step;
+    // Whole entries only. Half a heading with no value under it reads as a
+    // value nobody recorded, which is the one thing this readout must not say.
+    if (cursor + blockH > limit) break;
     ctx.font = "600 9px ui-monospace, monospace";
     ctx.fillStyle = FIELD_STYLE.heading;
     ctx.fillText(heading, x, cursor);
     cursor += step - 2;
     ctx.font = valueFont;
     ctx.fillStyle = FIELD_STYLE.label;
-    for (const piece of wrapToWidth(ctx, value, valueFont, column)) {
+    for (const piece of pieces) {
       ctx.fillText(piece, x, cursor);
       cursor += step;
     }
+    shown += 1;
   }
   ctx.restore();
-  return lines.length;
+  // What was not drawn is the caller's to say — and the card's overflow note
+  // says it, in the words "nothing was dropped".
+  return shown;
 }

@@ -17,9 +17,9 @@
  * record, so a tuple nobody has called a vector may not be drawn that way.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v5";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v5";
-import { ADMISSION_GATE, VECTOR_KIND, VECTOR_4D_STATUS, admissionTrace, metricQuantity } from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v5";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v11";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v11";
+import { ADMISSION_GATE, VECTOR_KIND, VECTOR_4D_STATUS, admissionTrace, metricQuantity } from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v11";
 
 /** The five gates, in dependency order, with the question each one asks. */
 export const GATE_SEQUENCE = Object.freeze([
@@ -280,24 +280,37 @@ export function vectorReadout(vector, projection) {
  *
  * Nothing is dropped or shortened; a long value continues on the next line.
  */
-export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null } = {}) {
+export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null, maxY = null } = {}) {
   ctx.save();
   ctx.textAlign = "left";
   const column = valueColumn(ctx, { x, width });
   const valueFont = "9px ui-monospace, monospace";
+  // The bound the card allocated. Passing it and not honouring it is worse
+  // than not having one: the card drew its own overflow note at the floor and
+  // the readout came down through it, which is how this was caught.
+  const limit = Number.isFinite(maxY) ? maxY : Infinity;
   let cursor = y;
+  let shown = 0;
   for (const [heading, value] of lines) {
+    const pieces = wrapToWidth(ctx, value, valueFont, column);
+    const blockH = (step - 2) + pieces.length * step;
+    // Whole entries only. Half a heading with no value under it reads as a
+    // value nobody recorded, which is the one thing this readout must not say.
+    if (cursor + blockH > limit) break;
     ctx.font = "600 9px ui-monospace, monospace";
     ctx.fillStyle = VECTOR_STYLE.heading;
     ctx.fillText(heading, x, cursor);
     cursor += step - 2;
     ctx.font = valueFont;
     ctx.fillStyle = VECTOR_STYLE.label;
-    for (const piece of wrapToWidth(ctx, value, valueFont, column)) {
+    for (const piece of pieces) {
       ctx.fillText(piece, x, cursor);
       cursor += step;
     }
+    shown += 1;
   }
   ctx.restore();
-  return lines.length;
+  // What was not drawn is the caller's to say — and the card's overflow note
+  // says it, in the words "nothing was dropped".
+  return shown;
 }

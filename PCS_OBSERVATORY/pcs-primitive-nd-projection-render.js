@@ -29,13 +29,13 @@
  * never as a list.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v5";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v11";
 import {
   PROJECTION_STATUS, PROJECTION_PROVENANCE, PROJECTION_METHOD,
   GEOMETRIC_CLAIM, WARRANT, INTEGRITY,
   admissionTrace, isRoadmapBoundary, claimWarrant, methodDisclosure,
   injectivityClaim, preimagesAt, representationIntegrity,
-} from "./pcs-primitive-nd-projection.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-nd-projection.js?v=entry-24-animation-v11";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -517,29 +517,52 @@ export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null
     return out;
   };
 
-  const heightOf = ([label, value]) => (stacked ? step : 0) + wrap(value).length * step;
+  const heightOf = ([, value]) => (stacked ? step : 0) + wrap(value).length * step;
   const limit = Number.isFinite(maxY) ? maxY : Infinity;
 
-  // What fits, taking the lines in order, then keeping the two that may never
-  // be dropped even if an earlier line has to go to make room for them.
+  // A bound that the two undroppable lines were allowed to ignore is not a
+  // bound. The first version reserved them unconditionally and then drew them
+  // past the floor, where they met the card's own overflow note — a defect I
+  // introduced while fixing one, and which the contract's own check caught.
+  //
+  // So the plan fits strictly inside the limit. The two lines naming the
+  // source's part and PCS's own part go in *first*, because they are the ones
+  // that must survive; the rest follow while there is room; and whatever did
+  // not fit is counted and said, inside the bound, never below it.
   const KEEP = ["THE SOURCE'S PART", "PCS'S OWN PART"];
   let plan = lines;
   if (limit !== Infinity) {
+    const budget = limit - y;
     const reserved = lines.filter(([l]) => KEEP.includes(l));
-    const reservedH = reserved.reduce((a, l) => a + heightOf(l), 0);
-    const kept = [];
-    let used = 0;
-    for (const line of lines) {
-      if (KEEP.includes(line[0])) continue;
-      const h = heightOf(line);
-      if (y + used + h + reservedH + (lines.length - kept.length - reserved.length > 0 ? step : 0) > limit) break;
-      kept.push(line);
-      used += h;
+    const others = lines.filter(([l]) => !KEEP.includes(l));
+    const totalH = (ls) => ls.reduce((a, l) => a + heightOf(l), 0);
+
+    // Measure the whole plan and drop optional lines until it fits, rather
+    // than estimating as we go. The estimate was the bug: the "not shown"
+    // line wraps to several rows and was budgeted as one, so a plan that
+    // "fit" drew nine pixels past the floor and into the card's own overflow
+    // note. Measuring the thing you are about to draw is the rule this whole
+    // contract is made of, and I broke it inside the contract.
+    const note = (n) => ["NOT SHOWN HERE", `${n} more line(s) · the card is too short, and none of them was discarded`];
+    let keptCount = others.length;
+    for (;;) {
+      const kept = others.slice(0, keptCount);
+      const dropped = others.length - keptCount;
+      const candidate = dropped > 0 ? [...kept, note(dropped), ...reserved] : [...kept, ...reserved];
+      if (totalH(candidate) <= budget || keptCount === 0) { plan = candidate; break; }
+      keptCount -= 1;
     }
-    const dropped = lines.length - kept.length - reserved.length;
-    plan = [...kept, ...reserved];
-    if (dropped > 0) {
-      plan = [...kept, ["NOT SHOWN HERE", `${dropped} more line(s) · the card is too short, and none of them was discarded`], ...reserved];
+    // If even the verdict will not fit, take the rows that do — in order, so
+    // the source's half is never the one that silently goes.
+    if (totalH(plan) > budget) {
+      const kept = [];
+      let used = 0;
+      for (const line of reserved) {
+        const h = heightOf(line);
+        if (used + h > budget) break;
+        kept.push(line); used += h;
+      }
+      plan = kept;
     }
   }
 

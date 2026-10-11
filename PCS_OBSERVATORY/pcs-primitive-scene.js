@@ -14,52 +14,52 @@
  * placing it there would invent a position.
  */
 
-import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v5";
-import { allocate, LAYOUT_STRATEGY } from "./pcs-card-layout.js?v=entry-24-animation-v5";
-import { wrapToWidth } from "./pcs-readout-wrap.js?v=entry-24-animation-v5";
-import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-24-animation-v5";
-import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-24-animation-v5";
-import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-24-animation-v5";
-import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-24-animation-v5";
-import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-24-animation-v5";
-import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-24-animation-v5";
-import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-24-animation-v5";
-import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-24-animation-v5";
-import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-24-animation-v5";
-import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-24-animation-v5";
-import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-24-animation-v5";
-import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-24-animation-v5";
-import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-24-animation-v5";
-import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-24-animation-v5";
-import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-24-animation-v5";
-import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-24-animation-v5";
-import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-24-animation-v5";
-import { orientability } from "./pcs-primitive-surface.js?v=entry-24-animation-v5";
-import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-24-animation-v5";
-import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-24-animation-v5";
-import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-24-animation-v5";
-import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-24-animation-v5";
-import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-24-animation-v5";
-import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-24-animation-v5";
-import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-24-animation-v5";
-import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-24-animation-v5";
-import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-24-animation-v5";
-import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-24-animation-v5";
-import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-24-animation-v5";
-import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v5";
+import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v11";
+import { allocate, drawOverflowNote, readoutFloor } from "./pcs-card-layout.js?v=entry-24-animation-v11";
+import { wrapToWidth } from "./pcs-readout-wrap.js?v=entry-24-animation-v11";
+import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-24-animation-v11";
+import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-24-animation-v11";
+import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-24-animation-v11";
+import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-24-animation-v11";
+import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-24-animation-v11";
+import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-24-animation-v11";
+import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-24-animation-v11";
+import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-24-animation-v11";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-24-animation-v11";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-24-animation-v11";
+import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-24-animation-v11";
+import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-24-animation-v11";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-24-animation-v11";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-24-animation-v11";
+import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-24-animation-v11";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-24-animation-v11";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-24-animation-v11";
+import { orientability } from "./pcs-primitive-surface.js?v=entry-24-animation-v11";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-24-animation-v11";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-24-animation-v11";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-24-animation-v11";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-24-animation-v11";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-24-animation-v11";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-24-animation-v11";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-24-animation-v11";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-24-animation-v11";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-24-animation-v11";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-24-animation-v11";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-24-animation-v11";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v11";
 import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
-} from "./pcs-primitive-4d-trajectory-render.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-4d-trajectory-render.js?v=entry-24-animation-v11";
 import {
   projectedField, membershipMarks, drawMembershipMarks,
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
-} from "./pcs-primitive-4d-field-render.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-4d-field-render.js?v=entry-24-animation-v11";
 import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
-} from "./pcs-primitive-nd-coordinates-render.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-nd-coordinates-render.js?v=entry-24-animation-v11";
 import {
   axisNames as projectionAxisNames,
   sealedStage as projectionSealedStage,
@@ -68,7 +68,7 @@ import {
   compactReadout as compactProjectionReadout,
   readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v11";
 import {
   sliceContext,
   drawObject as drawSliceObject,
@@ -77,12 +77,12 @@ import {
   emptyMark as sliceEmptyMark,
   drawEmptyMark as drawSliceEmptyMark,
   sliceReadout,
-} from "./pcs-primitive-slice-render.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-slice-render.js?v=entry-24-animation-v11";
 import {
   declaredSlots, drawDeclaredSlots, playbackTrack as animationTrack,
   clockStrip as animationClocks, loopArc as animationLoop, animationReadout,
-} from "./pcs-primitive-animation-render.js?v=entry-24-animation-v5";
-import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-24-animation-v5";
+} from "./pcs-primitive-animation-render.js?v=entry-24-animation-v11";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-24-animation-v11";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
@@ -632,8 +632,24 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // The frozen helper writes each label at a fixed offset from the axis
       // end, which falls outside a small frame. The ends are nudged inward
       // first; the label text itself is still entry 17's.
+      // Measured, not 96. The constant was the same kind of guess as entry
+      // 18's 110, and the same size too small: "q1 (role UNKNOWN, m)" is
+      // about 132px and ran 41.5px past a 280px card. The widest label the
+      // card will actually draw sets the bound.
+      const frame17 = options.frameWidth ?? view.cx * 2;
+      let widest17 = 96;
+      if (ctx.measureText) {
+        ctx.save();
+        ctx.font = "11px ui-monospace, monospace";
+        for (let i = 0; i < (object.symbols || []).length; i += 1) {
+          const unit = object.units && object.units[i] ? `, ${object.units[i]}` : "";
+          const role = (object.semanticRoles && object.semanticRoles[i]) || "UNKNOWN";
+          widest17 = Math.max(widest17, ctx.measureText(`${object.symbols[i]} (role ${role}${unit})`).width);
+        }
+        ctx.restore();
+      }
       const inset = ends.map((e) => ({
-        x: Math.min(Math.max(e.x, 6), view.cx * 2 - 96),
+        x: Math.min(Math.max(e.x, 6), Math.max(6, frame17 - widest17 - 6)),
         y: Math.min(Math.max(e.y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8),
       }));
       if (p.axes) drawAxisLabels(ctx, p, inset, STATE_STYLE);
@@ -770,7 +786,8 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // The readout is part of the picture: a screenshot of the geometry must
       // carry what the geometry does not say by itself.
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
-        drawReadout(ctx, linesV, { x: lanesV.readout.x0, y: lanesV.readout.y0 + 10, width: frameWv - (lanesV.readout.x0 - 8), step: stepV });
+        drawReadout(ctx, linesV, { x: lanesV.readout.x0, y: lanesV.readout.y0 + 10, width: frameWv - (lanesV.readout.x0 - 8), step: stepV, maxY: readoutFloor(lanesV) });
+        drawOverflowNote(ctx, lanesV);
       } else {
         ctx.save();
         ctx.font = "10px ui-monospace, monospace";
@@ -789,7 +806,26 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const reachT = Math.max(1.2, ...shownT);
       const halfT = Math.min(view.cx, view.cy);
       const marginT = Math.min(34, halfT * 0.18);
-      const viewT = { ...view, scale: Math.min(view.scale * 0.45, ((halfT - marginT) / reachT) * 0.92) };
+      // The same spatial contract entry 18 was wired to: two lanes, measured,
+      // never the same region claimed twice.
+      //
+      //     READOUT REGION ∩ GEOMETRY LABEL REGION = ∅
+      const frameWT = options.frameWidth ?? view.cx * 2;
+      const frameHT = options.frameHeight ?? view.cy * 2;
+      const lanesT = allocate({
+        width: frameWT, height: frameHT, safeTop: options.safeTop ?? 0,
+        readoutWidthNeeded: frameWT - 16, readoutHeightNeeded: Math.min(frameHT * 0.52, 150),
+        geometryWidthNeeded: 120,
+        geometryHeightNeeded: Math.max(90, (halfT - marginT) * 1.1),
+      });
+      const geoT = lanesT.geometry;
+      const geoHalfT = Math.min((geoT.x1 - geoT.x0) / 2, (geoT.y1 - geoT.y0) / 2);
+      const viewT = {
+        ...view,
+        cx: (geoT.x0 + geoT.x1) / 2,
+        cy: (geoT.y0 + geoT.y1) / 2,
+        scale: Math.min(view.scale * 0.45, ((Math.max(24, geoHalfT - marginT)) / reachT) * 0.92),
+      };
 
       const atT = (q) => project(q, camT, viewT.cx, viewT.cy, viewT.scale);
       ctx.save();
@@ -810,7 +846,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       ctx.font = "11px ui-monospace, monospace";
       chosenT.shows.forEach((coord, i) => {
         ctx.fillStyle = VECTOR_STYLE.axis[i];
-        ctx.fillText(`q${coord}`, Math.min(Math.max(endsT[i].x, 6), view.cx * 2 - 110), Math.min(Math.max(endsT[i].y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8));
+        {
+          const lwT = ctx.measureText ? ctx.measureText(`q${coord}`).width : 14;
+          ctx.fillText(`q${coord}`,
+            Math.min(Math.max(endsT[i].x, geoT.x0), Math.max(geoT.x0, geoT.x1 - lwT)),
+            Math.min(Math.max(endsT[i].y, geoT.y0 + 12), geoT.y1 - 2));
+        }
       });
       ctx.restore();
 
@@ -822,7 +863,8 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       drawOrientation(ctx, poly, object);
       drawCrossings(ctx, object, poly);
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
-        drawTrajectoryReadout(ctx, trajectoryReadout(object, chosenT, { polyline: poly }), { x: 8, y: (options.safeTop ?? 0) + 14, width: options.frameWidth ?? view.cx * 2 });
+        drawTrajectoryReadout(ctx, trajectoryReadout(object, chosenT, { polyline: poly }), { x: lanesT.readout.x0, y: lanesT.readout.y0 + 10, width: frameWT - (lanesT.readout.x0 - 8), maxY: readoutFloor(lanesT) });
+        drawOverflowNote(ctx, lanesT);
       }
       return null;
     }
@@ -836,7 +878,26 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const reachF = Math.max(1.2, ...shownF);
       const halfF = Math.min(view.cx, view.cy);
       const marginF = Math.min(34, halfF * 0.18);
-      const viewF = { ...view, scale: Math.min(view.scale * 0.45, ((halfF - marginF) / reachF) * 0.92) };
+      // The same spatial contract entry 18 was wired to: two lanes, measured,
+      // never the same region claimed twice.
+      //
+      //     READOUT REGION ∩ GEOMETRY LABEL REGION = ∅
+      const frameWF = options.frameWidth ?? view.cx * 2;
+      const frameHF = options.frameHeight ?? view.cy * 2;
+      const lanesF = allocate({
+        width: frameWF, height: frameHF, safeTop: options.safeTop ?? 0,
+        readoutWidthNeeded: frameWF - 16, readoutHeightNeeded: Math.min(frameHF * 0.52, 150),
+        geometryWidthNeeded: 120,
+        geometryHeightNeeded: Math.max(90, (halfF - marginF) * 1.1),
+      });
+      const geoF = lanesF.geometry;
+      const geoHalfF = Math.min((geoF.x1 - geoF.x0) / 2, (geoF.y1 - geoF.y0) / 2);
+      const viewF = {
+        ...view,
+        cx: (geoF.x0 + geoF.x1) / 2,
+        cy: (geoF.y0 + geoF.y1) / 2,
+        scale: Math.min(view.scale * 0.45, ((Math.max(24, geoHalfF - marginF)) / reachF) * 0.92),
+      };
 
       const atF = (q) => project(q, camF, viewF.cx, viewF.cy, viewF.scale);
       ctx.save();
@@ -857,7 +918,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       ctx.font = "11px ui-monospace, monospace";
       chosenF.shows.forEach((coord, i) => {
         ctx.fillStyle = VECTOR_STYLE.axis[i];
-        ctx.fillText(`q${coord}`, Math.min(Math.max(endsF[i].x, 6), view.cx * 2 - 110), Math.min(Math.max(endsF[i].y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8));
+        {
+          const lwF = ctx.measureText ? ctx.measureText(`q${coord}`).width : 14;
+          ctx.fillText(`q${coord}`,
+            Math.min(Math.max(endsF[i].x, geoF.x0), Math.max(geoF.x0, geoF.x1 - lwF)),
+            Math.min(Math.max(endsF[i].y, geoF.y0 + 12), geoF.y1 - 2));
+        }
       });
       ctx.restore();
 
@@ -871,7 +937,8 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       drawFieldSamples(ctx, object, pf);
       drawFieldCollisions(ctx, pf);
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
-        drawFieldReadout(ctx, fieldReadout(object, chosenF), { x: 8, y: (options.safeTop ?? 0) + 14, width: options.frameWidth ?? view.cx * 2 });
+        drawFieldReadout(ctx, fieldReadout(object, chosenF), { x: lanesF.readout.x0, y: lanesF.readout.y0 + 10, width: frameWF - (lanesF.readout.x0 - 8), maxY: readoutFloor(lanesF) });
+        drawOverflowNote(ctx, lanesF);
       }
       return null;
     }
@@ -882,7 +949,23 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // Nothing here projects n dimensions into three — that is entry 22.
       const camN = camera4D({});
       const halfN = Math.min(view.cx, view.cy);
-      const viewN = { ...view, scale: Math.min(view.scale * 0.32, halfN * 0.5) };
+      // The same spatial contract as 18, 19 and 20.
+      const frameWN = options.frameWidth ?? view.cx * 2;
+      const frameHN = options.frameHeight ?? view.cy * 2;
+      const lanesN = allocate({
+        width: frameWN, height: frameHN, safeTop: options.safeTop ?? 0,
+        readoutWidthNeeded: frameWN - 16, readoutHeightNeeded: Math.min(frameHN * 0.55, 160),
+        geometryWidthNeeded: 110,
+        geometryHeightNeeded: Math.max(80, halfN * 0.9),
+      });
+      const geoN = lanesN.geometry;
+      const geoHalfN = Math.min((geoN.x1 - geoN.x0) / 2, (geoN.y1 - geoN.y0) / 2);
+      const viewN = {
+        ...view,
+        cx: (geoN.x0 + geoN.x1) / 2,
+        cy: (geoN.y0 + geoN.y1) / 2,
+        scale: Math.min(view.scale * 0.32, Math.max(18, geoHalfN * 0.9)),
+      };
       const sketch = object.statedBasis ? basisSketch(object.statedBasis) : null;
 
       if (sketch) {
@@ -904,7 +987,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
         ctx.font = "10px ui-monospace, monospace";
         [1, 2, 3].forEach((coord, i) => {
           ctx.fillStyle = VECTOR_STYLE.axis[i];
-          ctx.fillText(`q${coord}`, Math.min(Math.max(endsN[i].x, 6), view.cx * 2 - 110), Math.min(Math.max(endsN[i].y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8));
+          {
+            const lwN = ctx.measureText ? ctx.measureText(`q${coord}`).width : 14;
+            ctx.fillText(`q${coord}`,
+              Math.min(Math.max(endsN[i].x, geoN.x0), Math.max(geoN.x0, geoN.x1 - lwN)),
+              Math.min(Math.max(endsN[i].y, geoN.y0 + 12), geoN.y1 - 2));
+          }
         });
         ctx.restore();
         const origin = project([0, 0, 0], camN, viewN.cx, viewN.cy, viewN.scale);
@@ -917,7 +1005,8 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // basis as a blank card — a record that exists, showing nothing.
       const ndLines = representationReadout(object.coordinates, { basis: object.statedBasis, chart: object.chart });
       const narrow = (options.frameWidth ?? view.cx * 2) < 260;
-      drawNdReadout(ctx, narrow ? ndLines.slice(0, 3) : ndLines, { x: 8, y: (options.safeTop ?? 0) + 14, step: narrow ? 11 : 12, width: options.frameWidth ?? view.cx * 2 });
+      drawNdReadout(ctx, narrow ? ndLines.slice(0, 3) : ndLines, { x: lanesN.readout.x0, y: lanesN.readout.y0 + 10, step: narrow ? 11 : 12, width: frameWN - (lanesN.readout.x0 - 8), maxY: readoutFloor(lanesN) });
+      drawOverflowNote(ctx, lanesN);
       return null;
     }
     case "SLICE": {
@@ -956,7 +1045,9 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
 
       const sliceLines = sliceReadout(s23 || object, {});
       drawProjectionReadout(ctx, narrowS ? compactProjectionReadout(sliceLines) : sliceLines,
-        { x: 8, y: safeTopS + headerHeight + 14, step: narrowS ? 11 : 12, width: frameWidthS });
+        { x: 8, y: safeTopS + headerHeight + 14, step: narrowS ? 11 : 12, width: frameWidthS,
+          maxY: (options.frameHeight ?? view.cy * 2) - 20 });
+      drawOverflowNote(ctx, { content: { x0: 8, x1: frameWidthS - 8, y0: safeTopS, y1: (options.frameHeight ?? view.cy * 2) - 6 }, everythingShown: false, shortfall: 0 });
       return null;
     }
     case "ANIMATION": {
@@ -1010,7 +1101,9 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
 
       const animLines = animationReadout(object, { slots });
       drawProjectionReadout(ctx, narrowA ? compactProjectionReadout(animLines) : animLines,
-        { x: 8, y: safeTopA + usedA + 16, step: narrowA ? 11 : 12, width: frameWidthA });
+        { x: 8, y: safeTopA + usedA + 16, step: narrowA ? 11 : 12, width: frameWidthA,
+          maxY: (options.frameHeight ?? view.cy * 2) - 20 });
+      drawOverflowNote(ctx, { content: { x0: 8, x1: frameWidthA - 8, y0: safeTopA, y1: (options.frameHeight ?? view.cy * 2) - 6 }, everythingShown: false, shortfall: 0 });
       return null;
     }
     case "ND_PROJECTION": {
@@ -1025,6 +1118,15 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const safeTopP = options.safeTop ?? 0;
       const frameWidthP = options.frameWidth ?? view.cx * 2;
       const narrowP = frameWidthP < 260;
+      // Replaced by the shared contract: a maxY alone could not separate these,
+      // because the lines it may never drop were the ones overflowing. Two
+      // lanes can, and nothing is dropped at all.
+      const lanesP = allocate({
+        width: frameWidthP, height: options.frameHeight ?? view.cy * 2, safeTop: safeTopP,
+        readoutWidthNeeded: frameWidthP - 16, readoutHeightNeeded: Math.min((options.frameHeight ?? view.cy * 2) * 0.55, 170),
+        geometryWidthNeeded: 120,
+        geometryHeightNeeded: Math.max(80, Math.min(view.cx, view.cy) * 0.8),
+      });
 
       if (refusedP) {
         const stage = projectionSealedStage(proj || object);
@@ -1040,7 +1142,16 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
         const names = projectionAxisNames(proj);
         const camP = camera4D({});
         const halfP = Math.min(view.cx, view.cy);
-        const viewP = { ...view, scale: Math.min(view.scale * 0.32, halfP * 0.5) };
+        // Into the lane, like 18 to 21. Moving the readout alone left the
+        // axis names where they were, so "PC1" still met a readout row.
+        const geoP = lanesP.geometry;
+        const geoHalfP = Math.min((geoP.x1 - geoP.x0) / 2, (geoP.y1 - geoP.y0) / 2);
+        const viewP = {
+          ...view,
+          cx: (geoP.x0 + geoP.x1) / 2,
+          cy: (geoP.y0 + geoP.y1) / 2,
+          scale: Math.min(view.scale * 0.32, Math.max(18, geoHalfP * 0.86)),
+        };
         const atP = (q) => project(q, camP, viewP.cx, viewP.cy, viewP.scale);
         const axesP = generateAxes(1.2);
         const endsP = [];
@@ -1080,17 +1191,10 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // here and PCS put it there". The bound is the top of the axis cross,
       // computed from the same formula the geometry uses, with a floor so the
       // card never collapses to nothing.
-      const scaleP = Math.min(view.scale * 0.32, Math.min(view.cx, view.cy) * 0.5);
-      const geometryTopP = view.cy - scaleP * 1.3 - 8;
-      const optsP = {
-        x: 8, y: topP, step: stepP, width: frameWidthP,
-        // The refused card has geometry too — a sealed stage, drawn lower —
-        // and excluding it from the bound was excluding the one card that was
-        // actually colliding. Both branches get a bound.
-        maxY: Math.max(topP + stepP * 4, refusedP ? view.cy * 0.9 - 40 : geometryTopP),
-      };
+      const optsP = { x: lanesP.readout.x0, y: lanesP.readout.y0 + 10, step: stepP, width: frameWidthP - (lanesP.readout.x0 - 8), maxY: readoutFloor(lanesP) };
       const fits = projectionReadoutHeight(ctx, projLines, optsP) <= bandP;
       drawProjectionReadout(ctx, fits ? projLines : compactProjectionReadout(projLines), optsP);
+      drawOverflowNote(ctx, lanesP);
       return null;
     }
     case "BOUNDARY_REGION": {
