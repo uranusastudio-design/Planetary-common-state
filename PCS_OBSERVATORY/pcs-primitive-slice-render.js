@@ -30,12 +30,12 @@
  * ghost in the geometry, which is what the schematic's (A2) does too.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v2";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v3";
 import {
   SLICE_STATUS, SLICE_PROVENANCE, RESTRICTION_KIND, CONTENT_STATE,
   COVERAGE_BASIS, CONDITION_KIND, INTEGRITY,
   admissionTrace, isRoadmapBoundary, emptyState,
-} from "./pcs-primitive-slice.js?v=entry-24-animation-v2";
+} from "./pcs-primitive-slice.js?v=entry-24-animation-v3";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -107,19 +107,46 @@ export function sliceContext(s) {
   });
 }
 
+/**
+ * The slice status, on the frame.
+ *
+ * Repaired 2026-10-12 under the freeze. The condition used to be placed at
+ * `w − 8 − condition.length * 6`: an assumed advance width, with no check
+ * that the two halves both fit. Measured on the served page at a 280×200
+ * card, `SLICE OF THE SOURCE OBJECT` and `instrument = "spectrometer"` ran
+ * through each other for 42.5 pixels — the worst of five frozen entries, and
+ * on the one row this entry says cannot be dismissed.
+ *
+ * This is entry 22's own defect and entry 22's own fix: measure, and when the
+ * two halves will not share a line, stack them. Nothing is truncated, because
+ *
+ *     CORRECT VALUE + UNREADABLE PRESENTATION ≠ ACCEPTED RESULT
+ *
+ * and a condition dropped for want of room is a cut nobody can check.
+ */
 export function drawSliceContext(ctx, model, { x = 0, y = 0, w = 420, h = 20 } = {}) {
   if (!model || !model.active) return 0;
+  const LINE = 12;
   ctx.save();
-  ctx.fillStyle = SLICE_STYLE.contextFill;
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = SLICE_STYLE.context;
   ctx.font = "600 10px ui-monospace, monospace";
+  const headerW = ctx.measureText(model.header).width;
+  ctx.font = "10px ui-monospace, monospace";
+  const conditionW = ctx.measureText(model.condition).width;
+  // 8px of margin each side and 10px between the two, measured rather than
+  // assumed — the assumption is what put one string through the other.
+  const stacked = headerW + conditionW + 26 > w;
+  const height = stacked ? h + LINE : h;
+
+  ctx.fillStyle = SLICE_STYLE.contextFill;
+  ctx.fillRect(x, y, w, height);
+  ctx.fillStyle = SLICE_STYLE.context;
   ctx.textAlign = "left";
+  ctx.font = "600 10px ui-monospace, monospace";
   ctx.fillText(model.header, x + 8, y + 14);
   ctx.font = "10px ui-monospace, monospace";
-  ctx.fillText(model.condition, x + w - 8 - model.condition.length * 6, y + 14);
+  ctx.fillText(model.condition, stacked ? x + 8 : x + w - 8 - conditionW, y + 14 + (stacked ? LINE : 0));
   ctx.restore();
-  return h;
+  return height;
 }
 
 // ---------------------------------------------------------------------------
@@ -384,4 +411,4 @@ export function sliceReadout(s, {
 
 export {
   compactReadout, readoutHeight, drawReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v2";
+} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v3";

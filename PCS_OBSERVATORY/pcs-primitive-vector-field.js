@@ -34,7 +34,7 @@
 import {
   VECTOR_STATUS, VECTOR_REASON, STANDARD_BASIS,
   freeVector, boundVector, norm, isZero, unitVector,
-} from "./pcs-primitive-vector.js?v=entry-24-animation-v2";
+} from "./pcs-primitive-vector.js?v=entry-24-animation-v3";
 
 export const FIELD_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.VECTOR_FIELD",

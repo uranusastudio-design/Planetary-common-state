@@ -29,13 +29,13 @@
  * never as a list.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v2";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v3";
 import {
   PROJECTION_STATUS, PROJECTION_PROVENANCE, PROJECTION_METHOD,
   GEOMETRIC_CLAIM, WARRANT, INTEGRITY,
   admissionTrace, isRoadmapBoundary, claimWarrant, methodDisclosure,
   injectivityClaim, preimagesAt, representationIntegrity,
-} from "./pcs-primitive-nd-projection.js?v=entry-24-animation-v2";
+} from "./pcs-primitive-nd-projection.js?v=entry-24-animation-v3";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -437,7 +437,24 @@ export function projectionReadout(proj, {
  * wrap inside the frame. Nothing is truncated: a loss record that ends in an
  * ellipsis is a loss record that did not disclose the loss.
  */
-export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null } = {}) {
+/**
+ * `maxY` added 2026-10-12, as a repair under the freezes of 22, 23 and 24.
+ *
+ * This function had no idea how tall it was allowed to be, so on a 280×200
+ * card it grew down into the geometry and its lines were measured running
+ * through the axis-end labels — `PC1` through *there is a number here and
+ * PCS put it there*, and the same shape at 19, 20 and 21. The value was
+ * right and nobody could read it, which this project now has a name for:
+ *
+ *     CORRECT VALUE + UNREADABLE PRESENTATION ≠ ACCEPTED RESULT
+ *
+ * When the lines will not fit above `maxY`, the ones that cannot be shown are
+ * **counted and said**, never silently dropped — and the two lines naming the
+ * source's part and PCS's own part are kept whatever else goes, because a
+ * card that drops them expresses "nothing was refused" as a missing row,
+ * which is the defect entry 22's walk already paid for.
+ */
+export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null, maxY = null } = {}) {
   if (!lines || lines.length === 0) return 0;
   ctx.save();
   ctx.textAlign = "left";
@@ -500,8 +517,34 @@ export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null
     return out;
   };
 
+  const heightOf = ([label, value]) => (stacked ? step : 0) + wrap(value).length * step;
+  const limit = Number.isFinite(maxY) ? maxY : Infinity;
+
+  // What fits, taking the lines in order, then keeping the two that may never
+  // be dropped even if an earlier line has to go to make room for them.
+  const KEEP = ["THE SOURCE'S PART", "PCS'S OWN PART"];
+  let plan = lines;
+  if (limit !== Infinity) {
+    const reserved = lines.filter(([l]) => KEEP.includes(l));
+    const reservedH = reserved.reduce((a, l) => a + heightOf(l), 0);
+    const kept = [];
+    let used = 0;
+    for (const line of lines) {
+      if (KEEP.includes(line[0])) continue;
+      const h = heightOf(line);
+      if (y + used + h + reservedH + (lines.length - kept.length - reserved.length > 0 ? step : 0) > limit) break;
+      kept.push(line);
+      used += h;
+    }
+    const dropped = lines.length - kept.length - reserved.length;
+    plan = [...kept, ...reserved];
+    if (dropped > 0) {
+      plan = [...kept, ["NOT SHOWN HERE", `${dropped} more line(s) · the card is too short, and none of them was discarded`], ...reserved];
+    }
+  }
+
   let row = y;
-  for (const [label, value] of lines) {
+  for (const [label, value] of plan) {
     ctx.fillStyle = PROJECTION_STYLE.sealed;
     ctx.font = labelFont;
     ctx.fillText(label, x, row);
