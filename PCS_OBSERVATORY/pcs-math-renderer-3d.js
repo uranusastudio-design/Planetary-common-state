@@ -16,8 +16,8 @@
 
 import {
   OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
-} from "./pcs-math-profile.js?v=entry-24-animation-v1";
-import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=entry-24-animation-v1";
+} from "./pcs-math-profile.js?v=entry-24-animation-v2";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=entry-24-animation-v2";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 

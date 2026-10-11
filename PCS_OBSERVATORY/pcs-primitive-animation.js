@@ -33,10 +33,10 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v1";
+} from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v2";
 import {
   INTEGRITY, INTEGRITY_REASONS,
-} from "./pcs-primitive-nd-projection.js?v=entry-24-animation-v1";
+} from "./pcs-primitive-nd-projection.js?v=entry-24-animation-v2";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, INTEGRITY };
 
