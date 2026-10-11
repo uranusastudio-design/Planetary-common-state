@@ -354,6 +354,10 @@ export function clockStrip(a, { width = 220 } = {}) {
     return Object.freeze(span === 0 ? vals.map(() => 0) : vals.map((v) => ((v - lo) / span) * width));
   };
   const values = valid ? a.parameter.values : null;
+  // The source's parameter and the source's time are one quantity when the
+  // source says its parameter is time. Then the middle row is not a second
+  // clock, it is the first one again.
+  const parameterIsSourceTime = Boolean(valid && a.parameter.isTime);
   const track = valid ? playbackTrack(a, { width }) : null;
   const rows = [
     Object.freeze({
@@ -364,10 +368,13 @@ export function clockStrip(a, { width = 220 } = {}) {
     Object.freeze({
       symbol: "t", role: PARAMETER_ROLE.TIME, colour: ANIMATION_STYLE.sourceTime,
       // Entry 17's rule, on the clock strip: a source time exists only if the
-      // source established one. An empty row is the honest drawing of that.
-      ticks: c.sourceTimeExists ? byValue(values) : Object.freeze([]),
-      values: c.sourceTimeExists && values ? Object.freeze([...values]) : null,
+      // source established one. An empty row is the honest drawing of that —
+      // and when the parameter *is* that time, the row is dropped rather than
+      // drawn as a copy of the row above wearing a different letter.
+      ticks: Object.freeze([]),
+      values: null,
       established: c.sourceTimeExists,
+      sameAsParameter: parameterIsSourceTime,
       spacedByValue: true,
     }),
     Object.freeze({
@@ -384,11 +391,30 @@ export function clockStrip(a, { width = 220 } = {}) {
       if (A.every((v, k) => Math.abs(v - B[k]) < 0.5)) registered.push([rows[i].symbol, rows[j].symbol]);
     }
   }
+  const shown = parameterIsSourceTime ? [rows[0], rows[2]] : rows;
   return Object.freeze({
     kind: "CLOCK_STRIP",
-    // Assembled, never written out, so the last symbol cannot be dropped.
-    heading: `${c.parameter} ≠ t ≠ ${c.playbackTime}`,
-    symbols: Object.freeze([c.parameter, "t", c.playbackTime]),
+    shownRows: Object.freeze(shown),
+    // Assembled, never written out, so the last symbol cannot be dropped —
+    // and assembled from the roles that actually exist, so the first one
+    // cannot be written twice.
+    //
+    // Found on the served page, 2026-10-12, on a card whose source varied its
+    // own time: the symbol was "t", the middle slot is always "t", and the
+    // heading read `t ≠ t ≠ τ`. Three clocks is the general case, not the
+    // only one. When the parameter is the source's time there are two, and
+    // saying there are three says t ≠ t, which is false and was on a page.
+    //
+    // The axiom is that the identities may not be merged, never that the
+    // numbers must differ — so the heading states the count it actually has.
+    heading: parameterIsSourceTime
+      ? `${c.parameter} ≠ ${c.playbackTime}`
+      : `${c.parameter} ≠ t ≠ ${c.playbackTime}`,
+    parameterIsSourceTime,
+    clockCount: parameterIsSourceTime ? 2 : 3,
+    symbols: parameterIsSourceTime
+      ? Object.freeze([c.parameter, c.playbackTime])
+      : Object.freeze([c.parameter, "t", c.playbackTime]),
     rows: Object.freeze(rows),
     // Reported rather than prevented: t and τ landing together is what a
     // one-second-per-frame playback *is*, and saying so is different from

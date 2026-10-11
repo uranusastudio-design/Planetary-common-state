@@ -156,10 +156,33 @@ test("the three clocks' heading is assembled from the three symbols", () => {
   assert.deepEqual([...s.symbols], ["T", "t", "τ"]);
   assert.equal(s.symbols.length, 3);
 
+  // And the heading says t ≠ t for nobody. Found on the served page: a source
+  // varying its own time has symbol "t", the middle slot is always "t", and
+  // the heading read `t ≠ t ≠ τ` — three clocks asserted where there are two,
+  // which states a falsehood in the line that carries the entry's axiom.
+  //
+  // The axiom is that the identities may not be merged, not that the numbers
+  // must differ. When the parameter is the source's time there are two clocks
+  // and the heading says two.
+  const clock = clockStrip(build({ role: PARAMETER_ROLE.TIME, values: [0, 1, 2] }));
+  assert.equal(clock.heading, "t ≠ τ");
+  assert.equal(clock.parameterIsSourceTime, true);
+  assert.equal(clock.clockCount, 2);
+  assert.equal(clock.shownRows.length, 2, "the source-time row is not drawn twice");
+  assert.ok(!/t\s*≠\s*t/.test(clock.heading), "nothing ever claims t ≠ t");
+
+  // Does not fire: a parameter that is not time keeps all three rows, and the
+  // middle one is empty rather than a copy of the first.
+  assert.equal(s.parameterIsSourceTime, false);
+  assert.equal(s.clockCount, 3);
+  assert.equal(s.shownRows.length, 3);
+
   // Does not fire on a refused animation either: the axiom is the entry's,
-  // not the object's, so it still arrives whole.
+  // not the object's, so it still arrives whole — and in its general form,
+  // because nothing established that the parameter was time.
   const bad = clockStrip(animation({ frames: [] }));
   assert.equal(bad.heading, "λ ≠ t ≠ τ");
+  assert.equal(bad.clockCount, 3);
 });
 
 test("each clock's ticks are placed by its own values, and a registration is reported", () => {
