@@ -18,15 +18,15 @@
  * claims, and the reader told them apart with the captions covered.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v4";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v4";
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v4";
-import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v4";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v5";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v5";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v5";
+import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v5";
 import {
   TRAJECTORY_4D_STATUS, CONTINUITY, DEGENERATION, admissionTrace,
   pathAdmission, orientationAdmission, projectTrajectory,
   degenerationOf, worldlineIdentity, segmentMetricQuantities,
-} from "./pcs-primitive-4d-trajectory.js?v=entry-24-animation-v4";
+} from "./pcs-primitive-4d-trajectory.js?v=entry-24-animation-v5";
 
 // The strip is drawn by entry 18's `drawGateStrip`, imported rather than
 // rebuilt. The schematic drew this panel twice and gave one state two glyphs;

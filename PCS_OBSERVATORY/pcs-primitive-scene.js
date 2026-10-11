@@ -14,50 +14,52 @@
  * placing it there would invent a position.
  */
 
-import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v4";
-import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-24-animation-v4";
-import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-24-animation-v4";
-import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-24-animation-v4";
-import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-24-animation-v4";
-import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-24-animation-v4";
-import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-24-animation-v4";
-import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-24-animation-v4";
-import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-24-animation-v4";
-import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-24-animation-v4";
-import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-24-animation-v4";
-import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-24-animation-v4";
-import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-24-animation-v4";
-import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-24-animation-v4";
-import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-24-animation-v4";
-import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-24-animation-v4";
-import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-24-animation-v4";
-import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-24-animation-v4";
-import { orientability } from "./pcs-primitive-surface.js?v=entry-24-animation-v4";
-import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-24-animation-v4";
-import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-24-animation-v4";
-import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-24-animation-v4";
-import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-24-animation-v4";
-import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-24-animation-v4";
-import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-24-animation-v4";
-import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-24-animation-v4";
-import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-24-animation-v4";
-import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-24-animation-v4";
-import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-24-animation-v4";
-import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-24-animation-v4";
-import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v4";
+import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v5";
+import { allocate, LAYOUT_STRATEGY } from "./pcs-card-layout.js?v=entry-24-animation-v5";
+import { wrapToWidth } from "./pcs-readout-wrap.js?v=entry-24-animation-v5";
+import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-24-animation-v5";
+import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-24-animation-v5";
+import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-24-animation-v5";
+import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-24-animation-v5";
+import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-24-animation-v5";
+import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-24-animation-v5";
+import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-24-animation-v5";
+import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-24-animation-v5";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-24-animation-v5";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-24-animation-v5";
+import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-24-animation-v5";
+import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-24-animation-v5";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-24-animation-v5";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-24-animation-v5";
+import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-24-animation-v5";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-24-animation-v5";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-24-animation-v5";
+import { orientability } from "./pcs-primitive-surface.js?v=entry-24-animation-v5";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-24-animation-v5";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-24-animation-v5";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-24-animation-v5";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-24-animation-v5";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-24-animation-v5";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-24-animation-v5";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-24-animation-v5";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-24-animation-v5";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-24-animation-v5";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-24-animation-v5";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-24-animation-v5";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v5";
 import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
-} from "./pcs-primitive-4d-trajectory-render.js?v=entry-24-animation-v4";
+} from "./pcs-primitive-4d-trajectory-render.js?v=entry-24-animation-v5";
 import {
   projectedField, membershipMarks, drawMembershipMarks,
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
-} from "./pcs-primitive-4d-field-render.js?v=entry-24-animation-v4";
+} from "./pcs-primitive-4d-field-render.js?v=entry-24-animation-v5";
 import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
-} from "./pcs-primitive-nd-coordinates-render.js?v=entry-24-animation-v4";
+} from "./pcs-primitive-nd-coordinates-render.js?v=entry-24-animation-v5";
 import {
   axisNames as projectionAxisNames,
   sealedStage as projectionSealedStage,
@@ -66,7 +68,7 @@ import {
   compactReadout as compactProjectionReadout,
   readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v4";
+} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v5";
 import {
   sliceContext,
   drawObject as drawSliceObject,
@@ -75,12 +77,12 @@ import {
   emptyMark as sliceEmptyMark,
   drawEmptyMark as drawSliceEmptyMark,
   sliceReadout,
-} from "./pcs-primitive-slice-render.js?v=entry-24-animation-v4";
+} from "./pcs-primitive-slice-render.js?v=entry-24-animation-v5";
 import {
   declaredSlots, drawDeclaredSlots, playbackTrack as animationTrack,
   clockStrip as animationClocks, loopArc as animationLoop, animationReadout,
-} from "./pcs-primitive-animation-render.js?v=entry-24-animation-v4";
-import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-24-animation-v4";
+} from "./pcs-primitive-animation-render.js?v=entry-24-animation-v5";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-24-animation-v5";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
@@ -686,7 +688,46 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       const reachV = Math.max(1.2, ...shown, ...tailAbs);
       const halfV = Math.min(view.cx, view.cy);
       const marginV = Math.min(34, halfV * 0.18);
-      const viewV = { ...view, scale: Math.min(view.scale * 0.45, ((halfV - marginV) / reachV) * 0.92) };
+      // MEASURE → ALLOCATE → RENDER → VERIFY.
+      //
+      // Before this, the readout owned the whole card and the axis labels were
+      // clamped into whatever was left, which was the same space. Measured on
+      // the served page, a vector label ran through a readout line for 112.6
+      // pixels. Neither renderer had asked who owned the region.
+      //
+      //     READOUT REGION ∩ GEOMETRY LABEL REGION = ∅
+      //
+      // The geometry may be moved to make room — that is a layout transform —
+      // but nothing it claims about the source changes with it.
+      //
+      //     LAYOUT TRANSFORM ≠ SOURCE GEOMETRY TRANSFORM
+      const frameWv = options.frameWidth ?? view.cx * 2;
+      const frameHv = options.frameHeight ?? view.cy * 2;
+      const linesV = vectorReadout(object, chosen4);
+      const stepV = 12;
+      ctx.save();
+      ctx.font = "9px ui-monospace, monospace";
+      const readoutHv = linesV.reduce((a, [, value]) =>
+        a + (stepV - 2) + wrapToWidth(ctx, value, "9px ui-monospace, monospace", Math.max(40, frameWv - 16)).length * stepV, 0);
+      ctx.font = "11px ui-monospace, monospace";
+      const labelWv = Math.max(...chosen4.shows.map((coord) =>
+        (ctx.measureText ? ctx.measureText(`${object.symbols[coord - 1]} (role ${object.semanticRoles[coord - 1]})`).width : 90)));
+      ctx.restore();
+
+      const lanesV = allocate({
+        width: frameWv, height: frameHv, safeTop: options.safeTop ?? 0,
+        readoutWidthNeeded: frameWv - 16, readoutHeightNeeded: readoutHv + 14,
+        geometryWidthNeeded: Math.max(120, labelWv + 20),
+        geometryHeightNeeded: Math.max(90, (halfV - marginV) * 1.1),
+      });
+      const geoBand = lanesV.geometry;
+      const geoCx = (geoBand.x0 + geoBand.x1) / 2;
+      const geoCy = (geoBand.y0 + geoBand.y1) / 2;
+      const geoHalf = Math.min((geoBand.x1 - geoBand.x0) / 2, (geoBand.y1 - geoBand.y0) / 2);
+      const viewV = {
+        ...view, cx: geoCx, cy: geoCy,
+        scale: Math.min(view.scale * 0.45, ((Math.max(24, geoHalf - marginV)) / reachV) * 0.92),
+      };
 
       const atV = (q) => project(q, camV, viewV.cx, viewV.cy, viewV.scale);
       ctx.save();
@@ -714,11 +755,12 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
         // at 113px, so the label it was meant to keep inside the card ran
         // three pixels past the edge.
         {
+          // Clamped into the geometry lane, measured — not into the card with
+          // a constant 110 that was narrower than the label it was keeping in.
           const labelW = ctx.measureText ? ctx.measureText(label).width : label.length * 5.4;
-          const frameW = options.frameWidth ?? view.cx * 2;
           ctx.fillText(label,
-            Math.min(Math.max(endsV[i].x, 6), Math.max(6, frameW - labelW - 6)),
-            Math.min(Math.max(endsV[i].y, (options.safeTop ?? 0) + 16), (options.frameHeight ?? view.cy * 2) - 8));
+            Math.min(Math.max(endsV[i].x, geoBand.x0), Math.max(geoBand.x0, geoBand.x1 - labelW)),
+            Math.min(Math.max(endsV[i].y, geoBand.y0 + 12), geoBand.y1 - 2));
         }
       });
       ctx.restore();
@@ -728,7 +770,7 @@ export function drawPrimitive(ctx, object, cam, view, options = {}) {
       // The readout is part of the picture: a screenshot of the geometry must
       // carry what the geometry does not say by itself.
       if ((options.frameWidth ?? view.cx * 2) >= 260) {
-        drawReadout(ctx, vectorReadout(object, chosen4), { x: 8, y: (options.safeTop ?? 0) + 14, width: options.frameWidth ?? view.cx * 2 });
+        drawReadout(ctx, linesV, { x: lanesV.readout.x0, y: lanesV.readout.y0 + 10, width: frameWv - (lanesV.readout.x0 - 8), step: stepV });
       } else {
         ctx.save();
         ctx.font = "10px ui-monospace, monospace";
