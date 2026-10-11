@@ -17,8 +17,9 @@
  * record, so a tuple nobody has called a vector may not be drawn that way.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v3";
-import { ADMISSION_GATE, VECTOR_KIND, VECTOR_4D_STATUS, admissionTrace, metricQuantity } from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v3";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v4";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v4";
+import { ADMISSION_GATE, VECTOR_KIND, VECTOR_4D_STATUS, admissionTrace, metricQuantity } from "./pcs-primitive-4d-vector.js?v=entry-24-animation-v4";
 
 /** The five gates, in dependency order, with the question each one asks. */
 export const GATE_SEQUENCE = Object.freeze([
@@ -265,19 +266,37 @@ export function vectorReadout(vector, projection) {
   return Object.freeze(lines.map((l) => Object.freeze(l)));
 }
 
-export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12 } = {}) {
+/**
+ * Repaired 2026-10-12 under the freeze: the value wraps to the card.
+ *
+ * This function drew every value as one line, with no width and no
+ * measurement. Measured on a 280px card it ran a value from x = 8 to x = 366
+ * and the canvas clipped the rest, so a reader saw half a sentence and
+ * nothing said the other half existed. Four entries each kept their own copy
+ * of it while entry 22 had already solved the same problem in its own
+ * renderer — the fix never travelled because 22's renderer depends on 18's,
+ * and the shared helper would have closed a cycle. It lives in
+ * `pcs-readout-wrap.js`, which imports nothing, for exactly that reason.
+ *
+ * Nothing is dropped or shortened; a long value continues on the next line.
+ */
+export function drawReadout(ctx, lines, { x = 8, y = 16, step = 12, width = null } = {}) {
   ctx.save();
   ctx.textAlign = "left";
+  const column = valueColumn(ctx, { x, width });
+  const valueFont = "9px ui-monospace, monospace";
   let cursor = y;
   for (const [heading, value] of lines) {
     ctx.font = "600 9px ui-monospace, monospace";
     ctx.fillStyle = VECTOR_STYLE.heading;
     ctx.fillText(heading, x, cursor);
     cursor += step - 2;
-    ctx.font = "9px ui-monospace, monospace";
+    ctx.font = valueFont;
     ctx.fillStyle = VECTOR_STYLE.label;
-    ctx.fillText(value, x, cursor);
-    cursor += step;
+    for (const piece of wrapToWidth(ctx, value, valueFont, column)) {
+      ctx.fillText(piece, x, cursor);
+      cursor += step;
+    }
   }
   ctx.restore();
   return lines.length;
