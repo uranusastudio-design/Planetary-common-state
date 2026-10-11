@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "pcs-scientific-cartography-product-v1",
+  "productId": "pcs-cartography:nearby-stars:gcns-10pc:catalog-position:v1",
+  "productType": "CATALOG_POSITION_PLATE",
+  "productMode": "SCIENTIFIC_PLATE",
+  "title": "Nearby Stars — GCNS 10 pc Catalog Positions",
+  "canonicalObjectId": "gaia:gcns:10pc",
+  "physicalScale": "STELLAR_NEIGHBORHOOD",
+  "objectClass": "STAR",
+  "epoch": "J2016.0",
+  "epochMode": "SOURCE_CATALOG_EPOCH",
+  "coordinateFrame": "ICRS",
+  "projection": "Hammer · central meridian RA 180°",
+  "units": "degrees; pc",
+  "scientificFidelity": "OBSERVED / CATALOG",
+  "recordCount": 303,
+  "sourceDatasets": [
+    "ESA Gaia Archive · Gaia EDR3 / GCNS v1"
+  ],
+  "sourceVersion": "Gaia EDR3 / GCNS v1",
+  "sourceSha256": "8f1196928224bea4d119ac2bfb8a2a9c99e3edd826fce5341295087a2b8f3f4e",
+  "scientificPayloadSha256": "971e564147df0907fc7ab5ca5a6c3c590457165a50d9c65ea136769d32b19079",
+  "generatedAt": "2026-10-12T00:00:00+08:00",
+  "sourceReleaseCommit": "24c80ce57419f1a0aa84968919fe129edaa28103",
+  "integrationBaseCommit": "a0e2481d7b506aa4516aa009e591513a83b4b7b4",
+  "transformations": [
+    "Canonical RA/Dec are read without mutation.",
+    "Hammer projection derives SVG display coordinates in a separate render payload.",
+    "Distance is used only for the documented three-bin visual encoding."
+  ],
+  "knownLimitations": [
+    "The 303 records are the bounded deployed GCNS 10 pc snapshot, not a claim of a complete stellar census.",
+    "Sky density reflects the GCNS selection and quality criteria.",
+    "This product is catalog-epoch position only: no temporal propagation, trajectory, interpolation, synthetic completion, or field is provided."
+  ]
+}
