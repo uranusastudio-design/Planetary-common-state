@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "pcs-cartography-provenance-v1",
+  "productId": "pcs-cartography:nearby-stars:gcns-10pc:proper-motion-vector-map:v1",
+  "source": {
+    "catalog": "Gaia Catalogue of Nearby Stars",
+    "archiveTable": "external.gaiaedr3_gcns_main_1",
+    "release": "Gaia EDR3 / GCNS v1",
+    "queryDate": "2026-08-01T12:05:41+00:00",
+    "queryFile": "scripts/nearby-stars-gcns.adql",
+    "sourcePath": "assets/deep-space/nearby-stars/nearby-stars-10pc.json",
+    "sourceSha256": "8f1196928224bea4d119ac2bfb8a2a9c99e3edd826fce5341295087a2b8f3f4e",
+    "metadataSha256": "37a615f0527ae1eca57ec80e3ff699d2ae22ab9c59466db04c578b493b2f7d9c",
+    "citation": "Gaia Collaboration, Smart et al. 2021, A&A 649, A6",
+    "doi": "10.1051/0004-6361/202039498"
+  },
+  "classification": "OBSERVED / CATALOG + PROJECTION-DERIVED GLYPHS",
+  "transform": "Source ICRS RA/Dec and mu_alpha_star/mu_delta → local analytic Mollweide Jacobian → bounded display glyph; canonical angular values unchanged",
+  "nullSemantics": "No null filling. A row requires finite source_id, RA, Dec, pmra and pmdec; excluded IDs and counts are explicit.",
+  "generatedBy": "PCS — Planetary Common State",
+  "studio": "URANUS A STUDIO"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "pcs-scientific-cartography-product-v1",
+  "productId": "pcs-cartography:nearby-stars:gcns-10pc:proper-motion-vector-map:v1",
+  "productType": "PROPER_MOTION_VECTOR_MAP",
+  "productMode": "SCIENTIFIC_PLATE",
+  "title": "Nearby Stars — GCNS 10 pc Proper-Motion Vectors",
+  "canonicalObjectId": "gaia:gcns:10pc",
+  "physicalScale": "STELLAR_NEIGHBORHOOD",
+  "objectClass": "STAR",
+  "epoch": "J2016.0",
+  "epochMode": "SOURCE_CATALOG_EPOCH",
+  "coordinateFrame": "ICRS",
+  "projection": "Mollweide · local analytic projection Jacobian · RA increases left",
+  "units": "proper motion mas/year; arrows display-scaled 8–34 px",
+  "scientificFidelity": "OBSERVED / CATALOG + PROJECTION-DERIVED GLYPHS",
+  "recordCount": 303,
+  "sourceDatasets": [
+    "ESA Gaia Archive · Gaia EDR3 / GCNS v1"
+  ],
+  "sourceVersion": "Gaia EDR3 / GCNS v1",
+  "sourceSha256": "8f1196928224bea4d119ac2bfb8a2a9c99e3edd826fce5341295087a2b8f3f4e",
+  "scientificPayloadSha256": "1b88dc38f99a4ed2b5037d2c96cdc10e40a1dcdf1e1794d49aa9a938ed354ac1",
+  "generatedAt": "2026-10-13T00:00:00+08:00",
+  "transformations": [
+    "mu_alpha_star = (d alpha/dt) cos(delta)",
+    "mu_delta = d delta/dt",
+    "Analytic local derivative of Mollweide display X/Y with respect to alpha/delta; screen Y inversion included."
+  ],
+  "knownLimitations": [
+    "Angular proper motion is observed sky-plane motion, not radial velocity or complete 3D velocity.",
+    "Glyph arrows are display-scaled and do not propagate positions through time.",
+    "The 303-row GCNS tier is a bounded source snapshot, not a complete stellar census.",
+    "Projection-edge glyphs are clipped and exact pole singularities are excluded; canonical angular-motion values remain unchanged.",
+    "No radial-velocity inference, orbital trajectory, temporal propagation, density field, vector field, or 4D Field is claimed."
+  ]
+}
