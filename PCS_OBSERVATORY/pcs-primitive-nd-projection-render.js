@@ -29,13 +29,13 @@
  * never as a list.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v14";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v17";
 import {
   PROJECTION_STATUS, PROJECTION_PROVENANCE, PROJECTION_METHOD,
   GEOMETRIC_CLAIM, WARRANT, INTEGRITY,
   admissionTrace, isRoadmapBoundary, claimWarrant, methodDisclosure,
   injectivityClaim, preimagesAt, representationIntegrity,
-} from "./pcs-primitive-nd-projection.js?v=entry-24-animation-v14";
+} from "./pcs-primitive-nd-projection.js?v=entry-24-animation-v17";
 
 export { drawGateStrip, GATE_SEQUENCE };
 

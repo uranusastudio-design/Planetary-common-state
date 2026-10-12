@@ -1,0 +1,136 @@
+/**
+ * D13 · PRODUCTION PATH EQUIVALENCE.
+ *
+ * The suite draws through `drawPrimitive`. The page draws through
+ * `createPrimitiveScene`. For the seven nD entries after 17 those were not the
+ * same path, and nobody found out for a week:
+ *
+ *     SELF_FITTING did not list VECTOR_4D, TRAJECTORY_4D, FIELD_4D,
+ *     ND_COORDINATES, ND_PROJECTION, SLICE or ANIMATION, so the scene called
+ *     fitted() on them, fitted() reached BOX[o.kind], and there is no box for
+ *     a projection. createPrimitiveScene threw.
+ *
+ * Any source that bound one of those figures took the whole primitives
+ * section down. Three thousand tests were green, because every one of them
+ * entered a door the page does not use.
+ *
+ * The rule GPT wrote the day before, for a different mistake of mine, says
+ * exactly this: an acceptance that supports production correctness must run
+ * the production path, and a test that substitutes a stage must say so.
+ *
+ * So this file enters where the page enters. The DOM is a stub — that is a
+ * substitution, and it is named: it isolates the browser, not the scene's own
+ * fitting, binding or layout, which is where the defect was.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { bindSourcePrimitives, BINDING_STATUS } from "./pcs-primitive-source-binding.js";
+import { createPrimitiveScene } from "./pcs-primitive-scene.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const paper = readFileSync(path.join(here, "primitive-binding-test-paper-v3.md"), "utf8");
+const binding = bindSourcePrimitives(paper);
+const drawn = binding.figures.filter((f) => f.status !== BINDING_STATUS.UNBOUND);
+
+/**
+ * Enough DOM to reach the scene's own work, and no more.
+ *
+ * The canvas context is a no-op recorder: this test is about whether the page
+ * can build its scene at all, not about what lands on the pixels — the layout
+ * contract covers that.
+ */
+function stubDom() {
+  const ctx2d = new Proxy({ canvas: { width: 420, height: 300 }, measureText: () => ({ width: 10 }) }, {
+    get: (t, k) => (k in t ? t[k] : () => {}),
+    set: () => true,
+  });
+  const make = (tag) => {
+    const node = {
+      tagName: String(tag).toUpperCase(), children: [], attributes: {}, dataset: {}, style: {},
+      _text: "", width: 420, height: 300,
+      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      append(...k) { k.forEach((x) => node.children.push(typeof x === "string" ? { _text: x, children: [] } : x)); },
+      appendChild(x) { node.children.push(x); return x; },
+      replaceChildren(...k) { node.children = []; node.append(...k); },
+      insertBefore(x) { node.children.unshift(x); return x; },
+      setAttribute(k, v) { node.attributes[k] = v; }, getAttribute(k) { return node.attributes[k] ?? null; },
+      removeAttribute(k) { delete node.attributes[k]; },
+      addEventListener() {}, removeEventListener() {}, remove() {},
+      getContext: () => ctx2d,
+      getBoundingClientRect: () => ({ x: 0, y: 0, width: 420, height: 300, top: 0, left: 0 }),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      focus() {}, click() {},
+      set textContent(v) { node._text = String(v); }, get textContent() { return node._text; },
+      set innerHTML(v) { node._text = String(v); }, get innerHTML() { return node._text; },
+      get ownerDocument() { return doc; },
+    };
+    return node;
+  };
+  const doc = {
+    createElement: make,
+    createElementNS: (_ns, tag) => make(tag),
+    createTextNode: (t) => ({ _text: String(t), children: [] }),
+    head: make("head"),
+    body: make("body"),
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  };
+  globalThis.document = doc;
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  return { doc, make };
+}
+
+const { make } = stubDom();
+const host = () => make("div");
+
+// ---------------------------------------------------------------------------
+
+test("every primitive the paper binds can be built through the page's own entry point", () => {
+  // One figure at a time, so a failure names which entry is broken rather
+  // than reporting that "the scene" does not work.
+  const kinds = [...new Set(drawn.map((f) => f.primitive))].sort();
+  const broken = [];
+  for (const kind of kinds) {
+    const figures = drawn.filter((f) => f.primitive === kind).slice(0, 1);
+    try {
+      createPrimitiveScene(host(), { ...binding, figures });
+    } catch (e) {
+      broken.push(`${kind}: ${e.message}`);
+    }
+  }
+  assert.deepEqual(broken, [], `${broken.length} of ${kinds.length} entries cannot be built by the page`);
+  assert.ok(kinds.length >= 24, `the paper reaches ${kinds.length} entries`);
+});
+
+test("the whole paper builds at once, which is what an upload actually does", () => {
+  // One figure at a time passing does not mean a real document passes: the
+  // scene shares a fit across everything placed, and that is only exercised
+  // when they are present together.
+  assert.doesNotThrow(() => createPrimitiveScene(host(), binding));
+});
+
+test("a refused-only binding builds too, and so does an empty one", () => {
+  const refusedOnly = { ...binding, figures: binding.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND) };
+  assert.doesNotThrow(() => createPrimitiveScene(host(), refusedOnly));
+  assert.doesNotThrow(() => createPrimitiveScene(host(), { ...binding, figures: [] }));
+  assert.doesNotThrow(() => createPrimitiveScene(host(), {}));
+});
+
+test("the number formatter is given words as well as numbers, because the nD entries carry them", () => {
+  // The second breakage behind the first: parameters whose values are names.
+  // Math.abs("SOURCE_DECLARED") is NaN, NaN < 5e-13 is false, and the old
+  // body reached "SOURCE_DECLARED".toFixed.
+  const wordy = drawn.filter((f) => Object.values(f.parameters || {}).some((p) => typeof p.value === "string"));
+  assert.ok(wordy.length > 0, "the paper does bind figures whose parameters are words");
+  for (const f of wordy.slice(0, 6)) {
+    assert.doesNotThrow(() => createPrimitiveScene(host(), { ...binding, figures: [f] }),
+      `${f.primitive} carries a word-valued parameter and must still build`);
+  }
+});

@@ -19,12 +19,13 @@
  * shrink to nothing, because nothing is what the evidence supports.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v14";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v14";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v17";
+import { textRect, overlapArea } from "./pcs-card-layout.js?v=entry-24-animation-v17";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v17";
 import {
   ND_STATUS, VERIFICATION, STRUCTURE_KIND, INDEX_POSITION, OBJECT_TYPE,
   DIMENSION_SOURCE, admissionTrace, isRoadmapBoundary, projectionRequest,
-} from "./pcs-primitive-nd-coordinates.js?v=entry-24-animation-v14";
+} from "./pcs-primitive-nd-coordinates.js?v=entry-24-animation-v17";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -109,7 +110,17 @@ export function basisSketch(b) {
   });
 }
 
-export function drawBasisSketch(ctx, sketch, { x = 0, y = 0, scale = 36 } = {}) {
+/**
+ * `avoid` and `lane` added 2026-10-13, under the freeze.
+ *
+ * The query mark was placed at a constant offset from the sketch origin and
+ * landed on an axis name — the last 4.2px of the overlap sweep, and the same
+ * species as the five hard-coded clamps already taken out of the scene. It is
+ * nudged clear of whatever it is told to avoid, inside the lane it is told to
+ * stay in, and if there is nowhere clear it stays put: a mark a reader can see
+ * beside a name beats one pushed off the card to avoid it.
+ */
+export function drawBasisSketch(ctx, sketch, { x = 0, y = 0, scale = 36, avoid = [], lane = null } = {}) {
   if (!sketch) return 0;
   ctx.save();
   ctx.lineWidth = 1.4;
@@ -125,8 +136,23 @@ export function drawBasisSketch(ctx, sketch, { x = 0, y = 0, scale = 36 } = {}) 
   ctx.setLineDash([]);
   if (sketch.queried) {
     ctx.fillStyle = ND_STYLE.unverified;
-    ctx.font = "11px ui-monospace, monospace";
-    ctx.fillText("?", x + 40, y - 26);
+    const qFont = "11px ui-monospace, monospace";
+    ctx.font = qFont;
+    const blockers = (Array.isArray(avoid) ? avoid : []).filter(Boolean);
+    // The offsets are tried in order and the first clear one wins. The
+    // original is first, so nothing moves that did not have to.
+    const tries = [[40, -26], [40, -40], [52, -26], [28, -40], [52, -40], [28, -12]];
+    let qx = x + 40;
+    let qy = y - 26;
+    for (const [dx, dy] of tries) {
+      const cx = x + dx;
+      const cy = y + dy;
+      const r = textRect(ctx, "?", qFont, cx, cy);
+      const inside = !lane || (r.x0 >= lane.x0 && r.x1 <= lane.x1 && r.y0 >= lane.y0 && r.y1 <= lane.y1);
+      if (inside && blockers.every((b) => overlapArea(r, b) === 0)) { qx = cx; qy = cy; break; }
+    }
+    ctx.font = qFont;
+    ctx.fillText("?", qx, qy);
   }
   ctx.restore();
   return dirs.length;
