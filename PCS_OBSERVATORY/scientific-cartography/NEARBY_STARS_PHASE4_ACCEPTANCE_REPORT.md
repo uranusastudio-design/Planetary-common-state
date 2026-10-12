@@ -59,9 +59,10 @@
 
 ## Release state
 
-- Commit: **PENDING RELEASE GATE**
-- Push: **PENDING RELEASE GATE**
-- Deployment: **PENDING RELEASE GATE**
-- Production asset SHA-256 verification: **PENDING RELEASE GATE**
+- Implementation commit: `5d47d61113266977905e16d595d5a05f232eefae`.
+- Push: normal non-force push to `origin/main`; remote equality verified.
+- Deployment: Cloudflare Pages check **success** for the implementation commit.
+- Production asset SHA-256 verification: **PASS** — 9/9 Phase 4 assets returned HTTP 200 and were byte-identical to the implementation commit.
+- Production Chromium QA: **PASS** at 1440×900, 768×1024 and 390×844; stale-frame absence, four exports, scientific labels, zero console exceptions and zero network failures verified.
 - Human acceptance Phase 4: **PENDING**
 - Formal freeze Phase 4: **NO**
