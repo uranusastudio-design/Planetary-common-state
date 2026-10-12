@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { bindSourcePrimitives, BINDING_STATUS } from "./pcs-primitive-source-binding.js";
-import { drawPrimitive } from "./pcs-primitive-scene.js";
+import { drawPrimitive, fitted, fitTransform, isSelfFitting } from "./pcs-primitive-scene.js";
 import { makeCamera } from "./pcs-math-renderer-3d.js";
 import { CONTRACT_WIDTHS, allocate, overlapArea } from "./pcs-card-layout.js";
 
@@ -72,12 +72,22 @@ const measuringCanvas = (W, H) => {
   return { ctx, texts };
 };
 
+// What the page does before it draws a single-figure card, and what this test
+// has to do too. A figure the source placed at (6, 6, 2) is drawn around that
+// point; the page recentres it on its own centre first. Leaving this out made
+// the sweep report the cone, the cuboid and the cylinder as drawing their
+// dimension labels a thousand pixels off the card — which was the test's
+// omission and not a defect, and was reported as one before it was checked.
+const asPageDrawsIt = (f) => (isSelfFitting(f) ? f.object : fitted(f.object, f.object.center, fitTransform([f.object], 0.9).k));
+
 const renderAll = (W, band) => {
   const out = [];
   for (const f of drawn) {
     const { ctx, texts } = measuringCanvas(W, band + 26);
+    let object;
+    try { object = asPageDrawsIt(f); } catch { continue; }
     try {
-      drawPrimitive(ctx, f.object, makeCamera({ theta: 0.6, phi: 0.35, radius: 4 }),
+      drawPrimitive(ctx, object, makeCamera({ theta: 0.6, phi: 0.35, radius: 4 }),
         { cx: W / 2, cy: 26 + band / 2, scale: Math.min(W, band) * 0.26 },
         { labels: true, safeTop: 26, frameHeight: 26 + band, frameWidth: W });
     } catch { continue; }
@@ -146,21 +156,32 @@ test("no readout line and geometry label share a row, at any contract size", () 
   assert.deepEqual(hits.slice(0, 6), [], `${hits.length} collision(s)`);
 });
 
-test("the basic dictionary's off-canvas dimension labels are recorded, not forgotten", () => {
-  // Found by the same sweep and not yet fixed: the cone's "r", the cuboid's
-  // "c" and the cylinder's "h" are drawn entirely outside the card, so three
-  // frozen entries have dimension labels no reader has ever seen. The test
-  // asserts the defect is still exactly where it was measured, so that fixing
-  // it is a deliberate act and not a thing that quietly changes.
-  const offenders = new Set();
-  for (const card of renderAll(640, 576)) {
-    if (STAGE.has(card.primitive)) continue;
-    for (const t of card.texts) {
-      if (Math.max(t.x1 - card.W, -t.x0, t.y1 - card.H, -t.y0) > 0.5) offenders.add(card.primitive);
+test("nothing in the basic dictionary leaves its card either", () => {
+  // This test used to assert the opposite — that the cone, the cuboid and the
+  // cylinder each drew a dimension label entirely outside the card, the cone's
+  // "r" by 1016px at 640. That was reported as a defect in three frozen
+  // entries and it was not one. The sweep was drawing each figure at the
+  // position its source stated, while the page recentres every single-figure
+  // card on its own centre first. With the page's own fitting applied there is
+  // nothing off the card at all.
+  //
+  // The measurement was right and what it was a measurement *of* was wrong,
+  // which is the third time that has happened here: an estimated advance
+  // width, a view scale the page does not use, and now a fitting step the page
+  // does and the test did not.
+  const escapes = [];
+  for (const W of CONTRACT_WIDTHS) {
+    for (const ratio of [0.6, 0.9]) {
+      for (const card of renderAll(W, Math.round(W * ratio))) {
+        if (STAGE.has(card.primitive)) continue;
+        for (const t of card.texts) {
+          const over = Math.max(t.x1 - card.W, -t.x0, t.y1 - card.H, -t.y0);
+          if (over > 0.5) escapes.push(`${card.primitive} @${card.W}x${card.H} "${t.t.slice(0, 20)}" by ${over.toFixed(1)}px`);
+        }
+      }
     }
   }
-  assert.deepEqual([...offenders].sort(), ["CONE", "CUBOID", "CYLINDER"],
-    "the known off-canvas family is exactly these three · a new name here is a new defect, and a missing one means it was fixed and this test should say so");
+  assert.deepEqual(escapes.slice(0, 6), [], `${escapes.length} string(s) left their card`);
 });
 
 test("the two lanes the allocator hands out never overlap, at any contract size", () => {
