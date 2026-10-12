@@ -36,7 +36,7 @@ test('taxonomy includes scalable physical scales and scientific classes',()=>{
 test('HTML gallery is metadata-driven and contains separated selectors',()=>{
  for(const attribute of ['data-physical-scale','data-object-class','data-object-event','data-time-epoch','data-product-type','data-file-format','data-fidelity','data-product-gallery'])assert(html.includes(attribute));
  assert(!html.includes('HALLEY ORBIT ANALYSIS — FULL'));
- assert.match(html,/product-gallery\.js\?v=nearby-stars-gcns-10pc-icrs-cartesian-v1/);
+ assert.match(html,/product-gallery\.js\?v=nearby-stars-gcns-10pc-proper-motion-v1/);
 });
 test('viewer has no cross-object fallback and gallery declares no substitute products',()=>{
  assert(!viewer.includes('||profiles.laniakea'));assert.match(viewer,/NO REGISTERED SCIENTIFIC VIEW SEQUENCE/);
