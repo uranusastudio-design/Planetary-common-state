@@ -19,12 +19,12 @@
  * shrink to nothing, because nothing is what the evidence supports.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v13";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v13";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v14";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=entry-24-animation-v14";
 import {
   ND_STATUS, VERIFICATION, STRUCTURE_KIND, INDEX_POSITION, OBJECT_TYPE,
   DIMENSION_SOURCE, admissionTrace, isRoadmapBoundary, projectionRequest,
-} from "./pcs-primitive-nd-coordinates.js?v=entry-24-animation-v13";
+} from "./pcs-primitive-nd-coordinates.js?v=entry-24-animation-v14";
 
 export { drawGateStrip, GATE_SEQUENCE };
 

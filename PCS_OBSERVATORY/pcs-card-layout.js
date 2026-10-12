@@ -230,5 +230,40 @@ export function readoutFloor(layout, { canExpand = false } = {}) {
   return note ? layout.content.y1 - 14 : layout.content.y1;
 }
 
+/**
+ * Keep a set of labels from landing on each other.
+ *
+ * Axis names are placed at the ends of projected axes, and a projection can
+ * put two axes close together — then "q1" and "q2" share a row and overlap by
+ * a few pixels. Nudging the later one down a line is a layout transform: the
+ * axis it names has not moved, only the word has.
+ *
+ * Returns positions in the order given, each clamped back into the lane, so
+ * nudging can never push a label out of the card to avoid a neighbour.
+ */
+export function separateLabels(ctx, labels, anchors, lane, { font = "11px ui-monospace, monospace", lineHeight = 12 } = {}) {
+  const placed = [];
+  for (let i = 0; i < labels.length; i += 1) {
+    const a = anchors[i] || { x: lane.x0, y: lane.y0 };
+    let y = Math.min(Math.max(a.y, lane.y0 + lineHeight), lane.y1 - 2);
+    if (font && ctx) ctx.font = font;
+    const w = ctx && ctx.measureText ? ctx.measureText(String(labels[i])).width : String(labels[i]).length * 6;
+    const x = Math.min(Math.max(a.x, lane.x0), Math.max(lane.x0, lane.x1 - w));
+    // Push down past anything already placed that this would sit on.
+    for (let guard = 0; guard < labels.length + 1; guard += 1) {
+      const clash = placed.find((q) => Math.abs(q.y - y) < lineHeight && x < q.x + q.w && q.x < x + w);
+      if (!clash) break;
+      const next = clash.y + lineHeight + 1;
+      // Never out of the lane to dodge a neighbour: if there is no room
+      // below, go above instead, and if there is no room at all, leave it —
+      // an overlapping label a reader can see beats one they cannot.
+      y = next <= lane.y1 - 2 ? next : Math.max(lane.y0 + lineHeight, clash.y - lineHeight - 1);
+      if (y === clash.y) break;
+    }
+    placed.push({ x, y, w });
+  }
+  return Object.freeze(placed.map((q) => Object.freeze({ x: q.x, y: q.y })));
+}
+
 /** The widths a card must survive. 420×300 was worse than 280×200, so the smallest is not enough. */
 export const CONTRACT_WIDTHS = Object.freeze([280, 320, 360, 390, 420, 480, 640]);
