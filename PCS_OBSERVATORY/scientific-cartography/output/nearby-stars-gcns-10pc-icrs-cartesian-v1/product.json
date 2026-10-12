@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "pcs-scientific-cartography-product-v1",
+  "productId": "pcs-cartography:nearby-stars:gcns-10pc:distance-supported-3d:icrs-cartesian:v1",
+  "productType": "DISTANCE_SUPPORTED_3D_DISTRIBUTION",
+  "productMode": "INTERACTIVE_3D",
+  "title": "Nearby Stars — GCNS 10 pc Distance-Supported 3D Distribution",
+  "canonicalObjectId": "gaia:gcns:10pc",
+  "physicalScale": "STELLAR_NEIGHBORHOOD",
+  "objectClass": "STAR",
+  "epoch": "J2016.0",
+  "epochMode": "SOURCE_CATALOG_EPOCH",
+  "coordinateFrame": "ICRS Cartesian",
+  "projection": "Interactive perspective camera; physical XYZ remain ICRS Cartesian",
+  "units": "pc",
+  "scientificFidelity": "OBSERVATION-DERIVED",
+  "recordCount": 303,
+  "sourceDatasets": [
+    "ESA Gaia Archive · Gaia EDR3 / GCNS v1"
+  ],
+  "sourceVersion": "Gaia EDR3 / GCNS v1",
+  "sourceSha256": "8f1196928224bea4d119ac2bfb8a2a9c99e3edd826fce5341295087a2b8f3f4e",
+  "scientificPayloadSha256": "afc95d64db6368563170cd8bdf9226731ac6fdb5773c756faa785d48be44cf77",
+  "generatedAt": "2026-10-12T00:00:00+08:00",
+  "sourceReleaseCommit": "24c80ce57419f1a0aa84968919fe129edaa28103",
+  "integrationBaseCommit": "2108d9385d47e51df96ddbdb9b53470469878fa4",
+  "transformations": [
+    "X = d cos(Dec) cos(RA)",
+    "Y = d cos(Dec) sin(RA)",
+    "Z = d sin(Dec)"
+  ],
+  "knownLimitations": [
+    "The 303 records are the bounded deployed GCNS 10 pc snapshot, not a claim of a complete stellar census.",
+    "XYZ are deterministic transforms of catalog-epoch RA, Dec and admitted distance estimates; they are not independent position measurements.",
+    "Distance and angular uncertainties are preserved as metadata but are not rendered as uncertainty volumes.",
+    "No proper-motion propagation, velocity completion, trajectory, interpolation, density field, synthetic filler or representative Milky Way geometry is provided."
+  ]
+}

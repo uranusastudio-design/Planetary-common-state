@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "pcs-cartography-extension-registry-v1",
+  "generatedAt": "2026-10-12T00:00:00+08:00",
+  "objects": [
+    {
+      "canonicalObjectId": "gaia:gcns:10pc",
+      "canonicalName": "Gaia GCNS stars within 10 pc",
+      "aliases": [
+        "Nearby Stars 10 pc",
+        "GCNS 10 pc"
+      ],
+      "physicalScale": "STELLAR_NEIGHBORHOOD",
+      "objectClass": "STAR",
+      "capabilityStatus": "TRACK_B_PHASE_3"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "gaia:gcns:10pc",
+      "productId": "pcs-cartography:nearby-stars:gcns-10pc:distance-supported-3d:icrs-cartesian:v1",
+      "productType": "DISTANCE_SUPPORTED_3D_DISTRIBUTION",
+      "title": "Nearby Stars — GCNS 10 pc Distance-Supported 3D Distribution",
+      "physicalScale": "STELLAR_NEIGHBORHOOD",
+      "objectClass": "STAR",
+      "epoch": "J2016.0",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "ICRS Cartesian",
+      "units": "pc",
+      "scientificFidelity": "OBSERVATION-DERIVED",
+      "sourceDatasets": [
+        "ESA Gaia Archive · Gaia EDR3 / GCNS v1"
+      ],
+      "viewCount": 1,
+      "interactive3d": true,
+      "interactiveDataPath": "output/nearby-stars-gcns-10pc-icrs-cartesian-v1/render.json",
+      "legendText": "303 source-supported points. X/Y/Z are ICRS Cartesian parsecs; orange origin marks the observer. Drag rotates, wheel or controls zoom, and selecting a point reveals source identity.",
+      "limitationsSummary": "Catalog-epoch point estimates only. Camera projection is display-only; no uncertainty volume, motion, trajectory, interpolation, density field or synthetic geometry.",
+      "availableFormats": [
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/nearby-stars-gcns-10pc-icrs-cartesian-v1/plate.png",
+      "files": {
+        "SVG": "output/nearby-stars-gcns-10pc-icrs-cartesian-v1/plate.svg",
+        "PNG": "output/nearby-stars-gcns-10pc-icrs-cartesian-v1/plate.png",
+        "JSON": "output/nearby-stars-gcns-10pc-icrs-cartesian-v1/scientific.json",
+        "CSV": "output/nearby-stars-gcns-10pc-icrs-cartesian-v1/data.csv"
+      },
+      "manifestPath": "output/nearby-stars-gcns-10pc-icrs-cartesian-v1/manifest.json",
+      "provenancePath": "output/nearby-stars-gcns-10pc-icrs-cartesian-v1/provenance.json"
+    }
+  ]
+}
