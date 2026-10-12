@@ -3,7 +3,7 @@ const VALID=Array.from({length:15},(_,i)=>8+4*i);
 function install(){
  const root=document.querySelector('[data-sequence-player]');if(!root)return;
  const image=root.querySelector('[data-frame]'),empty=root.querySelector('[data-viewer-empty]'),counter=root.querySelector('[data-counter]'),status=root.querySelector('[data-player-status]');
- const range=document.querySelector('[data-view-count]'),summary=document.querySelector('[data-product-summary]'),select=root.querySelector('[data-select-frame]'),links=root.querySelector('[data-bundle-links]'),diagnosticControls=root.querySelector('[data-diagnostic-controls]'),diagnosticDescription=root.querySelector('[data-diagnostic-description]');
+ const range=document.querySelector('[data-view-count]'),summary=document.querySelector('[data-product-summary]'),select=root.querySelector('[data-select-frame]'),links=root.querySelector('[data-bundle-links]'),diagnosticControls=root.querySelector('[data-diagnostic-controls]'),diagnosticDescription=root.querySelector('[data-diagnostic-description]'),plateExplanation=root.querySelector('[data-plate-explanation]');
  const objectSelect=document.querySelector('[data-object-event]'),productSelect=document.querySelector('[data-product-type]'),description=document.querySelector('[data-sequence-description]'),sequenceTitle=document.querySelector('[data-sequence-title]');
  const profiles={
   'pcs:watershed:laniakea|WATERSHED_MAP':{folder:'output/laniakea-multiview-v2/',name:'CF4 Laniakea watershed',short:'Laniakea',identity:'pcs:watershed:laniakea',fidelity:'RECONSTRUCTED',countField:'voxelCount',count:4079,unit:'4,079 membership voxels',diagnosticAxes:'SG',availableCounts:VALID},
@@ -39,7 +39,7 @@ function install(){
  const cache=new Map(),metrics={switchLatencyMs:[],bundleLoads:0};
  const controls=[...document.querySelectorAll('[data-sequence-player] button,[data-sequence-player] select,[data-count-minus],[data-count-plus],[data-view-preset]')];
  function pause(){clearInterval(timer);timer=null;root.querySelector('[data-play]').setAttribute('aria-pressed','false');}
- function clearFrame(message){image.removeAttribute('src');image.alt='';image.hidden=true;empty.hidden=false;empty.textContent=message;displayedProductId=null;folder='';index=0;diagnostic=null;select.replaceChildren();links.replaceChildren();const specLink=document.querySelector('[data-download-view-spec]');if(specLink)specLink.removeAttribute('href');}
+ function clearFrame(message){image.removeAttribute('src');image.alt='';image.hidden=true;empty.hidden=false;empty.textContent=message;plateExplanation.hidden=true;plateExplanation.textContent='';displayedProductId=null;folder='';index=0;diagnostic=null;select.replaceChildren();links.replaceChildren();const specLink=document.querySelector('[data-download-view-spec]');if(specLink)specLink.removeAttribute('href');}
  function showFrame(url,alt,productId){image.src=url;image.alt=alt;image.hidden=false;empty.hidden=true;displayedProductId=productId;}
  function loadImage(url){
   if(cache.has(url))return cache.get(url).promise;
@@ -66,6 +66,7 @@ function install(){
   showFrame(url,product.title+' scientific plate',selectedProductId);counter.textContent='1 / 1';select.replaceChildren(new Option('1: scientific plate','0'));select.value='0';
   sequenceTitle.textContent='SCIENTIFIC PLATE — '+product.title.toUpperCase();description.textContent=[product.coordinateFrame,product.units,product.scientificFidelity].filter(Boolean).join(' · ')+' · Source-backed static Cartography product.';
   summary.textContent=[product.title,'1 view',(product.availableFormats||[]).join(' / '),product.coordinateFrame,product.units,product.scientificFidelity].filter(Boolean).join(' · ');
+  plateExplanation.textContent=[product.legendText,product.limitationsSummary].filter(Boolean).join(' LIMITATION: ');plateExplanation.hidden=!plateExplanation.textContent;
   plateDownloads(product);const specLink=document.querySelector('[data-download-view-spec]');if(specLink)specLink.href=product.files?.JSON||product.manifestPath||url;
   controls.forEach(e=>e.disabled=true);const diagnostics=product.diagnosticViews||[];diagnosticControls.hidden=!diagnostics.length;diagnosticDescription.hidden=!diagnostics.length;labelDiagnostics(product.diagnosticAxes);root.querySelectorAll('[data-diagnostic]').forEach(button=>{button.disabled=!diagnostics.some(view=>view.id===button.dataset.diagnostic);});range.replaceChildren(new Option('1','1'));range.value='1';range.disabled=true;status.textContent='SCIENTIFIC PLATE · PRE-RENDERED · NO CESIUM · '+product.scientificFidelity;
  }
