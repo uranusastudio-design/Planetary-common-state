@@ -207,3 +207,45 @@ test("the spec is PROPOSED, and an anchor claims nothing beyond its position", (
   assert.ok(STRONG_ANCHORS.includes(ANCHOR_KIND.BBOX));
   assert.ok(!STRONG_ANCHORS.includes(ANCHOR_KIND.STRING_SEARCH));
 });
+
+// ---------------------------------------------------------------------------
+// W03 · the position being right is not the text being right
+// ---------------------------------------------------------------------------
+
+test("an Ω extracted as an O sits at exactly the right position and is still wrong", () => {
+  const span = sourceSpan({
+    documentId: "d", documentVersion: "v1", page: 4,
+    anchorKind: ANCHOR_KIND.TEXT_LAYER_RANGE, position: { start: 120, end: 137 },
+    text: "u is bounded on O", method: "pdf-text-layer",
+  });
+
+  // Fires: the offsets are right — readAt returns what stands there — and the
+  // capital omega came out as a Latin O. A check that stopped at the position
+  // would pass this.
+  const c = verifySpan(span, () => "u is bounded on Ω");
+  assert.equal(c.positionMatched, true);
+  assert.equal(c.textMatched, false);
+  assert.equal(c.ok, false);
+  assert.equal(c.state, ANCHOR_STATE.MISMATCHED);
+  assert.equal(c.sameLength, true);
+  assert.equal(c.glyphDivergence.length, 1);
+  assert.equal(c.glyphDivergence[0].inSource, "Ω");
+  assert.equal(c.glyphDivergence[0].extracted, "O");
+  assert.equal(c.glyphDivergence[0].sourceCodePoint, "U+03A9");
+  assert.match(c.line, /the position is right and the text is not/);
+
+  // Does not fire: the same characters, and both halves agree.
+  const good = verifySpan(span, () => "u is bounded on O");
+  assert.equal(good.ok, true);
+  assert.equal(good.positionMatched, true);
+  assert.equal(good.textMatched, true);
+  assert.equal(good.glyphDivergence.length, 0);
+  assert.equal(good.state, ANCHOR_STATE.VERIFIED);
+
+  // Does not fire as a glyph case: wholly different text is the old
+  // wrong-place reading, and still fails.
+  const elsewhere = verifySpan(span, () => "and therefore the series converges");
+  assert.equal(elsewhere.ok, false);
+  assert.equal(elsewhere.sameLength, false);
+  assert.match(elsewhere.line, /the anchor points at the wrong place/);
+});

@@ -165,17 +165,50 @@ export function verifySpan(span, readAt, { allowWeak = false } = {}) {
       line: "the original could not be re-read at that position · not checked, which is not the same as wrong",
     });
   }
-  const same = norm(found) === norm(span.text);
+  // W03 · the position being right is not the text being right.
+  //
+  // The anchor found the place. Whether what PCS extracted from that place is
+  // what stands there is a second question, and it is the one that catches an
+  // Ω read as an O: the offsets agree perfectly and the character is wrong.
+  //
+  //     POSITION MATCHED ⇏ TEXT MATCHED
+  //
+  // So they are two fields, and `ok` is the conjunction — never the first
+  // one alone. Characters that differ are named, since a diff of two strings
+  // that look alike is not something a reader can do by eye.
+  const positionMatched = true;      // readAt returned something at that position
+  const textMatched = norm(found) === norm(span.text);
+  const a = norm(found), b = norm(span.text);
+  const divergent = [];
+  for (let i = 0; i < Math.max(a.length, b.length) && divergent.length < 8; i += 1) {
+    if (a[i] !== b[i]) {
+      divergent.push(freeze({
+        at: i,
+        inSource: a[i] ?? null,
+        extracted: b[i] ?? null,
+        // The two forms a reader cannot tell apart on screen.
+        sourceCodePoint: a[i] ? `U+${a.codePointAt(i).toString(16).toUpperCase().padStart(4, "0")}` : null,
+        extractedCodePoint: b[i] ? `U+${b.codePointAt(i).toString(16).toUpperCase().padStart(4, "0")}` : null,
+      }));
+    }
+  }
+  const same = positionMatched && textMatched;
   return freeze({
     kind: "ANCHOR_CHECK",
     ok: same,
+    positionMatched,
+    textMatched,
     state: same ? ANCHOR_STATE.VERIFIED : ANCHOR_STATE.MISMATCHED,
     paStatus: same ? null : PA_STATUS.PA_ANCHOR_UNRESOLVED,
     expected: span.text,
     found,
+    glyphDivergence: freeze(divergent),
+    sameLength: a.length === b.length,
     line: same
       ? "the same words are at the stated position"
-      : "something else is at the stated position · the anchor points at the wrong place",
+      : divergent.length > 0 && a.length === b.length
+        ? `the position is right and the text is not · ${divergent.map((d) => `${d.inSource} (${d.sourceCodePoint}) was extracted as ${d.extracted} (${d.extractedCodePoint})`).join("; ")}`
+        : "something else is at the stated position · the anchor points at the wrong place",
   });
 }
 

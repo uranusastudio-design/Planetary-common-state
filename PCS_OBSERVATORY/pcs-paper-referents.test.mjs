@@ -170,3 +170,51 @@ test("a mention with no span cannot be evidence of anything", () => {
   assert.equal(hinted.kindHint, "SCALAR");
   assert.equal(hinted.anchored, true);
 });
+
+// ---------------------------------------------------------------------------
+// W05 · a ground read inside one scope does not reach into another
+// ---------------------------------------------------------------------------
+
+test("two sections each write T, and a local ground cannot join them", () => {
+  const temperature = mention({ documentId: "d", spanId: "s:p2:1", surface: "T", section: "2. Thermodynamics", page: 2 });
+  const tensor = mention({ documentId: "d", spanId: "s:p9:4", surface: "T", section: "5. Elasticity", page: 9 });
+  const sameSection = mention({ documentId: "d", spanId: "s:p2:7", surface: "T", section: "2. Thermodynamics", page: 2 });
+
+  // Fires: a DECLARED_SCOPE ground is local by construction, and these two
+  // mentions are not in the same scope. Identical spelling does not carry it.
+  const across = link(temperature, tensor, {
+    documentId: "d",
+    evidence: identityEvidence({ ground: IDENTITY_GROUND.DECLARED_SCOPE, spanId: "s:p2:0", text: "In this section T denotes the temperature." }),
+  });
+  assert.equal(across.state, LINK_STATE.UNRESOLVED);
+  assert.equal(across.paStatus, PA_STATUS.PA_REFERENT_AMBIGUOUS);
+  assert.equal(across.sameSurface, true);
+  assert.deepEqual(across.crossScope, { from: "2. Thermodynamics", to: "5. Elasticity", ground: IDENTITY_GROUND.DECLARED_SCOPE });
+  assert.match(across.line, /a local ground does not reach across/);
+
+  // Fires too: anaphora is just as local. "the quantity defined above" means
+  // above in this section.
+  const anaphor = link(temperature, tensor, {
+    documentId: "d",
+    evidence: identityEvidence({ ground: IDENTITY_GROUND.ANAPHORIC_REFERENCE, spanId: "s:p2:3", text: "the quantity defined above" }),
+  });
+  assert.equal(anaphor.state, LINK_STATE.UNRESOLVED);
+
+  // Does not fire: the same local ground, inside one scope, still merges.
+  const within = link(temperature, sameSection, {
+    documentId: "d",
+    evidence: identityEvidence({ ground: IDENTITY_GROUND.DECLARED_SCOPE, spanId: "s:p2:0" }),
+  });
+  assert.equal(within.state, LINK_STATE.MERGED);
+  assert.equal(within.crossScope, null);
+
+  // Does not fire: a ground that the paper states across the boundary — an
+  // explicit definition — may join two scopes, and the crossing is recorded.
+  const stated = link(temperature, tensor, {
+    documentId: "d",
+    evidence: identityEvidence({ ground: IDENTITY_GROUND.EXPLICIT_DEFINITION, spanId: "s:p9:0", text: "T is the temperature of Section 2 throughout." }),
+  });
+  assert.equal(stated.state, LINK_STATE.MERGED);
+  assert.equal(stated.crossScope.from, "2. Thermodynamics");
+  assert.equal(stated.crossScope.ground, IDENTITY_GROUND.EXPLICIT_DEFINITION);
+});

@@ -136,6 +136,35 @@ export function link(a, b, { evidence = null, distinguishedBy = null, documentId
     });
   }
   const ev = evidence && evidence.kind === "IDENTITY_EVIDENCE" ? evidence : identityEvidence(evidence ?? {});
+
+  // W05 · two scopes, one surface. Section 2 writes T for a temperature and
+  // section 5 writes T for a stress tensor. They are spelled the same, and a
+  // ground established inside one section says nothing about the other.
+  //
+  //     SAME SURFACE + DIFFERENT SCOPE ⇒ NOT MERGEABLE
+  //
+  // A ground that crosses the boundary — an explicit definition, or a
+  // correspondence the paper states — may still join them, but a
+  // DECLARED_SCOPE or ANAPHORIC_REFERENCE ground cannot: both of those are
+  // local by construction, and reaching outside the scope they were read in
+  // is exactly the pollution this refuses.
+  const scopeOf = (m) => (m && m.section) ?? null;
+  const localGround = ev.ground === IDENTITY_GROUND.DECLARED_SCOPE
+    || ev.ground === IDENTITY_GROUND.ANAPHORIC_REFERENCE;
+  if (ev.sufficient && localGround && a && b && scopeOf(a) !== scopeOf(b)) {
+    return freeze({
+      kind: "REFERENT_LINK",
+      id: `${documentId ?? "doc"}#link:${pair.join("|")}`,
+      mentions: pair, state: LINK_STATE.UNRESOLVED,
+      evidence: ev, distinguishedBy: null,
+      paStatus: PA_STATUS.PA_REFERENT_AMBIGUOUS,
+      sameSurface: Boolean(a.surface === b.surface),
+      crossScope: freeze({ from: scopeOf(a), to: scopeOf(b), ground: ev.ground }),
+      line: `${ev.ground} was read inside ${scopeOf(a) ?? "an unnamed scope"} and these mentions sit in different scopes`
+        + ` · a local ground does not reach across · kept apart`,
+    });
+  }
+
   if (!ev.sufficient) {
     // Both mentions survive. The relation between them is the thing left
     // open, and it has a record of its own.
@@ -157,6 +186,9 @@ export function link(a, b, { evidence = null, distinguishedBy = null, documentId
     mentions: pair, state: LINK_STATE.MERGED,
     evidence: ev, distinguishedBy: null,
     paStatus: null,
+    crossScope: a && b && scopeOf(a) !== scopeOf(b)
+      ? freeze({ from: scopeOf(a), to: scopeOf(b), ground: ev.ground })
+      : null,
     line: `one object under two mentions · ${ev.line}`,
   });
 }

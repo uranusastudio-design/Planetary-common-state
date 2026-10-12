@@ -177,6 +177,62 @@ export function assetRecord({
  * not supply comes back absent and *named* as absent, so a downstream reader
  * can tell "nobody gave a DOI" from "this paper has no DOI".
  */
+/**
+ * W01 · the same bytes are not the same publication.
+ *
+ * A digest answers one question: are these the same bytes. It does not answer
+ * which version of the work they are, who served them, or when. The same PDF
+ * sitting behind a preprint URL and a publisher URL has one content identity
+ * and two retrieval records, and the metadata that came with each is the
+ * metadata of that retrieval.
+ *
+ *     SAME DIGEST ⇒ SAME CONTENT
+ *     SAME DIGEST ⇏ SAME PUBLICATION IDENTITY
+ *
+ * So the record keeps the retrievals side by side. Where their metadata
+ * disagrees, the disagreement is the finding — nothing is overwritten and
+ * nothing is picked.
+ */
+export function publicationIdentity({ digest = null, retrievals = [] } = {}) {
+  const rs = (Array.isArray(retrievals) ? retrievals : []).filter((r) => r && (r.from || r.metadata));
+  const fields = ["doi", "title", "authors", "version", "published"];
+  const conflicts = [];
+  for (const f of fields) {
+    const seen = new Map();
+    for (const r of rs) {
+      const v = r.metadata && r.metadata.stated ? r.metadata.stated[f] : undefined;
+      if (v === undefined) continue;
+      seen.set(JSON.stringify(v), (seen.get(JSON.stringify(v)) ?? []).concat(r.from ?? "unnamed source"));
+    }
+    if (seen.size > 1) {
+      conflicts.push(freeze({
+        field: f,
+        values: freeze([...seen].map(([v, from]) => freeze({ value: JSON.parse(v), from: freeze(from) }))),
+      }));
+    }
+  }
+  return freeze({
+    kind: "PUBLICATION_IDENTITY",
+    digest,
+    retrievals: freeze(rs.map((r) => freeze({
+      from: r.from ?? null,
+      retrievedAt: r.retrievedAt ?? null,
+      metadata: r.metadata ?? null,
+    }))),
+    // What the digest actually establishes, and what it does not.
+    contentIdentical: rs.length > 1 && digest !== null,
+    samePublication: null,
+    metadataMerged: false,
+    conflicts: freeze(conflicts),
+    paStatus: conflicts.length > 0 ? PA_STATUS.PA_CLAIM_UNRESOLVED : null,
+    line: rs.length < 2
+      ? `${rs.length} retrieval on record`
+      : conflicts.length === 0
+        ? `${rs.length} retrievals of identical bytes · no metadata field disagrees · which publication this is remains unestablished`
+        : `${rs.length} retrievals of identical bytes · ${conflicts.map((c) => c.field).join(", ")} disagree · the bytes are the same and the publication identity is not settled by that`,
+  });
+}
+
 export function metadataRecord(given = {}) {
   const FIELDS = ["doi", "title", "authors", "version", "published"];
   const stated = {};

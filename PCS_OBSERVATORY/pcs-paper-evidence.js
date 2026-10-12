@@ -195,14 +195,26 @@ export function silenceScopeRecord({
   method = null,            // how they were searched: full text, figure captions, …
   notCovered = [],          // what this search did not reach, named
   coverageKnown = false,    // whether the search space itself is enumerable
+  unreadRegions = [],       // W07 · parts of the search space PCS failed to read
 } = {}) {
   const spans = (Array.isArray(searched) ? searched : []).filter(Boolean);
   const gaps = (Array.isArray(notCovered) ? notCovered : []).filter(Boolean);
   const missing = [];
+  const unread = (Array.isArray(unreadRegions) ? unreadRegions : []).filter(Boolean);
   if (!question) missing.push("question");
   if (spans.length === 0) missing.push("searched");
   if (!method) missing.push("method");
   if (coverageKnown !== true) missing.push("coverageKnown");
+  // W07 · a page PCS could not read is not a page the paper left blank.
+  //
+  // One page fails OCR, the rest come through, and the sentence is not found.
+  // Reporting that as silence attributes to the authors a gap that lives in
+  // PCS's reading. The unread region is PCS's state, it sits on the pipeline
+  // axis, and while any of it overlaps the search space, silence cannot be
+  // concluded at all.
+  //
+  //     UNREAD REGION INSIDE THE SEARCH SPACE ⇒ NO SILENCE VERDICT
+  if (unread.length > 0) missing.push("unreadRegionsInsideScope");
   const sufficient = missing.length === 0;
   return freeze({
     kind: "SILENCE_SCOPE",
@@ -210,6 +222,10 @@ export function silenceScopeRecord({
     searched: freeze(spans),
     method: sufficient ? method : null,
     notCovered: freeze(gaps),
+    // Named apart from notCovered, because they are different axes. A region
+    // deliberately out of scope is a decision; a region PCS could not read is
+    // a pipeline failure wearing the same clothes.
+    unreadRegions: freeze(unread),
     coverageKnown: coverageKnown === true,
     sufficient,
     missingFields: freeze(missing),
@@ -218,7 +234,10 @@ export function silenceScopeRecord({
     scopeLine: sufficient
       ? `silent across ${spans.length} searched place(s) by ${method}`
         + (gaps.length ? ` · not searched: ${gaps.join(", ")}` : " · no unsearched region was named")
-      : `scope insufficient · missing ${missing.join(", ")}`,
+      : unread.length > 0
+        ? `scope insufficient · PCS could not read ${unread.join(", ")} inside the searched space · `
+          + "that is PCS's gap and not the paper's silence"
+        : `scope insufficient · missing ${missing.join(", ")}`,
   });
 }
 

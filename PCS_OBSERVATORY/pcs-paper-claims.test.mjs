@@ -11,7 +11,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  PAPER_CLAIMS_SPEC, CLAIM_TYPE, ORIGIN, NOT_AN_ASSERTION, QUALIFIER_KIND, PA_STATUS,
+  PAPER_CLAIMS_SPEC, CLAIM_TYPE, ORIGIN, POLARITY, MODALITY, NOT_AN_ASSERTION, QUALIFIER_KIND, PA_STATUS,
   qualifier, candidate, claimRecord, promote, asSourceClaim, createSourceClaim, relabelAsSourceClaim,
   claimCompleteness, extractClaims,
 } from "./pcs-paper-claims.js";
@@ -25,7 +25,7 @@ const span = (n) => `doc@v1#p${n}:TEXT_LAYER_RANGE:{"from":0,"to":10}`;
 test("a theory the paper describes is not a theory the paper asserts", () => {
   const cited = claimRecord({
     documentId: "d", text: "Kolmogorov proposed that the spectrum scales as k^(-5/3).",
-    spanIds: [span(2)], type: CLAIM_TYPE.CITED_VIEW,
+    spanIds: [span(2)], type: CLAIM_TYPE.CITED_VIEW, attributedTo: "Kolmogorov (1941)",
     qualifiers: [qualifier({ kind: QUALIFIER_KIND.SCOPE, text: "in the inertial range", spanId: span(2) })],
   });
   assert.equal(cited.isAuthorsAssertion, false);
@@ -164,7 +164,7 @@ test("the stage closes on every source claim having a span, and counts what it s
     documentId: "d",
     claims: [
       claimRecord({ documentId: "d", text: "We show A.", spanIds: [span(1)], type: CLAIM_TYPE.AUTHORS_ASSERTION }),
-      claimRecord({ documentId: "d", text: "Smith proposed B.", spanIds: [span(2)], type: CLAIM_TYPE.CITED_VIEW }),
+      claimRecord({ documentId: "d", text: "Smith proposed B.", spanIds: [span(2)], type: CLAIM_TYPE.CITED_VIEW, attributedTo: "Smith [12]" }),
       claimRecord({ documentId: "d", text: "We hypothesise C.", spanIds: [span(3)], type: CLAIM_TYPE.HYPOTHESIS }),
       claimRecord({ documentId: "d", text: "D follows.", spanIds: [], origin: ORIGIN.MODEL_INFERENCE, type: CLAIM_TYPE.MODEL_PREDICTION }),
       claimRecord({ documentId: "d", text: "E.", spanIds: [], type: CLAIM_TYPE.AUTHORS_ASSERTION }),
@@ -224,4 +224,79 @@ test("reading a claim off the page is allowed; relabelling one into it is not", 
   const unanchored = createSourceClaim({ documentId: "d", text: "the flow is incompressible", spanIds: [] });
   assert.equal(unanchored.kind, "CLAIM_REFUSED");
   assert.equal(unanchored.reason, "NO_SOURCE_EVIDENCE");
+});
+
+// ---------------------------------------------------------------------------
+// W04 · negation, modality, condition and whose sentence it is
+// ---------------------------------------------------------------------------
+
+test("a sentence that says 'do not' cannot be filed as an affirmation", () => {
+  // Fires: the one word that reverses the paper. An extractor that keeps the
+  // content words and drops the function words produces exactly this.
+  const flipped = claimRecord({
+    documentId: "d", text: "We do not establish continuity of the solution.",
+    spanIds: [span(7)], type: CLAIM_TYPE.AUTHORS_ASSERTION, polarity: POLARITY.AFFIRMED,
+  });
+  assert.equal(flipped.kind, "CLAIM_REFUSED");
+  assert.equal(flipped.reason, "POLARITY_CONTRADICTS_TEXT");
+  assert.equal(flipped.negationFound, "do not");
+  assert.match(flipped.line, /the opposite claim, not a claim with a wrong field/);
+
+  // Does not fire: the same sentence recorded as what it is.
+  const honest = claimRecord({
+    documentId: "d", text: "We do not establish continuity of the solution.",
+    spanIds: [span(7)], type: CLAIM_TYPE.AUTHORS_ASSERTION,
+    polarity: POLARITY.NEGATED, modality: MODALITY.ASSERTED,
+  });
+  assert.equal(honest.kind, "CLAIM_RECORD");
+  assert.equal(honest.polarity, POLARITY.NEGATED);
+  assert.equal(honest.polarityStated, true);
+
+  // Does not fire: an affirmation with no negation in it.
+  const plain = claimRecord({
+    documentId: "d", text: "The solution is continuous on Ω.",
+    spanIds: [span(7)], type: CLAIM_TYPE.AUTHORS_ASSERTION, polarity: POLARITY.AFFIRMED,
+  });
+  assert.equal(plain.kind, "CLAIM_RECORD");
+  assert.equal(plain.polarity, POLARITY.AFFIRMED);
+});
+
+test("a hedge is carried, and an unrecorded one is not silently read as asserted", () => {
+  const hedged = claimRecord({
+    documentId: "d", text: "This may indicate a second transition.",
+    spanIds: [span(8)], type: CLAIM_TYPE.OBSERVATION,
+    polarity: POLARITY.AFFIRMED, modality: MODALITY.HEDGED,
+  });
+  assert.equal(hedged.modality, MODALITY.HEDGED);
+  assert.equal(hedged.modalityStated, true);
+
+  // Fires: nothing was recorded, so the record says UNDETERMINED rather than
+  // defaulting to ASSERTED — which is the reading that costs the hedge.
+  const unread = claimRecord({
+    documentId: "d", text: "This may indicate a second transition.",
+    spanIds: [span(8)], type: CLAIM_TYPE.OBSERVATION,
+  });
+  assert.equal(unread.modality, MODALITY.UNDETERMINED);
+  assert.equal(unread.modalityStated, false);
+  assert.notEqual(unread.modality, MODALITY.ASSERTED);
+});
+
+test("a cited view with nobody cited is refused", () => {
+  // Fires: the view has no owner, and an unowned view reads as the authors'.
+  const orphan = claimRecord({
+    documentId: "d", text: "Turbulence is universal at small scales.",
+    spanIds: [span(9)], type: CLAIM_TYPE.CITED_VIEW,
+  });
+  assert.equal(orphan.kind, "CLAIM_REFUSED");
+  assert.equal(orphan.reason, "CITED_VIEW_WITHOUT_ATTRIBUTION");
+
+  // Does not fire: the owner is named.
+  const owned = claimRecord({
+    documentId: "d", text: "Turbulence is universal at small scales.",
+    spanIds: [span(9)], type: CLAIM_TYPE.CITED_VIEW, attributedTo: "Kolmogorov [3]",
+  });
+  assert.equal(owned.kind, "CLAIM_RECORD");
+  assert.equal(owned.attributedTo, "Kolmogorov [3]");
+  assert.equal(owned.isAuthorsAssertion, false);
+  assert.equal(owned.describedNotAsserted, true);
 });

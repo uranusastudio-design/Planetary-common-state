@@ -15,7 +15,7 @@ import { webcrypto } from "node:crypto";
 import {
   PAPER_INGESTION_SPEC, PA_STATUS, PA_STATUSES, ASSET_KIND, ASSET_STATE,
   SUPPORTED_KINDS, SOURCE_ATTRIBUTIONS_NOT_REACHABLE_HERE,
-  hashBytes, assetId, assetRecord, metadataRecord, ingest, mayProceed,
+  hashBytes, assetId, assetRecord, metadataRecord, publicationIdentity, ingest, mayProceed,
   asSourceAttribution,
 } from "./pcs-paper-ingestion.js";
 
@@ -186,4 +186,49 @@ test("the hash is the bytes', and a hash from elsewhere is recorded as given", a
   // No subtle available, no invented hash.
   assert.equal(await hashBytes(bytes("x"), { subtle: null }), null);
   assert.equal(await hashBytes("not bytes", { subtle: webcrypto.subtle }), null);
+});
+
+// ---------------------------------------------------------------------------
+// W01 · the same bytes are not the same publication
+// ---------------------------------------------------------------------------
+
+test("one digest, two retrievals, and neither metadata record overwrites the other", () => {
+  const preprint = metadataRecord({ title: "On the Observables", authors: ["L. Ng"], version: "v2", published: "2024-03-01" });
+  const publisher = metadataRecord({ title: "On the Observables", authors: ["L. Ng"], version: "accepted", published: "2024-09-14", doi: "10.1000/xyz" });
+
+  const id = publicationIdentity({
+    digest: "sha256:abc",
+    retrievals: [
+      { from: "https://arxiv.example/abs/1234", retrievedAt: "2026-10-01", metadata: preprint },
+      { from: "https://publisher.example/doi/10.1000/xyz", retrievedAt: "2026-10-02", metadata: publisher },
+    ],
+  });
+
+  // Fires: identical bytes, and the version and date still disagree. The
+  // disagreement is kept as the finding rather than resolved by picking one.
+  assert.equal(id.contentIdentical, true);
+  assert.equal(id.samePublication, null);
+  assert.equal(id.metadataMerged, false);
+  assert.deepEqual(id.conflicts.map((c) => c.field).sort(), ["published", "version"]);
+  assert.equal(id.retrievals.length, 2);
+  assert.match(id.line, /the publication identity is not settled by that/);
+
+  // Both source records survive intact, each still naming where it came from.
+  assert.equal(id.retrievals[0].metadata.stated.version, "v2");
+  assert.equal(id.retrievals[1].metadata.stated.version, "accepted");
+
+  // Does not fire: two retrievals that agree on everything stated. Still no
+  // claim that they are the same publication — agreement is not evidence of
+  // identity either.
+  const agreeing = publicationIdentity({
+    digest: "sha256:abc",
+    retrievals: [
+      { from: "mirror-a", metadata: metadataRecord({ title: "T", authors: ["A"] }) },
+      { from: "mirror-b", metadata: metadataRecord({ title: "T", authors: ["A"] }) },
+    ],
+  });
+  assert.equal(agreeing.conflicts.length, 0);
+  assert.equal(agreeing.samePublication, null);
+  assert.equal(agreeing.paStatus, null);
+  assert.match(agreeing.line, /remains unestablished/);
 });

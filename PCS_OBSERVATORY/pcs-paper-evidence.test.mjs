@@ -271,3 +271,61 @@ test("a scope record says what it is missing rather than passing quietly", () =>
   assert.equal(whole.sufficient, true);
   assert.match(whole.scopeLine, /no unsearched region was named/);
 });
+
+// ---------------------------------------------------------------------------
+// W07 · a page PCS could not read is not a page the paper left blank
+// ---------------------------------------------------------------------------
+
+test("one failed page inside the search space blocks the silence verdict", () => {
+  // Fires: pages 2 through 9 read, page 7 failed OCR, and the definition was
+  // not found. The honest statement is that PCS did not read page 7 — not
+  // that the paper never defines it.
+  const partial = silenceScopeRecord({
+    question: "is the boundary condition stated anywhere?",
+    searched: ["p2", "p3", "p4", "p5", "p6", "p8", "p9"],
+    method: "full text and figure captions",
+    coverageKnown: true,
+    unreadRegions: ["p7 · OCR failed"],
+  });
+  assert.equal(partial.sufficient, false);
+  assert.deepEqual([...partial.unreadRegions], ["p7 · OCR failed"]);
+  assert.match(partial.scopeLine, /that is PCS's gap and not the paper's silence/);
+
+  const refused = sourceVerdict({
+    paCompletion: PA_COMPLETION.COMPLETED,
+    attribution: SOURCE_ATTRIBUTION.SOURCE_SILENT,
+    evidenceSpanIds: ["p2", "p3", "p4"],
+    silenceScope: partial,
+  });
+  assert.equal(refused.attribution, NOT_SETTLED);
+  assert.equal(refused.refusedBecause, "NO_SILENCE_SCOPE");
+  assert.equal(refused.sourceBlamed, false);
+
+  // Does not fire: page 7 read on a second pass, nothing unread remains, and
+  // the silence now stands — scoped, as always.
+  const complete = silenceScopeRecord({
+    question: "is the boundary condition stated anywhere?",
+    searched: ["p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"],
+    method: "full text and figure captions",
+    coverageKnown: true,
+    unreadRegions: [],
+  });
+  assert.equal(complete.sufficient, true);
+  const stands = sourceVerdict({
+    paCompletion: PA_COMPLETION.COMPLETED,
+    attribution: SOURCE_ATTRIBUTION.SOURCE_SILENT,
+    evidenceSpanIds: ["p2"],
+    silenceScope: complete,
+  });
+  assert.equal(stands.attribution, SOURCE_ATTRIBUTION.SOURCE_SILENT);
+
+  // And an out-of-scope region is not the same thing: a supplement PCS never
+  // held is a named gap, not a failed read, and it does not block the verdict.
+  const outOfScope = silenceScopeRecord({
+    question: "is the boundary condition stated anywhere?",
+    searched: ["p2", "p3"], method: "full text", coverageKnown: true,
+    notCovered: ["the supplementary file, which PCS does not hold"],
+  });
+  assert.equal(outOfScope.sufficient, true);
+  assert.equal(outOfScope.unreadRegions.length, 0);
+});

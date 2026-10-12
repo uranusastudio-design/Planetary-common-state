@@ -250,8 +250,25 @@ export function candidateBlocks({ page = null, region = null, candidates = [], d
 /**
  * The manifest that stops a partial parse looking complete.
  */
-export function coverageManifest({ pages = 0, parsed = [], partial = [], documentId = null, note = null } = {}) {
-  const total = Number.isInteger(pages) && pages >= 0 ? pages : 0;
+export function coverageManifest({
+  pages = 0, parsed = [], partial = [], documentId = null, note = null,
+  declaredPages = null, pageCountSource = null,
+} = {}) {
+  // W02 · the manifest needs a page universe it did not invent.
+  //
+  // The parser returns eleven pages. The document says twelve. Taking the
+  // parser's eleven as the whole is how the twelfth page stops existing — it
+  // is not unparsed, it is not anything, and every coverage figure below is
+  // computed over a set that is already missing it.
+  //
+  //     PARSER OUTPUT ≠ THE SET OF PAGES THAT EXIST
+  //
+  // So where a declared count disagrees with the one in hand, the larger is
+  // the universe and the disagreement is recorded.
+  const given = Number.isInteger(pages) && pages >= 0 ? pages : 0;
+  const declared = Number.isInteger(declaredPages) && declaredPages >= 0 ? declaredPages : null;
+  const total = declared !== null ? Math.max(declared, given) : given;
+  const countDisputed = declared !== null && declared !== given;
   const whole = [...new Set((parsed || []).filter((p) => Number.isInteger(p) && p >= 1 && p <= total))];
   const part = [...new Set((partial || []).filter((p) => Number.isInteger(p) && p >= 1 && p <= total))]
     .filter((p) => !whole.includes(p));
@@ -264,6 +281,16 @@ export function coverageManifest({ pages = 0, parsed = [], partial = [], documen
     kind: "COVERAGE_MANIFEST",
     documentId,
     pages: total,
+    // W02: where the page universe came from, and whether anything disagreed.
+    pageCountSource: pageCountSource ?? (declared !== null ? "DECLARED" : "PARSER"),
+    declaredPages: declared,
+    observedPages: given,
+    pageCountDisputed: countDisputed,
+    // A page the parser never returned is unparsed, not absent. Naming it
+    // here is the whole reason the larger count wins.
+    pagesNeverReturned: freeze(declared !== null && declared > given
+      ? Array.from({ length: declared - given }, (_, i) => given + i + 1)
+      : []),
     parsed: freeze(whole.sort((a, b) => a - b)),
     partial: freeze(part.sort((a, b) => a - b)),
     unparsed: freeze(none),
@@ -279,7 +306,9 @@ export function coverageManifest({ pages = 0, parsed = [], partial = [], documen
     // an empty extraction. One `complete` would have to call that false, and
     // then the manifest — which did its job perfectly — reads as broken; or
     // true, and then nothing was read and the record says it was fine.
-    manifestComplete: total > 0,
+    // A disputed page count means the universe itself is not settled, and a
+    // manifest over an unsettled universe is not complete.
+    manifestComplete: total > 0 && !countDisputed,
     extractionComplete: total > 0 && none.length === 0 && part.length === 0,
     // Kept because callers use it, and named so nobody reads it as the other.
     complete: total > 0 && none.length === 0 && part.length === 0,
@@ -296,8 +325,10 @@ export function coverageManifest({ pages = 0, parsed = [], partial = [], documen
     paStatus: none.length > 0 || part.length > 0 ? PA_STATUS.PA_EXTRACTION_FAILED : null,
     line: total === 0
       ? "no page count was established · coverage cannot be stated"
-      : none.length === 0 && part.length === 0
-        ? `all ${total} pages were read`
+      : countDisputed
+        ? `the document declares ${declared} pages and ${given} were returned · coverage is stated over ${total} and the count itself is unsettled`
+        : none.length === 0 && part.length === 0
+          ? `all ${total} pages were read`
         : `${whole.length} of ${total} pages read whole, ${part.length} in part, ${none.length} not at all · what is not here was not read, which is not the same as not written`,
     note,
   });

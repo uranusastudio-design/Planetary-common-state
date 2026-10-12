@@ -244,3 +244,45 @@ test("X-01 · every page carries its own state, so none is inferred from the tot
   assert.equal(m.extractionComplete, false);
   assert.equal(m.pageStates[1], PAGE_COVERAGE.PARSED);
 });
+
+// ---------------------------------------------------------------------------
+// W02 · the parser's output is not the set of pages that exist
+// ---------------------------------------------------------------------------
+
+test("a twelfth page the parser never returned is unparsed, not absent", () => {
+  // Fires: the document declares twelve, the parser handed back eleven, and
+  // all eleven parsed cleanly. Taken at the parser's word this reads as a
+  // fully read document.
+  const m = coverageManifest({
+    documentId: "d", declaredPages: 12, pages: 11,
+    parsed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  });
+  assert.equal(m.pages, 12);
+  assert.equal(m.observedPages, 11);
+  assert.equal(m.pageCountDisputed, true);
+  assert.deepEqual([...m.pagesNeverReturned], [12]);
+  assert.deepEqual([...m.unparsed], [12]);
+  assert.equal(m.pageStates[12], PAGE_COVERAGE.UNPARSED);
+  assert.equal(m.extractionComplete, false);
+  // And the universe being unsettled means the manifest is not complete
+  // either — a manifest over a set nobody has agreed on is not a manifest.
+  assert.equal(m.manifestComplete, false);
+  assert.match(m.line, /the count itself is unsettled/);
+
+  // Does not fire: declared and observed agree, and the manifest stands.
+  const agreed = coverageManifest({
+    documentId: "d", declaredPages: 11, pages: 11,
+    parsed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  });
+  assert.equal(agreed.pageCountDisputed, false);
+  assert.equal(agreed.manifestComplete, true);
+  assert.equal(agreed.extractionComplete, true);
+  assert.equal(agreed.pagesNeverReturned.length, 0);
+
+  // Does not fire: no declared count at all. The source of the universe is
+  // named as the parser, so a reader knows what it rests on.
+  const unverified = coverageManifest({ documentId: "d", pages: 11, parsed: [1, 2, 3] });
+  assert.equal(unverified.pageCountSource, "PARSER");
+  assert.equal(unverified.pageCountDisputed, false);
+  assert.equal(unverified.declaredPages, null);
+});

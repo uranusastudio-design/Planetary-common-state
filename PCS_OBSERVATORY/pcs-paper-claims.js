@@ -135,9 +135,48 @@ export function candidate({ text = null, spanIds = [], suggestedType = CLAIM_TYP
  * Refuses rather than returns a degraded record, because a claim record that
  * exists without evidence is the thing the whole stage is built to prevent.
  */
+/**
+ * W04 · what a claim must not lose on the way out of the page.
+ *
+ * "We do not establish continuity" and "continuity is established" differ by
+ * one word, and an extractor that keeps the content words and drops the
+ * function words turns the first into the second. The same goes for "may",
+ * "appears to", "under the assumption that", and for whose sentence it is.
+ *
+ *     THE POLARITY, THE MODALITY AND THE CONDITION ARE PART OF THE CLAIM
+ *
+ * These are not derived from the text. They are read from it and recorded,
+ * and where the recorded polarity contradicts what is plainly in the text,
+ * the claim is refused rather than filed.
+ */
+export const POLARITY = Object.freeze({
+  AFFIRMED: "AFFIRMED",
+  NEGATED: "NEGATED",
+  UNDETERMINED: "UNDETERMINED",
+});
+
+export const MODALITY = Object.freeze({
+  // "we show", "it follows that"
+  ASSERTED: "ASSERTED",
+  // "may", "might", "is likely to", "suggests"
+  HEDGED: "HEDGED",
+  // "if … then", "under the assumption that"
+  CONDITIONAL: "CONDITIONAL",
+  // "we conjecture", "we expect"
+  CONJECTURED: "CONJECTURED",
+  UNDETERMINED: "UNDETERMINED",
+});
+
+// Plain negation in the text. Deliberately shallow: it exists to catch a
+// recorded AFFIRMED sitting on a sentence that visibly says otherwise, not to
+// decide polarity on its own — which is why a hit refuses rather than flips.
+const NEGATION = /\b(not|never|neither|nor|cannot|can't|doesn't|does not|do not|don't|fails? to|failed to|without|no longer|unable to)\b/i;
+
 export function claimRecord({
   documentId = null, text = null, spanIds = [], type = CLAIM_TYPE.UNDETERMINED,
   qualifiers = [], origin = ORIGIN.SOURCE_EVIDENCE, by = null, note = null,
+  polarity = POLARITY.UNDETERMINED, modality = MODALITY.UNDETERMINED,
+  attributedTo = null,
 } = {}) {
   const spans = Array.isArray(spanIds) ? spanIds.filter(Boolean) : [];
   if (origin === ORIGIN.SOURCE_EVIDENCE && spans.length === 0) {
@@ -156,6 +195,29 @@ export function claimRecord({
       line: "a claim with no text is nothing to check",
     });
   }
+  // W04. The text plainly negates and the record says it is affirmed. That is
+  // not a claim with a wrong field, it is the opposite claim, so it does not
+  // get filed with a note attached.
+  if (polarity === POLARITY.AFFIRMED && NEGATION.test(text)) {
+    return freeze({
+      kind: "CLAIM_REFUSED",
+      paStatus: PA_STATUS.PA_CLAIM_UNRESOLVED,
+      reason: "POLARITY_CONTRADICTS_TEXT",
+      negationFound: text.match(NEGATION)[0],
+      line: `the text says "${text.match(NEGATION)[0]}" and the record says AFFIRMED · `
+        + "a negated sentence recorded as an affirmation is the opposite claim, not a claim with a wrong field",
+    });
+  }
+  // A cited view whose source is not named is a sentence with no owner, and
+  // the commonest way one becomes the authors' own.
+  if (type === CLAIM_TYPE.CITED_VIEW && !attributedTo) {
+    return freeze({
+      kind: "CLAIM_REFUSED",
+      paStatus: PA_STATUS.PA_CLAIM_UNRESOLVED,
+      reason: "CITED_VIEW_WITHOUT_ATTRIBUTION",
+      line: "a cited view with nobody cited becomes the authors' own on the next read · name whose view it is",
+    });
+  }
   const quals = (Array.isArray(qualifiers) ? qualifiers : [])
     .map((q) => (q && q.kind === "CLAIM_QUALIFIER" ? q : qualifier(q)));
   const unstated = quals.filter((q) => !q.stated);
@@ -166,6 +228,12 @@ export function claimRecord({
     text,
     spanIds: freeze(spans),
     claimType: type,
+    // W04: carried, never inferred downstream from the text again.
+    polarity,
+    modality,
+    attributedTo: type === CLAIM_TYPE.CITED_VIEW ? attributedTo : (attributedTo ?? null),
+    polarityStated: polarity !== POLARITY.UNDETERMINED,
+    modalityStated: modality !== MODALITY.UNDETERMINED,
     qualifiers: freeze(quals),
     // Stated plainly, because an unqualified reading is the most common way a
     // true sentence becomes a false one.
