@@ -199,3 +199,48 @@ test("the spec is PROPOSED and the module says so", () => {
   assert.equal(PAPER_STRUCTURE_SPEC.spec_status, "PROPOSED");
   assert.ok(PAPER_STRUCTURE_SPEC.does_not_imply.includes("an unparsed page is an empty page"));
 });
+
+// ---------------------------------------------------------------------------
+// CR-01 · the manifest being complete is not the extraction being complete
+// ---------------------------------------------------------------------------
+
+test("a document where nothing parsed still has a complete manifest", () => {
+  // Fires: every page failed, so the extraction is empty — and the manifest,
+  // which recorded all twelve failures, did its job.
+  const nothing = coverageManifest({ documentId: "d", pages: 12, parsed: [], partial: [] });
+  assert.equal(nothing.manifestComplete, true);
+  assert.equal(nothing.extractionComplete, false);
+  assert.equal(nothing.unparsed.length, 12);
+  assert.equal(nothing.paStatus, PA_STATUS.PA_EXTRACTION_FAILED);
+
+  // And the stage closes on the manifest, not on the reading.
+  const r = extractStructure({ documentId: "d", pages: 12, blocks: [], parsedPages: [] });
+  assert.equal(r.closureMet, true);
+  assert.equal(r.closureBasis, "MANIFEST_COMPLETE");
+  assert.equal(r.extractionComplete, false);
+  assert.match(r.closureReason, /the extraction itself is incomplete/);
+
+  // Does not fire: no page count, so there is no manifest to be complete.
+  const unknown = coverageManifest({ documentId: "d", pages: 0 });
+  assert.equal(unknown.manifestComplete, false);
+  assert.equal(unknown.extractionComplete, false);
+  assert.equal(extractStructure({ documentId: "d", pages: 0 }).closureMet, false);
+
+  // Does not fire: everything read, and both are true at once.
+  const all = coverageManifest({ documentId: "d", pages: 3, parsed: [1, 2, 3] });
+  assert.equal(all.manifestComplete, true);
+  assert.equal(all.extractionComplete, true);
+});
+
+test("X-01 · every page carries its own state, so none is inferred from the total", () => {
+  const m = coverageManifest({ documentId: "d", pages: 4, parsed: [1, 3], partial: [2] });
+  assert.deepEqual(m.pageStates, {
+    1: PAGE_COVERAGE.PARSED,
+    2: PAGE_COVERAGE.PARTIAL,
+    3: PAGE_COVERAGE.PARSED,
+    4: PAGE_COVERAGE.UNPARSED,
+  });
+  // The aggregate is false, and page 1 is still PARSED. That is the point.
+  assert.equal(m.extractionComplete, false);
+  assert.equal(m.pageStates[1], PAGE_COVERAGE.PARSED);
+});

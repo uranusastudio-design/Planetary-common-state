@@ -11,9 +11,19 @@ import assert from "node:assert/strict";
 import {
   PAPER_EVIDENCE_SPEC, SOURCE_ATTRIBUTION, NOT_SETTLED, INTEGRITY,
   PA_COMPLETION, PA_STATUS,
-  mayJudgeSource, sourceVerdict, evidenceVerdict, asSourceAttribution,
+  mayJudgeSource, sourceVerdict, evidenceVerdict, asSourceAttribution, silenceScopeRecord,
   sourceContradiction, analyseEvidence,
 } from "./pcs-paper-evidence.js";
+
+// A silence that knows where it looked. CR-04 requires one of these before any
+// SOURCE_SILENT is allowed to stand.
+const scope = (over = {}) => silenceScopeRecord({
+  question: "is the initial condition stated anywhere?",
+  searched: ["s:p3:2", "s:p4:1", "appendix A"],
+  method: "full text, figure captions and appendices",
+  notCovered: ["the supplementary data file, which PCS does not hold"],
+  coverageKnown: true, ...over,
+});
 
 // ---------------------------------------------------------------------------
 // 1 · C3 row by row
@@ -45,11 +55,15 @@ test("a paper that really does not define a parameter is SOURCE_SILENT, with the
     paCompletion: PA_COMPLETION.COMPLETED,
     attribution: SOURCE_ATTRIBUTION.SOURCE_SILENT,
     evidenceSpanIds: ["s:p3:2", "s:p4:1"],
+    silenceScope: scope(),
     integrity: INTEGRITY.NOT_SETTLED,
   });
   assert.equal(v.source.attribution, SOURCE_ATTRIBUTION.SOURCE_SILENT);
   assert.equal(v.source.sourceBlamed, true);
   assert.equal(v.source.evidenceSpanIds.length, 2);
+  // CR-04: it never reads as bare silence, and it names what it did not reach.
+  assert.match(v.source.line, /scoped silence, not silence/);
+  assert.match(v.source.silenceScope.scopeLine, /not searched: the supplementary data file/);
   // The integrity axis stays unsettled rather than passing along with it.
   assert.equal(v.representation.verdict, INTEGRITY.NOT_SETTLED);
   assert.equal(v.representation.assumedPass, false);
@@ -58,7 +72,7 @@ test("a paper that really does not define a parameter is SOURCE_SILENT, with the
   // paper did not say something means having looked where it would have.
   const unlooked = sourceVerdict({
     paCompletion: PA_COMPLETION.COMPLETED,
-    attribution: SOURCE_ATTRIBUTION.SOURCE_SILENT, evidenceSpanIds: [],
+    attribution: SOURCE_ATTRIBUTION.SOURCE_SILENT, evidenceSpanIds: [], silenceScope: scope(),
   });
   assert.equal(unlooked.attribution, NOT_SETTLED);
   assert.equal(unlooked.refusedBecause, "NO_EVIDENCE_FOR_ATTRIBUTION");
@@ -174,7 +188,7 @@ test("the stage fails when the source is blamed for something PCS never read", (
     documentId: "d",
     verdicts: [
       evidenceVerdict({ subject: "a", paCompletion: PA_COMPLETION.FAILED, paStatus: PA_STATUS.PA_EXTRACTION_FAILED }),
-      evidenceVerdict({ subject: "b", paCompletion: PA_COMPLETION.COMPLETED, attribution: SOURCE_ATTRIBUTION.SOURCE_SILENT, evidenceSpanIds: ["s:1"] }),
+      evidenceVerdict({ subject: "b", paCompletion: PA_COMPLETION.COMPLETED, attribution: SOURCE_ATTRIBUTION.SOURCE_SILENT, evidenceSpanIds: ["s:1"], silenceScope: scope() }),
     ],
   });
   assert.equal(honest.counts.pipelineIncomplete, 1);
@@ -203,4 +217,57 @@ test("the spec is PROPOSED, and the three axes stay three", () => {
   assert.equal(v.source.axis, "SOURCE_ATTRIBUTION");
   assert.equal(v.representation.axis, "PCS_INTEGRITY");
   assert.match(v.line, /pipeline NOT_ATTEMPTED · source NOT_SETTLED · representation NOT_SETTLED/);
+});
+
+// ---------------------------------------------------------------------------
+// CR-04 · silence is scoped, or it is not silence
+// ---------------------------------------------------------------------------
+
+test("silence without a searched scope is refused, however many spans it has", () => {
+  const args = {
+    paCompletion: PA_COMPLETION.COMPLETED,
+    attribution: SOURCE_ATTRIBUTION.SOURCE_SILENT,
+    evidenceSpanIds: ["s:p3:2", "s:p4:1", "s:p9:3"],
+  };
+
+  // Fires: three spans, no scope. Three places looked at is still not a
+  // statement about everywhere it would have been said.
+  const bare = sourceVerdict(args);
+  assert.equal(bare.attribution, NOT_SETTLED);
+  assert.equal(bare.refusedBecause, "NO_SILENCE_SCOPE");
+  assert.match(bare.line, /not that the paper is silent/);
+  assert.equal(bare.sourceBlamed, false);
+
+  // Fires: a scope that does not know its own coverage cannot support it.
+  const unknown = sourceVerdict({ ...args, silenceScope: scope({ coverageKnown: false }) });
+  assert.equal(unknown.attribution, NOT_SETTLED);
+  assert.equal(unknown.refusedBecause, "NO_SILENCE_SCOPE");
+  assert.match(unknown.line, /missing coverageKnown/);
+
+  // Does not fire: with a sufficient scope the attribution stands.
+  const ok = sourceVerdict({ ...args, silenceScope: scope() });
+  assert.equal(ok.attribution, SOURCE_ATTRIBUTION.SOURCE_SILENT);
+  assert.equal(ok.sourceBlamed, true);
+
+  // And the other four never gained a scope requirement — only an absence
+  // claim needs one.
+  const contra = sourceVerdict({
+    paCompletion: PA_COMPLETION.COMPLETED,
+    attribution: SOURCE_ATTRIBUTION.SOURCE_CONTRADICTION, evidenceSpanIds: ["s:1", "s:2"],
+  });
+  assert.equal(contra.attribution, SOURCE_ATTRIBUTION.SOURCE_CONTRADICTION);
+  assert.equal(contra.silenceScope, null);
+});
+
+test("a scope record says what it is missing rather than passing quietly", () => {
+  const thin = silenceScopeRecord({ question: "is τ defined?", searched: ["s:1"] });
+  assert.equal(thin.sufficient, false);
+  assert.deepEqual([...thin.missingFields].sort(), ["coverageKnown", "method"]);
+  assert.match(thin.scopeLine, /scope insufficient/);
+
+  // A search that names no unsearched region says so, rather than implying
+  // that it covered everything.
+  const whole = scope({ notCovered: [] });
+  assert.equal(whole.sufficient, true);
+  assert.match(whole.scopeLine, /no unsearched region was named/);
 });

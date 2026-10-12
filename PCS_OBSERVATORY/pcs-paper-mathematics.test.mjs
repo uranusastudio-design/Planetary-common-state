@@ -8,8 +8,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  PAPER_MATHEMATICS_SPEC, INSPECTION_LEVEL, CHECK_SUBJECT, CHECK_RESULT, PA_STATUS,
-  symbolRecord, meaningFromShape, formulaInspection, mathCheck,
+  PAPER_MATHEMATICS_SPEC, INSPECTION_LEVEL, EXTRACTION_STATUS, SYNTAX_STATUS,
+  CHECK_SUBJECT, CHECK_RESULT, PA_STATUS,
+  symbolRecord, meaningFromShape, formulaInspection, mathCheck, openQuestion,
   dimensionalCheck, paperVerdict, inspectionCoverage,
 } from "./pcs-paper-mathematics.js";
 
@@ -23,27 +24,93 @@ const goodCheck = (over = {}) => mathCheck({
 // 1 · The four levels, and what each one is worth
 // ---------------------------------------------------------------------------
 
-test("a formula climbs the levels only on what it actually has", () => {
+test("the four results are four fields, and none of them covers another", () => {
   const extracted = formulaInspection({ documentId: "d", spanId: "s:1", expression: "∇·u = 0" });
+  assert.equal(extracted.extractionStatus, EXTRACTION_STATUS.EXTRACTED);
+  assert.equal(extracted.syntaxStatus, SYNTAX_STATUS.NOT_PARSED);
+  assert.equal(extracted.checks.length, 0);
   assert.equal(extracted.level, INSPECTION_LEVEL.EXTRACTED);
-  assert.match(extracted.line, /nothing has been read of it/);
 
   const parsed = formulaInspection({ documentId: "d", spanId: "s:1", expression: "∇·u = 0", parsed: true, parseMethod: "latex" });
+  assert.equal(parsed.syntaxStatus, SYNTAX_STATUS.WELL_FORMED);
+  assert.equal(parsed.checks.length, 0);
   assert.equal(parsed.level, INSPECTION_LEVEL.WELL_FORMED);
-  assert.match(parsed.line, /parsing is not checking/);
 
   const checked = formulaInspection({ documentId: "d", spanId: "s:1", expression: "∇·u = 0", parsed: true, checks: [goodCheck()] });
+  assert.equal(checked.checks.length, 1);
   assert.equal(checked.level, INSPECTION_LEVEL.CHECKED);
-  assert.match(checked.line, /everything else about this formula is unchecked/);
 
   const nothing = formulaInspection({ documentId: "d", spanId: "s:1" });
+  assert.equal(nothing.extractionStatus, EXTRACTION_STATUS.NOT_EXTRACTED);
   assert.equal(nothing.level, INSPECTION_LEVEL.UNRESOLVED);
 
-  // At every level, including CHECKED, the formula does not claim to be right.
+  // The summary says it is a summary, so nobody reads `level` as the state.
   for (const f of [extracted, parsed, checked, nothing]) {
+    assert.equal(f.levelIsASummary, true);
     assert.equal(f.correct, null);
     assert.equal(f.validated, false);
   }
+});
+
+// CR-03's own witness. This is the case that broke the single `level`: a
+// dimensional check that holds, sitting on a formula whose derivation nobody
+// has settled. Both are true. A field that can only hold one of them has to
+// throw the other away, and whichever way it rounds, it lies.
+test("a passing check and an open question are both kept", () => {
+  const f = formulaInspection({
+    documentId: "d", spanId: "s:9", expression: "E = m c²", parsed: true, parseMethod: "latex",
+    checks: [goodCheck({ subject: CHECK_SUBJECT.DIMENSIONS, result: CHECK_RESULT.HOLDS })],
+    open: [openQuestion({ subject: CHECK_SUBJECT.DERIVATION_STEP, why: "the source states the result without the intervening steps" })],
+  });
+
+  // Fires: the check is there, the question is there, and neither erased the other.
+  assert.equal(f.checks.length, 1);
+  assert.equal(f.checks[0].result, CHECK_RESULT.HOLDS);
+  assert.equal(f.openQuestions.length, 1);
+  assert.equal(f.hasUnresolved, true);
+  assert.match(f.line, /1 check\(s\)/);
+  assert.match(f.line, /1 question\(s\) still open/);
+  assert.equal(f.openQuestions[0].answered, false);
+
+  // Does not fire: no open question, and hasUnresolved goes quiet.
+  const clean = formulaInspection({
+    documentId: "d", spanId: "s:9", expression: "E = m c²", parsed: true,
+    checks: [goodCheck({ subject: CHECK_SUBJECT.DIMENSIONS })],
+  });
+  assert.equal(clean.hasUnresolved, false);
+  assert.equal(clean.openQuestions.length, 0);
+  assert.doesNotMatch(clean.line, /still open/);
+
+  // And the aggregate carries the question up rather than rounding to CHECKED.
+  const cov = inspectionCoverage({ documentId: "d", formulae: [f, clean] });
+  assert.equal(cov.openQuestions.length, 1);
+  assert.equal(cov.openQuestions[0].formula, f.id);
+});
+
+// W06. A check is evidence about one input. Re-version the formula and the
+// old check does not travel with it.
+test("a check made against an older input is kept and not counted", () => {
+  const stale = goodCheck({ subject: CHECK_SUBJECT.DIMENSIONS, inputVersion: "v1" });
+
+  // Fires: the formula is now v2, so v1's check is not a live check of it.
+  const f = formulaInspection({
+    documentId: "d", spanId: "s:10", expression: "p = ρ g h", parsed: true,
+    checks: [stale], inputVersion: "v2",
+  });
+  assert.equal(f.checks.length, 0);
+  assert.equal(f.staleChecks.length, 1);
+  assert.equal(f.staleChecks[0].madeAgainst, "v1");
+  assert.equal(f.level, INSPECTION_LEVEL.WELL_FORMED);
+  assert.match(f.line, /stale against an older input/);
+
+  // Does not fire: same version, and the check counts.
+  const same = formulaInspection({
+    documentId: "d", spanId: "s:10", expression: "p = ρ g h", parsed: true,
+    checks: [stale], inputVersion: "v1",
+  });
+  assert.equal(same.checks.length, 1);
+  assert.equal(same.staleChecks.length, 0);
+  assert.equal(same.level, INSPECTION_LEVEL.CHECKED);
 });
 
 test("a check without its five parts is not a check, and cannot lift a formula", () => {

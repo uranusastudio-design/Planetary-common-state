@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 
 import {
   PAPER_CLAIMS_SPEC, CLAIM_TYPE, ORIGIN, NOT_AN_ASSERTION, QUALIFIER_KIND, PA_STATUS,
-  qualifier, candidate, claimRecord, promote, asSourceClaim,
+  qualifier, candidate, claimRecord, promote, asSourceClaim, createSourceClaim, relabelAsSourceClaim,
   claimCompleteness, extractClaims,
 } from "./pcs-paper-claims.js";
 
@@ -146,13 +146,13 @@ test("a model inference keeps its own identity and cannot be restated as the sou
   assert.equal(inferred.isAuthorsAssertion, false);
   assert.equal(inferred.by, "pcs-analysis");
 
-  assert.throws(() => asSourceClaim(inferred), /cannot be restated as a source claim/);
+  assert.throws(() => asSourceClaim(inferred), /cannot be relabelled as a source claim/);
   assert.throws(() => asSourceClaim(inferred), /not a sentence the authors wrote/);
 
   // Does not fire: a source claim does not need converting, and the three
   // origins are identities rather than a scale.
   assert.equal(Object.keys(ORIGIN).length, 3);
-  assert.throws(() => asSourceClaim({ origin: ORIGIN.SOURCE_EVIDENCE }), /cannot be restated/);
+  assert.throws(() => asSourceClaim({ origin: ORIGIN.SOURCE_EVIDENCE }), /cannot be relabelled/);
 });
 
 // ---------------------------------------------------------------------------
@@ -188,4 +188,40 @@ test("the spec is PROPOSED, and a claim is never drawable from here", () => {
   assert.equal(c.admitted, false);
   assert.equal(c.drawable, false);
   assert.equal(c.verified, false);
+});
+
+// ---------------------------------------------------------------------------
+// CR-02 · two operations, two names
+// ---------------------------------------------------------------------------
+
+test("reading a claim off the page is allowed; relabelling one into it is not", () => {
+  // Does not fire: this is the legitimate direction. The origin was never
+  // anything else, and the spans are real.
+  const read = createSourceClaim({
+    documentId: "d", text: "the flow is incompressible", spanIds: ["s:p2:4"],
+    type: CLAIM_TYPE.AUTHORS_ASSERTION,
+    qualifiers: [{ text: "for Re < 2000", stated: true, spanId: "s:p2:4" }],
+  });
+  assert.equal(read.kind, "CLAIM_RECORD");
+  assert.equal(read.origin, ORIGIN.SOURCE_EVIDENCE);
+  assert.equal(read.isAuthorsAssertion, true);
+  assert.equal(read.by, null);
+  // Still none of the four things a claim record is not.
+  assert.equal(read.proved, false);
+  assert.equal(read.admitted, false);
+
+  // Fires: the same origin cannot be reached by renaming something PCS made.
+  const mine = claimRecord({
+    documentId: "d", text: "therefore the pressure is constant", spanIds: ["s:p2:4"],
+    origin: ORIGIN.MODEL_INFERENCE, by: "PCS",
+  });
+  assert.throws(() => relabelAsSourceClaim(mine), /cannot be relabelled as a source claim/);
+  assert.throws(() => relabelAsSourceClaim(mine), /createSourceClaim/);
+  // The old name still refuses, so nothing gained a quiet way through.
+  assert.throws(() => asSourceClaim(mine), /cannot be relabelled/);
+
+  // And the allowed path keeps its own gate: no span, no source claim.
+  const unanchored = createSourceClaim({ documentId: "d", text: "the flow is incompressible", spanIds: [] });
+  assert.equal(unanchored.kind, "CLAIM_REFUSED");
+  assert.equal(unanchored.reason, "NO_SOURCE_EVIDENCE");
 });

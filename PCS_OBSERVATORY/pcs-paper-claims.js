@@ -204,14 +204,47 @@ export function promote(cand, { documentId = null, type = null, qualifiers = [],
  * A model's inference is a model's inference. There is no argument, no
  * threshold and no flag that turns it into something the authors said.
  */
-export function asSourceClaim(record) {
+/**
+ * CR-02 of the cross-review. There are two operations here and they were
+ * sharing one name, which made the prohibition read as a ban on something PCS
+ * does all day:
+ *
+ *   createSourceClaim      allowed    — build a SOURCE_EVIDENCE claim from
+ *                                       spans in the document
+ *   relabelAsSourceClaim   forbidden  — take a record PCS produced and call
+ *                                       it something the authors wrote
+ *
+ * The first reads the paper. The second changes an origin, which is the one
+ * thing no amount of confidence licenses. Same words, opposite directions.
+ */
+export function createSourceClaim({
+  documentId = null, text = null, spanIds = [], type = CLAIM_TYPE.UNDETERMINED,
+  qualifiers = [], note = null,
+} = {}) {
+  // The allowed path, and it is allowed only because the origin is not being
+  // changed: it is SOURCE_EVIDENCE from the start, and claimRecord still
+  // refuses it without spans.
+  return claimRecord({
+    documentId, text, spanIds, type, qualifiers, note,
+    origin: ORIGIN.SOURCE_EVIDENCE, by: null,
+  });
+}
+
+/**
+ * The forbidden path, refused by name.
+ */
+export function relabelAsSourceClaim(record) {
   const origin = record && record.origin;
   throw new TypeError(
-    `${origin ?? "this record"} cannot be restated as a source claim · `
+    `${origin ?? "this record"} cannot be relabelled as a source claim · `
     + "a derivation PCS supplied is not a sentence the authors wrote · "
-    + "keep it as MODEL_INFERENCE and say whose it is",
+    + "keep it as MODEL_INFERENCE and say whose it is · "
+    + "to record something the paper does say, read it from the page with createSourceClaim",
   );
 }
+
+/** The original name, kept pointing at the forbidden one. */
+export const asSourceClaim = relabelAsSourceClaim;
 
 /**
  * Does a claim say what it would take to check it?

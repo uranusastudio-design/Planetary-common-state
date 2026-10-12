@@ -50,13 +50,53 @@ export const PAPER_MATHEMATICS_SPEC = Object.freeze({
   ]),
 });
 
-/** The four levels, in the order the spec gives them. */
+/**
+ * The four results, which are not four rungs. CR-03 of the cross-review.
+ *
+ * I built these as a single `level` and GPT caught it: UNRESOLVED is not
+ * higher or lower than CHECKED, it is a question nobody has answered. A
+ * formula can be extracted, parse cleanly, pass a dimensional check and have
+ * its derivation unresolved — all four at once — and a single field makes the
+ * system pick one of those truths to show.
+ *
+ *     DIMENSION_CHECKED and DERIVATION_UNRESOLVED are both true, together
+ *
+ * So they are kept as what they are: an extraction status, a syntax status,
+ * a list of checks each with its own subject and result, and a list of
+ * questions still open. `level` survives as a summary and says so.
+ */
 export const INSPECTION_LEVEL = Object.freeze({
   EXTRACTED: "EXTRACTED",
   WELL_FORMED: "WELL_FORMED",
   CHECKED: "CHECKED",
   UNRESOLVED: "UNRESOLVED",
 });
+
+export const EXTRACTION_STATUS = Object.freeze({
+  EXTRACTED: "EXTRACTED",
+  NOT_EXTRACTED: "NOT_EXTRACTED",
+});
+
+export const SYNTAX_STATUS = Object.freeze({
+  WELL_FORMED: "WELL_FORMED",
+  MALFORMED: "MALFORMED",
+  NOT_PARSED: "NOT_PARSED",
+});
+
+/** A question that is open. Not a failure, and not a check that passed. */
+export function openQuestion({ subject = null, why = null, spanId = null } = {}) {
+  return Object.freeze({
+    kind: "OPEN_QUESTION",
+    subject,
+    why: typeof why === "string" ? why : null,
+    spanId,
+    // Said out loud, because an unanswered question sitting beside a passed
+    // check is exactly where a reader rounds up.
+    answered: false,
+    paStatus: PA_STATUS.PA_CHECK_INCONCLUSIVE,
+    line: `${subject ?? "something"} is unresolved${why ? ` · ${why}` : ""} · a check elsewhere on this formula does not settle it`,
+  });
+}
 
 /** What a check can be about. The closure condition lists these. */
 export const CHECK_SUBJECT = Object.freeze({
@@ -125,37 +165,63 @@ export function meaningFromShape(expression) {
  */
 export function formulaInspection({
   documentId = null, spanId = null, expression = null,
-  parsed = false, parseMethod = null, checks = [],
+  parsed = false, parseMethod = null, checks = [], open = [],
+  inputVersion = null,
 } = {}) {
   const cs = (Array.isArray(checks) ? checks : []).filter((c) => c && c.kind === "MATH_CHECK" && c.valid);
+  const qs = (Array.isArray(open) ? open : []).filter((q) => q && q.kind === "OPEN_QUESTION");
   const hasExpression = typeof expression === "string" && expression !== "";
-  const level = !hasExpression ? INSPECTION_LEVEL.UNRESOLVED
-    : cs.length > 0 ? INSPECTION_LEVEL.CHECKED
+  const subjects = [...new Set(cs.map((c) => c.subject))];
+
+  // W06: a check is bound to the input it was made against. Change the
+  // formula or an assumption and the old CHECKED does not carry over.
+  const stale = inputVersion
+    ? cs.filter((c) => c.inputVersion && c.inputVersion !== inputVersion)
+    : [];
+  const live = cs.filter((c) => !stale.includes(c));
+  const liveSubjects = [...new Set(live.map((c) => c.subject))];
+
+  const summary = !hasExpression ? INSPECTION_LEVEL.UNRESOLVED
+    : live.length > 0 ? INSPECTION_LEVEL.CHECKED
       : parsed ? INSPECTION_LEVEL.WELL_FORMED
         : INSPECTION_LEVEL.EXTRACTED;
-  const subjects = [...new Set(cs.map((c) => c.subject))];
+
   return freeze({
     kind: "FORMULA_INSPECTION",
     id: `${documentId ?? "doc"}#math:${spanId ?? "?"}`,
     spanId,
     expression: hasExpression ? expression : null,
-    level,
+    inputVersion,
+
+    // The four, as four. None of them covers another.
+    extractionStatus: hasExpression ? EXTRACTION_STATUS.EXTRACTED : EXTRACTION_STATUS.NOT_EXTRACTED,
+    syntaxStatus: !hasExpression ? SYNTAX_STATUS.NOT_PARSED
+      : parsed ? SYNTAX_STATUS.WELL_FORMED : SYNTAX_STATUS.NOT_PARSED,
+    checks: freeze(live),
+    openQuestions: freeze(qs),
+
+    // A summary, named as one. It is the shortest true thing to say, not the
+    // whole state, and a reader who needs the state reads the four fields.
+    level: summary,
+    levelIsASummary: true,
+    hasUnresolved: qs.length > 0,
+
     parseMethod: parsed ? parseMethod : null,
-    checks: freeze(cs),
-    // The scope of what was checked, which is the stage's closure condition.
-    checkedSubjects: freeze(subjects),
-    uncheckedSubjects: freeze(Object.values(CHECK_SUBJECT).filter((s) => !subjects.includes(s))),
-    // Said at every level, because CHECKED is the one that sounds like more
-    // than it is.
+    checkedSubjects: freeze(liveSubjects),
+    uncheckedSubjects: freeze(Object.values(CHECK_SUBJECT).filter((s) => !liveSubjects.includes(s))),
+    // W06 again, visible: checks made against an input this formula no longer
+    // has are kept and not counted.
+    staleChecks: freeze(stale.map((c) => freeze({ subject: c.subject, madeAgainst: c.inputVersion }))),
+
     correct: null,
     validated: false,
-    line: level === INSPECTION_LEVEL.CHECKED
-      ? `${cs.length} check(s) on ${subjects.join(", ")} · everything else about this formula is unchecked`
-      : level === INSPECTION_LEVEL.WELL_FORMED
-        ? "it parses · parsing is not checking"
-        : level === INSPECTION_LEVEL.EXTRACTED
-          ? "it came out of the page · nothing has been read of it"
-          : "nothing could be established about this formula",
+    line: [
+      hasExpression ? "extracted" : "not extracted",
+      parsed ? "parses" : "not parsed",
+      live.length ? `${live.length} check(s) on ${liveSubjects.join(", ")}` : "no live check",
+      qs.length ? `${qs.length} question(s) still open` : null,
+      stale.length ? `${stale.length} check(s) stale against an older input` : null,
+    ].filter(Boolean).join(" · "),
   });
 }
 
@@ -168,6 +234,7 @@ export function formulaInspection({
 export function mathCheck({
   subject = null, method = null, inputs = null, assumptions = null,
   scope = null, result = null, spanId = null, detail = null,
+  inputVersion = null,
 } = {}) {
   const missing = [];
   if (!Object.values(CHECK_SUBJECT).includes(subject)) missing.push("subject");
@@ -188,6 +255,9 @@ export function mathCheck({
     scope: valid ? scope : null,
     result: valid ? result : null,
     spanId, detail,
+    // W06: what this check was made against. A check whose input has since
+    // changed is not a check of the thing in front of you.
+    inputVersion,
     missingFields: freeze(missing),
     paStatus: valid ? (result === CHECK_RESULT.INCONCLUSIVE ? PA_STATUS.PA_CHECK_INCONCLUSIVE : null) : PA_STATUS.PA_CHECK_INCONCLUSIVE,
     line: valid
@@ -253,6 +323,11 @@ export function inspectionCoverage({ documentId = null, formulae = [] } = {}) {
     byLevel: freeze(byLevel),
     checkedSubjects: freeze(subjects),
     neverChecked: freeze(Object.values(CHECK_SUBJECT).filter((s) => !subjects.includes(s))),
+    // Kept beside the checks rather than under them: a formula with a passing
+    // dimensional check and an unresolved derivation is both of those, and
+    // the aggregate must not round it to the first.
+    openQuestions: freeze(fs.flatMap((f) => f.openQuestions.map((q) => freeze({ formula: f.id, subject: q.subject, why: q.why })))),
+    staleChecks: freeze(fs.flatMap((f) => f.staleChecks.map((c) => freeze({ formula: f.id, ...c })))),
     findings: freeze(failing.map((f) => freeze({
       formula: f.id,
       failed: f.checks.filter((c) => c.result === CHECK_RESULT.FAILS).map((c) => freeze({ subject: c.subject, method: c.method, scope: c.scope, detail: c.detail })),

@@ -268,7 +268,29 @@ export function coverageManifest({ pages = 0, parsed = [], partial = [], documen
     partial: freeze(part.sort((a, b) => a - b)),
     unparsed: freeze(none),
     coverageOf,
+
+    // CR-01 of the cross-review. I had one word, `complete`, and it was doing
+    // two jobs that come apart exactly where it matters:
+    //
+    //   MANIFEST_COMPLETE    every page has a coverage state recorded
+    //   EXTRACTION_COMPLETE  every page was actually read whole
+    //
+    // A document whose every page failed to parse has a complete manifest and
+    // an empty extraction. One `complete` would have to call that false, and
+    // then the manifest — which did its job perfectly — reads as broken; or
+    // true, and then nothing was read and the record says it was fine.
+    manifestComplete: total > 0,
+    extractionComplete: total > 0 && none.length === 0 && part.length === 0,
+    // Kept because callers use it, and named so nobody reads it as the other.
     complete: total > 0 && none.length === 0 && part.length === 0,
+    completeMeans: "EXTRACTION_COMPLETE",
+
+    // X-01. A page-level boolean cannot say which page, so the states travel
+    // per page and a caller never has to infer one from an aggregate.
+    pageStates: freeze(Object.fromEntries(
+      Array.from({ length: total }, (_, i) => [i + 1, coverageOf(i + 1)]),
+    )),
+
     // The sentence the manifest exists for.
     unparsedIsNotEmpty: true,
     paStatus: none.length > 0 || part.length > 0 ? PA_STATUS.PA_EXTRACTION_FAILED : null,
@@ -308,10 +330,15 @@ export function extractStructure({
       undeterminedVoice: bl.filter((b) => b.voice === VOICE.UNDETERMINED).length,
       supplementary: bl.filter((b) => b.part === PROVENANCE_PART.SUPPLEMENTARY).length,
     }),
-    // PA-02 closes on records existing, including records of what was not read.
-    closureMet: coverage.pages > 0,
-    closureReason: coverage.pages > 0
+    // PA-02 closes on records existing, including records of what was not
+    // read. CR-01: that is the manifest being complete, and it is not the
+    // extraction being complete — which this stage never requires.
+    closureMet: coverage.manifestComplete,
+    closureBasis: "MANIFEST_COMPLETE",
+    extractionComplete: coverage.extractionComplete,
+    closureReason: coverage.manifestComplete
       ? "every page has a coverage state, and the unread ones are named"
+        + (coverage.extractionComplete ? "" : " · the extraction itself is incomplete, which is recorded and is not a closure failure")
       : "no page count was established, so no coverage can be claimed",
     claimsExtracted: false,
     line: "the document has a structure · what any of it asserts is not decided here",

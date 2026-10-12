@@ -95,6 +95,7 @@ export function mayJudgeSource(paCompletion) {
 export function sourceVerdict({
   paCompletion = PA_COMPLETION.NOT_ATTEMPTED, paStatus = null,
   attribution = null, evidenceSpanIds = [], detail = null,
+  silenceScope = null,
 } = {}) {
   if (!mayJudgeSource(paCompletion)) {
     return freeze({
@@ -140,17 +141,84 @@ export function sourceVerdict({
       sourceBlamed: false,
     });
   }
+  // CR-04. Silence needs a searched scope, and the scope needs to know what it
+  // did not cover. Nothing else in the five takes this argument, because
+  // nothing else is a claim about an absence.
+  if (attribution === SOURCE_ATTRIBUTION.SOURCE_SILENT) {
+    const scope = silenceScope && silenceScope.kind === "SILENCE_SCOPE" ? silenceScope : null;
+    if (!scope || !scope.sufficient) {
+      return freeze({
+        kind: "SOURCE_VERDICT", axis: "SOURCE_ATTRIBUTION",
+        attribution: NOT_SETTLED, paCompletion, paStatus: null,
+        refusedBecause: "NO_SILENCE_SCOPE",
+        line: "SOURCE_SILENT needs the scope that was searched · "
+          + (scope ? scope.scopeLine : "no scope record was given")
+          + " · one span proves PCS looked there, not that the paper is silent",
+        sourceBlamed: false,
+      });
+    }
+  }
   return freeze({
     kind: "SOURCE_VERDICT", axis: "SOURCE_ATTRIBUTION",
     attribution, paCompletion, paStatus: null,
     evidenceSpanIds: freeze(anchored),
+    silenceScope: attribution === SOURCE_ATTRIBUTION.SOURCE_SILENT ? silenceScope : null,
     refusedBecause: null,
     detail,
     // DICTIONARY_LIMIT is PCS's own boundary and is not the paper's fault,
     // which the record says rather than leaving to a reader.
     sourceBlamed: attribution !== SOURCE_ATTRIBUTION.DICTIONARY_LIMIT
       && attribution !== SOURCE_ATTRIBUTION.UNATTRIBUTED,
-    line: `${attribution} · established over ${anchored.length} span(s)`,
+    line: attribution === SOURCE_ATTRIBUTION.SOURCE_SILENT
+      ? `SOURCE_SILENT · ${silenceScope.scopeLine} · scoped silence, not silence`
+      : `${attribution} · established over ${anchored.length} span(s)`,
+  });
+}
+
+/**
+ * Where the looking happened. CR-04 of the cross-review.
+ *
+ * I let SOURCE_SILENT through on a single span, and GPT's objection is the
+ * whole of it: a span proves *I looked here*, not *I looked everywhere this
+ * would have been said*. Unqualified silence is a claim about a whole paper
+ * made from one paragraph.
+ *
+ *     SOURCE_SILENT WITHIN A SEARCHED SCOPE ≠ SOURCE_SILENT
+ *
+ * So silence carries its scope, and the scope carries what it did not cover.
+ * A record whose coverage is unknown cannot support the attribution at all —
+ * `sufficient` is false and `sourceVerdict` refuses.
+ */
+export function silenceScopeRecord({
+  question = null,
+  searched = [],            // the spans, sections or pages actually examined
+  method = null,            // how they were searched: full text, figure captions, …
+  notCovered = [],          // what this search did not reach, named
+  coverageKnown = false,    // whether the search space itself is enumerable
+} = {}) {
+  const spans = (Array.isArray(searched) ? searched : []).filter(Boolean);
+  const gaps = (Array.isArray(notCovered) ? notCovered : []).filter(Boolean);
+  const missing = [];
+  if (!question) missing.push("question");
+  if (spans.length === 0) missing.push("searched");
+  if (!method) missing.push("method");
+  if (coverageKnown !== true) missing.push("coverageKnown");
+  const sufficient = missing.length === 0;
+  return freeze({
+    kind: "SILENCE_SCOPE",
+    question,
+    searched: freeze(spans),
+    method: sufficient ? method : null,
+    notCovered: freeze(gaps),
+    coverageKnown: coverageKnown === true,
+    sufficient,
+    missingFields: freeze(missing),
+    // The sentence that must travel with every SOURCE_SILENT, so no reader
+    // ever meets the bare word.
+    scopeLine: sufficient
+      ? `silent across ${spans.length} searched place(s) by ${method}`
+        + (gaps.length ? ` · not searched: ${gaps.join(", ")}` : " · no unsearched region was named")
+      : `scope insufficient · missing ${missing.join(", ")}`,
   });
 }
 
@@ -164,10 +232,10 @@ export function sourceVerdict({
 export function evidenceVerdict({
   subject = null,
   paCompletion = PA_COMPLETION.NOT_ATTEMPTED, paStatus = null,
-  attribution = null, evidenceSpanIds = [],
+  attribution = null, evidenceSpanIds = [], silenceScope = null,
   integrity = INTEGRITY.NOT_SETTLED, integrityReasons = [], detail = null,
 } = {}) {
-  const source = sourceVerdict({ paCompletion, paStatus, attribution, evidenceSpanIds, detail });
+  const source = sourceVerdict({ paCompletion, paStatus, attribution, evidenceSpanIds, detail, silenceScope });
   // Integrity is about what PCS drew. If PCS has not drawn anything there is
   // nothing to judge, and that is NOT_APPLICABLE rather than PASS.
   const integrityState = Object.values(INTEGRITY).includes(integrity) ? integrity : INTEGRITY.NOT_SETTLED;
