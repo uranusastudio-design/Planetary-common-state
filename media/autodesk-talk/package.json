@@ -1,0 +1,18 @@
+{
+  "name": "autodesk-talk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Autodesk Research Connections talk video (v1.2), built with Remotion",
+  "scripts": {
+    "srt": "node scripts/make_srt.mjs",
+    "studio": "remotion studio src/index.jsx",
+    "render:cold-open": "remotion render src/index.jsx ColdOpen out/cold-open-v1.2-raw.mp4 --codec=h264 --crf=18",
+    "finalize:cold-open": "ffmpeg -y -i out/cold-open-v1.2-raw.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 18 -preset slow -movflags +faststart -an out/cold-open-v1.2-preview.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.534",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.534"
+  }
+}
