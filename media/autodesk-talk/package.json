@@ -7,6 +7,8 @@
     "srt": "node scripts/make_srt.mjs",
     "studio": "remotion studio src/index.jsx",
     "render:cold-open": "remotion render src/index.jsx ColdOpen out/cold-open-v1.2-raw.mp4 --codec=h264 --crf=18",
+    "render:s1": "remotion render src/index.jsx S1Rough out/s1-rough-v0.1-raw.mp4 --codec=h264 --crf=20",
+    "finalize:s1": "ffmpeg -y -i out/s1-rough-v0.1-raw.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 20 -preset medium -movflags +faststart -an out/s1-rough-v0.1.mp4",
     "finalize:cold-open": "ffmpeg -y -i out/cold-open-v1.2-raw.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 18 -preset slow -movflags +faststart -an out/cold-open-v1.2-preview.mp4"
   },
   "dependencies": {
