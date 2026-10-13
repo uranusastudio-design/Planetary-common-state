@@ -51,7 +51,7 @@ export const LEMMA = {
   title: 'Poincaré Lemma',
   field: 'Differential forms',
   formula: '∮ F · dr = 0',
-  statement: 'On a simply connected domain, closed forms are exact.',
+  statement: 'On a simply connected domain, closed 1-forms are exact.',
 };
 
 export const CONJECTURE = {
@@ -59,6 +59,6 @@ export const CONJECTURE = {
   field: 'Topology of 3-manifolds',
   formula: 'M³ ≅ S³',
   statement:
-    'Every simply connected, closed 3-manifold is homeomorphic to the 3-sphere.',
+    'Every simply connected, closed 3-manifold\nis homeomorphic to the 3-sphere.',
   note: 'Proved by Perelman (2002–2003)',
 };

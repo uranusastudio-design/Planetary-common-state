@@ -76,7 +76,7 @@ const Panel = ({x, data, figure, appear}) => (
     <div style={{fontFamily: SERIF, fontSize: 46, color: INK, marginTop: 10}}>{data.title}</div>
     <div style={{marginTop: 14}}>{figure}</div>
     <div style={{fontFamily: MATH, fontSize: 38, color: ACCENT, marginTop: 4}}>{data.formula}</div>
-    <div style={{fontFamily: SANS, fontSize: 22, color: DIM, marginTop: 12, width: 560, textAlign: 'center', lineHeight: 1.4}}>
+    <div style={{fontFamily: SANS, fontSize: 22, color: DIM, marginTop: 12, width: 630, textAlign: 'center', lineHeight: 1.4, whiteSpace: 'pre-line'}}>
       {data.statement}
     </div>
   </div>
