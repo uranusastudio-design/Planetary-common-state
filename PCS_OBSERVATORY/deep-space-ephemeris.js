@@ -6,8 +6,14 @@
   const J2000_MS = Date.parse("2000-01-01T12:00:00Z");
   const registry = global.PCSDeepSpaceRegistry?.BODY_REGISTRY || {};
   const cache = global.PCSDeepSpaceEphemerisCache || {};
-  const majorDataset = global.PCSSolarSystemMajorBodyDataset || null;
-  const majorRecords = new Map((majorDataset?.records || []).map(record=>[record.objectId,record]));
+  // The DE441 dataset is loaded on demand (solar-ephemeris-loader.js); attachDatasets() rebinds it.
+  let majorDataset = global.PCSSolarSystemMajorBodyDataset || null;
+  let majorRecords = new Map((majorDataset?.records || []).map(record=>[record.objectId,record]));
+  function attachDatasets() {
+    majorDataset = global.PCSSolarSystemMajorBodyDataset || null;
+    majorRecords = new Map((majorDataset?.records || []).map(record=>[record.objectId,record]));
+    return Boolean(majorDataset);
+  }
   const Core = global.PCSSolarSystemCore;
   const LongHorizon = global.PCSSolarSystemLongHorizon;
   const planetIds = global.PCSDeepSpaceRegistry?.PLANET_IDS || [];
@@ -145,5 +151,5 @@
     return Object.freeze(samples);
   }
 
-  global.PCSDeepSpaceEphemeris = Object.freeze({ AU_KM, getBodyState, getCachedEphemeris, getFallbackOrbitalState, getSatelliteRelativeState, interpolationBracket, interpolatedState, createDisplaySolution, getStateFromSolution, sampleOrbit });
+  global.PCSDeepSpaceEphemeris = Object.freeze({ AU_KM, attachDatasets, getBodyState, getCachedEphemeris, getFallbackOrbitalState, getSatelliteRelativeState, interpolationBracket, interpolatedState, createDisplaySolution, getStateFromSolution, sampleOrbit });
 })(window);
