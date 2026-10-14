@@ -134,3 +134,60 @@ test("the number formatter is given words as well as numbers, because the nD ent
       `${f.primitive} carries a word-valued parameter and must still build`);
   }
 });
+
+// ---------------------------------------------------------------------------
+// EV-12 · the two axes reach the card through the page's own entry point
+//
+// The harness drew these rows correctly for weeks and the page never showed
+// them. So the witness enters where the page enters, and reads what the card
+// would actually say.
+// ---------------------------------------------------------------------------
+
+/** Every text node under a stub element, in document order. */
+function textOf(node) {
+  if (!node) return "";
+  const own = node._text ? `${node._text}\n` : "";
+  return own + (node.children || []).map(textOf).join("");
+}
+
+test("EV-12 · SOURCE OBJECT and REPRESENTATION INTEGRITY appear on refused cards", () => {
+  const h = host();
+  createPrimitiveScene(h, binding);
+  const text = textOf(h);
+
+  // Fires: both rows the live page was missing are now produced by the
+  // production entry point, not by a harness.
+  assert.match(text, /SOURCE OBJECT/, "the source object row never reached the card");
+  assert.match(text, /REPRESENTATION INTEGRITY/, "the integrity row never reached the card");
+
+  // And the first axis is still in the words it already used. Replacing those
+  // sentences with enum names would be a second visual language.
+  assert.match(text, /THE SOURCE GIVES NO NUMBERS · NOT A DEFECT/);
+  assert.match(text, /THIS DICTIONARY DOES NOT CARRY IT · OURS TO FIX/);
+
+  // Does not fire: the attribution is not repeated as its own row, which
+  // would read as two separate findings about one refusal.
+  const attributionRows = (text.match(/^ATTRIBUTION$/gm) || []).length;
+  assert.equal(attributionRows, 0, "the attribution was drawn twice");
+});
+
+test("EV-09, EV-10 · the two axes stay apart on the page's own cards", () => {
+  const h = host();
+  createPrimitiveScene(h, binding);
+  const text = textOf(h);
+
+  // A refused figure has drawn nothing, so its integrity row says so rather
+  // than failing. Fires if a refusal ever manufactures an integrity verdict.
+  assert.match(text, /N\/A · nothing has been represented/);
+
+  // EV-10: the source object survives refusal. The test paper's refusals are
+  // mostly silence and missing parameters, and those leave objects standing.
+  assert.match(text, /STANDS · the source's object is not in question here/);
+
+  // And where PCS cannot show it read the whole statement, it says so instead
+  // of granting standing to fill the row.
+  const granted = (text.match(/STANDS · the source's object/g) || []).length;
+  const refusedCount = binding.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND).length;
+  assert.ok(granted <= binding.figures.length, "standing was granted more often than there are figures");
+  assert.ok(refusedCount > 0, "the test paper has refusals to check");
+});

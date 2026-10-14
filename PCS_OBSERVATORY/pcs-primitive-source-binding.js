@@ -18,48 +18,48 @@
  * sphere S²", "a cylindrical domain"), and it is reported, not drawn.
  */
 
-import { sphere } from "./pcs-primitive-sphere.js";
-import { ellipsoid } from "./pcs-primitive-ellipsoid.js";
-import { cuboid } from "./pcs-primitive-cuboid.js";
-import { cylinder } from "./pcs-primitive-cylinder.js";
-import { cone } from "./pcs-primitive-cone.js";
-import { pointCloud } from "./pcs-primitive-point-cloud.js";
-import { polyline } from "./pcs-primitive-curve.js";
-import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js";
-import { mesh } from "./pcs-primitive-mesh.js";
-import { parametricSurface } from "./pcs-primitive-surface.js";
-import { implicitSolid } from "./pcs-primitive-volume.js";
-import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js";
-import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js";
-import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js";
-import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js";
-import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js";
-import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js";
-import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js";
+import { sphere } from "./pcs-primitive-sphere.js?v=pa-09e-dual-axis-v18";
+import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=pa-09e-dual-axis-v18";
+import { cuboid } from "./pcs-primitive-cuboid.js?v=pa-09e-dual-axis-v18";
+import { cylinder } from "./pcs-primitive-cylinder.js?v=pa-09e-dual-axis-v18";
+import { cone } from "./pcs-primitive-cone.js?v=pa-09e-dual-axis-v18";
+import { pointCloud } from "./pcs-primitive-point-cloud.js?v=pa-09e-dual-axis-v18";
+import { polyline } from "./pcs-primitive-curve.js?v=pa-09e-dual-axis-v18";
+import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=pa-09e-dual-axis-v18";
+import { mesh } from "./pcs-primitive-mesh.js?v=pa-09e-dual-axis-v18";
+import { parametricSurface } from "./pcs-primitive-surface.js?v=pa-09e-dual-axis-v18";
+import { implicitSolid } from "./pcs-primitive-volume.js?v=pa-09e-dual-axis-v18";
+import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=pa-09e-dual-axis-v18";
+import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=pa-09e-dual-axis-v18";
+import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=pa-09e-dual-axis-v18";
+import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=pa-09e-dual-axis-v18";
+import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=pa-09e-dual-axis-v18";
+import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=pa-09e-dual-axis-v18";
+import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=pa-09e-dual-axis-v18";
 import {
   trajectorySample, trajectory4D, PROGRESSION, CONTINUITY,
   TRAJECTORY_4D_STATUS,
-} from "./pcs-primitive-4d-trajectory.js";
+} from "./pcs-primitive-4d-trajectory.js?v=pa-09e-dual-axis-v18";
 import {
   fieldSample, field4D, DOMAIN_KIND, VALUE_TYPE, ASSIGNMENT_KIND,
   FIELD_4D_STATUS,
-} from "./pcs-primitive-4d-field.js";
+} from "./pcs-primitive-4d-field.js?v=pa-09e-dual-axis-v18";
 import {
   dimension as ndDimension, coordinateRecord, basis as ndBasis,
   chart as ndChart, DIMENSION_SOURCE, ND_STATUS,
-} from "./pcs-primitive-nd-coordinates.js";
+} from "./pcs-primitive-nd-coordinates.js?v=pa-09e-dual-axis-v18";
 import {
   projection as ndProjection, representationIntegrity,
   PROJECTION_PROVENANCE, PROJECTION_METHOD, PROJECTION_STATUS,
-} from "./pcs-primitive-nd-projection.js";
+} from "./pcs-primitive-nd-projection.js?v=pa-09e-dual-axis-v18";
 import {
   sliceCondition, slice as ndSlice, SLICE_PROVENANCE, SLICE_STATUS,
   CONDITION_KIND, AGGREGATION_METHOD,
-} from "./pcs-primitive-slice.js";
+} from "./pcs-primitive-slice.js?v=pa-09e-dual-axis-v18";
 import {
   animationParameter, frameOrder, playbackMapping, animation as ndAnimation,
   PARAMETER_ROLE, MAPPING_KIND, OWNER, LOOP_KIND, ANIMATION_STATUS,
-} from "./pcs-primitive-animation.js";
+} from "./pcs-primitive-animation.js?v=pa-09e-dual-axis-v18";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
