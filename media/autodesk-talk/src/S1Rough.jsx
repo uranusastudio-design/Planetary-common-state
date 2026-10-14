@@ -14,12 +14,12 @@ const fade = (frame, dur, edge = 12) => interpolate(frame, [0, edge, dur - edge,
 
 // A window of a recording. `ds` crops Deep Space to its viewport (drops the control
 // panel) and masks the top-left object counter, which is under QA (see STATUS.md).
-export const Clip = ({src, from, dur, ds = false, edge = 12}) => {
+export const Clip = ({src, from, dur, ds = false, edge = 12, rate = 1}) => {
   const frame = useCurrentFrame();
   const k = 1920 / 1545;
   return (
     <AbsoluteFill style={{opacity: fade(frame, dur, edge), overflow: 'hidden', background: BG}}>
-      <OffthreadVideo muted src={staticFile(src)} trimBefore={sec(from)}
+      <OffthreadVideo muted src={staticFile(src)} trimBefore={sec(from)} playbackRate={rate}
         style={ds ? {position: 'absolute', left: 0, top: 0, width: 1920 * k, height: 1080 * k} : {width: 1920, height: 1080}} />
       {ds && <div style={{position: 'absolute', left: 10 * k, top: 50 * k, width: 196 * k, height: 54 * k, background: '#000'}} />}
     </AbsoluteFill>
