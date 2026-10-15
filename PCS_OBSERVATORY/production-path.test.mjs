@@ -191,3 +191,32 @@ test("EV-09, EV-10 · the two axes stay apart on the page's own cards", () => {
   assert.ok(granted <= binding.figures.length, "standing was granted more often than there are figures");
   assert.ok(refusedCount > 0, "the test paper has refusals to check");
 });
+
+// ---------------------------------------------------------------------------
+// EV-09 positive · the integrity FAIL card, through the page's own entry point
+//
+// This is the left card of the two Alvin was shown in the harness: a
+// projection PCS drew, where PCS's own picture does not say what it discarded.
+// The harness drew it. Until this witness, nothing proved the page could.
+// ---------------------------------------------------------------------------
+
+test("EV-09 · a projection whose picture is not honest says so, on the page's own card", () => {
+  const failing = binding.figures.filter((f) => f.object?.integrity?.verdict === "FAIL");
+  assert.ok(failing.length > 0, "the test paper no longer contains an integrity failure to show");
+
+  const h = host();
+  createPrimitiveScene(h, { ...binding, figures: failing });
+  const text = textOf(h);
+
+  // Fires: the second axis reaches a reader as a failure, not only as N/A.
+  assert.match(text, /REPRESENTATION INTEGRITY/);
+  assert.match(text, /FAIL/);
+  assert.match(text, /PCS's own failing, not the source's/);
+  // The reasons travel with it, so the failure is checkable rather than a word.
+  assert.match(text, /LOSS_NOT_DISCLOSED/);
+
+  // And the source is not blamed for it: no attribution row appears, because
+  // a drawn figure has no refusal.
+  assert.equal((text.match(/^ATTRIBUTION$/gm) || []).length, 0);
+  assert.match(text, /STANDS · the source's object is not in question here/);
+});
