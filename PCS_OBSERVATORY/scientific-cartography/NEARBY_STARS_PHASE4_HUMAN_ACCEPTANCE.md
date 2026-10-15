@@ -1,6 +1,6 @@
 # Nearby Stars Phase 4 — Human Acceptance Evidence
 
-Status: **PENDING — no human verdict recorded**
+Status: **PASS — explicitly confirmed by Alvin Lin on 2026-10-15**
 
 Production entry:
 
@@ -20,5 +20,5 @@ Expected scientific boundary:
 - The product is not radial velocity, complete 3D velocity, a trajectory, an orbit, a continuous vector field, or a 4D Field.
 - Automated production evidence remains recorded in `NEARBY_STARS_PHASE4_ACCEPTANCE_REPORT.md`; it does not substitute for Alvin's verdict.
 
-Human acceptance: **PENDING**
+Human acceptance: **PASS — explicitly confirmed by Alvin Lin on 2026-10-15**
 Formal freeze: **NO**

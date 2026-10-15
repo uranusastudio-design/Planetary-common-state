@@ -6,7 +6,7 @@ Date: 2026-10-15 (Asia/Taipei)
 
 - **Backbone layer:** canonical Observation Registry snapshot → source-derived static Cartography representation → local Phase 5 output.
 - **Product:** `pcs-cartography:milky-way:reid2019-hmsfr:catalog-position-map:v1`.
-- **Status:** local implementation and validation complete; release gate not requested; not pushed or deployed.
+- **Status:** conditional release gate executed against `origin/main` `a2ae9269e6fb7f1ff738991a93e0ce5be3c45e83`; pre-deployment gates passed with two documented inherited deploy-closure test failures.
 
 ## Evidence classification
 
@@ -46,17 +46,20 @@ The frozen gallery and temporal registries were not edited:
 
 ## Validation
 
-- Phase 1–5 plus temporal focused suite: **49/49 PASS**.
-- Phase 5 deterministic rebuild and integrity tests: **7/7 PASS**.
-- Full repository regression: **3,162 total; 3,155 PASS; 1 inherited FAIL; 6 SKIP**.
-- Sole failure: inherited `deploy-cache-tokens.test.js` closure-token guard (`0 !== 1`); Phase 5 does not alter that closure.
+- Phase 1–5 plus temporal focused suite after integration: **59/59 PASS**.
+- Phase 5 deterministic rebuild, integrity, and public-gallery integration tests: **8/8 PASS**.
+- Full repository regression after integration: **3,106 total; 3,098 PASS; 2 inherited FAIL; 6 SKIP**.
+- Both failures reproduce byte-for-byte on clean `origin/main` `a2ae9269`: `deploy-cache-tokens.test.js` finds zero closure tokens and therefore also rejects the recorded closure digest. Phase 5 does not alter that scene closure.
 - `git diff --check`: PASS.
-- Rendered PNG inspection: PASS after shortening the initially clipped title; all plotted data, legend, source/product hashes and limitation text fit the 1600×900 plate.
+- Real-Chrome local QA: PASS at 1440×900, 768×1024, and 390×844; WebGL available; no overflow, blank plate, console exception, or network failure.
+- Supported exports verified: SVG, PNG, JSON, CSV. PDF is not supported and is not claimed PASS. Zoom/pan are not supported for this static scientific plate.
+- Rendered PNG inspection: PASS; all plotted data, legend, source/product hashes and limitation text fit the 1600×900 plate.
 
 ## Release state
 
-- Phase 4 human acceptance: **PENDING**.
-- Phase 5 commit: local only.
-- Phase 5 push: **NO**.
-- Phase 5 deployment: **NO**.
+- Phase 4 human acceptance: **PASS — explicitly confirmed by Alvin Lin on 2026-10-15**.
+- Phase 5 human acceptance: **PENDING**.
+- Phase 5 commit: integration commit pending at time of this report update.
+- Phase 5 push: **PENDING CONDITIONAL RELEASE**.
+- Phase 5 deployment: **PENDING CONDITIONAL RELEASE**.
 - Formal freeze: **NO**.
