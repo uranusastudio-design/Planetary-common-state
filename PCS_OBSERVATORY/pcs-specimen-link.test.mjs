@@ -139,3 +139,60 @@ test("the registry's own preview list and this mapping cover each other", () => 
   assert.equal(SPECIMEN_LINK_SPEC.spec_status, "PROPOSED");
   assert.equal(SPECIMEN_LINK_SPEC.frozen_on, null);
 });
+
+// ---------------------------------------------------------------------------
+// Source isolation · a URL with no parameters is not by itself isolation
+//
+// GPT's point, and it is the one the href test cannot make: a viewer could
+// carry nothing in its address and still reach into the workspace through
+// localStorage, a BroadcastChannel or a shared module. Then every link test
+// passes and the specimen quietly becomes the paper's object.
+// ---------------------------------------------------------------------------
+
+import { readdirSync } from "node:fs";
+
+const SHARED_STATE = [
+  "localStorage", "sessionStorage", "indexedDB", "BroadcastChannel",
+  "postMessage", "pcs-research-workspace", "SharedWorker", "document.cookie",
+];
+
+// Modules that would give a viewer a path to this paper's analysis.
+const PAPER_SIDE = [
+  "pcs-primitive-source-binding.js", "pcs-primitive-scene.js",
+  "pcs-papers-models-registry.js", "pcs-generic-model-space.js",
+  "pcs-figure-verdict.js", "research-workspace",
+];
+
+const here = new URL(".", import.meta.url);
+const viewerPages = readdirSync(here).filter((f) => /^primitive-.*\.html$/.test(f));
+
+test("no viewer page can reach this paper's data, by address or by any other route", () => {
+  assert.ok(viewerPages.length >= 15, `only ${viewerPages.length} viewer pages found`);
+
+  const leaks = [];
+  for (const page of viewerPages) {
+    const body = readFileSync(new URL(page, import.meta.url), "utf8");
+    for (const token of SHARED_STATE) {
+      if (body.includes(token)) leaks.push(`${page} reads ${token}`);
+    }
+    for (const mod of PAPER_SIDE) {
+      if (body.includes(mod)) leaks.push(`${page} imports ${mod}`);
+    }
+    // And it must not read its own address for values either, which would be
+    // the same Phase B behaviour arriving by a different door.
+    for (const token of ["location.search", "URLSearchParams", "location.hash"]) {
+      if (body.includes(token)) leaks.push(`${page} reads ${token}`);
+    }
+  }
+  assert.deepEqual(leaks, [], "a dictionary specimen has a path to the paper's data");
+});
+
+test("the specimen link is the only thing the card hands the viewer", () => {
+  // Fires: anything beyond the bare page name is a channel. Phase A has none.
+  for (const primitive of Object.keys(ENTRY_OF)) {
+    const link = specimenLink({ primitive, object: { radius: 2 }, detail: "radius 2" });
+    if (!link.available) continue;
+    assert.match(link.href, /^primitive-[a-z0-9-]+\.html$/,
+      `${primitive} hands the viewer more than a page name: ${link.href}`);
+  }
+});
