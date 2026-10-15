@@ -79,7 +79,11 @@ test("Deep Space installs one abortable pointer lifecycle and keeps GPU picking 
   assert.match(manager,/event\.touches\.length!==2/);
   assert.match(manager,/viewer\.scene\.screenSpaceCameraController\.enableZoom=false/);
   assert.match(manager,/enableZoom=saved\.zoomEnabled/);
-  assert.doesNotMatch(manager,/requestAnimationFrame|setInterval/);
+  assert.match(manager,/function scheduleAnchoredZoom\(/);
+  assert.match(manager,/cameraPerformance\.zoomSchedules\+=1/);
+  assert.match(manager,/wheelZoomFrame=requestAnimationFrame\(/);
+  assert.match(manager,/cancelAnimationFrame\(wheelZoomFrame\)/);
+  assert.doesNotMatch(manager,/setInterval/);
 });
 
 test("pointer zoom never mutates the selected-object state",()=>{

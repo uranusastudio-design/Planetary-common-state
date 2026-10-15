@@ -21,7 +21,7 @@ test("three-axis routing loads before the existing Deep Space manager", () => {
 
 test("routing UI reuses the manager and does not add a viewer canvas or animation loop", () => {
   assert.doesNotMatch(manager, /new Cesium\.Viewer/);
-  assert.doesNotMatch(manager, /requestAnimationFrame/);
+  assert.match(manager, /wheelZoomFrame=requestAnimationFrame\(/);
   assert.doesNotMatch(manager, /createElement\(["']canvas["']\)/);
   assert.match(manager, /installScientificAxisControls/);
   assert.match(manager, /syncScientificAxisControls/);
