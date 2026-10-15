@@ -219,3 +219,19 @@ test("the contract claims nothing about the paper or the picture", () => {
   assert.equal(FIGURE_VERDICT_SPEC.frozen_on, null);
   assert.throws(() => figureVerdict(null), /no figure to judge/);
 });
+
+test("REASON carries the detail, not the attribution repeated", () => {
+  // Fires: with a detail, REASON is the detail alone. The attribution has its
+  // own row, and repeating it reads as two findings about one refusal.
+  const withDetail = figureVerdict(refused(UNBOUND_REASON.CONFLICTING_PARAMETERS, ATTRIBUTION.SOURCE_CONTRADICTION, {
+    detail: "radius 2 and diameter 5 disagree",
+  }));
+  assert.equal(withDetail.reasonText, "radius 2 and diameter 5 disagree");
+  assert.doesNotMatch(withDetail.reasonText, /THE SOURCE CONTRADICTS ITSELF/);
+  assert.equal(withDetail.rows.find((r) => r.label === "ATTRIBUTION").text, "THE SOURCE CONTRADICTS ITSELF");
+
+  // Does not fire: no detail, so the attribution sentence is the whole reason
+  // and stands in for it rather than leaving the row blank.
+  const bare = figureVerdict(refused(UNBOUND_REASON.PARAMETERS_NOT_IN_SOURCE, ATTRIBUTION.SOURCE_SILENT));
+  assert.equal(bare.reasonText, ATTRIBUTION_TEXT.SOURCE_SILENT);
+});

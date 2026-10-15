@@ -247,9 +247,12 @@ export function figureVerdict(figure, { integrity = null, trace = null, presenta
     value: refused ? BUILDABILITY.NOT_BUILDABLE : BUILDABILITY.BUILT,
     text: refused ? "NOT BUILDABLE" : "BUILT FROM SOURCE PARAMETERS",
   }));
-  const reasonText = refused
-    ? [ATTRIBUTION_TEXT[attribution] ?? reason, figure.detail].filter(Boolean).join(" · ")
-    : null;
+  // The detail alone. The attribution has its own row, and a REASON that
+  // repeated it would read as two findings about one refusal — which is the
+  // same collapse the row order exists to prevent, in miniature. Where the
+  // binder gave no detail, the attribution sentence is the whole reason and
+  // stands in for it.
+  const reasonText = refused ? (figure.detail || ATTRIBUTION_TEXT[attribution] || reason || null) : null;
   if (reasonText) rows.push(freeze({ label: "REASON", value: reason, text: reasonText }));
   if (trace) rows.push(freeze({ label: "SOURCE", value: trace, text: String(trace) }));
 
