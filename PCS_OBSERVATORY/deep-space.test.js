@@ -20,7 +20,8 @@ function loadDataRuntime() {
 test("Deep Space preserves the single existing Cesium Viewer and adds no animation loop", () => {
   assert.equal((app.match(/new Cesium\.Viewer\(/g) || []).length, 1);
   assert.equal((manager.match(/new Cesium\.Viewer\(/g) || []).length, 0);
-  assert.doesNotMatch(manager, /requestAnimationFrame|setInterval/);
+  assert.match(manager, /wheelZoomFrame=requestAnimationFrame\(/);
+  assert.doesNotMatch(manager, /setInterval/);
   assert.match(manager, /new ResizeObserver\(scheduleViewportResize\)/);
   assert.match(manager, /viewportResizeObserver\?\.disconnect\(\)/);
   assert.match(manager, /viewer\.clock\.onTick\.addEventListener/);
@@ -120,7 +121,7 @@ test("solar rendering creates solution-bound planet and focused-satellite orbit 
   assert.match(manager, /if\(showOrbits&&satelliteEntity\)addOrbit\(satellite,parentPosition\)/);
   assert.match(manager, /entry\.id===selected\?3:1/);
   assert.doesNotMatch(manager, /else\{renderAll\(\);resetView\(\);\}/);
-  assert.doesNotMatch(manager, /new Cesium\.Viewer|requestAnimationFrame|setInterval/);
+  assert.doesNotMatch(manager, /new Cesium\.Viewer|setInterval/);
 });
 
 test("solid-body LOD overlaps point, intermediate marker, and colored sphere without a visibility gap", () => {
@@ -135,6 +136,15 @@ test("Solar System overview camera frames the rendered registry instead of aimin
   assert.doesNotMatch(manager,/destination:new Cesium\.Cartesian3\(0,0,height\)[\s\S]{0,160}pitch:kind/);
 });
 
+test("Solar object focus uses the rendered camera flight pipeline", () => {
+  const solarFocus = manager.match(/if\(scaleContext==="solar"\)\{[\s\S]*?return Boolean\(entity\);\}/)?.[0] || "";
+  assert.match(solarFocus, /beginFocusHistory\(targetId\)/);
+  assert.match(solarFocus, /viewportAdjustedCamera\(position,baseDestination,fit\.usable\)/);
+  assert.match(solarFocus, /startCameraFlight\(\{destination:adjusted\.destination/);
+  assert.match(solarFocus, /\{kind:"focus",targetId,historyId:history\?\.id\}/);
+  assert.doesNotMatch(solarFocus, /viewer\.flyTo\(/);
+});
+
 test("Phase 2/3 catalogs, Phase 4A galaxy groups, and SS-02C–E small bodies share one manager", () => {
   assert.match(manager, /PCSNearbyStars/);
   assert.match(manager, /PCSMilkyWay/);
@@ -146,7 +156,7 @@ test("Phase 2/3 catalogs, Phase 4A galaxy groups, and SS-02C–E small bodies sh
   assert.match(manager, /function searchPhase4\(/);
   assert.match(manager, /smallBodyProvider=Object\.freeze\(\{status:"catalog-derived",getObjects:\(\)=>Promise\.resolve\(\[\.\.\.SmallBodies\.dataset\.mainBelt\.records,\.\.\.TNO\.dataset\.records,\.\.\.Comets\.dataset\.records\]\)/);
   assert.doesNotMatch(manager, /Math\.random/);
-  assert.doesNotMatch(manager, /new Cesium\.Viewer|requestAnimationFrame|new Worker/);
+  assert.doesNotMatch(manager, /new Cesium\.Viewer|new Worker/);
 });
 
 test("Titania assets and metadata are not implemented or rewritten by Deep Space", () => {
@@ -203,7 +213,7 @@ test("Milky Way navigation extends the shared camera and camera-history systems"
   assert.match(manager,/const snapshot=cameraHistory\.at\(-1\)/);
   assert.match(manager,/if\(cameraHistory\.at\(-1\)\?\.id===snapshot\.id\)cameraHistory\.pop\(\)/);
   assert.doesNotMatch(manager,/\[\"solar\",\"milky-way\"\]\.includes\(scaleContext\)/);
-  assert.doesNotMatch(manager,/new Cesium\.Viewer|createElement\(["']canvas|requestAnimationFrame/);
+  assert.doesNotMatch(manager,/new Cesium\.Viewer|createElement\(["']canvas/);
 });
 
 test("runtime translation rerenders stable scale contexts instead of caching localized Phase 3 titles", () => {
@@ -219,7 +229,7 @@ test("Phase 3 scales use the existing Deep Space state machine and cleanup path"
   for (const context of ["nearby", "milky-way", "local-group", "solar"]) assert.ok(manager.includes(`setScaleControls("${context}")`));
   assert.match(manager, /function clearScaleLayers\(\)\{nearbyLayer\?\.unload\(\);milkyWayLayer\?\.unload\(\);localGroupLayer\?\.unload\(\)/);
   assert.match(manager, /function close\(\)[\s\S]*milkyWayLayer\?\.dispose\(\)[\s\S]*localGroupLayer\?\.dispose\(\)/);
-  assert.doesNotMatch(manager, /new Cesium\.Viewer|createElement\(["']canvas|requestAnimationFrame/);
+  assert.doesNotMatch(manager, /new Cesium\.Viewer|createElement\(["']canvas/);
 });
 
 test("Phase 4A uses the same state, selection card, language store, and cleanup path",()=>{
