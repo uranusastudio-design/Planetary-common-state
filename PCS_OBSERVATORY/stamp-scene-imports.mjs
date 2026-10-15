@@ -20,6 +20,7 @@
  * Run it whenever the token is minted, before the hashes are recorded.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const IMPORT = /from\s+"\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
 export const ROOT_MODULE = "pcs-primitive-scene.js";
@@ -74,4 +75,26 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`${closure.length} modules in the closure, ${changed} rewritten for ${token}`);
   const left = unstamped(token, closure);
   if (left.length > 0) { console.error("still unstamped:\n" + left.join("\n")); process.exit(1); }
+}
+
+/**
+ * A digest of what the closure actually is, independent of the token on it.
+ *
+ * The token exists so that one name serves one body. I defeated that by
+ * reusing a token across two different bodies and re-recording the hashes
+ * under it: the manifest test compares a file's current hash with the hash
+ * recorded for its token, and updating both together satisfies it. The CDN
+ * then served the old body under the live name, the page imported a module
+ * that did not have what the scene asked for, and the feature was simply
+ * absent with a clean console.
+ *
+ * So the rule stops being a convention. The token must carry this digest, and
+ * the digest is computed with every `?v=` stripped — otherwise stamping would
+ * change the thing the token is derived from.
+ */
+export function closureDigest(closure = sceneClosure(), read = (f) => readFileSync(f, "utf8")) {
+  const body = closure.slice().sort()
+    .map((f) => `${f}\n${read(f).replace(/\?v=[A-Za-z0-9._-]+/g, "?v=")}`)
+    .join("\n");
+  return createHash("sha256").update(body).digest("hex").slice(0, 8);
 }

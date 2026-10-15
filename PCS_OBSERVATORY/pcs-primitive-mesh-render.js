@@ -14,9 +14,9 @@
  * rendering quantity.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-dual-axis-v18";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=pa-09e-dual-axis-v18";
-import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=pa-09e-dual-axis-v18";
+import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-specimen-v19-c322a4ee";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=pa-09e-specimen-v19-c322a4ee";
+import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=pa-09e-specimen-v19-c322a4ee";
 
 export const MESH_STYLE = Object.freeze({
   face: [120, 190, 225],                 // flat-shaded base colour

@@ -22,14 +22,14 @@
  * rather than quietly assuming the standard frame.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-dual-axis-v18";
+import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-specimen-v19-c322a4ee";
 import {
   FIELD_STATUS, FIELD_REASON, FIELD_BOUNDARY, GLYPH_SCALE,
-} from "./pcs-primitive-vector-field.js?v=pa-09e-dual-axis-v18";
+} from "./pcs-primitive-vector-field.js?v=pa-09e-specimen-v19-c322a4ee";
 import {
   VECTOR_STATUS, PROJECTION_STATUS, norm, projectAlong,
-} from "./pcs-primitive-vector.js?v=pa-09e-dual-axis-v18";
-import { viewDirectionOf } from "./pcs-primitive-vector-render.js?v=pa-09e-dual-axis-v18";
+} from "./pcs-primitive-vector.js?v=pa-09e-specimen-v19-c322a4ee";
+import { viewDirectionOf } from "./pcs-primitive-vector-render.js?v=pa-09e-specimen-v19-c322a4ee";
 
 export const FIELD_STYLE = Object.freeze({
   // A perceptually ordered ramp, low to high magnitude.

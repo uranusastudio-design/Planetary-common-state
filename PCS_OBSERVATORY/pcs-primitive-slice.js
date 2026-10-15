@@ -34,10 +34,10 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=pa-09e-dual-axis-v18";
+} from "./pcs-primitive-4d-vector.js?v=pa-09e-specimen-v19-c322a4ee";
 import {
   INTEGRITY, INTEGRITY_REASON, INTEGRITY_REASONS,
-} from "./pcs-primitive-nd-projection.js?v=pa-09e-dual-axis-v18";
+} from "./pcs-primitive-nd-projection.js?v=pa-09e-specimen-v19-c322a4ee";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, INTEGRITY, INTEGRITY_REASON };
 
