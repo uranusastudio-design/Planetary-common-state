@@ -26,11 +26,11 @@
  * reported.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-dual-axis-v18";
+import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-specimen-v19-c322a4ee";
 import {
   TRAJECTORY_STATUS, TRAJECTORY_REASON, DERIVATIVE_SOURCE,
   spatialSelfIntersections, analyticVelocity, estimatedVelocity,
-} from "./pcs-primitive-trajectory.js?v=pa-09e-dual-axis-v18";
+} from "./pcs-primitive-trajectory.js?v=pa-09e-specimen-v19-c322a4ee";
 
 /** The ten boundaries of spec section P. Marked, never a rejection. */
 export const TRAJECTORY_BOUNDARY = Object.freeze({
