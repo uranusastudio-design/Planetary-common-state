@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "pcs-scientific-cartography-product-v1",
+  "productId": "pcs-cartography:milky-way:reid2019-hmsfr:catalog-position-map:v1",
+  "productType": "CATALOG_POSITION_MAP",
+  "productMode": "SCIENTIFIC_PLATE",
+  "title": "Milky Way — Reid 2019 HMSFR Catalog Positions",
+  "canonicalObjectId": "catalog:reid2019:hmsfr-measurements",
+  "physicalScale": "MILKY_WAY",
+  "objectClass": "HIGH_MASS_STAR_FORMING_REGION",
+  "epoch": "SOURCE ROW EPOCHS",
+  "epochMode": "SOURCE_CATALOG_EPOCH",
+  "coordinateFrame": "pcs-galactocentric-gravity2019-v2",
+  "projection": "fixed face-on X/Y and edge-on X/Z diagnostic views",
+  "units": "kpc",
+  "scientificFidelity": "OBSERVED / CATALOG MEASUREMENT ROWS",
+  "recordCount": 199,
+  "sourceDatasets": [
+    "Reid et al. 2019 · VizieR J/ApJ/885/131/table1"
+  ],
+  "sourceSha256": "b70628f9785553a9953b73e8f330811d4978de71a36153168a983db6b09920ed",
+  "scientificPayloadSha256": "1485a3bad4a6a7ba7aae197a1c8485cb1d2f9e9765706534ece10d76b27c173d",
+  "generatedAt": "2026-10-15T00:00:00+08:00",
+  "knownLimitations": [
+    "HMSFR measurements trace massive young star-forming regions, not the complete Milky Way stellar mass distribution.",
+    "Catalog coverage and southern-sky sampling are incomplete.",
+    "Arm codes are source metadata, not independent PCS validation of arm membership.",
+    "This product contains observations only; no reconstructed arm curve, representative density tracer, interpolation, continuous field, velocity field, or temporal propagation is included."
+  ]
+}

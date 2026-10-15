@@ -1,0 +1,62 @@
+# Milky Way HMSFR Phase 5 Report
+
+Date: 2026-10-15 (Asia/Taipei)
+
+## Scope
+
+- **Backbone layer:** canonical Observation Registry snapshot → source-derived static Cartography representation → local Phase 5 output.
+- **Product:** `pcs-cartography:milky-way:reid2019-hmsfr:catalog-position-map:v1`.
+- **Status:** local implementation and validation complete; release gate not requested; not pushed or deployed.
+
+## Evidence classification
+
+- **Fact / source observation:** the committed Reid et al. 2019 normalized source contains 199 measurement rows.
+- **Calculation result:** all 199 rows pass the Phase 5 admission checks for stable row identity, ICRS position, parallax distance and uncertainty, proper motion, `V_LSR`, arm code, and heliocentric/Galactocentric Cartesian coordinates.
+- **Representation:** fixed linear face-on X/Y and edge-on X/Z views of the existing PCS Galactocentric coordinates.
+- **Limitation:** HMSFRs are observed tracers of massive young star-forming regions. They are not the complete Galactic stellar mass distribution.
+- **Limitation:** published arm codes are retained as catalog metadata. PCS does not independently infer or empirically validate arm membership.
+
+## Provenance and integrity
+
+- Source: Reid et al. 2019, ApJ 885, 131; VizieR `J/ApJ/885/131/table1`.
+- Source snapshot: `assets/deep-space/phase-3/milky-way-hmsfr.json`.
+- Source SHA-256: `b70628f9785553a9953b73e8f330811d4978de71a36153168a983db6b09920ed`.
+- Scientific product SHA-256: `1485a3bad4a6a7ba7aae197a1c8485cb1d2f9e9765706534ece10d76b27c173d`.
+- Measurement-row identity/order parity: 199/199.
+- Repeated source names: retained as separate measurement rows.
+- Unknown arm code `???`: retained for 3 rows.
+- Observed/reconstructed/representative separation: this product contains **observations only**; no arm reconstruction or representative density is included.
+- Canonical coordinates and source quantities: unchanged.
+
+## Outputs
+
+- Scientific JSON
+- Render JSON
+- Product metadata
+- Provenance
+- SVG and PNG plate
+- CSV
+- Manifest
+- Independent extension registry
+
+The frozen gallery and temporal registries were not edited:
+
+- 114-product registry SHA-256: `eb57f556796a841772a3074b7ba5b986556c2a65776a39c7e5dba1c7948167e7`.
+- 68-product temporal registry SHA-256: `ec716a5ea68fd4cf9fb3c2ef19a0d40caee2a75957780d942b8302bee5c13b24`.
+
+## Validation
+
+- Phase 1–5 plus temporal focused suite: **49/49 PASS**.
+- Phase 5 deterministic rebuild and integrity tests: **7/7 PASS**.
+- Full repository regression: **3,162 total; 3,155 PASS; 1 inherited FAIL; 6 SKIP**.
+- Sole failure: inherited `deploy-cache-tokens.test.js` closure-token guard (`0 !== 1`); Phase 5 does not alter that closure.
+- `git diff --check`: PASS.
+- Rendered PNG inspection: PASS after shortening the initially clipped title; all plotted data, legend, source/product hashes and limitation text fit the 1600×900 plate.
+
+## Release state
+
+- Phase 4 human acceptance: **PENDING**.
+- Phase 5 commit: local only.
+- Phase 5 push: **NO**.
+- Phase 5 deployment: **NO**.
+- Formal freeze: **NO**.

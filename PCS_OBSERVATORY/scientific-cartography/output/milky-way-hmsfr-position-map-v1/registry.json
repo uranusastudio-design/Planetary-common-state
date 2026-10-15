@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "pcs-cartography-extension-registry-v1",
+  "generatedAt": "2026-10-15T00:00:00+08:00",
+  "objects": [
+    {
+      "canonicalObjectId": "catalog:reid2019:hmsfr-measurements",
+      "canonicalName": "Reid et al. 2019 HMSFR measurement rows",
+      "aliases": [
+        "Milky Way HMSFR",
+        "Reid 2019 HMSFR"
+      ],
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "HIGH_MASS_STAR_FORMING_REGION",
+      "capabilityStatus": "TRACK_B_PHASE_5_LOCAL"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "catalog:reid2019:hmsfr-measurements",
+      "productId": "pcs-cartography:milky-way:reid2019-hmsfr:catalog-position-map:v1",
+      "productType": "CATALOG_POSITION_MAP",
+      "title": "Milky Way — Reid 2019 HMSFR Catalog Positions",
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "HIGH_MASS_STAR_FORMING_REGION",
+      "epoch": "SOURCE ROW EPOCHS",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "pcs-galactocentric-gravity2019-v2",
+      "units": "kpc",
+      "scientificFidelity": "OBSERVED / CATALOG MEASUREMENT ROWS",
+      "sourceDatasets": [
+        "Reid et al. 2019 · VizieR J/ApJ/885/131/table1"
+      ],
+      "viewCount": 2,
+      "legendText": "199 source measurement rows; color is published arm-code metadata; repeated names remain separate.",
+      "limitationsSummary": "Observed HMSFR tracers only; no complete stellar distribution, reconstruction, representative density, interpolation, field, or temporal propagation.",
+      "availableFormats": [
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/milky-way-hmsfr-position-map-v1/plate.png",
+      "files": {
+        "SVG": "output/milky-way-hmsfr-position-map-v1/plate.svg",
+        "PNG": "output/milky-way-hmsfr-position-map-v1/plate.png",
+        "JSON": "output/milky-way-hmsfr-position-map-v1/scientific.json",
+        "CSV": "output/milky-way-hmsfr-position-map-v1/data.csv"
+      },
+      "manifestPath": "output/milky-way-hmsfr-position-map-v1/manifest.json",
+      "provenancePath": "output/milky-way-hmsfr-position-map-v1/provenance.json"
+    }
+  ]
+}
