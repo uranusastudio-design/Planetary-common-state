@@ -276,3 +276,162 @@ Workflow B:  Manual Data → Equation / Model → Geometry → Supported Evoluti
 
 那條「不得把使用者輸入的值標成獨立驗證過的觀測」,
 跟「不得把 PCS 的推導標成作者的主張」是同一條規則,換了一個主語。
+
+---
+
+# 追加二 · Formula & Model Explorer v0.7(2026-10-16,Alvin)
+
+> 第三份簡報。Alvin 自己的話說得最清楚:
+>
+> 「使用者不一定要丟論文。也許我輸入了牛頓的公式、愛因斯坦的公式,我直接把公式丟進去,
+> 找對應的東西就好。**因為那些公式是本來就存在的東西。**」
+
+## A、這一份撞到我自己寫死的一條規則
+
+`pcs-paper-mathematics.js` 裡有這個,而且它**丟錯**:
+
+```js
+export function meaningFromShape(expression) {
+  throw new TypeError(
+    `the shape of "${expression}" does not give its meaning · `
+    + "F = ma in shape is not a paper about Newtonian mechanics, "
+    + "and four symbols in a row are not a 4-vector · read what the paper defines",
+  );
+}
+```
+
+**那句話裡的 `F = ma`,就是這份簡報的第三個範例輸入。**
+加上 D04:「不准用公式外形判定物理身份」。
+
+### 但 Alvin 的理由讓這不是矛盾
+
+他說的是 **「那些公式是本來就存在的東西」** —— 關鍵不在形狀,在**它有沒有出處**。
+
+```
+從形狀推出意義        ← 禁止。meaningFromShape() 繼續丟錯,Explorer 永遠不呼叫它
+對照既有參考並引用      ← 允許。這不是推論,是查出處
+```
+
+**分界線:語法 PCS 可以讀,意義 PCS 必須引用。**
+
+- 讀出 `∂_μ A_ν − ∂_ν A_μ` 有兩個反對稱的偏導項 → **語法**,PCS 讀得了
+- 說「這是電磁場強度張量」→ **意義**,必須指向一份具名、可查的參考,否則就是推論
+
+所以 Explorer 需要一份**帶引用的參考語料**,而不在語料裡的一律標成
+`MODEL_INFERENCE`,並說清楚它是 PCS 的猜測。
+
+### 那兩個 Yang–Mills 範例正是這條規則的考題
+
+```
+F_{μν} = ∂_μ A_ν − ∂_ν A_μ                    ← 無對易子
+F_{μν} = ∂_μ A_ν − ∂_ν A_μ + [A_μ, A_ν]       ← 多了 [A_μ, A_ν]
+```
+
+簡報要求:**explain differences, not merely match keywords。**
+
+差別在那個對易子項 —— 這是**結構差異,PCS 讀得出來**。
+而「第一個是 abelian、第二個是 non-abelian / Yang–Mills」是**對應關係**,
+要引用,不能從「它看起來像」推。
+
+**兩者都做得到,但必須分開標示,而且第二個要說出引用的是什麼。**
+
+## B、第三種輸入身分
+
+簡報指定 `USER_PROVIDED_EXPRESSION`,而現在總共三條入口各有身分:
+
+```
+論文分析      SOURCE_EVIDENCE          有文件、有 span、有五種歸因
+手動資料輸入   USER-SUPPLIED DATA       無文件,是使用者自己的量測
+公式輸入      USER_PROVIDED_EXPRESSION  無文件,而且不是他的 —— 是既有知識
+```
+
+第三種最特別:**它既不是來源也不是使用者的資料。** 它是對既有數學的一次引用,
+所以對應結果應該帶 `ESTABLISHED_REFERENCE`(有引用)或 `MODEL_INFERENCE`(沒有),
+**兩者不能混成一個「找到了」**。
+
+## C、可重用模組(簡報要求的 integration points)
+
+已有、可直接接的:
+
+| 模組 | 在 Explorer 的角色 |
+|---|---|
+| `pcs-paper-mathematics.js` | `symbolRecord` · `formulaInspection`(四欄不是四級)· `mathCheck` · `dimensionalCheck` |
+| `pcs-paper-claims.js` | `CLAIM_TYPE` 八種 · `ORIGIN` 三種 · `POLARITY` / `MODALITY` |
+| `pcs-paper-binding.js` | PA-08 的 M01–M08 八個對應檢查 · `PA_BIND_*` 八種結果 |
+| `pcs-figure-verdict.js` | 六行判決 + 四個正交呈現欄位 |
+| `pcs-specimen-link.js` | 卡片 → 字典標本(Phase A,已上線) |
+| `pcs-viewer-capability.js` | 55 滑桿 / 17 檢視器的能力分級 |
+| `pcs-source-bound-view.js` | baseline / variant / RESET / 匯出 provenance |
+
+**關鍵:PA-08 的 M01 就是「Term」,M02 是「Semantic sense」,而規則寫著
+M01 不能代替 M02。** 那正是 Explorer 的核心 —— 關鍵字對上不等於語義對上。
+這一層不用重做。
+
+需要新建的:
+
+1. 數學輸入區(LaTeX + 純文字),保留原始輸入
+2. 符號 / 運算子 / 變數 / 結構 / 已述條件的**語法**解析
+3. **帶引用的參考語料** ← 新,而且是整件事的重心
+4. 對應候選 + 差異說明的 Research Card
+
+## D、簡報自己列的約束,與既有規則對齊
+
+| 簡報 | 既有 |
+|---|---|
+| Do not treat user input as verified source evidence | 三條入口三種身分(上面 §B) |
+| Do not invent initial conditions, parameters, or physical evolution | D01 · V03 的八種拒絕 |
+| Do not claim mathematical equivalence from visual similarity | D04 · `meaningFromShape()` 丟錯 |
+| Preserve D07, D13, D14 | 已實作,D14 走過兩輪 |
+| Do not introduce new source-attribution categories | 五種不變;`PA_BIND_*` 與呈現欄位各自獨立 |
+| **24-entry dictionary** | ✓ 這份終於寫對了(前兩份寫 16) |
+
+## E、實作順序(簡報指定,照辦)
+
+> First inspect existing reusable modules and report the integration points.
+> Then implement **the smallest functional path**:
+> `Input → Analysis → Research Card → Dictionary Specimen`
+> Do not begin generalized equation solving, source-bound simulation, or new animation engines.
+
+**最小路徑的終點是 Dictionary Specimen —— 那條線 Phase A 已經接好了。**
+所以 Explorer 要做的是前半段:輸入 → 分析 → 卡片,然後接上既有的那條線。
+
+驗收:四個範例公式 + 一個格式錯誤 + 一個不支援的結構 + 一個缺條件的輸入,
+走正式 production 路徑(D14)。
+
+---
+
+## 三份簡報整合後的裁定清單
+
+**裁定(擋著實作):**
+
+1. **A/B** — Level 0 物件要不要有播放器外殼
+2. **手動輸入的身分** — `UserInputBaseline` 平行身分,還是 baseline 加 `origin`
+3. **Camera Orbit** 編成第四種參數角色
+4. **參考語料的來源與引用格式** ← 新。Explorer 的「對應」要引用什麼?
+   是手動建立的對照表,還是別的?**沒有這個,Explorer 只能做語法解析。**
+
+**實作(裁定後):**
+
+5. Explorer 的最小路徑:輸入 → 語法解析 → Research Card → 既有標本連結
+6. ISOSURFACE 的 Level 1
+7. 六種完整性標籤與四個正交欄位對齊
+8. 手動輸入的驗證層(不補任何缺值)
+9. 求解器與可重現記錄
+10. 播放器 UI
+11. 三條工作流各自的 D14 驗收
+12. 三組示範論文重新分析
+
+**第 4 項是這份追加帶來的,而且它決定 Explorer 能不能回答 Alvin 真正問的那句
+「對應了什麼?」—— 沒有引用,PCS 只能說「它有一個對易子項」,說不出
+「所以它是 Yang–Mills」。**
+
+---
+
+## 一句話
+
+> 三份簡報合起來,PCS 要回答的是同一個問題在三種來源下的版本:
+>
+> **這個東西是什麼,我憑什麼這樣說,以及我哪裡還不知道。**
+>
+> 論文給的、使用者量的、數學本來就有的 —— 三種憑據,三種說法,
+> **不能混成一句「找到了」。**
