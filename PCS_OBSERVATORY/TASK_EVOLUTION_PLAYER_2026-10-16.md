@@ -147,3 +147,132 @@ GPT 的裁定:那最多叫 `DISPLAY SETTING PREVIEW`,**不能叫演化**。
 ---
 
 > **拒絕不是研究流程的終點;它應該指出研究尚未跨越的邊界。** — GPT
+
+---
+
+# 追加 · Manual Research Input Extension(2026-10-16,Alvin)
+
+> 第二份簡報。**不是修改上面,是加一整條入口。** 下一個窗把兩份當一份讀。
+
+## A、最大的改變:兩個入口,不是一個
+
+```
+A. Paper Analysis Mode     上傳/選論文 → 抽結構 → 檢視方程 → 生成可視化
+B. Manual Research Input   研究者直接輸入自己的資料、方程、參數、初始條件
+                           ——— 不需要任何論文 ———
+```
+
+**兩者接同一套可視化與演化引擎。**
+
+### 這對已完成的部分造成什麼
+
+**整條證據鏈都是繞著「一篇論文」建的。** `SOURCE_EVIDENCE` / `MODEL_INFERENCE` /
+`PCS_REPRESENTATION` 三種身分、五種來源歸因、PA-01..08 的 span 與 claim ——
+全部預設有一份文件可以指回去。
+
+**手動輸入沒有文件、沒有 span、沒有歸因可言。**
+不能說來源沉默或自相矛盾,**因為根本沒有來源**。
+
+具體撞點:
+
+```js
+sourceBaseline({ documentId, documentVersion, sourceSpanIds, ... })
+// ↑ 手動輸入三個都沒有。sufficient 會是 false,而那是錯的判斷 ——
+//   它不是「證據不足」,它是「這條路不走證據鏈」。
+```
+
+**不得**替手動輸入捏造 documentId。需要的是一個**平行的身分**,
+例如 `UserInputBaseline`,或在 baseline 上加 `origin` 欄位把兩條路分開。
+**這一題下一個窗要先解,否則 Phase B 會被硬塞成不是它的形狀。**
+
+## B、六種科學完整性標籤(簡報 §7)
+
+```
+OBSERVED DATA                  實際觀測
+USER-SUPPLIED DATA             ← 新的。研究者自己輸入的
+ANALYTIC SPECIMEN              字典標本(已有)
+PARAMETER SWEEP                參數掃描(已有)
+MODEL SIMULATION               PCS 跑求解器的結果
+UNKNOWN / INSUFFICIENT EVIDENCE
+```
+
+> **Do not label user-entered values as independently verified observations.**
+
+`USER-SUPPLIED DATA` 是**第三條軸**(前兩條:來源歸因、PCS 表示完整性)。
+它跟 `CONTENT ORIGIN` 的四個正交欄位要對齊,**不能各開一套**。
+
+## C、PCS 第一次真的要跑求解器
+
+`MODEL SIMULATION` 不只是標籤 —— 簡報 §4 要求:
+
+> Numerically evolve a defined model using specified **equations, initial conditions,
+> time steps, and solver settings**.
+
+這讓兩條既有規則第一次真正承重:
+
+- **D03** 模型推論 ≠ 實驗觀測 —— 現在螢幕上真的會有求解器算出來的東西
+- **V07** 滑桿改動若涉及數值求解,**另需記錄計算方法與檢查狀態**;
+  不能把所有滑桿改動都稱為科學推導
+
+§6 的可重現清單要全部進記錄:原始輸入 · 方程與參數 · 單位與座標系 ·
+初始與邊界條件 · **求解器與版本** · 時間步長與設定 · **警告、數值誤差與限制**。
+
+> A saved simulation should be reproducible **subject to documented numerical and
+> platform limitations.** ← 這句話本身要寫進畫面,不能只寫在文件裡。
+
+## D、輸入驗證(簡報 §2)
+
+```
+維度 · 單位 · 缺值 · 必要條件  ——  在 simulation 之前驗
+```
+
+> **Do not silently invent missing measurements.**
+
+這跟 D01(不替來源補初始條件)是同一條規則換一個主語:
+**現在要補的對象從「論文」變成「使用者自己」**,而使用者更容易希望你補。
+
+## E、又一次「16」
+
+簡報 §3 再次寫 `16-primitive dictionary`。**實際是 24 個條目,其中 17 個有檢視器。**
+GPT v0.5 已裁定正式名稱為 `PCS Scientific Visualization Dictionary — Entries 01–24`,
+且不得宣稱 24 個都能以同一方式動畫化。
+
+## F、驗收變成兩條工作流(簡報 §8)
+
+```
+Workflow A:  Paper → Analysis → Geometry → Supported Evolution
+Workflow B:  Manual Data → Equation / Model → Geometry → Supported Evolution
+```
+
+兩條都要走**正式 Observatory 介面**,並測:無效輸入 · 缺條件 · 單位 ·
+確定性重播 · 不支援的模型。
+
+---
+
+## 整合後的待辦(取代上面第五節)
+
+1. **裁定 A/B**(Level 0 物件要不要有播放器外殼)— 未解
+2. **裁定手動輸入的身分**:`UserInputBaseline` 平行身分,還是 baseline 加
+   `origin` 欄位 — **新,且擋著 Phase B**
+3. **Camera Orbit 編成第四種參數角色** — 17 個檢視器全部都有,目前一個字都沒說它
+4. ISOSURFACE 的 Level 1(掃 isovalue),`point_cloud` 當負面證人
+5. 六種完整性標籤與既有四個正交欄位對齊
+6. 手動輸入的驗證層(維度/單位/缺值/必要條件),**不補任何缺值**
+7. 求解器與可重現記錄(含警告與數值誤差)
+8. 播放器 UI(Play/Pause/Reset/Prev/Next/Timeline/Speed/可編輯參數與範圍/
+   時間步長與時長/匯出設定與結果)
+9. 兩條工作流各自的 D14 驗收
+10. 三組示範論文用現在的 binder 重新分析
+
+**前三項是裁定,不是實作。沒裁定之前動後面七項會做錯形狀。**
+
+---
+
+## 一句話總結這次追加
+
+> 原本的問題是:**論文說了什麼,PCS 能不能誠實地畫。**
+> 追加之後是:**研究者自己帶資料來,PCS 能不能誠實地算、誠實地畫,
+> 並且說清楚哪些是他輸入的、哪些是 PCS 算的、哪些根本還不知道。**
+
+那條「不得把使用者輸入的值標成獨立驗證過的觀測」,
+跟「不得把 PCS 的推導標成作者的主張」是同一條規則,換了一個主語。
