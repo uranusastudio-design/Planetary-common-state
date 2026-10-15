@@ -62,8 +62,8 @@ test("no page is left pointing at a token the manifest does not carry", () => {
 // and not to the guard, and a guard that watches four of fifty-one files is a
 // guard the next repair walks straight past.
 test("every module in the scene's closure is covered by a minted token", async () => {
-  const { sceneClosure } = await import("./stamp-scene-imports.mjs");
-  const closure = await sceneClosure();
+  const { deployedGraph } = await import("./stamp-scene-imports.mjs");
+  const closure = await deployedGraph();
   const files = [...closure].map((f) => path.basename(f)).sort();
 
   // One token for the whole closure: a page loads the graph, not a file, so a
@@ -106,9 +106,9 @@ test("every module in the scene's closure is covered by a minted token", async (
  * thing it is derived from.
  */
 test("the deploy token carries the digest of the closure it names", async () => {
-  const { sceneClosure, closureDigest } = await import("./stamp-scene-imports.mjs");
+  const { deployedGraph, closureDigest } = await import("./stamp-scene-imports.mjs");
   const manifest = JSON.parse(readFileSync(path.join(here, "deploy-closure-hashes.json"), "utf8"));
-  const digest = closureDigest(sceneClosure());
+  const digest = closureDigest(deployedGraph());
 
   assert.ok(
     manifest.token.endsWith(`-${digest}`),

@@ -92,7 +92,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
  * the digest is computed with every `?v=` stripped — otherwise stamping would
  * change the thing the token is derived from.
  */
-export function closureDigest(closure = sceneClosure(), read = (f) => readFileSync(f, "utf8")) {
+/**
+ * Files that are served to the same visitors and are not reachable from the
+ * scene's import graph. The viewer pages load the identity module directly,
+ * so nothing in the closure would notice it changing — and a stale identity
+ * banner is the one failure that would say "dictionary specimen" over a
+ * screen that had become something else.
+ */
+export const OFF_GRAPH = Object.freeze(["pcs-viewer-identity.js"]);
+
+/** The scene's closure plus the files served beside it under the same token. */
+export function deployedGraph(root = ROOT_MODULE) {
+  return [...new Set([...sceneClosure(root), ...OFF_GRAPH.filter((f) => existsSync(f))])].sort();
+}
+
+export function closureDigest(closure = deployedGraph(), read = (f) => readFileSync(f, "utf8")) {
   const body = closure.slice().sort()
     .map((f) => `${f}\n${read(f).replace(/\?v=[A-Za-z0-9._-]+/g, "?v=")}`)
     .join("\n");
