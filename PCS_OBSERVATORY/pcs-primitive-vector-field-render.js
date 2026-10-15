@@ -22,14 +22,14 @@
  * rather than quietly assuming the standard frame.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-specimen-v20-6f35f76b";
+import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-sweep-v21-d2fb9f22";
 import {
   FIELD_STATUS, FIELD_REASON, FIELD_BOUNDARY, GLYPH_SCALE,
-} from "./pcs-primitive-vector-field.js?v=pa-09e-specimen-v20-6f35f76b";
+} from "./pcs-primitive-vector-field.js?v=pa-09e-sweep-v21-d2fb9f22";
 import {
   VECTOR_STATUS, PROJECTION_STATUS, norm, projectAlong,
-} from "./pcs-primitive-vector.js?v=pa-09e-specimen-v20-6f35f76b";
-import { viewDirectionOf } from "./pcs-primitive-vector-render.js?v=pa-09e-specimen-v20-6f35f76b";
+} from "./pcs-primitive-vector.js?v=pa-09e-sweep-v21-d2fb9f22";
+import { viewDirectionOf } from "./pcs-primitive-vector-render.js?v=pa-09e-sweep-v21-d2fb9f22";
 
 export const FIELD_STYLE = Object.freeze({
   // A perceptually ordered ramp, low to high magnitude.

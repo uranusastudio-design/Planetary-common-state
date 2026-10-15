@@ -36,9 +36,9 @@
 
 import {
   FIELD_STATUS, FIELD_REASON, DOMAIN_TYPE, evaluate as evaluateField,
-} from "./pcs-primitive-vector-field.js?v=pa-09e-specimen-v20-6f35f76b";
-import { VECTOR_STATUS, norm } from "./pcs-primitive-vector.js?v=pa-09e-specimen-v20-6f35f76b";
-import { polyline } from "./pcs-primitive-curve.js?v=pa-09e-specimen-v20-6f35f76b";
+} from "./pcs-primitive-vector-field.js?v=pa-09e-sweep-v21-d2fb9f22";
+import { VECTOR_STATUS, norm } from "./pcs-primitive-vector.js?v=pa-09e-sweep-v21-d2fb9f22";
+import { polyline } from "./pcs-primitive-curve.js?v=pa-09e-sweep-v21-d2fb9f22";
 
 export const STREAMLINE_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.STREAMLINE_TUBE",

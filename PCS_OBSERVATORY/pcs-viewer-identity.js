@@ -105,3 +105,50 @@ if (typeof document !== "undefined") {
     mountViewerIdentity();
   }
 }
+
+/**
+ * Mode B's header — the same six places on the screen as mode A, filled with
+ * what a source-bound view actually knows.
+ *
+ * It takes the records rather than values: a header that could be written
+ * from a primitive id and a hope is a label, and a label is not a binding.
+ * Where the gate refused, this returns mode A's header plus the refusal, so
+ * the reader is never left with a viewer that has stopped saying what it is.
+ */
+export function sourceBoundHeader({ gate = null, baseline = null, variant = null } = {}) {
+  if (!gate || gate.kind !== "SOURCE_BOUND_GATE") {
+    throw new TypeError("a source-bound header needs the gate result that allowed it");
+  }
+  if (!gate.allowed) {
+    return Object.freeze({
+      mode: VIEWER_MODE.DICTIONARY_SPECIMEN,
+      refused: true,
+      refusals: gate.refusals,
+      ...identityLines(VIEWER_MODE.DICTIONARY_SPECIMEN),
+    });
+  }
+  if (!baseline || baseline.kind !== "SOURCE_BASELINE" || !baseline.sufficient) {
+    throw new TypeError("the gate allowed a source-bound view and no usable baseline came with it");
+  }
+  const moved = variant?.valueIdentity === "MOVED_FROM_SOURCE";
+  const touched = variant?.sessionHistory === "MODIFIED_SESSION";
+  return Object.freeze({
+    mode: VIEWER_MODE.SOURCE_BOUND,
+    refused: false,
+    title: "SOURCE-BOUND VIEW",
+    subtitle: "論文來源約束的數學表示",
+    // The same clarification mode A makes, because the FROZEN badge is still
+    // on the page and still belongs to the dictionary entry.
+    statusNote: "本頁的 FROZEN / ACCEPTED 是字典條目的驗收狀態;本檢視器使用論文數值,並不表示論文結論已被驗證。",
+    source: `${baseline.documentId}@${baseline.documentVersion} · ${baseline.sourceSpanIds.join(", ")}`,
+    parameters: moved ? "PARAMETERS · USER-MODIFIED, NOT SOURCE VALUES" : "PARAMETERS · Source values",
+    representation: "REPRESENTATION · PCS viewer, admitted scope only",
+    validation: "VALIDATION · 顯示本次實際完成的檢查",
+    // The two states, kept apart on the screen as they are in the record.
+    currentValues: moved ? "MOVED FROM SOURCE" : "AT SOURCE VALUES",
+    sessionHistory: !touched ? "UNMODIFIED" : moved ? "MODIFIED" : "MODIFIED · RETURNED TO SOURCE",
+    // Using the paper's numbers does not make the picture an observation.
+    observationDerived: false,
+    paperVerified: false,
+  });
+}
