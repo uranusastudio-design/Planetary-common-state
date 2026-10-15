@@ -14,9 +14,9 @@
  * agree on where the camera is.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-specimen-v19-c322a4ee";
-import { eyePosition, convexHull } from "./pcs-primitive-ellipsoid-render.js?v=pa-09e-specimen-v19-c322a4ee";
-import { vertices, EDGES, FACES, faceCenter, crossSections, surfacePoints, facesAt } from "./pcs-primitive-cuboid.js?v=pa-09e-specimen-v19-c322a4ee";
+import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-specimen-v20-6f35f76b";
+import { eyePosition, convexHull } from "./pcs-primitive-ellipsoid-render.js?v=pa-09e-specimen-v20-6f35f76b";
+import { vertices, EDGES, FACES, faceCenter, crossSections, surfacePoints, facesAt } from "./pcs-primitive-cuboid.js?v=pa-09e-specimen-v20-6f35f76b";
 
 export const CUBOID_STYLE = Object.freeze({
   outline: "#22d3ee",
