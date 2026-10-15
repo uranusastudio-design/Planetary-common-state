@@ -435,3 +435,179 @@ M01 不能代替 M02。** 那正是 Explorer 的核心 —— 關鍵字對上不
 >
 > 論文給的、使用者量的、數學本來就有的 —— 三種憑據,三種說法,
 > **不能混成一句「找到了」。**
+
+---
+
+# 追加二之二 · v0.7 第二版比對(2026-10-16,Alvin)
+
+> 同名,**內容變大**。逐項比對後的差異如下。
+
+## A、狀態變了
+
+```
+前一版:  PROPOSED / NOT FROZEN
+         「First inspect existing reusable modules and report the integration points」
+         最小路徑:Input → Analysis → Research Card → Dictionary Specimen
+
+這一版:  Implementation authorized; specification not yet frozen
+         八項實作,含一個全新模式
+```
+
+**實作授權了,規格仍未凍結。** 但第 4 題裁定(參考語料與引用格式)還沒解 —— 見下面 §E。
+
+## B、全新:Mathematical Gap Mapping(§8)
+
+> identifies **the specific unresolved step** and suggests **conditions or
+> counterexamples worth examining**.
+
+這是整個專案裡**風險最高的一個功能**,原因不在技術:
+
+把它用在 Alvin 自己的三篇千禧年論文上,一個標籤沒貼對,
+它讀起來就會變成「**PCS 找到了黎曼猜想的缺口**」。
+
+簡報自己立了三條口號擋這件事,**全部是新的**:
+
+```
+STRUCTURAL MATCH ≠ MATHEMATICAL EQUIVALENCE
+VISUALIZATION ≠ PROOF
+NARROWING ≠ SOLVING
+```
+
+而且目標段落自己寫死了:
+
+> The purpose is **structural correspondence and research narrowing**,
+> not automatically solving mathematical problems.
+
+### 它的證據身分是第四種
+
+```
+SOURCE_EVIDENCE            論文說的
+USER-SUPPLIED DATA         使用者量的
+USER_PROVIDED_EXPRESSION   既有數學,他引用的
+PCS 建議的缺口與反例        ← 全部是 PCS 自己想的
+```
+
+第四種**沒有任何外部憑據**。它必須嚴格是 `MODEL_INFERENCE`,
+而且**不能長得像結果**。
+
+### 好消息:機器已經有了
+
+PA-06 的 `openQuestion()` 就是為這件事做的:
+
+```js
+line: `${subject} is unresolved${why} · a check elsewhere on this formula
+       does not settle it`
+answered: false
+paStatus: PA_CHECK_INCONCLUSIVE
+```
+
+**「指出某一步未解決」已經可以表達,而且它跟通過的檢查並存不互相覆寫**
+(那是 CR-03 修掉的事)。Gap Mapping 要做的是**把那一步變成使用者可讀的敘述**,
+不是重建判定邏輯。
+
+## C、新增的輸入型態
+
+```
+前一版: LaTeX + plain text
+這一版: LaTeX + mathematical notation + plain-language models
+         + unresolved mathematical conditions
+```
+
+新範例,而且它不是公式:
+
+```
+Given A and B, under what conditions does C follow?
+```
+
+**這是自然語言的數學缺口。** 它沒有符號可解析,
+所以前一版那套「語法 PCS 讀,意義 PCS 引用」的分界在這裡不適用 ——
+**沒有語法可讀。** 這一類只能走 Gap Mapping,而且全程是 `MODEL_INFERENCE`。
+
+## D、驗收變成四個獨立狀態
+
+> Report **implemented, tested, deployed, and human-accepted** states separately.
+
+這跟 D14 一致,但更細。往後報告要四欄,不能合併:
+
+| 狀態 | 意思 |
+|---|---|
+| implemented | 程式寫完 |
+| tested | 測試綠 |
+| deployed | 線上真的有 |
+| human-accepted | **Alvin 看過並說通過** |
+
+(這幾天的教訓:前三個全綠而第四個沒發生,是最容易誤報的組合。)
+
+另外新增一條驗收,前一版沒有:
+
+> 7. **Return to their input and continue narrowing the same mathematical gap.**
+
+**這代表輸入是有狀態的,不是一次性查詢。** 使用者要能回到同一個缺口繼續縮小範圍 ——
+那需要保存輸入、保存分析、保存他走過哪些分支。
+
+## E、裁定清單更新
+
+**原第 4 題仍未解,而且現在更關鍵:**
+
+4. **參考語料的來源與引用格式** — 沒有它,Explorer 只能做語法解析
+
+**新增:**
+
+5. **Gap Mapping 的建議從哪來,以及怎麼標才不會讀成結果。**
+   PCS 建議「試試這個反例」,憑什麼?如果憑的是模型推論,
+   那它跟 D09(不准把 AI 補的推導寫成作者主張)是同一條規則的延伸 ——
+   **現在作者是使用者本人,而他會更想相信那個建議。**
+
+   具體要裁定的:
+   - 建議是否必須引用既有文獻中的反例類型,還是允許 PCS 自己構造?
+   - 若允許構造,畫面上怎麼寫才不會讓讀者以為那是一個已知的反例?
+
+**這一題不解,Gap Mapping 不能動。** 其餘七項(輸入、語法解析、Research Card、
+接既有標本連結)不受它擋。
+
+---
+
+## 三份簡報 + 一次改版,整合後的最終清單
+
+### 裁定(五題)
+
+1. **A/B** — Level 0 物件要不要有播放器外殼
+2. **手動輸入的身分** — 平行 baseline 還是 `origin` 欄位
+3. **Camera Orbit** — 編成第四種參數角色
+4. **參考語料與引用格式** — 擋著「對應了什麼」
+5. **Gap Mapping 的建議憑據與標示** — 擋著 §8,**風險最高**
+
+### 可以現在做(不被任何裁定擋)
+
+6. **Explorer 最小路徑**:輸入區(LaTeX/notation/自然語言)
+   → 保留 `USER_PROVIDED_EXPRESSION`
+   → **語法**解析(符號、運算子、變數、結構、已述條件)
+   → Research Card
+   → 接 Phase A 已上線的標本連結
+7. 四個範例公式 + 一個格式錯誤 + 一個不支援結構 + 一個缺條件 的負面證人
+8. ISOSURFACE 的 Level 1
+9. 六種完整性標籤與四個正交欄位對齊
+
+### 裁定後
+
+10. 參考語料與對應候選(第 4 題)
+11. Gap Mapping(第 5 題)
+12. 手動資料輸入與驗證層(第 2 題)
+13. 求解器與可重現記錄
+14. 播放器 UI 與 Camera Orbit(第 1、3 題)
+15. 三條工作流各自的 D14
+16. 三組示範論文重新分析
+
+---
+
+## 比對後最重要的一句
+
+前一版問的是:**這條公式對應了什麼?**
+這一版多問了:**這個缺口卡在哪一步,下一步該檢查什麼?**
+
+第一個問題有可能靠引用回答。
+**第二個問題沒有任何外部憑據可引用 —— 答案只能是 PCS 自己的推論,
+而使用者會最想相信它。**
+
+> `NARROWING ≠ SOLVING` 這條口號不是裝飾。
+> 它是整個 Gap Mapping 模式唯一的護欄。
