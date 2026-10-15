@@ -6,7 +6,7 @@ Date: 2026-10-15 (Asia/Taipei)
 
 - **Backbone layer:** canonical Observation Registry snapshot → source-derived static Cartography representation → local Phase 5 output.
 - **Product:** `pcs-cartography:milky-way:reid2019-hmsfr:catalog-position-map:v1`.
-- **Status:** conditional release gate executed against `origin/main` `a2ae9269e6fb7f1ff738991a93e0ce5be3c45e83`; pre-deployment gates passed with two documented inherited deploy-closure test failures.
+- **Status:** conditional release completed on `origin/main` `4e6e662a549e6d1e7860fba805b2e4db0c63b6ec`; all Phase 5 mandatory gates passed, with two separately documented inherited deploy-closure test failures.
 
 ## Evidence classification
 
@@ -48,18 +48,20 @@ The frozen gallery and temporal registries were not edited:
 
 - Phase 1–5 plus temporal focused suite after integration: **59/59 PASS**.
 - Phase 5 deterministic rebuild, integrity, and public-gallery integration tests: **8/8 PASS**.
-- Full repository regression after integration: **3,106 total; 3,098 PASS; 2 inherited FAIL; 6 SKIP**.
-- Both failures reproduce byte-for-byte on clean `origin/main` `a2ae9269`: `deploy-cache-tokens.test.js` finds zero closure tokens and therefore also rejects the recorded closure digest. Phase 5 does not alter that scene closure.
+- Full repository regression after final upstream integration: **3,113 total; 3,105 PASS; 2 inherited FAIL; 6 SKIP**.
+- Both failures reproduce on the clean pre-Phase-5 base: `deploy-cache-tokens.test.js` finds zero closure tokens and therefore also rejects the recorded closure digest. Phase 5 does not alter that scene closure. This is not reported as a full-regression PASS.
 - `git diff --check`: PASS.
 - Real-Chrome local QA: PASS at 1440×900, 768×1024, and 390×844; WebGL available; no overflow, blank plate, console exception, or network failure.
 - Supported exports verified: SVG, PNG, JSON, CSV. PDF is not supported and is not claimed PASS. Zoom/pan are not supported for this static scientific plate.
 - Rendered PNG inspection: PASS; all plotted data, legend, source/product hashes and limitation text fit the 1600×900 plate.
+- Production asset verification: deployed `product-gallery.js` SHA-256 `70bad127954e26b272fcc4d80234a3285f8e1184d44fa200ad9d2f9acdc00a9b`, byte-identical to the final release checkout.
+- Real-Chrome production QA: PASS at 1440×900, 768×1024, and 390×844; the Phase 5 product is discoverable and selected, the 199-row plate renders, both projections and provenance are present, supported exports work, and console/network error counts are 0/0.
 
 ## Release state
 
 - Phase 4 human acceptance: **PASS — explicitly confirmed by Alvin Lin on 2026-10-15**.
 - Phase 5 human acceptance: **PENDING**.
-- Phase 5 commit: integration commit pending at time of this report update.
-- Phase 5 push: **PENDING CONDITIONAL RELEASE**.
-- Phase 5 deployment: **PENDING CONDITIONAL RELEASE**.
+- Phase 5 release commit on `origin/main`: `4e6e662a549e6d1e7860fba805b2e4db0c63b6ec`.
+- Phase 5 push: **PASS — normal non-force push to `origin/main`**.
+- Phase 5 deployment: **PASS — Cloudflare Pages production deployment `cd3d1d00-81c3-4767-aec5-9ed8b9eea9a1`**.
 - Formal freeze: **NO**.
