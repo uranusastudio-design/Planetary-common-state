@@ -444,7 +444,9 @@
     q("[data-ds-magellanic]").addEventListener("click",async()=>{await enterMilkyWay();setMilkyWayCamera("magellanic",{history:true});const record=milkyWayCatalog.search("LMC");selectPhase3(record);});
     q("[data-ds-local-group]").addEventListener("click",()=>enterLocalGroup());
     q("[data-ds-search]").addEventListener("submit",event=>{event.preventDefault();searchNearby(q("[data-ds-search-input]").value);});
-    q("[data-ds-phase3-search]").addEventListener("submit",event=>{event.preventDefault();searchPhase3(q("[data-ds-phase3-search-input]").value);});
+    const phase3SearchForm=q("[data-ds-phase3-search]"),phase3SearchInput=q("[data-ds-phase3-search-input]");
+    phase3SearchForm.addEventListener("submit",event=>{event.preventDefault();searchPhase3(phase3SearchInput.value);});
+    phase3SearchInput.addEventListener("keydown",event=>{if(event.key!=="Enter")return;event.preventDefault();phase3SearchForm.requestSubmit();});
     q("[data-ds-labels]").addEventListener("change",()=>nearbyLayer?.setLabels(q("[data-ds-labels]").checked));
     q("[data-ds-quality]").addEventListener("change",event=>{nearbyLayer?.setQuality(event.target.checked);q("[data-ds-quality-legend]").hidden=!event.target.checked;});
     q("[data-ds-motion]").addEventListener("change",event=>nearbyLayer?.setMotion(event.target.checked));
