@@ -52,6 +52,10 @@ export const PARAM_ROLE = freeze({
   // A clock: a quantity with a unit and an origin that the entry's own
   // semantics call time.
   TIME_PARAMETER: "TIME_PARAMETER",
+  // The viewpoint. Every one of the seventeen viewers has it, and it is the
+  // control most easily mistaken for evolution: dragging the view makes
+  // everything on screen move at once. It changes nothing about the object.
+  CAMERA_CONTROL: "CAMERA_CONTROL",
 });
 
 /** What kind of order an entry has, which is not the same as having time. */
@@ -61,6 +65,28 @@ export const ORDER_KIND = freeze({
   FIELD_PARAMETER: "FIELD_PARAMETER",
   FRAME_ORDER: "FRAME_ORDER",
   SOURCE_TIME: "SOURCE_TIME",
+});
+
+/**
+ * The camera, declared once rather than per entry.
+ *
+ * Alvin's brief opens by naming the three-way confusion it is most afraid of
+ * — camera movement, parameter changes, physical time evolution — and GPT
+ * said the same in v0.4's E01: a paper gives a 3D object and the UI can
+ * rotate the view, which is a camera operation and not the object moving.
+ *
+ * Nothing in this manifest said a word about it until now. All seventeen
+ * viewers have orbit, so the capability is stated once, and the thing it
+ * guarantees is in its name: the object is untouched.
+ */
+export const CAMERA = freeze({
+  available: true,
+  role: "CAMERA_CONTROL",
+  label: "CAMERA ORBIT · OBJECT UNCHANGED",
+  note: "視角改變,物件沒有改變 · 這不是參數掃描,也不是演化",
+  changesObject: false,
+  changesParameters: false,
+  isEvolution: false,
 });
 
 /** How far a viewer may go today. */
@@ -283,6 +309,9 @@ export function playbackOffer(primitive, { mode = "DICTIONARY_SPECIMEN" } = {}) 
     return freeze({
       kind: "PLAYBACK_OFFER", offered: false, primitive,
       reason: cap.noPlaybackReason,
+      // A viewer with no playback still has a camera, and saying so is how a
+      // reader learns that the thing they can move is the view.
+      camera: CAMERA,
       // The distinction GPT drew, kept: a gap in PCS is not silence in a paper.
       aboutTheSource: false,
       isSourceSilent: false,
@@ -294,6 +323,7 @@ export function playbackOffer(primitive, { mode = "DICTIONARY_SPECIMEN" } = {}) 
     offered: true,
     primitive,
     level: cap.level,
+    camera: CAMERA,
     // Level 1 only ever sweeps the specimen. The label says which of the four
     // playback identities this is, and it is never SOURCE EVOLUTION.
     label: mode === "SOURCE_BOUND" && cap.order === ORDER_KIND.SOURCE_TIME
@@ -325,6 +355,9 @@ export function capabilityAudit() {
     withPlayback: freeze(rows.filter(([, v]) => v.level !== PLAYBACK_LEVEL.LEVEL_0_NONE).map(([k]) => k)),
     withoutPlayback: freeze(rows.filter(([, v]) => v.level === PLAYBACK_LEVEL.LEVEL_0_NONE).map(([k]) => k)),
     withClock: freeze(rows.filter(([, v]) => v.order === ORDER_KIND.SOURCE_TIME).map(([k]) => k)),
+    // Stated so the count cannot be read as "seventeen things that animate".
+    withCamera: rows.length,
+    cameraChangesObject: CAMERA.changesObject,
     line: `${params.length} slider(s) across ${rows.length} viewer(s) · ${byRole.TIME_PARAMETER} of them is a clock`,
   });
 }

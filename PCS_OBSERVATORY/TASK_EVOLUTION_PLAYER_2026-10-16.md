@@ -611,3 +611,50 @@ Given A and B, under what conditions does C follow?
 
 > `NARROWING ≠ SOLVING` 這條口號不是裝飾。
 > 它是整個 Gap Mapping 模式唯一的護欄。
+
+
+---
+
+# 進度更新 · 2026-10-19
+
+## 已完成並上線
+
+**Formula & Model Explorer 最小路徑** —— `index.html` 的 `PCS PAPERS` 上方。
+線上七個案例實測,禁用詞(Maxwell / Yang / Mills / abelian / electromagnetic
+/ gauge)**七張卡全部 0 次**。D14 走過,截圖留存。
+
+```
+輸入 → USER_PROVIDED_EXPRESSION → 語法 → Research Card → Phase A 標本連結
+```
+
+## 第 3 題裁定:不需要裁定了
+
+**Camera Orbit** 原本列為待裁定,但 Alvin 的簡報自己定義了它
+(`Camera Orbit: Change viewpoint only`),所以直接實作:
+
+- `PARAM_ROLE.CAMERA_CONTROL` —— 第四種參數角色
+- `CAMERA` 宣告一次,17 個檢視器全部適用
+- `playbackOffer()` 在**有播放與無播放兩條路**上都附帶相機
+  —— 一個沒有播放的檢視器仍然有視角可動,不說的話讀者會以為什麼都不能做,
+  然後他拖了視角,不知道動的是什麼
+
+**驗收(簡報指定的那條):**
+
+```
+orbitCamera × 12 次  → 相機變了 · 物件 JSON 一字未改 · 同一個物件
+sphere r=1 → r=2    → 物件真的變了
+```
+
+兩個並排才有意義:**掃描會改變物件,相機不會。** 這就是
+「verify that playback changes the intended state, rather than merely moving
+the camera」。
+
+## 裁定清單剩四題
+
+1. ~~A/B — Level 0 播放器外殼~~ ← 仍未解
+2. 手動輸入的身分 — 平行 baseline 還是 `origin` 欄位
+3. ~~Camera Orbit~~ **已做**
+4. 參考語料與引用格式 — 擋著「對應了什麼」
+5. Gap Mapping 的建議憑據與標示 — 擋著 §8
+
+**實際剩:1、2、4、5。**

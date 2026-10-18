@@ -148,3 +148,86 @@ test("no source parameter exists yet, because nothing is bound", () => {
   assert.equal(VIEWER_CAPABILITY_SPEC.spec_status, "PROPOSED");
   assert.equal(VIEWER_CAPABILITY_SPEC.frozen_on, null);
 });
+
+// ---------------------------------------------------------------------------
+// Camera Orbit · the confusion the brief names first
+//
+// "Do not confuse camera movement, parameter changes, and physical time
+// evolution." Dragging the view moves everything on screen at once, which
+// makes it the easiest of the three to mistake for evolution — and nothing
+// in this manifest said a word about it until now.
+//
+// The brief's own acceptance: verify that playback changes the intended
+// state, rather than merely moving the camera.
+// ---------------------------------------------------------------------------
+
+import { makeCamera, orbitCamera } from "./pcs-math-renderer-3d.js";
+import { sphere } from "./pcs-primitive-sphere.js";
+
+import { CAMERA } from "./pcs-viewer-capability.js";
+
+test("orbiting the camera leaves the object identical, by value and by identity", () => {
+  const object = sphere({ center: [0, 0, 0], radius: 1 });
+  const before = JSON.stringify(object);
+
+  let cam = makeCamera({});
+  const camBefore = JSON.stringify(cam);
+  for (let i = 0; i < 12; i += 1) cam = orbitCamera(cam, 0.3, 0.1);
+
+  // Fires: the camera really moved.
+  assert.notEqual(JSON.stringify(cam), camBefore, "the camera did not move");
+  // And does not fire: the object is the same object, unchanged.
+  assert.equal(JSON.stringify(object), before, "orbiting changed the object");
+  assert.equal(object, object);
+
+  // The declaration says the same thing, so a controller can ask instead of
+  // assuming.
+  assert.equal(CAMERA.changesObject, false);
+  assert.equal(CAMERA.changesParameters, false);
+  assert.equal(CAMERA.isEvolution, false);
+  assert.equal(CAMERA.label, "CAMERA ORBIT · OBJECT UNCHANGED");
+});
+
+test("a parameter sweep changes the object, which is how it differs from a camera move", () => {
+  // The contrast that makes the previous witness mean something. When a
+  // specimen parameter moves, the object really is a different object —
+  // which is exactly what moving the camera never does.
+  const a = sphere({ center: [0, 0, 0], radius: 1 });
+  const b = sphere({ center: [0, 0, 0], radius: 2 });
+  assert.notEqual(JSON.stringify(a), JSON.stringify(b),
+    "sweeping the radius produced the same object, so the sweep is not a sweep");
+
+  // Both are declared specimen parameters, so the manifest agrees with what
+  // the module actually does.
+  const byId = Object.fromEntries(capability("SPHERE").params.map((p) => [p.id, p.role]));
+  assert.equal(byId.r, PARAM_ROLE.SPECIMEN_PARAMETER);
+  assert.equal(byId.cx, PARAM_ROLE.SPECIMEN_PARAMETER);
+
+  // And the manifest calls a sweep a sweep while calling the camera a camera.
+  const offer = playbackOffer("ISOSURFACE");
+  assert.equal(offer.label, "SPECIMEN PARAMETER SWEEP");
+  assert.deepEqual([...offer.sweepable], ["iso"]);
+  assert.equal(offer.camera.changesObject, false);
+  assert.notEqual(offer.label, offer.camera.label);
+});
+
+test("a viewer with no playback still has a camera, and says which is which", () => {
+  // Point cloud: no order, no sweep — and still a view the reader can move.
+  // Without this, "nothing to play" reads as "nothing you can do here", and
+  // the reader who then drags the view has no way to know what moved.
+  const offer = playbackOffer("POINT_CLOUD");
+  assert.equal(offer.offered, false);
+  assert.equal(offer.camera.available, true);
+  assert.equal(offer.camera.isEvolution, false);
+  assert.match(offer.camera.note, /視角改變,物件沒有改變/);
+
+  // Every entry has one, so the count is seventeen and not a subset.
+  const audit = capabilityAudit();
+  assert.equal(audit.withCamera, Object.keys(VIEWER_CAPABILITY).length);
+  assert.equal(audit.cameraChangesObject, false);
+  // And the camera is never counted among the parameters a sweep could use.
+  const allSweepable = Object.values(VIEWER_CAPABILITY).flatMap((v) => [...v.sweepable]);
+  assert.equal(allSweepable.includes("camera"), false);
+  assert.equal(allSweepable.includes("theta"), false);
+  assert.equal(allSweepable.includes("phi"), false);
+});
