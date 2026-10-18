@@ -224,3 +224,140 @@ test("the card is never source evidence and the specimen link carries no values"
   assert.equal(FORMULA_INPUT_SPEC.spec_status, "PROPOSED");
   assert.equal(FORMULA_INPUT_SPEC.frozen_on, null);
 });
+
+// ---------------------------------------------------------------------------
+// On the page · the input box, the card, and the link out
+// ---------------------------------------------------------------------------
+
+import { renderFormulaCard, analyseInput, mountFormulaExplorer } from "./pcs-formula-explorer-view.js";
+
+function stubDom() {
+  const make = (tag) => {
+    const n = {
+      tagName: String(tag).toUpperCase(), children: [], attributes: {}, dataset: {},
+      _text: "", value: "", id: "", className: "",
+      append(...k) { k.forEach((x) => n.children.push(x)); },
+      replaceChildren(...k) { n.children = []; n.append(...k); },
+      setAttribute(k, v) { n.attributes[k] = v; },
+      getAttribute(k) { return n.attributes[k] ?? null; },
+      addEventListener(type, fn) { (n._on ??= {})[type] = fn; },
+      set textContent(v) { n._text = String(v); }, get textContent() { return n._text; },
+    };
+    return n;
+  };
+  const byId = {};
+  const doc = {
+    createElement: make,
+    head: make("head"),
+    getElementById: (id) => byId[id] ?? null,
+    _register(id) { const el = make("div"); el.id = id; byId[id] = el; return el; },
+  };
+  return { doc, make, byId };
+}
+
+const textOf = (n) => (n?._text ? `${n._text}\n` : "") + (n?.children || []).map(textOf).join("");
+const linksOf = (n, acc = []) => {
+  if (n?.tagName === "A") acc.push(n);
+  (n?.children || []).forEach((c) => linksOf(c, acc));
+  return acc;
+};
+
+test("the card on the page shows the expression as typed and never names what it is", () => {
+  const { doc } = stubDom();
+  const { element, card } = analyseInput(doc, YANG_MILLS);
+  const text = textOf(element);
+
+  // Fires: the expression is on screen character for character.
+  assert.ok(text.includes(YANG_MILLS), "the expression was rewritten on the way to the screen");
+  assert.ok(text.includes("USER_PROVIDED_EXPRESSION"));
+  assert.ok(text.includes("這條路沒有來源文件"));
+  assert.ok(text.includes("COMMUTATOR"));
+
+  // The label says COMPATIBLE, where a skimming reader will see it.
+  assert.ok(text.includes("STRUCTURE COMPATIBLE"));
+  // And the three boundaries are printed, not implied.
+  assert.ok(text.includes("結構相容 ≠ 數學等價"));
+  assert.ok(text.includes("畫得出來 ≠ 證明"));
+  assert.ok(text.includes("縮小範圍 ≠ 解決問題"));
+
+  // Does not fire: nothing on screen names a physical object.
+  for (const word of ["Maxwell", "Yang", "Mills", "abelian", "electromagnetic", "gauge"]) {
+    assert.equal(text.includes(word), false, `the screen named ${word}`);
+  }
+  assert.equal(card.isProof, false);
+});
+
+test("every candidate carries its reason, so the list cannot be skimmed as a verdict", () => {
+  const { doc } = stubDom();
+  const { element, card } = analyseInput(doc, ABELIAN);
+  const text = textOf(element);
+  assert.ok(card.candidates.length > 0);
+  for (const c of card.candidates) {
+    assert.ok(text.includes(c.primitive));
+    // The reason is on screen beside the name, not only in the record.
+    assert.ok(text.includes(c.because), `${c.primitive} is listed without its reason`);
+    assert.ok(text.includes(`matched on ${c.matchedOn.join(", ")}`));
+  }
+});
+
+test("the link out is Phase A's, unchanged and carrying nothing", () => {
+  const { doc } = stubDom();
+  const { element } = analyseInput(doc, ABELIAN);
+  const links = linksOf(element);
+  assert.ok(links.length > 0, "no specimen link reached the card");
+  for (const a of links) {
+    assert.match(a.getAttribute("href"), /^primitive-[a-z0-9-]+\.html$/);
+    assert.equal(a.getAttribute("href").includes("?"), false);
+    assert.equal(a.textContent, "Open dictionary specimen");
+  }
+  assert.ok(textOf(element).includes("標本數值不取自這篇論文"));
+});
+
+test("a malformed input renders a card that blames nobody", () => {
+  const { doc } = stubDom();
+  const { element, syntax } = analyseInput(doc, "F_{μν} = ∂_μ A_ν + [A_μ, A_ν");
+  assert.equal(syntax.parsed, false);
+  const text = textOf(element);
+  assert.ok(text.includes("NOT ESTABLISHED"));
+  assert.ok(text.includes("PCS 讀不出"));
+  // Fires: no candidate is offered from an input PCS could not read.
+  assert.equal(linksOf(element).length, 0);
+  assert.equal(element.dataset.parsed, "false");
+});
+
+test("the explorer mounts on the page's own elements and keeps the input", () => {
+  const { doc } = stubDom();
+  const input = doc._register("formula-explorer-input");
+  const button = doc._register("formula-explorer-analyse");
+  const out = doc._register("formula-explorer-result");
+
+  const mounted = mountFormulaExplorer(doc);
+  assert.ok(mounted, "the explorer did not find its elements");
+
+  input.value = NEWTON;
+  button._on.click();
+  assert.equal(out.children.length, 1);
+  assert.ok(textOf(out).includes(NEWTON));
+
+  // The seventh acceptance item: the input is still there to keep narrowing.
+  assert.equal(input.value, NEWTON);
+
+  // Running again replaces the card rather than stacking them.
+  input.value = YANG_MILLS;
+  button._on.click();
+  assert.equal(out.children.length, 1);
+  assert.ok(textOf(out).includes("COMMUTATOR"));
+
+  // Does not fire: no elements, no mount, no error.
+  assert.equal(mountFormulaExplorer({ getElementById: () => null }), null);
+});
+
+test("index.html carries the explorer input and loads it under the deploy token", () => {
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  for (const id of ["formula-explorer-input", "formula-explorer-analyse", "formula-explorer-result"]) {
+    assert.ok(html.includes(`id="${id}"`), `index.html has no #${id}`);
+  }
+  assert.match(html, /pcs-formula-explorer-view\.js\?v=/, "the view is loaded without a deploy token");
+  // Alongside Paper Analysis, as the brief asks — the papers block is still there.
+  assert.ok(html.includes('id="pcs-paper-selector"'));
+});

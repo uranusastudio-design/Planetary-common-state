@@ -99,7 +99,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
  * banner is the one failure that would say "dictionary specimen" over a
  * screen that had become something else.
  */
-export const OFF_GRAPH = Object.freeze(["pcs-viewer-identity.js"]);
+export const OFF_GRAPH = Object.freeze([
+  "pcs-viewer-identity.js",
+  // The explorer is loaded by index.html directly, like the identity module,
+  // so the scene's closure would not notice it changing either.
+  "pcs-formula-explorer-view.js",
+  "pcs-formula-input.js",
+  "pcs-formula-card.js",
+]);
 
 /** The scene's closure plus the files served beside it under the same token. */
 export function deployedGraph(root = ROOT_MODULE) {

@@ -26,13 +26,13 @@
  * anything about the streamline.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-sweep-v21-d2fb9f22";
+import { project } from "./pcs-math-renderer-3d.js?v=fe-explorer-v22-f297bbd6";
 import {
   STREAMLINE_STATUS, STREAMLINE_REASON, DIAGNOSTIC,
   selfIntersectionDiagnostic,
-} from "./pcs-primitive-streamline.js?v=pa-09e-sweep-v21-d2fb9f22";
-import { norm } from "./pcs-primitive-vector.js?v=pa-09e-sweep-v21-d2fb9f22";
-import { evaluate as evaluateField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=pa-09e-sweep-v21-d2fb9f22";
+} from "./pcs-primitive-streamline.js?v=fe-explorer-v22-f297bbd6";
+import { norm } from "./pcs-primitive-vector.js?v=fe-explorer-v22-f297bbd6";
+import { evaluate as evaluateField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=fe-explorer-v22-f297bbd6";
 
 export const STREAMLINE_BOUNDARY = Object.freeze({
   OUTSIDE_VIEWPORT: "STREAMLINE_OUTSIDE_VIEWPORT",

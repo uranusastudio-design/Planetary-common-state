@@ -1,0 +1,164 @@
+/**
+ * pcs-formula-explorer-view.js — the Formula & Model Explorer on the page.
+ *
+ * Wires the input box in index.html to the two modules that already do the
+ * work, and renders the research card. It holds no judgement of its own: if
+ * a sentence appears on screen here, some record upstream said it.
+ *
+ * The one thing this file is responsible for on its own is not letting the
+ * card look like more than it is. A list of compatible dictionary entries is
+ * the most persuasive thing on the screen, and a reader who skims it will
+ * read "this formula is a vector field". So every candidate carries its
+ * reason inline, the word COMPATIBLE is in the heading, and the three
+ * boundaries are printed rather than implied.
+ */
+
+import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=fe-explorer-v22-f297bbd6";
+import { formulaResearchCard } from "./pcs-formula-card.js?v=fe-explorer-v22-f297bbd6";
+
+const STYLE_ID = "pcs-formula-explorer-style";
+
+const CSS = `
+.formula-explorer-result { margin-top: 8px; }
+.fx-card { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid rgba(31,77,120,.78); border-left-width: 3px; border-radius: 8px; background: rgba(5,25,38,.7); }
+.fx-card[data-parsed=false] { border-left-color: #f59e0b; }
+.fx-card[data-parsed=true] { border-left-color: #22d3ee; }
+.fx-expr { margin: 0; font: .72rem/1.6 ui-monospace, monospace; color: #cfe8ff; overflow-wrap: anywhere; }
+.fx-row { display: grid; grid-template-columns: minmax(0, 13ch) 1fr; gap: 1px 8px; }
+.fx-row dt { margin: 0; font: 700 .55rem/1.6 ui-monospace, monospace; letter-spacing: .06em; color: #7f9db8; }
+.fx-row dd { margin: 0; font-size: .6rem; line-height: 1.6; color: #cfe8ff; overflow-wrap: anywhere; }
+.fx-cand { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.fx-cand li { font-size: .6rem; line-height: 1.5; color: #9fe8c8; }
+.fx-cand small { display: block; color: #7f9db8; }
+.fx-unresolved li { color: #fbbf24; }
+.fx-bounds { margin: 2px 0 0; font-size: .55rem; line-height: 1.6; color: #7f9db8; border-top: 1px solid rgba(31,77,120,.5); padding-top: 4px; }
+.fx-specimen { display: inline-block; margin-top: 4px; padding: 3px 8px; border: 1px solid rgba(34,211,238,.45); border-radius: 999px; font: 700 .55rem/1.5 ui-monospace, monospace; letter-spacing: .06em; color: #22d3ee; text-decoration: none; }
+.fx-specimen:hover, .fx-specimen:focus { background: rgba(34,211,238,.12); border-color: #22d3ee; }
+`;
+
+function ensureStyle(doc) {
+  if (doc.getElementById(STYLE_ID)) return;
+  const el = doc.createElement("style");
+  el.id = STYLE_ID;
+  el.textContent = CSS;
+  doc.head?.append(el);
+}
+
+const row = (doc, label, value) => {
+  const dt = doc.createElement("dt"); dt.textContent = label;
+  const dd = doc.createElement("dd"); dd.textContent = value;
+  return [dt, dd];
+};
+
+/** The card as elements. Exported so a test can read it without a browser. */
+export function renderFormulaCard(doc, card, syntax) {
+  ensureStyle(doc);
+  const box = doc.createElement("div");
+  box.className = "fx-card";
+  box.dataset.parsed = String(Boolean(syntax?.parsed));
+
+  const expr = doc.createElement("p");
+  expr.className = "fx-expr";
+  // As typed. Never a normalised or prettified version.
+  expr.textContent = card.expression;
+  box.append(expr);
+
+  const dl = doc.createElement("dl");
+  dl.className = "fx-row";
+  dl.append(...row(doc, "EVIDENCE", card.evidenceClassification));
+  dl.append(...row(doc, "SOURCE", card.sourceReferenceNote));
+  if (card.structures.length) dl.append(...row(doc, "STRUCTURE", card.structures.join(" · ")));
+  if (card.statedConditions.length) dl.append(...row(doc, "CONDITIONS", card.statedConditions.join(" · ")));
+  box.append(dl);
+
+  if (card.candidates.length) {
+    const h = doc.createElement("dl");
+    h.className = "fx-row";
+    const dt = doc.createElement("dt");
+    // COMPATIBLE is in the label, not only in the small print.
+    dt.textContent = "STRUCTURE COMPATIBLE";
+    const dd = doc.createElement("dd");
+    const ul = doc.createElement("ul");
+    ul.className = "fx-cand";
+    for (const c of card.candidates) {
+      const li = doc.createElement("li");
+      li.textContent = `${c.primitive} — matched on ${c.matchedOn.join(", ")}`;
+      const why = doc.createElement("small");
+      why.textContent = c.because;
+      li.append(why);
+      const link = card.specimenLinks.find((l) => l.primitive === c.primitive);
+      if (link) {
+        const a = doc.createElement("a");
+        a.className = "fx-specimen";
+        a.setAttribute("href", link.href);
+        a.setAttribute("target", "_blank");
+        a.setAttribute("rel", "noopener");
+        a.textContent = link.label;
+        const note = doc.createElement("small");
+        note.textContent = link.note;
+        li.append(a, note);
+      }
+      ul.append(li);
+    }
+    dd.append(ul);
+    h.append(dt, dd);
+    box.append(h);
+  }
+
+  if (card.missingOrUnresolved.length) {
+    const u = doc.createElement("dl");
+    u.className = "fx-row";
+    const dt = doc.createElement("dt"); dt.textContent = "NOT ESTABLISHED";
+    const dd = doc.createElement("dd");
+    const ul = doc.createElement("ul");
+    ul.className = "fx-cand fx-unresolved";
+    for (const m of card.missingOrUnresolved) {
+      const li = doc.createElement("li"); li.textContent = m; ul.append(li);
+    }
+    dd.append(ul); u.append(dt, dd); box.append(u);
+  }
+
+  // Printed, not implied. These are the three sentences the feature turns on.
+  const bounds = doc.createElement("p");
+  bounds.className = "fx-bounds";
+  bounds.textContent = "結構相容 ≠ 數學等價 · 畫得出來 ≠ 證明 · 縮小範圍 ≠ 解決問題";
+  box.append(bounds);
+
+  return box;
+}
+
+/** Read the box, build the card, put it on the page. */
+export function analyseInput(doc, raw) {
+  const expression = userExpression({ raw });
+  const syntax = parseSyntax(expression);
+  const card = formulaResearchCard({ expression, syntax });
+  return { expression, syntax, card, element: renderFormulaCard(doc, card, syntax) };
+}
+
+export function mountFormulaExplorer(doc = globalThis.document) {
+  if (!doc || typeof doc.getElementById !== "function") return null;
+  const input = doc.getElementById("formula-explorer-input");
+  const button = doc.getElementById("formula-explorer-analyse");
+  const out = doc.getElementById("formula-explorer-result");
+  if (!input || !button || !out) return null;
+
+  const run = () => {
+    const { element } = analyseInput(doc, input.value);
+    out.replaceChildren(element);
+  };
+  button.addEventListener("click", run);
+  // The input stays as the user left it, so they can keep narrowing the same
+  // gap rather than retyping it — the brief's seventh acceptance item.
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); }
+  });
+  return { input, button, out, run };
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => mountFormulaExplorer());
+  } else {
+    mountFormulaExplorer();
+  }
+}

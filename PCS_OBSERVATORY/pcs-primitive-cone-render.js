@@ -21,9 +21,9 @@
  * A rim point is visible when the generator through it or the base is.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=pa-09e-sweep-v21-d2fb9f22";
-import { eyePosition, convexHull } from "./pcs-primitive-ellipsoid-render.js?v=pa-09e-sweep-v21-d2fb9f22";
-import { COMPONENT, componentsAt, lateralPoint, vertex, wireframe, crossSections, surfacePoints } from "./pcs-primitive-cone.js?v=pa-09e-sweep-v21-d2fb9f22";
+import { project } from "./pcs-math-renderer-3d.js?v=fe-explorer-v22-f297bbd6";
+import { eyePosition, convexHull } from "./pcs-primitive-ellipsoid-render.js?v=fe-explorer-v22-f297bbd6";
+import { COMPONENT, componentsAt, lateralPoint, vertex, wireframe, crossSections, surfacePoints } from "./pcs-primitive-cone.js?v=fe-explorer-v22-f297bbd6";
 
 export const CONE_STYLE = Object.freeze({
   outline: "#22d3ee",

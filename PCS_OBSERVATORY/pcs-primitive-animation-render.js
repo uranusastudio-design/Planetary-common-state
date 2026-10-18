@@ -37,13 +37,13 @@
  * like movement is not movement" would be the entry arguing against itself.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=pa-09e-sweep-v21-d2fb9f22";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=fe-explorer-v22-f297bbd6";
 import {
   ANIMATION_STATUS, ORDER_SOURCE, MAPPING_KIND, OWNER, TRANSITION_KIND,
   LOOP_KIND, SCRUB_RESULT, PARAMETER_ROLE, INTEGRITY,
   clocks, animationProvenance, duplicateFrames, displayStationary,
   admissionTrace, isRoadmapBoundary,
-} from "./pcs-primitive-animation.js?v=pa-09e-sweep-v21-d2fb9f22";
+} from "./pcs-primitive-animation.js?v=fe-explorer-v22-f297bbd6";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -647,4 +647,4 @@ export function animationReadout(a, {
 
 export {
   compactReadout, readoutHeight, drawReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=pa-09e-sweep-v21-d2fb9f22";
+} from "./pcs-primitive-nd-projection-render.js?v=fe-explorer-v22-f297bbd6";

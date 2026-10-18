@@ -35,7 +35,7 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=pa-09e-sweep-v21-d2fb9f22";
+} from "./pcs-primitive-4d-vector.js?v=fe-explorer-v22-f297bbd6";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL };
 

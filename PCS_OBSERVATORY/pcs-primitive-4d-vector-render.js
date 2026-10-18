@@ -17,9 +17,9 @@
  * record, so a tuple nobody has called a vector may not be drawn that way.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=pa-09e-sweep-v21-d2fb9f22";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=pa-09e-sweep-v21-d2fb9f22";
-import { ADMISSION_GATE, VECTOR_KIND, VECTOR_4D_STATUS, admissionTrace, metricQuantity } from "./pcs-primitive-4d-vector.js?v=pa-09e-sweep-v21-d2fb9f22";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=fe-explorer-v22-f297bbd6";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=fe-explorer-v22-f297bbd6";
+import { ADMISSION_GATE, VECTOR_KIND, VECTOR_4D_STATUS, admissionTrace, metricQuantity } from "./pcs-primitive-4d-vector.js?v=fe-explorer-v22-f297bbd6";
 
 /** The five gates, in dependency order, with the question each one asks. */
 export const GATE_SEQUENCE = Object.freeze([

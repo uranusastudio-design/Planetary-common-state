@@ -306,6 +306,17 @@ Shared Verification × Traceable Responsibility</p>
               <p class="research-connection-state">SAFE PARSER · UPLOADED CODE IS NEVER EXECUTED</p>
             </section>
 
+            <section class="research-input-block" aria-labelledby="formula-explorer-title">
+              <h3 id="formula-explorer-title">FORMULA &amp; MODEL EXPLORER</h3>
+              <p class="research-connection-state">NO PAPER REQUIRED &middot; USER_PROVIDED_EXPRESSION</p>
+              <label class="research-field">
+                <span>Equation, model, or unresolved condition</span>
+                <textarea id="formula-explorer-input" rows="3" placeholder="F = ma&#10;F_{&#956;&#957;} = &#8706;_&#956; A_&#957; &#8722; &#8706;_&#957; A_&#956; + [A_&#956;, A_&#957;]&#10;Given A and B, under what conditions does C follow?"></textarea>
+              </label>
+              <button class="framework-button" type="button" id="formula-explorer-analyse">READ STRUCTURE</button>
+              <div class="formula-explorer-result" id="formula-explorer-result" aria-live="polite"></div>
+            </section>
+
             <section class="research-input-block" aria-labelledby="pcs-research-title">
               <h3 id="pcs-research-title">PCS PAPERS / PCS MODELS</h3>
               <div class="research-library-grid">
@@ -1479,14 +1490,15 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
     <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
     <script type="module" src="./pcs-math-structure-bridge.js?v=math-structure-v1"></script>
-    <script src="./research-workspace.js?v=pa-09e-sweep-v21-d2fb9f22"></script>
+    <script src="./research-workspace.js?v=fe-explorer-v22-f297bbd6"></script>
     <script src="./generic-model-workspace.js?v=primitive-source-binding-v1"></script>
     <script src="./structure-space.js?v=structure-space-orbit-1"></script>
     <script src="./visualization-palette.js?v=visual-palette-1"></script>
-    <script src="./research-workspace-runtime.js?v=pa-09e-sweep-v21-d2fb9f22"></script>
+    <script src="./research-workspace-runtime.js?v=fe-explorer-v22-f297bbd6"></script>
     <script src="./pcs-papers-models-registry.js?v=pcs-registry-v1-1"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
     <script type="module" src="./pcs-analysis-core.js?v=phase-l-acceptance-1"></script>
-    <script type="module" src="./pcs-generic-model-space.js?v=pa-09e-sweep-v21-d2fb9f22"></script>
-  </body>
+    <script type="module" src="./pcs-generic-model-space.js?v=fe-explorer-v22-f297bbd6"></script>
+  <script type="module" src="./pcs-formula-explorer-view.js?v=fe-explorer-v22-f297bbd6"></script>
+</body>
 </html>
