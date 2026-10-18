@@ -13,8 +13,8 @@
  * is instead of taking it for granted.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=fe-explorer-v22-f297bbd6";
-import { surfacePoints, wireframe } from "./pcs-primitive-sphere.js?v=fe-explorer-v22-f297bbd6";
+import { project } from "./pcs-math-renderer-3d.js?v=sweep-l1-v23-6af20352";
+import { surfacePoints, wireframe } from "./pcs-primitive-sphere.js?v=sweep-l1-v23-6af20352";
 
 export const SPHERE_STYLE = Object.freeze({
   outline: "#22d3ee",

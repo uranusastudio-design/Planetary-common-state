@@ -126,12 +126,46 @@ test("the frozen pages gained one line and nothing else", () => {
     if (now.imports.join(",") !== was.imports.join(",")) {
       drift.push(`${page}.imports changed: ${was.imports} → ${now.imports}`);
     }
-    const added = body.length - was.bytes;
-    if (added <= 0 || added > 140) drift.push(`${page} grew by ${added} bytes, which is more than one line`);
+    // Stronger than a byte allowance: the lines a frozen page may gain are
+    // named, and anything else is drift. The first version of this witness
+    // counted bytes, and when the sweep controller added a legitimate second
+    // script tag the only honest options were to raise the number — which
+    // would have let an unrelated line in with it — or to say which lines
+    // are allowed. This says which.
+    const ALLOWED_ADDITIONS = [/^<script type="module" src="\.\/pcs-viewer-identity\.js\?v=[^"]+"><\/script>$/,
+      /^<script type="module" src="\.\/pcs-sweep-controller\.js\?v=[^"]+"><\/script>$/];
+    const wasLines = new Set((was.source ?? "").split("\n"));
+    if (was.source) {
+      const added = body.split("\n").filter((l) => l.trim() && !wasLines.has(l));
+      for (const line of added) {
+        if (!ALLOWED_ADDITIONS.some((re) => re.test(line.trim()))) {
+          drift.push(`${page} gained a line that is not a declared addition: ${line.trim().slice(0, 70)}`);
+        }
+      }
+    } else {
+      // The snapshot predates line capture; fall back to the byte bound,
+      // widened by exactly one more script tag and no more.
+      const added = body.length - was.bytes;
+      if (added <= 0 || added > 280) drift.push(`${page} grew by ${added} bytes, which is more than the two declared lines`);
+    }
   }
+  // And, independent of the snapshot: the only PCS scripts a frozen viewer
+  // loads are the two declared ones. This holds even for a page whose
+  // baseline was never captured, and it is what a third uninvited module
+  // would trip over.
+  const ALLOWED_SCRIPTS = ["pcs-viewer-identity.js", "pcs-sweep-controller.js"];
+  for (const page of pages) {
+    const body = read(page);
+    const scripts = [...body.matchAll(/<script[^>]*src="\.\/(pcs-[a-z0-9-]+\.js)/g)].map((m) => m[1]);
+    for (const src of scripts) {
+      if (!ALLOWED_SCRIPTS.includes(src)) drift.push(`${page} loads ${src}, which is not a declared addition`);
+    }
+    assert.equal(new Set(scripts).size, scripts.length, `${page} loads the same script twice`);
+  }
+
   // Fires if a later change ever reaches the equations, the sliders, the time
   // controls or the renderers under cover of this one.
-  assert.deepEqual(drift, [], "a frozen viewer changed beyond the identity line");
+  assert.deepEqual(drift, [], "a frozen viewer changed beyond the declared additions");
   // The sliders are the reason these pages matter; the count is held whole.
   assert.equal(Object.values(before).reduce((n, v) => n + v.ranges, 0), 55);
 });

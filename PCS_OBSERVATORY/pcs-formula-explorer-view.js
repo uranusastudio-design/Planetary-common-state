@@ -13,8 +13,8 @@
  * boundaries are printed rather than implied.
  */
 
-import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=fe-explorer-v22-f297bbd6";
-import { formulaResearchCard } from "./pcs-formula-card.js?v=fe-explorer-v22-f297bbd6";
+import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=sweep-l1-v23-6af20352";
+import { formulaResearchCard } from "./pcs-formula-card.js?v=sweep-l1-v23-6af20352";
 
 const STYLE_ID = "pcs-formula-explorer-style";
 

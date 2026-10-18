@@ -30,12 +30,12 @@
  * ghost in the geometry, which is what the schematic's (A2) does too.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=fe-explorer-v22-f297bbd6";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=sweep-l1-v23-6af20352";
 import {
   SLICE_STATUS, SLICE_PROVENANCE, RESTRICTION_KIND, CONTENT_STATE,
   COVERAGE_BASIS, CONDITION_KIND, INTEGRITY,
   admissionTrace, isRoadmapBoundary, emptyState,
-} from "./pcs-primitive-slice.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-primitive-slice.js?v=sweep-l1-v23-6af20352";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -411,4 +411,4 @@ export function sliceReadout(s, {
 
 export {
   compactReadout, readoutHeight, drawReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-primitive-nd-projection-render.js?v=sweep-l1-v23-6af20352";

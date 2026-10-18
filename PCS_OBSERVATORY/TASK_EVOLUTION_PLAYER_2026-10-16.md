@@ -658,3 +658,50 @@ the camera」。
 5. Gap Mapping 的建議憑據與標示 — 擋著 §8
 
 **實際剩:1、2、4、5。**
+
+## Level 1 掃描 · 已實作(ISOSURFACE 起)
+
+`pcs-sweep-controller.js` —— 一條 transport:`◀ PLAY ▶ RESET` + 時間軸 + 速率。
+
+**它驅動的是頁面自己的滑桿**(設值 + 派送 `input`),頁面自己的 `draw()`
+原封不動跑。證人驗到 `drawCount` 真的加一。**沒有重寫任何凍結的幾何、
+renderer 或方程** —— 掃描若自己重畫一遍,同一個東西就會有兩張可能不一致的圖。
+
+### 三件它拒絕成為的
+
+**不是掃到 range input 就給。** `sweepPlan()` 問的是能力清單,不是頁面。
+point cloud 有三個 range input,回 `available: false`。
+
+**不是時間。** 標籤 `SPECIMEN PARAMETER SWEEP`,速率寫明是畫面更新速率。
+禁止出現 `SOURCE EVOLUTION` / `PCS-COMPUTED`,有證人。
+
+**它的 RESET 不是 Phase B 的 RESET。**
+
+```
+resetKind: "SPECIMEN_BASELINE_RESET"   isSourceReset: false
+iso = 3  →  RESET  →  iso = 1
+AT SPECIMEN BASELINE · MODIFIED SESSION    ← 動過的事實留著
+```
+
+標本重設回到「這次造訪時的值」,來源重設回到「論文的值」(PV-12)。
+
+### 長得出 transport 的 / 長不出的
+
+```
+有:SPHERE ELLIPSOID CUBOID CYLINDER CONE CURVE SURFACE SOLID REGION
+    ISOSURFACE TRAJECTORY            (12)
+無:POINT_CLOUD MESH VECTOR VECTOR_FIELD POINT_STATE_4D   (5)
+```
+
+無的那五個仍然有相機,而且畫面會說是哪一種缺口
+(`PLAYBACK NOT IMPLEMENTED` 或「此條目沒有可播放的順序」)。
+
+### 一個回歸證人被我自己觸發,並且改強了
+
+橫幅那包留下的「凍結頁面只能多一行」在掃描控制器加第二行時開火。
+**正確地開火。** 修法不是把 byte 上限調大 —— 那會順便放進不相干的行 ——
+而是改成**列出允許新增哪幾行**,並加一條不依賴舊快照的檢查:
+**凍結檢視器只能載入那兩個宣告過的 PCS script,多一個就點名。**
+
+Ablation:塞一個 `pcs-primitive-scene.js` 進去 →
+`primitive-sphere.html loads pcs-primitive-scene.js, which is not a declared addition`

@@ -16,8 +16,8 @@
 
 import {
   OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
-} from "./pcs-math-profile.js?v=fe-explorer-v22-f297bbd6";
-import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-math-profile.js?v=sweep-l1-v23-6af20352";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=sweep-l1-v23-6af20352";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 

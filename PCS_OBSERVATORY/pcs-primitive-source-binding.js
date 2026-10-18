@@ -18,48 +18,48 @@
  * sphere S²", "a cylindrical domain"), and it is reported, not drawn.
  */
 
-import { sphere } from "./pcs-primitive-sphere.js?v=fe-explorer-v22-f297bbd6";
-import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=fe-explorer-v22-f297bbd6";
-import { cuboid } from "./pcs-primitive-cuboid.js?v=fe-explorer-v22-f297bbd6";
-import { cylinder } from "./pcs-primitive-cylinder.js?v=fe-explorer-v22-f297bbd6";
-import { cone } from "./pcs-primitive-cone.js?v=fe-explorer-v22-f297bbd6";
-import { pointCloud } from "./pcs-primitive-point-cloud.js?v=fe-explorer-v22-f297bbd6";
-import { polyline } from "./pcs-primitive-curve.js?v=fe-explorer-v22-f297bbd6";
-import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=fe-explorer-v22-f297bbd6";
-import { mesh } from "./pcs-primitive-mesh.js?v=fe-explorer-v22-f297bbd6";
-import { parametricSurface } from "./pcs-primitive-surface.js?v=fe-explorer-v22-f297bbd6";
-import { implicitSolid } from "./pcs-primitive-volume.js?v=fe-explorer-v22-f297bbd6";
-import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=fe-explorer-v22-f297bbd6";
-import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=fe-explorer-v22-f297bbd6";
-import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=fe-explorer-v22-f297bbd6";
-import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=fe-explorer-v22-f297bbd6";
-import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=fe-explorer-v22-f297bbd6";
-import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=fe-explorer-v22-f297bbd6";
-import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=fe-explorer-v22-f297bbd6";
+import { sphere } from "./pcs-primitive-sphere.js?v=sweep-l1-v23-6af20352";
+import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=sweep-l1-v23-6af20352";
+import { cuboid } from "./pcs-primitive-cuboid.js?v=sweep-l1-v23-6af20352";
+import { cylinder } from "./pcs-primitive-cylinder.js?v=sweep-l1-v23-6af20352";
+import { cone } from "./pcs-primitive-cone.js?v=sweep-l1-v23-6af20352";
+import { pointCloud } from "./pcs-primitive-point-cloud.js?v=sweep-l1-v23-6af20352";
+import { polyline } from "./pcs-primitive-curve.js?v=sweep-l1-v23-6af20352";
+import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=sweep-l1-v23-6af20352";
+import { mesh } from "./pcs-primitive-mesh.js?v=sweep-l1-v23-6af20352";
+import { parametricSurface } from "./pcs-primitive-surface.js?v=sweep-l1-v23-6af20352";
+import { implicitSolid } from "./pcs-primitive-volume.js?v=sweep-l1-v23-6af20352";
+import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=sweep-l1-v23-6af20352";
+import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=sweep-l1-v23-6af20352";
+import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=sweep-l1-v23-6af20352";
+import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=sweep-l1-v23-6af20352";
+import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=sweep-l1-v23-6af20352";
+import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=sweep-l1-v23-6af20352";
+import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=sweep-l1-v23-6af20352";
 import {
   trajectorySample, trajectory4D, PROGRESSION, CONTINUITY,
   TRAJECTORY_4D_STATUS,
-} from "./pcs-primitive-4d-trajectory.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-primitive-4d-trajectory.js?v=sweep-l1-v23-6af20352";
 import {
   fieldSample, field4D, DOMAIN_KIND, VALUE_TYPE, ASSIGNMENT_KIND,
   FIELD_4D_STATUS,
-} from "./pcs-primitive-4d-field.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-primitive-4d-field.js?v=sweep-l1-v23-6af20352";
 import {
   dimension as ndDimension, coordinateRecord, basis as ndBasis,
   chart as ndChart, DIMENSION_SOURCE, ND_STATUS,
-} from "./pcs-primitive-nd-coordinates.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-primitive-nd-coordinates.js?v=sweep-l1-v23-6af20352";
 import {
   projection as ndProjection, representationIntegrity,
   PROJECTION_PROVENANCE, PROJECTION_METHOD, PROJECTION_STATUS,
-} from "./pcs-primitive-nd-projection.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-primitive-nd-projection.js?v=sweep-l1-v23-6af20352";
 import {
   sliceCondition, slice as ndSlice, SLICE_PROVENANCE, SLICE_STATUS,
   CONDITION_KIND, AGGREGATION_METHOD,
-} from "./pcs-primitive-slice.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-primitive-slice.js?v=sweep-l1-v23-6af20352";
 import {
   animationParameter, frameOrder, playbackMapping, animation as ndAnimation,
   PARAMETER_ROLE, MAPPING_KIND, OWNER, LOOP_KIND, ANIMATION_STATUS,
-} from "./pcs-primitive-animation.js?v=fe-explorer-v22-f297bbd6";
+} from "./pcs-primitive-animation.js?v=sweep-l1-v23-6af20352";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 

@@ -106,6 +106,9 @@ export const OFF_GRAPH = Object.freeze([
   "pcs-formula-explorer-view.js",
   "pcs-formula-input.js",
   "pcs-formula-card.js",
+  // Loaded by the seventeen viewer pages directly, like the identity module.
+  "pcs-sweep-controller.js",
+  "pcs-viewer-capability.js",
 ]);
 
 /** The scene's closure plus the files served beside it under the same token. */
