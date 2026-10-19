@@ -16,12 +16,22 @@
   is a separate record.
 -/
 -- Narrow imports on purpose. `import Mathlib` pulls the whole library and
--- took over seventeen minutes here without finishing; these four are what
+-- took over seventeen minutes here without finishing; these five are what
 -- the five theorems actually need, and a reader can see exactly what the
 -- proofs are allowed to lean on.
-import Mathlib.Data.Complex.Basic
+--
+-- The path matters: this Mathlib has reorganized, and
+-- `Mathlib.Data.Matrix.Notation` does not exist in it. The `!![a, b; c, d]`
+-- notation lives in `Mathlib.LinearAlgebra.Matrix.Notation`, and the first
+-- attempt failed with "object file ... does not exist" rather than with a
+-- type error. These paths were read off the installed .olean tree, not
+-- remembered. `Mathlib.Data.Complex.Basic` also compiled but warned it is
+-- deprecated in favour of `Mathlib.Basic.Complex.Basic`, so this file uses
+-- the path the library asks for.
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Matrix.Notation
+import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.NormNum
 
 namespace PcsVerify
@@ -38,23 +48,21 @@ def Z : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
 def Y : Matrix (Fin 2) (Fin 2) ℂ := !![0, -Complex.I; Complex.I, 0]
 
 theorem X_mul_X : X * X = 1 := by
-  simp [X, Matrix.mul_fin_two, ← Matrix.one_fin_two]
+  simp [X, ← Matrix.one_fin_two]
 
 theorem Z_mul_Z : Z * Z = 1 := by
-  simp [Z, Matrix.mul_fin_two, ← Matrix.one_fin_two]
+  simp [Z, ← Matrix.one_fin_two]
 
 /-- Anticommutation: the sign is the content of the statement. -/
 theorem Z_mul_X_eq_neg_X_mul_Z : Z * X = -(X * Z) := by
-  simp [X, Z, Matrix.mul_fin_two]
+  simp [X, Z]
 
 /-- The Y convention this file rests on. -/
 theorem Y_eq_I_smul_X_mul_Z : Y = Complex.I • (X * Z) := by
-  simp [X, Z, Y, Matrix.mul_fin_two, Matrix.smul_of]
-  norm_num [Matrix.of_apply]
+  simp [X, Z, Y, Matrix.smul_of]
 
 theorem X_mul_Y_eq_I_smul_Z : X * Y = Complex.I • Z := by
-  simp [X, Y, Z, Matrix.mul_fin_two, Matrix.smul_of]
-  norm_num [Matrix.of_apply, Complex.I_mul_I]
+  simp [X, Y, Z, Matrix.smul_of]
 
 end PcsVerify
 
