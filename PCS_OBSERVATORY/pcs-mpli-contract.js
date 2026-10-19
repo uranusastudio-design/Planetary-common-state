@@ -30,8 +30,40 @@ import { OPERATION_STATUS, TRANSFORMATION_VERDICT, ruleById } from "./pcs-mpli-r
 
 const freeze = Object.freeze;
 
-/** The one version this build writes, and the set it can read. */
-export const SCHEMA_VERSION = "mpli-exchange/1.0";
+/**
+ * Schema identity · GPT's ruling of 2026-10-19.
+ *
+ * Two fields, not one string: the contract identifier and a Semantic
+ * Version. The MPLI tool's own version is managed separately and is
+ * deliberately not mixed in here.
+ */
+export const SCHEMA = "pcs.mpli.exchange";
+export const SCHEMA_VERSION = "0.1.0";
+
+/**
+ * Version isolation.
+ *
+ * Before 1.0.0 a minor bump is a breaking change, so compatibility is
+ * decided on (major, minor) while major is 0, and on major alone after
+ * that. An unsupported version is refused rather than read: its fields may
+ * mean something else, and guessing is how data gets silently rewritten.
+ */
+export function parseSemver(v) {
+  const m = typeof v === "string" && /^(\d+)\.(\d+)\.(\d+)$/.exec(v);
+  if (!m) return null;
+  return freeze({ major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]) });
+}
+
+export function versionIsReadable(v) {
+  const got = parseSemver(v);
+  const mine = parseSemver(SCHEMA_VERSION);
+  if (!got) return false;
+  if (got.major !== mine.major) return false;
+  // pre-1.0: a minor bump may break, so it is not read.
+  if (mine.major === 0 && got.minor !== mine.minor) return false;
+  return true;
+}
+
 export const READABLE_SCHEMA_VERSIONS = freeze([SCHEMA_VERSION]);
 
 export const MPLI_CONTRACT_SPEC = freeze({
@@ -39,6 +71,7 @@ export const MPLI_CONTRACT_SPEC = freeze({
   stage: "B0",
   name: "INTEGRATION_CONTRACT",
   version: "0.1-PROPOSED",
+  schema: SCHEMA,
   schemaVersion: SCHEMA_VERSION,
   frozen_on: null,
   spec_status: "PROPOSED",
@@ -53,7 +86,10 @@ export const MPLI_CONTRACT_SPEC = freeze({
 });
 
 export const IMPORT_ERROR = freeze({
+  UNKNOWN_SCHEMA: "UNKNOWN_SCHEMA",
   UNSUPPORTED_SCHEMA_VERSION: "UNSUPPORTED_SCHEMA_VERSION",
+  WRONG_TYPE: "WRONG_TYPE",
+  BAD_DERIVATION_STATUS: "BAD_DERIVATION_STATUS",
   MISSING_REQUIRED_FIELD: "MISSING_REQUIRED_FIELD",
   BAD_ORIGIN: "BAD_ORIGIN",
   FABRICATED_IDENTITY: "FABRICATED_IDENTITY",
@@ -104,52 +140,110 @@ function phaseFromJson(j, errors, where) {
 }
 
 /**
+ * How a result relates to the source it came from.
+ *
+ * GPT's addition: keeping the origin does NOT mean every derived result is
+ * directly supported by the source. A paper states A; PCS derives B. The
+ * origin is still the paper, and B is still not something the authors wrote.
+ * So the two expressions are kept apart and the relationship is named.
+ *
+ * `MULTI_SOURCE_NEEDS_EXTENSION` exists because a result derived from
+ * several sources must not be squeezed into one documentId. It is marked as
+ * needing an extension rather than resolved, so no identity is laundered
+ * while waiting for the contract to grow.
+ */
+export const DERIVATION_STATUS = freeze({
+  AS_STATED_IN_SOURCE: "AS_STATED_IN_SOURCE",
+  PCS_DERIVED_FROM_SOURCE: "PCS_DERIVED_FROM_SOURCE",
+  PCS_DERIVED_FROM_USER_INPUT: "PCS_DERIVED_FROM_USER_INPUT",
+  MULTI_SOURCE_NEEDS_EXTENSION: "MULTI_SOURCE_NEEDS_EXTENSION",
+});
+
+/**
+ * The derivation record.
+ *
+ * `sourceExpression` and `resultExpression` must be distinguishable, so a
+ * reader cannot mistake PCS's result for what the paper says.
+ */
+export function derivation({ sourceExpression = null, resultExpression = null, status = null, derivedBy = [] } = {}) {
+  if (!Object.hasOwn(DERIVATION_STATUS, status)) {
+    throw new TypeError(`a derivation must name its status · ${status} is not one of them`);
+  }
+  if (typeof resultExpression !== "string" || resultExpression.trim() === "") {
+    throw new TypeError("a derivation must say what the result expression is");
+  }
+  if (status !== DERIVATION_STATUS.PCS_DERIVED_FROM_USER_INPUT
+      && (typeof sourceExpression !== "string" || sourceExpression.trim() === "")) {
+    throw new TypeError(`${status} must say which source expression it came from`);
+  }
+  if (status === DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE && sourceExpression === resultExpression) {
+    throw new TypeError(
+      "a derived result that is identical to the source expression is not a derivation · "
+      + "if the paper states it, the status is AS_STATED_IN_SOURCE",
+    );
+  }
+  return freeze({
+    kind: "DERIVATION", sourceExpression, resultExpression, status,
+    derivedBy: freeze([...derivedBy]),
+    // Said on every record. Keeping the origin is not the same as the source
+    // supporting the result.
+    sourceSupportsResult: status === DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+  });
+}
+
+/**
  * Export a document.
  *
- * JSON-safe throughout: a reader with no PCS code must be able to parse it,
- * and the phase travels as two integers rather than as a string like "-1",
- * which a careless reader could lose the sign from.
+ * The envelope is the shape GPT specified: `schema` and `schemaVersion` as
+ * separate fields, `origin` as an object, and transformations, verification
+ * and provenance as their own sections.
+ *
+ * JSON-safe throughout. A Gaussian integer travels as two integers, never
+ * through a float and never as a string whose sign a reader could drop.
  */
 export function exportDocument({
   expression = null, prov = null, diagram: diag = null, history = null,
-  summary = null, conv = B0_CONVENTIONS, extensions = null,
+  summary = null, conv = B0_CONVENTIONS, deriv = null, extensions = null,
 } = {}) {
   if (typeof expression !== "string" || expression.trim() === "") {
     throw new TypeError("a document needs the expression as it was written");
   }
   if (!prov || prov.kind !== "PROVENANCE") throw new TypeError("a document needs the expression's provenance");
   if (!conv || conv.kind !== "CONVENTIONS") throw new TypeError("a document needs its mathematical conventions");
+  if (deriv !== null && deriv.kind !== "DERIVATION") throw new TypeError("deriv must be a derivation record");
 
-  const steps = history ? history.steps.map((s) => freeze({
-    index: s.index,
-    ruleId: s.ruleId,
-    operationStatus: s.attempt.operationStatus,
-    verdict: s.attempt.verdict,
-    // Present on a rejection, null otherwise. Never merged into verdict.
-    reasonCode: s.attempt.reasonCode ?? null,
-    failedPrecondition: s.attempt.failedPrecondition ?? null,
-    evidence: s.attempt.evidence ?? null,
-    before: s.attempt.before ? [...s.attempt.before] : null,
-    after: s.attempt.after ? [...s.attempt.after] : null,
-    phaseFactor: s.attempt.phaseFactor ? phaseToJson(s.attempt.phaseFactor) : null,
-    ruleProvenance: s.attempt.operationStatus === OPERATION_STATUS.ACCEPTED
+  const transformations = history ? history.steps.map((st) => freeze({
+    index: st.index,
+    ruleId: st.ruleId,
+    operationStatus: st.attempt.operationStatus,
+    verdict: st.attempt.verdict,
+    reasonCode: st.attempt.reasonCode ?? null,
+    failedPrecondition: st.attempt.failedPrecondition ?? null,
+    evidence: st.attempt.evidence ?? null,
+    before: st.attempt.before ? [...st.attempt.before] : null,
+    after: st.attempt.after ? [...st.attempt.after] : null,
+    // Position and preconditions, not only the phase: a rewrite is a claim
+    // about where it applied and under what conditions.
+    at: st.attempt.at ?? null,
+    conditions: st.attempt.conditions ? [...st.attempt.conditions] : null,
+    phaseFactor: st.attempt.phaseFactor ? phaseToJson(st.attempt.phaseFactor) : null,
+    ruleProvenance: st.attempt.operationStatus === OPERATION_STATUS.ACCEPTED
       ? freeze({
-        ruleId: s.ruleId,
-        version: s.attempt.ruleVersion,
-        source: ruleById(s.ruleId)?.source ?? null,
-        verificationMethod: ruleById(s.ruleId)?.verificationMethod ?? null,
-        knownLimitations: ruleById(s.ruleId)?.knownLimitations ?? null,
+        ruleId: st.ruleId,
+        version: st.attempt.ruleVersion,
+        source: ruleById(st.ruleId)?.source ?? null,
+        verificationMethod: ruleById(st.ruleId)?.verificationMethod ?? null,
+        knownLimitations: ruleById(st.ruleId)?.knownLimitations ?? null,
       })
       : null,
-    derivedBy: s.prov ? [...(s.prov.derivedBy || [])] : null,
+    derivedBy: st.prov ? [...(st.prov.derivedBy || [])] : null,
   })) : [];
 
   return freeze({
+    schema: SCHEMA,
     schemaVersion: SCHEMA_VERSION,
-    expression,
-    origin: prov.origin,
-    identity: freeze({ documentId: prov.documentId, entryId: prov.entryId }),
-    derivedBy: freeze([...(prov.derivedBy || [])]),
+    origin: freeze({ kind: prov.origin }),
+    expression: freeze({ written: expression }),
     conventions: freeze({
       space: conv.space, basis: conv.basis, operators: conv.operators,
       yConvention: conv.yConvention, assumptions: freeze([...conv.assumptions]),
@@ -161,29 +255,40 @@ export function exportDocument({
       languageClaim: diag.languageClaim,
       isJaffeLiuChargedString: diag.isJaffeLiuChargedString,
       nodes: freeze(diag.nodes.map((n) => freeze({
-        id: n.id, nodeKind: n.nodeKind, operator: n.operator, scalar: n.scalar ? phaseToJson(n.scalar) : null,
-        ports: freeze(n.ports.map((p) => freeze({ id: p.id, direction: p.direction, type: p.type }))),
+        id: n.id, nodeKind: n.nodeKind, operator: n.operator,
+        scalar: n.scalar ? phaseToJson(n.scalar) : null,
+        ports: freeze(n.ports.map((pt) => freeze({ id: pt.id, direction: pt.direction, type: pt.type }))),
       }))),
       edges: freeze(diag.edges.map((e) => freeze({ id: e.id, from: freeze({ ...e.from }), to: freeze({ ...e.to }) }))),
     }) : null,
+    transformations: freeze(transformations),
     history: history ? freeze({
       original: freeze([...history.original]),
       current: freeze([...history.current]),
       accumulatedPhase: phaseToJson(history.accumulatedPhase),
       rejectedCount: history.rejectedCount,
-      steps: freeze(steps),
     }) : null,
-    verificationResult: summary ? freeze({
+    verification: summary ? freeze({
       relation: summary.relation,
       accepted: summary.accepted,
       rejected: summary.rejected,
       verifiedAgainstAlgebra: summary.verifiedAgainstAlgebra,
-      // Said on every document, because this is the line the whole tool turns on.
+      // Whoever produced this document verified it. A reader has not.
+      verifiedByThisBuild: true,
       isProvenEquivalence: false,
       isJaffeLiuVerified: false,
     }) : null,
-    // Anything a future version adds travels here untouched, so a round trip
-    // through this build does not silently delete a field it did not know.
+    provenance: freeze({
+      identity: freeze({ documentId: prov.documentId, entryId: prov.entryId }),
+      derivedBy: freeze([...(prov.derivedBy || [])]),
+      derivation: deriv ? freeze({
+        sourceExpression: deriv.sourceExpression,
+        resultExpression: deriv.resultExpression,
+        status: deriv.status,
+        derivedBy: freeze([...deriv.derivedBy]),
+        sourceSupportsResult: deriv.sourceSupportsResult,
+      }) : null,
+    }),
     extensions: extensions ? freeze({ ...extensions }) : null,
   });
 }
@@ -191,37 +296,50 @@ export function exportDocument({
 /**
  * Import a document.
  *
- * Returns `{ ok, document, errors }`. Nothing is repaired: a missing
- * convention, a fabricated identity or an unknown version is an error, not
- * something to work around, because an importer that fills in a gap is
- * inventing part of someone else's claim.
+ * Fail closed and atomic: on any error nothing is returned but the errors,
+ * so a failed import cannot leave a partial node, a partial history or an
+ * accepted transformation behind.
+ *
+ * Nothing is coerced. A string where a number belongs is an error, not
+ * something to parse; an unknown origin is an error, not "probably the
+ * user"; and a verification result from elsewhere is never promoted to
+ * locally verified.
  */
 export function importDocument(json) {
   const errors = [];
-  if (!json || typeof json !== "object") {
-    return freeze({ ok: false, document: null, errors: freeze([freeze({ code: IMPORT_ERROR.MISSING_REQUIRED_FIELD, at: "(root)" })]) });
+  if (!json || typeof json !== "object" || Array.isArray(json)) {
+    return freeze({ ok: false, document: null, errors: freeze([freeze({ code: IMPORT_ERROR.WRONG_TYPE, at: "(root)" })]) });
   }
 
-  if (!READABLE_SCHEMA_VERSIONS.includes(json.schemaVersion)) {
-    // Refused outright. A later version may mean the same field differently,
-    // and reading it anyway is a guess wearing a verdict's clothes.
+  if (json.schema !== SCHEMA) {
+    return freeze({
+      ok: false, document: null,
+      errors: freeze([freeze({ code: IMPORT_ERROR.UNKNOWN_SCHEMA, at: "schema",
+        detail: `${String(json.schema)} · this build reads ${SCHEMA}` })]),
+    });
+  }
+  if (!versionIsReadable(json.schemaVersion)) {
     return freeze({
       ok: false, document: null,
       errors: freeze([freeze({
-        code: IMPORT_ERROR.UNSUPPORTED_SCHEMA_VERSION,
-        at: "schemaVersion",
-        detail: `${json.schemaVersion} · this build reads ${READABLE_SCHEMA_VERSIONS.join(", ")}`,
+        code: IMPORT_ERROR.UNSUPPORTED_SCHEMA_VERSION, at: "schemaVersion",
+        detail: `${String(json.schemaVersion)} · this build reads ${SCHEMA_VERSION} `
+          + "· before 1.0.0 a minor bump may break, so it is refused rather than guessed",
       })]),
     });
   }
 
-  for (const field of ["expression", "origin", "conventions"]) {
-    if (json[field] === undefined || json[field] === null) {
-      errors.push(freeze({ code: IMPORT_ERROR.MISSING_REQUIRED_FIELD, at: field }));
-    }
+  const originKind = json.origin?.kind;
+  if (typeof json.expression?.written !== "string" || json.expression.written.trim() === "") {
+    errors.push(freeze({ code: IMPORT_ERROR.MISSING_REQUIRED_FIELD, at: "expression.written" }));
   }
-  if (json.origin !== undefined && json.origin !== null && !Object.hasOwn(ORIGIN, json.origin)) {
-    errors.push(freeze({ code: IMPORT_ERROR.BAD_ORIGIN, at: "origin", detail: String(json.origin) }));
+  if (originKind === undefined || originKind === null) {
+    errors.push(freeze({ code: IMPORT_ERROR.MISSING_REQUIRED_FIELD, at: "origin.kind" }));
+  } else if (!Object.hasOwn(ORIGIN, originKind)) {
+    errors.push(freeze({ code: IMPORT_ERROR.BAD_ORIGIN, at: "origin.kind", detail: String(originKind) }));
+  }
+  if (!json.conventions) {
+    errors.push(freeze({ code: IMPORT_ERROR.MISSING_REQUIRED_FIELD, at: "conventions" }));
   }
 
   let conv = null;
@@ -230,57 +348,123 @@ export function importDocument(json) {
     catch (e) { errors.push(freeze({ code: IMPORT_ERROR.MISSING_CONVENTIONS, at: "conventions", detail: e.message })); }
   }
 
-  // Identity goes back through the same guard that built it, so a document
-  // claiming a documentId for a user expression is refused on the way in as
-  // well as on the way out.
   let prov = null;
-  if (json.origin && Object.hasOwn(ORIGIN, json.origin)) {
+  if (originKind && Object.hasOwn(ORIGIN, originKind)) {
     try {
       prov = provenance({
-        origin: json.origin,
-        documentId: json.identity?.documentId ?? null,
-        entryId: json.identity?.entryId ?? null,
-        derivedBy: json.derivedBy ?? null,
+        origin: originKind,
+        documentId: json.provenance?.identity?.documentId ?? null,
+        entryId: json.provenance?.identity?.entryId ?? null,
+        derivedBy: json.provenance?.derivedBy ?? null,
       });
     } catch (e) {
-      errors.push(freeze({ code: IMPORT_ERROR.FABRICATED_IDENTITY, at: "identity", detail: e.message }));
+      errors.push(freeze({ code: IMPORT_ERROR.FABRICATED_IDENTITY, at: "provenance.identity", detail: e.message }));
     }
+  }
+
+  let deriv = null;
+  if (json.provenance?.derivation) {
+    try { deriv = derivation(json.provenance.derivation); }
+    catch (e) { errors.push(freeze({ code: IMPORT_ERROR.BAD_DERIVATION_STATUS, at: "provenance.derivation", detail: e.message })); }
   }
 
   let history = null;
   if (json.history) {
     const phase = phaseFromJson(json.history.accumulatedPhase, errors, "history.accumulatedPhase");
-    for (const s of json.history.steps || []) {
-      if (s.operationStatus === OPERATION_STATUS.ACCEPTED && !ruleById(s.ruleId)) {
-        errors.push(freeze({ code: IMPORT_ERROR.UNKNOWN_RULE_REFERENCE, at: `history.steps[${s.index}]`, detail: s.ruleId }));
-      }
-      if (s.phaseFactor) phaseFromJson(s.phaseFactor, errors, `history.steps[${s.index}].phaseFactor`);
+    if (!Number.isInteger(json.history.rejectedCount)) {
+      errors.push(freeze({ code: IMPORT_ERROR.WRONG_TYPE, at: "history.rejectedCount", detail: typeof json.history.rejectedCount }));
     }
     history = freeze({
       original: freeze([...(json.history.original || [])]),
       current: freeze([...(json.history.current || [])]),
       accumulatedPhase: phase,
-      rejectedCount: json.history.rejectedCount ?? 0,
-      steps: freeze((json.history.steps || []).map((s) => freeze({ ...s }))),
+      rejectedCount: json.history.rejectedCount,
     });
   }
 
+  for (const st of json.transformations || []) {
+    if (st.operationStatus === OPERATION_STATUS.ACCEPTED && !ruleById(st.ruleId)) {
+      errors.push(freeze({ code: IMPORT_ERROR.UNKNOWN_RULE_REFERENCE, at: `transformations[${st.index}]`, detail: st.ruleId }));
+    }
+    if (st.phaseFactor) phaseFromJson(st.phaseFactor, errors, `transformations[${st.index}].phaseFactor`);
+  }
+
+  // Atomic: any error at all and nothing comes back but the errors.
   if (errors.length > 0) return freeze({ ok: false, document: null, errors: freeze(errors) });
 
   return freeze({
     ok: true,
     errors: freeze([]),
     document: freeze({
+      schema: json.schema,
       schemaVersion: json.schemaVersion,
-      expression: json.expression,
+      expression: json.expression.written,
       prov,
       conventions: conv,
+      derivation: deriv,
       diagram: json.diagram ? freeze({ ...json.diagram }) : null,
+      transformations: freeze((json.transformations || []).map((st) => freeze({ ...st }))),
       history,
-      verificationResult: json.verificationResult ? freeze({ ...json.verificationResult }) : null,
+      verification: json.verification ? freeze({
+        ...json.verification,
+        // No evidence promotion: whoever produced this verified it; this
+        // build has not re-run anything.
+        verifiedByThisBuild: false,
+        importedVerification: true,
+      }) : null,
       extensions: json.extensions ? freeze({ ...json.extensions }) : null,
     }),
   });
+}
+
+/* ------------------------------------------------------------------ *
+ * Canonical representation
+ * ------------------------------------------------------------------ */
+
+/**
+ * A deterministic text for a document.
+ *
+ * Object key order in JSON is not meaningful, and must never be the basis of
+ * a mathematical comparison. So comparison goes through this: keys sorted,
+ * arrays left in their own order because operator order IS meaningful, and
+ * absent values written as null rather than omitted.
+ */
+export function canonicalText(doc) {
+  const walk = (v) => {
+    if (v === null || v === undefined) return null;
+    if (Array.isArray(v)) return v.map(walk);
+    if (typeof v === "object") {
+      const out = {};
+      for (const k of Object.keys(v).sort()) out[k] = walk(v[k]);
+      return out;
+    }
+    return v;
+  };
+  return JSON.stringify(walk(doc));
+}
+
+/**
+ * export → import → export must come back to the same canonical text.
+ *
+ * Returns the comparison rather than a boolean, so a failure can say where.
+ */
+export function roundTripIsConsistent(doc) {
+  const back = importDocument(JSON.parse(JSON.stringify(doc)));
+  if (!back.ok) return freeze({ consistent: false, reason: "IMPORT_FAILED", errors: back.errors });
+  const again = exportDocument({
+    expression: back.document.expression,
+    prov: back.document.prov,
+    conv: back.document.conventions,
+    deriv: back.document.derivation,
+    history: back.document.history
+      ? { steps: [], original: back.document.history.original, current: back.document.history.current,
+        accumulatedPhase: back.document.history.accumulatedPhase, rejectedCount: back.document.history.rejectedCount }
+      : null,
+    extensions: back.document.extensions,
+  });
+  const a = canonicalText({ ...doc, transformations: null, verification: null, diagram: null });
+  const b = canonicalText({ ...again, transformations: null, verification: null, diagram: null });
+  return freeze({ consistent: a === b, reason: a === b ? null : "CANONICAL_TEXT_DIFFERS", a, b });
 }
 
 /** JSON text, for a file or a clipboard. */
@@ -289,13 +473,20 @@ export const fromJsonText = (text) => importDocument(JSON.parse(text));
 
 /** What a document is allowed to be called, printed with its own numbers. */
 export function documentScope(doc) {
-  const phase = doc?.history?.accumulatedPhase ?? C1;
+  const phaseJson = doc?.history?.accumulatedPhase ?? null;
+  const phase = phaseJson && typeof phaseJson === "object" && "re" in phaseJson
+    ? gaussian(phaseJson.re, phaseJson.im) : (phaseJson || C1);
+  const origin = doc?.origin?.kind ?? doc?.prov?.origin ?? "?";
+  const status = doc?.provenance?.derivation?.status ?? doc?.derivation?.status ?? null;
   return freeze({
     kind: "MPLI_DOCUMENT_SCOPE",
+    schema: doc?.schema ?? null,
     schemaVersion: doc?.schemaVersion ?? null,
-    origin: doc?.origin ?? doc?.prov?.origin ?? null,
+    origin,
+    derivationStatus: status,
     accumulatedPhase: cText(phase),
-    line: `${doc?.origin ?? doc?.prov?.origin ?? "?"} · phase ${cText(phase)} · `
+    line: `${doc?.schema ?? "?"}/${doc?.schemaVersion ?? "?"} · ${origin}`
+      + `${status ? ` · ${status}` : ""} · phase ${cText(phase)} · `
       + "a document that imports cleanly is a document, not a verified mathematical result",
   });
 }

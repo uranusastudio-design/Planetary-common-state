@@ -192,10 +192,13 @@ export function registryScope() {
 
 const wordToTerm = (word) => product(...word.map((w) => (w === "I" ? op("I") : op(w))));
 
-function rejected({ ruleId, reasonCode, failedPrecondition = null, evidence = null }) {
+function rejected({ ruleId, reasonCode, failedPrecondition = null, evidence = null, at = null }) {
   return freeze({
     kind: "TRANSFORMATION_ATTEMPT",
     operationStatus: OPERATION_STATUS.REJECTED,
+    // Where it was tried. A rewrite is a claim about a position, so the
+    // position is recorded whether or not it was accepted.
+    at,
     reasonCode,
     attemptedRuleId: ruleId,
     failedPrecondition,
@@ -222,15 +225,15 @@ function rejected({ ruleId, reasonCode, failedPrecondition = null, evidence = nu
  */
 export function applyRule(word, ruleId, { at = 0, registry = RULE_REGISTRY } = {}) {
   const rule = registry === RULE_REGISTRY ? ruleById(ruleId) : (registry.find((r) => r.id === ruleId) || null);
-  if (!rule) return rejected({ ruleId, reasonCode: REJECTION_REASON.UNKNOWN_RULE });
+  if (!rule) return rejected({ ruleId, reasonCode: REJECTION_REASON.UNKNOWN_RULE, at });
   if (rule.status === RULE_STATUS.BLOCKED) {
-    return rejected({ ruleId, reasonCode: REJECTION_REASON.RULE_BLOCKED, evidence: rule.blockedBecause });
+    return rejected({ ruleId, reasonCode: REJECTION_REASON.RULE_BLOCKED, evidence: rule.blockedBecause, at });
   }
 
   const slice = word.slice(at, at + rule.pattern.length);
   if (slice.length !== rule.pattern.length || slice.some((s, i) => s !== rule.pattern[i])) {
     return rejected({
-      ruleId, reasonCode: REJECTION_REASON.PATTERN_DOES_NOT_MATCH,
+      ruleId, at, reasonCode: REJECTION_REASON.PATTERN_DOES_NOT_MATCH,
       evidence: `at ${at} the word reads ${slice.join("") || "(nothing)"} and the pattern is ${rule.pattern.join("")}`,
     });
   }
@@ -246,14 +249,14 @@ export function applyRule(word, ruleId, { at = 0, registry = RULE_REGISTRY } = {
 
   if (!strict && !ph.found) {
     return rejected({
-      ruleId, reasonCode: REJECTION_REASON.ALGEBRA_DISAGREES,
+      ruleId, at, reasonCode: REJECTION_REASON.ALGEBRA_DISAGREES,
       evidence: `${before.join("")} = ${mText(L)} and ${after.join("")} = ${mText(R)}`,
     });
   }
 
   if (rule.relationType === RELATION_TYPE.EXACT && !strict) {
     return rejected({
-      ruleId, reasonCode: REJECTION_REASON.PHASE_OMITTED,
+      ruleId, at, reasonCode: REJECTION_REASON.PHASE_OMITTED,
       evidence: `the rule claims an exact rewrite but the words differ by ${cText(ph.phase)}`,
     });
   }
@@ -262,7 +265,7 @@ export function applyRule(word, ruleId, { at = 0, registry = RULE_REGISTRY } = {
   if (rule.relationType === RELATION_TYPE.UP_TO_PHASE && rule.expectedPhase && phase
       && cText(phase) !== cText(rule.expectedPhase)) {
     return rejected({
-      ruleId, reasonCode: REJECTION_REASON.ALGEBRA_DISAGREES,
+      ruleId, at, reasonCode: REJECTION_REASON.ALGEBRA_DISAGREES,
       evidence: `the rule declares a phase of ${cText(rule.expectedPhase)} and the algebra gives ${cText(phase)}`,
     });
   }
@@ -270,6 +273,7 @@ export function applyRule(word, ruleId, { at = 0, registry = RULE_REGISTRY } = {
   return freeze({
     kind: "TRANSFORMATION_ATTEMPT",
     operationStatus: OPERATION_STATUS.ACCEPTED,
+    at,
     // RULE_VERIFIED_TRANSFORMATION, never PROVEN_EQUIVALENCE: this rewrite
     // was checked against the arithmetic for these words, which is not a
     // proof of the general relation.
