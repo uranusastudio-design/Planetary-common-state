@@ -16,19 +16,19 @@
 
 import {
   PAULI, cText, C1,
-} from "./pcs-mpli-algebra.js";
+} from "./pcs-mpli-algebra.js?v=mpli-b0-v24-b8360e8e";
 import {
   provenance, node, edge, diagram, operatorWord, ORIGIN, NODE_KIND,
-} from "./pcs-mpli-diagram.js";
+} from "./pcs-mpli-diagram.js?v=mpli-b0-v24-b8360e8e";
 import {
   RULE_REGISTRY, RULE_STATUS, OPERATION_STATUS, registryScope,
   startHistory, step, historySummary,
-} from "./pcs-mpli-rules.js";
-import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js";
+} from "./pcs-mpli-rules.js?v=mpli-b0-v24-b8360e8e";
+import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=mpli-b0-v24-b8360e8e";
 import {
   exportDocument, toJsonText, documentScope, B0_CONVENTIONS,
   DERIVATION_STATUS, derivation, SCHEMA, SCHEMA_VERSION,
-} from "./pcs-mpli-contract.js";
+} from "./pcs-mpli-contract.js?v=mpli-b0-v24-b8360e8e";
 
 const freeze = Object.freeze;
 

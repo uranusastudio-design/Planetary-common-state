@@ -25,6 +25,20 @@ import { createHash } from "node:crypto";
 const IMPORT = /from\s+"\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
 export const ROOT_MODULE = "pcs-primitive-scene.js";
 
+/**
+ * MPLI is its own import tree, rooted at the page's one script.
+ *
+ * It is not reachable from the scene, so the scene's closure would not
+ * notice it changing — and MPLI is the one screen where a stale module
+ * would be worst: a cached renderer that still clips the sentence saying
+ * the picture is not a verified charged-string diagram.
+ *
+ * That is not hypothetical. It happened on this machine while the tool was
+ * being walked: the fix was correct, the tests passed, and the browser kept
+ * the old module.
+ */
+export const MPLI_ROOT = "pcs-mpli-workspace-view.js";
+
 /** Every module the scene reaches, by static relative import. */
 export function sceneClosure(root = ROOT_MODULE, read = (f) => readFileSync(f, "utf8")) {
   const seen = new Set();
@@ -70,10 +84,17 @@ export function stamp(token, closure = sceneClosure()) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const token = process.argv[2];
   if (!token) { console.error("usage: node stamp-scene-imports.mjs <token>"); process.exit(2); }
-  const closure = sceneClosure();
-  const changed = stamp(token, closure);
-  console.log(`${closure.length} modules in the closure, ${changed} rewritten for ${token}`);
-  const left = unstamped(token, closure);
+  // Both trees, under one token. Stamping each against its own membership so
+  // an import that leaves the tree keeps its own subsystem's token.
+  let changed = 0;
+  const left = [];
+  for (const closure of [sceneClosure(), mpliClosure()]) {
+    if (closure.length === 0) continue;
+    changed += stamp(token, closure);
+    left.push(...unstamped(token, closure));
+    console.log(`${closure.length} modules rooted at ${closure[0]}`);
+  }
+  console.log(`${changed} import sites rewritten for ${token}`);
   if (left.length > 0) { console.error("still unstamped:\n" + left.join("\n")); process.exit(1); }
 }
 
@@ -111,9 +132,18 @@ export const OFF_GRAPH = Object.freeze([
   "pcs-viewer-capability.js",
 ]);
 
+/** The MPLI tree, served to the same visitors from mpli.html. */
+export function mpliClosure(read = (f) => readFileSync(f, "utf8")) {
+  return existsSync(MPLI_ROOT) ? sceneClosure(MPLI_ROOT, read) : [];
+}
+
 /** The scene's closure plus the files served beside it under the same token. */
 export function deployedGraph(root = ROOT_MODULE) {
-  return [...new Set([...sceneClosure(root), ...OFF_GRAPH.filter((f) => existsSync(f))])].sort();
+  return [...new Set([
+    ...sceneClosure(root),
+    ...OFF_GRAPH.filter((f) => existsSync(f)),
+    ...mpliClosure(),
+  ])].sort();
 }
 
 export function closureDigest(closure = deployedGraph(), read = (f) => readFileSync(f, "utf8")) {

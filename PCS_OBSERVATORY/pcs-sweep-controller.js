@@ -27,7 +27,7 @@
  *   values, and the two are labelled apart so nobody reads one as the other.
  */
 
-import { capability, playbackOffer, PLAYBACK_LEVEL, PARAM_ROLE } from "./pcs-viewer-capability.js?v=sweep-l1-v23-6af20352";
+import { capability, playbackOffer, PLAYBACK_LEVEL, PARAM_ROLE } from "./pcs-viewer-capability.js?v=mpli-b0-v24-b8360e8e";
 
 const STYLE_ID = "pcs-sweep-controller-style";
 

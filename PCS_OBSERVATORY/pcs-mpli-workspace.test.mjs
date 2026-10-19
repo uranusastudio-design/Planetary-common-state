@@ -92,12 +92,40 @@ test("the workspace declares itself standalone and the source agrees", () => {
   }
 });
 
-test("mpli.html loads the workspace view and nothing from Paper Analysis", () => {
+test("mpli.html loads one script, and it carries the deploy token", () => {
+  /*
+   * The token is not decoration here. While this tool was being walked, a
+   * corrected renderer was fixed, tested and pushed, and the page still drew
+   * the old one because the browser had cached the module — with the
+   * sentence saying the picture is not a verified charged string still
+   * clipped. So the page must name its script under the live token, and this
+   * test fails if the token is missing or is a different one from the
+   * manifest's.
+   */
   const html = fs.readFileSync("mpli.html", "utf8");
   const scripts = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(scripts, ["./pcs-mpli-workspace-view.js"]);
+  assert.equal(scripts.length, 1, "MPLI runs on one script and nothing else");
+  const [src] = scripts;
+  const m = /^\.\/pcs-mpli-workspace-view\.js\?v=([A-Za-z0-9._-]+)$/.exec(src);
+  assert.ok(m, `mpli.html must load the workspace view under a token · got ${src}`);
+  const manifest = JSON.parse(fs.readFileSync("deploy-cache-tokens.json", "utf8"));
+  assert.equal(m[1], manifest["pcs-primitive-scene.js"].token,
+    "the page must be served under this chain's token, not a stale one");
   assert.match(html, /GENERIC OPERATOR DIAGRAM/);
   assert.match(html, /不是已核實的 Jaffe–Liu 帶電弦圖/);
+});
+
+test("every MPLI module imports its siblings under that same token", () => {
+  const manifest = JSON.parse(fs.readFileSync("deploy-cache-tokens.json", "utf8"));
+  const token = manifest["pcs-primitive-scene.js"].token;
+  const mpli = fs.readdirSync(".").filter((f) => /^pcs-mpli-[a-z-]+\.js$/.test(f));
+  assert.ok(mpli.length >= 7, `expected the MPLI tree, found ${mpli.length}`);
+  for (const f of mpli) {
+    const body = fs.readFileSync(f, "utf8");
+    for (const m of body.matchAll(/from\s+"\.\/(pcs-mpli-[A-Za-z0-9._-]+\.js)(\?v=([A-Za-z0-9._-]+))?"/g)) {
+      assert.equal(m[3], token, `${f} imports ${m[1]} under ${m[3] ?? "no token"}`);
+    }
+  }
 });
 
 /* ------------------------------------------------------------------ *
