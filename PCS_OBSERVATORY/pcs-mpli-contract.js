@@ -38,7 +38,24 @@ const freeze = Object.freeze;
  * deliberately not mixed in here.
  */
 export const SCHEMA = "pcs.mpli.exchange";
-export const SCHEMA_VERSION = "0.1.0";
+export const SCHEMA_VERSION = "0.2.0";
+
+/**
+ * Versions this build will not read, and why.
+ *
+ * 0.1.x carried `sourceSupportsResult`, a three-valued field in which null
+ * meant both "not checked" and "no source to check". 0.2.0 replaces it with
+ * `sourceSupportStatus`, and there is no rule for deciding which of the two
+ * meanings an old null had — so an old document is refused rather than
+ * guessed at. That is the migration rule: there isn't one, and it says so.
+ */
+export const MIGRATION_NOTES = freeze({
+  "0.1.x": "sourceSupportsResult used null for both UNVERIFIED and NOT_APPLICABLE · "
+    + "no rule can recover which was meant · refused rather than guessed",
+});
+
+/** A field removed in 0.2.0. A document still carrying it is refused, not silently ignored. */
+export const REMOVED_FIELDS = freeze(["sourceSupportsResult"]);
 
 /**
  * Version isolation.
@@ -87,6 +104,10 @@ export const MPLI_CONTRACT_SPEC = freeze({
 
 export const IMPORT_ERROR = freeze({
   UNKNOWN_SCHEMA: "UNKNOWN_SCHEMA",
+  REMOVED_FIELD_PRESENT: "REMOVED_FIELD_PRESENT",
+  CONFIRMED_WITHOUT_EVIDENCE: "CONFIRMED_WITHOUT_EVIDENCE",
+  CONTRADICTED_WITHOUT_EVIDENCE: "CONTRADICTED_WITHOUT_EVIDENCE",
+  BAD_SUPPORT_STATUS: "BAD_SUPPORT_STATUS",
   UNSUPPORTED_SCHEMA_VERSION: "UNSUPPORTED_SCHEMA_VERSION",
   WRONG_TYPE: "WRONG_TYPE",
   BAD_DERIVATION_STATUS: "BAD_DERIVATION_STATUS",
@@ -204,6 +225,98 @@ export function sourceLocator({ page = null, equation = null, figure = null, quo
 }
 
 /**
+ * Does the source support this result? · GPT's ruling of 2026-10-19.
+ *
+ * Five states, because "not checked" and "nothing to check" are different
+ * research facts and sharing one null hid the difference from whoever reads
+ * the document downstream.
+ *
+ * The distinction that matters most here: a paper not stating PCS's derived
+ * result is NOT_CLAIMED. It is not CONTRADICTED. Contradiction is a finding
+ * about the source, and it needs its own evidence.
+ */
+export const SOURCE_SUPPORT_STATUS = freeze({
+  CONFIRMED: "CONFIRMED",
+  UNVERIFIED: "UNVERIFIED",
+  NOT_CLAIMED: "NOT_CLAIMED",
+  NOT_APPLICABLE: "NOT_APPLICABLE",
+  CONTRADICTED: "CONTRADICTED",
+});
+
+/** The default each derivation status starts at. None of them starts CONFIRMED. */
+export const DEFAULT_SUPPORT_STATUS = freeze({
+  AS_STATED_IN_SOURCE: SOURCE_SUPPORT_STATUS.UNVERIFIED,
+  PCS_DERIVED_FROM_SOURCE: SOURCE_SUPPORT_STATUS.NOT_CLAIMED,
+  AS_USER_PROVIDED: SOURCE_SUPPORT_STATUS.NOT_APPLICABLE,
+  PCS_DERIVED_FROM_USER_INPUT: SOURCE_SUPPORT_STATUS.NOT_APPLICABLE,
+  AS_DICTIONARY_SPECIMEN: SOURCE_SUPPORT_STATUS.NOT_APPLICABLE,
+  PCS_DERIVED_FROM_SPECIMEN: SOURCE_SUPPORT_STATUS.NOT_APPLICABLE,
+});
+
+/** Who did the checking. An automated check is not a person reading the paper. */
+export const VERIFIED_BY = freeze({
+  HUMAN: "HUMAN",
+  AUTOMATED: "AUTOMATED",
+});
+
+/**
+ * The evidence CONFIRMED requires.
+ *
+ * Seven fields, and all seven are required, because CONFIRMED is the one
+ * state that asserts somebody opened the paper. Without them the status is
+ * a word.
+ *
+ * `verifiedByHuman` is derived, never passed: an automated check cannot set
+ * it, whatever the caller would like.
+ */
+export function sourceVerification({
+  documentId = null, locator = null, verificationMethod = null,
+  verifiedExpression = null, verificationEvidence = null,
+  verifiedBy = null, verifiedAt = null,
+} = {}) {
+  const missing = [];
+  if (!documentId) missing.push("documentId");
+  if (!locator || locator.kind !== "SOURCE_LOCATOR") missing.push("locator");
+  if (typeof verificationMethod !== "string" || !verificationMethod.trim()) missing.push("verificationMethod");
+  if (typeof verifiedExpression !== "string" || !verifiedExpression.trim()) missing.push("verifiedExpression");
+  if (typeof verificationEvidence !== "string" || !verificationEvidence.trim()) missing.push("verificationEvidence");
+  if (!Object.hasOwn(VERIFIED_BY, verifiedBy ?? "")) missing.push("verifiedBy");
+  if (typeof verifiedAt !== "string" || !verifiedAt.trim()) missing.push("verifiedAt");
+  if (missing.length > 0) {
+    throw new TypeError(
+      `CONFIRMED needs its evidence · missing ${missing.join(", ")} · `
+      + "without it CONFIRMED is a word, not a check somebody can repeat",
+    );
+  }
+  return freeze({
+    kind: "SOURCE_VERIFICATION",
+    documentId, locator, verificationMethod, verifiedExpression, verificationEvidence,
+    verifiedBy, verifiedAt,
+    // Derived. An automated check never makes this true.
+    verifiedByHuman: verifiedBy === VERIFIED_BY.HUMAN,
+    // CONFIRMED says the source states this result. It says nothing about
+    // whether the paper's mathematics has been proved by PCS.
+    provesSourceMathematics: false,
+  });
+}
+
+/** Evidence that the source conflicts with what is claimed. Never produced by a mismatch. */
+export function contradictionEvidence({ documentId = null, locator = null, sourceStates = null, claimStates = null, note = null } = {}) {
+  const missing = [];
+  if (!documentId) missing.push("documentId");
+  if (!locator || locator.kind !== "SOURCE_LOCATOR") missing.push("locator");
+  if (typeof sourceStates !== "string" || !sourceStates.trim()) missing.push("sourceStates");
+  if (typeof claimStates !== "string" || !claimStates.trim()) missing.push("claimStates");
+  if (missing.length > 0) {
+    throw new TypeError(
+      `CONTRADICTED needs concrete evidence · missing ${missing.join(", ")} · `
+      + "a formula failing to match is NOT_CLAIMED, not a contradiction",
+    );
+  }
+  return freeze({ kind: "CONTRADICTION_EVIDENCE", documentId, locator, sourceStates, claimStates, note });
+}
+
+/**
  * The derivation record.
  *
  * The identity guard is about evidence, not about whether the result looks
@@ -218,6 +331,7 @@ export function sourceLocator({ page = null, equation = null, figure = null, quo
 export function derivation({
   sourceExpression = null, resultExpression = null, status = null,
   derivedBy = [], locator = null, multiplicity = SOURCE_MULTIPLICITY.SINGLE_SOURCE,
+  supportStatus = null, verification = null, contradiction = null,
 } = {}) {
   if (!Object.hasOwn(DERIVATION_STATUS, status)) {
     throw new TypeError(`a derivation must name its status · ${status} is not one of them`);
@@ -249,20 +363,39 @@ export function derivation({
   }
 
   /*
-   * Three values, and null is one of them on purpose: for a source whose
-   * locator has not been recorded, "does the source support this?" is
-   * unconfirmed, and forcing it to true or false would answer a question
-   * nobody has checked.
+   * The support status starts at this derivation status's default and is
+   * only moved by evidence.
+   *
+   * A locator does NOT move it. A page or equation number is a place
+   * somebody could look, not a record that somebody looked — so
+   * AS_STATED_IN_SOURCE with a locator is still UNVERIFIED.
    */
-  let sourceSupportsResult;
-  if (status === DERIVATION_STATUS.AS_STATED_IN_SOURCE) {
-    sourceSupportsResult = locator ? true : null;
-  } else if (derived) {
-    sourceSupportsResult = false;
-  } else {
-    // AS_USER_PROVIDED and AS_DICTIONARY_SPECIMEN have no paper source at
-    // all, so the question does not apply.
-    sourceSupportsResult = null;
+  const dflt = DEFAULT_SUPPORT_STATUS[status];
+  const support = supportStatus === null ? dflt : supportStatus;
+  if (!Object.hasOwn(SOURCE_SUPPORT_STATUS, support)) {
+    throw new TypeError(`unknown source support status ${support}`);
+  }
+
+  if (support === SOURCE_SUPPORT_STATUS.CONFIRMED) {
+    if (status !== DERIVATION_STATUS.AS_STATED_IN_SOURCE) {
+      throw new TypeError(
+        `${status} cannot be CONFIRMED · only a result the source itself states can be, `
+        + "and a PCS derivation is NOT_CLAIMED however well it checks out",
+      );
+    }
+    if (!verification || verification.kind !== "SOURCE_VERIFICATION") {
+      throw new TypeError(
+        "CONFIRMED without a verification record is refused · "
+        + "a locator is a place to look, not a record that somebody looked",
+      );
+    }
+  }
+  if (support === SOURCE_SUPPORT_STATUS.CONTRADICTED
+      && (!contradiction || contradiction.kind !== "CONTRADICTION_EVIDENCE")) {
+    throw new TypeError(
+      "CONTRADICTED without concrete evidence is refused · "
+      + "a formula failing to match is NOT_CLAIMED, not a contradiction",
+    );
   }
 
   return freeze({
@@ -270,9 +403,13 @@ export function derivation({
     derivedBy: freeze([...derivedBy]),
     locator,
     multiplicity,
-    sourceSupportsResult,
-    // Stated so a reader of the record sees why it is null.
-    supportUnconfirmed: sourceSupportsResult === null,
+    sourceSupportStatus: support,
+    // Said plainly so a reader knows why it is not CONFIRMED.
+    locatorMissing: status === DERIVATION_STATUS.AS_STATED_IN_SOURCE && locator === null,
+    verification,
+    contradiction,
+    // CONFIRMED means the source states this. It does not mean PCS proved it.
+    provesSourceMathematics: false,
     // A specimen gaining a derivation does not gain a paper.
     qualifiesAsSourceBound: false,
   });
@@ -390,8 +527,10 @@ export function exportDocument({
         derivedBy: freeze([...deriv.derivedBy]),
         locator: deriv.locator ? freeze({ ...deriv.locator }) : null,
         multiplicity: deriv.multiplicity,
-        sourceSupportsResult: deriv.sourceSupportsResult,
-        supportUnconfirmed: deriv.supportUnconfirmed,
+        sourceSupportStatus: deriv.sourceSupportStatus,
+        locatorMissing: deriv.locatorMissing,
+        verification: deriv.verification ? freeze({ ...deriv.verification }) : null,
+        contradiction: deriv.contradiction ? freeze({ ...deriv.contradiction }) : null,
       }) : null,
     }),
     extensions: extensions ? freeze({ ...extensions }) : null,
@@ -467,6 +606,15 @@ export function importDocument(json) {
     }
   }
 
+  for (const gone of REMOVED_FIELDS) {
+    if (json.provenance?.derivation && Object.hasOwn(json.provenance.derivation, gone)) {
+      errors.push(freeze({
+        code: IMPORT_ERROR.REMOVED_FIELD_PRESENT, at: `provenance.derivation.${gone}`,
+        detail: `${gone} was removed in 0.2.0 · ${MIGRATION_NOTES["0.1.x"]}`,
+      }));
+    }
+  }
+
   let deriv = null;
   if (json.provenance?.derivation) {
     try {
@@ -476,6 +624,13 @@ export function importDocument(json) {
         status: dj.status, derivedBy: dj.derivedBy || [],
         locator: dj.locator ? sourceLocator(dj.locator) : null,
         multiplicity: dj.multiplicity ?? SOURCE_MULTIPLICITY.SINGLE_SOURCE,
+        supportStatus: dj.sourceSupportStatus ?? null,
+        verification: dj.verification
+          ? sourceVerification({ ...dj.verification, locator: dj.verification.locator ? sourceLocator(dj.verification.locator) : null })
+          : null,
+        contradiction: dj.contradiction
+          ? contradictionEvidence({ ...dj.contradiction, locator: dj.contradiction.locator ? sourceLocator(dj.contradiction.locator) : null })
+          : null,
       });
       const allowed = STATUS_FOR_ORIGIN[originKind] || [];
       if (!allowed.includes(deriv.status)) {

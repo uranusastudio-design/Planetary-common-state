@@ -10,6 +10,8 @@ import {
   SCHEMA, SCHEMA_VERSION, READABLE_SCHEMA_VERSIONS, MPLI_CONTRACT_SPEC, IMPORT_ERROR,
   parseSemver, versionIsReadable, conventions, B0_CONVENTIONS,
   DERIVATION_STATUS, SOURCE_MULTIPLICITY, STATUS_FOR_ORIGIN, derivation, sourceLocator,
+  SOURCE_SUPPORT_STATUS, DEFAULT_SUPPORT_STATUS, VERIFIED_BY, sourceVerification,
+  contradictionEvidence, MIGRATION_NOTES, REMOVED_FIELDS,
   exportDocument, importDocument, toJsonText, fromJsonText,
   canonicalText, roundTripIsConsistent, documentScope,
 } from "./pcs-mpli-contract.js";
@@ -35,7 +37,7 @@ const sampleDoc = (prov = userProv()) => {
 
 test("schema and version are separate fields, and the version is SemVer", () => {
   assert.equal(SCHEMA, "pcs.mpli.exchange");
-  assert.equal(SCHEMA_VERSION, "0.1.0");
+  assert.equal(SCHEMA_VERSION, "0.2.0");
   assert.deepEqual(parseSemver("0.1.0"), { major: 0, minor: 1, patch: 0 });
   assert.equal(parseSemver("0.1"), null);
   assert.equal(parseSemver("mpli-exchange/1.0"), null);
@@ -43,11 +45,38 @@ test("schema and version are separate fields, and the version is SemVer", () => 
 });
 
 test("before 1.0.0 a minor bump is treated as breaking and refused", () => {
-  assert.equal(versionIsReadable("0.1.0"), true);
-  assert.equal(versionIsReadable("0.1.7"), true, "a patch is readable");
-  assert.equal(versionIsReadable("0.2.0"), false, "a pre-1.0 minor bump may break");
+  assert.equal(versionIsReadable("0.2.0"), true);
+  assert.equal(versionIsReadable("0.2.9"), true, "a patch is readable");
+  assert.equal(versionIsReadable("0.1.0"), false, "the version this replaced is refused");
+  assert.equal(versionIsReadable("0.3.0"), false, "a pre-1.0 minor bump may break");
   assert.equal(versionIsReadable("1.0.0"), false);
   assert.equal(versionIsReadable("garbage"), false);
+});
+
+test("0.1.x is refused and the migration note says why there is no migration", () => {
+  const back = importDocument({ ...sampleDoc(), schemaVersion: "0.1.0" });
+  assert.equal(back.ok, false);
+  assert.equal(back.errors[0].code, IMPORT_ERROR.UNSUPPORTED_SCHEMA_VERSION);
+  assert.match(MIGRATION_NOTES["0.1.x"], /no rule can recover which was meant/);
+});
+
+test("a document still carrying the removed field is refused, not silently ignored", () => {
+  const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const doc = exportDocument({
+    expression: "ZX", prov,
+    deriv: derivation({
+      sourceExpression: "ZX", resultExpression: "XZ",
+      status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE, derivedBy: ["PAULI.ZX_TO_XZ"],
+    }),
+  });
+  const old = {
+    ...doc,
+    provenance: { ...doc.provenance, derivation: { ...doc.provenance.derivation, sourceSupportsResult: null } },
+  };
+  const back = importDocument(old);
+  assert.equal(back.ok, false);
+  assert.ok(back.errors.some((e) => e.code === IMPORT_ERROR.REMOVED_FIELD_PRESENT));
+  assert.deepEqual([...REMOVED_FIELDS], ["sourceSupportsResult"]);
 });
 
 test("the document declares both fields", () => {
@@ -68,7 +97,7 @@ test("an unknown schema is refused, not read", () => {
 });
 
 test("an unsupported version is refused with the reason, not guessed", () => {
-  const back = importDocument({ ...sampleDoc(), schemaVersion: "0.2.0" });
+  const back = importDocument({ ...sampleDoc(), schemaVersion: "0.3.0" });
   assert.equal(back.ok, false);
   assert.equal(back.errors[0].code, IMPORT_ERROR.UNSUPPORTED_SCHEMA_VERSION);
   assert.match(back.errors[0].detail, /refused rather than guessed/);
@@ -203,7 +232,7 @@ test("a legal derivation whose result equals its input is allowed when the histo
     derivedBy: ["PAULI.ZX_TO_XZ", "PAULI.ZX_TO_XZ"],
   });
   assert.equal(d.sourceExpression, d.resultExpression);
-  assert.equal(d.sourceSupportsResult, false);
+  assert.equal(d.sourceSupportStatus, SOURCE_SUPPORT_STATUS.NOT_CLAIMED);
 });
 
 test("an arrival status cannot carry a transformation history", () => {
@@ -213,19 +242,171 @@ test("an arrival status cannot carry a transformation history", () => {
   );
 });
 
-test("AS_STATED_IN_SOURCE without a locator leaves source support unconfirmed, not true", () => {
-  const d = derivation({ sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE });
-  assert.equal(d.sourceSupportsResult, null);
-  assert.equal(d.supportUnconfirmed, true);
+test("five support states, because not-checked and nothing-to-check are different facts", () => {
+  assert.deepEqual(Object.keys(SOURCE_SUPPORT_STATUS).sort(),
+    ["CONFIRMED", "CONTRADICTED", "NOT_APPLICABLE", "NOT_CLAIMED", "UNVERIFIED"]);
 });
 
-test("AS_STATED_IN_SOURCE with a locator someone can open is supported", () => {
-  const d = derivation({
+test("each derivation status starts at its default, and none starts CONFIRMED", () => {
+  assert.equal(Object.keys(DEFAULT_SUPPORT_STATUS).length, 6);
+  for (const [status, dflt] of Object.entries(DEFAULT_SUPPORT_STATUS)) {
+    assert.notEqual(dflt, SOURCE_SUPPORT_STATUS.CONFIRMED, status);
+  }
+  assert.equal(DEFAULT_SUPPORT_STATUS.AS_STATED_IN_SOURCE, SOURCE_SUPPORT_STATUS.UNVERIFIED);
+  assert.equal(DEFAULT_SUPPORT_STATUS.PCS_DERIVED_FROM_SOURCE, SOURCE_SUPPORT_STATUS.NOT_CLAIMED);
+  for (const s of ["AS_USER_PROVIDED", "PCS_DERIVED_FROM_USER_INPUT",
+    "AS_DICTIONARY_SPECIMEN", "PCS_DERIVED_FROM_SPECIMEN"]) {
+    assert.equal(DEFAULT_SUPPORT_STATUS[s], SOURCE_SUPPORT_STATUS.NOT_APPLICABLE, s);
+  }
+});
+
+test("a locator is a place to look, not a record that somebody looked", () => {
+  const withLocator = derivation({
     sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
     locator: sourceLocator({ equation: "(3.1)", page: "12" }),
   });
-  assert.equal(d.sourceSupportsResult, true);
-  assert.equal(d.supportUnconfirmed, false);
+  assert.equal(withLocator.sourceSupportStatus, SOURCE_SUPPORT_STATUS.UNVERIFIED);
+  assert.notEqual(withLocator.sourceSupportStatus, SOURCE_SUPPORT_STATUS.CONFIRMED);
+  assert.equal(withLocator.locatorMissing, false);
+});
+
+test("a source candidate with no locator stays UNVERIFIED and is marked as missing one", () => {
+  const d = derivation({ sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE });
+  assert.equal(d.sourceSupportStatus, SOURCE_SUPPORT_STATUS.UNVERIFIED);
+  assert.equal(d.locatorMissing, true);
+});
+
+test("CONFIRMED without a verification record is refused", () => {
+  assert.throws(
+    () => derivation({
+      sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+      locator: sourceLocator({ page: "12" }), supportStatus: SOURCE_SUPPORT_STATUS.CONFIRMED,
+    }),
+    /a locator is a place to look, not a record that somebody looked/,
+  );
+});
+
+test("CONFIRMED needs all seven evidence fields", () => {
+  const full = {
+    documentId: "doc-7", locator: sourceLocator({ equation: "(3.1)" }),
+    verificationMethod: "read the paper", verifiedExpression: "ZX",
+    verificationEvidence: "equation (3.1) states ZX", verifiedBy: VERIFIED_BY.HUMAN,
+    verifiedAt: "2026-10-19",
+  };
+  assert.ok(sourceVerification(full));
+  for (const drop of Object.keys(full)) {
+    const partial = { ...full };
+    delete partial[drop];
+    assert.throws(() => sourceVerification(partial), new RegExp(`missing[^·]*${drop}`), `dropping ${drop}`);
+  }
+});
+
+test("an automated check does not make verifiedByHuman true", () => {
+  const base = {
+    documentId: "doc-7", locator: sourceLocator({ equation: "(3.1)" }),
+    verificationMethod: "string match", verifiedExpression: "ZX",
+    verificationEvidence: "matched (3.1)", verifiedAt: "2026-10-19",
+  };
+  assert.equal(sourceVerification({ ...base, verifiedBy: VERIFIED_BY.AUTOMATED }).verifiedByHuman, false);
+  assert.equal(sourceVerification({ ...base, verifiedBy: VERIFIED_BY.HUMAN }).verifiedByHuman, true);
+});
+
+test("CONFIRMED says the source states it, never that PCS proved the mathematics", () => {
+  const v = sourceVerification({
+    documentId: "doc-7", locator: sourceLocator({ equation: "(3.1)" }),
+    verificationMethod: "read the paper", verifiedExpression: "ZX",
+    verificationEvidence: "equation (3.1) states ZX", verifiedBy: VERIFIED_BY.HUMAN, verifiedAt: "2026-10-19",
+  });
+  assert.equal(v.provesSourceMathematics, false);
+  const d = derivation({
+    sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+    locator: sourceLocator({ equation: "(3.1)" }),
+    supportStatus: SOURCE_SUPPORT_STATUS.CONFIRMED, verification: v,
+  });
+  assert.equal(d.sourceSupportStatus, SOURCE_SUPPORT_STATUS.CONFIRMED);
+  assert.equal(d.provesSourceMathematics, false);
+});
+
+test("a PCS derivation cannot be CONFIRMED however well it checks out", () => {
+  assert.throws(
+    () => derivation({
+      sourceExpression: "ZX", resultExpression: "XZ", status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE,
+      derivedBy: ["PAULI.ZX_TO_XZ"], supportStatus: SOURCE_SUPPORT_STATUS.CONFIRMED,
+    }),
+    /is NOT_CLAIMED however well it checks out/,
+  );
+});
+
+test("a formula failing to match is NOT_CLAIMED, not CONTRADICTED", () => {
+  assert.throws(
+    () => derivation({
+      sourceExpression: "ZX", resultExpression: "XZ", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+      supportStatus: SOURCE_SUPPORT_STATUS.CONTRADICTED,
+    }),
+    /a formula failing to match is NOT_CLAIMED, not a contradiction/,
+  );
+  assert.throws(
+    () => contradictionEvidence({ documentId: "doc-7" }),
+    /needs concrete evidence/,
+  );
+});
+
+test("CONTRADICTED with concrete evidence is allowed and says both sides", () => {
+  const ev = contradictionEvidence({
+    documentId: "doc-7", locator: sourceLocator({ equation: "(3.1)" }),
+    sourceStates: "ZX = XZ", claimStates: "ZX = -XZ",
+  });
+  const d = derivation({
+    sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+    locator: sourceLocator({ equation: "(3.1)" }),
+    supportStatus: SOURCE_SUPPORT_STATUS.CONTRADICTED, contradiction: ev,
+  });
+  assert.equal(d.sourceSupportStatus, SOURCE_SUPPORT_STATUS.CONTRADICTED);
+  assert.equal(d.contradiction.sourceStates, "ZX = XZ");
+  assert.equal(d.contradiction.claimStates, "ZX = -XZ");
+});
+
+test("the support status and its evidence survive the round trip", () => {
+  const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const v = sourceVerification({
+    documentId: "doc-7", locator: sourceLocator({ equation: "(3.1)", page: "12" }),
+    verificationMethod: "read the paper", verifiedExpression: "ZX",
+    verificationEvidence: "equation (3.1) states ZX", verifiedBy: VERIFIED_BY.HUMAN, verifiedAt: "2026-10-19",
+  });
+  const doc = exportDocument({
+    expression: "ZX", prov,
+    deriv: derivation({
+      sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+      locator: sourceLocator({ equation: "(3.1)", page: "12" }),
+      supportStatus: SOURCE_SUPPORT_STATUS.CONFIRMED, verification: v,
+    }),
+  });
+  const back = fromJsonText(toJsonText(doc));
+  assert.equal(back.ok, true, JSON.stringify(back.errors));
+  assert.equal(back.document.derivation.sourceSupportStatus, SOURCE_SUPPORT_STATUS.CONFIRMED);
+  assert.equal(back.document.derivation.verification.verifiedByHuman, true);
+  assert.equal(back.document.derivation.verification.verificationEvidence, "equation (3.1) states ZX");
+});
+
+test("a document claiming CONFIRMED without evidence is refused on import", () => {
+  const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const doc = exportDocument({
+    expression: "ZX", prov,
+    deriv: derivation({
+      sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+      locator: sourceLocator({ equation: "(3.1)" }),
+    }),
+  });
+  const tampered = {
+    ...doc,
+    provenance: {
+      ...doc.provenance,
+      derivation: { ...doc.provenance.derivation, sourceSupportStatus: SOURCE_SUPPORT_STATUS.CONFIRMED },
+    },
+  };
+  const back = importDocument(tampered);
+  assert.equal(back.ok, false);
+  assert.ok(back.errors.some((e) => e.code === IMPORT_ERROR.BAD_DERIVATION_STATUS));
 });
 
 test("a locator must name a place, not just exist", () => {
@@ -238,14 +419,14 @@ test("a result equal to its source does not become AS_STATED_IN_SOURCE by itself
     status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE, derivedBy: ["PAULI.ZX_TO_XZ", "PAULI.ZX_TO_XZ"],
   });
   assert.notEqual(d.status, DERIVATION_STATUS.AS_STATED_IN_SOURCE);
-  assert.equal(d.sourceSupportsResult, false);
+  assert.equal(d.sourceSupportStatus, SOURCE_SUPPORT_STATUS.NOT_CLAIMED);
 });
 
-test("a user's own expression and a specimen have no paper source, so support is not applicable", () => {
+test("a user's own expression and a specimen are NOT_APPLICABLE, not merely unverified", () => {
   for (const status of [DERIVATION_STATUS.AS_USER_PROVIDED, DERIVATION_STATUS.AS_DICTIONARY_SPECIMEN]) {
     const d = derivation({ resultExpression: "ZX", status });
-    assert.equal(d.sourceSupportsResult, null, status);
-    assert.equal(d.supportUnconfirmed, true, status);
+    assert.equal(d.sourceSupportStatus, SOURCE_SUPPORT_STATUS.NOT_APPLICABLE, status);
+    assert.notEqual(d.sourceSupportStatus, SOURCE_SUPPORT_STATUS.UNVERIFIED, status);
   }
 });
 
@@ -303,7 +484,7 @@ test("a derivation survives the round trip with its locator and support value", 
   const back = fromJsonText(toJsonText(doc));
   assert.equal(back.ok, true, JSON.stringify(back.errors));
   assert.equal(back.document.derivation.status, DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE);
-  assert.equal(back.document.derivation.sourceSupportsResult, false);
+  assert.equal(back.document.derivation.sourceSupportStatus, SOURCE_SUPPORT_STATUS.NOT_CLAIMED);
   assert.equal(back.document.prov.documentId, "doc-7");
   assert.equal(cText(back.document.history.accumulatedPhase), "-1");
   assert.deepEqual([...back.document.derivation.derivedBy], ["PAULI.ZX_TO_XZ"]);
