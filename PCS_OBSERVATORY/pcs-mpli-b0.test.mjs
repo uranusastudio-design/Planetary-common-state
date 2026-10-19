@@ -8,11 +8,12 @@ import {
 } from "./pcs-mpli-algebra.js";
 import {
   provenance, node, edge, diagram, operatorWord, equivalenceFromAppearance,
-  ORIGIN, NODE_KIND, TYPE_ERROR, MPLI_DIAGRAM_SPEC,
+  ORIGIN, NODE_KIND, TYPE_ERROR, MPLI_DIAGRAM_SPEC, derivedFrom,
 } from "./pcs-mpli-diagram.js";
 import {
   RULE_REGISTRY, RULE_STATUS, RELATION_TYPE, applyRule, applyRuleToDiagram,
   registryScope, ruleById, promoteToProven, admitRule,
+  startHistory, step, historySummary,
   OPERATION_STATUS, REJECTION_REASON, TRANSFORMATION_VERDICT, MPLI_RULES_SPEC,
 } from "./pcs-mpli-rules.js";
 
@@ -194,17 +195,70 @@ test("a node without provenance cannot be built", () => {
   assert.throws(() => node({ id: "x", nodeKind: NODE_KIND.OPERATOR, operator: "X" }), /no provenance/);
 });
 
-test("only SOURCE_DERIVED may carry a documentId, and it must have one", () => {
+test("only SOURCE_BOUND_EXPRESSION may carry a documentId, and it must have one", () => {
   assert.throws(
     () => provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION, documentId: "paper-1" }),
     /would be a fabricated source/,
   );
   assert.throws(
-    () => provenance({ origin: ORIGIN.SOURCE_DERIVED }),
+    () => provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION }),
     /a source nobody can find/,
   );
-  const ok = provenance({ origin: ORIGIN.SOURCE_DERIVED, documentId: "doc-7" });
+  const ok = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
   assert.equal(ok.documentId, "doc-7");
+  assert.equal(ok.entryId, null);
+});
+
+test("a dictionary specimen cannot be promoted into a source-bound result", () => {
+  assert.throws(
+    () => provenance({ origin: ORIGIN.DICTIONARY_SPECIMEN, entryId: "3D.PRIMITIVE.SPHERE", documentId: "paper-1" }),
+    /must not be promoted into one/,
+  );
+});
+
+test("only DICTIONARY_SPECIMEN may carry an entryId, and it must say which specimen", () => {
+  assert.throws(
+    () => provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION, entryId: "3D.PRIMITIVE.SPHERE" }),
+    /does not come from a dictionary entry/,
+  );
+  assert.throws(
+    () => provenance({ origin: ORIGIN.DICTIONARY_SPECIMEN }),
+    /does not say which specimen it is/,
+  );
+  const ok = provenance({ origin: ORIGIN.DICTIONARY_SPECIMEN, entryId: "3D.PRIMITIVE.SPHERE" });
+  assert.equal(ok.entryId, "3D.PRIMITIVE.SPHERE");
+  assert.equal(ok.documentId, null);
+});
+
+test("the three origins are exactly the integration contract's three", () => {
+  assert.deepEqual(Object.keys(ORIGIN).sort(),
+    ["DICTIONARY_SPECIMEN", "SOURCE_BOUND_EXPRESSION", "USER_PROVIDED_EXPRESSION"]);
+  assert.equal(Object.hasOwn(ORIGIN, "PCS_CONSTRUCTED"), false,
+    "what produced a node is derivedBy, not an origin");
+});
+
+test("a rewrite keeps the origin and the identity, and only appends to the chain", () => {
+  const user = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
+  const once = derivedFrom(user, "PAULI.ZX_TO_XZ");
+  const twice = derivedFrom(once, "PAULI.XX_TO_I");
+  assert.equal(twice.origin, ORIGIN.USER_PROVIDED_EXPRESSION);
+  assert.deepEqual([...twice.derivedBy], ["PAULI.ZX_TO_XZ", "PAULI.XX_TO_I"]);
+  assert.equal(user.derivedBy, null, "the original must not be mutated");
+
+  const bound = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const boundOnce = derivedFrom(bound, "PAULI.XX_TO_I");
+  assert.equal(boundOnce.origin, ORIGIN.SOURCE_BOUND_EXPRESSION);
+  assert.equal(boundOnce.documentId, "doc-7");
+
+  const spec = provenance({ origin: ORIGIN.DICTIONARY_SPECIMEN, entryId: "3D.PRIMITIVE.SPHERE" });
+  const specOnce = derivedFrom(spec, "PAULI.XX_TO_I");
+  assert.equal(specOnce.origin, ORIGIN.DICTIONARY_SPECIMEN, "a rewrite must not promote a specimen");
+  assert.equal(specOnce.documentId, null);
+});
+
+test("a derivation must name the rule that produced it", () => {
+  const user = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
+  assert.throws(() => derivedFrom(user, null), /must name the rule/);
 });
 
 test("equivalence cannot be obtained from two diagrams looking alike", () => {
@@ -345,4 +399,76 @@ test("B0 does not reuse the five source attributions or the PA_ statuses", () =>
     "DICTIONARY_LIMIT", "UNATTRIBUTED", "PA_"]) {
     assert.ok(!text.includes(banned), `B0 leaked ${banned}`);
   }
+});
+
+/* ---------------- transformation history ---------------- */
+
+test("a history keeps the original word whatever happens to the current one", () => {
+  const h0 = startHistory({ word: ["Z", "X"], prov: prov() });
+  const h1 = step(h0, "PAULI.ZX_TO_XZ");
+  assert.deepEqual([...h1.original], ["Z", "X"]);
+  assert.deepEqual([...h1.current], ["X", "Z"]);
+  assert.deepEqual([...h0.current], ["Z", "X"], "the earlier history must not be mutated");
+});
+
+test("a rejected step is recorded and advances nothing", () => {
+  const h0 = startHistory({ word: ["X", "Z"], prov: prov() });
+  const h1 = step(h0, "JAFFE_LIU.BRAID");
+  assert.equal(h1.rejectedCount, 1);
+  assert.equal(h1.steps.length, 1);
+  assert.deepEqual([...h1.current], ["X", "Z"]);
+  assert.deepEqual(h1.accumulatedPhase, h0.accumulatedPhase);
+  // and it grows no provenance link, because nothing was produced
+  assert.equal(h1.steps[0].prov, null);
+});
+
+test("one sign-costing rewrite shows the sign in the relation", () => {
+  const h = step(startHistory({ word: ["Z", "X"], prov: prov() }), "PAULI.ZX_TO_XZ");
+  const s = historySummary(h);
+  assert.equal(cText(s.accumulatedPhase), "-1");
+  assert.equal(s.relation, "ZX = -1 · XZ");
+  assert.equal(s.verifiedAgainstAlgebra, true);
+  assert.match(s.lines.join("\n"), /dropping it would make the relation false/);
+});
+
+test("two sign-costing rewrites accumulate to no sign, and the algebra agrees", () => {
+  let h = startHistory({ word: ["Z", "X", "Z", "X"], prov: prov() });
+  h = step(h, "PAULI.ZX_TO_XZ");
+  h = step(h, "PAULI.ZX_TO_XZ", { at: 2 });
+  const s = historySummary(h);
+  assert.equal(cText(s.accumulatedPhase), "1");
+  assert.equal(s.relation, "ZXZX = XZXZ");
+  assert.equal(s.verifiedAgainstAlgebra, true);
+  assert.equal(s.accepted, 2);
+  assert.equal(s.rejected, 0);
+});
+
+test("the summary re-checks the chain against the arithmetic rather than trusting the steps", () => {
+  let h = startHistory({ word: ["Z", "X", "Z", "X"], prov: prov() });
+  h = step(h, "PAULI.ZX_TO_XZ");
+  h = step(h, "JAFFE_LIU.PARAISOTOPY");
+  h = step(h, "PAULI.ZX_TO_XZ", { at: 2 });
+  const s = historySummary(h);
+  assert.equal(s.verifiedAgainstAlgebra, true);
+  assert.equal(s.rejected, 1);
+  assert.match(s.lines.join("\n"), /REJECTED JAFFE_LIU\.PARAISOTOPY · RULE_BLOCKED/);
+});
+
+test("a history never claims a proven equivalence", () => {
+  const s = historySummary(step(startHistory({ word: ["X", "X"], prov: prov() }), "PAULI.XX_TO_I"));
+  assert.equal(s.isProvenEquivalence, false);
+  assert.equal(s.originalPreserved, true);
+});
+
+test("a history needs the expression's provenance, not just a word", () => {
+  assert.throws(() => startHistory({ word: ["X"] }), /needs the expression's provenance/);
+  assert.throws(() => startHistory({ prov: prov() }), /needs a starting word/);
+});
+
+test("a rewrite of a source-bound expression keeps its documentId down the chain", () => {
+  const bound = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const h = step(startHistory({ word: ["Z", "X"], prov: bound }), "PAULI.ZX_TO_XZ");
+  assert.equal(h.steps[0].prov.origin, ORIGIN.SOURCE_BOUND_EXPRESSION);
+  assert.equal(h.steps[0].prov.documentId, "doc-7");
+  assert.deepEqual([...h.steps[0].prov.derivedBy], ["PAULI.ZX_TO_XZ"]);
 });

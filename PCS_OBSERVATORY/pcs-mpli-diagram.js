@@ -70,22 +70,78 @@ export function port({ id, direction, type = WIRE_TYPE.QUBIT } = {}) {
  * USER_PROVIDED_EXPRESSION until Alvin settles it.
  */
 export const ORIGIN = freeze({
+  // The user typed it. MPLI's default until the manual-input identity
+  // ruling is settled.
   USER_PROVIDED_EXPRESSION: "USER_PROVIDED_EXPRESSION",
-  PCS_CONSTRUCTED: "PCS_CONSTRUCTED",
-  SOURCE_DERIVED: "SOURCE_DERIVED",
+  // It came from a paper, and the paper can be found.
+  SOURCE_BOUND_EXPRESSION: "SOURCE_BOUND_EXPRESSION",
+  // It came from a frozen dictionary entry. A specimen, not a source.
+  DICTIONARY_SPECIMEN: "DICTIONARY_SPECIMEN",
 });
 
-export function provenance({ origin, documentId = null, note = null } = {}) {
+/**
+ * Provenance, required on every node.
+ *
+ * Three origins, matching the integration contract. `PCS_CONSTRUCTED` is
+ * deliberately NOT one of them: what produced a node is a different question
+ * from where its expression came from, and it lives in `derivedBy`.
+ *
+ * A rewrite therefore keeps its input's origin. Turning the result of a
+ * rewrite into "PCS's own" would launder the user's expression out of its
+ * own identity — the same error as promoting a specimen into a source
+ * result, pointing the other way.
+ *
+ * Three guards, written as type errors rather than as policy:
+ *   only SOURCE_BOUND_EXPRESSION may carry a documentId, and it must
+ *   only DICTIONARY_SPECIMEN may carry an entryId, and it must
+ *   a DICTIONARY_SPECIMEN may never carry a documentId
+ */
+export function provenance({ origin, documentId = null, entryId = null, derivedBy = null, note = null } = {}) {
   if (!Object.hasOwn(ORIGIN, origin)) throw new TypeError(`unknown origin ${origin}`);
-  if (origin !== ORIGIN.SOURCE_DERIVED && documentId !== null) {
+
+  if (origin !== ORIGIN.SOURCE_BOUND_EXPRESSION && documentId !== null) {
     throw new TypeError(
-      `only SOURCE_DERIVED may carry a documentId · ${origin} with a documentId would be a fabricated source`,
+      `only SOURCE_BOUND_EXPRESSION may carry a documentId · ${origin} with a documentId would be a fabricated source`
+      + (origin === ORIGIN.DICTIONARY_SPECIMEN
+        ? " · a dictionary specimen is not a source-bound result and must not be promoted into one"
+        : ""),
     );
   }
-  if (origin === ORIGIN.SOURCE_DERIVED && !documentId) {
-    throw new TypeError("SOURCE_DERIVED without a documentId is a source nobody can find");
+  if (origin === ORIGIN.SOURCE_BOUND_EXPRESSION && !documentId) {
+    throw new TypeError("SOURCE_BOUND_EXPRESSION without a documentId is a source nobody can find");
   }
-  return freeze({ kind: "PROVENANCE", origin, documentId, note });
+  if (origin !== ORIGIN.DICTIONARY_SPECIMEN && entryId !== null) {
+    throw new TypeError(`only DICTIONARY_SPECIMEN may carry an entryId · ${origin} does not come from a dictionary entry`);
+  }
+  if (origin === ORIGIN.DICTIONARY_SPECIMEN && !entryId) {
+    throw new TypeError("DICTIONARY_SPECIMEN without an entryId does not say which specimen it is");
+  }
+
+  return freeze({
+    kind: "PROVENANCE", origin, documentId, entryId,
+    // The rule chain that produced this node, if any. Never changes `origin`.
+    derivedBy: derivedBy === null ? null : freeze([...derivedBy]),
+    note,
+  });
+}
+
+/**
+ * The provenance of a node produced by rewriting another.
+ *
+ * Keeps the origin and the identity exactly, and appends the rule to the
+ * chain. There is no path through this function that changes who the
+ * expression belongs to.
+ */
+export function derivedFrom(prov, ruleId) {
+  if (!prov || prov.kind !== "PROVENANCE") throw new TypeError("derivedFrom needs a provenance");
+  if (!ruleId) throw new TypeError("a derivation must name the rule that produced it");
+  return provenance({
+    origin: prov.origin,
+    documentId: prov.documentId,
+    entryId: prov.entryId,
+    derivedBy: [...(prov.derivedBy || []), ruleId],
+    note: prov.note,
+  });
 }
 
 export function node({ id, nodeKind, label = null, ports = [], operator = null, scalar = null, prov = null } = {}) {

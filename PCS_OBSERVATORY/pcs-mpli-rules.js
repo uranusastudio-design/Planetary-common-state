@@ -24,9 +24,9 @@
  */
 
 import {
-  PAULI, product, op, scalar, evaluate, mEq, mText, phaseBetween, cText, CI, CM1,
+  PAULI, product, op, scalar, evaluate, mEq, mScale, mText, phaseBetween, cText, cMul, C1, CI, CM1,
 } from "./pcs-mpli-algebra.js";
-import { operatorWord } from "./pcs-mpli-diagram.js";
+import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js";
 
 const freeze = Object.freeze;
 
@@ -315,4 +315,107 @@ export function promoteToProven(attempt) {
     + "PROVEN_EQUIVALENCE needs a proof reference that applies to the whole language and condition, "
     + "and a single passing case is not one · R2 PROOF IS NOT REACHED BY APPEARANCE OR BY ONE TEST",
   );
+}
+
+/* ------------------------------------------------------------------ *
+ * Transformation history
+ * ------------------------------------------------------------------ */
+
+/**
+ * A chain of attempts over one expression.
+ *
+ * Three properties it has to keep, and each of them is a thing that goes
+ * wrong if the history is just an array of successes:
+ *
+ *   the original word is never overwritten
+ *   a rejected attempt is recorded and advances nothing
+ *   phases accumulate — two rewrites that each cost -1 cost +1 together,
+ *     and a history that drops them reports a relation that is false
+ */
+export function startHistory({ word, prov } = {}) {
+  if (!Array.isArray(word) || word.length === 0) throw new TypeError("a history needs a starting word");
+  if (!prov || prov.kind !== "PROVENANCE") throw new TypeError("a history needs the expression's provenance");
+  return freeze({
+    kind: "TRANSFORMATION_HISTORY",
+    original: freeze([...word]),
+    current: freeze([...word]),
+    prov,
+    steps: freeze([]),
+    // Product of every accepted step's phase. 1 until something costs one.
+    accumulatedPhase: C1,
+    rejectedCount: 0,
+  });
+}
+
+/**
+ * Apply a rule to the history's current word.
+ *
+ * Returns a new history. A rejection is appended as a step and leaves
+ * `current`, `accumulatedPhase` and `original` exactly as they were — which
+ * is the "rejected rewrites must preserve the original mathematical state"
+ * requirement, held by construction rather than by remembering to.
+ */
+export function step(history, ruleId, options = {}) {
+  if (!history || history.kind !== "TRANSFORMATION_HISTORY") throw new TypeError("step needs a history");
+  const attempt = applyRule([...history.current], ruleId, options);
+  const rejected = attempt.operationStatus === OPERATION_STATUS.REJECTED;
+
+  const record = freeze({
+    index: history.steps.length,
+    ruleId,
+    attempt,
+    // Provenance of the node this step produced. A rejection produces none,
+    // so the chain does not grow a link for something that did not happen.
+    prov: rejected ? null : derivedFrom(history.prov, ruleId),
+  });
+
+  return freeze({
+    ...history,
+    current: rejected ? history.current : freeze([...attempt.after]),
+    accumulatedPhase: rejected || !attempt.phaseFactor
+      ? history.accumulatedPhase
+      : cMul(history.accumulatedPhase, attempt.phaseFactor),
+    steps: freeze([...history.steps, record]),
+    rejectedCount: history.rejectedCount + (rejected ? 1 : 0),
+  });
+}
+
+/**
+ * What the history amounts to, said in full.
+ *
+ * `relation` is the honest statement: the current word equals the original
+ * one multiplied by the accumulated phase. Printing the words without the
+ * phase would be a false claim, so they are produced together.
+ */
+export function historySummary(history) {
+  if (!history || history.kind !== "TRANSFORMATION_HISTORY") throw new TypeError("historySummary needs a history");
+  const phase = history.accumulatedPhase;
+  const exact = phase.re === 1 && phase.im === 0;
+  const L = evaluate(wordToTerm([...history.original]));
+  const R = evaluate(wordToTerm([...history.current]));
+  // Re-checked here, not trusted from the steps.
+  const consistent = mEq(mScale(phase, R), L);
+  return freeze({
+    kind: "TRANSFORMATION_HISTORY_SUMMARY",
+    original: history.original,
+    current: history.current,
+    accepted: history.steps.length - history.rejectedCount,
+    rejected: history.rejectedCount,
+    accumulatedPhase: phase,
+    relation: exact
+      ? `${history.original.join("")} = ${history.current.join("")}`
+      : `${history.original.join("")} = ${cText(phase)} · ${history.current.join("")}`,
+    // The arithmetic agrees that the chain says what it says.
+    verifiedAgainstAlgebra: consistent,
+    originalPreserved: true,
+    isProvenEquivalence: false,
+    lines: freeze([
+      `original ${history.original.join("")} = ${mText(L)}`,
+      `current  ${history.current.join("")} = ${mText(R)}`,
+      exact ? "no phase accumulated" : `accumulated phase ${cText(phase)} · dropping it would make the relation false`,
+      `${history.steps.length - history.rejectedCount} accepted, ${history.rejectedCount} rejected`,
+      ...history.steps.filter((s) => s.attempt.operationStatus === OPERATION_STATUS.REJECTED)
+        .map((s) => `step ${s.index} REJECTED ${s.ruleId} · ${s.attempt.reasonCode}`),
+    ]),
+  });
 }
