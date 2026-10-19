@@ -60,6 +60,21 @@ const esc = (s) => String(s)
  * algebra is noncommutative and the picture must not quietly reorder what
  * the expression says.
  */
+export function claimTextOf(d) {
+  return d && d.isJaffeLiuChargedString
+    ? "SOURCE-VERIFIED CHARGED STRING"
+    : "GENERIC OPERATOR DIAGRAM · NOT A VERIFIED JAFFE–LIU CHARGED STRING";
+}
+
+/**
+ * A width estimate, used only to widen a small diagram so the claim is not
+ * squashed into nothing. It is NOT what guarantees the claim fits — the
+ * claim is drawn with an explicit textLength, so it fits by construction
+ * whatever font the browser picks. An estimate is not a guarantee, and this
+ * one was out by seven units on the first try.
+ */
+const CLAIM_PX_PER_CHAR = 5.6;
+
 export function layoutDiagram(d) {
   if (!d || d.kind !== "DIAGRAM") throw new TypeError("layoutDiagram needs a diagram");
   const drawable = d.nodes.filter((n) => n.nodeKind === "OPERATOR" || n.nodeKind === "SCALAR");
@@ -70,12 +85,25 @@ export function layoutDiagram(d) {
     x: LAYOUT.padX + i * (LAYOUT.boxW + LAYOUT.gapX),
     y: LAYOUT.padY,
   }));
-  const width = LAYOUT.padX * 2 + Math.max(1, drawable.length) * LAYOUT.boxW
+  const diagramWidth = LAYOUT.padX * 2 + Math.max(1, drawable.length) * LAYOUT.boxW
     + Math.max(0, drawable.length - 1) * LAYOUT.gapX;
+  /*
+   * The claim has to fit inside the image.
+   *
+   * A two-operator diagram is about 202 units wide and the claim needs
+   * roughly 350, so a viewBox sized to the boxes alone clips it — and a
+   * claim that is in the markup but cut off on screen is not a claim a
+   * reader can read. The picture widens to hold it.
+   */
+  const claimWidth = Math.ceil(claimTextOf(d).length * CLAIM_PX_PER_CHAR) + LAYOUT.padX * 2;
+  const width = Math.max(diagramWidth, claimWidth);
   return freeze({
     kind: "DIAGRAM_LAYOUT",
     positions: freeze(positions),
     width,
+    diagramWidth,
+    claimWidth,
+    claimFits: width >= claimWidth,
     height: LAYOUT.padY * 2 + LAYOUT.boxH,
     // Order is a fact of the layout, not of a stylesheet.
     order: freeze(positions.map((p) => p.label)),
@@ -100,9 +128,7 @@ export function renderDiagramSvg(d, { caption = null } = {}) {
   const L = layoutDiagram(d);
   const midY = L.positions.length ? L.positions[0].y + LAYOUT.boxH / 2 : L.height / 2;
 
-  const claim = d.isJaffeLiuChargedString
-    ? "SOURCE-VERIFIED CHARGED STRING"
-    : "GENERIC OPERATOR DIAGRAM · NOT A VERIFIED JAFFE–LIU CHARGED STRING";
+  const claim = claimTextOf(d);
 
   const parts = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.width} ${L.height}" `
@@ -131,7 +157,15 @@ export function renderDiagramSvg(d, { caption = null } = {}) {
   }
 
   // the claim, inside the picture
-  parts.push(`<text x="${LAYOUT.padX}" y="${L.height - 12}" class="mpli-claim">${esc(claim)}</text>`);
+  /*
+   * textLength pins the claim to the space available, so it cannot overflow
+   * the viewBox and cannot be clipped, in any font. lengthAdjust squeezes
+   * the glyphs rather than only the gaps, which is what keeps it inside on a
+   * narrow diagram.
+   */
+  const claimSpan = Math.max(40, L.width - LAYOUT.padX * 2);
+  parts.push(`<text x="${LAYOUT.padX}" y="${L.height - 12}" class="mpli-claim" `
+    + `textLength="${claimSpan}" lengthAdjust="spacingAndGlyphs">${esc(claim)}</text>`);
 
   if (!d.wellTyped) {
     parts.push(`<text x="${LAYOUT.padX}" y="22" class="mpli-illtyped">`

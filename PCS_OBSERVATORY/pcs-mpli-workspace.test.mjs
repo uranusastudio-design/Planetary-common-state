@@ -311,3 +311,31 @@ test("paint on an unparsed view clears the drawing instead of keeping a stale on
   assert.equal(nodes["mpli-diagram"].innerHTML, "");
   assert.match(nodes["mpli-parse-line"].textContent, /PCS's limit at B0/);
 });
+
+test("the claim always fits inside the image, whatever the diagram's width", () => {
+  const prov = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
+  for (const word of [["X"], ["Z", "X"], ["Z", "X", "Z", "X"], Array(10).fill("X")]) {
+    const L = layoutDiagram(diagramFromWord(word, prov));
+    assert.equal(L.claimFits, true, word.join(""));
+    assert.ok(L.width >= L.claimWidth, `${word.join("")}: viewBox ${L.width} < claim ${L.claimWidth}`);
+  }
+});
+
+test("a one-operator diagram is widened for the claim rather than clipping it", () => {
+  const prov = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
+  const L = layoutDiagram(diagramFromWord(["X"], prov));
+  assert.ok(L.width > L.diagramWidth, "the picture must grow to hold its own claim");
+  assert.equal(L.diagramWidth, 110);
+});
+
+test("the claim is pinned with textLength, so no font can clip it", () => {
+  const prov = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
+  for (const word of [["X"], ["Z", "X"], Array(8).fill("X")]) {
+    const svg = renderDiagramSvg(diagramFromWord(word, prov));
+    const m = /class="mpli-claim" textLength="(\d+)" lengthAdjust="spacingAndGlyphs"/.exec(svg);
+    assert.ok(m, `${word.join("")}: the claim must carry an explicit textLength`);
+    const span = Number(m[1]);
+    const vb = Number(/viewBox="0 0 (\d+)/.exec(svg)[1]);
+    assert.ok(span <= vb, `${word.join("")}: textLength ${span} must not exceed the viewBox ${vb}`);
+  }
+});
