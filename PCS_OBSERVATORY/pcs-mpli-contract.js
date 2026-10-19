@@ -260,6 +260,22 @@ export const VERIFIED_BY = freeze({
 });
 
 /**
+ * How far this build trusts a verification record.
+ *
+ * A document arriving with all seven CONFIRMED fields filled in is a claim
+ * that somebody checked the source. It is not this build having checked it.
+ * So the record keeps its original content and gains a trust status.
+ *
+ * This is deliberately NOT a sixth sourceSupportStatus: "does the source
+ * support the result?" and "did we check the evidence ourselves?" are
+ * different questions, and the last revision was about exactly that mistake.
+ */
+export const EVIDENCE_TRUST = freeze({
+  IMPORTED_ATTESTATION: "IMPORTED_ATTESTATION",
+  LOCALLY_REVERIFIED: "LOCALLY_REVERIFIED",
+});
+
+/**
  * The evidence CONFIRMED requires.
  *
  * Seven fields, and all seven are required, because CONFIRMED is the one
@@ -294,9 +310,35 @@ export function sourceVerification({
     verifiedBy, verifiedAt,
     // Derived. An automated check never makes this true.
     verifiedByHuman: verifiedBy === VERIFIED_BY.HUMAN,
+    // Produced here, so this build did the checking it describes.
+    evidenceTrust: EVIDENCE_TRUST.LOCALLY_REVERIFIED,
+    // Whoever checked the source, Alvin has accepted nothing.
+    localHumanAcceptance: "PENDING",
     // CONFIRMED says the source states this result. It says nothing about
     // whether the paper's mathematics has been proved by PCS.
     provesSourceMathematics: false,
+  });
+}
+
+/**
+ * The same record, marked as somebody else's attestation.
+ *
+ * The content is kept verbatim — including that a human did the original
+ * check — but `verifiedByHuman` is no longer allowed to read as "a person
+ * here accepted this". `attestedByHumanElsewhere` says whose claim it is,
+ * and local human acceptance stays PENDING, because Alvin has not seen it.
+ */
+export function asImportedAttestation(v) {
+  if (!v || v.kind !== "SOURCE_VERIFICATION") throw new TypeError("asImportedAttestation needs a verification record");
+  return freeze({
+    ...v,
+    evidenceTrust: EVIDENCE_TRUST.IMPORTED_ATTESTATION,
+    // The original record said a human checked it. That human was not here.
+    attestedByHumanElsewhere: v.verifiedByHuman,
+    verifiedByHuman: false,
+    verifiedByThisBuild: false,
+    importedVerification: true,
+    localHumanAcceptance: "PENDING",
   });
 }
 
@@ -626,7 +668,10 @@ export function importDocument(json) {
         multiplicity: dj.multiplicity ?? SOURCE_MULTIPLICITY.SINGLE_SOURCE,
         supportStatus: dj.sourceSupportStatus ?? null,
         verification: dj.verification
-          ? sourceVerification({ ...dj.verification, locator: dj.verification.locator ? sourceLocator(dj.verification.locator) : null })
+          ? asImportedAttestation(sourceVerification({
+            ...dj.verification,
+            locator: dj.verification.locator ? sourceLocator(dj.verification.locator) : null,
+          }))
           : null,
         contradiction: dj.contradiction
           ? contradictionEvidence({ ...dj.contradiction, locator: dj.contradiction.locator ? sourceLocator(dj.contradiction.locator) : null })
@@ -640,7 +685,23 @@ export function importDocument(json) {
         }));
       }
     }
-    catch (e) { errors.push(freeze({ code: IMPORT_ERROR.BAD_DERIVATION_STATUS, at: "provenance.derivation", detail: e.message })); }
+    catch (e) {
+      /*
+       * Classify by what actually failed. A CONFIRMED whose evidence is
+       * missing is a failure of the source-support evidence, not of the
+       * derivation identity, and naming it BAD_DERIVATION_STATUS points a
+       * reader at the wrong field.
+       */
+      const code = /CONFIRMED/.test(e.message)
+        ? IMPORT_ERROR.CONFIRMED_WITHOUT_EVIDENCE
+        : /CONTRADICTED/.test(e.message)
+          ? IMPORT_ERROR.CONTRADICTED_WITHOUT_EVIDENCE
+          : IMPORT_ERROR.BAD_DERIVATION_STATUS;
+      const at = code === IMPORT_ERROR.BAD_DERIVATION_STATUS
+        ? "provenance.derivation"
+        : "provenance.derivation.sourceSupportStatus";
+      errors.push(freeze({ code, at, detail: e.message }));
+    }
   }
 
   let history = null;

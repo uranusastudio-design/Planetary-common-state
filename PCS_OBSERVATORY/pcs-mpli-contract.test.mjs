@@ -12,6 +12,7 @@ import {
   DERIVATION_STATUS, SOURCE_MULTIPLICITY, STATUS_FOR_ORIGIN, derivation, sourceLocator,
   SOURCE_SUPPORT_STATUS, DEFAULT_SUPPORT_STATUS, VERIFIED_BY, sourceVerification,
   contradictionEvidence, MIGRATION_NOTES, REMOVED_FIELDS,
+  EVIDENCE_TRUST, asImportedAttestation,
   exportDocument, importDocument, toJsonText, fromJsonText,
   canonicalText, roundTripIsConsistent, documentScope,
 } from "./pcs-mpli-contract.js";
@@ -384,17 +385,67 @@ test("the support status and its evidence survive the round trip", () => {
   const back = fromJsonText(toJsonText(doc));
   assert.equal(back.ok, true, JSON.stringify(back.errors));
   assert.equal(back.document.derivation.sourceSupportStatus, SOURCE_SUPPORT_STATUS.CONFIRMED);
-  assert.equal(back.document.derivation.verification.verifiedByHuman, true);
+  // The record keeps its content, but the human who checked it was not here.
+  assert.equal(back.document.derivation.verification.verifiedByHuman, false);
+  assert.equal(back.document.derivation.verification.attestedByHumanElsewhere, true);
   assert.equal(back.document.derivation.verification.verificationEvidence, "equation (3.1) states ZX");
 });
 
-test("a document claiming CONFIRMED without evidence is refused on import", () => {
+test("an imported CONFIRMED record is an attestation, not this build's own check", () => {
+  const loc = sourceLocator({ equation: "(3.1)", page: "12" });
+  const v = sourceVerification({
+    documentId: "doc-7", locator: loc, verificationMethod: "read the paper",
+    verifiedExpression: "ZX", verificationEvidence: "equation (3.1) states ZX",
+    verifiedBy: VERIFIED_BY.HUMAN, verifiedAt: "2026-10-19",
+  });
+  assert.equal(v.evidenceTrust, EVIDENCE_TRUST.LOCALLY_REVERIFIED);
+  assert.equal(v.verifiedByHuman, true);
+  assert.equal(v.localHumanAcceptance, "PENDING");
+
   const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
   const doc = exportDocument({
     expression: "ZX", prov,
     deriv: derivation({
       sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
-      locator: sourceLocator({ equation: "(3.1)" }),
+      locator: loc, supportStatus: SOURCE_SUPPORT_STATUS.CONFIRMED, verification: v,
+    }),
+  });
+  const back = fromJsonText(toJsonText(doc));
+  assert.equal(back.ok, true, JSON.stringify(back.errors));
+  const bv = back.document.derivation.verification;
+  assert.equal(bv.evidenceTrust, EVIDENCE_TRUST.IMPORTED_ATTESTATION);
+  // the original record said a human checked it; that human was not here
+  assert.equal(bv.attestedByHumanElsewhere, true);
+  assert.equal(bv.verifiedByHuman, false);
+  assert.equal(bv.verifiedByThisBuild, false);
+  assert.equal(bv.importedVerification, true);
+  assert.equal(bv.localHumanAcceptance, "PENDING");
+  // and the evidence itself is kept verbatim
+  assert.equal(bv.verificationEvidence, "equation (3.1) states ZX");
+  // the support status is still CONFIRMED: the source question is unchanged
+  assert.equal(back.document.derivation.sourceSupportStatus, SOURCE_SUPPORT_STATUS.CONFIRMED);
+});
+
+test("evidence trust is not a sixth support status", () => {
+  assert.deepEqual(Object.keys(EVIDENCE_TRUST).sort(), ["IMPORTED_ATTESTATION", "LOCALLY_REVERIFIED"]);
+  for (const k of Object.keys(EVIDENCE_TRUST)) {
+    assert.equal(Object.hasOwn(SOURCE_SUPPORT_STATUS, k), false, k);
+  }
+  assert.equal(Object.keys(SOURCE_SUPPORT_STATUS).length, 5);
+});
+
+test("asImportedAttestation needs a verification record", () => {
+  assert.throws(() => asImportedAttestation({ kind: "SOMETHING" }), /needs a verification record/);
+});
+
+test("a CONFIRMED missing its evidence is classified as an evidence failure, not an identity one", () => {
+  const loc = sourceLocator({ equation: "(3.1)" });
+  const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const doc = exportDocument({
+    expression: "ZX", prov,
+    deriv: derivation({
+      sourceExpression: "ZX", resultExpression: "ZX",
+      status: DERIVATION_STATUS.AS_STATED_IN_SOURCE, locator: loc,
     }),
   });
   const tampered = {
@@ -405,6 +456,48 @@ test("a document claiming CONFIRMED without evidence is refused on import", () =
     },
   };
   const back = importDocument(tampered);
+  assert.equal(back.ok, false);
+  const err = back.errors.find((e) => e.code === IMPORT_ERROR.CONFIRMED_WITHOUT_EVIDENCE);
+  assert.ok(err, JSON.stringify(back.errors));
+  assert.equal(err.at, "provenance.derivation.sourceSupportStatus");
+  assert.equal(back.errors.some((e) => e.code === IMPORT_ERROR.BAD_DERIVATION_STATUS), false,
+    "the derivation identity is fine; it is the source-support evidence that is missing");
+});
+
+test("a CONTRADICTED missing its evidence is classified the same way", () => {
+  const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const doc = exportDocument({
+    expression: "ZX", prov,
+    deriv: derivation({
+      sourceExpression: "ZX", resultExpression: "ZX",
+      status: DERIVATION_STATUS.AS_STATED_IN_SOURCE, locator: sourceLocator({ equation: "(3.1)" }),
+    }),
+  });
+  const back = importDocument({
+    ...doc,
+    provenance: {
+      ...doc.provenance,
+      derivation: { ...doc.provenance.derivation, sourceSupportStatus: SOURCE_SUPPORT_STATUS.CONTRADICTED },
+    },
+  });
+  assert.equal(back.ok, false);
+  assert.ok(back.errors.some((e) => e.code === IMPORT_ERROR.CONTRADICTED_WITHOUT_EVIDENCE));
+});
+
+test("a status that does not belong to the origin is still BAD_DERIVATION_STATUS", () => {
+  const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const doc = exportDocument({
+    expression: "ZX", prov,
+    deriv: derivation({
+      sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+      locator: sourceLocator({ equation: "(3.1)" }),
+    }),
+  });
+  const back = importDocument({
+    ...doc,
+    origin: { kind: ORIGIN.USER_PROVIDED_EXPRESSION },
+    provenance: { ...doc.provenance, identity: { documentId: null, entryId: null } },
+  });
   assert.equal(back.ok, false);
   assert.ok(back.errors.some((e) => e.code === IMPORT_ERROR.BAD_DERIVATION_STATUS));
 });
