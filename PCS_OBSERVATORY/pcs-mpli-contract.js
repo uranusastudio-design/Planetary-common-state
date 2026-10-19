@@ -140,54 +140,141 @@ function phaseFromJson(j, errors, where) {
 }
 
 /**
- * How a result relates to the source it came from.
+ * How a result relates to what it came from · GPT's revision of 2026-10-19.
  *
- * GPT's addition: keeping the origin does NOT mean every derived result is
- * directly supported by the source. A paper states A; PCS derives B. The
- * origin is still the paper, and B is still not something the authors wrote.
- * So the two expressions are kept apart and the relationship is named.
+ * Six statuses, two per origin: the thing as it arrived, and a result PCS
+ * derived from it. They answer "how was this produced?" and nothing else.
  *
- * `MULTI_SOURCE_NEEDS_EXTENSION` exists because a result derived from
- * several sources must not be squeezed into one documentId. It is marked as
- * needing an extension rather than resolved, so no identity is laundered
- * while waiting for the contract to grow.
+ * Source multiplicity is a separate field, because "can the contract express
+ * this source relationship at all?" is a different question from "how was
+ * this produced?", and putting them in one enum conflated the two.
  */
 export const DERIVATION_STATUS = freeze({
   AS_STATED_IN_SOURCE: "AS_STATED_IN_SOURCE",
   PCS_DERIVED_FROM_SOURCE: "PCS_DERIVED_FROM_SOURCE",
+  AS_USER_PROVIDED: "AS_USER_PROVIDED",
   PCS_DERIVED_FROM_USER_INPUT: "PCS_DERIVED_FROM_USER_INPUT",
-  MULTI_SOURCE_NEEDS_EXTENSION: "MULTI_SOURCE_NEEDS_EXTENSION",
+  AS_DICTIONARY_SPECIMEN: "AS_DICTIONARY_SPECIMEN",
+  PCS_DERIVED_FROM_SPECIMEN: "PCS_DERIVED_FROM_SPECIMEN",
 });
+
+/**
+ * Whether the contract can express this result's source relationship.
+ *
+ * A multi-source derivation is refused for formal exchange rather than
+ * flattened into one documentId: an incomplete document that looks valid is
+ * worse than no document.
+ */
+export const SOURCE_MULTIPLICITY = freeze({
+  SINGLE_SOURCE: "SINGLE_SOURCE",
+  MULTI_SOURCE_UNSUPPORTED: "MULTI_SOURCE_UNSUPPORTED",
+});
+
+/** Which statuses each origin may carry. Nothing crosses. */
+export const STATUS_FOR_ORIGIN = freeze({
+  [ORIGIN.SOURCE_BOUND_EXPRESSION]: freeze([
+    DERIVATION_STATUS.AS_STATED_IN_SOURCE, DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE]),
+  [ORIGIN.USER_PROVIDED_EXPRESSION]: freeze([
+    DERIVATION_STATUS.AS_USER_PROVIDED, DERIVATION_STATUS.PCS_DERIVED_FROM_USER_INPUT]),
+  [ORIGIN.DICTIONARY_SPECIMEN]: freeze([
+    DERIVATION_STATUS.AS_DICTIONARY_SPECIMEN, DERIVATION_STATUS.PCS_DERIVED_FROM_SPECIMEN]),
+});
+
+const DERIVED_STATUSES = freeze([
+  DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE,
+  DERIVATION_STATUS.PCS_DERIVED_FROM_USER_INPUT,
+  DERIVATION_STATUS.PCS_DERIVED_FROM_SPECIMEN,
+]);
+
+/**
+ * A locator inside the original document, for AS_STATED_IN_SOURCE.
+ *
+ * Without one, "the paper states this" has not been checked, and
+ * `sourceSupportsResult` stays null rather than being set true by the status
+ * name alone.
+ */
+export function sourceLocator({ page = null, equation = null, figure = null, quotedAs = null } = {}) {
+  if (!page && !equation && !figure) {
+    throw new TypeError(
+      "a source locator needs a page, an equation or a figure · "
+      + "without one, nobody can check that the source states this",
+    );
+  }
+  return freeze({ kind: "SOURCE_LOCATOR", page, equation, figure, quotedAs });
+}
 
 /**
  * The derivation record.
  *
- * `sourceExpression` and `resultExpression` must be distinguishable, so a
- * reader cannot mistake PCS's result for what the paper says.
+ * The identity guard is about evidence, not about whether the result looks
+ * different. A legal rewrite may leave the expression unchanged — an
+ * identity rewrite, a normalisation that returns the original, two steps
+ * that cancel — so what is refused is a derivation with no history behind
+ * it, not a derivation whose result happens to equal its input.
+ *
+ * And a result equal to its source never becomes AS_STATED_IN_SOURCE by
+ * itself. That status needs a locator someone can open.
  */
-export function derivation({ sourceExpression = null, resultExpression = null, status = null, derivedBy = [] } = {}) {
+export function derivation({
+  sourceExpression = null, resultExpression = null, status = null,
+  derivedBy = [], locator = null, multiplicity = SOURCE_MULTIPLICITY.SINGLE_SOURCE,
+} = {}) {
   if (!Object.hasOwn(DERIVATION_STATUS, status)) {
     throw new TypeError(`a derivation must name its status · ${status} is not one of them`);
+  }
+  if (!Object.hasOwn(SOURCE_MULTIPLICITY, multiplicity)) {
+    throw new TypeError(`unknown source multiplicity ${multiplicity}`);
   }
   if (typeof resultExpression !== "string" || resultExpression.trim() === "") {
     throw new TypeError("a derivation must say what the result expression is");
   }
-  if (status !== DERIVATION_STATUS.PCS_DERIVED_FROM_USER_INPUT
+
+  const derived = DERIVED_STATUSES.includes(status);
+
+  if (derived && (!Array.isArray(derivedBy) || derivedBy.length === 0)) {
+    throw new TypeError(
+      `${status} with no transformation history is a label, not a derivation · `
+      + "a result may equal its input, but a derivation must name the steps that produced it",
+    );
+  }
+  if (!derived && Array.isArray(derivedBy) && derivedBy.length > 0) {
+    throw new TypeError(`${status} is how the expression arrived, so it cannot carry a transformation history`);
+  }
+  if (status === DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE
       && (typeof sourceExpression !== "string" || sourceExpression.trim() === "")) {
     throw new TypeError(`${status} must say which source expression it came from`);
   }
-  if (status === DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE && sourceExpression === resultExpression) {
-    throw new TypeError(
-      "a derived result that is identical to the source expression is not a derivation · "
-      + "if the paper states it, the status is AS_STATED_IN_SOURCE",
-    );
+  if (locator !== null && locator.kind !== "SOURCE_LOCATOR") {
+    throw new TypeError("locator must be a source locator");
   }
+
+  /*
+   * Three values, and null is one of them on purpose: for a source whose
+   * locator has not been recorded, "does the source support this?" is
+   * unconfirmed, and forcing it to true or false would answer a question
+   * nobody has checked.
+   */
+  let sourceSupportsResult;
+  if (status === DERIVATION_STATUS.AS_STATED_IN_SOURCE) {
+    sourceSupportsResult = locator ? true : null;
+  } else if (derived) {
+    sourceSupportsResult = false;
+  } else {
+    // AS_USER_PROVIDED and AS_DICTIONARY_SPECIMEN have no paper source at
+    // all, so the question does not apply.
+    sourceSupportsResult = null;
+  }
+
   return freeze({
     kind: "DERIVATION", sourceExpression, resultExpression, status,
     derivedBy: freeze([...derivedBy]),
-    // Said on every record. Keeping the origin is not the same as the source
-    // supporting the result.
-    sourceSupportsResult: status === DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+    locator,
+    multiplicity,
+    sourceSupportsResult,
+    // Stated so a reader of the record sees why it is null.
+    supportUnconfirmed: sourceSupportsResult === null,
+    // A specimen gaining a derivation does not gain a paper.
+    qualifiesAsSourceBound: false,
   });
 }
 
@@ -211,6 +298,21 @@ export function exportDocument({
   if (!prov || prov.kind !== "PROVENANCE") throw new TypeError("a document needs the expression's provenance");
   if (!conv || conv.kind !== "CONVENTIONS") throw new TypeError("a document needs its mathematical conventions");
   if (deriv !== null && deriv.kind !== "DERIVATION") throw new TypeError("deriv must be a derivation record");
+  if (deriv) {
+    const allowed = STATUS_FOR_ORIGIN[prov.origin] || [];
+    if (!allowed.includes(deriv.status)) {
+      throw new TypeError(
+        `${deriv.status} is not a status ${prov.origin} may carry · allowed: ${allowed.join(", ")}`,
+      );
+    }
+    if (deriv.multiplicity === SOURCE_MULTIPLICITY.MULTI_SOURCE_UNSUPPORTED) {
+      throw new TypeError(
+        "MULTI_SOURCE_UNSUPPORTED is refused for formal exchange · "
+        + "an incomplete document that looks valid is worse than no document · "
+        + "the contract must be extended before a multi-source derivation can be exported",
+      );
+    }
+  }
 
   const transformations = history ? history.steps.map((st) => freeze({
     index: st.index,
@@ -286,7 +388,10 @@ export function exportDocument({
         resultExpression: deriv.resultExpression,
         status: deriv.status,
         derivedBy: freeze([...deriv.derivedBy]),
+        locator: deriv.locator ? freeze({ ...deriv.locator }) : null,
+        multiplicity: deriv.multiplicity,
         sourceSupportsResult: deriv.sourceSupportsResult,
+        supportUnconfirmed: deriv.supportUnconfirmed,
       }) : null,
     }),
     extensions: extensions ? freeze({ ...extensions }) : null,
@@ -364,7 +469,22 @@ export function importDocument(json) {
 
   let deriv = null;
   if (json.provenance?.derivation) {
-    try { deriv = derivation(json.provenance.derivation); }
+    try {
+      const dj = json.provenance.derivation;
+      deriv = derivation({
+        sourceExpression: dj.sourceExpression, resultExpression: dj.resultExpression,
+        status: dj.status, derivedBy: dj.derivedBy || [],
+        locator: dj.locator ? sourceLocator(dj.locator) : null,
+        multiplicity: dj.multiplicity ?? SOURCE_MULTIPLICITY.SINGLE_SOURCE,
+      });
+      const allowed = STATUS_FOR_ORIGIN[originKind] || [];
+      if (!allowed.includes(deriv.status)) {
+        errors.push(freeze({
+          code: IMPORT_ERROR.BAD_DERIVATION_STATUS, at: "provenance.derivation.status",
+          detail: `${deriv.status} is not a status ${originKind} may carry`,
+        }));
+      }
+    }
     catch (e) { errors.push(freeze({ code: IMPORT_ERROR.BAD_DERIVATION_STATUS, at: "provenance.derivation", detail: e.message })); }
   }
 

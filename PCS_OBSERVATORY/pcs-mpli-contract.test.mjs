@@ -9,7 +9,7 @@ import {
 import {
   SCHEMA, SCHEMA_VERSION, READABLE_SCHEMA_VERSIONS, MPLI_CONTRACT_SPEC, IMPORT_ERROR,
   parseSemver, versionIsReadable, conventions, B0_CONVENTIONS,
-  DERIVATION_STATUS, derivation,
+  DERIVATION_STATUS, SOURCE_MULTIPLICITY, STATUS_FOR_ORIGIN, derivation, sourceLocator,
   exportDocument, importDocument, toJsonText, fromJsonText,
   canonicalText, roundTripIsConsistent, documentScope,
 } from "./pcs-mpli-contract.js";
@@ -157,51 +157,140 @@ test("a document promoting a specimen into a source is refused on import", () =>
     /must not be promoted into one/);
 });
 
-/* ---------------- derivation: keeping the origin is not source support ---------------- */
+/* ---------------- derivation ---------------- */
 
-test("a PCS-derived result from a paper says the source does not support it", () => {
+test("six statuses, two per origin, and nothing crosses", () => {
+  assert.equal(Object.keys(DERIVATION_STATUS).length, 6);
+  for (const [origin, allowed] of Object.entries(STATUS_FOR_ORIGIN)) {
+    assert.equal(allowed.length, 2, origin);
+  }
+  assert.deepEqual([...STATUS_FOR_ORIGIN[ORIGIN.DICTIONARY_SPECIMEN]],
+    [DERIVATION_STATUS.AS_DICTIONARY_SPECIMEN, DERIVATION_STATUS.PCS_DERIVED_FROM_SPECIMEN]);
+});
+
+test("source multiplicity is its own field, not a derivation status", () => {
+  assert.deepEqual(Object.keys(SOURCE_MULTIPLICITY).sort(), ["MULTI_SOURCE_UNSUPPORTED", "SINGLE_SOURCE"]);
+  assert.equal(Object.hasOwn(DERIVATION_STATUS, "MULTI_SOURCE_NEEDS_EXTENSION"), false);
+  assert.equal(Object.hasOwn(DERIVATION_STATUS, "MULTI_SOURCE_UNSUPPORTED"), false);
+});
+
+test("a multi-source derivation is refused for exchange, not flattened", () => {
+  const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const deriv = derivation({
+    sourceExpression: "A", resultExpression: "C",
+    status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE, derivedBy: ["PAULI.XX_TO_I"],
+    multiplicity: SOURCE_MULTIPLICITY.MULTI_SOURCE_UNSUPPORTED,
+  });
+  assert.throws(
+    () => exportDocument({ expression: "A", prov, deriv }),
+    /worse than no document/,
+  );
+});
+
+test("a derived status with no transformation history is refused as a label", () => {
+  assert.throws(
+    () => derivation({ sourceExpression: "A", resultExpression: "B", status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE }),
+    /is a label, not a derivation/,
+  );
+});
+
+test("a legal derivation whose result equals its input is allowed when the history is there", () => {
+  // Two cancelling swaps: the expression comes back, and that is a real
+  // derivation, not a false one.
+  const d = derivation({
+    sourceExpression: "ZXZX", resultExpression: "ZXZX",
+    status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE,
+    derivedBy: ["PAULI.ZX_TO_XZ", "PAULI.ZX_TO_XZ"],
+  });
+  assert.equal(d.sourceExpression, d.resultExpression);
+  assert.equal(d.sourceSupportsResult, false);
+});
+
+test("an arrival status cannot carry a transformation history", () => {
+  assert.throws(
+    () => derivation({ resultExpression: "ZX", status: DERIVATION_STATUS.AS_USER_PROVIDED, derivedBy: ["PAULI.XX_TO_I"] }),
+    /cannot carry a transformation history/,
+  );
+});
+
+test("AS_STATED_IN_SOURCE without a locator leaves source support unconfirmed, not true", () => {
+  const d = derivation({ sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE });
+  assert.equal(d.sourceSupportsResult, null);
+  assert.equal(d.supportUnconfirmed, true);
+});
+
+test("AS_STATED_IN_SOURCE with a locator someone can open is supported", () => {
+  const d = derivation({
+    sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE,
+    locator: sourceLocator({ equation: "(3.1)", page: "12" }),
+  });
+  assert.equal(d.sourceSupportsResult, true);
+  assert.equal(d.supportUnconfirmed, false);
+});
+
+test("a locator must name a place, not just exist", () => {
+  assert.throws(() => sourceLocator({ quotedAs: "somewhere" }), /needs a page, an equation or a figure/);
+});
+
+test("a result equal to its source does not become AS_STATED_IN_SOURCE by itself", () => {
+  const d = derivation({
+    sourceExpression: "ZXZX", resultExpression: "ZXZX",
+    status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE, derivedBy: ["PAULI.ZX_TO_XZ", "PAULI.ZX_TO_XZ"],
+  });
+  assert.notEqual(d.status, DERIVATION_STATUS.AS_STATED_IN_SOURCE);
+  assert.equal(d.sourceSupportsResult, false);
+});
+
+test("a user's own expression and a specimen have no paper source, so support is not applicable", () => {
+  for (const status of [DERIVATION_STATUS.AS_USER_PROVIDED, DERIVATION_STATUS.AS_DICTIONARY_SPECIMEN]) {
+    const d = derivation({ resultExpression: "ZX", status });
+    assert.equal(d.sourceSupportsResult, null, status);
+    assert.equal(d.supportUnconfirmed, true, status);
+  }
+});
+
+test("a specimen gaining a derivation does not gain a paper", () => {
   const d = derivation({
     sourceExpression: "ZX", resultExpression: "XZ",
-    status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE, derivedBy: ["PAULI.ZX_TO_XZ"],
+    status: DERIVATION_STATUS.PCS_DERIVED_FROM_SPECIMEN, derivedBy: ["PAULI.ZX_TO_XZ"],
   });
-  assert.equal(d.sourceSupportsResult, false);
-  assert.notEqual(d.sourceExpression, d.resultExpression);
+  assert.equal(d.qualifiesAsSourceBound, false);
+  const prov = provenance({ origin: ORIGIN.DICTIONARY_SPECIMEN, entryId: "3D.PRIMITIVE.SPHERE" });
+  const doc = exportDocument({ expression: "ZX", prov, deriv: d });
+  assert.equal(doc.provenance.identity.documentId, null);
+  assert.equal(doc.provenance.derivation.status, DERIVATION_STATUS.PCS_DERIVED_FROM_SPECIMEN);
 });
 
-test("only AS_STATED_IN_SOURCE says the source supports the result", () => {
-  const d = derivation({ sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.AS_STATED_IN_SOURCE });
-  assert.equal(d.sourceSupportsResult, true);
-});
-
-test("a derived result identical to its source is not a derivation", () => {
+test("a status that does not belong to the origin is refused on export", () => {
   assert.throws(
-    () => derivation({ sourceExpression: "ZX", resultExpression: "ZX", status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE }),
-    /the status is AS_STATED_IN_SOURCE/,
+    () => exportDocument({
+      expression: "ZX", prov: userProv(),
+      deriv: derivation({
+        sourceExpression: "ZX", resultExpression: "XZ",
+        status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE, derivedBy: ["PAULI.ZX_TO_XZ"],
+      }),
+    }),
+    /is not a status USER_PROVIDED_EXPRESSION may carry/,
   );
 });
 
-test("a derivation must name its status and its result", () => {
-  assert.throws(() => derivation({ resultExpression: "XZ" }), /must name its status/);
-  assert.throws(
-    () => derivation({ status: DERIVATION_STATUS.PCS_DERIVED_FROM_USER_INPUT }),
-    /must say what the result expression is/,
-  );
-  assert.throws(
-    () => derivation({ resultExpression: "XZ", status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE }),
-    /must say which source expression it came from/,
-  );
-});
-
-test("a multi-source derivation is marked for extension, not squeezed into one documentId", () => {
-  assert.ok(Object.hasOwn(DERIVATION_STATUS, "MULTI_SOURCE_NEEDS_EXTENSION"));
-  const d = derivation({
-    sourceExpression: "A and B", resultExpression: "C",
-    status: DERIVATION_STATUS.MULTI_SOURCE_NEEDS_EXTENSION,
+test("a status that does not belong to the origin is refused on import too", () => {
+  const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
+  const doc = exportDocument({
+    expression: "ZX", prov,
+    deriv: derivation({
+      sourceExpression: "ZX", resultExpression: "XZ",
+      status: DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE, derivedBy: ["PAULI.ZX_TO_XZ"],
+    }),
   });
-  assert.equal(d.sourceSupportsResult, false);
+  const tampered = { ...doc, origin: { kind: ORIGIN.USER_PROVIDED_EXPRESSION },
+    provenance: { ...doc.provenance, identity: { documentId: null, entryId: null } } };
+  const back = importDocument(tampered);
+  assert.equal(back.ok, false);
+  assert.ok(back.errors.some((e) => e.code === IMPORT_ERROR.BAD_DERIVATION_STATUS));
 });
 
-test("a derivation survives the round trip", () => {
+test("a derivation survives the round trip with its locator and support value", () => {
   const prov = provenance({ origin: ORIGIN.SOURCE_BOUND_EXPRESSION, documentId: "doc-7" });
   const h = sampleHistory(prov);
   const doc = exportDocument({
@@ -215,7 +304,9 @@ test("a derivation survives the round trip", () => {
   assert.equal(back.ok, true, JSON.stringify(back.errors));
   assert.equal(back.document.derivation.status, DERIVATION_STATUS.PCS_DERIVED_FROM_SOURCE);
   assert.equal(back.document.derivation.sourceSupportsResult, false);
-  assert.notEqual(back.document.derivation.sourceExpression, back.document.derivation.resultExpression);
+  assert.equal(back.document.prov.documentId, "doc-7");
+  assert.equal(cText(back.document.history.accumulatedPhase), "-1");
+  assert.deepEqual([...back.document.derivation.derivedBy], ["PAULI.ZX_TO_XZ"]);
 });
 
 /* ---------------- no evidence promotion ---------------- */
