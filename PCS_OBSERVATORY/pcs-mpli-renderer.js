@@ -1,0 +1,184 @@
+/**
+ * MPLI · Diagram Renderer
+ *
+ * Draws a typed diagram as a left-to-right string diagram: boxes for
+ * operators, wires between ports, labels for scalars.
+ *
+ * It renders a structure that already exists. It does not decide anything:
+ * no comparison, no equivalence, no verdict. Step 1's finding is why this is
+ * a new module rather than a reuse of the 17 viewers — those carry geometric
+ * specimens, and the shapes resembling strings is not the semantics being
+ * there.
+ *
+ * Two things the output always carries, so that a screenshot of it still
+ * says what it is:
+ *
+ *   the language claim, written into the SVG's own <title> and <desc>
+ *   GENERIC OPERATOR DIAGRAM · NOT A VERIFIED JAFFE–LIU CHARGED STRING
+ *
+ * The second is not decoration. A picture of a string diagram is exactly the
+ * kind of thing someone would screenshot and call a picture-language result.
+ */
+
+const freeze = Object.freeze;
+
+export const MPLI_RENDERER_SPEC = freeze({
+  id: "MPLI",
+  stage: "B0",
+  name: "DIAGRAM_RENDERER",
+  version: "0.1-PROPOSED",
+  frozen_on: null,
+  spec_status: "PROPOSED",
+  closure_condition:
+    "every rendered diagram states its language claim inside the image, an ill-typed diagram "
+    + "renders with its errors visible, and nothing here produces a mathematical verdict",
+  does_not_imply: freeze([
+    "a drawn diagram is a verified charged-string diagram",
+    "two diagrams drawn alike represent the same operator",
+    "a well-drawn diagram is a true statement",
+  ]),
+});
+
+export const LAYOUT = freeze({
+  boxW: 54,
+  boxH: 44,
+  gapX: 38,
+  padX: 28,
+  padY: 46,
+  wireY: 0,
+  labelY: 20,
+});
+
+const esc = (s) => String(s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;");
+
+/**
+ * Where each node sits.
+ *
+ * Operators and scalars are placed in the order they appear, because the
+ * algebra is noncommutative and the picture must not quietly reorder what
+ * the expression says.
+ */
+export function layoutDiagram(d) {
+  if (!d || d.kind !== "DIAGRAM") throw new TypeError("layoutDiagram needs a diagram");
+  const drawable = d.nodes.filter((n) => n.nodeKind === "OPERATOR" || n.nodeKind === "SCALAR");
+  const positions = drawable.map((n, i) => freeze({
+    id: n.id,
+    nodeKind: n.nodeKind,
+    label: n.nodeKind === "SCALAR" ? (n.scalar ? scalarText(n.scalar) : "?") : n.operator,
+    x: LAYOUT.padX + i * (LAYOUT.boxW + LAYOUT.gapX),
+    y: LAYOUT.padY,
+  }));
+  const width = LAYOUT.padX * 2 + Math.max(1, drawable.length) * LAYOUT.boxW
+    + Math.max(0, drawable.length - 1) * LAYOUT.gapX;
+  return freeze({
+    kind: "DIAGRAM_LAYOUT",
+    positions: freeze(positions),
+    width,
+    height: LAYOUT.padY * 2 + LAYOUT.boxH,
+    // Order is a fact of the layout, not of a stylesheet.
+    order: freeze(positions.map((p) => p.label)),
+  });
+}
+
+function scalarText(s) {
+  if (!s || typeof s.re !== "number") return "?";
+  if (s.im === 0) return String(s.re);
+  if (s.re === 0) return s.im === 1 ? "i" : s.im === -1 ? "-i" : `${s.im}i`;
+  return `${s.re}${s.im < 0 ? "-" : "+"}${Math.abs(s.im) === 1 ? "i" : `${Math.abs(s.im)}i`}`;
+}
+
+/**
+ * The SVG, as text.
+ *
+ * Text rather than elements so a test can read exactly what a reader sees,
+ * including the claim, without a browser.
+ */
+export function renderDiagramSvg(d, { caption = null } = {}) {
+  if (!d || d.kind !== "DIAGRAM") throw new TypeError("renderDiagramSvg needs a diagram");
+  const L = layoutDiagram(d);
+  const midY = L.positions.length ? L.positions[0].y + LAYOUT.boxH / 2 : L.height / 2;
+
+  const claim = d.isJaffeLiuChargedString
+    ? "SOURCE-VERIFIED CHARGED STRING"
+    : "GENERIC OPERATOR DIAGRAM · NOT A VERIFIED JAFFE–LIU CHARGED STRING";
+
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.width} ${L.height}" `
+    + `role="img" aria-labelledby="mpli-t mpli-d" class="mpli-diagram">`);
+  parts.push(`<title id="mpli-t">${esc(d.id)}</title>`);
+  parts.push(`<desc id="mpli-d">${esc(claim)}</desc>`);
+
+  // the wire, drawn first so boxes sit on top of it
+  if (L.positions.length > 0) {
+    parts.push(`<line x1="0" y1="${midY}" x2="${L.width}" y2="${midY}" class="mpli-wire" />`);
+  }
+
+  for (const p of L.positions) {
+    if (p.nodeKind === "SCALAR") {
+      parts.push(`<text x="${p.x + LAYOUT.boxW / 2}" y="${midY + 5}" class="mpli-scalar" `
+        + `text-anchor="middle">${esc(p.label)}</text>`);
+      continue;
+    }
+    parts.push(`<rect x="${p.x}" y="${p.y}" width="${LAYOUT.boxW}" height="${LAYOUT.boxH}" `
+      + `rx="4" class="mpli-box" />`);
+    parts.push(`<text x="${p.x + LAYOUT.boxW / 2}" y="${p.y + LAYOUT.boxH / 2 + 6}" `
+      + `class="mpli-op" text-anchor="middle">${esc(p.label)}</text>`);
+    // ports, as the marks the type checker actually cares about
+    parts.push(`<circle cx="${p.x}" cy="${midY}" r="3" class="mpli-port mpli-port--in" />`);
+    parts.push(`<circle cx="${p.x + LAYOUT.boxW}" cy="${midY}" r="3" class="mpli-port mpli-port--out" />`);
+  }
+
+  // the claim, inside the picture
+  parts.push(`<text x="${LAYOUT.padX}" y="${L.height - 12}" class="mpli-claim">${esc(claim)}</text>`);
+
+  if (!d.wellTyped) {
+    parts.push(`<text x="${LAYOUT.padX}" y="22" class="mpli-illtyped">`
+      + `ILL-TYPED · ${esc(d.errors.map((e) => e.code).join(" · "))}</text>`);
+  }
+  if (caption) {
+    parts.push(`<text x="${LAYOUT.padX}" y="${L.height - 28}" class="mpli-caption">${esc(caption)}</text>`);
+  }
+  parts.push("</svg>");
+  return parts.join("");
+}
+
+/**
+ * Two diagrams side by side, before and after.
+ *
+ * The phase is printed between them when there is one. A before/after pair
+ * drawn without the factor that relates them would be a picture of a false
+ * statement, which is the one thing this renderer must not produce.
+ */
+export function renderTransformationPair(before, after, { phaseText = null, ruleId = null } = {}) {
+  const relation = phaseText && phaseText !== "1"
+    ? `${before.id} = ${phaseText} · ${after.id}`
+    : `${before.id} = ${after.id}`;
+  return freeze({
+    kind: "TRANSFORMATION_PAIR_RENDER",
+    beforeSvg: renderDiagramSvg(before, { caption: "BEFORE" }),
+    afterSvg: renderDiagramSvg(after, { caption: "AFTER" }),
+    relation,
+    ruleId,
+    // Printed with the pair, never separable from it.
+    phaseText: phaseText ?? "1",
+    phaseShown: Boolean(phaseText && phaseText !== "1"),
+    isProof: false,
+  });
+}
+
+/**
+ * Asked to compare two renderings.
+ *
+ * Refuses. The renderer can tell you two strings of SVG are identical; that
+ * is a fact about text, and reading it as a mathematical relation is the
+ * mistake the whole tool is built to avoid.
+ */
+export function comparePictures(a, b) {
+  throw new TypeError(
+    "comparing two renderings is a comparison of pictures, not of operators · "
+    + "use the algebra verification layer with a rule that names its source · "
+    + "NO EQUIVALENCE FROM VISUAL GEOMETRY",
+  );
+}
