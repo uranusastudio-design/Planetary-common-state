@@ -199,3 +199,74 @@ test("the page names its own entry, and an unknown page gets nothing", () => {
   assert.equal(primitiveOfPage({ location: { pathname: "/PCS_OBSERVATORY/primitive-streamline.html" } }), "STREAMLINE");
   assert.equal(primitiveOfPage({ location: { pathname: "/PCS_OBSERVATORY/index.html" } }), null);
 });
+
+// ---------------------------------------------------------------------------
+// A dial that cannot reach the picture says so, before PLAY runs
+// ---------------------------------------------------------------------------
+
+/*
+ * Reported from the live page: 按 play 不會動. The transport was not broken
+ * — the dial swept -2.5 → +2.5 and the canvas never changed, because a
+ * cutting plane does nothing until the page is drawing a cutaway. Inert and
+ * dead look identical on screen, so the reader concludes it is dead.
+ */
+function regionPage(activeMode) {
+  const { doc, nodes, body } = stubPage("primitive-boundary-region", {
+    opacity: { min: 0.15, max: 1, step: 0.05, value: 0.45 },
+    stroke: { min: 1, max: 60, step: 1, value: 3 },
+    res: { min: 7, max: 31, step: 2, value: 19 },
+    cut: { min: -2.5, max: 2.5, step: 0.1, value: 0 },
+  });
+  const chips = {};
+  for (const [m, label] of [["BOUNDARY_AND_REGION", "邊界＋區域"], ["CUTAWAY", "剖切"], ["SLICE", "切片"]]) {
+    const b = doc.createElement("button");
+    b.dataset.mode = m;
+    b.textContent = label;
+    b.attributes["aria-pressed"] = m === activeMode ? "true" : "false";
+    b.clicked = 0;
+    b.click = () => { b.clicked += 1; };
+    chips[m] = b;
+  }
+  doc.querySelector = (sel) => {
+    const pressed = /\[data-mode\]\[aria-pressed="true"\]/.test(sel);
+    if (pressed) return Object.values(chips).find((c) => c.attributes["aria-pressed"] === "true") ?? null;
+    const m = /\[data-mode="([A-Z_]+)"\]/.exec(sel);
+    if (m) return chips[m[1]] ?? null;
+    return body;
+  };
+  doc.querySelectorAll = () => Object.values(chips);
+  return { doc, nodes, chips };
+}
+
+test("a swept dial that this mode does not reach says so, and does not move the mode itself", () => {
+  const { doc, chips } = regionPage("BOUNDARY_AND_REGION");
+  const c = mountSweepController("REGION", doc);
+  assert.ok(c, "no controller on the region page");
+  assert.equal(c.activeMode, "BOUNDARY_AND_REGION");
+  assert.equal(c.dialReachesPicture, false);
+
+  const text = textOf(c.element);
+  assert.ok(text.includes("不會改變畫面"), "the card does not say the dial is inert here");
+  assert.ok(text.includes("剖切"), "it does not name a mode where the dial works");
+
+  // It offers. It does not switch: the reader's mode is the reader's.
+  assert.equal(chips.CUTAWAY.clicked, 0);
+});
+
+test("in a mode the dial does reach, nothing is said at all", () => {
+  const { doc } = regionPage("CUTAWAY");
+  const c = mountSweepController("REGION", doc);
+  assert.equal(c.dialReachesPicture, true);
+  assert.ok(!textOf(c.element).includes("不會改變畫面"));
+});
+
+test("the sweep still runs while inert, because the dial is still the dial", () => {
+  const { doc, nodes } = regionPage("BOUNDARY_AND_REGION");
+  const c = mountSweepController("REGION", doc);
+  const before = Number(nodes.cut.value);
+  c.step(1);
+  // The reader is told the picture will not change; they are not prevented
+  // from moving a parameter that is genuinely part of the specimen.
+  assert.ok(Math.abs(Number(nodes.cut.value) - (before + 0.1)) < 1e-9);
+  assert.ok(nodes.cut.drawCount > 0, "the page's own draw was not called");
+});

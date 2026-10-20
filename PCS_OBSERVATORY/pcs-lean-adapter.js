@@ -20,9 +20,9 @@
  *   a narrower statement compiling is not a Millennium Problem result.
  */
 
-import { toolchainStamp, ENV_STATUS, LEAN_PROJECT, childEnv } from "./pcs-lean-environment.js?v=two-regions-v41-632079c3";
-import { ORIGIN } from "./pcs-mpli-diagram.js?v=two-regions-v41-632079c3";
-import { bilingual, hasWords } from "./pcs-human-words.js?v=two-regions-v41-632079c3";
+import { toolchainStamp, ENV_STATUS, LEAN_PROJECT, childEnv } from "./pcs-lean-environment.js?v=owid-clock-v42-209681f7";
+import { ORIGIN } from "./pcs-mpli-diagram.js?v=owid-clock-v42-209681f7";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=owid-clock-v42-209681f7";
 
 const freeze = Object.freeze;
 

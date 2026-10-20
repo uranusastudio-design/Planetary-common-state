@@ -107,7 +107,18 @@ export const NO_PLAYBACK_REASON = freeze({
   NO_INTRINSIC_ORDER: "此條目本身沒有可播放的順序",
 });
 
-const p = (id, role, note, rulingNeeded = false) => freeze({ id, role, note, rulingNeeded });
+/*
+ * `liveInModes` exists because PLAY looked broken on the boundary/region
+ * page. It was not broken: the transport ran, the dial moved from -2.5 to
+ * +2.5, and the picture did not change, because a cutting plane does
+ * nothing until the page is drawing a cutaway. A control that is inert in
+ * the mode the reader is standing in is indistinguishable, on screen, from
+ * a control that is dead — and the reader concludes the feature is broken.
+ *
+ * Null means "live in every mode", which is the case for most pages.
+ */
+const p = (id, role, note, rulingNeeded = false, liveInModes = null) =>
+  freeze({ id, role, note, rulingNeeded, liveInModes: liveInModes ? freeze([...liveInModes]) : null });
 
 /**
  * The inventory. Roles are read from each page's own controls; where the
@@ -208,7 +219,7 @@ export const VIEWER_CAPABILITY = freeze({
     page: "primitive-volume.html", order: ORDER_KIND.FIELD_PARAMETER, level: PLAYBACK_LEVEL.LEVEL_1_SPECIMEN_SWEEP,
     sweepable: freeze(["cut"]),
     params: freeze([
-      p("cut", PARAM_ROLE.SPECIMEN_PARAMETER, "cutting plane position"),
+      p("cut", PARAM_ROLE.SPECIMEN_PARAMETER, "cutting plane position", false, ["CUTAWAY", "SLICE"]),
       p("rho", PARAM_ROLE.SPECIMEN_PARAMETER, "density parameter", true),
     ]),
     note: "sweeping the cut plane is a tour of one solid, not a solid changing",
@@ -220,7 +231,7 @@ export const VIEWER_CAPABILITY = freeze({
       p("opacity", PARAM_ROLE.DISPLAY_SETTING, "fill opacity"),
       p("stroke", PARAM_ROLE.DISPLAY_SETTING, "line width"),
       p("res", PARAM_ROLE.DISPLAY_SETTING, "sampling resolution", true),
-      p("cut", PARAM_ROLE.SPECIMEN_PARAMETER, "cutting plane position"),
+      p("cut", PARAM_ROLE.SPECIMEN_PARAMETER, "cutting plane position", false, ["CUTAWAY", "SLICE"]),
     ]),
     note: "three of its four controls are about the picture",
   }),

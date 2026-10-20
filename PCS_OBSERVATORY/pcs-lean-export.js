@@ -12,7 +12,7 @@
  * anybody can repeat.
  */
 
-import { TEMPLATES } from "./pcs-lean-adapter.js?v=two-regions-v41-632079c3";
+import { TEMPLATES } from "./pcs-lean-adapter.js?v=owid-clock-v42-209681f7";
 
 const freeze = Object.freeze;
 

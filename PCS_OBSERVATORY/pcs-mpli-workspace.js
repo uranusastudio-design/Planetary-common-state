@@ -16,19 +16,19 @@
 
 import {
   PAULI, cText, C1,
-} from "./pcs-mpli-algebra.js?v=two-regions-v41-632079c3";
+} from "./pcs-mpli-algebra.js?v=owid-clock-v42-209681f7";
 import {
   provenance, node, edge, diagram, operatorWord, ORIGIN, NODE_KIND,
-} from "./pcs-mpli-diagram.js?v=two-regions-v41-632079c3";
+} from "./pcs-mpli-diagram.js?v=owid-clock-v42-209681f7";
 import {
   RULE_REGISTRY, RULE_STATUS, OPERATION_STATUS, registryScope,
   startHistory, step, historySummary, matchPositions,
-} from "./pcs-mpli-rules.js?v=two-regions-v41-632079c3";
-import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=two-regions-v41-632079c3";
+} from "./pcs-mpli-rules.js?v=owid-clock-v42-209681f7";
+import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=owid-clock-v42-209681f7";
 import {
   exportDocument, toJsonText, documentScope, B0_CONVENTIONS,
   DERIVATION_STATUS, derivation, SCHEMA, SCHEMA_VERSION,
-} from "./pcs-mpli-contract.js?v=two-regions-v41-632079c3";
+} from "./pcs-mpli-contract.js?v=owid-clock-v42-209681f7";
 
 const freeze = Object.freeze;
 

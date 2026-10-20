@@ -14,9 +14,9 @@
  * rendering quantity.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=two-regions-v41-632079c3";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=two-regions-v41-632079c3";
-import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=two-regions-v41-632079c3";
+import { project } from "./pcs-math-renderer-3d.js?v=owid-clock-v42-209681f7";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=owid-clock-v42-209681f7";
+import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=owid-clock-v42-209681f7";
 
 export const MESH_STYLE = Object.freeze({
   face: [120, 190, 225],                 // flat-shaded base colour

@@ -41,7 +41,7 @@ import {
   insufficientBehaviorSummary,
 } from "./pcs-dynamic-behavior-profile.js";
 import { createRenderer } from "./pcs-math-renderer-3d.js";
-import { createPrimitiveScene, primitiveReport } from "./pcs-primitive-scene.js?v=two-regions-v41-632079c3";
+import { createPrimitiveScene, primitiveReport } from "./pcs-primitive-scene.js?v=owid-clock-v42-209681f7";
 // The export panel is a classic script and cannot import a module. It reads
 // the same reading the cards do through here, so the report cannot drift.
 if (typeof window !== "undefined") window.PCSPrimitiveReport = primitiveReport;

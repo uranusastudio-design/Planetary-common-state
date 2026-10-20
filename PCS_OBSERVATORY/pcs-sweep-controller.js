@@ -27,7 +27,7 @@
  *   values, and the two are labelled apart so nobody reads one as the other.
  */
 
-import { capability, playbackOffer, PLAYBACK_LEVEL, PARAM_ROLE } from "./pcs-viewer-capability.js?v=two-regions-v41-632079c3";
+import { capability, playbackOffer, PLAYBACK_LEVEL, PARAM_ROLE } from "./pcs-viewer-capability.js?v=owid-clock-v42-209681f7";
 
 const STYLE_ID = "pcs-sweep-controller-style";
 
@@ -41,6 +41,9 @@ const CSS = `
 #pcs-sweep input[type=range] { flex: 1 1 120px; min-width: 100px; }
 #pcs-sweep .sw-read { font: .58rem/1.6 ui-monospace, monospace; color: #cfe8ff; }
 #pcs-sweep .sw-read b { color: #9fe8c8; }
+#pcs-sweep .sw-inert { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid rgba(34,211,238,.25); padding-top: 6px; }
+#pcs-sweep .sw-inert[hidden] { display: none; }
+#pcs-sweep .sw-inert small { color: #f0b45e; }
 `;
 
 /** Rates offered. Frames of display per second, which is not a speed. */
@@ -92,6 +95,8 @@ export function sweepPlan(primitive, doc = globalThis.document) {
     parameters: Object.freeze(params.map((p) => Object.freeze({
       id: p.id, note: p.declared.note,
       min: Number(p.el.min), max: Number(p.el.max), step: Number(p.el.step || 1),
+      // Which display modes this dial actually reaches, null for all of them.
+      liveInModes: p.declared.liveInModes ?? null,
     }))),
     camera: offer.camera,
     // The four things this sweep is not, carried rather than assumed.
@@ -167,6 +172,43 @@ export function mountSweepController(primitive, doc = globalThis.document, { hos
   const read = doc.createElement("div");
   read.className = "sw-read";
 
+  /*
+   * The page's own mode chips are the source of truth for which mode the
+   * reader is standing in; the controller reads them and never sets them
+   * behind the reader's back. Switching is a button they press.
+   */
+  const activeMode = () => doc.querySelector?.('[data-mode][aria-pressed="true"]')?.dataset?.mode ?? null;
+  const dialIsLive = () => !param.liveInModes || param.liveInModes.includes(activeMode());
+
+  const inert = doc.createElement("div");
+  inert.className = "sw-inert";
+  inert.hidden = true;
+  const inertText = doc.createElement("small");
+  const inertBtn = doc.createElement("button");
+  inertBtn.type = "button";
+  inert.append(inertText, inertBtn);
+
+  const refreshInert = () => {
+    if (dialIsLive()) { inert.hidden = true; return; }
+    const names = (param.liveInModes || []).map((m) => {
+      const el = doc.querySelector?.(`[data-mode="${m}"]`);
+      return (el?.textContent || m).trim();
+    });
+    inertText.textContent = `這個顯示模式下,${param.id} 不會改變畫面 · 它要在「${names.join("」或「")}」才看得到`
+      + ` / in this display mode the swept dial does not reach the picture`;
+    inertBtn.textContent = `切到「${names[0]}」`;
+    inert.hidden = false;
+  };
+  inertBtn.addEventListener("click", () => {
+    const target = doc.querySelector?.(`[data-mode="${(param.liveInModes || [])[0]}"]`);
+    target?.click();
+    refreshInert();
+  });
+  doc.querySelectorAll?.("[data-mode]")?.forEach?.((b) => b.addEventListener("click", () => {
+    // After the page has handled its own click.
+    setTimeout(refreshInert, 0);
+  }));
+
   const render = () => {
     const v = Number(slider.value);
     const at = Math.abs(v - specimenBaseline) < param.step / 2;
@@ -189,6 +231,8 @@ export function mountSweepController(primitive, doc = globalThis.document, { hos
   const pause = () => { if (timer !== null) { clearInterval(timer); timer = null; } bPlay.textContent = "PLAY"; };
   const play = () => {
     if (timer !== null) return pause();
+    // Said before it runs, not after the reader has watched nothing happen.
+    refreshInert();
     bPlay.textContent = "PAUSE";
     timer = setInterval(() => {
       const next = Number(slider.value) + param.step;
@@ -210,7 +254,8 @@ export function mountSweepController(primitive, doc = globalThis.document, { hos
   timeline.addEventListener("input", () => { pause(); setValue(Number(timeline.value)); });
   speed.addEventListener("change", () => { rate = Number(speed.value); if (timer !== null) { pause(); play(); } render(); });
 
-  box.append(title, why, row, read);
+  box.append(title, why, row, read, inert);
+  refreshInert();
   (host ?? slider.closest?.(".panel") ?? doc.querySelector(".shell") ?? doc.body)?.append(box);
   render();
 
@@ -220,6 +265,8 @@ export function mountSweepController(primitive, doc = globalThis.document, { hos
     get touched() { return touched; },
     get playing() { return timer !== null; },
     setValue, step, play, pause, reset,
+    get activeMode() { return activeMode(); },
+    get dialReachesPicture() { return dialIsLive(); },
     setRate(r) { rate = r; render(); },
     // Said out loud: this restores the specimen's dial, not a paper's values.
     resetKind: "SPECIMEN_BASELINE_RESET",

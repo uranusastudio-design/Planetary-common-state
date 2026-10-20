@@ -25,7 +25,7 @@
  *   RC-05 A CITATION IS NOT A LINK
  */
 
-import { STRUCTURE } from "./pcs-formula-input.js?v=two-regions-v41-632079c3";
+import { STRUCTURE } from "./pcs-formula-input.js?v=owid-clock-v42-209681f7";
 
 const freeze = Object.freeze;
 

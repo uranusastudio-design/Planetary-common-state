@@ -36,7 +36,7 @@
  *     MAIN TEXT        ≠ SUPPLEMENTARY MATERIAL
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=two-regions-v41-632079c3";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=owid-clock-v42-209681f7";
 
 export { PA_STATUS };
 

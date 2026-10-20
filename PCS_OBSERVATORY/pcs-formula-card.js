@@ -22,10 +22,10 @@
  * mistake with extra steps.
  */
 
-import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=two-regions-v41-632079c3";
-import { specimenLink } from "./pcs-specimen-link.js?v=two-regions-v41-632079c3";
-import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=two-regions-v41-632079c3";
-import { bilingual, hasWords } from "./pcs-human-words.js?v=two-regions-v41-632079c3";
+import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=owid-clock-v42-209681f7";
+import { specimenLink } from "./pcs-specimen-link.js?v=owid-clock-v42-209681f7";
+import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=owid-clock-v42-209681f7";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=owid-clock-v42-209681f7";
 
 /*
  * This line is assembled here, not in the view, so converting the view's
