@@ -12,7 +12,7 @@
  * anybody can repeat.
  */
 
-import { TEMPLATES } from "./pcs-lean-adapter.js?v=owid-clock-v42-209681f7";
+import { TEMPLATES } from "./pcs-lean-adapter.js?v=owid-in-closure-v43-29000ee1";
 
 const freeze = Object.freeze;
 

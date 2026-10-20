@@ -35,7 +35,7 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-4d-vector.js?v=owid-in-closure-v43-29000ee1";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL };
 

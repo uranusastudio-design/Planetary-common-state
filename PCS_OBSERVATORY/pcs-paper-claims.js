@@ -29,7 +29,7 @@
  * converting.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=owid-clock-v42-209681f7";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=owid-in-closure-v43-29000ee1";
 
 export { PA_STATUS };
 

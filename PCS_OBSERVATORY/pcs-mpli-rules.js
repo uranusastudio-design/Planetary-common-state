@@ -25,8 +25,8 @@
 
 import {
   PAULI, product, op, scalar, evaluate, mEq, mScale, mText, phaseBetween, cText, cMul, C1, CI, CM1,
-} from "./pcs-mpli-algebra.js?v=owid-clock-v42-209681f7";
-import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=owid-clock-v42-209681f7";
+} from "./pcs-mpli-algebra.js?v=owid-in-closure-v43-29000ee1";
+import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=owid-in-closure-v43-29000ee1";
 
 const freeze = Object.freeze;
 

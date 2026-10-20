@@ -30,12 +30,12 @@
  * ghost in the geometry, which is what the schematic's (A2) does too.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=owid-clock-v42-209681f7";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=owid-in-closure-v43-29000ee1";
 import {
   SLICE_STATUS, SLICE_PROVENANCE, RESTRICTION_KIND, CONTENT_STATE,
   COVERAGE_BASIS, CONDITION_KIND, INTEGRITY,
   admissionTrace, isRoadmapBoundary, emptyState,
-} from "./pcs-primitive-slice.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-slice.js?v=owid-in-closure-v43-29000ee1";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -411,4 +411,4 @@ export function sliceReadout(s, {
 
 export {
   compactReadout, readoutHeight, drawReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-nd-projection-render.js?v=owid-in-closure-v43-29000ee1";

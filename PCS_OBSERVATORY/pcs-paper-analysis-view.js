@@ -9,11 +9,11 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=owid-clock-v42-209681f7";
-import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=owid-clock-v42-209681f7";
-import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=owid-clock-v42-209681f7";
-import { writeZip } from "./pcs-zip.js?v=owid-clock-v42-209681f7";
-import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=owid-clock-v42-209681f7";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=owid-in-closure-v43-29000ee1";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=owid-in-closure-v43-29000ee1";
+import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=owid-in-closure-v43-29000ee1";
+import { writeZip } from "./pcs-zip.js?v=owid-in-closure-v43-29000ee1";
+import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=owid-in-closure-v43-29000ee1";
 
 const STYLE_ID = "pcs-paper-analysis-style";
 
@@ -250,8 +250,8 @@ async function leanAssets(fetchImpl) {
     return res.text();
   };
   const [theoremSource, manifestJson] = await Promise.all([
-    get(`./lean/PcsVerify/PauliB0.lean?v=owid-clock-v42-209681f7`),
-    get(`./lean/lake-manifest.json?v=owid-clock-v42-209681f7`),
+    get(`./lean/PcsVerify/PauliB0.lean?v=owid-in-closure-v43-29000ee1`),
+    get(`./lean/lake-manifest.json?v=owid-in-closure-v43-29000ee1`),
   ]);
   return { theoremSource, manifestJson };
 }

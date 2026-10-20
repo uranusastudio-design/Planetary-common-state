@@ -14,54 +14,54 @@
  * placing it there would invent a position.
  */
 
-import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=owid-clock-v42-209681f7";
-import { allocate, drawOverflowNote, readoutFloor, separateLabels, textRect } from "./pcs-card-layout.js?v=owid-clock-v42-209681f7";
-import { wrapToWidth } from "./pcs-readout-wrap.js?v=owid-clock-v42-209681f7";
-import { ATTRIBUTION_TEXT, figureVerdict, STANDING, INTEGRITY_STATE } from "./pcs-figure-verdict.js?v=owid-clock-v42-209681f7";
-import { specimenLink } from "./pcs-specimen-link.js?v=owid-clock-v42-209681f7";
-import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=owid-clock-v42-209681f7";
-import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=owid-clock-v42-209681f7";
-import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=owid-clock-v42-209681f7";
-import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=owid-clock-v42-209681f7";
-import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=owid-clock-v42-209681f7";
-import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=owid-clock-v42-209681f7";
-import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=owid-clock-v42-209681f7";
-import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=owid-clock-v42-209681f7";
-import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=owid-clock-v42-209681f7";
-import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=owid-clock-v42-209681f7";
-import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=owid-clock-v42-209681f7";
-import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=owid-clock-v42-209681f7";
-import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=owid-clock-v42-209681f7";
-import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=owid-clock-v42-209681f7";
-import { boundVector, glyph } from "./pcs-primitive-vector.js?v=owid-clock-v42-209681f7";
-import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=owid-clock-v42-209681f7";
-import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=owid-clock-v42-209681f7";
-import { orientability } from "./pcs-primitive-surface.js?v=owid-clock-v42-209681f7";
-import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=owid-clock-v42-209681f7";
-import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=owid-clock-v42-209681f7";
-import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=owid-clock-v42-209681f7";
-import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=owid-clock-v42-209681f7";
-import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=owid-clock-v42-209681f7";
-import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=owid-clock-v42-209681f7";
-import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=owid-clock-v42-209681f7";
-import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=owid-clock-v42-209681f7";
-import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=owid-clock-v42-209681f7";
-import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=owid-clock-v42-209681f7";
-import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=owid-clock-v42-209681f7";
-import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=owid-clock-v42-209681f7";
+import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=owid-in-closure-v43-29000ee1";
+import { allocate, drawOverflowNote, readoutFloor, separateLabels, textRect } from "./pcs-card-layout.js?v=owid-in-closure-v43-29000ee1";
+import { wrapToWidth } from "./pcs-readout-wrap.js?v=owid-in-closure-v43-29000ee1";
+import { ATTRIBUTION_TEXT, figureVerdict, STANDING, INTEGRITY_STATE } from "./pcs-figure-verdict.js?v=owid-in-closure-v43-29000ee1";
+import { specimenLink } from "./pcs-specimen-link.js?v=owid-in-closure-v43-29000ee1";
+import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=owid-in-closure-v43-29000ee1";
+import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=owid-in-closure-v43-29000ee1";
+import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=owid-in-closure-v43-29000ee1";
+import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=owid-in-closure-v43-29000ee1";
+import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=owid-in-closure-v43-29000ee1";
+import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=owid-in-closure-v43-29000ee1";
+import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=owid-in-closure-v43-29000ee1";
+import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=owid-in-closure-v43-29000ee1";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=owid-in-closure-v43-29000ee1";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=owid-in-closure-v43-29000ee1";
+import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=owid-in-closure-v43-29000ee1";
+import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=owid-in-closure-v43-29000ee1";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=owid-in-closure-v43-29000ee1";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=owid-in-closure-v43-29000ee1";
+import { boundVector, glyph } from "./pcs-primitive-vector.js?v=owid-in-closure-v43-29000ee1";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=owid-in-closure-v43-29000ee1";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=owid-in-closure-v43-29000ee1";
+import { orientability } from "./pcs-primitive-surface.js?v=owid-in-closure-v43-29000ee1";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=owid-in-closure-v43-29000ee1";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=owid-in-closure-v43-29000ee1";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=owid-in-closure-v43-29000ee1";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=owid-in-closure-v43-29000ee1";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=owid-in-closure-v43-29000ee1";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=owid-in-closure-v43-29000ee1";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=owid-in-closure-v43-29000ee1";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=owid-in-closure-v43-29000ee1";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=owid-in-closure-v43-29000ee1";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=owid-in-closure-v43-29000ee1";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=owid-in-closure-v43-29000ee1";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=owid-in-closure-v43-29000ee1";
 import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
-} from "./pcs-primitive-4d-trajectory-render.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-4d-trajectory-render.js?v=owid-in-closure-v43-29000ee1";
 import {
   projectedField, membershipMarks, drawMembershipMarks,
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
-} from "./pcs-primitive-4d-field-render.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-4d-field-render.js?v=owid-in-closure-v43-29000ee1";
 import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
-} from "./pcs-primitive-nd-coordinates-render.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-nd-coordinates-render.js?v=owid-in-closure-v43-29000ee1";
 import {
   axisNames as projectionAxisNames,
   sealedStage as projectionSealedStage,
@@ -70,7 +70,7 @@ import {
   compactReadout as compactProjectionReadout,
   readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-nd-projection-render.js?v=owid-in-closure-v43-29000ee1";
 import {
   sliceContext,
   drawObject as drawSliceObject,
@@ -79,12 +79,12 @@ import {
   emptyMark as sliceEmptyMark,
   drawEmptyMark as drawSliceEmptyMark,
   sliceReadout,
-} from "./pcs-primitive-slice-render.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-slice-render.js?v=owid-in-closure-v43-29000ee1";
 import {
   declaredSlots, drawDeclaredSlots, playbackTrack as animationTrack,
   clockStrip as animationClocks, loopArc as animationLoop, animationReadout,
-} from "./pcs-primitive-animation-render.js?v=owid-clock-v42-209681f7";
-import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-animation-render.js?v=owid-in-closure-v43-29000ee1";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=owid-in-closure-v43-29000ee1";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);

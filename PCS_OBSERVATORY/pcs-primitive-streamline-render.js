@@ -26,13 +26,13 @@
  * anything about the streamline.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=owid-clock-v42-209681f7";
+import { project } from "./pcs-math-renderer-3d.js?v=owid-in-closure-v43-29000ee1";
 import {
   STREAMLINE_STATUS, STREAMLINE_REASON, DIAGNOSTIC,
   selfIntersectionDiagnostic,
-} from "./pcs-primitive-streamline.js?v=owid-clock-v42-209681f7";
-import { norm } from "./pcs-primitive-vector.js?v=owid-clock-v42-209681f7";
-import { evaluate as evaluateField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-streamline.js?v=owid-in-closure-v43-29000ee1";
+import { norm } from "./pcs-primitive-vector.js?v=owid-in-closure-v43-29000ee1";
+import { evaluate as evaluateField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=owid-in-closure-v43-29000ee1";
 
 export const STREAMLINE_BOUNDARY = Object.freeze({
   OUTSIDE_VIEWPORT: "STREAMLINE_OUTSIDE_VIEWPORT",

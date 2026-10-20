@@ -19,12 +19,12 @@
  * not reported, which entry 12 learned the hard way.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=owid-clock-v42-209681f7";
+import { project } from "./pcs-math-renderer-3d.js?v=owid-in-closure-v43-29000ee1";
 import {
   ISO_STATUS, ISO_REASON, NORMAL_KIND, LEVEL_SET_RESULT,
   faceNormal, vertexShadingNormals, meshEstimates,
-} from "./pcs-primitive-isosurface.js?v=owid-clock-v42-209681f7";
-import { MESH_STATUS, watertightness } from "./pcs-primitive-mesh.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-isosurface.js?v=owid-in-closure-v43-29000ee1";
+import { MESH_STATUS, watertightness } from "./pcs-primitive-mesh.js?v=owid-in-closure-v43-29000ee1";
 
 export const ISO_BOUNDARY = Object.freeze({
   BACKFACE_HIDDEN: "ISOSURFACE_BACKFACE_HIDDEN",

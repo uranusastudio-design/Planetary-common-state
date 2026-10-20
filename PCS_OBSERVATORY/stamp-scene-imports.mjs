@@ -140,6 +140,17 @@ export const OFF_GRAPH = Object.freeze([
   // Loaded by the seventeen viewer pages directly, like the identity module.
   "pcs-sweep-controller.js",
   "pcs-viewer-capability.js",
+  /*
+   * index.html loaded this one under a hand-written token that had not
+   * changed since it was first written, so a fix to it shipped and the CDN
+   * went on serving the old body under the same name — which is exactly the
+   * failure the digest rule exists to prevent. Found by fixing the OWID
+   * clock, deploying, and watching the live panel print the old text.
+   *
+   * It is not alone: index.html loads about sixty scripts this way. The rest
+   * are other lanes' files and are reported, not moved.
+   */
+  "owid-data-source.js",
 ]);
 
 /** The MPLI tree, served to the same visitors from mpli.html. */

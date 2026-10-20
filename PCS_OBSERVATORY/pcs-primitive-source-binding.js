@@ -18,48 +18,48 @@
  * sphere S²", "a cylindrical domain"), and it is reported, not drawn.
  */
 
-import { sphere } from "./pcs-primitive-sphere.js?v=owid-clock-v42-209681f7";
-import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=owid-clock-v42-209681f7";
-import { cuboid } from "./pcs-primitive-cuboid.js?v=owid-clock-v42-209681f7";
-import { cylinder } from "./pcs-primitive-cylinder.js?v=owid-clock-v42-209681f7";
-import { cone } from "./pcs-primitive-cone.js?v=owid-clock-v42-209681f7";
-import { pointCloud } from "./pcs-primitive-point-cloud.js?v=owid-clock-v42-209681f7";
-import { polyline } from "./pcs-primitive-curve.js?v=owid-clock-v42-209681f7";
-import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=owid-clock-v42-209681f7";
-import { mesh } from "./pcs-primitive-mesh.js?v=owid-clock-v42-209681f7";
-import { parametricSurface } from "./pcs-primitive-surface.js?v=owid-clock-v42-209681f7";
-import { implicitSolid } from "./pcs-primitive-volume.js?v=owid-clock-v42-209681f7";
-import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=owid-clock-v42-209681f7";
-import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=owid-clock-v42-209681f7";
-import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=owid-clock-v42-209681f7";
-import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=owid-clock-v42-209681f7";
-import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=owid-clock-v42-209681f7";
-import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=owid-clock-v42-209681f7";
-import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=owid-clock-v42-209681f7";
+import { sphere } from "./pcs-primitive-sphere.js?v=owid-in-closure-v43-29000ee1";
+import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=owid-in-closure-v43-29000ee1";
+import { cuboid } from "./pcs-primitive-cuboid.js?v=owid-in-closure-v43-29000ee1";
+import { cylinder } from "./pcs-primitive-cylinder.js?v=owid-in-closure-v43-29000ee1";
+import { cone } from "./pcs-primitive-cone.js?v=owid-in-closure-v43-29000ee1";
+import { pointCloud } from "./pcs-primitive-point-cloud.js?v=owid-in-closure-v43-29000ee1";
+import { polyline } from "./pcs-primitive-curve.js?v=owid-in-closure-v43-29000ee1";
+import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=owid-in-closure-v43-29000ee1";
+import { mesh } from "./pcs-primitive-mesh.js?v=owid-in-closure-v43-29000ee1";
+import { parametricSurface } from "./pcs-primitive-surface.js?v=owid-in-closure-v43-29000ee1";
+import { implicitSolid } from "./pcs-primitive-volume.js?v=owid-in-closure-v43-29000ee1";
+import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=owid-in-closure-v43-29000ee1";
+import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=owid-in-closure-v43-29000ee1";
+import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=owid-in-closure-v43-29000ee1";
+import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=owid-in-closure-v43-29000ee1";
+import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=owid-in-closure-v43-29000ee1";
+import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=owid-in-closure-v43-29000ee1";
+import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=owid-in-closure-v43-29000ee1";
 import {
   trajectorySample, trajectory4D, PROGRESSION, CONTINUITY,
   TRAJECTORY_4D_STATUS,
-} from "./pcs-primitive-4d-trajectory.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-4d-trajectory.js?v=owid-in-closure-v43-29000ee1";
 import {
   fieldSample, field4D, DOMAIN_KIND, VALUE_TYPE, ASSIGNMENT_KIND,
   FIELD_4D_STATUS,
-} from "./pcs-primitive-4d-field.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-4d-field.js?v=owid-in-closure-v43-29000ee1";
 import {
   dimension as ndDimension, coordinateRecord, basis as ndBasis,
   chart as ndChart, DIMENSION_SOURCE, ND_STATUS,
-} from "./pcs-primitive-nd-coordinates.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-nd-coordinates.js?v=owid-in-closure-v43-29000ee1";
 import {
   projection as ndProjection, representationIntegrity,
   PROJECTION_PROVENANCE, PROJECTION_METHOD, PROJECTION_STATUS,
-} from "./pcs-primitive-nd-projection.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-nd-projection.js?v=owid-in-closure-v43-29000ee1";
 import {
   sliceCondition, slice as ndSlice, SLICE_PROVENANCE, SLICE_STATUS,
   CONDITION_KIND, AGGREGATION_METHOD,
-} from "./pcs-primitive-slice.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-slice.js?v=owid-in-closure-v43-29000ee1";
 import {
   animationParameter, frameOrder, playbackMapping, animation as ndAnimation,
   PARAMETER_ROLE, MAPPING_KIND, OWNER, LOOP_KIND, ANIMATION_STATUS,
-} from "./pcs-primitive-animation.js?v=owid-clock-v42-209681f7";
+} from "./pcs-primitive-animation.js?v=owid-in-closure-v43-29000ee1";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 
