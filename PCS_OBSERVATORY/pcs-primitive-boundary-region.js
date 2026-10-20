@@ -39,7 +39,7 @@
  * the picture, not about membership.
  */
 
-import { MESH_STATUS, FACE_STATUS, watertightness, signedVolume, faceGeometry } from "./pcs-primitive-mesh.js?v=human-words-v30-6fcf8c85";
+import { MESH_STATUS, FACE_STATUS, watertightness, signedVolume, faceGeometry } from "./pcs-primitive-mesh.js?v=plain-words-v31-b6471fb9";
 
 export const REGION_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.BOUNDARY_REGION",

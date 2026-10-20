@@ -14,9 +14,9 @@
  * rendering quantity.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=human-words-v30-6fcf8c85";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=human-words-v30-6fcf8c85";
-import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=human-words-v30-6fcf8c85";
+import { project } from "./pcs-math-renderer-3d.js?v=plain-words-v31-b6471fb9";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=plain-words-v31-b6471fb9";
+import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=plain-words-v31-b6471fb9";
 
 export const MESH_STYLE = Object.freeze({
   face: [120, 190, 225],                 // flat-shaded base colour

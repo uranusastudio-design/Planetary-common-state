@@ -23,11 +23,11 @@
 
 import {
   pointState4D, STATE_STATUS, SEMANTIC_ROLE as STATE_ROLE,
-} from "./pcs-primitive-4d-point-state.js?v=human-words-v30-6fcf8c85";
+} from "./pcs-primitive-4d-point-state.js?v=plain-words-v31-b6471fb9";
 import {
   component, vector4D, metricQuantity, VECTOR_4D_STATUS, PROVENANCE,
   ADMISSION_GATE, REFUSAL_LEVEL, SIGNATURE,
-} from "./pcs-primitive-4d-vector.js?v=human-words-v30-6fcf8c85";
+} from "./pcs-primitive-4d-vector.js?v=plain-words-v31-b6471fb9";
 
 export { ADMISSION_GATE, REFUSAL_LEVEL, PROVENANCE, SIGNATURE };
 

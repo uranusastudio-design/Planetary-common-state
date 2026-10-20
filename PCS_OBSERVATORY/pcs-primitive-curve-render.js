@@ -11,8 +11,8 @@
  * is marked instead. A polyline gets its vertices marked and no smooth frame.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=human-words-v30-6fcf8c85";
-import { sample, frenetAt, FRAME_STATUS } from "./pcs-primitive-curve.js?v=human-words-v30-6fcf8c85";
+import { project } from "./pcs-math-renderer-3d.js?v=plain-words-v31-b6471fb9";
+import { sample, frenetAt, FRAME_STATUS } from "./pcs-primitive-curve.js?v=plain-words-v31-b6471fb9";
 
 export const CURVE_STYLE = Object.freeze({
   line: "#22d3ee",

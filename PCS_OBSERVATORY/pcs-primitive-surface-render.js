@@ -14,12 +14,12 @@
  * the start and end are drawn in two colours.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=human-words-v30-6fcf8c85";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=human-words-v30-6fcf8c85";
+import { project } from "./pcs-math-renderer-3d.js?v=plain-words-v31-b6471fb9";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=plain-words-v31-b6471fb9";
 import {
   SURFACE_STATUS, SINGULARITY, ORIENTABILITY,
   isoLines, parametricAt, implicitAt, orientability,
-} from "./pcs-primitive-surface.js?v=human-words-v30-6fcf8c85";
+} from "./pcs-primitive-surface.js?v=plain-words-v31-b6471fb9";
 
 export const SURFACE_STYLE = Object.freeze({
   u: "#22d3ee", v: "#38bdf8",

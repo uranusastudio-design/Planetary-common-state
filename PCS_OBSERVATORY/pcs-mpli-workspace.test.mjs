@@ -111,8 +111,9 @@ test("mpli.html loads one script, and it carries the deploy token", () => {
   const manifest = JSON.parse(fs.readFileSync("deploy-cache-tokens.json", "utf8"));
   assert.equal(m[1], manifest["pcs-primitive-scene.js"].token,
     "the page must be served under this chain's token, not a stale one");
-  assert.match(html, /GENERIC OPERATOR DIAGRAM/);
-  assert.match(html, /不是已核實的 Jaffe–Liu 帶電弦圖/);
+  assert.match(html, /一般的算符圖/);
+  assert.match(html, /教科書的 Pauli 代數/);
+  assert.ok(!/Jaffe/.test(html), "the page says what the diagram is, not what it is not");
 });
 
 test("every MPLI module imports its siblings under that same token", () => {
@@ -167,10 +168,20 @@ test("parsing keeps the operator order, because the algebra is noncommutative", 
 test("every rendered diagram states its language claim inside the image", () => {
   const prov = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
   const svg = renderDiagramSvg(diagramFromWord(["Z", "X"], prov));
-  // Both languages, inside the image, because the image gets screenshotted.
-  assert.match(svg, /這是一般的算符圖,還不是論文裡那種帶電弦圖/);
-  assert.match(svg, /NOT A VERIFIED CHARGED STRING/);
-  assert.match(svg, /<desc[^>]*>這是一般的算符圖/);
+  /*
+   * Both languages, inside the image, because the image gets screenshotted.
+   *
+   * Alvin had the negative line removed: it used to say "not a verified
+   * Jaffe–Liu charged-string diagram", which spent the reader's attention on
+   * a paper nobody has opened. The picture now states what it is, and a
+   * separate assertion below keeps the disclaimer from creeping back.
+   */
+  assert.match(svg, /一般的算符圖/);
+  assert.match(svg, /教科書 Pauli 代數/);
+  assert.match(svg, /GENERIC OPERATOR DIAGRAM/);
+  assert.match(svg, /TEXTBOOK PAULI ALGEBRA/);
+  assert.match(svg, /<desc[^>]*>一般的算符圖/);
+  assert.ok(!/Jaffe/.test(svg), "the negative disclaimer does not belong in the picture");
   assert.equal(MPLI_RENDERER_SPEC.spec_status, "PROPOSED");
 });
 

@@ -34,10 +34,10 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=human-words-v30-6fcf8c85";
+} from "./pcs-primitive-4d-vector.js?v=plain-words-v31-b6471fb9";
 import {
   INTEGRITY, INTEGRITY_REASON, INTEGRITY_REASONS,
-} from "./pcs-primitive-nd-projection.js?v=human-words-v30-6fcf8c85";
+} from "./pcs-primitive-nd-projection.js?v=plain-words-v31-b6471fb9";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, INTEGRITY, INTEGRITY_REASON };
 

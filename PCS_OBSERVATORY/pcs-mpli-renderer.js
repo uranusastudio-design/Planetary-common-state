@@ -68,9 +68,19 @@ const esc = (s) => String(s)
  * not read Chinese, inside one line of a diagram that gets screenshotted.
  */
 export function claimTextOf(d) {
+  /*
+   * Alvin asked for the negative line to go. It used to read "not a verified
+   * Jaffe–Liu charged-string diagram", which spends a reader's attention on
+   * a paper nobody has opened. What the picture IS says the same thing
+   * without the disclaimer: a generic operator diagram over textbook Pauli
+   * algebra.
+   *
+   * The fact that the charged-string rules are unread has not gone
+   * anywhere — it is on those rules, where it is actionable.
+   */
   return d && d.isJaffeLiuChargedString
     ? "來源已核實的帶電弦圖 · SOURCE-VERIFIED CHARGED STRING"
-    : "這是一般的算符圖,還不是論文裡那種帶電弦圖 · GENERIC OPERATOR DIAGRAM, NOT A VERIFIED CHARGED STRING";
+    : "一般的算符圖 · 教科書 Pauli 代數 · GENERIC OPERATOR DIAGRAM · TEXTBOOK PAULI ALGEBRA";
 }
 
 /**

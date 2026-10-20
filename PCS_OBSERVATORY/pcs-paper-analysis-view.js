@@ -9,8 +9,8 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=human-words-v30-6fcf8c85";
-import { bilingual, hasWords } from "./pcs-human-words.js?v=human-words-v30-6fcf8c85";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=plain-words-v31-b6471fb9";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=plain-words-v31-b6471fb9";
 
 const STYLE_ID = "pcs-paper-analysis-style";
 

@@ -25,8 +25,8 @@
 
 import {
   PAULI, product, op, scalar, evaluate, mEq, mScale, mText, phaseBetween, cText, cMul, C1, CI, CM1,
-} from "./pcs-mpli-algebra.js?v=human-words-v30-6fcf8c85";
-import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=human-words-v30-6fcf8c85";
+} from "./pcs-mpli-algebra.js?v=plain-words-v31-b6471fb9";
+import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=plain-words-v31-b6471fb9";
 
 const freeze = Object.freeze;
 
