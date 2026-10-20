@@ -41,11 +41,11 @@
  * change?" is no; the extraction representation did.
  */
 
-import { mesh, meshArea, watertightness, signedVolume, MESH_STATUS } from "./pcs-primitive-mesh.js?v=lean-local-v37-302db205";
+import { mesh, meshArea, watertightness, signedVolume, MESH_STATUS } from "./pcs-primitive-mesh.js?v=corpus-wired-v38-dc324288";
 import {
   DOMAIN_TYPE, FIELD_STATUS, FIELD_REASON,
   analyticDomain, structuredGrid, unstructuredDomain,
-} from "./pcs-primitive-vector-field.js?v=lean-local-v37-302db205";
+} from "./pcs-primitive-vector-field.js?v=corpus-wired-v38-dc324288";
 
 export const ISOSURFACE_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.ISOSURFACE",

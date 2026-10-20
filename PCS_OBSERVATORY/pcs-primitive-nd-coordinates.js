@@ -25,8 +25,8 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=lean-local-v37-302db205";
-import { SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=lean-local-v37-302db205";
+} from "./pcs-primitive-4d-vector.js?v=corpus-wired-v38-dc324288";
+import { SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=corpus-wired-v38-dc324288";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, SEMANTIC_ROLE };
 

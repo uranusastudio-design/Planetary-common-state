@@ -46,8 +46,8 @@
 
 import {
   FIELD_STATUS, FIELD_REASON, DOMAIN_TYPE, evaluate as evaluateField,
-} from "./pcs-primitive-vector-field.js?v=lean-local-v37-302db205";
-import { polyline } from "./pcs-primitive-curve.js?v=lean-local-v37-302db205";
+} from "./pcs-primitive-vector-field.js?v=corpus-wired-v38-dc324288";
+import { polyline } from "./pcs-primitive-curve.js?v=corpus-wired-v38-dc324288";
 
 export const TRAJECTORY_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.TRAJECTORY",

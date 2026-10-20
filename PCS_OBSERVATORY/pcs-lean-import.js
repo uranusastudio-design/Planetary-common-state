@@ -13,8 +13,8 @@
  * text, checked for size and shape, and stored. Nothing is run.
  */
 
-import { AUTHORIZED_AXIOMS, axiomsReported, VERIFICATION_STATUS } from "./pcs-lean-adapter.js?v=lean-local-v37-302db205";
-import { PINNED } from "./pcs-lean-export.js?v=lean-local-v37-302db205";
+import { AUTHORIZED_AXIOMS, axiomsReported, VERIFICATION_STATUS } from "./pcs-lean-adapter.js?v=corpus-wired-v38-dc324288";
+import { PINNED } from "./pcs-lean-export.js?v=corpus-wired-v38-dc324288";
 
 const freeze = Object.freeze;
 

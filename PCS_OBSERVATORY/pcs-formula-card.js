@@ -22,8 +22,9 @@
  * mistake with extra steps.
  */
 
-import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=lean-local-v37-302db205";
-import { specimenLink } from "./pcs-specimen-link.js?v=lean-local-v37-302db205";
+import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=corpus-wired-v38-dc324288";
+import { specimenLink } from "./pcs-specimen-link.js?v=corpus-wired-v38-dc324288";
+import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=corpus-wired-v38-dc324288";
 
 const freeze = Object.freeze;
 
@@ -143,6 +144,11 @@ export const DIAGNOSIS = freeze({
   // The corpus was consulted and had no entry. Reachable only once the
   // corpus is connected; see the ablation in the tests.
   NO_CORPUS_MATCH: "NO_CORPUS_MATCH",
+  // The corpus was consulted and this is one of its entries: a name and a
+  // citation, never a verdict that the reader meant that entry.
+  CORPUS_MATCH: "CORPUS_MATCH",
+  // One written form belongs to more than one entry. PCS does not choose.
+  CORPUS_AMBIGUOUS: "CORPUS_AMBIGUOUS",
   // A natural-language conditional question. No symbolic structure to read.
   UNSUPPORTED_RELATION: "UNSUPPORTED_RELATION",
   // The input did not state its conditions, and PCS will not supply them.
@@ -159,6 +165,8 @@ export const DIAGNOSIS_LABEL = freeze({
   [DIAGNOSIS.NO_DICTIONARY_MATCH]: "NO DICTIONARY MATCH",
   [DIAGNOSIS.CORPUS_NOT_CONNECTED]: "CORPUS NOT CONNECTED",
   [DIAGNOSIS.NO_CORPUS_MATCH]: "NO CORPUS MATCH",
+  [DIAGNOSIS.CORPUS_MATCH]: "CORPUS MATCH",
+  [DIAGNOSIS.CORPUS_AMBIGUOUS]: "CORPUS AMBIGUOUS",
   [DIAGNOSIS.UNSUPPORTED_RELATION]: "UNSUPPORTED RELATION",
   [DIAGNOSIS.CONDITIONS_NOT_STATED]: "CONDITIONS NOT STATED",
   [DIAGNOSIS.NOT_FORMALIZED]: "NOT FORMALIZED",
@@ -207,8 +215,8 @@ export function formulaResearchCard({ expression = null, syntax = null, candidat
     [MALFORMED.MULTIPLE_RELATIONS]: DIAGNOSIS.PARSE_FAILED,
   });
 
+  const emptyInput = !expression.raw || expression.raw.trim() === "";
   if (!s || !s.parsed) {
-    const emptyInput = !expression.raw || expression.raw.trim() === "";
     const code = emptyInput
       ? DIAGNOSIS.EMPTY_INPUT
       : (UNPARSED_STATE[s?.malformed] ?? DIAGNOSIS.PARSE_FAILED);
@@ -234,17 +242,38 @@ export function formulaResearchCard({ expression = null, syntax = null, candidat
   }
 
   /*
-   * Two states that are about PCS's own wiring rather than about this input,
-   * and are reported on every card so their absence is never mistaken for an
-   * answer.
+   * The corpus lookup, which used to be absent.
    *
-   * The corpus is a proposal Alvin has not finished deleting from, so it is
-   * not connected here. Saying CORPUS_NOT_CONNECTED is the honest answer;
-   * reporting NO_CORPUS_MATCH would claim a lookup that never happened.
+   * Alvin found F = ma reported as unknown and asked whether the formula
+   * database was connected. It was not — the thirteen entries existed and
+   * nothing imported them, so a reader got "PCS cannot yet check" for one of
+   * the most basic formulas there is. Waiting for his deletion pass before
+   * wiring it was my own misjudgement: deleting an entry removes a row, it
+   * was never a precondition for looking anything up.
+   *
+   * Per GPT's Axis A ruling this result is NOT a match strength and never
+   * enters `candidates`. A canonical-form match is the method and the
+   * evidence — a name and a citation — and whether the reader meant that
+   * entry stays open.
    */
-  diagnostics.push(diagnosis(DIAGNOSIS.CORPUS_NOT_CONNECTED,
-    "參考語料尚未接上這條路 · 所以「這是不是一條已知的公式」在這裡沒有答案,"
-    + "既不是有、也不是沒有"));
+  /*
+   * Nothing is looked up when nothing was typed. An empty box reporting
+   * "the corpus has no entry" would answer a question nobody asked, and the
+   * EMPTY_INPUT row above already says what happened.
+   */
+  const found = emptyInput
+    ? freeze({ result: "NOT_LOOKED_UP", entries: freeze([]) })
+    : identify(expression);
+  if (found.result === IDENTIFY.CANONICAL_FORM_MATCH) {
+    const hit = found.entries[0];
+    diagnostics.push(diagnosis(DIAGNOSIS.CORPUS_MATCH,
+      `${hit.canonicalName} · ${hit.citation.line}`, { aboutPcs: false }));
+  } else if (found.result === IDENTIFY.AMBIGUOUS_CANONICAL_FORM) {
+    diagnostics.push(diagnosis(DIAGNOSIS.CORPUS_AMBIGUOUS,
+      found.entries.map((e) => e.canonicalName).join(" · ")));
+  } else if (found.result === IDENTIFY.CORPUS_LIMIT) {
+    diagnostics.push(diagnosis(DIAGNOSIS.NO_CORPUS_MATCH, corpusScope().line));
+  }
   diagnostics.push(diagnosis(DIAGNOSIS.NOT_FORMALIZED,
     "沒有送去形式驗證 · Lean 的驗證器存在,但這條路還沒有接上去"));
 
@@ -274,6 +303,30 @@ export function formulaResearchCard({ expression = null, syntax = null, candidat
     missingOrUnresolved: freeze(unresolved),
     // A6 · the same facts, each under its own name.
     diagnostics: freeze(diagnostics),
+
+    /*
+     * The corpus result in its own field: Axis A's evidence columns, not a
+     * verdict. The method that found it, what it matched, and the sentences
+     * that keep it from reading as more than it is.
+     */
+    corpus: freeze({
+      result: found.result,
+      matchedEntryIds: freeze(found.entries.map((e) => e.id)),
+      canonicalCollision: found.result === IDENTIFY.AMBIGUOUS_CANONICAL_FORM,
+      normalizationMethod: "case folded, LaTeX spellings unified, whitespace removed",
+      normalisedForm: typeof expression.raw === "string" ? normaliseForComparison(expression.raw) : null,
+      corpusCoverage: corpusScope().line,
+      entries: freeze(found.entries.map((e) => freeze({
+        id: e.id,
+        canonicalName: e.canonicalName,
+        citation: e.citation.line,
+        verifiedByHuman: e.verifiedByHuman,
+        whatItDoesNotSay: e.whatItDoesNotSay,
+      }))),
+      meaningDerived: false,
+      isMathematicalEquivalence: false,
+      statesWhatTheUserMeant: false,
+    }),
     evidenceClassification: EXPRESSION_ORIGIN.USER_PROVIDED_EXPRESSION,
 
     // Everything the candidates are, with their reasons, for a reader who

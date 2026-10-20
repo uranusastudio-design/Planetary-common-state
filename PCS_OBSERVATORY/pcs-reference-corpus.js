@@ -25,7 +25,7 @@
  *   RC-05 A CITATION IS NOT A LINK
  */
 
-import { STRUCTURE } from "./pcs-formula-input.js?v=lean-local-v37-302db205";
+import { STRUCTURE } from "./pcs-formula-input.js?v=corpus-wired-v38-dc324288";
 
 const freeze = Object.freeze;
 

@@ -109,21 +109,47 @@ test("the two field strengths differ by exactly the commutator, and neither is n
   // And the sentence the whole feature turns on.
   assert.equal(diff.explainsWhatTheDifferenceMeans, false);
 
-  // Does not fire: no card for either names a physical object.
+  /*
+   * The original invariant here was "nothing names a physical object", and
+   * the reason given was that a citation would have nowhere to come from.
+   * The reference corpus is now wired, so the invariant splits rather than
+   * relaxes:
+   *
+   *   the shape axis still names nothing and still carries citation: null
+   *   the corpus axis may name, but only with a citation, only as one of its
+   *   own entries, and never as a statement about what the reader meant
+   */
   for (const raw of [ABELIAN, YANG_MILLS]) {
     const c = card(raw);
-    const text = JSON.stringify(c);
-    for (const word of ["Maxwell", "Yang", "Mills", "abelian", "electromagnetic", "gauge"]) {
-      assert.equal(text.includes(word), false, `the card named ${word} from a shape`);
-    }
     assert.equal(c.structuralMatchIsNotEquivalence, true);
     for (const cand of c.candidates) {
       assert.equal(cand.strength, MATCH_STRENGTH.STRUCTURE_COMPATIBLE);
       assert.equal(cand.isMathematicalEquivalence, false);
       assert.equal(cand.isPhysicalIdentity, false);
-      assert.equal(cand.citation, null, "a citation appeared and the reference corpus does not exist");
+      assert.equal(cand.citation, null, "the shape axis still cites nothing");
+    }
+    // the corpus axis never says the reader meant it
+    assert.equal(c.corpus.statesWhatTheUserMeant, false);
+    assert.equal(c.corpus.isMathematicalEquivalence, false);
+    assert.equal(c.corpus.meaningDerived, false);
+    for (const e of c.corpus.entries) {
+      assert.ok(e.citation && e.citation.length > 20, `${e.id} was named without a citation`);
+      assert.equal(e.verifiedByHuman, false, `${e.id} claims somebody checked it`);
+      assert.ok(e.whatItDoesNotSay && e.whatItDoesNotSay.length > 10, `${e.id} does not say what it does not say`);
     }
   }
+});
+
+test("a name only ever arrives with a citation attached", () => {
+  // The whole licence the corpus has: a name plus a place a reader can go.
+  const c = card(ABELIAN);
+  assert.equal(c.corpus.result, "CANONICAL_FORM_MATCH");
+  assert.deepEqual([...c.corpus.matchedEntryIds], ["EM_FIELD_TENSOR"]);
+  assert.match(c.corpus.entries[0].citation, /Jackson \(1998\)/);
+  assert.match(c.corpus.entries[0].whatItDoesNotSay, /abelian limit/);
+  // and the method that found it is stated, not implied
+  assert.match(c.corpus.normalizationMethod, /case folded/);
+  assert.equal(c.corpus.canonicalCollision, false);
 });
 
 // ---------------------------------------------------------------------------
@@ -294,10 +320,16 @@ test("the card on the page shows the expression as typed and never names what it
   assert.ok(text.includes("畫得出來 ≠ 證明"));
   assert.ok(text.includes("縮小範圍 ≠ 解決問題"));
 
-  // Does not fire: nothing on screen names a physical object.
-  for (const word of ["Maxwell", "Yang", "Mills", "abelian", "electromagnetic", "gauge"]) {
-    assert.equal(text.includes(word), false, `the screen named ${word}`);
-  }
+  /*
+   * The screen may now name what the corpus holds, because the corpus
+   * brings a citation with it. What it may not do is name something the
+   * corpus does not have — Yang–Mills is not in the corpus under this form,
+   * so it must not appear.
+   */
+  assert.equal(card.corpus.result, "CANONICAL_FORM_MATCH");
+  assert.equal(card.corpus.entries[0].id, "YANG_MILLS_FIELD_STRENGTH");
+  assert.ok(text.includes("Yang"), "the corpus entry is named on screen");
+  assert.ok(text.includes("1954"), "and its citation is right there with it");
   assert.equal(card.isProof, false);
 });
 
@@ -341,7 +373,19 @@ test("a malformed input renders a card that blames nobody, under its own state n
   // The screen says it in sentences; the code lives in data-diagnosis.
   assert.ok(text.includes("這段 PCS 讀不懂"), text);
   assert.ok(text.includes("PCS could not read this"), "and in English for readers who need it");
-  assert.ok(!text.includes("NOT ESTABLISHED"), "the shared heading is what A6 removed");
+  /*
+   * A6 removed the shared heading, not the phrase: the corpus's own line
+   * legitimately reads "ABSENT FROM THE CORPUS ⇏ NOT ESTABLISHED". So the
+   * assertion is about the row labels, which is what a heading is.
+   */
+  const labels = [];
+  const walkLabels = (n) => {
+    if (n?.tagName === "DT") labels.push(n._text ?? "");
+    (n?.children || []).forEach(walkLabels);
+  };
+  walkLabels(element);
+  assert.ok(!labels.some((l) => l.includes("NOT ESTABLISHED")),
+    `the shared heading is back: ${labels.join(" | ")}`);
   assert.ok(!text.includes("PARSE_FAILED"), "the enum must not be the label");
   assert.equal(codesOf(element).includes("PARSE_FAILED"), true, "but it must still be in the data");
   assert.ok(text.includes("那是 PCS 的能力") || text.includes("不是你打錯"));
@@ -374,7 +418,7 @@ test("the six states the brief asks to distinguish are distinguishable on the pa
   }
   const { doc } = stubDom();
   const text = textOf(analyseInput(doc, "F = ma").element);
-  assert.ok(text.includes(bilingual("CORPUS_NOT_CONNECTED").zh));
+  assert.ok(text.includes(bilingual("CORPUS_MATCH").zh), "F = ma is in the corpus and says so");
   assert.ok(text.includes(bilingual("NOT_FORMALIZED").zh));
   assert.equal(Object.keys(seen).length, 5);
 });
@@ -410,16 +454,29 @@ test("an empty box is not reported as a failure of anything", () => {
     ["EMPTY_INPUT"], "an empty box has nothing to parse and nothing was looked up");
 });
 
-test("corpus not connected is not the same answer as no corpus match", () => {
+test("F = ma is found, and an unknown expression is reported as checked and absent", () => {
+  /*
+   * This is the report Alvin filed: F = ma came back as something PCS could
+   * not check, because the corpus existed and nothing imported it.
+   */
   const { doc } = stubDom();
-  const { element } = analyseInput(doc, "F = ma");
-  const codes = codesOf(element);
-  assert.ok(codes.includes("CORPUS_NOT_CONNECTED"));
-  assert.ok(!codes.includes("NO_CORPUS_MATCH"),
-    "reporting NO_CORPUS_MATCH would claim a lookup that never happened");
-  // and the two sentences are genuinely different sentences
-  assert.notEqual(bilingual("CORPUS_NOT_CONNECTED").zh, bilingual("NO_CORPUS_MATCH").zh);
-  assert.match(textOf(element), /既不是有、也不是沒有/);
+  const found = analyseInput(doc, "F = ma");
+  assert.ok(codesOf(found.element).includes("CORPUS_MATCH"));
+  assert.match(textOf(found.element), /Newton/);
+  assert.match(textOf(found.element), /1687/);
+
+  const absent = analyseInput(stubDom().doc, "q = 7 + nonsense");
+  assert.ok(codesOf(absent.element).includes("NO_CORPUS_MATCH"));
+  // "checked and absent" is not "not established"
+  assert.match(textOf(absent.element), /ABSENT FROM THE CORPUS ⇏ NOT ESTABLISHED/);
+});
+
+test("the lower-case spelling a reader actually types still finds the entry", () => {
+  // Alvin typed f=MA, not F = ma.
+  const { doc } = stubDom();
+  const { element } = analyseInput(doc, "f=MA");
+  assert.ok(codesOf(element).includes("CORPUS_MATCH"));
+  assert.match(textOf(element), /Newton/);
 });
 
 test("the explorer mounts on the page's own elements and keeps the input", () => {
@@ -459,7 +516,15 @@ test("index.html carries the explorer input and loads it under the deploy token"
   assert.ok(html.includes('id="pcs-paper-selector"'));
 });
 
-test("NO_CORPUS_MATCH is defined and deliberately unreachable until the corpus is wired", () => {
+test("an empty box looks nothing up, and says nothing about the corpus", () => {
+  const { doc } = stubDom();
+  const codes = codesOf(analyseInput(doc, "   ").element);
+  assert.ok(codes.includes("EMPTY_INPUT"));
+  assert.ok(!codes.includes("NO_CORPUS_MATCH"), "nothing was typed, so nothing was looked up");
+  assert.ok(!codes.includes("CORPUS_MATCH"));
+});
+
+test("REMOVED · NO_CORPUS_MATCH is now reachable, which is the point", () => {
   /*
    * Ablation. The state exists because it is the honest answer once a lookup
    * happens, and it is not produced today because no lookup happens: the
@@ -467,17 +532,18 @@ test("NO_CORPUS_MATCH is defined and deliberately unreachable until the corpus i
    * Asserting that here means the day it becomes reachable, this test is the
    * one that has to change.
    */
-  assert.ok(Object.hasOwn(DIAGNOSIS, "NO_CORPUS_MATCH"));
-  assert.equal(DIAGNOSIS_LABEL[DIAGNOSIS.NO_CORPUS_MATCH], "NO CORPUS MATCH");
-  for (const raw of ["", "F = ma", "f(x = (3", "F_{μν} = ∂_μ A_ν",
-    "Given A and B, under what conditions does C follow?"]) {
-    const e = userExpression({ raw, notation: NOTATION.PLAIN, enteredAt: "2026-10-20" });
-    const card = formulaResearchCard({ expression: e, syntax: parseSyntax(e) });
-    const codes = card.diagnostics.map((d) => d.code);
-    assert.ok(!codes.includes(DIAGNOSIS.NO_CORPUS_MATCH),
-      `${JSON.stringify(raw)} produced NO_CORPUS_MATCH without a corpus to consult`);
-    assert.ok(codes.includes(DIAGNOSIS.CORPUS_NOT_CONNECTED));
-  }
+  /*
+   * This test used to assert the opposite: that NO_CORPUS_MATCH could not be
+   * produced because nothing consulted the corpus. Wiring it is what Alvin
+   * asked for, so the assertion is inverted rather than deleted — the record
+   * of what changed is the point.
+   */
+  const e = userExpression({ raw: "q = 7 + nonsense", notation: NOTATION.PLAIN, enteredAt: "2026-10-20" });
+  const c = formulaResearchCard({ expression: e, syntax: parseSyntax(e) });
+  const codes = c.diagnostics.map((d) => d.code);
+  assert.ok(codes.includes(DIAGNOSIS.NO_CORPUS_MATCH), "the corpus is consulted now");
+  assert.ok(!codes.includes(DIAGNOSIS.CORPUS_NOT_CONNECTED));
+  assert.equal(c.corpus.matchedEntryIds.length, 0);
 });
 
 test("no diagnostic state ever says the input is wrong", () => {

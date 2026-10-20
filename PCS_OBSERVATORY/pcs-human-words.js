@@ -63,14 +63,29 @@ export const WORDS = freeze({
     null, null,
   ),
   NO_DICTIONARY_MATCH: W(
-    "字典裡沒有對應的畫法", "No dictionary entry matches this shape",
-    "這是 PCS 目前的對應能力,不是這個式子有問題",
-    "That is PCS's current mapping ability, not a problem with the formula",
+    /*
+     * Alvin read the old wording as "PCS does not know F = ma". It never
+     * meant that — it is about the drawing dictionary, which is a different
+     * question from whether the formula is known. The label now says which
+     * dictionary it is talking about.
+     */
+    "PCS 畫不出這個式子的圖", "PCS has no way to draw this formula",
+    "這是「能不能畫」,不是「認不認得」· 字典裡沒有需要這種結構的圖元",
+    "This is about drawing, not about recognition: no primitive in the shape dictionary needs this structure",
   ),
   CORPUS_NOT_CONNECTED: W(
     "還沒辦法查「這是不是已知的公式」", "PCS cannot yet check whether this is a known formula",
     "參考語料還沒接上這條路 · 既不是有、也不是沒有",
     "The reference corpus is not wired to this path — the answer is neither yes nor no",
+  ),
+  CORPUS_MATCH: W(
+    "這是一條已知的公式", "This is a formula on record",
+    "名字和出處在下面 · 形對上不代表你要問的就是它,而且沒有人檢查過這條引用",
+    "The name and the citation are below; a matching form is not proof you meant that entry, and nobody has checked the citation",
+  ),
+  CORPUS_AMBIGUOUS: W(
+    "同一個寫法對應到不只一條", "This written form belongs to more than one entry",
+    "PCS 不替你選", "PCS does not choose between them",
   ),
   NO_CORPUS_MATCH: W(
     "查過了,參考語料裡沒有這一條", "Checked: the reference corpus has no such entry",

@@ -35,7 +35,7 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=lean-local-v37-302db205";
+} from "./pcs-primitive-4d-vector.js?v=corpus-wired-v38-dc324288";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL };
 

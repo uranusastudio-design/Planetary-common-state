@@ -9,11 +9,11 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=lean-local-v37-302db205";
-import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=lean-local-v37-302db205";
-import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=lean-local-v37-302db205";
-import { writeZip } from "./pcs-zip.js?v=lean-local-v37-302db205";
-import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=lean-local-v37-302db205";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=corpus-wired-v38-dc324288";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=corpus-wired-v38-dc324288";
+import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=corpus-wired-v38-dc324288";
+import { writeZip } from "./pcs-zip.js?v=corpus-wired-v38-dc324288";
+import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=corpus-wired-v38-dc324288";
 
 const STYLE_ID = "pcs-paper-analysis-style";
 
@@ -250,8 +250,8 @@ async function leanAssets(fetchImpl) {
     return res.text();
   };
   const [theoremSource, manifestJson] = await Promise.all([
-    get(`./lean/PcsVerify/PauliB0.lean?v=lean-local-v37-302db205`),
-    get(`./lean/lake-manifest.json?v=lean-local-v37-302db205`),
+    get(`./lean/PcsVerify/PauliB0.lean?v=corpus-wired-v38-dc324288`),
+    get(`./lean/lake-manifest.json?v=corpus-wired-v38-dc324288`),
   ]);
   return { theoremSource, manifestJson };
 }
