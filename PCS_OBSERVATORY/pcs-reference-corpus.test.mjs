@@ -5,6 +5,8 @@ import {
   REFERENCE_CORPUS, REFERENCE_CORPUS_SPEC, RC_INVARIANTS, TIER, IDENTIFY,
   identify, identificationLines, corpusScope, normaliseForComparison,
   admitEntry, makeCitation, ADMISSION, LOCATOR_PRECISION,
+  SOURCE_INDEPENDENCE, STATEMENT_MATCH, HUMAN_REVIEW, SOURCE_ORIGIN,
+  independenceFromSourceIds, promoteToReviewed,
 } from "./pcs-reference-corpus.js";
 import { STRUCTURE } from "./pcs-formula-input.js";
 
@@ -286,4 +288,91 @@ test("every entry in the expanded corpus still carries the whole discipline", ()
     }
   }
   assert.equal(corpusScope().verifiedByHuman, 0, "nobody has checked any of them");
+});
+
+
+/*
+ * GPT read the fifty-two and took the id check apart in one sentence: the
+ * same result can be reprinted in several places that all trace back to one
+ * unverified paper. Different ids, one origin. So the record stops implying
+ * an answer it does not have.
+ */
+const planted = (over = {}) => admitEntry({
+  id: "PLANTED", canonicalName: "planted", alsoKnownAs: [],
+  canonicalForms: ["q = q"], requiredStructures: [STRUCTURE.EQUALITY],
+  domain: "test",
+  citation: makeCitation({ author: "A", year: "1900", title: "T", where: "p. 1" }),
+  whatItDoesNotSay: "nothing",
+  ...over,
+});
+
+test("every entry carries the three questions, all three unanswered", () => {
+  for (const e of REFERENCE_CORPUS) {
+    assert.equal(e.sourceIndependence, SOURCE_INDEPENDENCE.NOT_ASSESSED, e.id);
+    assert.equal(e.statementMatch, STATEMENT_MATCH.NOT_CHECKED, e.id);
+    assert.equal(e.humanReview, HUMAN_REVIEW.NOT_REVIEWED, e.id);
+    assert.equal(e.sourceOrigin, SOURCE_ORIGIN.INDEPENDENT_LITERATURE, e.id);
+  }
+  const scope = corpusScope();
+  assert.equal(scope.awaitingIndependenceCheck, 52);
+  assert.equal(scope.awaitingStatementCheck, 52);
+  assert.equal(scope.awaitingHumanReview, 52);
+});
+
+test("the three are independent: none of them answers another", () => {
+  // A source that is independent and still states something else. If any
+  // arithmetic over these three produced a verdict, this entry would break it.
+  const e = planted({
+    sourceIndependence: SOURCE_INDEPENDENCE.INDEPENDENT_CONFIRMED,
+    statementMatch: STATEMENT_MATCH.DIFFERS,
+  });
+  assert.equal(e.sourceIndependence, SOURCE_INDEPENDENCE.INDEPENDENT_CONFIRMED);
+  assert.equal(e.statementMatch, STATEMENT_MATCH.DIFFERS);
+  assert.equal(e.humanReview, HUMAN_REVIEW.NOT_REVIEWED);
+  assert.equal(e.verifiedByHuman, false);
+});
+
+test("verifiedByHuman follows the review and nothing else", () => {
+  assert.equal(planted({ humanReview: HUMAN_REVIEW.REVIEWED_ADMITTED }).verifiedByHuman, true);
+  assert.equal(planted({ humanReview: HUMAN_REVIEW.REVIEWED_REJECTED }).verifiedByHuman, false);
+  // Not from a perfect citation, not from independence, not from a match.
+  assert.equal(planted({
+    sourceIndependence: SOURCE_INDEPENDENCE.INDEPENDENT_CONFIRMED,
+    statementMatch: STATEMENT_MATCH.STATES_SAME_RESULT,
+  }).verifiedByHuman, false);
+});
+
+test("comparing source ids can open the question and never close it", () => {
+  assert.equal(independenceFromSourceIds([]), SOURCE_INDEPENDENCE.NOT_ASSESSED);
+  assert.equal(independenceFromSourceIds(["a"]), SOURCE_INDEPENDENCE.SINGLE_SOURCE);
+  // Two ids, three ids, ten ids — still not independence, because ids are
+  // spellings and the thing being asked about is origin.
+  for (const ids of [["a", "b"], ["a", "b", "c"], Array.from({ length: 10 }, (_, i) => `s${i}`)]) {
+    assert.equal(independenceFromSourceIds(ids), SOURCE_INDEPENDENCE.NOT_ASSESSED);
+  }
+  const reachable = new Set(Object.values(SOURCE_INDEPENDENCE));
+  assert.ok(reachable.has(SOURCE_INDEPENDENCE.INDEPENDENT_CONFIRMED));
+  // and no argument reaches it through this function
+  for (const bad of [null, undefined, "x", 1, {}]) {
+    assert.notEqual(independenceFromSourceIds(bad), SOURCE_INDEPENDENCE.INDEPENDENT_CONFIRMED);
+  }
+});
+
+test("a formula sourced to the paper being analysed is turned away, not failed", () => {
+  assert.throws(
+    () => planted({ sourceOrigin: SOURCE_ORIGIN.PAPER_UNDER_ANALYSIS }),
+    (err) => {
+      // The refusal must not read as a verdict on the mathematics.
+      assert.ok(/stays in that paper's claims/.test(err.message));
+      assert.ok(!/wrong|invalid|false/i.test(err.message));
+      return true;
+    },
+  );
+});
+
+test("PCS cannot mark its own citation reviewed", () => {
+  assert.throws(() => promoteToReviewed(), /PCS cannot mark its own citation reviewed/);
+  assert.throws(() => planted({ humanReview: "REVIEWED" }), /unknown humanReview/);
+  assert.throws(() => planted({ sourceIndependence: "PROBABLY" }), /unknown sourceIndependence/);
+  assert.throws(() => planted({ statementMatch: "CLOSE_ENOUGH" }), /unknown statementMatch/);
 });

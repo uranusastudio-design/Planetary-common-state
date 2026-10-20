@@ -102,6 +102,110 @@ export const ADMISSION = freeze({
     + "invented to close the gap it is being cited for",
 });
 
+/**
+ * Three fields GPT asked for after reading the fifty-two · RC-06..RC-08
+ *
+ * The admission rule already excluded "a result whose only source is the
+ * work currently being analysed", and I implemented that by comparing
+ * source ids. GPT took the implementation apart in one sentence:
+ *
+ *   同一個數學結果可能被不同網站轉載,但它們實際上都引用同一篇尚未驗證的論文
+ *
+ * Two different ids, one origin. Id inequality is a syntactic fact and
+ * independence is a semantic one, so the id check can open the question and
+ * can never close it. These three fields hold the question open, in the
+ * record, where a reviewer can see which of them is still unanswered.
+ *
+ * All three default to their "nobody has looked" value on every entry,
+ * because nobody has. They are not scores and they do not combine: an entry
+ * with two independent sources that state a different result is worse than
+ * one honest single source, and no arithmetic over these three produces
+ * that sentence. A person does.
+ */
+
+/** Whether there is genuinely independent literature behind the entry. */
+export const SOURCE_INDEPENDENCE = freeze({
+  // Two or more sources that do not trace back to one another — and a
+  // person established that they do not.
+  INDEPENDENT_CONFIRMED: "INDEPENDENT_CONFIRMED",
+  // One source. Not a complaint: most textbook standards are cited once
+  // here because once is enough to find them.
+  SINGLE_SOURCE: "SINGLE_SOURCE",
+  // Several locators that look separate and may share one origin. This is
+  // the case GPT named, and it is a finding, not a failure.
+  SHARED_ORIGIN_SUSPECTED: "SHARED_ORIGIN_SUSPECTED",
+  // Nobody has asked yet. The default.
+  NOT_ASSESSED: "NOT_ASSESSED",
+});
+
+/** Whether the cited source actually states this result, with its conditions. */
+export const STATEMENT_MATCH = freeze({
+  // The source states the same result and the conditions it needs.
+  STATES_SAME_RESULT: "STATES_SAME_RESULT",
+  // The source has the result but not the conditions the entry implies.
+  STATES_WITHOUT_CONDITIONS: "STATES_WITHOUT_CONDITIONS",
+  // The source says something else. The entry is wrong and should go.
+  DIFFERS: "DIFFERS",
+  // Nobody has opened the book. The default.
+  NOT_CHECKED: "NOT_CHECKED",
+});
+
+/** Whether a person finished checking the source against the formula. */
+export const HUMAN_REVIEW = freeze({
+  REVIEWED_ADMITTED: "REVIEWED_ADMITTED",
+  REVIEWED_REJECTED: "REVIEWED_REJECTED",
+  NOT_REVIEWED: "NOT_REVIEWED",
+});
+
+/**
+ * Where the entry's source sits relative to the work being analysed.
+ *
+ * GPT's other sentence, which is the one that keeps this fair:
+ *
+ *   只有被分析論文本身提供的公式,不代表它是錯的;只是不能拿它當獨立驗證證據。
+ *
+ * So PAPER_UNDER_ANALYSIS is not a verdict on the formula. It keeps the
+ * claim where it belongs — in the paper's own analysis, as that paper's
+ * assertion — and out of the corpus, which exists to be cited *against*
+ * papers. An entry that came from the paper would let PCS cite the paper
+ * back to itself.
+ */
+export const SOURCE_ORIGIN = freeze({
+  INDEPENDENT_LITERATURE: "INDEPENDENT_LITERATURE",
+  PAPER_UNDER_ANALYSIS: "PAPER_UNDER_ANALYSIS",
+});
+
+/**
+ * What comparing source ids is allowed to conclude: never independence.
+ *
+ * Distinct ids mean the question is open, not answered. This returns the
+ * open value, and there is no argument that makes it return the confirmed
+ * one — that answer only exists on the far side of a person reading both
+ * sources.
+ */
+export function independenceFromSourceIds(ids) {
+  const distinct = new Set((Array.isArray(ids) ? ids : []).filter(Boolean));
+  if (distinct.size === 0) return SOURCE_INDEPENDENCE.NOT_ASSESSED;
+  if (distinct.size === 1) return SOURCE_INDEPENDENCE.SINGLE_SOURCE;
+  // Two or more ids. Still not independence — ids are spellings, and two
+  // spellings of one origin is exactly the case this guard exists for.
+  return SOURCE_INDEPENDENCE.NOT_ASSESSED;
+}
+
+/**
+ * The only way these fields move, and it is not from inside PCS.
+ *
+ * Every attempt to raise them from the module itself throws. The corpus can
+ * record a review; it cannot perform one. Same shape as the Lean adapter's
+ * refusal to promote a user-reported PASS.
+ */
+export function promoteToReviewed() {
+  throw new Error(
+    "PCS cannot mark its own citation reviewed · RC-03 CITED ≠ VERIFIED · "
+    + "SOURCE_INDEPENDENCE, STATEMENT_MATCH and HUMAN_REVIEW move when a person moves them",
+  );
+}
+
 /** What came back from a lookup. */
 export const IDENTIFY = freeze({
   // One corpus entry's canonical form matched.
@@ -1013,13 +1117,48 @@ function admit(entry) {
   if (!Array.isArray(entry.canonicalForms) || entry.canonicalForms.length === 0) {
     throw new TypeError(`corpus entry ${entry.id} has no canonical form to match against`);
   }
+  /*
+   * The exclusion that used to be prose in ADMISSION is now a refusal. A
+   * formula whose source is the paper being analysed is not rejected as
+   * wrong — it is sent back to where it can be read as that paper's own
+   * claim, with the paper's name on it.
+   */
+  const origin = entry.sourceOrigin ?? SOURCE_ORIGIN.INDEPENDENT_LITERATURE;
+  if (!Object.hasOwn(SOURCE_ORIGIN, origin)) {
+    throw new TypeError(`corpus entry ${entry.id} has an unknown source origin ${origin}`);
+  }
+  if (origin === SOURCE_ORIGIN.PAPER_UNDER_ANALYSIS) {
+    throw new TypeError(
+      `corpus entry ${entry.id} is sourced to the paper under analysis · it stays in that paper's `
+      + "claims, where it is that paper's assertion · the corpus is what a paper is read against",
+    );
+  }
+  for (const [field, value, allowed] of [
+    ["sourceIndependence", entry.sourceIndependence ?? SOURCE_INDEPENDENCE.NOT_ASSESSED, SOURCE_INDEPENDENCE],
+    ["statementMatch", entry.statementMatch ?? STATEMENT_MATCH.NOT_CHECKED, STATEMENT_MATCH],
+    ["humanReview", entry.humanReview ?? HUMAN_REVIEW.NOT_REVIEWED, HUMAN_REVIEW],
+  ]) {
+    if (!Object.hasOwn(allowed, value)) {
+      throw new TypeError(`corpus entry ${entry.id} has an unknown ${field}: ${value}`);
+    }
+  }
+  const humanReview = entry.humanReview ?? HUMAN_REVIEW.NOT_REVIEWED;
   return freeze({
     kind: "CORPUS_ENTRY",
     ...entry,
     tier: TIER.TEXTBOOK_STANDARD,
-    // Nobody has checked these citations yet. The field exists so no page
-    // can imply otherwise. RC-03.
-    verifiedByHuman: false,
+    sourceOrigin: origin,
+    // Three separate questions, three separate answers, none derived from
+    // the others and none derived from the citation being well-formed.
+    sourceIndependence: entry.sourceIndependence ?? SOURCE_INDEPENDENCE.NOT_ASSESSED,
+    statementMatch: entry.statementMatch ?? STATEMENT_MATCH.NOT_CHECKED,
+    humanReview,
+    /*
+     * Derived, so the two cannot disagree. It used to be a hard false, which
+     * was honest and also unable to ever become true — this says the same
+     * thing today and says where the change would have to come from.
+     */
+    verifiedByHuman: humanReview === HUMAN_REVIEW.REVIEWED_ADMITTED,
     // Deduped: several spellings of one entry collapse to one comparison
     // key, and a duplicate key would make a within-entry collision look
     // like two entries sharing a form.
@@ -1042,6 +1181,14 @@ export function corpusScope() {
     entries: REFERENCE_CORPUS.length,
     tiers: freeze([TIER.TEXTBOOK_STANDARD]),
     verifiedByHuman: REFERENCE_CORPUS.filter((e) => e.verifiedByHuman).length,
+    // The review backlog, counted rather than described, so the number on a
+    // page is the number in the data.
+    awaitingIndependenceCheck:
+      REFERENCE_CORPUS.filter((e) => e.sourceIndependence === SOURCE_INDEPENDENCE.NOT_ASSESSED).length,
+    awaitingStatementCheck:
+      REFERENCE_CORPUS.filter((e) => e.statementMatch === STATEMENT_MATCH.NOT_CHECKED).length,
+    awaitingHumanReview:
+      REFERENCE_CORPUS.filter((e) => e.humanReview === HUMAN_REVIEW.NOT_REVIEWED).length,
     isComplete: false,
     line: `${REFERENCE_CORPUS.length} entries, textbook-standard only, 0 checked by a person · `
       + "ABSENT FROM THE CORPUS ⇏ NOT ESTABLISHED",
