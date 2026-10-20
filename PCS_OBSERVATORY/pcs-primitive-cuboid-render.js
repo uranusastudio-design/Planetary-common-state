@@ -14,9 +14,9 @@
  * agree on where the camera is.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=words-card-v40-7ef5ee15";
-import { eyePosition, convexHull } from "./pcs-primitive-ellipsoid-render.js?v=words-card-v40-7ef5ee15";
-import { vertices, EDGES, FACES, faceCenter, crossSections, surfacePoints, facesAt } from "./pcs-primitive-cuboid.js?v=words-card-v40-7ef5ee15";
+import { project } from "./pcs-math-renderer-3d.js?v=two-regions-v41-632079c3";
+import { eyePosition, convexHull } from "./pcs-primitive-ellipsoid-render.js?v=two-regions-v41-632079c3";
+import { vertices, EDGES, FACES, faceCenter, crossSections, surfacePoints, facesAt } from "./pcs-primitive-cuboid.js?v=two-regions-v41-632079c3";
 
 export const CUBOID_STYLE = Object.freeze({
   outline: "#22d3ee",

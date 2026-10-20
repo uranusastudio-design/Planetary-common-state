@@ -13,10 +13,10 @@
  * boundaries are printed rather than implied.
  */
 
-import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=words-card-v40-7ef5ee15";
-import { formulaResearchCard } from "./pcs-formula-card.js?v=words-card-v40-7ef5ee15";
+import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=two-regions-v41-632079c3";
+import { formulaResearchCard } from "./pcs-formula-card.js?v=two-regions-v41-632079c3";
 
-import { bilingual, hasWords } from "./pcs-human-words.js?v=words-card-v40-7ef5ee15";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=two-regions-v41-632079c3";
 
 const STYLE_ID = "pcs-formula-explorer-style";
 
@@ -42,6 +42,12 @@ const CSS = `
 .fx-cand li { font-size: .6rem; line-height: 1.5; color: #9fe8c8; }
 .fx-cand small { display: block; color: #7f9db8; }
 .fx-unresolved li { color: #fbbf24; }
+.fx-region { border-left: 2px solid rgba(31,77,120,.75); padding: 4px 0 4px 8px; margin: 4px 0; display: grid; gap: 3px; }
+.fx-region--literature { border-left-color: rgba(96,165,250,.8); }
+.fx-region--geometry { border-left-color: rgba(148,163,184,.65); }
+.fx-region-title { margin: 0 0 2px; font-size: .62rem; letter-spacing: .12em; color: #9ec5e8; font-weight: 600; }
+.fx-region-note { margin: 2px 0 0; font-size: .55rem; line-height: 1.6; color: #7f9db8; }
+.fx-precision dt { color: #9ec5e8; }
 .fx-bounds { margin: 2px 0 0; font-size: .55rem; line-height: 1.6; color: #7f9db8; border-top: 1px solid rgba(31,77,120,.5); padding-top: 4px; }
 .fx-specimen { display: inline-block; margin-top: 4px; padding: 3px 8px; border: 1px solid rgba(34,211,238,.45); border-radius: 999px; font: 700 .55rem/1.5 ui-monospace, monospace; letter-spacing: .06em; color: #22d3ee; text-decoration: none; }
 .fx-specimen:hover, .fx-specimen:focus { background: rgba(34,211,238,.12); border-color: #22d3ee; }
@@ -59,6 +65,39 @@ const row = (doc, label, value) => {
   const dt = doc.createElement("dt"); dt.textContent = label;
   const dd = doc.createElement("dd"); dd.textContent = value;
   return [dt, dd];
+};
+
+/*
+ * Two regions, because one list let a reader add facts together.
+ *
+ * GPT's sentence after reading the fifty-two:
+ *
+ *   PCS 認得公式 ≠ PCS 能畫出公式 ≠ PCS 已證明公式
+ *
+ * Those are three different questions and the card used to answer them in
+ * one column, in the order they happened to be produced. A reader scanning
+ * downwards saw "found in the literature" and "no drawing available" as two
+ * halves of one verdict. They are not halves of anything: the corpus is
+ * asked whether this formula is known, the dictionary is asked whether PCS
+ * can draw it, and neither answer constrains the other.
+ *
+ * Which diagnosis belongs to which region is decided here, once, by name.
+ */
+const LITERATURE = new Set(["CORPUS_MATCH", "CORPUS_AMBIGUOUS", "NO_CORPUS_MATCH", "CORPUS_NOT_CONNECTED"]);
+const GEOMETRY = new Set(["NO_DICTIONARY_MATCH", "UNSUPPORTED_RELATION"]);
+
+const region = (doc, cls, zh, en) => {
+  const sec = doc.createElement("section");
+  sec.className = `fx-region fx-region--${cls}`;
+  const h = doc.createElement("h4");
+  h.className = "fx-region-title";
+  h.textContent = zh;
+  const small = doc.createElement("small");
+  small.className = "fx-en";
+  small.textContent = en;
+  h.append(small);
+  sec.append(h);
+  return sec;
 };
 
 /** The card as elements. Exported so a test can read it without a browser. */
@@ -96,6 +135,7 @@ export function renderFormulaCard(doc, card, syntax) {
   }
   box.append(dl);
 
+  let candidateBlock = null;
   if (card.candidates.length) {
     const h = doc.createElement("dl");
     h.className = "fx-row";
@@ -137,7 +177,9 @@ export function renderFormulaCard(doc, card, syntax) {
     }
     dd.append(ul);
     h.append(dt, dd);
-    box.append(h);
+    // Held, not appended: the drawings are the geometry region's answer and
+    // the region does not exist yet at this point in the paint.
+    candidateBlock = h;
   }
 
   /*
@@ -153,8 +195,7 @@ export function renderFormulaCard(doc, card, syntax) {
    * Each state now prints its own name, and the two about PCS's own wiring
    * print on every card so their absence cannot be read as an answer.
    */
-  if (card.diagnostics && card.diagnostics.length) {
-    for (const d of card.diagnostics) {
+  const diagnosisRow = (d) => {
       const row = doc.createElement("dl");
       row.className = `fx-row fx-diagnosis fx-diagnosis--${d.code.toLowerCase().replace(/_/g, "-")}`;
       row.setAttribute("data-diagnosis", d.code);
@@ -187,9 +228,67 @@ export function renderFormulaCard(doc, card, syntax) {
         dd.append(noteEn);
       }
       row.append(dt, dd);
-      box.append(row);
+      return row;
+  };
+
+  if (card.diagnostics && card.diagnostics.length) {
+    const lit = region(doc, "literature", "文獻辨識", "Literature identification");
+    const geo = region(doc, "geometry", "幾何表達", "Geometric expression");
+    if (candidateBlock) geo.append(candidateBlock);
+    const rest = [];
+    for (const d of card.diagnostics) {
+      const el = diagnosisRow(d);
+      if (LITERATURE.has(d.code)) lit.append(el);
+      else if (GEOMETRY.has(d.code)) geo.append(el);
+      else rest.push(el);
     }
-  } else if (card.missingOrUnresolved.length) {
+    /*
+     * The locator's precision rides with the entry it belongs to, inside the
+     * literature region. It was carried all the way from the corpus and
+     * dropped one line before the screen; now it is printed where the
+     * citation is, so "Chapter 5" and "Lex II" stop looking like the same
+     * kind of promise.
+     */
+    for (const e of (card.corpus?.entries || [])) {
+      if (!e.locatorPrecision || !hasWords(e.locatorPrecision)) continue;
+      const w = bilingual(e.locatorPrecision);
+      const dl = doc.createElement("dl");
+      dl.className = "fx-row fx-precision";
+      dl.setAttribute("data-locator-precision", e.locatorPrecision);
+      const dt = doc.createElement("dt");
+      dt.textContent = w.zh;
+      const dtEn = doc.createElement("small");
+      dtEn.className = "fx-en";
+      dtEn.textContent = w.en;
+      dt.append(dtEn);
+      const dd = doc.createElement("dd");
+      dd.textContent = e.citation;
+      const note = doc.createElement("small");
+      note.className = "fx-whose";
+      note.textContent = w.noteZh;
+      const noteEn = doc.createElement("small");
+      noteEn.className = "fx-whose fx-en";
+      noteEn.textContent = w.noteEn;
+      dd.append(note, noteEn);
+      dl.append(dt, dd);
+      lit.append(dl);
+    }
+    /*
+     * Said out loud, in the geometry region, because this is the exact
+     * place a reader was adding the two answers together.
+     */
+    if (geo.children.length > 1) {
+      const n = doc.createElement("p");
+      n.className = "fx-region-note";
+      n.textContent = "不影響文獻辨識結果 / This does not affect what the literature search found";
+      geo.append(n);
+    }
+    if (lit.children.length > 1) box.append(lit);
+    if (geo.children.length > 1) box.append(geo);
+    for (const el of rest) box.append(el);
+  } else {
+    if (candidateBlock) box.append(candidateBlock);
+    if (card.missingOrUnresolved.length) {
     // A card built before A6. Kept so an older record still renders.
     const u = doc.createElement("dl");
     u.className = "fx-row";
@@ -200,7 +299,8 @@ export function renderFormulaCard(doc, card, syntax) {
     for (const m of card.missingOrUnresolved) {
       const li = doc.createElement("li"); li.textContent = m; ul.append(li);
     }
-    dd.append(ul); u.append(dt, dd); box.append(u);
+      dd.append(ul); u.append(dt, dd); box.append(u);
+    }
   }
 
   // Printed, not implied. These are the three sentences the feature turns on.

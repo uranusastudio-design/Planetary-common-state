@@ -210,6 +210,18 @@ export const WORDS = freeze({
   CONSTANT_FACTOR: W("有常數因子", "a constant factor", null, null),
   CONDITIONAL_QUESTION: W("是一句條件問句", "a conditional question", null, null),
 
+  /* ---- how precisely a citation points ---- */
+  EXACT: W(
+    "精確定位", "Exact locator",
+    "指到頁、節或文章編號 · 但定位精準不等於有人核對過",
+    "Points to a page, section or article number; precision is not review",
+  ),
+  CHAPTER: W(
+    "章節級定位", "Chapter-level locator",
+    "只指到章 · 尚待逐頁核對",
+    "Points to a chapter only; not yet checked page by page",
+  ),
+
   /* ---- the four drawings the dictionary can offer ---- */
   VECTOR_FIELD: W("向量場", "a vector field", null, null),
   VECTOR: W("向量", "a vector", null, null),

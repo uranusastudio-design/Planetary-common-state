@@ -14,9 +14,9 @@
 import {
   openSession, applyRuleToSession, sessionView, exportSessionText,
   exportSession, ENTRY_POINTS,
-} from "./pcs-mpli-workspace.js?v=words-card-v40-7ef5ee15";
-import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=words-card-v40-7ef5ee15";
-import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-mpli-workspace.js?v=two-regions-v41-632079c3";
+import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=two-regions-v41-632079c3";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=two-regions-v41-632079c3";
 
 const $ = (doc, id) => doc.getElementById(id);
 

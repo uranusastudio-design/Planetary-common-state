@@ -34,7 +34,7 @@
  *      whether the paper has the thing.
  */
 
-import { ATTRIBUTION, UNBOUND_REASON } from "./pcs-primitive-source-binding.js?v=words-card-v40-7ef5ee15";
+import { ATTRIBUTION, UNBOUND_REASON } from "./pcs-primitive-source-binding.js?v=two-regions-v41-632079c3";
 
 const freeze = Object.freeze;
 

@@ -18,48 +18,48 @@
  * sphere S²", "a cylindrical domain"), and it is reported, not drawn.
  */
 
-import { sphere } from "./pcs-primitive-sphere.js?v=words-card-v40-7ef5ee15";
-import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=words-card-v40-7ef5ee15";
-import { cuboid } from "./pcs-primitive-cuboid.js?v=words-card-v40-7ef5ee15";
-import { cylinder } from "./pcs-primitive-cylinder.js?v=words-card-v40-7ef5ee15";
-import { cone } from "./pcs-primitive-cone.js?v=words-card-v40-7ef5ee15";
-import { pointCloud } from "./pcs-primitive-point-cloud.js?v=words-card-v40-7ef5ee15";
-import { polyline } from "./pcs-primitive-curve.js?v=words-card-v40-7ef5ee15";
-import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=words-card-v40-7ef5ee15";
-import { mesh } from "./pcs-primitive-mesh.js?v=words-card-v40-7ef5ee15";
-import { parametricSurface } from "./pcs-primitive-surface.js?v=words-card-v40-7ef5ee15";
-import { implicitSolid } from "./pcs-primitive-volume.js?v=words-card-v40-7ef5ee15";
-import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=words-card-v40-7ef5ee15";
-import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=words-card-v40-7ef5ee15";
-import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=words-card-v40-7ef5ee15";
-import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=words-card-v40-7ef5ee15";
-import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=words-card-v40-7ef5ee15";
-import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=words-card-v40-7ef5ee15";
-import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=words-card-v40-7ef5ee15";
+import { sphere } from "./pcs-primitive-sphere.js?v=two-regions-v41-632079c3";
+import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=two-regions-v41-632079c3";
+import { cuboid } from "./pcs-primitive-cuboid.js?v=two-regions-v41-632079c3";
+import { cylinder } from "./pcs-primitive-cylinder.js?v=two-regions-v41-632079c3";
+import { cone } from "./pcs-primitive-cone.js?v=two-regions-v41-632079c3";
+import { pointCloud } from "./pcs-primitive-point-cloud.js?v=two-regions-v41-632079c3";
+import { polyline } from "./pcs-primitive-curve.js?v=two-regions-v41-632079c3";
+import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=two-regions-v41-632079c3";
+import { mesh } from "./pcs-primitive-mesh.js?v=two-regions-v41-632079c3";
+import { parametricSurface } from "./pcs-primitive-surface.js?v=two-regions-v41-632079c3";
+import { implicitSolid } from "./pcs-primitive-volume.js?v=two-regions-v41-632079c3";
+import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=two-regions-v41-632079c3";
+import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=two-regions-v41-632079c3";
+import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=two-regions-v41-632079c3";
+import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=two-regions-v41-632079c3";
+import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=two-regions-v41-632079c3";
+import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=two-regions-v41-632079c3";
+import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=two-regions-v41-632079c3";
 import {
   trajectorySample, trajectory4D, PROGRESSION, CONTINUITY,
   TRAJECTORY_4D_STATUS,
-} from "./pcs-primitive-4d-trajectory.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-4d-trajectory.js?v=two-regions-v41-632079c3";
 import {
   fieldSample, field4D, DOMAIN_KIND, VALUE_TYPE, ASSIGNMENT_KIND,
   FIELD_4D_STATUS,
-} from "./pcs-primitive-4d-field.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-4d-field.js?v=two-regions-v41-632079c3";
 import {
   dimension as ndDimension, coordinateRecord, basis as ndBasis,
   chart as ndChart, DIMENSION_SOURCE, ND_STATUS,
-} from "./pcs-primitive-nd-coordinates.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-nd-coordinates.js?v=two-regions-v41-632079c3";
 import {
   projection as ndProjection, representationIntegrity,
   PROJECTION_PROVENANCE, PROJECTION_METHOD, PROJECTION_STATUS,
-} from "./pcs-primitive-nd-projection.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-nd-projection.js?v=two-regions-v41-632079c3";
 import {
   sliceCondition, slice as ndSlice, SLICE_PROVENANCE, SLICE_STATUS,
   CONDITION_KIND, AGGREGATION_METHOD,
-} from "./pcs-primitive-slice.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-slice.js?v=two-regions-v41-632079c3";
 import {
   animationParameter, frameOrder, playbackMapping, animation as ndAnimation,
   PARAMETER_ROLE, MAPPING_KIND, OWNER, LOOP_KIND, ANIMATION_STATUS,
-} from "./pcs-primitive-animation.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-animation.js?v=two-regions-v41-632079c3";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 

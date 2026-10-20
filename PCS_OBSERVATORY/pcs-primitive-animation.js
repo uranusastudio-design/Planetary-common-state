@@ -33,10 +33,10 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-4d-vector.js?v=two-regions-v41-632079c3";
 import {
   INTEGRITY, INTEGRITY_REASONS,
-} from "./pcs-primitive-nd-projection.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-nd-projection.js?v=two-regions-v41-632079c3";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, INTEGRITY };
 

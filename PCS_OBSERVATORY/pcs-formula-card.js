@@ -22,10 +22,10 @@
  * mistake with extra steps.
  */
 
-import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=words-card-v40-7ef5ee15";
-import { specimenLink } from "./pcs-specimen-link.js?v=words-card-v40-7ef5ee15";
-import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=words-card-v40-7ef5ee15";
-import { bilingual, hasWords } from "./pcs-human-words.js?v=words-card-v40-7ef5ee15";
+import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=two-regions-v41-632079c3";
+import { specimenLink } from "./pcs-specimen-link.js?v=two-regions-v41-632079c3";
+import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=two-regions-v41-632079c3";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=two-regions-v41-632079c3";
 
 /*
  * This line is assembled here, not in the view, so converting the view's
@@ -328,7 +328,20 @@ export function formulaResearchCard({ expression = null, syntax = null, candidat
         id: e.id,
         canonicalName: e.canonicalName,
         citation: e.citation.line,
+        /*
+         * The citation was flattened to its one-line form here, which is
+         * why the screen could not tell an exact locator from a chapter:
+         * the distinction existed in the corpus and died at this boundary.
+         * A projection that drops a field silently is the same class of bug
+         * as a joined string that keeps an identifier.
+         */
+        locatorPrecision: e.citation.precision,
         verifiedByHuman: e.verifiedByHuman,
+        // The three questions, carried so the card can say which are open
+        // rather than implying they are closed.
+        sourceIndependence: e.sourceIndependence,
+        statementMatch: e.statementMatch,
+        humanReview: e.humanReview,
         whatItDoesNotSay: e.whatItDoesNotSay,
       }))),
       meaningDerived: false,

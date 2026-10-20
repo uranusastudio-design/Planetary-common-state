@@ -12,7 +12,7 @@
  * anybody can repeat.
  */
 
-import { TEMPLATES } from "./pcs-lean-adapter.js?v=words-card-v40-7ef5ee15";
+import { TEMPLATES } from "./pcs-lean-adapter.js?v=two-regions-v41-632079c3";
 
 const freeze = Object.freeze;
 

@@ -30,7 +30,7 @@
  * a symbol the paper never defined has no meaning here — not a guessed one.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=words-card-v40-7ef5ee15";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=two-regions-v41-632079c3";
 
 export { PA_STATUS };
 

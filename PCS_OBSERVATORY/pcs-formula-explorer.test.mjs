@@ -614,3 +614,72 @@ test("the explorer's own markup names no identifier either", () => {
   const leaks = [...new Set(visible.match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g) || [])];
   assert.deepEqual(leaks, [], `identifiers in the explorer markup: ${leaks.join(", ")}`);
 });
+
+/*
+ * GPT, after reading the fifty-two: 認得 ≠ 畫得出來 ≠ 已證明. The card
+ * answered all three in one column, in production order, so a reader
+ * scanning downwards read "found in the literature" and "no drawing" as two
+ * halves of one verdict.
+ */
+const regionsOf = (el, acc = {}) => {
+  if (el?.className?.includes?.("fx-region--literature")) acc.lit = el;
+  if (el?.className?.includes?.("fx-region--geometry")) acc.geo = el;
+  (el?.children || []).forEach((c) => regionsOf(c, acc));
+  return acc;
+};
+
+test("finding it in the literature and being able to draw it are two regions", () => {
+  const { doc } = stubDom();
+  // F = ma: in the corpus, and the dictionary has no compatible drawing.
+  const { element, card } = analyseInput(doc, "F = ma");
+  const { lit, geo } = regionsOf(element);
+  assert.ok(lit, "no literature region on the card");
+  assert.ok(geo, "no geometry region on the card");
+
+  const litText = textOf(lit);
+  const geoText = textOf(geo);
+  assert.ok(litText.includes("Newton"), "the corpus hit is not in the literature region");
+  assert.ok(!geoText.includes("Newton"), "the corpus hit leaked into the geometry region");
+  assert.ok(geoText.includes("字典"), "the dictionary answer is not in the geometry region");
+  assert.ok(!litText.includes("字典"), "the dictionary answer leaked into the literature region");
+
+  // Said out loud, exactly where the two were being added together.
+  assert.ok(geoText.includes("不影響文獻辨識結果"));
+  assert.equal(card.corpus.result, "CANONICAL_FORM_MATCH");
+});
+
+test("a chapter-level locator says so, next to the citation", () => {
+  const { doc } = stubDom();
+  // Reif is cited to a chapter; Newton to Lex II.
+  const chapter = analyseInput(doc, "PV = nRT");
+  const exact = analyseInput(stubDom().doc, "F = ma");
+
+  assert.equal(chapter.card.corpus.entries[0].locatorPrecision, "CHAPTER");
+  assert.equal(exact.card.corpus.entries[0].locatorPrecision, "EXACT");
+
+  const ct = textOf(regionsOf(chapter.element).lit);
+  assert.ok(ct.includes("章節級定位"));
+  assert.ok(ct.includes("尚待逐頁核對"));
+  assert.ok(ct.includes("Chapter 5"), "the citation is not beside the precision");
+
+  const et = textOf(regionsOf(exact.element).lit);
+  assert.ok(et.includes("精確定位"));
+  // Precision is not review, and the card may not imply it is.
+  assert.ok(et.includes("定位精準不等於有人核對過"));
+  assert.ok(!/已驗證|已核對|verified by/i.test(et));
+});
+
+test("the precision travels as data too, and no identifier reaches the screen", () => {
+  const { doc } = stubDom();
+  const { element } = analyseInput(doc, "PV = nRT");
+  const found = [];
+  const walk = (n) => {
+    const v = n?.attrs?.["data-locator-precision"] ?? n?.getAttribute?.("data-locator-precision");
+    if (v) found.push(v);
+    (n?.children || []).forEach(walk);
+  };
+  walk(element);
+  assert.deepEqual(found, ["CHAPTER"]);
+  const leaks = [...new Set(textOf(element).match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g) || [])];
+  assert.deepEqual(leaks, []);
+});

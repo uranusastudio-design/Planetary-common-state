@@ -14,12 +14,12 @@
  * the start and end are drawn in two colours.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=words-card-v40-7ef5ee15";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=words-card-v40-7ef5ee15";
+import { project } from "./pcs-math-renderer-3d.js?v=two-regions-v41-632079c3";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=two-regions-v41-632079c3";
 import {
   SURFACE_STATUS, SINGULARITY, ORIENTABILITY,
   isoLines, parametricAt, implicitAt, orientability,
-} from "./pcs-primitive-surface.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-surface.js?v=two-regions-v41-632079c3";
 
 export const SURFACE_STYLE = Object.freeze({
   u: "#22d3ee", v: "#38bdf8",

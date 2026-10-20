@@ -24,15 +24,15 @@
  * purpose.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=words-card-v40-7ef5ee15";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=words-card-v40-7ef5ee15";
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=words-card-v40-7ef5ee15";
-import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=words-card-v40-7ef5ee15";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=two-regions-v41-632079c3";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=two-regions-v41-632079c3";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=two-regions-v41-632079c3";
+import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=two-regions-v41-632079c3";
 import {
   FIELD_4D_STATUS, VALUE_TYPE, DOMAIN_KIND, SUPPORT_PROVENANCE, FIELD_DEGENERATION,
   admissionTrace, reconstructionAdmission, displaySupport, projectField,
   degenerationOf, streamlineAdmission, UNDEFINED, MISSING,
-} from "./pcs-primitive-4d-field.js?v=words-card-v40-7ef5ee15";
+} from "./pcs-primitive-4d-field.js?v=two-regions-v41-632079c3";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
