@@ -14,8 +14,9 @@
 import {
   openSession, applyRuleToSession, sessionView, exportSessionText,
   exportSession, ENTRY_POINTS,
-} from "./pcs-mpli-workspace.js?v=paper-analysis-v28-05bac51c";
-import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=paper-analysis-v28-05bac51c";
+} from "./pcs-mpli-workspace.js?v=human-words-v30-6fcf8c85";
+import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=human-words-v30-6fcf8c85";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=human-words-v30-6fcf8c85";
 
 const $ = (doc, id) => doc.getElementById(id);
 
@@ -38,9 +39,18 @@ export function paint(doc, view) {
       rejectHost.innerHTML = "";
       const box = doc.createElement("div");
       box.className = "reject";
-      box.textContent = `REJECTED · ${view.lastRejection.ruleId} · ${view.lastRejection.reasonCode}`
-        + (view.lastRejection.evidence ? ` · ${view.lastRejection.evidence}` : "")
-        + " · 畫面沒有改變,因為什麼都沒有發生";
+      /*
+       * The reason used to print as its enum. A reader saw
+       * PATTERN_DOES_NOT_MATCH, which is a word for a program.
+       */
+      const rw = hasWords(view.lastRejection.reasonCode)
+        ? bilingual(view.lastRejection.reasonCode)
+        : null;
+      box.setAttribute("data-reason", view.lastRejection.reasonCode);
+      box.textContent = `沒有套用 / Not applied · ${view.lastRejection.ruleId}`
+        + (rw ? ` · ${rw.zh} · ${rw.en}` : ` · ${view.lastRejection.reasonCode}`)
+        + (rw && rw.noteZh ? ` · ${rw.noteZh}` : "")
+        + (view.lastRejection.evidence ? ` · ${view.lastRejection.evidence}` : "");
       rejectHost.appendChild(box);
       written.rejection = box.textContent;
     } else {
@@ -76,16 +86,18 @@ export function paint(doc, view) {
       li.setAttribute("data-blocked", String(!r.selectable));
       const label = doc.createElement("div");
       label.className = "rl";
-      label.textContent = `${r.label}${r.relationType === "UP_TO_PHASE" ? "  (phase)" : ""}`;
+      label.textContent = `${r.label}${r.relationType === "UP_TO_PHASE" ? "  (差一個相位 / up to phase)" : ""}`;
       li.appendChild(label);
       const srcLine = doc.createElement("div");
       srcLine.className = r.selectable ? "rs" : "rs blocked";
-      srcLine.textContent = r.selectable ? r.source : `BLOCKED · ${r.blockedBecause}`;
+      srcLine.textContent = r.selectable
+        ? r.source
+        : `還不能用 / Cannot be used yet · ${r.blockedBecause}`;
       li.appendChild(srcLine);
       if (r.selectable) {
         const b = doc.createElement("button");
         b.setAttribute("data-apply", r.id);
-        b.textContent = "APPLY";
+        b.textContent = "套用 / APPLY";
         li.appendChild(b);
       }
       rules.appendChild(li);

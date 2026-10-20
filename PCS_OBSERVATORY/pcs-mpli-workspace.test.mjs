@@ -167,8 +167,10 @@ test("parsing keeps the operator order, because the algebra is noncommutative", 
 test("every rendered diagram states its language claim inside the image", () => {
   const prov = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
   const svg = renderDiagramSvg(diagramFromWord(["Z", "X"], prov));
-  assert.match(svg, /<desc[^>]*>GENERIC OPERATOR DIAGRAM/);
-  assert.match(svg, /NOT A VERIFIED JAFFE–LIU CHARGED STRING/);
+  // Both languages, inside the image, because the image gets screenshotted.
+  assert.match(svg, /這是一般的算符圖,還不是論文裡那種帶電弦圖/);
+  assert.match(svg, /NOT A VERIFIED CHARGED STRING/);
+  assert.match(svg, /<desc[^>]*>這是一般的算符圖/);
   assert.equal(MPLI_RENDERER_SPEC.spec_status, "PROPOSED");
 });
 
@@ -221,6 +223,13 @@ test("a rejected rule leaves the drawing exactly as it was", () => {
   assert.equal(after.summary.relation, before.summary.relation);
   assert.equal(after.lastRejection.reasonCode, "RULE_BLOCKED");
   assert.equal(after.lastRejection.changedNothing, true);
+});
+
+test("the blocked rules say why in both languages", () => {
+  for (const r of offeredRules().filter((x) => !x.selectable)) {
+    assert.match(r.blockedBecause, /[\u4e00-\u9fff]/, `${r.id} has no Chinese reason`);
+    assert.match(r.blockedBecause, /[A-Za-z]{4,}/, `${r.id} has no English reason`);
+  }
 });
 
 test("a blocked rule is offered as visible and unselectable, not hidden", () => {
@@ -300,8 +309,15 @@ test("the page runs the flow and a refusal writes only the notice", () => {
   ctl.apply("JAFFE_LIU.BRAID");
   assert.equal(nodes["mpli-diagram"].innerHTML, drawnAfterApply, "a refusal must not redraw");
   assert.equal(nodes["mpli-relation"].textContent, "ZX = -1 · XZ");
-  assert.match(nodes["mpli-reject"].children[0].textContent, /RULE_BLOCKED/);
-  assert.match(nodes["mpli-reject"].children[0].textContent, /畫面沒有改變/);
+  const notice = nodes["mpli-reject"].children[0];
+  assert.match(notice.textContent, /沒有套用 \/ Not applied/);
+  assert.match(notice.textContent, /這條規則還不能用/);
+  assert.match(notice.textContent, /This rule cannot be used yet/);
+  // The drawing is unchanged — asserted above on innerHTML, which is the
+  // fact. The notice's own second line belongs to the reason it reports.
+  assert.match(notice.textContent, /原文的定義和圖還沒讀過|有引用不等於/);
+  assert.ok(!notice.textContent.includes("RULE_BLOCKED"), "the enum belongs in data-reason");
+  assert.equal(notice.attributes["data-reason"], "RULE_BLOCKED");
 });
 
 test("the page's blocked rules carry no apply button", () => {
@@ -312,7 +328,8 @@ test("the page's blocked rules carry no apply button", () => {
   assert.equal(blocked.length, 2);
   for (const li of blocked) {
     assert.equal(li.children.some((c) => c.attributes && c.attributes["data-apply"]), false);
-    assert.match(li.children[1].textContent, /^BLOCKED · /);
+    assert.match(li.children[1].textContent, /^還不能用 \/ Cannot be used yet · /);
+    assert.match(li.children[1].textContent, /原文的定義和圖還沒讀過|原文沒讀之前/);
   }
 });
 

@@ -18,6 +18,19 @@ import {
   MATCH_STRENGTH, structuralCandidates, formulaResearchCard, compareExpressions,
   DIAGNOSIS, DIAGNOSIS_LABEL,
 } from "./pcs-formula-card.js";
+import { bilingual, hasWords, WORDS } from "./pcs-human-words.js";
+
+const codesOf = (el) => {
+  const out = [];
+  const walk = (n) => {
+    if (!n) return;
+    const c = n.attributes?.["data-diagnosis"];
+    if (c) out.push(c);
+    (n.children || []).forEach(walk);
+  };
+  walk(el);
+  return out;
+};
 
 const read = (t) => { const e = userExpression({ raw: t }); return { e, s: parseSyntax(e) }; };
 const card = (t) => { const { e, s } = read(t); return formulaResearchCard({ expression: e, syntax: s }); };
@@ -325,10 +338,13 @@ test("a malformed input renders a card that blames nobody, under its own state n
    * genuinely unreadable, so it is NOT PARSED — and the row says whose
    * limit that is.
    */
-  assert.ok(text.includes("NOT PARSED"), text);
+  // The screen says it in sentences; the code lives in data-diagnosis.
+  assert.ok(text.includes("這段 PCS 讀不懂"), text);
+  assert.ok(text.includes("PCS could not read this"), "and in English for readers who need it");
   assert.ok(!text.includes("NOT ESTABLISHED"), "the shared heading is what A6 removed");
-  assert.ok(text.includes("PCS 讀不出"));
-  assert.ok(text.includes("PCS 的能力範圍"));
+  assert.ok(!text.includes("PARSE_FAILED"), "the enum must not be the label");
+  assert.equal(codesOf(element).includes("PARSE_FAILED"), true, "but it must still be in the data");
+  assert.ok(text.includes("那是 PCS 的能力") || text.includes("不是你打錯"));
   // Fires: no candidate is offered from an input PCS could not read.
   assert.equal(linksOf(element).length, 0);
   assert.equal(element.dataset.parsed, "false");
@@ -336,42 +352,74 @@ test("a malformed input renders a card that blames nobody, under its own state n
 
 test("the six states the brief asks to distinguish are distinguishable on the page", () => {
   const seen = {};
-  for (const [raw, want] of [
-    ["", "NO INPUT"],
-    ["f(x = (3", "NOT PARSED"],
-    ["F_{μν} = ∂_μ A_ν", "STRUCTURE READ"],
-    ["F = ma", "NO DICTIONARY MATCH"],
-    ["Given A and B, under what conditions does C follow?", "UNSUPPORTED RELATION"],
+  for (const [raw, code] of [
+    ["", "EMPTY_INPUT"],
+    ["f(x = (3", "PARSE_FAILED"],
+    ["F_{μν} = ∂_μ A_ν", "STRUCTURE_READ"],
+    ["F = ma", "NO_DICTIONARY_MATCH"],
+    ["Given A and B, under what conditions does C follow?", "UNSUPPORTED_RELATION"],
   ]) {
     const { doc } = stubDom();
     const { element } = analyseInput(doc, raw);
     const text = textOf(element);
-    assert.ok(text.includes(want), `${JSON.stringify(raw)} should show ${want} · got:\n${text}`);
-    seen[want] = true;
+    // the machine reads the code
+    assert.ok(codesOf(element).includes(code), `${JSON.stringify(raw)} should carry ${code}`);
+    // the person reads both sentences
+    const w = bilingual(code);
+    assert.ok(text.includes(w.zh), `${code}: missing the Chinese sentence · got:\n${text}`);
+    assert.ok(text.includes(w.en), `${code}: missing the English sentence`);
+    // and never the identifier
+    assert.ok(!text.includes(code), `${code} leaked onto the screen as its own label`);
+    seen[code] = true;
   }
-  // The two about PCS's own wiring print on every card, so their absence is
-  // never mistaken for an answer.
   const { doc } = stubDom();
   const text = textOf(analyseInput(doc, "F = ma").element);
-  assert.ok(text.includes("CORPUS NOT CONNECTED"));
-  assert.ok(text.includes("NOT FORMALIZED"));
+  assert.ok(text.includes(bilingual("CORPUS_NOT_CONNECTED").zh));
+  assert.ok(text.includes(bilingual("NOT_FORMALIZED").zh));
   assert.equal(Object.keys(seen).length, 5);
+});
+
+test("no state reaches a screen without a sentence in both languages", () => {
+  /*
+   * The guard Alvin's correction earned. A tool that adds a state and
+   * forgets to say it in words fails here instead of showing somebody an
+   * identifier.
+   */
+  for (const raw of ["", "f(x = (3", "F = ma", "a = b = c", "F_{μν} = ∂_μ A_ν",
+    "Given A and B, under what conditions does C follow?"]) {
+    const { doc } = stubDom();
+    const { element } = analyseInput(doc, raw);
+    for (const code of codesOf(element)) {
+      assert.ok(hasWords(code), `${code} has no entry in pcs-human-words.js`);
+      const w = bilingual(code);
+      assert.ok(w.zh && w.zh.length > 2, `${code} has no Chinese sentence`);
+      assert.ok(w.en && w.en.length > 4, `${code} has no English sentence`);
+      assert.notEqual(w.zh, code);
+      assert.notEqual(w.en, code);
+    }
+  }
 });
 
 test("an empty box is not reported as a failure of anything", () => {
   const { doc } = stubDom();
-  const text = textOf(analyseInput(doc, "   ").element);
-  assert.ok(text.includes("NO INPUT"));
-  assert.ok(!text.includes("NOT PARSED"), "an empty box has nothing to parse");
-  assert.ok(!text.includes("NO DICTIONARY MATCH"), "nothing was looked up");
+  const { element } = analyseInput(doc, "   ");
+  const text = textOf(element);
+  assert.ok(text.includes("還沒有輸入"));
+  assert.ok(text.includes("Nothing entered yet"));
+  assert.deepEqual(codesOf(element).filter((c) => c !== "CORPUS_NOT_CONNECTED" && c !== "NOT_FORMALIZED"),
+    ["EMPTY_INPUT"], "an empty box has nothing to parse and nothing was looked up");
 });
 
 test("corpus not connected is not the same answer as no corpus match", () => {
   const { doc } = stubDom();
-  const text = textOf(analyseInput(doc, "F = ma").element);
-  assert.ok(text.includes("CORPUS NOT CONNECTED"));
-  assert.ok(!text.includes("NO CORPUS MATCH"),
-    "reporting NO CORPUS MATCH would claim a lookup that never happened");
+  const { element } = analyseInput(doc, "F = ma");
+  const codes = codesOf(element);
+  assert.ok(codes.includes("CORPUS_NOT_CONNECTED"));
+  assert.ok(!codes.includes("NO_CORPUS_MATCH"),
+    "reporting NO_CORPUS_MATCH would claim a lookup that never happened");
+  // and the two sentences are genuinely different sentences
+  assert.notEqual(bilingual("CORPUS_NOT_CONNECTED").zh, bilingual("NO_CORPUS_MATCH").zh);
+  assert.match(textOf(element), /既不是有、也不是沒有/);
 });
 
 test("the explorer mounts on the page's own elements and keeps the input", () => {

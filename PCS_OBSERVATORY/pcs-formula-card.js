@@ -22,8 +22,8 @@
  * mistake with extra steps.
  */
 
-import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=paper-analysis-v28-05bac51c";
-import { specimenLink } from "./pcs-specimen-link.js?v=paper-analysis-v28-05bac51c";
+import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=human-words-v30-6fcf8c85";
+import { specimenLink } from "./pcs-specimen-link.js?v=human-words-v30-6fcf8c85";
 
 const freeze = Object.freeze;
 

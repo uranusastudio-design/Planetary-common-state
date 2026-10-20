@@ -9,7 +9,8 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=paper-analysis-v28-05bac51c";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=human-words-v30-6fcf8c85";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=human-words-v30-6fcf8c85";
 
 const STYLE_ID = "pcs-paper-analysis-style";
 
@@ -37,6 +38,7 @@ const CSS = `
     color: var(--text, #fff); overflow-wrap: anywhere; }
   .pa-row .fx-whose { display: block; margin-top: 3px; opacity: .62;
     font-size: .68rem; line-height: 1.5; color: var(--muted, #9fb7d5); }
+  .pa-row .fx-en { opacity: .45; }
   @media (min-width: 1100px) {
     .pa-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; }
     .pa-row dt { margin: 0; }
@@ -54,17 +56,52 @@ function ensureStyle(doc) {
 
 const $ = (doc, id) => doc.getElementById(id);
 
-const row = (doc, label, value, extra = null) => {
+/**
+ * A row.
+ *
+ * `code` is the state's identifier and goes in data-state, where a machine
+ * and an export can find it. What a reader sees is the two sentences.
+ * Alvin's correction: the screens were showing identifiers, and a person
+ * cannot read USER_ASSERTED.
+ */
+const row = (doc, label, code, extra = null) => {
   const dl = doc.createElement("dl");
   dl.className = "fx-row pa-row";
   dl.setAttribute("data-row", label.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
-  const dt = doc.createElement("dt"); dt.textContent = label;
-  const dd = doc.createElement("dd"); dd.textContent = value;
+  const dt = doc.createElement("dt");
+  dt.textContent = label;
+  const dd = doc.createElement("dd");
+
+  if (code !== null && code !== undefined && hasWords(code)) {
+    dl.setAttribute("data-state", code);
+    const w = bilingual(code);
+    dd.textContent = w.zh;
+    const en = doc.createElement("small");
+    en.className = "fx-whose fx-en";
+    en.textContent = w.en;
+    dd.append(en);
+    if (w.noteZh) {
+      const n = doc.createElement("small");
+      n.className = "fx-whose";
+      n.textContent = w.noteZh;
+      dd.append(n);
+    }
+    if (w.noteEn) {
+      const ne = doc.createElement("small");
+      ne.className = "fx-whose fx-en";
+      ne.textContent = w.noteEn;
+      dd.append(ne);
+    }
+  } else {
+    // Not a state — a literal value such as the expression the reader typed.
+    dd.textContent = code === null || code === undefined ? "" : String(code);
+  }
+
   if (extra) {
-    const s = doc.createElement("small");
-    s.className = "fx-whose";
-    s.textContent = extra;
-    dd.append(s);
+    const x = doc.createElement("small");
+    x.className = "fx-whose";
+    x.textContent = extra;
+    dd.append(x);
   }
   dl.append(dt, dd);
   return dl;
@@ -85,31 +122,30 @@ export function paint(doc, result) {
   };
 
   if (!result.ready) {
-    add("NOT READY", result.reason, result.line);
+    add("這段還不能分析 / Not ready", null, result.line);
   } else {
     // First, and deliberately first: where the span came from.
-    add("SPAN ORIGIN", result.spanOrigin,
-      result.spanIsExtracted
-        ? "一個抽取器在文件裡找到的位置"
-        : "你貼進來並說它在哪 · PCS 沒有去看過");
-    add("SPAN ID", result.spanId);
+    add("這段從哪來 / Where this came from", result.spanOrigin);
+    add("位置代號 / Span id", result.spanId);
 
     if (result.structure) {
-      add("BLOCK", `${result.structure.blockKind ?? result.structure.kind}`,
-        `voice ${result.reading.voice}`);
+      add("這是什麼 / What this is", result.structure.blockKind ?? result.structure.kind);
+      add("誰在說 / Whose words", result.reading.voice);
     }
-    add("POLARITY", result.reading.polarity, result.reading.method);
-    add("MODALITY", result.reading.modality, "文本沒說的就是 UNDETERMINED,不猜");
+    add("肯定還是否定 / Polarity", result.reading.polarity, result.reading.method);
+    add("口氣 / How it is stated", result.reading.modality);
 
     if (result.claim) {
-      add("CLAIM", result.claim.kind,
+      add("當成一個主張記下來 / Recorded as a claim", null,
         result.claim.reason ? `${result.claim.reason} · ${result.claim.line ?? ""}` : (result.claim.line ?? ""));
     }
 
     if (result.formula) {
       // The record nests the block under `formula`; the text lives there.
-      add("FORMULA", result.formula.formula?.text ?? "(none)",
-        result.formula.numberStated ? `式 ${result.formula.number.text}` : "沒有式號");
+      add("公式 / Formula", result.formula.formula?.text ?? "(none)",
+        result.formula.numberStated
+          ? `式 ${result.formula.number.text}`
+          : "沒有式號 / no equation number");
     }
     if (result.inspection) {
       const open = result.inspection.openQuestions ?? [];
@@ -118,15 +154,14 @@ export function paint(doc, result) {
        * extractionStatus — that one says EXTRACTED for anything a human
        * pasted, and printing it here would contradict the span above it.
        */
-      add("PCS EXTRACTION", result.axes.pcsPipeline,
-        `${open.length} 個沒做的檢查 · ${open.map((q) => q.subject).join(", ")}`
-        + (result.axes.pcsExtractedNothing ? " · PCS 沒有抽取任何東西" : ""));
+      add("PCS 讀出了什麼 / What PCS read out", result.axes.pcsPipeline,
+        `${open.length} 個檢查沒做 / ${open.length} checks not made · ${open.map((q) => q.subject).join(", ")}`);
     }
 
-    add("SOURCE VERDICT", result.evidence.source?.attribution ?? "NOT_SETTLED",
-      result.evidence.source?.line ?? "沒有抽取,所以沒有可判定的來源歸因");
-    add("PCS INTEGRITY", result.evidence.representation?.verdict ?? "NOT_SETTLED",
-      "PCS 自己畫了什麼 · 跟論文說了什麼是兩回事");
+    add("這篇論文有沒有講 / Does the paper say it",
+      result.evidence.source?.attribution ?? "NOT_SETTLED");
+    add("PCS 畫的東西有沒有問題 / Is PCS's own output sound",
+      result.evidence.representation?.verdict ?? "NOT_SETTLED");
   }
 
   // the two axes, side panel

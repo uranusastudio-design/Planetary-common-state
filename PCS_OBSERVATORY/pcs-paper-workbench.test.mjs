@@ -17,6 +17,7 @@ import { paint, mountPaperAnalysis } from "./pcs-paper-analysis-view.js";
 import { POLARITY, MODALITY } from "./pcs-paper-claims.js";
 import { VOICE } from "./pcs-paper-structure.js";
 import { INTEGRITY } from "./pcs-paper-evidence.js";
+import { bilingual, hasWords } from "./pcs-human-words.js";
 
 function stubPage() {
   const nodes = {};
@@ -43,6 +44,18 @@ function stubPage() {
   return { nodes, doc: { createElement: make, getElementById: (id) => nodes[id] ?? null, readyState: "complete", addEventListener() {} } };
 }
 
+const statesOf = (el) => {
+  const out = [];
+  const walk = (n) => {
+    if (!n) return;
+    const c = n.attributes?.["data-state"];
+    if (c) out.push(c);
+    (n.children || []).forEach(walk);
+  };
+  walk(el);
+  return out;
+};
+
 const textOf = (n) => (n?._text ? `${n._text}\n` : "") + (n?.children || []).map(textOf).join("");
 
 /* ---------------- the thing that must not slide ---------------- */
@@ -56,11 +69,32 @@ test("a pasted line is USER_ASSERTED and never counts as extracted", () => {
   assert.match(r.line, /貼進來的一段不是從論文抽出來的一段/);
 });
 
-test("the span origin is the first thing the page prints", () => {
+test("the span origin is the first thing the page prints, in both languages", () => {
   const { doc, nodes } = stubPage();
   const written = paint(doc, analysePassage({ documentId: "v3.0", passage: "x" }));
-  assert.equal(written.rows[0], "SPAN ORIGIN");
-  assert.match(textOf(nodes["pa-rows"]), /PCS 沒有去看過/);
+  assert.match(written.rows[0], /這段從哪來/);
+  const text = textOf(nodes["pa-rows"]);
+  assert.match(text, /這段文字是你貼的/);
+  assert.match(text, /You pasted this text/);
+  assert.match(text, /PCS 沒有打開過這篇論文/);
+  assert.ok(!text.includes("USER_ASSERTED"), "the identifier belongs in data-state, not on screen");
+  assert.equal(statesOf(nodes["pa-rows"])[0], "USER_ASSERTED", "and it is in the data");
+});
+
+test("no state reaches this page without a sentence in both languages", () => {
+  const { doc, nodes } = stubPage();
+  paint(doc, analysePassage({
+    documentId: "v3.0", passage: "We conjecture that it does not blow up.", formula: "a = b",
+  }));
+  const codes = statesOf(nodes["pa-rows"]);
+  assert.ok(codes.length >= 6, `expected several states, got ${codes.join(", ")}`);
+  const text = textOf(nodes["pa-rows"]);
+  for (const c of codes) {
+    assert.ok(hasWords(c), `${c} has no entry in pcs-human-words.js`);
+    const w = bilingual(c);
+    assert.ok(text.includes(w.zh), `${c}: missing its Chinese sentence`);
+    assert.ok(text.includes(w.en), `${c}: missing its English sentence`);
+  }
 });
 
 test("no documentId means no analysis, and PCS does not invent one", () => {
@@ -217,9 +251,11 @@ test("mounting writes the rows, the two axes and the capability list", () => {
   nodes["pa-formula"].value = "∂u/∂t = ν∇²u";
   nodes["pa-analyse"].click();
   const text = textOf(nodes["pa-rows"]);
-  assert.match(text, /USER_ASSERTED/);
-  assert.match(text, /NEGATED/);
-  assert.match(text, /CONJECTURED/);
+  assert.match(text, /這段文字是你貼的/);
+  assert.match(text, /這句話是否定的/);
+  assert.match(text, /作者說這是猜想/);
+  assert.match(text, /The authors call this a conjecture/);
+  assert.deepEqual(statesOf(nodes["pa-rows"]).slice(0, 2), ["USER_ASSERTED", "BODY"]);
   assert.equal(nodes["pa-axes"].children.length, 4);
   assert.equal(nodes["pa-caps"].children.length, CAPABILITIES.length);
   assert.match(textOf(nodes["pa-caps"]), /UNSUPPORTED/);
@@ -233,7 +269,8 @@ test("reset clears the fields and goes back to the not-ready state", () => {
   nodes["pa-analyse"].click();
   nodes["pa-reset"].click();
   assert.equal(nodes["pa-doc"].value, "");
-  assert.match(textOf(nodes["pa-rows"]), /NO_DOCUMENT_ID/);
+  assert.match(textOf(nodes["pa-rows"]), /這段還不能分析/);
+  assert.match(textOf(nodes["pa-rows"]), /PCS 不會替它捏一個/);
 });
 
 test("the workbench does not reuse MPLI's origins or invent a source attribution", () => {

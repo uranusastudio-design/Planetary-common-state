@@ -22,6 +22,7 @@
 
 import { toolchainStamp, ENV_STATUS, LEAN_PROJECT, childEnv } from "./pcs-lean-environment.js";
 import { ORIGIN } from "./pcs-mpli-diagram.js";
+import { bilingual, hasWords } from "./pcs-human-words.js";
 
 const freeze = Object.freeze;
 
@@ -222,20 +223,29 @@ export function reproduceCommand(file) {
   ].join(" && ");
 }
 
+/** Which of the six a rejection lands in. Named so the human line can reuse it. */
+function statusOf(reason) {
+  if (reason === REJECTION.COMPILER_ERROR || reason === REJECTION.SORRY_PRESENT
+    || reason === REJECTION.UNAUTHORIZED_AXIOM || reason === REJECTION.AXIOMS_NOT_REPORTED) {
+    return VERIFICATION_STATUS.LEAN_REJECTED;
+  }
+  if (reason === REJECTION.NO_TEMPLATE || reason === REJECTION.ARBITRARY_SOURCE) {
+    return VERIFICATION_STATUS.UNSUPPORTED;
+  }
+  return VERIFICATION_STATUS.NOT_FORMALIZED;
+}
+
 function failed({ request, env, reason, detail = null, output = null }) {
   return freeze({
     kind: "LEAN_VERIFICATION_RESULT",
-    status: reason === REJECTION.COMPILER_ERROR || reason === REJECTION.SORRY_PRESENT
-      || reason === REJECTION.UNAUTHORIZED_AXIOM || reason === REJECTION.AXIOMS_NOT_REPORTED
-      ? VERIFICATION_STATUS.LEAN_REJECTED
-      : reason === REJECTION.NO_TEMPLATE || reason === REJECTION.ARBITRARY_SOURCE
-        ? VERIFICATION_STATUS.UNSUPPORTED
-        : VERIFICATION_STATUS.NOT_FORMALIZED,
+    status: statusOf(reason),
     reason, detail, output,
     expression: request?.expression ?? null,
     origin: request?.origin ?? null,
     toolchain: env && env.status === ENV_STATUS.DESCRIBED ? toolchainStamp(env) : null,
     correspondence: CORRESPONDENCE.UNCONFIRMED,
+    // Every result, including every failure, says its status in words too.
+    humanStatus: hasWords(statusOf(reason)) ? bilingual(statusOf(reason)) : null,
     // Nothing failed into a claim.
     provesSourceMathematics: false,
     provesOpenProblem: false,
@@ -312,8 +322,14 @@ export function verify(request, { env = null, exec = null, timeoutMs = 900000 } 
     correspondence: CORRESPONDENCE.UNCONFIRMED,
     provesSourceMathematics: false,
     provesOpenProblem: false,
-    line: `${t.theorem} compiled under ${toolchainStamp(env).lean} · axioms ${verdict.axioms.join(", ")} · `
-      + "FORMALIZATION_UNCONFIRMED · compiling is not evidence that this theorem is the claim",
+    /*
+     * The line a person reads. It used to end in the enum, which is a word
+     * for a program; the status still travels in `status` for machines.
+     */
+    line: `${t.theorem} 在 Lean ${toolchainStamp(env).lean} 編譯通過 · 公理 ${verdict.axioms.join(", ")} · `
+      + `${bilingual(VERIFICATION_STATUS.FORMALIZATION_UNCONFIRMED).zh} · `
+      + `${bilingual(VERIFICATION_STATUS.FORMALIZATION_UNCONFIRMED).en}`,
+    humanStatus: bilingual(VERIFICATION_STATUS.FORMALIZATION_UNCONFIRMED),
   });
 }
 

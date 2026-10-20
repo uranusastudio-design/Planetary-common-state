@@ -60,10 +60,17 @@ const esc = (s) => String(s)
  * algebra is noncommutative and the picture must not quietly reorder what
  * the expression says.
  */
+/**
+ * The claim written inside the picture, in both languages.
+ *
+ * Alvin's correction: the screens were showing machine vocabulary. The
+ * sentence here has to work for him in Chinese and for a reader who does
+ * not read Chinese, inside one line of a diagram that gets screenshotted.
+ */
 export function claimTextOf(d) {
   return d && d.isJaffeLiuChargedString
-    ? "SOURCE-VERIFIED CHARGED STRING"
-    : "GENERIC OPERATOR DIAGRAM · NOT A VERIFIED JAFFE–LIU CHARGED STRING";
+    ? "來源已核實的帶電弦圖 · SOURCE-VERIFIED CHARGED STRING"
+    : "這是一般的算符圖,還不是論文裡那種帶電弦圖 · GENERIC OPERATOR DIAGRAM, NOT A VERIFIED CHARGED STRING";
 }
 
 /**

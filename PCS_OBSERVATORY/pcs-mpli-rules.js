@@ -25,8 +25,8 @@
 
 import {
   PAULI, product, op, scalar, evaluate, mEq, mScale, mText, phaseBetween, cText, cMul, C1, CI, CM1,
-} from "./pcs-mpli-algebra.js?v=paper-analysis-v28-05bac51c";
-import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=paper-analysis-v28-05bac51c";
+} from "./pcs-mpli-algebra.js?v=human-words-v30-6fcf8c85";
+import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=human-words-v30-6fcf8c85";
 
 const freeze = Object.freeze;
 
@@ -153,7 +153,7 @@ const RULES = freeze([
     verificationMethod: "none yet",
     knownLimitations: ["the charge convention and orientation are not recorded"],
     status: RULE_STATUS.BLOCKED,
-    blockedBecause: "the paper's definitions and figures have not been read · REFERENCE CITATION ≠ RULE PROOF",
+    blockedBecause: "原文的定義和圖還沒讀過 —— 有引用不等於那條規則被該文獻支持 · the paper's definitions and figures have not been read · REFERENCE CITATION ≠ RULE PROOF",
   }),
   requireRuleFields({
     id: "JAFFE_LIU.BRAID", version: "0.0",
@@ -164,7 +164,7 @@ const RULES = freeze([
     verificationMethod: "none yet",
     knownLimitations: ["the braid relation and its phase factors are not recorded"],
     status: RULE_STATUS.BLOCKED,
-    blockedBecause: "inventing a braid rule is explicitly forbidden until the source is read",
+    blockedBecause: "原文沒讀之前,發明一條編織規則是明文禁止的 · inventing a braid rule is explicitly forbidden until the source is read",
   }),
 ]);
 

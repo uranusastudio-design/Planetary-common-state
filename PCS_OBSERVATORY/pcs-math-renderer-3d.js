@@ -16,8 +16,8 @@
 
 import {
   OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
-} from "./pcs-math-profile.js?v=paper-analysis-v28-05bac51c";
-import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=paper-analysis-v28-05bac51c";
+} from "./pcs-math-profile.js?v=human-words-v30-6fcf8c85";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=human-words-v30-6fcf8c85";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 

@@ -169,7 +169,11 @@ test("a clean compile stops at FORMALIZATION_UNCONFIRMED, never LEAN_CHECKED", (
   assert.notEqual(r.status, VERIFICATION_STATUS.LEAN_CHECKED);
   assert.equal(r.correspondence, CORRESPONDENCE.UNCONFIRMED);
   assert.equal(r.compilerExit, 0);
-  assert.match(r.line, /compiling is not evidence that this theorem is the claim/);
+  // The line a person reads, in both languages; the enum stays in `status`.
+  assert.match(r.line, /編譯通過/);
+  assert.match(r.line, /Lean compiled it, but nobody has confirmed the theorem is the claim/);
+  assert.ok(!r.line.includes("FORMALIZATION_UNCONFIRMED"), "the enum is not the sentence");
+  assert.equal(r.humanStatus.code, VERIFICATION_STATUS.FORMALIZATION_UNCONFIRMED);
 });
 
 test("a compiled result keeps everything LEAN_CHECKED has to preserve", () => {
@@ -248,6 +252,22 @@ test("an undescribable environment stops the run before Lean is touched", () => 
   assert.equal(r.reason, REJECTION.ENVIRONMENT_UNDESCRIBABLE);
   assert.equal(called, false, "Lean must not be run without a described toolchain");
   assert.equal(r.toolchain, null);
+});
+
+test("every result, including every failure, says its status in words", () => {
+  const cases = [
+    { env: goodEnv(), exec: okExec("PcsVerify.X_mul_X") },
+    { env: goodEnv(), exec: () => ({ code: 1, output: "error" }) },
+    { env: goodEnv(), exec: () => ({ timedOut: true }) },
+  ];
+  for (const opts of cases) {
+    const r = verify(verificationRequest({ expression: "XX", claim: "X² = I" }), opts);
+    assert.ok(r.humanStatus, r.status);
+    assert.equal(r.humanStatus.code, r.status);
+    assert.ok(r.humanStatus.zh.length > 3, r.status);
+    assert.ok(r.humanStatus.en.length > 5, r.status);
+    assert.notEqual(r.humanStatus.zh, r.status);
+  }
 });
 
 test("no result of any kind claims an open problem", () => {

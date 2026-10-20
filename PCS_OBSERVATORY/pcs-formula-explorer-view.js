@@ -13,8 +13,10 @@
  * boundaries are printed rather than implied.
  */
 
-import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=paper-analysis-v28-05bac51c";
-import { formulaResearchCard } from "./pcs-formula-card.js?v=paper-analysis-v28-05bac51c";
+import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=human-words-v30-6fcf8c85";
+import { formulaResearchCard } from "./pcs-formula-card.js?v=human-words-v30-6fcf8c85";
+
+import { bilingual } from "./pcs-human-words.js?v=human-words-v30-6fcf8c85";
 
 const STYLE_ID = "pcs-formula-explorer-style";
 
@@ -25,6 +27,9 @@ const CSS = `
   .fx-diagnosis--corpus-not-connected dt,
   .fx-diagnosis--not-formalized dt { color: var(--muted, #9fb7d5); }
   .fx-whose { display: block; opacity: .62; margin-top: 2px; }
+  .fx-en { display: block; margin-top: 2px; opacity: .55; font-style: normal;
+    font-size: .66rem; letter-spacing: .02em; }
+  .fx-diagnosis dd .fx-en { opacity: .45; }
 .formula-explorer-result { margin-top: 8px; }
 .fx-card { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid rgba(31,77,120,.78); border-left-width: 3px; border-radius: 8px; background: rgba(5,25,38,.7); }
 .fx-card[data-parsed=false] { border-left-color: #f59e0b; }
@@ -129,15 +134,34 @@ export function renderFormulaCard(doc, card, syntax) {
       const row = doc.createElement("dl");
       row.className = `fx-row fx-diagnosis fx-diagnosis--${d.code.toLowerCase().replace(/_/g, "-")}`;
       row.setAttribute("data-diagnosis", d.code);
+      /*
+       * Alvin's correction: the label used to be the enum name. A reader
+       * saw CORPUS_NOT_CONNECTED, which is an identifier for a program.
+       * Now the row carries a Chinese sentence for him and an English one
+       * for readers who do not read Chinese, and the code travels in
+       * data-diagnosis for provenance — where a machine looks, not a person.
+       */
+      const w = bilingual(d.code);
       const dt = doc.createElement("dt");
-      dt.textContent = d.label;
+      dt.textContent = w.zh;
+      const dtEn = doc.createElement("small");
+      dtEn.className = "fx-en";
+      dtEn.textContent = w.en;
+      dt.append(dtEn);
       const dd = doc.createElement("dd");
       dd.textContent = d.line;
-      // Whose limit it is, said on the row rather than left to the reader.
-      const whose = doc.createElement("small");
-      whose.className = "fx-whose";
-      whose.textContent = d.aboutPcs ? "PCS 的能力範圍" : "來自輸入";
-      dd.append(whose);
+      if (w.noteZh) {
+        const note = doc.createElement("small");
+        note.className = "fx-whose";
+        note.textContent = w.noteZh;
+        dd.append(note);
+      }
+      if (w.noteEn) {
+        const noteEn = doc.createElement("small");
+        noteEn.className = "fx-whose fx-en";
+        noteEn.textContent = w.noteEn;
+        dd.append(noteEn);
+      }
       row.append(dt, dd);
       box.append(row);
     }

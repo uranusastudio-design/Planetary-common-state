@@ -26,11 +26,11 @@
  * reported.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=paper-analysis-v28-05bac51c";
+import { project } from "./pcs-math-renderer-3d.js?v=human-words-v30-6fcf8c85";
 import {
   TRAJECTORY_STATUS, TRAJECTORY_REASON, DERIVATIVE_SOURCE,
   spatialSelfIntersections, analyticVelocity, estimatedVelocity,
-} from "./pcs-primitive-trajectory.js?v=paper-analysis-v28-05bac51c";
+} from "./pcs-primitive-trajectory.js?v=human-words-v30-6fcf8c85";
 
 /** The ten boundaries of spec section P. Marked, never a rejection. */
 export const TRAJECTORY_BOUNDARY = Object.freeze({
