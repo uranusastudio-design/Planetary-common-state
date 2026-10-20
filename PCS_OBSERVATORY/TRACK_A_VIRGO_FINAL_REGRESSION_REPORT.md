@@ -112,16 +112,28 @@ An earlier invocation from the repository root was discarded because cwd-relativ
 
 ### PUSH
 
-- Pending at report creation; permitted only because all mandatory local gates passed.
+- **PASS.** Normal non-force push to `main` completed for release commit `c6785f59d3aec6f26d2abbb022d639a0d9bafe02` after all mandatory local gates passed.
 
 ### DEPLOY
 
-- Pending at report creation; expected through the established Cloudflare Pages Git workflow after normal non-force push.
+- **PASS.** Cloudflare Pages production deployment `21077e49-cca5-4296-aeba-49c3e9554a3b`, branch `main`, source `c6785f5`.
+- Live final report SHA-256 matched the local report at verification time.
+- Live/local asset hash parity:
+  - `virgo-cluster-layer.js`: `c360e4b708bbb1c565c2d99e10106b97789a556481563ba6efe5d6c333ef8425`
+  - `deep-space.js`: `f1c5fd2bb6871b8e30dbe6e3d35e4bda24bf08864db724d7e087d8045b196744`
+  - `virgo-cluster.json`: `00e92d783fa4611d467a35decddd51d7662222d35601627cf7cae1ae213c7cb5`
 
 ### PRODUCTION QA
 
-- Pending deployment at report creation.
-- Required after deploy: production commit/deployment record, live asset hash parity, cache-disabled Track A acceptance, pointer drag, Korean 390×844, Virgo overview `mid`, M87 `near`, 1,589 rendered marks, non-empty dense-cloud screenshot, reload/navigation repeatability.
+- **PASS.** Cache-disabled real production Track A acceptance completed against `https://planetarycommonstate.org/PCS_OBSERVATORY/`.
+- Pointer drag changed measured camera position and orientation.
+- Korean 390×844: no clipping, overlap, or horizontal overflow.
+- Four languages × three viewports: 12 rendered states passed.
+- M87 focus: `near`, 1,589 rendered EVCC marks, 645 inside the usable viewport.
+- Dense-cloud pixel sanity: `0.0441335`; no black/empty screenshot accepted.
+- Three repeated focus flights, return from Laniakea, reload, and revisit all passed.
+- Required console errors: `0`; required network failures: `0`.
+- Evidence: `test-results/track-a-virgo-final-production-c6785f59/`.
 
 ### UNRESOLVED ISSUES
 
