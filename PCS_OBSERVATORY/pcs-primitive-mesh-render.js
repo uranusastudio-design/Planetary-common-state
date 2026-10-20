@@ -14,9 +14,9 @@
  * rendering quantity.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=explorer-states-v25-80720bef";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=explorer-states-v25-80720bef";
-import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=explorer-states-v25-80720bef";
+import { project } from "./pcs-math-renderer-3d.js?v=paper-analysis-v26-ae257e46";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=paper-analysis-v26-ae257e46";
+import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=paper-analysis-v26-ae257e46";
 
 export const MESH_STYLE = Object.freeze({
   face: [120, 190, 225],                 // flat-shaded base colour

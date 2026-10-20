@@ -24,11 +24,11 @@
  * entry 15 failed on, written into 16's spec before 16 had any code.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=explorer-states-v25-80720bef";
+import { project } from "./pcs-math-renderer-3d.js?v=paper-analysis-v26-ae257e46";
 import {
   REGION_STATUS, REGION_REASON, MEMBERSHIP, BOUNDARY_MEMBERSHIP,
   classify, boundaryOf, dimensionalContract,
-} from "./pcs-primitive-boundary-region.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-boundary-region.js?v=paper-analysis-v26-ae257e46";
 
 /** Spec §18. All of these are T4, and none of them reaches the relation. */
 export const RENDER_MODE = Object.freeze({

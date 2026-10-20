@@ -18,15 +18,15 @@
  * claims, and the reader told them apart with the captions covered.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=explorer-states-v25-80720bef";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=explorer-states-v25-80720bef";
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=explorer-states-v25-80720bef";
-import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=explorer-states-v25-80720bef";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=paper-analysis-v26-ae257e46";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=paper-analysis-v26-ae257e46";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=paper-analysis-v26-ae257e46";
+import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=paper-analysis-v26-ae257e46";
 import {
   TRAJECTORY_4D_STATUS, CONTINUITY, DEGENERATION, admissionTrace,
   pathAdmission, orientationAdmission, projectTrajectory,
   degenerationOf, worldlineIdentity, segmentMetricQuantities,
-} from "./pcs-primitive-4d-trajectory.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-4d-trajectory.js?v=paper-analysis-v26-ae257e46";
 
 // The strip is drawn by entry 18's `drawGateStrip`, imported rather than
 // rebuilt. The schematic drew this panel twice and gave one state two glyphs;

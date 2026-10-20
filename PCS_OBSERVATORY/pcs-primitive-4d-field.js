@@ -25,10 +25,10 @@
  * breath this time; 19 took two.
  */
 
-import { pointState4D, STATE_STATUS, SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=explorer-states-v25-80720bef";
+import { pointState4D, STATE_STATUS, SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=paper-analysis-v26-ae257e46";
 import {
   vector4D, VECTOR_4D_STATUS, PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, SIGNATURE,
-} from "./pcs-primitive-4d-vector.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-4d-vector.js?v=paper-analysis-v26-ae257e46";
 
 export { ADMISSION_GATE, REFUSAL_LEVEL, PROVENANCE, SIGNATURE, SEMANTIC_ROLE };
 

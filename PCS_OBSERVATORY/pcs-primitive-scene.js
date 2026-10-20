@@ -14,54 +14,54 @@
  * placing it there would invent a position.
  */
 
-import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=explorer-states-v25-80720bef";
-import { allocate, drawOverflowNote, readoutFloor, separateLabels, textRect } from "./pcs-card-layout.js?v=explorer-states-v25-80720bef";
-import { wrapToWidth } from "./pcs-readout-wrap.js?v=explorer-states-v25-80720bef";
-import { ATTRIBUTION_TEXT, figureVerdict, STANDING, INTEGRITY_STATE } from "./pcs-figure-verdict.js?v=explorer-states-v25-80720bef";
-import { specimenLink } from "./pcs-specimen-link.js?v=explorer-states-v25-80720bef";
-import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=explorer-states-v25-80720bef";
-import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=explorer-states-v25-80720bef";
-import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=explorer-states-v25-80720bef";
-import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=explorer-states-v25-80720bef";
-import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=explorer-states-v25-80720bef";
-import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=explorer-states-v25-80720bef";
-import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=explorer-states-v25-80720bef";
-import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=explorer-states-v25-80720bef";
-import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=explorer-states-v25-80720bef";
-import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=explorer-states-v25-80720bef";
-import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=explorer-states-v25-80720bef";
-import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=explorer-states-v25-80720bef";
-import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=explorer-states-v25-80720bef";
-import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=explorer-states-v25-80720bef";
-import { boundVector, glyph } from "./pcs-primitive-vector.js?v=explorer-states-v25-80720bef";
-import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=explorer-states-v25-80720bef";
-import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=explorer-states-v25-80720bef";
-import { orientability } from "./pcs-primitive-surface.js?v=explorer-states-v25-80720bef";
-import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=explorer-states-v25-80720bef";
-import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=explorer-states-v25-80720bef";
-import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=explorer-states-v25-80720bef";
-import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=explorer-states-v25-80720bef";
-import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=explorer-states-v25-80720bef";
-import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=explorer-states-v25-80720bef";
-import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=explorer-states-v25-80720bef";
-import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=explorer-states-v25-80720bef";
-import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=explorer-states-v25-80720bef";
-import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=explorer-states-v25-80720bef";
-import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=explorer-states-v25-80720bef";
-import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=explorer-states-v25-80720bef";
+import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=paper-analysis-v26-ae257e46";
+import { allocate, drawOverflowNote, readoutFloor, separateLabels, textRect } from "./pcs-card-layout.js?v=paper-analysis-v26-ae257e46";
+import { wrapToWidth } from "./pcs-readout-wrap.js?v=paper-analysis-v26-ae257e46";
+import { ATTRIBUTION_TEXT, figureVerdict, STANDING, INTEGRITY_STATE } from "./pcs-figure-verdict.js?v=paper-analysis-v26-ae257e46";
+import { specimenLink } from "./pcs-specimen-link.js?v=paper-analysis-v26-ae257e46";
+import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=paper-analysis-v26-ae257e46";
+import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=paper-analysis-v26-ae257e46";
+import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=paper-analysis-v26-ae257e46";
+import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=paper-analysis-v26-ae257e46";
+import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=paper-analysis-v26-ae257e46";
+import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=paper-analysis-v26-ae257e46";
+import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=paper-analysis-v26-ae257e46";
+import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=paper-analysis-v26-ae257e46";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=paper-analysis-v26-ae257e46";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=paper-analysis-v26-ae257e46";
+import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=paper-analysis-v26-ae257e46";
+import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=paper-analysis-v26-ae257e46";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=paper-analysis-v26-ae257e46";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=paper-analysis-v26-ae257e46";
+import { boundVector, glyph } from "./pcs-primitive-vector.js?v=paper-analysis-v26-ae257e46";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=paper-analysis-v26-ae257e46";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=paper-analysis-v26-ae257e46";
+import { orientability } from "./pcs-primitive-surface.js?v=paper-analysis-v26-ae257e46";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=paper-analysis-v26-ae257e46";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=paper-analysis-v26-ae257e46";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=paper-analysis-v26-ae257e46";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=paper-analysis-v26-ae257e46";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=paper-analysis-v26-ae257e46";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=paper-analysis-v26-ae257e46";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=paper-analysis-v26-ae257e46";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=paper-analysis-v26-ae257e46";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=paper-analysis-v26-ae257e46";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=paper-analysis-v26-ae257e46";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=paper-analysis-v26-ae257e46";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=paper-analysis-v26-ae257e46";
 import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
-} from "./pcs-primitive-4d-trajectory-render.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-4d-trajectory-render.js?v=paper-analysis-v26-ae257e46";
 import {
   projectedField, membershipMarks, drawMembershipMarks,
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
-} from "./pcs-primitive-4d-field-render.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-4d-field-render.js?v=paper-analysis-v26-ae257e46";
 import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
-} from "./pcs-primitive-nd-coordinates-render.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-nd-coordinates-render.js?v=paper-analysis-v26-ae257e46";
 import {
   axisNames as projectionAxisNames,
   sealedStage as projectionSealedStage,
@@ -70,7 +70,7 @@ import {
   compactReadout as compactProjectionReadout,
   readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-nd-projection-render.js?v=paper-analysis-v26-ae257e46";
 import {
   sliceContext,
   drawObject as drawSliceObject,
@@ -79,12 +79,12 @@ import {
   emptyMark as sliceEmptyMark,
   drawEmptyMark as drawSliceEmptyMark,
   sliceReadout,
-} from "./pcs-primitive-slice-render.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-slice-render.js?v=paper-analysis-v26-ae257e46";
 import {
   declaredSlots, drawDeclaredSlots, playbackTrack as animationTrack,
   clockStrip as animationClocks, loopArc as animationLoop, animationReadout,
-} from "./pcs-primitive-animation-render.js?v=explorer-states-v25-80720bef";
-import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-animation-render.js?v=paper-analysis-v26-ae257e46";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=paper-analysis-v26-ae257e46";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);

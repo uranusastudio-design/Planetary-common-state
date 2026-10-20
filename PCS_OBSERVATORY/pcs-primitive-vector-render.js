@@ -20,11 +20,11 @@
  * labelled as one; it is a legal frame, not an error.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=explorer-states-v25-80720bef";
+import { project } from "./pcs-math-renderer-3d.js?v=paper-analysis-v26-ae257e46";
 import {
   VECTOR_STATUS, PROJECTION_STATUS, HANDEDNESS,
   norm, glyph, projectAlong, tip,
-} from "./pcs-primitive-vector.js?v=explorer-states-v25-80720bef";
+} from "./pcs-primitive-vector.js?v=paper-analysis-v26-ae257e46";
 
 export const VECTOR_STYLE = Object.freeze({
   shaft: "#22d3ee",

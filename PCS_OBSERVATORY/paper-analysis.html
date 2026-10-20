@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Analysis · PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+    border-top: 1px solid rgba(89,214,255,.18); }
+  .stage { padding: 16px; border-right: 1px solid rgba(89,214,255,.18); min-height: 520px; }
+  .side { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+  h2 { margin: 0 0 6px; font: 600 .64rem/1.4 var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  textarea { width: 100%; background: #040c17; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; font: .86rem/1.5 var(--mono); resize: vertical; }
+  button { background: #0b1b2d; color: var(--cyan); border: 1px solid var(--border-strong);
+    border-radius: 6px; padding: 7px 12px; font: 600 .66rem/1 var(--mono); letter-spacing: .1em;
+    cursor: pointer; }
+  button:disabled { color: #5b7593; border-color: rgba(31,77,120,.5); cursor: not-allowed; }
+  button + button { margin-left: 6px; }
+  .step { border: 1px solid rgba(89,214,255,.18); border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 12px; background: var(--panel); }
+  .step > .n { font: 600 .6rem/1 var(--mono); letter-spacing: .16em; color: var(--violet); }
+  .line { font: .72rem/1.6 var(--mono); color: var(--muted); margin-top: 6px; }
+  .relation { font: 600 .9rem/1.5 var(--mono); color: var(--text); margin-top: 8px; }
+  .mpli-diagram { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px 0; }
+  .mpli-wire { stroke: rgba(34,211,238,.45); stroke-width: 1.5; }
+  .mpli-box { fill: #0b1b2d; stroke: var(--border-strong); stroke-width: 1.2; }
+  .mpli-op { fill: var(--text); font: 600 18px var(--mono); }
+  .mpli-scalar { fill: var(--amber); font: 600 15px var(--mono); }
+  .mpli-port { fill: var(--cyan); }
+  .mpli-claim { fill: #6f8db0; font: 600 9px var(--mono); letter-spacing: .08em; }
+  .mpli-caption { fill: var(--violet); font: 600 9px var(--mono); letter-spacing: .14em; }
+  .mpli-illtyped { fill: var(--red); font: 600 10px var(--mono); letter-spacing: .08em; }
+  .rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rules li { border: 1px solid rgba(89,214,255,.18); border-radius: 6px; padding: 7px 9px; }
+  .rules li[data-blocked="true"] { border-color: rgba(239,68,68,.4); }
+  .rules .rl { font: 600 .72rem/1.3 var(--mono); color: var(--text); }
+  .rules .rs { font: .64rem/1.5 var(--mono); color: var(--muted); margin-top: 3px; }
+  .rules .blocked { color: var(--red); }
+  .entry { list-style: none; margin: 0; padding: 0; font: .66rem/1.6 var(--mono); }
+  .entry li { padding: 4px 0; border-bottom: 1px dashed rgba(89,214,255,.14); }
+  .entry .st { font-weight: 600; letter-spacing: .1em; }
+  .entry .AVAILABLE { color: var(--green); }
+  .entry .PENDING { color: var(--amber); }
+  .entry .UNSUPPORTED { color: var(--red); }
+  .entry .dt { color: var(--muted); display: block; }
+  .reject { border: 1px solid rgba(239,68,68,.45); border-radius: 6px; padding: 8px 10px;
+    font: .68rem/1.6 var(--mono); color: #ffb4b4; }
+  pre { background: #040c17; border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    font: .64rem/1.5 var(--mono); color: var(--muted); max-height: 240px; overflow: auto; }
+  footer { padding: 10px 16px; border-top: 1px solid rgba(89,214,255,.18);
+    font: .66rem/1.7 var(--mono); color: var(--muted); }
+  .hard { color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sync">
+    <span>PAPER ANALYSIS · PW-01</span><span>PROPOSED / NOT FROZEN</span>
+    <span>SOURCE_BOUND</span><span>這裡沒有 PDF 抽取器</span>
+  </div>
+  <header>
+    <h1>PAPER ANALYSIS</h1>
+    <p class="sub">
+      八支論文模組一直在,但沒有任何頁面載入過它們。這一頁是它們的入口。
+      <strong class="hard">貼進來的一段,不是從論文抽出來的一段。</strong>
+      所以每一個 span 都標著它是 <strong>USER_ASSERTED</strong> 還是 EXTRACTED,
+      而這裡只會是前者。
+    </p>
+  </header>
+
+  <div class="layout">
+    <section class="stage">
+      <div class="step">
+        <div class="n">STEP 1 · DOCUMENT</div>
+        <textarea id="pa-doc" rows="1" placeholder="論文識別 · 例如 v3.0 或一個 DOI"></textarea>
+        <textarea id="pa-page" rows="1" placeholder="頁碼(選填)"></textarea>
+        <div class="line">PCS 不會替這條路捏一個 documentId。</div>
+      </div>
+
+      <div class="step">
+        <div class="n">STEP 2 · PASSAGE</div>
+        <textarea id="pa-passage" rows="3" placeholder="貼一段論文的文字"></textarea>
+      </div>
+
+      <div class="step">
+        <div class="n">STEP 3 · FORMULA</div>
+        <textarea id="pa-formula" rows="2" placeholder="貼一條公式(選填)"></textarea>
+        <textarea id="pa-number" rows="1" placeholder="式號,例如 5.8(選填)"></textarea>
+        <div style="margin-top:8px">
+          <button type="button" id="pa-analyse">ANALYSE</button>
+          <button type="button" id="pa-reset">RESET</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">RESULT</div>
+        <div class="line" id="pa-line"></div>
+        <div id="pa-rows"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div>
+        <h2>TWO AXES</h2>
+        <ul class="entry" id="pa-axes"></ul>
+      </div>
+      <div>
+        <h2>WHAT THIS PAGE CAN REACH</h2>
+        <ul class="entry" id="pa-caps"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    來源歸因 ⊥ PCS 表徵完整性 · 兩條軸不會合成一個判定<br>
+    抽取失敗 ⇏ 論文沒說 · 沒有抽取 ⇒ 沒有可判定的來源歸因<br>
+    <span class="hard">這一頁分析的是你貼進來的那段文字,不是這篇論文。</span>
+  </footer>
+</div>
+<script type="module" src="./pcs-paper-analysis-view.js?v=paper-analysis-v26-ae257e46"></script>
+</body>
+</html>

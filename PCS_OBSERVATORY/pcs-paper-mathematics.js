@@ -30,7 +30,7 @@
  * a symbol the paper never defined has no meaning here — not a guessed one.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=paper-analysis-v26-ae257e46";
 
 export { PA_STATUS };
 

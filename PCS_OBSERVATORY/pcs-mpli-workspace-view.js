@@ -14,8 +14,8 @@
 import {
   openSession, applyRuleToSession, sessionView, exportSessionText,
   exportSession, ENTRY_POINTS,
-} from "./pcs-mpli-workspace.js?v=explorer-states-v25-80720bef";
-import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=explorer-states-v25-80720bef";
+} from "./pcs-mpli-workspace.js?v=paper-analysis-v26-ae257e46";
+import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=paper-analysis-v26-ae257e46";
 
 const $ = (doc, id) => doc.getElementById(id);
 

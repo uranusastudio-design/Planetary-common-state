@@ -28,7 +28,7 @@
  * NOT_SETTLED is a value here. It is not absence, and it is not PASS.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=paper-analysis-v26-ae257e46";
 
 export { PA_STATUS };
 

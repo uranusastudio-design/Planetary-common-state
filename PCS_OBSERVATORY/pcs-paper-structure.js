@@ -36,7 +36,7 @@
  *     MAIN TEXT        ≠ SUPPLEMENTARY MATERIAL
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=paper-analysis-v26-ae257e46";
 
 export { PA_STATUS };
 

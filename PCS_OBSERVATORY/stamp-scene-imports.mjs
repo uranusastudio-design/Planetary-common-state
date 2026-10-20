@@ -39,6 +39,16 @@ export const ROOT_MODULE = "pcs-primitive-scene.js";
  */
 export const MPLI_ROOT = "pcs-mpli-workspace-view.js";
 
+/**
+ * Paper Analysis is a third tree, rooted at its own page script.
+ *
+ * Its eight modules were tested and unreachable for a long time; now that a
+ * page loads them, a stale one would show a reader an analysis of their
+ * paper that PCS never performed. That is the failure this token exists to
+ * prevent, so the tree joins the chain the day it becomes reachable.
+ */
+export const PAPER_ROOT = "pcs-paper-analysis-view.js";
+
 /** Every module the scene reaches, by static relative import. */
 export function sceneClosure(root = ROOT_MODULE, read = (f) => readFileSync(f, "utf8")) {
   const seen = new Set();
@@ -88,7 +98,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // an import that leaves the tree keeps its own subsystem's token.
   let changed = 0;
   const left = [];
-  for (const closure of [sceneClosure(), mpliClosure()]) {
+  for (const closure of [sceneClosure(), mpliClosure(), paperClosure()]) {
     if (closure.length === 0) continue;
     changed += stamp(token, closure);
     left.push(...unstamped(token, closure));
@@ -137,12 +147,18 @@ export function mpliClosure(read = (f) => readFileSync(f, "utf8")) {
   return existsSync(MPLI_ROOT) ? sceneClosure(MPLI_ROOT, read) : [];
 }
 
+/** The Paper Analysis tree, served from paper-analysis.html. */
+export function paperClosure(read = (f) => readFileSync(f, "utf8")) {
+  return existsSync(PAPER_ROOT) ? sceneClosure(PAPER_ROOT, read) : [];
+}
+
 /** The scene's closure plus the files served beside it under the same token. */
 export function deployedGraph(root = ROOT_MODULE) {
   return [...new Set([
     ...sceneClosure(root),
     ...OFF_GRAPH.filter((f) => existsSync(f)),
     ...mpliClosure(),
+    ...paperClosure(),
   ])].sort();
 }
 
