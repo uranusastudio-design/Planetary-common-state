@@ -24,15 +24,15 @@
  * purpose.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=plain-words-v31-b6471fb9";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=plain-words-v31-b6471fb9";
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=plain-words-v31-b6471fb9";
-import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=plain-words-v31-b6471fb9";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=plain-words-v35-a5249bd3";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=plain-words-v35-a5249bd3";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=plain-words-v35-a5249bd3";
+import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=plain-words-v35-a5249bd3";
 import {
   FIELD_4D_STATUS, VALUE_TYPE, DOMAIN_KIND, SUPPORT_PROVENANCE, FIELD_DEGENERATION,
   admissionTrace, reconstructionAdmission, displaySupport, projectField,
   degenerationOf, streamlineAdmission, UNDEFINED, MISSING,
-} from "./pcs-primitive-4d-field.js?v=plain-words-v31-b6471fb9";
+} from "./pcs-primitive-4d-field.js?v=plain-words-v35-a5249bd3";
 
 export { drawGateStrip, GATE_SEQUENCE };
 

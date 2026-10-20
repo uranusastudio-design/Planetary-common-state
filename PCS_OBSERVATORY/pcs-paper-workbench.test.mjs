@@ -17,7 +17,7 @@ import { paint, mountPaperAnalysis } from "./pcs-paper-analysis-view.js";
 import { POLARITY, MODALITY } from "./pcs-paper-claims.js";
 import { VOICE } from "./pcs-paper-structure.js";
 import { INTEGRITY } from "./pcs-paper-evidence.js";
-import { bilingual, hasWords } from "./pcs-human-words.js";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js";
 
 function stubPage() {
   const nodes = {};
@@ -67,6 +67,8 @@ test("a pasted line is USER_ASSERTED and never counts as extracted", () => {
   assert.match(r.spanId, /^user_asserted:/);
   assert.equal(PAPER_WORKBENCH_SPEC.extractsPdf, false);
   assert.match(r.line, /貼進來的一段不是從論文抽出來的一段/);
+  assert.ok(!/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/.test(r.line),
+    `the summary line still names an identifier: ${r.line}`);
 });
 
 test("the span origin is the first thing the page prints, in both languages", () => {
@@ -207,8 +209,10 @@ test("the formula number is kept, and its absence is said rather than filled", (
 test("PDF extraction is shown as UNSUPPORTED and binding as PENDING, neither hidden", () => {
   const byId = Object.fromEntries(CAPABILITIES.map((c) => [c.id, c]));
   assert.equal(byId.PDF_EXTRACTION.state, "UNSUPPORTED");
-  assert.match(byId.PDF_EXTRACTION.detail, /never an extracted span/);
+  assert.match(byId.PDF_EXTRACTION.detail, /永遠算你貼的/);
+  assert.match(byId.PDF_EXTRACTION.detail, /never read out of the paper/);
   assert.equal(byId.BINDING.state, "PENDING");
+  assert.match(byId.BINDING.detail, /手動輸入身分那條裁定/);
   assert.match(byId.BINDING.detail, /manual-input identity ruling/);
   assert.equal(CAPABILITIES.filter((c) => c.state === "AVAILABLE").length, 5);
 });
@@ -258,7 +262,13 @@ test("mounting writes the rows, the two axes and the capability list", () => {
   assert.deepEqual(statesOf(nodes["pa-rows"]).slice(0, 2), ["USER_ASSERTED", "BODY"]);
   assert.equal(nodes["pa-axes"].children.length, 4);
   assert.equal(nodes["pa-caps"].children.length, CAPABILITIES.length);
-  assert.match(textOf(nodes["pa-caps"]), /UNSUPPORTED/);
+  // The capability states say it in words too; the code stays off the screen.
+  const caps = textOf(nodes["pa-caps"]);
+  assert.match(caps, /不支援 \/ Not supported/);
+  assert.match(caps, /可以用 \/ Available/);
+  assert.match(caps, /還不能用 \/ Not available yet/);
+  assert.ok(!/\bUNSUPPORTED\b/.test(caps), "the identifier is not the label");
+  assert.match(caps, /不是還沒做 · 是目前做不到/);
 });
 
 test("reset clears the fields and goes back to the not-ready state", () => {
@@ -303,4 +313,69 @@ test("the component injects its own style instead of borrowing the Explorer's", 
   paint(doc, analysePassage({ documentId: "v3.0", passage: "x" }));
   assert.equal(head.children.length, 1, "the style must be injected once");
   assert.match(head.children[0].textContent, /fx-whose/);
+});
+
+test("every capability state has words, and UNSUPPORTED's two senses stay apart", () => {
+  /*
+   * UNSUPPORTED means two different things in this codebase: "outside what
+   * Lean supports" and "this connection cannot be made". They are different
+   * sentences, and capabilityWords is where the right one is chosen.
+   */
+  for (const c of CAPABILITIES) {
+    const w = capabilityWords(c.state);
+    assert.ok(w.zh && w.en, c.id);
+    assert.notEqual(w.zh, c.state);
+  }
+  assert.equal(capabilityWords("UNSUPPORTED").code, "CAPABILITY_UNSUPPORTED");
+  assert.notEqual(bilingual("UNSUPPORTED").zh, capabilityWords("UNSUPPORTED").zh);
+});
+
+test("no capability description names an identifier", () => {
+  /*
+   * One of them used to read "a pasted line is USER_ASSERTED, never an
+   * extracted span". The rows had been converted to sentences and this
+   * column had not, so the identifiers were still on screen one panel over.
+   */
+  for (const c of CAPABILITIES) {
+    for (const field of ["label", "detail"]) {
+      assert.ok(!/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/.test(c[field]),
+        `${c.id}.${field} still names an identifier: ${c[field]}`);
+    }
+    assert.match(c.label, /[一-鿿]/, `${c.id} has no Chinese label`);
+    assert.match(c.detail, /[一-鿿]/, `${c.id} has no Chinese detail`);
+  }
+});
+
+test("the page itself does not name an identifier anywhere a reader can see", () => {
+  /*
+   * Walking the page turned up three leaks the row conversion had missed:
+   * the header text I wrote by hand said USER_ASSERTED, and the list of
+   * checks printed SYMBOL_DEFINED and ASSUMPTION_STATED. Row-by-row
+   * conversion is not the same as the page being readable.
+   */
+  const html = fs.readFileSync("paper-analysis.html", "utf8");
+  const visible = html.replace(/<script[\s\S]*?<\/script>/g, "")
+    .replace(/<style[\s\S]*?<\/style>/g, "")
+    .replace(/<[^>]+>/g, " ");
+  const leaks = [...new Set(visible.match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g) || [])];
+  assert.deepEqual(leaks, [], `identifiers visible on the page: ${leaks.join(", ")}`);
+});
+
+test("nothing the page renders names an identifier, assembled text included", () => {
+  /*
+   * The static-HTML guard passed while the rendered page still showed
+   * USER_ASSERTED, because the leak was in a line the workbench assembles.
+   * This walks what paint actually wrote.
+   */
+  const { doc, nodes } = stubPage();
+  paint(doc, analysePassage({
+    documentId: "V3.0", page: "24", formula: "a = b",
+    passage: "We conjecture that the solution does not blow up in finite time.",
+  }));
+  const rendered = [nodes["pa-line"], nodes["pa-rows"], nodes["pa-axes"], nodes["pa-caps"]]
+    .map(textOf).join("\n");
+  const leaks = [...new Set(rendered.match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g) || [])];
+  assert.deepEqual(leaks, [], `identifiers rendered on the page: ${leaks.join(", ")}`);
+  // and they are still in the data, where a machine reads them
+  assert.ok(statesOf(nodes["pa-rows"]).includes("USER_ASSERTED"));
 });

@@ -15,8 +15,8 @@
  * surface of the cloud. A principal axis is drawn only when it is unique.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=plain-words-v31-b6471fb9";
-import { centroid, boundingBox, principalAxes, covarianceEllipsoid } from "./pcs-primitive-point-cloud.js?v=plain-words-v31-b6471fb9";
+import { project } from "./pcs-math-renderer-3d.js?v=plain-words-v35-a5249bd3";
+import { centroid, boundingBox, principalAxes, covarianceEllipsoid } from "./pcs-primitive-point-cloud.js?v=plain-words-v35-a5249bd3";
 
 export const POINT_CLOUD_STYLE = Object.freeze({
   point: "#7dd3fc",

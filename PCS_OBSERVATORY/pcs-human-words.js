@@ -180,6 +180,24 @@ export const WORDS = freeze({
   UNSUPPORTED: W(
     "超出目前支援的範圍", "Outside what is supported", null, null,
   ),
+
+  /* ---- the checks a formula inspection could not make ---- */
+  SYMBOL_DEFINED: W("符號有沒有被定義", "Whether the symbols are defined", null, null),
+  ASSUMPTION_STATED: W("假設有沒有寫出來", "Whether the assumptions are stated", null, null),
+  CONDITION_STATED: W("適用條件有沒有寫出來", "Whether the conditions are stated", null, null),
+  DERIVATION_STEP: W("推導的每一步", "Each step of the derivation", null, null),
+  DIMENSIONS: W("量綱對不對", "Whether the dimensions agree", null, null),
+
+  /* ---- what a capability or an entry point can do today ---- */
+  AVAILABLE: W("可以用", "Available", null, null),
+  PENDING: W(
+    "還不能用", "Not available yet",
+    "擋在一個還沒裁定的問題上", "Waiting on a ruling that has not been made",
+  ),
+  CAPABILITY_UNSUPPORTED: W(
+    "不支援", "Not supported",
+    "不是還沒做 · 是目前做不到", "Not merely unbuilt — it cannot be done as things stand",
+  ),
 });
 
 /** Is there a sentence for this code? */
@@ -199,6 +217,19 @@ export function words(code) {
     );
   }
   return WORDS[code];
+}
+
+/**
+ * A capability or entry-point state, said in words.
+ *
+ * UNSUPPORTED means two different things in this codebase — "outside what
+ * Lean supports" and "this connection cannot be made" — so the capability
+ * sense has its own entry and this is where the right one is picked.
+ */
+export function capabilityWords(state) {
+  const code = state === "UNSUPPORTED" ? "CAPABILITY_UNSUPPORTED" : state;
+  const w = words(code);
+  return freeze({ state, code, zh: w.zh, en: w.en, noteZh: w.noteZh, noteEn: w.noteEn });
 }
 
 /** Both languages, as the page stacks them. */

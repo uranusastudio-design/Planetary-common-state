@@ -75,9 +75,10 @@
 <body>
 <div class="shell">
   <div class="sync">
-    <span>MPLI · B0</span><span>PROPOSED / NOT FROZEN</span>
+    <span>數學圖像語言 · MPLI</span>
+    <span>提案中,尚未凍結 / Proposed, not frozen</span>
     <span id="schema-line">pcs.mpli.exchange</span>
-    <span>STANDALONE · 不需要論文分析、不需要 PDF</span>
+    <span>獨立工具 · 不需要論文分析、不需要 PDF</span>
   </div>
   <header>
     <h1>MATHEMATICAL PICTURE LANGUAGE · MPLI</h1>
@@ -91,22 +92,22 @@
   <div class="layout">
     <section class="stage">
       <div class="step">
-        <div class="n">STEP 1 · INPUT EXPRESSION</div>
+        <div class="n">第一步 · 輸入式子 / Input expression</div>
         <textarea id="mpli-input" rows="2" placeholder="ZX&#10;XX&#10;ZXZX"></textarea>
         <div style="margin-top:8px">
-          <button type="button" id="mpli-parse">PARSE</button>
-          <button type="button" id="mpli-reset">RESET</button>
+          <button type="button" id="mpli-parse">讀這個式子 / PARSE</button>
+          <button type="button" id="mpli-reset">清空 / RESET</button>
         </div>
-        <div class="line" id="mpli-parse-line">尚未讀取</div>
+        <div class="line" id="mpli-parse-line">還沒有讀 / Nothing read yet</div>
       </div>
 
       <div class="step">
-        <div class="n">STEP 2 · TYPED DIAGRAM</div>
+        <div class="n">第二步 · 畫成圖 / Typed diagram</div>
         <div id="mpli-diagram"></div>
       </div>
 
       <div class="step">
-        <div class="n">STEP 3 · TRANSFORMATION</div>
+        <div class="n">第三步 · 套用規則 / Transformation</div>
         <div id="mpli-reject"></div>
         <div id="mpli-pair"></div>
         <div class="relation" id="mpli-relation"></div>
@@ -114,8 +115,8 @@
       </div>
 
       <div class="step">
-        <div class="n">STEP 4 · EXPORT</div>
-        <button type="button" id="mpli-export">EXPORT DOCUMENT</button>
+        <div class="n">第四步 · 匯出 / Export</div>
+        <button type="button" id="mpli-export">匯出紀錄 / EXPORT RECORD</button>
         <div class="line" id="mpli-doc-scope"></div>
         <pre id="mpli-export-out" hidden></pre>
       </div>
@@ -123,12 +124,12 @@
 
     <aside class="side">
       <div>
-        <h2>SUPPORTED RULES</h2>
+        <h2>可以套用的規則 / Supported rules</h2>
         <ul class="rules" id="mpli-rules"></ul>
         <div class="line" id="mpli-registry"></div>
       </div>
       <div>
-        <h2>ENTRY POINTS</h2>
+        <h2>從哪裡進來 / Entry points</h2>
         <ul class="entry" id="mpli-entry"></ul>
       </div>
     </aside>
@@ -140,6 +141,6 @@
     <span class="hard">B0 只證明 PCS 的第一個代數核心與它自己的測試案例成立。</span>
   </footer>
 </div>
-<script type="module" src="./pcs-mpli-workspace-view.js?v=plain-words-v31-b6471fb9"></script>
+<script type="module" src="./pcs-mpli-workspace-view.js?v=plain-words-v35-a5249bd3"></script>
 </body>
 </html>

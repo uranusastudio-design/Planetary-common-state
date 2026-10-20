@@ -21,19 +21,19 @@
  *   PCS PIPELINE STATUS  what PCS managed to do
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=plain-words-v31-b6471fb9";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=plain-words-v35-a5249bd3";
 import {
   BLOCK_KIND, VOICE, block, formulaWithNumber,
-} from "./pcs-paper-structure.js?v=plain-words-v31-b6471fb9";
+} from "./pcs-paper-structure.js?v=plain-words-v35-a5249bd3";
 import {
   formulaInspection, mathCheck, openQuestion, CHECK_SUBJECT, CHECK_RESULT, EXTRACTION_STATUS,
-} from "./pcs-paper-mathematics.js?v=plain-words-v31-b6471fb9";
+} from "./pcs-paper-mathematics.js?v=plain-words-v35-a5249bd3";
 import {
   claimRecord, CLAIM_TYPE, ORIGIN, POLARITY, MODALITY,
-} from "./pcs-paper-claims.js?v=plain-words-v31-b6471fb9";
+} from "./pcs-paper-claims.js?v=plain-words-v35-a5249bd3";
 import {
   evidenceVerdict, PA_COMPLETION, INTEGRITY, SOURCE_ATTRIBUTION,
-} from "./pcs-paper-evidence.js?v=plain-words-v31-b6471fb9";
+} from "./pcs-paper-evidence.js?v=plain-words-v35-a5249bd3";
 
 const freeze = Object.freeze;
 
@@ -65,20 +65,22 @@ export const SPAN_ORIGIN = freeze({
 
 /** What the workbench can and cannot reach today. Shown, not hidden. */
 export const CAPABILITIES = freeze([
-  freeze({ id: "PASTE", label: "Paste a passage and a formula", state: "AVAILABLE",
-    detail: "the reader supplies the text and says where it is" }),
-  freeze({ id: "STRUCTURE", label: "Classify the block and the voice", state: "AVAILABLE",
-    detail: "author's own words versus quoted, and what kind of block it is" }),
-  freeze({ id: "FORMULA", label: "Inspect the formula", state: "AVAILABLE",
-    detail: "what PCS can read, and every check it could not make" }),
-  freeze({ id: "CLAIM", label: "Record polarity and modality", state: "AVAILABLE",
-    detail: "affirmed or negated, asserted or hedged — refused where the text does not say" }),
-  freeze({ id: "EVIDENCE", label: "Source attribution verdict", state: "AVAILABLE",
-    detail: "and the refusals: SOURCE_SILENT needs a searched scope" }),
-  freeze({ id: "PDF_EXTRACTION", label: "Read the PDF itself", state: "UNSUPPORTED",
-    detail: "no extractor runs here · a pasted line is USER_ASSERTED, never an extracted span" }),
-  freeze({ id: "BINDING", label: "Bind a formula to a dictionary entry (PA-08)", state: "PENDING",
-    detail: "the binder exists and its gates are tested; wiring it needs the manual-input identity ruling" }),
+  freeze({ id: "PASTE", label: "貼一段文字和一條公式 / Paste a passage and a formula", state: "AVAILABLE",
+    detail: "文字由你提供,位置也由你說 / you supply the text and say where it is" }),
+  freeze({ id: "STRUCTURE", label: "判斷這是什麼、誰在說 / Classify the block and the voice", state: "AVAILABLE",
+    detail: "作者自己的話還是引用,以及這是哪一種段落 / the authors' own words versus quoted, and what kind of block it is" }),
+  freeze({ id: "FORMULA", label: "檢查公式 / Inspect the formula", state: "AVAILABLE",
+    detail: "PCS 讀得出什麼,以及每一個它做不到的檢查 / what PCS can read, and every check it could not make" }),
+  freeze({ id: "CLAIM", label: "記下肯定否定與口氣 / Record polarity and modality", state: "AVAILABLE",
+    detail: "肯定還是否定、直說還是保留 —— 文本沒說的就不填 / affirmed or negated, asserted or hedged; left blank where the text does not say" }),
+  freeze({ id: "EVIDENCE", label: "這篇論文有沒有講 / Source attribution verdict", state: "AVAILABLE",
+    detail: "包括它拒絕回答的時候 —— 要說「論文沒提」得先有搜過的範圍 / including its refusals: saying the paper is silent needs a searched scope first" }),
+  freeze({ id: "PDF_EXTRACTION", label: "讀這份 PDF 本身 / Read the PDF itself", state: "UNSUPPORTED",
+    detail: "這裡沒有抽取器 · 貼進來的一行永遠算你貼的,不算從論文讀出來的 / "
+      + "no extractor runs here; a pasted line is always yours, never read out of the paper" }),
+  freeze({ id: "BINDING", label: "把公式綁到字典條目 / Bind a formula to a dictionary entry", state: "PENDING",
+    detail: "綁定器寫好了、關卡也測過了,接上去要等手動輸入身分那條裁定 / "
+      + "the binder exists and its gates are tested; wiring it waits on the manual-input identity ruling" }),
 ]);
 
 /* ------------------------------------------------------------------ *
@@ -261,7 +263,14 @@ export function analysePassage({
       pcsExtractedNothing: spanOrigin !== SPAN_ORIGIN.EXTRACTED,
       merged: evidence.axesIndependent === false,
     }),
-    line: `${documentId} · span ${spanOrigin} · `
-      + "貼進來的一段不是從論文抽出來的一段 · 這一頁分析的是這段文字,不是這篇論文",
+    /*
+     * The summary line used to print the span's identifier. It was the last
+     * place one survived, and it survived because it is assembled text
+     * rather than a labelled row — the places identifiers hide are the ones
+     * nobody thinks to check.
+     */
+    line: `${documentId} · 貼進來的一段不是從論文抽出來的一段 · `
+      + "這一頁分析的是這段文字,不是這篇論文 / "
+      + "a pasted passage is not a passage read out of the paper; this page analyses the text, not the paper",
   });
 }

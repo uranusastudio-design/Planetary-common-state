@@ -9,8 +9,8 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=plain-words-v31-b6471fb9";
-import { bilingual, hasWords } from "./pcs-human-words.js?v=plain-words-v31-b6471fb9";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=plain-words-v35-a5249bd3";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=plain-words-v35-a5249bd3";
 
 const STYLE_ID = "pcs-paper-analysis-style";
 
@@ -154,8 +154,16 @@ export function paint(doc, result) {
        * extractionStatus — that one says EXTRACTED for anything a human
        * pasted, and printing it here would contradict the span above it.
        */
+      /*
+       * The subjects used to print as their identifiers — SYMBOL_DEFINED,
+       * ASSUMPTION_STATED. A reader wants to know which checks were not
+       * made, and those are the names of the checks, not sentences.
+       */
+      const notChecked = open
+        .map((q) => (hasWords(q.subject) ? bilingual(q.subject).zh : q.subject))
+        .join("、");
       add("PCS 讀出了什麼 / What PCS read out", result.axes.pcsPipeline,
-        `${open.length} 個檢查沒做 / ${open.length} checks not made · ${open.map((q) => q.subject).join(", ")}`);
+        `${open.length} 個檢查沒做 / ${open.length} checks not made · ${notChecked}`);
     }
 
     add("這篇論文有沒有講 / Does the paper say it",
@@ -170,18 +178,24 @@ export function paint(doc, result) {
     axes.innerHTML = "";
     const pairs = result.ready
       ? [
-        ["SOURCE ATTRIBUTION", result.axes.sourceAttribution ?? "NOT_SETTLED", "論文說了什麼"],
-        ["PCS PIPELINE", result.axes.pcsPipeline ?? "NOT_ATTEMPTED", "PCS 做到了什麼"],
-        ["PCS INTEGRITY", result.axes.pcsIntegrity ?? "NOT_SETTLED", "PCS 畫出來的東西有沒有問題"],
-        ["MERGED", String(result.axes.merged), "兩條軸不會合成一個判定"],
+        ["這篇論文有沒有講 / Does the paper say it", result.axes.sourceAttribution ?? "NOT_SETTLED", "論文說了什麼"],
+        ["PCS 讀出了什麼 / What PCS read out", result.axes.pcsPipeline ?? "NOT_ATTEMPTED", "PCS 做到了什麼"],
+        ["PCS 畫的東西有沒有問題 / Is PCS\u0027s output sound", result.axes.pcsIntegrity ?? "NOT_SETTLED", "PCS 畫出來的東西有沒有問題"],
+        ["有沒有被混在一起 / Merged", String(result.axes.merged), "兩條軸不會合成一個判定"],
       ]
       : [["SOURCE ATTRIBUTION", "—", "還沒有輸入"], ["PCS PIPELINE", "—", "還沒有輸入"]];
     for (const [k, v, why] of pairs) {
       const li = doc.createElement("li");
       li.setAttribute("data-axis", k);
+      li.setAttribute("data-value", v);
       const st = doc.createElement("span");
       st.className = "st";
-      st.textContent = v;
+      /*
+       * This panel used to print the raw state — NOT_SETTLED, NOT_EXTRACTED.
+       * The rows had been converted and this had not, so the identifiers
+       * were still on screen one column over.
+       */
+      st.textContent = hasWords(v) ? `${bilingual(v).zh} / ${bilingual(v).en}` : v;
       li.append(st);
       const label = doc.createElement("span");
       label.textContent = ` ${k}`;
@@ -200,16 +214,17 @@ export function paint(doc, result) {
     for (const c of (result.capabilities ?? CAPABILITIES)) {
       const li = doc.createElement("li");
       li.setAttribute("data-cap", c.id);
+      const cw = capabilityWords(c.state);
       const st = doc.createElement("span");
       st.className = `st ${c.state}`;
-      st.textContent = c.state;
+      st.textContent = `${cw.zh} / ${cw.en}`;
       li.append(st);
       const label = doc.createElement("span");
       label.textContent = ` ${c.label}`;
       li.append(label);
       const dt = doc.createElement("span");
       dt.className = "dt";
-      dt.textContent = c.detail;
+      dt.textContent = cw.noteZh ? `${c.detail} · ${cw.noteZh}` : c.detail;
       li.append(dt);
       caps.appendChild(li);
     }
