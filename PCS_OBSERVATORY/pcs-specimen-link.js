@@ -31,7 +31,7 @@
  * written out and a witness holds every binding kind against it.
  */
 
-import { PRIMITIVES_3D, REPRESENTATION_LAYER_4D } from "./pcs-primitive-registry.js?v=match-positions-v36-948d6393";
+import { PRIMITIVES_3D, REPRESENTATION_LAYER_4D } from "./pcs-primitive-registry.js?v=lean-local-v37-302db205";
 
 const freeze = Object.freeze;
 

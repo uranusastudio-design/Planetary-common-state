@@ -188,6 +188,29 @@ export const WORDS = freeze({
   DERIVATION_STEP: W("推導的每一步", "Each step of the derivation", null, null),
   DIMENSIONS: W("量綱對不對", "Whether the dimensions agree", null, null),
 
+  /* ---- a Lean result the reader produced on their own machine ---- */
+  USER_REPORTED_PASS: W(
+    "你回報:在你的機器上通過了", "You reported: it passed on your machine",
+    "這是你回報的通過 · 不是 PCS 驗過,也不是原本那個數學命題被證明了",
+    "This is a pass you reported — not PCS-verified, and not the original claim proved",
+  ),
+  USER_REPORTED_FAIL: W(
+    "你回報:沒有通過", "You reported: it did not pass",
+    "沒通過不代表那個數學是錯的 · 可能是形式化寫錯了",
+    "Not passing is not the mathematics being wrong; the formalization may be",
+  ),
+  RESULT_UNVERIFIED: W(
+    "這份回報沒辦法判讀", "This report cannot be read",
+    "缺少版本資訊,PCS 無法說是哪一套工具鏈跑出來的",
+    "Without the versions, PCS cannot say which toolchain produced it",
+  ),
+  SOURCE_ALIGNMENT_PENDING: W(
+    "還沒有人確認這個定理就是那個問題",
+    "Nobody has confirmed the theorem is the question",
+    "編譯器答的是檔案裡寫的定理 · 它是不是你要問的那件事,要人去讀兩邊",
+    "The compiler answers the theorems in the file; whether they are your question needs a person to read both",
+  ),
+
   /* ---- what a capability or an entry point can do today ---- */
   AVAILABLE: W("可以用", "Available", null, null),
   PENDING: W(

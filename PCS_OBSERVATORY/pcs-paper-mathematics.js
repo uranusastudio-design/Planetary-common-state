@@ -30,7 +30,7 @@
  * a symbol the paper never defined has no meaning here — not a guessed one.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=match-positions-v36-948d6393";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=lean-local-v37-302db205";
 
 export { PA_STATUS };
 

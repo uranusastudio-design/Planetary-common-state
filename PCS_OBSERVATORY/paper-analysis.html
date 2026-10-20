@@ -115,6 +115,33 @@
       </div>
 
       <div class="step">
+        <div class="n">用 Lean 自己驗 / Check it yourself in Lean</div>
+        <p class="line">
+          PCS 不會替你跑 Lean,也沒有雲端編譯服務。PCS 給你一個完整的專案,
+          編譯器在你自己的機器上。<br>
+          PCS does not run Lean for you and there is no cloud compiler.
+          PCS hands you a complete project; the compiler is on your own machine.
+        </p>
+        <div style="margin-top:8px">
+          <button type="button" id="pa-lean-export">下載 Lean 專案 / DOWNLOAD LEAN PROJECT</button>
+        </div>
+        <div class="line" id="pa-lean-export-line"></div>
+        <p class="line">
+          裝 Lean:<a href="https://lean-lang.org/" target="_blank" rel="noopener noreferrer">lean-lang.org</a>
+          &middot; ZIP 裡的 README 有 macOS、Windows、Linux 三套步驟。
+        </p>
+        <label class="line" for="pa-lean-log">
+          跑完之後,把 <code>lake build</code> 的完整輸出貼進來 /
+          After it builds, paste the full output of <code>lake build</code>
+        </label>
+        <textarea id="pa-lean-log" rows="4" placeholder="Lean (version 4.35.0, ...)&#10;Lake version 5.0.0 ...&#10;'PcsVerify.X_mul_X' depends on axioms: [...]&#10;Build completed successfully (828 jobs)."></textarea>
+        <div style="margin-top:8px">
+          <button type="button" id="pa-lean-import">匯入結果 / IMPORT RESULT</button>
+        </div>
+        <div id="pa-lean-result"></div>
+      </div>
+
+      <div class="step">
         <div class="n">PCS 讀到的 / What PCS read</div>
         <div class="line" id="pa-line"></div>
         <div id="pa-rows"></div>
@@ -139,6 +166,6 @@
     <span class="hard">這一頁分析的是你貼進來的那段文字,不是這篇論文。</span>
   </footer>
 </div>
-<script type="module" src="./pcs-paper-analysis-view.js?v=match-positions-v36-948d6393"></script>
+<script type="module" src="./pcs-paper-analysis-view.js?v=lean-local-v37-302db205"></script>
 </body>
 </html>

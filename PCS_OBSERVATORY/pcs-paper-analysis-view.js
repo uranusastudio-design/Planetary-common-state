@@ -9,8 +9,11 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=match-positions-v36-948d6393";
-import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=match-positions-v36-948d6393";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=lean-local-v37-302db205";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=lean-local-v37-302db205";
+import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=lean-local-v37-302db205";
+import { writeZip } from "./pcs-zip.js?v=lean-local-v37-302db205";
+import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=lean-local-v37-302db205";
 
 const STYLE_ID = "pcs-paper-analysis-style";
 
@@ -233,6 +236,58 @@ export function paint(doc, result) {
   return Object.freeze({ rows: written, capabilities: (result.capabilities ?? CAPABILITIES).length });
 }
 
+/**
+ * The theorem file and the manifest, fetched from where they are committed.
+ *
+ * They are not inlined into this module: what the reader downloads has to be
+ * the same bytes a reader can open in the repository, and a copy pasted into
+ * a bundle is a second source of truth waiting to drift.
+ */
+async function leanAssets(fetchImpl) {
+  const get = async (path) => {
+    const res = await fetchImpl(path);
+    if (!res.ok) throw new Error(`${path} could not be fetched (${res.status})`);
+    return res.text();
+  };
+  const [theoremSource, manifestJson] = await Promise.all([
+    get(`./lean/PcsVerify/PauliB0.lean?v=lean-local-v37-302db205`),
+    get(`./lean/lake-manifest.json?v=lean-local-v37-302db205`),
+  ]);
+  return { theoremSource, manifestJson };
+}
+
+/** Paint an imported Lean result. Exported so a test can read it without a page. */
+export function paintLeanResult(doc, result) {
+  const host = $(doc, "pa-lean-result");
+  if (!host) return null;
+  host.innerHTML = "";
+  const rows = [];
+  const add = (label, code, extra) => { host.appendChild(row(doc, label, code, extra)); rows.push(label); };
+
+  if (!result.accepted) {
+    add("這份回報 / This report", result.status, result.line);
+    return Object.freeze({ rows, status: result.status });
+  }
+
+  add("你回報的結果 / What you reported", result.status);
+  add("定理是不是那個問題 / Is the theorem the question", result.alignment);
+  add("你跑的版本 / Versions you ran",
+    result.versions.complete
+      ? `Lean ${result.versions.lean} · Lake ${result.versions.lake} · ${result.versions.toolchain}`
+      : "(缺少版本資訊 / versions missing)",
+    result.versionsMatchPinned
+      ? `跟 PCS 釘住的一樣 / matches the version PCS pinned (${PINNED.toolchain})`
+      : `跟 PCS 釘住的不同 / differs from what PCS pinned (${PINNED.toolchain})`);
+  if (result.theorems.length > 0) {
+    add("日誌裡的定理 / Theorems in the log", result.theorems.join("、"),
+      result.usedSorry ? "其中有 sorry / one of them used sorry" : null);
+  }
+  if (result.unauthorizedAxioms.length > 0) {
+    add("授權集以外的公理 / Axioms outside the authorized set", result.unauthorizedAxioms.join("、"));
+  }
+  return Object.freeze({ rows, status: result.status });
+}
+
 /** Wire the page. Returns the controller so a test can drive it. */
 export function mountPaperAnalysis(doc = globalThis.document) {
   if (!doc || typeof doc.getElementById !== "function") return null;
@@ -259,8 +314,66 @@ export function mountPaperAnalysis(doc = globalThis.document) {
     analyse();
   });
 
+  /* ---- Lean, run on the reader's own machine ---- */
+
+  const exportLean = async ({ fetchImpl = globalThis.fetch, download = defaultDownload } = {}) => {
+    const line = $(doc, "pa-lean-export-line");
+    const current = read();
+    try {
+      const { theoremSource, manifestJson } = await leanAssets(fetchImpl);
+      const files = leanProjectFiles({
+        expression: current.ready ? docIdEl.value : "",
+        origin: current.ready ? current.prov.origin : "USER_PROVIDED_EXPRESSION",
+        theoremSource,
+        manifestJson,
+        generatedAt: new Date().toISOString().slice(0, 10),
+      });
+      const bytes = writeZip(files);
+      download("pcs-lean-verification.zip", bytes);
+      if (line) {
+        line.textContent = `${Object.keys(files).length} 個檔案 · ${bytes.length} 位元組 · `
+          + `${PINNED.toolchain} / ${Object.keys(files).length} files, ${bytes.length} bytes · `
+          + "PCS 沒有執行它 / PCS did not run it";
+      }
+      return { ok: true, files, bytes };
+    } catch (e) {
+      if (line) line.textContent = `下載失敗 / download failed · ${e.message}`;
+      return { ok: false, error: e.message };
+    }
+  };
+
+  const importLean = () => {
+    const log = $(doc, "pa-lean-log")?.value ?? "";
+    const current = read();
+    const result = importResult({
+      log,
+      name: "build.log",
+      expression: current.ready ? current.parsed?.raw ?? null : null,
+      claim: docIdEl.value || null,
+      reportedAt: new Date().toISOString(),
+    });
+    paintLeanResult(doc, result);
+    return result;
+  };
+
+  $(doc, "pa-lean-export")?.addEventListener("click", () => { exportLean(); });
+  $(doc, "pa-lean-import")?.addEventListener("click", importLean);
+
   analyse();
-  return { analyse, read };
+  return { analyse, read, exportLean, importLean };
+}
+
+/** Hand the archive to the browser. Separated so a test can take it instead. */
+function defaultDownload(filename, bytes) {
+  if (typeof document === "undefined" || typeof Blob === "undefined") return;
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 if (typeof document !== "undefined") {

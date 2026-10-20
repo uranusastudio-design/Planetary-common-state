@@ -19,13 +19,13 @@
  * shrink to nothing, because nothing is what the evidence supports.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=match-positions-v36-948d6393";
-import { textRect, overlapArea } from "./pcs-card-layout.js?v=match-positions-v36-948d6393";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=match-positions-v36-948d6393";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=lean-local-v37-302db205";
+import { textRect, overlapArea } from "./pcs-card-layout.js?v=lean-local-v37-302db205";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=lean-local-v37-302db205";
 import {
   ND_STATUS, VERIFICATION, STRUCTURE_KIND, INDEX_POSITION, OBJECT_TYPE,
   DIMENSION_SOURCE, admissionTrace, isRoadmapBoundary, projectionRequest,
-} from "./pcs-primitive-nd-coordinates.js?v=match-positions-v36-948d6393";
+} from "./pcs-primitive-nd-coordinates.js?v=lean-local-v37-302db205";
 
 export { drawGateStrip, GATE_SEQUENCE };
 

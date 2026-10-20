@@ -14,9 +14,9 @@
  * rendering quantity.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=match-positions-v36-948d6393";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=match-positions-v36-948d6393";
-import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=match-positions-v36-948d6393";
+import { project } from "./pcs-math-renderer-3d.js?v=lean-local-v37-302db205";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=lean-local-v37-302db205";
+import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=lean-local-v37-302db205";
 
 export const MESH_STYLE = Object.freeze({
   face: [120, 190, 225],                 // flat-shaded base colour
