@@ -14,12 +14,12 @@
  * the start and end are drawn in two colours.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=paper-analysis-v26-ae257e46";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=paper-analysis-v26-ae257e46";
+import { project } from "./pcs-math-renderer-3d.js?v=paper-analysis-v28-05bac51c";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=paper-analysis-v28-05bac51c";
 import {
   SURFACE_STATUS, SINGULARITY, ORIENTABILITY,
   isoLines, parametricAt, implicitAt, orientability,
-} from "./pcs-primitive-surface.js?v=paper-analysis-v26-ae257e46";
+} from "./pcs-primitive-surface.js?v=paper-analysis-v28-05bac51c";
 
 export const SURFACE_STYLE = Object.freeze({
   u: "#22d3ee", v: "#38bdf8",

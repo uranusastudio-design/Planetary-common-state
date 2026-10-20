@@ -9,7 +9,48 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=paper-analysis-v26-ae257e46";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=paper-analysis-v28-05bac51c";
+
+const STYLE_ID = "pcs-paper-analysis-style";
+
+/*
+ * The rows' own style, injected by the component.
+ *
+ * It used to rely on .fx-whose from the Explorer's injected stylesheet,
+ * which this page does not load — so on the real page every annotation ran
+ * into the value before it: "BODYvoice AUTHORS". A component that only
+ * looks right next to another component is not finished.
+ *
+ * The first fix put the label in a fixed 170px column, and the real page
+ * then wrapped the values eight characters at a time: "USER_ASS / ERTED".
+ * So the label stacks above the value by default and only becomes a column
+ * where there is room for one. A layout that needs a wide window is a
+ * layout that is broken in the window people have.
+ */
+const CSS = `
+  .pa-row { margin: 0 0 10px; padding: 0 0 10px;
+    border-bottom: 1px dashed rgba(89,214,255,.16); }
+  .pa-row:last-child { border-bottom: 0; }
+  .pa-row dt { margin: 0 0 3px; font: 600 .62rem/1.5 var(--mono, monospace);
+    letter-spacing: .12em; color: var(--cyan, #22d3ee); }
+  .pa-row dd { margin: 0; font: .8rem/1.55 var(--mono, monospace);
+    color: var(--text, #fff); overflow-wrap: anywhere; }
+  .pa-row .fx-whose { display: block; margin-top: 3px; opacity: .62;
+    font-size: .68rem; line-height: 1.5; color: var(--muted, #9fb7d5); }
+  @media (min-width: 1100px) {
+    .pa-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; }
+    .pa-row dt { margin: 0; }
+  }
+`;
+
+function ensureStyle(doc) {
+  if (!doc || typeof doc.getElementById !== "function") return;
+  if (doc.getElementById(STYLE_ID)) return;
+  const el = doc.createElement("style");
+  el.id = STYLE_ID;
+  el.textContent = CSS;
+  (doc.head ?? doc.body)?.append?.(el);
+}
 
 const $ = (doc, id) => doc.getElementById(id);
 
@@ -31,6 +72,7 @@ const row = (doc, label, value, extra = null) => {
 
 /** Draw one analysis. Returns what was written, for tests. */
 export function paint(doc, result) {
+  ensureStyle(doc);
   const line = $(doc, "pa-line");
   const rows = $(doc, "pa-rows");
   if (rows) rows.innerHTML = "";

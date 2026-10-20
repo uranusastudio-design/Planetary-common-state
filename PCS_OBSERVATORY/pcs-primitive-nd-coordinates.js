@@ -25,8 +25,8 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=paper-analysis-v26-ae257e46";
-import { SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=paper-analysis-v26-ae257e46";
+} from "./pcs-primitive-4d-vector.js?v=paper-analysis-v28-05bac51c";
+import { SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=paper-analysis-v28-05bac51c";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, SEMANTIC_ROLE };
 

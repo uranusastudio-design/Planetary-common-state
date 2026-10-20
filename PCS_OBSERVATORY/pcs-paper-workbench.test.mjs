@@ -245,3 +245,25 @@ test("the workbench does not reuse MPLI's origins or invent a source attribution
   assert.notEqual(r.evidence.source.attribution, "SOURCE_SILENT");
   assert.equal(r.evidence.source.attribution, "NOT_SETTLED");
 });
+
+test("the component injects its own style instead of borrowing the Explorer's", () => {
+  /*
+   * Found by walking the page: every annotation ran into the value before
+   * it — "BODYvoice AUTHORS" — because .fx-whose lives in the Explorer's
+   * injected stylesheet and this page does not load that module.
+   */
+  const src = fs.readFileSync("pcs-paper-analysis-view.js", "utf8");
+  assert.match(src, /\.pa-row \.fx-whose \{ display: block/);
+  // and the label stacks by default, becoming a column only where there is room
+  assert.match(src, /@media \(min-width: 1100px\)/);
+  const beforeMedia = src.slice(0, src.indexOf("@media"));
+  assert.ok(!/\.pa-row \{[^}]*grid-template-columns/.test(beforeMedia),
+    "a fixed label column by default wrapped the values eight characters at a time");
+  const { doc, nodes } = stubPage();
+  const head = { children: [], append(...k) { k.forEach((x) => head.children.push(x)); } };
+  doc.head = head;
+  doc.getElementById = (id) => (id === "pcs-paper-analysis-style" ? null : (nodes[id] ?? null));
+  paint(doc, analysePassage({ documentId: "v3.0", passage: "x" }));
+  assert.equal(head.children.length, 1, "the style must be injected once");
+  assert.match(head.children[0].textContent, /fx-whose/);
+});

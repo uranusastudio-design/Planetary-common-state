@@ -34,10 +34,10 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=paper-analysis-v26-ae257e46";
+} from "./pcs-primitive-4d-vector.js?v=paper-analysis-v28-05bac51c";
 import {
   INTEGRITY, INTEGRITY_REASON, INTEGRITY_REASONS,
-} from "./pcs-primitive-nd-projection.js?v=paper-analysis-v26-ae257e46";
+} from "./pcs-primitive-nd-projection.js?v=paper-analysis-v28-05bac51c";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, INTEGRITY, INTEGRITY_REASON };
 

@@ -26,13 +26,13 @@
  * Each is marked when it fires and stays quiet when it does not.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=paper-analysis-v26-ae257e46";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=paper-analysis-v28-05bac51c";
 import {
   STATE_STATUS, STATE_REASON, SEMANTIC_ROLE, PROVENANCE, SPACE_CLASS,
   COMPLETENESS, ENCODING_CHANNEL,
   selectCoordinates, project, projectionCollision, encodeCoordinate,
   informationLoss, representationChain,
-} from "./pcs-primitive-4d-point-state.js?v=paper-analysis-v26-ae257e46";
+} from "./pcs-primitive-4d-point-state.js?v=paper-analysis-v28-05bac51c";
 
 /** Spec §35. All of these are representation, and none reaches the state. */
 export const RENDER_MODE = Object.freeze({
