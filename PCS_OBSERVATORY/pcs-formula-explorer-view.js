@@ -261,15 +261,17 @@ export function renderFormulaCard(doc, card, syntax) {
       dtEn.className = "fx-en";
       dtEn.textContent = w.en;
       dt.append(dtEn);
+      /*
+       * The citation itself is one row above, in the corpus answer. Printing
+       * it again here made the card read as two findings where there is one,
+       * so this row carries only what it adds: how far the locator reaches.
+       */
       const dd = doc.createElement("dd");
-      dd.textContent = e.citation;
-      const note = doc.createElement("small");
-      note.className = "fx-whose";
-      note.textContent = w.noteZh;
+      dd.textContent = w.noteZh;
       const noteEn = doc.createElement("small");
       noteEn.className = "fx-whose fx-en";
       noteEn.textContent = w.noteEn;
-      dd.append(note, noteEn);
+      dd.append(noteEn);
       dl.append(dt, dd);
       lit.append(dl);
     }

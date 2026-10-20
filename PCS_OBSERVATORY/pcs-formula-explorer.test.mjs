@@ -660,7 +660,10 @@ test("a chapter-level locator says so, next to the citation", () => {
   const ct = textOf(regionsOf(chapter.element).lit);
   assert.ok(ct.includes("章節級定位"));
   assert.ok(ct.includes("尚待逐頁核對"));
-  assert.ok(ct.includes("Chapter 5"), "the citation is not beside the precision");
+  // The citation is printed once, in the corpus answer; the precision row
+  // adds how far the locator reaches and does not repeat it.
+  assert.ok(ct.includes("Chapter 5"), "the citation is missing from the literature region");
+  assert.equal(ct.split("Chapter 5").length - 1, 1, "the citation is printed twice");
 
   const et = textOf(regionsOf(exact.element).lit);
   assert.ok(et.includes("精確定位"));
