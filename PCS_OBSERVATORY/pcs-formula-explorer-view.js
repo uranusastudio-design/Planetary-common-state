@@ -13,10 +13,10 @@
  * boundaries are printed rather than implied.
  */
 
-import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=corpus-wired-v38-dc324288";
-import { formulaResearchCard } from "./pcs-formula-card.js?v=corpus-wired-v38-dc324288";
+import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=words-card-v40-7ef5ee15";
+import { formulaResearchCard } from "./pcs-formula-card.js?v=words-card-v40-7ef5ee15";
 
-import { bilingual } from "./pcs-human-words.js?v=corpus-wired-v38-dc324288";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=words-card-v40-7ef5ee15";
 
 const STYLE_ID = "pcs-formula-explorer-style";
 
@@ -76,10 +76,24 @@ export function renderFormulaCard(doc, card, syntax) {
 
   const dl = doc.createElement("dl");
   dl.className = "fx-row";
-  dl.append(...row(doc, "EVIDENCE", card.evidenceClassification));
-  dl.append(...row(doc, "SOURCE", card.sourceReferenceNote));
-  if (card.structures.length) dl.append(...row(doc, "STRUCTURE", card.structures.join(" · ")));
-  if (card.statedConditions.length) dl.append(...row(doc, "CONDITIONS", card.statedConditions.join(" · ")));
+  /*
+   * These two rows were the last identifiers on this card. The diagnosis
+   * rows had been converted and these had not, because they are older and
+   * sit above them — a row-by-row pass does not look at the rows it already
+   * walked past.
+   */
+  dl.append(...row(doc, "這段從哪來 / Where this came from",
+    hasWords(card.evidenceClassification)
+      ? `${bilingual(card.evidenceClassification).zh} / ${bilingual(card.evidenceClassification).en}`
+      : card.evidenceClassification));
+  dl.append(...row(doc, "來源 / Source", card.sourceReferenceNote));
+  if (card.structures.length) {
+    dl.append(...row(doc, "PCS 讀到的形狀 / Shapes PCS read",
+      card.structures.map((x) => (hasWords(x) ? bilingual(x).zh : x)).join("、")));
+  }
+  if (card.statedConditions.length) {
+    dl.append(...row(doc, "寫出來的條件 / Conditions stated", card.statedConditions.join(" · ")));
+  }
   box.append(dl);
 
   if (card.candidates.length) {
@@ -93,7 +107,17 @@ export function renderFormulaCard(doc, card, syntax) {
     ul.className = "fx-cand";
     for (const c of card.candidates) {
       const li = doc.createElement("li");
-      li.textContent = `${c.primitive} — matched on ${c.matchedOn.join(", ")}`;
+      /*
+       * matchedOn holds the same structure codes as the STRUCTURE row, so
+       * it leaks the same identifiers; it is read through the same words.
+       */
+      const on = c.matchedOn.map((x) => (hasWords(x) ? bilingual(x).zh : x)).join("、");
+      const name = hasWords(c.primitive)
+        ? `${bilingual(c.primitive).zh} / ${bilingual(c.primitive).en}`
+        : c.primitive;
+      li.setAttribute("data-primitive", c.primitive);
+      li.textContent = `${name} — 因為式子裡${on} / matched on `
+        + `${c.matchedOn.map((x) => (hasWords(x) ? bilingual(x).en : x)).join(", ")}`;
       const why = doc.createElement("small");
       why.textContent = c.because;
       li.append(why);

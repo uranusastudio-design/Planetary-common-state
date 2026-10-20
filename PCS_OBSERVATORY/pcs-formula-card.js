@@ -22,9 +22,17 @@
  * mistake with extra steps.
  */
 
-import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=corpus-wired-v38-dc324288";
-import { specimenLink } from "./pcs-specimen-link.js?v=corpus-wired-v38-dc324288";
-import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=corpus-wired-v38-dc324288";
+import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=words-card-v40-7ef5ee15";
+import { specimenLink } from "./pcs-specimen-link.js?v=words-card-v40-7ef5ee15";
+import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=words-card-v40-7ef5ee15";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=words-card-v40-7ef5ee15";
+
+/*
+ * This line is assembled here, not in the view, so converting the view's
+ * rows left it untouched — a joined string is the easiest place for an
+ * identifier to survive a rewrite of the screen.
+ */
+const inWords = (codes) => codes.map((c) => (hasWords(c) ? bilingual(c).zh : c)).join("、");
 
 const freeze = Object.freeze;
 
@@ -226,7 +234,7 @@ export function formulaResearchCard({ expression = null, syntax = null, candidat
     ));
   } else {
     diagnostics.push(diagnosis(DIAGNOSIS.STRUCTURE_READ,
-      `PCS 讀出了 ${s.structures.length} 個結構 · ${s.structures.join(", ")}`));
+      `PCS 讀出了 ${s.structures.length} 個結構 · ${inWords(s.structures)}`));
     if (s.structures.includes(STRUCTURE.CONDITIONAL_QUESTION)) {
       diagnostics.push(diagnosis(DIAGNOSIS.UNSUPPORTED_RELATION,
         "這是一個自然語言的條件問題,沒有可解析的符號結構"));

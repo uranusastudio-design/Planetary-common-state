@@ -25,7 +25,7 @@
  *   RC-05 A CITATION IS NOT A LINK
  */
 
-import { STRUCTURE } from "./pcs-formula-input.js?v=corpus-wired-v38-dc324288";
+import { STRUCTURE } from "./pcs-formula-input.js?v=words-card-v40-7ef5ee15";
 
 const freeze = Object.freeze;
 
@@ -74,6 +74,34 @@ export const TIER = freeze({
   TEXTBOOK_STANDARD: "TEXTBOOK_STANDARD",
 });
 
+/**
+ * What the corpus is for, in Alvin's words: the physics and mathematics that
+ * already exists and is already understood.
+ *
+ *   收集原有物理、數學、公式、模型 —— 不是後來近幾年為了解題而新增、
+ *   未被理解的公式
+ *
+ * So an entry has to be older than the problem somebody is using it on. A
+ * formula invented to close a gap belongs in the paper that proposes it,
+ * where a reader can see it argued for; putting it here would let PCS cite
+ * a novelty back to the person who just made it up.
+ *
+ * The guard is not a date — plenty of good mathematics is recent. It is the
+ * citation: an entry must point at a source that states the result as
+ * established, and `verifiedByHuman: false` keeps saying nobody has checked
+ * even that.
+ */
+export const ADMISSION = freeze({
+  rule: "established and understood, cited to a source that states it as such",
+  excludes: freeze([
+    "a formula proposed to solve an open problem",
+    "a result whose only source is the work currently being analysed",
+    "anything PCS or a model composed",
+  ]),
+  line: "收錄既有、已被理解的公式與模型 · established results only, never a novelty "
+    + "invented to close the gap it is being cited for",
+});
+
 /** What came back from a lookup. */
 export const IDENTIFY = freeze({
   // One corpus entry's canonical form matched.
@@ -96,7 +124,20 @@ export const IDENTIFY = freeze({
  * accepted in place of them (RC-05); `url` is a convenience, never the
  * citation itself.
  */
-function citation({ author, year, title, where, url = null }) {
+/**
+ * How precisely the citation points.
+ *
+ * A journal volume and page is a place a reader lands on. A chapter in a
+ * textbook is a place a reader has to look around in. Both are usable and
+ * they are not the same promise, so the record says which one it is rather
+ * than letting a vague locator pass as an exact one.
+ */
+export const LOCATOR_PRECISION = freeze({
+  EXACT: "EXACT",
+  CHAPTER: "CHAPTER",
+});
+
+function citation({ author, year, title, where, precision = LOCATOR_PRECISION.EXACT, url = null }) {
   for (const [field, value] of [["author", author], ["year", year], ["title", title], ["where", where]]) {
     if (typeof value !== "string" || value.trim() === "") {
       throw new TypeError(
@@ -105,7 +146,10 @@ function citation({ author, year, title, where, url = null }) {
       );
     }
   }
-  return freeze({ kind: "CITATION", author, year, title, where, url,
+  if (!Object.hasOwn(LOCATOR_PRECISION, precision)) {
+    throw new TypeError(`unknown locator precision ${precision}`);
+  }
+  return freeze({ kind: "CITATION", author, year, title, where, precision, url,
     line: `${author} (${year}), ${title}, ${where}` });
 }
 
@@ -339,6 +383,599 @@ const CANDIDATE_ENTRIES = freeze([
       where: "§2.3",
     }),
     whatItDoesNotSay: "the same equation describes diffusion of several different things; the expression does not say which",
+  },
+  {
+    id: "NEWTON_GRAVITATION",
+    canonicalName: "Newton's law of universal gravitation",
+    alsoKnownAs: freeze(["inverse-square law of gravity"]),
+    canonicalForms: freeze(["F = G m1 m2 / r^2", "F = G m₁m₂/r²", "F = Gm1m2/r^2"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.QUOTIENT]),
+    domain: "classical mechanics",
+    citation: citation({
+      author: "I. Newton", year: "1687",
+      title: "Philosophiæ Naturalis Principia Mathematica",
+      where: "Book III, Propositions I–VIII",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "it gives the force between two point masses and says nothing about why gravity acts at a distance",
+  },
+  {
+    id: "HOOKES_LAW",
+    canonicalName: "Hooke's law",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["F = -kx", "F = -k x"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.PRODUCT]),
+    domain: "classical mechanics",
+    citation: citation({
+      author: "R. Hooke", year: "1678",
+      title: "Lectures de Potentia Restitutiva, or of Spring",
+      where: "the whole lecture; the law is stated as the anagram ceiiinosssttuv",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "it holds in a linear regime the expression does not state, and says nothing past the elastic limit",
+  },
+  {
+    id: "HAMILTONS_EQUATIONS",
+    canonicalName: "Hamilton's equations",
+    alsoKnownAs: freeze(["canonical equations of motion"]),
+    canonicalForms: freeze([
+      "dq/dt = ∂H/∂p, dp/dt = -∂H/∂q",
+      "q̇ = ∂H/∂p, ṗ = -∂H/∂q",
+    ]),
+    requiredStructures: freeze([STRUCTURE.PARTIAL_DERIVATIVE]),
+    domain: "analytical mechanics",
+    citation: citation({
+      author: "H. Goldstein, C. Poole and J. Safko", year: "2002",
+      title: "Classical Mechanics, 3rd edition",
+      where: "§8.1",
+    }),
+    whatItDoesNotSay: "the equations do not say what H is for any particular system",
+  },
+  {
+    id: "KEPLER_THIRD_LAW",
+    canonicalName: "Kepler's third law",
+    alsoKnownAs: freeze(["harmonic law"]),
+    canonicalForms: freeze(["T^2 = (4π^2/GM) a^3", "T² ∝ a³", "T^2 ∝ a^3"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "celestial mechanics",
+    citation: citation({
+      author: "J. Kepler", year: "1619",
+      title: "Harmonices Mundi",
+      where: "Book V, Chapter 3",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "the proportionality is exact only for a two-body problem with one mass dominating",
+  },
+  {
+    id: "COULOMBS_LAW",
+    canonicalName: "Coulomb's law",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["F = k q1 q2 / r^2", "F = q₁q₂/(4πε₀r²)", "F = k q₁q₂/r²"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.QUOTIENT]),
+    domain: "classical electrodynamics",
+    citation: citation({
+      author: "J. D. Jackson", year: "1998",
+      title: "Classical Electrodynamics, 3rd edition",
+      where: "§1.1",
+    }),
+    whatItDoesNotSay: "it is the electrostatic force between point charges at rest",
+  },
+  {
+    id: "GAUSS_LAW_ELECTRIC",
+    canonicalName: "Gauss's law for electricity",
+    alsoKnownAs: freeze(["first Maxwell equation"]),
+    canonicalForms: freeze(["∇·E = ρ/ε₀", "div E = rho / epsilon_0", "∇ · E = ρ/ε0"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.QUOTIENT]),
+    domain: "classical electrodynamics",
+    citation: citation({
+      author: "J. C. Maxwell", year: "1865",
+      title: "A Dynamical Theory of the Electromagnetic Field",
+      where: "Philosophical Transactions of the Royal Society 155, 459",
+    }),
+    whatItDoesNotSay: "one of four equations; alone it does not determine the field",
+  },
+  {
+    id: "GAUSS_LAW_MAGNETIC",
+    canonicalName: "Gauss's law for magnetism",
+    alsoKnownAs: freeze(["no magnetic monopoles"]),
+    canonicalForms: freeze(["∇·B = 0", "div B = 0", "∇ · B = 0"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "classical electrodynamics",
+    citation: citation({
+      author: "J. D. Jackson", year: "1998",
+      title: "Classical Electrodynamics, 3rd edition",
+      where: "§5.1",
+    }),
+    whatItDoesNotSay: "it records that no magnetic monopole has been observed, not that none can exist",
+  },
+  {
+    id: "FARADAY_INDUCTION",
+    canonicalName: "Faraday's law of induction",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["∇×E = -∂B/∂t", "curl E = - dB/dt", "∇ × E = -∂B/∂t"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.PARTIAL_DERIVATIVE]),
+    domain: "classical electrodynamics",
+    citation: citation({
+      author: "J. D. Jackson", year: "1998",
+      title: "Classical Electrodynamics, 3rd edition",
+      where: "§5.15",
+    }),
+    whatItDoesNotSay: "the differential form says nothing about a moving circuit on its own",
+  },
+  {
+    id: "AMPERE_MAXWELL",
+    canonicalName: "Ampère–Maxwell law",
+    alsoKnownAs: freeze(["Ampère's law with displacement current"]),
+    canonicalForms: freeze([
+      "∇×B = μ₀J + μ₀ε₀ ∂E/∂t",
+      "curl B = mu_0 J + mu_0 epsilon_0 dE/dt",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM, STRUCTURE.PARTIAL_DERIVATIVE]),
+    domain: "classical electrodynamics",
+    citation: citation({
+      author: "J. C. Maxwell", year: "1865",
+      title: "A Dynamical Theory of the Electromagnetic Field",
+      where: "Philosophical Transactions of the Royal Society 155, 459",
+    }),
+    whatItDoesNotSay: "the displacement term is what makes the set consistent with charge conservation; the equation alone does not say so",
+  },
+  {
+    id: "LORENTZ_FORCE",
+    canonicalName: "Lorentz force law",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["F = q(E + v×B)", "F = q(E + v x B)", "F = qE + qv×B"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM]),
+    domain: "classical electrodynamics",
+    citation: citation({
+      author: "J. D. Jackson", year: "1998",
+      title: "Classical Electrodynamics, 3rd edition",
+      where: "§5.15",
+    }),
+    whatItDoesNotSay: "it gives the force on a charge in given fields, not the fields themselves",
+  },
+  {
+    id: "POYNTING_VECTOR",
+    canonicalName: "Poynting vector",
+    alsoKnownAs: freeze(["electromagnetic energy flux"]),
+    canonicalForms: freeze(["S = (1/μ₀) E×B", "S = E x H", "S = (1/mu_0) E × B"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.PRODUCT]),
+    domain: "classical electrodynamics",
+    citation: citation({
+      author: "J. D. Jackson", year: "1998",
+      title: "Classical Electrodynamics, 3rd edition",
+      where: "§6.7",
+    }),
+    whatItDoesNotSay: "the local energy flux is defined only up to a term with zero divergence",
+  },
+  {
+    id: "IDEAL_GAS_LAW",
+    canonicalName: "ideal gas law",
+    alsoKnownAs: freeze(["equation of state of an ideal gas"]),
+    canonicalForms: freeze(["PV = nRT", "pV = nRT", "PV = NkT", "PV = Nk_BT"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.PRODUCT]),
+    domain: "thermodynamics",
+    citation: citation({
+      author: "F. Reif", year: "1965",
+      title: "Fundamentals of Statistical and Thermal Physics",
+      where: "Chapter 5",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "it is an idealisation; real gases depart from it where interactions matter",
+  },
+  {
+    id: "FIRST_LAW_THERMODYNAMICS",
+    canonicalName: "first law of thermodynamics",
+    alsoKnownAs: freeze(["conservation of energy for a thermodynamic system"]),
+    canonicalForms: freeze(["dU = δQ - δW", "dU = dQ - dW", "ΔU = Q - W"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.DIFFERENCE]),
+    domain: "thermodynamics",
+    citation: citation({
+      author: "F. Reif", year: "1965",
+      title: "Fundamentals of Statistical and Thermal Physics",
+      where: "Chapter 5",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "the sign convention for W is a choice the expression does not record",
+  },
+  {
+    id: "BOLTZMANN_ENTROPY",
+    canonicalName: "Boltzmann entropy",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["S = k ln W", "S = k_B ln W", "S = kB ln Ω", "S = k ln Ω"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.PRODUCT]),
+    domain: "statistical mechanics",
+    citation: citation({
+      author: "F. Reif", year: "1965",
+      title: "Fundamentals of Statistical and Thermal Physics",
+      where: "Chapter 3",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "W counts microstates under a coarse-graining the expression does not specify",
+  },
+  {
+    id: "PLANCK_RELATION",
+    canonicalName: "Planck relation",
+    alsoKnownAs: freeze(["energy of a quantum"]),
+    canonicalForms: freeze(["E = hν", "E = h nu", "E = ℏω", "E = hbar omega"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.PRODUCT]),
+    domain: "quantum theory",
+    citation: citation({
+      author: "M. Planck", year: "1901",
+      title: "Ueber das Gesetz der Energieverteilung im Normalspectrum",
+      where: "Annalen der Physik 4, 553",
+    }),
+    whatItDoesNotSay: "it relates energy to frequency and does not by itself make anything a particle",
+  },
+  {
+    id: "HEISENBERG_UNCERTAINTY",
+    canonicalName: "Heisenberg uncertainty relation",
+    alsoKnownAs: freeze(["position–momentum uncertainty"]),
+    canonicalForms: freeze(["Δx Δp ≥ ℏ/2", "dx dp >= hbar/2", "ΔxΔp ≥ ħ/2"]),
+    requiredStructures: freeze([STRUCTURE.PRODUCT]),
+    domain: "quantum mechanics",
+    citation: citation({
+      author: "W. Heisenberg", year: "1927",
+      title: "Über den anschaulichen Inhalt der quantentheoretischen Kinematik und Mechanik",
+      where: "Zeitschrift für Physik 43, 172",
+    }),
+    whatItDoesNotSay: "it bounds the spread of two observables in a state; it is not a statement about measurement disturbance alone",
+  },
+  {
+    id: "DE_BROGLIE_WAVELENGTH",
+    canonicalName: "de Broglie relation",
+    alsoKnownAs: freeze(["matter wavelength"]),
+    canonicalForms: freeze(["λ = h/p", "lambda = h / p", "p = h/λ"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.QUOTIENT]),
+    domain: "quantum mechanics",
+    citation: citation({
+      author: "L. de Broglie", year: "1924",
+      title: "Recherches sur la théorie des quanta",
+      where: "doctoral thesis, Faculté des Sciences de Paris",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "a wavelength is not a claim that the object is a wave",
+  },
+  {
+    id: "BORN_RULE",
+    canonicalName: "Born rule",
+    alsoKnownAs: freeze(["probability interpretation of the wavefunction"]),
+    canonicalForms: freeze(["P = |ψ|^2", "P = |psi|^2", "P(x) = |ψ(x)|²"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "quantum mechanics",
+    citation: citation({
+      author: "M. Born", year: "1926",
+      title: "Zur Quantenmechanik der Stoßvorgänge",
+      where: "Zeitschrift für Physik 37, 863",
+    }),
+    whatItDoesNotSay: "it gives probabilities and settles none of the interpretational questions about why",
+  },
+  {
+    id: "SCHRODINGER_TIME_INDEPENDENT",
+    canonicalName: "time-independent Schrödinger equation",
+    alsoKnownAs: freeze(["energy eigenvalue equation"]),
+    canonicalForms: freeze(["Hψ = Eψ", "H psi = E psi", "Ĥψ = Eψ"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.PRODUCT]),
+    domain: "quantum mechanics",
+    citation: citation({
+      author: "E. Schrödinger", year: "1926",
+      title: "Quantisierung als Eigenwertproblem",
+      where: "Annalen der Physik 79, 361",
+    }),
+    whatItDoesNotSay: "it applies to stationary states, and does not say what H is for any system",
+  },
+  {
+    id: "KLEIN_GORDON",
+    canonicalName: "Klein–Gordon equation",
+    alsoKnownAs: freeze(["relativistic scalar field equation"]),
+    canonicalForms: freeze(["(□ + m^2)φ = 0", "(∂^μ∂_μ + m²)φ = 0", "(box + m^2) phi = 0"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM]),
+    domain: "quantum field theory",
+    citation: citation({
+      author: "M. E. Peskin and D. V. Schroeder", year: "1995",
+      title: "An Introduction to Quantum Field Theory",
+      where: "§2.1",
+    }),
+    whatItDoesNotSay: "read as a single-particle wave equation it has negative-probability solutions; its use is as a field equation",
+  },
+  {
+    id: "LORENTZ_FACTOR",
+    canonicalName: "Lorentz factor",
+    alsoKnownAs: freeze(["gamma factor"]),
+    canonicalForms: freeze(["γ = 1/√(1 - v^2/c^2)", "gamma = 1/sqrt(1 - v^2/c^2)", "γ = (1 - β²)^(-1/2)"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.QUOTIENT]),
+    domain: "special relativity",
+    citation: citation({
+      author: "A. Einstein", year: "1905",
+      title: "Zur Elektrodynamik bewegter Körper",
+      where: "Annalen der Physik 17, 891",
+    }),
+    whatItDoesNotSay: "it is defined relative to a stated inertial frame the expression does not name",
+  },
+  {
+    id: "ENERGY_MOMENTUM_RELATION",
+    canonicalName: "relativistic energy–momentum relation",
+    alsoKnownAs: freeze(["mass shell relation"]),
+    canonicalForms: freeze(["E^2 = (pc)^2 + (mc^2)^2", "E² = p²c² + m²c⁴", "E^2 = p^2 c^2 + m^2 c^4"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM]),
+    domain: "special relativity",
+    citation: citation({
+      author: "A. Einstein", year: "1905",
+      title: "Ist die Trägheit eines Körpers von seinem Energieinhalt abhängig?",
+      where: "Annalen der Physik 18, 639",
+    }),
+    whatItDoesNotSay: "E = mc² is this relation at p = 0, which the shorter form does not say",
+  },
+  {
+    id: "SCHWARZSCHILD_METRIC",
+    canonicalName: "Schwarzschild metric",
+    alsoKnownAs: freeze(["Schwarzschild solution"]),
+    canonicalForms: freeze([
+      "ds^2 = -(1 - 2GM/rc^2)c^2dt^2 + (1 - 2GM/rc^2)^(-1)dr^2 + r^2dΩ^2",
+      "ds² = -(1 - r_s/r)c²dt² + (1 - r_s/r)^(-1)dr² + r²dΩ²",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM]),
+    domain: "general relativity",
+    citation: citation({
+      author: "K. Schwarzschild", year: "1916",
+      title: "Über das Gravitationsfeld eines Massenpunktes nach der Einsteinschen Theorie",
+      where: "Sitzungsberichte der Preußischen Akademie der Wissenschaften, 189",
+    }),
+    whatItDoesNotSay: "it is the vacuum solution outside a spherical non-rotating mass, and the coordinates are singular at r_s",
+  },
+  {
+    id: "GEODESIC_EQUATION",
+    canonicalName: "geodesic equation",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze([
+      "d^2x^μ/dτ^2 + Γ^μ_αβ (dx^α/dτ)(dx^β/dτ) = 0",
+      "d²x^μ/dτ² + Γ^μ_{αβ} dx^α/dτ dx^β/dτ = 0",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM, STRUCTURE.INDEXED_SYMBOL]),
+    domain: "general relativity",
+    citation: citation({
+      author: "C. W. Misner, K. S. Thorne and J. A. Wheeler", year: "1973",
+      title: "Gravitation",
+      where: "Chapter 13",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "the connection coefficients come from a metric the expression does not give",
+  },
+  {
+    id: "INCOMPRESSIBLE_CONTINUITY",
+    canonicalName: "incompressible continuity equation",
+    alsoKnownAs: freeze(["divergence-free condition"]),
+    canonicalForms: freeze(["∇·v = 0", "div v = 0", "∇ · u = 0"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "fluid dynamics",
+    citation: citation({
+      author: "G. K. Batchelor", year: "1967",
+      title: "An Introduction to Fluid Dynamics",
+      where: "§2.2",
+    }),
+    whatItDoesNotSay: "incompressibility is an assumption about the flow, not a property of every fluid",
+  },
+  {
+    id: "BERNOULLI_EQUATION",
+    canonicalName: "Bernoulli's equation",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze([
+      "p + ½ρv^2 + ρgh = constant",
+      "p + 0.5 rho v^2 + rho g h = const",
+      "p + ρv²/2 + ρgh = C",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM]),
+    domain: "fluid dynamics",
+    citation: citation({
+      author: "G. K. Batchelor", year: "1967",
+      title: "An Introduction to Fluid Dynamics",
+      where: "§3.5",
+    }),
+    whatItDoesNotSay: "it holds along a streamline for steady inviscid flow, conditions the expression does not carry",
+  },
+  {
+    id: "REYNOLDS_NUMBER",
+    canonicalName: "Reynolds number",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["Re = ρvL/μ", "Re = rho v L / mu", "Re = vL/ν"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.QUOTIENT]),
+    domain: "fluid dynamics",
+    citation: citation({
+      author: "G. K. Batchelor", year: "1967",
+      title: "An Introduction to Fluid Dynamics",
+      where: "§4.7",
+    }),
+    whatItDoesNotSay: "L is a length scale chosen for the problem, and the number means nothing without saying which",
+  },
+  {
+    id: "PYTHAGOREAN_THEOREM",
+    canonicalName: "Pythagorean theorem",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["a^2 + b^2 = c^2", "a² + b² = c²"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM]),
+    domain: "Euclidean geometry",
+    citation: citation({
+      author: "Euclid", year: "c. 300 BCE",
+      title: "Elements",
+      where: "Book I, Proposition 47",
+    }),
+    whatItDoesNotSay: "it holds for right triangles in a flat plane, neither of which the equation states",
+  },
+  {
+    id: "EULERS_IDENTITY",
+    canonicalName: "Euler's identity",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["e^(iπ) + 1 = 0", "e^{iπ} + 1 = 0", "e^(i pi) + 1 = 0"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM]),
+    domain: "complex analysis",
+    citation: citation({
+      author: "L. Euler", year: "1748",
+      title: "Introductio in analysin infinitorum",
+      where: "Volume I, Chapter VIII",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "it is the x = π case of Euler's formula, which the identity alone does not show",
+  },
+  {
+    id: "EULERS_FORMULA",
+    canonicalName: "Euler's formula",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["e^(ix) = cos x + i sin x", "e^{ix} = cos(x) + i sin(x)"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.SUM]),
+    domain: "complex analysis",
+    citation: citation({
+      author: "L. Euler", year: "1748",
+      title: "Introductio in analysin infinitorum",
+      where: "Volume I, Chapter VIII",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "it is an identity for real x; the extension to complex x needs the exponential's definition",
+  },
+  {
+    id: "FUNDAMENTAL_THEOREM_CALCULUS",
+    canonicalName: "fundamental theorem of calculus",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze([
+      "∫_a^b f'(x) dx = f(b) - f(a)",
+      "int_a^b f'(x) dx = f(b) - f(a)",
+      "d/dx ∫_a^x f(t) dt = f(x)",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.DIFFERENCE]),
+    domain: "real analysis",
+    citation: citation({
+      author: "W. Rudin", year: "1976",
+      title: "Principles of Mathematical Analysis, 3rd edition",
+      where: "Theorem 6.21",
+    }),
+    whatItDoesNotSay: "the hypotheses on f are what make it true, and the formula does not carry them",
+  },
+  {
+    id: "TAYLOR_SERIES",
+    canonicalName: "Taylor series",
+    alsoKnownAs: freeze(["Taylor expansion"]),
+    canonicalForms: freeze([
+      "f(x) = Σ f^(n)(a)(x-a)^n/n!",
+      "f(x) = sum_{n=0}^inf f^(n)(a) (x-a)^n / n!",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.QUOTIENT]),
+    domain: "real analysis",
+    citation: citation({
+      author: "W. Rudin", year: "1976",
+      title: "Principles of Mathematical Analysis, 3rd edition",
+      where: "Theorem 5.15",
+    }),
+    whatItDoesNotSay: "a function can be smooth and still not equal its Taylor series anywhere but the point",
+  },
+  {
+    id: "CAUCHY_RIEMANN",
+    canonicalName: "Cauchy–Riemann equations",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze([
+      "∂u/∂x = ∂v/∂y, ∂u/∂y = -∂v/∂x",
+      "u_x = v_y, u_y = -v_x",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.PARTIAL_DERIVATIVE]),
+    domain: "complex analysis",
+    citation: citation({
+      author: "L. V. Ahlfors", year: "1979",
+      title: "Complex Analysis, 3rd edition",
+      where: "Chapter 2, §1.2",
+    }),
+    whatItDoesNotSay: "they are necessary for differentiability; sufficiency needs continuity of the partials",
+  },
+  {
+    id: "STOKES_THEOREM",
+    canonicalName: "Stokes' theorem",
+    alsoKnownAs: freeze(["generalized Stokes theorem"]),
+    canonicalForms: freeze(["∫_M dω = ∮_∂M ω", "int_M d omega = int_{dM} omega"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "differential geometry",
+    citation: citation({
+      author: "M. Spivak", year: "1965",
+      title: "Calculus on Manifolds",
+      where: "Chapter 5, Theorem 5-5",
+    }),
+    whatItDoesNotSay: "orientation and smoothness conditions on M are what make it hold",
+  },
+  {
+    id: "DIVERGENCE_THEOREM",
+    canonicalName: "divergence theorem",
+    alsoKnownAs: freeze(["Gauss's theorem", "Ostrogradsky's theorem"]),
+    canonicalForms: freeze([
+      "∫_V (∇·F) dV = ∮_S F·dA",
+      "int_V div F dV = int_S F . dA",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "vector calculus",
+    citation: citation({
+      author: "M. Spivak", year: "1965",
+      title: "Calculus on Manifolds",
+      where: "Chapter 5",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "it is a special case of Stokes' theorem, which the vector form hides",
+  },
+  {
+    id: "BAYES_THEOREM",
+    canonicalName: "Bayes' theorem",
+    alsoKnownAs: freeze(["Bayes' rule"]),
+    canonicalForms: freeze([
+      "P(A|B) = P(B|A)P(A)/P(B)",
+      "P(A|B) = P(B|A) P(A) / P(B)",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY, STRUCTURE.QUOTIENT]),
+    domain: "probability",
+    citation: citation({
+      author: "T. Bayes", year: "1763",
+      title: "An Essay towards solving a Problem in the Doctrine of Chances",
+      where: "Philosophical Transactions of the Royal Society 53, 370",
+    }),
+    whatItDoesNotSay: "it is an identity about probabilities and settles nothing about where a prior comes from",
+  },
+  {
+    id: "GAUSSIAN_INTEGRAL",
+    canonicalName: "Gaussian integral",
+    alsoKnownAs: freeze(["Euler–Poisson integral"]),
+    canonicalForms: freeze([
+      "∫_{-∞}^{∞} e^{-x^2} dx = √π",
+      "int_-inf^inf e^(-x^2) dx = sqrt(pi)",
+    ]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "real analysis",
+    citation: citation({
+      author: "W. Rudin", year: "1976",
+      title: "Principles of Mathematical Analysis, 3rd edition",
+      where: "Chapter 8",
+      precision: LOCATOR_PRECISION.CHAPTER,
+    }),
+    whatItDoesNotSay: "the value is for the unnormalised integrand; a normal density carries its own constants",
+  },
+  {
+    id: "LAPLACE_EQUATION",
+    canonicalName: "Laplace's equation",
+    alsoKnownAs: freeze(["harmonic equation"]),
+    canonicalForms: freeze(["∇²u = 0", "Δu = 0", "nabla^2 u = 0"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "partial differential equations",
+    citation: citation({
+      author: "L. C. Evans", year: "2010",
+      title: "Partial Differential Equations, 2nd edition",
+      where: "§2.2",
+    }),
+    whatItDoesNotSay: "the solutions depend entirely on boundary conditions the equation does not state",
+  },
+  {
+    id: "POISSON_EQUATION",
+    canonicalName: "Poisson's equation",
+    alsoKnownAs: freeze([]),
+    canonicalForms: freeze(["∇²u = f", "Δu = f", "nabla^2 u = f"]),
+    requiredStructures: freeze([STRUCTURE.EQUALITY]),
+    domain: "partial differential equations",
+    citation: citation({
+      author: "L. C. Evans", year: "2010",
+      title: "Partial Differential Equations, 2nd edition",
+      where: "§2.2",
+    }),
+    whatItDoesNotSay: "Laplace's equation is the f = 0 case, which this form does not point out",
   },
   {
     id: "WAVE_EQUATION",

@@ -309,9 +309,14 @@ test("the card on the page shows the expression as typed and never names what it
 
   // Fires: the expression is on screen character for character.
   assert.ok(text.includes(YANG_MILLS), "the expression was rewritten on the way to the screen");
-  assert.ok(text.includes("USER_PROVIDED_EXPRESSION"));
+  // Where it came from, and what PCS read in it, are now sentences. Both
+  // rows used to print their enum value; a reader had to know the enum.
+  assert.ok(text.includes("你自己輸入的式子"));
+  assert.ok(text.includes("An expression you typed"));
+  assert.ok(!text.includes("USER_PROVIDED_EXPRESSION"));
   assert.ok(text.includes("這條路沒有來源文件"));
-  assert.ok(text.includes("COMMUTATOR"));
+  assert.ok(text.includes("有對易子"));
+  assert.ok(!text.includes("COMMUTATOR"));
 
   // The label says COMPATIBLE, where a skimming reader will see it.
   assert.ok(text.includes("STRUCTURE COMPATIBLE"));
@@ -339,10 +344,17 @@ test("every candidate carries its reason, so the list cannot be skimmed as a ver
   const text = textOf(element);
   assert.ok(card.candidates.length > 0);
   for (const c of card.candidates) {
-    assert.ok(text.includes(c.primitive));
+    // The drawing is named in words; the code stays in data-primitive,
+    // where an export can read it and a reader never has to.
+    assert.ok(text.includes(bilingual(c.primitive).zh));
+    assert.ok(!text.includes(c.primitive));
     // The reason is on screen beside the name, not only in the record.
     assert.ok(text.includes(c.because), `${c.primitive} is listed without its reason`);
-    assert.ok(text.includes(`matched on ${c.matchedOn.join(", ")}`));
+    // The reason names the shapes in words, not by their enum values.
+    for (const x of c.matchedOn) {
+      assert.ok(text.includes(bilingual(x).zh), `${x} reached the screen as a code`);
+      assert.ok(!text.includes(x), `${x} is still printed as a code`);
+    }
   }
 });
 
@@ -500,7 +512,7 @@ test("the explorer mounts on the page's own elements and keeps the input", () =>
   input.value = YANG_MILLS;
   button._on.click();
   assert.equal(out.children.length, 1);
-  assert.ok(textOf(out).includes("COMMUTATOR"));
+  assert.ok(textOf(out).includes("有對易子"));
 
   // Does not fire: no elements, no mount, no error.
   assert.equal(mountFormulaExplorer({ getElementById: () => null }), null);
@@ -557,4 +569,48 @@ test("no diagnostic state ever says the input is wrong", () => {
       assert.ok(d.line && d.line.length > 5, d.code);
     }
   }
+});
+
+/*
+ * The browser found USER_PROVIDED_EXPRESSION and CONSTANT_FACTOR on this
+ * card after every diagnosis row had been converted — the two oldest rows
+ * sat above the ones I walked, and the structures were joined into a
+ * summary line the card module assembles. Paper Analysis had both of these
+ * guards; the Explorer had neither, so the scan had to be a browser.
+ */
+test("nothing the explorer card renders names an identifier", () => {
+  for (const input of [
+    YANG_MILLS,
+    ABELIAN,
+    "F = ma",
+    "PV = nRT",
+    "F = ma + 7",
+    "\\frac{",
+    "",
+  ]) {
+    const { doc } = stubDom();
+    const { element } = analyseInput(doc, input);
+    const rendered = textOf(element);
+    const leaks = [...new Set(rendered.match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g) || [])];
+    assert.deepEqual(leaks, [],
+      `identifiers rendered for ${JSON.stringify(input)}: ${leaks.join(", ")}`);
+  }
+});
+
+test("the explorer's own markup names no identifier either", () => {
+  /*
+   * Scoped to the explorer's own section: the rest of index.html is other
+   * panels' copy, and a leak there is theirs to fix, not this card's. The
+   * line this guard was written for was hand-typed in the markup, which is
+   * why converting the view did not reach it.
+   */
+  const html = readFileSync("index.html", "utf8");
+  const from = html.indexOf('aria-labelledby="formula-explorer-title"');
+  assert.ok(from > 0, "the explorer section is no longer in index.html");
+  const section = html.slice(from, html.indexOf("</section>", from));
+  const visible = section.replace(/<script[\s\S]*?<\/script>/g, "")
+    .replace(/<style[\s\S]*?<\/style>/g, "")
+    .replace(/<[^>]+>/g, " ");
+  const leaks = [...new Set(visible.match(/\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/g) || [])];
+  assert.deepEqual(leaks, [], `identifiers in the explorer markup: ${leaks.join(", ")}`);
 });

@@ -26,13 +26,13 @@
  * anything about the streamline.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=corpus-wired-v38-dc324288";
+import { project } from "./pcs-math-renderer-3d.js?v=words-card-v40-7ef5ee15";
 import {
   STREAMLINE_STATUS, STREAMLINE_REASON, DIAGNOSTIC,
   selfIntersectionDiagnostic,
-} from "./pcs-primitive-streamline.js?v=corpus-wired-v38-dc324288";
-import { norm } from "./pcs-primitive-vector.js?v=corpus-wired-v38-dc324288";
-import { evaluate as evaluateField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-streamline.js?v=words-card-v40-7ef5ee15";
+import { norm } from "./pcs-primitive-vector.js?v=words-card-v40-7ef5ee15";
+import { evaluate as evaluateField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=words-card-v40-7ef5ee15";
 
 export const STREAMLINE_BOUNDARY = Object.freeze({
   OUTSIDE_VIEWPORT: "STREAMLINE_OUTSIDE_VIEWPORT",

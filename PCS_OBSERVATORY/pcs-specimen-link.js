@@ -31,7 +31,7 @@
  * written out and a witness holds every binding kind against it.
  */
 
-import { PRIMITIVES_3D, REPRESENTATION_LAYER_4D } from "./pcs-primitive-registry.js?v=corpus-wired-v38-dc324288";
+import { PRIMITIVES_3D, REPRESENTATION_LAYER_4D } from "./pcs-primitive-registry.js?v=words-card-v40-7ef5ee15";
 
 const freeze = Object.freeze;
 

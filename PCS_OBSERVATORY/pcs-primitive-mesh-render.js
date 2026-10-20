@@ -14,9 +14,9 @@
  * rendering quantity.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=corpus-wired-v38-dc324288";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=corpus-wired-v38-dc324288";
-import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=corpus-wired-v38-dc324288";
+import { project } from "./pcs-math-renderer-3d.js?v=words-card-v40-7ef5ee15";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=words-card-v40-7ef5ee15";
+import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=words-card-v40-7ef5ee15";
 
 export const MESH_STYLE = Object.freeze({
   face: [120, 190, 225],                 // flat-shaded base colour

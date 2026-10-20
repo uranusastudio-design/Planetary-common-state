@@ -29,7 +29,7 @@
  * converting.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=corpus-wired-v38-dc324288";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=words-card-v40-7ef5ee15";
 
 export { PA_STATUS };
 

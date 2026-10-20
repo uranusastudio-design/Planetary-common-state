@@ -19,12 +19,12 @@
  * not reported, which entry 12 learned the hard way.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=corpus-wired-v38-dc324288";
+import { project } from "./pcs-math-renderer-3d.js?v=words-card-v40-7ef5ee15";
 import {
   ISO_STATUS, ISO_REASON, NORMAL_KIND, LEVEL_SET_RESULT,
   faceNormal, vertexShadingNormals, meshEstimates,
-} from "./pcs-primitive-isosurface.js?v=corpus-wired-v38-dc324288";
-import { MESH_STATUS, watertightness } from "./pcs-primitive-mesh.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-isosurface.js?v=words-card-v40-7ef5ee15";
+import { MESH_STATUS, watertightness } from "./pcs-primitive-mesh.js?v=words-card-v40-7ef5ee15";
 
 export const ISO_BOUNDARY = Object.freeze({
   BACKFACE_HIDDEN: "ISOSURFACE_BACKFACE_HIDDEN",

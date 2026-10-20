@@ -33,10 +33,10 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-4d-vector.js?v=words-card-v40-7ef5ee15";
 import {
   INTEGRITY, INTEGRITY_REASONS,
-} from "./pcs-primitive-nd-projection.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-nd-projection.js?v=words-card-v40-7ef5ee15";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, INTEGRITY };
 

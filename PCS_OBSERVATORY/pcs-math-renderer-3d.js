@@ -16,8 +16,8 @@
 
 import {
   OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
-} from "./pcs-math-profile.js?v=corpus-wired-v38-dc324288";
-import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-math-profile.js?v=words-card-v40-7ef5ee15";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=words-card-v40-7ef5ee15";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 

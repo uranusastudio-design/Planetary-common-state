@@ -196,6 +196,40 @@ export const WORDS = freeze({
     "超出目前支援的範圍", "Outside what is supported", null, null,
   ),
 
+  /* ---- the shapes PCS can read in an expression ---- */
+  EQUALITY: W("有等號", "an equals sign", null, null),
+  PRODUCT: W("有相乘", "a product", null, null),
+  SUM: W("有相加", "a sum", null, null),
+  DIFFERENCE: W("有相減", "a difference", null, null),
+  QUOTIENT: W("有相除", "a quotient", null, null),
+  PARTIAL_DERIVATIVE: W("有偏微分", "a partial derivative", null, null),
+  ANTISYMMETRIC_DERIVATIVE_PAIR: W("有反對稱的微分對", "an antisymmetric pair of derivatives", null, null),
+  COMMUTATOR: W("有對易子", "a commutator", null, null),
+  INDEXED_SYMBOL: W("有帶指標的量", "a symbol carrying an index", null, null),
+  TWO_INDEX_OBJECT: W("有帶兩個指標的量", "an object with two indices", null, null),
+  CONSTANT_FACTOR: W("有常數因子", "a constant factor", null, null),
+  CONDITIONAL_QUESTION: W("是一句條件問句", "a conditional question", null, null),
+
+  /* ---- the four drawings the dictionary can offer ---- */
+  VECTOR_FIELD: W("向量場", "a vector field", null, null),
+  VECTOR: W("向量", "a vector", null, null),
+  SURFACE: W("曲面", "a surface", null, null),
+  TRAJECTORY: W("軌跡", "a trajectory", null, null),
+
+  /* ---- where an expression came from ---- */
+  USER_PROVIDED_EXPRESSION: W(
+    "你自己輸入的式子", "An expression you typed",
+    "這條路沒有來源文件", "There is no source document on this path",
+  ),
+  SOURCE_BOUND_EXPRESSION: W(
+    "來自一篇指名的論文", "From a named paper", null, null,
+  ),
+  DICTIONARY_SPECIMEN: W(
+    "來自字典裡的標本", "From a dictionary specimen",
+    "標本不是來源 · 標本的數值不取自任何論文",
+    "A specimen is not a source; its values come from no paper",
+  ),
+
   /* ---- the checks a formula inspection could not make ---- */
   SYMBOL_DEFINED: W("符號有沒有被定義", "Whether the symbols are defined", null, null),
   ASSUMPTION_STATED: W("假設有沒有寫出來", "Whether the assumptions are stated", null, null),

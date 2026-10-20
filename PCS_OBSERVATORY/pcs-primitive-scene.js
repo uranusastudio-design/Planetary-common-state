@@ -14,54 +14,54 @@
  * placing it there would invent a position.
  */
 
-import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=corpus-wired-v38-dc324288";
-import { allocate, drawOverflowNote, readoutFloor, separateLabels, textRect } from "./pcs-card-layout.js?v=corpus-wired-v38-dc324288";
-import { wrapToWidth } from "./pcs-readout-wrap.js?v=corpus-wired-v38-dc324288";
-import { ATTRIBUTION_TEXT, figureVerdict, STANDING, INTEGRITY_STATE } from "./pcs-figure-verdict.js?v=corpus-wired-v38-dc324288";
-import { specimenLink } from "./pcs-specimen-link.js?v=corpus-wired-v38-dc324288";
-import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=corpus-wired-v38-dc324288";
-import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=corpus-wired-v38-dc324288";
-import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=corpus-wired-v38-dc324288";
-import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=corpus-wired-v38-dc324288";
-import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=corpus-wired-v38-dc324288";
-import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=corpus-wired-v38-dc324288";
-import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=corpus-wired-v38-dc324288";
-import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=corpus-wired-v38-dc324288";
-import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=corpus-wired-v38-dc324288";
-import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=corpus-wired-v38-dc324288";
-import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=corpus-wired-v38-dc324288";
-import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=corpus-wired-v38-dc324288";
-import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=corpus-wired-v38-dc324288";
-import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=corpus-wired-v38-dc324288";
-import { boundVector, glyph } from "./pcs-primitive-vector.js?v=corpus-wired-v38-dc324288";
-import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=corpus-wired-v38-dc324288";
-import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=corpus-wired-v38-dc324288";
-import { orientability } from "./pcs-primitive-surface.js?v=corpus-wired-v38-dc324288";
-import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=corpus-wired-v38-dc324288";
-import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=corpus-wired-v38-dc324288";
-import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=corpus-wired-v38-dc324288";
-import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=corpus-wired-v38-dc324288";
-import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=corpus-wired-v38-dc324288";
-import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=corpus-wired-v38-dc324288";
-import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=corpus-wired-v38-dc324288";
-import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=corpus-wired-v38-dc324288";
-import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=corpus-wired-v38-dc324288";
-import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=corpus-wired-v38-dc324288";
-import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=corpus-wired-v38-dc324288";
-import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=corpus-wired-v38-dc324288";
+import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=words-card-v40-7ef5ee15";
+import { allocate, drawOverflowNote, readoutFloor, separateLabels, textRect } from "./pcs-card-layout.js?v=words-card-v40-7ef5ee15";
+import { wrapToWidth } from "./pcs-readout-wrap.js?v=words-card-v40-7ef5ee15";
+import { ATTRIBUTION_TEXT, figureVerdict, STANDING, INTEGRITY_STATE } from "./pcs-figure-verdict.js?v=words-card-v40-7ef5ee15";
+import { specimenLink } from "./pcs-specimen-link.js?v=words-card-v40-7ef5ee15";
+import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=words-card-v40-7ef5ee15";
+import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=words-card-v40-7ef5ee15";
+import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=words-card-v40-7ef5ee15";
+import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=words-card-v40-7ef5ee15";
+import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=words-card-v40-7ef5ee15";
+import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=words-card-v40-7ef5ee15";
+import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=words-card-v40-7ef5ee15";
+import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=words-card-v40-7ef5ee15";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=words-card-v40-7ef5ee15";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=words-card-v40-7ef5ee15";
+import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=words-card-v40-7ef5ee15";
+import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=words-card-v40-7ef5ee15";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=words-card-v40-7ef5ee15";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=words-card-v40-7ef5ee15";
+import { boundVector, glyph } from "./pcs-primitive-vector.js?v=words-card-v40-7ef5ee15";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=words-card-v40-7ef5ee15";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=words-card-v40-7ef5ee15";
+import { orientability } from "./pcs-primitive-surface.js?v=words-card-v40-7ef5ee15";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=words-card-v40-7ef5ee15";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=words-card-v40-7ef5ee15";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=words-card-v40-7ef5ee15";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=words-card-v40-7ef5ee15";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=words-card-v40-7ef5ee15";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=words-card-v40-7ef5ee15";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=words-card-v40-7ef5ee15";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=words-card-v40-7ef5ee15";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=words-card-v40-7ef5ee15";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=words-card-v40-7ef5ee15";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=words-card-v40-7ef5ee15";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=words-card-v40-7ef5ee15";
 import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
-} from "./pcs-primitive-4d-trajectory-render.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-4d-trajectory-render.js?v=words-card-v40-7ef5ee15";
 import {
   projectedField, membershipMarks, drawMembershipMarks,
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
-} from "./pcs-primitive-4d-field-render.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-4d-field-render.js?v=words-card-v40-7ef5ee15";
 import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
-} from "./pcs-primitive-nd-coordinates-render.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-nd-coordinates-render.js?v=words-card-v40-7ef5ee15";
 import {
   axisNames as projectionAxisNames,
   sealedStage as projectionSealedStage,
@@ -70,7 +70,7 @@ import {
   compactReadout as compactProjectionReadout,
   readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-nd-projection-render.js?v=words-card-v40-7ef5ee15";
 import {
   sliceContext,
   drawObject as drawSliceObject,
@@ -79,12 +79,12 @@ import {
   emptyMark as sliceEmptyMark,
   drawEmptyMark as drawSliceEmptyMark,
   sliceReadout,
-} from "./pcs-primitive-slice-render.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-slice-render.js?v=words-card-v40-7ef5ee15";
 import {
   declaredSlots, drawDeclaredSlots, playbackTrack as animationTrack,
   clockStrip as animationClocks, loopArc as animationLoop, animationReadout,
-} from "./pcs-primitive-animation-render.js?v=corpus-wired-v38-dc324288";
-import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=corpus-wired-v38-dc324288";
+} from "./pcs-primitive-animation-render.js?v=words-card-v40-7ef5ee15";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=words-card-v40-7ef5ee15";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);

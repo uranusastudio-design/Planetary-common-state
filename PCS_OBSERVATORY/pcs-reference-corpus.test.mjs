@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   REFERENCE_CORPUS, REFERENCE_CORPUS_SPEC, RC_INVARIANTS, TIER, IDENTIFY,
   identify, identificationLines, corpusScope, normaliseForComparison,
-  admitEntry, makeCitation,
+  admitEntry, makeCitation, ADMISSION, LOCATOR_PRECISION,
 } from "./pcs-reference-corpus.js";
 import { STRUCTURE } from "./pcs-formula-input.js";
 
@@ -203,4 +203,87 @@ test("the five RC sentences are all present as text a page can print", () => {
   for (const line of Object.values(RC_INVARIANTS)) {
     assert.ok(/≠|⇏|NOT/.test(line), line);
   }
+});
+
+/* ---------------- the expanded corpus ---------------- */
+
+test("the corpus only admits established results, and says so where it is enforced", () => {
+  /*
+   * Alvin's boundary: 收集原有物理、數學、公式、模型 — not a formula invented
+   * recently to close the gap it is being cited for.
+   */
+  assert.match(ADMISSION.line, /established results only/);
+  assert.ok(ADMISSION.excludes.includes("a formula proposed to solve an open problem"));
+  assert.ok(ADMISSION.excludes.includes("a result whose only source is the work currently being analysed"));
+  assert.ok(ADMISSION.excludes.includes("anything PCS or a model composed"));
+});
+
+test("a citation says how precisely it can point, and never pretends", () => {
+  /*
+   * A journal volume and page is a place a reader lands on. A textbook
+   * chapter is a place they have to look around in. Writing a § number I was
+   * not sure of would have been the exact sin this corpus exists to prevent.
+   */
+  for (const e of REFERENCE_CORPUS) {
+    assert.ok(Object.hasOwn(LOCATOR_PRECISION, e.citation.precision), e.id);
+  }
+  const chapter = REFERENCE_CORPUS.filter((e) => e.citation.precision === LOCATOR_PRECISION.CHAPTER);
+  assert.ok(chapter.length > 0, "some locators really are chapter-level and say so");
+  assert.throws(() => makeCitation({ author: "a", year: "1", title: "t", where: "w", precision: "VIBES" }),
+    /unknown locator precision/);
+});
+
+test("the corpus covers the formulas a reader is most likely to type", () => {
+  const find = (raw) => identify({ kind: "USER_EXPRESSION", raw });
+  for (const [raw, expected] of [
+    ["f=MA", "NEWTON_SECOND_LAW"],
+    ["E=mc^2", "MASS_ENERGY_EQUIVALENCE"],
+    ["PV=nRT", "IDEAL_GAS_LAW"],
+    ["F = -kx", "HOOKES_LAW"],
+    ["λ = h/p", "DE_BROGLIE_WAVELENGTH"],
+    ["E = hν", "PLANCK_RELATION"],
+    ["∇·B = 0", "GAUSS_LAW_MAGNETIC"],
+    ["a^2 + b^2 = c^2", "PYTHAGOREAN_THEOREM"],
+    ["e^(iπ) + 1 = 0", "EULERS_IDENTITY"],
+    ["P(A|B) = P(B|A)P(A)/P(B)", "BAYES_THEOREM"],
+    ["Hψ = Eψ", "SCHRODINGER_TIME_INDEPENDENT"],
+    ["γ = 1/√(1 - v^2/c^2)", "LORENTZ_FACTOR"],
+  ]) {
+    const r = find(raw);
+    assert.equal(r.result, IDENTIFY.CANONICAL_FORM_MATCH, `${raw} was not found`);
+    assert.equal(r.entries[0].id, expected, `${raw} found ${r.entries[0].id}`);
+  }
+});
+
+test("something that merely looks like a known formula is not that formula", () => {
+  // F = ma + 7 is not Newton's second law, and a near miss is a miss.
+  assert.equal(identify({ kind: "USER_EXPRESSION", raw: "F = ma + 7" }).result, IDENTIFY.CORPUS_LIMIT);
+  assert.equal(identify({ kind: "USER_EXPRESSION", raw: "E = mc^3" }).result, IDENTIFY.CORPUS_LIMIT);
+  assert.equal(identify({ kind: "USER_EXPRESSION", raw: "PV = nRT + 1" }).result, IDENTIFY.CORPUS_LIMIT);
+});
+
+test("no two entries in the expanded corpus share a written form", () => {
+  // Re-stated for the larger set: a collision would make two names one answer.
+  const seen = new Map();
+  for (const e of REFERENCE_CORPUS) {
+    for (const form of e.normalisedForms) {
+      assert.equal(seen.get(form), undefined, `${e.id} and ${seen.get(form)} share ${form}`);
+      seen.set(form, e.id);
+    }
+  }
+});
+
+test("every entry in the expanded corpus still carries the whole discipline", () => {
+  assert.ok(REFERENCE_CORPUS.length >= 50, `only ${REFERENCE_CORPUS.length} entries`);
+  for (const e of REFERENCE_CORPUS) {
+    assert.equal(e.tier, TIER.TEXTBOOK_STANDARD, e.id);
+    assert.equal(e.verifiedByHuman, false, e.id);
+    assert.ok(e.whatItDoesNotSay.length > 15, `${e.id} says too little about what it does not say`);
+    assert.ok(e.domain && e.domain.length > 2, e.id);
+    assert.ok(e.canonicalForms.length >= 1, e.id);
+    for (const f of ["author", "year", "title", "where"]) {
+      assert.ok(e.citation[f] && String(e.citation[f]).trim() !== "", `${e.id} missing citation.${f}`);
+    }
+  }
+  assert.equal(corpusScope().verifiedByHuman, 0, "nobody has checked any of them");
 });
