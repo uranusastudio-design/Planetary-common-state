@@ -16,19 +16,19 @@
 
 import {
   PAULI, cText, C1,
-} from "./pcs-mpli-algebra.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-mpli-algebra.js?v=match-positions-v36-948d6393";
 import {
   provenance, node, edge, diagram, operatorWord, ORIGIN, NODE_KIND,
-} from "./pcs-mpli-diagram.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-mpli-diagram.js?v=match-positions-v36-948d6393";
 import {
   RULE_REGISTRY, RULE_STATUS, OPERATION_STATUS, registryScope,
-  startHistory, step, historySummary,
-} from "./pcs-mpli-rules.js?v=plain-words-v35-a5249bd3";
-import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=plain-words-v35-a5249bd3";
+  startHistory, step, historySummary, matchPositions,
+} from "./pcs-mpli-rules.js?v=match-positions-v36-948d6393";
+import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=match-positions-v36-948d6393";
 import {
   exportDocument, toJsonText, documentScope, B0_CONVENTIONS,
   DERIVATION_STATUS, derivation, SCHEMA, SCHEMA_VERSION,
-} from "./pcs-mpli-contract.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-mpli-contract.js?v=match-positions-v36-948d6393";
 
 const freeze = Object.freeze;
 
@@ -131,8 +131,16 @@ export function diagramFromWord(word, prov, id = null) {
   return diagram({ id: id || word.join(""), nodes, edges, prov });
 }
 
-/** Which rules could be offered here, and which are visible but blocked. */
-export function offeredRules() {
+/**
+ * Which rules could be offered here, and where each one actually matches.
+ *
+ * `word` is optional so the list still renders before anything is parsed.
+ * When it is given, every rule reports the positions its pattern occurs at —
+ * the engine has always taken an offset and the page never passed one, so a
+ * rule whose pattern sat at index 1 came back refused with the reader left
+ * to guess why.
+ */
+export function offeredRules(word = null) {
   return freeze(RULE_REGISTRY.map((r) => freeze({
     id: r.id,
     pattern: freeze([...r.pattern]),
@@ -143,6 +151,8 @@ export function offeredRules() {
     source: r.source,
     blockedBecause: r.blockedBecause ?? null,
     label: `${r.pattern.join("")} → ${r.replacement.join("")}`,
+    positions: word ? matchPositions(word, r.id).positions : freeze([]),
+    wordKnown: Boolean(word),
   })));
 }
 
@@ -211,7 +221,7 @@ export function sessionView(session) {
     diagramSvg: renderDiagramSvg(session.diagram),
     pair,
     summary,
-    rules: offeredRules(),
+    rules: offeredRules([...session.history.current]),
     entryPoints: ENTRY_POINTS,
     registryLine: registryScope().line,
     lastRejection: session.lastAttempt?.operationStatus === OPERATION_STATUS.REJECTED

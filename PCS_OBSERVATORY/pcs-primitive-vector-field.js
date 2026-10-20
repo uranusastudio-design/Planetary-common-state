@@ -34,7 +34,7 @@
 import {
   VECTOR_STATUS, VECTOR_REASON, STANDARD_BASIS,
   freeVector, boundVector, norm, isZero, unitVector,
-} from "./pcs-primitive-vector.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-primitive-vector.js?v=match-positions-v36-948d6393";
 
 export const FIELD_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.VECTOR_FIELD",

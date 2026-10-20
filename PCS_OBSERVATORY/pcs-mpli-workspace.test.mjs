@@ -251,7 +251,7 @@ test("a blocked rule is offered as visible and unselectable, not hidden", () => 
     assert.ok(r.blockedBecause && r.blockedBecause.length > 10, r.id);
     assert.ok(r.label.length > 0, "a blocked rule still shows what it would do");
   }
-  assert.equal(rules.length, 5);
+  assert.equal(rules.length, 6);
 });
 
 test("an expression outside the language produces no session state at all", () => {
@@ -300,7 +300,7 @@ test("mounting writes the schema line, the rules and the entry points", () => {
   const ctl = mountWorkspace(doc);
   assert.ok(ctl);
   assert.equal(nodes["schema-line"].textContent, `${SCHEMA}/${SCHEMA_VERSION}`);
-  assert.equal(nodes["mpli-rules"].children.length, 5);
+  assert.equal(nodes["mpli-rules"].children.length, 6);
   assert.equal(nodes["mpli-entry"].children.length, 5);
 });
 

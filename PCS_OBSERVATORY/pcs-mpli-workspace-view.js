@@ -14,9 +14,9 @@
 import {
   openSession, applyRuleToSession, sessionView, exportSessionText,
   exportSession, ENTRY_POINTS,
-} from "./pcs-mpli-workspace.js?v=plain-words-v35-a5249bd3";
-import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=plain-words-v35-a5249bd3";
-import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-mpli-workspace.js?v=match-positions-v36-948d6393";
+import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=match-positions-v36-948d6393";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=match-positions-v36-948d6393";
 
 const $ = (doc, id) => doc.getElementById(id);
 
@@ -94,11 +94,36 @@ export function paint(doc, view) {
         ? r.source
         : `還不能用 / Cannot be used yet · ${r.blockedBecause}`;
       li.appendChild(srcLine);
-      if (r.selectable) {
-        const b = doc.createElement("button");
-        b.setAttribute("data-apply", r.id);
-        b.textContent = "套用 / APPLY";
-        li.appendChild(b);
+      /*
+       * One button per position the pattern actually occurs at.
+       *
+       * There used to be a single APPLY that always went to index 0, so a
+       * rule matching at index 1 came back refused and the reader was left
+       * to guess why. The offsets were always in the engine; the page just
+       * never passed one. Where a rule does not match, no button is offered
+       * and the row says so — nothing is applied at a position that does not
+       * match.
+       */
+      if (r.selectable && r.wordKnown && r.positions.length === 0) {
+        const none = doc.createElement("div");
+        none.className = "rs";
+        none.setAttribute("data-nomatch", r.id);
+        none.textContent = "現在這個式子裡沒有這個樣式 / this pattern is not in the current expression";
+        li.appendChild(none);
+      } else if (r.selectable) {
+        const row = doc.createElement("div");
+        row.className = "rpos";
+        const positions = r.positions.length > 0 ? r.positions : [0];
+        for (const at of positions) {
+          const b = doc.createElement("button");
+          b.setAttribute("data-apply", r.id);
+          b.setAttribute("data-at", String(at));
+          b.textContent = r.wordKnown && r.positions.length > 1
+            ? `套用在第 ${at + 1} 個位置 / APPLY at ${at}`
+            : "套用 / APPLY";
+          row.appendChild(b);
+        }
+        li.appendChild(row);
       }
       rules.appendChild(li);
     }
@@ -159,7 +184,8 @@ export function mountWorkspace(doc = globalThis.document) {
       for (const b of list.querySelectorAll("[data-apply]")) {
         b.addEventListener("click", () => {
           if (!session || !session.ready) return;
-          session = applyRuleToSession(session, b.getAttribute("data-apply"));
+          session = applyRuleToSession(session, b.getAttribute("data-apply"),
+            { at: Number(b.getAttribute("data-at") ?? 0) });
           repaint();
         });
       }
@@ -203,7 +229,9 @@ export function mountWorkspace(doc = globalThis.document) {
 
   return {
     parse,
-    apply: (ruleId) => { if (session && session.ready) { session = applyRuleToSession(session, ruleId); repaint(); } },
+    apply: (ruleId, options = {}) => {
+      if (session && session.ready) { session = applyRuleToSession(session, ruleId, options); repaint(); }
+    },
     get session() { return session; },
     repaint,
   };

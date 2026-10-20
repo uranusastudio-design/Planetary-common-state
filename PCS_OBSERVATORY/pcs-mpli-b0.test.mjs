@@ -13,7 +13,7 @@ import {
 import {
   RULE_REGISTRY, RULE_STATUS, RELATION_TYPE, applyRule, applyRuleToDiagram,
   registryScope, ruleById, promoteToProven, admitRule,
-  startHistory, step, historySummary,
+  startHistory, step, historySummary, matchPositions, applicableRules,
   OPERATION_STATUS, REJECTION_REASON, TRANSFORMATION_VERDICT, MPLI_RULES_SPEC,
 } from "./pcs-mpli-rules.js";
 
@@ -471,4 +471,153 @@ test("a rewrite of a source-bound expression keeps its documentId down the chain
   assert.equal(h.steps[0].prov.origin, ORIGIN.SOURCE_BOUND_EXPRESSION);
   assert.equal(h.steps[0].prov.documentId, "doc-7");
   assert.deepEqual([...h.steps[0].prov.derivedBy], ["PAULI.ZX_TO_XZ"]);
+});
+
+/* ---------------- match positions · the QA Alvin filed ---------------- */
+
+test("a rule's pattern is found wherever it actually occurs, not only at zero", () => {
+  /*
+   * The report: on XZZX, applying ZZ → I at index 0 is refused because the
+   * substring there is XZ. ZZ occurs at index 1. The engine always took an
+   * offset; the page never passed one.
+   */
+  assert.deepEqual([...matchPositions(["X", "Z", "Z", "X"], "PAULI.ZZ_TO_I").positions], [1]);
+  assert.deepEqual([...matchPositions(["X", "Z", "Z", "X"], "PAULI.ZX_TO_XZ").positions], [2]);
+  assert.deepEqual([...matchPositions(["Z", "X", "Z", "X"], "PAULI.ZX_TO_XZ").positions], [0, 2]);
+  assert.deepEqual([...matchPositions(["X", "Z", "Z", "X"], "PAULI.XX_TO_I").positions], []);
+});
+
+test("a pattern absent from the word reports no position and says why", () => {
+  const m = matchPositions(["X", "Z"], "PAULI.XX_TO_I");
+  assert.equal(m.applicable, false);
+  assert.equal(m.reason, REJECTION_REASON.PATTERN_DOES_NOT_MATCH);
+  assert.deepEqual([...m.pattern], ["X", "X"]);
+});
+
+test("a blocked rule offers no position at all, even where its pattern occurs", () => {
+  const m = matchPositions(["CHARGED_STRING"], "JAFFE_LIU.PARAISOTOPY");
+  assert.deepEqual([...m.positions], []);
+  assert.equal(m.reason, REJECTION_REASON.RULE_BLOCKED);
+  // offering a position would invite applying a rule nobody has read the source for
+  assert.equal(m.applicable, false);
+});
+
+test("applicableRules reports every rule and where each one fits", () => {
+  const rows = applicableRules(["X", "Z", "Z", "X"]);
+  assert.equal(rows.length, 6, "I_ELIM joined the registry");
+  const byId = Object.fromEntries(rows.map((r) => [r.ruleId, r]));
+  assert.deepEqual([...byId["PAULI.ZZ_TO_I"].positions], [1]);
+  assert.equal(byId["JAFFE_LIU.BRAID"].selectable, false);
+});
+
+/* ---------------- the per-step effective check ---------------- */
+
+test("every accepted step is checked against the original with the phase included", () => {
+  let h = startHistory({ word: ["Z", "X", "Z", "X"], prov: provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION }) });
+  h = step(h, "PAULI.ZX_TO_XZ", { at: 0 });
+  const first = h.steps[0];
+  assert.equal(first.at, 0);
+  assert.ok(first.effective, "an accepted step records the check it passed");
+  assert.equal(first.effective.agrees, true);
+  assert.equal(first.effective.accumulatedPhase, "-1");
+  assert.equal(first.effective.line, "ZXZX = -1 · XZZX");
+});
+
+test("a step whose accumulated phase no longer relates the words is refused", () => {
+  /*
+   * Ablation. The arithmetic cannot disagree with itself, so the invariant
+   * is broken on purpose: a history carrying the wrong accumulated phase.
+   * The next step must refuse rather than record, because the relation the
+   * page prints would otherwise be false.
+   */
+  const prov = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
+  const honest = startHistory({ word: ["Z", "X", "Z", "X"], prov });
+  const corrupted = { ...honest, accumulatedPhase: gaussian(0, 1) };
+  const after = step(corrupted, "PAULI.ZX_TO_XZ", { at: 0 });
+  const rec = after.steps[0];
+  assert.equal(rec.attempt.operationStatus, OPERATION_STATUS.REJECTED);
+  assert.equal(rec.attempt.reasonCode, REJECTION_REASON.EFFECTIVE_MATRIX_DISAGREES);
+  assert.equal(rec.attempt.producedNode, false);
+  assert.equal(rec.effective.agrees, false);
+  // and nothing moved
+  assert.deepEqual([...after.current], ["Z", "X", "Z", "X"]);
+});
+
+/* ---------------- the chain, step by step ---------------- */
+
+test("ZXZX rewrites all the way to -I, with the audit trail at every step", () => {
+  const prov = provenance({ origin: ORIGIN.USER_PROVIDED_EXPRESSION });
+  let h = startHistory({ word: ["Z", "X", "Z", "X"], prov });
+  const at = (rule) => {
+    const p = matchPositions([...h.current], rule).positions;
+    assert.ok(p.length > 0, `${rule} matches nowhere in ${h.current.join("")}`);
+    return p[0];
+  };
+
+  h = step(h, "PAULI.ZX_TO_XZ", { at: at("PAULI.ZX_TO_XZ") });
+  assert.deepEqual([...h.current], ["X", "Z", "Z", "X"]);
+  assert.equal(cText(h.accumulatedPhase), "-1");
+
+  // ZZ → I matches only at index 1, which is the whole point of the report
+  assert.deepEqual([...matchPositions([...h.current], "PAULI.ZZ_TO_I").positions], [1]);
+  h = step(h, "PAULI.ZZ_TO_I", { at: 1 });
+  assert.deepEqual([...h.current], ["X", "I", "X"]);
+
+  // the written I is what used to stop the chain; I_ELIM removes it
+  h = step(h, "PAULI.I_ELIM", { at: at("PAULI.I_ELIM") });
+  assert.deepEqual([...h.current], ["X", "X"]);
+
+  h = step(h, "PAULI.XX_TO_I", { at: at("PAULI.XX_TO_I") });
+  assert.deepEqual([...h.current], ["I"]);
+
+  const s = historySummary(h);
+  assert.equal(s.relation, "ZXZX = -1 · I");
+  assert.equal(s.accepted, 4);
+  assert.equal(s.rejected, 0);
+  assert.equal(s.verifiedAgainstAlgebra, true);
+  assert.equal(cText(h.accumulatedPhase), "-1", "the sign survives every step");
+
+  // every step records where it applied and the check it passed
+  assert.deepEqual(h.steps.map((x) => x.at), [0, 1, 1, 0]);
+  for (const x of h.steps) assert.equal(x.effective.agrees, true, `step ${x.index}`);
+  assert.deepEqual(h.steps.map((x) => x.effective.line), [
+    "ZXZX = -1 · XZZX", "ZXZX = -1 · XIX", "ZXZX = -1 · XX", "ZXZX = -1 · I",
+  ]);
+});
+
+test("I_ELIM is a new rule in the registry, not a change to an existing one", () => {
+  const r = ruleById("PAULI.I_ELIM");
+  assert.ok(r, "the rule is registered and visible");
+  assert.deepEqual([...r.pattern], ["I"]);
+  assert.deepEqual([...r.replacement], []);
+  assert.equal(r.relationType, RELATION_TYPE.EXACT);
+  assert.match(r.source, /Nielsen and I\. L\. Chuang/);
+  assert.ok(!/Jaffe|Liu/.test(r.source));
+  // the rules it does not touch are untouched
+  assert.deepEqual([...ruleById("PAULI.ZZ_TO_I").replacement], ["I"]);
+  assert.deepEqual([...ruleById("PAULI.XX_TO_I").pattern], ["X", "X"]);
+  assert.equal(RULE_REGISTRY.length, 6);
+  assert.equal(registryScope().applicable, 4);
+  assert.equal(registryScope().blocked, 2);
+});
+
+test("removing the last operator is refused, because an empty word is not the identity", () => {
+  const a = applyRule(["I"], "PAULI.I_ELIM", { at: 0 });
+  assert.equal(a.operationStatus, OPERATION_STATUS.REJECTED);
+  assert.equal(a.reasonCode, REJECTION_REASON.WOULD_EMPTY_THE_WORD);
+  assert.match(a.evidence, /would leave nothing to read/);
+  assert.equal(a.producedNode, false);
+});
+
+test("eliminating a written I costs no phase", () => {
+  const a = applyRule(["X", "I", "X"], "PAULI.I_ELIM", { at: 1 });
+  assert.equal(a.operationStatus, OPERATION_STATUS.ACCEPTED);
+  assert.deepEqual([...a.after], ["X", "X"]);
+  assert.equal(a.phaseFactor, null);
+  assert.equal(a.relationType, RELATION_TYPE.EXACT);
+});
+
+test("XIX and XX are the same matrix, which is why only the word stops the chain", () => {
+  // The obstacle is the written word, not the mathematics.
+  assert.ok(mEq(evaluate(product(op("X"), op("I"), op("X"))), evaluate(product(op("X"), op("X")))));
 });

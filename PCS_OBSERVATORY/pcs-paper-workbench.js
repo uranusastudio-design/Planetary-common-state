@@ -21,19 +21,19 @@
  *   PCS PIPELINE STATUS  what PCS managed to do
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=plain-words-v35-a5249bd3";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=match-positions-v36-948d6393";
 import {
   BLOCK_KIND, VOICE, block, formulaWithNumber,
-} from "./pcs-paper-structure.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-paper-structure.js?v=match-positions-v36-948d6393";
 import {
   formulaInspection, mathCheck, openQuestion, CHECK_SUBJECT, CHECK_RESULT, EXTRACTION_STATUS,
-} from "./pcs-paper-mathematics.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-paper-mathematics.js?v=match-positions-v36-948d6393";
 import {
   claimRecord, CLAIM_TYPE, ORIGIN, POLARITY, MODALITY,
-} from "./pcs-paper-claims.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-paper-claims.js?v=match-positions-v36-948d6393";
 import {
   evidenceVerdict, PA_COMPLETION, INTEGRITY, SOURCE_ATTRIBUTION,
-} from "./pcs-paper-evidence.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-paper-evidence.js?v=match-positions-v36-948d6393";
 
 const freeze = Object.freeze;
 

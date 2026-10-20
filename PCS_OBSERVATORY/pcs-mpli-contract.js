@@ -24,9 +24,9 @@
  *   AN UNKNOWN SCHEMA VERSION IS REFUSED, NOT GUESSED
  */
 
-import { gaussian, cText, C1 } from "./pcs-mpli-algebra.js?v=plain-words-v35-a5249bd3";
-import { provenance, ORIGIN } from "./pcs-mpli-diagram.js?v=plain-words-v35-a5249bd3";
-import { OPERATION_STATUS, TRANSFORMATION_VERDICT, ruleById } from "./pcs-mpli-rules.js?v=plain-words-v35-a5249bd3";
+import { gaussian, cText, C1 } from "./pcs-mpli-algebra.js?v=match-positions-v36-948d6393";
+import { provenance, ORIGIN } from "./pcs-mpli-diagram.js?v=match-positions-v36-948d6393";
+import { OPERATION_STATUS, TRANSFORMATION_VERDICT, ruleById } from "./pcs-mpli-rules.js?v=match-positions-v36-948d6393";
 
 const freeze = Object.freeze;
 

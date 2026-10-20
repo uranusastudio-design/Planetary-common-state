@@ -25,8 +25,8 @@
 
 import {
   PAULI, product, op, scalar, evaluate, mEq, mScale, mText, phaseBetween, cText, cMul, C1, CI, CM1,
-} from "./pcs-mpli-algebra.js?v=plain-words-v35-a5249bd3";
-import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=plain-words-v35-a5249bd3";
+} from "./pcs-mpli-algebra.js?v=match-positions-v36-948d6393";
+import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=match-positions-v36-948d6393";
 
 const freeze = Object.freeze;
 
@@ -69,6 +69,15 @@ export const REJECTION_REASON = freeze({
   ALGEBRA_DISAGREES: "ALGEBRA_DISAGREES",
   PHASE_OMITTED: "PHASE_OMITTED",
   UNKNOWN_RULE: "UNKNOWN_RULE",
+  // A rewrite that would leave no operators at all. An empty expression is
+  // not the identity — it is nothing to read.
+  WOULD_EMPTY_THE_WORD: "WOULD_EMPTY_THE_WORD",
+  /*
+   * The running word and the accumulated phase stopped agreeing with the
+   * original. An invariant failure rather than anything the reader did, and
+   * the one refusal that means PCS's own bookkeeping is wrong.
+   */
+  EFFECTIVE_MATRIX_DISAGREES: "EFFECTIVE_MATRIX_DISAGREES",
 });
 
 /** Whether a rule may be applied at all. */
@@ -145,6 +154,27 @@ const RULES = freeze([
     status: RULE_STATUS.ALGEBRA_VERIFIED,
   }),
   requireRuleFields({
+    id: "PAULI.I_ELIM", version: "1.0",
+    pattern: ["I"], replacement: [],
+    preconditions: ["at least one other operator remains in the word"],
+    /*
+     * Alvin approved adding this. It is a new rule in the registry, not a
+     * change to an existing one: ZZ → I writes an explicit I into the word,
+     * and without a way to drop it the chain stops at XIX even though XIX
+     * and XX are the same matrix. The obstacle was the written word, not the
+     * mathematics, and this is the rule that says so.
+     */
+    relationType: RELATION_TYPE.EXACT,
+    source: "M. A. Nielsen and I. L. Chuang (2010), Quantum Computation and Quantum Information, "
+      + "10th anniversary ed., §2.1.3 — I is the identity of the operator product",
+    verificationMethod: "exact 2x2 Gaussian-integer matrix multiplication in pcs-mpli-algebra.js",
+    knownLimitations: [
+      "removes a written I; it does not simplify anything else",
+      "refused when it would leave the word empty",
+    ],
+    status: RULE_STATUS.ALGEBRA_VERIFIED,
+  }),
+  requireRuleFields({
     id: "JAFFE_LIU.PARAISOTOPY", version: "0.0",
     pattern: ["CHARGED_STRING"], replacement: ["CHARGED_STRING"],
     preconditions: ["unread"],
@@ -174,6 +204,50 @@ export const RULE_REGISTRY = freeze(RULES.map((r) => freeze({ kind: "REWRITE_RUL
 export function admitRule(r) { return freeze({ kind: "REWRITE_RULE", ...requireRuleFields(r) }); }
 
 export const ruleById = (id) => RULE_REGISTRY.find((r) => r.id === id) || null;
+
+/**
+ * Every index where a rule's pattern actually occurs.
+ *
+ * Discovery only: it reads the word and reports, and applies nothing. The
+ * engine has always taken an `at` offset; the workspace never passed one, so
+ * every attempt went to index 0 and a rule whose pattern sat at index 1 came
+ * back refused. This is what the page was missing, not a new ability.
+ *
+ * A blocked rule reports no positions at all. Its pattern may well occur,
+ * but offering a position would invite a reader to apply a rule whose source
+ * nobody has read.
+ */
+export function matchPositions(word, ruleId, { registry = RULE_REGISTRY } = {}) {
+  const rule = registry === RULE_REGISTRY ? ruleById(ruleId) : (registry.find((r) => r.id === ruleId) || null);
+  if (!rule || rule.status !== RULE_STATUS.ALGEBRA_VERIFIED) {
+    return freeze({
+      kind: "MATCH_POSITIONS", ruleId, positions: freeze([]),
+      applicable: false,
+      reason: !rule ? REJECTION_REASON.UNKNOWN_RULE : REJECTION_REASON.RULE_BLOCKED,
+    });
+  }
+  const w = Array.isArray(word) ? word : [];
+  const positions = [];
+  for (let i = 0; i + rule.pattern.length <= w.length; i += 1) {
+    if (rule.pattern.every((p, k) => w[i + k] === p)) positions.push(i);
+  }
+  return freeze({
+    kind: "MATCH_POSITIONS", ruleId,
+    positions: freeze(positions),
+    applicable: positions.length > 0,
+    reason: positions.length > 0 ? null : REJECTION_REASON.PATTERN_DOES_NOT_MATCH,
+    pattern: freeze([...rule.pattern]),
+  });
+}
+
+/** Which rules can be applied to this word at all, and where. */
+export function applicableRules(word) {
+  return freeze(RULE_REGISTRY.map((r) => {
+    const m = matchPositions(word, r.id);
+    return freeze({ ruleId: r.id, selectable: r.status === RULE_STATUS.ALGEBRA_VERIFIED,
+      positions: m.positions, applicable: m.applicable, reason: m.reason });
+  }));
+}
 
 export function registryScope() {
   const applicable = RULE_REGISTRY.filter((r) => r.status === RULE_STATUS.ALGEBRA_VERIFIED);
@@ -240,6 +314,13 @@ export function applyRule(word, ruleId, { at = 0, registry = RULE_REGISTRY } = {
 
   const before = [...word];
   const after = [...word.slice(0, at), ...rule.replacement, ...word.slice(at + rule.pattern.length)];
+
+  if (after.length === 0) {
+    return rejected({
+      ruleId, at, reasonCode: REJECTION_REASON.WOULD_EMPTY_THE_WORD,
+      evidence: `removing ${rule.pattern.join("")} from ${before.join("")} would leave nothing to read`,
+    });
+  }
 
   // Independent check: multiply both words out.
   const L = evaluate(wordToTerm(before));
@@ -362,12 +443,48 @@ export function startHistory({ word, prov } = {}) {
 export function step(history, ruleId, options = {}) {
   if (!history || history.kind !== "TRANSFORMATION_HISTORY") throw new TypeError("step needs a history");
   const attempt = applyRule([...history.current], ruleId, options);
-  const rejected = attempt.operationStatus === OPERATION_STATUS.REJECTED;
+  let rejected = attempt.operationStatus === OPERATION_STATUS.REJECTED;
+
+  /*
+   * Before accepting, check the whole chain and not just this one step.
+   *
+   * applyRule already compares the word before and after. What it cannot see
+   * is whether the accumulated phase still relates the running word to the
+   * original — and that is the claim the page prints. So the effective
+   * matrices are compared here, phase included, and a step that would break
+   * the relation is refused rather than recorded.
+   */
+  let effective = null;
+  if (!rejected) {
+    const nextPhase = attempt.phaseFactor
+      ? cMul(history.accumulatedPhase, attempt.phaseFactor)
+      : history.accumulatedPhase;
+    const L = evaluate(wordToTerm([...history.original]));
+    const R = evaluate(wordToTerm([...attempt.after]));
+    const agrees = mEq(mScale(nextPhase, R), L);
+    effective = freeze({
+      kind: "EFFECTIVE_CHECK",
+      original: mText(L),
+      after: mText(R),
+      accumulatedPhase: cText(nextPhase),
+      agrees,
+      line: `${history.original.join("")} = ${cText(nextPhase)} · ${attempt.after.join("")}`,
+    });
+    if (!agrees) rejected = true;
+  }
+
+  const brokenInvariant = effective !== null && !effective.agrees;
 
   const record = freeze({
     index: history.steps.length,
     ruleId,
-    attempt,
+    at: options.at ?? 0,
+    attempt: brokenInvariant
+      ? freeze({ ...attempt, operationStatus: OPERATION_STATUS.REJECTED,
+        reasonCode: REJECTION_REASON.EFFECTIVE_MATRIX_DISAGREES, verdict: null,
+        producedNode: false, evidence: effective.line })
+      : attempt,
+    effective,
     // Provenance of the node this step produced. A rejection produces none,
     // so the chain does not grow a link for something that did not happen.
     prov: rejected ? null : derivedFrom(history.prov, ruleId),
