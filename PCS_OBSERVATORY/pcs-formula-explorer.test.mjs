@@ -16,6 +16,7 @@ import {
 } from "./pcs-formula-input.js";
 import {
   MATCH_STRENGTH, structuralCandidates, formulaResearchCard, compareExpressions,
+  DIAGNOSIS, DIAGNOSIS_LABEL,
 } from "./pcs-formula-card.js";
 
 const read = (t) => { const e = userExpression({ raw: t }); return { e, s: parseSyntax(e) }; };
@@ -313,16 +314,64 @@ test("the link out is Phase A's, unchanged and carrying nothing", () => {
   assert.ok(textOf(element).includes("標本數值不取自這篇論文"));
 });
 
-test("a malformed input renders a card that blames nobody", () => {
+test("a malformed input renders a card that blames nobody, under its own state name", () => {
   const { doc } = stubDom();
   const { element, syntax } = analyseInput(doc, "F_{μν} = ∂_μ A_ν + [A_μ, A_ν");
   assert.equal(syntax.parsed, false);
   const text = textOf(element);
-  assert.ok(text.includes("NOT ESTABLISHED"));
+  /*
+   * A6 replaced the single NOT ESTABLISHED heading with one row per named
+   * state, because five different facts used to share it. This input is
+   * genuinely unreadable, so it is NOT PARSED — and the row says whose
+   * limit that is.
+   */
+  assert.ok(text.includes("NOT PARSED"), text);
+  assert.ok(!text.includes("NOT ESTABLISHED"), "the shared heading is what A6 removed");
   assert.ok(text.includes("PCS 讀不出"));
+  assert.ok(text.includes("PCS 的能力範圍"));
   // Fires: no candidate is offered from an input PCS could not read.
   assert.equal(linksOf(element).length, 0);
   assert.equal(element.dataset.parsed, "false");
+});
+
+test("the six states the brief asks to distinguish are distinguishable on the page", () => {
+  const seen = {};
+  for (const [raw, want] of [
+    ["", "NO INPUT"],
+    ["f(x = (3", "NOT PARSED"],
+    ["F_{μν} = ∂_μ A_ν", "STRUCTURE READ"],
+    ["F = ma", "NO DICTIONARY MATCH"],
+    ["Given A and B, under what conditions does C follow?", "UNSUPPORTED RELATION"],
+  ]) {
+    const { doc } = stubDom();
+    const { element } = analyseInput(doc, raw);
+    const text = textOf(element);
+    assert.ok(text.includes(want), `${JSON.stringify(raw)} should show ${want} · got:\n${text}`);
+    seen[want] = true;
+  }
+  // The two about PCS's own wiring print on every card, so their absence is
+  // never mistaken for an answer.
+  const { doc } = stubDom();
+  const text = textOf(analyseInput(doc, "F = ma").element);
+  assert.ok(text.includes("CORPUS NOT CONNECTED"));
+  assert.ok(text.includes("NOT FORMALIZED"));
+  assert.equal(Object.keys(seen).length, 5);
+});
+
+test("an empty box is not reported as a failure of anything", () => {
+  const { doc } = stubDom();
+  const text = textOf(analyseInput(doc, "   ").element);
+  assert.ok(text.includes("NO INPUT"));
+  assert.ok(!text.includes("NOT PARSED"), "an empty box has nothing to parse");
+  assert.ok(!text.includes("NO DICTIONARY MATCH"), "nothing was looked up");
+});
+
+test("corpus not connected is not the same answer as no corpus match", () => {
+  const { doc } = stubDom();
+  const text = textOf(analyseInput(doc, "F = ma").element);
+  assert.ok(text.includes("CORPUS NOT CONNECTED"));
+  assert.ok(!text.includes("NO CORPUS MATCH"),
+    "reporting NO CORPUS MATCH would claim a lookup that never happened");
 });
 
 test("the explorer mounts on the page's own elements and keeps the input", () => {
@@ -360,4 +409,38 @@ test("index.html carries the explorer input and loads it under the deploy token"
   assert.match(html, /pcs-formula-explorer-view\.js\?v=/, "the view is loaded without a deploy token");
   // Alongside Paper Analysis, as the brief asks — the papers block is still there.
   assert.ok(html.includes('id="pcs-paper-selector"'));
+});
+
+test("NO_CORPUS_MATCH is defined and deliberately unreachable until the corpus is wired", () => {
+  /*
+   * Ablation. The state exists because it is the honest answer once a lookup
+   * happens, and it is not produced today because no lookup happens: the
+   * reference corpus is a proposal Alvin has not finished deleting from.
+   * Asserting that here means the day it becomes reachable, this test is the
+   * one that has to change.
+   */
+  assert.ok(Object.hasOwn(DIAGNOSIS, "NO_CORPUS_MATCH"));
+  assert.equal(DIAGNOSIS_LABEL[DIAGNOSIS.NO_CORPUS_MATCH], "NO CORPUS MATCH");
+  for (const raw of ["", "F = ma", "f(x = (3", "F_{μν} = ∂_μ A_ν",
+    "Given A and B, under what conditions does C follow?"]) {
+    const e = userExpression({ raw, notation: NOTATION.PLAIN, enteredAt: "2026-10-20" });
+    const card = formulaResearchCard({ expression: e, syntax: parseSyntax(e) });
+    const codes = card.diagnostics.map((d) => d.code);
+    assert.ok(!codes.includes(DIAGNOSIS.NO_CORPUS_MATCH),
+      `${JSON.stringify(raw)} produced NO_CORPUS_MATCH without a corpus to consult`);
+    assert.ok(codes.includes(DIAGNOSIS.CORPUS_NOT_CONNECTED));
+  }
+});
+
+test("no diagnostic state ever says the input is wrong", () => {
+  for (const raw of ["", "F = ma", "f(x = (3", "a = b = c", "♦♦♦",
+    "Given A and B, under what conditions does C follow?"]) {
+    const e = userExpression({ raw, notation: NOTATION.PLAIN, enteredAt: "2026-10-20" });
+    const card = formulaResearchCard({ expression: e, syntax: parseSyntax(e) });
+    for (const d of card.diagnostics) {
+      assert.equal(d.inputIsWrong, false, `${d.code} on ${JSON.stringify(raw)}`);
+      assert.ok(d.label && d.label.length > 2, d.code);
+      assert.ok(d.line && d.line.length > 5, d.code);
+    }
+  }
 });

@@ -22,8 +22,8 @@
  * mistake with extra steps.
  */
 
-import { EXPRESSION_ORIGIN, STRUCTURE } from "./pcs-formula-input.js?v=mpli-b0-v24-b8360e8e";
-import { specimenLink } from "./pcs-specimen-link.js?v=mpli-b0-v24-b8360e8e";
+import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=explorer-states-v25-80720bef";
+import { specimenLink } from "./pcs-specimen-link.js?v=explorer-states-v25-80720bef";
 
 const freeze = Object.freeze;
 
@@ -113,6 +113,68 @@ export function structuralCandidates(syntax) {
 }
 
 /**
+ * The named diagnostic states · A6.
+ *
+ * Until now the card printed everything it could not establish as plain
+ * sentences in one list, and the Explorer put a single NOT ESTABLISHED
+ * heading over the lot. Five different facts shared one row, so an empty
+ * box and a formula outside the dictionary looked like the same answer — and
+ * one of them looked like a failure of PCS's data rather than a reader who
+ * had not typed anything yet.
+ *
+ * Each state now has a name, and the view prints the name.
+ *
+ * `aboutPcs` says whose limit it is. `inputIsWrong` is false on every one of
+ * them, because none of these is a complaint about what the reader typed.
+ */
+export const DIAGNOSIS = freeze({
+  // Nothing was typed. Not an error, and not a signal about any backend.
+  EMPTY_INPUT: "EMPTY_INPUT",
+  // Something was typed and PCS could not read its structure.
+  PARSE_FAILED: "PARSE_FAILED",
+  // The structure was read. A positive state, so the row is not only failures.
+  STRUCTURE_READ: "STRUCTURE_READ",
+  // No dictionary entry is structurally compatible. PCS's mapping ability.
+  NO_DICTIONARY_MATCH: "NO_DICTIONARY_MATCH",
+  // The reference corpus is not wired to this path, so "is it a known
+  // formula?" cannot be answered either way. Distinct from NO_CORPUS_MATCH,
+  // which is an answer.
+  CORPUS_NOT_CONNECTED: "CORPUS_NOT_CONNECTED",
+  // The corpus was consulted and had no entry. Reachable only once the
+  // corpus is connected; see the ablation in the tests.
+  NO_CORPUS_MATCH: "NO_CORPUS_MATCH",
+  // A natural-language conditional question. No symbolic structure to read.
+  UNSUPPORTED_RELATION: "UNSUPPORTED_RELATION",
+  // The input did not state its conditions, and PCS will not supply them.
+  CONDITIONS_NOT_STATED: "CONDITIONS_NOT_STATED",
+  // Nothing was sent to the formal verifier. Not a failure of it.
+  NOT_FORMALIZED: "NOT_FORMALIZED",
+});
+
+/** What the Explorer prints as each state's own label. */
+export const DIAGNOSIS_LABEL = freeze({
+  [DIAGNOSIS.EMPTY_INPUT]: "NO INPUT",
+  [DIAGNOSIS.PARSE_FAILED]: "NOT PARSED",
+  [DIAGNOSIS.STRUCTURE_READ]: "STRUCTURE READ",
+  [DIAGNOSIS.NO_DICTIONARY_MATCH]: "NO DICTIONARY MATCH",
+  [DIAGNOSIS.CORPUS_NOT_CONNECTED]: "CORPUS NOT CONNECTED",
+  [DIAGNOSIS.NO_CORPUS_MATCH]: "NO CORPUS MATCH",
+  [DIAGNOSIS.UNSUPPORTED_RELATION]: "UNSUPPORTED RELATION",
+  [DIAGNOSIS.CONDITIONS_NOT_STATED]: "CONDITIONS NOT STATED",
+  [DIAGNOSIS.NOT_FORMALIZED]: "NOT FORMALIZED",
+});
+
+const diagnosis = (code, line, { aboutPcs = true } = {}) => freeze({
+  kind: "FORMULA_DIAGNOSIS",
+  code,
+  label: DIAGNOSIS_LABEL[code],
+  line,
+  aboutPcs,
+  // None of these states is a complaint about the reader's input.
+  inputIsWrong: false,
+});
+
+/**
  * The card. Eight columns, the paper card's own names.
  */
 export function formulaResearchCard({ expression = null, syntax = null, candidates = null } = {}) {
@@ -122,21 +184,75 @@ export function formulaResearchCard({ expression = null, syntax = null, candidat
   const s = syntax && syntax.kind === "EXPRESSION_SYNTAX" ? syntax : null;
   const cands = candidates ?? structuralCandidates(s);
 
-  // What PCS could not establish. These are observations about PCS's reading,
-  // never instructions to the user and never values PCS will supply.
-  const unresolved = [];
-  if (!s || !s.parsed) unresolved.push(`PCS 讀不出這個輸入的結構 · ${s?.malformedDetail ?? "沒有輸入"}`);
-  else {
+  /*
+   * What PCS could and could not establish, each under its own name.
+   *
+   * The sentences are unchanged — they were already careful about whose
+   * limit each one is. What changed is that they no longer share a heading,
+   * so a reader can tell an empty box from a formula the dictionary does not
+   * cover.
+   */
+  const diagnostics = [];
+  /*
+   * Which state an unparsed input lands in comes from the parser's own
+   * reason, not from guessing at the prose. A sentence with no relation in
+   * it is not a malformed formula — it is a kind of question B0 does not
+   * support, and saying "NOT PARSED" would blame the reader's typing for
+   * PCS's own limit.
+   */
+  const UNPARSED_STATE = freeze({
+    [MALFORMED.EMPTY]: DIAGNOSIS.EMPTY_INPUT,
+    [MALFORMED.NO_RELATION]: DIAGNOSIS.UNSUPPORTED_RELATION,
+    [MALFORMED.UNBALANCED_DELIMITERS]: DIAGNOSIS.PARSE_FAILED,
+    [MALFORMED.MULTIPLE_RELATIONS]: DIAGNOSIS.PARSE_FAILED,
+  });
+
+  if (!s || !s.parsed) {
+    const emptyInput = !expression.raw || expression.raw.trim() === "";
+    const code = emptyInput
+      ? DIAGNOSIS.EMPTY_INPUT
+      : (UNPARSED_STATE[s?.malformed] ?? DIAGNOSIS.PARSE_FAILED);
+    diagnostics.push(diagnosis(
+      code,
+      `PCS 讀不出這個輸入的結構 · ${s?.malformedDetail ?? "沒有輸入"}`,
+    ));
+  } else {
+    diagnostics.push(diagnosis(DIAGNOSIS.STRUCTURE_READ,
+      `PCS 讀出了 ${s.structures.length} 個結構 · ${s.structures.join(", ")}`));
     if (s.structures.includes(STRUCTURE.CONDITIONAL_QUESTION)) {
-      unresolved.push("這是一個自然語言的條件問題,沒有可解析的符號結構");
+      diagnostics.push(diagnosis(DIAGNOSIS.UNSUPPORTED_RELATION,
+        "這是一個自然語言的條件問題,沒有可解析的符號結構"));
     }
     if (cands.length === 0) {
-      unresolved.push("字典裡沒有結構相容的條目 · 這是 PCS 目前的對應能力,不是這個式子有問題");
+      diagnostics.push(diagnosis(DIAGNOSIS.NO_DICTIONARY_MATCH,
+        "字典裡沒有結構相容的條目 · 這是 PCS 目前的對應能力,不是這個式子有問題"));
     }
     if (s.statedConditions.length === 0 && s.parsed) {
-      unresolved.push("輸入沒有寫出適用條件 · PCS 不會替它補");
+      diagnostics.push(diagnosis(DIAGNOSIS.CONDITIONS_NOT_STATED,
+        "輸入沒有寫出適用條件 · PCS 不會替它補"));
     }
   }
+
+  /*
+   * Two states that are about PCS's own wiring rather than about this input,
+   * and are reported on every card so their absence is never mistaken for an
+   * answer.
+   *
+   * The corpus is a proposal Alvin has not finished deleting from, so it is
+   * not connected here. Saying CORPUS_NOT_CONNECTED is the honest answer;
+   * reporting NO_CORPUS_MATCH would claim a lookup that never happened.
+   */
+  diagnostics.push(diagnosis(DIAGNOSIS.CORPUS_NOT_CONNECTED,
+    "參考語料尚未接上這條路 · 所以「這是不是一條已知的公式」在這裡沒有答案,"
+    + "既不是有、也不是沒有"));
+  diagnostics.push(diagnosis(DIAGNOSIS.NOT_FORMALIZED,
+    "沒有送去形式驗證 · Lean 的驗證器存在,但這條路還沒有接上去"));
+
+  // The original list, derived, so everything that read it still works.
+  const unresolved = diagnostics
+    .filter((d) => d.code !== DIAGNOSIS.STRUCTURE_READ)
+    .filter((d) => d.code !== DIAGNOSIS.CORPUS_NOT_CONNECTED && d.code !== DIAGNOSIS.NOT_FORMALIZED)
+    .map((d) => d.line);
 
   const specimens = cands
     .map((c) => ({ primitive: c.primitive, link: specimenLink({ primitive: c.primitive }) }))
@@ -156,6 +272,8 @@ export function formulaResearchCard({ expression = null, syntax = null, candidat
     candidateEntryIds: freeze(cands.map((c) => c.primitive)),
     visualizationParameters: freeze([]),
     missingOrUnresolved: freeze(unresolved),
+    // A6 · the same facts, each under its own name.
+    diagnostics: freeze(diagnostics),
     evidenceClassification: EXPRESSION_ORIGIN.USER_PROVIDED_EXPRESSION,
 
     // Everything the candidates are, with their reasons, for a reader who

@@ -13,12 +13,18 @@
  * boundaries are printed rather than implied.
  */
 
-import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=mpli-b0-v24-b8360e8e";
-import { formulaResearchCard } from "./pcs-formula-card.js?v=mpli-b0-v24-b8360e8e";
+import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=explorer-states-v25-80720bef";
+import { formulaResearchCard } from "./pcs-formula-card.js?v=explorer-states-v25-80720bef";
 
 const STYLE_ID = "pcs-formula-explorer-style";
 
 const CSS = `
+  .fx-diagnosis dt { letter-spacing: .1em; }
+  .fx-diagnosis--structure-read dt { color: var(--green, #22c55e); }
+  .fx-diagnosis--no-input dt,
+  .fx-diagnosis--corpus-not-connected dt,
+  .fx-diagnosis--not-formalized dt { color: var(--muted, #9fb7d5); }
+  .fx-whose { display: block; opacity: .62; margin-top: 2px; }
 .formula-explorer-result { margin-top: 8px; }
 .fx-card { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid rgba(31,77,120,.78); border-left-width: 3px; border-radius: 8px; background: rgba(5,25,38,.7); }
 .fx-card[data-parsed=false] { border-left-color: #f59e0b; }
@@ -105,7 +111,38 @@ export function renderFormulaCard(doc, card, syntax) {
     box.append(h);
   }
 
-  if (card.missingOrUnresolved.length) {
+  /*
+   * A6 · one row per named state.
+   *
+   * This used to be a single NOT ESTABLISHED heading over a list of
+   * sentences, and five different facts shared it: an empty box, an
+   * unreadable input, a question with no relation in it, a formula the
+   * dictionary does not cover, and conditions the reader did not state. They
+   * read as one error, and the one people reached for was "the database is
+   * disconnected" — which was never any of them.
+   *
+   * Each state now prints its own name, and the two about PCS's own wiring
+   * print on every card so their absence cannot be read as an answer.
+   */
+  if (card.diagnostics && card.diagnostics.length) {
+    for (const d of card.diagnostics) {
+      const row = doc.createElement("dl");
+      row.className = `fx-row fx-diagnosis fx-diagnosis--${d.code.toLowerCase().replace(/_/g, "-")}`;
+      row.setAttribute("data-diagnosis", d.code);
+      const dt = doc.createElement("dt");
+      dt.textContent = d.label;
+      const dd = doc.createElement("dd");
+      dd.textContent = d.line;
+      // Whose limit it is, said on the row rather than left to the reader.
+      const whose = doc.createElement("small");
+      whose.className = "fx-whose";
+      whose.textContent = d.aboutPcs ? "PCS 的能力範圍" : "來自輸入";
+      dd.append(whose);
+      row.append(dt, dd);
+      box.append(row);
+    }
+  } else if (card.missingOrUnresolved.length) {
+    // A card built before A6. Kept so an older record still renders.
     const u = doc.createElement("dl");
     u.className = "fx-row";
     const dt = doc.createElement("dt"); dt.textContent = "NOT ESTABLISHED";
