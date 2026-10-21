@@ -16,8 +16,8 @@
 
 import {
   OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
-} from "./pcs-math-profile.js?v=owid-in-closure-v43-29000ee1";
-import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=owid-in-closure-v43-29000ee1";
+} from "./pcs-math-profile.js?v=play-moves-v44-0d1b58a8";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=play-moves-v44-0d1b58a8";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 

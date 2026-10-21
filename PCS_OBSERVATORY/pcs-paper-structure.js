@@ -36,7 +36,7 @@
  *     MAIN TEXT        ≠ SUPPLEMENTARY MATERIAL
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=owid-in-closure-v43-29000ee1";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=play-moves-v44-0d1b58a8";
 
 export { PA_STATUS };
 

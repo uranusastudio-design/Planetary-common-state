@@ -27,7 +27,7 @@
  *   values, and the two are labelled apart so nobody reads one as the other.
  */
 
-import { capability, playbackOffer, PLAYBACK_LEVEL, PARAM_ROLE } from "./pcs-viewer-capability.js?v=owid-in-closure-v43-29000ee1";
+import { capability, playbackOffer, PLAYBACK_LEVEL, PARAM_ROLE } from "./pcs-viewer-capability.js?v=play-moves-v44-0d1b58a8";
 
 const STYLE_ID = "pcs-sweep-controller-style";
 
@@ -212,8 +212,10 @@ export function mountSweepController(primitive, doc = globalThis.document, { hos
   const render = () => {
     const v = Number(slider.value);
     const at = Math.abs(v - specimenBaseline) < param.step / 2;
+    const name = (m) => (doc.querySelector?.(`[data-mode="${m}"]`)?.textContent || m).trim();
     read.textContent = `${param.id} = ${v}   ·   ${at ? "AT SPECIMEN BASELINE" : "MOVED FROM BASELINE"}`
-      + `   ·   ${touched ? "MODIFIED SESSION" : "UNMODIFIED SESSION"}   ·   ×${rate} 是畫面更新速率,不是物理速度`;
+      + `   ·   ${touched ? "MODIFIED SESSION" : "UNMODIFIED SESSION"}   ·   ×${rate} 是畫面更新速率,不是物理速度`
+      + (switched ? `   ·   PLAY 把顯示模式從「${name(switched.from)}」切到「${name(switched.to)}」,因為 ${param.id} 在那裡才看得到` : "");
   };
 
   /** Drive the page's own control, so the page's own draw() runs. */
@@ -229,10 +231,34 @@ export function mountSweepController(primitive, doc = globalThis.document, { hos
 
   const step = (n = 1) => setValue(Number(slider.value) + n * param.step);
   const pause = () => { if (timer !== null) { clearInterval(timer); timer = null; } bPlay.textContent = "PLAY"; };
+  /*
+   * PLAY is the reader asking to see this move. Telling them why nothing
+   * moves is better than silence and still not what they asked for, so
+   * PLAY now puts the page in a mode where the dial reaches the picture,
+   * by clicking the page's own chip, and says on the card that it did.
+   *
+   * This is not the silent switch the notice exists to avoid: it happens
+   * only on an explicit press, it leaves a sentence behind, and the chips
+   * are right there to go back with.
+   */
+  let switched = null;
+  const ensureVisible = () => {
+    if (dialIsLive()) return null;
+    const target = (param.liveInModes || [])[0];
+    const chip = doc.querySelector?.(`[data-mode="${target}"]`);
+    if (!chip) return null;
+    const from = activeMode();
+    chip.click();
+    switched = { from, to: target };
+    return switched;
+  };
+
   const play = () => {
     if (timer !== null) return pause();
-    // Said before it runs, not after the reader has watched nothing happen.
+    // Put the picture where the dial can reach it, then say so.
+    ensureVisible();
     refreshInert();
+    render();
     bPlay.textContent = "PAUSE";
     timer = setInterval(() => {
       const next = Number(slider.value) + param.step;
@@ -267,6 +293,7 @@ export function mountSweepController(primitive, doc = globalThis.document, { hos
     setValue, step, play, pause, reset,
     get activeMode() { return activeMode(); },
     get dialReachesPicture() { return dialIsLive(); },
+    get switchedForPlayback() { return switched; },
     setRate(r) { rate = r; render(); },
     // Said out loud: this restores the specimen's dial, not a paper's values.
     resetKind: "SPECIMEN_BASELINE_RESET",

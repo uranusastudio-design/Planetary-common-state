@@ -24,11 +24,11 @@
  * entry 15 failed on, written into 16's spec before 16 had any code.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=owid-in-closure-v43-29000ee1";
+import { project } from "./pcs-math-renderer-3d.js?v=play-moves-v44-0d1b58a8";
 import {
   REGION_STATUS, REGION_REASON, MEMBERSHIP, BOUNDARY_MEMBERSHIP,
   classify, boundaryOf, dimensionalContract,
-} from "./pcs-primitive-boundary-region.js?v=owid-in-closure-v43-29000ee1";
+} from "./pcs-primitive-boundary-region.js?v=play-moves-v44-0d1b58a8";
 
 /** Spec §18. All of these are T4, and none of them reaches the relation. */
 export const RENDER_MODE = Object.freeze({

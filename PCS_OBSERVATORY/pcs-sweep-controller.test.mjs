@@ -224,7 +224,13 @@ function regionPage(activeMode) {
     b.textContent = label;
     b.attributes["aria-pressed"] = m === activeMode ? "true" : "false";
     b.clicked = 0;
-    b.click = () => { b.clicked += 1; };
+    // The page's own chips are what the controller reads, so the stub's
+    // chips behave like them: a click presses one and releases the rest.
+    b.click = () => {
+      b.clicked += 1;
+      for (const other of Object.values(chips)) other.attributes["aria-pressed"] = "false";
+      b.attributes["aria-pressed"] = "true";
+    };
     chips[m] = b;
   }
   doc.querySelector = (sel) => {
@@ -249,8 +255,36 @@ test("a swept dial that this mode does not reach says so, and does not move the 
   assert.ok(text.includes("不會改變畫面"), "the card does not say the dial is inert here");
   assert.ok(text.includes("剖切"), "it does not name a mode where the dial works");
 
-  // It offers. It does not switch: the reader's mode is the reader's.
+  // Mounting says it. Mounting does not switch.
   assert.equal(chips.CUTAWAY.clicked, 0);
+});
+
+test("PLAY puts the picture where the dial can reach it, and says that it did", () => {
+  const { doc, chips, nodes } = regionPage("BOUNDARY_AND_REGION");
+  const c = mountSweepController("REGION", doc);
+  assert.equal(c.dialReachesPicture, false);
+
+  c.play();
+  // Telling the reader why nothing moves is better than silence and still
+  // not what they pressed PLAY for.
+  assert.equal(chips.CUTAWAY.clicked, 1);
+  assert.deepEqual(c.switchedForPlayback, { from: "BOUNDARY_AND_REGION", to: "CUTAWAY" });
+  assert.ok(textOf(c.element).includes("PLAY 把顯示模式"), "the switch is not stated on the card");
+  assert.ok(textOf(c.element).includes("剖切"));
+  // and once the mode is live the notice is gone
+  assert.equal(c.dialReachesPicture, true);
+  c.pause();
+  c.step(1);
+  assert.ok(nodes.cut.drawCount > 0, "the page's own draw was not called");
+});
+
+test("in a live mode PLAY switches nothing", () => {
+  const { doc, chips } = regionPage("CUTAWAY");
+  const c = mountSweepController("REGION", doc);
+  c.play();
+  c.pause();
+  assert.equal(chips.CUTAWAY.clicked, 0);
+  assert.equal(c.switchedForPlayback, null);
 });
 
 test("in a mode the dial does reach, nothing is said at all", () => {
