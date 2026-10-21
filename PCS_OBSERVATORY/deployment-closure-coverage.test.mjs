@@ -27,7 +27,29 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 
+import { createHash } from "node:crypto";
+
 import { deployedGraph } from "./stamp-scene-imports.mjs";
+import { withoutVersions } from "./content-hash-assets.mjs";
+
+/*
+ * GPT's ruling on the eighty-one, after the coverage scan:
+ *
+ *   凍結資產內容雜湊改變 → 部署檢查必須失敗
+ *   任何檔案不得因為標示為 FROZEN 就永久豁免完整性檢查
+ *
+ * A name on a list says only "this one is not in the closure yet". It does
+ * not say the file is unchanged, and a frozen asset that is quietly edited
+ * is the exact failure the closure exists to catch — shipped, cached, and
+ * invisible. So the list carries each file's content hash, and an edit to
+ * any of them fails here.
+ *
+ * Hashes are taken with every ?v= normalised out, so re-minting the deploy
+ * token does not disturb a single baseline.
+ */
+const FROZEN = JSON.parse(readFileSync("frozen-assets.json", "utf8"));
+const ownHash = (file) =>
+  createHash("sha256").update(withoutVersions(readFileSync(file, "utf8"))).digest("hex");
 
 const IMPORT = /from\s+"\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
 const SCRIPT_SRC = /<script[^>]*\bsrc="\.?\/?([A-Za-z0-9._\/-]+\.js)(?:\?v=([A-Za-z0-9._-]+))?"/g;
@@ -36,89 +58,12 @@ const SCRIPT_SRC = /<script[^>]*\bsrc="\.?\/?([A-Za-z0-9._\/-]+\.js)(?:\?v=([A-Z
  * Known to run outside the closure as of this commit. Every entry is a
  * defect that has not been repaired yet, not a file that is exempt.
  */
-export const UNGUARDED_BASELINE = Object.freeze([
-  "app.js",
-  "astronomical-camera-scale.js",
-  "astronomical-scientific-fidelity.js",
-  "canonical-object-search.js",
-  "celestial-bodies.js",
-  "comet-catalog.js",
-  "compact-object-spatial.js",
-  "compact-transient-layer.js",
-  "compact-transient.js",
-  "cosmic-time.js",
-  "cosmic-web-layer.js",
-  "deep-space-ephemeris-cache.js",
-  "deep-space-ephemeris.js",
-  "deep-space-registry.js",
-  "deep-space-routing.js",
-  "deep-space-temporal-audit.js",
-  "deep-space-temporal-evolution.js",
-  "deep-space-temporal-state.js",
-  "deep-space.js",
-  "galaxy-groups-layer.js",
-  "generic-model-workspace.js",
-  "geographic-markers.js",
-  "history-replay-runtime.js",
-  "i18n.js",
-  "interstellar-objects.js",
-  "intro-screen.js",
-  "kepler-object-card.js",
-  "laniakea-layer.js",
-  "laniakea-voxel-forensic.js",
-  "local-cosmic-web-layer.js",
-  "local-group-layer.js",
-  "main-panel-layout.js",
-  "milky-way-dynamics.js",
-  "milky-way-kepler.js",
-  "milky-way-layer.js",
-  "milky-way-reference-frame.js",
-  "milky-way-scientific-model.js",
-  "mission-imagery-registry.js",
-  "moon-lighting.js",
-  "nearby-stars.js",
-  "observable-universe-layer.js",
-  "owid-geographic-layer.js",
-  "pcs-analysis-core.js",
-  "pcs-domain-map.js",
-  "pcs-dynamic-behavior-map-view.js",
-  "pcs-dynamic-behavior-map.js",
-  "pcs-dynamic-behavior-profile.js",
-  "pcs-find-in-pcs-view.js",
-  "pcs-generic-model-space.js",
-  "pcs-geographic-registry.js",
-  "pcs-integrated-visual-model-view.js",
-  "pcs-math-relation-extraction.js",
-  "pcs-math-renderer-nd.js",
-  "pcs-math-structure-bridge.js",
-  "pcs-math-structure-schema.js",
-  "pcs-matrix-layout-reconstruction.js",
-  "pcs-observation-matching-view.js",
-  "pcs-papers-models-registry.js",
-  "pcs-phenomenon-profile.js",
-  "pcs-phenomenon-signature-view.js",
-  "pcs-scale-controller.js",
-  "pcs-structural-scientific-figures-view.js",
-  "phase3-coordinates.js",
-  "phase4-coordinates.js",
-  "planck-cosmology.js",
-  "planck-healpix.js",
-  "planck-observation.js",
-  "pointer-anchored-navigation.js",
-  "release-center.js",
-  "research-workspace-runtime.js",
-  "research-workspace.js",
-  "roman-observation.js",
-  "small-body-catalog.js",
-  "solar-ephemeris-loader.js",
-  "solar-system-core.js",
-  "solar-system-long-horizon.js",
-  "structure-space.js",
-  "tno-catalog.js",
-  "unified-object-card.js",
-  "virgo-cluster-layer.js",
-  "visualization-palette.js",
-]);
+/*
+ * There is no second list. The eighty-one live in frozen-assets.json with
+ * their content hashes; a names-only copy here would be a list that can
+ * drift from the one that actually guards anything.
+ */
+export const UNGUARDED_BASELINE = Object.freeze(Object.keys(FROZEN.assets));
 
 function executedAssets() {
   const pages = readdirSync(".").filter((f) => f.endsWith(".html"));
@@ -183,4 +128,58 @@ test("the count is what the report says, so the report cannot quietly age", () =
   assert.equal(executed.size, 166);
   assert.equal(executed.size - unguarded.length, 85);
   assert.equal(unguarded.length, 81);
+});
+
+// ---------------------------------------------------------------------------
+// FROZEN is not an exemption
+// ---------------------------------------------------------------------------
+
+test("every frozen asset still has the body its baseline was taken from", () => {
+  const changed = [];
+  const missing = [];
+  for (const [file, baseline] of Object.entries(FROZEN.assets)) {
+    if (!existsSync(file)) { missing.push(file); continue; }
+    if (ownHash(file) !== baseline) changed.push(file);
+  }
+  assert.deepEqual(missing, [], `frozen asset has disappeared: ${missing.join(", ")}`);
+  assert.deepEqual(changed, [],
+    `frozen asset changed without being re-admitted: ${changed.join(", ")} · `
+    + "it runs outside the deploy closure, so this edit can ship and a returning "
+    + "visitor will keep the old body · bring it into the closure, or update its "
+    + "baseline in frozen-assets.json deliberately and say why");
+});
+
+test("the frozen list and the unguarded set are the same set", () => {
+  /*
+   * Two lists that drift apart would let a file be frozen on paper and
+   * unmanaged in fact, or guarded twice while something else is guarded
+   * not at all.
+   */
+  const { executed } = executedAssets();
+  const inClosure = new Set(deployedGraph().map((f) => f.split("/").pop()));
+  const unguarded = [...executed].filter((f) => !inClosure.has(f)).sort();
+  assert.deepEqual(unguarded, Object.keys(FROZEN.assets).sort());
+  assert.equal(FROZEN.count, unguarded.length);
+});
+
+test("a baseline is a sha256 of the body with versions normalised out", () => {
+  // So stamping a new deploy token never trips this guard: the token is
+  // exactly the thing that is normalised away.
+  const [file, baseline] = Object.entries(FROZEN.assets)[0];
+  assert.match(baseline, /^[0-9a-f]{64}$/);
+  const text = readFileSync(file, "utf8");
+  const restamped = text.replace(/\?v=[A-Za-z0-9._-]+/g, "?v=some-other-token-v99");
+  assert.equal(
+    createHash("sha256").update(withoutVersions(restamped)).digest("hex"),
+    baseline,
+    "re-minting the deploy token would fail the frozen-asset guard",
+  );
+});
+
+test("the guard fires on a one-character edit, and says what to do", () => {
+  // Proved rather than asserted: the same arithmetic the test above runs,
+  // against a body that differs by one line.
+  const [file, baseline] = Object.entries(FROZEN.assets)[0];
+  const edited = `${readFileSync(file, "utf8")}\n// one more line\n`;
+  assert.notEqual(createHash("sha256").update(withoutVersions(edited)).digest("hex"), baseline);
 });
