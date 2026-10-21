@@ -25,7 +25,7 @@
  *   RC-05 A CITATION IS NOT A LINK
  */
 
-import { STRUCTURE } from "./pcs-formula-input.js?v=play-moves-v44-0d1b58a8";
+import { STRUCTURE } from "./pcs-formula-input.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 
 const freeze = Object.freeze;
 

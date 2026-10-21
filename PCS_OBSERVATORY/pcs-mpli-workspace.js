@@ -16,19 +16,19 @@
 
 import {
   PAULI, cText, C1,
-} from "./pcs-mpli-algebra.js?v=play-moves-v44-0d1b58a8";
+} from "./pcs-mpli-algebra.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   provenance, node, edge, diagram, operatorWord, ORIGIN, NODE_KIND,
-} from "./pcs-mpli-diagram.js?v=play-moves-v44-0d1b58a8";
+} from "./pcs-mpli-diagram.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   RULE_REGISTRY, RULE_STATUS, OPERATION_STATUS, registryScope,
   startHistory, step, historySummary, matchPositions,
-} from "./pcs-mpli-rules.js?v=play-moves-v44-0d1b58a8";
-import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=play-moves-v44-0d1b58a8";
+} from "./pcs-mpli-rules.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   exportDocument, toJsonText, documentScope, B0_CONVENTIONS,
   DERIVATION_STATUS, derivation, SCHEMA, SCHEMA_VERSION,
-} from "./pcs-mpli-contract.js?v=play-moves-v44-0d1b58a8";
+} from "./pcs-mpli-contract.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 
 const freeze = Object.freeze;
 

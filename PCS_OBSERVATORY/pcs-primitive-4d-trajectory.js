@@ -23,11 +23,11 @@
 
 import {
   pointState4D, STATE_STATUS, SEMANTIC_ROLE as STATE_ROLE,
-} from "./pcs-primitive-4d-point-state.js?v=play-moves-v44-0d1b58a8";
+} from "./pcs-primitive-4d-point-state.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   component, vector4D, metricQuantity, VECTOR_4D_STATUS, PROVENANCE,
   ADMISSION_GATE, REFUSAL_LEVEL, SIGNATURE,
-} from "./pcs-primitive-4d-vector.js?v=play-moves-v44-0d1b58a8";
+} from "./pcs-primitive-4d-vector.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 
 export { ADMISSION_GATE, REFUSAL_LEVEL, PROVENANCE, SIGNATURE };
 

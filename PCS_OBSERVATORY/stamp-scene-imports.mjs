@@ -165,9 +165,21 @@ export function paperClosure(read = (f) => readFileSync(f, "utf8")) {
 
 /** The scene's closure plus the files served beside it under the same token. */
 export function deployedGraph(root = ROOT_MODULE) {
+  /*
+   * OFF_GRAPH used to contribute its bare filenames, not their imports. So
+   * pcs-formula-card.js was covered and pcs-reference-corpus.js — the
+   * fifty-two entries it imports — was not: a change to the corpus alone
+   * would not move the digest, the token would stay the same, and the CDN
+   * would keep serving the old corpus under it. The same shape as the
+   * owid-data-source.js failure, one level further in.
+   *
+   * Each off-graph file is a root, and its closure comes with it.
+   */
+  const offGraph = OFF_GRAPH.filter((f) => existsSync(f))
+    .flatMap((f) => sceneClosure(f));
   return [...new Set([
     ...sceneClosure(root),
-    ...OFF_GRAPH.filter((f) => existsSync(f)),
+    ...offGraph,
     ...mpliClosure(),
     ...paperClosure(),
   ])].sort();
