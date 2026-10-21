@@ -5,6 +5,7 @@
   const DEG=Math.PI/180;
   const C_KM_S=299792.458;
   const MPC_TO_KM=3.0856775814913673e19;
+  const SHARED_OVERLAY_FRAME=Object.freeze({id:"pcs-supergalactic-cartesian-mpc-h-v1",frame:"Supergalactic Cartesian",unit:"Mpc/h",h:0.746,origin:"Observer",axisOrientation:Object.freeze(["+SGX","+SGY","+SGZ"])});
   const GALACTIC_TO_SUPERGALACTIC=Object.freeze([
     Object.freeze([-0.735742574804,0.677261296414,0]),
     Object.freeze([-0.074553778365,-0.080991471307,0.993922590400]),
@@ -31,6 +32,16 @@
   const LINEAR_SUPERGALACTIC_DOMAINS=Object.freeze({laniakea:2.25e6,"local-cosmic-web":1e6,"cosmic-web":1e6});
   function sceneRadiusMpc(radiusMpc,mode,domain="nearby-groups"){const radius=Math.max(0,radiusMpc);if(mode==="scientific")return radius*1e7;if(LINEAR_SUPERGALACTIC_DOMAINS[domain])return radius*LINEAR_SUPERGALACTIC_DOMAINS[domain];const base={"nearby-groups":7e7,virgo:8e7,"level15-cosmic-web":1.05e8,"observable-universe":1.2e8}[domain]||7e7;return base*Math.log10(1+radius);}
   function scenePosition(cartesianMpc,mode,domain="nearby-groups"){const radius=Math.hypot(...cartesianMpc);if(!radius)return [0,0,0];const mapped=sceneRadiusMpc(radius,mode,domain);return cartesianMpc.map(value=>value/radius*mapped);}
+  function coordinateVector(value){if(!Array.isArray(value)||value.length!==3||!value.every(Number.isFinite))throw new TypeError("Spatial coordinate must contain three finite values");return value;}
+  function mpcToMpcH(value,h=SHARED_OVERLAY_FRAME.h){if(!Number.isFinite(h)||h<=0)throw new TypeError("h must be a positive finite value");return coordinateVector(value).map(component=>component*h);}
+  function mpcHToMpc(value,h=SHARED_OVERLAY_FRAME.h){if(!Number.isFinite(h)||h<=0)throw new TypeError("h must be a positive finite value");return coordinateVector(value).map(component=>component/h);}
+  function normalizeSpatialCoordinate(value,sourceUnit,provenance){
+    if(value?.normalizationId===SHARED_OVERLAY_FRAME.id)return value;
+    if(typeof provenance!=="string"||!provenance.trim())throw new TypeError("Spatial coordinate provenance is required");
+    const source=coordinateVector(value),canonical=sourceUnit==="Mpc"?mpcToMpcH(source):sourceUnit==="Mpc/h"?[...source]:null;
+    if(!canonical)throw new TypeError(`Unsupported spatial coordinate unit: ${String(sourceUnit)}`);
+    return Object.freeze({normalizationId:SHARED_OVERLAY_FRAME.id,sourcePosition:Object.freeze([...source]),sourceUnit,sourceProvenance:provenance,canonicalPositionMpcH:Object.freeze(canonical),canonicalUnit:SHARED_OVERLAY_FRAME.unit,conversionApplied:sourceUnit==="Mpc"?"Mpc × 0.746 → Mpc/h":"NONE"});
+  }
   function validateAdapter(adapter){const required=["sourceFrame","sourceEpoch","distanceConvention","redshiftConvention","cosmologyAssumption","transformVersion"],missing=required.filter(key=>adapter?.[key]==null||adapter[key]==="");return {valid:missing.length===0,missing};}
-  global.PCSPhase4Coordinates=Object.freeze({DEG,C_KM_S,MPC_TO_KM,GALACTIC_TO_SUPERGALACTIC,PLANCK18,TRANSFORM,LINEAR_SUPERGALACTIC_DOMAINS,multiply,transpose,sphericalToCartesian,cartesianToSpherical,galacticToSupergalactic,supergalacticToGalactic,icrsToGalactic,galacticToIcrs,icrsToSupergalactic,supergalacticCartesian,expansionE,comovingDistanceMpc,luminosityDistanceMpc,angularDiameterDistanceMpc,sceneRadiusMpc,scenePosition,validateAdapter});
+  global.PCSPhase4Coordinates=Object.freeze({DEG,C_KM_S,MPC_TO_KM,GALACTIC_TO_SUPERGALACTIC,PLANCK18,TRANSFORM,SHARED_OVERLAY_FRAME,LINEAR_SUPERGALACTIC_DOMAINS,multiply,transpose,sphericalToCartesian,cartesianToSpherical,galacticToSupergalactic,supergalacticToGalactic,icrsToGalactic,galacticToIcrs,icrsToSupergalactic,supergalacticCartesian,expansionE,comovingDistanceMpc,luminosityDistanceMpc,angularDiameterDistanceMpc,mpcToMpcH,mpcHToMpc,normalizeSpatialCoordinate,sceneRadiusMpc,scenePosition,validateAdapter});
 })(typeof window==="undefined"?globalThis:window);
