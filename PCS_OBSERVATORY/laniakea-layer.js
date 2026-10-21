@@ -1,10 +1,11 @@
 (function exposeLaniakea(global){
 "use strict";
 const C=global.PCSPhase4Coordinates;if(!C)return;
-const BASE="./assets/deep-space/phase-4c/",CF4_BASE="./assets/deep-space/local-cosmic-web/",CF4_H=0.746;
+const BASE="./assets/deep-space/phase-4c/",CF4_BASE="./assets/deep-space/local-cosmic-web/",CF4_H=C.SHARED_OVERLAY_FRAME.h;
 const COLORS=Object.freeze({catalog:"#85c8ff",positive:"#ffb36b",negative:"#78a8ff",basin:"#71e0c3",selected:"#ffffff"});
-const scene=(record,mode)=>new Cesium.Cartesian3(...C.scenePosition(record.supergalacticCartesianMpc,mode,"laniakea"));
-const basinScene=(xyz,mode)=>new Cesium.Cartesian3(...C.scenePosition(xyz.map(value=>value/CF4_H),mode,"laniakea"));
+const normalized=(xyz,unit,provenance)=>C.normalizeSpatialCoordinate(xyz,unit,provenance);
+const scene=(record,mode)=>new Cesium.Cartesian3(...C.scenePosition(normalized(record.supergalacticCartesianMpc,"Mpc",`${record.sourceCatalog} · ${record.id}`).canonicalPositionMpcH,mode,"laniakea"));
+const basinScene=(xyz,mode)=>new Cesium.Cartesian3(...C.scenePosition(normalized(xyz,"Mpc/h","CF4 Laniakea watershed voxel").canonicalPositionMpcH,mode,"laniakea"));
 class LaniakeaCatalog{
   constructor(base=BASE){this.base=base;this.abort=null;this.bundle=null;this.groups=[];this.structure=null;this.basin=null;this.byId=new Map();}
   async load(){if(this.bundle)return this.bundle;this.abort=new AbortController();const options={signal:this.abort.signal,cache:"force-cache"},[contextResponse,cf4Response,voxelResponse]=await Promise.all([fetch(this.base+"laniakea-context.json",options),fetch(CF4_BASE+"local-cosmic-web.json",options),fetch(CF4_BASE+"laniakea-watershed-voxels.json",options)]);if(!contextResponse.ok)throw new Error(`Phase 4C catalog missing (${contextResponse.status})`);if(!cf4Response.ok||!voxelResponse.ok)throw new Error("CF4 Laniakea watershed missing");const [bundle,cf4,voxelAsset]=await Promise.all([contextResponse.json(),cf4Response.json(),voxelResponse.json()]);if(bundle.contextGroupCount!==2387||bundle.sourceGroupCount!==5224)throw new Error("Phase 4C catalog count mismatch");this.basin=cf4.watersheds.find(record=>record.id==="pcs:watershed:laniakea")||null;if(!this.basin||this.basin.voxelCount!==4079||voxelAsset.voxelCount!==4079||voxelAsset.voxels.length!==4079)throw new Error("CF4 Laniakea watershed count mismatch");this.bundle={...bundle,basin:this.basin,watershedVoxels:voxelAsset.voxels,watershedGrid:voxelAsset.grid};this.groups=bundle.groups;this.structure=bundle.structure;this.byId=new Map([[bundle.structure.id,bundle.structure],[this.basin.id,this.basin],...bundle.groups.map(record=>[record.id,record])]);return this.bundle;}

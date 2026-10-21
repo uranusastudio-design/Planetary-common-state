@@ -20,7 +20,7 @@ const voxelAsset=JSON.parse(fs.readFileSync(path.join(root,"assets/deep-space/lo
 const drawBundle={...b,watershedVoxels:voxelAsset.voxels,watershedGrid:voxelAsset.grid};
 
 function loadLayer(){
-  const sandboxWindow={PCSPhase4Coordinates:{scenePosition:(xyz)=>[xyz[0]*1e6,xyz[1]*1e6,xyz[2]*1e6]}};
+  const sandboxWindow={PCSPhase4Coordinates:{SHARED_OVERLAY_FRAME:{h:.746},normalizeSpatialCoordinate:(xyz,unit)=>({canonicalPositionMpcH:unit==="Mpc"?xyz.map(value=>value*.746):[...xyz]}),scenePosition:(xyz)=>[xyz[0]*1e6,xyz[1]*1e6,xyz[2]*1e6]}};
   class Cartesian3{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}}
   class Collection{
     constructor(){this.items=[];this.show=true;}
