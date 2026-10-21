@@ -104,27 +104,53 @@ Real Chrome DevTools Protocol QA on the latest integrated baseline: PASS.
 
 **LOCAL RELEASE GATES: PASS.**
 
-Commit, push, Cloudflare Pages deployment, runtime/data asset parity, and production browser QA are conditional next actions. Their identifiers and results must be appended after execution; this report does not predeclare them.
+**PRODUCTION RELEASE: PASS** for the bounded five-layer overlay. Human acceptance remains pending and no formal freeze was executed.
 
 ## COMMIT
 
-PENDING
+Runtime release commit: `fd9cc08e8c0ce234137140bef786e0e1b2a8bd38`.
 
 ## PUSH
 
-PENDING
+PASS — pushed normally to `origin/main`; no force push or history reset.
 
 ## DEPLOYMENT ID
 
-PENDING
+Cloudflare Pages production deployment: `b16b4498-b544-4116-a927-a94d47c5587a`.
+
+- Source: `fd9cc08`.
+- Deployment URL: `https://b16b4498.pcs-observatory.pages.dev`.
+- Custom domain: `https://planetarycommonstate.org`.
 
 ## PRODUCTION ASSET PARITY
 
-PENDING
+PASS — 9/9 checked runtime/data files were byte-identical by SHA-256 on both the deployment-specific URL and custom domain:
+
+- `PCS_OBSERVATORY/index.html`
+- `PCS_OBSERVATORY/deep-space.css`
+- `PCS_OBSERVATORY/deep-space.js`
+- `PCS_OBSERVATORY/phase4-coordinates.js`
+- `PCS_OBSERVATORY/laniakea-layer.js`
+- `PCS_OBSERVATORY/local-cosmic-web-layer.js`
+- `PCS_OBSERVATORY/unified-object-card.js`
+- `PCS_OBSERVATORY/assets/deep-space/local-cosmic-web/local-cosmic-web.json`
+- `PCS_OBSERVATORY/assets/deep-space/phase-4c/laniakea-context.json`
 
 ## PRODUCTION QA
 
-PENDING
+PASS — cache-busted custom-domain Chrome QA repeated the complete local matrix:
+
+- 3/3 viewports;
+- four languages;
+- five master layers and two independent velocity-source controls;
+- search, focus, drag, and zoom;
+- 20/20 stable Laniakea ↔ Local Cosmic Web transitions;
+- 0 relevant console errors;
+- 0 required scientific asset failures;
+- 0 horizontal overflow;
+- no header/help-card or indicator/help-card overlap;
+- static temporal status fully readable;
+- mobile five-layer controls visible and reachable.
 
 ## UNRESOLVED ISSUES
 
