@@ -110,59 +110,80 @@ export const CLIPS = {
 };
 
 // §3 rough cut v0.2 (2026-10-22): v0.1's four minutes, then Scientific Cartography 13:00–17:00.
-// Timeline and narration: GPT's reply to RECORDING BATCH 01 REPORT, verbatim
-// (gpt/batch01-reply-2026-10-22.md). Not yet timed to voice.
+// Timeline: GPT's reply to RECORDING BATCH 01 REPORT (gpt/batch01-reply-2026-10-22.md). Narration: GPT's
+// revised 13:00–17:00 text in its reply to Batch 02 (gpt/batch02-reply-2026-10-22.md), verbatim except
+// the one corrected count noted below. Not yet timed to voice.
 // Footage recorded from production by scripts/record/s3carto-rec.mjs and s3carto-stills.mjs.
 const CARTO = [
   {
     id: 'cIntro', talk: '13:00', dur: s(30), title: 'From Geometry to Scientific Cartography',
     lines: [
-      'Visualizing the universe requires more than placing objects in three-dimensional space.',
-      'Every scientific representation depends on its source data, coordinate system, physical scale, and observation time.',
-      'In PCS, scientific cartography is where these constraints become visible.',
+      'When we move from geometry to scientific cartography, the question changes.',
+      'We are no longer asking only where an object appears in a visual scene.',
+      'We must also ask where the information came from, which coordinate system was used, when the observation was made, and what physical assumptions support the representation.',
+      'In PCS, these questions are part of the visualization itself.',
     ],
   },
   {
     id: 'cSolarMw', talk: '13:30', dur: s(40), title: 'Solar System and Milky Way',
     lines: [
-      "At the Solar System scale, we can examine orbital information, including the trajectory of Halley's Comet, within a defined heliocentric reference frame.",
-      'Moving outward to the Milky Way, we encounter a different kind of evidence: astronomical measurements and catalog records.',
-      'These datasets cannot simply be treated as interchangeable images. Each has its own reference system, units, and limitations.',
+      'At the Solar System scale, PCS presents orbital information within explicitly defined reference systems.',
+      "Here, Halley's Comet is represented using a heliocentric ecliptic coordinate framework, with distances expressed in astronomical units.",
+      'Moving outward to the Milky Way, we encounter another type of evidence.',
+      'The displayed distribution draws on astronomical measurements, including the high-mass star-forming region data associated with Reid and colleagues.',
+      'These are not interchangeable pictures of space.',
+      'They describe different physical objects, measurement procedures, reference systems, and uncertainties.',
+      'A useful scientific visualization must preserve those differences, even when the final images appear visually similar.',
     ],
   },
   {
     id: 'cLocalGroup', talk: '14:10', dur: s(35), title: 'Local Group',
     lines: [
-      'At the scale of the Local Group, PCS uses catalog-based galaxy positions.',
-      'The visualization records its reference frame and distance units, allowing us to distinguish catalog information from visual presentation.',
-      'The purpose is not to make the universe look complete. It is to make the available evidence understandable.',
+      'At the scale of the Local Group, the available information becomes more sparse.',
+      'PCS uses catalog-based galaxy positions, with distances expressed in kiloparsecs and coordinates identified using the ICRS and J2000 reference conventions.',
+      'The resulting picture may appear less visually impressive than an artistic rendering.',
+      'But scientific visualization should not fill missing observations with invented objects merely to make the scene look complete.',
+      'An incomplete but traceable representation can be more useful than a beautiful image whose scientific meaning is unclear.',
     ],
   },
   {
     id: 'cLaniakea', talk: '14:45', dur: s(60), title: 'Laniakea',
     lines: [
-      'Laniakea presents an important distinction.',
-      'The displayed structure is based on reconstructed basin-membership data, not a direct observation of thousands of galaxies.',
-      'The viewer provides a sequence of precomputed perspectives. It does not calculate previously unseen geometry during playback.',
-      'The underlying source-forensic layer has passed human review, while the cartography product itself remains pending human review.',
-      'These distinctions matter because a convincing visualization is not, by itself, scientific validation.',
+      'Laniakea illustrates an especially important distinction between observation and reconstruction.',
+      'The PCS product references 4,079 reconstructed basin-membership voxels from the Cosmicflows-4 context.',
+      'These voxels are not 4,079 directly observed galaxies.',
+      'They belong to a reconstructed representation, and their scientific meaning depends on the underlying model and source interpretation.',
+      'The viewer displays 32 precomputed perspectives of this representation.',
+      'Playing these perspectives does not generate new physical measurements, calculate previously unseen geometry, or simulate the evolution of Laniakea through time.',
+      'It changes the viewing perspective of an existing representation.',
+      'PCS also distinguishes between different levels of review.',
+      'The source-forensic layer has a recorded human acceptance, while the Scientific Cartography product remains pending human review.',
+      'One accepted source layer does not automatically validate every visualization derived from it.',
+      'This is why provenance and acceptance status must remain visible alongside the image.',
     ],
   },
   {
-    id: 'cProvenance', talk: '15:45', dur: s(45), title: 'Provenance',
+    id: 'cProvenance', talk: '15:45', dur: s(45), title: 'Provenance and Scientific Boundaries',
     lines: [
-      'PCS currently registers multiple scientific cartography products.',
-      'Each product is accompanied by information about its coordinates, units, fidelity, source manifest, and provenance.',
-      'Some planned capabilities are not deployed, and the interface identifies those limits.',
-      'This is intentional. Missing evidence should remain visible rather than being replaced by an invented picture.',
+      // GPT wrote "The Scientific Cartography workspace currently includes eight registered products."
+      // The page says "8 registered products for Laniakea watershed"; Halley has 9, the Local Group 5.
+      'For Laniakea alone, the Scientific Cartography workspace registers eight products.',
+      'Each product carries information about its coordinate reference, physical units, fidelity, manifest, and provenance.',
+      'These details help us examine what a visual representation actually means.',
+      'The interface also identifies capabilities that are not deployed.',
+      'A missing feature should not be replaced with an artificial demonstration.',
+      'Likewise, detecting a mathematical or spatial structure does not automatically provide enough evidence to reconstruct its physical appearance.',
+      'Our objective is to keep the distinction between measured data, catalog information, reconstruction, and visualization clear.',
     ],
   },
   {
-    id: 'cTransition', talk: '16:30', dur: s(30), title: 'Transition',
+    id: 'cTransition', talk: '16:30', dur: s(30), title: 'Transition to Research Tools',
     lines: [
-      'Once we can examine where scientific information comes from, another question emerges.',
-      'Can we apply the same discipline to research papers, mathematical expressions, and proposed relationships?',
-      'This question leads to the next part of PCS: AI-assisted research tools.',
+      'Scientific cartography gives us a way to inspect the relationship between data and visual representation.',
+      'But research also depends on written arguments, mathematical expressions, definitions, and evidence.',
+      'What happens when we apply similar principles of traceability and explicit limitations to scientific papers?',
+      'Can we make mathematical transformations easier to inspect without pretending that visualization itself is proof?',
+      'These questions lead us to the next part of PCS: AI-assisted research tools.',
     ],
   },
 ];

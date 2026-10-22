@@ -7,10 +7,13 @@ import {S2Rough} from './S2Rough';
 import {S2_DURATION} from './s2content';
 import {S3Rough, S3RoughV2} from './S3Rough';
 import {S3_DURATION, S3V2_DURATION} from './s3content';
+import {S4Rough} from './S4Rough';
+import {S4_DURATION} from './s4content';
 
 const Root = () => (
   <>
     <Composition id="ColdOpen" component={ColdOpen} durationInFrames={COLD_OPEN_DURATION} fps={FPS} width={1920} height={1080} />
+    <Composition id="S4Rough" component={S4Rough} durationInFrames={S4_DURATION} fps={FPS} width={1920} height={1080} />
     <Composition id="S3RoughV2" component={S3RoughV2} durationInFrames={S3V2_DURATION} fps={FPS} width={1920} height={1080} />
     <Composition id="S3Rough" component={S3Rough} durationInFrames={S3_DURATION} fps={FPS} width={1920} height={1080} />
     <Composition id="S2Rough" component={S2Rough} durationInFrames={S2_DURATION} fps={FPS} width={1920} height={1080} />
