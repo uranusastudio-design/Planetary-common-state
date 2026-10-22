@@ -1,0 +1,10 @@
+import {chromium} from 'playwright-core';
+const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--lang=en-US']});
+const p = await (await b.newContext({viewport:{width:1920,height:1080},locale:'en-US'})).newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0,150)));
+await p.goto('https://planetarycommonstate.org/PCS_OBSERVATORY/scientific-cartography/',{waitUntil:'load',timeout:180000}); await p.waitForTimeout(10000);
+console.log('url', p.url(), 'height', await p.evaluate(()=>document.body.scrollHeight), 'errors', errs);
+console.log('buttons', await p.$$eval('button,a,select,input', es => es.filter(e=>e.offsetParent).map(e => `${e.tagName}#${e.id}|${(e.innerText||e.value||'').trim().slice(0,40)}`).slice(0,60)));
+console.log((await p.evaluate(()=>document.body.innerText)).replace(/\n+/g,' | ').slice(0,6000));
+await p.screenshot({path:'out/s3-footage/carto-probe.jpg',type:'jpeg',quality:60,fullPage:true});
+await b.close();

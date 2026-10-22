@@ -1,0 +1,16 @@
+import {chromium} from 'playwright-core';
+const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--use-angle=metal','--lang=en-US']});
+const p = await (await b.newContext({viewport:{width:1920,height:1080},locale:'en-US'})).newPage();
+await p.goto('https://planetarycommonstate.org/PCS_OBSERVATORY/mpli',{waitUntil:'load',timeout:120000}); await p.waitForTimeout(4000);
+const btns = async () => (await p.$$eval('button', bs => bs.map(b => `${b.id}|${b.textContent.trim().slice(0,40)}|${b.disabled?'off':'on'}`)));
+console.log('height', await p.evaluate(()=>document.body.scrollHeight));
+console.log(await btns());
+console.log(await p.$$eval('textarea,input,select', es => es.map(e => `${e.tagName}#${e.id}`)));
+await p.locator('textarea').first().fill('ZXZX');
+await p.getByRole('button',{name:/PARSE/}).first().click(); await p.waitForTimeout(2000);
+console.log(await btns());
+await p.getByRole('button',{name:/APPLY/}).first().click(); await p.waitForTimeout(2000);
+console.log(await btns());
+const t = await p.evaluate(()=>document.body.innerText); console.log(t.replace(/\n+/g,' | ').slice(0,5000));
+await p.screenshot({path:'out/s4-footage/mpli-probe-full.jpg',type:'jpeg',quality:60, fullPage:true});
+await b.close();
