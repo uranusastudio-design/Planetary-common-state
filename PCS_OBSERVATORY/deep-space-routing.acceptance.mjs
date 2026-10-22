@@ -94,7 +94,7 @@ for (let round = 0; round < 3; round++) {
       const unchanged = await evaluate(`(()=>{const before=document.querySelector('[data-ds-routing-scale]').textContent,inputs=[...document.querySelectorAll('[data-ds-object-filter]:not(:disabled),[data-ds-observation-filter]:not(:disabled)')].filter(input=>input.offsetParent);for(const input of inputs){input.click();input.click();}return before===document.querySelector('[data-ds-routing-scale]').textContent})()`);
       assert(unchanged, `${label}: object/source filters must not mutate physical scale`);
     }
-    samples.push(await evaluateJson(`({round:${round},label:document.querySelector('[data-ds-routing-scale]').textContent,primitive:cesiumViewer.scene.primitives.length,dataSources:cesiumViewer.dataSources.length,viewer:document.querySelectorAll('.cesium-viewer').length,canvas:document.querySelectorAll('.cesium-widget canvas').length})`));
+    samples.push(await evaluateJson(`({round:${round},label:document.querySelector('[data-ds-routing-scale]').textContent,primitive:cesiumViewer.scene.primitives.length,dataSources:cesiumViewer.dataSources.length,viewer:document.querySelectorAll('.cesium-viewer').length,canvas:document.querySelectorAll('.cesium-widget canvas').length,classStates:${round === 0 ? "[...document.querySelectorAll('[data-ds-object-filter]')].map(input=>({id:input.value,disabled:input.disabled,checked:input.checked,route:input.closest('label').dataset.route,status:input.closest('label').querySelector('small').textContent}))" : "null"}})`));
   }
 }
 assert(samples.length === 30, "30 scale transitions completed");
@@ -107,17 +107,26 @@ for (const label of scaleSteps.map(([name]) => name)) {
 await evaluate(`(()=>{const input=document.querySelector('[data-ds-routing-search-input]');input.value='GW170817';document.querySelector('[data-ds-routing-search]').requestSubmit();return true})()`);
 await waitFor("document.querySelector('[data-object-card]').dataset.objectId==='pcs-transient:gw:gw170817-v3'");
 const card = await evaluateJson("({id:document.querySelector('[data-object-card]').dataset.objectId,title:document.querySelector('[data-object-card-title]').textContent,text:document.querySelector('[data-ds-info]').textContent,focusDisabled:document.querySelector('[data-object-card-focus]').disabled,scale:document.querySelector('[data-ds-routing-scale]').textContent})");
-assert(card.focusDisabled && /SKY_PROBABILITY/.test(card.text), "GW event remains probability context and cannot focus a fabricated point");
+assert(card.focusDisabled && /(SKY_PROBABILITY|POSITION_LOCALIZATION_REGION)/.test(card.text), "GW event remains a localization region and cannot focus a fabricated point");
 await evaluate("document.querySelector('[data-object-card-close]').click()");
 assert(await evaluate("document.querySelector('[data-object-card]').hidden"), "Object Card hide works");
 
 const responsive = {};
-for (const [name, width, height, mobile] of [["desktop-1920", 1920, 1080, false], ["laptop-1440", 1440, 900, false], ["mobile-390", 390, 844, true]]) {
+for (const [name, width, height, mobile] of [["desktop-1920", 1920, 1080, false], ["laptop-1440", 1440, 900, false], ["tablet-768", 768, 1024, true], ["mobile-390", 390, 844, true]]) {
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile, screenWidth: width, screenHeight: height });
   await wait(500);
   responsive[name] = await evaluateJson("({viewport:[innerWidth,innerHeight],overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,controlsWidth:document.querySelector('[data-ds-controls]').getBoundingClientRect().width,axisVisible:Boolean(document.querySelector('[data-ds-axis-panel]').offsetParent),viewer:document.querySelectorAll('.cesium-viewer').length,canvas:document.querySelectorAll('.cesium-widget canvas').length})");
   assert(!responsive[name].overflow && responsive[name].axisVisible && responsive[name].viewer === 1 && responsive[name].canvas === 1, `${name}: responsive three-axis controls`);
   await screenshot(`${name}.png`);
+}
+
+const languages = {};
+for (const language of ["en", "zh-TW", "ja", "ko"]) {
+  await evaluate(`PCSI18n.setLanguage(${JSON.stringify(language)})`);
+  await wait(250);
+  languages[language] = await evaluateJson(`({language:PCSI18n.getLanguage(),axisVisible:Boolean(document.querySelector('[data-ds-axis-panel]').offsetParent),objectFilters:document.querySelectorAll('[data-ds-object-filter]').length,scale:document.querySelector('[data-ds-routing-scale]').textContent})`);
+  assert(languages[language].language === language && languages[language].axisVisible && languages[language].objectFilters === 10, `${language}: routing controls survive language switch`);
+  await screenshot(`language-${language}.png`);
 }
 
 const final = await evaluateJson("({viewer:document.querySelectorAll('.cesium-viewer').length,canvas:document.querySelectorAll('.cesium-widget canvas').length,primitive:cesiumViewer.scene.primitives.length,dataSources:cesiumViewer.dataSources.length,heap:performance.memory?.usedJSHeapSize||null,scale:document.querySelector('[data-ds-routing-scale]').textContent})");
@@ -126,7 +135,7 @@ const requiredFailures = networkFailures.filter(value => /deep-space-routing|com
 assert(requiredErrors.length === 0, `required console errors zero: ${JSON.stringify(requiredErrors)}`);
 assert(requiredFailures.length === 0, `required network failures zero: ${JSON.stringify(requiredFailures)}`);
 
-const report = { generatedAt: new Date().toISOString(), url, initial, samples, card, responsive, final, consoleErrors, networkFailures, requiredErrors, requiredFailures, screenshots: fs.readdirSync(outputDir).filter(file => file.endsWith(".png")).sort() };
+const report = { generatedAt: new Date().toISOString(), url, initial, samples, card, responsive, languages, final, consoleErrors, networkFailures, requiredErrors, requiredFailures, screenshots: fs.readdirSync(outputDir).filter(file => file.endsWith(".png")).sort() };
 fs.writeFileSync(path.join(outputDir, "acceptance-report.json"), `${JSON.stringify(report, null, 2)}\n`);
-console.log(JSON.stringify({ transitions: samples.length, scales: new Set(samples.map(sample => sample.label)).size, viewer: final.viewer, canvas: final.canvas, requiredErrors: requiredErrors.length, requiredFailures: requiredFailures.length, responsive, outputDir }, null, 2));
+console.log(JSON.stringify({ transitions: samples.length, scales: new Set(samples.map(sample => sample.label)).size, viewer: final.viewer, canvas: final.canvas, requiredErrors: requiredErrors.length, requiredFailures: requiredFailures.length, responsive, languages, outputDir }, null, 2));
 socket.close();
