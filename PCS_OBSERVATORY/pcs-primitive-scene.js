@@ -14,52 +14,54 @@
  * placing it there would invent a position.
  */
 
-import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=entry-24-animation-v17";
-import { allocate, drawOverflowNote, readoutFloor, separateLabels, textRect } from "./pcs-card-layout.js?v=entry-24-animation-v17";
-import { wrapToWidth } from "./pcs-readout-wrap.js?v=entry-24-animation-v17";
-import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=entry-24-animation-v17";
-import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=entry-24-animation-v17";
-import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=entry-24-animation-v17";
-import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=entry-24-animation-v17";
-import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=entry-24-animation-v17";
-import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=entry-24-animation-v17";
-import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=entry-24-animation-v17";
-import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=entry-24-animation-v17";
-import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=entry-24-animation-v17";
-import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=entry-24-animation-v17";
-import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=entry-24-animation-v17";
-import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=entry-24-animation-v17";
-import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=entry-24-animation-v17";
-import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=entry-24-animation-v17";
-import { boundVector, glyph } from "./pcs-primitive-vector.js?v=entry-24-animation-v17";
-import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=entry-24-animation-v17";
-import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=entry-24-animation-v17";
-import { orientability } from "./pcs-primitive-surface.js?v=entry-24-animation-v17";
-import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=entry-24-animation-v17";
-import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=entry-24-animation-v17";
-import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=entry-24-animation-v17";
-import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=entry-24-animation-v17";
-import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=entry-24-animation-v17";
-import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=entry-24-animation-v17";
-import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=entry-24-animation-v17";
-import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=entry-24-animation-v17";
-import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=entry-24-animation-v17";
-import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=entry-24-animation-v17";
-import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=entry-24-animation-v17";
-import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=entry-24-animation-v17";
+import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { allocate, drawOverflowNote, readoutFloor, separateLabels, textRect } from "./pcs-card-layout.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { wrapToWidth } from "./pcs-readout-wrap.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { ATTRIBUTION_TEXT, figureVerdict, STANDING, INTEGRITY_STATE } from "./pcs-figure-verdict.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { specimenLink } from "./pcs-specimen-link.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { sphere, boundingBox as sphereBox } from "./pcs-primitive-sphere.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { ellipsoid, boundingBox as ellipsoidBox } from "./pcs-primitive-ellipsoid.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectEllipsoid, drawEllipsoid } from "./pcs-primitive-ellipsoid-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { cuboid, boundingBox as cuboidBox } from "./pcs-primitive-cuboid.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { cylinder, boundingBox as cylinderBox } from "./pcs-primitive-cylinder.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectCylinder, drawCylinder } from "./pcs-primitive-cylinder-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { cone, boundingBox as coneBox } from "./pcs-primitive-cone.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectCone, drawCone } from "./pcs-primitive-cone-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { uniquePositionCount, principalAxes } from "./pcs-primitive-point-cloud.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { arcLengthPolyline, polylineSelfIntersections, closure } from "./pcs-primitive-curve.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { boundVector, glyph } from "./pcs-primitive-vector.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { edgeReport, orientationReport, watertightness, eulerCharacteristic, meshArea } from "./pcs-primitive-mesh.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { orientability } from "./pcs-primitive-surface.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { volume as solidVolume, centroid as solidCentroid } from "./pcs-primitive-volume.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { sampleField, glyphPlan, colourPlan, divergence, curl } from "./pcs-primitive-vector-field.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectField, placeGlyphs, drawField } from "./pcs-primitive-vector-field-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectStreamline, drawStreamline, streamlineViewScale } from "./pcs-primitive-streamline-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectIsosurface, drawIsosurface, isoViewScale } from "./pcs-primitive-isosurface-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectTrajectory, drawTrajectory, trajectoryViewScale } from "./pcs-primitive-trajectory-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { dimensionalContract } from "./pcs-primitive-boundary-region.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { sampleRegion, projectRegion, drawRegion, frameRegion } from "./pcs-primitive-boundary-region-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectStates, drawStates, drawAxisLabels, drawCollisionBadge, camera3D as camera4D, STATE_STYLE } from "./pcs-primitive-4d-point-state-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectedArrow, drawArrow, vectorReadout, drawReadout, VECTOR_STYLE } from "./pcs-primitive-4d-vector-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   projectedPolyline, pathModel, drawPath, drawSamples, drawOrientation,
   drawCrossings, trajectoryReadout, drawReadout as drawTrajectoryReadout,
-} from "./pcs-primitive-4d-trajectory-render.js?v=entry-24-animation-v17";
+} from "./pcs-primitive-4d-trajectory-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   projectedField, membershipMarks, drawMembershipMarks,
   drawSamples as drawFieldSamples, drawCollisions as drawFieldCollisions,
   fieldReadout, drawReadout as drawFieldReadout,
-} from "./pcs-primitive-4d-field-render.js?v=entry-24-animation-v17";
+} from "./pcs-primitive-4d-field-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   basisSketch, drawBasisSketch, representationReadout,
   drawReadout as drawNdReadout,
-} from "./pcs-primitive-nd-coordinates-render.js?v=entry-24-animation-v17";
+} from "./pcs-primitive-nd-coordinates-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   axisNames as projectionAxisNames,
   sealedStage as projectionSealedStage,
@@ -68,7 +70,7 @@ import {
   compactReadout as compactProjectionReadout,
   readoutHeight as projectionReadoutHeight,
   drawReadout as drawProjectionReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=entry-24-animation-v17";
+} from "./pcs-primitive-nd-projection-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   sliceContext,
   drawObject as drawSliceObject,
@@ -77,12 +79,12 @@ import {
   emptyMark as sliceEmptyMark,
   drawEmptyMark as drawSliceEmptyMark,
   sliceReadout,
-} from "./pcs-primitive-slice-render.js?v=entry-24-animation-v17";
+} from "./pcs-primitive-slice-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 import {
   declaredSlots, drawDeclaredSlots, playbackTrack as animationTrack,
   clockStrip as animationClocks, loopArc as animationLoop, animationReadout,
-} from "./pcs-primitive-animation-render.js?v=entry-24-animation-v17";
-import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=entry-24-animation-v17";
+} from "./pcs-primitive-animation-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { projectVector, drawVector } from "./pcs-primitive-vector-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 
 /** Figures that come from data: shown in their own frame, never placed or merged. */
 const DATA_PRIMITIVES = new Set(["POINT_CLOUD", "CURVE", "MESH"]);
@@ -130,13 +132,11 @@ export const isMergeable = (f) => MERGEABLE.has(f.primitive);
  * wording is deliberate: a source that simply gives no numbers has done
  * nothing wrong, and must never be shown as though it had.
  */
-export const ATTRIBUTION_TEXT = Object.freeze({
-  SOURCE_CONTRADICTION: "THE SOURCE CONTRADICTS ITSELF",
-  SOURCE_INCOMPLETE: "THE SOURCE IS MISSING A PARAMETER",
-  SOURCE_SILENT: "THE SOURCE GIVES NO NUMBERS · NOT A DEFECT",
-  DICTIONARY_LIMIT: "THIS DICTIONARY DOES NOT CARRY IT · OURS TO FIX",
-  UNATTRIBUTED: "NOT SETTLED · THE READING MAY BE SHORT, NOT THE SOURCE",
-});
+// One definition, in pcs-figure-verdict.js, and re-exported here because
+// callers already import it from this module. Two copies of these sentences
+// would be two visual languages: the card would say one thing and a research
+// card another, about the same refusal.
+export { ATTRIBUTION_TEXT };
 
 
 /**
@@ -1614,6 +1614,25 @@ const CSS = `
 .pcs-prim-card[data-status=UNBOUND] h4 { color: #f59e0b; }
 .pcs-prim-card p { margin: 2px 0 0; font-size: .68rem; color: #cfe8ff; overflow-wrap: anywhere; }
 .pcs-prim-card q { display: block; margin-top: 3px; font-size: .64rem; color: #9fb7d5; quotes: "“" "”"; overflow-wrap: anywhere; }
+/* The two axes. A label column wide enough for REPRESENTATION INTEGRITY
+   unwrapped, because a label that breaks mid-word reads as two labels; the
+   value wraps instead, since it is a sentence. */
+.pcs-prim-axes { display: grid; grid-template-columns: minmax(0, 11ch) 1fr; gap: 1px 8px; margin: 5px 0 0; padding-top: 4px; border-top: 1px solid rgba(31,77,120,.5); }
+.pcs-prim-axes dt { margin: 0; font: 700 .55rem/1.5 ui-monospace, monospace; letter-spacing: .06em; color: #7f9db8; overflow-wrap: anywhere; }
+.pcs-prim-axes dd { margin: 0; font-size: .6rem; line-height: 1.5; color: #cfe8ff; overflow-wrap: anywhere; }
+/* The source's object standing is the reassuring one and the two that are not
+   must not read the same. Shape as well as colour, for grey-scale. */
+.pcs-prim-axes dd[data-value=STANDS] { color: #9fe8c8; }
+.pcs-prim-axes dd[data-value=NOT_ESTABLISHED],
+.pcs-prim-axes dd[data-value=AS_STATED_CANNOT_EXIST] { color: #fbbf24; font-style: italic; }
+.pcs-prim-axes dd[data-value=NOT_ASSESSED] { color: #9fb7d5; font-style: italic; }
+.pcs-prim-axes dd[data-value=FAIL] { color: #fca5a5; font-weight: 700; }
+.pcs-prim-axes dd[data-value=NOT_APPLICABLE] { color: #9fb7d5; }
+/* The specimen link and the sentence that keeps it honest. The note is not
+   optional chrome: without it the link reads as "see your object drawn". */
+.pcs-prim-specimen { display: inline-block; margin-top: 6px; padding: 3px 8px; border: 1px solid rgba(34,211,238,.45); border-radius: 999px; font: 700 .58rem/1.5 ui-monospace, monospace; letter-spacing: .06em; color: #22d3ee; text-decoration: none; }
+.pcs-prim-specimen:hover, .pcs-prim-specimen:focus { background: rgba(34,211,238,.12); border-color: #22d3ee; }
+.pcs-prim-specimen-note { display: block; margin-top: 3px; font-size: .55rem; line-height: 1.5; color: #7f9db8; overflow-wrap: anywhere; }
 `;
 
 function ensureStyle(doc) {
@@ -1859,7 +1878,56 @@ export function createPrimitiveScene(host, binding, { cardsHost = null } = {}) {
       ? `${ATTRIBUTION_TEXT[f.attribution] || f.attribution} · ${f.detail ? `${f.detail} · ` : ""}${f.mentions > 1 ? `${f.mentions} mentions` : "1 mention"}`
       : describeParameters(f);
     const q = doc.createElement("q"); q.textContent = f.evidence.excerpt;
+
+    // The two axes, as their own rows. The attribution line above already
+    // carries the first axis in the words a reader meets, and it stays where
+    // it is; what was missing is whether the source's object is still
+    // standing, and whether PCS's own picture is honest. Both come from
+    // figureVerdict, which takes them from judgements already made — and
+    // leaves a row out rather than drawing it empty, so a card can never show
+    // a judgement nobody made.
+    const verdict = figureVerdict(f, { integrity: own.get(f.id)?.integrity ?? null });
+    const axes = doc.createElement("dl");
+    axes.className = "pcs-prim-axes";
+    for (const row of verdict.rows) {
+      // ATTRIBUTION and REASON are already in the paragraph above; repeating
+      // them would read as two separate findings about one refusal.
+      if (row.label === "ATTRIBUTION" || row.label === "REASON" || row.label === "BUILDABILITY") continue;
+      const dt = doc.createElement("dt"); dt.textContent = row.label;
+      const dd = doc.createElement("dd"); dd.textContent = row.text;
+      dd.dataset.value = row.value;
+      axes.append(dt, dd);
+    }
     body.append(h, p, q);
+    if (axes.children.length > 0) body.append(axes);
+
+    // The line to the dictionary's own inspector. Twenty of them have been
+    // deployed for months with nothing linking to them, so a reader could not
+    // reach the tool the dictionary already had.
+    //
+    // It opens the specimen, not this paper's object — Phase A carries no
+    // source values at all — and the note says so, in words, next to the
+    // link. A reader who clicks must not come away thinking the shape on the
+    // next screen was drawn from their paper.
+    const spec = specimenLink(f);
+    if (spec.available) {
+      const open = doc.createElement("a");
+      open.className = "pcs-prim-specimen";
+      // setAttribute rather than the properties: the attribute is what a
+      // test, a crawler and the accessibility tree all read, and a link only
+      // a browser can see is a link nobody can check.
+      open.setAttribute("href", spec.href);
+      open.setAttribute("target", "_blank");
+      open.setAttribute("rel", "noopener");
+      open.textContent = spec.label;
+      open.dataset.mode = spec.mode;
+      const note = doc.createElement("small");
+      note.className = "pcs-prim-specimen-note";
+      note.textContent = spec.note;
+      body.append(open, note);
+    }
+    li.dataset.sourceObject = verdict.sourceObject;
+    li.dataset.integrity = verdict.representationIntegrity;
     if (f.status !== "UNBOUND") {
       const c = doc.createElement("canvas");
       c.setAttribute("aria-hidden", "true");

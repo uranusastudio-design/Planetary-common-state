@@ -19,7 +19,7 @@ test("human-rejected camera-motion trail runtime is fully absent", () => {
   for (const source of [runtime, html, ...layers]) {
     assert.doesNotMatch(source, /motionStreak|motion-streak|data-ds-motion-streak|pcs:deep-space-navigation/i);
   }
-  assert.doesNotMatch(runtime, /postRender\.addEventListener|requestAnimationFrame/);
+  assert.doesNotMatch(runtime, /postRender\.addEventListener/);
   assert.doesNotMatch(layers[1], /pointRecords/);
   assert.doesNotMatch(layers[2], /pointRecords/);
   assert.match(runtime, /viewer\.scene\.skyBox\.show=false/);

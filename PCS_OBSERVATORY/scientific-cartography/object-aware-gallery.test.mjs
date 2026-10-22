@@ -36,14 +36,14 @@ test('taxonomy includes scalable physical scales and scientific classes',()=>{
 test('HTML gallery is metadata-driven and contains separated selectors',()=>{
  for(const attribute of ['data-physical-scale','data-object-class','data-object-event','data-time-epoch','data-product-type','data-file-format','data-fidelity','data-product-gallery'])assert(html.includes(attribute));
  assert(!html.includes('HALLEY ORBIT ANALYSIS — FULL'));
- assert.match(html,/product-gallery\.js\?v=nearby-stars-gcns-10pc-proper-motion-v1/);
+ assert.match(html,/product-gallery\.js\?v=milky-way-hmsfr-position-map-v1/);
 });
 test('viewer has no cross-object fallback and gallery declares no substitute products',()=>{
- assert(!viewer.includes('||profiles.laniakea'));assert.match(viewer,/NO REGISTERED SCIENTIFIC VIEW SEQUENCE/);
+ assert(!viewer.includes('||profiles.laniakea'));assert.match(viewer,/SELECT A SCIENTIFIC PRODUCT/);assert.doesNotMatch(viewer,/NO REGISTERED SCIENTIFIC VIEW SEQUENCE/);
  assert.match(gallery,/NO SUBSTITUTE PRODUCT/);assert.match(gallery,/canonicalObjectId/);
 });
 test('viewer clears stale frames and exposes authoritative selected/displayed product identity',()=>{
- for(const token of ['selectedProductId','displayedProductId','metadataProductId','frameSource','NO GEOMETRIC VIEW REGISTERED','NO REGISTERED CARTOGRAPHY VIEW'])assert.match(viewer,new RegExp(token));
+ for(const token of ['selectedProductId','displayedProductId','metadataProductId','frameSource','NO GEOMETRIC VIEW REGISTERED','SELECT A REGISTERED PRODUCT'])assert.match(viewer,new RegExp(token));
  assert.match(viewer,/image\.removeAttribute\('src'\)/);assert.match(viewer,/image\.alt=''/);assert.match(viewer,/image\.hidden=true/);
  assert.match(gallery,/selectedProductId/);assert.match(html,/data-viewer-empty/);
 });

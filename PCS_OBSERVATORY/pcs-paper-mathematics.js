@@ -30,7 +30,7 @@
  * a symbol the paper never defined has no meaning here — not a guessed one.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=closure-walks-offgraph-v45-ff5c8e6c";
 
 export { PA_STATUS };
 

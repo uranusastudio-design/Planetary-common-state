@@ -328,3 +328,28 @@ test("mobile CSS contains single-column detail and 44px touch-target gates", () 
   assert.doesNotMatch(html, /id="owid-dataset-list"[^>]*data-i18n/);
   assert.doesNotMatch(html, /id="owid-source-status"[^>]*data-i18n/);
 });
+
+/*
+ * Reported from the live panel: 快取過期. The panel was right and its own
+ * clock was not. "Last fetch" printed generatedAt — when the Worker built
+ * the envelope — formatted as a bare hour and minute. The data inside had
+ * been retrieved almost a day earlier, so a 21-hour-old number read as
+ * "12:34 AM", which a reader takes for this morning.
+ */
+test("last fetch is when the upstream answered, not when the response was built", () => {
+  const { panelModel } = createOWID();
+  const model = panelModel({
+    generatedAt: "2026-10-20T18:19:38.117Z",
+    productionDatasetCount: 1,
+    datasets: [{
+      datasetSlug: "population", datasetTitle: "Population",
+      retrievedAt: "2026-10-20T03:10:16.866Z",
+      availabilityStatus: "STALE", cacheStatus: "STALE_FALLBACK",
+      latestObservations: [],
+    }],
+  });
+  assert.equal(model.upstreamRetrievedAt, "2026-10-20T03:10:16.866Z");
+  assert.equal(model.generatedAt, "2026-10-20T18:19:38.117Z");
+  // The two are different quantities and the panel may not collapse them.
+  assert.notEqual(model.upstreamRetrievedAt, model.generatedAt);
+});

@@ -20,9 +20,34 @@
  * Run it whenever the token is minted, before the hashes are recorded.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const IMPORT = /from\s+"\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
 export const ROOT_MODULE = "pcs-primitive-scene.js";
+
+/**
+ * MPLI is its own import tree, rooted at the page's one script.
+ *
+ * It is not reachable from the scene, so the scene's closure would not
+ * notice it changing — and MPLI is the one screen where a stale module
+ * would be worst: a cached renderer that still clips the sentence saying
+ * the picture is not a verified charged-string diagram.
+ *
+ * That is not hypothetical. It happened on this machine while the tool was
+ * being walked: the fix was correct, the tests passed, and the browser kept
+ * the old module.
+ */
+export const MPLI_ROOT = "pcs-mpli-workspace-view.js";
+
+/**
+ * Paper Analysis is a third tree, rooted at its own page script.
+ *
+ * Its eight modules were tested and unreachable for a long time; now that a
+ * page loads them, a stale one would show a reader an analysis of their
+ * paper that PCS never performed. That is the failure this token exists to
+ * prevent, so the tree joins the chain the day it becomes reachable.
+ */
+export const PAPER_ROOT = "pcs-paper-analysis-view.js";
 
 /** Every module the scene reaches, by static relative import. */
 export function sceneClosure(root = ROOT_MODULE, read = (f) => readFileSync(f, "utf8")) {
@@ -69,9 +94,100 @@ export function stamp(token, closure = sceneClosure()) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const token = process.argv[2];
   if (!token) { console.error("usage: node stamp-scene-imports.mjs <token>"); process.exit(2); }
-  const closure = sceneClosure();
-  const changed = stamp(token, closure);
-  console.log(`${closure.length} modules in the closure, ${changed} rewritten for ${token}`);
-  const left = unstamped(token, closure);
+  // Both trees, under one token. Stamping each against its own membership so
+  // an import that leaves the tree keeps its own subsystem's token.
+  let changed = 0;
+  const left = [];
+  for (const closure of [sceneClosure(), mpliClosure(), paperClosure()]) {
+    if (closure.length === 0) continue;
+    changed += stamp(token, closure);
+    left.push(...unstamped(token, closure));
+    console.log(`${closure.length} modules rooted at ${closure[0]}`);
+  }
+  console.log(`${changed} import sites rewritten for ${token}`);
   if (left.length > 0) { console.error("still unstamped:\n" + left.join("\n")); process.exit(1); }
+}
+
+/**
+ * A digest of what the closure actually is, independent of the token on it.
+ *
+ * The token exists so that one name serves one body. I defeated that by
+ * reusing a token across two different bodies and re-recording the hashes
+ * under it: the manifest test compares a file's current hash with the hash
+ * recorded for its token, and updating both together satisfies it. The CDN
+ * then served the old body under the live name, the page imported a module
+ * that did not have what the scene asked for, and the feature was simply
+ * absent with a clean console.
+ *
+ * So the rule stops being a convention. The token must carry this digest, and
+ * the digest is computed with every `?v=` stripped — otherwise stamping would
+ * change the thing the token is derived from.
+ */
+/**
+ * Files that are served to the same visitors and are not reachable from the
+ * scene's import graph. The viewer pages load the identity module directly,
+ * so nothing in the closure would notice it changing — and a stale identity
+ * banner is the one failure that would say "dictionary specimen" over a
+ * screen that had become something else.
+ */
+export const OFF_GRAPH = Object.freeze([
+  "pcs-viewer-identity.js",
+  // The explorer is loaded by index.html directly, like the identity module,
+  // so the scene's closure would not notice it changing either.
+  "pcs-formula-explorer-view.js",
+  "pcs-formula-input.js",
+  "pcs-formula-card.js",
+  // Loaded by the seventeen viewer pages directly, like the identity module.
+  "pcs-sweep-controller.js",
+  "pcs-viewer-capability.js",
+  /*
+   * index.html loaded this one under a hand-written token that had not
+   * changed since it was first written, so a fix to it shipped and the CDN
+   * went on serving the old body under the same name — which is exactly the
+   * failure the digest rule exists to prevent. Found by fixing the OWID
+   * clock, deploying, and watching the live panel print the old text.
+   *
+   * It is not alone: index.html loads about sixty scripts this way. The rest
+   * are other lanes' files and are reported, not moved.
+   */
+  "owid-data-source.js",
+]);
+
+/** The MPLI tree, served to the same visitors from mpli.html. */
+export function mpliClosure(read = (f) => readFileSync(f, "utf8")) {
+  return existsSync(MPLI_ROOT) ? sceneClosure(MPLI_ROOT, read) : [];
+}
+
+/** The Paper Analysis tree, served from paper-analysis.html. */
+export function paperClosure(read = (f) => readFileSync(f, "utf8")) {
+  return existsSync(PAPER_ROOT) ? sceneClosure(PAPER_ROOT, read) : [];
+}
+
+/** The scene's closure plus the files served beside it under the same token. */
+export function deployedGraph(root = ROOT_MODULE) {
+  /*
+   * OFF_GRAPH used to contribute its bare filenames, not their imports. So
+   * pcs-formula-card.js was covered and pcs-reference-corpus.js — the
+   * fifty-two entries it imports — was not: a change to the corpus alone
+   * would not move the digest, the token would stay the same, and the CDN
+   * would keep serving the old corpus under it. The same shape as the
+   * owid-data-source.js failure, one level further in.
+   *
+   * Each off-graph file is a root, and its closure comes with it.
+   */
+  const offGraph = OFF_GRAPH.filter((f) => existsSync(f))
+    .flatMap((f) => sceneClosure(f));
+  return [...new Set([
+    ...sceneClosure(root),
+    ...offGraph,
+    ...mpliClosure(),
+    ...paperClosure(),
+  ])].sort();
+}
+
+export function closureDigest(closure = deployedGraph(), read = (f) => readFileSync(f, "utf8")) {
+  const body = closure.slice().sort()
+    .map((f) => `${f}\n${read(f).replace(/\?v=[A-Za-z0-9._-]+/g, "?v=")}`)
+    .join("\n");
+  return createHash("sha256").update(body).digest("hex").slice(0, 8);
 }

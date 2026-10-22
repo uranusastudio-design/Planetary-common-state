@@ -58,6 +58,28 @@
     }
   }
 
+  /*
+   * "12:34 AM" for a timestamp from yesterday reads as "just now". A time
+   * with no date is the whole defect: the panel was not wrong about the
+   * number, it was wrong about which day the number belongs to.
+   */
+  function ageOf(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    const hours = Math.floor((Date.now() - date.getTime()) / 3600000);
+    if (hours < 0) return null;
+    if (hours < 1) return tr("owid_age_under_hour", "under an hour ago");
+    if (hours < 48) return `${hours}h`;
+    return `${Math.floor(hours / 24)}d`;
+  }
+
+  function stampWithAge(value) {
+    if (!value) return tr("owid_not_available", "NOT AVAILABLE");
+    const age = ageOf(value);
+    const stamp = `${formatDate(value)} ${formatDate(value, "time")}`;
+    return age ? `${stamp} · ${age}` : stamp;
+  }
+
   function formatDate(value, mode) {
     if (!value) return tr("owid_not_available", "NOT AVAILABLE");
     if (/^\d{4}$/.test(String(value))) return String(value);
@@ -185,6 +207,13 @@
       validation: aggregateValidation(datasets),
       coverage: scopes.length === 1 && scopes[0] === "GLOBAL_AGGREGATE" ? "GLOBAL" : scopes.length === 1 ? scopes[0] : "MULTI_ENTITY",
       generatedAt: payload?.generatedAt || datasets.map((item) => item.retrievedAt).filter(Boolean).sort().at(-1) || null,
+      /*
+       * When the upstream last answered, which is not when this response was
+       * built. The panel printed generatedAt under "Last fetch" and the two
+       * were nearly a day apart: the envelope was fresh and the data in it
+       * was not.
+       */
+      upstreamRetrievedAt: datasets.map((item) => item.retrievedAt).filter(Boolean).sort().at(-1) || null,
       productionDatasetCount: Number(payload?.productionDatasetCount) || 0,
     };
   }
@@ -478,7 +507,10 @@
       [tr("owid_api", "API"), availabilityLabel(model.connection)],
       [tr("owid_metadata", "Metadata"), metadataAvailable === model.datasets.length && model.datasets.length ? availabilityLabel("AVAILABLE") : metadataAvailable ? availabilityLabel("PARTIAL") : tr("owid_pending", "PENDING")],
       [tr("owid_datasets", "Datasets"), available + " / " + model.datasets.length],
-      [tr("owid_last_fetch", "Last fetch"), formatDate(model.generatedAt, "time")],
+      // What the reader needs is the day, and how old it is.
+      [tr("owid_last_fetch", "Last fetch"), stampWithAge(model.upstreamRetrievedAt)],
+      // Kept separate, because a freshly built response can carry old data.
+      [tr("owid_response_built", "Response built"), stampWithAge(model.generatedAt)],
       [tr("owid_cache", "Cache"), tr("owid_cache_" + cache.toLowerCase(), cache)],
       [tr("owid_production", "Production"), model.productionDatasetCount + " / " + model.datasets.length],
     ];

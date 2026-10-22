@@ -306,6 +306,50 @@ Shared Verification × Traceable Responsibility</p>
               <p class="research-connection-state">SAFE PARSER · UPLOADED CODE IS NEVER EXECUTED</p>
             </section>
 
+            <section class="research-input-block" aria-labelledby="formula-explorer-title">
+              <h3 id="formula-explorer-title">FORMULA &amp; MODEL EXPLORER</h3>
+              <p class="research-connection-state">不需要論文 &middot; 這裡分析你自己輸入的式子 / No paper needed &middot; this reads an expression you typed</p>
+              <label class="research-field">
+                <span>Equation, model, or unresolved condition</span>
+                <textarea id="formula-explorer-input" rows="3" placeholder="F = ma&#10;F_{&#956;&#957;} = &#8706;_&#956; A_&#957; &#8722; &#8706;_&#957; A_&#956; + [A_&#956;, A_&#957;]&#10;Given A and B, under what conditions does C follow?"></textarea>
+              </label>
+              <button class="framework-button" type="button" id="formula-explorer-analyse">READ STRUCTURE</button>
+              <div class="formula-explorer-result" id="formula-explorer-result" aria-live="polite"></div>
+            </section>
+
+            <section class="research-input-block" aria-labelledby="pa-title">
+              <h3 id="pa-title">PAPER ANALYSIS</h3>
+              <p class="research-connection-state">SOURCE_BOUND &middot; DOCUMENT ID REQUIRED</p>
+              <p class="research-note">
+                Paste a passage and a formula from a paper you name, and see what PCS can
+                read of it: the block and its voice, polarity and modality, every check it
+                could not make, and the source verdict it refuses to give without extraction.
+              </p>
+              <p class="research-note">
+                <strong>A pasted line is not an extracted span.</strong> There is no PDF
+                extractor here, so every span is marked USER_ASSERTED and the source
+                attribution stays unsettled. SOURCE ATTRIBUTION and PCS PIPELINE STATUS are
+                shown as two axes and are never merged.
+              </p>
+              <a class="framework-button" href="./paper-analysis.html">OPEN PAPER ANALYSIS</a>
+            </section>
+
+            <section class="research-input-block" aria-labelledby="mpli-title">
+              <h3 id="mpli-title">MATHEMATICAL PICTURE LANGUAGE &middot; MPLI</h3>
+              <p class="research-connection-state">STANDALONE TOOL &middot; NO PAPER, NO PDF REQUIRED</p>
+              <p class="research-note">
+                Turn an admissible algebraic expression into a rule-governed two-dimensional diagram,
+                transform it, and check whether it is still the same operation.
+                B0&rsquo;s language is I, X, Y and Z, and what it draws is a
+                <strong>generic operator diagram over textbook Pauli algebra</strong>.
+              </p>
+              <p class="research-note">
+                3 applicable rewrite rules, 2 visible and blocked until their source definitions are read.
+                REFERENCE CITATION &ne; RULE PROOF.
+              </p>
+              <a class="framework-button" href="./mpli.html">OPEN MPLI WORKSPACE</a>
+            </section>
+
             <section class="research-input-block" aria-labelledby="pcs-research-title">
               <h3 id="pcs-research-title">PCS PAPERS / PCS MODELS</h3>
               <div class="research-library-grid">
@@ -1415,7 +1459,7 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./i18n.js"></script>
     <script src="./intro-screen.js?v=responsive-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Cesium.js"></script>
-    <link rel="stylesheet" href="./deep-space.css?v=deep-space-4d-phase2">
+    <link rel="stylesheet" href="./deep-space.css?v=virgo-visual-remediation-v2-phase-3c-release">
     <script src="./moon-lighting.js"></script>
     <script src="./geographic-markers.js?v=20260722-marker-pipeline-1"></script>
     <script src="./mission-imagery-registry.js?v=20260717-mission-moon-textures"></script>
@@ -1442,13 +1486,13 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./astronomical-camera-scale.js?v=milky-way-scientific-scale-v2"></script>
     <script src="./astronomical-scientific-fidelity.js?v=milky-way-scientific-anchor-2"></script>
     <script src="./pointer-anchored-navigation.js?v=2.2.0-foundation"></script>
-    <script src="./unified-object-card.js?v=deep-space-object-card-groups-1"></script>
+    <script src="./unified-object-card.js?v=phase-3b-five-layer-overlay"></script>
     <script src="./kepler-object-card.js?v=kepler-k1-v1"></script>
     <script src="./roman-observation.js?v=roman-foundation-v1"></script>
     <script src="./nearby-stars.js?v=2.2.0-motion-removed"></script>
     <script src="./phase3-coordinates.js?v=milky-way-scientific-scale-v2"></script>
     <script src="./milky-way-reference-frame.js?v=milky-way-reference-frame-v1"></script>
-    <script src="./phase4-coordinates.js?v=phase-4a"></script>
+    <script src="./phase4-coordinates.js?v=phase-3a-coordinate-normalization"></script>
     <script src="./cosmic-time.js?v=milky-way-human-reopen-1"></script>
     <script src="./milky-way-scientific-model.js?v=milky-way-scientific-anchor-1"></script>
     <script src="./milky-way-dynamics.js?v=milky-way-human-reopen-1"></script>
@@ -1456,9 +1500,9 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./milky-way-layer.js?v=milky-way-dynamics-audit-1"></script>
     <script src="./local-group-layer.js?v=milky-way-scientific-scale-v2"></script>
     <script src="./galaxy-groups-layer.js?v=phase-4a"></script>
-    <script src="./virgo-cluster-layer.js?v=phase-4b"></script>
-    <script src="./laniakea-layer.js?v=full-watershed-4079"></script>
-    <script src="./local-cosmic-web-layer.js?v=local-cosmic-web-v1"></script>
+    <script src="./virgo-cluster-layer.js?v=virgo-lod-determinism-v1"></script>
+    <script src="./laniakea-layer.js?v=phase-3a-coordinate-normalization"></script>
+    <script src="./local-cosmic-web-layer.js?v=phase-3b-five-layer-overlay"></script>
     <script src="./cosmic-web-layer.js?v=phase-4d"></script>
     <script src="./observable-universe-layer.js?v=phase-4e"></script>
     <script src="./compact-transient.js?v=compact-transient-v1"></script>
@@ -1469,24 +1513,25 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./planck-healpix.js?v=planck-smica-p0"></script>
     <script src="./planck-observation.js?v=planck-sampled-sky-restore-1"></script>
     <script src="./planck-cosmology.js?v=planck-candidate-1"></script>
-    <script src="./deep-space.js?v=ephemeris-on-demand-1"></script>
+    <script src="./deep-space.js?v=virgo-lod-determinism-v1-phase-3c-release"></script>
     <script src="./main-panel-layout.js?v=research-operational-v1"></script>
     <script src="./history-replay-runtime.js?v=observation-timeline-1"></script>
     <script src="./pcs-geographic-registry.js"></script>
-    <script src="./owid-data-source.js?v=owid-grapher-v1"></script>
+    <script src="./owid-data-source.js?v=closure-walks-offgraph-v45-ff5c8e6c"></script>
     <script src="./owid-geographic-layer.js?v=owid-choropleth-phase1-7"></script>
     <script src="./app.js?v=false-positive-gate-owid-choropleth-1"></script>
     <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
     <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
     <script type="module" src="./pcs-math-structure-bridge.js?v=math-structure-v1"></script>
-    <script src="./research-workspace.js?v=entry-24-animation-v17"></script>
+    <script src="./research-workspace.js?v=closure-walks-offgraph-v45-ff5c8e6c"></script>
     <script src="./generic-model-workspace.js?v=primitive-source-binding-v1"></script>
     <script src="./structure-space.js?v=structure-space-orbit-1"></script>
     <script src="./visualization-palette.js?v=visual-palette-1"></script>
-    <script src="./research-workspace-runtime.js?v=entry-24-animation-v17"></script>
+    <script src="./research-workspace-runtime.js?v=closure-walks-offgraph-v45-ff5c8e6c"></script>
     <script src="./pcs-papers-models-registry.js?v=pcs-registry-v1-1"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
     <script type="module" src="./pcs-analysis-core.js?v=phase-l-acceptance-1"></script>
-    <script type="module" src="./pcs-generic-model-space.js?v=entry-24-animation-v17"></script>
-  </body>
+    <script type="module" src="./pcs-generic-model-space.js?v=closure-walks-offgraph-v45-ff5c8e6c"></script>
+  <script type="module" src="./pcs-formula-explorer-view.js?v=closure-walks-offgraph-v45-ff5c8e6c"></script>
+</body>
 </html>

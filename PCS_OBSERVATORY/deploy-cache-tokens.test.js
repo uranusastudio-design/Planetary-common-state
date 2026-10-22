@@ -62,8 +62,8 @@ test("no page is left pointing at a token the manifest does not carry", () => {
 // and not to the guard, and a guard that watches four of fifty-one files is a
 // guard the next repair walks straight past.
 test("every module in the scene's closure is covered by a minted token", async () => {
-  const { sceneClosure } = await import("./stamp-scene-imports.mjs");
-  const closure = await sceneClosure();
+  const { deployedGraph } = await import("./stamp-scene-imports.mjs");
+  const closure = await deployedGraph();
   const files = [...closure].map((f) => path.basename(f)).sort();
 
   // One token for the whole closure: a page loads the graph, not a file, so a
@@ -88,4 +88,41 @@ test("every module in the scene's closure is covered by a minted token", async (
   }
   assert.equal(Object.keys(closureManifest.files).length, files.length,
     "the recorded closure and the real closure are the same set of files");
+});
+
+/**
+ * One token names one body — as arithmetic, not as a convention.
+ *
+ * The manifest test above compares each file's current hash with the hash
+ * recorded for its token. Updating both together satisfies it, which is
+ * exactly what I did: I re-used `pa-09e-dual-axis-v18` across two different
+ * closures and re-recorded the hashes under it. Every test passed. The CDN
+ * then served the old body under the live name, the page imported a scene
+ * without the module it had been changed to use, and the feature was simply
+ * missing from production with a clean console.
+ *
+ * So the token now has to carry a digest of the closure it names. A changed
+ * closure cannot keep its token, because the token would no longer match the
+ * thing it is derived from.
+ */
+test("the deploy token carries the digest of the closure it names", async () => {
+  const { deployedGraph, closureDigest } = await import("./stamp-scene-imports.mjs");
+  const manifest = JSON.parse(readFileSync(path.join(here, "deploy-closure-hashes.json"), "utf8"));
+  const digest = closureDigest(deployedGraph());
+
+  assert.ok(
+    manifest.token.endsWith(`-${digest}`),
+    `token "${manifest.token}" does not carry the closure's digest ${digest}\n`
+    + "The closure changed: mint a new token ending in that digest, re-stamp, and re-record.\n"
+    + "Keeping the old token would serve a returning visitor the old body under the live name.",
+  );
+
+  // And every page names the same token, so no page is left on the old body.
+  for (const page of ["index.html", "generic-model-space.html"]) {
+    const body = readFileSync(path.join(here, page), "utf8");
+    const tokens = [...new Set([...body.matchAll(/\?v=(pa-09e-[A-Za-z0-9._-]+)/g)].map((m) => m[1]))];
+    for (const t of tokens) {
+      assert.equal(t, manifest.token, `${page} names ${t} while the manifest carries ${manifest.token}`);
+    }
+  }
 });

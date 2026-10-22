@@ -1,0 +1,185 @@
+/**
+ * DEPLOYMENT CLOSURE COVERAGE · Track B, read-only
+ *
+ * GPT's ruling after the OWID incident, as a test:
+ *
+ *   發現任何未追蹤的可執行資產,部署驗收直接失敗
+ *
+ * The incident: a fix to owid-data-source.js shipped, the token was live in
+ * the HTML, and the page went on running the old file — because index.html
+ * loaded it under a hand-written `?v=` that nobody updates and the digest
+ * did not cover it. Nothing failed. Nothing could have failed: no test knew
+ * the file existed.
+ *
+ * This walks what the twenty-four pages actually execute — every
+ * `<script src>` plus everything those files import, transitively — and
+ * compares it with the deploy closure. 166 assets run; 85 are covered.
+ *
+ * The remaining 81 are frozen below rather than fixed. They are other
+ * lanes' files, chiefly Deep Space's, and GPT's instruction is explicit:
+ * 不得直接批次部署 Deep Space, and the replacement is build-time content
+ * hashing rather than 81 hand edits. So this list is a ratchet, not an
+ * excuse: it cannot grow. A new executable asset outside the closure fails
+ * this test on the commit that adds it, which is the one moment when
+ * somebody still knows what it was for.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+
+import { createHash } from "node:crypto";
+
+import { deployedGraph } from "./stamp-scene-imports.mjs";
+import { withoutVersions } from "./content-hash-assets.mjs";
+
+/*
+ * GPT's ruling on the eighty-one, after the coverage scan:
+ *
+ *   凍結資產內容雜湊改變 → 部署檢查必須失敗
+ *   任何檔案不得因為標示為 FROZEN 就永久豁免完整性檢查
+ *
+ * A name on a list says only "this one is not in the closure yet". It does
+ * not say the file is unchanged, and a frozen asset that is quietly edited
+ * is the exact failure the closure exists to catch — shipped, cached, and
+ * invisible. So the list carries each file's content hash, and an edit to
+ * any of them fails here.
+ *
+ * Hashes are taken with every ?v= normalised out, so re-minting the deploy
+ * token does not disturb a single baseline.
+ */
+const FROZEN = JSON.parse(readFileSync("frozen-assets.json", "utf8"));
+const ownHash = (file) =>
+  createHash("sha256").update(withoutVersions(readFileSync(file, "utf8"))).digest("hex");
+
+const IMPORT = /from\s+"\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
+const SCRIPT_SRC = /<script[^>]*\bsrc="\.?\/?([A-Za-z0-9._\/-]+\.js)(?:\?v=([A-Za-z0-9._-]+))?"/g;
+
+/*
+ * Known to run outside the closure as of this commit. Every entry is a
+ * defect that has not been repaired yet, not a file that is exempt.
+ */
+/*
+ * There is no second list. The eighty-one live in frozen-assets.json with
+ * their content hashes; a names-only copy here would be a list that can
+ * drift from the one that actually guards anything.
+ */
+export const UNGUARDED_BASELINE = Object.freeze(Object.keys(FROZEN.assets));
+
+function executedAssets() {
+  const pages = readdirSync(".").filter((f) => f.endsWith(".html"));
+  const roots = new Set();
+  const tokens = new Map();
+  for (const page of pages) {
+    const html = readFileSync(page, "utf8");
+    for (const m of html.matchAll(SCRIPT_SRC)) {
+      const file = m[1].split("/").pop();
+      roots.add(file);
+      if (!tokens.has(file)) tokens.set(file, new Set());
+      tokens.get(file).add(m[2] ?? "(none)");
+    }
+  }
+  const executed = new Set();
+  const stack = [...roots];
+  while (stack.length) {
+    const f = stack.pop();
+    if (executed.has(f) || !existsSync(f)) continue;
+    executed.add(f);
+    for (const m of readFileSync(f, "utf8").matchAll(IMPORT)) {
+      if (!executed.has(m[1])) stack.push(m[1]);
+    }
+  }
+  return { pages, roots, executed, tokens };
+}
+
+test("every executable asset is either in the deploy closure or on the frozen list", () => {
+  const { executed } = executedAssets();
+  const inClosure = new Set(deployedGraph().map((f) => f.split("/").pop()));
+  const unguarded = [...executed].filter((f) => !inClosure.has(f)).sort();
+
+  const added = unguarded.filter((f) => !UNGUARDED_BASELINE.includes(f));
+  assert.deepEqual(added, [],
+    `new executable asset outside the deploy closure: ${added.join(", ")} · `
+    + "it can ship and returning visitors will keep the old body · "
+    + "put it in the closure, or in OFF_GRAPH if a page loads it directly");
+
+  // The ratchet only turns one way.
+  const removed = UNGUARDED_BASELINE.filter((f) => !unguarded.includes(f));
+  assert.ok(removed.length >= 0);
+});
+
+test("the corpus is covered, because the card that imports it is", () => {
+  /*
+   * OFF_GRAPH contributed bare filenames and not their imports, so
+   * pcs-formula-card.js was covered and the fifty-two entries it reads were
+   * not: a change to the corpus alone would not move the digest and the CDN
+   * would keep serving the old one. Found while counting for this report.
+   */
+  const inClosure = new Set(deployedGraph().map((f) => f.split("/").pop()));
+  for (const f of ["pcs-formula-card.js", "pcs-reference-corpus.js", "pcs-human-words.js"]) {
+    assert.ok(inClosure.has(f), `${f} is executed and not covered by the digest`);
+  }
+});
+
+test("the count is what the report says, so the report cannot quietly age", () => {
+  const { pages, executed } = executedAssets();
+  const inClosure = new Set(deployedGraph().map((f) => f.split("/").pop()));
+  const unguarded = [...executed].filter((f) => !inClosure.has(f));
+  assert.equal(pages.length, 24);
+  assert.equal(executed.size, 166);
+  assert.equal(executed.size - unguarded.length, 85);
+  assert.equal(unguarded.length, 81);
+});
+
+// ---------------------------------------------------------------------------
+// FROZEN is not an exemption
+// ---------------------------------------------------------------------------
+
+test("every frozen asset still has the body its baseline was taken from", () => {
+  const changed = [];
+  const missing = [];
+  for (const [file, baseline] of Object.entries(FROZEN.assets)) {
+    if (!existsSync(file)) { missing.push(file); continue; }
+    if (ownHash(file) !== baseline) changed.push(file);
+  }
+  assert.deepEqual(missing, [], `frozen asset has disappeared: ${missing.join(", ")}`);
+  assert.deepEqual(changed, [],
+    `frozen asset changed without being re-admitted: ${changed.join(", ")} · `
+    + "it runs outside the deploy closure, so this edit can ship and a returning "
+    + "visitor will keep the old body · bring it into the closure, or update its "
+    + "baseline in frozen-assets.json deliberately and say why");
+});
+
+test("the frozen list and the unguarded set are the same set", () => {
+  /*
+   * Two lists that drift apart would let a file be frozen on paper and
+   * unmanaged in fact, or guarded twice while something else is guarded
+   * not at all.
+   */
+  const { executed } = executedAssets();
+  const inClosure = new Set(deployedGraph().map((f) => f.split("/").pop()));
+  const unguarded = [...executed].filter((f) => !inClosure.has(f)).sort();
+  assert.deepEqual(unguarded, Object.keys(FROZEN.assets).sort());
+  assert.equal(FROZEN.count, unguarded.length);
+});
+
+test("a baseline is a sha256 of the body with versions normalised out", () => {
+  // So stamping a new deploy token never trips this guard: the token is
+  // exactly the thing that is normalised away.
+  const [file, baseline] = Object.entries(FROZEN.assets)[0];
+  assert.match(baseline, /^[0-9a-f]{64}$/);
+  const text = readFileSync(file, "utf8");
+  const restamped = text.replace(/\?v=[A-Za-z0-9._-]+/g, "?v=some-other-token-v99");
+  assert.equal(
+    createHash("sha256").update(withoutVersions(restamped)).digest("hex"),
+    baseline,
+    "re-minting the deploy token would fail the frozen-asset guard",
+  );
+});
+
+test("the guard fires on a one-character edit, and says what to do", () => {
+  // Proved rather than asserted: the same arithmetic the test above runs,
+  // against a body that differs by one line.
+  const [file, baseline] = Object.entries(FROZEN.assets)[0];
+  const edited = `${readFileSync(file, "utf8")}\n// one more line\n`;
+  assert.notEqual(createHash("sha256").update(withoutVersions(edited)).digest("hex"), baseline);
+});

@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 
 import { bindSourcePrimitives, BINDING_STATUS } from "./pcs-primitive-source-binding.js";
 import { createPrimitiveScene } from "./pcs-primitive-scene.js";
+import { specimenLink } from "./pcs-specimen-link.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const paper = readFileSync(path.join(here, "primitive-binding-test-paper-v3.md"), "utf8");
@@ -133,4 +134,142 @@ test("the number formatter is given words as well as numbers, because the nD ent
     assert.doesNotThrow(() => createPrimitiveScene(host(), { ...binding, figures: [f] }),
       `${f.primitive} carries a word-valued parameter and must still build`);
   }
+});
+
+// ---------------------------------------------------------------------------
+// EV-12 · the two axes reach the card through the page's own entry point
+//
+// The harness drew these rows correctly for weeks and the page never showed
+// them. So the witness enters where the page enters, and reads what the card
+// would actually say.
+// ---------------------------------------------------------------------------
+
+/** Every text node under a stub element, in document order. */
+function textOf(node) {
+  if (!node) return "";
+  const own = node._text ? `${node._text}\n` : "";
+  return own + (node.children || []).map(textOf).join("");
+}
+
+test("EV-12 · SOURCE OBJECT and REPRESENTATION INTEGRITY appear on refused cards", () => {
+  const h = host();
+  createPrimitiveScene(h, binding);
+  const text = textOf(h);
+
+  // Fires: both rows the live page was missing are now produced by the
+  // production entry point, not by a harness.
+  assert.match(text, /SOURCE OBJECT/, "the source object row never reached the card");
+  assert.match(text, /REPRESENTATION INTEGRITY/, "the integrity row never reached the card");
+
+  // And the first axis is still in the words it already used. Replacing those
+  // sentences with enum names would be a second visual language.
+  assert.match(text, /THE SOURCE GIVES NO NUMBERS · NOT A DEFECT/);
+  assert.match(text, /THIS DICTIONARY DOES NOT CARRY IT · OURS TO FIX/);
+
+  // Does not fire: the attribution is not repeated as its own row, which
+  // would read as two separate findings about one refusal.
+  const attributionRows = (text.match(/^ATTRIBUTION$/gm) || []).length;
+  assert.equal(attributionRows, 0, "the attribution was drawn twice");
+});
+
+test("EV-09, EV-10 · the two axes stay apart on the page's own cards", () => {
+  const h = host();
+  createPrimitiveScene(h, binding);
+  const text = textOf(h);
+
+  // A refused figure has drawn nothing, so its integrity row says so rather
+  // than failing. Fires if a refusal ever manufactures an integrity verdict.
+  assert.match(text, /N\/A · nothing has been represented/);
+
+  // EV-10: the source object survives refusal. The test paper's refusals are
+  // mostly silence and missing parameters, and those leave objects standing.
+  assert.match(text, /STANDS · the source's object is not in question here/);
+
+  // And where PCS cannot show it read the whole statement, it says so instead
+  // of granting standing to fill the row.
+  const granted = (text.match(/STANDS · the source's object/g) || []).length;
+  const refusedCount = binding.figures.filter((f) => f.status === BINDING_STATUS.UNBOUND).length;
+  assert.ok(granted <= binding.figures.length, "standing was granted more often than there are figures");
+  assert.ok(refusedCount > 0, "the test paper has refusals to check");
+});
+
+// ---------------------------------------------------------------------------
+// EV-09 positive · the integrity FAIL card, through the page's own entry point
+//
+// This is the left card of the two Alvin was shown in the harness: a
+// projection PCS drew, where PCS's own picture does not say what it discarded.
+// The harness drew it. Until this witness, nothing proved the page could.
+// ---------------------------------------------------------------------------
+
+test("EV-09 · a projection whose picture is not honest says so, on the page's own card", () => {
+  const failing = binding.figures.filter((f) => f.object?.integrity?.verdict === "FAIL");
+  assert.ok(failing.length > 0, "the test paper no longer contains an integrity failure to show");
+
+  const h = host();
+  createPrimitiveScene(h, { ...binding, figures: failing });
+  const text = textOf(h);
+
+  // Fires: the second axis reaches a reader as a failure, not only as N/A.
+  assert.match(text, /REPRESENTATION INTEGRITY/);
+  assert.match(text, /FAIL/);
+  assert.match(text, /PCS's own failing, not the source's/);
+  // The reasons travel with it, so the failure is checkable rather than a word.
+  assert.match(text, /LOSS_NOT_DISCLOSED/);
+
+  // And the source is not blamed for it: no attribution row appears, because
+  // a drawn figure has no refusal.
+  assert.equal((text.match(/^ATTRIBUTION$/gm) || []).length, 0);
+  assert.match(text, /STANDS · the source's object is not in question here/);
+});
+
+// ---------------------------------------------------------------------------
+// PV-01, PV-02, PV-15 · the specimen link, through the page's own entry point
+// ---------------------------------------------------------------------------
+
+/** Every element of a tag under a stub node. */
+function elementsOf(node, tag, acc = []) {
+  if (!node) return acc;
+  if (node.tagName === tag) acc.push(node);
+  for (const c of node.children || []) elementsOf(c, tag, acc);
+  return acc;
+}
+
+test("PV-15 · a reader can reach the dictionary's own inspector from the card", () => {
+  const h = host();
+  createPrimitiveScene(h, binding);
+  const links = elementsOf(h, "A").filter((a) => a.attributes?.href?.startsWith?.("primitive-"));
+
+  // Fires: before this, the number of links from the Observatory to the
+  // twenty deployed viewers was zero.
+  assert.ok(links.length > 0, "no card offers a way into any viewer");
+  const hrefs = [...new Set(links.map((a) => a.attributes.href))];
+  assert.ok(hrefs.length >= 10, `only ${hrefs.length} distinct viewers are reachable`);
+
+  // PV-02: not one of them carries a value out of the paper.
+  for (const a of links) {
+    assert.equal(a.attributes.href.includes("?"), false, `${a.attributes.href} carries a query string`);
+    assert.equal(a.attributes.href.includes("#"), false);
+    assert.equal(a.dataset.mode, "DICTIONARY_SPECIMEN");
+    assert.equal(a.textContent, "Open dictionary specimen");
+  }
+
+  // And the sentence that keeps the link honest travels with it.
+  const text = textOf(h);
+  assert.match(text, /標本數值不取自這篇論文/);
+});
+
+test("PV-01 · the card's link is the one the registry names for that entry", () => {
+  // One figure at a time, so a wrong link names the primitive it belongs to.
+  const kinds = [...new Set(drawn.map((f) => f.primitive))];
+  const wrong = [];
+  for (const kind of kinds) {
+    const h = host();
+    createPrimitiveScene(h, { ...binding, figures: drawn.filter((f) => f.primitive === kind).slice(0, 1) });
+    const a = elementsOf(h, "A").find((x) => x.attributes?.href?.startsWith?.("primitive-"));
+    const expected = specimenLink({ primitive: kind });
+    if (expected.available && a?.attributes.href !== expected.href) {
+      wrong.push(`${kind}: card → ${a?.attributes.href ?? "none"}, registry → ${expected.href}`);
+    }
+  }
+  assert.deepEqual(wrong, [], "a card opens a viewer the registry does not name for it");
 });

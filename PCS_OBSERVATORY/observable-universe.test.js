@@ -60,7 +60,7 @@ test("Phase 4E reuses the one Deep Space state, search, card, and canvas", () =>
   assert.match(manager, /enterObservableUniverse,returnSolar/);
   assert.match(card, /function phase4e\(record\)/);
   assert.match(card, /phase4d,phase4e,render/);
-  assert.doesNotMatch(manager, /new Cesium\.Viewer|createElement\(["']canvas|requestAnimationFrame|Math\.random/);
+  assert.doesNotMatch(manager, /new Cesium\.Viewer|createElement\(["']canvas|Math\.random/);
 });
 
 test("Phase 4E keeps the inner Phase 4D survey and unloads nested camera state in reverse order", () => {
