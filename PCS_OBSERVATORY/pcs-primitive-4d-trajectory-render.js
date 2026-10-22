@@ -18,15 +18,15 @@
  * claims, and the reader told them apart with the captions covered.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=lean-roundtrip-v46-f14fd6d3";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=lean-roundtrip-v46-f14fd6d3";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=lean-roundtrip-v46-f14fd6d3";
+import { PROVENANCE } from "./pcs-primitive-4d-vector.js?v=lean-roundtrip-v46-f14fd6d3";
 import {
   TRAJECTORY_4D_STATUS, CONTINUITY, DEGENERATION, admissionTrace,
   pathAdmission, orientationAdmission, projectTrajectory,
   degenerationOf, worldlineIdentity, segmentMetricQuantities,
-} from "./pcs-primitive-4d-trajectory.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+} from "./pcs-primitive-4d-trajectory.js?v=lean-roundtrip-v46-f14fd6d3";
 
 // The strip is drawn by entry 18's `drawGateStrip`, imported rather than
 // rebuilt. The schematic drew this panel twice and gave one state two glyphs;

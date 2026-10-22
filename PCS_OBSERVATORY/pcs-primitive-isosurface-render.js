@@ -19,12 +19,12 @@
  * not reported, which entry 12 learned the hard way.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { project } from "./pcs-math-renderer-3d.js?v=lean-roundtrip-v46-f14fd6d3";
 import {
   ISO_STATUS, ISO_REASON, NORMAL_KIND, LEVEL_SET_RESULT,
   faceNormal, vertexShadingNormals, meshEstimates,
-} from "./pcs-primitive-isosurface.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { MESH_STATUS, watertightness } from "./pcs-primitive-mesh.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+} from "./pcs-primitive-isosurface.js?v=lean-roundtrip-v46-f14fd6d3";
+import { MESH_STATUS, watertightness } from "./pcs-primitive-mesh.js?v=lean-roundtrip-v46-f14fd6d3";
 
 export const ISO_BOUNDARY = Object.freeze({
   BACKFACE_HIDDEN: "ISOSURFACE_BACKFACE_HIDDEN",
