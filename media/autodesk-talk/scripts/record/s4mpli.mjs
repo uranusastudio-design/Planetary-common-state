@@ -1,0 +1,12 @@
+import {chromium} from 'playwright-core';
+const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--use-angle=metal','--lang=en-US']});
+const p = await (await b.newContext({viewport:{width:1920,height:1080},locale:'en-US'})).newPage();
+await p.goto('https://planetarycommonstate.org/PCS_OBSERVATORY/mpli',{waitUntil:'load',timeout:120000}); await p.waitForTimeout(5000);
+await p.locator('textarea').first().fill('ZXZX');
+await p.getByRole('button',{name:/PARSE/}).first().click(); await p.waitForTimeout(3000);
+const t1 = await p.evaluate(()=>document.body.innerText);
+await p.getByRole('button',{name:/APPLY/}).first().click(); await p.waitForTimeout(3000);
+const t2 = await p.evaluate(()=>document.body.innerText);
+const sec = (t)=>{const i=t.indexOf('第二步'); return t.slice(i, i+500).replace(/\n+/g,' | ');};
+console.log('after parse:', sec(t1)); console.log('after apply:', sec(t2));
+await p.screenshot({path:'s4/mpli-zxzx.jpg',type:'jpeg',quality:60}); await b.close();
