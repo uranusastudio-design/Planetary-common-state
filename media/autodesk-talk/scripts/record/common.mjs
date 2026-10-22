@@ -3,9 +3,9 @@ import {mkdirSync, writeFileSync, rmSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {existsSync} from 'node:fs';
-export async function open(dpr=1) {
+export async function open(dpr=1, viewport={width:1920,height:1080}) {
   const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--lang=en-US']});
-  const ctx = await b.newContext({viewport:{width:1920,height:1080}, deviceScaleFactor:dpr, locale:'en-US'});
+  const ctx = await b.newContext({viewport, deviceScaleFactor:dpr, locale:'en-US'});
   // The two large ephemeris scripts block parsing for minutes on a slow link. Serve the
   // byte-identical copies (SHA-256 checked against production) so the page finishes loading.
   for (const f of ['major-bodies-horizons-de441.js','major-bodies-long-horizon.js']) if (existsSync(path.resolve('remote/'+f)))

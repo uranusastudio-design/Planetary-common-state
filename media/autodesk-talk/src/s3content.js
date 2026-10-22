@@ -108,3 +108,85 @@ export const CLIPS = {
   milkyway: 's3/s3-milky-way.mp4',
   localgroup: 's3/s3-local-group.mp4',
 };
+
+// §3 rough cut v0.2 (2026-10-22): v0.1's four minutes, then Scientific Cartography 13:00–17:00.
+// Timeline and narration: GPT's reply to RECORDING BATCH 01 REPORT, verbatim
+// (gpt/batch01-reply-2026-10-22.md). Not yet timed to voice.
+// Footage recorded from production by scripts/record/s3carto-rec.mjs and s3carto-stills.mjs.
+const CARTO = [
+  {
+    id: 'cIntro', talk: '13:00', dur: s(30), title: 'From Geometry to Scientific Cartography',
+    lines: [
+      'Visualizing the universe requires more than placing objects in three-dimensional space.',
+      'Every scientific representation depends on its source data, coordinate system, physical scale, and observation time.',
+      'In PCS, scientific cartography is where these constraints become visible.',
+    ],
+  },
+  {
+    id: 'cSolarMw', talk: '13:30', dur: s(40), title: 'Solar System and Milky Way',
+    lines: [
+      "At the Solar System scale, we can examine orbital information, including the trajectory of Halley's Comet, within a defined heliocentric reference frame.",
+      'Moving outward to the Milky Way, we encounter a different kind of evidence: astronomical measurements and catalog records.',
+      'These datasets cannot simply be treated as interchangeable images. Each has its own reference system, units, and limitations.',
+    ],
+  },
+  {
+    id: 'cLocalGroup', talk: '14:10', dur: s(35), title: 'Local Group',
+    lines: [
+      'At the scale of the Local Group, PCS uses catalog-based galaxy positions.',
+      'The visualization records its reference frame and distance units, allowing us to distinguish catalog information from visual presentation.',
+      'The purpose is not to make the universe look complete. It is to make the available evidence understandable.',
+    ],
+  },
+  {
+    id: 'cLaniakea', talk: '14:45', dur: s(60), title: 'Laniakea',
+    lines: [
+      'Laniakea presents an important distinction.',
+      'The displayed structure is based on reconstructed basin-membership data, not a direct observation of thousands of galaxies.',
+      'The viewer provides a sequence of precomputed perspectives. It does not calculate previously unseen geometry during playback.',
+      'The underlying source-forensic layer has passed human review, while the cartography product itself remains pending human review.',
+      'These distinctions matter because a convincing visualization is not, by itself, scientific validation.',
+    ],
+  },
+  {
+    id: 'cProvenance', talk: '15:45', dur: s(45), title: 'Provenance',
+    lines: [
+      'PCS currently registers multiple scientific cartography products.',
+      'Each product is accompanied by information about its coordinates, units, fidelity, source manifest, and provenance.',
+      'Some planned capabilities are not deployed, and the interface identifies those limits.',
+      'This is intentional. Missing evidence should remain visible rather than being replaced by an invented picture.',
+    ],
+  },
+  {
+    id: 'cTransition', talk: '16:30', dur: s(30), title: 'Transition',
+    lines: [
+      'Once we can examine where scientific information comes from, another question emerges.',
+      'Can we apply the same discipline to research papers, mathematical expressions, and proposed relationships?',
+      'This question leads to the next part of PCS: AI-assisted research tools.',
+    ],
+  },
+];
+
+// v0.1's closing card names §4; in v0.2 Cartography follows it, so that line is dropped there.
+export const SEGMENTS_V2 = [
+  ...SEGMENTS.map((seg) => ({...seg, version: 'v0.2', ...(seg.id === 'evidence' ? {next: null} : {})})),
+  ...CARTO.map((seg) => ({...seg, section: '§3', version: 'v0.2'})),
+];
+export const S3V2_DURATION = SEGMENTS_V2.reduce((sum, seg) => sum + seg.dur, 0);
+
+// Seconds into s3-cartography.mp4, from the recorder's marks (s3-cartography.notes.txt).
+export const CARTO_AT = {title: 0, solar: 14.2, milkyway: 30.2, localGroup: 46.2, laniakea: 62.3, play: 73.3, footer: 87.3, products: 97.2, pageEnd: 107.8, end: 115};
+
+export const CARTO_LABELS = {
+  localGroup: 'Local Group galaxy catalog · ICRS/J2000 + heliocentric Galactic Cartesian · kpc · OBSERVED / CATALOG',
+  laniakea: 'Laniakea CF4 · 4,079 reconstructed basin-membership voxels, not observed galaxies · RECONSTRUCTED',
+  review: 'Source forensic layer: HUMAN ACCEPTED  |  This Cartography product: HUMAN REVIEW PENDING',
+  provenance: 'provenance.json · acceptance: cartography HUMAN_REVIEW_PENDING · release LOCAL_CANDIDATE · frozen false',
+};
+
+export const CARTO_CLIPS = {
+  tour: 's3/s3-cartography.mp4',
+  close: 's3/s3-cartography-laniakea-close.mp4',
+  products: 's3/s3-carto-products.png',
+  provenance: 's3/s3-carto-provenance.png',
+};
