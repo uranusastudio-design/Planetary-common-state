@@ -408,7 +408,7 @@
     defaults.forEach(classId=>(COMPACT_CLASS_SOURCES[classId]||[]).forEach(sourceId=>observations.add(sourceId)));
     q("[data-ds-routing-scale]").textContent=Routing.SCALES[routingScaleId]?.label||routingScaleId;
     overlay.querySelectorAll("[data-ds-object-filter]").forEach(input=>{
-      const route=Routing.route(input.value,routingScaleId),availability=Routing.objectAvailability(input.value,routingScaleId,positionMode),missing=Routing.DATASETS[input.value].status==="MISSING";
+      const route=Routing.route(input.value,routingScaleId),availability=Routing.objectAvailability(input.value,routingScaleId,positionMode),missing=["MISSING","SOURCE_GAP"].includes(Routing.DATASETS[input.value].status);
       input.disabled=missing||route==="NOT_APPLICABLE"||route==="NO_DATA"||availability==="NO MATCHING OBJECTS"||availability==="NOT APPLICABLE AT THIS SCALE";
       if(!input.disabled&&!input.dataset.userSet)input.checked=defaults.has(input.value);
       const matchCount=Routing.compactMatchCount(input.value,routingScaleId,positionMode),label=input.closest("label");label.dataset.route=route;label.querySelector("small").textContent=`${availability}${matchCount==null?"":` · ${matchCount.toLocaleString()} matching`}`;

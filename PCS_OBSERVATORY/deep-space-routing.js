@@ -50,7 +50,7 @@
     X_RAY_BINARY: { label: "X-ray Binary", kind: "OBJECT_SYSTEM", parents: [], datasetStatus: "PARTIAL" },
     SUPERNOVA: { label: "Supernova", kind: "EVENT", parents: [], datasetStatus: "PARTIAL" },
     GRB: { label: "Gamma-Ray Burst", kind: "EVENT", parents: [], datasetStatus: "PARTIAL" },
-    TIDAL_DISRUPTION_EVENT: { label: "Tidal Disruption Event", kind: "EVENT", parents: [], datasetStatus: "MISSING" },
+    TIDAL_DISRUPTION_EVENT: { label: "Tidal Disruption Event", kind: "EVENT", parents: [], datasetStatus: "SOURCE_GAP" },
     FRB: { label: "Fast Radio Burst", kind: "EVENT", parents: [], datasetStatus: "PARTIAL" },
     GRAVITATIONAL_WAVE_EVENT: { label: "Gravitational-Wave Event", kind: "EVENT", parents: [], datasetStatus: "PARTIAL" },
   });
@@ -92,7 +92,7 @@
     X_RAY_BINARY: { count: 301, path: "assets/deep-space/compact-transient/xrb-catalog.json", source: "HEASARC HMXB/LMXB catalogs", status: "PARTIAL" },
     SUPERNOVA: { count: 21596, path: "assets/deep-space/compact-transient/supernovae.json", source: "SIMBAD supernova query snapshot", status: "PARTIAL" },
     GRB: { count: 5237, path: "assets/deep-space/compact-transient/swift-grb-catalog.json + fermi-grb-catalog.json", source: "Swift/BAT + Fermi/GBM", status: "PARTIAL" },
-    TIDAL_DISRUPTION_EVENT: { count: 0, path: null, source: null, status: "MISSING" },
+    TIDAL_DISRUPTION_EVENT: { count: 0, path: null, source: "No Phase 3B candidate passed the complete versioned event/provenance/redistribution contract", status: "SOURCE_GAP", reason: "Candidate and confirmed semantics, discovery/observation time, localization, redshift provenance, versioned snapshot, and redistribution terms were not all available from one admitted source." },
     FRB: { count: 600, path: "assets/deep-space/compact-transient/frb-chime-catalog1.json", source: "CHIME/FRB Catalog 1", status: "PARTIAL" },
     GRAVITATIONAL_WAVE_EVENT: { count: 391, path: "assets/deep-space/compact-transient/gw-events.json", source: "GWOSC GWTC", status: "PARTIAL" },
   });
@@ -107,7 +107,7 @@
   const NEARBY_SOURCE_MATCHES = Object.freeze({
     MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "AVAILABLE", KEPLER: "AVAILABLE", ATNF: "AVAILABLE", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "NOT APPLICABLE AT THIS SCALE", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "PARTIAL", SIMBAD: "NO MATCHING OBJECTS" }) }),
     GALACTIC_CENTER: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "NO MATCHING OBJECTS", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "NO MATCHING OBJECTS", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }) }),
-    MAGELLANIC_SYSTEM: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "PARTIAL" }) }),
+    MAGELLANIC_SYSTEM: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "REPRESENTATIVE ANCHORS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "REPRESENTATIVE ANCHORS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "PARTIAL" }) }),
   });
 
   const runtimeScale = (context, view = null) => {
@@ -126,6 +126,7 @@
   const compactMatchCount = (objectClassId, scaleId, positionMode = "PHYSICAL_3D") => NEARBY_SCALE_MATCHES[scaleId]?.[positionMode]?.[objectClassId] ?? null;
   function objectAvailability(objectClassId, scaleId, positionMode = "PHYSICAL_3D") {
     const dataset = DATASETS[objectClassId], routed = route(objectClassId, scaleId), matchCount = compactMatchCount(objectClassId, scaleId, positionMode);
+    if (dataset?.status === "SOURCE_GAP") return "SOURCE_GAP / DISABLED";
     if (dataset?.status === "MISSING") return "SOURCE EXISTS / PCS INGEST MISSING";
     if ([N, D].includes(routed)) return "NOT APPLICABLE AT THIS SCALE";
     if (matchCount === 0) return "NO MATCHING OBJECTS";

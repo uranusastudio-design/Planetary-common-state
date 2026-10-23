@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "pcs-magellanic-representative-anchors-v1",
+  "releaseVersion": "phase3b-2026-10-23",
+  "retrievalDate": "2026-10-23",
+  "coordinateFrame": "ICRS J2000 directions transformed to the existing PCS Galactocentric frame",
+  "scientificStatus": "REPRESENTATIVE NAVIGATION ANCHORS",
+  "membershipPolicy": "No individual catalog row inherits an LMC/SMC distance from these anchors; membership requires an explicit source association.",
+  "imageryStatus": "SOURCE_GAP",
+  "imageryReason": "No redistribution-cleared, astrometrically registered image product was admitted for Phase 3B; markers remain catalog anchors rather than invented galaxy shapes.",
+  "anchors": [
+    {
+      "id": "magellanic:lmc:representative-center", "sourceId": "LMC", "canonicalName": "Large Magellanic Cloud", "aliases": ["LMC", "Nubecula Major"], "objectType": "satellite galaxy",
+      "raDeg": 80.89375, "decDeg": -69.75611111111111, "referenceEpoch": "J2000",
+      "angularPositionProvenance": "VizieR J/AJ/144/4 representative center (McConnachie 2012)",
+      "distanceKpc": 49.59, "distanceUncertaintyKpc": {"statistical": 0.09, "systematic": 0.54},
+      "distanceMethod": "late-type eclipsing-binary geometric distance to the LMC center", "distanceProvenance": "Pietrzynski et al. 2019",
+      "heliocentricGalacticCartesianKpc": [7.563840822545118, -40.94942871880733, -26.927693916890078],
+      "dataStatus": "OBSERVED / REPRESENTATIVE", "visualizationStatus": "representative navigation anchor",
+      "positionCapability": "SOURCE_BACKED_DIRECTION_PLUS_REPRESENTATIVE_CENTER_DISTANCE",
+      "source": {"doi": "10.1038/s41586-019-0999-4", "catalogDoi": "10.26093/cds/vizier.51440004"}
+    },
+    {
+      "id": "magellanic:smc:representative-center", "sourceId": "SMC", "canonicalName": "Small Magellanic Cloud", "aliases": ["SMC", "Nubecula Minor", "NGC 292"], "objectType": "satellite galaxy",
+      "raDeg": 13.186666666666667, "decDeg": -72.8286111111111, "referenceEpoch": "J2000",
+      "angularPositionProvenance": "VizieR J/AJ/144/4 representative center (McConnachie 2012)",
+      "distanceKpc": 62.44, "distanceUncertaintyKpc": {"statistical": 0.47, "systematic": 0.81},
+      "distanceMethod": "late-type eclipsing-binary distance to the SMC center", "distanceProvenance": "Graczyk et al. 2020",
+      "heliocentricGalacticCartesianKpc": [24.206070970909657, -37.564855180965345, -43.608501273783745],
+      "dataStatus": "OBSERVED / REPRESENTATIVE", "visualizationStatus": "representative navigation anchor",
+      "positionCapability": "SOURCE_BACKED_DIRECTION_PLUS_REPRESENTATIVE_CENTER_DISTANCE",
+      "source": {"doi": "10.3847/1538-4357/abbb2b", "catalogDoi": "10.26093/cds/vizier.51440004"}
+    }
+  ],
+  "supportingSources": [
+    {"name": "Gaia EDR3: Structure and properties of the Magellanic Clouds", "doi": "10.1051/0004-6361/202039588", "role": "angular structure and kinematics; no individual 3D placement imported"},
+    {"name": "Gaia DR3 documentation release 1.3", "url": "https://gea.esac.esa.int/archive/documentation/GDR3/", "role": "release, frame, epoch, citation and archive documentation"}
+  ],
+  "limitations": [
+    "Representative galaxy-center navigation references, not distances for individual stars or compact objects.",
+    "No line-of-sight depth, disk shape, bridge geometry, motion, or future trajectory is rendered.",
+    "The SMC is depth-extended; one center distance is not a distance to every SMC member.",
+    "Marker sizes are visibility-enhanced and are not physical galaxy diameters."
+  ]
+}

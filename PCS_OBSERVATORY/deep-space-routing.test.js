@@ -47,9 +47,10 @@ test("GW and low-fidelity FRB placement cannot manufacture exact points", () => 
 
 test("all ten audited classes expose explicit PCS data status", () => {
   assert.equal(R.OBJECT_CLASS_IDS.length, 10);
-  for (const id of R.OBJECT_CLASS_IDS) assert.ok(["PARTIAL", "MISSING"].includes(R.DATASETS[id].status), id);
+  for (const id of R.OBJECT_CLASS_IDS) assert.ok(["PARTIAL", "MISSING", "SOURCE_GAP"].includes(R.DATASETS[id].status), id);
   assert.equal(R.DATASETS.NEUTRON_STAR.count, 4);
   assert.equal(R.DATASETS.TIDAL_DISRUPTION_EVENT.count, 0);
+  assert.equal(R.DATASETS.TIDAL_DISRUPTION_EVENT.status, "SOURCE_GAP");
 });
 
 test("nearby-galaxy acceptance scales expose source-supported match counts", () => {
