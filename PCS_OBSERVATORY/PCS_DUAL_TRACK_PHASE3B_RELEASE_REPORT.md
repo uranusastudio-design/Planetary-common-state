@@ -40,6 +40,7 @@ Observation Registry → source contracts → scale/class routing → Cesium rep
 - Viewports: 1440×900, 768×1024, 390×844; no horizontal overflow; scientific axis and object card remained available.
 - Locales: en, zh-TW, ja, ko state PASS.
 - Relevant console errors: 0. Relevant required-asset/network failures: 0.
+- Acceptance harness waits for completed Milky Way selection and enabled neutron-star control state; it does not rely on a fixed production-load delay.
 - Evidence: `test-results/dual-track-phase3b-local/`.
 
 ## Visual QA result

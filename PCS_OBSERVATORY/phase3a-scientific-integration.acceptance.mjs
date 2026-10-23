@@ -40,12 +40,11 @@ assert(magellanic.selected==='Large Magellanic Cloud'&&magellanic.focusEnabled&&
 assert(/Representative|代表|代表的|대표/.test(magellanic.card)&&magellanic.imageryStatus==='SOURCE_GAP',"Magellanic representative and imagery semantics");
 await screenshot("magellanic-desktop.png");
 await evaluate("document.querySelector('[data-ds-milky-way]').click()");
-await waitFor("PCSDeepSpaceManager.debug().scaleContext==='milky-way'");
-await wait(700);
+await waitFor("PCSDeepSpaceManager.debug().scaleContext==='milky-way'&&PCSDeepSpaceManager.debug().phase3Selected==='Milky Way'");
 const gc=JSON.parse(await evaluate(`(async()=>{const bundle=await fetch('./assets/deep-space/milky-way-scientific-scale/source-contract.json').then(response=>response.json()),c=bundle.anchors.sagittariusAStar;return JSON.stringify({positionCapability:c.positionCapability,angular:c.angularPositionEvidence,distance:c.distanceEvidence,memberCatalog:c.independentMemberCatalogStatus})})()`));
 assert(/SOURCE_BACKED/.test(gc.positionCapability)&&/ICRS/.test(gc.angular)&&/R0/.test(gc.distance),"Galactic Center source semantics");
 await evaluate(`(()=>{const mode=document.querySelector('[name="ds-position-mode"][value="ANGULAR_SKY"]');mode.click();return true})()`);
-await wait(1000);
+await waitFor("!document.querySelector('[data-ds-object-filter][value=\"NEUTRON_STAR\"]').disabled");
 if(await evaluate("document.querySelector('[data-ds-object-filter][value=\"NEUTRON_STAR\"]').disabled"))throw new Error(`Position-mode change did not refresh gating; console=${JSON.stringify(errors)}`);
 await evaluate(`(()=>{for(const input of document.querySelectorAll('[data-ds-object-filter]')){input.dataset.userSet='true';input.checked=input.value==='NEUTRON_STAR'}for(const input of document.querySelectorAll('[data-ds-observation-filter]')){input.dataset.userSet='true';input.checked=input.value==='HEASARC'}const mode=document.querySelector('[name="ds-position-mode"][value="ANGULAR_SKY"]');mode.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
 await wait(1200);
