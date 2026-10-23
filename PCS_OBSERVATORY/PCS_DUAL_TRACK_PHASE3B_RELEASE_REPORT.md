@@ -59,7 +59,21 @@ No BLOCKER or MAJOR visual regression observed. The sparse Magellanic view is in
 
 ### Remaining Validation
 
-Production bytes and production browser behavior are pending release deployment.
+None at the automated release-gate level. Human scientific/visual acceptance remains pending.
+
+## Git and production release evidence
+
+- Product commit: `f7a7f6eb5ba134118de5b6531efd7b792af9ab2e`.
+- Push: normal non-force push to `origin/main`.
+- Automatic Pages record `2435b5d3-ba1a-48cf-b070-9d8e54c1161e` reported Active but served stale/404 deployment content and was not accepted.
+- Explicit production deployment: `ff1f00ec-2d28-4d64-affe-15cfd195a188`.
+- Deployment source: `f7a7f6e` / branch `main`.
+- Runtime SHA parity: five critical assets matched local bytes on the deployment hostname, Pages alias, and custom domain (**15/15**).
+- Production browser QA: PASS on `https://planetarycommonstate.org/PCS_OBSERVATORY/?v=f7a7f6eb-phase3b-production`.
+- Production Magellanic: two anchors; LMC focus/camera PASS; source distances and `SOURCE_GAP` imagery semantics retained.
+- Production neutron star: 4/4 eligible angular directions; candidate and disabled physical Focus retained.
+- Production viewports/locales: 3/3 viewport states and 4/4 locale states PASS; relevant console errors 0; relevant network failures 0.
+- Production evidence: `test-results/dual-track-phase3b-production-f7a7f6eb/`.
 
 A successful software gate does not constitute scientific external acceptance.
 
