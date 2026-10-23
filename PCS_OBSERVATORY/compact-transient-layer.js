@@ -2,6 +2,7 @@
   "use strict";
 
   const COLORS = Object.freeze({
+    NEUTRON_STAR: "#8be9fd",
     PULSAR: "#66d9ff",
     MAGNETAR: "#b388ff",
     X_RAY_BINARY: "#ffd166",

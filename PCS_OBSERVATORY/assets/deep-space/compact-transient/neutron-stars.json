@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "pcs-compact-transient-v1",
+  "datasetId": "pcs-ct-heasarc-rasscndins-v1",
+  "generatedAt": "2026-10-22T02:26:07.413Z",
+  "classification": {
+    "type": "NEUTRON_STAR",
+    "selection": "ins_category = INS",
+    "positionMode": "ANGULAR_SKY_ONLY"
+  },
+  "counts": {
+    "sourceRows": 147,
+    "catalogIns": 4,
+    "candidates": 1,
+    "pulsars": 1,
+    "withoutDistance": 4
+  },
+  "sourceSnapshot": {
+    "url": "https://heasarc.gsfc.nasa.gov/FTP/heasarc/dbase/tdat_files/heasarc_rasscndins.tdat.gz",
+    "documentationUrl": "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rasscndins.html",
+    "table": "heasarc_rasscndins",
+    "created": "2020-09-28",
+    "modified": "2020-09-28",
+    "rows": 147,
+    "sha256": "fc056e2fbef46b5afbd9f4f1a7267eb23925ba736d510f897843ee0e8aaa8f7c"
+  },
+  "license": {
+    "access": "PUBLIC_HEASARC_TABLE",
+    "redistributionLicense": "NOT_EXPLICITLY_STATED",
+    "attribution": "HEASARC and Turner et al. 2010 required in PCS metadata"
+  },
+  "knownLimitations": [
+    "Only rows whose final HEASARC ins_category is INS are included; 36 Undetermined rows and 107 Not an INS rows are excluded.",
+    "The source catalog provides angular positions but no distances; PCS prohibits physical 3D placement and physical focus.",
+    "Catalog INS classification does not imply identical confirmation evidence: original source_type is retained and candidates remain labelled CANDIDATE.",
+    "The source snapshot is based on a 2010 publication and is not a complete current census of all neutron stars."
+  ],
+  "sources": [
+    {
+      "name": "ROSAT All-Sky Survey Candidate Isolated Neutron Stars",
+      "provider": "NASA HEASARC",
+      "bibcode": "2010ApJ...714.1424T",
+      "url": "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rasscndins.html"
+    }
+  ],
+  "records": [
+    {
+      "id": "pcs-compact:neutron-star:1rxs-j063354-1-174612",
+      "canonicalName": "SN 437",
+      "aliases": [
+        "1RXS J063354.1+174612",
+        "SN 437"
+      ],
+      "sourceType": "NEUTRON_STAR",
+      "sourceClass": "ISOLATED_NEUTRON_STAR",
+      "confirmationStatus": "CONFIRMED_PULSAR",
+      "catalogClassification": "INS",
+      "catalogSourceType": "Pulsar",
+      "catalogId": "1RXS J063354.1+174612",
+      "raDeg": 98.47541667,
+      "decDeg": 17.77,
+      "galacticLongitudeDeg": 195.13396588,
+      "galacticLatitudeDeg": 4.26550814,
+      "probabilityNoOffbandId": 0.871,
+      "followUpFacilities": [
+        "C",
+        "X",
+        "H"
+      ],
+      "hardnessRatio": -0.92,
+      "distanceKpc": null,
+      "distanceMethod": "NOT_PROVIDED",
+      "positionPrecision": "RASS_NAME_PRECISION_J2000",
+      "referenceEpoch": "J2000.0",
+      "provenance": {
+        "source": "HEASARC RASSCNDINS",
+        "sourceTable": "heasarc_rasscndins",
+        "sourceSnapshot": "2020-09-28",
+        "catalogBibcode": "2010ApJ...714.1424T",
+        "retrievedAt": "2026-10-22T02:26:07.405Z"
+      },
+      "references": [
+        "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rasscndins.html",
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...714.1424T"
+      ]
+    },
+    {
+      "id": "pcs-compact:neutron-star:1rxs-j130848-6-212708",
+      "canonicalName": "RX J1308.8+2127",
+      "aliases": [
+        "1RXS J130848.6+212708",
+        "RX J1308.8+2127"
+      ],
+      "sourceType": "NEUTRON_STAR",
+      "sourceClass": "ISOLATED_NEUTRON_STAR",
+      "confirmationStatus": "CANDIDATE",
+      "catalogClassification": "INS",
+      "catalogSourceType": "Neutron star candidate",
+      "catalogId": "1RXS J130848.6+212708",
+      "raDeg": 197.2025,
+      "decDeg": 21.45222222,
+      "galacticLongitudeDeg": 338.74300104,
+      "galacticLatitudeDeg": 83.08151269,
+      "probabilityNoOffbandId": 1,
+      "followUpFacilities": [
+        "C",
+        "X",
+        "H"
+      ],
+      "hardnessRatio": -0.2,
+      "distanceKpc": null,
+      "distanceMethod": "NOT_PROVIDED",
+      "positionPrecision": "RASS_NAME_PRECISION_J2000",
+      "referenceEpoch": "J2000.0",
+      "provenance": {
+        "source": "HEASARC RASSCNDINS",
+        "sourceTable": "heasarc_rasscndins",
+        "sourceSnapshot": "2020-09-28",
+        "catalogBibcode": "2010ApJ...714.1424T",
+        "retrievedAt": "2026-10-22T02:26:07.412Z"
+      },
+      "references": [
+        "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rasscndins.html",
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...714.1424T"
+      ]
+    },
+    {
+      "id": "pcs-compact:neutron-star:1rxs-j160518-8-324907",
+      "canonicalName": "RX J1605.3+3249",
+      "aliases": [
+        "1RXS J160518.8+324907",
+        "RX J1605.3+3249"
+      ],
+      "sourceType": "NEUTRON_STAR",
+      "sourceClass": "ISOLATED_NEUTRON_STAR",
+      "confirmationStatus": "CATALOG_INS",
+      "catalogClassification": "INS",
+      "catalogSourceType": "Star",
+      "catalogId": "1RXS J160518.8+324907",
+      "raDeg": 241.32833333,
+      "decDeg": 32.81861111,
+      "galacticLongitudeDeg": 52.87589525,
+      "galacticLatitudeDeg": 47.99081627,
+      "probabilityNoOffbandId": 1,
+      "followUpFacilities": [
+        "C",
+        "X",
+        "H"
+      ],
+      "hardnessRatio": -0.7,
+      "distanceKpc": null,
+      "distanceMethod": "NOT_PROVIDED",
+      "positionPrecision": "RASS_NAME_PRECISION_J2000",
+      "referenceEpoch": "J2000.0",
+      "provenance": {
+        "source": "HEASARC RASSCNDINS",
+        "sourceTable": "heasarc_rasscndins",
+        "sourceSnapshot": "2020-09-28",
+        "catalogBibcode": "2010ApJ...714.1424T",
+        "retrievedAt": "2026-10-22T02:26:07.412Z"
+      },
+      "references": [
+        "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rasscndins.html",
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...714.1424T"
+      ]
+    },
+    {
+      "id": "pcs-compact:neutron-star:1rxs-j141256-0-792204",
+      "canonicalName": "RX J1412.9+7922",
+      "aliases": [
+        "1RXS J141256.0+792204",
+        "RX J1412.9+7922"
+      ],
+      "sourceType": "NEUTRON_STAR",
+      "sourceClass": "ISOLATED_NEUTRON_STAR",
+      "confirmationStatus": "CATALOG_INS",
+      "catalogClassification": "INS",
+      "catalogSourceType": "UNSPECIFIED",
+      "catalogId": "1RXS J141256.0+792204",
+      "raDeg": 213.23333333,
+      "decDeg": 79.36777778,
+      "galacticLongitudeDeg": 118.31745357,
+      "galacticLatitudeDeg": 37.01967315,
+      "probabilityNoOffbandId": 0.904,
+      "followUpFacilities": [
+        "C",
+        "S"
+      ],
+      "hardnessRatio": 0.5,
+      "distanceKpc": null,
+      "distanceMethod": "NOT_PROVIDED",
+      "positionPrecision": "RASS_NAME_PRECISION_J2000",
+      "referenceEpoch": "J2000.0",
+      "provenance": {
+        "source": "HEASARC RASSCNDINS",
+        "sourceTable": "heasarc_rasscndins",
+        "sourceSnapshot": "2020-09-28",
+        "catalogBibcode": "2010ApJ...714.1424T",
+        "retrievedAt": "2026-10-22T02:26:07.412Z"
+      },
+      "references": [
+        "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rasscndins.html",
+        "https://ui.adsabs.harvard.edu/abs/2010ApJ...714.1424T"
+      ]
+    }
+  ]
+}

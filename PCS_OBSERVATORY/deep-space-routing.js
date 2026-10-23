@@ -40,7 +40,7 @@
 
   const OBJECT_CLASSES = Object.freeze({
     BLACK_HOLE: { label: "Black Hole", kind: "OBJECT", parents: [], datasetStatus: "PARTIAL" },
-    NEUTRON_STAR: { label: "Neutron Star", kind: "OBJECT", parents: [], datasetStatus: "MISSING" },
+    NEUTRON_STAR: { label: "Neutron Star", kind: "OBJECT", parents: [], datasetStatus: "PARTIAL" },
     PULSAR: { label: "Pulsar", kind: "OBJECT", parents: ["NEUTRON_STAR"], datasetStatus: "PARTIAL" },
     MILLISECOND_PULSAR: { label: "Millisecond Pulsar", kind: "OBJECT", parents: ["PULSAR", "NEUTRON_STAR"], datasetStatus: "PARTIAL" },
     MAGNETAR: { label: "Magnetar", kind: "OBJECT", parents: ["NEUTRON_STAR"], datasetStatus: "PARTIAL" },
@@ -58,7 +58,7 @@
   const N = "NOT_APPLICABLE", D = "NO_DATA", P = "PRIMARY", S = "SUPPORTED", C = "CONTEXT";
   const ROUTING = Object.freeze({
     BLACK_HOLE:                 [P,P,C,S,S,P,C,C,C,C],
-    NEUTRON_STAR:               [D,D,D,D,N,N,N,N,N,N],
+    NEUTRON_STAR:               [S,D,D,D,N,N,N,N,N,N],
     PULSAR:                     [P,S,S,S,C,N,N,N,N,C],
     MAGNETAR:                   [P,S,S,S,C,N,N,N,N,C],
     X_RAY_BINARY:               [P,S,S,S,C,N,N,N,N,C],
@@ -86,7 +86,7 @@
 
   const DATASETS = Object.freeze({
     BLACK_HOLE: { count: 1, path: "assets/deep-space/milky-way-scientific-scale/source-contract.json", source: "GRAVITY / PCS Milky Way source contract", status: "PARTIAL" },
-    NEUTRON_STAR: { count: 0, path: null, source: null, status: "MISSING" },
+    NEUTRON_STAR: { count: 4, path: "assets/deep-space/compact-transient/neutron-stars.json", source: "HEASARC RASSCNDINS 2020-09-28 snapshot; final ins_category=INS only", status: "PARTIAL" },
     PULSAR: { count: 4368, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF Pulsar Catalogue v2.8.1; excludes 25 records routed explicitly as magnetars", status: "PARTIAL" },
     MAGNETAR: { count: 25, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF subset; not an independent magnetar catalog", status: "PARTIAL" },
     X_RAY_BINARY: { count: 301, path: "assets/deep-space/compact-transient/xrb-catalog.json", source: "HEASARC HMXB/LMXB catalogs", status: "PARTIAL" },
@@ -100,7 +100,7 @@
   // Counts are derived from the currently deployed normalized compact snapshot.
   // They gate controls only; they never manufacture membership or coordinates.
   const NEARBY_SCALE_MATCHES = Object.freeze({
-    MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 4226, MAGNETAR: 5, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 96, MAGNETAR: 19, X_RAY_BINARY: 301, SUPERNOVA: 0 }) }),
+    MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ NEUTRON_STAR: 0, PULSAR: 4226, MAGNETAR: 5, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ NEUTRON_STAR: 4, PULSAR: 96, MAGNETAR: 19, X_RAY_BINARY: 301, SUPERNOVA: 0 }) }),
     GALACTIC_CENTER: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 0, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 0, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }) }),
     MAGELLANIC_SYSTEM: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 44, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 2, MAGNETAR: 1, X_RAY_BINARY: 0, SUPERNOVA: 1 }) }),
   });
