@@ -53,6 +53,17 @@ test("all ten audited classes expose explicit PCS data status", () => {
   assert.equal(R.DATASETS.TIDAL_DISRUPTION_EVENT.status, "SOURCE_GAP");
 });
 
+test("HEASARC neutron-star eligibility keeps evidence classes and distance support separate", () => {
+  assert.deepEqual({ ...R.DATASETS.NEUTRON_STAR.eligibility }, {
+    confirmedPulsar: 1,
+    candidate: 1,
+    catalogIns: 2,
+    unknown: 0,
+    angularOnly: 4,
+    distanceSupported: 0,
+  });
+});
+
 test("nearby-galaxy acceptance scales expose source-supported match counts", () => {
   assert.equal(R.compactMatchCount("PULSAR", "MILKY_WAY"), 4226);
   assert.equal(R.compactMatchCount("PULSAR", "MILKY_WAY", "ANGULAR_SKY"), 4368);

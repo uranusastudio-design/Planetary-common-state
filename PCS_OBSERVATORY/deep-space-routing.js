@@ -86,7 +86,7 @@
 
   const DATASETS = Object.freeze({
     BLACK_HOLE: { count: 1, path: "assets/deep-space/milky-way-scientific-scale/source-contract.json", source: "GRAVITY / PCS Milky Way source contract", status: "PARTIAL" },
-    NEUTRON_STAR: { count: 4, path: "assets/deep-space/compact-transient/neutron-stars.json", source: "HEASARC RASSCNDINS 2020-09-28 snapshot; final ins_category=INS only", status: "PARTIAL", eligibilityContract: "assets/deep-space/compact-transient/neutron-star-eligibility-phase3c.json" },
+    NEUTRON_STAR: { count: 4, path: "assets/deep-space/compact-transient/neutron-stars.json", source: "HEASARC RASSCNDINS 2020-09-28 snapshot; final ins_category=INS only", status: "PARTIAL", eligibilityContract: "assets/deep-space/compact-transient/neutron-star-eligibility-phase3c.json", eligibility: Object.freeze({ confirmedPulsar: 1, candidate: 1, catalogIns: 2, unknown: 0, angularOnly: 4, distanceSupported: 0 }) },
     PULSAR: { count: 4368, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF Pulsar Catalogue v2.8.1; excludes 25 records routed explicitly as magnetars", status: "PARTIAL" },
     MAGNETAR: { count: 25, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF subset; not an independent magnetar catalog", status: "PARTIAL" },
     X_RAY_BINARY: { count: 301, path: "assets/deep-space/compact-transient/xrb-catalog.json", source: "HEASARC HMXB/LMXB catalogs", status: "PARTIAL" },
