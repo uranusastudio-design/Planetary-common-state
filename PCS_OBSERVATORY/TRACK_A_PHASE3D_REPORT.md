@@ -30,4 +30,3 @@ The smallest honest WCS completion would still require four coupled deliverables
 
 - Gaia EDR3 documentation: `https://gea.esac.esa.int/archive/documentation/GEDR3/`
 - Phase 3C source contract: `assets/deep-space/magellanic-system/source-contract.json`
-

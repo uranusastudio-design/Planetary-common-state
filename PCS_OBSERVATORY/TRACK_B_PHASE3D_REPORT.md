@@ -29,4 +29,3 @@ The UI summary is a representation of existing source classifications. It does n
 - HEASARC RASSCNDINS: `https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rasscndins.html`
 - GWOSC Event Portal/API: `https://gwosc.org/eventportaldocs/`, `https://gwosc.org/apidocs/`
 - ZTF BTS context: `https://www.ztf.caltech.edu/ztf-bts.html`
-

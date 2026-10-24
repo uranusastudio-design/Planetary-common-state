@@ -53,4 +53,3 @@ Date: 2026-10-25 (Asia/Taipei)
 - 114-product registry expected SHA-256: `eb57f556796a841772a3074b7ba5b986556c2a65776a39c7e5dba1c7948167e7`.
 - 68-temporal registry expected SHA-256: `ec716a5ea68fd4cf9fb3c2ef19a0d40caee2a75957780d942b8302bee5c13b24`.
 - No Cosmic Web or Observable Universe scope expansion is authorized by this delta.
-
