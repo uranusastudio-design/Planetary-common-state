@@ -1,0 +1,227 @@
+{
+  "generatedAt": "2026-10-24T18:05:10.772Z",
+  "url": "http://127.0.0.1:4175/PCS_OBSERVATORY/?v=phase3e-local-2",
+  "languages": {
+    "en": {
+      "visible": true,
+      "title": "ATNF v2.8.1 catalog eligibility",
+      "notice": "All 4,393 records have eligible ICRS/J2000 directions. DM distances are model-derived, not geometric measurements; exact physical Focus remains disabled.",
+      "counts": {
+        "total": "4,393",
+        "eligible": "4,393",
+        "excluded": "0",
+        "pulsar": "3,551",
+        "msp": "817",
+        "magnetar": "25",
+        "dm": "4,275",
+        "literature": "44",
+        "unknown": "74",
+        "focus": "0"
+      }
+    },
+    "zh-TW": {
+      "visible": true,
+      "title": "ATNF v2.8.1 星表納入摘要",
+      "notice": "4,393 筆皆有合格 ICRS/J2000 天空方向。DM 距離屬模型推導，並非幾何測量；精確實體 Focus 維持停用。",
+      "counts": {
+        "total": "4,393",
+        "eligible": "4,393",
+        "excluded": "0",
+        "pulsar": "3,551",
+        "msp": "817",
+        "magnetar": "25",
+        "dm": "4,275",
+        "literature": "44",
+        "unknown": "74",
+        "focus": "0"
+      }
+    },
+    "ja": {
+      "visible": true,
+      "title": "ATNF v2.8.1 カタログ適格性",
+      "notice": "4,393件すべてに適格な ICRS/J2000 天球方向があります。DM 距離はモデル由来で幾何学的測定ではないため、正確な物理 Focus は無効です。",
+      "counts": {
+        "total": "4,393",
+        "eligible": "4,393",
+        "excluded": "0",
+        "pulsar": "3,551",
+        "msp": "817",
+        "magnetar": "25",
+        "dm": "4,275",
+        "literature": "44",
+        "unknown": "74",
+        "focus": "0"
+      }
+    },
+    "ko": {
+      "visible": true,
+      "title": "ATNF v2.8.1 카탈로그 적격성",
+      "notice": "4,393개 기록 모두 적격한 ICRS/J2000 하늘 방향을 갖습니다. DM 거리는 모델 유도값이며 기하학적 측정이 아니므로 정확한 물리 Focus는 비활성화됩니다.",
+      "counts": {
+        "total": "4,393",
+        "eligible": "4,393",
+        "excluded": "0",
+        "pulsar": "3,551",
+        "msp": "817",
+        "magnetar": "25",
+        "dm": "4,275",
+        "literature": "44",
+        "unknown": "74",
+        "focus": "0"
+      }
+    }
+  },
+  "focus": {
+    "disabled": true,
+    "title": "MODEL-DERIVED DISTANCE · independent physical Focus unavailable",
+    "card": "PSR J1036-8317SCIENTIFIC CARTOGRAPHYUse in Scientific AnalysisHistorical ephemeris reconstructionFocusFIT ORBIT×PRIMARYScientific FidelityLevel C — Observation-Derived ReconstructionOfficial namePSR J1036-8317Object typePULSAR · MSPDistance0.935 kpcCoordinate frameSUBARCSECData statusCANONICAL · POSITION_3D_MODEL_DERIVED · DM_BASEDSCIENTIFICLocalized namePSR J1036-8317AliasesPSR J1036-8317Catalog IDpcs-compact:pulsar:psr-j1036m8317CoordinatesRA 159.16912854°; Dec -83.29892788°Distance typePOSITION_3D_MODEL_DERIVED · DM_BASEDScientific Fidelity — Data statusCatalog observationObservation statusCANONICAL SEARCH RECORDPROVENANCESurveypcs-ct-atnf-pulsars-v1Last updated2026-08-09T03:04:34.082ZData sourcespcs-ct-atnf-pulsars-v1LIMITATIONSVisualization statusSEARCH + FOCUS EXISTS / HUMAN REVIEW PENDINGKnown limitationsPosition fidelity: POSITION_3D_MODEL_DERIVEDUnavailable quantitiesParent system / structure; Uncertainty; Redshift; Velocity; Physical size; Mass; Member count; Membership; Reconstruction status; Physical radius; Display radius; Display scale mode; Orbital data; Event / relationship; Epoch"
+  },
+  "scientific": {
+    "status": "ANGULAR SKY · Observer: Sun · Distance: not applied · Compact objects & events: 4,368 / 4,368 eligible directions",
+    "debug": {
+      "active": true,
+      "sourceRecords": 4368,
+      "canonicalObjects": 4368,
+      "duplicatesSuppressed": 0,
+      "selectedRecords": 4368,
+      "positionedRecords": 4368,
+      "renderedRecords": 4368,
+      "excludedFromWhere": 0,
+      "classes": [
+        "PULSAR"
+      ],
+      "placement": "ANGULAR_SKY",
+      "observer": "SUN",
+      "distanceApplied": false,
+      "sampled": false
+    }
+  },
+  "responsive": {
+    "desktop": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "panelVisible": true,
+      "columns": 3
+    },
+    "tablet": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "overflow": false,
+      "panelVisible": true,
+      "columns": 3
+    },
+    "mobile": {
+      "viewport": [
+        390,
+        844
+      ],
+      "overflow": false,
+      "panelVisible": true,
+      "columns": 2
+    }
+  },
+  "errors": [],
+  "failures": [
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/system-status",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/system-status",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/system-status",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/domain-readiness",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/system-status",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/domain-readiness",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/system-status",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/human-mobility",
+      "error": "net::ERR_HTTP2_PROTOCOL_ERROR"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/system-status",
+      "error": "net::ERR_HTTP2_PROTOCOL_ERROR"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/domain-readiness",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/system-status",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/mass-gatherings",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/domain-readiness",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "url": "https://pcs-backend.uranusastudio.workers.dev/api/system-status",
+      "error": "net::ERR_HTTP2_PROTOCOL_ERROR"
+    }
+  ],
+  "externalEvidenceWarnings": [],
+  "relevantErrors": [],
+  "relevantFailures": [],
+  "screenshots": [
+    "desktop.png",
+    "mobile.png",
+    "tablet.png"
+  ]
+}
