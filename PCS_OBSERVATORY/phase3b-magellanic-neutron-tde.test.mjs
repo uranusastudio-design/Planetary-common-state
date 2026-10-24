@@ -23,7 +23,8 @@ test("representative distances preserve method and uncertainty without making ga
   const lmc=magellanic.anchors[0],smc=magellanic.anchors[1];
   assert.equal(lmc.distanceKpc,49.59);assert.deepEqual(lmc.distanceUncertaintyKpc,{statistical:.09,systematic:.54});
   assert.equal(smc.distanceKpc,62.44);assert.deepEqual(smc.distanceUncertaintyKpc,{statistical:.47,systematic:.81});
-  assert.equal(magellanic.imageryStatus,"SOURCE_GAP");
+  assert.equal(magellanic.imageryStatus,"REFERENCE_ONLY");
+  assert.equal(magellanic.imagery[0].calibratedSkyPlacement,false);
   assert.ok(magellanic.limitations.some(x=>/No line-of-sight depth/.test(x)));
 });
 

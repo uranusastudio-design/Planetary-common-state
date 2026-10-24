@@ -1,13 +1,37 @@
 {
   "schemaVersion": 1,
   "datasetId": "pcs-magellanic-representative-anchors-v1",
-  "releaseVersion": "phase3b-2026-10-23",
-  "retrievalDate": "2026-10-23",
+  "releaseVersion": "phase3c-2026-10-24",
+  "retrievalDate": "2026-10-24",
   "coordinateFrame": "ICRS J2000 directions transformed to the existing PCS Galactocentric frame",
   "scientificStatus": "REPRESENTATIVE NAVIGATION ANCHORS",
   "membershipPolicy": "No individual catalog row inherits an LMC/SMC distance from these anchors; membership requires an explicit source association.",
-  "imageryStatus": "SOURCE_GAP",
-  "imageryReason": "No redistribution-cleared, astrometrically registered image product was admitted for Phase 3B; markers remain catalog anchors rather than invented galaxy shapes.",
+  "imageryStatus": "REFERENCE_ONLY",
+  "imageryReason": "The admitted ESA Gaia EDR3 stellar-density image has explicit reuse terms but no published machine-verifiable WCS in the delivered JPEG; it is displayed only in a labeled reference panel and is never placed as a calibrated sky overlay.",
+  "imagery": [{
+    "assetId": "esa-gaia-edr3-magellanic-clouds-445418",
+    "mode": "REFERENCE_ONLY",
+    "localPath": "gaia-edr3-magellanic-clouds-reference.jpg",
+    "officialPage": "https://www.esa.int/ESA_Multimedia/Images/2020/12/Gaia_s_view_of_the_Milky_Way_s_neighbouring_galaxies",
+    "officialImageUrl": "https://www.esa.int/var/esa/storage/images/esa_multimedia/images/2020/12/gaia_s_view_of_the_milky_way_s_neighbouring_galaxies/22359245-1-eng-GB/Gaia_s_view_of_the_Milky_Way_s_neighbouring_galaxies_pillars.jpg",
+    "sourceIdentifier": "ESA multimedia image 445418",
+    "release": "Gaia EDR3; image published 2020-12-02",
+    "pixelDimensions": [1920, 1920],
+    "sha256": "6c6dcaa05c840e707f4b394b770408645cb6fcbe76d8903c8a31584d1b04b28c",
+    "scientificContent": "Composite stellar-density visualization: red traces evolved RGB/red-clump populations; green traces mixed-age main-sequence populations up to about 2 Gyr; blue traces younger populations plus AGB, RR Lyrae and classical Cepheids.",
+    "intensityTransform": "Logarithmic brightness; density of younger stars artificially enhanced relative to other evolutionary phases.",
+    "coordinateFrame": "Not published with the delivered JPEG",
+    "wcsStatus": "UNAVAILABLE_IN_DELIVERED_ASSET",
+    "angularCoverage": "LMC, SMC and inter-cloud stellar bridge in a composed reference view; exact projection and boundary not specified on the official image page",
+    "observationEpoch": "Gaia EDR3 source observations; per-pixel epoch not supplied for this composite",
+    "wavelengthBand": "Gaia optical astrometric/photometric catalog density composite; not a direct single-band exposure",
+    "resolution": "1920 x 1920 delivered JPEG; scientific angular resolution not stated",
+    "uncertainty": "No per-pixel uncertainty product accompanies this JPEG",
+    "credit": "ESA/Gaia/DPAC; CC BY-SA 3.0 IGO. Acknowledgement: L. Chemin; X. Luri et al. (2020)",
+    "license": "CC BY-SA 3.0 IGO or ESA Standard Licence",
+    "redistribution": "PERMITTED_WITH_ATTRIBUTION_AND_LICENCE",
+    "calibratedSkyPlacement": false
+  }],
   "anchors": [
     {
       "id": "magellanic:lmc:representative-center", "sourceId": "LMC", "canonicalName": "Large Magellanic Cloud", "aliases": ["LMC", "Nubecula Major"], "objectType": "satellite galaxy",
@@ -38,7 +62,8 @@
   ],
   "limitations": [
     "Representative galaxy-center navigation references, not distances for individual stars or compact objects.",
-    "No line-of-sight depth, disk shape, bridge geometry, motion, or future trajectory is rendered.",
+    "The Gaia EDR3 reference JPEG is not a WCS layer and is never used to infer a sky footprint, line-of-sight depth, or individual-object position.",
+    "No line-of-sight depth, disk shape, bridge volume, motion, or future trajectory is rendered.",
     "The SMC is depth-extended; one center distance is not a distance to every SMC member.",
     "Marker sizes are visibility-enhanced and are not physical galaxy diameters."
   ]

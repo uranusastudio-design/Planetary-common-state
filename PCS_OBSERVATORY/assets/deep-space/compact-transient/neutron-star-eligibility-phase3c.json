@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "contractId": "pcs-neutron-star-eligibility-phase3c",
+  "releaseDate": "2026-10-24",
+  "catalogs": [
+    {
+      "catalog": "HEASARC RASSCNDINS",
+      "snapshot": "2020-09-28",
+      "totalRows": 147,
+      "eligibleAngularRecords": 4,
+      "filter": "ins_category = INS; stable catalog ID; finite J2000 RA/Dec",
+      "classes": {"CATALOG_INS": 2, "CONFIRMED_PULSAR": 1, "CANDIDATE": 1},
+      "distanceQuality": {"UNKNOWN_NOT_APPLIED": 4}
+    },
+    {
+      "catalog": "ATNF Pulsar Catalogue",
+      "version": "2.8.1",
+      "snapshotRows": 4393,
+      "eligibleAngularRecords": 4393,
+      "filter": "stable pulsar name; finite RA/Dec within ICRS/J2000 bounds; catalog classification retained; aliases canonicalized at render time",
+      "classes": {"PULSAR": 3551, "MILLISECOND_PULSAR": 817, "MAGNETAR_SUBSET": 25},
+      "distanceQuality": {"DM_MODEL_DERIVED": 4275, "METHOD_UNRESOLVED_NOT_APPLIED": 118},
+      "angularPolicy": "All eligible directions are rendered without applying distance.",
+      "physicalPolicy": "Existing DM-model positions remain explicitly MODEL_DERIVED; they are not measured geometric distances. Records whose method is unresolved are not physically positioned."
+    }
+  ],
+  "combined": {
+    "sourceRecords": 4397,
+    "eligibleAngularRecords": 4397,
+    "duplicatePolicy": "Same-source duplicate IDs and authoritative aliases are suppressed by canonicalization; cross-catalog records are merged only when normalized authoritative aliases and object type match.",
+    "classificationPolicy": "PULSAR, MILLISECOND_PULSAR, MAGNETAR_SUBSET, CANDIDATE, CATALOG_INS and UNKNOWN are not collapsed into one confirmed neutron-star class."
+  },
+  "coordinatePolicy": "RA/Dec are J2000 directions. Angular Sky uses a Sun-centered display shell and never applies distance.",
+  "limitations": [
+    "ATNF is a pulsar catalog, not a complete census of every neutron-star class.",
+    "The ATNF magnetar subset is catalog typing, not an independent magnetar-catalog validation.",
+    "RASSCNDINS is a bounded historical source and not a complete current neutron-star census.",
+    "Software eligibility does not elevate catalog classifications to independent astrophysical confirmation."
+  ]
+}

@@ -52,7 +52,7 @@
     return Object.freeze({galacticDirection:Object.freeze(direction),observerDisplayOrigin:Object.freeze(sun),angularSkyDisplayRadius:radius,displayCartesian:Object.freeze(direction.map((value,index)=>sun[index]+value*radius))});
   }
   const matchesWhere=(record,scaleId)=>record?._pcsSpatial?.physicalScale===scaleId;
-  function select(entries,{scaleId,positionMode}){return entries.filter(entry=>{const record=entry.record,spatial=record._pcsSpatial;if(positionMode===MODES.PHYSICAL)return spatial.distanceApplied&&matchesWhere(record,scaleId);if(![FIDELITY.ANGULAR_ONLY,FIDELITY.UNKNOWN,FIDELITY.LOCALIZATION_REGION].includes(spatial.positionFidelity))return false;if(record.sourceType==="SUPERNOVA"||scaleId==="MAGELLANIC_SYSTEM"||scaleId==="GALACTIC_CENTER")return matchesWhere(record,scaleId);return spatial.physicalScale==null||matchesWhere(record,scaleId);});}
+  function select(entries,{scaleId,positionMode}){return entries.filter(entry=>{const record=entry.record,spatial=record._pcsSpatial;if(positionMode===MODES.PHYSICAL)return spatial.distanceApplied&&matchesWhere(record,scaleId);if(!finite(record?.raDeg)||!finite(record?.decDeg))return false;if(record.sourceType==="SUPERNOVA"||scaleId==="MAGELLANIC_SYSTEM"||scaleId==="GALACTIC_CENTER")return matchesWhere(record,scaleId);return true;});}
 
   global.PCSCompactObjectSpatial=Object.freeze({FIDELITY,MODES,finite,classify,membership,enrich,canonicalize,physicalPosition,angularPosition,matchesWhere,select,explicitMagellanic,explicitGalacticCenter});
 })(typeof window==="undefined"?globalThis:window);

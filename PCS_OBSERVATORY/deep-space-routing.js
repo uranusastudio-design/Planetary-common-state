@@ -86,13 +86,13 @@
 
   const DATASETS = Object.freeze({
     BLACK_HOLE: { count: 1, path: "assets/deep-space/milky-way-scientific-scale/source-contract.json", source: "GRAVITY / PCS Milky Way source contract", status: "PARTIAL" },
-    NEUTRON_STAR: { count: 4, path: "assets/deep-space/compact-transient/neutron-stars.json", source: "HEASARC RASSCNDINS 2020-09-28 snapshot; final ins_category=INS only", status: "PARTIAL" },
+    NEUTRON_STAR: { count: 4, path: "assets/deep-space/compact-transient/neutron-stars.json", source: "HEASARC RASSCNDINS 2020-09-28 snapshot; final ins_category=INS only", status: "PARTIAL", eligibilityContract: "assets/deep-space/compact-transient/neutron-star-eligibility-phase3c.json" },
     PULSAR: { count: 4368, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF Pulsar Catalogue v2.8.1; excludes 25 records routed explicitly as magnetars", status: "PARTIAL" },
     MAGNETAR: { count: 25, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF subset; not an independent magnetar catalog", status: "PARTIAL" },
     X_RAY_BINARY: { count: 301, path: "assets/deep-space/compact-transient/xrb-catalog.json", source: "HEASARC HMXB/LMXB catalogs", status: "PARTIAL" },
     SUPERNOVA: { count: 21596, path: "assets/deep-space/compact-transient/supernovae.json", source: "SIMBAD supernova query snapshot", status: "PARTIAL" },
     GRB: { count: 5237, path: "assets/deep-space/compact-transient/swift-grb-catalog.json + fermi-grb-catalog.json", source: "Swift/BAT + Fermi/GBM", status: "PARTIAL" },
-    TIDAL_DISRUPTION_EVENT: { count: 0, path: null, source: "No Phase 3B candidate passed the complete versioned event/provenance/redistribution contract", status: "SOURCE_GAP", reason: "Candidate and confirmed semantics, discovery/observation time, localization, redshift provenance, versioned snapshot, and redistribution terms were not all available from one admitted source." },
+    TIDAL_DISRUPTION_EVENT: { count: 0, path: null, source: "No Phase 3C candidate passed the complete versioned event/provenance/redistribution contract", status: "SOURCE_GAP", reason: "Candidate and confirmed semantics, discovery/observation time, localization, redshift or distance provenance, stable versioned snapshot, and redistribution terms were not all available from one admitted source." },
     FRB: { count: 600, path: "assets/deep-space/compact-transient/frb-chime-catalog1.json", source: "CHIME/FRB Catalog 1", status: "PARTIAL" },
     GRAVITATIONAL_WAVE_EVENT: { count: 391, path: "assets/deep-space/compact-transient/gw-events.json", source: "GWOSC GWTC", status: "PARTIAL" },
   });
@@ -100,7 +100,7 @@
   // Counts are derived from the currently deployed normalized compact snapshot.
   // They gate controls only; they never manufacture membership or coordinates.
   const NEARBY_SCALE_MATCHES = Object.freeze({
-    MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ NEUTRON_STAR: 0, PULSAR: 4226, MAGNETAR: 5, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ NEUTRON_STAR: 4, PULSAR: 96, MAGNETAR: 19, X_RAY_BINARY: 301, SUPERNOVA: 0 }) }),
+    MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ NEUTRON_STAR: 0, PULSAR: 4226, MAGNETAR: 5, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ NEUTRON_STAR: 4, PULSAR: 4368, MAGNETAR: 25, X_RAY_BINARY: 301, SUPERNOVA: 0 }) }),
     GALACTIC_CENTER: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 0, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 0, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }) }),
     MAGELLANIC_SYSTEM: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 44, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 2, MAGNETAR: 1, X_RAY_BINARY: 0, SUPERNOVA: 1 }) }),
   });

@@ -55,6 +55,8 @@ test("all ten audited classes expose explicit PCS data status", () => {
 
 test("nearby-galaxy acceptance scales expose source-supported match counts", () => {
   assert.equal(R.compactMatchCount("PULSAR", "MILKY_WAY"), 4226);
+  assert.equal(R.compactMatchCount("PULSAR", "MILKY_WAY", "ANGULAR_SKY"), 4368);
+  assert.equal(R.compactMatchCount("MAGNETAR", "MILKY_WAY", "ANGULAR_SKY"), 25);
   assert.equal(R.compactMatchCount("PULSAR", "MAGELLANIC_SYSTEM"), 44);
   assert.equal(R.compactMatchCount("PULSAR", "MAGELLANIC_SYSTEM", "ANGULAR_SKY"), 2);
   assert.equal(R.compactMatchCount("MAGNETAR", "MAGELLANIC_SYSTEM", "ANGULAR_SKY"), 1);
