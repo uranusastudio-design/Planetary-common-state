@@ -1,6 +1,6 @@
 # PCS Observatory Dual-Track Phase 3D Release Report
 
-Status: **LOCAL QA PASS — RELEASE PENDING**
+Status: **PRODUCTION QA PASS — HUMAN ACCEPTANCE PENDING**
 
 ## Backbone placement
 
@@ -48,6 +48,30 @@ Upstream scientific records and coordinate transforms are unchanged. The downstr
 - Visual QA: PASS; no BLOCKER or MAJOR issue in the rendered summary panel. Surrounding axis, viewport and object card remained stable.
 - Evidence: `test-results/dual-track-phase3d-local/` and `test-results/dual-track-phase3d-phase3c-regression/`.
 
-Git, Cloudflare deployment, runtime parity and production browser QA remain to be recorded after release.
+### Git and production release
+
+- Product and local evidence commit: `4ae25b60`.
+- Report normalization commit: `81177240` (`811772401451d31509d47e7d807c7fbe206579c4`).
+- Non-force push: `origin/main` advanced from `11c91e47` to `81177240`.
+- Automatic Cloudflare deployment `e852e855-7a82-457f-a7b6-694fa94624a3` reported Active but did not expose the expected `/PCS_OBSERVATORY/` runtime; it was not accepted as production evidence.
+- Accepted explicit production deployment: `e516edc7-adfb-401c-91e6-6569bc0c665d`, source `8117724`, URL `https://e516edc7.pcs-observatory.pages.dev`.
+- Deployment staging excluded only two offline, non-runtime raw source archives that exceed the Pages file limit; no runtime product asset was excluded.
+
+### Production runtime parity
+
+- Compared `index.html`, `deep-space.js`, `deep-space-routing.js` and `deep-space.css` against the reviewed worktree.
+- Deployment hostname, `pcs-observatory.pages.dev` and `planetarycommonstate.org`: **12/12 SHA-256 comparisons PASS**.
+- Production URL: `https://planetarycommonstate.org/PCS_OBSERVATORY/?v=81177240-phase3d-production`.
+
+### Production browser and visual QA
+
+- Phase 3D real Chrome / Cesium / WebGL gate: PASS.
+- Exact summary counts in en / zh-TW / ja / ko: PASS.
+- 1440×900, 768×1024 and 390×844: PASS; no horizontal overflow.
+- Neutron Star Angular Sky: 4/4; candidate search retained; physical Focus disabled; related console errors 0; related required-asset failures 0.
+- Phase 3C production regression: PASS, including Gaia reference-only Magellanic semantics, source-backed LMC/SMC anchors, 4/4 neutron stars and 4,368/4,368 pulsars.
+- An initial browser initialization attempt ended before the page-ready condition. A later run observed only the pre-existing external evidence-panel API warnings; the completed scoped regression contained 0 relevant errors and 0 relevant asset failures.
+- Screenshot review: PASS; desktop, tablet, mobile and Magellanic views showed no BLOCKER or MAJOR visual defect.
+- Evidence: `test-results/dual-track-phase3d-production-81177240/` and `test-results/dual-track-phase3d-production-regression-81177240/`.
 
 Human acceptance for the new Phase 3D summary remains **PENDING**. Formal freeze: **NO**.
