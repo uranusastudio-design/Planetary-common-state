@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23e4774f'/%3E%3Cpath d='M4 16h24M16 4v24' stroke='%23101315'/%3E%3C/svg%3E">
   <title>Deep Space Scientific Cartography</title>
   <style>
     :root{color-scheme:dark;--bg:#101315;--paper:#e6e0ce;--line:#626a69;--accent:#e4774f;--muted:#a7aaa2}
@@ -14,17 +15,19 @@
     .card img{display:block;width:100%;height:auto;border:1px solid #333}.card h2{margin:12px 0 5px}.links{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem}.three-d-stage{position:relative;min-height:420px;border:1px solid var(--line);background:#071013}.three-d-stage canvas{display:block;width:100%;height:clamp(360px,58vw,680px);touch-action:none}.three-d-note{display:grid;gap:8px;margin-top:12px}.three-d-note p{margin:0}.three-d-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
     footer{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted)}
     [hidden]{display:none!important}.instrument{margin:20px 0}.filters,.controls,.presets{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}.filters label{display:grid;gap:4px;min-width:0;font-size:.72rem;color:var(--muted)}select,input,button{max-width:100%;color:var(--paper);background:#111719;border:1px solid var(--line);padding:8px;font:inherit}button{cursor:pointer}.player{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}.frame-stage{display:grid;min-height:320px;border:1px solid var(--line);place-items:center}.player img{display:block;width:100%;min-width:0;touch-action:pan-y}.viewer-empty{margin:0;padding:32px;max-width:58ch;text-align:center;color:var(--paper)}.summary{border-left:2px solid var(--accent);padding-left:12px}.nav-link{display:inline-block;max-width:100%;border:1px solid var(--line);padding:7px 10px;text-decoration:none}
-    button:disabled,select:disabled{opacity:.48;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:900px){main{width:calc(100% - 20px);padding-top:10px}header{min-width:0;padding:16px}.player{grid-template-columns:minmax(0,1fr)}.player img{min-height:210px}.filters label,.filters select{width:100%}.status span{max-width:100%;overflow-wrap:anywhere}.controls>label{display:grid;width:100%;gap:8px}.controls input[type="range"]{width:100%}.links{overflow-wrap:anywhere}}
+    .bridge-context{display:flex;flex-wrap:wrap;gap:8px;border-left:3px solid var(--accent);padding:10px 12px;background:#15191b}.bridge-context span{overflow-wrap:anywhere}.bridge-context[data-state="NO_COMPATIBLE_LAYER"],.bridge-context[data-state="CONTEXT_MISMATCH"]{border-color:#d9a441}.overlay-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:16px;align-items:start}.overlay-host{align-self:start;height:max-content;min-height:0;border:1px solid #333;background:#0a0d0e}.overlay-host svg{display:block;width:100%;height:auto}.layer-control{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-bottom:10px}.layer-control input[type="range"]{grid-column:1/-1;width:100%}.provenance{display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;font-size:.78rem}.provenance dt{color:var(--muted)}.provenance dd{margin:0;overflow-wrap:anywhere}.compatibility-note{border:1px dashed var(--line);padding:12px}.compatibility-note strong{color:#d9a441}
+    button:disabled,select:disabled{opacity:.48;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:900px){main{width:calc(100% - 20px);padding-top:10px}header{min-width:0;padding:16px}.player,.overlay-layout{grid-template-columns:minmax(0,1fr)}.player img{min-height:210px}.filters label,.filters select{width:100%}.status span{max-width:100%;overflow-wrap:anywhere}.controls>label{display:grid;width:100%;gap:8px}.controls input[type="range"]{width:100%}.links{overflow-wrap:anywhere}}@media(max-width:720px){.provenance{grid-template-columns:1fr}.provenance dd{margin-bottom:6px}}
   </style>
 </head>
 <body><main>
   <header>
-    <p><a class="nav-link" href="../">← PCS OBSERVATORY</a></p>
+    <p><a class="nav-link" data-return-track-a href="../">← RETURN TO TRACK A</a></p>
     <h1>DEEP SPACE SCIENTIFIC CARTOGRAPHY</h1>
     <p>DATA FIRST · PHYSICS FIRST · TIME FIRST · COORDINATES FIRST · COLOR LAST</p>
     <p>OBJECT-AWARE PRODUCT REGISTRY · PRODUCT-SPECIFIC FRAME / EPOCH / SCALE · FROZEN PRODUCTS PRESERVED · TEMPORAL PRODUCTS USE THE ACCEPTED X(T)</p>
     <div class="status"><span>SCIENTIFIC GEOMETRY LOCKED</span><span>PALETTE-INDEPENDENT</span><span>PHASE 3 HUMAN PASS · 2026-10-13</span><span>PHASE 3 FORMAL FREEZE: NO · NOT FROZEN</span><span>PHASE 4 HUMAN PASS · 2026-10-15</span><span>PHASE 4 FORMAL FREEZE: NO · NOT FROZEN</span></div>
     <p class="links"><a href="output/phase-1/manifest.json">Manifest JSON</a><a href="output/temporal-4d-v1/catalog.json">Temporal eligibility + product catalog</a><a href="output/phase-1/orbital-registries.json">Orbital registries</a><a href="output/phase-1/orbit-samples.csv">Orbit CSV</a><a href="output/phase-1/meteor-radiants.csv">Radiant CSV</a><a href="SCIENTIFIC_CARTOGRAPHY_PHASE_1.md">Method report</a></p>
+    <div class="bridge-context" data-bridge-context role="status" aria-live="polite"></div>
   </header>
   <section class="instrument" aria-labelledby="catalog-title">
     <h2 id="catalog-title">PRODUCT REGISTRY / FILTERS</h2>
@@ -39,6 +42,23 @@
       <label>SCIENTIFIC FIDELITY<select data-fidelity><option value="ALL">All fidelity classes</option><option>OBSERVED / CATALOG</option><option>OBSERVATION-DERIVED</option><option>MODEL-DERIVED</option><option>RECONSTRUCTED</option></select></label>
     </div>
   </section>
+  <section class="instrument" data-halley-overlay aria-labelledby="overlay-title">
+    <h2 id="overlay-title">BOUNDED MULTI-LAYER OVERLAY — HALLEY / EARTH / METEOR-SHOWER RELATIONSHIPS</h2>
+    <p>Every enabled layer uses the same heliocentric ecliptic J2000 frame, 2026-09-07 epoch, AU units and XY projection. Visibility and opacity alter presentation only; normalized coordinates and export files remain unchanged.</p>
+    <div class="overlay-layout">
+      <div class="overlay-host" data-overlay-host aria-live="polite">Loading source-backed overlay…</div>
+      <div>
+        <div class="layer-control"><label><input type="checkbox" data-overlay-layer="orbits" checked> ORBITS</label><output>NASA/JPL SBDB</output><input type="range" data-overlay-opacity="orbits" min="0" max="1" step="0.05" value="1" aria-label="Orbit opacity"></div>
+        <div class="layer-control"><label><input type="checkbox" data-overlay-layer="relationships" checked> SHOWER RELATIONSHIPS</label><output>IMO 2026</output><input type="range" data-overlay-opacity="relationships" min="0" max="1" step="0.05" value="0.85" aria-label="Relationship opacity"></div>
+        <div class="layer-control"><label><input type="checkbox" data-overlay-layer="objects" checked> OBJECTS</label><output>JPL state vectors</output><input type="range" data-overlay-opacity="objects" min="0" max="1" step="0.05" value="1" aria-label="Object opacity"></div>
+        <div class="layer-control"><label><input type="checkbox" data-overlay-layer="labels" checked> LABELS / NOTES</label><output>PCS derived annotation</output><input type="range" data-overlay-opacity="labels" min="0" max="1" step="0.05" value="1" aria-label="Label opacity"></div>
+        <p class="summary" data-overlay-status role="status" aria-live="polite">Loading…</p>
+        <dl class="provenance" data-overlay-provenance></dl>
+        <p class="links"><a href="output/phase-1/halley-meteor-showers-orbit.pdf">PDF</a><a href="output/phase-1/halley-meteor-showers-orbit.svg">SVG</a><a href="output/phase-1/halley-meteor-showers-orbit.png">PNG</a><a href="output/phase-1/halley-meteor-showers-orbit.json">JSON</a><a href="output/phase-1/orbit-samples.csv">Orbit CSV</a><a href="output/phase-1/meteor-radiants.csv">Radiant CSV</a></p>
+      </div>
+    </div>
+    <p class="compatibility-note"><strong>PAPER ANALYSIS CONNECTION: NOT CONNECTED.</strong> Existing generated Paper Analysis charts do not declare a common astronomical object ID + coordinate frame + epoch + unit contract with this product. Related subject matter alone is insufficient for overlay; no plot is substituted.</p>
+  </section>
   <section class="instrument" data-nearby-stars-3d hidden aria-labelledby="nearby-stars-3d-title"><h2 id="nearby-stars-3d-title">DISTANCE-SUPPORTED 3D DISTRIBUTION</h2><p>Physical coordinates: ICRS Cartesian, observer/catalog heliocentric origin, J2016.0, parsecs. Display camera: interactive perspective projection only; rotation and zoom do not alter physical XYZ.</p><div class="three-d-controls"><button data-camera="reset">RESET CAMERA</button><button data-camera="zoom-in">ZOOM IN</button><button data-camera="zoom-out">ZOOM OUT</button></div><div class="three-d-stage"><canvas data-nearby-stars-canvas aria-label="Interactive 3D distribution of 303 GCNS nearby-star positions" tabindex="0"></canvas></div><div class="three-d-note"><p data-nearby-stars-3d-status role="status">Loading source-supported XYZ…</p><p data-nearby-stars-readout>Select a point to inspect its canonical source identity.</p><p>Axes: +X = RA 0°, Dec 0° · +Y = RA 90°, Dec 0° · +Z = Dec +90° · all units pc. Drag to rotate; wheel or controls to zoom.</p><p>LIMITATION — Point estimates derive from catalog RA/Dec and admitted distance estimates. Uncertainty remains in JSON; no uncertainty volume, motion, trajectory, velocity completion, interpolation, density field, synthetic filler, or representative Milky Way geometry is shown.</p></div></section>
   <section class="instrument" aria-labelledby="sequence-title">
     <h2 id="sequence-title" data-sequence-title>SCIENTIFIC VIEW SEQUENCE — LANIAKEA</h2>
@@ -52,4 +72,4 @@
   </section>
   <section class="instrument" aria-labelledby="gallery-title"><h2 id="gallery-title">AVAILABLE SCIENTIFIC PRODUCTS</h2><p data-gallery-status role="status">Loading product registry…</p><div class="grid" data-product-gallery></div></section>
   <footer>STREAM ORBIT: NOT DEPLOYED · CONSTELLATION BOUNDARIES: NOT DEPLOYED · NO SCIENTIFIC POSITION IS GENERATED BY CSS.</footer>
-</main><script src="product-gallery.js?v=milky-way-hmsfr-position-map-v1"></script><script src="sequence-viewer.js?v=local-group-static-product-state-v1"></script><script src="nearby-stars-3d-viewer.js?v=nearby-stars-gcns-10pc-icrs-cartesian-v1"></script></body></html>
+</main><script src="product-gallery.js?v=milky-way-hmsfr-position-map-v1"></script><script src="sequence-viewer.js?v=local-group-static-product-state-v1"></script><script src="nearby-stars-3d-viewer.js?v=nearby-stars-gcns-10pc-icrs-cartesian-v1"></script><script type="module" src="workspace-ui.mjs?v=dual-track-recovery-v1"></script></body></html>

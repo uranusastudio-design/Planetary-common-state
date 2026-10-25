@@ -40,13 +40,20 @@ test("Laniakea diagnostic sequence keeps one dataset and fixed view definition",
 });
 
 test("PCS navigation and supported Object Cards expose the independent route",async()=>{
-  const [index,deepSpace,gallery,player]=await Promise.all([readFile(resolve(app,"index.html"),"utf8"),readFile(resolve(app,"deep-space.js"),"utf8"),text("index.html"),text("sequence-viewer.js")]);
+  const [index,deepSpace,gallery,player,workspace]=await Promise.all([readFile(resolve(app,"index.html"),"utf8"),readFile(resolve(app,"deep-space.js"),"utf8"),text("index.html"),text("sequence-viewer.js"),text("workspace-ui.mjs")]);
   assert.match(index,/data-scientific-cartography-entry/);
   assert.match(deepSpace,/data-object-card-cartography/);
   assert.match(deepSpace,/sbdb:1000036/);
   assert.match(deepSpace,/pcs:watershed:laniakea/);
+  assert.match(deepSpace,/HELIOCENTRIC_ECLIPTIC_J2000/);
+  assert.match(deepSpace,/restoreCartographyReturn/);
   assert.match(gallery,/data-view-count aria-label="Number of scientific views"/);
   assert.match(gallery,/data-physical-scale/);assert.match(gallery,/data-object-class/);assert.match(gallery,/data-product-type/);
+  assert.match(gallery,/data-overlay-layer="orbits"/);
+  assert.match(gallery,/data-overlay-layer="relationships"/);
+  assert.match(gallery,/PAPER ANALYSIS CONNECTION: NOT CONNECTED/);
+  assert.match(workspace,/NO_COMPATIBLE_LAYER/);
+  assert.match(workspace,/sourceDatasets/);
   assert.match(player,/NO CESIUM/);
   assert.doesNotMatch(player,/new Cesium\.Viewer|initializeCesium/i);
 });
