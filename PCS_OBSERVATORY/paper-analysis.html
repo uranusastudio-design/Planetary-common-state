@@ -157,6 +157,15 @@
         <h2>這一頁做得到什麼 / What this page can reach</h2>
         <ul class="entry" id="pa-caps"></ul>
       </div>
+      <!--
+        知識庫更新報告。畫面只讀 —— 靜態主機上瀏覽器沒有寫入路徑,流程由
+        本機或排程跑完後把報告寫成檔案,這裡讀最近一次的結果。報告自己會
+        說它是什麼時候跑的,沒有報告時也會說出來,不會留白。
+      -->
+      <div>
+        <h2>知識庫更新 / Knowledge acquisition</h2>
+        <div id="pa-knowledge"></div>
+      </div>
     </aside>
   </div>
 
@@ -167,5 +176,6 @@
   </footer>
 </div>
 <script type="module" src="./pcs-paper-analysis-view.js?v=lean-roundtrip-v46-f14fd6d3"></script>
+<script type="module" src="./pcs-knowledge-report-mount.js?v=knowledge-acquisition-v1"></script>
 </body>
 </html>

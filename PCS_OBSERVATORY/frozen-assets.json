@@ -1,7 +1,7 @@
 {
   "note": "Baseline content hashes for executable assets that run outside the deploy closure. Hashed with every ?v= normalised out, so re-minting the deploy token does not disturb them. A changed hash fails the deployment check until the file is either brought into the closure or its baseline is deliberately updated. FROZEN is not an exemption from integrity checking. Rebaselining is recorded in `rebaselines`, with the previous hash, the release commits that changed the file and the diffstat; a baseline may not move without that record.",
   "recordedOn": "2026-10-22",
-  "count": 81,
+  "count": 83,
   "assets": {
     "app.js": "ad4d0636af3b35f6b0fe866c1c2dbb4e67291a8d7212fc9e7ad354ac5fad549c",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
@@ -83,7 +83,9 @@
     "tno-catalog.js": "8297d0ceceb8f708930e635bd5a81df385b17bf0d4fa635afe60679fed9187c7",
     "unified-object-card.js": "76140d5bd730c9c5b8d9328108e427ae21244042be29d0617f04a841d97fd527",
     "virgo-cluster-layer.js": "c360e4b708bbb1c565c2d99e10106b97789a556481563ba6efe5d6c333ef8425",
-    "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507"
+    "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507",
+    "pcs-knowledge-report-mount.js": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
+    "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b"
   },
   "rebaselines": [
     {
@@ -151,6 +153,239 @@
             "f7a7f6eb 2026-10-23 feat(observatory): add bounded Magellanic anchors"
           ],
           "diffstat": "1 file changed, 5 insertions(+), 4 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-10-25",
+      "decision": "CONTROLLED REBASELINE",
+      "approvedBy": "Alvin (V2 directive)",
+      "lane": "Knowledge acquisition",
+      "why": "同一階段內新增的檔案,基準記錄之後又加上了「可供分析 / 可供正式產圖」兩行。守衛正確攔下來,這裡只更新基準,不關守衛、不建例外。",
+      "notAnApproval": "一次有證據的基準更新,不代表此後可自動重設。",
+      "assets": [
+        {
+          "file": "pcs-knowledge-report-view.js",
+          "baselineHash": "e810cde228bd026534c3a9ef66b4b35c0e78acb9a79a5aa73be59a06f6908f0d",
+          "rebaselinedHash": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b",
+          "sinceBaselineCommit": "(未提交,同一工作階段)",
+          "releaseCommits": [
+            "(未提交) V2 兩道閘門顯示"
+          ],
+          "diffstat": "1 file changed, two-gate block added"
+        }
+      ]
+    }
+  ],
+  "dynamicAssets": {
+    "note": "動態 import 可達、但不在部署閉包也不在 81 條凍結基準裡的模組。記錄基準與來源證據,不改變既有 81 條,不重鑄任何部署 token。",
+    "recordedOn": "2026-10-25",
+    "phase": "12.3B",
+    "admission": "納管計畫見 PCS_12_3B_ADMISSION_PLAN.md;納入閉包會改變 digest,需與 Deep Space 協調後另行授權。",
+    "count": 18,
+    "assets": {
+      "pcs-corpus-runtime.js": {
+        "sha256": "646498aa433a4b605c883f283bbd98397c38675901555e39e0cd2f03f468b403",
+        "referencedUnder": [
+          "corpus-wiring-v1",
+          "(none)"
+        ],
+        "reachedBy": [
+          "research-workspace-runtime.js [DYNAMIC_IMPORT_LITERAL]",
+          "pcs-formula-wiring.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "b980153c 2026-09-25 feat(corpus): admit the AI-era batch, and guard the table that let it through"
+      },
+      "pcs-figure-pipeline.js": {
+        "sha256": "fadc85327b205d9262223d860be81eeb3a6a0aa110069d416ab029a38d705f29",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "research-workspace-runtime.js [DYNAMIC_IMPORT_LITERAL]"
+        ],
+        "lastCommit": "16d832a4 2026-09-16 feat(workspace): draw the paper's sketches in the Research Workspace"
+      },
+      "pcs-find-in-pcs.js": {
+        "sha256": "998e2cf8be53a94f29bcd78a2abe1b929a8eba2acac3405ab336f88d5296ce36",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "191e2290 2026-08-28 Add evidence-gated PCS candidate search"
+      },
+      "pcs-formula-alignment.js": {
+        "sha256": "cb03eb09245b09a9e3b6f755e67d5a5bd7301a98042b06d16c72be629a151af8",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-formula-wiring.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "470eb39a 2026-09-06 feat(observatory): complete the canonical formula interface contract"
+      },
+      "pcs-formula-corpus.js": {
+        "sha256": "08b16f16860c25e316f6195f850fee7a941be899a8108bc375221e013e45272c",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-corpus-runtime.js [STATIC_IMPORT]",
+          "pcs-formula-alignment.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "b980153c 2026-09-25 feat(corpus): admit the AI-era batch, and guard the table that let it through"
+      },
+      "pcs-formula-wiring.js": {
+        "sha256": "7497f03cb0a22ddd562dc3a9ddcb373f5890f34b89aeaa72a0e933b6ee17d110",
+        "referencedUnder": [
+          "corpus-wiring-v1"
+        ],
+        "reachedBy": [
+          "research-workspace-runtime.js [DYNAMIC_IMPORT_LITERAL]"
+        ],
+        "lastCommit": "ca4be94c 2026-09-25 feat(corpus): wire the canonical formula corpus into paper analysis"
+      },
+      "pcs-geometry-primitives.js": {
+        "sha256": "9c4bca0007ccab6e4a79319be5121a14e20dfa7ba1b9de40f7b3f6b1add5b694",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-geometry-svg.js [STATIC_IMPORT]",
+          "pcs-mathematical-sketch.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "a0dd2f47 2026-09-16 feat(figures): finish the phenomenon dictionary, and draw the open questions"
+      },
+      "pcs-geometry-svg.js": {
+        "sha256": "33cd8ec48e5f244e586a2fc219c779ea557949e42dfca18e662b0aed68665baa",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-figure-pipeline.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "a0dd2f47 2026-09-16 feat(figures): finish the phenomenon dictionary, and draw the open questions"
+      },
+      "pcs-integrated-visual-model.js": {
+        "sha256": "8938377db19ba15b7c078ce1fe504f6a6d5f29f6da44161abc4418ca074b8d2a",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "08ef0927 2026-08-29 Add source numeric data extraction and S5 rendering"
+      },
+      "pcs-mathematical-sketch.js": {
+        "sha256": "d1dc2bc05998e7422016d420b19e932c9d062b2aa2c2dd39211de68b54bd3122",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-figure-pipeline.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "ffbc1114 2026-09-16 feat(figures): the extended verb tier, and what it may and may not claim"
+      },
+      "pcs-observation-matching.js": {
+        "sha256": "579512109ce38bb4a2309aae88a3bd801a96e93ee025b9115bbe55013519dc22",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "65a6cbdc 2026-08-29 Add evidence-traceable observation matching"
+      },
+      "pcs-phenomenon-signature.js": {
+        "sha256": "a7716954cbf359a995d7ecc7461f8f34b994c5eeafb49e3551ed46bdc807cc59",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "e00051ae 2026-08-28 Add evidence-backed phenomenon signatures"
+      },
+      "pcs-point-cloud-binding.js": {
+        "sha256": "158b3c26364ab21b13f959826a95b634fb20d0d98abb401d268966eb623e8249",
+        "referencedUnder": [
+          "binding-17-switcher-v2"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "afde3c20 2026-09-28 feat(binding): the attribution split is conserved, and says when it is not"
+      },
+      "pcs-production-unification.js": {
+        "sha256": "480ef41738b8e7f487c204da9b1ee4733d660ad0f8fa07682bca33d51ff265e7",
+        "referencedUnder": [
+          "binding-17-switcher-v2"
+        ],
+        "reachedBy": [
+          "research-workspace-runtime.js [DYNAMIC_IMPORT_LITERAL]"
+        ],
+        "lastCommit": "82704b43 2026-09-28 fix(scene): the projection control stood open before anything was selected"
+      },
+      "pcs-representation-binding.js": {
+        "sha256": "b321dde1a7f5e8d3810f9b1f845c22cce838c8ad2e76f59ad32c5729eb7dc568",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-figure-pipeline.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "16d832a4 2026-09-16 feat(workspace): draw the paper's sketches in the Research Workspace"
+      },
+      "pcs-source-classification.js": {
+        "sha256": "452b0419c9f4f0b94467fed69749694fe86280bf6466dcdb5092c49a89ebc4be",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-figure-pipeline.js [STATIC_IMPORT]",
+          "pcs-mathematical-sketch.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "f8188843 2026-09-06 fix(observatory): a measurement that never ran is not a zero"
+      },
+      "pcs-source-numeric-data.js": {
+        "sha256": "1b10866d60848fac835b22e6ff9b5dee939cd1e6c6e97592b2657cd6dc5e51f5",
+        "referencedUnder": [
+          "source-section-offset-v1"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "08ef0927 2026-08-29 Add source numeric data extraction and S5 rendering"
+      },
+      "pcs-structural-scientific-figures.js": {
+        "sha256": "d035e5151aa8e70e156f2f6f59cb6ee41a10b57cd3536ddd38902cd1ca46bcbf",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "4389e972 2026-09-16 feat(observatory): enforce the EXPLICIT/DERIVED rule on structural figures"
+      }
+    }
+  },
+  "additions": [
+    {
+      "recordedOn": "2026-10-25",
+      "phase": "AUTOMATIC KNOWLEDGE ACQUISITION V1",
+      "reason": "Paper Analysis 新增的知識庫更新報告由頁面直接載入,落在閉包外。以凍結基準納管,未改任何 ?v=、未重鑄部署 token。",
+      "files": [
+        {
+          "file": "pcs-knowledge-report-mount.js",
+          "sha256": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
+          "addedBy": ""
+        },
+        {
+          "file": "pcs-knowledge-report-view.js",
+          "sha256": "e810cde228bd026534c3a9ef66b4b35c0e78acb9a79a5aa73be59a06f6908f0d",
+          "addedBy": ""
         }
       ]
     }

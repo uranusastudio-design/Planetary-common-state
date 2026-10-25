@@ -219,14 +219,40 @@ test("PDF extraction is shown as UNSUPPORTED and binding as PENDING, neither hid
 
 /* ---------------- the page ---------------- */
 
-test("the page loads one script, under the manifest's token", () => {
+test("the page's scripts: the view under the deploy token, the report outside it", () => {
+  /*
+   * The page loaded exactly one script until the knowledge-acquisition
+   * report was added. The second one is loaded outside the deploy closure
+   * under a hand-written token, and that is recorded here rather than
+   * smoothed over, because a hand-written token is the exact defect this
+   * project spent the week removing.
+   *
+   * It is there because the alternative was worse: putting the report into
+   * the closure means editing a closure file, which changes the digest and
+   * requires re-minting the site-wide token — which needs coordination with
+   * the Deep Space lane and is not authorised. So the module is admitted as
+   * a frozen asset with a baseline and a written reason, and this token is
+   * debt that clears the next time the closure is re-minted deliberately.
+   */
   const html = fs.readFileSync("paper-analysis.html", "utf8");
   const scripts = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(scripts.length, 1);
-  const m = /^\.\/pcs-paper-analysis-view\.js\?v=([A-Za-z0-9._-]+)$/.exec(scripts[0]);
-  assert.ok(m, scripts[0]);
+  assert.equal(scripts.length, 2, scripts.join(", "));
+
   const manifest = JSON.parse(fs.readFileSync("deploy-cache-tokens.json", "utf8"));
-  assert.equal(m[1], manifest["pcs-primitive-scene.js"].token);
+  const deployToken = manifest["pcs-primitive-scene.js"].token;
+
+  const view = /^\.\/pcs-paper-analysis-view\.js\?v=([A-Za-z0-9._-]+)$/.exec(scripts[0]);
+  assert.ok(view, scripts[0]);
+  assert.equal(view[1], deployToken);
+
+  const report = /^\.\/pcs-knowledge-report-mount\.js\?v=([A-Za-z0-9._-]+)$/.exec(scripts[1]);
+  assert.ok(report, scripts[1]);
+  assert.notEqual(report[1], deployToken, "if this now matches, the closure was re-minted — fold it in");
+
+  // It may be outside the closure, but it may not be outside every guard.
+  const frozen = JSON.parse(fs.readFileSync("frozen-assets.json", "utf8"));
+  assert.ok(frozen.assets["pcs-knowledge-report-mount.js"], "the second script has no baseline");
+  assert.ok(frozen.assets["pcs-knowledge-report-view.js"]);
 });
 
 test("every paper module the workbench reaches is imported under that same token", () => {
