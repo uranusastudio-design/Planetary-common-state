@@ -52,6 +52,10 @@ export const PREVIEW_WORDS = freeze({
     "待審區目前沒有候選 —— 這是「沒有人提交過」,不是「分析過但沒找到」",
     "No pending candidates — nobody has submitted yet, which is not the same as having searched and found nothing",
   ],
+  CANDIDATES_UNREADABLE: [
+    "讀不到待審候選 —— 這是「讀不到」,不是「沒有候選」",
+    "The pending candidates could not be read — that is not the same as there being none",
+  ],
   REFUSED_CONTRADICTORY: [
     "這筆紀錄自相矛盾(待審候選卻宣稱已獲產圖授權),因此不予顯示",
     "This record contradicts itself (a pending candidate claiming figure authorization) and is not shown",
@@ -231,10 +235,24 @@ export function renderCandidate(doc, candidate) {
  * 空的時候說「沒有人提交過」,而不是顯示 0 —— 0 會被讀成「分析過了,什麼都
  * 沒找到」,那是另一件事。
  */
-export function renderExploratoryPreview(doc, { candidates = [] } = {}) {
+export function renderExploratoryPreview(doc, { candidates = [], unavailableReason = null } = {}) {
   const box = el(doc, "section", "xp-preview");
   box.setAttribute("data-region", "EXPLORATORY_PREVIEW");
-  box.setAttribute("data-count", String(candidates.length));
+
+  // Read failure first, and it is NOT an empty list.
+  //
+  // The mount used to coerce a failed read into `[]`, which rendered "nobody
+  // has submitted yet" while the backend was down -- the exact conflation
+  // loadCandidates() returns a reason to prevent. Caught in a real browser
+  // with the worker stopped.
+  if (unavailableReason) {
+    const note = el(doc, "p", "xp-unavailable", previewWords("CANDIDATES_UNREADABLE").sentence);
+    note.setAttribute("data-unavailable", unavailableReason);
+    box.append(note);
+    return box;
+  }
+
+  box.setAttribute("data-candidate-count", String(candidates.length));
 
   if (candidates.length === 0) {
     box.append(el(doc, "p", "xp-empty", previewWords("NO_CANDIDATES").sentence));

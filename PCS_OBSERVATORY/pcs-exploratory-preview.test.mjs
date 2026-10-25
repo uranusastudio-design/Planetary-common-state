@@ -36,6 +36,7 @@ const walk = (node, out = []) => {
   return out;
 };
 const findAll = (node, attribute) => walk(node).filter((n) => n.attributes?.[attribute] !== undefined);
+const attrOf = (node, attribute) => findAll(node, attribute)[0]?.attributes?.[attribute];
 
 const candidate = (overrides = {}) => ({
   id: "PCS-CAND-000044",
@@ -211,7 +212,22 @@ test("沒有候選時說「沒有人提交過」,不顯示 0", () => {
   const view = renderExploratoryPreview(doc, { candidates: [] });
   assert.match(text(view), /沒有人提交過/);
   assert.match(text(view), /not the same as having searched and found nothing/);
-  assert.equal(view.attributes["data-count"], "0");
+  assert.equal(view.attributes["data-candidate-count"], "0");
+});
+
+test("讀不到候選與沒有候選必須畫成兩件事", () => {
+  // 在真瀏覽器裡把 Worker 停掉時抓到的:掛載層把失敗壓成 [],結果後端掛掉
+  // 的畫面寫著「沒有人提交過」。
+  const unreadable = renderExploratoryPreview(doc, { candidates: [], unavailableReason: "Failed to fetch" });
+  assert.match(text(unreadable), /讀不到待審候選/);
+  assert.ok(!/沒有人提交過/.test(text(unreadable)), "讀不到時不得說沒有人提交過");
+  assert.equal(attrOf(unreadable, "data-unavailable"), "Failed to fetch");
+  assert.equal(unreadable.attributes["data-candidate-count"], undefined,
+    "讀不到時不得宣告一個候選數,連 0 都不行");
+
+  const empty = renderExploratoryPreview(doc, { candidates: [] });
+  assert.equal(empty.attributes["data-unavailable"], undefined);
+  assert.equal(empty.attributes["data-candidate-count"], "0");
 });
 
 test("讀不到候選時回報讀不到,不回空清單", async () => {
