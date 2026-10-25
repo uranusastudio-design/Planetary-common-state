@@ -183,3 +183,47 @@ test("the guard fires on a one-character edit, and says what to do", () => {
   const edited = `${readFileSync(file, "utf8")}\n// one more line\n`;
   assert.notEqual(createHash("sha256").update(withoutVersions(edited)).digest("hex"), baseline);
 });
+
+// ---------------------------------------------------------------------------
+// A baseline may move, but not quietly
+// ---------------------------------------------------------------------------
+
+/*
+ * Option A, controlled rebaseline. The guard fired on five Deep Space assets
+ * that their own named release commits had changed, which is the guard
+ * working. Re-admitting them is legitimate; doing it without a record is not,
+ * because then "the baseline matches" would stop meaning anything.
+ *
+ * So every rebaselined file has to carry the hash it moved from, the commits
+ * that moved it, and the diffstat — and that is asserted here, not trusted.
+ */
+test("every rebaselined asset carries the evidence that moved it", () => {
+  for (const event of FROZEN.rebaselines ?? []) {
+    assert.match(event.recordedOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(event.approvedBy, "a rebaseline with nobody's name on it");
+    assert.ok(event.why && event.why.length > 20, "a rebaseline with no reason");
+    assert.ok(Array.isArray(event.assets) && event.assets.length > 0);
+    for (const a of event.assets) {
+      assert.ok(FROZEN.assets[a.file], `${a.file} is rebaselined and not frozen`);
+      assert.match(a.baselineHash, /^[0-9a-f]{64}$/);
+      assert.match(a.rebaselinedHash, /^[0-9a-f]{64}$/);
+      assert.notEqual(a.baselineHash, a.rebaselinedHash,
+        `${a.file} recorded a rebaseline that changed nothing`);
+      assert.equal(FROZEN.assets[a.file], a.rebaselinedHash,
+        `${a.file}'s live baseline is not the hash its rebaseline recorded`);
+      assert.ok(Array.isArray(a.releaseCommits) && a.releaseCommits.length > 0,
+        `${a.file} was rebaselined with no commit on record`);
+      assert.ok(a.diffstat && /file changed/.test(a.diffstat),
+        `${a.file} was rebaselined with no diff on record`);
+    }
+  }
+});
+
+test("rebaselining is an event, not an exemption", () => {
+  // Nothing may sit on a permanent allow list: the rebaseline record names
+  // files, and the guard above still hashes every one of them every run.
+  const rebaselined = new Set((FROZEN.rebaselines ?? []).flatMap((e) => e.assets.map((a) => a.file)));
+  for (const f of rebaselined) assert.ok(f in FROZEN.assets, `${f} left the frozen set`);
+  assert.ok(!("exempt" in FROZEN) && !("ignore" in FROZEN) && !("skip" in FROZEN),
+    "an exemption list appeared in frozen-assets.json");
+});
