@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createCorpus, formulaEntry, CORPUS_PROVENANCE, FORMULA_DOMAIN } from "../pcs-formula-corpus.js";
+import { corpusProvenance } from "../pcs-corpus-provenance.mjs";
 
 /** Straight from SCHEMA_REGISTRY.json. The loader invents no classification. */
 export const FORMULA_TYPE = Object.freeze([
@@ -546,10 +547,28 @@ export function writeArtifact(loaded, outDir, shardSize = 200) {
   }
   writeFileSync(resolve(outDir, "relations.json"), `${JSON.stringify({ count: loaded.relations.length, relations: loaded.relations }, null, 2)}\n`);
 
+  /*
+   * The manifest used to say which folder the corpus came from and when the
+   * bundle was written, which cannot answer "which version of the corpus is
+   * this". The provenance record is read from the corpus repository itself —
+   * never from the working tree running this script — and carries the sha256
+   * of every file actually read, so the answer can be recomputed rather than
+   * trusted.
+   */
+  const provenance = corpusProvenance(loaded.corpus_root, [
+    resolve(loaded.corpus_root, loaded.source_paths[FAMILY.CANONICAL_V2]),
+    resolve(loaded.corpus_root, loaded.source_paths[FAMILY.CF]),
+  ].filter((p) => existsSync(p)));
+
   const manifest = {
     schema_source: "Physics–Mathematics Corpus, canonical_v2",
     schema_version: loaded.schema_version,
     corpus_root: basename(loaded.corpus_root),
+    corpus_commit: provenance.corpus_commit,
+    commit_authority: provenance.commit_authority,
+    corpus_working_tree_dirty: provenance.working_tree_dirty,
+    corpus_inputs: provenance.inputs,
+    corpus_inputs_hash: provenance.inputs_hash,
     generated_at: new Date().toISOString(),
     formula_count: all.length,
     families: { ...loaded.families },

@@ -124,10 +124,16 @@ test("the count is what the report says, so the report cannot quietly age", () =
   const { pages, executed } = executedAssets();
   const inClosure = new Set(deployedGraph().map((f) => f.split("/").pop()));
   const unguarded = [...executed].filter((f) => !inClosure.has(f));
+  /*
+   * 這些數字會隨著頁面載入的東西改變,所以它們被釘住 —— 變動必須是有人
+   * 寫進來的,不能是悄悄發生的。2026-10-25 的知識庫更新報告讓可執行資產
+   * 從 166 變成 168、凍結清單從 81 變成 83;閉包的 85 沒有動,因為沒有
+   * 重鑄任何 token。
+   */
   assert.equal(pages.length, 24);
-  assert.equal(executed.size, 166);
+  assert.equal(executed.size, 168);
   assert.equal(executed.size - unguarded.length, 85);
-  assert.equal(unguarded.length, 81);
+  assert.equal(unguarded.length, 83);
 });
 
 // ---------------------------------------------------------------------------
@@ -226,4 +232,36 @@ test("rebaselining is an event, not an exemption", () => {
   for (const f of rebaselined) assert.ok(f in FROZEN.assets, `${f} left the frozen set`);
   assert.ok(!("exempt" in FROZEN) && !("ignore" in FROZEN) && !("skip" in FROZEN),
     "an exemption list appeared in frozen-assets.json");
+});
+
+test("new page assets were admitted with a record, not quietly", () => {
+  /*
+   * Adding the knowledge-acquisition report to paper-analysis.html put two
+   * new modules outside the closure. They are admitted the documented way —
+   * a frozen baseline with a record of why — and not by re-minting the
+   * site-wide token, which is not mine to do.
+   */
+  const additions = FROZEN.additions ?? [];
+  assert.ok(additions.length >= 1, "no addition record");
+  const latest = additions[additions.length - 1];
+  assert.match(latest.recordedOn, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(latest.reason && /未重鑄|not re-mint/.test(latest.reason));
+  /*
+   * 一筆 addition 記的是**納管當下**的雜湊。檔案後來被改過時,基準會移動
+   * —— 那不是紀錄錯了,而是必須有一筆 rebaseline 把移動接起來。兩者都沒
+   * 有才是問題。
+   */
+  const rebaselined = new Map();
+  for (const ev of FROZEN.rebaselines ?? []) {
+    for (const a of ev.assets) rebaselined.set(a.file, a);
+  }
+  for (const f of latest.files) {
+    assert.match(f.sha256, /^[0-9a-f]{64}$/);
+    if (FROZEN.assets[f.file] === f.sha256) continue;
+    const moved = rebaselined.get(f.file);
+    assert.ok(moved, `${f.file} 的基準移動了,卻沒有任何 rebaseline 紀錄`);
+    assert.equal(moved.baselineHash, f.sha256, `${f.file} 的 rebaseline 不是從納管時的那個雜湊移動的`);
+    assert.equal(FROZEN.assets[f.file], moved.rebaselinedHash);
+  }
+  assert.ok(latest.files.some((f) => f.file === "pcs-knowledge-report-mount.js"));
 });
