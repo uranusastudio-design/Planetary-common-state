@@ -2,17 +2,18 @@ import {chromium} from 'playwright-core';
 import {mkdirSync, writeFileSync, rmSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
+import {existsSync} from 'node:fs';
 export async function open(dpr=1) {
   const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--lang=en-US']});
   const ctx = await b.newContext({viewport:{width:1920,height:1080}, deviceScaleFactor:dpr, locale:'en-US'});
   // The two large ephemeris scripts block parsing for minutes on a slow link. Serve the
   // byte-identical copies (SHA-256 checked against production) so the page finishes loading.
-  for (const f of ['major-bodies-horizons-de441.js','major-bodies-long-horizon.js'])
+  for (const f of ['major-bodies-horizons-de441.js','major-bodies-long-horizon.js']) if (existsSync(path.resolve('remote/'+f)))
     await ctx.route(new RegExp('/data/solar-system/normalized/'+f.replace(/\./g,'\\.')), r=>r.fulfill({path:path.resolve('remote/'+f), contentType:'application/javascript'}));
   const p = await ctx.newPage();
   await p.goto('https://planetarycommonstate.org/PCS_OBSERVATORY/',{waitUntil:'commit', timeout:60000});
   await p.waitForTimeout(3000);
-  await p.getByText('ENTER',{exact:true}).click({timeout:60000}).catch(e=>console.log('enter',e.message.split('\n')[0]));
+  for (let k=0;k<6;k++){ const visible = await p.getByText('ENTER',{exact:true}).isVisible().catch(()=>false); if(!visible && k>0) break; await p.getByText('ENTER',{exact:true}).click({timeout:30000}).catch(()=>{}); await p.waitForTimeout(3000); }
   await p.waitForFunction(()=>document.readyState!=='loading',null,{timeout:240000,polling:1000}).catch(()=>console.log('still loading'));
   await p.waitForTimeout(8000);
   return {b, p};

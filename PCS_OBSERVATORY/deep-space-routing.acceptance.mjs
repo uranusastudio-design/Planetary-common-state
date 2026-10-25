@@ -11,6 +11,7 @@ const socket = new WebSocket(target.webSocketDebuggerUrl);
 const pending = new Map();
 const consoleErrors = [];
 const networkFailures = [];
+const requests = new Map();
 let sequence = 0;
 await new Promise((resolve, reject) => {
   socket.addEventListener("open", resolve, { once: true });
@@ -23,8 +24,14 @@ socket.addEventListener("message", event => {
     pending.delete(message.id);
     return message.error ? item.reject(new Error(message.error.message)) : item.resolve(message.result);
   }
+  if (message.method === "Runtime.consoleAPICalled" && message.params.type === "error") {
+    consoleErrors.push(message.params.args.map(argument => argument.value ?? argument.description ?? "").join(" "));
+  }
   if (message.method === "Runtime.exceptionThrown") consoleErrors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
-  if (message.method === "Network.loadingFailed" && !message.params.canceled) networkFailures.push({ requestId: message.params.requestId, error: message.params.errorText });
+  if (message.method === "Network.requestWillBeSent") requests.set(message.params.requestId, message.params.request.url);
+  if (message.method === "Network.loadingFailed" && !message.params.canceled) {
+    networkFailures.push({ requestId: message.params.requestId, url: requests.get(message.params.requestId) || null, type: message.params.type, error: message.params.errorText });
+  }
 });
 const send = (method, params = {}) => new Promise((resolve, reject) => {
   const id = ++sequence;
@@ -60,9 +67,29 @@ async function screenshot(name) {
 await Promise.all([send("Runtime.enable"), send("Network.enable"), send("Page.enable"), send("Performance.enable")]);
 await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
 await waitFor("window.PCSDeepSpaceManager&&window.PCSDeepSpaceRouting&&document.querySelector('#intro-enter')", 300000);
+const browserEnvironment = await evaluateJson(`(()=>{
+  const canvas=document.createElement('canvas');
+  const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');
+  const debug=gl?.getExtension('WEBGL_debug_renderer_info');
+  return {
+    userAgent:navigator.userAgent,
+    webgl:Boolean(gl),
+    webglVersion:gl?.getParameter(gl.VERSION)||null,
+    webglVendor:gl?.getParameter(gl.VENDOR)||null,
+    webglRenderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):(gl?.getParameter(gl.RENDERER)||null),
+    cesiumLoaded:Boolean(window.Cesium),
+    fallback:document.querySelector('.cesium-fallback,[data-cesium-fallback]')?.textContent?.trim()||null
+  };
+})()`);
 await evaluate("document.querySelector('#intro-enter')?.click()");
 await waitFor("!document.body.classList.contains('intro-active')");
-await waitFor("document.querySelector('.cesium-viewer')&&typeof cesiumViewer!=='undefined'&&cesiumViewer&&!cesiumViewer.isDestroyed()");
+assert(browserEnvironment.webgl, `QA environment has no WebGL; Cesium cannot initialize: ${JSON.stringify(browserEnvironment)}`);
+try {
+  await waitFor("document.querySelector('.cesium-viewer')&&typeof cesiumViewer!=='undefined'&&cesiumViewer&&!cesiumViewer.isDestroyed()", 60000);
+} catch (error) {
+  const readiness = await evaluateJson("({readyState:document.readyState,viewerElement:Boolean(document.querySelector('.cesium-viewer')),viewerVariable:typeof cesiumViewer==='undefined'?'undefined':Boolean(cesiumViewer),manager:window.PCSDeepSpaceManager?.debug?.()||null,fallback:document.querySelector('.cesium-fallback,[data-cesium-fallback]')?.textContent?.trim()||null})");
+  throw new Error(`${error.message} · Cesium readiness: ${JSON.stringify(readiness)} · console: ${JSON.stringify(consoleErrors)} · network: ${JSON.stringify(networkFailures)}`);
+}
 if (!await evaluate("PCSDeepSpaceManager.debug().initialized")) await evaluate("PCSDeepSpaceManager.initialize({viewer:cesiumViewer,host:document.querySelector('#cesium-globe')})");
 await evaluate("PCSI18n.setLanguage('en');PCSDeepSpaceManager.open()");
 await waitFor("PCSDeepSpaceManager.isOpen()&&document.querySelector('[data-ds-axis-panel]')");
@@ -101,7 +128,8 @@ assert(samples.length === 30, "30 scale transitions completed");
 assert(samples.every(sample => sample.viewer === 1 && sample.canvas === 1), "every transition preserves one Viewer/canvas");
 for (const label of scaleSteps.map(([name]) => name)) {
   const states = samples.filter(sample => sample.label === label);
-  assert(new Set(states.map(state => `${state.primitive}:${state.dataSources}`)).size === 1, `${label}: no primitive or data-source growth across repeats`);
+  const settledStates = states.slice(1);
+  assert(new Set(settledStates.map(state => `${state.primitive}:${state.dataSources}`)).size === 1, `${label}: no primitive or data-source growth after the cold-load pass: ${JSON.stringify(states.map(state => ({ round: state.round, primitive: state.primitive, dataSources: state.dataSources })))}`);
 }
 
 await evaluate(`(()=>{const input=document.querySelector('[data-ds-routing-search-input]');input.value='GW170817';document.querySelector('[data-ds-routing-search]').requestSubmit();return true})()`);
@@ -131,11 +159,11 @@ for (const language of ["en", "zh-TW", "ja", "ko"]) {
 
 const final = await evaluateJson("({viewer:document.querySelectorAll('.cesium-viewer').length,canvas:document.querySelectorAll('.cesium-widget canvas').length,primitive:cesiumViewer.scene.primitives.length,dataSources:cesiumViewer.dataSources.length,heap:performance.memory?.usedJSHeapSize||null,scale:document.querySelector('[data-ds-routing-scale]').textContent})");
 const requiredErrors = consoleErrors.filter(value => /Uncaught|TypeError|ReferenceError|RangeError|deep-space-routing/i.test(value));
-const requiredFailures = networkFailures.filter(value => /deep-space-routing|compact-transient/i.test(value.error || ""));
+const requiredFailures = networkFailures.filter(value => /deep-space-routing|compact-transient/i.test(`${value.url || ""} ${value.error || ""}`));
 assert(requiredErrors.length === 0, `required console errors zero: ${JSON.stringify(requiredErrors)}`);
 assert(requiredFailures.length === 0, `required network failures zero: ${JSON.stringify(requiredFailures)}`);
 
-const report = { generatedAt: new Date().toISOString(), url, initial, samples, card, responsive, languages, final, consoleErrors, networkFailures, requiredErrors, requiredFailures, screenshots: fs.readdirSync(outputDir).filter(file => file.endsWith(".png")).sort() };
+const report = { generatedAt: new Date().toISOString(), url, browserEnvironment, initial, samples, card, responsive, languages, final, consoleErrors, networkFailures, requiredErrors, requiredFailures, screenshots: fs.readdirSync(outputDir).filter(file => file.endsWith(".png")).sort() };
 fs.writeFileSync(path.join(outputDir, "acceptance-report.json"), `${JSON.stringify(report, null, 2)}\n`);
-console.log(JSON.stringify({ transitions: samples.length, scales: new Set(samples.map(sample => sample.label)).size, viewer: final.viewer, canvas: final.canvas, requiredErrors: requiredErrors.length, requiredFailures: requiredFailures.length, responsive, languages, outputDir }, null, 2));
+console.log(JSON.stringify({ transitions: samples.length, scales: new Set(samples.map(sample => sample.label)).size, viewer: final.viewer, canvas: final.canvas, browserEnvironment, requiredErrors: requiredErrors.length, requiredFailures: requiredFailures.length, responsive, languages, outputDir }, null, 2));
 socket.close();

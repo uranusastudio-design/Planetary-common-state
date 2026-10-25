@@ -12,7 +12,7 @@
  * anybody can repeat.
  */
 
-import { TEMPLATES } from "./pcs-lean-adapter.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { TEMPLATES } from "./pcs-lean-adapter.js?v=lean-roundtrip-v46-f14fd6d3";
 
 const freeze = Object.freeze;
 
@@ -53,7 +53,7 @@ export const PLATFORM_STEPS = freeze({
     "  cd pcs-lean-verification",
     "取得 Mathlib 的預編譯快取,再建置 / Fetch Mathlib's prebuilt cache, then build:",
     "  lake exe cache get",
-    "  lake build",
+    "  (cat lean-toolchain; lean --version; lake --version; lake build) 2>&1 | tee pcs-lean-report.txt",
   ]),
   Windows: freeze([
     "在 PowerShell 安裝 elan / Install elan in PowerShell:",
@@ -62,7 +62,7 @@ export const PLATFORM_STEPS = freeze({
     "  cd pcs-lean-verification",
     "取得快取並建置 / Fetch the cache and build:",
     "  lake exe cache get",
-    "  lake build",
+    "  & { Get-Content lean-toolchain; lean --version; lake --version; lake build } 2>&1 | Tee-Object pcs-lean-report.txt",
   ]),
   Linux: freeze([
     "安裝 elan / Install elan:",
@@ -71,7 +71,7 @@ export const PLATFORM_STEPS = freeze({
     "  cd pcs-lean-verification",
     "取得快取並建置 / Fetch the cache and build:",
     "  lake exe cache get",
-    "  lake build",
+    "  (cat lean-toolchain; lean --version; lake --version; lake build) 2>&1 | tee pcs-lean-report.txt",
   ]),
 });
 
@@ -144,9 +144,13 @@ These versions are pinned. A different version is a different result.
 
 ## 建好之後 / After it builds
 
-\`lake build\` 的完整輸出就是你要帶回 PCS 的東西,包含 \`#print axioms\` 那幾行。
-The full output of \`lake build\` is what you bring back to PCS, including the
-\`#print axioms\` lines.
+上面那一行會把工具鏈、Lean 與 Lake 的版本和 \`lake build\` 的完整輸出一起寫進
+\`pcs-lean-report.txt\`。這整份就是你要帶回 PCS 的東西,包含 \`#print axioms\` 那幾行;
+少了版本,PCS 無法說是哪一套工具鏈跑出來的,只會回「沒辦法判讀」。
+That line writes the toolchain, the Lean and Lake versions and the full output of
+\`lake build\` into \`pcs-lean-report.txt\`. The whole file is what you bring back to
+PCS, including the \`#print axioms\` lines. Without the versions PCS cannot say which
+toolchain produced the result, and it will report that it cannot read it.
 
 回到 PCS 的 Paper Analysis,用「匯入 Lean 結果」把它貼上去。
 Return to PCS's Paper Analysis and paste it into "Import Lean result".
@@ -195,6 +199,9 @@ export function leanProjectFiles({
     "pcs-lean-verification/lakefile.toml": lakefile(),
     "pcs-lean-verification/lean-toolchain": `${PINNED.toolchain}\n`,
     "pcs-lean-verification/lake-manifest.json": manifestJson,
+    // \`lake build\` builds the default target PcsVerify from its root module, so the
+    // archive ships one; without it the build fails before reaching the theorems.
+    "pcs-lean-verification/PcsVerify.lean": "import PcsVerify.PauliB0\n",
     "pcs-lean-verification/PcsVerify/PauliB0.lean": theoremSource,
     "pcs-lean-verification/README.md": readme({
       expression, origin, generatedAt,

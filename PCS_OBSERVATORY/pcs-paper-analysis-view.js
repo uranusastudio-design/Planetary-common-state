@@ -9,11 +9,11 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { writeZip } from "./pcs-zip.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=lean-roundtrip-v46-f14fd6d3";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=lean-roundtrip-v46-f14fd6d3";
+import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=lean-roundtrip-v46-f14fd6d3";
+import { writeZip } from "./pcs-zip.js?v=lean-roundtrip-v46-f14fd6d3";
+import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=lean-roundtrip-v46-f14fd6d3";
 
 const STYLE_ID = "pcs-paper-analysis-style";
 
@@ -250,8 +250,8 @@ async function leanAssets(fetchImpl) {
     return res.text();
   };
   const [theoremSource, manifestJson] = await Promise.all([
-    get(`./lean/PcsVerify/PauliB0.lean?v=closure-walks-offgraph-v45-ff5c8e6c`),
-    get(`./lean/lake-manifest.json?v=closure-walks-offgraph-v45-ff5c8e6c`),
+    get(`./lean/PcsVerify/PauliB0.lean?v=lean-roundtrip-v46-f14fd6d3`),
+    get(`./lean/lake-manifest.json?v=lean-roundtrip-v46-f14fd6d3`),
   ]);
   return { theoremSource, manifestJson };
 }
@@ -318,12 +318,17 @@ export function mountPaperAnalysis(doc = globalThis.document) {
 
   const exportLean = async ({ fetchImpl = globalThis.fetch, download = defaultDownload } = {}) => {
     const line = $(doc, "pa-lean-export-line");
-    const current = read();
     try {
       const { theoremSource, manifestJson } = await leanAssets(fetchImpl);
+      /*
+       * This page only ever holds what the reader pasted, so the expression is the
+       * formula field and its origin is always user-provided. The analysis result
+       * has no provenance object to read: reading current.prov.origin threw on
+       * every download made after ANALYSE.
+       */
       const files = leanProjectFiles({
-        expression: current.ready ? docIdEl.value : "",
-        origin: current.ready ? current.prov.origin : "USER_PROVIDED_EXPRESSION",
+        expression: ($(doc, "pa-formula")?.value ?? "").trim(),
+        origin: "USER_PROVIDED_EXPRESSION",
         theoremSource,
         manifestJson,
         generatedAt: new Date().toISOString().slice(0, 10),
@@ -344,11 +349,12 @@ export function mountPaperAnalysis(doc = globalThis.document) {
 
   const importLean = () => {
     const log = $(doc, "pa-lean-log")?.value ?? "";
-    const current = read();
+    // Same field the export uses; the analysis result has no parsed.raw to read.
+    const formula = ($(doc, "pa-formula")?.value ?? "").trim();
     const result = importResult({
       log,
       name: "build.log",
-      expression: current.ready ? current.parsed?.raw ?? null : null,
+      expression: formula || null,
       claim: docIdEl.value || null,
       reportedAt: new Date().toISOString(),
     });

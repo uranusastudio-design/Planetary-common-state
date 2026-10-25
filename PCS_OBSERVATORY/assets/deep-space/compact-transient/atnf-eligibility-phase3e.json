@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "contractId": "pcs-atnf-eligibility-phase3e",
+  "catalog": "ATNF Pulsar Catalogue",
+  "version": "2.8.1",
+  "localSnapshot": {
+    "datasetId": "pcs-ct-atnf-pulsars-v1",
+    "retrievalDate": "2026-08-30",
+    "sha256": "3f166ae42766411cac3088faf0c6352289ba617fe13cd4f9871e6f1ad0d9cd1a"
+  },
+  "eligibility": {
+    "totalRecords": 4393,
+    "angularEligible": 4393,
+    "excluded": 0,
+    "rule": "Stable normalized ID and canonical name; finite RA/Dec; 0 <= RA < 360; -90 <= Dec <= 90."
+  },
+  "classification": {
+    "catalogPulsar": 3551,
+    "millisecondPulsar": 817,
+    "magnetarSubset": 25,
+    "unknown": 0,
+    "policy": "The ATNF source classes are retained. The magnetar subset is not presented as independent magnetar-catalog confirmation, and ATNF records are not promoted to a complete neutron-star census."
+  },
+  "distanceQuality": {
+    "dmModelDistance": 4275,
+    "unresolvedLiteratureDistanceWithValue": 44,
+    "noDistance": 74,
+    "independentlySupportedPhysicalFocus": 0,
+    "policy": "DM-based distances are model-derived, not direct geometric measurements. The normalized snapshot does not preserve a machine-readable method for LITERATURE distances, so those values are not applied. No ATNF record in this snapshot is independently eligible for exact physical Focus."
+  },
+  "coordinatePolicy": {
+    "frame": "ICRS/J2000 sky direction as normalized from the HEASARC mirror",
+    "angularRendering": "Sun-centered Angular Sky shell; distance is not applied.",
+    "physicalRendering": "DM-model positions remain model-derived context only; exact physical Focus is prohibited."
+  },
+  "duplicatePolicy": {
+    "duplicateIds": 0,
+    "duplicateCanonicalNames": 0,
+    "aliases": "Aliases remain attached to a stable normalized record and are used for search; no cross-source merge is inferred."
+  },
+  "sources": [
+    {
+      "name": "ATNF Pulsar Catalogue",
+      "url": "https://www.atnf.csiro.au/research/pulsar/psrcat/",
+      "citation": "Manchester et al. 2005, AJ 129, 1993",
+      "softwareLicense": "PSRCAT GPL-3.0-or-later; catalog documentation requests source acknowledgement and original references where practicable."
+    },
+    {
+      "name": "NASA HEASARC ATNFPULSAR mirror",
+      "url": "https://heasarc.gsfc.nasa.gov/W3Browse/all/atnfpulsar.html",
+      "role": "Locally normalized snapshot source"
+    }
+  ],
+  "limitations": [
+    "The local snapshot is fixed at ATNF v2.8.1 and is not asserted to be the current upstream catalog.",
+    "Catalog confirmation means inclusion in the cited catalog; it is not an independent revalidation by PCS.",
+    "DM-model distance uncertainty is not reduced to a single geometric error bar.",
+    "The normalized snapshot does not retain per-record position epoch or original reference codes; J2000 direction provenance remains catalog-level."
+  ]
+}

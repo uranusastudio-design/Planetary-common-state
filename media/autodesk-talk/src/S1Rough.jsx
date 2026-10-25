@@ -14,19 +14,19 @@ const fade = (frame, dur, edge = 12) => interpolate(frame, [0, edge, dur - edge,
 
 // A window of a recording. `ds` crops Deep Space to its viewport (drops the control
 // panel) and masks the top-left object counter, which is under QA (see STATUS.md).
-const Clip = ({src, from, dur, ds = false, edge = 12}) => {
+export const Clip = ({src, from, dur, ds = false, edge = 12, rate = 1}) => {
   const frame = useCurrentFrame();
   const k = 1920 / 1545;
   return (
     <AbsoluteFill style={{opacity: fade(frame, dur, edge), overflow: 'hidden', background: BG}}>
-      <OffthreadVideo muted src={staticFile(src)} trimBefore={sec(from)}
+      <OffthreadVideo muted src={staticFile(src)} trimBefore={sec(from)} playbackRate={rate}
         style={ds ? {position: 'absolute', left: 0, top: 0, width: 1920 * k, height: 1080 * k} : {width: 1920, height: 1080}} />
       {ds && <div style={{position: 'absolute', left: 10 * k, top: 50 * k, width: 196 * k, height: 54 * k, background: '#000'}} />}
     </AbsoluteFill>
   );
 };
 
-const Subtitles = ({lines, dur}) => {
+export const Subtitles = ({lines, dur}) => {
   const frame = useCurrentFrame();
   const each = dur / lines.length;
   const i = Math.min(lines.length - 1, Math.floor(frame / each));
@@ -40,14 +40,14 @@ const Subtitles = ({lines, dur}) => {
   );
 };
 
-const Slate = ({seg}) => (
+export const Slate = ({seg}) => (
   <div style={{position: 'absolute', top: 22, right: 26, fontFamily: SANS, fontSize: 18, color: DIM, letterSpacing: 1,
     padding: '6px 12px', background: 'rgba(0,0,0,0.55)', borderRadius: 4}}>
-    §1 ROUGH CUT v0.1 · talk {seg.talk} · {seg.title}
+    {seg.section || '§1'} ROUGH CUT {seg.version || 'v0.1'} · talk {seg.talk} · {seg.title}
   </div>
 );
 
-const Caption = ({children, delay = 0, dur}) => {
+export const Caption = ({children, delay = 0, dur}) => {
   const frame = useCurrentFrame();
   const o = interpolate(frame, [delay, delay + 15, dur - 15, dur], [0, 1, 1, 0], clamp);
   return (
@@ -56,7 +56,7 @@ const Caption = ({children, delay = 0, dur}) => {
   );
 };
 
-const Still = ({src, dur, from = 1, to = 1.15, origin = '50% 50%', dim = 1}) => {
+export const Still = ({src, dur, from = 1, to = 1.15, origin = '50% 50%', dim = 1}) => {
   const frame = useCurrentFrame();
   const z = interpolate(frame, [0, dur], [from, to], clamp);
   return (

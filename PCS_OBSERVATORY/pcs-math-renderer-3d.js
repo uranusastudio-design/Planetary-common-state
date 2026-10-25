@@ -16,8 +16,8 @@
 
 import {
   OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
-} from "./pcs-math-profile.js?v=closure-walks-offgraph-v45-ff5c8e6c";
-import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+} from "./pcs-math-profile.js?v=lean-roundtrip-v46-f14fd6d3";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=lean-roundtrip-v46-f14fd6d3";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 

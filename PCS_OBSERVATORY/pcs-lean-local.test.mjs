@@ -49,11 +49,12 @@ test("no paid service, and nothing a reader uploads is ever run", () => {
 
 /* ---------------- the exported project ---------------- */
 
-test("the project carries the five files a build needs", () => {
+test("the project carries the six files a build needs", () => {
   assert.deepEqual(Object.keys(project()), [
     "pcs-lean-verification/lakefile.toml",
     "pcs-lean-verification/lean-toolchain",
     "pcs-lean-verification/lake-manifest.json",
+    "pcs-lean-verification/PcsVerify.lean",
     "pcs-lean-verification/PcsVerify/PauliB0.lean",
     "pcs-lean-verification/README.md",
   ]);
@@ -103,6 +104,30 @@ test("the README gives the official install link and all three platforms", () =>
     assert.ok(PLATFORM_STEPS[os].length >= 3, `${os} has too few steps`);
   }
   assert.match(r, /lake exe cache get/);
+});
+
+test("plain `lake build` has a root module to build: the default target is not empty", () => {
+  // Without PcsVerify.lean, `lake build` stopped at "some modules have bad imports or
+  // could not be read" before reaching a single theorem (seen 2026-10-22).
+  const files = project();
+  assert.match(files["pcs-lean-verification/lakefile.toml"], /defaultTargets = \["PcsVerify"\]/);
+  assert.equal(files["pcs-lean-verification/PcsVerify.lean"], "import PcsVerify.PauliB0\n");
+});
+
+test("the build step records what the importer needs, and the README says why", () => {
+  for (const os of ["macOS", "Windows", "Linux"]) {
+    const build = PLATFORM_STEPS[os].find((line) => /lake build/.test(line));
+    assert.ok(build, `${os} has no build step`);
+    for (const piece of [/lean-toolchain/, /lean --version/, /lake --version/, /pcs-lean-report\.txt/]) {
+      assert.match(build, piece, `${os} build step misses ${piece}`);
+    }
+  }
+  const r = project()["pcs-lean-verification/README.md"];
+  assert.match(r, /pcs-lean-report\.txt/);
+  // What `lake build` prints on its own carries no versions, so it cannot be read.
+  const buildOnly = GOOD_LOG.split("\n").filter((l) => !/^(elan|Lean \(|Lake version|info: leanprover)/.test(l)).join("\n");
+  assert.equal(readVersions(buildOnly).complete, false);
+  assert.equal(readVersions(GOOD_LOG).complete, true);
 });
 
 test("the README says PCS did not run this, and what a reported pass is not", () => {
@@ -304,6 +329,33 @@ test("the page exports a real archive without any server", async () => {
   assert.ok(taken[0].bytes.length > 1000);
   assert.match(textOf(nodes["pa-lean-export-line"]), /PCS 沒有執行它/);
   assert.match(textOf(nodes["pa-lean-export-line"]), /PCS did not run it/);
+});
+
+test("downloading after ANALYSE works and carries the pasted formula", async () => {
+  // Every download made after ANALYSE used to throw "Cannot read properties of
+  // undefined (reading 'origin')": the analysis result has no prov object.
+  const { doc, nodes } = stubPage();
+  const ctl = mountPaperAnalysis(doc);
+  nodes["pa-doc"].value = "v3.0";
+  nodes["pa-passage"].value = "The Pauli operators satisfy X X = I.";
+  nodes["pa-formula"].value = "X X = I";
+  assert.equal(ctl.read().ready, true);
+  ctl.analyse();
+  const taken = [];
+  const fetchImpl = async (p) => ({
+    ok: true, status: 200,
+    text: async () => (p.includes("PauliB0.lean") ? theoremSource() : manifestJson()),
+  });
+  const out = await ctl.exportLean({ fetchImpl, download: (name, bytes) => taken.push({ name, bytes }) });
+  assert.equal(out.ok, true, out.error);
+  assert.equal(taken.length, 1);
+  const readme = out.files["pcs-lean-verification/README.md"];
+  assert.match(readme, /Original input: `X X = I`/);
+  assert.match(readme, /USER_PROVIDED_EXPRESSION/);
+  nodes["pa-lean-log"].value = GOOD_LOG;
+  const back = ctl.importLean();
+  assert.equal(back.expression, "X X = I");
+  assert.equal(back.versionsMatchPinned, true);
 });
 
 test("a fetch that fails says so instead of handing over a broken archive", async () => {

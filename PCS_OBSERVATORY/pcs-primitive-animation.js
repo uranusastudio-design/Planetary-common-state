@@ -33,10 +33,10 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+} from "./pcs-primitive-4d-vector.js?v=lean-roundtrip-v46-f14fd6d3";
 import {
   INTEGRITY, INTEGRITY_REASONS,
-} from "./pcs-primitive-nd-projection.js?v=closure-walks-offgraph-v45-ff5c8e6c";
+} from "./pcs-primitive-nd-projection.js?v=lean-roundtrip-v46-f14fd6d3";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, INTEGRITY };
 
