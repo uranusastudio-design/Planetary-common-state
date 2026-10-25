@@ -2,7 +2,7 @@
 
 Date: 2026-10-26 (Asia/Taipei)  
 Baseline: `b4a16a79df1cb1d396aa8ec13d0fb71bd34d67d9`  
-Status: implementation complete; local release gates in progress; human acceptance pending.
+Status: implementation, production deployment and automated production QA complete; human acceptance pending.
 
 ## Scope and evidence labels
 

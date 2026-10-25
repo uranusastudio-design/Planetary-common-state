@@ -1,7 +1,7 @@
 # Dual-Track Integration Report
 
 Date: 2026-10-26 (Asia/Taipei)  
-Status: implementation complete; production verification pending.
+Status: implementation and production verification complete; human acceptance pending.
 
 ## Interface contract
 
@@ -22,7 +22,7 @@ Track B validates the request against its supported-context table. A supported o
 
 The return link adds a one-shot `cartographyReturn=1` request plus object/context/epoch. Track A waits for its asynchronous ephemeris loader, opens the shared Deep Space viewer, selects Halley, restores the epoch, pauses time evolution, renders the Object Card and then removes the return query. Navigation state is therefore restored without claiming browser-history reconstruction beyond these declared fields.
 
-Laniakea also has a declared bridge contract (`pcs:watershed:laniakea`, Supergalactic Cartesian, source snapshot, Cosmicflows-4), but this release's end-to-end browser acceptance target is Halley only. No broader cross-track compatibility is claimed.
+Laniakea also has a declared bridge contract (`pcs:watershed:laniakea`, Supergalactic Cartesian, source snapshot, Cosmicflows-4). Production QA verifies that its eight registered products are selected and the incompatible Halley overlay is hidden. The exact bidirectional restored-state acceptance target remains Halley; no broader cross-track compatibility is claimed.
 
 ## Failure behavior
 
