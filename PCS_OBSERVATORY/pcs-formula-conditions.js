@@ -112,14 +112,81 @@ export const DECLARED_CONDITIONS = freeze({
     applicableConditions: freeze([
       statement({
         text: "本條目同時收錄 F = ma 與 F = dp/dt。前者在質量固定時成立,後者為一般式。"
-            + "本條目沒有記錄這兩式各自的適用範圍。",
+            + "各形式的適用範圍記在 FORM_CONDITIONS,不在本欄位。",
+        // basis 維持 NOT_DECLARED,而且那仍然是對的:**這個欄位**沒有被逐項
+        // 宣告過。真正的宣告在 FORM_CONDITIONS,它有自己的 basis。把這裡調強
+        // 會讓「條目層級已經宣告完畢」變成一句不實的話。
         basis: EVIDENCE_BASIS.NOT_DECLARED,
-        note: "這是 12.3B 裁定為 MIXED_REVIEW_REQUIRED 的同一件事,"
-            + "記在這裡是為了讓它可以被查詢,不是為了解決它。",
+        note: "這是 12.3B 裁定為 MIXED_REVIEW_REQUIRED 的同一件事。"
+            + "PCS-TEST-001 顯示它在 matchRegistry 那一層被跳過了 —— 規則存在於檔案裡"
+            + "跟規則被執行是兩件事。各形式的條件因此被明確宣告在 FORM_CONDITIONS,"
+            + "並由 matchRegistry 實際讀取。",
       }),
     ]),
   }),
 });
+
+/**
+ * 逐形式的適用條件。
+ *
+ * 為什麼需要這一層:一個條目收錄多種形式時,「輸入字串對上了其中一種形式」
+ * **不等於**「輸入等同於這個條目」。PCS-TEST-001 把這件事跑出來了 ——
+ * `F = dp/dt` 與 `F = m a` 各自與 NEWTON_SECOND_LAW 的某一個 canonicalForm
+ * 逐字相同,於是兩者都被回報為 STRING_IDENTICAL、都被判定「Registry 已有」,
+ * 而「其中一式只在質量固定時成立」這件物理完全沒有出現在結果裡。
+ *
+ * 條件層級的事實(「本條目的各形式不可無條件互換」)不能靠逐形式的字串比對
+ * 推導出來,所以它被寫下來,而不是被算出來。
+ *
+ * 以 canonicalForms 的**字面字串**為鍵,刻意不做正規化 —— 這個模組不依賴
+ * 比對器,也就不會在比對器改動時悄悄改變語意。
+ */
+export const FORM_CONDITIONS = freeze({
+  NEWTON_SECOND_LAW: freeze({
+    formsInterchangeable: false,
+    because: "F = dp/dt 是一般式;F = ma 是它在質量固定時的形式。兩者不得無條件互換。",
+    byForm: freeze({
+      "F = dp/dt": statement({
+        text: "一般式。不要求質量固定。",
+        basis: EVIDENCE_BASIS.PCS_INFERRED_PENDING_REVIEW,
+        note: "與 pcs-formula-normalization.js 的 NEWTON_SECOND_CONSTANT_MASS 同一條宣告,"
+            + "由人依 12.3A 指令寫入,不是從 Principia 讀出來的 —— 所以 basis 不是 SOURCE_STATED。",
+      }),
+      "F = ma": statement({
+        text: "僅在質量固定時成立。",
+        basis: EVIDENCE_BASIS.PCS_INFERRED_PENDING_REVIEW,
+        note: "同上。宣稱 Newton (1687) 寫了哪一式需要一個可以翻到的位置,這裡沒有。",
+      }),
+      "F = m a": statement({
+        text: "僅在質量固定時成立。與 F = ma 是同一式的不同排版。",
+        basis: EVIDENCE_BASIS.PCS_INFERRED_PENDING_REVIEW,
+        note: "同上。",
+      }),
+    }),
+  }),
+});
+
+/**
+ * 這個條目的各形式可以無條件互換嗎?
+ *
+ * 沒有宣告過的條目回 `true` —— 因為絕大多數條目只收一種形式,對它們而言
+ * 這個問題不成立。**回 true 不是「已經檢查過而且可以」**,是「這個條目沒有
+ * 多形式的問題」,所以 `declared` 一起回傳,讓呼叫端分得出這兩件事。
+ */
+export function formsInterchangeable(entryId) {
+  const declared = FORM_CONDITIONS[entryId];
+  if (!declared) return freeze({ declared: false, interchangeable: true, because: null });
+  return freeze({
+    declared: true,
+    interchangeable: declared.formsInterchangeable !== false,
+    because: declared.because ?? null,
+  });
+}
+
+/** 某一個形式自己的適用條件。沒有宣告就是 null,不是空字串,也不是「沒有條件」。 */
+export function conditionsForForm(entryId, form) {
+  return FORM_CONDITIONS[entryId]?.byForm?.[form] ?? null;
+}
 
 /**
  * 任何條目都問得到條件,沒有填過的就是 UNKNOWN。

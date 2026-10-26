@@ -1,0 +1,306 @@
+/*
+ * pcs-knowledge-panel.css — 知識庫面板的樣式
+ *
+ * 為什麼需要這一支:面板第一次在瀏覽器裡跑起來時,每一行長這樣
+ *
+ *   資料庫已經有的公式 · Formulas already in the database7
+ *
+ * 標籤與數字之間沒有任何東西。行為全對,畫面讀不了 —— 而這一頁是給人看的。
+ *
+ * 一條規則貫穿全部:**可信度的差別要看得出來,而且不是靠顏色。**
+ * 待審候選與已驗證紀錄如果長得一樣好看,那層級就只存在於資料裡,
+ * 不存在於讀者眼裡。所以未驗證的東西有自己的邊框、自己的標籤列、
+ * 自己的縮排,就算在單色列印下也還認得出來。
+ *
+ * 這一支**不在部署閉包裡**。正式頁面目前沒有載入它;要上線需要連同
+ * paper-analysis.html 的閉包與版本標記一起處理,那是另外一次核准。
+ */
+
+.kp-panel {
+  --kp-gap: 0.5rem;
+  --kp-rule: rgba(255, 255, 255, 0.14);
+  --kp-dim: rgba(255, 255, 255, 0.62);
+  --kp-warn: #ffb454;
+  --kp-pending: #7fb0ff;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-block: 1.5rem;
+}
+
+@media (prefers-color-scheme: light) {
+  .kp-panel {
+    --kp-rule: rgba(0, 0, 0, 0.16);
+    --kp-dim: rgba(0, 0, 0, 0.6);
+    --kp-warn: #9a5b00;
+    --kp-pending: #1f4f9c;
+  }
+}
+
+.kp-panel h4.kp-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.kp-panel h5.kp-subtitle,
+.kp-panel h5.xp-heading {
+  margin: 0.8rem 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--kp-dim);
+}
+
+/* ── 計數列 ───────────────────────────────────────────────────────────────
+ * 這就是當初黏在一起的那一行。標籤與數字分列兩端,中間用虛線牽著,
+ * 所以掃視時眼睛跟得上,而且窄螢幕下會換行而不是擠成一團。
+ */
+.kp-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--kp-gap);
+  padding: 0.3rem 0;
+  border-bottom: 1px dotted var(--kp-rule);
+  flex-wrap: wrap;
+}
+
+.kp-row .kp-label {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.kp-row .kp-value {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding-inline-start: var(--kp-gap);
+}
+
+/* 兩個資格數字永遠分開,所以產圖那一列自己有一條線。 */
+.kp-row[data-count$="FIGURE"] {
+  border-bottom-style: solid;
+}
+
+.kp-panel small.kp-two-numbers,
+.kp-panel small.kp-note,
+.kp-panel small.xp-locator-note,
+.kp-panel small.xp-separate {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--kp-dim);
+}
+
+/* ── 讀不到、拒畫、寫入失敗 ──────────────────────────────────────────────
+ * 這三種都不是「沒有資料」,所以它們不能長得像空狀態。
+ */
+.kp-unavailable,
+.kp-refused,
+.kp-persist-failed,
+.xp-unavailable,
+.xp-refused {
+  margin: 0.4rem 0;
+  padding: 0.55rem 0.7rem;
+  border-inline-start: 3px solid var(--kp-warn);
+  background: color-mix(in srgb, var(--kp-warn) 10%, transparent);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.kp-empty,
+.xp-empty {
+  margin: 0.4rem 0;
+  font-size: 0.85rem;
+  color: var(--kp-dim);
+  font-style: italic;
+}
+
+/* ── 逐條搜尋結果 ───────────────────────────────────────────────────────── */
+.kp-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kp-search-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--kp-gap);
+  padding: 0.35rem 0;
+  border-bottom: 1px dotted var(--kp-rule);
+}
+
+.kp-search-item .kp-expression {
+  flex: 1 1 12rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88rem;
+}
+
+.kp-search-item .kp-search-result {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--kp-rule);
+  border-radius: 999px;
+}
+
+/* 搜尋失敗不能跟找到長一樣 —— 那是兩個不同的結果,不是程度差別。 */
+.kp-search-item [data-search-result="TIMEOUT"],
+.kp-search-item [data-search-result="SEARCH_FAILED"],
+.kp-search-item [data-search-result="NO_RESULT"] {
+  border-color: var(--kp-warn);
+  color: var(--kp-warn);
+}
+
+.kp-search-item .kp-because {
+  flex: 1 1 100%;
+  font-size: 0.76rem;
+  color: var(--kp-dim);
+}
+
+/* ── 探索性預覽卡片 ──────────────────────────────────────────────────────
+ * 整個視覺重點:這些是**未經核對**的東西。虛線邊框與縮排是結構上的差別,
+ * 不是顏色上的 —— 單色列印、色覺差異、高對比模式下都還認得出來。
+ */
+.xp-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.xp-card {
+  border: 1px dashed var(--kp-pending);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+  background: color-mix(in srgb, var(--kp-pending) 6%, transparent);
+}
+
+.xp-card[data-refused] {
+  border-style: solid;
+  border-color: var(--kp-warn);
+  background: color-mix(in srgb, var(--kp-warn) 8%, transparent);
+}
+
+/* 標籤是卡片的第一個元素,樣式也讓它是第一眼看到的東西。 */
+.xp-banner {
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px dashed var(--kp-rule);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--kp-pending);
+  text-transform: none;
+}
+
+.xp-expression {
+  margin: 0.3rem 0 0.7rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.xp-sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.xp-source {
+  padding: 0.25rem 0 0.25rem 0.8rem;
+  border-inline-start: 2px solid var(--kp-rule);
+  margin-bottom: 0.3rem;
+  font-size: 0.84rem;
+}
+
+.xp-source-where {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.xp-linked-because {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.74rem;
+  color: var(--kp-dim);
+}
+
+/* ── 兩個資格,兩行,中間什麼都不放 ─────────────────────────────────────── */
+.xp-eligibility {
+  margin-top: 0.7rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--kp-rule);
+}
+
+.xp-eligibility-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--kp-gap);
+  flex-wrap: wrap;
+  padding: 0.22rem 0;
+}
+
+.xp-eligibility-row .xp-use {
+  flex: 1 1 12rem;
+  font-size: 0.84rem;
+}
+
+.xp-eligibility-row .xp-verdict {
+  flex: 0 0 auto;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+/* 可以與不可以要一眼分得出來,而且不只靠顏色:前面各有一個記號。 */
+.xp-eligibility-row[data-allowed="true"] .xp-verdict::before { content: "✓ "; }
+.xp-eligibility-row[data-allowed="false"] .xp-verdict::before { content: "✗ "; }
+.xp-eligibility-row[data-allowed="false"] .xp-verdict { color: var(--kp-warn); }
+
+.xp-eligibility-row .xp-why {
+  flex: 1 1 100%;
+  font-size: 0.75rem;
+  color: var(--kp-dim);
+}
+
+.xp-assumptions[data-conditions="NOT_DECLARED"] .xp-assumption-missing {
+  border-inline-start: 2px solid var(--kp-warn);
+  padding-inline-start: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--kp-dim);
+}
+
+.xp-assumption-list {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+}
+
+.xp-assumption-list dt {
+  font-weight: 600;
+  color: var(--kp-dim);
+}
+
+.xp-assumption-list dd {
+  margin: 0 0 0.35rem 0.9rem;
+}
+
+.xp-held {
+  margin: 0.6rem 0 0;
+  padding: 0.4rem 0.6rem;
+  border-inline-start: 2px solid var(--kp-warn);
+  font-size: 0.8rem;
+  color: var(--kp-dim);
+}
+
+/* 窄螢幕:標籤與數字各佔一行,而不是硬擠。 */
+@media (max-width: 30rem) {
+  .kp-row .kp-label,
+  .xp-eligibility-row .xp-use { flex-basis: 100%; }
+  .kp-row .kp-value { padding-inline-start: 0; }
+}

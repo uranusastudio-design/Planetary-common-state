@@ -97,7 +97,17 @@ async function main() {
       extracted: f.expression,
       extractionOk: typeof f.expression === "string" && f.expression.trim().length > 0,
       registry: registry.found
-        ? { found: true, where: registry.where, id: registry.id, verdict: registry.verdict }
+        ? {
+          found: true, where: registry.where, id: registry.id, verdict: registry.verdict,
+          // 12.3A 修正之後新增的欄位:對上的是哪一個形式,以及條目身分是不是有條件的。
+          matchedForm: registry.matchedForm ?? null,
+          formVerdict: registry.formVerdict ?? null,
+          entryIdentity: registry.entryIdentity ?? null,
+          entryIdentityBecause: registry.entryIdentityBecause ?? null,
+          matchedFormCondition: registry.matchedFormCondition
+            ? { text: registry.matchedFormCondition.text, basis: registry.matchedFormCondition.basis }
+            : null,
+        }
         : {
           found: false,
           nearest: (registry.candidates ?? []).slice(0, 2).map((c) => ({

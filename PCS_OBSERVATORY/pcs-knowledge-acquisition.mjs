@@ -16,7 +16,7 @@ import { REFERENCE_CORPUS } from "./pcs-reference-corpus.js";
 import { retrieveCandidates } from "./pcs-candidate-retrieval.js";
 import { compare, COMPARISON } from "./pcs-formula-normalization.js";
 import { adjudicateEntryPair, ENTRY_REVIEW } from "./pcs-entry-adjudication.js";
-import { conditionsOf } from "./pcs-formula-conditions.js";
+import { conditionsOf, conditionsForForm, formsInterchangeable } from "./pcs-formula-conditions.js";
 import { loadStore, saveStore, admitCandidate, storeSummary, ADMISSION_RESULT } from "./pcs-knowledge-store.mjs";
 import { searchForFormula, SEARCH_RESULT } from "./pcs-academic-search.mjs";
 import { eligibilitySummary } from "./pcs-formula-eligibility.js";
@@ -48,7 +48,56 @@ export function matchRegistry(expression, canonicalRecords) {
     for (const f of e.canonicalForms) {
       const r = compare(expression, f);
       if (r.verdict === COMPARISON.STRING_IDENTICAL || r.verdict === COMPARISON.MATHEMATICALLY_EQUIVALENT) {
-        return { found: true, where: "REFERENCE_CORPUS", id: e.id, verdict: r.verdict, evidence: r.evidence };
+        /*
+         * 對上了一個形式,不等於對上了這個條目。
+         *
+         * PCS-TEST-001 把這件事跑了出來:`F = dp/dt` 與 `F = m a` 各自與
+         * NEWTON_SECOND_LAW 的某一個 canonicalForm 逐字相同,於是兩者都被
+         * 回報成 STRING_IDENTICAL、都被判「Registry 已有」,而「其中一式只
+         * 在質量固定時成立」這件物理一次都沒有出現在結果裡。
+         *
+         * 逐形式的字串比對問不出條目層級的事實,所以這裡去問條件層,並且把
+         * 對上的那個形式與同條目其他形式**實際比一次** —— 條件等價規則因此
+         * 真的被執行,而不是存在於另一個檔案裡沒人呼叫。
+         */
+        const interchange = formsInterchangeable(e.id);
+        const matchedFormCondition = conditionsForForm(e.id, f);
+        const siblingVerdicts = e.canonicalForms
+          .filter((other) => other !== f)
+          .map((other) => {
+            const c = compare(f, other);
+            return { form: other, verdict: c.verdict, condition: c.condition ?? null };
+          });
+        const conditionalSiblings = siblingVerdicts.filter(
+          (s) => s.verdict === COMPARISON.EQUIVALENT_UNDER_CONDITION,
+        );
+
+        return {
+          found: true,
+          where: "REFERENCE_CORPUS",
+          id: e.id,
+          // 這個判定是關於**那個形式**的,名字說清楚。
+          matchedForm: f,
+          formVerdict: r.verdict,
+          evidence: r.evidence,
+          matchedFormCondition,
+          /*
+           * 條目身分是不是無條件的。CONDITIONAL 時,下游不得把這次命中讀成
+           * 「輸入 ≡ 這個條目」—— 它只是「輸入 ≡ 這個條目的其中一式」。
+           */
+          entryIdentity: interchange.interchangeable && conditionalSiblings.length === 0
+            ? "UNCONDITIONAL" : "CONDITIONAL",
+          entryIdentityBecause: interchange.because
+            ?? (conditionalSiblings.length ? conditionalSiblings[0].condition : null),
+          siblingForms: siblingVerdicts,
+          /*
+           * 舊欄位保留,但**只在條目身分無條件時**才等於形式判定。有條件時
+           * 它降為 EQUIVALENT_UNDER_CONDITION,免得既有呼叫端沿用 `verdict`
+           * 就把條件丟掉。
+           */
+          verdict: interchange.interchangeable && conditionalSiblings.length === 0
+            ? r.verdict : COMPARISON.EQUIVALENT_UNDER_CONDITION,
+        };
       }
     }
   }

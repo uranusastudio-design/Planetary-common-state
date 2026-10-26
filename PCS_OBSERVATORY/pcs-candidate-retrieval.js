@@ -20,6 +20,7 @@
  */
 import { compare, normaliseNotation, COMPARISON } from "./pcs-formula-normalization.js?v=lean-roundtrip-v46-f14fd6d3";
 import { conditionsOf, conditionsDiffer } from "./pcs-formula-conditions.js?v=lean-roundtrip-v46-f14fd6d3";
+import { representationsOf, sharedRepresentation } from "./pcs-notation-representations.js?v=lean-roundtrip-v46-f14fd6d3";
 
 const freeze = Object.freeze;
 
@@ -29,6 +30,7 @@ export const SIGNAL = freeze({
   OPERATOR_STRUCTURE: "OPERATOR_STRUCTURE",
   DOMAIN_OVERLAP: "DOMAIN_OVERLAP",
   NAME_OVERLAP: "NAME_OVERLAP",
+  SHARED_REPRESENTATION: "SHARED_REPRESENTATION",
 });
 
 const STOP = new Set(["law","laws","equation","equations","theorem","relation","rule","form",
@@ -53,18 +55,33 @@ const domainWords = (d) => words(Array.isArray(d) ? d.join(" ") : d);
 export function score(observatoryForm, canonicalRecord, observatoryEntry) {
   const theirs = canonicalRecord.expression ?? "";
   const signals = {};
+
+  /*
+   * 第六個訊號:兩邊有沒有任何一組寫法對得上。
+   *
+   * PCS-TEST-001 的高斯/法拉第三條掉在這裡。bundle 用 `div`/`curl` 字詞,
+   * 論文用 LaTeX,normaliseNotation 把 LaTeX 轉成 `∇`,於是符號交集是 0、
+   * 左邊主符號一個 `∇` 一個 `d`,分數永遠到不了門檻 —— 儘管那三條就在
+   * bundle 裡。兩邊都正規化了,只是正規化到不同的表示法。
+   *
+   * 對上寫法給滿分,是因為那幾乎確定是同一條式子的兩種寫法;但它仍然只是
+   * **召回**,底下的 compare() 一樣拿原始字串跑,判定一個字都沒有被改。
+   */
+  const shared = sharedRepresentation(observatoryForm, theirs);
+  signals[SIGNAL.SHARED_REPRESENTATION] = shared.matched ? 1 : 0;
   const lhsA = leftHandSymbol(observatoryForm), lhsB = leftHandSymbol(theirs);
   signals[SIGNAL.LEFT_HAND_SYMBOL] = lhsA && lhsB && lhsA === lhsB ? 1 : 0;
   signals[SIGNAL.SYMBOL_OVERLAP] = jaccard(symbols(observatoryForm), symbols(theirs));
   signals[SIGNAL.OPERATOR_STRUCTURE] = operators(observatoryForm) === operators(theirs) ? 1 : 0;
   signals[SIGNAL.DOMAIN_OVERLAP] = jaccard(domainWords(observatoryEntry?.domain), domainWords(canonicalRecord.domain));
   signals[SIGNAL.NAME_OVERLAP] = jaccard(words(observatoryEntry?.canonicalName), words(canonicalRecord.canonical_name));
-  const total = signals[SIGNAL.LEFT_HAND_SYMBOL] * 1.5
+  const total = signals[SIGNAL.SHARED_REPRESENTATION] * 2.0
+    + signals[SIGNAL.LEFT_HAND_SYMBOL] * 1.5
     + signals[SIGNAL.SYMBOL_OVERLAP] * 2.0
     + signals[SIGNAL.OPERATOR_STRUCTURE] * 0.5
     + signals[SIGNAL.DOMAIN_OVERLAP] * 0.5
     + signals[SIGNAL.NAME_OVERLAP] * 1.0;
-  return freeze({ total, signals: freeze(signals) });
+  return freeze({ total, signals: freeze(signals), sharedRepresentation: shared });
 }
 
 export const RECALL_THRESHOLD = 0.8;
