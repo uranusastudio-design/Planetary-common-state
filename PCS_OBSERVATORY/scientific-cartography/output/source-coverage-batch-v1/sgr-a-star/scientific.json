@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "pcs-source-coverage-product-v1",
+  "productId": "pcs-cartography:sgr-a-star:angular-anchor:v1",
+  "canonicalObjectId": "milky-way:sgr-a-star",
+  "objectClass": "BLACK_HOLE",
+  "physicalScale": "MILKY_WAY",
+  "semanticType": "ANGULAR_CATALOG_ANCHOR",
+  "coordinateFrame": "ICRS position on J2000 axes",
+  "referenceEpoch": "2020.0",
+  "eventTimePolicy": "NOT_APPLICABLE",
+  "distancePolicy": "GRAVITY R0 adopted 8.178 kpc reference retained as metadata; it is not encoded as angular-map depth.",
+  "recordCount": 1,
+  "layers": [
+    "gravity"
+  ],
+  "source": [
+    {
+      "name": "GRAVITY / Sgr A* astrometry",
+      "version": "published anchor",
+      "license": "BIBLIOGRAPHIC_FACT_WITH_CITATION"
+    }
+  ],
+  "licenseStatus": "REUSE_SUPPORTED_WITH_CITATION",
+  "nullPolicy": "Source nulls remain JSON null; missing values are never converted to zero.",
+  "limitations": [
+    "One canonical anchor is not a complete black-hole catalog.",
+    "No morphology, event horizon image, trajectory, or population inference is shown."
+  ],
+  "records": [
+    {
+      "id": "milky-way:sgr-a-star",
+      "name": "Sagittarius A*",
+      "raDeg": 266.4168035958333,
+      "decDeg": -29.007845166666666,
+      "distanceKpc": 8.178,
+      "layer": "gravity"
+    }
+  ]
+}
