@@ -544,6 +544,27 @@ select {
   white-space: nowrap;
 }
 
+/*
+ * One line saying what the record actually is.
+ *
+ * It exists because a title travels alone. In a Zenodo listing, a citation or
+ * this page, the title is all that moves; a term defined in the abstract stays
+ * behind in the abstract. Every gist is drawn from the paper's own words, so
+ * the page does not describe the work in language the work does not use.
+ *
+ * Localised, unlike the titles: this is explanatory text about the record, not
+ * part of the record.
+ */
+.pcs-publication__gist {
+  display: block;
+  margin-top: 5px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--cyan);
+  font-size: 0.72rem;
+  line-height: 1.65;
+  opacity: 0.82;
+}
+
 .pcs-update-banner__meta {
   flex: 0 0 auto;
   justify-content: flex-end;
