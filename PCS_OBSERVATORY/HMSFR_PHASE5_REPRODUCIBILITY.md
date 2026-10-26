@@ -1,6 +1,6 @@
 # HMSFR Phase 5 Reproducibility
 
-Date: 2026-10-26 (Asia/Taipei)  
+Date: 2026-10-26 (Asia/Taipei)
 Result: **REPRODUCIBLE WITH VERSIONED CONTRACT PIN**
 
 ## Reproduced failure

@@ -1,6 +1,6 @@
 # Scientific Chart Contract V1
 
-Status: **IMPLEMENTED / NOT FROZEN**  
+Status: **IMPLEMENTED / NOT FROZEN**
 Schema: `pcs-scientific-chart-contract-v1`
 
 ## Purpose and evidence boundary

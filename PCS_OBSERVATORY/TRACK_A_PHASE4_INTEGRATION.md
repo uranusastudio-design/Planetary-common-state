@@ -1,6 +1,6 @@
 # Track A Phase 4 Integration
 
-Date: 2026-10-26 (Asia/Taipei)  
+Date: 2026-10-26 (Asia/Taipei)
 Selected object: **C/1995 O1 Hale–Bopp (`sbdb:1000132`)**
 
 ## Source-backed admission
