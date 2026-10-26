@@ -1,8 +1,10 @@
 const HALLEY_ID="sbdb:1000036";
+const HALE_BOPP_ID="sbdb:1000132";
 const LANIAKEA_ID="pcs:watershed:laniakea";
 
 export const SUPPORTED_CONTEXTS=Object.freeze({
   [HALLEY_ID]:Object.freeze({objectId:HALLEY_ID,trackAContext:"solar",productId:"pcs-cartography:composite:halley-showers:phase-1",frame:"HELIOCENTRIC_ECLIPTIC_J2000",epoch:"2026-09-07T00:00:00.000Z",sources:Object.freeze(["NASA/JPL Horizons","NASA/JPL SBDB","IMO 2026"])}),
+  [HALE_BOPP_ID]:Object.freeze({objectId:HALE_BOPP_ID,trackAContext:"solar",productId:"pcs-cartography:c-1995-o1-hale-bopp:solar-system-context:sequence-32:v1",frame:"HELIOCENTRIC_ECLIPTIC_J2000",epoch:"2026-09-07T00:00:00.000Z",sources:Object.freeze(["NASA/JPL Horizons","NASA/JPL SBDB"])}),
   [LANIAKEA_ID]:Object.freeze({objectId:LANIAKEA_ID,trackAContext:"laniakea",productId:"pcs-cartography:sequence:laniakea-diagnostic-8",frame:"SUPERGALACTIC_CARTESIAN",epoch:"SOURCE_SNAPSHOT",sources:Object.freeze(["Cosmicflows-4"]),diagnostic:true}),
 });
 

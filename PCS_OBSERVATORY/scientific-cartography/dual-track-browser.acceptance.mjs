@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
-const port=Number(process.env.PCS_CDP_PORT||9333),origin=process.env.PCS_ORIGIN||"http://127.0.0.1:8999";
-const url=`${origin}/PCS_OBSERVATORY/?cartographyReturn=1&context=solar&object=sbdb%3A1000036&epoch=2026-09-07T00%3A00%3A00.000Z`;
+const port=Number(process.env.PCS_CDP_PORT||9333),origin=process.env.PCS_ORIGIN||"http://127.0.0.1:8999",spkid=process.env.PCS_SMALL_BODY_SPKID||"1000036",objectId=`sbdb:${spkid}`;
+const url=`${origin}/PCS_OBSERVATORY/?cartographyReturn=1&context=solar&object=${encodeURIComponent(objectId)}&epoch=2026-09-07T00%3A00%3A00.000Z`;
 const target=await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent("about:blank")}`,{method:"PUT"}).then(response=>response.json());
 const socket=new WebSocket(target.webSocketDebuggerUrl),pending=new Map(),exceptions=[];let sequence=0;
 await new Promise((resolve,reject)=>{socket.addEventListener("open",resolve,{once:true});socket.addEventListener("error",reject,{once:true});});
@@ -10,7 +10,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++sequenc
 const evaluate=async expression=>{const result=await send("Runtime.evaluate",{expression,awaitPromise:true,returnByValue:true});if(result.exceptionDetails)throw new Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);return result.result.value;};
 const waitFor=async(expression,timeout=90000)=>{const start=Date.now();while(Date.now()-start<timeout){if(await evaluate(`Boolean(${expression})`))return;await new Promise(resolve=>setTimeout(resolve,250));}throw new Error(`Timeout: ${expression}`);};
 await send("Page.enable");await send("Runtime.enable");await send("Network.enable");await send("Network.setCacheDisabled",{cacheDisabled:true});await send("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false,screenWidth:1440,screenHeight:900});await send("Page.navigate",{url});
-await waitFor(`window.PCSDeepSpaceManager?.debug?.().smallBodySelected==='1000036'`);
+await waitFor(`window.PCSDeepSpaceManager?.debug?.().smallBodySelected===${JSON.stringify(spkid)}`);
 const state=await evaluate(`(()=>{const debug=window.PCSDeepSpaceManager.debug();const link=document.querySelector('[data-object-card-cartography]');return {active:debug.active,scaleContext:debug.scaleContext,selected:debug.selected,smallBodySelected:debug.smallBodySelected,epoch:debug.epoch,paused:debug.paused,objectCardId:debug.objectCardId,cartographyHref:link?.getAttribute('href'),query:location.search};})()`);
 const shot=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});fs.writeFileSync("/tmp/pcs-dual-track-return.png",Buffer.from(shot.data,"base64"));
-const report={url,state,exceptions,pass:state.active&&state.scaleContext==="solar"&&state.selected==="sbdb:1000036"&&state.smallBodySelected==="1000036"&&state.epoch==="2026-09-07T00:00:00.000Z"&&state.paused&&state.objectCardId==="sbdb:1000036"&&/frame=HELIOCENTRIC_ECLIPTIC_J2000/.test(state.cartographyHref)&&state.query===""&&exceptions.length===0};console.log(JSON.stringify(report,null,2));socket.close();if(!report.pass)process.exitCode=1;
+const report={url,state,exceptions,pass:state.active&&state.scaleContext==="solar"&&state.selected===objectId&&state.smallBodySelected===spkid&&state.epoch==="2026-09-07T00:00:00.000Z"&&state.paused&&state.objectCardId===objectId&&/frame=HELIOCENTRIC_ECLIPTIC_J2000/.test(state.cartographyHref)&&state.query===""&&exceptions.length===0};console.log(JSON.stringify(report,null,2));socket.close();if(!report.pass)process.exitCode=1;

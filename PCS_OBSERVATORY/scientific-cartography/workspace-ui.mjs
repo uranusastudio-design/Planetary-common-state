@@ -66,3 +66,16 @@ async function installFilters(){
 renderContext();
 installOverlay();
 installFilters();
+
+async function installPaperChart(){
+  const host=q("[data-paper-chart-host]"),status=q("[data-paper-chart-status]"),provenance=q("[data-paper-chart-provenance]");if(!host||!status||!provenance)return;
+  try{
+    const base="output/paper-analysis-reid2019-hmsfr-v1/",[svgText,scientific]=await Promise.all([fetch(base+"composition.svg").then(r=>{if(!r.ok)throw Error(`SVG ${r.status}`);return r.text();}),fetch(base+"scientific.json").then(r=>{if(!r.ok)throw Error(`contract ${r.status}`);return r.json();})]);
+    if(scientific.composition?.mode!=="OVERLAY"||scientific.recordCount!==199)throw Error("contract composition rejected");
+    const svg=new DOMParser().parseFromString(svgText,"image/svg+xml").documentElement;host.replaceChildren(document.importNode(svg,true));const live=q("svg",host);
+    qa("[data-paper-layer]").forEach(input=>{const key=input.dataset.paperLayer,range=q(`[data-paper-opacity="${key}"]`),selector=key==="paper"?".paper-layer":".cartography-layer";const update=()=>{const layer=q(selector,live);if(layer){layer.style.visibility=input.checked?"visible":"hidden";layer.style.opacity=range.value;}};input.addEventListener("change",update);range.addEventListener("input",update);update();});
+    const chart=scientific.paperChart;provenance.innerHTML=`<dt>CHART ID</dt><dd>${chart.chartId}</dd><dt>TARGET</dt><dd>${chart.canonicalTargetId}</dd><dt>FRAME</dt><dd>${chart.coordinateFrame}</dd><dt>TIME</dt><dd>${chart.temporalReference}</dd><dt>VARIABLE / UNIT</dt><dd>${chart.variableName} · ${chart.valueUnits}</dd><dt>UNCERTAINTY</dt><dd>${chart.uncertainty}</dd><dt>MISSING DATA</dt><dd>${chart.missingData}</dd><dt>CITATION</dt><dd>${chart.citation}</dd>`;
+    status.textContent="OVERLAY ACCEPTED · 199 / 199 SOURCE ROWS · TWO INDEPENDENT LAYERS · RAW TABLE + PROVENANCE PRESERVED";status.dataset.state="loaded";
+  }catch(error){host.textContent="Contract-validated composition is unavailable.";status.textContent=`HOLD · ${error.message}`;status.dataset.state="error";}
+}
+installPaperChart();

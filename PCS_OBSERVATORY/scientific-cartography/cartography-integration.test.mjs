@@ -51,7 +51,10 @@ test("PCS navigation and supported Object Cards expose the independent route",as
   assert.match(gallery,/data-physical-scale/);assert.match(gallery,/data-object-class/);assert.match(gallery,/data-product-type/);
   assert.match(gallery,/data-overlay-layer="orbits"/);
   assert.match(gallery,/data-overlay-layer="relationships"/);
-  assert.match(gallery,/PAPER ANALYSIS CONNECTION: NOT CONNECTED/);
+  assert.match(gallery,/PAPER ANALYSIS → COLLECT → VALIDATE → OVERLAY \/ COMPARE → COMPOSE → EXPORT/);
+  assert.match(gallery,/data-paper-layer="paper"/);assert.match(gallery,/data-paper-layer="cartography"/);
+  assert.match(deepSpace,/sbdb:1000132/);
+  assert.match(workspace,/paper-analysis-reid2019-hmsfr-v1/);
   assert.match(workspace,/NO_COMPATIBLE_LAYER/);
   assert.match(workspace,/sourceDatasets/);
   assert.match(player,/NO CESIUM/);

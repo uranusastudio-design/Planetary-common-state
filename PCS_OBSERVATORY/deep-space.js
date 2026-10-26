@@ -562,6 +562,7 @@
   function cartographyHref(model){
     const id=String(model?.id||""),name=String(model?.canonicalName||model?.name||"").toLowerCase(),params=new URLSearchParams();
     if(id==="sbdb:1000036"||name.includes("halley")){params.set("object","sbdb:1000036");params.set("frame","HELIOCENTRIC_ECLIPTIC_J2000");params.set("epoch",displayEpoch().toISOString());params.set("source","NASA/JPL SBDB");params.set("context","solar");params.set("product","solar-system-context");}
+    else if(id==="sbdb:1000132"||name.includes("hale")&&name.includes("bopp")){params.set("object","sbdb:1000132");params.set("frame","HELIOCENTRIC_ECLIPTIC_J2000");params.set("epoch",displayEpoch().toISOString());params.set("source","NASA/JPL SBDB");params.set("context","solar");params.set("product","c-1995-o1-hale-bopp-solar-system-context");}
     else if(id==="pcs:reconstructed-structure:laniakea-context"||id==="pcs:watershed:laniakea"||name.includes("laniakea")){params.set("object","pcs:watershed:laniakea");params.set("frame","SUPERGALACTIC_CARTESIAN");params.set("epoch",String(model?.epoch||"SOURCE_SNAPSHOT"));params.set("source","Cosmicflows-4");params.set("context","laniakea");params.set("status","diagnostic");}
     else return null;
     return `./scientific-cartography/?${params.toString()}`;
