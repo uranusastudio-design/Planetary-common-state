@@ -34,8 +34,14 @@ export const OUTCOME = Object.freeze({
   PERSIST_FAILED: "PERSIST_FAILED",
 });
 
-/** 比對既有 Registry(52 條參考語料 + canonical bundle)。 */
-function matchRegistry(expression, canonicalRecords) {
+/**
+ * 比對既有 Registry(52 條參考語料 + canonical bundle)。
+ *
+ * 匯出是因為提交流程本來就要先問「Registry 裡有沒有這條」—— Worker 只拿新提交
+ * 去跟**既有候選**裁定,它不認識這 52 條參考語料,所以這一步必須在 Observatory
+ * 這一側發生。不是為了測試方便才開的出口。
+ */
+export function matchRegistry(expression, canonicalRecords) {
   const pseudoEntry = { id: "paper-extract", canonicalName: "", domain: "", canonicalForms: [expression] };
   const candidates = retrieveCandidates(pseudoEntry, canonicalRecords, { limit: 3 });
   for (const e of REFERENCE_CORPUS) {

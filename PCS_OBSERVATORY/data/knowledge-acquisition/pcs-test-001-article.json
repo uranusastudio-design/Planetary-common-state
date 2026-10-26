@@ -1,0 +1,112 @@
+{
+  "documentId": "PCS-TEST-001",
+  "kind": "PCS_SYNTHETIC_TEST_DOCUMENT",
+  "title": "PCS-TEST-001 — a synthetic survey paragraph spanning four physical domains",
+  "note": "這是 PCS 自己寫的測試文件,不是一篇學術論文,也不得被當成任何公式的來源依據。它存在的唯一目的是讓擷取→搜尋→比對→入庫→重用這條線在十條跨領域公式上留下逐條證據。locator 是這份文件自己的段落編號,與任何真實出版物無關。",
+  "isAcademicSource": false,
+  "createdOn": "2026-10-26",
+  "createdBy": "本輪新建 —— 先前並不存在這份文件(見 E2E 報告 §0)",
+  "body": "本文整理四個物理領域的基本關係式,每一條以 (n) 標號。力學部分先給動量形式的運動定律 (1),再給質量固定時的形式 (2),以及動能的定義 (3)。重力部分給出平方反比的萬有引力 (4)。電磁部分依序列出庫侖定律 (5)、電場的高斯定律 (6)、磁場的高斯定律 (7)、以及法拉第電磁感應 (8)。熱力學部分給出第一定律 (9) 與波茲曼熵 (10)。",
+  "formulas": [
+    {
+      "id": "F01",
+      "name": "Newton momentum law",
+      "domain": "mechanics",
+      "expression": "F = dp/dt",
+      "spanId": "eq-1",
+      "page": 1,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "Newton second law of motion momentum form"
+    },
+    {
+      "id": "F02",
+      "name": "Newton constant-mass law",
+      "domain": "mechanics",
+      "expression": "F = m a",
+      "spanId": "eq-2",
+      "page": 1,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "Newton second law of motion constant mass"
+    },
+    {
+      "id": "F03",
+      "name": "Kinetic energy",
+      "domain": "mechanics",
+      "expression": "E_k = (1/2) m v^2",
+      "spanId": "eq-3",
+      "page": 1,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "kinetic energy of a point mass"
+    },
+    {
+      "id": "F04",
+      "name": "Universal gravitation",
+      "domain": "gravitation",
+      "expression": "F = G m_1 m_2 / r^2",
+      "spanId": "eq-4",
+      "page": 2,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "Newton law of universal gravitation inverse square"
+    },
+    {
+      "id": "F05",
+      "name": "Coulomb's law",
+      "domain": "electromagnetism",
+      "expression": "F = k q_1 q_2 / r^2",
+      "spanId": "eq-5",
+      "page": 2,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "Coulomb electrostatic force between point charges"
+    },
+    {
+      "id": "F06",
+      "name": "Gauss's electric law",
+      "domain": "electromagnetism",
+      "expression": "\\nabla \\cdot \\mathbf{E} = \\rho / \\epsilon_0",
+      "spanId": "eq-6",
+      "page": 2,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "Gauss law for the electric field differential form"
+    },
+    {
+      "id": "F07",
+      "name": "Gauss's magnetic law",
+      "domain": "electromagnetism",
+      "expression": "\\nabla \\cdot \\mathbf{B} = 0",
+      "spanId": "eq-7",
+      "page": 3,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "Gauss law for magnetism no magnetic monopoles"
+    },
+    {
+      "id": "F08",
+      "name": "Faraday's law",
+      "domain": "electromagnetism",
+      "expression": "\\nabla \\times \\mathbf{E} = - \\partial \\mathbf{B} / \\partial t",
+      "spanId": "eq-8",
+      "page": 3,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "Faraday law of induction differential form"
+    },
+    {
+      "id": "F09",
+      "name": "First law of thermodynamics",
+      "domain": "thermodynamics",
+      "expression": "dU = Q - W",
+      "spanId": "eq-9",
+      "page": 3,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "first law of thermodynamics internal energy heat work"
+    },
+    {
+      "id": "F10",
+      "name": "Boltzmann entropy",
+      "domain": "statistical mechanics",
+      "expression": "S = k_B ln W",
+      "spanId": "eq-10",
+      "page": 4,
+      "locatorPrecision": "EQUATION_NUMBER",
+      "context": "Boltzmann entropy microstates statistical mechanics"
+    }
+  ]
+}
