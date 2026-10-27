@@ -36,7 +36,7 @@ test('taxonomy includes scalable physical scales and scientific classes',()=>{
 test('HTML gallery is metadata-driven and contains separated selectors',()=>{
  for(const attribute of ['data-physical-scale','data-object-class','data-object-event','data-time-epoch','data-product-type','data-file-format','data-fidelity','data-product-gallery'])assert(html.includes(attribute));
  assert(!html.includes('HALLEY ORBIT ANALYSIS — FULL'));
- assert.match(html,/product-gallery\.js\?v=source-coverage-batch-v1/);
+ assert.match(html,/product-gallery\.js\?v=selection-state-replay-v1/);
 });
 test('viewer has no cross-object fallback and gallery declares no substitute products',()=>{
  assert(!viewer.includes('||profiles.laniakea'));assert.match(viewer,/SELECT A SCIENTIFIC PRODUCT/);assert.doesNotMatch(viewer,/NO REGISTERED SCIENTIFIC VIEW SEQUENCE/);
@@ -46,6 +46,13 @@ test('viewer clears stale frames and exposes authoritative selected/displayed pr
  for(const token of ['selectedProductId','displayedProductId','metadataProductId','frameSource','NO GEOMETRIC VIEW REGISTERED','SELECT A REGISTERED PRODUCT'])assert.match(viewer,new RegExp(token));
  assert.match(viewer,/image\.removeAttribute\('src'\)/);assert.match(viewer,/image\.alt=''/);assert.match(viewer,/image\.hidden=true/);
  assert.match(gallery,/selectedProductId/);assert.match(html,/data-viewer-empty/);
+});
+
+test('viewer replays the latest gallery selection when its listener installs late',()=>{
+ assert.match(gallery,/global\.PCSCartographySelectionState=detail/);
+ assert.match(viewer,/choose\(global\.PCSCartographySelectionState\?\{detail:global\.PCSCartographySelectionState\}:undefined\)/);
+ assert.match(html,/product-gallery\.js\?v=selection-state-replay-v1/);
+ assert.match(html,/sequence-viewer\.js\?v=selection-state-replay-v1/);
 });
 
 test('diagnostic axis labels reset between Cartesian plates and Supergalactic sequences',()=>{

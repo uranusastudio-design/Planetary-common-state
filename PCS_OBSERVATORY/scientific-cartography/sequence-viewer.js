@@ -121,7 +121,7 @@ function install(){
  document.querySelector('[data-count-plus]').onclick=()=>{const counts=profile()?.availableCounts||[],position=counts.indexOf(Number(range.value));if(position>=0&&position<counts.length-1){range.value=String(counts[position+1]);choose();}};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});global.addEventListener('pagehide',()=>{pause();controller?.abort();cache.clear();});
  global.PCSCartographySequenceDebug=()=>({objectId:selectedProduct?.canonicalObjectId||objectSelect?.value||null,objectName:manifest?.canonicalName||profile()?.name||selectedProduct?.title||null,productType:selectedProduct?.productType||productSelect?.value||null,selectedProductId,displayedProductId,metadataProductId,frameSource:image.getAttribute('src')||null,emptyState:empty.hidden?null:empty.textContent,viewCount:manifest?.viewCount,requestedCount:Number(range.value),frame:manifest?index+1:0,diagnostic:diagnostic?.viewId||null,cachedFrames:cache.size,cacheUrls:[...cache.keys()],cesiumLoaded:Boolean(global.Cesium),canvases:document.querySelectorAll('canvas').length,playing:Boolean(timer),...metrics});
- choose();
+ choose(global.PCSCartographySelectionState?{detail:global.PCSCartographySelectionState}:undefined);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })(window);
