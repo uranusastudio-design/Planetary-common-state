@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const here=dirname(fileURLToPath(import.meta.url)),read=path=>readFile(resolve(here,path)),json=async path=>JSON.parse(await read(path)),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+
+test('frozen registries and HMSFR historical source remain byte-identical',async()=>{
+ assert.equal(hash(await read('product-gallery-registry.json')),'eb57f556796a841772a3074b7ba5b986556c2a65776a39c7e5dba1c7948167e7');
+ assert.equal(hash(await read('output/temporal-4d-v1/registry.json')),'ec716a5ea68fd4cf9fb3c2ef19a0d40caee2a75957780d942b8302bee5c13b24');
+ assert.equal(hash(await read('../assets/deep-space/phase-3/milky-way-hmsfr.json')),'b70628f9785553a9953b73e8f330811d4978de71a36153168a983db6b09920ed');
+});
+test('phase 5 registry adds exactly two Milky Way products',async()=>{const registry=await json('output/phase5-coverage-v1/registry.json');assert.equal(registry.objects.length,2);assert.equal(registry.products.length,2);assert.deepEqual(new Set(registry.products.map(item=>item.objectClass)),new Set(['STAR','EXOPLANET']));assert.ok(registry.products.every(item=>item.physicalScale==='MILKY_WAY'&&item.availableFormats.join(',')==='SVG,JSON,CSV'));});
+test('stellar catalog preserves all deployed records and source epochs',async()=>{const product=await json('output/phase5-coverage-v1/kepler-stars/scientific.json');assert.equal(product.recordCount,12719);assert.ok(product.records.every(record=>Number.isFinite(record.raDeg)&&Number.isFinite(record.decDeg)&&[2000,2016].includes(record.referenceEpoch)&&record.trackAObjectId===record.id));assert.ok(product.records.some(record=>record.radialVelocityKmS===null));});
+test('confirmed planets use host positions without claiming resolved planet geometry',async()=>{const product=await json('output/phase5-coverage-v1/kepler-confirmed-exoplanets/scientific.json');assert.equal(product.recordCount,2778);assert.equal(new Set(product.records.map(record=>record.id)).size,2778);assert.ok(product.records.every(record=>record.positionSemantics==='HOST_STAR_CATALOG_POSITION'&&record.hostObjectId.startsWith('kepler-target:')&&record.trackAObjectId===record.hostObjectId));assert.match(product.distancePolicy,/Host-star catalog distance/);assert.match(product.limitations.join(' '),/not resolved planet positions/);});
+test('coverage matrix reconciles all 276 combinations',async()=>{const matrix=await json('output/phase5-coverage-v1/eligibility-matrix.json');assert.equal(matrix.totalCombinations,276);assert.equal(matrix.rows.length,276);assert.equal(matrix.beforeEnabled,20);assert.equal(matrix.afterEnabled,22);assert.equal(matrix.newlyEnabled,2);assert.equal(matrix.stillDisabled,254);assert.equal(Object.values(matrix.disabledByReason).reduce((sum,value)=>sum+value,0),254);for(const classId of ['STAR','EXOPLANET']){const row=matrix.rows.find(item=>item.physicalScale.id==='MILKY_WAY'&&item.objectClass.id===classId);assert.equal(row.afterEnabled,true);assert.equal(row.activationScientificallyValid,true);}});
+test('UI loads phase 5 registry and Deep Space accepts Milky Way return state',async()=>{const gallery=String(await read('product-gallery.js')),viewer=String(await read('coverage-batch-viewer.js')),deep=String(await read('../deep-space.js'));assert.match(gallery,/phase5-coverage-v1\/registry\.json/);assert.match(viewer,/phase5-coverage-v1/);assert.match(viewer,/installTrackALinks/);assert.match(deep,/context==="milky-way"&&objectId\?\.startsWith\("kepler-target:"\)/);});

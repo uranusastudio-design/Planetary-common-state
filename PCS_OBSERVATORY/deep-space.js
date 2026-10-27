@@ -688,6 +688,7 @@
     const params=new URLSearchParams(global.location?.search||"");if(params.get("cartographyReturn")!=="1")return false;
     const context=params.get("context"),objectId=params.get("object"),epoch=params.get("epoch");await open();if(!active)return false;
     if(context==="solar"&&objectId?.startsWith("sbdb:")){paused=true;if(epoch&&Number.isFinite(new Date(epoch).getTime()))setEpoch(new Date(epoch));selectSmallBody(objectId.slice(5),{focus:true});translate();}
+    else if(context==="milky-way"&&objectId?.startsWith("kepler-target:")){await enterMilkyWay();searchPhase3(objectId);translate();}
     else if(context==="laniakea")await enterLaniakea({selectedId:objectId});
     else return false;
     const clean=new URL(global.location.href);["cartographyReturn","context","object","epoch"].forEach(key=>clean.searchParams.delete(key));global.history?.replaceState?.({},"",`${clean.pathname}${clean.search}${clean.hash}`);return true;
