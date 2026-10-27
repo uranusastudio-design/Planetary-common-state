@@ -52,6 +52,10 @@ export const PREVIEW_WORDS = freeze({
     "待審區目前沒有候選 —— 這是「沒有人提交過」,不是「分析過但沒找到」",
     "No pending candidates — nobody has submitted yet, which is not the same as having searched and found nothing",
   ],
+  CANDIDATES_NOT_OPEN_YET: [
+    "共享候選庫還沒有開放 —— 這不是「沒有候選」,是這個功能還沒上線",
+    "The shared candidate pool is not open yet — not that there are none, the feature is not live",
+  ],
   CANDIDATES_UNREADABLE: [
     "讀不到待審候選 —— 這是「讀不到」,不是「沒有候選」",
     "The pending candidates could not be read — that is not the same as there being none",
@@ -246,7 +250,13 @@ export function renderExploratoryPreview(doc, { candidates = [], unavailableReas
   // loadCandidates() returns a reason to prevent. Caught in a real browser
   // with the worker stopped.
   if (unavailableReason) {
-    const note = el(doc, "p", "xp-unavailable", previewWords("CANDIDATES_UNREADABLE").sentence);
+    /*
+     * 「還沒開放」與「讀不到」是兩句話。面板另一半(共享彙總)早就分開說了,
+     * 這一半不分開,同一次故障就會在同一個畫面上出現兩句互相矛盾的解釋。
+     */
+    const notReady = unavailableReason === "SCHEMA_NOT_READY";
+    const note = el(doc, "p", notReady ? "xp-not-ready" : "xp-unavailable",
+      previewWords(notReady ? "CANDIDATES_NOT_OPEN_YET" : "CANDIDATES_UNREADABLE").sentence);
     note.setAttribute("data-unavailable", unavailableReason);
     box.append(note);
     return box;
@@ -275,7 +285,18 @@ export function renderExploratoryPreview(doc, { candidates = [], unavailableReas
 export async function loadCandidates(fetcher = fetch, base = "", limit = 50) {
   try {
     const response = await fetcher(`${base}/api/knowledge/candidates?limit=${limit}`, { cache: "no-store" });
-    if (!response.ok) return { ok: false, reason: `HTTP ${response.status}` };
+    if (!response.ok) {
+      /*
+       * 非 2xx 時也看一眼主體,理由與 loadSharedReport 相同:後端用 503 回報
+       * SCHEMA_NOT_READY,而 503 也是代理或重啟中的 Worker 會回的東西。
+       *
+       * 這裡還多一個理由 —— 面板的兩半讀的是兩個端點。只有一半去讀主體時,
+       * 同一次故障會被畫成「還沒有開放」加「讀不到」兩句互相矛盾的話,而讀
+       * 的人沒有辦法知道哪一句才是真的。
+       */
+      const stated = await response.json?.().then((b) => b?.status ?? null).catch(() => null);
+      return { ok: false, reason: stated ?? `HTTP ${response.status}` };
+    }
     const body = await response.json();
     if (body?.status !== "OK") return { ok: false, reason: body?.status ?? "UNKNOWN" };
     return { ok: true, candidates: Array.isArray(body.candidates) ? body.candidates : [] };

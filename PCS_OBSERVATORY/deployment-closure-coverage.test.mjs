@@ -26,6 +26,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { isDeployablePage } from "./dependency-closure.mjs";
 
 import { createHash } from "node:crypto";
 
@@ -66,7 +67,7 @@ const SCRIPT_SRC = /<script[^>]*\bsrc="\.?\/?([A-Za-z0-9._\/-]+\.js)(?:\?v=([A-Z
 export const UNGUARDED_BASELINE = Object.freeze(Object.keys(FROZEN.assets));
 
 function executedAssets() {
-  const pages = readdirSync(".").filter((f) => f.endsWith(".html"));
+  const pages = readdirSync(".").filter(isDeployablePage);
   const roots = new Set();
   const tokens = new Map();
   for (const page of pages) {

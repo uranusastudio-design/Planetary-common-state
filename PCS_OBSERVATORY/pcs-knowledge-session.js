@@ -49,6 +49,16 @@ const ITEM_FIELDS = freeze([
   "expression", "outcome", "candidateId", "admission", "reviewState",
   "comparison", "searchResult", "evidenceLevel", "spanId", "page",
   "locatorPrecision", "eligibility", "adjudication", "because",
+  /*
+   * 條目身分的四個欄位。
+   *
+   * `matchedForm` 與 `undecidedSiblings` 是參考語料裡的 canonical 形式 ——
+   * 公開資料,不是使用者貼進來的東西,所以放進工作階段沒有隱私問題。放進來
+   * 的理由是畫面要說得出「你這條與**哪一式**相同」:少了它,一個待審的條目
+   * 身分就只剩一個標籤,讀的人無從判斷那個待審是在待什麼。
+   */
+  "entryIdentity", "entryIdentityBecause", "matchedForm", "formVerdict",
+  "undecidedSiblings", "registryId",
 ]);
 
 const pick = (object, fields) => {
@@ -123,7 +133,19 @@ export function clearSessionReport(storage = globalThis.sessionStorage) {
 export async function loadSharedReport(fetcher = fetch, base = "") {
   try {
     const response = await fetcher(`${base}/api/knowledge/report`, { cache: "no-store" });
-    if (!response.ok) return { ok: false, reason: `HTTP ${response.status}` };
+    if (!response.ok) {
+      /*
+       * 非 2xx 時仍然看一眼主體。
+       *
+       * 後端用 503 回報 SCHEMA_NOT_READY,而 503 也是代理、CDN、重啟中的
+       * Worker 會回的東西。只看狀態碼的話,「這個功能還沒開放」與「這一刻
+       * 連不上」會變成同一個字串,而那兩件事對使用者的意思相反:一個重試
+       * 沒有用,一個重試可能就好了。能分辨的資訊在主體裡,所以去讀它 ——
+       * 讀不到就退回狀態碼,不猜。
+       */
+      const stated = await response.json?.().then((b) => b?.status ?? null).catch(() => null);
+      return { ok: false, reason: stated ?? `HTTP ${response.status}` };
+    }
     const body = await response.json();
     if (body?.status !== "OK") return { ok: false, reason: body?.reason ?? body?.status ?? "UNKNOWN" };
     return { ok: true, scope: REPORT_SCOPE.SHARED, report: body };

@@ -24,6 +24,19 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 
+/**
+ * 這個檔案會上線嗎?
+ *
+ * `*.local.html` 是**開發版頁面**:指向隔離 Worker,被 .gitignore 擋在版控外,
+ * 永遠不會被部署。但守衛是用 readdirSync 盤點工作目錄的,所以只要本機存在
+ * 一份,整套閉包守衛就會變紅 —— 頁面數對不上、它載入的模組被算成「閉包外的
+ * 可執行資產」。
+ *
+ * 那種紅燈最糟的地方不是它是假的,是它**訓練人忽略守衛**。守衛要盤點的是
+ * 會上線的東西,而這類檔案依定義不會。
+ */
+export const isDeployablePage = (f) => f.endsWith(".html") && !f.endsWith(".local.html");
+
 export const EDGE = Object.freeze({
   SCRIPT_SRC: "SCRIPT_SRC",
   STATIC_IMPORT: "STATIC_IMPORT",
@@ -54,7 +67,7 @@ export const withoutVersions = (text) => text.replace(/\?v=[A-Za-z0-9._-]+/g, "?
 
 /** Walk the graph. Returns nodes, edges and the edges that cannot be resolved. */
 export function dependencyClosure({ dir = ".", read = readFileSync, list = readdirSync } = {}) {
-  const pages = list(dir).filter((f) => f.endsWith(".html"));
+  const pages = list(dir).filter(isDeployablePage);
   const edges = [];
   const unresolvable = [];
   const nodes = new Set();

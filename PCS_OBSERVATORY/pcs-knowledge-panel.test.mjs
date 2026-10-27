@@ -23,6 +23,11 @@ function makeDom() {
     replaceChildren(...kids) { this.children = []; this.append(...kids); },
     setAttribute(k, v) { this.attributes[k] = v; },
     getAttribute(k) { return this.attributes[k] ?? null; },
+    // 真實 DOM 一定有這兩個。產品不該為了假 DOM 去防它們不存在 ——
+    // 那種防衛會把「元素壞了」變成一次安靜的無事發生。
+    addEventListener(type, fn) { (this._on ??= {})[type] = fn; },
+    click() { this._on?.click?.(); },
+    scrollIntoView() {},
     set textContent(v) { this._text = String(v); },
     get textContent() { return this._text; },
   });
@@ -145,12 +150,18 @@ test("共享彙總帶了個別內容時整塊不畫,而不是小心地畫", () =
   assert.equal(rowValue(box, "SHARED_CANDIDATES"), undefined, "數字也不畫");
 });
 
+/*
+ * 這一條原本拿 SCHEMA_NOT_READY 當「讀不到」的例子。那兩件事後來分開了 ——
+ * 「還沒開放」重試沒有用,「讀不到」重試可能就好了 —— 所以這裡換成一個真正
+ * 的讀取失敗。還沒開放那一種在 pcs-knowledge-panel-states.test.mjs 裡測。
+ */
 test("讀不到共享彙總時說讀不到,不顯示 0", () => {
   const doc = makeDom();
-  const box = renderSharedSummary(doc, { ok: false, reason: "SCHEMA_NOT_READY" });
+  const box = renderSharedSummary(doc, { ok: false, reason: "TypeError: Failed to fetch" });
   assert.match(text(box), /讀不到/);
   assert.match(text(box), /not the same as it being empty/);
-  assert.equal(attr(box, "data-unavailable")[0].attributes["data-unavailable"], "SCHEMA_NOT_READY");
+  assert.equal(attr(box, "data-unavailable")[0].attributes["data-unavailable"],
+    "TypeError: Failed to fetch");
   assert.equal(rowValue(box, "SHARED_CANDIDATES"), undefined);
 });
 

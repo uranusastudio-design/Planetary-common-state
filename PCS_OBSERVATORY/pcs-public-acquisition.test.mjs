@@ -12,8 +12,9 @@ import { join } from "node:path";
 
 import { acquireFromPaper } from "./pcs-knowledge-acquisition.mjs";
 import { loadStore, storeSummary } from "./pcs-knowledge-store.mjs";
-import { screenSubmission, minimiseForSharing, submitterId, auditRecord, REJECTION, LIMITS }
+import { screenSubmission, minimiseForSharing, auditRecord, REJECTION, LIMITS }
   from "./pcs-public-submission.mjs";
+import { submitterId } from "./pcs-public-submission-id.mjs";
 import { eligibilityOf, eligibilitySummary, USE, STATUS } from "./pcs-formula-eligibility.js";
 
 const bundle = JSON.parse(readFileSync("data/canonical-formulas/formulas-0001.json", "utf8"));

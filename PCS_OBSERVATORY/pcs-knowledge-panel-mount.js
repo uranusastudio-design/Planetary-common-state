@@ -16,9 +16,10 @@
  * 這一支不自己決定要打哪裡。
  */
 
-import { renderKnowledgePanel } from "./pcs-knowledge-panel-view.js";
+import { renderKnowledgePanel, renderLoading } from "./pcs-knowledge-panel-view.js";
 import { loadSharedReport, loadSessionReport } from "./pcs-knowledge-session.js";
 import { loadCandidates } from "./pcs-exploratory-preview-view.js";
+import { mountSubmitControl } from "./pcs-knowledge-submit-control.js";
 
 const HOST = "pa-knowledge";
 
@@ -33,11 +34,20 @@ export async function mountKnowledgePanel(
   doc = globalThis.document,
   fetcher = globalThis.fetch,
   storage = globalThis.sessionStorage,
+  { submission = null } = {},
 ) {
   const host = doc?.getElementById?.(HOST);
   if (!host) return null;
 
   const base = apiBase(doc);
+  /*
+   * 先畫讀取中,再去要資料。
+   *
+   * 沒有這一步時,慢的後端換來的是一塊空白 —— 而空白與「待審區沒有候選」
+   * 在畫面上是同一個東西。這整個面板的設計前提就是那三件事不能長一樣:
+   * 還在讀、讀不到、真的沒有。
+   */
+  host.replaceChildren(renderLoading(doc));
   // 兩個請求併發,而且**各自**可以失敗:讀不到共享彙總不應該讓使用者連自己
   // 這一次的分析結果都看不到。
   const [shared, candidates] = await Promise.all([
@@ -54,9 +64,19 @@ export async function mountKnowledgePanel(
     // list: "could not be read" and "there are none" must not render the same.
     candidates: candidates.ok ? candidates.candidates : [],
     candidatesUnavailable: candidates.ok ? null : (candidates.reason ?? "UNKNOWN"),
+    submission,
   });
   panel.setAttribute("data-api-base", base || "same-origin");
   host.append(panel);
+
+  /*
+   * 提交按鈕。重畫由這裡負責,不由按鈕自己做 —— 讓兩個地方都能重畫同一塊
+   * 畫面,是 bug 的溫床。送出後重掛一次,把剛剛的結果帶進去。
+   */
+  mountSubmitControl(doc, panel, {
+    base, fetcher, storage: globalThis.localStorage, session: storage,
+    onSubmitted: (sent) => { void mountKnowledgePanel(doc, fetcher, storage, { submission: sent }); },
+  });
   return panel;
 }
 

@@ -17,7 +17,15 @@
  *   身分。提交者以**加鹽雜湊**記錄,足以做速率限制與審計,不足以還原是誰。
  *   鹽不在這個模組裡,由呼叫端提供,因為把鹽寫進原始碼等於沒有鹽。
  */
-import { createHash } from "node:crypto";
+/*
+ * 這支模組不得有任何只在 Node 跑得起來的頂層 import。
+ *
+ * 它被瀏覽器(pcs-submit-controller.js)與 Worker(vendored 副本)同時載入。
+ * 原本這裡有一行 `import { createHash } from "node:crypto"`,只為了
+ * submitterId() 一個函式 —— 而頂層 import 會在模組求值前解析,所以那一行
+ * 讓整支模組在瀏覽器裡載不進來,連帶讓提交控制器在頁面上一行都跑不了。
+ * submitterId() 已移到 pcs-public-submission-id.mjs。
+ */
 
 const freeze = Object.freeze;
 
@@ -40,12 +48,6 @@ export const LIMITS = freeze({
   windowMs: 60 * 60 * 1000,
   maxRepeatsOfSameFormula: 3,
 });
-
-/** 提交者身分:加鹽雜湊,夠做速率限制與審計,不夠還原是誰。 */
-export function submitterId(raw, salt) {
-  if (!salt) throw new TypeError("提交者雜湊需要鹽;把鹽寫死在程式裡等於沒有鹽");
-  return createHash("sha256").update(`${salt}:${String(raw ?? "")}`).digest("hex").slice(0, 24);
-}
 
 /**
  * 只留下共享資料庫需要的東西。
@@ -91,7 +93,9 @@ export function screenSubmission({
       rateLimited: false });
   }
 
-  const payloadBytes = Buffer.byteLength(JSON.stringify(formulas ?? []), "utf8");
+  // TextEncoder 而不是 Buffer:同樣是 UTF-8 的位元組數,但瀏覽器與 Worker
+  // 都有它,而 Buffer 只有 Node(以及開了 nodejs_compat 的 Worker)才有。
+  const payloadBytes = new TextEncoder().encode(JSON.stringify(formulas ?? [])).length;
   if (payloadBytes > limits.maxPayloadBytes) {
     return freeze({ ok: false, accepted: freeze([]), rateLimited: false,
       rejected: freeze([{ reason: REJECTION.PAYLOAD_TOO_LARGE, bytes: payloadBytes, limit: limits.maxPayloadBytes }]) });

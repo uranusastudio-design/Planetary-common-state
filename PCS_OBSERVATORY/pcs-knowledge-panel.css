@@ -133,10 +133,148 @@
   border-bottom: 1px dotted var(--kp-rule);
 }
 
+/*
+ * 公式一律可以在任何字元處斷行。
+ *
+ * LaTeX 的式子沒有空格可以斷(`\oint_S\mathbf{E}\cdot d\mathbf{A}=Q/\varepsilon_0`
+ * 是一個「字」),所以預設的斷行規則會讓它整條衝出容器,在手機上把整頁
+ * 撐出一條橫向捲軸。`anywhere` 是這裡唯一有效的值 —— `break-word` 不會在
+ * flex 容器的最小寬度上讓步。
+ */
 .kp-search-item .kp-expression {
   flex: 1 1 12rem;
+  min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+/* ── 科學判定 ─────────────────────────────────────────────────────────────
+ * 兩種標籤,兩種份量。形式層級是精確的,所以它低調;條目層級是含糊的,
+ * 所以它必須顯眼 —— 這跟直覺相反,但畫面要防的正是「精確的那一句被讀成
+ * 整件事」。
+ */
+.kp-verdict {
+  flex: 1 1 100%;
+  margin-top: 0.35rem;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 2px solid var(--kp-rule);
+}
+
+.kp-chip {
+  display: inline-block;
+  margin: 0.15rem 0.3rem 0.15rem 0;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--kp-rule);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.kp-chip--entry {
+  border-style: dashed;
+  border-color: var(--kp-pending);
+  color: var(--kp-pending);
+  font-weight: 600;
+}
+
+.kp-verdict[data-entry-identity="REQUIRES_REVIEW"] {
+  border-inline-start-color: var(--kp-warn);
+}
+
+.kp-verdict[data-entry-identity="REQUIRES_REVIEW"] .kp-chip--entry {
+  border-color: var(--kp-warn);
+  color: var(--kp-warn);
+}
+
+/* 這一句不是小字備註,它是判定的一部分,所以它有自己的行與自己的記號。 */
+.kp-not-whole-entry {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--kp-dim);
+}
+
+.kp-not-whole-entry::before { content: "— "; }
+
+.kp-matched-form {
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+  color: var(--kp-dim);
+}
+
+.kp-matched-value {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--kp-rule);
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.kp-siblings {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  font-size: 0.76rem;
+  color: var(--kp-dim);
+}
+
+.kp-siblings-label { font-weight: 600; }
+
+.kp-sibling {
+  padding-inline-start: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.kp-sibling::before { content: "· "; margin-inline-start: -0.8rem; }
+
+/* ── 讀取中 ───────────────────────────────────────────────────────────────
+ * 不能長得像空狀態。空狀態是結論,讀取中不是。
+ */
+.kp-loading {
+  margin: 0.4rem 0;
+  padding: 0.55rem 0.7rem;
+  border-inline-start: 3px dashed var(--kp-rule);
+  font-size: 0.85rem;
+  color: var(--kp-dim);
+}
+
+/* ── 還沒開放 ─────────────────────────────────────────────────────────────
+ * 跟「讀不到」用不同的邊框:一個是重試沒有用,一個是重試可能有用。
+ */
+.kp-not-ready {
+  margin: 0.4rem 0;
+  padding: 0.55rem 0.7rem;
+  border-inline-start: 3px solid var(--kp-rule);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* ── 提交結果 ───────────────────────────────────────────────────────────── */
+.kp-submission {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--kp-rule);
+  border-radius: 6px;
+}
+
+.kp-submission[data-outcome="ACCEPTED"] { border-color: var(--kp-pending); }
+.kp-submission[data-outcome="RATE_LIMITED"],
+.kp-submission[data-outcome="REFUSED"],
+.kp-submission[data-outcome="UNAVAILABLE"],
+.kp-submission[data-outcome="NOTHING_ACCEPTED"] { border-color: var(--kp-warn); }
+
+.kp-submit-ok {
+  margin: 0.3rem 0;
+  padding: 0.55rem 0.7rem;
+  border-inline-start: 3px solid var(--kp-pending);
+  background: color-mix(in srgb, var(--kp-pending) 8%, transparent);
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 .kp-search-item .kp-search-result {
@@ -298,9 +436,81 @@
   color: var(--kp-dim);
 }
 
-/* 窄螢幕:標籤與數字各佔一行,而不是硬擠。 */
-@media (max-width: 30rem) {
+/* ── 窄螢幕 ───────────────────────────────────────────────────────────────
+ * 手機上要防的是**橫向捲軸**:一旦出現,整頁都會左右晃,而這一頁的內容
+ * 是給人逐行讀的。所以每一個會裝公式的容器都允許縮到比內容窄
+ * (`min-width: 0`),再由 `overflow-wrap` 把公式斷開。
+ *
+ * 48rem 而不是 30rem:Paper Analysis 的欄位在平板直向就已經只剩一欄寬,
+ * 數字與標籤在那個寬度就開始擠了,不必等到手機。
+ */
+@media (max-width: 48rem) {
   .kp-row .kp-label,
   .xp-eligibility-row .xp-use { flex-basis: 100%; }
   .kp-row .kp-value { padding-inline-start: 0; }
+  .kp-search-item .kp-expression { flex-basis: 100%; }
+  .kp-search-item .kp-search-result { margin-inline-start: 0; }
+  .kp-panel, .kp-submission, .xp-card { min-width: 0; }
+  .kp-verdict { padding-inline-start: 0.5rem; }
+}
+
+@media (max-width: 30rem) {
+  .kp-panel { gap: 1.1rem; }
+  .xp-card, .kp-submission { padding: 0.6rem 0.65rem; }
+  .xp-expression { font-size: 0.92rem; }
+  /* 長 DOI 與長定位字串在這個寬度最容易把頁面撐開。 */
+  .xp-source-where, .kp-matched-value { overflow-wrap: anywhere; }
+}
+
+/* ── 提交 ─────────────────────────────────────────────────────────────────
+ * 兩段式,而且第一段的重點是那份「不會送出」的清單。按鈕本身低調 ——
+ * 這裡沒有要鼓勵人多按,只要讓按下去的人知道自己按了什麼。
+ */
+.kp-submit {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--kp-rule);
+}
+
+.kp-submit-button,
+.kp-submit-cancel {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--kp-rule);
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kp-submit[data-stage="CONFIRM"] .kp-submit-button { border-color: var(--kp-pending); font-weight: 700; }
+.kp-submit-button[disabled] { opacity: 0.55; cursor: default; }
+.kp-submit-cancel { margin-inline-start: 0.5rem; }
+
+.kp-submit-preview {
+  margin: 0.7rem 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px dashed var(--kp-rule);
+  border-radius: 6px;
+}
+
+/* 「不會送出」那一塊有自己的邊,因為它是這個畫面要兌現的承諾。 */
+.kp-will-not-send {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--kp-rule);
+  border-inline-start: 3px solid var(--kp-warn);
+  padding-inline-start: 0.7rem;
+}
+
+.kp-withheld-list { list-style: none; margin: 0.25rem 0 0; padding: 0; font-size: 0.82rem; }
+.kp-withheld { padding-inline-start: 0.9rem; }
+.kp-withheld::before { content: "✗ "; color: var(--kp-warn); margin-inline-start: -0.9rem; }
+
+.xp-not-ready {
+  margin: 0.4rem 0;
+  padding: 0.55rem 0.7rem;
+  border-inline-start: 3px solid var(--kp-rule);
+  font-size: 0.85rem;
+  line-height: 1.5;
 }

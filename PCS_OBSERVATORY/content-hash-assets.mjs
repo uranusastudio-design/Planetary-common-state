@@ -34,6 +34,7 @@
  * is not run on Deep Space's pages without their say-so.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { isDeployablePage } from "./dependency-closure.mjs";
 import { createHash } from "node:crypto";
 
 const IMPORT_SITE = /(from\s+")\.\/([A-Za-z0-9._-]+\.js)(\?v=[A-Za-z0-9._-]+)?(")/g;
@@ -134,7 +135,8 @@ export function rewrite(text, hashes, { isPage }) {
 
 /** Everything the site executes, from its pages. */
 export function siteRoots(dir = ".", list = readdirSync) {
-  const pages = list(dir).filter((f) => f.endsWith(".html"));
+  // 開發版頁面不上線,所以不盤點 —— 理由寫在 isDeployablePage 旁邊。
+  const pages = list(dir).filter(isDeployablePage);
   const roots = new Set();
   for (const p of pages) for (const s of scriptsOf(p)) roots.add(s);
   return { pages, roots: [...roots].sort() };
