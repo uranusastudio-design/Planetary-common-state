@@ -1,0 +1,12 @@
+/* paper-analysis.html — 375px 文字重疊的最小修正
+ *
+ * 成因:.layout 是 `grid-template-columns: minmax(0, 1fr) 340px`,而整頁
+ * 沒有任何 @media。側欄在每一個寬度都索取 340px,所以手機上主欄被擠到幾乎
+ * 零寬,內容壓到側欄底下 —— 看起來像文字互相重疊。
+ *
+ * 四行,只動斷點以下,桌面版一個像素都不變。
+ */
+@media (max-width: 820px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .stage { border-right: 0; border-bottom: 1px solid rgba(89,214,255,.18); min-height: 0; }
+}

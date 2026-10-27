@@ -235,3 +235,43 @@ test("共享彙總帶個別內容時整塊拒畫,這一點沒有被新狀態繞�
   assert.equal((byAttr(box, "data-count", "SHARED_CANDIDATES")[0] ?? null), null,
     "拒畫時連數字都不畫 —— 那份回應整個不可信");
 });
+
+/*
+ * 拒絕理由。
+ *
+ * 後端每一筆 rejected 都帶 reason,超長的那種還帶 length 與 limit,而畫面
+ * 原本只說「沒有任何一條被接受」。這幾條釘住的是:理由要出現、數字要出現、
+ * 部分拒絕不得被成功的那一半蓋掉。
+ */
+
+test("全部被拒時,畫面要說出是哪一條規則擋的,連同後端給的數字", () => {
+  const box = renderSubmission(doc(), {
+    outcome: "NOTHING_ACCEPTED",
+    accepted: [],
+    rejected: [{ expression: "E = " + "x".repeat(2400), reason: "EXPRESSION_TOO_LONG", length: 2404, limit: 2000 }],
+    withheld: ["passage"],
+  });
+  assert.match(text(box), /表示式太長/, "沒有說出擋它的規則");
+  assert.match(text(box), /2404 \/ 2000/, "沒有說出後端給的數字");
+  assert.equal(byAttr(box, "data-rejection", "EXPRESSION_TOO_LONG").length, 1);
+});
+
+test("部分接受時,被擋的那些不得被成功的那一半蓋掉", () => {
+  const box = renderSubmission(doc(), {
+    outcome: "ACCEPTED",
+    accepted: [{ expression: "F = ma", candidateId: "PCS-CAND-000001", admission: "NEW" }],
+    rejected: [{ expression: "", reason: "EMPTY_EXPRESSION" }],
+    withheld: [],
+  });
+  assert.match(text(box), /PCS-CAND-000001|F = ma/, "接受的那一條不見了");
+  assert.match(text(box), /表示式是空的/, "被擋的那一條安靜消失了");
+});
+
+test("後端給了這個版本不認得的理由,照原樣說出來,不假裝看得懂", () => {
+  const box = renderSubmission(doc(), {
+    outcome: "NOTHING_ACCEPTED", accepted: [],
+    rejected: [{ expression: "x = y", reason: "SOME_FUTURE_RULE" }], withheld: [],
+  });
+  assert.match(text(box), /還不認得的理由/);
+  assert.match(text(box), /SOME_FUTURE_RULE/, "原始代碼沒有被保留下來");
+});

@@ -514,3 +514,36 @@
   font-size: 0.85rem;
   line-height: 1.5;
 }
+
+/* ── 被擋下來的 ───────────────────────────────────────────────────────────
+ * 規則名稱要跟式子一樣顯眼。一個只說「失敗」不說「為什麼」的畫面,會讓人
+ * 原樣再按一次。
+ */
+.kp-rejected {
+  margin-top: 0.6rem;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 3px solid var(--kp-warn);
+}
+
+.kp-rejected-list { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+
+.kp-rejected-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.6rem;
+  padding: 0.3rem 0;
+  border-top: 1px dotted var(--kp-rule);
+}
+.kp-rejected-item:first-child { border-top: 0; }
+
+/* 式子可能很長,而且沒有空格可斷 —— 跟 .kp-expression 同一個理由。 */
+.kp-rejected-item .kp-expression {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kp-rejection-reason { color: var(--kp-warn); font-weight: 600; font-size: 0.84rem; }
+.kp-rejection-numbers { font-variant-numeric: tabular-nums; font-size: 0.8rem; opacity: 0.85; }
+.kp-rejection-raw { font-size: 0.75rem; opacity: 0.7; }

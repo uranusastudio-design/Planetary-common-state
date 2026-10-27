@@ -127,6 +127,16 @@ export const PANEL_WORDS = freeze({
     "Could not be sent — that is unreachable, not refused, and not sent",
   ],
   RETRY_AFTER: ["可以再試的時間", "You can try again in"],
+  REJECTED_HEADING: ["被擋下來的,以及擋它的規則", "What was refused, and the rule that refused it"],
+  EXPRESSION_TOO_LONG: ["表示式太長", "The expression is too long"],
+  PAYLOAD_TOO_LARGE: ["這次送出的內容超過大小上限", "This submission is over the size limit"],
+  TOO_MANY_FORMULAS: ["一次送出的公式數超過上限", "Too many formulas in one submission"],
+  RATE_LIMIT_EXCEEDED: ["短時間內送出太多次", "Too many submissions in a short time"],
+  REPEATED_SUBMISSION: ["同一條式子重複送出太多次", "The same formula has been submitted too many times"],
+  EMPTY_EXPRESSION: ["表示式是空的", "The expression is empty"],
+  CONTROL_CHARACTERS: ["表示式含有控制字元", "The expression contains control characters"],
+  MISSING_DOCUMENT_ID: ["沒有文件識別碼,來源無法成立", "No document id, so there is no source"],
+  REJECTION_UNKNOWN: ["後端給了一個這個版本還不認得的理由", "The backend gave a reason this version does not recognise"],
   WITHHELD_HEADING: ["不會被送出的東西", "What will not be sent"],
 });
 
@@ -263,6 +273,45 @@ export function renderVerdict(doc, item) {
  * 等,被拒絕的人該改,連不上的人該重試 —— 而把三者寫成同一句「失敗」,
  * 三個人都會做錯事。只有真的被接受時才出現任何數字。
  */
+/**
+ * 被擋下來的那些,連同擋它的規則。
+ *
+ * `pcs-public-submission.mjs` 的檔頭寫著「拒絕要說出是哪一條規則擋的,否則
+ * 使用者只會再試一次」。後端照做了 —— 它回的每一筆 rejected 都帶 reason,
+ * 超長的那種還帶 length 與 limit。是這個畫面把它丟掉了,只說「沒有任何一條
+ * 被接受」,於是那句承諾在最後一哩斷掉。
+ *
+ * 兩種結果都要畫:一次提交可以有的接受有的被擋,只在全部被擋時才說理由,
+ * 等於讓部分失敗安靜消失。
+ */
+function renderRejections(doc, rejected) {
+  if (!Array.isArray(rejected) || rejected.length === 0) return null;
+  const box = el(doc, "div", "kp-rejected");
+  box.setAttribute("data-rejected-count", String(rejected.length));
+  box.append(el(doc, "h5", "kp-subtitle", panelWords("REJECTED_HEADING").sentence));
+  const list = el(doc, "ul", "kp-rejected-list");
+  for (const r of rejected) {
+    const code = String(r?.reason ?? "");
+    const row = el(doc, "li", "kp-rejected-item");
+    row.setAttribute("data-rejection", code || "UNKNOWN");
+    row.append(el(doc, "span", "kp-expression", String(r?.expression ?? "")));
+    const known = Object.hasOwn(PANEL_WORDS, code);
+    row.append(el(doc, "span", "kp-rejection-reason",
+      panelWords(known ? code : "REJECTION_UNKNOWN").sentence));
+    // 後端給了數字就照原樣說出來 —— 「太長」不告訴人長到哪裡,他只會再剪一點再試。
+    if (Number.isFinite(r?.length) && Number.isFinite(r?.limit)) {
+      const n = el(doc, "span", "kp-rejection-numbers", `${r.length} / ${r.limit}`);
+      n.setAttribute("data-length", String(r.length));
+      n.setAttribute("data-limit", String(r.limit));
+      row.append(n);
+    }
+    if (!known && code) row.append(el(doc, "span", "kp-rejection-raw", code));
+    list.append(row);
+  }
+  box.append(list);
+  return box;
+}
+
 export function renderSubmission(doc, result) {
   if (!result) return null;
   const box = el(doc, "section", "kp-submission");
@@ -309,6 +358,9 @@ export function renderSubmission(doc, result) {
       break;
     default: say("SUBMIT_REFUSED", "kp-refused");
   }
+
+  const refused = renderRejections(doc, result.rejected);
+  if (refused) box.append(refused);
 
   // 被扣住的欄位要在畫面上說出來,而且提交成功與否都說 —— 那是對提交者的
   // 承諾,不是一句只在順利時才兌現的話。
