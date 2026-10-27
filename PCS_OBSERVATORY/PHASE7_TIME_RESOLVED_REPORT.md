@@ -56,7 +56,8 @@
 - SAP/PDCSAP selector, quality filter, exports, compatibility states, Track A URL and responsive overflow: PASS.
 - Phase 6 browser regression: PASS.
 - Console / HTTP / network failures in Phase 7 browser gate: 0 / 0 / 0.
-- Track A clean-profile Cesium return harness: `BLOCKED_BY_TEST_ENVIRONMENT`; the introductory screen was removed, but the shared viewer remained `initialized: false` under the local headless session. The unchanged canonical return URL contract and Phase 5/6 accepted behavior remain covered; production verification is required before release completion.
+- Local Track A clean-profile harness initially remained `initialized: false` under a GPU-disabled headless session. Production WebGL verification with SwiftShader succeeded: the one-shot return restored `milky-way`, canonical object `kepler-target:757450`, and the Kepler-75 object card.
+- Production Track A emitted three HTTP 500 responses from the independent `pcs-backend.uranusastudio.workers.dev/api/domain-readiness` control-plane endpoint. The viewer, object identity, WebGL and return-state restoration still succeeded; this is recorded as `BLOCKED_BY_INFRASTRUCTURE` for that unrelated readiness feed, not as missing scientific data.
 
 ## Frozen hashes
 
@@ -66,6 +67,11 @@
 
 ## Release state
 
-- Commit / push / Cloudflare deployment: pending release gate.
+- Product commit / non-force push: `58045260` on `origin/main`.
+- Cloudflare product deployment: `b958cbac-a485-4add-89a2-a309afce7180`, `completed / success`.
+- Deployment-specific URL, Pages alias and custom domain all returned the Phase 7 registry with HTTP 200.
+- Runtime SHA parity: 9 runtime assets × 3 hosts = 27/27 PASS.
+- Production browser: Phase 7 3/3 viewports and 4/4 locales PASS; Phase 6 regression PASS; HMSFR 3/3 viewports PASS with 199/199 rows and WebGL.
+- Production Phase 7 console / HTTP / network failures: 0 / 0 / 0.
 - HUMAN ACCEPTANCE: PENDING.
 - FORMAL FREEZE: NO.
