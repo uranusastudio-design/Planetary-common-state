@@ -53,7 +53,12 @@ Totals: 17 quarters; 69,302 source rows; 64,795 finite paired SAP/PDCSAP rows; 5
 - Phase 6 browser regression: PASS.
 - Phase 8 console / HTTP / network failures: 0 / 0 / 0.
 - Mobile horizontal overflow reproduced from the Phase 8 VIEW selector intrinsic width, corrected with a bounded responsive `min-width: 0` rule, and re-tested with overflow false at all viewports/locales. Human visual acceptance remains pending.
-- Local GPU-disabled Track A clean-profile harness reached its 120-second initialization timeout, matching the prior environment-specific behavior. This is not evidence of scientific-data or renderer regression; Production Track A remains a required release gate.
+- Local GPU-disabled Track A clean-profile harness reached its 120-second initialization timeout, matching the prior environment-specific behavior. This is not evidence of scientific-data or renderer regression.
+- Production Phase 8 browser: desktop 1440×900, tablet 768×1024 and mobile 390×844 PASS; en-US, zh-TW, ja-JP and ko-KR PASS; 69,302 records and 17 quarters loaded; console / HTTP / network failures 0 / 0 / 0.
+- Production Phase 7 and Phase 6 browser regressions: PASS. The first Phase 7 Production run returned one transient `null` Track A DOM link at tablet while the scientific product was correct; an immediate clean rerun returned the correct Track A link at all three viewports with 0 / 0 / 0 console / HTTP / network failures.
+- Production HMSFR regression: 3/3 viewports PASS, WebGL true, 199/199 rows, exceptions / network failures 0 / 0.
+- Production Track A return restored `context=milky-way`, canonical object card `kepler-target:757450`, title Kepler-75 and confirmed-exoplanet content with no runtime exceptions or network loading failures. The independent domain-readiness endpoint returned HTTP 500, so the legacy all-HTTP-zero harness reports false even though Track A identity, navigation and scientific rendering passed.
+- Runtime byte parity: 26 assets × deployment-specific, Pages alias and custom-domain hosts = 78/78 SHA-256 PASS.
 
 ## Preserved hashes
 
@@ -61,13 +66,20 @@ Totals: 17 quarters; 69,302 source rows; 64,795 finite paired SAP/PDCSAP rows; 5
 - 68-product temporal registry: `ec716a5ea68fd4cf9fb3c2ef19a0d40caee2a75957780d942b8302bee5c13b24`.
 - HMSFR source: `b70628f9785553a9953b73e8f330811d4978de71a36153168a983db6b09920ed`.
 - Phase 7 Q2 snapshot: `eae0d2885dc63107792ad0472b27b4193e6dc36693f20c1b11da972230797ea5`.
+- Phase 8 source catalog: `e6701e98793c8f2070f1ebec06cd703f32e4f0d2f758b783d4773871e145944c`.
+- Phase 8 deterministic manifest: `5c461bb93ad554088e8e932c5cc8c0dcaf57c0deb6be0ee63ce12c3b03146a87` before and after rebuild.
 
 ## Release state
 
 - Branch: `codex/phase8-multi-quarter-20261028`.
-- Product commit: PENDING.
-- Production deployment: PENDING.
-- Production SHA parity: PENDING.
+- Product commit: `aec287a14edfd6fb2d93fb18235d3797fff76692`.
+- Production source commit for the product deployment: `aec287a14edfd6fb2d93fb18235d3797fff76692`.
+- Production deployment: `29b4d3a7-9a62-4fcb-966e-ce9d52272bf1` (`completed / success`).
+- Product URL: `https://planetarycommonstate.org/PCS_OBSERVATORY/scientific-cartography/?object=kepler-target%3A757450&product=multi-quarter-time-series`.
+- Track A return URL: `https://planetarycommonstate.org/PCS_OBSERVATORY/?cartographyReturn=1&context=milky-way&object=kepler-target%3A757450`.
+- Deployment-specific host: `https://29b4d3a7.pcs-observatory.pages.dev`.
+- Pages alias: `https://pcs-observatory.pages.dev`.
+- Production SHA parity: 78/78 PASS (26 Phase 8 runtime assets × 3 hosts).
 - Independent `pcs-backend.uranusastudio.workers.dev/api/domain-readiness` HTTP 500 warning remains tracked as control-plane infrastructure, not scientific rendering.
 - HUMAN ACCEPTANCE: PENDING.
 - FORMAL FREEZE: NO.
