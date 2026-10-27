@@ -76,12 +76,21 @@ test("條件等價規則被實際執行過,而不是只存在於宣告表裡", (
 // 沒有被波及的部分
 // ---------------------------------------------------------------------------
 
-test("單一形式的條目仍然是無條件的身分", () => {
-  const hit = matchRegistry("S = k_B ln W", []);
+/*
+ * 這一條原本寫的是「單一形式的條目」,而且拿 BOLTZMANN_ENTROPY 當例子 ——
+ * 那是錯的:它收了四種形式,而且 52 條裡沒有任何一條只收一種形式。那個名字
+ * 描述的情況在語料裡不存在。
+ *
+ * 要問的其實是:**各形式確實無條件相同的條目,不會被新的待審預設掃到。**
+ * HOOKES_LAW 的兩式差別只有一個空格,比對器自己就判得出來,不靠任何放寬。
+ */
+test("各形式確實無條件相同的條目,身分仍然是無條件的", () => {
+  const hit = matchRegistry("F = -kx", []);
   assert.equal(hit.found, true);
-  assert.equal(hit.id, "BOLTZMANN_ENTROPY");
+  assert.equal(hit.id, "HOOKES_LAW");
   assert.equal(hit.entryIdentity, "UNCONDITIONAL");
   assert.equal(hit.verdict, COMPARISON.STRING_IDENTICAL);
+  assert.deepEqual(hit.undecidedSiblings, [], "沒有未裁決的兄弟形式");
   assert.equal(hit.matchedFormCondition, null, "沒有宣告過逐形式條件的條目回 null");
 });
 

@@ -17,6 +17,7 @@ import { retrieveCandidates } from "./pcs-candidate-retrieval.js";
 import { compare, COMPARISON } from "./pcs-formula-normalization.js";
 import { adjudicateEntryPair, ENTRY_REVIEW } from "./pcs-entry-adjudication.js";
 import { conditionsOf, conditionsForForm, formsInterchangeable } from "./pcs-formula-conditions.js";
+import { sharedRepresentation } from "./pcs-notation-representations.js";
 import { loadStore, saveStore, admitCandidate, storeSummary, ADMISSION_RESULT } from "./pcs-knowledge-store.mjs";
 import { searchForFormula, SEARCH_RESULT } from "./pcs-academic-search.mjs";
 import { eligibilitySummary } from "./pcs-formula-eligibility.js";
@@ -33,6 +34,43 @@ export const OUTCOME = Object.freeze({
   SEARCH_FAILED: "SEARCH_FAILED",
   PERSIST_FAILED: "PERSIST_FAILED",
 });
+
+/**
+ * 條目身分:「輸入對上了這個條目的其中一式」能不能讀成「輸入 ≡ 這個條目」。
+ *
+ * 三個值,不是兩個。有第三個值是因為「已經查過,兩式不可無條件互換」與
+ * 「沒有人裁決過」是不同的事,而把後者寫成前者跟把它寫成「可以互換」一樣
+ * 是在說一句沒有人說過的話。
+ */
+export const ENTRY_IDENTITY = Object.freeze({
+  /** 本條目各形式無條件相同,或只收一種形式。 */
+  UNCONDITIONAL: "UNCONDITIONAL",
+  /** 已查明在一個寫得出來的條件下才相同,條件在 entryIdentityBecause。 */
+  CONDITIONAL: "CONDITIONAL",
+  /** 尚未裁決。不是「不同」,也不是「相同」—— 是還沒有人看過。 */
+  REQUIRES_REVIEW: "REQUIRES_REVIEW",
+});
+
+/** 這三個判定說的是「無條件相同」。其餘都不是。 */
+const UNCONDITIONALLY_SAME = Object.freeze([
+  COMPARISON.STRING_IDENTICAL,
+  COMPARISON.SYNTACTIC_STRUCTURE_MATCH,
+  COMPARISON.MATHEMATICALLY_EQUIVALENT,
+]);
+
+/**
+ * 同條目的另一個形式,相對於對上的那一式,算不算已經裁決過。
+ *
+ * 產品層能用的放寬只到 `sharedRepresentation` —— 也就是同一個算子的 LaTeX
+ * 與純文字寫法。稽核腳本有一層更寬的字形摺疊,可以多解掉 29 組,但那一層
+ * 刻意不進產品:用放寬過的比對去宣告「只是排版,不用看」,正是會讓真實的
+ * 物理差異從此沒有人再看一眼的那個動作。寬的那一側留給稽核,產品站在
+ * **多標一些待審**這一側。
+ */
+function siblingSettled(a, b, verdict) {
+  if (UNCONDITIONALLY_SAME.includes(verdict)) return true;
+  return sharedRepresentation(a, b).matched === true;
+}
 
 /**
  * 比對既有 Registry(52 條參考語料 + canonical bundle)。
@@ -71,6 +109,32 @@ export function matchRegistry(expression, canonicalRecords) {
         const conditionalSiblings = siblingVerdicts.filter(
           (s) => s.verdict === COMPARISON.EQUIVALENT_UNDER_CONDITION,
         );
+        /*
+         * 未裁決的兄弟形式。
+         *
+         * 這一行是語料稽核的結果變成程式行為的地方。52 條裡 123 組形式配對,
+         * 只有 15 組是無條件相同、2 組已宣告條件、13 組產品層判得出是寫法 ——
+         * 其餘 93 組沒有任何人裁決過,橫跨 43 個條目。先前的程式把它們全部
+         * 當成「可以互換」,於是一次字串命中就足以宣告「輸入 ≡ 這個條目」。
+         *
+         * 那個預設在 8 個條目上是具體錯的:含與不含 Λ 的愛因斯坦場方程、
+         * 微積分基本定理的第一與第二部分、克卜勒方程與比例式、玻恩規則的
+         * 機率與密度、熱力學第一定律的微分與積分形式、對易子的純量與分量、
+         * 楊-米爾斯的耦合慣例、坡印廷只在線性介質相等 —— 那些是不同的陳述,
+         * 不是不同的寫法。
+         *
+         * 所以預設翻面:沒有裁決就是 REQUIRES_REVIEW。多標出來的待審由人
+         * 逐條消掉(Track B),而漏掉的錯誤宣稱沒有人會發現。
+         */
+        const undecidedSiblings = siblingVerdicts.filter(
+          (s) => s.verdict !== COMPARISON.EQUIVALENT_UNDER_CONDITION
+            && !siblingSettled(f, s.form, s.verdict),
+        );
+
+        const entryIdentity = !interchange.interchangeable ? ENTRY_IDENTITY.CONDITIONAL
+          : conditionalSiblings.length > 0 ? ENTRY_IDENTITY.CONDITIONAL
+            : undecidedSiblings.length > 0 ? ENTRY_IDENTITY.REQUIRES_REVIEW
+              : ENTRY_IDENTITY.UNCONDITIONAL;
 
         return {
           found: true,
@@ -85,18 +149,28 @@ export function matchRegistry(expression, canonicalRecords) {
            * 條目身分是不是無條件的。CONDITIONAL 時,下游不得把這次命中讀成
            * 「輸入 ≡ 這個條目」—— 它只是「輸入 ≡ 這個條目的其中一式」。
            */
-          entryIdentity: interchange.interchangeable && conditionalSiblings.length === 0
-            ? "UNCONDITIONAL" : "CONDITIONAL",
+          entryIdentity,
           entryIdentityBecause: interchange.because
-            ?? (conditionalSiblings.length ? conditionalSiblings[0].condition : null),
+            ?? (conditionalSiblings.length ? conditionalSiblings[0].condition : null)
+            ?? (undecidedSiblings.length
+              ? `本條目另外收錄 ${undecidedSiblings.length} 種形式,與對上的這一式是否為同一個陳述,`
+                + "PCS 沒有裁決過,也沒有人覆核過"
+              : null),
           siblingForms: siblingVerdicts,
+          /** 哪幾個形式還沒有裁決。空陣列與「沒有兄弟形式」在這裡是同一件事,因為後果相同。 */
+          undecidedSiblings: undecidedSiblings.map((s) => s.form),
           /*
-           * 舊欄位保留,但**只在條目身分無條件時**才等於形式判定。有條件時
-           * 它降為 EQUIVALENT_UNDER_CONDITION,免得既有呼叫端沿用 `verdict`
-           * 就把條件丟掉。
+           * 舊欄位保留,但**只在條目身分無條件時**才等於形式判定 —— 它說的是
+           * 條目層級的事,而形式層級的事實在 `formVerdict`,一個字都沒有被改。
+           *
+           * 有條件時降為 EQUIVALENT_UNDER_CONDITION;未裁決時降為 UNDECIDABLE,
+           * 那個判定的字面意思正是這裡要說的話:「判不出來不等於不同,也不等於
+           * 相同 —— 它是 PCS 的能力邊界,不是結論。」免得既有呼叫端沿用
+           * `verdict` 就把條件或待審狀態丟掉。
            */
-          verdict: interchange.interchangeable && conditionalSiblings.length === 0
-            ? r.verdict : COMPARISON.EQUIVALENT_UNDER_CONDITION,
+          verdict: entryIdentity === ENTRY_IDENTITY.UNCONDITIONAL ? r.verdict
+            : entryIdentity === ENTRY_IDENTITY.CONDITIONAL ? COMPARISON.EQUIVALENT_UNDER_CONDITION
+              : COMPARISON.UNDECIDABLE,
         };
       }
     }
@@ -132,8 +206,22 @@ export async function acquireFromPaper({
     const registry = matchRegistry(f.expression, canonicalRecords);
 
     if (registry.found) {
+      /*
+       * 路由不變:命中時輸入確實與這個條目的某一式逐字相同,那條式子真的在
+       * Registry 裡,所以它仍然是 ALREADY_IN_REGISTRY、仍然不另外建候選。
+       * 降級降的是**宣稱**,不是流向 —— 把 43 個條目的公式重新灌進候選庫
+       * 會換來一個誰也審不完的待審區,那不是更保守,是更吵。
+       *
+       * 帶出去的是:對上的是哪一式、條目身分是不是已裁決、還有哪幾式沒裁決。
+       * 畫面因此說得出「這一式已經有了」而不是「這個條目等於你這條」。
+       */
       items.push({ expression: f.expression, outcome: OUTCOME.ALREADY_IN_REGISTRY,
         registryId: registry.id, where: registry.where, verdict: registry.verdict,
+        matchedForm: registry.matchedForm ?? null,
+        formVerdict: registry.formVerdict ?? null,
+        entryIdentity: registry.entryIdentity ?? null,
+        entryIdentityBecause: registry.entryIdentityBecause ?? null,
+        undecidedSiblings: registry.undecidedSiblings ?? [],
         evidence: registry.evidence, source, persisted: false });
       continue;
     }
