@@ -1,0 +1,50 @@
+idx_knowledge_audit_at
+CREATE INDEX idx_knowledge_audit_at ON knowledge_submission_audit (at DESC)
+
+idx_knowledge_audit_submitter
+CREATE INDEX idx_knowledge_audit_submitter ON knowledge_submission_audit (submitter_id, at DESC)
+
+idx_knowledge_candidates_form_key
+CREATE INDEX idx_knowledge_candidates_form_key ON knowledge_candidates (form_key)
+
+idx_knowledge_candidates_state_ordinal
+CREATE INDEX idx_knowledge_candidates_state_ordinal ON knowledge_candidates (review_state, ordinal DESC)
+
+idx_knowledge_rate_window
+CREATE INDEX idx_knowledge_rate_window ON knowledge_submission_rate (window_start)
+
+idx_knowledge_repeats_window
+CREATE INDEX idx_knowledge_repeats_window ON knowledge_submission_repeats (window_start)
+
+idx_knowledge_review_audit_candidate
+CREATE INDEX idx_knowledge_review_audit_candidate ON knowledge_review_audit (candidate_ordinal, at DESC)
+
+idx_knowledge_sources_candidate
+CREATE INDEX idx_knowledge_sources_candidate ON knowledge_candidate_sources (candidate_ordinal)
+
+idx_knowledge_sources_document
+CREATE INDEX idx_knowledge_sources_document ON knowledge_candidate_sources (document_id)
+
+knowledge_candidate_sources
+CREATE TABLE knowledge_candidate_sources ( id INTEGER PRIMARY KEY AUTOINCREMENT, candidate_ordinal INTEGER NOT NULL REFERENCES knowledge_candidates(ordinal) ON DELETE CASCADE, document_id TEXT NOT NULL, document_title TEXT, span_id TEXT NOT NULL DEFAULT '', page INTEGER NOT NULL DEFAULT -1, locator_precision TEXT, extracted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), linked_at TEXT, linked_because TEXT, UNIQUE (candidate_ordinal, document_id, span_id, page) )
+
+knowledge_candidates
+CREATE TABLE knowledge_candidates ( ordinal INTEGER PRIMARY KEY AUTOINCREMENT, form_key TEXT NOT NULL, expression TEXT NOT NULL, normalised_form TEXT NOT NULL, review_state TEXT NOT NULL DEFAULT 'PENDING_HUMAN_REVIEW', review_note TEXT, reviewed_at TEXT, conditions_json TEXT, comparison_json TEXT, search_evidence_json TEXT, adjudication_json TEXT, held_separate_because TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), verified_by_human INTEGER NOT NULL DEFAULT 0 CHECK (verified_by_human = 0), grants_figure_authorization INTEGER NOT NULL DEFAULT 0 CHECK (grants_figure_authorization = 0), is_canonical INTEGER NOT NULL DEFAULT 0 CHECK (is_canonical = 0), CHECK (length(expression) BETWEEN 1 AND 2000), CHECK (length(form_key) = 16), CHECK (review_state IN ('PENDING_HUMAN_REVIEW','REVIEWED_ACCEPTED','REVIEWED_REJECTED','HELD')) )
+
+knowledge_review_audit
+CREATE TABLE knowledge_review_audit ( id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), candidate_ordinal INTEGER NOT NULL REFERENCES knowledge_candidates(ordinal), decision TEXT NOT NULL CHECK (decision IN ('ACCEPT_AS_REVIEWED','REJECT','HOLD')), because TEXT NOT NULL, reviewer_token_id TEXT )
+
+knowledge_schema_version
+CREATE TABLE knowledge_schema_version ( version INTEGER PRIMARY KEY, migration_file TEXT NOT NULL, applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), note TEXT )
+
+knowledge_submission_audit
+CREATE TABLE knowledge_submission_audit ( id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), idempotency_key TEXT NOT NULL UNIQUE, submitter_id TEXT NOT NULL, salt_version INTEGER NOT NULL, document_id TEXT NOT NULL, accepted_count INTEGER NOT NULL DEFAULT 0, rejected_reasons_json TEXT, outcome TEXT, response_json TEXT, contains_user_content INTEGER NOT NULL DEFAULT 0 CHECK (contains_user_content = 0) )
+
+knowledge_submission_rate
+CREATE TABLE knowledge_submission_rate ( submitter_id TEXT NOT NULL, salt_version INTEGER NOT NULL, window_start INTEGER NOT NULL, submissions INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (submitter_id, salt_version, window_start) )
+
+knowledge_submission_repeats
+CREATE TABLE knowledge_submission_repeats ( submitter_id TEXT NOT NULL, salt_version INTEGER NOT NULL, form_key TEXT NOT NULL, window_start INTEGER NOT NULL, repeats INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (submitter_id, salt_version, form_key, window_start) )
+
+knowledge_submission_total
+CREATE TABLE knowledge_submission_total ( window_start INTEGER PRIMARY KEY, submissions INTEGER NOT NULL DEFAULT 0, formulas INTEGER NOT NULL DEFAULT 0 )

@@ -98,6 +98,40 @@ migration 進了 repo,就會變成下一個人眼中的事實。
 這一題不靠歷史完整性回答,靠**現況**:實際的 tables、columns、indexes、
 constraints,加上在代表性隔離複本上的測試。
 
+### 已完成的部分(2026-10-28,不需要授權)
+
+用 repo 自己的檔案從零建了一份代表性複本,在上面實測 0008。
+
+**過程中先發現一件事:編號 migrations 不是一條能獨立走完的鏈。**
+只套 0001–0005 之後,`0006_fix_d1_quota_missing_indexes.sql` **失敗** ——
+它要的 `visitor_events` 表不存在。那張表由 `schema.sql`(592 行、28 張表)
+與 `visitor_schema.sql` 建立。
+
+所以正確的重建順序是 `schema.sql` → `visitor_schema.sql` → `0006` → `0007`,
+而不是 `0001`→`0007`。**任何「用 migrations 重建正式庫」的計畫都要先知道這件事。**
+
+複本建好後(96 個 sqlite_master 物件)的實測結果:
+
+| 檢查 | 結果 |
+|---|---|
+| 套用 0008 | **成功**,新增 21 個物件(8 表 + 9 具名索引 + 4 自動索引) |
+| 回滾 `0008_rollback.sql` | **乾淨** —— knowledge 物件歸 0,總數回到 96,無殘留 |
+| 重複套用兩次 | **冪等**,總數仍是 117 |
+| 是否動到權威 migration 表 | **否**(見下) |
+
+0008 的全部動詞:`CREATE TABLE` ×8、`CREATE INDEX` ×9、`INSERT OR IGNORE` ×1。
+**沒有任何 `DROP` / `DELETE` / `ALTER` / `UPDATE`**,唯一出現 `d1_migrations`
+字樣的地方是一個字串常數(寫進 note 欄位的說明文字)。
+rollback 也只 drop `knowledge_*`,不碰其他東西。
+
+預期 schema 存在 `docs/expected-knowledge-schema.txt`(17 個具名物件),
+指紋 `sha256:17a75dd8119bc66923bbc00f52ca0882`。授權恢復後,拿正式庫套用後的
+同一組查詢比對這份檔案,差異就是機械的。
+
+> 這份複本與正式庫有一個**已知的差異**:它沒有 `history_frames` 表,因為建立
+> 那張表的 migration 不在 repo 裡(見下)。0008 不碰那張表,所以不影響上面的
+> 結論,但做完整 schema diff 時要先把它排除。
+
 ### 0008 的發布門檻(四項全中才放行)
 
 1. 正式庫**備份可用**(備份完成,且驗證過可還原)
@@ -109,6 +143,39 @@ constraints,加上在代表性隔離複本上的測試。
 **仍可考慮發布**。
 
 **發現無法解釋的約束衝突或資料風險 → 停止,不執行 0008。**
+
+### 四道門檻目前的狀態
+
+| | 門檻 | 狀態 |
+|---|---|---|
+| 1 | 正式庫備份可用 | **待 Alvin** |
+| 2 | schema 差異清楚 | **待授權** —— 預期側已備妥,缺正式側 |
+| 3 | 在代表性隔離複本上成功 | **已通過**(2026-10-28) |
+| 4 | 沒有覆蓋或重建既有權威 migration 表 | **已通過**,結構上保證 |
+
+### 授權恢復後要跑的唯讀查詢
+
+```sql
+-- ① 複驗那六筆 migration 紀錄
+SELECT * FROM d1_migrations ORDER BY id;
+
+-- ② 幽靈 migration 的產物:結構能不能完整確認
+SELECT sql FROM sqlite_master WHERE name = 'history_frames';
+SELECT name, sql FROM sqlite_master WHERE tbl_name = 'history_frames';
+
+-- ③ repo 的 0006/0007 是不是真的已套用(註解說十個索引都在)
+SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%' ORDER BY name;
+
+-- ④ knowledge_* 是不是真的還不存在
+SELECT name FROM sqlite_master WHERE name LIKE 'knowledge%';
+
+-- ⑤ 套用後比對用:跟 docs/expected-knowledge-schema.txt 對
+SELECT name, sql FROM sqlite_master
+WHERE (name LIKE 'knowledge%' OR name LIKE 'idx_knowledge%') AND sql IS NOT NULL
+ORDER BY name;
+```
+
+①②③④ 在套 0008 **之前**跑,⑤ 在之後跑。全部唯讀,不改任何東西。
 
 ---
 
