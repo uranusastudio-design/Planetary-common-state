@@ -1,0 +1,96 @@
+{
+  "checksums": {
+    "CSV": {
+      "bytes": 1197,
+      "path": "output/phase9-temporal-analysis-v1/kepler-75-temporal-analysis/data.csv",
+      "sha256": "e2afb55091300bcdb3b1821bd41d69e905bdbb3fffef610a0a47c95746936f34"
+    },
+    "JSON": {
+      "bytes": 22345,
+      "path": "output/phase9-temporal-analysis-v1/kepler-75-temporal-analysis/scientific.json",
+      "sha256": "9b0302ac3689da38d56440d1f01bf9d5d1ad867e1f8c98b38c28c1fdcb68da8e"
+    },
+    "SVG": {
+      "bytes": 823,
+      "path": "output/phase9-temporal-analysis-v1/kepler-75-temporal-analysis/preview.svg",
+      "sha256": "b1d05b2e9375ec37a2acd9ef04ae6c8c5a7db5ec6804aeff17ce5961fee32aa0"
+    }
+  },
+  "generationMetadata": {
+    "builder": "build-phase9-products.mjs",
+    "deterministic": true,
+    "methodVersion": "PCS_TEMPORAL_DESCRIPTIVE_ANALYSIS_V1"
+  },
+  "limitations": [
+    "No interpolation, invented cadence, time-system conversion, transit inference, stellar-activity inference, orbital interpretation, dynamics, or causal attribution.",
+    "Quality zero means no source pipeline flags were raised; it is not proof of physical perfection.",
+    "SAP and PDCSAP are distinct variables and are never directly equated.",
+    "Cross-quarter source flux levels are not assumed to share a calibrated absolute baseline.",
+    "Default analyses are reproducibility fixtures, not claims of transit, activity, orbital behavior, or causation."
+  ],
+  "productId": "pcs-cartography:kepler-75:temporal-analysis:v1",
+  "qualityRules": {
+    "derivedEstimateUncertainty": "UNAVAILABLE unless a justified dependence and systematic-error model is supplied; no naive standard-error confidence interval is emitted.",
+    "empiricalSampleVariability": "Population and sample dispersion are reported as sample behavior, never as measurement error.",
+    "sourceReportedMeasurementErrors": "Kepler SAP_FLUX_ERR or PDCSAP_FLUX_ERR are summarized separately in source e-/s."
+  },
+  "schemaVersion": "pcs-phase9-analysis-manifest-v1",
+  "scientificStatus": "DERIVED_ANALYSIS",
+  "selectionParameters": {
+    "analyses": [
+      {
+        "selectionBoundary": "inclusive",
+        "windows": [
+          {
+            "endBjd": 2455026.122139854,
+            "id": "Q2-A",
+            "startBjd": 2455002.5208028043
+          }
+        ]
+      },
+      {
+        "selectionBoundary": "inclusive",
+        "windows": [
+          {
+            "endBjd": 2455091.4678820837,
+            "id": "Q2-B",
+            "startBjd": 2455070.05414756
+          }
+        ]
+      }
+    ],
+    "fluxVariable": "PDCSAP",
+    "processingLevel": "SOURCE_FLUX",
+    "qualitySelection": "SAP_QUALITY_ZERO"
+  },
+  "sourceHashes": {
+    "phase7Q2SnapshotSha256": "eae0d2885dc63107792ad0472b27b4193e6dc36693f20c1b11da972230797ea5",
+    "phase8ManifestSha256": "5c461bb93ad554088e8e932c5cc8c0dcaf57c0deb6be0ee63ce12c3b03146a87",
+    "phase8ScientificSha256": "ef32b8d7650c1bc95ac187038be76d6204669c8c1732dfc95a56f4d25b618cf2",
+    "phase8SourceCatalogSha256": "e6701e98793c8f2070f1ebec06cd703f32e4f0d2f758b783d4773871e145944c",
+    "quarterShards": {
+      "Q1": "25f0e910e9ae04dc39c4e089665c33dabef1bc85a9f3cc0d66579cd91384566f",
+      "Q10": "5e11a0895a9741dfc2bdfe2a55cb22a6dbad03aab5059ab2115f78294edef831",
+      "Q11": "67f34dfd5976c9e6677bc2c5c5c6514ffa5796f4befa56d16a4b0294cde0da1e",
+      "Q12": "420ca00c6adb90937aff4cb539b658c1aa857119feaa37ef1c380ce7e3897456",
+      "Q13": "7a37721ed7663813b4b01713fba50b76ef8496dae30f3a35214931e2ca2490c2",
+      "Q14": "5148182a6e5f98b3a5dfcfb03794163fbc8195d019db32c0d0a237ac1960378d",
+      "Q15": "a1f1bf437201d4c1ab0099c8c0ba615874e125a1ea63ef90e3f630c17f1dcf74",
+      "Q16": "29f3d2f26f6bf0b2b17152fd9e52ab1a27987a91a89b5e8d8dbd9836e02ef686",
+      "Q17": "40dd470516eb46408af36419c3d2d190281b953c8373bf4d3285eb747fe46b51",
+      "Q2": "86062d2cd8a09c8ae57eee3dcdf22f3a94efc90e6577d866d5d3a9ce88b2dd94",
+      "Q3": "e83462ed87af470fccc0de66c206cf9fb5c835e2fb5c988c4aa52984f3cf0218",
+      "Q4": "79df442938b8c1cd86cc92a19dffe6f26a32b3981f514b1051782bc84f11c4a1",
+      "Q5": "066e0f4676ed5e9e3d80e2529353926dfe6745ffa168f8f12c7ef5d44dec607d",
+      "Q6": "8dbfb66c159fb0bcc124ef8b1000f05bf5eeaea4f2b2451536506a69dd3e45dc",
+      "Q7": "e202656d3c3ec52e6747ec6b4734c3d56d7263068b4bea070a4b132fe61d9251",
+      "Q8": "2084ccba8d22247d78307fc499c8deafa46b202f84dca10ad1bab5625465f5d0",
+      "Q9": "15ec21c4a5f90152bd0ce1169d4b605c329ed98544c378b72f8d44e0815d5ed6"
+    }
+  },
+  "uncertaintyPolicy": {
+    "derivedEstimateUncertainty": "UNAVAILABLE unless a justified dependence and systematic-error model is supplied; no naive standard-error confidence interval is emitted.",
+    "empiricalSampleVariability": "Population and sample dispersion are reported as sample behavior, never as measurement error.",
+    "sourceReportedMeasurementErrors": "Kepler SAP_FLUX_ERR or PDCSAP_FLUX_ERR are summarized separately in source e-/s."
+  }
+}

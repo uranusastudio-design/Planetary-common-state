@@ -1,0 +1,463 @@
+{
+  "canonicalName": "Kepler-75",
+  "canonicalObjectId": "kepler-target:757450",
+  "capabilities": {
+    "arbitraryInclusiveBjdTdbRanges": true,
+    "crossQuarterComparisonWithDeclaredNormalization": true,
+    "dynamicExports": [
+      "JSON",
+      "CSV",
+      "SVG",
+      "MANIFEST"
+    ],
+    "explicitObservationGaps": true,
+    "multipleNonOverlappingWindows": true,
+    "qualityMaskFiltering": true,
+    "quarterSelection": true,
+    "resetToSource": true,
+    "sapPdcsapSeparation": true,
+    "withinQuarterComparison": true
+  },
+  "contractFields": [
+    "analysisId",
+    "canonicalObjectId",
+    "sourceProductIds",
+    "sourceHashes",
+    "selectedQuarters",
+    "selectedTimeRange",
+    "timeSystem",
+    "fluxVariable",
+    "processingLevel",
+    "qualitySelection",
+    "validSampleCount",
+    "missingSampleCount",
+    "analysisMethod",
+    "methodVersion",
+    "parameters",
+    "results",
+    "uncertaintyPolicy",
+    "limitations",
+    "scientificStatus",
+    "provenance"
+  ],
+  "defaultAnalyses": [
+    {
+      "analysisId": "pcs-analysis:kepler-75:q2-window-a:pdcsap:v1",
+      "analysisMethod": "Descriptive temporal statistics over explicit non-overlapping source-cadence windows",
+      "canonicalObjectId": "kepler-target:757450",
+      "fluxVariable": "PDCSAP",
+      "limitations": [
+        "No interpolation, invented cadence, time-system conversion, transit inference, stellar-activity inference, orbital interpretation, dynamics, or causal attribution.",
+        "Quality zero means no source pipeline flags were raised; it is not proof of physical perfection.",
+        "SAP and PDCSAP are distinct variables and are never directly equated.",
+        "Cross-quarter source flux levels are not assumed to share a calibrated absolute baseline."
+      ],
+      "methodVersion": "PCS_TEMPORAL_DESCRIPTIVE_ANALYSIS_V1",
+      "missingSampleCount": 0,
+      "parameters": {
+        "selectionBoundary": "inclusive",
+        "windows": [
+          {
+            "endBjd": 2455026.122139854,
+            "id": "Q2-A",
+            "startBjd": 2455002.5208028043
+          }
+        ]
+      },
+      "processingLevel": "SOURCE_FLUX",
+      "provenance": {
+        "calculationDeterministic": true,
+        "engine": "phase9-analysis-engine.mjs",
+        "methodVersion": "PCS_TEMPORAL_DESCRIPTIVE_ANALYSIS_V1",
+        "sourceAuthority": "MAST / STScI Kepler DR25",
+        "sourceManifestPath": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/manifest.json",
+        "sourceProductId": "pcs-cartography:kepler-75:q1-q17-lightcurve:v1",
+        "sourceScientificPath": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/scientific.json"
+      },
+      "qualitySelection": "SAP_QUALITY_ZERO",
+      "results": [
+        {
+          "missingFraction": 0,
+          "missingSampleCount": 0,
+          "qualityFlagDistribution": {
+            "0": 564,
+            "16": 22,
+            "128": 9,
+            "8192": 16,
+            "8208": 1,
+            "8320": 1,
+            "16384": 1,
+            "32778": 1,
+            "32800": 2,
+            "262144": 110,
+            "262160": 3,
+            "262272": 1,
+            "270336": 6,
+            "393216": 276,
+            "393232": 6,
+            "393344": 3,
+            "393472": 11,
+            "401408": 8,
+            "401424": 1,
+            "405568": 1,
+            "409600": 1,
+            "426016": 5
+          },
+          "qualitySelectedCadenceCount": 564,
+          "sourceCadenceCount": 1049,
+          "statistics": {
+            "count": 564,
+            "definitions": {
+              "medianAbsoluteDeviation": "median(abs(x - median(x)))",
+              "populationStandardDeviation": "sqrt(sum((x-mean)^2)/N), computed with Welford updates",
+              "relativeVariability": "populationStandardDeviation / abs(mean); unavailable when mean is zero",
+              "sampleStandardDeviation": "sqrt(sum((x-mean)^2)/(N-1)); unavailable for N < 2"
+            },
+            "fluxRange": 382.666015625,
+            "max": 10052.505859375,
+            "mean": 9947.31596298758,
+            "median": 9952.16552734375,
+            "medianAbsoluteDeviation": 68.9345703125,
+            "min": 9669.83984375,
+            "populationStandardDeviation": 71.90326728238568,
+            "populationVariance": 5170.0798458821955,
+            "relativeVariability": 0.007228408904464942,
+            "sampleStandardDeviation": 71.96709620510333,
+            "sampleVariance": 5179.262936194597
+          },
+          "uncertainty": {
+            "derivedEstimateUncertainty": {
+              "reason": "No justified independence, autocorrelation, or systematic-error model is established for a confidence interval on temporal averages.",
+              "status": "UNAVAILABLE"
+            },
+            "empiricalSampleVariability": {
+              "interpretation": "Dispersion of selected finite samples; not measurement error.",
+              "medianAbsoluteDeviation": 68.9345703125,
+              "populationStandardDeviation": 71.90326728238568,
+              "sampleStandardDeviation": 71.96709620510333
+            },
+            "sourceReportedMeasurementErrors": {
+              "interpretation": "Published per-cadence 1-sigma pipeline error column; not empirical variability.",
+              "summary": {
+                "count": 564,
+                "definitions": {
+                  "medianAbsoluteDeviation": "median(abs(x - median(x)))",
+                  "populationStandardDeviation": "sqrt(sum((x-mean)^2)/N), computed with Welford updates",
+                  "relativeVariability": "populationStandardDeviation / abs(mean); unavailable when mean is zero",
+                  "sampleStandardDeviation": "sqrt(sum((x-mean)^2)/(N-1)); unavailable for N < 2"
+                },
+                "fluxRange": 0.052842140197753906,
+                "max": 6.240200996398926,
+                "mean": 6.220499562033516,
+                "median": 6.219934940338135,
+                "medianAbsoluteDeviation": 0.013422250747680664,
+                "min": 6.187358856201172,
+                "populationStandardDeviation": 0.013596438541456472,
+                "populationVariance": 0.00018486314101160298,
+                "relativeVariability": 0.0021857470458549024,
+                "sampleStandardDeviation": 0.013608508174140749,
+                "sampleVariance": 0.00018519149472565557
+              },
+              "unit": "e-/s"
+            }
+          },
+          "validSampleCount": 564,
+          "window": {
+            "endBjd": 2455026.122139854,
+            "id": "Q2-A",
+            "startBjd": 2455002.5208028043
+          }
+        }
+      ],
+      "schemaVersion": "pcs-temporal-analysis-contract-v1",
+      "scientificStatus": "DERIVED_ANALYSIS",
+      "selectedQuarters": [
+        2
+      ],
+      "selectedTimeRange": {
+        "endBjd": 2455026.122139854,
+        "startBjd": 2455002.5208028043
+      },
+      "sourceHashes": {
+        "phase7Q2SnapshotSha256": "eae0d2885dc63107792ad0472b27b4193e6dc36693f20c1b11da972230797ea5",
+        "phase8ManifestSha256": "5c461bb93ad554088e8e932c5cc8c0dcaf57c0deb6be0ee63ce12c3b03146a87",
+        "phase8ScientificSha256": "ef32b8d7650c1bc95ac187038be76d6204669c8c1732dfc95a56f4d25b618cf2",
+        "phase8SourceCatalogSha256": "e6701e98793c8f2070f1ebec06cd703f32e4f0d2f758b783d4773871e145944c",
+        "quarterShards": {
+          "Q1": "25f0e910e9ae04dc39c4e089665c33dabef1bc85a9f3cc0d66579cd91384566f",
+          "Q10": "5e11a0895a9741dfc2bdfe2a55cb22a6dbad03aab5059ab2115f78294edef831",
+          "Q11": "67f34dfd5976c9e6677bc2c5c5c6514ffa5796f4befa56d16a4b0294cde0da1e",
+          "Q12": "420ca00c6adb90937aff4cb539b658c1aa857119feaa37ef1c380ce7e3897456",
+          "Q13": "7a37721ed7663813b4b01713fba50b76ef8496dae30f3a35214931e2ca2490c2",
+          "Q14": "5148182a6e5f98b3a5dfcfb03794163fbc8195d019db32c0d0a237ac1960378d",
+          "Q15": "a1f1bf437201d4c1ab0099c8c0ba615874e125a1ea63ef90e3f630c17f1dcf74",
+          "Q16": "29f3d2f26f6bf0b2b17152fd9e52ab1a27987a91a89b5e8d8dbd9836e02ef686",
+          "Q17": "40dd470516eb46408af36419c3d2d190281b953c8373bf4d3285eb747fe46b51",
+          "Q2": "86062d2cd8a09c8ae57eee3dcdf22f3a94efc90e6577d866d5d3a9ce88b2dd94",
+          "Q3": "e83462ed87af470fccc0de66c206cf9fb5c835e2fb5c988c4aa52984f3cf0218",
+          "Q4": "79df442938b8c1cd86cc92a19dffe6f26a32b3981f514b1051782bc84f11c4a1",
+          "Q5": "066e0f4676ed5e9e3d80e2529353926dfe6745ffa168f8f12c7ef5d44dec607d",
+          "Q6": "8dbfb66c159fb0bcc124ef8b1000f05bf5eeaea4f2b2451536506a69dd3e45dc",
+          "Q7": "e202656d3c3ec52e6747ec6b4734c3d56d7263068b4bea070a4b132fe61d9251",
+          "Q8": "2084ccba8d22247d78307fc499c8deafa46b202f84dca10ad1bab5625465f5d0",
+          "Q9": "15ec21c4a5f90152bd0ce1169d4b605c329ed98544c378b72f8d44e0815d5ed6"
+        }
+      },
+      "sourceProductIds": [
+        "pcs-cartography:kepler-75:q1-q17-lightcurve:v1"
+      ],
+      "timeSystem": "BJD_TDB",
+      "uncertaintyPolicy": {
+        "derivedEstimateUncertainty": "UNAVAILABLE unless a justified dependence and systematic-error model is supplied; no naive standard-error confidence interval is emitted.",
+        "empiricalSampleVariability": "Population and sample dispersion are reported as sample behavior, never as measurement error.",
+        "sourceReportedMeasurementErrors": "Kepler SAP_FLUX_ERR or PDCSAP_FLUX_ERR are summarized separately in source e-/s."
+      },
+      "validSampleCount": 564
+    },
+    {
+      "analysisId": "pcs-analysis:kepler-75:q2-window-b:pdcsap:v1",
+      "analysisMethod": "Descriptive temporal statistics over explicit non-overlapping source-cadence windows",
+      "canonicalObjectId": "kepler-target:757450",
+      "fluxVariable": "PDCSAP",
+      "limitations": [
+        "No interpolation, invented cadence, time-system conversion, transit inference, stellar-activity inference, orbital interpretation, dynamics, or causal attribution.",
+        "Quality zero means no source pipeline flags were raised; it is not proof of physical perfection.",
+        "SAP and PDCSAP are distinct variables and are never directly equated.",
+        "Cross-quarter source flux levels are not assumed to share a calibrated absolute baseline."
+      ],
+      "methodVersion": "PCS_TEMPORAL_DESCRIPTIVE_ANALYSIS_V1",
+      "missingSampleCount": 0,
+      "parameters": {
+        "selectionBoundary": "inclusive",
+        "windows": [
+          {
+            "endBjd": 2455091.4678820837,
+            "id": "Q2-B",
+            "startBjd": 2455070.05414756
+          }
+        ]
+      },
+      "processingLevel": "SOURCE_FLUX",
+      "provenance": {
+        "calculationDeterministic": true,
+        "engine": "phase9-analysis-engine.mjs",
+        "methodVersion": "PCS_TEMPORAL_DESCRIPTIVE_ANALYSIS_V1",
+        "sourceAuthority": "MAST / STScI Kepler DR25",
+        "sourceManifestPath": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/manifest.json",
+        "sourceProductId": "pcs-cartography:kepler-75:q1-q17-lightcurve:v1",
+        "sourceScientificPath": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/scientific.json"
+      },
+      "qualitySelection": "SAP_QUALITY_ZERO",
+      "results": [
+        {
+          "missingFraction": 0,
+          "missingSampleCount": 0,
+          "qualityFlagDistribution": {
+            "0": 517,
+            "1": 1,
+            "16": 17,
+            "128": 7,
+            "144": 3,
+            "2176": 1,
+            "8192": 21,
+            "8208": 1,
+            "12352": 1,
+            "16384": 3,
+            "32772": 5,
+            "32800": 6,
+            "262144": 186,
+            "262160": 9,
+            "262272": 2,
+            "270336": 6,
+            "270464": 1,
+            "294916": 21,
+            "294944": 1,
+            "393216": 191,
+            "393232": 15,
+            "393280": 1,
+            "393344": 3,
+            "397376": 1,
+            "401408": 7,
+            "401424": 1,
+            "425988": 20,
+            "426016": 1
+          },
+          "qualitySelectedCadenceCount": 517,
+          "sourceCadenceCount": 1049,
+          "statistics": {
+            "count": 517,
+            "definitions": {
+              "medianAbsoluteDeviation": "median(abs(x - median(x)))",
+              "populationStandardDeviation": "sqrt(sum((x-mean)^2)/N), computed with Welford updates",
+              "relativeVariability": "populationStandardDeviation / abs(mean); unavailable when mean is zero",
+              "sampleStandardDeviation": "sqrt(sum((x-mean)^2)/(N-1)); unavailable for N < 2"
+            },
+            "fluxRange": 349.205078125,
+            "max": 10096.9638671875,
+            "mean": 9956.378137466765,
+            "median": 9981.2548828125,
+            "medianAbsoluteDeviation": 79.6728515625,
+            "min": 9747.7587890625,
+            "populationStandardDeviation": 87.9545956521678,
+            "populationVariance": 7736.010896336334,
+            "relativeVariability": 0.008833995097191676,
+            "sampleStandardDeviation": 88.03978172119284,
+            "sampleVariance": 7751.003165515281
+          },
+          "uncertainty": {
+            "derivedEstimateUncertainty": {
+              "reason": "No justified independence, autocorrelation, or systematic-error model is established for a confidence interval on temporal averages.",
+              "status": "UNAVAILABLE"
+            },
+            "empiricalSampleVariability": {
+              "interpretation": "Dispersion of selected finite samples; not measurement error.",
+              "medianAbsoluteDeviation": 79.6728515625,
+              "populationStandardDeviation": 87.9545956521678,
+              "sampleStandardDeviation": 88.03978172119284
+            },
+            "sourceReportedMeasurementErrors": {
+              "interpretation": "Published per-cadence 1-sigma pipeline error column; not empirical variability.",
+              "summary": {
+                "count": 517,
+                "definitions": {
+                  "medianAbsoluteDeviation": "median(abs(x - median(x)))",
+                  "populationStandardDeviation": "sqrt(sum((x-mean)^2)/N), computed with Welford updates",
+                  "relativeVariability": "populationStandardDeviation / abs(mean); unavailable when mean is zero",
+                  "sampleStandardDeviation": "sqrt(sum((x-mean)^2)/(N-1)); unavailable for N < 2"
+                },
+                "fluxRange": 0.04984092712402344,
+                "max": 6.134087562561035,
+                "mean": 6.111097812652587,
+                "median": 6.111917495727539,
+                "medianAbsoluteDeviation": 0.0075836181640625,
+                "min": 6.084246635437012,
+                "populationStandardDeviation": 0.012493236913049701,
+                "populationVariance": 0.00015608096856558763,
+                "relativeVariability": 0.002044352307237393,
+                "sampleStandardDeviation": 0.012505336903210876,
+                "sampleVariance": 0.00015638345106280777
+              },
+              "unit": "e-/s"
+            }
+          },
+          "validSampleCount": 517,
+          "window": {
+            "endBjd": 2455091.4678820837,
+            "id": "Q2-B",
+            "startBjd": 2455070.05414756
+          }
+        }
+      ],
+      "schemaVersion": "pcs-temporal-analysis-contract-v1",
+      "scientificStatus": "DERIVED_ANALYSIS",
+      "selectedQuarters": [
+        2
+      ],
+      "selectedTimeRange": {
+        "endBjd": 2455091.4678820837,
+        "startBjd": 2455070.05414756
+      },
+      "sourceHashes": {
+        "phase7Q2SnapshotSha256": "eae0d2885dc63107792ad0472b27b4193e6dc36693f20c1b11da972230797ea5",
+        "phase8ManifestSha256": "5c461bb93ad554088e8e932c5cc8c0dcaf57c0deb6be0ee63ce12c3b03146a87",
+        "phase8ScientificSha256": "ef32b8d7650c1bc95ac187038be76d6204669c8c1732dfc95a56f4d25b618cf2",
+        "phase8SourceCatalogSha256": "e6701e98793c8f2070f1ebec06cd703f32e4f0d2f758b783d4773871e145944c",
+        "quarterShards": {
+          "Q1": "25f0e910e9ae04dc39c4e089665c33dabef1bc85a9f3cc0d66579cd91384566f",
+          "Q10": "5e11a0895a9741dfc2bdfe2a55cb22a6dbad03aab5059ab2115f78294edef831",
+          "Q11": "67f34dfd5976c9e6677bc2c5c5c6514ffa5796f4befa56d16a4b0294cde0da1e",
+          "Q12": "420ca00c6adb90937aff4cb539b658c1aa857119feaa37ef1c380ce7e3897456",
+          "Q13": "7a37721ed7663813b4b01713fba50b76ef8496dae30f3a35214931e2ca2490c2",
+          "Q14": "5148182a6e5f98b3a5dfcfb03794163fbc8195d019db32c0d0a237ac1960378d",
+          "Q15": "a1f1bf437201d4c1ab0099c8c0ba615874e125a1ea63ef90e3f630c17f1dcf74",
+          "Q16": "29f3d2f26f6bf0b2b17152fd9e52ab1a27987a91a89b5e8d8dbd9836e02ef686",
+          "Q17": "40dd470516eb46408af36419c3d2d190281b953c8373bf4d3285eb747fe46b51",
+          "Q2": "86062d2cd8a09c8ae57eee3dcdf22f3a94efc90e6577d866d5d3a9ce88b2dd94",
+          "Q3": "e83462ed87af470fccc0de66c206cf9fb5c835e2fb5c988c4aa52984f3cf0218",
+          "Q4": "79df442938b8c1cd86cc92a19dffe6f26a32b3981f514b1051782bc84f11c4a1",
+          "Q5": "066e0f4676ed5e9e3d80e2529353926dfe6745ffa168f8f12c7ef5d44dec607d",
+          "Q6": "8dbfb66c159fb0bcc124ef8b1000f05bf5eeaea4f2b2451536506a69dd3e45dc",
+          "Q7": "e202656d3c3ec52e6747ec6b4734c3d56d7263068b4bea070a4b132fe61d9251",
+          "Q8": "2084ccba8d22247d78307fc499c8deafa46b202f84dca10ad1bab5625465f5d0",
+          "Q9": "15ec21c4a5f90152bd0ce1169d4b605c329ed98544c378b72f8d44e0815d5ed6"
+        }
+      },
+      "sourceProductIds": [
+        "pcs-cartography:kepler-75:q1-q17-lightcurve:v1"
+      ],
+      "timeSystem": "BJD_TDB",
+      "uncertaintyPolicy": {
+        "derivedEstimateUncertainty": "UNAVAILABLE unless a justified dependence and systematic-error model is supplied; no naive standard-error confidence interval is emitted.",
+        "empiricalSampleVariability": "Population and sample dispersion are reported as sample behavior, never as measurement error.",
+        "sourceReportedMeasurementErrors": "Kepler SAP_FLUX_ERR or PDCSAP_FLUX_ERR are summarized separately in source e-/s."
+      },
+      "validSampleCount": 517
+    }
+  ],
+  "defaultComparison": {
+    "comparisonMethod": "SOURCE_FLUX_DIRECT_WITHIN_QUARTER",
+    "compatibility": "COMPATIBLE",
+    "fluxVariable": "PDCSAP",
+    "leftAnalysisId": "pcs-analysis:kepler-75:q2-window-a:pdcsap:v1",
+    "limitations": [
+      "Descriptive difference only; it does not establish a physical cause or event interpretation."
+    ],
+    "methodVersion": "PCS_TEMPORAL_DESCRIPTIVE_ANALYSIS_V1",
+    "results": {
+      "meanDifference": 9.06217447918425,
+      "medianDifference": 29.08935546875,
+      "populationStdDevRatio": 1.223235034741102
+    },
+    "rightAnalysisId": "pcs-analysis:kepler-75:q2-window-b:pdcsap:v1",
+    "scientificStatus": "DERIVED_ANALYSIS",
+    "uncertainty": {
+      "reason": "No independence or covariance model justifies a confidence interval for differences.",
+      "status": "UNAVAILABLE"
+    }
+  },
+  "limitations": [
+    "No interpolation, invented cadence, time-system conversion, transit inference, stellar-activity inference, orbital interpretation, dynamics, or causal attribution.",
+    "Quality zero means no source pipeline flags were raised; it is not proof of physical perfection.",
+    "SAP and PDCSAP are distinct variables and are never directly equated.",
+    "Cross-quarter source flux levels are not assumed to share a calibrated absolute baseline.",
+    "Default analyses are reproducibility fixtures, not claims of transit, activity, orbital behavior, or causation."
+  ],
+  "methodVersion": "PCS_TEMPORAL_DESCRIPTIVE_ANALYSIS_V1",
+  "normalizationMethodVersion": "PCS_KEPLER_QUARTER_MEDIAN_RELATIVE_PPM_V1",
+  "productId": "pcs-cartography:kepler-75:temporal-analysis:v1",
+  "productType": "TEMPORAL_ANALYSIS_WORKSPACE",
+  "schemaVersion": "pcs-temporal-analysis-product-v1",
+  "scientificStatus": "DERIVED_ANALYSIS",
+  "semanticType": "DERIVED_ANALYSIS_OVER_OBSERVED_PHOTOMETRIC_TIME_SERIES",
+  "sourceHashes": {
+    "phase7Q2SnapshotSha256": "eae0d2885dc63107792ad0472b27b4193e6dc36693f20c1b11da972230797ea5",
+    "phase8ManifestSha256": "5c461bb93ad554088e8e932c5cc8c0dcaf57c0deb6be0ee63ce12c3b03146a87",
+    "phase8ScientificSha256": "ef32b8d7650c1bc95ac187038be76d6204669c8c1732dfc95a56f4d25b618cf2",
+    "phase8SourceCatalogSha256": "e6701e98793c8f2070f1ebec06cd703f32e4f0d2f758b783d4773871e145944c",
+    "quarterShards": {
+      "Q1": "25f0e910e9ae04dc39c4e089665c33dabef1bc85a9f3cc0d66579cd91384566f",
+      "Q10": "5e11a0895a9741dfc2bdfe2a55cb22a6dbad03aab5059ab2115f78294edef831",
+      "Q11": "67f34dfd5976c9e6677bc2c5c5c6514ffa5796f4befa56d16a4b0294cde0da1e",
+      "Q12": "420ca00c6adb90937aff4cb539b658c1aa857119feaa37ef1c380ce7e3897456",
+      "Q13": "7a37721ed7663813b4b01713fba50b76ef8496dae30f3a35214931e2ca2490c2",
+      "Q14": "5148182a6e5f98b3a5dfcfb03794163fbc8195d019db32c0d0a237ac1960378d",
+      "Q15": "a1f1bf437201d4c1ab0099c8c0ba615874e125a1ea63ef90e3f630c17f1dcf74",
+      "Q16": "29f3d2f26f6bf0b2b17152fd9e52ab1a27987a91a89b5e8d8dbd9836e02ef686",
+      "Q17": "40dd470516eb46408af36419c3d2d190281b953c8373bf4d3285eb747fe46b51",
+      "Q2": "86062d2cd8a09c8ae57eee3dcdf22f3a94efc90e6577d866d5d3a9ce88b2dd94",
+      "Q3": "e83462ed87af470fccc0de66c206cf9fb5c835e2fb5c988c4aa52984f3cf0218",
+      "Q4": "79df442938b8c1cd86cc92a19dffe6f26a32b3981f514b1051782bc84f11c4a1",
+      "Q5": "066e0f4676ed5e9e3d80e2529353926dfe6745ffa168f8f12c7ef5d44dec607d",
+      "Q6": "8dbfb66c159fb0bcc124ef8b1000f05bf5eeaea4f2b2451536506a69dd3e45dc",
+      "Q7": "e202656d3c3ec52e6747ec6b4734c3d56d7263068b4bea070a4b132fe61d9251",
+      "Q8": "2084ccba8d22247d78307fc499c8deafa46b202f84dca10ad1bab5625465f5d0",
+      "Q9": "15ec21c4a5f90152bd0ce1169d4b605c329ed98544c378b72f8d44e0815d5ed6"
+    }
+  },
+  "sourceProduct": "pcs-cartography:kepler-75:q1-q17-lightcurve:v1",
+  "uncertaintyPolicy": {
+    "derivedEstimateUncertainty": "UNAVAILABLE unless a justified dependence and systematic-error model is supplied; no naive standard-error confidence interval is emitted.",
+    "empiricalSampleVariability": "Population and sample dispersion are reported as sample behavior, never as measurement error.",
+    "sourceReportedMeasurementErrors": "Kepler SAP_FLUX_ERR or PDCSAP_FLUX_ERR are summarized separately in source e-/s."
+  }
+}
