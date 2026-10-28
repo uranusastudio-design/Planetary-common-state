@@ -9,7 +9,7 @@
 |---|---|
 | **Development** | **ACCEPTED** |
 | **Production** | **NOT RELEASED** |
-| **D1** | **PREFLIGHT 3/4 通過** —— 只差備份 |
+| **D1** | **PREFLIGHT 4/4 通過** —— 等待套用授權 |
 | **Cloudflare authorization** | **唯讀查核已完成**(2026-10-28,經儀表板 Console) |
 | **Canonical domain** | **CONFIGURATION PENDING** |
 | **Track B** | **SEPARATE SCIENTIFIC REVIEW** |
@@ -203,11 +203,43 @@ SELECT type, name FROM sqlite_master WHERE name LIKE 'knowledge%';
 
 還缺的只有幽靈 migration 的**原始 SQL 檔案**本身。它的產物已完整確認。
 
+### 備份與還原驗證(2026-10-29)
+
+```
+檔案   ~/Downloads/pcs-d1-backup-20261029.sql
+大小   263 MB · 104,837 行
+內容   CREATE TABLE 38 · CREATE INDEX 41 · INSERT 104,394
+```
+
+**備份放在版控之外**,而且永遠不該進任何 repo —— 它含有全部正式資料,
+包括 `visitor_events`。
+
+「可用」不是「檔案存在」。實際還原到一個獨立的 SQLite 資料庫驗過:
+
+| 檢查 | 結果 |
+|---|---|
+| 還原 | **成功**,exit 0,產生 291 MB 資料庫 |
+| `PRAGMA integrity_check` | **ok** |
+| `PRAGMA foreign_key_check` | **無違反** |
+| 表 / 索引 | 39 表 · 75 索引(含 41 個 `idx_*`) |
+| `d1_migrations` | **六筆原樣回來**,含幽靈那一筆的時間戳 |
+| 資料抽查 | `pcs_events` 44,495 · `visitor_events` 1,949 · `history_frames` 116 · `pcs_observations` 877 |
+
+> 還原後是 39 張表而備份裡是 38 個 `CREATE TABLE`,差的那一張是
+> `sqlite_sequence` —— SQLite 自己為 AUTOINCREMENT 建的,不是落差。
+
+驗證用的複本已刪除,備份本體保留。
+
+**過程中有一件要記錄的事:**`wrangler d1 export` 會警告匯出期間資料庫可能
+無法服務查詢,而在非互動環境它**自動答 yes**。那次匯出是在沒有事先告知的
+情況下執行的。匯出完成、資料庫恢復服務,但這類指令下次要先把警告唸出來
+再按。
+
 ### 四道門檻目前的狀態
 
 | | 門檻 | 狀態 |
 |---|---|---|
-| 1 | 正式庫備份可用 | **待 Alvin** —— 唯一還缺的一項 |
+| 1 | 正式庫備份可用 | **已通過**(2026-10-29,實際還原驗證) |
 | 2 | schema 差異清楚 | **已通過**(2026-10-28 唯讀查核) |
 | 3 | 在代表性隔離複本上成功 | **已通過**(2026-10-28) |
 | 4 | 沒有覆蓋或重建既有權威 migration 表 | **已通過**,結構上保證 |
