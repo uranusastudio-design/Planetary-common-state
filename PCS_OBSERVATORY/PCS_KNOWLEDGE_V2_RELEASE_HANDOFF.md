@@ -9,8 +9,8 @@
 |---|---|
 | **Development** | **ACCEPTED** |
 | **Production** | **NOT RELEASED** |
-| **D1** | **PREFLIGHT REQUIRED** |
-| **Cloudflare authorization** | **REQUIRED** |
+| **D1** | **PREFLIGHT 3/4 通過** —— 只差備份 |
+| **Cloudflare authorization** | **唯讀查核已完成**(2026-10-28,經儀表板 Console) |
 | **Canonical domain** | **CONFIGURATION PENDING** |
 | **Track B** | **SEPARATE SCIENTIFIC REVIEW** |
 
@@ -144,12 +144,71 @@ rollback 也只 drop `knowledge_*`,不碰其他東西。
 
 **發現無法解釋的約束衝突或資料風險 → 停止,不執行 0008。**
 
+### 正式庫唯讀查核結果(2026-10-28)
+
+經 Cloudflare D1 Console 執行,**全部是 `SELECT`,沒有任何寫入**。
+
+**① `d1_migrations` —— 先前那個前提,現在是驗證過的事實**
+
+| id | name | applied_at |
+|---|---|---|
+| 1 | `0001_pcs_retrospective.sql` | 2026-07-22 09:35:50 |
+| 2 | `0002_pcs_intelligence_layers.sql` | 2026-07-22 09:35:51 |
+| 3 | `0003_phase64_evidence_readiness.sql` | 2026-07-22 09:35:51 |
+| 4 | `0004_phase64_brief_metadata_classification.sql` | 2026-07-22 09:43:46 |
+| 5 | `0005_phase71_historical_reconstruction.sql` | 2026-07-22 11:59:27 |
+| **6** | **`0006_observation_timeline_frames.sql`** | **2026-08-26 04:43:14** |
+
+前五筆在同一天的兩小時內套完;第六筆隔了**一個多月**才套,是一次獨立操作。
+
+**② `history_frames` 的結構 —— 完整取得**
+
+GPT 設的條件是「找不到原始 SQL,但結構與相關依賴可被完整確認,仍可考慮發布」。
+結構拿到了,存在 `docs/production-history-frames.observed.sql`:16 個欄位、
+1 個 PRIMARY KEY、1 個 UNIQUE 約束、2 個具名索引、2 個自動索引。
+
+那份檔案的檔頭寫明它是什麼、不是什麼:它是**現況**,由資料庫作證;它**不是**
+當年執行的那段 SQL。所以它放在 `docs/`,不放進 `migrations/`,也不帶編號 ——
+把重建出來的 SQL 編號放進 migrations,就是在版控裡寫下一句沒有根據的話。
+
+**③ repo 的 0006/0007 是否已套用 —— 是,十個索引全在**
+
+正式庫共 41 個 `idx_*` 索引。逐一比對 repo 那兩個 migration 建立的十個具名索引:
+
+```
+found = 10
+```
+
+所以「已套用但未記錄」這個推論成立:它們當初是用 `d1 execute --file` 套的,
+那個方式不寫 `d1_migrations`。
+
+**④ `knowledge_*` 是否已存在 —— 一張都沒有**
+
+```
+SELECT type, name FROM sqlite_master WHERE name LIKE 'knowledge%';
+→ 此查詢未傳回任何資料
+```
+
+套 0008 不會覆蓋任何現有物件。
+
+### 結論:不一致的成因已經完全解釋
+
+這個專案混用了兩種機制,一種會寫 `d1_migrations`,一種不會:
+
+| | 機制 | 有沒有記錄 |
+|---|---|---|
+| `0001`–`0005` | `wrangler d1 migrations apply` | 有 |
+| 幽靈 `0006` | `wrangler d1 migrations apply` | **有**,但檔案沒進版控 |
+| repo `0006`/`0007` | `wrangler d1 execute --file` | **沒有** |
+
+還缺的只有幽靈 migration 的**原始 SQL 檔案**本身。它的產物已完整確認。
+
 ### 四道門檻目前的狀態
 
 | | 門檻 | 狀態 |
 |---|---|---|
-| 1 | 正式庫備份可用 | **待 Alvin** |
-| 2 | schema 差異清楚 | **待授權** —— 預期側已備妥,缺正式側 |
+| 1 | 正式庫備份可用 | **待 Alvin** —— 唯一還缺的一項 |
+| 2 | schema 差異清楚 | **已通過**(2026-10-28 唯讀查核) |
 | 3 | 在代表性隔離複本上成功 | **已通過**(2026-10-28) |
 | 4 | 沒有覆蓋或重建既有權威 migration 表 | **已通過**,結構上保證 |
 
