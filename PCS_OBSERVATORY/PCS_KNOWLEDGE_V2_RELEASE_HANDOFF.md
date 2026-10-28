@@ -270,6 +270,68 @@ ORDER BY name;
 
 ---
 
+## 發布順序:0008 移到最後(GPT 2026-10-29 核准)
+
+原本的順序把「套用 0008」放在部署之前。改成最後一步,理由是
+`SCHEMA_NOT_READY` 已經是一個做出來並驗過的安全狀態:
+
+```
+① Alvin 設正式 Secret
+② 部署 Backend —— 資料庫不動,驗證知識端點全部安全回報
+③ Observatory 受控發布 —— 接新面板 + 拿掉舊 mount + 套 375px 修正 + 重新 stamp
+④ 套用正式 D1 0008  ← 最後的那一個開關
+⑤ 正式站 E2E
+⑥ 公開資產用內容複驗
+```
+
+好處是部署的每一步都能在正式站上獨立驗證,而**整個部署過程中正式資料庫一個
+字都沒被動過** —— 出事就回滾部署,資料庫從頭到尾乾淨。
+
+> 這是發布計畫核准,**不是**對正式環境執行任何操作的授權。
+
+### 回滾方向(GPT 指定,推翻了先前的直覺)
+
+> 如果 0008 成功、正式 E2E 卻失敗,**優先回滾應用程式版本**;不要自動 DROP
+> 新表來回滾資料庫。這次 migration 是新增結構,保留資料通常比破壞性逆向
+> 操作安全。
+
+先前驗過 `0008_rollback.sql` 乾淨,因此一度把它當成首選回滾手段。那是錯的:
+rollback 腳本是**開發環境**的工具,正式環境的第一手段是退版本。
+
+### 部署期間端點全面掃描(2026-10-29)
+
+GPT 的條件是「不能只證明 report 端點回 `SCHEMA_NOT_READY`」。在一份有完整
+schema、但沒有任何 `knowledge_*` 的資料庫上(30 張表,等同部署期間的正式庫),
+逐一打過每一個路由:
+
+| 方法 | 路徑 | HTTP | status |
+|---|---|---|---|
+| GET | `/api/knowledge/report` | 503 | `SCHEMA_NOT_READY` |
+| GET | `/api/knowledge/candidates` | 503 | `SCHEMA_NOT_READY` |
+| GET | `/api/knowledge/candidates/:id` | 503 | `SCHEMA_NOT_READY` |
+| POST | `/api/knowledge/submissions` | 503 | `SCHEMA_NOT_READY` |
+| GET | `/api/knowledge/submissions` | 405 | `METHOD_NOT_ALLOWED` |
+| GET | `/api/admin/knowledge/candidates` | 503 | `SCHEMA_NOT_READY` |
+| POST | `/api/admin/knowledge/candidates/:id/review` | 503 | `SCHEMA_NOT_READY` |
+| GET | 同上,**不帶認證** | 401 | `UNAUTHORIZED` |
+
+```
+誤導性零筆(candidates: 0 / [] / count: 0)   0 個端點
+洩漏實作細節(no such table / SQLITE_ERROR / stack)  0 個端點
+部分寫入:掃描前 knowledge_* 0 物件 / 30 表 → 掃描後 0 物件 / 30 表
+```
+
+兩件順帶觀察到、值得記的:
+
+- **未認證的呼叫拿到 401,不是 503。** 認證檢查排在 schema 檢查之前,所以
+  外部人不會從回應裡得知部署進行到哪一步。
+- **格式錯誤的 admin review 拿到 400,不是 503。** body 驗證排在 schema 檢查
+  之前。不是缺陷 —— 那個請求本來就不合法,跟有沒有表無關 —— 但如果之後有
+  人用 400 當「schema 已就緒」的訊號,那會是錯的。
+
+cron 那一側先前查過:`scheduled` 處理器只跑資料連接器刷新,完全不碰
+knowledge,所以部署期間不會每次排程都報錯。
+
 ## Cloudflare authorization · REQUIRED
 
 在授權恢復之前,以下全部是**未查核**狀態,不得在任何報告裡寫成已確認:
