@@ -2,7 +2,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {connect} from './cdp-client.mjs';
 
-const port=Number(process.env.PCS_CDP_PORT||9444),origin=process.env.PCS_ORIGIN||'http://127.0.0.1:9000',output=resolve(process.env.PCS_PHASE9_BROWSER_OUTPUT||'/tmp/pcs-phase9-browser'),url=`${origin}/PCS_OBSERVATORY/scientific-cartography/?object=kepler-target%3A757450&product=temporal-analysis-workspace`;
+const port=Number(process.env.PCS_CDP_PORT||9444),origin=process.env.PCS_ORIGIN||'http://127.0.0.1:9000',output=resolve(process.env.PCS_PHASE9_BROWSER_OUTPUT||'/tmp/pcs-phase9-browser'),releaseToken=process.env.PCS_RELEASE_TOKEN,url=`${origin}/PCS_OBSERVATORY/scientific-cartography/?object=kepler-target%3A757450&product=temporal-analysis-workspace${releaseToken?`&release=${encodeURIComponent(releaseToken)}`:''}`;
 await mkdir(output,{recursive:true});const browser=await connect(port),{send,evaluate,events}=browser;await send('Network.setCacheDisabled',{cacheDisabled:true});
 const waitFor=async(expression,timeout=120000)=>{const start=Date.now();while(Date.now()-start<timeout){if(await evaluate(`Boolean(${expression})`))return;await new Promise(resolve=>setTimeout(resolve,250));}throw Error(`Timeout: ${expression}`);};
 const viewports=[{name:'desktop',width:1440,height:900},{name:'tablet',width:768,height:1024},{name:'mobile',width:390,height:844}],results=[];
