@@ -94,7 +94,25 @@ export function normaliseNotation(text) {
     .replace(/\\alpha/g, "α").replace(/\\beta/g, "β").replace(/\\epsilon/g, "ε")
     .replace(/\\kappa/g, "κ").replace(/\\sigma/g, "σ").replace(/\\omega/g, "ω")
     .replace(/\\pi/g, "π").replace(/\\theta/g, "θ").replace(/\\phi/g, "φ")
-    .replace(/\\cdot|\\times/g, "*")
+    /*
+     * 向量算子:每一族映到自己的字元,不要全部倒進 `*`。
+     *
+     * 原本這裡是 `.replace(/\\cdot|\\times/g, "*")`,一行裡有兩個錯:
+     *
+     *   一、LaTeX 與 Unicode 不一致。`\cdot` 變成 `*`,而 Unicode 的 `·`
+     *       原樣留著。於是 `\nabla \cdot \mathbf{u} = 0` 正規化成 `∇*u=0`,
+     *       語料裡的 `∇ · u = 0` 正規化成 `∇·u=0` —— 同一條式子,兩種輸出,
+     *       永遠對不上。去重因此會把已知的公式當成新的。
+     *
+     *   二、點積與叉積被折成同一個符號。`∇·B`(散度)與 `∇×E`(旋度)
+     *       正規化後都是 `∇*…`,那是**假的相同**。先前做表示層時,法拉第
+     *       定律的旋度就是這樣被畫成了散度。
+     *
+     * 第一個錯讓系統多收,第二個錯讓系統錯認。後者嚴重得多:多收的東西會
+     * 進待審區被人看到,錯認的東西從此沒有人再看一眼。
+     */
+    .replace(/\\cdot|⋅/g, "·")
+    .replace(/\\times/g, "×")
     .replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)")
     .replace(/[‐-―−–—]/g, "-")
     .replace(/[_^]\{([^{}]+)\}/g, "_$1")

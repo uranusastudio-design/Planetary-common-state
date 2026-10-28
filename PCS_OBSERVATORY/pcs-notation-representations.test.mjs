@@ -54,10 +54,21 @@ test("召回靠的是寫法對上,而且那個訊號看得見", () => {
 test("div 與 curl 不得因為放寬而混在一起", () => {
   assert.equal(sharedRepresentation("\\nabla \\times \\mathbf{E} = 0", "div E = 0").matched, false);
   assert.equal(sharedRepresentation(GAUSS_B, "curl B = 0").matched, false);
-  // 這是第一版的實際錯誤:normaliseNotation 把 \cdot 與 \times 都映成 *,
-  // 所以法拉第被寫成散度。表示法層因此從原始字串認算子。
-  assert.equal(normaliseNotation("\\nabla \\times \\mathbf{E}"), normaliseNotation("\\nabla \\cdot \\mathbf{E}"),
-    "比對器仍然分不出來 —— 這正是表示法層必須自己處理的原因");
+  /*
+   * 這一條原本斷言的是相反的事。
+   *
+   * 第一版的 normaliseNotation 把 `\cdot` 與 `\times` 都映成 `*`,所以
+   * 法拉第的旋度被寫成散度;表示法層因此改從原始字串認算子,而這條測試
+   * 把「比對器分不出來」釘成已知限制。
+   *
+   * 比對器現在分得出來了:`\cdot`/`·` 映到 `·`,`\times` 映到 `×`。所以
+   * 這裡改釘正確的行為。表示法層那一段**保留** —— 它現在是第二道防線,
+   * 不是唯一那道,而兩道都在比一道安全。
+   */
+  assert.notEqual(normaliseNotation("\\nabla \\times \\mathbf{E}"), normaliseNotation("\\nabla \\cdot \\mathbf{E}"),
+    "比對器必須分得出旋度與散度");
+  assert.equal(normaliseNotation("\\nabla \\cdot \\mathbf{u} = 0"), normaliseNotation("∇ · u = 0"),
+    "同一個算子的 LaTeX 與 Unicode 寫法必須正規化成同一個表示");
   assert.match(asciiOperators(FARADAY), /^curl /);
   assert.match(asciiOperators(GAUSS_B), /^div /);
 });
