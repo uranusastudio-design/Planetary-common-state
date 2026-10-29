@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | **Development** | **ACCEPTED** |
-| **Production** | **NOT RELEASED** |
+| **Production** | **Backend 已部署(2026-10-29)· Observatory 未發布 · 0008 未套用** |
 | **D1** | **PREFLIGHT 4/4 通過** —— 等待套用授權 |
 | **Cloudflare authorization** | **唯讀查核已完成**(2026-10-28,經儀表板 Console) |
 | **Canonical domain** | **CONFIGURATION PENDING** |
@@ -357,6 +357,44 @@ schema、但沒有任何 `knowledge_*` 的資料庫上(30 張表,等同部署期
 
 cron 那一側先前查過:`scheduled` 處理器只跑資料連接器刷新,完全不碰
 knowledge,所以部署期間不會每次排程都報錯。
+
+## 第 ② 步 · Backend 已部署(2026-10-29)
+
+```
+Version ID       399f78ff-3534-4cdf-a752-2c158fb1c20b
+上傳             608.09 KiB / gzip 148.55 KiB · 啟動 8 ms
+回滾目標         f9502667-25b7-47aa-abdc-30a53bad31af
+```
+
+**部署前攔下一個會上線的錯誤。** `pcs-formula-normalization.js` 是 vendored
+進後端的,而我在 `92cbd34b` 改了它,後端分支最後一次 vendor 在那之前。直接
+部署會把帶著點積/叉積混淆的舊比對器送上正式環境,同時斷掉 byte-identity
+契約。重新 vendor 後 `knowledge-vendor-drift` 失敗 —— 那是它的工作 ——
+form key `923b6a52427b72d7 → 39bd891ed30200f4`,釘子**更新並寫明原因,
+沒有放寬**。影響只限含 `\cdot` `\times` `·` `×` 的式子;正式庫當時零筆
+knowledge 資料,所以沒有任何已存資料被作廢。後端 `a337a57`。
+
+### 上線後驗證(正式環境)
+
+| 端點 | 結果 |
+|---|---|
+| `GET /api/knowledge/report` | **503 · `SCHEMA_NOT_READY`** |
+| `GET /api/knowledge/candidates` | **503 · `SCHEMA_NOT_READY`** |
+| `GET /api/knowledge/candidates/:id` | **503 · `SCHEMA_NOT_READY`** |
+| `POST /api/knowledge/submissions` | **503 · `MIGRATION_NOT_APPLIED`**,訊息自述「Nothing was written」 |
+| `GET /api/admin/knowledge/candidates`(無認證) | **401** |
+| `/latest` · `/api/visitors/stats`(既有功能) | **200** |
+
+資料庫層證實:**正式 D1 的 `knowledge_*` 物件 0 個**,表總數 40 ——
+部署沒有寫入任何東西。
+
+> 驗證時踩到一個與功能無關的事:用 Python urllib 送 POST 會被 Cloudflare WAF
+> 擋成 `HTTP 403 · error code 1010`,請求根本到不了 Worker。換 curl 加一般
+> User-Agent 就正常。**以後驗正式端點要用 curl**,否則會把 WAF 的攔截誤讀成
+> 應用層的錯誤。
+
+**部署是 Alvin 跑的** —— Claude 嘗試時被 Production Deploy 防護擋下,沒有繞過。
+Claude 做的是乾跑、記下回滾目標、以及上線後的全部驗證。
 
 ## 正式 Secret · 已完成(2026-10-29)
 
