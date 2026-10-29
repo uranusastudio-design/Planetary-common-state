@@ -25,8 +25,8 @@
  * 這一支不在部署閉包裡,跟面板其他幾支一樣。
  */
 
-import { analysePassage, SPAN_ORIGIN } from "./pcs-paper-workbench.js";
-import { buildSubmission, submitAnalysis, newIdempotencyKey, installId } from "./pcs-submit-controller.js";
+import { analysePassage, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=knowledge-panel-v47-7e40eccf";
+import { buildSubmission, submitAnalysis, newIdempotencyKey, installId } from "./pcs-submit-controller.js?v=knowledge-panel-v47-7e40eccf";
 
 const freeze = Object.freeze;
 

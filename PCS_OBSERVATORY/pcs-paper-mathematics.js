@@ -30,7 +30,7 @@
  * a symbol the paper never defined has no meaning here — not a guessed one.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=lean-roundtrip-v46-f14fd6d3";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=knowledge-panel-v47-7e40eccf";
 
 export { PA_STATUS };
 

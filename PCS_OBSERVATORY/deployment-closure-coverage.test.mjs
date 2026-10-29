@@ -130,11 +130,20 @@ test("the count is what the report says, so the report cannot quietly age", () =
    * 寫進來的,不能是悄悄發生的。2026-10-25 的知識庫更新報告讓可執行資產
    * 從 166 變成 168、凍結清單從 81 變成 83;閉包的 85 沒有動,因為沒有
    * 重鑄任何 token。
+   *
+   * 2026-10-29 的面板切換(KNOWLEDGE V2):paper-analysis.html 改載
+   * pcs-knowledge-panel-mount.js,舊的報告掛載退役。
+   *
+   *   可執行   168 → 172   新面板鏈 6 支進來,舊報告 2 支不再被執行 = +4
+   *   閉包內    85 →  91   那 6 支成為 Paper Analysis 的第二個根 = +6
+   *   未受保護  83 →  81   舊報告 2 支退役(凍結清單仍是 83 筆)  = −2
+   *
+   * 81 = 83 − 2。凍結清單沒有變短:退役的檔案留在裡面繼續被雜湊檢查。
    */
   assert.equal(pages.length, 24);
-  assert.equal(executed.size, 168);
-  assert.equal(executed.size - unguarded.length, 85);
-  assert.equal(unguarded.length, 83);
+  assert.equal(executed.size, 172);
+  assert.equal(executed.size - unguarded.length, 91);
+  assert.equal(unguarded.length, 81);
 });
 
 // ---------------------------------------------------------------------------
@@ -165,8 +174,37 @@ test("the frozen list and the unguarded set are the same set", () => {
   const { executed } = executedAssets();
   const inClosure = new Set(deployedGraph().map((f) => f.split("/").pop()));
   const unguarded = [...executed].filter((f) => !inClosure.has(f)).sort();
-  assert.deepEqual(unguarded, Object.keys(FROZEN.assets).sort());
-  assert.equal(FROZEN.count, unguarded.length);
+  /*
+   * 退役:一個凍結資產可以停止被執行,但只能以事件的方式。
+   *
+   * 這份清單原本假設凍結是永久的 —— 2026-10-29 之前沒有東西退役過,所以
+   * 不需要。那天 paper-analysis.html 不再載入舊的知識庫報告掛載,它與它的
+   * 視圖因此不再是「會執行而沒有保護」的資產。
+   *
+   * 但不能直接從 assets 刪掉:rebaselines 與 additions 的歷史指著它們,而
+   * 那些紀錄要留。所以做法跟 rebaseline 一樣 —— 退役是一筆有日期、有理由、
+   * 有檔名的紀錄,不是豁免。沒有紀錄的差異仍然讓這一條失敗。
+   */
+  const retired = new Set((FROZEN.retirements ?? []).flatMap((e) => e.files ?? []));
+  const stillExecuted = Object.keys(FROZEN.assets).filter((f) => !retired.has(f)).sort();
+  assert.deepEqual(unguarded, stillExecuted);
+  assert.equal(FROZEN.count, Object.keys(FROZEN.assets).length);
+});
+
+test("退役要有日期、理由與檔名,而且退役的檔案仍然被雜湊檢查", () => {
+  /*
+   * 退役把一個檔案移出「必須等於未受保護集合」的比對,所以它要受跟
+   * rebaseline 同樣的約束。而且退役的檔案仍然留在 assets 裡,仍然每一次都被
+   * 完整性檢查雜湊 —— 退役的是「頁面還會不會執行它」,不是「還要不要檢查」。
+   */
+  for (const e of FROZEN.retirements ?? []) {
+    assert.match(e.recordedOn ?? "", /^\d{4}-\d{2}-\d{2}$/, "退役沒有日期");
+    assert.ok((e.reason ?? "").length > 20, "退役沒有說出理由");
+    assert.ok(Array.isArray(e.files) && e.files.length > 0, "退役沒有列出檔案");
+    for (const f of e.files) {
+      assert.ok(f in FROZEN.assets, `${f} 退役了卻離開 assets —— 它仍然要被檢查`);
+    }
+  }
 });
 
 test("a baseline is a sha256 of the body with versions normalised out", () => {

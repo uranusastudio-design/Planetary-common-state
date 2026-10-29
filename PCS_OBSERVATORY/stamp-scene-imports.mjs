@@ -49,6 +49,20 @@ export const MPLI_ROOT = "pcs-mpli-workspace-view.js";
  */
 export const PAPER_ROOT = "pcs-paper-analysis-view.js";
 
+/*
+ * 第二個根:知識庫面板。
+ *
+ * paper-analysis.html 用自己的 <script> 標籤直接載入它,不是由上面那支
+ * view 匯入的。所以從單一根走訪不會碰到它,而它那一支鏈(面板視圖、
+ * 工作階段、探索性預覽、提交控制器)也都不在閉包裡。
+ *
+ * 結果會是上面那段註解描述的同一種失敗,只是換一個檔案:面板改了,URL 沒
+ * 改,回訪的讀者看到舊的面板 —— 而面板說的是「這條公式有沒有被驗證過」。
+ *
+ * 一頁載入幾個根就宣告幾個。頁面是事實,這份清單只是把事實寫下來。
+ */
+export const PAPER_PANEL_ROOT = "pcs-knowledge-panel-mount.js";
+
 /** Every module the scene reaches, by static relative import. */
 export function sceneClosure(root = ROOT_MODULE, read = (f) => readFileSync(f, "utf8")) {
   const seen = new Set();
@@ -160,7 +174,11 @@ export function mpliClosure(read = (f) => readFileSync(f, "utf8")) {
 
 /** The Paper Analysis tree, served from paper-analysis.html. */
 export function paperClosure(read = (f) => readFileSync(f, "utf8")) {
-  return existsSync(PAPER_ROOT) ? sceneClosure(PAPER_ROOT, read) : [];
+  return [...new Set(
+    [PAPER_ROOT, PAPER_PANEL_ROOT]
+      .filter((r) => existsSync(r))
+      .flatMap((r) => sceneClosure(r, read)),
+  )];
 }
 
 /** The scene's closure plus the files served beside it under the same token. */

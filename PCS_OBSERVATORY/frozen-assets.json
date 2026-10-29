@@ -389,5 +389,17 @@
         }
       ]
     }
+  ],
+  "retirements": [
+    {
+      "recordedOn": "2026-10-29",
+      "phase": "KNOWLEDGE V2 · PANEL CUTOVER",
+      "reason": "paper-analysis.html 不再載入 pcs-knowledge-report-mount.js。它被 pcs-knowledge-panel-mount.js 取代,而新的那一支在部署閉包裡,由內容雜湊保護,不需要凍結基準。這兩個檔案因此不再是「會執行但沒有保護」的資產。它們留在 assets 裡:歷史紀錄指著它們,而且完整性檢查仍然每次雜湊它們。",
+      "files": [
+        "pcs-knowledge-report-mount.js",
+        "pcs-knowledge-report-view.js"
+      ],
+      "replacedBy": "pcs-knowledge-panel-mount.js"
+    }
   ]
 }

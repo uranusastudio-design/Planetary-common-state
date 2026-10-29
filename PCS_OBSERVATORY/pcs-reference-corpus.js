@@ -25,7 +25,7 @@
  *   RC-05 A CITATION IS NOT A LINK
  */
 
-import { STRUCTURE } from "./pcs-formula-input.js?v=lean-roundtrip-v46-f14fd6d3";
+import { STRUCTURE } from "./pcs-formula-input.js?v=knowledge-panel-v47-7e40eccf";
 
 const freeze = Object.freeze;
 

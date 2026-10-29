@@ -18,9 +18,9 @@
  *
  * 召回到不等於等價。這句話寫在每一個候選物件上,不是寫在文件裡。
  */
-import { compare, normaliseNotation, COMPARISON } from "./pcs-formula-normalization.js?v=lean-roundtrip-v46-f14fd6d3";
-import { conditionsOf, conditionsDiffer } from "./pcs-formula-conditions.js?v=lean-roundtrip-v46-f14fd6d3";
-import { representationsOf, sharedRepresentation } from "./pcs-notation-representations.js?v=lean-roundtrip-v46-f14fd6d3";
+import { compare, normaliseNotation, COMPARISON } from "./pcs-formula-normalization.js?v=knowledge-panel-v47-7e40eccf";
+import { conditionsOf, conditionsDiffer } from "./pcs-formula-conditions.js?v=knowledge-panel-v47-7e40eccf";
+import { representationsOf, sharedRepresentation } from "./pcs-notation-representations.js?v=knowledge-panel-v47-7e40eccf";
 
 const freeze = Object.freeze;
 

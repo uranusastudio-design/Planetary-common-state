@@ -34,7 +34,7 @@
  *      whether the paper has the thing.
  */
 
-import { ATTRIBUTION, UNBOUND_REASON } from "./pcs-primitive-source-binding.js?v=lean-roundtrip-v46-f14fd6d3";
+import { ATTRIBUTION, UNBOUND_REASON } from "./pcs-primitive-source-binding.js?v=knowledge-panel-v47-7e40eccf";
 
 const freeze = Object.freeze;
 

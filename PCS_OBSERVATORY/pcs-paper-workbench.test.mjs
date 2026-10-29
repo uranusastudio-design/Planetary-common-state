@@ -8,6 +8,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { deployedGraph } from "./stamp-scene-imports.mjs";
 
 import {
   PAPER_WORKBENCH_SPEC, SPAN_ORIGIN, CAPABILITIES,
@@ -219,20 +220,22 @@ test("PDF extraction is shown as UNSUPPORTED and binding as PENDING, neither hid
 
 /* ---------------- the page ---------------- */
 
-test("the page's scripts: the view under the deploy token, the report outside it", () => {
+test("頁面的 script:view 帶部署 token,面板掛載在閉包內", () => {
   /*
-   * The page loaded exactly one script until the knowledge-acquisition
-   * report was added. The second one is loaded outside the deploy closure
-   * under a hand-written token, and that is recorded here rather than
-   * smoothed over, because a hand-written token is the exact defect this
-   * project spent the week removing.
+   * 這條測試原本釘的是另一個結構,而且它自己寫了債什麼時候清:
    *
-   * It is there because the alternative was worse: putting the report into
-   * the closure means editing a closure file, which changes the digest and
-   * requires re-minting the site-wide token — which needs coordination with
-   * the Deep Space lane and is not authorised. So the module is admitted as
-   * a frozen asset with a baseline and a written reason, and this token is
-   * debt that clears the next time the closure is re-minted deliberately.
+   *   「this token is debt that clears the next time the closure is
+   *     re-minted deliberately」
+   *
+   * 2026-10-29 清掉了。paper-analysis.html 改載 pcs-knowledge-panel-mount.js,
+   * 而那一支成為 Paper Analysis 樹的第二個根(stamp-scene-imports.mjs 的
+   * PAPER_PANEL_ROOT),所以它與它整條鏈都進了部署閉包 —— 不再需要手寫
+   * token,也不再需要用凍結基準代管。舊的報告掛載與視圖以一筆退役紀錄
+   * 留在 frozen-assets.json 裡繼續被雜湊檢查。
+   *
+   * 沒有重鑄全站 token:scene-import-tokens 的守衛只涵蓋 primitive scene
+   * 的閉包,不涵蓋 Paper 樹,所以那條路沒有被動到,Deep Space 那一線也沒有
+   * 被牽連。
    */
   const html = fs.readFileSync("paper-analysis.html", "utf8");
   const scripts = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
@@ -245,14 +248,25 @@ test("the page's scripts: the view under the deploy token, the report outside it
   assert.ok(view, scripts[0]);
   assert.equal(view[1], deployToken);
 
-  const report = /^\.\/pcs-knowledge-report-mount\.js\?v=([A-Za-z0-9._-]+)$/.exec(scripts[1]);
-  assert.ok(report, scripts[1]);
-  assert.notEqual(report[1], deployToken, "if this now matches, the closure was re-minted — fold it in");
+  // 面板掛載在閉包內,所以不帶手寫 token —— 帶了反而是退步。
+  assert.equal(scripts[1], "./pcs-knowledge-panel-mount.js", scripts[1]);
 
-  // It may be outside the closure, but it may not be outside every guard.
+  const closure = new Set(deployedGraph().map((f) => f.split("/").pop()));
+  assert.ok(closure.has("pcs-knowledge-panel-mount.js"), "面板掛載不在部署閉包裡");
+  for (const f of ["pcs-knowledge-panel-view.js", "pcs-knowledge-session.js",
+                   "pcs-submit-controller.js", "pcs-exploratory-preview-view.js"]) {
+    assert.ok(closure.has(f), `${f} 不在部署閉包裡`);
+  }
+
+  // 面板樣式也要被頁面載到,否則面板會以無樣式的形態上線。
+  assert.match(html, /<link[^>]*href="\.\/pcs-knowledge-panel\.css"/, "面板樣式沒有被載入");
+
+  // 舊的兩支以退役紀錄留在凍結清單裡,仍然每次被雜湊檢查。
   const frozen = JSON.parse(fs.readFileSync("frozen-assets.json", "utf8"));
-  assert.ok(frozen.assets["pcs-knowledge-report-mount.js"], "the second script has no baseline");
+  assert.ok(frozen.assets["pcs-knowledge-report-mount.js"], "退役的檔案離開了凍結清單");
   assert.ok(frozen.assets["pcs-knowledge-report-view.js"]);
+  const retired = (frozen.retirements ?? []).flatMap((e) => e.files ?? []);
+  assert.ok(retired.includes("pcs-knowledge-report-mount.js"), "舊掛載沒有退役紀錄");
 });
 
 test("every paper module the workbench reaches is imported under that same token", () => {
