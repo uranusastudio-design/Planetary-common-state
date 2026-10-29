@@ -19,7 +19,7 @@
 ## 開發凍結點
 
 ```
-Observatory  claude/pcs-knowledge-acquisition   d9d0a9639ce6e7af23d89cd59f1bd48536318f6d
+Observatory  claude/pcs-knowledge-acquisition   92cbd34b (原始凍結點 d9d0a963,見下)
 Backend      claude/knowledge-acquisition-v2    8bfa95249979b94651d866d4c595f9f8609dac39
 
 Observatory  3705 tests · pass 3702 · fail 2 · skipped 1
@@ -31,6 +31,32 @@ Backend       269 tests · fail 1
 Backend 的 fail 1 是日報項目數 —— 三個都在基準上就存在,與這條線無關。
 
 **凍結的意思:**除了阻擋發布的問題之外,不再新增功能。要加東西就是下一個版本。
+
+### 凍結之後動過的程式:一次(2026-10-29)
+
+凍結點原本記 `d9d0a963`。之後有六個 commit,**五個是文件**(這份交接、D1
+preflight 紀錄、端點掃描結果),一個是程式:
+
+```
+92cbd34b  fix(normalization): dot and cross were the same character, and so were neither
+```
+
+**為什麼它仍在凍結範圍內:**凍結的條件是「除了阻擋發布的問題之外,不再新增
+功能」。那個 commit 不是功能,是比對器的正確性修正 —— `\cdot` 與 `\times`
+原本折成同一個 `*`,散度與旋度因此可能被判成同一個陳述。那是會產生**錯誤
+科學宣稱**的缺陷,屬於必須在上線前修掉的那一類。
+
+**它改變了什麼、沒改變什麼(實測,不是推論):**
+
+| | |
+|---|---|
+| Track B 的 93 組 / 43 條目 | **零影響**,0 組配對的裁決狀態改變 |
+| `matchRegistry` 的命中行為 | **沒有改變** —— 命中條件仍只認 `STRING_IDENTICAL` 與 `MATHEMATICALLY_EQUIVALENT` |
+| 假的「已經有了」 | **修掉了**,這是它真正的價值 |
+| 召回與搜尋 | 改善(`UNDECIDABLE` → `SYNTACTIC_STRUCTURE_MATCH`) |
+
+> 過程中我報過一次「93 → 95」,那是量錯 —— 漏算了帶 `EQUIVALENT_UNDER_CONDITION`
+> 的那 2 組,產品在判斷前就把它們濾掉。數字沒有變。
 
 ### 已知限制(凍結時仍然成立)
 
