@@ -30,6 +30,7 @@ for (const id of ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'ne
     distanceFromEarthAu: norm(sub(obs.positionAu, earth)),
     observedVsSynchronizedKm: shiftKm,
     observedVsSynchronizedArcsecFromEarth: angle(sub(obs.positionAu, earth), sub(sync.positionAu, earth)) * 3600,
+    synchronizedPositionAu: [...sync.positionAu], observedPositionAu: [...obs.positionAu], earthPositionAu: [...earth],
     frame: sync.frame, timeStandard: sync.timeStandard, source: sync.provenance?.source, solutionId: sync.provenance?.solutionId,
     synchronizedStatus: sync.synchronizationStatus, observedStatus: obs.synchronizationStatus,
   });

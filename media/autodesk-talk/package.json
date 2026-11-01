@@ -17,6 +17,8 @@
     "finalize:s3v2": "ffmpeg -y -i out/s3-rough-v0.2-raw.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 20 -preset medium -movflags +faststart -an out/s3-rough-v0.2.mp4",
     "render:s4": "remotion render src/index.jsx S4Rough out/s4-rough-v0.1-raw.mp4 --codec=h264 --crf=20 --concurrency=4 --timeout=120000",
     "finalize:s4": "ffmpeg -y -i out/s4-rough-v0.1-raw.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 20 -preset medium -movflags +faststart -an out/s4-rough-v0.1.mp4",
+    "render:s5to7": "remotion render src/index.jsx S5to7Rough out/s5to7-rough-v0.1-raw.mp4 --codec=h264 --crf=20 --concurrency=4 --timeout=120000",
+    "finalize:s5to7": "ffmpeg -y -i out/s5to7-rough-v0.1-raw.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 20 -preset medium -movflags +faststart -an out/s5to7-rough-v0.1.mp4",
     "finalize:s3": "ffmpeg -y -i out/s3-rough-v0.1-raw.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -crf 20 -preset medium -movflags +faststart -an out/s3-rough-v0.1.mp4"
   },
   "dependencies": {
