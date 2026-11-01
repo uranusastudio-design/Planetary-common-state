@@ -9,7 +9,12 @@ for ((a = 0; a < total; a += chunk)); do
   b=$(( a + chunk - 1 < total - 1 ? a + chunk - 1 : total - 1 ))
   f=out/chunks/$name/$(printf %05d $a).mp4
   [[ -s $f ]] && continue
-  npx remotion render src/index.jsx $comp $f.part.mp4 --frames=$a-$b --codec=h264 --crf=20 --concurrency=2 --timeout=180000 --log=error
+  # A headless browser can hang under load without failing; give each chunk 30 min, then retry it.
+  for try in 1 2 3; do
+    perl -e 'alarm shift; exec @ARGV' 1800 npx remotion render src/index.jsx $comp $f.part.mp4 --frames=$a-$b --codec=h264 --crf=20 --concurrency=2 --timeout=180000 --log=error && break
+    echo "$(date +%T) $name $a-$b attempt $try failed"
+    [[ $try == 3 ]] && exit 1
+  done
   mv $f.part.mp4 $f
   echo "$(date +%T) $name $a-$b done"
 done

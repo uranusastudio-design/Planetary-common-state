@@ -26,18 +26,17 @@ narration and all Traditional Chinese subtitles outside the Cold Open are Claude
 
 ## 2. What is missing
 
-- **No narration audio.** The only English voices on this Mac are the compact macOS ones, which
-  sound robotic. Subtitles carry the narration. Options, all for Alvin to decide: Alvin records it
-  (recommended; the film is first person), a macOS Premium voice (a System Settings download), or a
-  paid cloud TTS.
+- **No narration audio yet.** Alvin will record the narration himself (decided 2026-11-02); the
+  master has no audio until then, and subtitles carry the narration. Recording script with every
+  line's timecode and on-screen time: `narration/recording-script-v0.1.md`.
 - **§4 26:00–27:00 "Research Boundaries"**: picture done (page statements quoted verbatim), no
   narration.
 - **§2 Observation Body transition**: not added; §2 is frozen and was left unchanged.
 - **§5 live Deep Space time-mode footage**: not recorded. §5 shows an explanatory animation
   built from the engine's numbers instead (see §4 below).
 - **Figure Verdict**: not recorded separately.
-- **Unified Field paper version**: §5 cites v2.0 (Downloads/iCloud, 2026-10-26, "not peer
-  reviewed"); the end card also gives the v1.5 DOI. Which version to cite is Alvin's call.
+- **Unified Field paper version**: v2.0, confirmed by Alvin on 2026-11-02 (Downloads/iCloud,
+  2026-10-26, "not peer reviewed"); the end card also gives the v1.5 DOI, which v2.0 cites.
 
 ## 3. Footage provenance
 
