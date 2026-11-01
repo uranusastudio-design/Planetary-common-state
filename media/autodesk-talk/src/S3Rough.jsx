@@ -152,7 +152,7 @@ const CARTO_VISUALS = {
         <Sequence durationInFrames={one}><Tour a={CARTO_AT.products} b={CARTO_AT.pageEnd} dur={one} /></Sequence>
         <Sequence from={one} durationInFrames={two}><Still src={CARTO_CLIPS.products} dur={two} from={1} to={1.12} origin="0% 0%" /></Sequence>
         <Sequence from={one + two} durationInFrames={three}>
-          <Still src={CARTO_CLIPS.provenance} dur={three} from={1.15} to={1.45} origin="0% 95%" />
+          <Still src={CARTO_CLIPS.provenance} dur={three} from={1} to={1.06} origin="0% 70%" />
           <Tag top={70}>{CARTO_LABELS.provenance}</Tag>
         </Sequence>
       </>

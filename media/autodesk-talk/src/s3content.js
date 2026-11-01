@@ -209,5 +209,6 @@ export const CARTO_CLIPS = {
   tour: 's3/s3-cartography.mp4',
   close: 's3/s3-cartography-laniakea-close.mp4',
   products: 's3/s3-carto-products.png',
-  provenance: 's3/s3-carto-provenance.png',
+  // The lower part of provenance.json, laid out so the acceptance block sits above the subtitle band.
+  provenance: 's3/s3-carto-provenance-acceptance.png',
 };
