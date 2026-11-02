@@ -68,8 +68,8 @@ const S5 = [
   {
     id: 'paper', talk: '34:15', dur: s(90), title: 'The candidate Unified Field paper',
     lines: [
-      'These ideas are developed in version 2.0 of my candidate paper, Common State and Unified Field: The PCS Observational Calibration Framework.',
-      'It is not peer reviewed.',
+      'These ideas are developed in my candidate research paper, Common State and Unified Field: The PCS Observational Calibration Framework, Version 2.0.',
+      'It has not undergone peer review.',
       'Its central proposition is that observation-state mismatch must be addressed before a residual is interpreted as model deficiency or deeper physics.',
       'If a discrepancy disappears after a justified calibration, it may have originated in the observation or reconstruction process.',
       'Residuals that persist across independent sources, instruments, and epochs, beyond quantified uncertainties, may warrant further physical investigation.',

@@ -405,10 +405,10 @@ Each line is shown on screen for the time given; read it within that window. Pac
 - `34:00` (15.0 s) And reconstructed products, such as Laniakea, remain labeled as reconstructions.
 
 ## §5 · 34:15 · The candidate Unified Field paper
-90 s · 96 words · 1.07 words/s
+90 s · 97 words · 1.08 words/s
 
-- `34:15` (15.0 s) These ideas are developed in version 2.0 of my candidate paper, Common State and Unified Field: The PCS Observational Calibration Framework.
-- `34:30` (15.0 s) It is not peer reviewed.
+- `34:15` (15.0 s) These ideas are developed in my candidate research paper, Common State and Unified Field: The PCS Observational Calibration Framework, Version 2.0.
+- `34:30` (15.0 s) It has not undergone peer review.
 - `34:45` (15.0 s) Its central proposition is that observation-state mismatch must be addressed before a residual is interpreted as model deficiency or deeper physics.
 - `35:00` (15.0 s) If a discrepancy disappears after a justified calibration, it may have originated in the observation or reconstruction process.
 - `35:15` (15.0 s) Residuals that persist across independent sources, instruments, and epochs, beyond quantified uncertainties, may warrant further physical investigation.
