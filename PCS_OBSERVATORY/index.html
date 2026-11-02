@@ -31,7 +31,7 @@
 
     <link rel="icon" href="./assets/uranus-a-studio-logo.jpeg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css">
-    <link rel="stylesheet" href="./style.css?v=deposited-papers-list-v1">
+    <link rel="stylesheet" href="./style.css?v=papers-record-columns-v1">
     <link rel="stylesheet" href="./intro-screen.css">
     <link rel="stylesheet" href="./pcs-analysis-core.css">
     <link rel="stylesheet" href="./pcs-scale-controller.css">
@@ -196,6 +196,8 @@
 Shared Verification × Traceable Responsibility</p>
                 <a href="./human-machine-collaboration/" data-i18n="human_machine_principle_cta">Read the Manifesto →</a>
               </aside>
+            </div>
+            <div class="pcs-release-banner__papers">
               <!--
                 Published records. Each entry is a deposited preprint with its own
                 DOI, so the link is the DOI and not a copy of the paper: the record
@@ -241,11 +243,31 @@ Shared Verification × Traceable Responsibility</p>
                 </ol>
               </aside>
             </div>
-            <div class="pcs-release-video" data-release-banner-ready hidden>
-              <button class="pcs-release-video__facade" type="button" aria-label="Play PCS Deep Space showcase video" data-video-id="Zb5IsWZ1sEw">
-                <img src="https://i.ytimg.com/vi/Zb5IsWZ1sEw/maxresdefault.jpg" alt="PCS Deep Space — Solar System to Local Group" loading="lazy" width="1280" height="720">
-                <svg class="pcs-release-video__play" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7c-.8-2.9-2.5-5.4-5.4-6.2C55.8.1 34 0 34 0S12.2.1 6.9 1.5c-2.9.8-4.6 3.3-5.4 6.2S0 17.4 0 24s.2 9 1.5 16.3c.8 2.9 2.5 5.4 5.4 6.2C12.2 48 34 48 34 48s21.8 0 27.1-1.5c2.9-.8 4.6-3.3 5.4-6.2C67.8 33 68 24 68 24s0-9.3-1.5-16.3z" fill="rgba(28,116,144,.85)"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>
-              </button>
+            <div class="pcs-release-side">
+              <div class="pcs-release-video" data-release-banner-ready hidden>
+                <button class="pcs-release-video__facade" type="button" aria-label="Play PCS Deep Space showcase video" data-video-id="Zb5IsWZ1sEw">
+                  <img src="https://i.ytimg.com/vi/Zb5IsWZ1sEw/maxresdefault.jpg" alt="PCS Deep Space — Solar System to Local Group" loading="lazy" width="1280" height="720">
+                  <svg class="pcs-release-video__play" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7c-.8-2.9-2.5-5.4-5.4-6.2C55.8.1 34 0 34 0S12.2.1 6.9 1.5c-2.9.8-4.6 3.3-5.4 6.2S0 17.4 0 24s.2 9 1.5 16.3c.8 2.9 2.5 5.4 5.4 6.2C12.2 48 34 48 34 48s21.8 0 27.1-1.5c2.9-.8 4.6-3.3 5.4-6.2C67.8 33 68 24 68 24s0-9.3-1.5-16.3z" fill="rgba(28,116,144,.85)"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>
+                </button>
+              </div>
+              <!--
+                A record of the path, not an achievement: the application, and that it did not pass
+                the second stage. The PDF is the full application as submitted; the card says the
+                result in the same words as the record it links to.
+              -->
+              <aside class="pcs-record-card" data-release-banner-ready hidden aria-labelledby="pcs-record-ntnu-title">
+                <div class="pcs-record-card__text">
+                  <span class="pcs-record-card__eyebrow">[ Research Journey / Admission Record ]</span>
+                  <h3 id="pcs-record-ntnu-title">NTNU Department of Physics</h3>
+                  <p class="pcs-record-card__meta">Special Selection Application · 2026</p>
+                  <p class="pcs-record-card__result">Result: Second-stage selection not passed.</p>
+                  <p class="pcs-record-card__note">Failure remains part of the research record. This application material is preserved as a record of the work, learning, and path taken.</p>
+                </div>
+                <a class="pcs-record-card__cover" href="https://alvin-lin-pcs.uranusastudio.chatgpt.site/ntnu-physics-special-selection-2026.pdf" rel="noopener" target="_blank">
+                  <img src="./assets/records/ntnu-physics-special-selection-2026-cover.jpg" alt="Cover of the NTNU Department of Physics special selection application, 2026" loading="lazy" width="367" height="520">
+                  <span>Application material · Open complete PDF</span>
+                </a>
+              </aside>
             </div>
           </div>
         </div>
