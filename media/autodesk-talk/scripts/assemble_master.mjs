@@ -35,7 +35,7 @@ const manifest = {
   builtAt: new Date().toISOString(), gitCommit: head,
   video: {file: OUT, sha256: sha(OUT), seconds: total, format: '1920×1080 · 30 fps · H.264 · no audio'},
   subtitles: ['subtitles/pcs-autodesk-master-v0.1.en.srt', 'subtitles/pcs-autodesk-master-v0.1.zh-Hant.srt'].map((f) => ({file: f, sha256: sha(f)})),
-  narrationAudio: 'none — no suitable voice available on this machine; subtitles carry the narration (see limitations report)',
+  narrationAudio: 'none yet — Alvin records the narration himself (decided 2026-11-02); subtitles carry it until then. Script: narration/recording-script-v0.1.md',
   sections: SECTIONS.map(({id, file, talk, seconds, status}) => ({id, talk, seconds, status, file, sha256: sha(file)})),
 };
 writeFileSync('out/pcs-autodesk-master-v0.1.manifest.json', JSON.stringify(manifest, null, 2) + '\n');
