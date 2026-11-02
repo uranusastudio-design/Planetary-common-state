@@ -30,6 +30,7 @@ test("priority Kepler systems preserve KIC and Gaia identities",()=>{
     assert.match(record.gaiaSourceId,/^\d{16,20}$/);
   }
 });
+test("canonical Kepler target ids support Track B return-state lookup",()=>{const record=bundle.records.find(item=>item.confirmedPlanets?.length);assert.equal(Kepler.search(Kepler.transformBundle(bundle,frame).records,record.id)?.id,record.id);});
 
 test("missing radial velocity remains unavailable and prevents 3D propagation",()=>{
   const incomplete=bundle.records.filter(record=>record.radial_velocity==null);

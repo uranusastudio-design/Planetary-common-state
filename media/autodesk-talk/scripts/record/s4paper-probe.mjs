@@ -1,0 +1,13 @@
+import {chromium} from 'playwright-core';
+const PASSAGE = 'Conflation of the Poincaré conjecture with the Poincaré lemma (Section 4.8): the statement corresponding to Γ = ∮ F⃗ · d⃗r = 0 is that closed forms are exact on a simply connected domain — the lemma, not the classification theorem.';
+const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--lang=en-US']});
+const p = await (await b.newContext({viewport:{width:1920,height:1080},locale:'en-US'})).newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('https://planetarycommonstate.org/PCS_OBSERVATORY/paper-analysis',{waitUntil:'load',timeout:120000}); await p.waitForTimeout(3000);
+console.log('height before', await p.evaluate(()=>document.body.scrollHeight));
+await p.fill('#pa-doc','v3.0'); await p.fill('#pa-passage', PASSAGE); await p.fill('#pa-formula', process.argv[2] ?? '');
+await p.click('#pa-analyse'); await p.waitForTimeout(2000);
+console.log('height after', await p.evaluate(()=>document.body.scrollHeight), 'errors', errs);
+console.log((await p.evaluate(()=>document.querySelector('main')?.innerText ?? document.body.innerText)).replace(/\n+/g,' | '));
+await p.screenshot({path:'out/s4-footage/paper-probe-full.jpg',type:'jpeg',quality:60,fullPage:true});
+await b.close();

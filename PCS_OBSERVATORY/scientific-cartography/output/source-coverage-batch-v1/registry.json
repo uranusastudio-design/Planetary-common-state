@@ -1,0 +1,250 @@
+{
+  "schemaVersion": "pcs-cartography-source-coverage-registry-v1",
+  "generatedAt": "2026-10-26T19:30:00+08:00",
+  "physicalScales": [
+    {
+      "id": "EARTH_SKY",
+      "label": "Earth Sky"
+    }
+  ],
+  "objects": [
+    {
+      "canonicalObjectId": "meteor-shower:orionids+eta-aquariids",
+      "canonicalName": "Orionids + Eta Aquariids",
+      "aliases": [
+        "Orionids",
+        "Eta Aquariids"
+      ],
+      "physicalScale": "EARTH_SKY",
+      "objectClass": "METEOR_SHOWER",
+      "capabilityStatus": "READY_EXISTING",
+      "product": {
+        "canonicalObjectId": "meteor-shower:orionids+eta-aquariids",
+        "productId": "pcs-cartography:sky-map:halley-showers:phase-1",
+        "productType": "SKY_MAP",
+        "title": "Halley Meteor Showers — Earth Sky",
+        "physicalScale": "EARTH_SKY",
+        "objectClass": "METEOR_SHOWER",
+        "epoch": "IMO 2026 CALENDAR",
+        "epochMode": "SOURCE_EVENT_CALENDAR",
+        "coordinateFrame": "ICRF_J2000",
+        "units": "RA/Dec degrees",
+        "scientificFidelity": "OBSERVED / CATALOG",
+        "sourceDatasets": [
+          "IMO 2026"
+        ],
+        "viewCount": 1,
+        "legendText": "Source-backed radiant directions and event-calendar context.",
+        "limitationsSummary": "Constellation boundaries and stream orbits are not deployed.",
+        "availableFormats": [
+          "SVG",
+          "PNG",
+          "PDF",
+          "JSON"
+        ],
+        "previewPath": "output/phase-1/halley-meteor-showers-sky.png",
+        "files": {
+          "SVG": "output/phase-1/halley-meteor-showers-sky.svg",
+          "PNG": "output/phase-1/halley-meteor-showers-sky.png",
+          "PDF": "output/phase-1/halley-meteor-showers-sky.pdf",
+          "JSON": "output/phase-1/halley-meteor-showers-sky.json"
+        },
+        "manifestPath": "output/phase-1/manifest.json"
+      }
+    },
+    {
+      "canonicalObjectId": "catalog:jpl-sbdb:main-belt-h13",
+      "canonicalName": "NASA/JPL SBDB main-belt H < 13 subset",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "ASTEROID_SMALL_BODY",
+      "capabilityStatus": "SOURCE_COVERAGE_BATCH_V1"
+    },
+    {
+      "canonicalObjectId": "milky-way:sgr-a-star",
+      "canonicalName": "Sagittarius A*",
+      "aliases": [
+        "Sgr A*"
+      ],
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "BLACK_HOLE",
+      "capabilityStatus": "SOURCE_COVERAGE_BATCH_V1"
+    },
+    {
+      "canonicalObjectId": "catalog:heasarc:swift-fermi-grb",
+      "canonicalName": "Swift/BAT + Fermi/GBM gamma-ray bursts",
+      "aliases": [],
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "GAMMA_RAY_BURST",
+      "capabilityStatus": "SOURCE_COVERAGE_BATCH_V1"
+    },
+    {
+      "canonicalObjectId": "catalog:gwosc:gwtc-events",
+      "canonicalName": "GWOSC GWTC event records",
+      "aliases": [],
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "GRAVITATIONAL_WAVE_EVENT",
+      "capabilityStatus": "SOURCE_COVERAGE_BATCH_V1"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "meteor-shower:orionids+eta-aquariids",
+      "productId": "pcs-cartography:sky-map:halley-showers:phase-1",
+      "productType": "SKY_MAP",
+      "title": "Halley Meteor Showers — Earth Sky",
+      "physicalScale": "EARTH_SKY",
+      "objectClass": "METEOR_SHOWER",
+      "epoch": "IMO 2026 CALENDAR",
+      "epochMode": "SOURCE_EVENT_CALENDAR",
+      "coordinateFrame": "ICRF_J2000",
+      "units": "RA/Dec degrees",
+      "scientificFidelity": "OBSERVED / CATALOG",
+      "sourceDatasets": [
+        "IMO 2026"
+      ],
+      "viewCount": 1,
+      "legendText": "Source-backed radiant directions and event-calendar context.",
+      "limitationsSummary": "Constellation boundaries and stream orbits are not deployed.",
+      "availableFormats": [
+        "SVG",
+        "PNG",
+        "PDF",
+        "JSON"
+      ],
+      "previewPath": "output/phase-1/halley-meteor-showers-sky.png",
+      "files": {
+        "SVG": "output/phase-1/halley-meteor-showers-sky.svg",
+        "PNG": "output/phase-1/halley-meteor-showers-sky.png",
+        "PDF": "output/phase-1/halley-meteor-showers-sky.pdf",
+        "JSON": "output/phase-1/halley-meteor-showers-sky.json"
+      },
+      "manifestPath": "output/phase-1/manifest.json"
+    },
+    {
+      "canonicalObjectId": "catalog:jpl-sbdb:main-belt-h13",
+      "productId": "pcs-cartography:main-belt:orbital-parameter-map:v1",
+      "productType": "ORBITAL_PARAMETER_MAP",
+      "title": "MAIN-BELT ASTEROIDS · SBDB H < 13",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "ASTEROID_SMALL_BODY",
+      "epoch": "JDTDB_PER_RECORD",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "J2000 ecliptic heliocentric osculating elements",
+      "units": "semi-major axis AU; eccentricity dimensionless",
+      "scientificFidelity": "MODEL-DERIVED CATALOG ORBIT PARAMETERS",
+      "sourceDatasets": [
+        "NASA/JPL SBDB"
+      ],
+      "viewCount": 1,
+      "legendText": "CATALOG ORBITAL-PARAMETER DISTRIBUTION",
+      "limitationsSummary": "This parameter distribution is not a current-position sky map. Two-body elements are not mission-navigation ephemerides.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/source-coverage-batch-v1/main-belt-sbdb/plate.svg",
+      "files": {
+        "SVG": "output/source-coverage-batch-v1/main-belt-sbdb/plate.svg",
+        "JSON": "output/source-coverage-batch-v1/main-belt-sbdb/scientific.json",
+        "CSV": "output/source-coverage-batch-v1/main-belt-sbdb/data.csv"
+      },
+      "manifestPath": "output/source-coverage-batch-v1/main-belt-sbdb/manifest.json"
+    },
+    {
+      "canonicalObjectId": "milky-way:sgr-a-star",
+      "productId": "pcs-cartography:sgr-a-star:angular-anchor:v1",
+      "productType": "ANGULAR_POSITION_MAP",
+      "title": "SAGITTARIUS A* · CATALOG ANCHOR",
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "BLACK_HOLE",
+      "epoch": "2020.0",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "ICRS position on J2000 axes",
+      "units": "RA/Dec degrees; adopted distance kpc metadata",
+      "scientificFidelity": "OBSERVED / ADOPTED REFERENCE",
+      "sourceDatasets": [
+        "GRAVITY / Sgr A* astrometry"
+      ],
+      "viewCount": 1,
+      "legendText": "ONE SOURCE-BACKED ICRS DIRECTION · NOT A BLACK-HOLE POPULATION MAP",
+      "limitationsSummary": "One canonical anchor is not a complete black-hole catalog. No morphology, event horizon image, trajectory, or population inference is shown.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/source-coverage-batch-v1/sgr-a-star/plate.svg",
+      "files": {
+        "SVG": "output/source-coverage-batch-v1/sgr-a-star/plate.svg",
+        "JSON": "output/source-coverage-batch-v1/sgr-a-star/scientific.json",
+        "CSV": "output/source-coverage-batch-v1/sgr-a-star/data.csv"
+      },
+      "manifestPath": "output/source-coverage-batch-v1/sgr-a-star/manifest.json"
+    },
+    {
+      "canonicalObjectId": "catalog:heasarc:swift-fermi-grb",
+      "productId": "pcs-cartography:grb:swift-fermi-angular:v1",
+      "productType": "ANGULAR_EVENT_SKY_MAP",
+      "title": "GAMMA-RAY BURSTS · SWIFT + FERMI",
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "GAMMA_RAY_BURST",
+      "epoch": "EVENT_SPECIFIC / CATALOG_SNAPSHOT",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "ICRS/J2000 catalog directions",
+      "units": "RA/Dec degrees",
+      "scientificFidelity": "OBSERVED / EVENT CATALOG",
+      "sourceDatasets": [
+        "NASA HEASARC Swift/BAT GRB",
+        "NASA HEASARC Fermi/GBM GRB"
+      ],
+      "viewCount": 1,
+      "legendText": "SOURCE-SEPARATED ANGULAR EVENT DIRECTIONS · NO INFERRED DEPTH",
+      "limitationsSummary": "Swift and Fermi rows remain separate source layers; cross-catalog duplicates are not silently merged. Localization precision varies by instrument and is retained per record. No 3D position or trajectory is inferred.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/source-coverage-batch-v1/gamma-ray-bursts/plate.svg",
+      "files": {
+        "SVG": "output/source-coverage-batch-v1/gamma-ray-bursts/plate.svg",
+        "JSON": "output/source-coverage-batch-v1/gamma-ray-bursts/scientific.json",
+        "CSV": "output/source-coverage-batch-v1/gamma-ray-bursts/data.csv"
+      },
+      "manifestPath": "output/source-coverage-batch-v1/gamma-ray-bursts/manifest.json"
+    },
+    {
+      "canonicalObjectId": "catalog:gwosc:gwtc-events",
+      "productId": "pcs-cartography:gwosc:event-timeline:v1",
+      "productType": "EVENT_TIMELINE",
+      "title": "GWOSC GWTC · EVENT TIMELINE",
+      "physicalScale": "LARGE_SCALE_UNIVERSE",
+      "objectClass": "GRAVITATIONAL_WAVE_EVENT",
+      "epoch": "EVENT_UTC_PER_RECORD",
+      "epochMode": "EVENT_TIME_SERIES",
+      "coordinateFrame": "NOT_APPLICABLE",
+      "units": "UTC event time; luminosity distance Mpc metadata",
+      "scientificFidelity": "OBSERVED EVENT METADATA / POSTERIOR SUMMARY",
+      "sourceDatasets": [
+        "GWOSC GWTC"
+      ],
+      "viewCount": 1,
+      "legendText": "EVENT TIME RETAINED · NO HEALPIX LOCALIZATION CLAIM",
+      "limitationsSummary": "This is an event timeline, not a sky map. No HEALPix sky map is bundled, so no localization geometry or credible region is rendered. Multiple catalog-release records may name the same event and remain source-distinct.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/source-coverage-batch-v1/gwosc-events/plate.svg",
+      "files": {
+        "SVG": "output/source-coverage-batch-v1/gwosc-events/plate.svg",
+        "JSON": "output/source-coverage-batch-v1/gwosc-events/scientific.json",
+        "CSV": "output/source-coverage-batch-v1/gwosc-events/data.csv"
+      },
+      "manifestPath": "output/source-coverage-batch-v1/gwosc-events/manifest.json"
+    }
+  ]
+}
