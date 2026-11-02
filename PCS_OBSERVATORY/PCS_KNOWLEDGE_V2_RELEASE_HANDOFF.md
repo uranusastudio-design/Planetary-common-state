@@ -1,6 +1,6 @@
 # PCS Knowledge Acquisition V2 — 開發結束 / 發布交接
 
-> 2026-10-28 · 開發凍結點
+> 2026-10-28 建立 · 2026-11-03 更新(第 ③ 步程式完成)
 > 本文件不執行任何正式環境變更,也不授權任何變更。
 
 ## 狀態
@@ -8,9 +8,9 @@
 | | |
 |---|---|
 | **Development** | **ACCEPTED** |
-| **Production** | **Backend 已部署(2026-10-29)· Observatory 未發布 · 0008 未套用** |
+| **Production** | **Backend 已部署 · Observatory 程式完成待合併 · 0008 未套用** |
 | **D1** | **PREFLIGHT 4/4 通過** —— 等待套用授權 |
-| **Cloudflare authorization** | **唯讀查核已完成**(2026-10-28,經儀表板 Console) |
+| **Cloudflare authorization** | **可用** —— wrangler 授權已恢復(2026-11-03 複驗) |
 | **Canonical domain** | **CONFIGURATION PENDING** |
 | **Track B** | **SEPARATE SCIENTIFIC REVIEW** |
 
@@ -357,6 +357,77 @@ schema、但沒有任何 `knowledge_*` 的資料庫上(30 張表,等同部署期
 
 cron 那一側先前查過:`scheduled` 處理器只跑資料連接器刷新,完全不碰
 knowledge,所以部署期間不會每次排程都報錯。
+
+## 第 ③ 步 · Observatory 程式完成(2026-11-03)
+
+```
+分支      claude/pcs-knowledge-acquisition   48277210
+真 build  https://870f459c.pcs-observatory.pages.dev
+Observatory 3756 tests · fail 3(見下,2 個基準既有 + 1 個繼承自 main)
+```
+
+### 部署機制查清楚了 —— 第 ③ 步就是合併進 main
+
+```
+專案          pcs-observatory
+網域          pcs-observatory.pages.dev · planetarycommonstate.org
+Git Provider  Yes —— 每個分支推送自動生 Preview
+Production    branch main
+```
+
+所以**沒有「部署指令」這回事**:推上 `main` 會自動觸發正式部署。第 ③ 步的
+執行動作是合併,而合併 main 在 GPT 的停止條件上,要 Alvin 明確授權。
+
+### 先與 main 同步,否則會把線上倒退
+
+空窗五天,`origin/main` 前進 36 個 commit(autodesk-talk 影片、製圖契約
+phase 4、釋出橫幅)。照原狀部署會讓線上倒退回五天前。
+
+合併乾淨無衝突 —— main 只動了 `paper-analysis.html` 裡一個新區塊
+(結構化圖表接點),與面板改的 script / head / style 不同位置;而且 main
+**沒有碰** token manifest、`frozen-assets.json`、`stamp-scene-imports.mjs`,
+所以 `knowledge-panel-v47-7e40eccf` 仍然有效,token 守衛 7/7。
+
+### 上線即壞的一個缺陷,在合併後抓到
+
+面板在頁面沒指定時回退到**同源**,而正式站的 `/api/*` **沒有路由到 Worker**
+—— 全部掉進 Pages 的萬用頁,回 HTTP 200 加一份 HTML。面板會解析失敗,然後
+從第一天起永遠顯示「讀不到共享彙總」:**看起來像後端故障,實際上是位址錯誤**。
+
+修法改過一次。第一次我把預設值寫進模組,撞到一條刻意寫下的測試 ——
+「API 位址由頁面指定,不由模組自己決定」。那個原則是對的,所以位址寫在
+`paper-analysis.html` 的 `<body data-knowledge-api>` 上:**頁面才是被部署的
+那個東西**。`app.js` 用同一個絕對位址,全站對「後端在哪」只有一個答案。
+
+### 在真正的 Pages build 上驗證(不是本機靜態站)
+
+| | |
+|---|---|
+| `apiBase` | `https://pcs-backend.uranusastudio.workers.dev` |
+| 面板 | READY · 提交按鈕在 |
+| 「還沒有開放」區塊 | **2**(兩半一致) |
+| 「讀不到」區塊 | **0**(沒有誤報成故障) |
+| `data-unavailable` | `SCHEMA_NOT_READY` ×2 |
+| 桌面 1280px | 橫向捲軸無 · 溢出 0 |
+| 手機 375px | 單欄 337px · 橫向捲軸無 · 溢出 0 |
+
+這是套 0008 之前應有的樣子,而且是真的 Pages 產物對真的正式 Worker。
+
+### 一個要更正的先前判斷
+
+2026-10-31 的 `PHASE10_4_CLOUDFLARE_READ_ONLY_ATTESTATION.md` 記錄線上來源
+commit 是 `68f2916`,我據此說過「線上落後 main 16 個 commit」。**那是錯的** ——
+查部署清單:`a4ea1d7f · Production · main · cbc0409`,正式站就在 main 的頭上。
+
+那份報告自己標著 `PARTIAL` 與 `token expired`,我卻把它當成現況用了。
+**標著 PARTIAL 的證據不能當成現況**,要重新查。
+
+### 兩件擱置、不屬於這條線
+
+| | |
+|---|---|
+| **凍結基準紅燈** | `deep-space.js` 與 `milky-way-kepler.js` 的基準在 `origin/main` 上就對不上(`b4494556` 改了檔案沒重設基準)。直接驗過 main 的內容確認,不是合併造成的。重設基準要留 `rebaselines` 紀錄與 release commit,屬於 Deep Space 那條線 |
+| **保管中的製圖產物** | `milky-way-hmsfr-position-map-v1` 的 9 個檔案(10-29 22:30 重新產生,雜湊全換)擋住合併,已原樣複製保管於 scratchpad 的 `parked-cartography-20261103`。不在 main 上,不是這條線的東西,去留待定 |
 
 ## 第 ② 步 · Backend 已部署(2026-10-29)
 
