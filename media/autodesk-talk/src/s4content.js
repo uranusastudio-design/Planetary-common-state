@@ -92,9 +92,20 @@ export const SEGMENTS = [
   },
   {
     id: 'boundaries', talk: '26:00', dur: s(60), title: 'Research Boundaries',
-    lines: ['[Narration pending — GPT]'],
+    lines: [
+      'Every tool we have seen has a boundary.',
+      'A paper analysis is not independent confirmation of its claims.',
+      'A matching formula is not necessarily a mathematical equivalence.',
+      'A visual representation is not automatically a verified scientific model.',
+      'And a successful Lean build confirms only the formal statements actually checked.',
+      'These distinctions are not obstacles to research. They tell us what evidence is still needed.',
+      'PCS is designed to record what is supported, what remains uncertain, and where a result must be refused.',
+      'This becomes especially important when we move from established mathematical tools to a proposed physical framework.',
+      'Our next question is not whether we have unified the laws of physics.',
+      'It is whether observations from different times and reference frames can first be compared consistently.',
+    ],
   },
-].map((seg) => ({...seg, section: '§4', version: 'v0.1'}));
+].map((seg) => ({...seg, section: '§4', version: 'v0.2'}));
 
 export const S4_DURATION = SEGMENTS.reduce((sum, seg) => sum + seg.dur, 0);
 

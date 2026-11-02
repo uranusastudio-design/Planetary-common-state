@@ -13,10 +13,10 @@ const S5 = [
   {
     id: 'foundations', talk: '27:00', dur: s(60), title: 'Established physical foundations',
     lines: [
-      'Any attempt to describe the whole begins from what physics has already established.',
+      'Any attempt to describe physical systems within a common framework must begin with established physics.',
       "Newton's Principia placed terrestrial and celestial motion within one mechanical framework.",
       "Einstein's general relativity described gravitation as spacetime geometry, and recovers Newtonian gravity in the appropriate limit.",
-      'PCS does not claim to replace either. It starts by preserving that structure.',
+      'PCS does not claim to replace these theories. It uses established physical descriptions as foundations for examining observations.',
     ],
   },
   {
@@ -24,18 +24,18 @@ const S5 = [
     lines: [
       'Einstein then spent decades asking whether gravitation and electromagnetism could share one field description.',
       'His 1925 paper on a unified field theory of gravitation and electricity is one clear point in that program.',
-      'The PCS paper places a question before that one.',
+      'The PCS paper begins with a related but distinct question: whether the observations being compared have been brought into a consistent reference state.',
       'Before asking whether the fields are unified, are the observations entering the comparison reconstructed to one common reference state?',
     ],
   },
   {
     id: 'frames', talk: '29:00', dur: s(75), title: 'Observation arrives from different times',
     lines: [
-      'Every observation reaches us as information that left its source at a different moment.',
+      'Signals reach an observer after different propagation times, depending on their sources and paths.',
       'Light from the Moon left about a second ago, from the Sun about eight minutes ago, from Neptune about four hours ago.',
-      'In an image they appear together, but they are not one moment.',
+      'They may appear together in a display, but they do not necessarily describe their sources at the same physical time.',
       'Each signal also carries its own reference frame, instrument, and propagation history.',
-      'Before these observations can be compared, each must be returned to its own time and place.',
+      'Before comparing them, we need to account for their observation times, locations, and reference frames.',
     ],
   },
   {
@@ -44,13 +44,13 @@ const S5 = [
       'PCS makes this explicit with two time modes, computed by the same engine that runs on the public site.',
       'SYNCHRONIZED gives the geometric state of each body at one common reference epoch.',
       'It is not a received signal, and it is not a prediction.',
-      'OBSERVED gives the state of the body at the moment its light left, for light arriving at the observer at that epoch.',
-      'The engine finds that moment by iterating the light travel time, using JPL Horizons DE441 ephemerides.',
-      'For the thirteenth of October 2026, light from Jupiter took forty-eight minutes to reach Earth.',
+      'OBSERVED represents an estimated source state at the light-emission time corresponding to a selected reception epoch.',
+      'For this demonstration, the engine uses DE441 ephemeris data and iterates the geometric light-travel time to estimate that emission epoch.',
+      'In the October 13, 2026 test case, the calculated light-travel time from Jupiter to Earth was approximately 2,879.744 seconds, or forty-eight minutes.',
       'From Neptune it took about four hours.',
-      'In that time each planet moves, so the observed and synchronized positions differ by tens of thousands of kilometres.',
-      'Seen from Earth, that is only a few arcseconds. The animation exaggerates it so that it can be seen.',
-      'The engine accounts for light travel time only. Aberration and relativistic corrections are not part of this calculation.',
+      'Because the bodies move during the light-travel interval, the geometric states at emission and reception epochs need not coincide.',
+      'This animation enlarges the visual difference for explanation. It should not be read as a measured angular displacement.',
+      'This calculation includes geometric light-travel time only. Stellar aberration and additional relativistic corrections are outside this demonstration.',
       'The point is not the size of the shift. It is that the two states must never be silently mixed.',
     ],
   },
@@ -58,42 +58,42 @@ const S5 = [
     id: 'calibration', talk: '32:45', dur: s(90), title: 'Reconstruction and calibration',
     lines: [
       'The PCS framework writes each observation as passing through a calibration operator onto a common reference state.',
-      'Only after that reconstruction is a field-level consistency test applied.',
+      'The proposed framework then asks whether a field-level consistency test can be defined after reconstruction.',
       'Calibration here is not a new force term. It is the input condition of the comparison.',
-      'Some of this is already running, such as the time modes you have just seen.',
-      'Some is not. When this footage was recorded, the planetary state calculation reported itself as unavailable, because its normalization and validation were not yet configured.',
+      'A working light-time calculation illustrates one part of the problem; it does not validate the complete calibration framework.',
+      'Other parts are not yet running. When this footage was recorded, the planetary state calculation reported itself as unavailable, because its normalization and validation were not yet configured.',
       'And reconstructed products, such as Laniakea, remain labeled as reconstructions.',
     ],
   },
   {
     id: 'paper', talk: '34:15', dur: s(90), title: 'The candidate Unified Field paper',
     lines: [
-      'These ideas are written up in a candidate paper: Common State and Unified Field, version 2.0.',
+      'These ideas are developed in version 2.0 of my candidate paper, Common State and Unified Field: The PCS Observational Calibration Framework.',
       'It is not peer reviewed.',
       'Its central proposition is that observation-state mismatch must be addressed before a residual is interpreted as model deficiency or deeper physics.',
-      'If calibration removes an apparent discrepancy, the discrepancy belonged to the observation layer.',
-      'Only a residual that survives across sources, instruments, and epochs, beyond its uncertainty budget, becomes a candidate for physical interpretation.',
-      'PCS Deep Space is proposed as the first frozen, versioned, reproducible testbed for that procedure.',
+      'If a discrepancy disappears after a justified calibration, it may have originated in the observation or reconstruction process.',
+      'Residuals that persist across independent sources, instruments, and epochs, beyond quantified uncertainties, may warrant further physical investigation.',
+      'PCS Deep Space is proposed as a versioned, reproducible testbed for investigating this procedure.',
     ],
   },
   {
     id: 'limits', talk: '35:45', dur: s(75), title: 'Explicit limits',
     lines: [
       'The paper also states when it must be revised or narrowed.',
-      'If the calibration cannot be defined on real data, if a coherent common state cannot be formed within its uncertainty, or if the pipeline cannot be independently recomputed.',
+      'The proposal would need to be revised or narrowed if calibration cannot be defined on real data, if a consistent reference state cannot be reconstructed within uncertainty, or if independent reproduction fails.',
       'It fixes three invariants: unknown is not zero, unobserved is not reconstructed, and reconstructed is not directly observed.',
-      'No experiment has yet validated this framework.',
+      'The proposed unified-field framework has not yet been experimentally validated.',
       'It is not a completed unified field theory. It is a proposal for how such questions should be prepared.',
     ],
   },
-].map((seg) => ({...seg, section: '§5', version: 'v0.1 · CLAUDE DRAFT'}));
+].map((seg) => ({...seg, section: '§5', version: 'v0.2 · GPT REVIEWED'}));
 
 const S6 = [
   {
     id: 'hilbert', talk: '37:00', dur: s(45), title: "Hilbert's problems",
     lines: [
       'In 1900, David Hilbert set out a list of twenty-three problems that shaped much of twentieth-century mathematics.',
-      'Some have been resolved, some only partly, and some remain open or were too vaguely stated to have a single answer.',
+      'The problems have different histories: some have been resolved, some remain open, and others require careful interpretation of their original formulations.',
     ],
   },
   {
@@ -107,23 +107,23 @@ const S6 = [
   {
     id: 'grading', talk: '38:30', dur: s(90), title: 'Grading every correspondence',
     lines: [
-      'What PCS studies is narrower: the correspondences people draw between these problems and physical or engineering systems.',
-      'The millennium paper, version 3.0, grades each correspondence on four levels.',
-      'Level A is identity. Level B is a rigorous special case or limit, supported by a theorem.',
-      'Level C is a correspondence with an explicit dictionary, where equivalence is unproven.',
-      'Level D is a verbal analogy: only a name or vocabulary is shared.',
-      'Only levels A and B may carry an inference. C and D may not.',
-      'The levels are assigned by the author, and the paper says borderline cases may be disputed.',
+      'PCS examines proposed correspondences between these mathematical problems and structures encountered in physics and engineering.',
+      'In version 3.0 of my Millennium Problems paper, I use a four-level classification to assess those correspondences. This is my research framework, not an established mathematical grading standard.',
+      'Level A denotes an established identity. Level B denotes a rigorously justified special case or limiting relationship.',
+      'Level C denotes a proposed correspondence with an explicit dictionary, but without a proof of equivalence.',
+      'Level D denotes a verbal or notational analogy without an established structural correspondence.',
+      'Within this framework, only rigorously justified relationships can support the corresponding inference, and only within their proven scope.',
+      'These classifications are my assessments. They remain open to independent scrutiny and correction.',
     ],
   },
   {
     id: 'corrections', talk: '40:00', dur: s(75), title: 'Three corrections the grading exposed',
     lines: [
-      'When the grading was applied, it caught three errors in the author\'s own earlier drafts.',
-      'Yang–Mills had been linked to plasma engineering, which rests on abelian Maxwell theory and does not use the non-abelian structure.',
+      'Applying this classification helped me identify three problematic correspondences in my earlier drafts.',
+      'One earlier comparison linked Yang–Mills theory to conventional plasma engineering without establishing the relevance of its non-Abelian gauge structure.',
       'Hodge theory had been conflated with the Hodge conjecture.',
       'And the Poincaré conjecture had been conflated with the Poincaré lemma.',
-      'In each case, similarity of name or notation concealed a difference of structure.',
+      'In these examples, similarities in terminology or notation had obscured important differences in mathematical structure.',
       'These corrections are listed in the paper as part of its contribution, not hidden in an erratum.',
     ],
   },
@@ -131,41 +131,41 @@ const S6 = [
     id: 'tools', talk: '41:15', dur: s(45), title: 'Formal tools, not verdicts',
     lines: [
       'Tools such as MPLI and Lean help make individual steps checkable.',
-      'They can confirm that a specific rewrite or a specific formal statement holds under stated assumptions.',
+      'They can check particular transformations or formal statements against specified rules, definitions, and assumptions.',
       'They cannot turn an analogy into a proof, or a grading into a solution.',
     ],
   },
-].map((seg) => ({...seg, section: '§6', version: 'v0.1 · CLAUDE DRAFT'}));
+].map((seg) => ({...seg, section: '§6', version: 'v0.2 · GPT REVIEWED'}));
 
 const S7 = [
   {
     id: 'chain', talk: '42:00', dur: s(60), title: 'From observation to verification',
     lines: [
       'This presentation has followed one chain.',
-      'Observation, then visualization, then mathematical description, then verification.',
+      'Observation, visualization, mathematical description, and verification form a research process, with feedback and revision at every stage.',
       'At every link, PCS tries to keep visible what was measured, what was reconstructed, what was inferred, and what is still unknown.',
-      'Each step can fail independently, and the interface is designed to say so.',
+      'Each stage has its own failure modes, and PCS is designed to make those limitations visible rather than conceal them.',
     ],
   },
   {
     id: 'human', talk: '43:00', dur: s(50), title: 'Human judgment and AI-assisted tools',
     lines: [
       'PCS is developed by one independent researcher, working with two AI models, Claude and GPT.',
-      'The AI tools write code, test it, record evidence, and check each other.',
-      'Decisions about scientific claims, and about what is released, remain human.',
+      'Claude and GPT assist with coding, testing, documentation, analysis, and cross-checking. Their outputs still require independent scrutiny.',
+      'Responsibility for scientific interpretation, research decisions, and public release remains with the human researcher.',
       'Many parts of PCS are still proposed, pending review, or not yet connected. That is the current state of the work.',
     ],
   },
   {
     id: 'invite', talk: '43:50', dur: s(70), title: 'An invitation',
     lines: [
-      'PCS is a work in progress, and it is public.',
-      'We invite scientific researchers and developers to examine it: to test the engine, check the provenance, question the gradings, and find what is wrong.',
-      'A correction that comes from outside is exactly the kind of result this framework is built to record.',
+      'Parts of PCS are publicly accessible, while some source code, research materials, and development components remain private.',
+      'I invite researchers and developers to examine the available work: test reproducible calculations, inspect provenance, challenge classifications, and identify errors.',
+      'An independent correction is not a failure of the project. It is evidence that the research process can be examined and improved.',
       'Thank you.',
     ],
   },
-].map((seg) => ({...seg, section: '§7', version: 'v0.1 · CLAUDE DRAFT'}));
+].map((seg) => ({...seg, section: '§7', version: 'v0.2 · GPT REVIEWED'}));
 
 export const SEGMENTS = [...S5, ...S6, ...S7];
 export const S5TO7_DURATION = SEGMENTS.reduce((sum, seg) => sum + seg.dur, 0);

@@ -1,4 +1,4 @@
-// Writes subtitles/pcs-autodesk-master-v0.1.zh-Hant-reading.html: every subtitle line of the 45-minute
+// Writes subtitles/pcs-autodesk-master-v0.2.zh-Hant-reading.html: every subtitle line of the 45-minute
 // working master, Traditional Chinese first and the English beneath, grouped by section and segment, for
 // reading the whole film's meaning on paper. The PDF is printed from it with headless Chrome.
 import {writeFileSync} from 'node:fs';
@@ -17,16 +17,16 @@ const mmss = (frames) => {
 };
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-// Who wrote the English narration, from LIMITATIONS-master-v0.1.md §1.
+// Who wrote the English narration, from LIMITATIONS-master-v0.2.md §1.
 const SECTIONS = [
   ['Cold Open', '00:00–00:20', '旁白 GPT · 中文 GPT · 已凍結', null],
-  ['§1 起源', '00:20–04:00', '旁白 GPT · 已凍結 · 中文為 Claude 草稿', S1],
-  ['§2 讓看不見的變得可觀測', '04:00–09:00', '旁白 GPT（Alvin 選的 B 版）· 已凍結 · 中文為 Claude 草稿', S2],
-  ['§3 幾何、尺度與科學製圖', '09:00–17:00', '旁白 GPT（一句事實更正）· 中文為 Claude 草稿', S3],
-  ['§4 AI 輔助研究工具', '17:00–27:00', '旁白 GPT · 26:00–27:00 尚無旁白 · 中文為 Claude 草稿', S4],
-  ['§5 統一狀態', '27:00–37:00', '旁白與中文皆為 Claude 草稿 · 待 GPT 審', S5TO7.filter((s) => s.section === '§5')],
-  ['§6 Hilbert 與千禧年問題', '37:00–42:00', '旁白與中文皆為 Claude 草稿 · 待 GPT 審', S5TO7.filter((s) => s.section === '§6')],
-  ['§7 合作與邀請', '42:00–45:00', '旁白與中文皆為 Claude 草稿 · 待 GPT 審', S5TO7.filter((s) => s.section === '§7')],
+  ['§1 起源', '00:20–04:00', '旁白 GPT · 已凍結 · 中文為 Claude 草稿，經 GPT 校訂', S1],
+  ['§2 讓看不見的變得可觀測', '04:00–09:00', '旁白 GPT（Alvin 選的 B 版）· 已凍結 · 中文為 Claude 草稿，經 GPT 校訂', S2],
+  ['§3 幾何、尺度與科學製圖', '09:00–17:00', '旁白 GPT（一句事實更正）· 中文為 Claude 草稿，經 GPT 校訂', S3],
+  ['§4 AI 輔助研究工具', '17:00–27:00', '旁白 GPT（含 26:00–27:00 研究邊界）· 中文為 Claude 草稿，經 GPT 校訂', S4],
+  ['§5 統一狀態', '27:00–37:00', '旁白與中文為 Claude 草稿，已依 GPT 11/02 審查修訂', S5TO7.filter((s) => s.section === '§5')],
+  ['§6 Hilbert 與千禧年問題', '37:00–42:00', '旁白與中文為 Claude 草稿，已依 GPT 11/02 審查修訂', S5TO7.filter((s) => s.section === '§6')],
+  ['§7 合作與邀請', '42:00–45:00', '旁白與中文為 Claude 草稿，已依 GPT 11/02 審查修訂', S5TO7.filter((s) => s.section === '§7')],
 ];
 
 let at = 0;
@@ -75,9 +75,9 @@ h3 .t { color: #888; font-weight: normal; margin-right: 8pt; }
 .en { margin: 1pt 0 0; color: #666; font-size: 8.5pt; line-height: 1.4; }
 </style></head><body>
 <h1>PCS × Autodesk 字幕全文</h1>
-<p class="lede">工作母片 v0.1 · 45:00 · ${count} 句 · 每句上面是中文字幕，下面是英文旁白原文，左邊是片中時間。<br>
-WORKING MASTER · NOT FOR RELEASE · 印於 2026-11-02</p>
+<p class="lede">工作母片 v0.2 · 45:00 · ${count} 句 · 每句上面是中文字幕，下面是英文旁白原文，左邊是片中時間。<br>
+WORKING MASTER · NOT FOR RELEASE · v0.2 已套用 GPT 11/02 審查 · 印於 2026-11-02</p>
 ${body.join('\n')}
 </body></html>`;
-writeFileSync(new URL('../subtitles/pcs-autodesk-master-v0.1.zh-Hant-reading.html', import.meta.url), html);
+writeFileSync(new URL('../subtitles/pcs-autodesk-master-v0.2.zh-Hant-reading.html', import.meta.url), html);
 console.log(count, 'lines');
