@@ -7,6 +7,7 @@ const modelSource=await readFile(new URL("./milky-way-scientific-model.js",impor
 const index=await readFile(new URL("./index.html",import.meta.url),"utf8");
 const registry=JSON.parse(await readFile(new URL("./assets/deep-space/phase-3/milky-way-hmsfr.json",import.meta.url),"utf8"));
 const localGroup=JSON.parse(await readFile(new URL("./assets/deep-space/phase-3/local-group-galaxies.json",import.meta.url),"utf8"));
+const magellanic=JSON.parse(await readFile(new URL("./assets/deep-space/magellanic-system/source-contract.json",import.meta.url),"utf8"));
 const contract=JSON.parse(await readFile(new URL("./assets/deep-space/milky-way-scientific-scale/source-contract.json",import.meta.url),"utf8"));
 const dynamicsContract=JSON.parse(await readFile(new URL("./assets/deep-space/milky-way-scientific-scale/dynamics-contract.json",import.meta.url),"utf8"));
 const sourceRegistry=JSON.parse(await readFile(new URL("./assets/deep-space/astronomical-source-registry.json",import.meta.url),"utf8"));
@@ -54,6 +55,14 @@ test("LMC and SMC reuse catalog directions/distances and remain outside the disp
     const galactocentric=[hx-contract.coordinateFrame.galactocentricDistanceKpc,hy,hz+contract.coordinateFrame.sunHeightKpc];
     assert.ok(Math.hypot(...galactocentric)>extent);
   }
+});
+
+test("Phase 3B runtime replaces only the representative center distances with the audited contract",()=>{
+  assert.match(source,/magellanic-system/);
+  assert.match(source,/pcs-magellanic-representative-anchors-v1/);
+  assert.deepEqual(magellanic.anchors.map(item=>item.distanceKpc),[49.59,62.44]);
+  assert.ok(magellanic.anchors.every(item=>item.visualizationStatus==="representative navigation anchor"));
+  assert.match(magellanic.membershipPolicy,/explicit source association/);
 });
 
 test("layer lifecycle and scientific visibility controls are complete",()=>{

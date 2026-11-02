@@ -1,0 +1,55 @@
+{
+  "generationMetadata": {
+    "builder": "build-phase9-products.mjs",
+    "deterministic": true
+  },
+  "objects": [
+    {
+      "aliases": [
+        "KIC 757450"
+      ],
+      "canonicalName": "Kepler-75",
+      "canonicalObjectId": "kepler-target:757450",
+      "capabilityStatus": "SOURCE_BACKED_PHASE9_DERIVED_ANALYSIS",
+      "objectClass": "STAR",
+      "physicalScale": "MILKY_WAY"
+    }
+  ],
+  "physicalScales": [],
+  "products": [
+    {
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "canonicalObjectId": "kepler-target:757450",
+      "coordinateFrame": "KIC target direction in ICRS/J2000; photometry is unresolved target aperture flux",
+      "epoch": "2009-05-13 to 2013-05-11",
+      "epochMode": "OBSERVATION_TIME_SERIES",
+      "files": {
+        "CSV": "output/phase9-temporal-analysis-v1/kepler-75-temporal-analysis/data.csv",
+        "JSON": "output/phase9-temporal-analysis-v1/kepler-75-temporal-analysis/scientific.json",
+        "SVG": "output/phase9-temporal-analysis-v1/kepler-75-temporal-analysis/preview.svg"
+      },
+      "legendText": "SOURCE MEASUREMENT / DERIVED ANALYSIS / COMPARISON STATUS",
+      "limitationsSummary": "No interpolation, invented cadence, time-system conversion, transit inference, stellar-activity inference, orbital interpretation, dynamics, or causal attribution. Quality zero means no source pipeline flags were raised; it is not proof of physical perfection. SAP and PDCSAP are distinct variables and are never directly equated. Cross-quarter source flux levels are not assumed to share a calibrated absolute baseline. Default analyses are reproducibility fixtures, not claims of transit, activity, orbital behavior, or causation.",
+      "manifestPath": "output/phase9-temporal-analysis-v1/kepler-75-temporal-analysis/manifest.json",
+      "objectClass": "STAR",
+      "physicalScale": "MILKY_WAY",
+      "previewPath": "output/phase9-temporal-analysis-v1/kepler-75-temporal-analysis/preview.svg",
+      "productId": "pcs-cartography:kepler-75:temporal-analysis:v1",
+      "productType": "TEMPORAL_ANALYSIS_WORKSPACE",
+      "quarterCount": 17,
+      "recordCount": 69302,
+      "scientificFidelity": "DERIVED_ANALYSIS · SOURCE-BACKED · DECLARED METHODS",
+      "sourceDatasets": [
+        "MAST Kepler DR25 KIC 757450 Q1–Q17 long-cadence FITS"
+      ],
+      "title": "KEPLER-75 · SCIENTIFIC TEMPORAL ANALYSIS",
+      "units": "BJD_TDB days; SAP or PDCSAP e-/s; optional per-quarter median-relative ppm",
+      "viewCount": 3
+    }
+  ],
+  "schemaVersion": "pcs-cartography-phase9-analysis-registry-v1"
+}

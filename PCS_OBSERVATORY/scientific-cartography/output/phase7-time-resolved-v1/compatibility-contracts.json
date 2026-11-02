@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "pcs-study-compatibility-contracts-v2",
+  "contracts": {
+    "kepler-dr25-lightcurve-q2": {
+      "id": "kepler-dr25-lightcurve-q2",
+      "variableDefinition": "KEPLER_STELLAR_FLUX_TIME_SERIES",
+      "coordinateFrame": "KIC target direction in ICRS/J2000; photometry is unresolved target aperture flux",
+      "epochSemantics": "Per-cadence BJD_TDB = TIME + 2454833; source barycentric correction retained",
+      "units": [
+        "BJD_TDB days",
+        "SAP_FLUX e-/s",
+        "PDCSAP_FLUX e-/s",
+        "flux error e-/s",
+        "SAP_QUALITY bitmask"
+      ],
+      "spatialScale": "MILKY_WAY_ANGULAR_TARGET",
+      "temporalScale": "KEPLER_LONG_CADENCE_29_4_MIN",
+      "measurementQuality": "DR25_PIPELINE_SAP_AND_PDCSAP_WITH_QUALITY_BITMASK",
+      "uncertaintyPolicy": "Per-cadence SAP and PDCSAP 1-sigma error columns retained; TIERRELA retained; absolute time error unavailable in source header.",
+      "transforms": {
+        "kepler-quarter-presence": "AGGREGATE_CADENCE_ROWS_TO_SOURCE_QUARTER_PRESENCE"
+      }
+    }
+  },
+  "decisions": {
+    "gaiaDr3ProperMotion": {
+      "status": "INCOMPATIBLE",
+      "reason": "Gaia DR3 proper motion is a J2016.0 astrometric solution; propagated positions are model-derived and not an observed epoch sequence."
+    },
+    "jplHorizons": {
+      "status": "INCOMPATIBLE",
+      "reason": "Solar-system ephemeris state vectors differ in variable, frame, spatial scale, temporal scale, and measurement semantics."
+    },
+    "keplerQuarterPresence": {
+      "status": "TRANSFORM_REQUIRED",
+      "transform": "AGGREGATE_CADENCE_ROWS_TO_SOURCE_QUARTER_PRESENCE",
+      "reason": "Quarter presence may be aggregated from cadence records, but cannot be composed as flux without an explicit aggregation."
+    }
+  }
+}

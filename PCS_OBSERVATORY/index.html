@@ -31,7 +31,7 @@
 
     <link rel="icon" href="./assets/uranus-a-studio-logo.jpeg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css">
-    <link rel="stylesheet" href="./style.css?v=sketch-pipeline-figures-v1">
+    <link rel="stylesheet" href="./style.css?v=deposited-papers-list-v1">
     <link rel="stylesheet" href="./intro-screen.css">
     <link rel="stylesheet" href="./pcs-analysis-core.css">
     <link rel="stylesheet" href="./pcs-scale-controller.css">
@@ -195,6 +195,50 @@
                 <p class="human-machine-principle__formula" data-i18n="human_machine_principle_formula">Human Knowledge × Machine Capability
 Shared Verification × Traceable Responsibility</p>
                 <a href="./human-machine-collaboration/" data-i18n="human_machine_principle_cta">Read the Manifesto →</a>
+              </aside>
+              <!--
+                Published records. Each entry is a deposited preprint with its own
+                DOI, so the link is the DOI and not a copy of the paper: the record
+                is what can be cited and what resolves if this page moves.
+
+                Titles are shown exactly as deposited, including their Chinese halves,
+                and are deliberately NOT in i18n — a published title is part of the
+                record, not a string to be translated per locale. Only the heading
+                and the one-line gist under each entry are localised — the gist is
+                explanatory text about the record, not part of it, and it is drawn
+                from each paper's own abstract so the page does not characterise the
+                work in words the work does not use.
+              -->
+              <aside class="pcs-publications" data-release-banner-ready hidden aria-labelledby="pcs-publications-title">
+                <span class="pcs-publications__eyebrow" data-i18n="publications_eyebrow">PCS RESEARCH · DEPOSITED RECORDS</span>
+                <h3 id="pcs-publications-title" data-i18n="publications_title">Papers</h3>
+                <ol class="pcs-publications__list">
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.23667681" rel="noopener" target="_blank"><span class="pcs-publication__name">Common State and Unified Field: The PCS Observational Calibration Framework — Version 2.0</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUN HUNG · 2026-10-26 · Preprint v2.0 · <span class="pcs-publication__doi">10.5281/zenodo.23667681</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_uf20">Asks an operational question before the unified-field question: do the observations being compared describe one common reference state? A reference epoch is specified so a continuously evolving system can be compared under one explicit condition.</span>
+                  </li>
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.23667526" rel="noopener" target="_blank"><span class="pcs-publication__name">Common State and Unified Field: The PCS Observational Calibration Framework</span><span class="pcs-publication__alt">可共同狀態與統一場:PCS 觀測校正框架</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUN HUNG · 2026-10-26 · Preprint · <span class="pcs-publication__doi">10.5281/zenodo.23667526</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_uf15">Introduces the common-state reconstruction that must precede a common-field interpretation. The central proposition: observation-state mismatch must be addressed before a residual is read as model deficiency or deeper physics.</span>
+                  </li>
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.22769958" rel="noopener" target="_blank"><span class="pcs-publication__name">The Complete Conquest of the Seven Millennium Problems — Version 3.0: Mathematical and Geometric Derivation</span><span class="pcs-publication__alt">千禧年七大難題的完整攻克 — Version 3.0:數學與幾何推導</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUNHUNG · 2026-09-15 · Preprint v3.0 · <span class="pcs-publication__doi">10.5281/zenodo.22769958</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_mp30">Grades every structural correspondence on an explicit four-level scale and states what would raise it. Of the seven problems only the Poincaré conjecture is solved; the remaining six are open, and this work proves none of them.</span>
+                  </li>
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.22748615" rel="noopener" target="_blank"><span class="pcs-publication__name">The Complete Conquest of the Seven Millennium Problems and the Extension of Technological Knowledge V2.0: Opening the Second Door of Mathematical Geometry — From Astrophysics to Aerospace Engineering</span><span class="pcs-publication__alt">千禧年七大題的全攻克與科技知識延伸 V2.0:推開數學幾何的第二道門——從天文物理到航太工程</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUNHUNG · 2026-09-14 · Preprint v2.0 · <span class="pcs-publication__doi">10.5281/zenodo.22748615</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_mp20">Carries the method outward from Earth to astrophysics and aerospace engineering. The evidentiary boundary is explicit: analogy is not structural mapping; structural mapping is not physical law; physical law is not mathematical proof.</span>
+                  </li>
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.22734129" rel="noopener" target="_blank"><span class="pcs-publication__name">The Complete Conquest of the Seven Millennium Problems and Their Corresponding Fields of Technological Knowledge V1.0</span><span class="pcs-publication__alt">千禧年七大題的全攻克以及再對應的科技知識領域</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUNHUNG · 2026-09-13 · Preprint v1.0 · <span class="pcs-publication__doi">10.5281/zenodo.22734129</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_mp10">Where the term is defined: “complete conquest” names the completed geometric–physical alignment of all seven problems and the engineering knowledge chain built from it — not a proof of any of them.</span>
+                  </li>
+                </ol>
               </aside>
             </div>
             <div class="pcs-release-video" data-release-banner-ready hidden>
@@ -1459,7 +1503,7 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./i18n.js"></script>
     <script src="./intro-screen.js?v=responsive-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Cesium.js"></script>
-    <link rel="stylesheet" href="./deep-space.css?v=virgo-visual-remediation-v2-phase-3c-release">
+    <link rel="stylesheet" href="./deep-space.css?v=phase-3e-atnf-eligibility-v1">
     <script src="./moon-lighting.js"></script>
     <script src="./geographic-markers.js?v=20260722-marker-pipeline-1"></script>
     <script src="./mission-imagery-registry.js?v=20260717-mission-moon-textures"></script>
@@ -1509,11 +1553,11 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./compact-object-spatial.js?v=compact-spatial-semantics-1"></script>
     <script src="./compact-transient-layer.js?v=compact-spatial-semantics-1"></script>
     <script src="./canonical-object-search.js?v=canonical-search-v1"></script>
-    <script src="./deep-space-routing.js?v=three-axis-v1"></script>
+    <script src="./deep-space-routing.js?v=phase-3e-atnf-eligibility-v1"></script>
     <script src="./planck-healpix.js?v=planck-smica-p0"></script>
     <script src="./planck-observation.js?v=planck-sampled-sky-restore-1"></script>
     <script src="./planck-cosmology.js?v=planck-candidate-1"></script>
-    <script src="./deep-space.js?v=virgo-lod-determinism-v1-phase-3c-release"></script>
+    <script src="./deep-space.js?v=phase-3e-atnf-eligibility-v1"></script>
     <script src="./main-panel-layout.js?v=research-operational-v1"></script>
     <script src="./history-replay-runtime.js?v=observation-timeline-1"></script>
     <script src="./pcs-geographic-registry.js"></script>

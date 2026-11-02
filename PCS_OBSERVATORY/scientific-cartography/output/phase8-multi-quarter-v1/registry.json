@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "pcs-cartography-phase8-product-registry-v1",
+  "generatedAt": "2026-10-28T01:30:00+08:00",
+  "physicalScales": [],
+  "objects": [
+    {
+      "canonicalObjectId": "kepler-target:757450",
+      "canonicalName": "Kepler-75",
+      "aliases": [
+        "KIC 757450"
+      ],
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "STAR",
+      "capabilityStatus": "SOURCE_BACKED_PHASE8_MULTI_QUARTER"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "kepler-target:757450",
+      "productId": "pcs-cartography:kepler-75:q1-q17-lightcurve:v1",
+      "productType": "MULTI_QUARTER_TIME_SERIES",
+      "title": "KEPLER-75 · Q1–Q17 MULTI-QUARTER LIGHT CURVE",
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "STAR",
+      "epoch": "2009-05-13 to 2013-05-11",
+      "epochMode": "OBSERVATION_TIME_SERIES",
+      "coordinateFrame": "KIC target direction in ICRS/J2000; photometry is unresolved target aperture flux",
+      "units": "BJD_TDB days; SAP_FLUX e-/s; PDCSAP_FLUX e-/s; flux error e-/s; derived relative flux ppm; SAP_QUALITY bitmask",
+      "scientificFidelity": "OBSERVED SAP + PIPELINE-CORRECTED PDCSAP + DECLARED DERIVED COMPARISON",
+      "sourceDatasets": [
+        "MAST Kepler DR25 KIC 757450 Q1–Q17 long-cadence FITS"
+      ],
+      "viewCount": 2,
+      "recordCount": 69302,
+      "quarterCount": 17,
+      "legendText": "SAP / PDCSAP · SOURCE / QUARTER-MEDIAN-RELATIVE PPM · QUALITY BITMASK EXPOSED",
+      "limitationsSummary": "Kepler-75 Q1–Q17 long-cadence files are included only where verified in the MAST DR25 directory; there is no Quarter 0 long-cadence file for this target in that directory. SAP and PDCSAP remain distinct and are never silently merged. Per-quarter median-relative ppm is an explicitly derived descriptive view; it does not make quarter flux levels physically interchangeable. No interpolation, stitching, detrending, transit classification, orbital phase, or astrophysical inference is performed. Uncertainty bars use published per-cadence 1-sigma columns; derived-view error scaling does not propagate uncertainty in the quarter median.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/preview.svg",
+      "files": {
+        "JSON": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/scientific.json",
+        "CSV": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/data.csv",
+        "SVG": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/preview.svg"
+      },
+      "manifestPath": "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/manifest.json",
+      "shards": [
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q1.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q2.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q3.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q4.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q5.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q6.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q7.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q8.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q9.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q10.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q11.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q12.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q13.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q14.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q15.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q16.json",
+        "output/phase8-multi-quarter-v1/kepler-75-multi-quarter-lightcurve/q17.json"
+      ]
+    }
+  ]
+}

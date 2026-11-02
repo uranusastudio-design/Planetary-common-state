@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "pcs-paper-analysis-cartography-manifest-v1",
+  "productId": "pcs-cartography:paper-analysis:reid2019-hmsfr:v1",
+  "outputFormats": [
+    "SVG",
+    "PNG",
+    "JSON",
+    "CSV"
+  ],
+  "unsupportedFormats": {
+    "PDF": "NOT_APPLICABLE · no deterministic PDF renderer is part of this bounded adapter"
+  },
+  "files": {
+    "SVG": "composition.svg",
+    "PNG": "composition.png",
+    "JSON": "scientific.json",
+    "CSV": "data.csv",
+    "ORIGINAL_TABLE": "paper-table.json"
+  },
+  "checksums": {
+    "paper-table.json": {
+      "bytes": 40621,
+      "sha256": "7325b38cc9fedd223fbee32660346ec8234411f2ea7291240c59afe8d0793326"
+    },
+    "scientific.json": {
+      "bytes": 305993,
+      "sha256": "eff9c3c9d55661fb532f55bced83c1061257aae247379684b4d5efa59134c4b6"
+    },
+    "composition.svg": {
+      "bytes": 33792,
+      "sha256": "87a19e71b6d72383170cb2ca149d797bc2bfee807a2f5aecc10e6668e3d967cb"
+    },
+    "composition.png": {
+      "bytes": 83821,
+      "sha256": "d989e05dce1d6f39c940432d1debe7aff094d91492044ba68aa36485bb04baca"
+    },
+    "data.csv": {
+      "bytes": 28345,
+      "sha256": "acf32816e5e4ccf4d08b58ea2514e8b1064909fbe3f3792c6e3f4c59e8b046bb"
+    }
+  }
+}

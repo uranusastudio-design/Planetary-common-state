@@ -27,9 +27,10 @@ test("routing UI reuses the manager and does not add a viewer canvas or animatio
   assert.match(manager, /syncScientificAxisControls/);
 });
 
-test("catalog selection opens a position-fidelity Object Card and only enables physical focus", () => {
+test("catalog selection opens a position-fidelity Object Card and model-derived distance cannot exact-focus", () => {
   assert.match(manager, /ObjectCard\.transient\(record,placement,routingScaleId\)/);
-  assert.match(manager, /focus\.disabled=record\?\._pcsSpatial\?\.distanceApplied!==true/);
+  assert.match(manager, /positionFidelity!==CompactSpatial\.FIDELITY\.MODEL_DERIVED/);
+  assert.match(manager, /independent physical Focus unavailable/);
   assert.match(card, /ANGULAR SKY PROJECTION/);
   assert.match(card, /Physical Cartesian focus prohibited/);
 });

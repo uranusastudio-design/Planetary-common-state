@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "pcs-cartography-phase6-product-registry-v1",
+  "generatedAt": "2026-10-27T13:00:00+08:00",
+  "physicalScales": [],
+  "objects": [
+    {
+      "canonicalObjectId": "catalog:nexsci:kepler-stars-phase5",
+      "canonicalName": "Kepler observed stars · deployed scientific subset",
+      "aliases": [
+        "Kepler stars",
+        "KIC hosts"
+      ],
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "STAR",
+      "capabilityStatus": "SOURCE_BACKED_PHASE6"
+    },
+    {
+      "canonicalObjectId": "catalog:nexsci:kepler-confirmed-planets-phase5",
+      "canonicalName": "Kepler confirmed planets · host-position catalog",
+      "aliases": [
+        "Kepler confirmed planets",
+        "Kepler exoplanets"
+      ],
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "EXOPLANET",
+      "capabilityStatus": "SOURCE_BACKED_PHASE6"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "catalog:nexsci:kepler-stars-phase5",
+      "productId": "pcs-cartography:kepler-stars:observation-coverage-sequence:v1",
+      "productType": "OBSERVATION_COVERAGE_SEQUENCE",
+      "title": "KEPLER STAR TARGET OBSERVATION COVERAGE",
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "STAR",
+      "epoch": "Kepler mission quarters Q1–Q17, 2009–2013",
+      "epochMode": "OBSERVATION_SEQUENCE",
+      "coordinateFrame": "KIC ICRS/J2000 target direction; source position fixed across frames",
+      "units": "quarter-presence boolean; RA/Dec degrees",
+      "scientificFidelity": "OBSERVED MISSION TARGET COVERAGE",
+      "sourceDatasets": [
+        "NASA Exoplanet Archive Kepler Stellar Q1-Q17 DR25",
+        "NASA Exoplanet Archive KOI Cumulative",
+        "NASA Exoplanet Archive Planetary Systems",
+        "ESA Gaia DR3"
+      ],
+      "viewCount": 17,
+      "legendText": "SOURCE QUARTER PRESENCE · NO INTERPOLATION",
+      "limitationsSummary": "Quarter masks indicate target inclusion only; they are not flux measurements or continuous light curves. Two of 12,719 Phase 5 position rows lack source quarter masks and are excluded from this sequence rather than filled. No observation is inferred between mission quarters. Mixed Gaia/KIC source astrometry remains outside this temporal presence variable.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/phase6-products-v1/kepler-star-quarter-sequence/sequence.svg",
+      "files": {
+        "SVG": "output/phase6-products-v1/kepler-star-quarter-sequence/sequence.svg",
+        "JSON": "output/phase6-products-v1/kepler-star-quarter-sequence/scientific.json",
+        "CSV": "output/phase6-products-v1/kepler-star-quarter-sequence/data.csv"
+      },
+      "manifestPath": "output/phase6-products-v1/kepler-star-quarter-sequence/manifest.json"
+    },
+    {
+      "canonicalObjectId": "catalog:nexsci:kepler-confirmed-planets-phase5",
+      "productId": "pcs-cartography:kepler-exoplanets:host-observation-coverage-sequence:v1",
+      "productType": "OBSERVATION_COVERAGE_SEQUENCE",
+      "title": "KEPLER CONFIRMED-PLANET HOST OBSERVATION COVERAGE",
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "EXOPLANET",
+      "epoch": "Kepler mission quarters Q1–Q17, 2009–2013",
+      "epochMode": "OBSERVATION_SEQUENCE",
+      "coordinateFrame": "KIC ICRS/J2000 target direction; source position fixed across frames",
+      "units": "quarter-presence boolean; RA/Dec degrees",
+      "scientificFidelity": "OBSERVED MISSION TARGET COVERAGE",
+      "sourceDatasets": [
+        "NASA Exoplanet Archive Kepler Stellar Q1-Q17 DR25",
+        "NASA Exoplanet Archive KOI Cumulative",
+        "NASA Exoplanet Archive Planetary Systems",
+        "ESA Gaia DR3"
+      ],
+      "viewCount": 17,
+      "legendText": "SOURCE QUARTER PRESENCE · NO INTERPOLATION",
+      "limitationsSummary": "Frames show host-target observation presence, not resolved planet position, transit event time, or orbital phase. Two of 2,778 Phase 5 planet rows have hosts without source quarter masks and are excluded rather than filled. Confirmed-planet population selection differs from the full target population and remains explicit. No observation is inferred between mission quarters.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/phase6-products-v1/kepler-exoplanet-host-quarter-sequence/sequence.svg",
+      "files": {
+        "SVG": "output/phase6-products-v1/kepler-exoplanet-host-quarter-sequence/sequence.svg",
+        "JSON": "output/phase6-products-v1/kepler-exoplanet-host-quarter-sequence/scientific.json",
+        "CSV": "output/phase6-products-v1/kepler-exoplanet-host-quarter-sequence/data.csv"
+      },
+      "manifestPath": "output/phase6-products-v1/kepler-exoplanet-host-quarter-sequence/manifest.json"
+    }
+  ]
+}
