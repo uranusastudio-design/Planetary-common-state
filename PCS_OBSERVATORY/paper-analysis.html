@@ -86,7 +86,18 @@
 </style>
 <link rel="stylesheet" href="./pcs-knowledge-panel.css">
 </head>
-<body>
+<!--
+  知識庫面板的後端位址。
+
+  必須寫出來,不能留給同源:正式站把 /api/* 留給 Pages 的萬用頁,所以
+  同源的 /api/knowledge/report 回的是一份 HTML,面板會解析失敗,然後
+  永遠顯示「讀不到共享彙總」—— 一個看起來像後端故障、實際上是位址
+  錯誤的失敗,而且上線第一天就會發生。
+
+  位址寫在頁面上而不是模組裡,是因為部署事實屬於被部署的那個東西。
+  app.js 用同一個絕對位址指向同一個 Worker。
+-->
+<body data-knowledge-api="https://pcs-backend.uranusastudio.workers.dev">
 <div class="shell">
   <div class="sync">
     <span>論文分析 / Paper Analysis</span>
