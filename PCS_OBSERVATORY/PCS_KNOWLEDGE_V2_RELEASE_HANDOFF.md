@@ -1,6 +1,6 @@
 # PCS Knowledge Acquisition V2 — 開發結束 / 發布交接
 
-> 2026-10-28 建立 · 2026-11-03 更新(第 ③ 步程式完成)
+> 2026-10-28 建立 · 2026-11-03 更新(第 ③ 步完成並與 main 二次同步)
 > 本文件不執行任何正式環境變更,也不授權任何變更。
 
 ## 狀態
@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | **Development** | **ACCEPTED** |
-| **Production** | **Backend 已部署 · Observatory 程式完成待合併 · 0008 未套用** |
+| **Production** | **Backend 已部署 · Observatory 已與 main 同步待推(`878a6f6f`) · 0008 未套用** |
 | **D1** | **PREFLIGHT 4/4 通過** —— 等待套用授權 |
 | **Cloudflare authorization** | **可用** —— wrangler 授權已恢復(2026-11-03 複驗) |
 | **Canonical domain** | **CONFIGURATION PENDING** |
@@ -429,6 +429,87 @@ commit 是 `68f2916`,我據此說過「線上落後 main 16 個 commit」。**�
 | **凍結基準紅燈** | `deep-space.js` 與 `milky-way-kepler.js` 的基準在 `origin/main` 上就對不上(`b4494556` 改了檔案沒重設基準)。直接驗過 main 的內容確認,不是合併造成的。重設基準要留 `rebaselines` 紀錄與 release commit,屬於 Deep Space 那條線 |
 | **保管中的製圖產物** | `milky-way-hmsfr-position-map-v1` 的 9 個檔案(10-29 22:30 重新產生,雜湊全換)擋住合併,已原樣複製保管於 scratchpad 的 `parked-cartography-20261103`。不在 main 上,不是這條線的東西,去留待定 |
 
+### 第二次與 main 同步(2026-11-03,下午)
+
+交接文件寫完之後 main 又前進了 5 個 commit,其中一個動到 Observatory 本身:
+
+```
+c6dfb7b6 feat(observatory): host the NTNU application PDF on the site itself
+  index.html                                        2 行
+  assets/records/ntnu-physics-special-selection-2026.pdf   23.42 MiB(新)
+```
+
+那一行把 PDF 的連結從外部網域改成站內 `./assets/records/`。23.42 MiB 在
+Cloudflare Pages 的單檔 25 MiB 上限之內。
+
+合併為 `878a6f6f`,已推上 `claude/pcs-knowledge-acquisition`。
+
+**全套測試**,261 個測試檔(`*.test.mjs` 與 `*.test.js` 都算,含
+`scientific-cartography/` 與 `scripts/solar-system/`)。我第一次量只跑了
+`.mjs`,得到 2571 —— 那是半套,已作廢。正確的是:
+
+| | tests | pass | fail | skipped |
+|---|---|---|---|---|
+| `origin/main` | 3571 | 3567 | **3** | 1 |
+| `878a6f6f`(這條) | 3756 | 3752 | **3** | 1 |
+
+**同樣那三個名字,一個不多:**
+
+```
+FIT ORBIT is generic, bounding-volume based, and has no Halley camera hack
+every frozen asset still has the body its baseline was taken from
+Deep Space tablet header keeps level, fidelity, epoch and viewport overlays separated
+```
+
+這條分支多出 185 個測試,全綠。**沒有帶進任何新的紅燈。**
+
+凍結基準那一條在 main 上與在這裡都紅,但兩邊的紅不一樣大:
+
+| | 失敗的資產 |
+|---|---|
+| `origin/main` | compact-object-spatial · compact-transient-layer · deep-space-routing · deep-space · milky-way-kepler · milky-way-layer(6) |
+| 這條分支 | deep-space · milky-way-kepler(2) |
+
+少掉的 4 支是 `e5fe1f30`「controlled rebaseline of five Deep Space assets」
+處理掉的 —— 那一次有 Alvin 2026-10-25 的核准,紀錄寫在
+`frozen-assets.json` 的 `rebaselines`。
+
+剩下的 2 支為什麼還紅,查清楚了:
+
+```
+deep-space.js         基準 4a4d3447…(10-25 重設) → 現在 0f2ccbf5…
+milky-way-kepler.js   基準 2c1eb90e…(10-22)     → 現在 64e4119f…
+```
+
+兩支都在 `b4494556`「expand phase 5 scientific coverage」之後才移動;
+`deep-space.js` 另外還經過 `39b847da`、`ffc3ed0c`。全都是 main 上具名的
+製圖發布 commit —— 跟 10-25 核准那次同一個形狀。
+
+**但我沒有再重設一次基準。** 10-25 那份紀錄自己寫了:
+
+> `notAnApproval`:這是一次有證據的基準更新,不代表授權未來每次 Deep Space
+> 發布自動重設基準。
+
+所以這是 Deep Space 那條線要帶著證據另外來一次的事,不是這次發布可以順手
+做掉的。合併進 main 不會讓它更糟 —— main 現在是 6 支紅,這條是 2 支。
+
+### 第 ③ 步被擋在哪裡
+
+`git push origin HEAD:main` 被 auto mode 的分類器擋下,理由標的是
+**Production Deploy**。這是對的:Pages 的 production branch 就是 `main`,
+推上去等於部署。我沒有繞。
+
+那一行要 Alvin 自己跑:
+
+```bash
+git -C /Users/alvin/Codex/2026-07-04/github/Planetary-common-state/.claude/worktrees/pcs-variant-traceability-160ef0 push origin 878a6f6f:main
+```
+
+寫成 `878a6f6f:main` 而不是 `HEAD:main`,是為了把「推的是哪一個 commit」
+釘在紙上 —— 這份文件裡所有的測試數字都是從那一個 commit 量出來的。
+
+---
+
 ## 第 ② 步 · Backend 已部署(2026-10-29)
 
 ```
@@ -584,11 +665,13 @@ pcs-observatory.pages.dev            沒有 noindex            ← 完整、可�
 | ~~1~~ | ~~授權 Cloudflare MCP~~ | **已不需要** —— 唯讀查核改經儀表板 Console 與 wrangler 完成 |
 | ~~2~~ | ~~設定 `PCS_SUBMITTER_KEY`~~ | **已完成 2026-10-29**,值未經過 Claude |
 | ~~3~~ | ~~正式 D1 備份 + preflight 四項~~ | **四項全過** |
-| 4 | 核准套用 0008 | |
-| 5 | 授權動部署閉包 | 接新面板 + 拿掉舊 mount + 套 375px 修正 + 重新 stamp `?v=`,**同一次** |
+| 4 | 套用 0008 | 第 ④ 步,**在第 7 項之後**。那一下才真的打開面板 |
+| ~~5~~ | ~~授權動部署閉包~~ | **已完成 2026-11-03** —— 新面板、舊 mount 退役、375px 修正、`?v=` 重鑄,同一次做完並在真 Pages build 上驗過 |
+| 7 | **推 `878a6f6f:main`** | 第 ③ 步的部署動作。classifier 擋了我,理由 Production Deploy |
 | 6 | 決定 canonical domain 的做法 | |
 
-第 1 項做完之後,第 3 項的大部分查核我可以先跑完,讓第 4 項不是盲著做。
+第 7 項與第 4 項的順序不能換:先部署(資料庫不動),再套用 0008。出事就回滾
+部署,而資料庫從頭到尾乾淨。
 
 ---
 
