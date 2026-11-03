@@ -1,6 +1,6 @@
 # PCS Knowledge Acquisition V2 — 開發結束 / 發布交接
 
-> 2026-10-28 建立 · 2026-11-03 更新(第 ③ 步完成並與 main 二次同步)
+> 2026-10-28 建立 · 2026-11-03 更新(第 ③⑤⑥ 步完成,只剩 0008)
 > 本文件不執行任何正式環境變更,也不授權任何變更。
 
 ## 狀態
@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | **Development** | **ACCEPTED** |
-| **Production** | **Backend 已部署 · Observatory 已與 main 同步待推(`claude/pcs-knowledge-acquisition`) · 0008 未套用** |
+| **Production** | **Backend 已部署 · Observatory 已上線(`712a86d7`) · 0008 未套用 ← 只剩這一步** |
 | **D1** | **PREFLIGHT 4/4 通過** —— 等待套用授權 |
 | **Cloudflare authorization** | **可用** —— wrangler 授權已恢復(2026-11-03 複驗) |
 | **Canonical domain** | **CONFIGURATION PENDING** |
@@ -515,6 +515,78 @@ git -C /Users/alvin/Codex/2026-07-04/github/Planetary-common-state/.claude/workt
 
 ---
 
+## 第 ③ 步 · 已部署(2026-11-03)
+
+Alvin 自己推的:
+
+```
+c6dfb7b6..712a86d7  claude/pcs-knowledge-acquisition -> main
+```
+
+Pages 偵測到 main 前進,自動建置。從推上去到新版上線約**兩分鐘**。
+
+### 部署管線的對照診斷
+
+等待期間先驗了一件事:正式站的 `index.html` 是否已經是 `c6dfb7b6`
+(NTNU PDF 改成站內連結)。是 —— 連結已經是
+`./assets/records/ntnu-physics-special-selection-2026.pdf`。
+
+這一步的用意是把「還沒建完」與「管線壞了」分開。確認管線會動之後,
+繼續等才有意義。
+
+### 上線確認
+
+```
+pcs-paper-analysis-view.js?v=   lean-roundtrip-v46-f14fd6d3  →  knowledge-panel-v47-7e40eccf
+data-knowledge-api              (無)                          →  https://pcs-backend.uranusastudio.workers.dev
+```
+
+### 第 ⑤ 步 · 正式站行為(套 0008 之前應有的樣子)
+
+```
+apiBase          https://pcs-backend.uranusastudio.workers.dev
+面板             在 · 提交按鈕在
+按鈕文字         提交到共享候選庫 · Submit to the shared candidate pool
+data-unavailable SCHEMA_NOT_READY ×2
+```
+
+畫面上的話:
+
+> 共享候選庫還沒有開放 —— 沒有東西被寫入,也沒有東西可讀
+> The shared candidate pool is not open yet — nothing was written and
+> there is nothing to read
+
+**這是設計好的安全狀態,不是故障。** 資料庫還沒有表,所以面板誠實地說
+沒有東西可讀,而不是畫一塊空白讓人以為「沒有候選」。
+
+### 第 ⑥ 步 · 兩個舊 JSON 已不存在(看內容,不看狀態碼)
+
+```
+data/knowledge-acquisition/latest-report.json           HTTP 200
+data/knowledge-acquisition/exploratory-candidates.json  HTTP 200
+```
+
+**兩個都回 200。** 但內容是 778 bytes 的 404 fallback HTML
+(`content-type: text/html`),不是 JSON。這正是當初把驗收條件寫成
+「看內容」而不是「看狀態碼」的理由 —— Pages 的 SPA fallback 會讓
+不存在的檔案回 200,只看狀態碼會得到完全相反的結論。
+
+### 版面(正式站,真 build)
+
+| 寬度 | `.layout` | 橫向捲軸 | 溢出元素 |
+|---|---|---|---|
+| 1280 | `902px 340px`(雙欄) | 無 | 0 |
+| 375 | `337px`(單欄) | 無 | 0 |
+
+375px 重新載入後面板與提交按鈕都還在。
+
+### 現在只剩第 ④ 步
+
+套用 0008。那一下之前,正式資料庫完全沒有被這次發布碰過 —— 出事就回滾
+部署,資料庫是乾淨的。這個順序是 Alvin 提的、GPT 核准的。
+
+---
+
 ## 第 ② 步 · Backend 已部署(2026-10-29)
 
 ```
@@ -672,7 +744,7 @@ pcs-observatory.pages.dev            沒有 noindex            ← 完整、可�
 | ~~3~~ | ~~正式 D1 備份 + preflight 四項~~ | **四項全過** |
 | 4 | 套用 0008 | 第 ④ 步,**在第 7 項之後**。那一下才真的打開面板 |
 | ~~5~~ | ~~授權動部署閉包~~ | **已完成 2026-11-03** —— 新面板、舊 mount 退役、375px 修正、`?v=` 重鑄,同一次做完並在真 Pages build 上驗過 |
-| 7 | **推 `878a6f6f:main`** | 第 ③ 步的部署動作。classifier 擋了我,理由 Production Deploy |
+| ~~7~~ | ~~推上 main~~ | **已完成 2026-11-03** —— Alvin 自己推 `712a86d7`,Pages 兩分鐘後上線,第 ⑤⑥ 步當場驗過 |
 | 6 | 決定 canonical domain 的做法 | |
 
 第 7 項與第 4 項的順序不能換:先部署(資料庫不動),再套用 0008。出事就回滾
