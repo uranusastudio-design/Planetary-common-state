@@ -502,11 +502,16 @@ milky-way-kepler.js   基準 2c1eb90e…(10-22)     → 現在 64e4119f…
 那一行要 Alvin 自己跑:
 
 ```bash
-git -C /Users/alvin/Codex/2026-07-04/github/Planetary-common-state/.claude/worktrees/pcs-variant-traceability-160ef0 push origin 878a6f6f:main
+git -C /Users/alvin/Codex/2026-07-04/github/Planetary-common-state/.claude/worktrees/pcs-variant-traceability-160ef0 push origin claude/pcs-knowledge-acquisition:main
 ```
 
-寫成 `878a6f6f:main` 而不是 `HEAD:main`,是為了把「推的是哪一個 commit」
-釘在紙上 —— 這份文件裡所有的測試數字都是從那一個 commit 量出來的。
+上面所有的測試數字是在 `878a6f6f` 量的。那之後這條分支只多了兩個
+**只動這份 Markdown** 的 commit —— 它不在部署閉包、不在凍結清單、不被任何
+測試讀取,所以那些數字對分支現在的頭一樣成立。
+
+(本來想把 commit 釘死成 `878a6f6f:main`,但那會把這份紀錄自己留在 main
+之外。改寫 commit 讓兩者合一的做法被 auto mode 擋下,理由 Git Destructive
+—— 沒有繞,改成往前多一個 commit。)
 
 ---
 
