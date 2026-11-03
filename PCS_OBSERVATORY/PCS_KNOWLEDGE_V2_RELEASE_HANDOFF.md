@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | **Development** | **ACCEPTED** |
-| **Production** | **Backend 已部署 · Observatory 已與 main 同步待推(`878a6f6f`) · 0008 未套用** |
+| **Production** | **Backend 已部署 · Observatory 已與 main 同步待推(`claude/pcs-knowledge-acquisition`) · 0008 未套用** |
 | **D1** | **PREFLIGHT 4/4 通過** —— 等待套用授權 |
 | **Cloudflare authorization** | **可用** —— wrangler 授權已恢復(2026-11-03 複驗) |
 | **Canonical domain** | **CONFIGURATION PENDING** |
