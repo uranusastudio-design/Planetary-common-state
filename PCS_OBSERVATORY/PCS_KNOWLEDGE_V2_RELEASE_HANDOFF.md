@@ -742,7 +742,7 @@ pcs-observatory.pages.dev            沒有 noindex            ← 完整、可�
 | ~~1~~ | ~~授權 Cloudflare MCP~~ | **已不需要** —— 唯讀查核改經儀表板 Console 與 wrangler 完成 |
 | ~~2~~ | ~~設定 `PCS_SUBMITTER_KEY`~~ | **已完成 2026-10-29**,值未經過 Claude |
 | ~~3~~ | ~~正式 D1 備份 + preflight 四項~~ | **四項全過** |
-| 4 | 套用 0008 | 第 ④ 步,**在第 7 項之後**。那一下才真的打開面板 |
+| 4 | 套用 0008 | 第 ④ 步,**唯一剩下的動作**。指令與影響/回復寫在 [STEP4_APPLY_0008_RUNBOOK.md](STEP4_APPLY_0008_RUNBOOK.md) |
 | ~~5~~ | ~~授權動部署閉包~~ | **已完成 2026-11-03** —— 新面板、舊 mount 退役、375px 修正、`?v=` 重鑄,同一次做完並在真 Pages build 上驗過 |
 | ~~7~~ | ~~推上 main~~ | **已完成 2026-11-03** —— Alvin 自己推 `712a86d7`,Pages 兩分鐘後上線,第 ⑤⑥ 步當場驗過 |
 | 6 | 決定 canonical domain 的做法 | |
