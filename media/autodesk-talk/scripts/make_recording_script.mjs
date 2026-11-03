@@ -1,4 +1,4 @@
-// Writes narration/recording-script-v0.1.md: every narration line with its film timecode and the time
+// Writes narration/recording-script-v0.2.md: every narration line with its film timecode and the time
 // it has on screen, grouped by segment, for Alvin to record against the working master.
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {BEATS} from '../src/content.js';
@@ -12,7 +12,7 @@ const FPS = 30;
 const tc = (f) => { const t = Math.round(f / FPS); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 const words = (t) => t.split(/\s+/).length;
 let at = 0;
-const out = ['# PCS × Autodesk — narration recording script (working master v0.1)', '',
+const out = ['# PCS × Autodesk — narration recording script (working master v0.2)', '',
   'Each line is shown on screen for the time given; read it within that window. Pace is words per second',
   '(about 2.0–2.5 is comfortable). Lines marked ⚠ are Claude drafts not yet reviewed by GPT, or placeholders.', ''];
 out.push('## Cold Open · 00:00 · FROZEN', '');
@@ -27,5 +27,5 @@ for (const segs of [S1, S2, S3, S4, S5TO7]) for (const seg of segs) {
   at += seg.dur;
 }
 mkdirSync(new URL('../narration/', import.meta.url), {recursive: true});
-writeFileSync(new URL('../narration/recording-script-v0.1.md', import.meta.url), out.join('\n') + '\n');
+writeFileSync(new URL('../narration/recording-script-v0.2.md', import.meta.url), out.join('\n') + '\n');
 console.log('total', tc(at));

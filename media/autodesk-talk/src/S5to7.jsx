@@ -108,7 +108,8 @@ const EngineViz = ({dur}) => {
           </div>
         ))}
         <div style={{fontSize: 18, color: DIM, marginTop: 14, lineHeight: 1.5}}>
-          Jupiter: {ENGINE.rows.find((r) => r.id === 'jupiter').lightTravelTimeSeconds.toFixed(3)} s · light travel time only · no aberration or relativistic terms
+          Jupiter: {ENGINE.rows.find((r) => r.id === 'jupiter').lightTravelTimeSeconds.toFixed(3)} s · geometric light travel time only · no aberration or relativistic terms<br />
+          OBS − SYNC: difference of the engine's two positions · FROM EARTH: angle derived from those positions by the film's script (scripts/s5-engine.mjs), not an engine output
         </div>
       </div>
       <Tag top={70} color={WARN} size={20}>Explanatory animation · values computed by the PCS temporal engine (deep-space-temporal-state.js) over JPL Horizons DE441 · epoch 2026-10-13 00:00 UTC</Tag>
@@ -238,7 +239,7 @@ const VISUALS = {
     return (
       <>
         <Sequence durationInFrames={one}>
-          <Card dur={one} kicker="MILLENNIUM v3.0 · §3.3 · LEVELS ASSIGNED BY THE AUTHOR" rows={LEVELS.map(([l, name, inf]) => [`${l} · ${name}`, inf])} gap={5} size={46} />
+          <Card dur={one} kicker="MILLENNIUM v3.0 · §3.3 · AUTHOR-DEFINED CLASSIFICATION · NOT INDEPENDENTLY VALIDATED" rows={LEVELS.map(([l, name, inf]) => [`${l} · ${name}`, inf])} gap={5} size={46} />
         </Sequence>
         <Sequence from={one} durationInFrames={two}><Page src={CLIPS.v3p16} dur={two} from={0.25} to={0.45} label="millennium v3.0 · printed p. 14 (PDF p. 16) · §3.3" /></Sequence>
       </>

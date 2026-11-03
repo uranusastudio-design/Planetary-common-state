@@ -1,4 +1,4 @@
-// Writes subtitles/pcs-autodesk-master-v0.1.{en,zh-Hant}.srt for the whole 45-minute working master, from the
+// Writes subtitles/pcs-autodesk-master-v0.2.{en,zh-Hant}.srt for the whole 45-minute working master, from the
 // same timelines the cuts use. Cue timing mirrors <Subtitles>: each segment's lines share its length
 // evenly; Cold Open uses its own beats, as make_srt.mjs does.
 import {writeFileSync} from 'node:fs';
@@ -28,6 +28,6 @@ for (const segs of [S1, S2, S3, S4, S5TO7]) for (const seg of segs) {
 const missing = cues.filter((c) => !c[3]).map((c) => c[2]);
 if (missing.length) throw new Error(`no zh-Hant for ${missing.length} line(s):\n${missing.join('\n')}`);
 for (const [lang, k] of [['en', 2], ['zh-Hant', 3]])
-  writeFileSync(new URL(`../subtitles/pcs-autodesk-master-v0.1.${lang}.srt`, import.meta.url),
+  writeFileSync(new URL(`../subtitles/pcs-autodesk-master-v0.2.${lang}.srt`, import.meta.url),
     cues.map((c, i) => `${i + 1}\n${stamp(c[0])} --> ${stamp(c[1])}\n${c[k]}\n`).join('\n'));
 console.log(cues.length, 'cues ·', (at / FPS / 60).toFixed(2), 'min');
