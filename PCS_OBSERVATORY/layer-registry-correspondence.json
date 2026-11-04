@@ -1,0 +1,545 @@
+{
+  "schemaVersion": "pcs-layer-registry-phase-b-1",
+  "recordedOn": "2026-11-04",
+  "status": "CORRESPONDENCE_ONLY",
+  "note": "Phase B 對照表。只記錄對應關係,不定義狀態機、不發佈給執行期讀取、不取代任何現有登記表。ID 尚未正式配發 —— 這裡用的是既有的執行期識別碼。",
+  "reconciliation": {
+    "frontEndControls": 25,
+    "derivation": "13 寫死在 index.html + 12 由 /api/layers 產生(16 個來源扣掉 clouds/rain/temperature/wind 這 4 個已有寫死控制項者)",
+    "backendSources": 16,
+    "deepSpaceLayers": 9,
+    "acceptanceRecords2026_09_05": 33,
+    "acceptanceBreakdown": "25 對應今日控制項 + 5 程式標記圖層 + 3 判定不以圖層實作 = 33",
+    "newSinceAcceptance": [
+      "air-quality-composition"
+    ],
+    "unexplained": 0
+  },
+  "disableRule": {
+    "source": "app.js · checkbox.disabled = !config || blocked",
+    "blockedStatuses": [
+      "AUTH_REQUIRED",
+      "ERROR",
+      "UNAVAILABLE",
+      "METADATA_ONLY"
+    ],
+    "observed2026_11_03": [
+      "sea-level",
+      "air-quality-composition",
+      "shipping",
+      "aviation",
+      "satellite-observations"
+    ],
+    "note": "這 5 個全部 cesium_renderer_available=false,所以 !config 已經成立;blockedStatuses 這一支今天沒有單獨生效。"
+  },
+  "entries": [
+    {
+      "id": "clouds",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": "clouds",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_IMAGERY_NO_MARKERS"
+    },
+    {
+      "id": "rain",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": "rain",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_IMAGERY_NO_MARKERS"
+    },
+    {
+      "id": "temp",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": "temperature",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_IMAGERY_NO_MARKERS"
+    },
+    {
+      "id": "wind",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": "wind",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_IMAGERY_NO_MARKERS"
+    },
+    {
+      "id": "sentinel-true-color",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_IMAGERY_PROVIDER_DEPENDENT"
+    },
+    {
+      "id": "sentinel-ndvi",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_DERIVED_IMAGERY_PROVIDER_DEPENDENT"
+    },
+    {
+      "id": "sentinel-no2",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_IMAGERY_PROVIDER_DEPENDENT"
+    },
+    {
+      "id": "marine-sst",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_IMAGERY_PROVIDER_DEPENDENT"
+    },
+    {
+      "id": "marine-sea-level",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_IMAGERY_PROVIDER_DEPENDENT"
+    },
+    {
+      "id": "population-baseline",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_MODELLED_POPULATION_IMAGERY"
+    },
+    {
+      "id": "owid-population",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_OWID_COUNTRY_CHOROPLETH_PENDING_VALIDATION"
+    },
+    {
+      "id": "regional-earthquakes",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_PIPELINE_PROVIDER_DEPENDENT"
+    },
+    {
+      "id": "regional-coastal",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "static_html"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_PIPELINE_REGION_DEPENDENT"
+    },
+    {
+      "id": "global-temperature",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "global-temperature",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_IMAGERY_NO_MARKERS"
+    },
+    {
+      "id": "sea-level",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "sea-level",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "METADATA_ONLY_GLOBAL_MEAN_NO_VALIDATED_LOCAL_GEOMETRY"
+    },
+    {
+      "id": "precipitation",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "precipitation",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_IMAGERY_NO_MARKERS"
+    },
+    {
+      "id": "tropical-cyclones",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "tropical-cyclones",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_PIPELINE_PROVIDER_DEPENDENT"
+    },
+    {
+      "id": "wildfire",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "wildfire",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_PIPELINE_AUTH_REQUIRED"
+    },
+    {
+      "id": "co2",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "co2",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_STATIC_AND_SYNTHETIC"
+    },
+    {
+      "id": "air-quality-composition",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "air-quality-composition",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": null
+    },
+    {
+      "id": "ndvi",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "ndvi",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_IMAGERY_NO_MARKERS"
+    },
+    {
+      "id": "sea-ice",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "sea-ice",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_IMAGERY_NO_MARKERS"
+    },
+    {
+      "id": "shipping",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "shipping",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "UPSTREAM_BLOCKED_ZERO_VERIFIED_AIS_POSITIONS"
+    },
+    {
+      "id": "aviation",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "aviation",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "PASS_BATCHED_POSITION_STALE_LAST_GOOD"
+    },
+    {
+      "id": "satellite-observations",
+      "sourceClass": "live_provider",
+      "control": {
+        "present": true,
+        "origin": "generated_from_api_layers"
+      },
+      "backendSourceId": "satellite-observations",
+      "coveredByApiLayers": true,
+      "acceptance2026_09_05": "UPSTREAM_EGRESS_BLOCKED_NO_CACHED_ORBITAL_PIPELINE"
+    },
+    {
+      "id": "visitor-locations",
+      "sourceClass": "programmatic_marker",
+      "control": {
+        "present": false,
+        "origin": "app_js_marker"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_STATIC_AND_SYNTHETIC"
+    },
+    {
+      "id": "visitor-heat",
+      "sourceClass": "programmatic_marker",
+      "control": {
+        "present": false,
+        "origin": "app_js_marker"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_STATIC_AND_SYNTHETIC"
+    },
+    {
+      "id": "visitor-network",
+      "sourceClass": "programmatic_marker",
+      "control": {
+        "present": false,
+        "origin": "app_js_marker"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_STATIC_AND_SYNTHETIC"
+    },
+    {
+      "id": "user-location",
+      "sourceClass": "programmatic_marker",
+      "control": {
+        "present": false,
+        "origin": "app_js_marker"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_PIPELINE_PERMISSION_DEPENDENT"
+    },
+    {
+      "id": "moon-landing-sites",
+      "sourceClass": "programmatic_marker",
+      "control": {
+        "present": false,
+        "origin": "app_js_marker"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_STATIC_AND_SYNTHETIC"
+    },
+    {
+      "id": "nasa-smap",
+      "sourceClass": "not_a_layer",
+      "control": {
+        "present": false,
+        "origin": null
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "NOT_IMPLEMENTED_AS_LAYER",
+      "note": "舊紀錄已判定不以圖層實作"
+    },
+    {
+      "id": "coastal-sea-surface-temperature",
+      "sourceClass": "not_a_layer",
+      "control": {
+        "present": false,
+        "origin": null
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "PASS_VIA_REGIONAL_COASTAL",
+      "note": "由 regional-coastal 提供,不是獨立圖層"
+    },
+    {
+      "id": "alerts-hazards",
+      "sourceClass": "not_a_layer",
+      "control": {
+        "present": false,
+        "origin": null
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": "NOT_IMPLEMENTED_AS_MARKER_LAYER",
+      "note": "舊紀錄已判定不以標記圖層實作"
+    },
+    {
+      "id": "galaxy-groups-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSGalaxyGroups",
+      "assetFamilies": [
+        "phase-4a/"
+      ]
+    },
+    {
+      "id": "virgo-cluster-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSVirgoCluster",
+      "assetFamilies": [
+        "phase-4b/"
+      ]
+    },
+    {
+      "id": "laniakea-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSLaniakea",
+      "assetFamilies": [
+        "phase-4c/",
+        "local-cosmic-web/"
+      ]
+    },
+    {
+      "id": "local-cosmic-web-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSLocalCosmicWeb",
+      "assetFamilies": [
+        "local-cosmic-web/",
+        "phase-4c/"
+      ]
+    },
+    {
+      "id": "cosmic-web-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSCosmicWeb",
+      "assetFamilies": [
+        "phase-4d/"
+      ]
+    },
+    {
+      "id": "observable-universe-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSObservableUniverse",
+      "assetFamilies": [
+        "phase-4e/",
+        "phase-4f/"
+      ]
+    },
+    {
+      "id": "local-group-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSLocalGroup",
+      "assetFamilies": [
+        "phase-3/"
+      ]
+    },
+    {
+      "id": "milky-way-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSMilkyWay",
+      "assetFamilies": [
+        "phase-3/",
+        "milky-way-scientific-scale/",
+        "magellanic-system/",
+        "milky-way-kepler/"
+      ]
+    },
+    {
+      "id": "compact-transient-layer",
+      "sourceClass": "vendored_asset",
+      "control": {
+        "present": false,
+        "origin": "deep_space_runtime"
+      },
+      "backendSourceId": null,
+      "coveredByApiLayers": false,
+      "acceptance2026_09_05": null,
+      "globalName": "PCSCompactTransientLayer",
+      "assetFamilies": [
+        "compact-transient/"
+      ],
+      "fedBy": "deep-space.js / deep-space-routing.js"
+    }
+  ]
+}
