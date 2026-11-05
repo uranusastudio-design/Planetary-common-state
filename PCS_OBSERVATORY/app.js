@@ -2331,6 +2331,11 @@ function loadSatelliteTextureUrl(bodyConfig, url, sourceType, sourceLabel) {
   });
 }
 
+function missionCoverageIsLimited(bodyConfig) {
+  const coverage = String(bodyConfig?.missionImagery?.coverage || "").toLowerCase();
+  return /(?:\bpartial\b|\bunobserved\b|\bnear-global\b|documented data gaps)/.test(coverage);
+}
+
 async function getSatelliteTexture(bodyId, options = {}) {
   const cached = satelliteTextureCache.get(bodyId);
   if (cached) return cacheSatelliteTexture(bodyId, cached);
@@ -2339,13 +2344,29 @@ async function getSatelliteTexture(bodyId, options = {}) {
     logSatelliteTextureWarning({ bodyId, stage: "registry-lookup", source: "registry", error: "body not found", fallbackApplied: false });
     throw new Error(`unknown satellite: ${bodyId}`);
   }
+  const coverageLimited = missionCoverageIsLimited(bodyConfig);
+  if (coverageLimited) {
+    logSatelliteTextureWarning({
+      bodyId,
+      stage: "coverage-policy",
+      source: bodyConfig.missionImagery?.coverage || "not stated",
+      error: "mission product has documented coverage limits; retaining source imagery with a visible limitation label",
+      fallbackApplied: false,
+    });
+  }
   const candidates = [
     bodyConfig.publicTextureUrl && { url: bodyConfig.publicTextureUrl, type: "public-texture", label: bodyConfig.publicTextureSource || "Public planetary imagery" },
     bodyConfig.localTextureUrl && { url: bodyConfig.localTextureUrl, type: "mission-imagery", label: bodyConfig.localTextureSource || "Mission imagery texture" },
   ].filter(Boolean);
   for (const candidate of candidates) {
     try {
-      return cacheSatelliteTexture(bodyId, await loadSatelliteTextureUrl(bodyConfig, candidate.url, candidate.type, candidate.label));
+      const loaded = await loadSatelliteTextureUrl(bodyConfig, candidate.url, candidate.type, candidate.label);
+      if (coverageLimited) {
+        loaded.sourceType = "mission-imagery-coverage-limited";
+        loaded.sourceLabel = `${candidate.label} — source coverage limited`;
+        loaded.coverageDisposition = "SOURCE_COVERAGE_LIMITED_RENDERED_WITH_DISCLOSURE";
+      }
+      return cacheSatelliteTexture(bodyId, loaded);
     } catch (error) {
       logSatelliteTextureWarning({ bodyId, stage: "texture-load", source: candidate.url, error, fallbackApplied: false });
     }
@@ -2402,6 +2423,12 @@ function satelliteTexturePresentation(textureResult) {
   if (!textureResult) return { source: "Preparing texture…", type: "Loading", status: "Loading", accuracy: "Visualization-only texture" };
   if (textureResult.sourceType === "public-texture") return { source: textureResult.sourceLabel, type: "Public planetary imagery", status: "Public planetary imagery", accuracy: "Source: NASA / JPL / USGS" };
   if (textureResult.sourceType === "mission-imagery") return { source: textureResult.sourceLabel, type: "Mission imagery texture", status: "Mission-derived global map", accuracy: "Public planetary imagery; coverage and processing are documented below" };
+  if (textureResult.sourceType === "mission-imagery-coverage-limited") return {
+    source: textureResult.sourceLabel,
+    type: "Mission imagery — source coverage limited",
+    status: "PCS renderer complete; source observation coverage is limited",
+    accuracy: "NASA / mission source is rendered as supplied. Coverage, processing, and unobserved regions are disclosed below; no missing surface is synthesized",
+  };
   if (textureResult.isFallback) return { source: textureResult.sourceLabel, type: "Simplified non-scientific fallback", status: "Mission imagery unavailable — Using simplified non-scientific fallback", accuracy: "Texture unavailable; no scientific surface details are represented" };
   return { source: textureResult.sourceLabel, type: "Unknown texture source", status: "Texture source unavailable", accuracy: "Not verified" };
 }

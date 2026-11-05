@@ -91,3 +91,19 @@ test("runtime texture selection cannot use the retired procedural primary path",
     assert.equal(fs.existsSync(`${__dirname}/assets/moons/${bodyId}-scientific.svg`), false, `${bodyId} retired SVG removed`);
   }
 });
+
+test("coverage-limited mission products remain renderable with an explicit source limitation", () => {
+  const appSource = fs.readFileSync(`${__dirname}/app.js`, "utf8");
+  const policy = appSource.slice(
+    appSource.indexOf("function missionCoverageIsLimited"),
+    appSource.indexOf("async function getSatelliteTexture"),
+  );
+  assert.match(policy, /partial|unobserved|near-global|documented data gaps/);
+  assert.match(appSource, /SOURCE_COVERAGE_LIMITED_RENDERED_WITH_DISCLOSURE/);
+  assert.match(appSource, /PCS renderer complete; source observation coverage is limited/);
+
+  const { imagery } = loadRegistry();
+  for (const bodyId of ["titania", "triton"]) {
+    assert.match(imagery[bodyId].coverage, /partial|unobserved/i, `${bodyId} must remain coverage-limited`);
+  }
+});
