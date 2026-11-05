@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | **Development** | **ACCEPTED** |
-| **Production** | **Backend 已部署 · Observatory 已上線(`712a86d7`) · 0008 未套用 ← 只剩這一步** |
+| **Production** | **全部完成** —— Backend 已部署 · Observatory 已上線 · **0008 已套用 2026-11-05** |
 | **D1** | **PREFLIGHT 4/4 通過** —— 等待套用授權 |
 | **Cloudflare authorization** | **可用** —— wrangler 授權已恢復(2026-11-03 複驗) |
 | **Canonical domain** | **CONFIGURATION PENDING** |
@@ -587,6 +587,65 @@ data/knowledge-acquisition/exploratory-candidates.json  HTTP 200
 
 ---
 
+## 第 ④ 步 · 0008 已套用(2026-11-05)· 以及一次被擋下來的意外
+
+```
+0006_fix_d1_quota_missing_indexes.sql       ✅  15:06:23
+0007_event_id_and_brief_indexes.sql         ✅  15:06:24
+0008_knowledge_acquisition_candidates.sql   ✅  15:06:25
+```
+
+8 張 `knowledge_*` 表全部建立。`d1_migrations` 記錄三筆。
+
+### 線上驗證
+
+```
+GET /api/knowledge/report      200  status: OK
+GET /api/knowledge/candidates  200  status: OK · count 0
+面板 data-unavailable          (空) ← SCHEMA_NOT_READY 消失
+提交按鈕                        在
+```
+
+畫面上顯示真實計數器(全部為 0),以及那兩句:
+「最後兩行是兩個數字,不得相加,也不得互相推定」、
+「這些數字來自所有使用者共同累積的待審區,不含任何人的論文內容」。
+
+### 差一點發生的事
+
+`wrangler d1 migrations list` 第一次列出**四個**,多出
+`0008_rollback.sql` —— 那是回滾腳本(17 個 `DROP`),因為住在
+`migrations/` 裡被 wrangler 當成 migration。
+
+按檔名排序它在 `0008_knowledge_acquisition_candidates.sql` **之後**,
+所以 apply 會:**建 8 張表 → 立刻全部 DROP → 兩者都記進
+`d1_migrations`**。結果會是資料庫記著「已套用」,實際什麼都沒有,
+而且永遠不會自動重跑。
+
+**手冊裡那句「列出的不只這三個就停下來」攔下了它。**
+
+處理方式:把檔案移到 `cloudflare/rollback/`,並更新
+`knowledge-submission.test.js:22` 的路徑(該測試 29 過 0 失)。
+提交在 Backend 的 `fix/rollback-out-of-migrations`(`2b14120`),
+**不是 main,所以沒有觸發部署**。
+
+### 一個要記住的行為
+
+移走之後 `list` 顯示三個,但 Alvin 跑 `apply` 時**仍然列出四個** ——
+wrangler 用了快取的清單。它照樣套用了前三個,然後在第四個報
+`Missing file or directory` 停住。
+
+**所以是「檔案不在」救了它,不是「清單正確」救了它。**
+若只改清單而沒有移走檔案,快取仍會讓它執行。
+
+### 套用前的前置檢查(GPT 2026-11-05 要求)
+
+他要求不能只看 `IF NOT EXISTS`,要核對現有索引的實際定義。
+10 個索引逐一比對 migration 原文與正式庫 `sqlite_master`:
+
+**10/10 完全一致** —— 欄位、順序、`DESC`、`COALESCE` 全對。
+
+---
+
 ## 第 ② 步 · Backend 已部署(2026-10-29)
 
 ```
@@ -742,7 +801,7 @@ pcs-observatory.pages.dev            沒有 noindex            ← 完整、可�
 | ~~1~~ | ~~授權 Cloudflare MCP~~ | **已不需要** —— 唯讀查核改經儀表板 Console 與 wrangler 完成 |
 | ~~2~~ | ~~設定 `PCS_SUBMITTER_KEY`~~ | **已完成 2026-10-29**,值未經過 Claude |
 | ~~3~~ | ~~正式 D1 備份 + preflight 四項~~ | **四項全過** |
-| 4 | 套用 0008 | 第 ④ 步,**唯一剩下的動作**。指令與影響/回復寫在 [STEP4_APPLY_0008_RUNBOOK.md](STEP4_APPLY_0008_RUNBOOK.md) |
+| ~~4~~ | ~~套用 0008~~ | **已完成 2026-11-05 15:06** —— 過程中攔下一個會把表建好又刪光的回滾腳本,詳見第 ④ 步 |
 | ~~5~~ | ~~授權動部署閉包~~ | **已完成 2026-11-03** —— 新面板、舊 mount 退役、375px 修正、`?v=` 重鑄,同一次做完並在真 Pages build 上驗過 |
 | ~~7~~ | ~~推上 main~~ | **已完成 2026-11-03** —— Alvin 自己推 `712a86d7`,Pages 兩分鐘後上線,第 ⑤⑥ 步當場驗過 |
 | 6 | 決定 canonical domain 的做法 | |
