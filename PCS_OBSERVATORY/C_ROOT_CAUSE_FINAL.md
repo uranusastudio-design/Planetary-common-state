@@ -224,3 +224,56 @@ tests 269 · pass 266 · fail 1 · skipped 2
 
 **判準:7403 連續兩次才算授權問題;一次只是雜訊。**
 看到它不需要重新登入。
+
+---
+
+## 十、已部署(2026-11-06 05:20 UTC)
+
+| | 狀態 |
+|---|---|
+| **索引(0009)** | 已套用 2026-11-06 03:55:52 |
+| **程式修正** | **已部署正式 Worker** `6feca733-23f5-4b03-86ab-d8b06193f99a` |
+| **驗證** | **要等下一次排程** `2026-11-07 00:15 UTC` |
+
+```
+Uploaded pcs-backend (8.78 sec)
+Deployed pcs-backend triggers (11.06 sec)
+  schedule: 15 0 * * *        ← 歷史重建
+Current Version ID: 6feca733-23f5-4b03-86ab-d8b06193f99a
+```
+
+### 部署的內容(對原始碼的最終確認)
+
+```
+date(欄位) = date(?) 的殘留     0 處
+dayBounds() 的綁定參數          12 個(6 處述詞 × 起訖)
+排程呼叫                        resumeReconstructionJob(env, incomplete.id)   第 544 行
+```
+
+### 部署前的基準(今天 00:17 那一輪仍是舊程式)
+
+```
+ERROR       30   retry_count 0–0   last_update 2026-09-03T00:17:15.169Z
+COMPLETED    2   retry_count 0–0   last_update 2026-07-22T12:03:20.182Z
+RUNNING      1   retry_count 0–0   last_update 2026-11-06T00:17:01.629Z   ← 今天
+```
+
+`/api/history/status` 仍然是 `latest_reconstructed_day: 2026-07-22`。
+**這是正確的** —— 部署在 05:20,今天的排程 00:17 已經跑完了。
+
+### 明天要驗的三件事(依重要性)
+
+| | 查什麼 | 代表什麼 |
+|---|---|---|
+| **1** | 那 30 筆的 `retry_count` 有沒有從 0 變動 | **佇列不再死鎖** —— 最關鍵 |
+| **2** | `latest_reconstructed_day` 有沒有離開 `2026-07-22` | 那一天終於做完 |
+| **3** | `history_days` 有沒有新的 `date_utc` | 歷史真的在長 |
+
+**第 1 點比第 2 點重要。** 第 2 點只證明那一天通了;
+第 1 點證明即使它再次失敗,後面 30 筆也會輪到。
+
+### 為什麼不手動觸發驗證
+
+`POST /api/admin/history/reconstruct` 存在,但要 `ADMIN_API_KEY` /
+`INGEST_SECRET`。**我不碰那個密鑰。** 等 cron 自己跑,
+反正只差 19 小時,而且 cron 跑的才是真正要修的那條路徑。
