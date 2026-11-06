@@ -25,3 +25,47 @@ test("Worker failure selects an explicitly labelled packaged source asset", () =
   assert.match(app, /Official packaged source asset active/);
   assert.match(app, /Worker delivery is unavailable/);
 });
+
+const vm = require('node:vm');
+test('image-byte failure retries packaged texture once; stale target never retries', async () => {
+  const code = app.slice(app.indexOf('async function loadPlanetImagery('), app.indexOf('\nfunction updateMoonStatusMessage'));
+  const config = { id: 'mercury', displayName: 'Mercury', statusLabel: 'Mosaic', renderMode: 'globe-texture' };
+  const seen = [];
+  const context = {
+    PLANET_IMAGERY_CONFIG: { mercury: config }, LOCAL_PLANETARY_ASSET_FALLBACKS: { mercury: {} },
+    cesiumViewer: {}, planetImageryRequestId: 1, activeCelestialTargetId: 'mercury',
+    planetImageryCache: new Map([['mercury', { image_url: 'broken' }]]),
+    AbortController, clearCelestialImagery() {}, renderPlanetImageryMetadata() {}, updateText() {},
+    selectors: {}, showObservatoryMessage() {},
+    localPlanetaryFallbackMetadata: () => ({ image_url: 'packaged', local_fallback: true }),
+    selectCelestialTextureSequence: m => [m],
+    loadCelestialTextureVariant: async m => { seen.push(m.image_url); if (m.image_url === 'broken') throw Error('404'); return {}; },
+    applyPlanetTexture: async () => true,
+    showPlanetImageryFallback: () => { throw Error('unexpected sphere'); },
+  };
+  vm.createContext(context);
+  vm.runInContext(code, context);
+  assert.equal(await context.loadPlanetImagery('mercury'), true);
+  assert.deepEqual(seen, ['broken', 'packaged']);
+  context.activeCelestialTargetId = 'venus';
+  seen.length = 0;
+  assert.equal(await context.loadPlanetImagery('mercury'), false);
+  assert.deepEqual(seen, []);
+});
+
+test('Moon retries identical official mosaic through Worker after direct failure', async () => {
+  const code = app.slice(app.indexOf('async function loadMoonImagery('), app.indexOf('\nasync function setEarthImageryMode'));
+  const urls = [];
+  const context = {
+    activeCelestialTargetId: 'moon', LUNAR_IMAGERY_CONFIG: { url: 'direct' }, ASTRONOMY_PROXY_BASE: 'https://worker.test',
+    clearCelestialImagery() {}, renderMoonImageryMetadata() {}, updateMoonStatusMessage() {},
+    Cesium: { Rectangle: { fromDegrees() {} }, SingleTileImageryProvider: { async fromUrl(url) {
+      urls.push(url); if (url === 'direct') throw Error('CORS');
+      return { errorEvent: { addEventListener() {} } };
+    } } },
+    cesiumViewer: { imageryLayers: { addImageryProvider: p => p } },
+  };
+  vm.createContext(context); vm.runInContext(code, context);
+  assert.equal(await context.loadMoonImagery(), true);
+  assert.deepEqual(urls, ['direct', 'https://worker.test/api/astronomy/lunar-image']);
+});

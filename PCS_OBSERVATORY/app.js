@@ -1797,7 +1797,7 @@ async function applyPlanetTexture(config, metadata, requestId, preloadedImage = 
   return false;
 }
 
-async function loadPlanetImagery(targetId) {
+async function loadPlanetImagery(targetId, packagedOnly = false) {
   const config = PLANET_IMAGERY_CONFIG[targetId];
   if (!config || !cesiumViewer) return false;
   clearCelestialImagery();
@@ -1806,7 +1806,7 @@ async function loadPlanetImagery(targetId) {
   renderPlanetImageryMetadata(config);
   updateText(selectors.solarSystemStatus, `Loading ${config.displayName} scientific imagery…`);
   try {
-    let metadata = planetImageryCache.get(targetId);
+    let metadata = packagedOnly ? localPlanetaryFallbackMetadata(config) : planetImageryCache.get(targetId);
     if (!metadata) {
       try {
         const versionQuery = config.textureVersion ? `?v=${encodeURIComponent(config.textureVersion)}` : "";
@@ -1869,7 +1869,11 @@ async function loadPlanetImagery(targetId) {
     showObservatoryMessage(`${config.displayName} ${config.statusLabel.toLowerCase()} active.`);
     return true;
   } catch (error) {
-    if (error.name === "AbortError" || requestId !== planetImageryRequestId) return false;
+    if (error.name === "AbortError" || requestId !== planetImageryRequestId || activeCelestialTargetId !== targetId) return false;
+    if (!packagedOnly && LOCAL_PLANETARY_ASSET_FALLBACKS[targetId]) {
+      planetImageryCache.delete(targetId);
+      return loadPlanetImagery(targetId, true);
+    }
     showPlanetImageryFallback(targetId);
     return false;
   }
@@ -2031,12 +2035,12 @@ function renderMoonImageryMetadata(status) {
   });
 }
 
-async function loadMoonImagery() {
+async function loadMoonImagery(useProxy = false) {
   moonImageryActive = false;
   clearCelestialImagery();
   renderMoonImageryMetadata("Loading");
   try {
-    const provider = await Cesium.SingleTileImageryProvider.fromUrl(LUNAR_IMAGERY_CONFIG.url, {
+    const provider = await Cesium.SingleTileImageryProvider.fromUrl(useProxy ? `${ASTRONOMY_PROXY_BASE}/api/astronomy/lunar-image` : LUNAR_IMAGERY_CONFIG.url, {
       rectangle: Cesium.Rectangle.fromDegrees(-180, -90, 180, 90),
       credit: `${LUNAR_IMAGERY_CONFIG.attribution} · ${LUNAR_IMAGERY_CONFIG.product}`,
     });
@@ -2054,6 +2058,8 @@ async function loadMoonImagery() {
     updateMoonStatusMessage();
     return true;
   } catch {
+    if (activeCelestialTargetId !== "moon") return false;
+    if (!useProxy) return loadMoonImagery(true);
     renderMoonImageryMetadata("Unavailable — preview sphere active");
     updateMoonStatusMessage();
     return false;
