@@ -148,3 +148,80 @@ cloudflare         272 tests · pass 269 · fail 1 · skipped 2
 * **`analysis_status` 不動。** 四項補完要不要開 P0-C,是另一個決定。
 * **時間配對的科學決定。** `time_basis` 只把事實記下來,怎麼配對要 GPT 裁示。
 * **R2 裡的 v1 成品不動。** 它們永遠是 v1,是歷史紀錄。
+
+---
+
+## 九、v2 已上線,上游確實有給(2026-11-06)
+
+```
+manifest_schema_version    2
+declaration_status         DECLARED
+status                     LIVE
+retrieved_at               2026-11-06T05:40:44Z
+```
+
+### 第七節那個「我驗不了的」,答案是:有
+
+| 變數 | `standard_name` | `units` | `long_name` |
+|---|---|---|---|
+| `uo` | `eastward_sea_water_velocity` | `m s-1` | Eastward Eulerian velocity (Navier-Stokes current) |
+| `vo` | `northward_sea_water_velocity` | `m s-1` | Northward Eulerian velocity (Navier-Stokes current) |
+| `thetao` | `sea_water_potential_temperature` | `degrees_C` | Temperature |
+| `sla` | `sea_surface_height_above_sea_level` | `m` | Sea level anomaly |
+
+```
+vector_reference_frame     GEOGRAPHIC_EAST_NORTH
+```
+
+**這一行現在是從來源的 `standard_name` 讀出來的,不是從我量五條洋流推出來的。**
+兩者一致 —— 但現在它有出處。
+
+**而 `sla` 是 `above_sea_level`,不是 `above_geoid`。** 我在測試 fixture 裡
+寫的是 geoid(只是假資料,不是主張),實際是相對平均海面。
+**這一項在解釋海平面異常時是有差別的。**
+
+### 兩個誠實的缺口,現在看得見了
+
+#### 1 · `cell_methods` 沒有回答時間的問題
+
+```
+thetao   cell_methods: "area: mean"      ← 只有空間,沒有時間
+uo / vo  cell_methods: null
+sla      cell_methods: null
+```
+
+**我原本押的主來源(CF `cell_methods`)在這三個產品上都沒給時間資訊。**
+所以 `time_basis` 全部落到備援:
+
+| 產品 | `time_basis` | `time_basis_source` |
+|---|---|---|
+| sst | `mean` | `DATASET_ID_SUFFIX`(`P1D-m`) |
+| currents | `instantaneous` | `DATASET_ID_SUFFIX`(`PT1H-i`) |
+| **sea-level** | **`null`** | **`UNDECLARED_BY_SOURCE`** |
+
+**海平面那一個沒有任何來源宣告時間基準。** DUACS L4 的日產品是日平均
+還是日瞬時,**資料本身沒說**。這一格現在是空的而不是猜的 ——
+要補必須去 Copernicus 的產品手冊,不是在程式裡填。
+
+`thetao` 的 `area: mean` 本身是有用的:**那個值是格點上的面積平均**,
+跟 P0-C 的格點對齊直接相關。
+
+#### 2 · `crs` 三個產品全是「假設」
+
+```
+crs  {"value": "EPSG:4326", "basis": "ASSUMED_REGULAR_LATITUDE_LONGITUDE_GRID"}
+```
+
+**NetCDF 裡沒有 `grid_mapping`,也沒有 CRS 的全域屬性。**
+所以 `EPSG:4326` 到今天仍然是我的量測加慣例推定,
+**只是現在它誠實地標著 ASSUMED,不假裝是宣告。**
+
+要變成宣告,得走 STAC 那條路或產品手冊。**那是下一件事,不是這一件。**
+
+### 結論
+
+**四項裡兩項拿到了來源宣告(`units`、`vector_reference_frame`),
+兩項仍是空白或假設(sea-level 的 `time_basis`、三個產品的 `crs`)。**
+
+而且**空白與假設現在都在 `/api/ocean` 上看得見** ——
+這比四項都填滿但分不出哪個有出處要好。
