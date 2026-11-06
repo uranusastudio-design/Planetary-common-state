@@ -44,6 +44,12 @@ const PLANET_IMAGERY_CONFIG = Object.freeze({
   uranus: { id: "uranus", displayName: "Uranus", radius: 25362000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Wide Angle Camera", productName: "PIA00143 Uranus - Final Image", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#78b8c4", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 97.8 },
   neptune: { id: "neptune", displayName: "Neptune", radius: 24622000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Narrow Angle Camera", productName: "PIA00046 Neptune Full Disk", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#4169b1", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 28.3 },
 });
+// Exact local copies of fixed official products. Used only when the Worker
+// cannot deliver the same product; neither asset is live or generated.
+const LOCAL_PLANETARY_ASSET_FALLBACKS = Object.freeze({
+  mercury: { path: "./assets/planetary-textures/mercury-messenger-mdis-1024.jpg", resolution: "1024 × 512", sha256: "4a047a09da2374973a27f4478fa1ce2c721e9e670eac8e8fc3711b8fda569d2a" },
+  venus: { path: "./assets/planetary-textures/venus-magellan-c3-mdir-1024.jpg", resolution: "1024 × 512", sha256: "d2bb8d1bfa52a5dda75380074d17d1fdc77a94def35c451afc5db0c8f7177e90" },
+});
 const SOLAR_IMAGE_MODE_LABELS = Object.freeze({
   "hmi-continuum": "HMI Continuum",
   "hmi-magnetogram": "HMI Magnetogram",
@@ -1312,12 +1318,35 @@ function renderPlanetImageryMetadata(config, result = null, unavailable = false)
     product_type: planetProductTypeLabel(result?.product_type) || config.productType,
     projection: result?.projection || config.projection,
     date: date ? String(date).slice(0, 10) : "Not published",
-    status: unavailable ? "Scientific imagery unavailable" : config.statusLabel,
+    status: unavailable ? "Scientific imagery unavailable" : result?.local_fallback
+      ? `Official packaged source asset active — Worker delivery unavailable (${result.local_asset_resolution})`
+      : config.statusLabel,
     attribution: result?.attribution || config.attribution,
   };
   selectors.planetImageryValues.forEach((element) => {
     element.textContent = values[element.dataset.planetImageryValue] || "Unavailable";
   });
+}
+
+function localPlanetaryFallbackMetadata(config) {
+  const asset = LOCAL_PLANETARY_ASSET_FALLBACKS[config.id];
+  if (!asset) return null;
+  return {
+    success: true,
+    body: config.id,
+    source: config.sourceAgency,
+    mission: config.mission,
+    instrument: config.instrument || null,
+    product: config.productName,
+    product_type: config.productType,
+    projection: config.projection,
+    image_url: asset.path,
+    attribution: config.attribution,
+    status: "archival-local-fallback",
+    local_fallback: true,
+    local_asset_resolution: asset.resolution,
+    local_asset_sha256: asset.sha256,
+  };
 }
 
 function showPlanetImageryFallback(targetId) {
@@ -1713,15 +1742,20 @@ async function loadPlanetImagery(targetId) {
   try {
     let metadata = planetImageryCache.get(targetId);
     if (!metadata) {
-      const versionQuery = config.textureVersion ? `?v=${encodeURIComponent(config.textureVersion)}` : "";
-      const response = await fetch(`${ASTRONOMY_PROXY_BASE}/api/astronomy/planet-image/${targetId}${versionQuery}`, {
-        signal: planetImageryRequestController.signal,
-        headers: { accept: "application/json" },
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error("planet metadata unavailable");
-      metadata = await response.json();
-      if (!metadata.success || !metadata.image_url) throw new Error("planet image unavailable");
+      try {
+        const versionQuery = config.textureVersion ? `?v=${encodeURIComponent(config.textureVersion)}` : "";
+        const response = await fetch(`${ASTRONOMY_PROXY_BASE}/api/astronomy/planet-image/${targetId}${versionQuery}`, {
+          signal: planetImageryRequestController.signal,
+          headers: { accept: "application/json" },
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("planet metadata unavailable");
+        metadata = await response.json();
+        if (!metadata.success || !metadata.image_url) throw new Error("planet image unavailable");
+      } catch (proxyError) {
+        metadata = localPlanetaryFallbackMetadata(config);
+        if (!metadata) throw proxyError;
+      }
       planetImageryCache.set(targetId, metadata);
     }
     if (requestId !== planetImageryRequestId || activeCelestialTargetId !== targetId) return false;
@@ -1759,7 +1793,11 @@ async function loadPlanetImagery(targetId) {
           `${previewTexture.width} x ${previewTexture.height} validated texture active; higher-resolution texture unavailable.`);
       }
     }
-    if (config.renderMode !== "observation-disc") {
+    if (metadata.local_fallback) {
+      updateText(selectors.solarSystemStatus,
+        `${config.displayName} official packaged source asset active; Worker delivery is unavailable. Source, projection, and SHA-256 are recorded locally.`);
+      showObservatoryMessage(`${config.displayName} official source fallback active — not a generated texture.`, "warning");
+    } else if (config.renderMode !== "observation-disc") {
       updateText(selectors.solarSystemStatus, `${config.statusLabel} active. JPL numerical observations remain separate.`);
     }
     showObservatoryMessage(`${config.displayName} ${config.statusLabel.toLowerCase()} active.`);
