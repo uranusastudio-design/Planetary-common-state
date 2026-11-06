@@ -139,9 +139,9 @@
 </div>
 
 <script type="module">
-  import { SURFACE_SPEC, SURFACE_STATUS, SINGULARITY, ORIENTABILITY, parametricSurface, implicitSurface, parametricAt, implicitAt, orientability, orientabilityFromLoops } from "./pcs-primitive-surface.js?v=knowledge-panel-v50-c4db0690";
-  import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  import { SURFACE_SPEC, SURFACE_STATUS, SINGULARITY, ORIENTABILITY, parametricSurface, implicitSurface, parametricAt, implicitAt, orientability, orientabilityFromLoops } from "./pcs-primitive-surface.js";
+  import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);

@@ -173,16 +173,16 @@
     STREAMLINE_SPEC, STREAMLINE_STATUS, STREAMLINE_REASON, TERMINATION, DIRECTION, INTEGRATOR,
     FIELD_VALUE_SOURCE, NOT_IMPLEMENTED, streamline, sameMathematicalStreamline,
     sameNumericalRepresentation, deviationFrom, selfIntersectionDiagnostic, physicalStreamtube,
-  } from "./pcs-primitive-streamline.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-streamline.js?v=stream-v5";
   import {
     tubePlan, magnitudesAlong, projectStreamline, drawStreamline, streamlineReadout,
     streamlineViewScale, encodingVariation, TUBE_MODE, STREAMLINE_STYLE, colourFor,
-  } from "./pcs-primitive-streamline-render.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-streamline-render.js?v=stream-v5";
   import {
     FIELD_STATUS, analyticDomain, analyticField, structuredGrid, sampledField, withInterpolation,
-  } from "./pcs-primitive-vector-field.js?v=knowledge-panel-v50-c4db0690";
-  import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-vector-field.js?v=field-v7";
+  import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js?v=vector-v3";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);

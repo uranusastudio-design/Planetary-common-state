@@ -215,14 +215,14 @@
     SPACE_CLASS, COMPLETENESS, ENCODING_CHANNEL, MISSING,
     coordinate, pointState4D, euclideanMetric, distance, selectCoordinates,
     linearProjection, project, projectionCollision, buildability,
-  } from "./pcs-primitive-4d-point-state.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-4d-point-state.js?v=p4d-v2";
   import {
     RENDER_MODE, STATE_MARK, STATE_STYLE, display, axisLabel, colourFor,
     camera3D, projectStates, compareProjections, drawStates, drawAxisLabels,
     drawCollisionBadge, stateReadout, projectionAndCameraDistinguished,
     axesAreAttributed, readoutIsTruthfullyFormatted,
-  } from "./pcs-primitive-4d-point-state-render.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, project as project3, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-4d-point-state-render.js?v=p4d-v2";
+  import { makeCamera, orbitCamera, project as project3, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);

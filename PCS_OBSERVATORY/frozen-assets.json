@@ -51,11 +51,11 @@
     "pcs-dynamic-behavior-map.js": "89903507b8627f8166151dfc4136ac70a48429aa3edbab4502ca105f94117645",
     "pcs-dynamic-behavior-profile.js": "8ec983da94871eda28dabce888cc32e231929ed5b68bccd606a978b00eaa2658",
     "pcs-find-in-pcs-view.js": "1aece243157459cc4fc90674c2d3454731ced2ca5fab4aeb1bf84e694103cf4f",
-    "pcs-generic-model-space.js": "dbcc803b7d21aea60ca7c5c2c4bdf14b0c0ba37a75d2d36e53f546c144bc8e7c",
+    "pcs-generic-model-space.js": "632e1f91a36d99f9a6ff63b5f58d0ea7b2ad2bf693a94abe7376b3330fc48ea2",
     "pcs-geographic-registry.js": "0ef42c989690a01235f90fee958880b8d376ca818ce34c81b612f1ab31b217dc",
     "pcs-integrated-visual-model-view.js": "961414207405205fac551bf8506016506b3fed2360bd46b8a22580414dc41de8",
     "pcs-math-relation-extraction.js": "cb8184e56a6733d4974061790eaac57dd7e8c0aafe765701b2f43d2982aba1fc",
-    "pcs-math-renderer-nd.js": "b63f675caccb5ddc99767667a7dd468ae66b7b9e4ef75482836226d52e12e9a6",
+    "pcs-math-renderer-nd.js": "3646ccc9e3a480e5ce31bfa1fbd33114f92accc3e61b5f57bd4deeb530f995db",
     "pcs-math-structure-bridge.js": "912b29c3578f6dadf3d3d0b34174dc0da4de090fc68cdeee476f3533324fac8e",
     "pcs-math-structure-schema.js": "cbeaa85d45f3111e9b1bbc9e155f47c68628b8b40ee8a26ef8ab63f39ad81b71",
     "pcs-matrix-layout-reconstruction.js": "0753e9522b669c8914110507a456382ee71a588be746636ad7b6c36cec9a971b",
@@ -233,6 +233,36 @@
             "709866f9 2026-11-06 fix(observatory): the engine file can no longer erase live domain status"
           ],
           "diffstat": "1 file changed, 6 insertions(+), 4 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "INBOUND IMPORTS STAMPED WITH THE CLOSURE TOKEN",
+      "approvedBy": "Alvin",
+      "lane": "Deploy closure guard",
+      "why": "這兩支在閉包外,卻以裸路徑 import 閉包成員。重鑄 token 之後,回訪者經由它們拿到閉包成員的舊快取,形成新舊混合的圖 —— 2026-11-06 在正式站上實際量到 pcs-math-renderer-3d.js 以 v48 舊內容被載入。改動只限 import 規格裡的 ?v=,其他一字不動。Alvin 在被告知這個漏洞後指示處理。",
+      "notAnApproval": "這一筆只涵蓋把 import 規格指向閉包 token;不代表這兩支的其他內容可以不留紀錄地修改。",
+      "assets": [
+        {
+          "file": "pcs-generic-model-space.js",
+          "baselineHash": "dbcc803b7d21aea60ca7c5c2c4bdf14b0c0ba37a75d2d36e53f546c144bc8e7c",
+          "rebaselinedHash": "632e1f91a36d99f9a6ff63b5f58d0ea7b2ad2bf693a94abe7376b3330fc48ea2",
+          "sinceBaselineCommit": "910c9969",
+          "releaseCommits": [
+            "57a55894 2026-11-06 fix(deploy): every road into the closure now carries its token, and a guard says so"
+          ],
+          "diffstat": "1 file changed, 3 insertions(+), 3 deletions(-)"
+        },
+        {
+          "file": "pcs-math-renderer-nd.js",
+          "baselineHash": "b63f675caccb5ddc99767667a7dd468ae66b7b9e4ef75482836226d52e12e9a6",
+          "rebaselinedHash": "3646ccc9e3a480e5ce31bfa1fbd33114f92accc3e61b5f57bd4deeb530f995db",
+          "sinceBaselineCommit": "910c9969",
+          "releaseCommits": [
+            "57a55894 2026-11-06 fix(deploy): every road into the closure now carries its token, and a guard says so"
+          ],
+          "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
         }
       ]
     }

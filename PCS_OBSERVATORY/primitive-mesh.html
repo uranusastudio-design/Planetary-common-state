@@ -146,9 +146,9 @@
 </div>
 
 <script type="module">
-  import { MESH_SPEC, MESH_STATUS, FACE_STATUS, meshFamily, meshArea, edgeReport, orientationReport, manifoldness, watertightness, signedVolume, eulerCharacteristic, smoothQuantities, underlyingSurface, vertexLinks } from "./pcs-primitive-mesh.js?v=knowledge-panel-v50-c4db0690";
-  import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  import { MESH_SPEC, MESH_STATUS, FACE_STATUS, meshFamily, meshArea, edgeReport, orientationReport, manifoldness, watertightness, signedVolume, eulerCharacteristic, smoothQuantities, underlyingSurface, vertexLinks } from "./pcs-primitive-mesh.js";
+  import { projectMesh, drawMesh } from "./pcs-primitive-mesh-render.js";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);

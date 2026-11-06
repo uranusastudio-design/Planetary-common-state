@@ -154,9 +154,9 @@
     VECTOR_SPEC, VECTOR_STATUS, VECTOR_REASON, PROJECTION_STATUS, HANDEDNESS,
     basis, abstractFrame, STANDARD_BASIS, freeVector, boundVector, norm, unitVector,
     direction, isZero, inBasis, dotProduct, crossProduct, tip, glyph, addPoints, projectAlong,
-  } from "./pcs-primitive-vector.js?v=knowledge-panel-v50-c4db0690";
-  import { projectVector, projectBasis, drawVector, drawBasis, vectorReadout, viewDirectionOf, VECTOR_STYLE } from "./pcs-primitive-vector-render.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-vector.js?v=vector-v3";
+  import { projectVector, projectBasis, drawVector, drawBasis, vectorReadout, viewDirectionOf, VECTOR_STYLE } from "./pcs-primitive-vector-render.js?v=vector-v3";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);

@@ -120,7 +120,7 @@ export function stamp(token, closure = sceneClosure()) {
  * touched, and only its `?v=`. What the file imports from outside the
  * closure keeps whatever it had: those are other lanes' tokens.
  */
-const INBOUND_IMPORT = /((?:from\s+|import\s*\(\s*)")\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?(")/g;
+const INBOUND_IMPORT = /((?:from\s+|import\s*\(\s*|import\s+)")\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?(")/g;
 const PAGE_SCRIPT_SRC = /<script[^>]*\bsrc="\.?\/?([A-Za-z0-9._\/-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
 const INLINE_MODULE = /(<script[^>]*type="module"[^>]*>)([\s\S]*?)(<\/script>)/g;
 
@@ -145,17 +145,38 @@ function executedOutside(closure) {
   return [...seen].filter((f) => !inside.has(f)).sort();
 }
 
+/**
+ * Files this tool must not rewrite, because another guard already owns them.
+ *
+ * The seventeen viewer pages are frozen: pcs-viewer-identity.test.mjs allows
+ * them two named lines and nothing else, and a re-pointed import is a line it
+ * did not name. The dynamic assets carry baselines with no approval path, and
+ * their record says admission needs separate authorization. Stamping either
+ * set would break a freeze to fix a cache, so both are left alone and
+ * reported by name in scene-import-tokens.test.mjs instead.
+ */
+export function notMineToStamp(read = (f) => readFileSync(f, "utf8")) {
+  const pages = existsSync("viewer-pages-before-banner.json")
+    ? Object.keys(JSON.parse(read("viewer-pages-before-banner.json"))) : [];
+  const dynamic = existsSync("frozen-assets.json")
+    ? Object.keys(JSON.parse(read("frozen-assets.json")).dynamicAssets?.assets ?? {}) : [];
+  return new Set([...pages, ...dynamic]);
+}
+
 export function stampInbound(token, closure = deployedGraph()) {
   const inside = new Set(closure);
+  const skip = notMineToStamp();
   const rewrite = (body) => body.replace(INBOUND_IMPORT, (whole, head, target, tail) =>
     (inside.has(target) ? `${head}./${target}?v=${token}${tail}` : whole));
   let changed = 0;
   for (const file of executedOutside(closure)) {
+    if (skip.has(file)) continue;
     const before = readFileSync(file, "utf8");
     const after = rewrite(before);
     if (after !== before) { writeFileSync(file, after); changed += 1; }
   }
   for (const page of pageFiles()) {
+    if (skip.has(page)) continue;
     const before = readFileSync(page, "utf8");
     const after = before.replace(INLINE_MODULE, (whole, open, body, close) => `${open}${rewrite(body)}${close}`);
     if (after !== before) { writeFileSync(page, after); changed += 1; }

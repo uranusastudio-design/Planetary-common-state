@@ -167,10 +167,10 @@
   import {
     CYLINDER_SPEC, cylinder, onSurface, componentsAt, surfacePoints, crossSections, classify,
     lateralArea, capArea, surfaceArea, volume, boundingBox, lateralPoint,
-  } from "./pcs-primitive-cylinder.js?v=knowledge-panel-v50-c4db0690";
-  import { projectCylinder, drawCylinder, silhouetteAngles } from "./pcs-primitive-cylinder-render.js?v=knowledge-panel-v50-c4db0690";
-  import { eyePosition } from "./pcs-primitive-ellipsoid-render.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, zoomCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-cylinder.js";
+  import { projectCylinder, drawCylinder, silhouetteAngles } from "./pcs-primitive-cylinder-render.js";
+  import { eyePosition } from "./pcs-primitive-ellipsoid-render.js";
+  import { makeCamera, orbitCamera, zoomCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view");
   const ctx = canvas.getContext("2d");

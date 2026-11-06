@@ -86,13 +86,96 @@ test("the stamper is idempotent, and says so rather than being trusted", () => {
  * Harmless while two bodies differ only by token. The first real change to a
  * closure member would reach those visitors up to four hours late.
  */
+/*
+ * The roads into the closure that another freeze forbids this tool to fix.
+ *
+ * The seventeen viewer pages may gain two named lines and nothing else
+ * (pcs-viewer-identity.test.mjs), and the dynamic assets have baselines with
+ * no approval path whose record asks for separate authorization. Stamping
+ * them would break a freeze to fix a cache, so they are named here instead
+ * of skipped in silence. The list is exact: a road that gets fixed must be
+ * removed from it, and a new one fails the test. Recorded 2026-11-06.
+ */
+const KNOWN_UNSTAMPABLE_ROADS = Object.freeze([
+  "pcs-point-cloud-binding.js → pcs-primitive-curve.js",
+  "pcs-point-cloud-binding.js → pcs-primitive-point-cloud.js",
+  "pcs-point-cloud-binding.js → pcs-primitive-source-binding.js",
+  "pcs-production-unification.js → pcs-math-profile.js",
+  "pcs-production-unification.js → pcs-primitive-source-binding.js",
+  "primitive-4d-point-state.html → pcs-math-renderer-3d.js",
+  "primitive-4d-point-state.html → pcs-primitive-4d-point-state-render.js",
+  "primitive-4d-point-state.html → pcs-primitive-4d-point-state.js",
+  "primitive-boundary-region.html → pcs-math-renderer-3d.js",
+  "primitive-boundary-region.html → pcs-primitive-boundary-region-render.js",
+  "primitive-boundary-region.html → pcs-primitive-boundary-region.js",
+  "primitive-boundary-region.html → pcs-primitive-mesh.js",
+  "primitive-cone.html → pcs-math-renderer-3d.js",
+  "primitive-cone.html → pcs-primitive-cone-render.js",
+  "primitive-cone.html → pcs-primitive-cone.js",
+  "primitive-cone.html → pcs-primitive-ellipsoid-render.js",
+  "primitive-cuboid.html → pcs-math-renderer-3d.js",
+  "primitive-cuboid.html → pcs-primitive-cuboid-render.js",
+  "primitive-cuboid.html → pcs-primitive-cuboid.js",
+  "primitive-cuboid.html → pcs-primitive-ellipsoid-render.js",
+  "primitive-curve.html → pcs-math-renderer-3d.js",
+  "primitive-curve.html → pcs-primitive-curve-render.js",
+  "primitive-curve.html → pcs-primitive-curve.js",
+  "primitive-cylinder.html → pcs-math-renderer-3d.js",
+  "primitive-cylinder.html → pcs-primitive-cylinder-render.js",
+  "primitive-cylinder.html → pcs-primitive-cylinder.js",
+  "primitive-cylinder.html → pcs-primitive-ellipsoid-render.js",
+  "primitive-ellipsoid.html → pcs-math-renderer-3d.js",
+  "primitive-ellipsoid.html → pcs-primitive-ellipsoid-render.js",
+  "primitive-ellipsoid.html → pcs-primitive-ellipsoid.js",
+  "primitive-isosurface.html → pcs-math-renderer-3d.js",
+  "primitive-isosurface.html → pcs-primitive-isosurface-render.js",
+  "primitive-isosurface.html → pcs-primitive-isosurface.js",
+  "primitive-isosurface.html → pcs-primitive-mesh.js",
+  "primitive-isosurface.html → pcs-primitive-vector-field.js",
+  "primitive-mesh.html → pcs-math-renderer-3d.js",
+  "primitive-mesh.html → pcs-primitive-mesh-render.js",
+  "primitive-mesh.html → pcs-primitive-mesh.js",
+  "primitive-point-cloud.html → pcs-math-renderer-3d.js",
+  "primitive-point-cloud.html → pcs-primitive-point-cloud-render.js",
+  "primitive-point-cloud.html → pcs-primitive-point-cloud.js",
+  "primitive-sphere.html → pcs-math-renderer-3d.js",
+  "primitive-sphere.html → pcs-primitive-sphere-render.js",
+  "primitive-sphere.html → pcs-primitive-sphere.js",
+  "primitive-streamline.html → pcs-math-renderer-3d.js",
+  "primitive-streamline.html → pcs-primitive-streamline-render.js",
+  "primitive-streamline.html → pcs-primitive-streamline.js",
+  "primitive-streamline.html → pcs-primitive-vector-field.js",
+  "primitive-streamline.html → pcs-primitive-vector.js",
+  "primitive-surface.html → pcs-math-renderer-3d.js",
+  "primitive-surface.html → pcs-primitive-surface-render.js",
+  "primitive-surface.html → pcs-primitive-surface.js",
+  "primitive-trajectory.html → pcs-math-renderer-3d.js",
+  "primitive-trajectory.html → pcs-primitive-trajectory-render.js",
+  "primitive-trajectory.html → pcs-primitive-trajectory.js",
+  "primitive-trajectory.html → pcs-primitive-vector-field.js",
+  "primitive-trajectory.html → pcs-primitive-vector.js",
+  "primitive-vector-field.html → pcs-math-renderer-3d.js",
+  "primitive-vector-field.html → pcs-primitive-vector-field-render.js",
+  "primitive-vector-field.html → pcs-primitive-vector-field.js",
+  "primitive-vector-field.html → pcs-primitive-vector.js",
+  "primitive-vector.html → pcs-math-renderer-3d.js",
+  "primitive-vector.html → pcs-primitive-vector-render.js",
+  "primitive-vector.html → pcs-primitive-vector.js",
+  "primitive-volume.html → pcs-math-renderer-3d.js",
+  "primitive-volume.html → pcs-primitive-mesh.js",
+  "primitive-volume.html → pcs-primitive-volume-render.js",
+  "primitive-volume.html → pcs-primitive-volume.js",
+]);
+
 test("every import of a closure member, from anywhere a page runs, carries the closure's token", async () => {
-  const { deployedGraph } = await import("./stamp-scene-imports.mjs");
+  const { deployedGraph, notMineToStamp } = await import("./stamp-scene-imports.mjs");
   const { isDeployablePage } = await import("./dependency-closure.mjs");
   const { readdirSync, existsSync } = await import("node:fs");
   const manifest = JSON.parse(readFileSync(new URL("./deploy-closure-hashes.json", import.meta.url), "utf8"));
   const closure = new Set(deployedGraph());
-  const IMPORT = /(?:from\s+|import\s*\(\s*)"\.\/([A-Za-z0-9._-]+\.js)(\?v=([A-Za-z0-9._-]+))?"/g;
+  // from "…", import("…"), and the side-effect form import "…" — none of the
+  // last exists today, which is exactly when it is cheapest to cover.
+  const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)"\.\/([A-Za-z0-9._-]+\.js)(\?v=([A-Za-z0-9._-]+))?"/g;
   const SRC = /<script[^>]*\bsrc="\.?\/?([A-Za-z0-9._\/-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
   const INLINE = /<script[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/g;
   const pages = readdirSync(".").filter(isDeployablePage);
@@ -118,6 +201,13 @@ test("every import of a closure member, from anywhere a page runs, carries the c
   for (const page of pages) {
     for (const block of readFileSync(page, "utf8").matchAll(INLINE)) check(`${page} <script type=module>`, block[1]);
   }
-  assert.deepEqual(wrong, [],
-    `${wrong.length} imports reach the closure without "${manifest.token}" · a returning visitor gets the cached body behind that URL\n${wrong.join("\n")}`);
+  const skip = notMineToStamp();
+  const unexplained = [...new Set(wrong)].filter((road) => !skip.has(road.split(" ")[0])).sort();
+  assert.deepEqual(unexplained, [],
+    `${unexplained.length} imports reach the closure without "${manifest.token}" · a returning visitor gets the cached body behind that URL · run node stamp-scene-imports.mjs ${manifest.token}\n${unexplained.join("\n")}`);
+
+  const known = [...new Set(wrong.map((road) => road.replace(" <script type=module>", "").replace(/\?v=.*| \(no token\)$/, "")))]
+    .filter((road) => skip.has(road.split(" ")[0])).sort();
+  assert.deepEqual(known, [...KNOWN_UNSTAMPABLE_ROADS],
+    "the roads a freeze keeps unstamped changed · a fixed one leaves this list, and a new one is not allowed in");
 });

@@ -200,16 +200,16 @@
     sameTrajectory, spatialImageComparison, spatialSelfIntersections, closedSpatialPath,
     verifyPeriod, spatialArcLength, speedAt, timeDependentField, integratedTrajectory,
     frozenInstantStreamline, equationSolvedTrajectory, streakline,
-  } from "./pcs-primitive-trajectory.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-trajectory.js?v=traj-v4";
   import {
     TRAJECTORY_BOUNDARY, RENDER_MODE, TRAJECTORY_STYLE, display, playbackPlan,
     physicalSpeedRow, timeEncodingPlan, trajectoryViewScale, frameTrajectory, projectTrajectory,
     drawTrajectory, drawTimeLegend, trajectoryReadout, ratesAreDistinguishable,
     readoutIsTruthfullyFormatted,
-  } from "./pcs-primitive-trajectory-render.js?v=knowledge-panel-v50-c4db0690";
-  import { structuredGrid, sampledField, withInterpolation } from "./pcs-primitive-vector-field.js?v=knowledge-panel-v50-c4db0690";
-  import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-trajectory-render.js?v=traj-v4";
+  import { structuredGrid, sampledField, withInterpolation } from "./pcs-primitive-vector-field.js?v=field-v7";
+  import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const legend = document.getElementById("legend"), lctx = legend.getContext("2d");

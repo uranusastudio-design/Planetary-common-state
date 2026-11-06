@@ -132,9 +132,9 @@
 </div>
 
 <script type="module">
-  import { CURVE_SPEC, FRAME_STATUS, analyticCurve, polyline, arcLengthAnalytic, arcLengthPolyline, frenetAt, closure, polylineSelfIntersections, sample } from "./pcs-primitive-curve.js?v=knowledge-panel-v50-c4db0690";
-  import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  import { CURVE_SPEC, FRAME_STATUS, analyticCurve, polyline, arcLengthAnalytic, arcLengthPolyline, frenetAt, closure, polylineSelfIntersections, sample } from "./pcs-primitive-curve.js";
+  import { projectCurve, drawCurve } from "./pcs-primitive-curve-render.js";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);

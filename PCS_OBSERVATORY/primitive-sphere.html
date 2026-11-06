@@ -124,10 +124,10 @@
 
 <script type="module">
   import { SPHERE_SPEC, sphere, onSurface, surfacePoints, surfaceArea, volume, boundingBox }
-    from "./pcs-primitive-sphere.js?v=knowledge-panel-v50-c4db0690";
-  import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js?v=knowledge-panel-v50-c4db0690";
+    from "./pcs-primitive-sphere.js";
+  import { projectSphere, drawSphere } from "./pcs-primitive-sphere-render.js";
   import { makeCamera, orbitCamera, zoomCamera, project, generateGrid, generateAxes }
-    from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+    from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view");
   const ctx = canvas.getContext("2d");

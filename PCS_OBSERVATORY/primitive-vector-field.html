@@ -158,10 +158,10 @@
     analyticDomain, structuredGrid, unstructuredDomain, analyticField, sampledField,
     evaluate, withInterpolation, sampleField, glyphPlan, colourPlan,
     divergence, curl, flux,
-  } from "./pcs-primitive-vector-field.js?v=knowledge-panel-v50-c4db0690";
-  import { projectField, placeGlyphs, drawField, drawLegend, fieldReadout, fieldViewScale, FIELD_STYLE } from "./pcs-primitive-vector-field-render.js?v=knowledge-panel-v50-c4db0690";
-  import { STANDARD_BASIS, abstractFrame, freeVector, norm } from "./pcs-primitive-vector.js?v=knowledge-panel-v50-c4db0690";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  } from "./pcs-primitive-vector-field.js?v=field-v7";
+  import { projectField, placeGlyphs, drawField, drawLegend, fieldReadout, fieldViewScale, FIELD_STYLE } from "./pcs-primitive-vector-field-render.js?v=field-v7";
+  import { STANDARD_BASIS, abstractFrame, freeVector, norm } from "./pcs-primitive-vector.js?v=vector-v3";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);
