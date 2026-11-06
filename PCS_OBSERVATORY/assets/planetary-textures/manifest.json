@@ -1,0 +1,8 @@
+{
+  "schema": "pcs-observatory-official-planetary-asset-manifest-v1",
+  "purpose": "Local delivery fallback for fixed official products when the Worker proxy is unavailable; never represents live solar observation.",
+  "assets": [
+    {"bodyId":"mercury","path":"mercury-messenger-mdis-1024.jpg","source":"https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map&SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=MESSENGER_May2013&STYLES=&SRS=EPSG:4326&BBOX=0,-90,360,90&WIDTH=1024&HEIGHT=512&FORMAT=image/jpeg","license":"NASA/USGS public resource; credit retained","projection":"equirectangular","coverage":"global mosaic","resolution":"1024 × 512","sha256":"4a047a09da2374973a27f4478fa1ce2c721e9e670eac8e8fc3711b8fda569d2a","status":"scientific_global_texture"},
+    {"bodyId":"venus","path":"venus-magellan-c3-mdir-1024.jpg","source":"https://astrogeology.usgs.gov/ckan/dataset/f992cb3c-4f37-4e1a-a59d-4f29d8307d7d/resource/d97f7bf8-73da-46fe-9edb-95c9ad233b10/download/venus_magellan_c3-mdir_clrtopo_global_mosaic_1024.jpg","license":"NASA/USGS public resource; credit retained","projection":"equirectangular","coverage":"global radar/topography mosaic","resolution":"1024 × 512","sha256":"d2bb8d1bfa52a5dda75380074d17d1fdc77a94def35c451afc5db0c8f7177e90","status":"scientific_global_texture"}
+  ]
+}
