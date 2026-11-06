@@ -167,10 +167,10 @@
   import {
     CONE_SPEC, cone, vertex, baseCenter, slant, onSurface, componentsAt, surfacePoints, crossSections, classify,
     lateralArea, baseArea, surfaceArea, volume, boundingBox, lateralPoint, normalAt, COMPONENT,
-  } from "./pcs-primitive-cone.js";
-  import { projectCone, drawCone, silhouetteAngles } from "./pcs-primitive-cone-render.js";
-  import { eyePosition } from "./pcs-primitive-ellipsoid-render.js";
-  import { makeCamera, orbitCamera, zoomCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+  } from "./pcs-primitive-cone.js?v=knowledge-panel-v50-c4db0690";
+  import { projectCone, drawCone, silhouetteAngles } from "./pcs-primitive-cone-render.js?v=knowledge-panel-v50-c4db0690";
+  import { eyePosition } from "./pcs-primitive-ellipsoid-render.js?v=knowledge-panel-v50-c4db0690";
+  import { makeCamera, orbitCamera, zoomCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
 
   const canvas = document.getElementById("view");
   const ctx = canvas.getContext("2d");
@@ -314,7 +314,7 @@
   resize(); draw();
   window.PCSConePreview = { draw, get camera() { return cam; }, set camera(c) { cam = c; draw(); }, modes };
 </script>
-<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v49-c4db0690"></script>
-<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v49-c4db0690"></script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v50-c4db0690"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v50-c4db0690"></script>
 </body>
 </html>

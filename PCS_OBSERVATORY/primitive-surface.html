@@ -139,9 +139,9 @@
 </div>
 
 <script type="module">
-  import { SURFACE_SPEC, SURFACE_STATUS, SINGULARITY, ORIENTABILITY, parametricSurface, implicitSurface, parametricAt, implicitAt, orientability, orientabilityFromLoops } from "./pcs-primitive-surface.js";
-  import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+  import { SURFACE_SPEC, SURFACE_STATUS, SINGULARITY, ORIENTABILITY, parametricSurface, implicitSurface, parametricAt, implicitAt, orientability, orientabilityFromLoops } from "./pcs-primitive-surface.js?v=knowledge-panel-v50-c4db0690";
+  import { projectSurface, drawSurface } from "./pcs-primitive-surface-render.js?v=knowledge-panel-v50-c4db0690";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);
@@ -249,7 +249,7 @@
   const pick = (f) => { family = f; document.querySelectorAll("#families button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.family === f))); draw(); };
   window.PCSSurfacePreview = { draw, set family(f) { pick(f); }, modes };
 </script>
-<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v49-c4db0690"></script>
-<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v49-c4db0690"></script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v50-c4db0690"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v50-c4db0690"></script>
 </body>
 </html>

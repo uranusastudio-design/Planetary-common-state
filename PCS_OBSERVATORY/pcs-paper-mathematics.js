@@ -30,7 +30,7 @@
  * a symbol the paper never defined has no meaning here — not a guessed one.
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=knowledge-panel-v49-c4db0690";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=knowledge-panel-v50-c4db0690";
 
 export { PA_STATUS };
 

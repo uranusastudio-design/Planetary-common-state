@@ -46,8 +46,8 @@
 
 import {
   FIELD_STATUS, FIELD_REASON, DOMAIN_TYPE, evaluate as evaluateField,
-} from "./pcs-primitive-vector-field.js?v=knowledge-panel-v49-c4db0690";
-import { polyline } from "./pcs-primitive-curve.js?v=knowledge-panel-v49-c4db0690";
+} from "./pcs-primitive-vector-field.js?v=knowledge-panel-v50-c4db0690";
+import { polyline } from "./pcs-primitive-curve.js?v=knowledge-panel-v50-c4db0690";
 
 export const TRAJECTORY_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.TRAJECTORY",

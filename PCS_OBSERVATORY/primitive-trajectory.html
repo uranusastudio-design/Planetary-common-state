@@ -200,16 +200,16 @@
     sameTrajectory, spatialImageComparison, spatialSelfIntersections, closedSpatialPath,
     verifyPeriod, spatialArcLength, speedAt, timeDependentField, integratedTrajectory,
     frozenInstantStreamline, equationSolvedTrajectory, streakline,
-  } from "./pcs-primitive-trajectory.js?v=traj-v4";
+  } from "./pcs-primitive-trajectory.js?v=knowledge-panel-v50-c4db0690";
   import {
     TRAJECTORY_BOUNDARY, RENDER_MODE, TRAJECTORY_STYLE, display, playbackPlan,
     physicalSpeedRow, timeEncodingPlan, trajectoryViewScale, frameTrajectory, projectTrajectory,
     drawTrajectory, drawTimeLegend, trajectoryReadout, ratesAreDistinguishable,
     readoutIsTruthfullyFormatted,
-  } from "./pcs-primitive-trajectory-render.js?v=traj-v4";
-  import { structuredGrid, sampledField, withInterpolation } from "./pcs-primitive-vector-field.js?v=field-v7";
-  import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+  } from "./pcs-primitive-trajectory-render.js?v=knowledge-panel-v50-c4db0690";
+  import { structuredGrid, sampledField, withInterpolation } from "./pcs-primitive-vector-field.js?v=knowledge-panel-v50-c4db0690";
+  import { STANDARD_BASIS, freeVector } from "./pcs-primitive-vector.js?v=knowledge-panel-v50-c4db0690";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const legend = document.getElementById("legend"), lctx = legend.getContext("2d");
@@ -487,7 +487,7 @@
   resize(); draw();
   window.PCSTrajectoryPreview = { draw, set family(f) { family = f; draw(); }, set mode(m) { mode = m; draw(); } };
 </script>
-<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v49-c4db0690"></script>
-<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v49-c4db0690"></script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v50-c4db0690"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v50-c4db0690"></script>
 </body>
 </html>

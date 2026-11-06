@@ -169,14 +169,14 @@
     AMBIGUITY_POLICY, NORMAL_CONVENTION, analyticScalarField, sampledScalarField,
     withReconstruction, evaluateScalar, levelSet, sameLevelSet, regularity, extract,
     sameExtraction, analyticNormal, meshEstimates,
-  } from "./pcs-primitive-isosurface.js?v=iso-v4";
+  } from "./pcs-primitive-isosurface.js?v=knowledge-panel-v50-c4db0690";
   import {
     projectIsosurface, drawIsosurface, drawCriticalPoint, isoReadout, isoViewScale,
     viewDirectionOf, SHADING, ISO_STYLE,
-  } from "./pcs-primitive-isosurface-render.js?v=iso-v4";
-  import { analyticDomain, structuredGrid } from "./pcs-primitive-vector-field.js?v=field-v7";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
-  import { MESH_STATUS } from "./pcs-primitive-mesh.js";
+  } from "./pcs-primitive-isosurface-render.js?v=knowledge-panel-v50-c4db0690";
+  import { analyticDomain, structuredGrid } from "./pcs-primitive-vector-field.js?v=knowledge-panel-v50-c4db0690";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+  import { MESH_STATUS } from "./pcs-primitive-mesh.js?v=knowledge-panel-v50-c4db0690";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);
@@ -351,7 +351,7 @@
   resize(); draw();
   window.PCSIsoPreview = { draw, set family(f){family=f;draw();}, set policy(p){policy=p;draw();}, set shading(s){shading=s;draw();} };
 </script>
-<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v49-c4db0690"></script>
-<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v49-c4db0690"></script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v50-c4db0690"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v50-c4db0690"></script>
 </body>
 </html>

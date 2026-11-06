@@ -150,10 +150,10 @@
 </div>
 
 <script type="module">
-  import { VOLUME_SPEC, SOLID_STATUS, SOLID_REASON, implicitSolid, voxelize, tetCube, bRepSolid, volume, underlyingContinuousVolume, centroid, massProperties, provenanceClaims, interpenetratingBoundary, shellBoundary } from "./pcs-primitive-volume.js";
-  import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js";
-  import { mesh, meshFamily } from "./pcs-primitive-mesh.js";
-  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+  import { VOLUME_SPEC, SOLID_STATUS, SOLID_REASON, implicitSolid, voxelize, tetCube, bRepSolid, volume, underlyingContinuousVolume, centroid, massProperties, provenanceClaims, interpenetratingBoundary, shellBoundary } from "./pcs-primitive-volume.js?v=knowledge-panel-v50-c4db0690";
+  import { projectSolid, drawSolid } from "./pcs-primitive-volume-render.js?v=knowledge-panel-v50-c4db0690";
+  import { mesh, meshFamily } from "./pcs-primitive-mesh.js?v=knowledge-panel-v50-c4db0690";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
 
   const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
   const $ = (id) => document.getElementById(id);
@@ -251,7 +251,7 @@
   resize(); draw();
   window.PCSVolumePreview = { draw, set family(f) { pick(f); }, modes };
 </script>
-<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v49-c4db0690"></script>
-<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v49-c4db0690"></script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v50-c4db0690"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v50-c4db0690"></script>
 </body>
 </html>

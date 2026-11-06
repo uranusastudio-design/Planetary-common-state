@@ -68,3 +68,56 @@ test("the stamper is idempotent, and says so rather than being trusted", () => {
   const scene = readFileSync(path.join(here, "pcs-primitive-scene.js"), "utf8");
   assert.match(scene, new RegExp(`pcs-primitive-nd-projection-render\\.js\\?v=${token}`));
 });
+
+/*
+ * Every road into the closure carries the closure's token — not only the
+ * roads that start inside it.
+ *
+ * The stamper rewrites import sites inside the closure, and the tests above
+ * check those. Nothing checked a file *outside* the closure that imports a
+ * closure member, or the inline module scripts on the viewer pages. On
+ * 2026-11-06, after re-minting v48 → v49, production loaded
+ * pcs-math-renderer-3d.js by its bare URL from pcs-generic-model-space.js:
+ * the browser served the cached v48 body, which imported its siblings at
+ * v48 — a mixed graph, behind a clean chain and a green suite. There were
+ * fifty-five such roads: seven from JS files outside the closure and
+ * forty-eight from inline scripts on eighteen pages.
+ *
+ * Harmless while two bodies differ only by token. The first real change to a
+ * closure member would reach those visitors up to four hours late.
+ */
+test("every import of a closure member, from anywhere a page runs, carries the closure's token", async () => {
+  const { deployedGraph } = await import("./stamp-scene-imports.mjs");
+  const { isDeployablePage } = await import("./dependency-closure.mjs");
+  const { readdirSync, existsSync } = await import("node:fs");
+  const manifest = JSON.parse(readFileSync(new URL("./deploy-closure-hashes.json", import.meta.url), "utf8"));
+  const closure = new Set(deployedGraph());
+  const IMPORT = /(?:from\s+|import\s*\(\s*)"\.\/([A-Za-z0-9._-]+\.js)(\?v=([A-Za-z0-9._-]+))?"/g;
+  const SRC = /<script[^>]*\bsrc="\.?\/?([A-Za-z0-9._\/-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
+  const INLINE = /<script[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/g;
+  const pages = readdirSync(".").filter(isDeployablePage);
+
+  // Everything the pages execute, by <script src> and static/dynamic import.
+  const executed = new Set();
+  const stack = [];
+  for (const page of pages) for (const m of readFileSync(page, "utf8").matchAll(SRC)) stack.push(m[1].split("/").pop());
+  while (stack.length) {
+    const f = stack.pop();
+    if (executed.has(f) || !existsSync(f)) continue;
+    executed.add(f);
+    for (const m of readFileSync(f, "utf8").matchAll(IMPORT)) stack.push(m[1]);
+  }
+
+  const wrong = [];
+  const check = (where, body) => {
+    for (const m of body.matchAll(IMPORT)) {
+      if (closure.has(m[1]) && m[3] !== manifest.token) wrong.push(`${where} → ${m[1]}${m[2] ?? " (no token)"}`);
+    }
+  };
+  for (const f of executed) if (!closure.has(f)) check(f, readFileSync(f, "utf8"));
+  for (const page of pages) {
+    for (const block of readFileSync(page, "utf8").matchAll(INLINE)) check(`${page} <script type=module>`, block[1]);
+  }
+  assert.deepEqual(wrong, [],
+    `${wrong.length} imports reach the closure without "${manifest.token}" · a returning visitor gets the cached body behind that URL\n${wrong.join("\n")}`);
+});

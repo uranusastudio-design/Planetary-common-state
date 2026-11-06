@@ -29,8 +29,8 @@
  * same coordinate system.
  */
 
-import { pointCloud, inspectRows } from "./pcs-primitive-point-cloud.js";
-import { polyline } from "./pcs-primitive-curve.js";
+import { pointCloud, inspectRows } from "./pcs-primitive-point-cloud.js?v=knowledge-panel-v50-c4db0690";
+import { polyline } from "./pcs-primitive-curve.js?v=knowledge-panel-v50-c4db0690";
 
 export const POINT_CLOUD_BINDING_VERSION = "pcs-point-cloud-binding-v1";
 
@@ -250,7 +250,7 @@ export function bindPointClouds(artifact, numericDatasets = []) {
 }
 
 /** Merge point-cloud figures into the text binding, renumbering ids and counts. */
-import { attributionSplit } from "./pcs-primitive-source-binding.js";
+import { attributionSplit } from "./pcs-primitive-source-binding.js?v=knowledge-panel-v50-c4db0690";
 
 export function mergeBindings(textBinding, cloudFigures) {
   const figures = [...(textBinding?.figures || []), ...cloudFigures].map((f, i) => Object.freeze({ ...f, id: `primitive-${i + 1}` }));

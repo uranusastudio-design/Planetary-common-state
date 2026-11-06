@@ -169,10 +169,10 @@
   import {
     CUBOID_SPEC, cuboid, onSurface, vertices, EDGES, FACES, facesAt, surfacePoints, crossSections,
     classify, surfaceArea, volume, spaceDiagonal, boundingBox,
-  } from "./pcs-primitive-cuboid.js";
-  import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js";
-  import { eyePosition } from "./pcs-primitive-ellipsoid-render.js";
-  import { makeCamera, orbitCamera, zoomCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+  } from "./pcs-primitive-cuboid.js?v=knowledge-panel-v50-c4db0690";
+  import { projectCuboid, drawCuboid } from "./pcs-primitive-cuboid-render.js?v=knowledge-panel-v50-c4db0690";
+  import { eyePosition } from "./pcs-primitive-ellipsoid-render.js?v=knowledge-panel-v50-c4db0690";
+  import { makeCamera, orbitCamera, zoomCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
 
   const canvas = document.getElementById("view");
   const ctx = canvas.getContext("2d");
@@ -315,7 +315,7 @@
   resize(); draw();
   window.PCSCuboidPreview = { draw, get camera() { return cam; }, modes };
 </script>
-<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v49-c4db0690"></script>
-<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v49-c4db0690"></script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v50-c4db0690"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v50-c4db0690"></script>
 </body>
 </html>

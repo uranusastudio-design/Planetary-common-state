@@ -22,10 +22,10 @@
  * mistake with extra steps.
  */
 
-import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=knowledge-panel-v49-c4db0690";
-import { specimenLink } from "./pcs-specimen-link.js?v=knowledge-panel-v49-c4db0690";
-import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=knowledge-panel-v49-c4db0690";
-import { bilingual, hasWords } from "./pcs-human-words.js?v=knowledge-panel-v49-c4db0690";
+import { EXPRESSION_ORIGIN, STRUCTURE, MALFORMED } from "./pcs-formula-input.js?v=knowledge-panel-v50-c4db0690";
+import { specimenLink } from "./pcs-specimen-link.js?v=knowledge-panel-v50-c4db0690";
+import { identify, corpusScope, IDENTIFY, normaliseForComparison } from "./pcs-reference-corpus.js?v=knowledge-panel-v50-c4db0690";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=knowledge-panel-v50-c4db0690";
 
 /*
  * This line is assembled here, not in the view, so converting the view's

@@ -14,9 +14,9 @@
 import {
   openSession, applyRuleToSession, sessionView, exportSessionText,
   exportSession, ENTRY_POINTS,
-} from "./pcs-mpli-workspace.js?v=knowledge-panel-v49-c4db0690";
-import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=knowledge-panel-v49-c4db0690";
-import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=knowledge-panel-v49-c4db0690";
+} from "./pcs-mpli-workspace.js?v=knowledge-panel-v50-c4db0690";
+import { documentScope, SCHEMA, SCHEMA_VERSION } from "./pcs-mpli-contract.js?v=knowledge-panel-v50-c4db0690";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=knowledge-panel-v50-c4db0690";
 
 const $ = (doc, id) => doc.getElementById(id);
 

@@ -18,14 +18,14 @@ import {
   makeDimension,
   makeMathObject,
   makeProfile,
-} from "./pcs-math-profile.js";
+} from "./pcs-math-profile.js?v=knowledge-panel-v50-c4db0690";
 import { buildIntegratedVisualModelV1 } from "./pcs-integrated-visual-model.js";
 import { buildPhenomenonSignatureV1 } from "./pcs-phenomenon-signature.js";
 import { findInPcsV1 } from "./pcs-find-in-pcs.js";
 import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
 import { buildDataScientificFiguresV1, buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
 import { extractSourceNumericDatasets } from "./pcs-source-numeric-data.js?v=source-section-offset-v1";
-import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=binding-17-switcher-v2";
+import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=knowledge-panel-v50-c4db0690";
 import { bindPointClouds, mergeBindings } from "./pcs-point-cloud-binding.js?v=binding-17-switcher-v2";
 
 // v3: the graph also carries primitiveFigures. Graphs stored under an older
