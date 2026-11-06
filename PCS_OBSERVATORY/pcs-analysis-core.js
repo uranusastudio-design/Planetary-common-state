@@ -3,12 +3,14 @@
  * Abstract system-state sphere for Planetary Common State Observatory.
  * Does NOT render Earth geography. Does NOT generate fake scores or L(t) values.
  */
-import { PCS_DOMAINS, resolveDomainStatus, resolveReadinessStatuses } from "./pcs-domain-map.js?v=knowledge-panel-v48-1d59016d";
+import { PCS_DOMAINS, createDomainStatusStore, resolveDomainStatus, resolveReadinessStatuses } from "./pcs-domain-map.js?v=knowledge-panel-v48-1d59016d";
 
 const ENGINE_STATE_URL = "../PCS_ENGINE/output/latest_state.json";
 
 // ── Internal state ──────────────────────────────────────────────────────────
-let domainStatus = {}; // { atmosphere: "LIVE", ocean: "PARTIAL", ... }
+let domainStatus = {}; // { atmosphere: "LIVE", ocean: "PARTIAL", ... } — derived, never written directly
+// Live readiness over the engine-file fallback, whichever arrives first.
+const domainStatusStore = createDomainStatusStore((statuses) => { domainStatus = statuses; });
 let geographicContext = window.pcsGeoState || { scale: "planet", label: "Earth" };
 let selectedItem = null; // { type, domain, label, source, ... } | null
 let animFrame = null;
@@ -170,7 +172,7 @@ async function loadEngineState() {
     PCS_DOMAINS.forEach((d) => {
       newStatus[d.id] = resolveDomainStatus(engineDomains, d);
     });
-    domainStatus = newStatus;
+    domainStatusStore.setEngine(newStatus);
     renderDomainNodes();
 
     // Pipeline: Observations is NOT written here. The observation registry is
@@ -213,7 +215,7 @@ function updateDomainStatusFromReadiness(payload) {
   // payload.domains = [{ id: "atmosphere", connected, total, datasets: [{status}] }]
   const { status, unmapped } = resolveReadinessStatuses(payload.domains || []);
   if (unmapped.length) console.warn(`PCS readiness domains with no sphere node: ${unmapped.join(", ")}`);
-  domainStatus = { ...domainStatus, ...status };
+  domainStatusStore.setReadiness(status);
   renderDomainNodes();
 
   // Observation layer of the backbone. This counts sources PCS actually

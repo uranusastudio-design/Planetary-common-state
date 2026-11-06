@@ -80,3 +80,65 @@ test("apiIds follow the grouping engineIds already declared", () => {
     assert.deepEqual([...node.apiIds].sort(), fromEngine, node.id);
   }
 });
+
+// ---------------------------------------------------------------------------
+// Arrival order. On 2026-11-06 production fetched /api/domain-readiness at
+// 6.9 s and the engine file at 17.8 s. The engine file replaced the whole
+// status object, so whichever source landed second decided the sphere.
+// ---------------------------------------------------------------------------
+import { createDomainStatusStore, resolveDomainStatus } from "./pcs-domain-map.js";
+
+// What the committed engine file says today, and what live readiness says.
+const ENGINE = Object.fromEntries(PCS_DOMAINS.map((d) => [d.id, resolveDomainStatus({
+  Atmosphere: { status: "Connected" }, Ocean: { status: "Waiting" }, Cryosphere: { status: "Waiting" },
+  Biosphere: { status: "Waiting" }, Hydrology: { status: "Waiting" }, Geosphere: { status: "Planned" },
+  "Human System": { status: "Planned" }, Energy: { status: "Planned" }, "Food System": { status: "Planned" },
+  Infrastructure: { status: "Planned" }, "Space Environment": { status: "Planned" },
+}, d)]));
+const READINESS = resolveReadinessStatuses(LIVE_API_DOMAIN_IDS.map((id) => domain(id, "live"))).status;
+
+test("the engine file arriving after live readiness does not erase it", () => {
+  const store = createDomainStatusStore();
+  store.setReadiness(READINESS);
+  store.setEngine(ENGINE);
+  assert.equal(store.current().space, "LIVE");
+  assert.deepEqual(store.current(), READINESS);
+});
+
+test("either arrival order produces the same sphere", () => {
+  const a = createDomainStatusStore(); a.setEngine(ENGINE); a.setReadiness(READINESS);
+  const b = createDomainStatusStore(); b.setReadiness(READINESS); b.setEngine(ENGINE);
+  assert.deepEqual(a.current(), b.current());
+});
+
+test("before readiness arrives the engine file is still shown, as the fallback it is", () => {
+  const store = createDomainStatusStore();
+  store.setEngine(ENGINE);
+  assert.equal(store.current().space, "UNAVAILABLE");
+  assert.equal(store.current().atmosphere, "LIVE");
+});
+
+test("a node readiness does not report keeps its engine-file status", () => {
+  const store = createDomainStatusStore();
+  store.setEngine(ENGINE);
+  store.setReadiness({ space: "LIVE" });
+  assert.equal(store.current().space, "LIVE");
+  assert.equal(store.current().ocean, ENGINE.ocean);
+});
+
+test("each source replaces only its own layer", () => {
+  const store = createDomainStatusStore();
+  store.setReadiness({ space: "LIVE", ocean: "LIVE" });
+  store.setReadiness({ space: "DELAYED" });          // a later snapshot without ocean
+  store.setEngine(ENGINE);
+  assert.equal(store.current().space, "DELAYED");
+  assert.equal(store.current().ocean, ENGINE.ocean, "a stale readiness value must not survive a newer snapshot");
+});
+
+test("every write is reported, so the view can redraw", () => {
+  const seen = [];
+  const store = createDomainStatusStore((s) => seen.push(s.space));
+  store.setEngine(ENGINE);
+  store.setReadiness(READINESS);
+  assert.deepEqual(seen, ["UNAVAILABLE", "LIVE"]);
+});

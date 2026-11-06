@@ -63,6 +63,28 @@ export function resolveReadinessStatuses(apiDomains) {
   return { status, unmapped };
 }
 
+// Two sources write the sphere's node statuses, and they arrive in no fixed
+// order: the engine file (a committed snapshot, last regenerated 2026-09-03)
+// and /api/domain-readiness (live). The core used to keep one object and let
+// the engine file replace it whole, so whenever the engine file landed second
+// it erased the live statuses with two-month-old ones. On 2026-11-06 the
+// production page fetched readiness at 6.9 s and the engine file at 17.8 s.
+//
+// So the two are kept as layers and the view is always derived the same way:
+// live readiness over the engine fallback. Order of arrival cannot change the
+// result. Each source replaces only its own layer, because each payload is a
+// complete snapshot of that source.
+export function createDomainStatusStore(onChange = () => {}) {
+  let engineLayer = {};
+  let readinessLayer = {};
+  const current = () => ({ ...engineLayer, ...readinessLayer });
+  return Object.freeze({
+    setEngine(statuses) { engineLayer = { ...statuses }; onChange(current()); },
+    setReadiness(statuses) { readinessLayer = { ...statuses }; onChange(current()); },
+    current,
+  });
+}
+
 // Map engine domain status strings to display status
 export function engineStatusToDisplay(engineStatus) {
   if (!engineStatus) return "NO_DATA";
