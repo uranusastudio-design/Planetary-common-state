@@ -106,8 +106,23 @@ test("Kakeya profile has id kakeya-rain-field-v1", () => {
   assert.equal(KAKEYA_RAIN_FIELD_PROFILE.id, "kakeya-rain-field-v1");
 });
 
-test("Kakeya profile reports 5-dimensional geometry", () => {
-  assert.equal(KAKEYA_RAIN_FIELD_PROFILE.geometry.dimensionality, 5);
+test("Kakeya rain-field profile reports the four dimensions it defines", () => {
+  // It said 5, for a profile whose axes are x, y, z and t and whose spaces are
+  // 3-, 2- and 4-dimensional. The five-component residual state is a separate
+  // space with its own profile. The 5 put "DIMENSIONALITY 5D" beside
+  // "D5: not defined" in the viewer and suppressed its source-space header.
+  assert.equal(KAKEYA_RAIN_FIELD_PROFILE.geometry.dimensionality, 4);
+});
+
+test("every built-in profile's declared dimensionality is what it defines", () => {
+  const profiles = [KAKEYA_RAIN_FIELD_PROFILE, KAKEYA_5D_RESIDUAL_PROFILE];
+  for (const p of profiles) {
+    const declared = p.geometry.dimensionality;
+    assert.equal(declared, p.dimensions.length,
+      `${p.id} declares ${declared}D and defines ${p.dimensions.length} axes`);
+    assert.ok(p.geometry.spaces.some((s) => s.dim === declared),
+      `${p.id} declares ${declared}D and lists no ${declared}-dimensional space`);
+  }
 });
 
 test("Kakeya profile defines at least 4 source dimensions (x, y, z, t)", () => {

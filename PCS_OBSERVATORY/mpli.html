@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematical Picture Language · MPLI | PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+    border-top: 1px solid rgba(89,214,255,.18); }
+  .stage { padding: 16px; border-right: 1px solid rgba(89,214,255,.18); min-height: 520px; }
+  .side { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+  h2 { margin: 0 0 6px; font: 600 .64rem/1.4 var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  textarea { width: 100%; background: #040c17; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; font: .86rem/1.5 var(--mono); resize: vertical; }
+  button { background: #0b1b2d; color: var(--cyan); border: 1px solid var(--border-strong);
+    border-radius: 6px; padding: 7px 12px; font: 600 .66rem/1 var(--mono); letter-spacing: .1em;
+    cursor: pointer; }
+  button:disabled { color: #5b7593; border-color: rgba(31,77,120,.5); cursor: not-allowed; }
+  button + button { margin-left: 6px; }
+  .step { border: 1px solid rgba(89,214,255,.18); border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 12px; background: var(--panel); }
+  .step > .n { font: 600 .6rem/1 var(--mono); letter-spacing: .16em; color: var(--violet); }
+  .line { font: .72rem/1.6 var(--mono); color: var(--muted); margin-top: 6px; }
+  .relation { font: 600 .9rem/1.5 var(--mono); color: var(--text); margin-top: 8px; }
+  .mpli-diagram { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px 0; }
+  .mpli-wire { stroke: rgba(34,211,238,.45); stroke-width: 1.5; }
+  .mpli-box { fill: #0b1b2d; stroke: var(--border-strong); stroke-width: 1.2; }
+  .mpli-op { fill: var(--text); font: 600 18px var(--mono); }
+  .mpli-scalar { fill: var(--amber); font: 600 15px var(--mono); }
+  .mpli-port { fill: var(--cyan); }
+  .mpli-claim { fill: #6f8db0; font: 600 9px var(--mono); letter-spacing: .08em; }
+  .mpli-caption { fill: var(--violet); font: 600 9px var(--mono); letter-spacing: .14em; }
+  .mpli-illtyped { fill: var(--red); font: 600 10px var(--mono); letter-spacing: .08em; }
+  .rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rules li { border: 1px solid rgba(89,214,255,.18); border-radius: 6px; padding: 7px 9px; }
+  .rules li[data-blocked="true"] { border-color: rgba(239,68,68,.4); }
+  .rules .rl { font: 600 .72rem/1.3 var(--mono); color: var(--text); }
+  .rules .rs { font: .64rem/1.5 var(--mono); color: var(--muted); margin-top: 3px; }
+  .rules .blocked { color: var(--red); }
+  .rules .rpos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .rules .rpos button + button { margin-left: 0; }
+  .rules [data-nomatch] { color: var(--muted); margin-top: 6px; }
+  .entry { list-style: none; margin: 0; padding: 0; font: .66rem/1.6 var(--mono); }
+  .entry li { padding: 4px 0; border-bottom: 1px dashed rgba(89,214,255,.14); }
+  .entry .st { font-weight: 600; letter-spacing: .1em; }
+  .entry .AVAILABLE { color: var(--green); }
+  .entry .PENDING { color: var(--amber); }
+  .entry .UNSUPPORTED { color: var(--red); }
+  .entry .dt { color: var(--muted); display: block; }
+  .reject { border: 1px solid rgba(239,68,68,.45); border-radius: 6px; padding: 8px 10px;
+    font: .68rem/1.6 var(--mono); color: #ffb4b4; }
+  pre { background: #040c17; border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    font: .64rem/1.5 var(--mono); color: var(--muted); max-height: 240px; overflow: auto; }
+  footer { padding: 10px 16px; border-top: 1px solid rgba(89,214,255,.18);
+    font: .66rem/1.7 var(--mono); color: var(--muted); }
+  .hard { color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sync">
+    <span>數學圖像語言 · MPLI</span>
+    <span>提案中,尚未凍結 / Proposed, not frozen</span>
+    <span id="schema-line">pcs.mpli.exchange</span>
+    <span>獨立工具 · 不需要論文分析、不需要 PDF</span>
+  </div>
+  <header>
+    <h1>MATHEMATICAL PICTURE LANGUAGE · MPLI</h1>
+    <p class="sub">
+      把可辨識的代數式變成有數學文法的二維圖像,操作它,再回頭檢查它還是不是同一個運算。
+      <strong class="hard">B0 的語言只有 I、X、Y、Z。</strong>
+      畫出來的是<strong>一般的算符圖</strong>,底下是<strong class="hard">教科書的 Pauli 代數</strong>。
+    </p>
+  </header>
+
+  <div class="layout">
+    <section class="stage">
+      <div class="step">
+        <div class="n">第一步 · 輸入式子 / Input expression</div>
+        <textarea id="mpli-input" rows="2" placeholder="ZX&#10;XX&#10;ZXZX"></textarea>
+        <div style="margin-top:8px">
+          <button type="button" id="mpli-parse">讀這個式子 / PARSE</button>
+          <button type="button" id="mpli-reset">清空 / RESET</button>
+        </div>
+        <div class="line" id="mpli-parse-line">還沒有讀 / Nothing read yet</div>
+      </div>
+
+      <div class="step">
+        <div class="n">第二步 · 畫成圖 / Typed diagram</div>
+        <div id="mpli-diagram"></div>
+      </div>
+
+      <div class="step">
+        <div class="n">第三步 · 套用規則 / Transformation</div>
+        <div id="mpli-reject"></div>
+        <div id="mpli-pair"></div>
+        <div class="relation" id="mpli-relation"></div>
+        <div class="line" id="mpli-history"></div>
+      </div>
+
+      <div class="step">
+        <div class="n">第四步 · 匯出 / Export</div>
+        <button type="button" id="mpli-export">匯出紀錄 / EXPORT RECORD</button>
+        <div class="line" id="mpli-doc-scope"></div>
+        <pre id="mpli-export-out" hidden></pre>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div>
+        <h2>可以套用的規則 / Supported rules</h2>
+        <ul class="rules" id="mpli-rules"></ul>
+        <div class="line" id="mpli-registry"></div>
+      </div>
+      <div>
+        <h2>從哪裡進來 / Entry points</h2>
+        <ul class="entry" id="mpli-entry"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    結構相容 ≠ 數學等價 · 畫得出來 ≠ 證明 · 看起來一樣 ≠ 是同一個運算<br>
+    有引用 ≠ 規則被該文獻支持 · 規則通過驗證 ≠ 論文的數學已被證明<br>
+    <span class="hard">B0 只證明 PCS 的第一個代數核心與它自己的測試案例成立。</span>
+  </footer>
+</div>
+<script type="module" src="./pcs-mpli-workspace-view.js?v=knowledge-panel-v47-7e40eccf"></script>
+</body>
+</html>

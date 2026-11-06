@@ -1,0 +1,405 @@
+{
+  "note": "Baseline content hashes for executable assets that run outside the deploy closure. Hashed with every ?v= normalised out, so re-minting the deploy token does not disturb them. A changed hash fails the deployment check until the file is either brought into the closure or its baseline is deliberately updated. FROZEN is not an exemption from integrity checking. Rebaselining is recorded in `rebaselines`, with the previous hash, the release commits that changed the file and the diffstat; a baseline may not move without that record.",
+  "recordedOn": "2026-10-22",
+  "count": 83,
+  "assets": {
+    "app.js": "ad4d0636af3b35f6b0fe866c1c2dbb4e67291a8d7212fc9e7ad354ac5fad549c",
+    "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
+    "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
+    "canonical-object-search.js": "f7df98139ccb225716510c6e29b9a0bf352a981ad376730ef654719b26b4c105",
+    "celestial-bodies.js": "2e47c0137e059665baf9c35bf1812980d74309e597a335857d59b7822da717a9",
+    "comet-catalog.js": "c84e47825a8b50d14034ab20ad294d3ca23df02fa3b8a0bb1ccba5bd7598cd52",
+    "compact-object-spatial.js": "19ccda8f5d903a9707275810b9bb513c730ff8c6d6a6d610bd9ef12b8735c24e",
+    "compact-transient-layer.js": "5d35f6ff053e4d8ce72e20a243f8413e4dd3e14b329108a13a1d54a1459be930",
+    "compact-transient.js": "5702d46bf551beb79cad4e2c60160194bbaa9c09224a3e16a2ea47e2aab0e88b",
+    "cosmic-time.js": "e5e942c37e86f602820df74eaeaf7e914fbcdaebecb6900c46e7a8fbda5eb9d0",
+    "cosmic-web-layer.js": "04687197220d066563a1abfe09bb05b943afabcff442547cccc313258e4c57e7",
+    "deep-space-ephemeris-cache.js": "e809b7e692009c0b95fee98b63a8ba2a02be18bf99b1c582fffe8239fc1b125c",
+    "deep-space-ephemeris.js": "de5c130dfbd243d33d4a2e9f5c586904a81e433a05c8df618c037e662a27cb15",
+    "deep-space-registry.js": "6299f4b091e051bcd12f01a156590ad808ecffbe3bb59d879a67f8e602ad2cb3",
+    "deep-space-routing.js": "c4732b92495059ab3884be537cc1755c2280d19c512725a1c67edaf0fcc3310b",
+    "deep-space-temporal-audit.js": "0ac73e966cfd17120dc139df4d6cc3d0b1367ad644321345f3668de527baed0c",
+    "deep-space-temporal-evolution.js": "22df42405562e094d41e3d8e4ca46b1885583b93dd6c400d2723ccbc4d89d34d",
+    "deep-space-temporal-state.js": "6ea8a14d52fb9068cfd2ef168b7c3846ed5d5abb53e2e6e4f35c96cfa3535331",
+    "deep-space.js": "4a4d3447671feda30781000d9947d75eee6b634e91d625081425abf63ea15e8f",
+    "galaxy-groups-layer.js": "df7246d3a44055fa1f6ea001273a4a3c367c8c4759ecbaeed2b3fb23661c95ed",
+    "generic-model-workspace.js": "7f78a96ae1bd980a717697647771396e036cd0af41c5cf671f638e9b856efe4a",
+    "geographic-markers.js": "d9a167649835079a3a2d972f36962a2a71ca98db5c5d7ea5876ed272c065fe7f",
+    "history-replay-runtime.js": "9b3aded80ca0c601814b7aacb27c993dda7cc73ee32b19ed53506e6b7422d5b0",
+    "i18n.js": "51068e3027ed4af4fc20fd04a5b1e82376964f6cfe05b581b1fc94799f6e1730",
+    "interstellar-objects.js": "63372d9b855dc0c819764f68ca5935f81b8462fef5c7590104c2af94cef2ac50",
+    "intro-screen.js": "6fc0cb2e6c5724997ec04b371dc92230d9ad3e53658d326c8008264fcd1d3003",
+    "kepler-object-card.js": "b4c41942a8930e01bf6017fb4321c8d02ceb54d344cec293d29407389b0d77fc",
+    "laniakea-layer.js": "3f3dd79b2dcd7306e91a167030d4b6d56ee8fbea52f91235bcd3c5d9fe9ae5be",
+    "laniakea-voxel-forensic.js": "942fe73e2f26870f3144fc9b5b85f7f7cf56897b42d149364c05c1fcd68e9413",
+    "local-cosmic-web-layer.js": "d010e3da378ca6693928cdf03e562d4e771fb5b6e8ba84f14248208796035355",
+    "local-group-layer.js": "5ec681c77eaa2a99c9b8a4a697be125d4b117d6a95943e5bd9c96a3f7a210374",
+    "main-panel-layout.js": "e1582bfed995754578fec3bd770058c81c6417adbda9da86e2c3603390a479ed",
+    "milky-way-dynamics.js": "8e8df802e3346989111d58ce0a00fee7b69afb6618f8a94fa227da8ab18d0960",
+    "milky-way-kepler.js": "2c1eb90e940c8c453494731985085b7ddff54e1b79a01614b46b8f9e2b55a39d",
+    "milky-way-layer.js": "e2068abed25e23835ed5aa466ec4c888c67b6834f7de02dcdd3e41ce4781688d",
+    "milky-way-reference-frame.js": "49d4eae4285d164911de4865d3dac03d228bf34a61ba0dba61b3db714ba9aa0d",
+    "milky-way-scientific-model.js": "4741e9dcee0b1f55b3d4aa551c6675eba7def98762caa74c5e22528b22fd8dad",
+    "mission-imagery-registry.js": "21483bcaa3f3cb4d0123ac4e3340cced2c67ba86a53b1fd57aaca576d349f4c4",
+    "moon-lighting.js": "d5d7fb085eaa9030f77fcd27dae218f7430284040f1d9658f9f22efbe6841b12",
+    "nearby-stars.js": "402d7f8b87cf60f24da8383c3afe2621b36e768d314fdcb8422ce608d598f165",
+    "observable-universe-layer.js": "cd9023dcbd2c264fb38c274d4075588e0de3e344417156da809529eccaf33b76",
+    "owid-geographic-layer.js": "de1752fadc7b70be688682caa9d65839b37da2dc0aac4d7e52d1d5e311fc46e4",
+    "pcs-analysis-core.js": "db7d178986c28c323230c670c417dbe3f9d7898b854981af8b62e2c9599b00aa",
+    "pcs-domain-map.js": "81485c8151682c32a6f2aaab1335b90976623300176c8a4bb1f8706a39170118",
+    "pcs-dynamic-behavior-map-view.js": "6db69f728f202224b16cd7861612fdb9456e1c602b7f9fdbfee3ab80e253fe06",
+    "pcs-dynamic-behavior-map.js": "89903507b8627f8166151dfc4136ac70a48429aa3edbab4502ca105f94117645",
+    "pcs-dynamic-behavior-profile.js": "8ec983da94871eda28dabce888cc32e231929ed5b68bccd606a978b00eaa2658",
+    "pcs-find-in-pcs-view.js": "1aece243157459cc4fc90674c2d3454731ced2ca5fab4aeb1bf84e694103cf4f",
+    "pcs-generic-model-space.js": "dbcc803b7d21aea60ca7c5c2c4bdf14b0c0ba37a75d2d36e53f546c144bc8e7c",
+    "pcs-geographic-registry.js": "0ef42c989690a01235f90fee958880b8d376ca818ce34c81b612f1ab31b217dc",
+    "pcs-integrated-visual-model-view.js": "961414207405205fac551bf8506016506b3fed2360bd46b8a22580414dc41de8",
+    "pcs-math-relation-extraction.js": "cb8184e56a6733d4974061790eaac57dd7e8c0aafe765701b2f43d2982aba1fc",
+    "pcs-math-renderer-nd.js": "b63f675caccb5ddc99767667a7dd468ae66b7b9e4ef75482836226d52e12e9a6",
+    "pcs-math-structure-bridge.js": "912b29c3578f6dadf3d3d0b34174dc0da4de090fc68cdeee476f3533324fac8e",
+    "pcs-math-structure-schema.js": "cbeaa85d45f3111e9b1bbc9e155f47c68628b8b40ee8a26ef8ab63f39ad81b71",
+    "pcs-matrix-layout-reconstruction.js": "0753e9522b669c8914110507a456382ee71a588be746636ad7b6c36cec9a971b",
+    "pcs-observation-matching-view.js": "025a6be6fea4f7c92af6194a0679ee6cf9ae7d1731ae548f15fa0b0b2db40235",
+    "pcs-papers-models-registry.js": "a35e8c0c5bedac4f12e55b9e1298305345625a0e30314380ce8ad64bb3287ede",
+    "pcs-phenomenon-profile.js": "d2eb7c6e77777ffb0c950086e6d810274c9d9f9c1e8e5685b1b20d5b2221ba8c",
+    "pcs-phenomenon-signature-view.js": "0f11a5b26f29e5744c77bd91d7bf3bc5392ff7eabe3e646d207c78977493661c",
+    "pcs-scale-controller.js": "da2cb48d759dcaa93c822d92e3e9b982c5f3e31463ce0c2ef88e98b3b63e3925",
+    "pcs-structural-scientific-figures-view.js": "60aa80f70ad10f3d3618b4a83f70ea0c7fb63f44e9ae509e7039dcbccbd13c73",
+    "phase3-coordinates.js": "630c344f8d5260230d27ae9d72a1c9759e7e32c703a80acd41e747835a2a8198",
+    "phase4-coordinates.js": "3cdf5d4a06f425ffad9d6f090b1172e2b5d64227a17c408d5fba283a2cdcab01",
+    "planck-cosmology.js": "ca1bf2877506ec6527c90898535b1f0f29d56725e67196e40088219ccffbf712",
+    "planck-healpix.js": "0c1d480b38c8fc27375268672b147c13e900af9ed4bb129ac1e85e0d168d9345",
+    "planck-observation.js": "3bf3ff1828d4e0ec029bb4b0b89da2aefbe010a6d47d80a1ee7d8717a51836e8",
+    "pointer-anchored-navigation.js": "b9b06f2121f7619d0074bba2e10d1f6cd0533c94f9f5695dc04f289477831153",
+    "release-center.js": "bed4d30f2ad9a7811116ce65064d7107289cfe9ac2ce415bb71fc277b3b9521d",
+    "research-workspace-runtime.js": "5b3a1a635ab61a69ebafe43584d75da9cac0953b4b0c3acd6c47ce4aba724ab9",
+    "research-workspace.js": "602fbbe5586c8cc4adc80ce70f80edae7be612858d447539adcca674d16b379d",
+    "roman-observation.js": "20891feeb95a23a2b2a6a798854dfbdff882ef6f52a6a893294a3ab67a7921a5",
+    "small-body-catalog.js": "1bf5fda0c148f4b6618465e5b917d6395db189840dcdaae6bd04a6a2a1e962b2",
+    "solar-ephemeris-loader.js": "fd1163cca48ad608e2f0594b8108f96c06bcce5d2f2eeb0eeded64147848c805",
+    "solar-system-core.js": "0eb18c2168714d1a3ba395b15ad253ace834a8ff9f3ec2e7719628c6f53ae1c5",
+    "solar-system-long-horizon.js": "16f84584a9627131010cdd34d198df485932f6607ee6a0fd0c9d590eefd0b34a",
+    "structure-space.js": "e133c92fdc7ab7de2f3063f559113648f053a91e85a551e5160f5234ec965dc3",
+    "tno-catalog.js": "8297d0ceceb8f708930e635bd5a81df385b17bf0d4fa635afe60679fed9187c7",
+    "unified-object-card.js": "76140d5bd730c9c5b8d9328108e427ae21244042be29d0617f04a841d97fd527",
+    "virgo-cluster-layer.js": "c360e4b708bbb1c565c2d99e10106b97789a556481563ba6efe5d6c333ef8425",
+    "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507",
+    "pcs-knowledge-report-mount.js": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
+    "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b"
+  },
+  "rebaselines": [
+    {
+      "recordedOn": "2026-10-25",
+      "decision": "OPTION A — CONTROLLED REBASELINE",
+      "approvedBy": "Alvin",
+      "lane": "Deep Space",
+      "why": "每一個檔案自 2026-10-22 的基準以來,只經由 main 上具名的 Deep Space 發布 commit 改動。本次只更新基準,不修改資產本體、不關閉守衛、不建立永久例外。",
+      "notAnApproval": "這是一次有證據的基準更新,不代表授權未來每次 Deep Space 發布自動重設基準。",
+      "assets": [
+        {
+          "file": "compact-object-spatial.js",
+          "baselineHash": "928462048e3fc259f05764fbed29a948c6071cfe72988e258791d0ba25bf154b",
+          "rebaselinedHash": "19ccda8f5d903a9707275810b9bb513c730ff8c6d6a6d610bd9ef12b8735c24e",
+          "sinceBaselineCommit": "87b41257",
+          "releaseCommits": [
+            "57b7392c 2026-10-24 feat(observatory): complete Phase 3C compact sky coverage"
+          ],
+          "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
+        },
+        {
+          "file": "compact-transient-layer.js",
+          "baselineHash": "813b9e89acf17e244bfbbcb18bd3aecce8532e294ddbd2115c34b82ff870e80c",
+          "rebaselinedHash": "5d35f6ff053e4d8ce72e20a243f8413e4dd3e14b329108a13a1d54a1459be930",
+          "sinceBaselineCommit": "87b41257",
+          "releaseCommits": [
+            "62f9f5da 2026-10-23 feat(observatory): add source-bounded neutron-star sky"
+          ],
+          "diffstat": "1 file changed, 1 insertion(+)"
+        },
+        {
+          "file": "deep-space-routing.js",
+          "baselineHash": "c86466655bd00eb6e43834c139a3888f2679c914a9ce9ae54c767096192d78e7",
+          "rebaselinedHash": "c4732b92495059ab3884be537cc1755c2280d19c512725a1c67edaf0fcc3310b",
+          "sinceBaselineCommit": "87b41257",
+          "releaseCommits": [
+            "37655249 2026-10-25 feat(observatory): expose ATNF catalog eligibility evidence",
+            "4ae25b60 2026-10-25 feat(observatory): expose neutron-star eligibility evidence",
+            "57b7392c 2026-10-24 feat(observatory): complete Phase 3C compact sky coverage",
+            "f7a7f6eb 2026-10-23 feat(observatory): add bounded Magellanic anchors",
+            "62f9f5da 2026-10-23 feat(observatory): add source-bounded neutron-star sky"
+          ],
+          "diffstat": "1 file changed, 10 insertions(+), 9 deletions(-)"
+        },
+        {
+          "file": "deep-space.js",
+          "baselineHash": "75c0a4b538ca1f7c145ea785e75dea9c1c0cd8deedb29fcd6774e282aa69ddf6",
+          "rebaselinedHash": "4a4d3447671feda30781000d9947d75eee6b634e91d625081425abf63ea15e8f",
+          "sinceBaselineCommit": "87b41257",
+          "releaseCommits": [
+            "37655249 2026-10-25 feat(observatory): expose ATNF catalog eligibility evidence",
+            "4ae25b60 2026-10-25 feat(observatory): expose neutron-star eligibility evidence",
+            "57b7392c 2026-10-24 feat(observatory): complete Phase 3C compact sky coverage",
+            "f7a7f6eb 2026-10-23 feat(observatory): add bounded Magellanic anchors",
+            "62f9f5da 2026-10-23 feat(observatory): add source-bounded neutron-star sky"
+          ],
+          "diffstat": "1 file changed, 32 insertions(+), 8 deletions(-)"
+        },
+        {
+          "file": "milky-way-layer.js",
+          "baselineHash": "57ada5069a094f30831e362c404d084e808acaa402d1786292b3acc1bbbd277c",
+          "rebaselinedHash": "e2068abed25e23835ed5aa466ec4c888c67b6834f7de02dcdd3e41ce4781688d",
+          "sinceBaselineCommit": "87b41257",
+          "releaseCommits": [
+            "f7a7f6eb 2026-10-23 feat(observatory): add bounded Magellanic anchors"
+          ],
+          "diffstat": "1 file changed, 5 insertions(+), 4 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-10-25",
+      "decision": "CONTROLLED REBASELINE",
+      "approvedBy": "Alvin (V2 directive)",
+      "lane": "Knowledge acquisition",
+      "why": "同一階段內新增的檔案,基準記錄之後又加上了「可供分析 / 可供正式產圖」兩行。守衛正確攔下來,這裡只更新基準,不關守衛、不建例外。",
+      "notAnApproval": "一次有證據的基準更新,不代表此後可自動重設。",
+      "assets": [
+        {
+          "file": "pcs-knowledge-report-view.js",
+          "baselineHash": "e810cde228bd026534c3a9ef66b4b35c0e78acb9a79a5aa73be59a06f6908f0d",
+          "rebaselinedHash": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b",
+          "sinceBaselineCommit": "(未提交,同一工作階段)",
+          "releaseCommits": [
+            "(未提交) V2 兩道閘門顯示"
+          ],
+          "diffstat": "1 file changed, two-gate block added"
+        }
+      ]
+    }
+  ],
+  "dynamicAssets": {
+    "note": "動態 import 可達、但不在部署閉包也不在 81 條凍結基準裡的模組。記錄基準與來源證據,不改變既有 81 條,不重鑄任何部署 token。",
+    "recordedOn": "2026-10-25",
+    "phase": "12.3B",
+    "admission": "納管計畫見 PCS_12_3B_ADMISSION_PLAN.md;納入閉包會改變 digest,需與 Deep Space 協調後另行授權。",
+    "count": 18,
+    "assets": {
+      "pcs-corpus-runtime.js": {
+        "sha256": "646498aa433a4b605c883f283bbd98397c38675901555e39e0cd2f03f468b403",
+        "referencedUnder": [
+          "corpus-wiring-v1",
+          "(none)"
+        ],
+        "reachedBy": [
+          "research-workspace-runtime.js [DYNAMIC_IMPORT_LITERAL]",
+          "pcs-formula-wiring.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "b980153c 2026-09-25 feat(corpus): admit the AI-era batch, and guard the table that let it through"
+      },
+      "pcs-figure-pipeline.js": {
+        "sha256": "fadc85327b205d9262223d860be81eeb3a6a0aa110069d416ab029a38d705f29",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "research-workspace-runtime.js [DYNAMIC_IMPORT_LITERAL]"
+        ],
+        "lastCommit": "16d832a4 2026-09-16 feat(workspace): draw the paper's sketches in the Research Workspace"
+      },
+      "pcs-find-in-pcs.js": {
+        "sha256": "998e2cf8be53a94f29bcd78a2abe1b929a8eba2acac3405ab336f88d5296ce36",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "191e2290 2026-08-28 Add evidence-gated PCS candidate search"
+      },
+      "pcs-formula-alignment.js": {
+        "sha256": "cb03eb09245b09a9e3b6f755e67d5a5bd7301a98042b06d16c72be629a151af8",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-formula-wiring.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "470eb39a 2026-09-06 feat(observatory): complete the canonical formula interface contract"
+      },
+      "pcs-formula-corpus.js": {
+        "sha256": "08b16f16860c25e316f6195f850fee7a941be899a8108bc375221e013e45272c",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-corpus-runtime.js [STATIC_IMPORT]",
+          "pcs-formula-alignment.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "b980153c 2026-09-25 feat(corpus): admit the AI-era batch, and guard the table that let it through"
+      },
+      "pcs-formula-wiring.js": {
+        "sha256": "7497f03cb0a22ddd562dc3a9ddcb373f5890f34b89aeaa72a0e933b6ee17d110",
+        "referencedUnder": [
+          "corpus-wiring-v1"
+        ],
+        "reachedBy": [
+          "research-workspace-runtime.js [DYNAMIC_IMPORT_LITERAL]"
+        ],
+        "lastCommit": "ca4be94c 2026-09-25 feat(corpus): wire the canonical formula corpus into paper analysis"
+      },
+      "pcs-geometry-primitives.js": {
+        "sha256": "9c4bca0007ccab6e4a79319be5121a14e20dfa7ba1b9de40f7b3f6b1add5b694",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-geometry-svg.js [STATIC_IMPORT]",
+          "pcs-mathematical-sketch.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "a0dd2f47 2026-09-16 feat(figures): finish the phenomenon dictionary, and draw the open questions"
+      },
+      "pcs-geometry-svg.js": {
+        "sha256": "33cd8ec48e5f244e586a2fc219c779ea557949e42dfca18e662b0aed68665baa",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-figure-pipeline.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "a0dd2f47 2026-09-16 feat(figures): finish the phenomenon dictionary, and draw the open questions"
+      },
+      "pcs-integrated-visual-model.js": {
+        "sha256": "8938377db19ba15b7c078ce1fe504f6a6d5f29f6da44161abc4418ca074b8d2a",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "08ef0927 2026-08-29 Add source numeric data extraction and S5 rendering"
+      },
+      "pcs-mathematical-sketch.js": {
+        "sha256": "d1dc2bc05998e7422016d420b19e932c9d062b2aa2c2dd39211de68b54bd3122",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-figure-pipeline.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "ffbc1114 2026-09-16 feat(figures): the extended verb tier, and what it may and may not claim"
+      },
+      "pcs-observation-matching.js": {
+        "sha256": "579512109ce38bb4a2309aae88a3bd801a96e93ee025b9115bbe55013519dc22",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "65a6cbdc 2026-08-29 Add evidence-traceable observation matching"
+      },
+      "pcs-phenomenon-signature.js": {
+        "sha256": "a7716954cbf359a995d7ecc7461f8f34b994c5eeafb49e3551ed46bdc807cc59",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "e00051ae 2026-08-28 Add evidence-backed phenomenon signatures"
+      },
+      "pcs-point-cloud-binding.js": {
+        "sha256": "158b3c26364ab21b13f959826a95b634fb20d0d98abb401d268966eb623e8249",
+        "referencedUnder": [
+          "binding-17-switcher-v2"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "afde3c20 2026-09-28 feat(binding): the attribution split is conserved, and says when it is not"
+      },
+      "pcs-production-unification.js": {
+        "sha256": "480ef41738b8e7f487c204da9b1ee4733d660ad0f8fa07682bca33d51ff265e7",
+        "referencedUnder": [
+          "binding-17-switcher-v2"
+        ],
+        "reachedBy": [
+          "research-workspace-runtime.js [DYNAMIC_IMPORT_LITERAL]"
+        ],
+        "lastCommit": "82704b43 2026-09-28 fix(scene): the projection control stood open before anything was selected"
+      },
+      "pcs-representation-binding.js": {
+        "sha256": "b321dde1a7f5e8d3810f9b1f845c22cce838c8ad2e76f59ad32c5729eb7dc568",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-figure-pipeline.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "16d832a4 2026-09-16 feat(workspace): draw the paper's sketches in the Research Workspace"
+      },
+      "pcs-source-classification.js": {
+        "sha256": "452b0419c9f4f0b94467fed69749694fe86280bf6466dcdb5092c49a89ebc4be",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-figure-pipeline.js [STATIC_IMPORT]",
+          "pcs-mathematical-sketch.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "f8188843 2026-09-06 fix(observatory): a measurement that never ran is not a zero"
+      },
+      "pcs-source-numeric-data.js": {
+        "sha256": "1b10866d60848fac835b22e6ff9b5dee939cd1e6c6e97592b2657cd6dc5e51f5",
+        "referencedUnder": [
+          "source-section-offset-v1"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "08ef0927 2026-08-29 Add source numeric data extraction and S5 rendering"
+      },
+      "pcs-structural-scientific-figures.js": {
+        "sha256": "d035e5151aa8e70e156f2f6f59cb6ee41a10b57cd3536ddd38902cd1ca46bcbf",
+        "referencedUnder": [
+          "(none)"
+        ],
+        "reachedBy": [
+          "pcs-production-unification.js [STATIC_IMPORT]"
+        ],
+        "lastCommit": "4389e972 2026-09-16 feat(observatory): enforce the EXPLICIT/DERIVED rule on structural figures"
+      }
+    }
+  },
+  "additions": [
+    {
+      "recordedOn": "2026-10-25",
+      "phase": "AUTOMATIC KNOWLEDGE ACQUISITION V1",
+      "reason": "Paper Analysis 新增的知識庫更新報告由頁面直接載入,落在閉包外。以凍結基準納管,未改任何 ?v=、未重鑄部署 token。",
+      "files": [
+        {
+          "file": "pcs-knowledge-report-mount.js",
+          "sha256": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
+          "addedBy": ""
+        },
+        {
+          "file": "pcs-knowledge-report-view.js",
+          "sha256": "e810cde228bd026534c3a9ef66b4b35c0e78acb9a79a5aa73be59a06f6908f0d",
+          "addedBy": ""
+        }
+      ]
+    }
+  ],
+  "retirements": [
+    {
+      "recordedOn": "2026-10-29",
+      "phase": "KNOWLEDGE V2 · PANEL CUTOVER",
+      "reason": "paper-analysis.html 不再載入 pcs-knowledge-report-mount.js。它被 pcs-knowledge-panel-mount.js 取代,而新的那一支在部署閉包裡,由內容雜湊保護,不需要凍結基準。這兩個檔案因此不再是「會執行但沒有保護」的資產。它們留在 assets 裡:歷史紀錄指著它們,而且完整性檢查仍然每次雜湊它們。",
+      "files": [
+        "pcs-knowledge-report-mount.js",
+        "pcs-knowledge-report-view.js"
+      ],
+      "replacedBy": "pcs-knowledge-panel-mount.js"
+    }
+  ]
+}

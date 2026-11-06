@@ -1,0 +1,29 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/evidence_state_event.schema.json",
+  "title": "EVIDENCE_STATE_EVENT",
+  "description": "Append-only. Previous state history MUST NOT be rewritten.",
+  "type": "object",
+  "required": ["event_id", "claim_id", "from_state", "to_state", "occurred_at", "authorized_by", "previous_event_hash"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "claim_id": { "type": "string" },
+    "from_state": { "$ref": "evidence_state.schema.json" },
+    "to_state": { "$ref": "evidence_state.schema.json" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "authorized_by": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["AUTHOR", "VALIDATOR", "GOVERNANCE"] },
+        "credential_id": { "type": "string" } },
+      "description": "INVARIANT-02: kind AI is not permitted here. AI proposals live in 09_DERIVED_WORKS." },
+    "evidence_ids": { "type": "array", "items": { "type": "string" } },
+    "review_attestation_id": { "type": "string",
+      "description": "REQUIRED for escalation transitions. A boolean human_reviewed flag is forbidden." },
+    "dependency_reassessment_id": { "type": "string" },
+    "reason": { "type": "string" },
+    "provenance": { "type": "string" },
+    "previous_event_hash": { "type": "string",
+      "description": "Per-append hash chain. Append-only on git alone is not real; periodic external anchoring required." } },
+  "$comment": "Escalation transitions (HYPOTHESIS->SUPPORTED, SUPPORTED->VALIDATED, PARTIALLY_SUPPORTED->SUPPORTED, UNRESOLVED->any determinate, NEEDS_VERIFICATION->any determinate) are CLASS_2 and require all seven conditions in AUTHORITY_MODEL sec.2."
+}

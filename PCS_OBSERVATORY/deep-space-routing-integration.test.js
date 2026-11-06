@@ -21,17 +21,18 @@ test("three-axis routing loads before the existing Deep Space manager", () => {
 
 test("routing UI reuses the manager and does not add a viewer canvas or animation loop", () => {
   assert.doesNotMatch(manager, /new Cesium\.Viewer/);
-  assert.doesNotMatch(manager, /requestAnimationFrame/);
+  assert.match(manager, /wheelZoomFrame=requestAnimationFrame\(/);
   assert.doesNotMatch(manager, /createElement\(["']canvas["']\)/);
   assert.match(manager, /installScientificAxisControls/);
   assert.match(manager, /syncScientificAxisControls/);
 });
 
-test("catalog search opens a provenance-capable Object Card without forcing a spatial point", () => {
+test("catalog selection opens a position-fidelity Object Card and model-derived distance cannot exact-focus", () => {
   assert.match(manager, /ObjectCard\.transient\(record,placement,routingScaleId\)/);
-  assert.match(manager, /focus\.disabled=true/);
-  assert.match(card, /Exact Cartesian point prohibited/);
-  assert.match(card, /No exact point:/);
+  assert.match(manager, /positionFidelity!==CompactSpatial\.FIDELITY\.MODEL_DERIVED/);
+  assert.match(manager, /independent physical Focus unavailable/);
+  assert.match(card, /ANGULAR SKY PROJECTION/);
+  assert.match(card, /Physical Cartesian focus prohibited/);
 });
 
 test("responsive routing controls preserve the existing physical-scale panel", () => {
@@ -45,10 +46,19 @@ test("responsive routing controls preserve the existing physical-scale panel", (
 test("Galactic Center and Magellanic System remain explicit Milky Way views", () => {
   assert.match(manager, /enterMilkyWay\(\{view:"galactic-center"\}\)/);
   assert.match(manager, /setMilkyWayCamera\("magellanic"/);
+  assert.match(manager, /if\(canonicalSelected&&scaleContext==="milky-way"\)/);
+  assert.match(manager, /targetId:canonicalSelected\.pcsObjectId/);
 });
 
 test("cross-scale disabling does not erase a user filter preference", () => {
   assert.doesNotMatch(manager, /if\(input\.disabled\)input\.checked=false/);
   assert.match(manager, /checked:not\(:disabled\)/);
-  assert.match(manager, /input\.disabled=!relevant\|\|awaiting/);
+  assert.match(manager, /input\.disabled=!relevant\|\|awaiting\|\|unavailable/);
+});
+
+test("nearby-galaxy compact catalogs are opt-in and controls show scale-aware states", () => {
+  assert.match(manager, /nearbyAcceptanceScale\?\[\]:Routing\.defaultObjectClasses/);
+  assert.match(manager, /Routing\.objectAvailability/);
+  assert.match(manager, /Routing\.observationAvailability/);
+  assert.match(manager, /NO MATCHING OBJECTS/);
 });

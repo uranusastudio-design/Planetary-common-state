@@ -118,7 +118,10 @@
         const mr = graph.mathematicalRepresentation;
         const hasPrimary = mr && mr.primary_representation && mr.primary_representation.value && mr.primary_representation.value !== "UNKNOWN";
         const hasObjects = mr && ((mr.mathematical_objects || []).length || (mr.representation_candidates || []).length);
-        return (hasPrimary || hasObjects)
+        // Primitives the source states with parameters are drawable on their
+        // own, whether or not a mathematical representation was detected.
+        const hasPrimitives = graph.primitiveFigures && (graph.primitiveFigures.figures || []).length > 0;
+        return (hasPrimary || hasObjects || hasPrimitives)
           ? { available: true, reason: null }
           : { available: false, reason: "NO MATHEMATICAL REPRESENTATION IN ARTIFACT" };
       }

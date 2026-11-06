@@ -1,0 +1,238 @@
+{
+  "document": "QuantumInvariants.pdf",
+  "pages": 12,
+  "tokens": 3820,
+  "generated_at": "2026-09-06T09:46:55.101Z",
+  "structure_candidates": 2,
+  "structures_accepted": 4,
+  "matrices_reconstructed": 2,
+  "matrices_gated": 0,
+  "relations": 114,
+  "entities": 45,
+  "figures": 4,
+  "evidence_complete": 4,
+  "evidence_partial": 0,
+  "evidence_missing": 0,
+  "provenance_coverage": {
+    "figures": 4,
+    "complete": 4,
+    "partial": 0,
+    "missing": 0,
+    "coverage_percent": 100,
+    "results": [
+      {
+        "figure_id": null,
+        "entity": "Mat_n(A)",
+        "evidence_state": "COMPLETE",
+        "evidence_complete": true,
+        "conditions_satisfied": 8,
+        "conditions_total": 8,
+        "failures": []
+      },
+      {
+        "figure_id": null,
+        "entity": "a",
+        "evidence_state": "COMPLETE",
+        "evidence_complete": true,
+        "conditions_satisfied": 8,
+        "conditions_total": 8,
+        "failures": []
+      },
+      {
+        "figure_id": null,
+        "entity": "Q",
+        "evidence_state": "COMPLETE",
+        "evidence_complete": true,
+        "conditions_satisfied": 8,
+        "conditions_total": 8,
+        "failures": []
+      },
+      {
+        "figure_id": null,
+        "entity": "γ",
+        "evidence_state": "COMPLETE",
+        "evidence_complete": true,
+        "conditions_satisfied": 8,
+        "conditions_total": 8,
+        "failures": []
+      }
+    ]
+  },
+  "claims": {
+    "raw": 9,
+    "accepted": 8,
+    "explicit": 7,
+    "derived": 1,
+    "inferred": 0,
+    "rejected": 1,
+    "reconciles": true
+  },
+  "gates": {
+    "ALL_TESTS_PASS": true,
+    "REGRESSION_BASELINE_PRESERVED": true,
+    "REGRESSION_BASELINE": "51/51",
+    "PHASE_L_GATE_TESTS": "38/38",
+    "REAL_DOCUMENT_RUN_PASS": true,
+    "FIGURE_EVIDENCE_TRACEABLE": "100%",
+    "FALSE_COMPLETE_EVIDENCE": 0,
+    "UNSUPPORTED_EXPLICIT_CLAIMS": 0,
+    "HARD_CODED_PAPER_SPECIFIC_LOGIC": 0,
+    "HARD_CODED_MATCHES": [],
+    "FALSE_POSITIVE_STRUCTURE_PROMOTIONS": 0
+  },
+  "entries": [
+    {
+      "entity": "Mat_n(A)",
+      "structure_type": "MATRIX_SPACE",
+      "page": 3,
+      "section": "3. The Observables",
+      "method": "TEXT_RULE",
+      "support_status": "EXPLICIT",
+      "token_region": null,
+      "confidence": {
+        "structure": "HIGH",
+        "dimension": "HIGH",
+        "entry": "HIGH",
+        "relation": "HIGH",
+        "provenance": "HIGH"
+      },
+      "limitations": [],
+      "evidence_state": "COMPLETE",
+      "evidence_complete": true,
+      "conditions": "8/8",
+      "failures": [],
+      "claims": [
+        {
+          "text": "Mat_n(A) is the set of n × n matrices",
+          "support": "EXPLICIT",
+          "page": 3
+        },
+        {
+          "text": "entries of Mat_n(A) lie in A",
+          "support": "EXPLICIT",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "entity": "a",
+      "structure_type": "SYMBOLIC_MATRIX",
+      "page": 3,
+      "section": "3. The Observables",
+      "method": "TEXT_RULE",
+      "support_status": "EXPLICIT",
+      "token_region": null,
+      "confidence": {
+        "structure": "HIGH",
+        "dimension": "HIGH",
+        "entry": "HIGH",
+        "relation": "HIGH",
+        "provenance": "HIGH"
+      },
+      "limitations": [],
+      "evidence_state": "COMPLETE",
+      "evidence_complete": true,
+      "conditions": "8/8",
+      "failures": [],
+      "claims": [
+        {
+          "text": "a ∈ Mat_n(A)",
+          "support": "EXPLICIT",
+          "page": 3
+        },
+        {
+          "text": "a = {a_ij}",
+          "support": "EXPLICIT",
+          "page": 3
+        },
+        {
+          "text": "a_ij ∈ A",
+          "support": "EXPLICIT",
+          "page": 3
+        },
+        {
+          "text": "drawn as a symbolic n × n grid",
+          "support": "DERIVED",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "entity": "Q",
+      "structure_type": "BLOCK_MATRIX",
+      "page": 2,
+      "section": "2. The Supercharge",
+      "method": "LAYOUT_RECONSTRUCTION",
+      "support_status": "EXPLICIT",
+      "token_region": {
+        "page": 2,
+        "x_min": 247.472,
+        "x_max": 279.66816,
+        "y_min": -284.54707487999997,
+        "y_max": -273.60999999999996,
+        "token_count": 4,
+        "anchor_x": 237.97770289999994
+      },
+      "confidence": {
+        "structure": "HIGH",
+        "dimension": "HIGH",
+        "entry": "PARTIAL",
+        "relation": "HIGH",
+        "provenance": "HIGH"
+      },
+      "limitations": [],
+      "evidence_state": "COMPLETE",
+      "evidence_complete": true,
+      "conditions": "8/8",
+      "failures": [],
+      "claims": [
+        {
+          "text": "Q = [0 Q+ ; Q+ 0]",
+          "support": "EXPLICIT",
+          "page": 2
+        },
+        {
+          "text": "Q adjoint superscript",
+          "support": "UNSUPPORTED",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "entity": "γ",
+      "structure_type": "DIAGONAL_BLOCK_MATRIX",
+      "page": 2,
+      "section": "2. The Supercharge",
+      "method": "LAYOUT_RECONSTRUCTION",
+      "support_status": "EXPLICIT",
+      "token_region": {
+        "page": 2,
+        "x_min": 334.5471021,
+        "x_max": 354.7719921,
+        "y_min": -284.54707487999997,
+        "y_max": -273.60999999999996,
+        "token_count": 4,
+        "anchor_x": 325.05435570000003
+      },
+      "confidence": {
+        "structure": "HIGH",
+        "dimension": "HIGH",
+        "entry": "HIGH",
+        "relation": "HIGH",
+        "provenance": "HIGH"
+      },
+      "limitations": [],
+      "evidence_state": "COMPLETE",
+      "evidence_complete": true,
+      "conditions": "8/8",
+      "failures": [],
+      "claims": [
+        {
+          "text": "γ = [I 0 ; 0 −I]",
+          "support": "EXPLICIT",
+          "page": 2
+        }
+      ]
+    }
+  ]
+}

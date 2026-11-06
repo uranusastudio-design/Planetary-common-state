@@ -123,8 +123,15 @@ test("a matrix space definition yields dimension and entry domain", () => {
   assert.equal(member.entries.schema, "a_ij");
   assert.equal(member.entries.domain, "A");
   assert.equal(member.entries.kind, ENTRY_KIND.ALGEBRA_ELEMENT);
-  // The member's dimension is inherited from the space, so it is DERIVED.
-  assert.equal(member.provenance.support_status, SUPPORT_STATUS.DERIVED);
+  // "a ∈ Mat_n(A)" is written in the source, so the record is EXPLICIT.
+  // Only the visual claim -- draw it as a symbolic grid -- is DERIVED, and that
+  // is held as its own claim rather than downgrading the whole record.
+  assert.equal(member.provenance.support_status, SUPPORT_STATUS.EXPLICIT);
+  const derived = member.source_claims.filter((c) => c.support === SUPPORT_STATUS.DERIVED);
+  assert.equal(derived.length, 1, "the representation choice must be recorded as DERIVED");
+  assert.match(derived[0].claim, /symbolic/);
+  assert.ok(member.source_claims.filter((c) => c.support === SUPPORT_STATUS.EXPLICIT).length >= 2,
+    "each source sentence must be kept as its own claim");
 });
 
 test("an m x n space is symbolic on both sides independently", () => {

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23e4774f'/%3E%3Cpath d='M4 16h24M16 4v24' stroke='%23101315'/%3E%3C/svg%3E">
+  <title>Deep Space Scientific Cartography</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101315;--paper:#e6e0ce;--line:#626a69;--accent:#e4774f;--muted:#a7aaa2}
+    *{box-sizing:border-box}body{margin:0;color:var(--paper);background:var(--bg);font-family:"Courier New",ui-monospace,monospace;line-height:1.45}
+    main{width:min(1480px,calc(100% - 32px));margin:auto;padding:32px 0 56px}header{border:1px solid var(--line);padding:24px;margin-bottom:24px}
+    h1{margin:0 0 10px;font-size:clamp(1.35rem,3vw,2.25rem);letter-spacing:.08em}h2{font-size:1rem;letter-spacing:.08em}p{max-width:90ch;color:var(--muted);overflow-wrap:anywhere}
+    .status{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.status span,a{color:var(--paper)}.status span{border:1px solid var(--line);padding:4px 8px;font-size:.78rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}.card,.instrument{min-width:0;border:1px solid var(--line);padding:14px;background:#0d1012}
+    .card img{display:block;width:100%;height:auto;border:1px solid #333}.card h2{margin:12px 0 5px}.links{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem}.three-d-stage{position:relative;min-height:420px;border:1px solid var(--line);background:#071013}.three-d-stage canvas{display:block;width:100%;height:clamp(360px,58vw,680px);touch-action:none}.three-d-note{display:grid;gap:8px;margin-top:12px}.three-d-note p{margin:0}.three-d-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    footer{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted)}
+    [hidden]{display:none!important}.instrument{margin:20px 0}.filters,.controls,.presets{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}.filters label,.controls label,.controls select{min-width:0}.filters label{display:grid;gap:4px;font-size:.72rem;color:var(--muted)}select,input,button{max-width:100%;color:var(--paper);background:#111719;border:1px solid var(--line);padding:8px;font:inherit}button{cursor:pointer}.player{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}.frame-stage{display:grid;min-height:320px;border:1px solid var(--line);place-items:center}.player img{display:block;width:100%;min-width:0;touch-action:pan-y}.viewer-empty{margin:0;padding:32px;max-width:58ch;text-align:center;color:var(--paper)}.summary{border-left:2px solid var(--accent);padding-left:12px}.nav-link{display:inline-block;max-width:100%;border:1px solid var(--line);padding:7px 10px;text-decoration:none}
+    .bridge-context{display:flex;flex-wrap:wrap;gap:8px;border-left:3px solid var(--accent);padding:10px 12px;background:#15191b}.bridge-context span{overflow-wrap:anywhere}.bridge-context[data-state="NO_COMPATIBLE_LAYER"],.bridge-context[data-state="CONTEXT_MISMATCH"]{border-color:#d9a441}.overlay-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:16px;align-items:start}.overlay-host{align-self:start;height:max-content;min-height:0;border:1px solid #333;background:#0a0d0e}.overlay-host svg{display:block;width:100%;height:auto}.layer-control{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-bottom:10px}.layer-control input[type="range"]{grid-column:1/-1;width:100%}.provenance{display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;font-size:.78rem}.provenance dt{color:var(--muted)}.provenance dd{margin:0;overflow-wrap:anywhere}.compatibility-note{border:1px dashed var(--line);padding:12px}.compatibility-note strong{color:#d9a441}.contract-flow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.contract-flow span{border:1px solid var(--line);padding:4px 7px;font-size:.72rem}.contract-flow span+span:before{content:"→ ";color:var(--accent)}
+    .analysis-windows{display:grid;gap:8px;margin:12px 0}.analysis-window{display:grid;grid-template-columns:auto minmax(110px,1fr) minmax(150px,1fr) minmax(150px,1fr) auto;gap:8px;align-items:end;border:1px dashed var(--line);padding:10px}.analysis-window label{display:grid;gap:4px;font-size:.72rem;color:var(--muted)}.analysis-panels,.comparison-contracts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.analysis-panel,.comparison-contract{border:1px solid var(--line);padding:12px;min-width:0}.analysis-panel h3,.comparison-contract h3{font-size:.82rem}.analysis-panel dl,.comparison-contract dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 10px;font-size:.76rem}.analysis-panel dd,.comparison-contract dd{margin:0;overflow-wrap:anywhere}.analysis-table{width:100%;border-collapse:collapse;font-size:.72rem}.analysis-table th,.analysis-table td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.analysis-status{border-left:3px solid #69c0ca;padding:10px;background:#10191b}.analysis-source{border-left:3px solid #d8b25c}.analysis-derived{border-left:3px solid #69c0ca}.comparison-workspace{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.comparison-workspace h3{font-size:.9rem}.comparison-workspace select{min-height:9rem;width:100%}.comparison-verdict{border-left:3px solid #d8b25c;padding:10px;background:#10191b;font-size:.8rem}.comparison-contract a{overflow-wrap:anywhere}
+    button:disabled,select:disabled{opacity:.48;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:900px){main{width:calc(100% - 20px);padding-top:10px}header{min-width:0;padding:16px}.player,.overlay-layout{grid-template-columns:minmax(0,1fr)}.player img{min-height:210px}.filters label,.filters select{width:100%}.status span{max-width:100%;overflow-wrap:anywhere}.controls>label{display:grid;width:100%;gap:8px}.controls>label:has(input[type="checkbox"]){display:flex;width:auto;align-items:center}.controls input[type="checkbox"]{width:auto;flex:0 0 auto}.controls input[type="range"]{width:100%}.links{overflow-wrap:anywhere}.analysis-window{grid-template-columns:minmax(0,1fr)}.analysis-table{display:block;overflow-x:auto}.analysis-panel dl{grid-template-columns:minmax(0,1fr)}}@media(max-width:720px){.provenance{grid-template-columns:1fr}.provenance dd{margin-bottom:6px}}
+  </style>
+</head>
+<body><main>
+  <header>
+    <p><a class="nav-link" data-return-track-a href="../">← RETURN TO TRACK A</a></p>
+    <h1>DEEP SPACE SCIENTIFIC CARTOGRAPHY</h1>
+    <p>DATA FIRST · PHYSICS FIRST · TIME FIRST · COORDINATES FIRST · COLOR LAST</p>
+    <p>OBJECT-AWARE PRODUCT REGISTRY · PRODUCT-SPECIFIC FRAME / EPOCH / SCALE · FROZEN PRODUCTS PRESERVED · TEMPORAL PRODUCTS USE THE ACCEPTED X(T)</p>
+    <div class="status"><span>SCIENTIFIC GEOMETRY LOCKED</span><span>PALETTE-INDEPENDENT</span><span>PHASE 3 HUMAN PASS · 2026-10-13</span><span>PHASE 3 FORMAL FREEZE: NO · NOT FROZEN</span><span>PHASE 4 HUMAN PASS · 2026-10-15</span><span>PHASE 4 FORMAL FREEZE: NO · NOT FROZEN</span></div>
+    <p class="links"><a href="output/phase-1/manifest.json">Manifest JSON</a><a href="output/temporal-4d-v1/catalog.json">Temporal eligibility + product catalog</a><a href="output/phase-1/orbital-registries.json">Orbital registries</a><a href="output/phase-1/orbit-samples.csv">Orbit CSV</a><a href="output/phase-1/meteor-radiants.csv">Radiant CSV</a><a href="SCIENTIFIC_CARTOGRAPHY_PHASE_1.md">Method report</a></p>
+    <div class="bridge-context" data-bridge-context role="status" aria-live="polite"></div>
+  </header>
+  <section class="instrument" aria-labelledby="catalog-title">
+    <h2 id="catalog-title">PRODUCT REGISTRY / FILTERS</h2>
+    <div class="filters">
+      <label>PHYSICAL SCALE<select data-physical-scale aria-label="Physical scale"></select></label>
+      <label>OBJECT / EVENT CLASS<select data-object-class aria-label="Object or event class"></select></label>
+      <label>OBJECT / EVENT<select data-object-event aria-label="Canonical scientific object"></select></label>
+      <label>TIME / EPOCH<select data-time-epoch aria-label="Time or epoch"><option value="REFERENCE">Reference / Source Epoch</option><option disabled>Historical — not yet exposed</option><option disabled>Future model — validation required</option></select></label>
+      <label>OBSERVATION SOURCE<select data-source-dataset><option value="ALL">All sources</option><option value="ESA Gaia">ESA Gaia</option><option value="NASA/JPL">NASA/JPL</option><option value="IMO">IMO</option><option value="CF4">CF4</option></select></label>
+      <label>PRODUCT TYPE<select data-product-type aria-label="Scientific product type"></select></label>
+      <label>FILE FORMAT<select data-file-format><option value="ALL">All available formats</option><option>PDF</option><option>SVG</option><option>PNG</option><option>JSON</option><option>CSV</option></select></label>
+      <label>SCIENTIFIC FIDELITY<select data-fidelity><option value="ALL">All fidelity classes</option><option>OBSERVED / CATALOG</option><option>OBSERVATION-DERIVED</option><option>MODEL-DERIVED</option><option>RECONSTRUCTED</option></select></label>
+    </div>
+  </section>
+  <section class="instrument" data-coverage-viewer hidden aria-labelledby="coverage-viewer-title">
+    <h2 id="coverage-viewer-title">SOURCE COVERAGE BATCH · SEARCH / LAYERS / PROVENANCE</h2>
+    <p>Catalog and event products remain source-specific. Search, visibility, and opacity alter presentation only; exported rows and scientific metadata remain unchanged.</p>
+    <div class="controls"><label>SEARCH CANONICAL ID / NAME <input data-coverage-search type="search" autocomplete="off"></label></div>
+    <div class="overlay-layout"><div class="overlay-host" data-coverage-host></div><div><div data-coverage-layers></div><p class="summary" data-coverage-status role="status"></p><dl class="provenance" data-coverage-provenance></dl><p class="links" data-coverage-exports></p></div></div>
+  </section>
+  <section class="instrument" data-observation-sequence hidden aria-labelledby="observation-sequence-title">
+    <h2 id="observation-sequence-title">OBSERVATION COVERAGE SEQUENCE · SOURCE QUARTERS</h2>
+    <p>Each frame reads one exact Kepler Q1–Q17 target-presence bit. Frame navigation changes visibility only; it does not interpolate observations, move catalog positions, or infer transit/orbital phase.</p>
+    <div class="controls"><label>MISSION QUARTER <select data-observation-quarter aria-label="Kepler mission quarter"></select></label><button data-observation-prev>PREVIOUS</button><button data-observation-next>NEXT</button><button data-observation-play>PLAY</button><button data-observation-pause>PAUSE</button></div>
+    <div class="overlay-layout"><div class="overlay-host" data-observation-sequence-host></div><div><p class="summary" data-observation-sequence-status role="status"></p><dl class="provenance" data-observation-sequence-provenance></dl><p class="links" data-observation-sequence-exports></p><label>CROSS-STUDY COMPARISON <select data-study-compare></select></label><p class="compatibility-note" data-study-compatibility role="status"></p></div></div>
+  </section>
+  <section class="instrument" data-time-series hidden aria-labelledby="time-series-title">
+    <h2 id="time-series-title">TIME-RESOLVED SCIENTIFIC OBSERVATION</h2>
+    <p>SAP and PDCSAP remain distinct source variables. Filtering changes presentation only; all source rows, errors and quality bitmasks remain in JSON/CSV.</p>
+    <div class="controls"><label>QUARTER <select data-time-series-quarter><option value="all">Q1–Q17 · explicit gaps</option></select></label><label>VIEW <select data-time-series-view><option value="source">ORIGINAL SOURCE FLUX</option><option value="relative">DERIVED · QUARTER-MEDIAN-RELATIVE PPM</option></select></label><label>SERIES <select data-time-series-mode><option value="both">SAP + PDCSAP</option><option value="sapFlux">SAP</option><option value="pdcsapFlux">PDCSAP</option></select></label><label><input type="checkbox" data-time-series-uncertainty> 1σ UNCERTAINTY</label><label><input type="checkbox" data-time-series-quality> QUALITY = 0 ONLY</label></div>
+    <div class="overlay-layout"><div class="overlay-host" data-time-series-host></div><div><p class="summary" data-time-series-status role="status"></p><dl class="provenance" data-time-series-provenance></dl><p class="links" data-time-series-exports></p><p class="links"><a data-time-series-track-a>OPEN IN DEEP SPACE VIEWER</a></p><label>CROSS-STUDY COMPARISON <select data-time-series-compare><option value="kepler-quarter-presence">Kepler quarter presence</option><option value="gaia-dr3-proper-motion">Gaia DR3 proper motion</option><option value="jpl-horizons">JPL Horizons ephemeris</option></select></label><p class="compatibility-note" data-time-series-compatibility role="status"></p></div></div>
+  </section>
+  <section class="instrument" data-temporal-analysis hidden aria-labelledby="temporal-analysis-title">
+    <h2 id="temporal-analysis-title">SCIENTIFIC TEMPORAL ANALYSIS · DERIVED_ANALYSIS</h2>
+    <p class="analysis-source">SOURCE MEASUREMENT remains the accepted Kepler DR25 Q1–Q17 SAP/PDCSAP product. This workspace calculates declared descriptive results without changing, interpolating or overwriting source cadences.</p>
+    <div class="controls"><label>FLUX VARIABLE <select data-analysis-variable><option value="PDCSAP">PDCSAP</option><option value="SAP">SAP</option></select></label><label>PROCESSING <select data-analysis-processing><option value="SOURCE_FLUX">SOURCE FLUX · e-/s</option><option value="QUARTER_MEDIAN_RELATIVE_PPM">DERIVED · PER-QUARTER MEDIAN-RELATIVE PPM</option></select></label><label>QUALITY <select data-analysis-quality><option value="ALL_BITMASKS">ALL SOURCE BITMASKS</option><option value="SAP_QUALITY_ZERO">SAP_QUALITY = 0</option></select></label><button data-analysis-add-window>ADD WINDOW</button><button data-analysis-run>RUN DERIVED ANALYSIS</button><button data-analysis-reset>RESET TO SOURCE VIEW</button></div>
+    <div class="analysis-windows" data-analysis-windows></div>
+    <p class="analysis-status" data-analysis-status role="status">Select the Phase 9 product to load source-backed analysis.</p>
+    <div class="overlay-host analysis-source" data-analysis-chart></div>
+    <div class="analysis-panels" data-analysis-panels></div>
+    <div data-analysis-comparison></div>
+    <section class="comparison-workspace" aria-labelledby="cross-object-comparison-title">
+      <h3 id="cross-object-comparison-title">PHASE 10 · CROSS-OBJECT TEMPORAL COMPARISON</h3>
+      <p>Select two or more registered products. The verdict is computed from declared canonical identity, quantity, unit, measurement definition, time coordinate/system, sampling and provenance — never from product names or visual similarity.</p>
+      <label>PRODUCTS TO COMPARE <select multiple size="7" data-cross-object-products aria-describedby="cross-object-help"></select></label>
+      <p id="cross-object-help" class="summary">Raw artifacts stay separate. This workspace does not interpolate, resample, fill gaps, align baselines, or infer causality.</p>
+      <p class="comparison-verdict" data-cross-object-status role="status">Loading registered comparison contracts…</p>
+      <div class="comparison-contracts" data-cross-object-contracts></div>
+      <div data-cross-object-pairs></div>
+      <p class="links" data-cross-object-exports></p>
+    </section>
+    <dl class="provenance" data-analysis-provenance></dl>
+    <p class="links" data-analysis-exports></p>
+    <p class="links"><a data-analysis-track-a>OPEN CANONICAL KEPLER-75 IN TRACK A</a><a href="?object=kepler-target%3A757450&product=multi-quarter-time-series">RESTORE PHASE 8 SOURCE VIEW</a></p>
+  </section>
+  <section class="instrument" data-halley-overlay aria-labelledby="overlay-title">
+    <h2 id="overlay-title">BOUNDED MULTI-LAYER OVERLAY — HALLEY / EARTH / METEOR-SHOWER RELATIONSHIPS</h2>
+    <p>Every enabled layer uses the same heliocentric ecliptic J2000 frame, 2026-09-07 epoch, AU units and XY projection. Visibility and opacity alter presentation only; normalized coordinates and export files remain unchanged.</p>
+    <div class="overlay-layout">
+      <div class="overlay-host" data-overlay-host aria-live="polite">Loading source-backed overlay…</div>
+      <div>
+        <div class="layer-control"><label><input type="checkbox" data-overlay-layer="orbits" checked> ORBITS</label><output>NASA/JPL SBDB</output><input type="range" data-overlay-opacity="orbits" min="0" max="1" step="0.05" value="1" aria-label="Orbit opacity"></div>
+        <div class="layer-control"><label><input type="checkbox" data-overlay-layer="relationships" checked> SHOWER RELATIONSHIPS</label><output>IMO 2026</output><input type="range" data-overlay-opacity="relationships" min="0" max="1" step="0.05" value="0.85" aria-label="Relationship opacity"></div>
+        <div class="layer-control"><label><input type="checkbox" data-overlay-layer="objects" checked> OBJECTS</label><output>JPL state vectors</output><input type="range" data-overlay-opacity="objects" min="0" max="1" step="0.05" value="1" aria-label="Object opacity"></div>
+        <div class="layer-control"><label><input type="checkbox" data-overlay-layer="labels" checked> LABELS / NOTES</label><output>PCS derived annotation</output><input type="range" data-overlay-opacity="labels" min="0" max="1" step="0.05" value="1" aria-label="Label opacity"></div>
+        <p class="summary" data-overlay-status role="status" aria-live="polite">Loading…</p>
+        <dl class="provenance" data-overlay-provenance></dl>
+        <p class="links"><a href="output/phase-1/halley-meteor-showers-orbit.pdf">PDF</a><a href="output/phase-1/halley-meteor-showers-orbit.svg">SVG</a><a href="output/phase-1/halley-meteor-showers-orbit.png">PNG</a><a href="output/phase-1/halley-meteor-showers-orbit.json">JSON</a><a href="output/phase-1/orbit-samples.csv">Orbit CSV</a><a href="output/phase-1/meteor-radiants.csv">Radiant CSV</a></p>
+      </div>
+    </div>
+    <p class="compatibility-note"><strong>COMPARE ONLY WITH PAPER EXAMPLE.</strong> The HMSFR Paper Analysis example below targets a different canonical region, frame, epoch semantics and units. It remains a relevant side-by-side product but is explicitly rejected for overlay with Halley.</p>
+  </section>
+  <section class="instrument" data-paper-chart aria-labelledby="paper-chart-title">
+    <h2 id="paper-chart-title">PAPER ANALYSIS → COLLECT → VALIDATE → OVERLAY / COMPARE → COMPOSE → EXPORT</h2>
+    <p>This bounded real example consumes the existing structured Paper Analysis table interface and the preserved Reid et al. 2019 / VizieR HMSFR numerical rows. It does not extract values from a screenshot or infer missing metadata.</p>
+    <div class="contract-flow"><span>PAPER TABLE</span><span>COLLECT</span><span>CONTRACT V1</span><span>OVERLAY</span><span>COMPOSE</span><span>EXPORT</span></div>
+    <div class="overlay-layout">
+      <div class="overlay-host" data-paper-chart-host aria-live="polite">Loading contract-validated composition…</div>
+      <div>
+        <div class="layer-control"><label><input type="checkbox" data-paper-layer="paper" checked> PAPER TABLE ROWS</label><output>orange outline · 199 rows</output><input type="range" data-paper-opacity="paper" min="0" max="1" step="0.05" value="1" aria-label="Paper table layer opacity"></div>
+        <div class="layer-control"><label><input type="checkbox" data-paper-layer="cartography" checked> CARTOGRAPHY ROWS</label><output>cyan fill · same canonical IDs</output><input type="range" data-paper-opacity="cartography" min="0" max="1" step="0.05" value="0.42" aria-label="Cartography layer opacity"></div>
+        <p class="summary" data-paper-chart-status role="status">VALIDATING CONTRACT…</p>
+        <dl class="provenance" data-paper-chart-provenance></dl>
+        <p class="links"><a href="output/paper-analysis-reid2019-hmsfr-v1/composition.svg">SVG</a><a href="output/paper-analysis-reid2019-hmsfr-v1/composition.png">PNG</a><a href="output/paper-analysis-reid2019-hmsfr-v1/scientific.json">JSON</a><a href="output/paper-analysis-reid2019-hmsfr-v1/data.csv">CSV</a><a href="output/paper-analysis-reid2019-hmsfr-v1/paper-table.json">ORIGINAL TABLE</a><a href="output/paper-analysis-reid2019-hmsfr-v1/manifest.json">MANIFEST</a></p>
+        <p>PDF: <strong>NOT_APPLICABLE</strong> for this bounded adapter release; no deterministic PDF renderer is claimed.</p>
+      </div>
+    </div>
+    <p class="compatibility-note"><strong>REJECTION WITNESS:</strong> Halley cannot overlay this chart — canonical target, coordinate frame, temporal reference, spatial units and physical meaning differ. The UI keeps it side-by-side and preserves the rejection reasons.</p>
+  </section>
+  <section class="instrument" data-nearby-stars-3d hidden aria-labelledby="nearby-stars-3d-title"><h2 id="nearby-stars-3d-title">DISTANCE-SUPPORTED 3D DISTRIBUTION</h2><p>Physical coordinates: ICRS Cartesian, observer/catalog heliocentric origin, J2016.0, parsecs. Display camera: interactive perspective projection only; rotation and zoom do not alter physical XYZ.</p><div class="three-d-controls"><button data-camera="reset">RESET CAMERA</button><button data-camera="zoom-in">ZOOM IN</button><button data-camera="zoom-out">ZOOM OUT</button></div><div class="three-d-stage"><canvas data-nearby-stars-canvas aria-label="Interactive 3D distribution of 303 GCNS nearby-star positions" tabindex="0"></canvas></div><div class="three-d-note"><p data-nearby-stars-3d-status role="status">Loading source-supported XYZ…</p><p data-nearby-stars-readout>Select a point to inspect its canonical source identity.</p><p>Axes: +X = RA 0°, Dec 0° · +Y = RA 90°, Dec 0° · +Z = Dec +90° · all units pc. Drag to rotate; wheel or controls to zoom.</p><p>LIMITATION — Point estimates derive from catalog RA/Dec and admitted distance estimates. Uncertainty remains in JSON; no uncertainty volume, motion, trajectory, velocity completion, interpolation, density field, synthetic filler, or representative Milky Way geometry is shown.</p></div></section>
+  <section class="instrument" aria-labelledby="sequence-title">
+    <h2 id="sequence-title" data-sequence-title>SCIENTIFIC VIEW SEQUENCE — LANIAKEA</h2>
+    <p data-sequence-description>Laniakea CF4: 4,079 reconstructed basin-membership voxels, not observed galaxies. Source forensic layer human acceptance: PASS (2026-09-09). New Cartography products: LOCAL CANDIDATE / HUMAN REVIEW PENDING. Select 8–64 actual pre-rendered views; default 32. Scientific data, scale, target and bounds stay fixed.</p>
+    <div class="controls"><label>NUMBER OF VIEWS <select data-view-count aria-label="Number of scientific views"><option>32</option></select></label><button data-count-minus aria-label="Previous supported view count">−</button><button data-count-plus aria-label="Next supported view count">+</button><div class="presets"><button data-view-preset="8">8</button><button data-view-preset="16">16</button><button data-view-preset="32">32</button><button data-view-preset="64">64</button></div></div>
+    <p class="summary" data-product-summary></p><p><a data-download-view-spec>DOWNLOAD VIEW SPEC JSON</a></p>
+  </section>
+  <section class="instrument" data-sequence-player aria-labelledby="player-title">
+    <h2 id="player-title">LOW-RESOURCE EDUCATION VIEWER</h2>
+    <div class="player"><div class="frame-stage"><img data-frame alt="" hidden><p class="viewer-empty" data-viewer-empty role="status">NO REGISTERED CARTOGRAPHY VIEW</p></div><div><p data-player-status role="status"></p><p data-counter aria-live="polite"></p><p class="summary" data-plate-explanation hidden></p><label>FRAME <select data-select-frame aria-label="Select scientific view"></select></label><div class="controls"><button data-prev>PREVIOUS</button><button data-next>NEXT</button><button data-play aria-pressed="false">PLAY</button><button data-pause>PAUSE</button></div><p>Loads the current frame and preloads only adjacent frames. This is a pre-rendered sequence; it does not initialize Cesium or interpolate unseen geometry.</p><div class="controls" data-diagnostic-controls aria-label="Additional diagnostic views"><button data-diagnostic="isometric">ISOMETRIC</button><button data-diagnostic="plus-sgx">+SGX</button><button data-diagnostic="minus-sgx">−SGX</button><button data-diagnostic="plus-sgy">+SGY</button><button data-diagnostic="minus-sgy">−SGY</button><button data-diagnostic="plus-sgz">+SGZ</button><button data-diagnostic="minus-sgz">−SGZ</button></div><p data-diagnostic-description>Diagnostics are additional directions, not sequence frames.</p><p class="links" data-bundle-links></p></div></div>
+  </section>
+  <section class="instrument" aria-labelledby="gallery-title"><h2 id="gallery-title">AVAILABLE SCIENTIFIC PRODUCTS</h2><p data-gallery-status role="status">Loading product registry…</p><div class="grid" data-product-gallery></div></section>
+  <footer>STREAM ORBIT: NOT DEPLOYED · CONSTELLATION BOUNDARIES: NOT DEPLOYED · NO SCIENTIFIC POSITION IS GENERATED BY CSS.</footer>
+</main><script src="product-gallery.js?v=phase9-temporal-analysis-v1"></script><script src="coverage-batch-viewer.js?v=phase5-coverage-v1"></script><script src="observation-sequence-viewer.js?v=phase6-products-v1"></script><script src="time-series-viewer.js?v=phase8-multi-quarter-v1"></script><script type="module" src="temporal-analysis-workspace.mjs?v=phase10-cross-object-comparison-v1"></script><script src="sequence-viewer.js?v=selection-state-replay-v1"></script><script src="nearby-stars-3d-viewer.js?v=nearby-stars-gcns-10pc-icrs-cartesian-v1"></script><script type="module" src="workspace-ui.mjs?v=scientific-chart-contract-v1"></script></body></html>

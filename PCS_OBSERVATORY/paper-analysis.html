@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Analysis · PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+    border-top: 1px solid rgba(89,214,255,.18); }
+  .stage { padding: 16px; border-right: 1px solid rgba(89,214,255,.18); min-height: 520px; }
+  .side { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+  h2 { margin: 0 0 6px; font: 600 .64rem/1.4 var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  textarea { width: 100%; background: #040c17; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; font: .86rem/1.5 var(--mono); resize: vertical; }
+  button { background: #0b1b2d; color: var(--cyan); border: 1px solid var(--border-strong);
+    border-radius: 6px; padding: 7px 12px; font: 600 .66rem/1 var(--mono); letter-spacing: .1em;
+    cursor: pointer; }
+  button:disabled { color: #5b7593; border-color: rgba(31,77,120,.5); cursor: not-allowed; }
+  button + button { margin-left: 6px; }
+  .step { border: 1px solid rgba(89,214,255,.18); border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 12px; background: var(--panel); }
+  .step > .n { font: 600 .6rem/1 var(--mono); letter-spacing: .16em; color: var(--violet); }
+  .line { font: .72rem/1.6 var(--mono); color: var(--muted); margin-top: 6px; }
+  .relation { font: 600 .9rem/1.5 var(--mono); color: var(--text); margin-top: 8px; }
+  .mpli-diagram { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px 0; }
+  .mpli-wire { stroke: rgba(34,211,238,.45); stroke-width: 1.5; }
+  .mpli-box { fill: #0b1b2d; stroke: var(--border-strong); stroke-width: 1.2; }
+  .mpli-op { fill: var(--text); font: 600 18px var(--mono); }
+  .mpli-scalar { fill: var(--amber); font: 600 15px var(--mono); }
+  .mpli-port { fill: var(--cyan); }
+  .mpli-claim { fill: #6f8db0; font: 600 9px var(--mono); letter-spacing: .08em; }
+  .mpli-caption { fill: var(--violet); font: 600 9px var(--mono); letter-spacing: .14em; }
+  .mpli-illtyped { fill: var(--red); font: 600 10px var(--mono); letter-spacing: .08em; }
+  .rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rules li { border: 1px solid rgba(89,214,255,.18); border-radius: 6px; padding: 7px 9px; }
+  .rules li[data-blocked="true"] { border-color: rgba(239,68,68,.4); }
+  .rules .rl { font: 600 .72rem/1.3 var(--mono); color: var(--text); }
+  .rules .rs { font: .64rem/1.5 var(--mono); color: var(--muted); margin-top: 3px; }
+  .rules .blocked { color: var(--red); }
+  .entry { list-style: none; margin: 0; padding: 0; font: .66rem/1.6 var(--mono); }
+  .entry li { padding: 4px 0; border-bottom: 1px dashed rgba(89,214,255,.14); }
+  .entry .st { font-weight: 600; letter-spacing: .1em; }
+  .entry .AVAILABLE { color: var(--green); }
+  .entry .PENDING { color: var(--amber); }
+  .entry .UNSUPPORTED { color: var(--red); }
+  .entry .dt { color: var(--muted); display: block; }
+  .reject { border: 1px solid rgba(239,68,68,.45); border-radius: 6px; padding: 8px 10px;
+    font: .68rem/1.6 var(--mono); color: #ffb4b4; }
+  pre { background: #040c17; border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    font: .64rem/1.5 var(--mono); color: var(--muted); max-height: 240px; overflow: auto; }
+  footer { padding: 10px 16px; border-top: 1px solid rgba(89,214,255,.18);
+    font: .66rem/1.7 var(--mono); color: var(--muted); }
+  .hard { color: var(--amber); }
+/* paper-analysis.html — 375px 文字重疊的最小修正
+ *
+ * 成因:.layout 是 `grid-template-columns: minmax(0, 1fr) 340px`,而整頁
+ * 沒有任何 @media。側欄在每一個寬度都索取 340px,所以手機上主欄被擠到幾乎
+ * 零寬,內容壓到側欄底下 —— 看起來像文字互相重疊。
+ *
+ * 四行,只動斷點以下,桌面版一個像素都不變。
+ */
+@media (max-width: 820px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .stage { border-right: 0; border-bottom: 1px solid rgba(89,214,255,.18); min-height: 0; }
+}
+
+</style>
+<link rel="stylesheet" href="./pcs-knowledge-panel.css">
+</head>
+<!--
+  知識庫面板的後端位址。
+
+  必須寫出來,不能留給同源:正式站把 /api/* 留給 Pages 的萬用頁,所以
+  同源的 /api/knowledge/report 回的是一份 HTML,面板會解析失敗,然後
+  永遠顯示「讀不到共享彙總」—— 一個看起來像後端故障、實際上是位址
+  錯誤的失敗,而且上線第一天就會發生。
+
+  位址寫在頁面上而不是模組裡,是因為部署事實屬於被部署的那個東西。
+  app.js 用同一個絕對位址指向同一個 Worker。
+-->
+<body data-knowledge-api="https://pcs-backend.uranusastudio.workers.dev">
+<div class="shell">
+  <div class="sync">
+    <span>論文分析 / Paper Analysis</span>
+    <span>提案中,尚未凍結 / Proposed, not frozen</span>
+    <span>要指名一篇論文 / A paper must be named</span>
+    <span>這裡沒有 PDF 抽取器 / No PDF extractor here</span>
+  </div>
+  <header>
+    <h1>論文分析 / PAPER ANALYSIS</h1>
+    <p class="sub">
+      八支論文模組一直在,但沒有任何頁面載入過它們。這一頁是它們的入口。
+      <strong class="hard">貼進來的一段,不是從論文抽出來的一段。</strong>
+      所以每一段都標著它是<strong>你貼的</strong>還是<strong>從論文讀出來的</strong>,
+      而這一頁只會是前者。
+    </p>
+  </header>
+
+  <div class="layout">
+    <section class="stage">
+      <div class="step">
+        <div class="n">第一步 · 這是哪篇論文 / Which paper</div>
+        <textarea id="pa-doc" rows="1" placeholder="論文識別 · 例如 v3.0 或一個 DOI"></textarea>
+        <textarea id="pa-page" rows="1" placeholder="頁碼(選填)"></textarea>
+        <div class="line">PCS 不會替這條路捏一個 documentId。</div>
+      </div>
+
+      <div class="step">
+        <div class="n">第二步 · 貼一段文字 / Paste a passage</div>
+        <textarea id="pa-passage" rows="3" placeholder="貼一段論文的文字"></textarea>
+      </div>
+
+      <div class="step">
+        <div class="n">第三步 · 貼一條公式 / Paste a formula</div>
+        <textarea id="pa-formula" rows="2" placeholder="貼一條公式(選填)"></textarea>
+        <textarea id="pa-number" rows="1" placeholder="式號,例如 5.8(選填)"></textarea>
+        <div style="margin-top:8px">
+          <button type="button" id="pa-analyse">讀這一段 / ANALYSE</button>
+          <button type="button" id="pa-reset">清空 / RESET</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">用 Lean 自己驗 / Check it yourself in Lean</div>
+        <p class="line">
+          PCS 不會替你跑 Lean,也沒有雲端編譯服務。PCS 給你一個完整的專案,
+          編譯器在你自己的機器上。<br>
+          PCS does not run Lean for you and there is no cloud compiler.
+          PCS hands you a complete project; the compiler is on your own machine.
+        </p>
+        <div style="margin-top:8px">
+          <button type="button" id="pa-lean-export">下載 Lean 專案 / DOWNLOAD LEAN PROJECT</button>
+        </div>
+        <div class="line" id="pa-lean-export-line"></div>
+        <p class="line">
+          裝 Lean:<a href="https://lean-lang.org/" target="_blank" rel="noopener noreferrer">lean-lang.org</a>
+          &middot; ZIP 裡的 README 有 macOS、Windows、Linux 三套步驟。
+        </p>
+        <label class="line" for="pa-lean-log">
+          跑完之後,把 <code>pcs-lean-report.txt</code> 整份貼進來(工具鏈、版本與 <code>lake build</code> 輸出) /
+          After it builds, paste all of <code>pcs-lean-report.txt</code> (toolchain, versions and the <code>lake build</code> output)
+        </label>
+        <textarea id="pa-lean-log" rows="4" placeholder="leanprover/lean4:v4.35.0&#10;Lean (version 4.35.0, ...)&#10;Lake version 5.0.0 ...&#10;'PcsVerify.X_mul_X' depends on axioms: [...]&#10;Build completed successfully (828 jobs)."></textarea>
+        <div style="margin-top:8px">
+          <button type="button" id="pa-lean-import">匯入結果 / IMPORT RESULT</button>
+        </div>
+        <div id="pa-lean-result"></div>
+      </div>
+
+      <div class="step">
+        <div class="n">PCS 讀到的 / What PCS read</div>
+        <div class="line" id="pa-line"></div>
+        <div id="pa-rows"></div>
+      </div>
+      <div class="step">
+        <div class="n">結構化圖表接點 / Structured chart collection</div>
+        <p class="line">一般貼入文字沒有 frame / epoch / unit 契約，因此不會自動收集。下列入口是使用既有 Reid et al. 2019 結構化表格紀錄的真實、來源支持範例。</p>
+        <a class="nav-link" href="./scientific-cartography/?paperChart=paper%3Areid2019%3Ahmsfr%3Agalactocentric-xy%3Av1#paper-chart-title">COLLECT SOURCE-BACKED TABLE → CARTOGRAPHY</a>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div>
+        <h2>兩條軸 / Two axes</h2>
+        <ul class="entry" id="pa-axes"></ul>
+      </div>
+      <div>
+        <h2>這一頁做得到什麼 / What this page can reach</h2>
+        <ul class="entry" id="pa-caps"></ul>
+      </div>
+      <!--
+        知識庫更新報告。畫面只讀 —— 靜態主機上瀏覽器沒有寫入路徑,流程由
+        本機或排程跑完後把報告寫成檔案,這裡讀最近一次的結果。報告自己會
+        說它是什麼時候跑的,沒有報告時也會說出來,不會留白。
+      -->
+      <div>
+        <h2>知識庫更新 / Knowledge acquisition</h2>
+        <div id="pa-knowledge"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    來源歸因 ⊥ PCS 表徵完整性 · 兩條軸不會合成一個判定<br>
+    抽取失敗 ⇏ 論文沒說 · 沒有抽取 ⇒ 沒有可判定的來源歸因<br>
+    <span class="hard">這一頁分析的是你貼進來的那段文字,不是這篇論文。</span>
+  </footer>
+</div>
+<script type="module" src="./pcs-paper-analysis-view.js?v=knowledge-panel-v47-7e40eccf"></script>
+<script type="module" src="./pcs-knowledge-panel-mount.js"></script>
+</body>
+</html>

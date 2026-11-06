@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "pcs-cartography-phase5-coverage-registry-v1",
+  "generatedAt": "2026-10-27T12:00:00+08:00",
+  "physicalScales": [],
+  "objects": [
+    {
+      "canonicalObjectId": "catalog:nexsci:kepler-stars-phase5",
+      "canonicalName": "Kepler observed stars · deployed scientific subset",
+      "aliases": [
+        "Kepler stars",
+        "KIC hosts"
+      ],
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "STAR",
+      "capabilityStatus": "SOURCE_BACKED_PHASE5"
+    },
+    {
+      "canonicalObjectId": "catalog:nexsci:kepler-confirmed-planets-phase5",
+      "canonicalName": "Kepler confirmed planets · host-position catalog",
+      "aliases": [
+        "Kepler confirmed planets",
+        "Kepler exoplanets"
+      ],
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "EXOPLANET",
+      "capabilityStatus": "SOURCE_BACKED_PHASE5"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "catalog:nexsci:kepler-stars-phase5",
+      "productId": "pcs-cartography:kepler-stars:host-position-map:v1",
+      "productType": "CATALOG_POSITION_MAP",
+      "title": "KEPLER OBSERVED STARS · DEPLOYED SUBSET",
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "STAR",
+      "epoch": "Kepler snapshot 2026-08-13 / per-host epoch",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "Gaia-CRF3/ICRS J2016.0 + KIC ICRS/J2000 retained per host",
+      "units": "RA/Dec degrees; host distance pc; planet period days; planet radius/mass Earth units where available",
+      "scientificFidelity": "OBSERVED HOST ASTROMETRY / CATALOG CONFIRMED PLANET PARAMETERS",
+      "sourceDatasets": [
+        "NASA Exoplanet Archive Kepler Stellar Q1-Q17 DR25",
+        "NASA Exoplanet Archive KOI Cumulative",
+        "NASA Exoplanet Archive Planetary Systems",
+        "ESA Gaia DR3"
+      ],
+      "viewCount": 1,
+      "legendText": "Q1–Q17 DR25 TARGETS + PLANET HOST CLASSES · SOURCE EPOCHS RETAINED",
+      "limitationsSummary": "The 12,719 rows are the deployed deterministic subset, not all 200,038 DR25 stellar targets. Mixed J2000/J2016 source epochs are retained per host and are not silently co-registered. Missing radial velocity prevents full 3D propagation.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/phase5-coverage-v1/kepler-stars/plate.svg",
+      "files": {
+        "SVG": "output/phase5-coverage-v1/kepler-stars/plate.svg",
+        "JSON": "output/phase5-coverage-v1/kepler-stars/scientific.json",
+        "CSV": "output/phase5-coverage-v1/kepler-stars/data.csv"
+      },
+      "manifestPath": "output/phase5-coverage-v1/kepler-stars/manifest.json"
+    },
+    {
+      "canonicalObjectId": "catalog:nexsci:kepler-confirmed-planets-phase5",
+      "productId": "pcs-cartography:kepler-exoplanets:host-position-map:v1",
+      "productType": "HOST_POSITION_MAP",
+      "title": "KEPLER CONFIRMED EXOPLANETS · HOST POSITIONS",
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "EXOPLANET",
+      "epoch": "Kepler snapshot 2026-08-13 / per-host epoch",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "Gaia-CRF3/ICRS J2016.0 + KIC ICRS/J2000 retained per host",
+      "units": "RA/Dec degrees; host distance pc; planet period days; planet radius/mass Earth units where available",
+      "scientificFidelity": "OBSERVED HOST ASTROMETRY / CATALOG CONFIRMED PLANET PARAMETERS",
+      "sourceDatasets": [
+        "NASA Exoplanet Archive Kepler Stellar Q1-Q17 DR25",
+        "NASA Exoplanet Archive KOI Cumulative",
+        "NASA Exoplanet Archive Planetary Systems",
+        "ESA Gaia DR3"
+      ],
+      "viewCount": 1,
+      "legendText": "PLANET IDENTITIES + CATALOG PARAMETERS AT THEIR OBSERVED HOST-STAR DIRECTIONS",
+      "limitationsSummary": "Map points are host-star catalog positions, not resolved planet positions or orbital phases. Orbital geometry, inclination and current planet position are not inferred. The product contains confirmed planets only; KOI candidates and false positives remain distinct and excluded.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/phase5-coverage-v1/kepler-confirmed-exoplanets/plate.svg",
+      "files": {
+        "SVG": "output/phase5-coverage-v1/kepler-confirmed-exoplanets/plate.svg",
+        "JSON": "output/phase5-coverage-v1/kepler-confirmed-exoplanets/scientific.json",
+        "CSV": "output/phase5-coverage-v1/kepler-confirmed-exoplanets/data.csv"
+      },
+      "manifestPath": "output/phase5-coverage-v1/kepler-confirmed-exoplanets/manifest.json"
+    }
+  ]
+}

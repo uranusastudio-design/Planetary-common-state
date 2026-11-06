@@ -1,0 +1,20 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/abort_record.schema.json",
+  "title": "ABORT_RECORD",
+  "description": "Security evidence. An aborted high-authority attempt MUST remain externally distinguishable from NO OPERATION ATTEMPTED.",
+  "type": "object",
+  "required": ["operation_id", "attempted_by", "class", "abort_reason", "abort_time"],
+  "properties": {
+    "operation_id": { "type": "string" },
+    "attempted_by": { "type": "string" },
+    "class": { "type": "string" },
+    "commitment": { "type": "string" },
+    "abort_reason": { "enum": ["CREDENTIAL_REVOKED", "CREDENTIAL_COMPROMISED", "STATE_HASH_MISMATCH",
+                               "EXPIRED", "AUTHORITY_LOST", "GOVERNANCE_VETO", "REPLAY_DETECTED",
+                               "FORKED_CREDENTIAL", "TYPE_ESCALATION_ATTEMPT", "CONFORMANCE_FAILURE"] },
+    "abort_time": { "type": "string", "format": "date-time" },
+    "state_hash": { "type": "string" },
+    "credential_status": { "type": "string" },
+    "transparency_commitment_id": { "type": "string" } },
+  "$comment": "MUST be written to the transparency log. A blocked CLASS_3 attempt is the primary signal of credential theft."
+}

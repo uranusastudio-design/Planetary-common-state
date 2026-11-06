@@ -1,0 +1,7 @@
+# 13_PRIVATE_SEALED_INDEX
+
+封存資料的索引。作者停止工作不會讓 PRIVATE 自動變成 PUBLIC。
+
+```text
+STATUS: EMPTY — PENDING CONTENT
+```

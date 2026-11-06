@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildStructuralScientificFiguresV1, FIGURE_STATUS } from "./pcs-structural-scientific-figures.js";
+import { buildStructuralScientificFiguresV1, FIGURE_STATUS, FIGURE_ELIGIBLE_SUPPORT } from "./pcs-structural-scientific-figures.js";
+import { SUPPORT_STATUS, STRUCTURE_TYPE, DIMENSION_KIND, ENTRY_KIND } from "./pcs-math-structure-schema.js";
 
 function fixture() {
   const evidence = [
@@ -37,12 +38,50 @@ test("FUNCTION route produces an evidence-backed structural equation figure", ()
   assert.ok(figure.evidence_ids.includes("e-equation"));
 });
 
-test("MATRIX renderer preserves unknown entries and source-supported indices", () => {
+/**
+ * Supersedes "MATRIX renderer preserves unknown entries and source-supported
+ * indices", which had been red since the structure extractor replaced the
+ * classifier-tag renderer and was never updated.
+ *
+ * Its three assertions each encode behaviour this project has since ruled
+ * out. It required dimensions to read "UNKNOWN", which disguises a failed
+ * extraction as a known gap. It required the literal "SOURCE VALUES NOT
+ * EXTRACTED", one of the hardcoded strings the extractor was written to
+ * remove. And it required the symbol and indices to be recovered by pattern
+ * matching the prose "p(i,j)", which is the guess-from-text path that
+ * produced fabricated entities.
+ *
+ * The behaviour it should have asserted is the one below: when a document is
+ * tagged as containing a matrix but no structure record survives, the figure
+ * says the extraction failed and leaves a trace naming the page and reason.
+ */
+test("a matrix tag with no recovered structure reports a failed extraction, not an unknown", () => {
   const figure = buildStructuralScientificFiguresV1(fixture()).find((entry) => entry.figure_type === "MATRIX_TRANSFORMATION");
   assert.ok(figure);
-  assert.deepEqual([figure.payload.symbol, figure.payload.row_variable, figure.payload.column_variable], ["p", "i", "j"]);
-  assert.equal(figure.payload.entries, "SOURCE VALUES NOT EXTRACTED");
-  assert.equal(figure.payload.dimensions, "UNKNOWN");
+
+  assert.equal(figure.payload.dimensions, "EXTRACTION FAILED");
+  assert.equal(figure.payload.dimension_kind, "EXTRACTION_FAILED");
+  assert.equal(figure.payload.entries, "EXTRACTION FAILED");
+  assert.equal(figure.payload.entry_kind, "EXTRACTION_FAILED");
+
+  // Nothing is invented from the prose that carried the matrix tag.
+  assert.equal(figure.payload.symbol, null);
+  assert.equal(figure.payload.support_status, null);
+  assert.equal(figure.payload.structure_type, null);
+  assert.equal(figure.payload.dimension, null);
+
+  // The failure is traceable back to the page that caused it.
+  const trace = figure.payload.failure_trace;
+  assert.ok(trace, "a failed extraction left no trace");
+  assert.equal(trace.stage, "STRUCTURE_EXTRACTION");
+  assert.equal(trace.reason, "CLASSIFIER_TAGGED_MATRIX_BUT_NO_STRUCTURE_RECORD");
+  assert.equal(trace.source_page, 13);
+  assert.ok(trace.detail);
+
+  // The superseded literals must not come back.
+  const serialised = JSON.stringify(figure);
+  assert.doesNotMatch(serialised, /SOURCE VALUES NOT EXTRACTED/);
+  assert.doesNotMatch(serialised, /"dimensions":"UNKNOWN"/);
 });
 
 test("state-space figure is structural and contains no fabricated trajectory", () => {
@@ -63,4 +102,107 @@ test("iteration renderer is a discrete source relation with no interpolation", (
 test("unsupported geometry does not create structural figures", () => {
   const graph = fixture(); graph.mathematicalRepresentation = { dimensionality: { value: "nD" }, mathematical_objects: [{ value: "POINT", evidenceIds: [] }], spaces: [], equations: [], coordinates: [], transformations: [] }; graph.behaviors = [];
   assert.deepEqual(buildStructuralScientificFiguresV1(graph), []);
+});
+
+// ---------------------------------------------------------------------------
+// The support-status gate.
+//
+// pcs-math-structure-schema.js has said "Figures may only use EXPLICIT/DERIVED"
+// since SUPPORT_STATUS existed, and nothing enforced it: support_status was
+// written into the payload and the record rendered regardless. These tests are
+// the guard that was missing.
+// ---------------------------------------------------------------------------
+
+function structured(supportStatus) {
+  const evidence = [{ id: "e-q", page: 7, equation: "3", originalText: "Q is an n x n matrix with entries in A.", status: "EXPLICIT" }];
+  return {
+    artifact: { id: "paper", title: "Source paper" }, evidence, nodes: [],
+    mathematicalRepresentation: {
+      dimensionality: { value: "2D" }, mathematical_objects: [], spaces: [],
+      coordinates: [], transformations: [], equations: [],
+    },
+    mathStructures: [{
+      structure_type: STRUCTURE_TYPE.MATRIX_SPACE,
+      entity: "Q",
+      dimension: { kind: DIMENSION_KIND.SYMBOLIC, rows: { expression: "n" }, columns: { expression: "n" } },
+      entries: { kind: ENTRY_KIND.ALGEBRA_ELEMENT, schema: "q_ij", domain: "A", cells: null },
+      relations: [{ evidenceIds: ["e-q"] }],
+      provenance: { support_status: supportStatus, context_scope: "GLOBAL_DEFINITION", context_ref: "Section 2", source_text: "Q is an n x n matrix" },
+      failure_trace: null,
+    }],
+  };
+}
+
+const figuresFor = (support) => buildStructuralScientificFiguresV1(structured(support));
+
+test("the eligible support set is exactly EXPLICIT and DERIVED", () => {
+  assert.deepEqual([...FIGURE_ELIGIBLE_SUPPORT].sort(), ["DERIVED", "EXPLICIT"]);
+  assert.ok(!FIGURE_ELIGIBLE_SUPPORT.has(SUPPORT_STATUS.INFERRED));
+  assert.ok(!FIGURE_ELIGIBLE_SUPPORT.has(SUPPORT_STATUS.UNSUPPORTED));
+});
+
+test("EXPLICIT and DERIVED structures still render as matrix figures", () => {
+  for (const support of [SUPPORT_STATUS.EXPLICIT, SUPPORT_STATUS.DERIVED]) {
+    const [figure] = figuresFor(support);
+    assert.equal(figure.figure_type, "MATRIX_SPACE", support);
+    assert.equal(figure.render_status, FIGURE_STATUS.STRUCTURAL_RENDER, support);
+    assert.equal(figure.payload.support_status, support);
+    assert.equal(figure.payload.dimensions, "n × n", "the structure content is rendered");
+  }
+});
+
+test("INFERRED and UNSUPPORTED structures are refused, not rendered", () => {
+  for (const support of [SUPPORT_STATUS.INFERRED, SUPPORT_STATUS.UNSUPPORTED]) {
+    const figures = figuresFor(support);
+    assert.equal(figures.length, 1, "the refusal is a figure, not a silent drop");
+    const [figure] = figures;
+    assert.equal(figure.figure_type, "SUPPORT_REFUSED", support);
+    assert.equal(figure.render_status, FIGURE_STATUS.SUPPORT_REFUSED, support);
+    assert.equal(figure.payload.refusal_reason, `SUPPORT_STATUS_${support}_NOT_FIGURE_ELIGIBLE`);
+    assert.match(figure.title, /NOT RENDERED/);
+  }
+});
+
+test("a missing support status fails closed rather than rendering", () => {
+  for (const support of [undefined, null, "", "MADE_UP"]) {
+    const [figure] = figuresFor(support);
+    assert.equal(figure.figure_type, "SUPPORT_REFUSED", String(support));
+    assert.equal(figure.render_status, FIGURE_STATUS.SUPPORT_REFUSED);
+  }
+  assert.equal(figuresFor(undefined)[0].payload.refusal_reason, "SUPPORT_STATUS_ABSENT");
+});
+
+test("a refusal withholds the structure content instead of relabelling it", () => {
+  const [figure] = figuresFor(SUPPORT_STATUS.INFERRED);
+  // A refusal card that still drew the dimensions and cells would be the same
+  // figure with a different title, which is the situation the gate ends.
+  for (const key of ["dimension", "dimensions", "dimension_kind", "entries", "entry_kind", "cells", "source_relation", "transformations"]) {
+    assert.ok(!(key in figure.payload), `${key} must not be rendered on a refusal`);
+  }
+  assert.deepEqual([...figure.payload.withheld].sort(), [
+    "cells", "dimension", "dimension_kind", "dimensions", "entries",
+    "entry_domain", "entry_kind", "entry_schema", "source_relation", "transformations",
+  ].sort(), "what was withheld is named, so the omission is legible");
+});
+
+test("a refusal keeps provenance and says where and why it happened", () => {
+  const [figure] = figuresFor(SUPPORT_STATUS.INFERRED);
+  assert.equal(figure.payload.symbol, "Q", "the entity is still identified");
+  assert.equal(figure.payload.support_status, SUPPORT_STATUS.INFERRED);
+  assert.equal(figure.payload.context_scope, "GLOBAL_DEFINITION");
+  assert.deepEqual(figure.evidence_ids, ["e-q"]);
+  assert.equal(figure.provenance[0].page, 7);
+  assert.equal(figure.payload.failure_trace.stage, "FIGURE_GENERATION");
+  assert.equal(figure.payload.failure_trace.source_page, 7);
+  assert.equal(figure.payload.failure_trace.source_equation, "3");
+  assert.match(figure.payload.failure_trace.detail, /The record is preserved; only the figure is withheld/);
+});
+
+test("the gate does not disturb the extraction-failure branch", () => {
+  // A classifier-tagged matrix with no structure record has no support status
+  // to gate on and must still reach its own EXTRACTION_FAILED report.
+  const figure = buildStructuralScientificFiguresV1(fixture()).find((entry) => entry.figure_type === "MATRIX_TRANSFORMATION");
+  assert.ok(figure, "the extraction-failure figure must survive the gate");
+  assert.equal(figure.render_status, FIGURE_STATUS.STRUCTURAL_RENDER);
+  assert.equal(figure.payload.failure_trace.reason, "CLASSIFIER_TAGGED_MATRIX_BUT_NO_STRUCTURE_RECORD");
 });

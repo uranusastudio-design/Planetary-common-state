@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "retrievedAt": "2026-09-07T15:59:00Z",
+  "object": {
+    "spkid": "1000132",
+    "designation": "C/1995 O1",
+    "fullname": "C/1995 O1 (Hale-Bopp)",
+    "orbitId": "226",
+    "orbitClass": "COM",
+    "solutionEpochJdTdb": 2459837.5,
+    "solutionDate": "2022-08-01 01:56:46",
+    "dataArcDays": 10665,
+    "observationsUsed": 66
+  },
+  "elements": {
+    "eccentricity": { "value": 0.9949810027633206, "sigma": 2.3273e-7 },
+    "semiMajorAxisAu": { "value": 177.4333839117583, "sigma": 0.0082992 },
+    "perihelionDistanceAu": { "value": 0.890537663547794, "sigma": 0.0000012519 },
+    "inclinationDeg": { "value": 89.28759424740302, "sigma": 0.000018909 },
+    "ascendingNodeDeg": { "value": 282.7334213961641, "sigma": 0.000041281 },
+    "argumentPerihelionDeg": { "value": 130.4146670659176, "sigma": 0.000042164 },
+    "meanAnomalyDeg": { "value": 3.878386339423241, "sigma": 0.00027255 },
+    "perihelionTimeJdTdb": { "value": 2450537.134907143944, "sigmaDays": 0.0014097 },
+    "periodDays": { "value": 863279.5034870314, "sigma": 60.568 },
+    "aphelionDistanceAu": { "value": 353.9762301599687, "sigma": 0.016557 }
+  },
+  "stateVector": {
+    "epochJdTdb": 2461290.5,
+    "epochUtcLabel": "2026-09-07T00:00:00Z",
+    "positionAu": [4.436819000076397, -22.25930264357024, -45.76337033524996],
+    "velocityAuPerDay": [0.000355810530474931, -0.001760997748423732, -0.002592975961569621],
+    "center": "Sun (10)",
+    "referenceSystem": "ICRF",
+    "referencePlane": "Earth mean ecliptic at J2000.0"
+  },
+  "sources": [
+    { "name": "NASA/JPL SBDB API", "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=C%2F1995%20O1&full-prec=true&cov=mat" },
+    { "name": "NASA/JPL Horizons API", "url": "https://ssd.jpl.nasa.gov/api/horizons.api", "query": "COMMAND='DES=1000132'; CENTER='500@10'; REF_SYSTEM=ICRF; REF_PLANE=ECLIPTIC; OUT_UNITS=AU-D; epoch=2461290.5" }
+  ],
+  "limitations": "Horizons VECTORS response does not provide a state-vector covariance. Element sigmas are preserved separately and are not converted into an invented Cartesian uncertainty."
+}

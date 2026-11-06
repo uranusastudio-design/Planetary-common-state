@@ -1,0 +1,13 @@
+import {chromium} from 'playwright-core';
+import {readFileSync} from 'node:fs';
+const log = readFileSync('out/lean/lean-report.txt','utf8');
+const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--lang=en-US']});
+const p = await (await b.newContext({viewport:{width:1920,height:1080},locale:'en-US'})).newPage();
+await p.goto('https://planetarycommonstate.org/PCS_OBSERVATORY/paper-analysis',{waitUntil:'load',timeout:120000}); await p.waitForTimeout(5000);
+const ta = p.locator('textarea').filter({hasText:''}).last();
+await p.locator('textarea[placeholder*="Lean (version"]').fill(log);
+await p.getByRole('button',{name:/IMPORT RESULT/}).first().click(); await p.waitForTimeout(3000);
+const t = await p.evaluate(()=>document.body.innerText);
+const i = t.indexOf('匯入結果 / IMPORT RESULT'); console.log(t.slice(i, i+1500).replace(/\n+/g,' | '));
+await p.screenshot({path:'s4/lean-import.jpg',type:'jpeg',quality:60,fullPage:true});
+await b.close();

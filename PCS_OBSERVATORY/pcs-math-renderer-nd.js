@@ -22,12 +22,7 @@
  */
 
 import {
-  DimensionMapping,
-  ENCODING,
-  D4_TYPE,
-  DIM_STATUS,
-  canRender4D,
-  canRender5D,
+  DimensionMapping, ENCODING, D4_TYPE, DIM_STATUS, canRender4D, canRender5D, sourceSpaceLabel,
 } from "./pcs-math-profile.js";
 
 export { DimensionMapping };
@@ -438,11 +433,11 @@ export function buildD5UI(d5ctrl, onChange) {
 
 /** Return a human display string for the dimensionality of a profile. */
 export function renderModeLabel(profile) {
-  const n = profile.geometry.dimensionality;
-  if (n >= 5 && canRender5D(profile)) return "5D SOURCE SPACE — 3D PROJECTION";
-  if (n >= 4 && canRender4D(profile)) return "4D SOURCE SPACE — 3D PROJECTION";
-  if (n >= 3) return "3D MATHEMATICAL SPACE";
-  return "MATHEMATICAL REPRESENTATION";
+  // One answer for both renderers. The 3D HUD used to carry its own copy of
+  // this decision, narrower than this one, and the two disagreed.
+  const label = sourceSpaceLabel(profile);
+  if (label === "3D SOURCE SPACE") return "3D MATHEMATICAL SPACE";
+  return label ?? "MATHEMATICAL REPRESENTATION";
 }
 
 /** Return D4 UI label. Never display raw "4D" without identity. */

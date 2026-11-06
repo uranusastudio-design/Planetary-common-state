@@ -1,0 +1,162 @@
+{
+  "projection": "observer-centred angular sky",
+  "texture": [
+    {
+      "file": "smica-tmask-2048.png",
+      "width": 2048,
+      "height": 1024,
+      "bytes": 4356245,
+      "sha256": "ae073c1356a552b23beb85817fd86bca72b6eff073bd2f602264969a3b823e43",
+      "projection": "observer-centred Galactic equirectangular GPU display derivative",
+      "orientation": "l=0 at left, longitude increases left-to-right, north Galactic pole at top",
+      "maskEncoding": "PNG alpha is the downgraded TMASK confidence fraction",
+      "scienceLookup": "FORBIDDEN; query the numerical HEALPix arrays"
+    },
+    {
+      "file": "smica-tmask-1024.png",
+      "width": 1024,
+      "height": 512,
+      "bytes": 1367012,
+      "sha256": "aba45493a6ea09dfb4f0bbfd3326254bdf7dec182ac0e8aa1414554c5dc6161f",
+      "projection": "observer-centred Galactic equirectangular GPU display derivative",
+      "orientation": "l=0 at left, longitude increases left-to-right, north Galactic pole at top",
+      "maskEncoding": "PNG alpha is the downgraded TMASK confidence fraction",
+      "scienceLookup": "FORBIDDEN; query the numerical HEALPix arrays"
+    }
+  ],
+  "textureSha256": "ae073c1356a552b23beb85817fd86bca72b6eff073bd2f602264969a3b823e43",
+  "mask": {
+    "confidence": "TMASK: 1 is inside the product confidence support; fractional runtime values record downgraded coverage",
+    "inpainting": "TMASKINP: zero-valued source support identifies pixels requiring inpainting/reconstruction handling; the inpainted temperature stays a separate field",
+    "renderPolicy": "Only TMASK-supported coverage contributes opacity; masked coverage is not displayed as equally observed"
+  },
+  "orientationAnchors": [
+    {
+      "name": "GALACTIC_CENTER",
+      "galactic": {
+        "lDeg": 0,
+        "bDeg": 0
+      },
+      "icrs": {
+        "raDeg": 266.4049948019624,
+        "decDeg": -28.936173956949485
+      },
+      "runtimePixel": 311296,
+      "nativePixel": 19922944,
+      "temperatureKcmb": -0.000018848608306143433,
+      "confidenceFraction": 0,
+      "inpaintingSupportFraction": 0,
+      "textureUv": {
+        "u": 0,
+        "v": 0.5
+      }
+    },
+    {
+      "name": "GALACTIC_ANTICENTER",
+      "galactic": {
+        "lDeg": 180,
+        "bDeg": 0
+      },
+      "icrs": {
+        "raDeg": 86.40499480196239,
+        "decDeg": 28.936173956949492
+      },
+      "runtimePixel": 420522,
+      "nativePixel": 26913450,
+      "temperatureKcmb": -0.00009331797627964988,
+      "confidenceFraction": 0,
+      "inpaintingSupportFraction": 1,
+      "textureUv": {
+        "u": 0.5,
+        "v": 0.5
+      }
+    },
+    {
+      "name": "NORTH_GALACTIC_POLE",
+      "galactic": {
+        "lDeg": 0,
+        "bDeg": 90
+      },
+      "icrs": {
+        "raDeg": 192.85947999831396,
+        "decDeg": 27.128250001605142
+      },
+      "runtimePixel": 65535,
+      "nativePixel": 4194303,
+      "temperatureKcmb": -0.0001209795445902273,
+      "confidenceFraction": 1,
+      "inpaintingSupportFraction": 1,
+      "textureUv": {
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "name": "SOUTH_GALACTIC_POLE",
+      "galactic": {
+        "lDeg": 0,
+        "bDeg": -90
+      },
+      "icrs": {
+        "raDeg": 12.85947999831398,
+        "decDeg": -27.128250001605153
+      },
+      "runtimePixel": 524288,
+      "nativePixel": 33554432,
+      "temperatureKcmb": 0.0000019115373106615152,
+      "confidenceFraction": 1,
+      "inpaintingSupportFraction": 1,
+      "textureUv": {
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "name": "GALACTIC_LONGITUDE_90",
+      "galactic": {
+        "lDeg": 90,
+        "bDeg": 0
+      },
+      "icrs": {
+        "raDeg": 318.00438681387476,
+        "decDeg": 48.32964242183636
+      },
+      "runtimePixel": 354986,
+      "nativePixel": 22719146,
+      "temperatureKcmb": -0.00037428218638524413,
+      "confidenceFraction": 0,
+      "inpaintingSupportFraction": 1,
+      "textureUv": {
+        "u": 0.25,
+        "v": 0.5
+      }
+    },
+    {
+      "name": "GALACTIC_LONGITUDE_270",
+      "galactic": {
+        "lDeg": 270,
+        "bDeg": 0
+      },
+      "icrs": {
+        "raDeg": 138.00438681387476,
+        "decDeg": -48.32964242183635
+      },
+      "runtimePixel": 486058,
+      "nativePixel": 31107754,
+      "temperatureKcmb": 0.00007554716285085306,
+      "confidenceFraction": 0,
+      "inpaintingSupportFraction": 0.796875,
+      "textureUv": {
+        "u": 0.75,
+        "v": 0.5
+      }
+    }
+  ],
+  "productFilter": {
+    "id": "planck-smica",
+    "productType": "COMPONENT_SEPARATED_CMB_SMICA",
+    "selector": "smica",
+    "filter": null,
+    "renderKind": null
+  }
+}

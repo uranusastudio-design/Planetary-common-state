@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "pcs-cartography-provenance-v1",
+  "productId": "pcs-cartography:cosmic-web:cosmic_web_void_map:plate:v1",
+  "canonicalObjectId": "pcs:survey-region:cosmic-web-context",
+  "querySnapshot": "pcs:query:cosmic-web:audited-v1",
+  "originalSources": [
+    {
+      "source": "Tempel et al. 2012 SDSS DR8 groups",
+      "version": "VizieR J/A+A/540/A106"
+    },
+    {
+      "source": "Tempel et al. 2014 SDSS DR8 galaxies + Bisous filaments",
+      "version": "VizieR J/MNRAS/438/3465"
+    },
+    {
+      "source": "Mao et al. 2017 BOSS DR12 ZOBOV voids",
+      "version": "VizieR J/ApJ/835/161"
+    }
+  ],
+  "coordinateFrame": "Observer-centered ICRS Cartesian",
+  "units": "source-native comoving Mpc/h",
+  "scientificFidelity": "RECONSTRUCTED; MARKERS ARE REFERENCE CONTEXT",
+  "transformation": {
+    "display": "ABSOLUTE LINEAR",
+    "sampling": "IMMUTABLE DEPLOYED LOD",
+    "perViewRefit": false,
+    "coordinateMutation": false,
+    "synthetic": 0
+  },
+  "generatedBy": "PCS — Planetary Common State",
+  "studio": "URANUS A STUDIO",
+  "PCS_SHA": "59d182feadbff6e7d71e78baaee59b553e1c09a0",
+  "knownLimitations": [
+    "SDSS/BOSS selection functions and masks remain visible; blank sky is not an observed void.",
+    "Density is a PCS 20 Mpc/h count aggregation, not a directly observed continuous field.",
+    "Void products show catalog centers and effective-radius metadata, not spherical physical boundaries.",
+    "No wall geometry is available."
+  ]
+}

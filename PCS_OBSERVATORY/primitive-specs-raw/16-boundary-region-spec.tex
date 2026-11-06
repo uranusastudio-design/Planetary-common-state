@@ -1,0 +1,1773 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{16 Boundary / Region --- Canonical Specification
+v1.0}\label{boundary-region-canonical-specification-v1.0}
+
+\textbf{Status:} SPECIFICATION DRAFT --- NOT FROZEN\\
+\textbf{Primitive ID:} 16\\
+\textbf{Canonical name:} Boundary / Region\\
+\textbf{Position:} Final primitive in the 3D Primitive Dictionary\\
+\textbf{Prerequisite:} 01--15 frozen before implementation of 16\\
+\textbf{Freeze authority:} Human visual acceptance only
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{0. Purpose}\label{purpose}
+
+\texttt{Boundary\ /\ Region} represents the distinction between a
+three-dimensional set and the locus separating that set from its
+complement.
+
+The primitive must preserve three different spatial states:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{INTERIOR} --- a point belongs to the interior of the region.
+\item
+  \textbf{BOUNDARY} --- every sufficiently small neighborhood of the
+  point meets both the region and its complement.
+\item
+  \textbf{EXTERIOR} --- the point lies outside the region and outside
+  its boundary.
+\end{itemize}
+
+The primitive is not a synonym for \texttt{Surface}, \texttt{Mesh},
+\texttt{Volume}, or any named solid.
+
+Its canonical role is:
+
+\$ \texttt{\textbackslash{}text\{Region\}}
+\texttt{\textbackslash{}longleftrightarrow\ \textasciigrave{}\textasciigrave{}\textbackslash{}text\{Boundary\}}
+\texttt{\textbackslash{}longleftrightarrow\ \textasciigrave{}\textasciigrave{}\textbackslash{}text\{Complement\}}
+\$
+
+with explicit membership and provenance.
+
+The central invariant is:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Region\ identity\}\ \textbackslash{}neq\ \textbackslash{}text\{Boundary\ representation\}\}}
+\$
+
+and, conversely,
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Boundary\ identity\}\ \textbackslash{}neq\ \textbackslash{}text\{Region\ fill\}\}}
+\$
+
+A renderer may display the boundary, the region, or both, but it must
+not silently replace one mathematical object with the other.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{1. Canonical Mathematical
+Object}\label{canonical-mathematical-object}
+
+Let the ambient space be \(M=\mathbb{R}^3\) unless another ambient space
+is explicitly declared.
+
+A region is a subset
+
+\$
+\texttt{\textbackslash{}Omega\ \textasciigrave{}\textasciigrave{}\textbackslash{}subseteq}M.
+\$
+
+The topological boundary of \(\Omega\) is
+
+\$
+\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}=
+\texttt{\textbackslash{}overline\{\textbackslash{}Omega\}\textasciigrave{}\textasciigrave{}\textbackslash{}setminus\textasciigrave{}\textasciigrave{}\textbackslash{}operatorname\{int\}}(\texttt{\textbackslash{}Omega}).
+\$
+
+Equivalently,
+
+\$
+p\texttt{\textbackslash{}in\textasciigrave{}\textasciigrave{}\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}\$
+
+if and only if every open neighborhood \(U\) of \(p\) satisfies
+
+\$
+U\texttt{\textbackslash{}cap\textasciigrave{}\textasciigrave{}\textbackslash{}Omega\textasciigrave{}\textasciigrave{}\textbackslash{}neq\textasciigrave{}\textasciigrave{}\textbackslash{}varnothing}\$
+
+and
+
+\$
+U\texttt{\textbackslash{}cap}(M\texttt{\textbackslash{}setminus\textasciigrave{}\textasciigrave{}\textbackslash{}Omega})\texttt{\textbackslash{}neq\textasciigrave{}\textasciigrave{}\textbackslash{}varnothing}.
+\$
+
+The exterior is
+
+\$
+\texttt{\textbackslash{}operatorname\{ext\}}(\texttt{\textbackslash{}Omega})=M\texttt{\textbackslash{}setminus\textasciigrave{}\textasciigrave{}\textbackslash{}overline\{\textbackslash{}Omega\}}.
+\$
+
+Therefore the ambient space decomposes as
+
+\$
+M=\texttt{\textbackslash{}operatorname\{int\}}(\texttt{\textbackslash{}Omega});\texttt{\textbackslash{}dot\textasciigrave{}\textasciigrave{}\textbackslash{}cup};\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega};\texttt{\textbackslash{}dot\textasciigrave{}\textasciigrave{}\textbackslash{}cup};\texttt{\textbackslash{}operatorname\{ext\}}(\texttt{\textbackslash{}Omega}),
+\$
+
+where \(\dot\cup\) denotes pairwise disjoint union.
+
+This three-state classification is canonical for Primitive 16.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{2. Open, Closed, and Regularized Region
+Semantics}\label{open-closed-and-regularized-region-semantics}
+
+The primitive must not assume that the source means an open set or a
+closed set merely because a boundary is drawn.
+
+The following objects are distinct:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2963}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3827}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2963}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Object
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mathematical form
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Boundary
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Open region & \(\Omega\) & \(\partial\Omega\) \\
+Closed region & \(\overline{\Omega}\) & \(\partial\Omega\) \\
+Interior & \(\operatorname{int}(\Omega)\) & not identical to \(\Omega\)
+in general \\
+Boundary & \(\partial\Omega\) & separate object \\
+Closure & \(\overline{\Omega}\) & interior plus boundary for regular
+closed cases \\
+\end{longtable}
+
+If the source explicitly distinguishes open/closed membership, that
+distinction must be preserved.
+
+If the source does not specify whether boundary points belong to the
+represented region, the system must not invent that fact. It may render
+the boundary geometrically while keeping boundary-membership status
+\texttt{UNSPECIFIED}.
+
+For engineering representations that require a regular solid, a
+regularized region may be represented as
+
+\$
+\texttt{\textbackslash{}Omega}\_\{\texttt{\textbackslash{}mathrm\{reg\}}\}=\texttt{\textbackslash{}operatorname\{int\}}(\texttt{\textbackslash{}overline\{\textbackslash{}Omega\}})
+\$
+
+or as its closure, but this is a derived representation and must never
+silently replace the source object.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{3. Primitive Identity}\label{primitive-identity}
+
+Primitive 16 represents the relational object
+
+\$
+\texttt{\textbackslash{}mathcal\{R\}}=(M,\texttt{\textbackslash{}Omega},\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega},\texttt{\textbackslash{}chi})
+\$
+
+where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(M\) is the ambient space;
+\item
+  \(\Omega\) is the region;
+\item
+  \(\partial\Omega\) is its boundary;
+\item
+  \(\chi\) is the membership classifier.
+\end{itemize}
+
+The canonical classifier is
+
+\$
+\texttt{\textbackslash{}chi}:M\texttt{\textbackslash{}rightarrow}\{\texttt{\textbackslash{}mathrm\{INTERIOR\}},\texttt{\textbackslash{}mathrm\{BOUNDARY\}},\texttt{\textbackslash{}mathrm\{EXTERIOR\}}\}.
+\$
+
+Primitive 16 therefore carries more information than a boundary surface
+alone.
+
+The minimum valid identity requires:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  an ambient space or inherited ambient context;
+\item
+  a region definition or an independently defined boundary with a
+  declared side/region relation;
+\item
+  a coherent method for determining at least the represented
+  interior/boundary/exterior relation;
+\item
+  no contradiction between region and boundary data.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{4. Boundary / Region Is Not
+Surface}\label{boundary-region-is-not-surface}
+
+Primitive 08 \texttt{Surface} represents a two-dimensional geometric
+object embedded in three-dimensional space.
+
+Primitive 16 represents a region-boundary relation.
+
+A surface can exist without being the boundary of a represented region.
+
+Examples include:
+
+\begin{itemize}
+\tightlist
+\item
+  an open patch;
+\item
+  a graph \(z=f(x,y)\) over a domain;
+\item
+  a Möbius strip;
+\item
+  an immersed or self-intersecting surface;
+\item
+  a surface whose enclosed side has not been declared.
+\end{itemize}
+
+Therefore:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Surface\}\ \textbackslash{}not\textbackslash{}Rightarrow\ \textbackslash{}text\{Boundary\ of\ a\ Region\}\}}
+\$
+
+A valid closed orientable surface may be used as a boundary
+representation only when the region relation is established.
+
+Likewise:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}partial\textbackslash{}Omega\textbackslash{}text\{\ rendered\ as\ a\ surface\}\ \textbackslash{}not\textbackslash{}Rightarrow\ \textbackslash{}Omega\textbackslash{}text\{\ is\ identical\ to\ that\ surface\}\}}
+\$
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{5. Boundary / Region Is Not
+Volume}\label{boundary-region-is-not-volume}
+
+Primitive 10 \texttt{Volume} represents volumetric spatial data or a
+volumetric geometric representation according to its frozen contract.
+
+Primitive 16 represents set membership and separation.
+
+A region may be displayed with a volumetric fill, but:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Region\}\ \textbackslash{}neq\ \textbackslash{}text\{Volume\ rendering\}\}}
+\$
+
+A binary occupancy field, voxel mask, signed-distance field, or scalar
+indicator may encode a region, but each is a representation of the
+region rather than its mathematical identity.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{6. Boundary / Region Is Not a Named
+Solid}\label{boundary-region-is-not-a-named-solid}
+
+Sphere, ellipsoid, cuboid, cylinder, cone, mesh, and other frozen
+primitives describe particular geometric constructions.
+
+Primitive 16 describes the relation between a set and its boundary.
+
+For example, for the open ball
+
+\$
+\texttt{\textbackslash{}Omega}=\{x\texttt{\textbackslash{}in\textasciigrave{}\textasciigrave{}\textbackslash{}mathbb\{R\}}\^{}3:\textbar x-c\textbar\textless R\},
+\$
+
+the boundary is
+
+\$
+\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}=\{x\texttt{\textbackslash{}in\textasciigrave{}\textasciigrave{}\textbackslash{}mathbb\{R\}}\^{}3:\textbar x-c\textbar=R\}.
+\$
+
+The boundary may geometrically coincide with a sphere surface, but the
+identities remain distinct:
+
+\$ \texttt{\textbackslash{}text\{Ball\ Region\}}
+\texttt{\textbackslash{}neq\ \textasciigrave{}\textasciigrave{}\textbackslash{}text\{Sphere\ Surface\}}.
+\$
+
+Primitive 01 may represent the geometry of \(\partial\Omega\) if
+licensed by the representation contract; Primitive 16 retains the
+region/boundary membership semantics.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{7. Supported Region
+Definitions}\label{supported-region-definitions}
+
+Primitive 16 may accept the following definition classes when provenance
+is explicit.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Definition class
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Example
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Canonical interpretation
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Analytic inequality & \(f(x,y,z)<0\) & region \\
+Analytic non-strict inequality & \(f(x,y,z)\leq0\) & closed-region
+membership when explicitly stated \\
+Level-set boundary & \(f(x,y,z)=0\) & boundary candidate; side relation
+still required for region identity \\
+Constructive solid relation & inside a declared closed boundary & region
+derived from declared enclosure \\
+Mesh boundary & watertight oriented mesh & discrete boundary
+representation \\
+Voxel / occupancy mask & occupied vs unoccupied cells & sampled region
+representation \\
+Label field & finite categorical labels & partition into regions \\
+Boolean set construction & \(A\cup B\), \(A\cap B\), \(A\setminus B\) &
+derived region with derived boundary \\
+Explicit point classifier & inside / boundary / outside predicate &
+direct membership representation \\
+\end{longtable}
+
+These are input/representation classes, not new primitive identities.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{8. Implicit Boundary
+Convention}\label{implicit-boundary-convention}
+
+For a sufficiently regular scalar function
+
+\$
+f:M\texttt{\textbackslash{}rightarrow\textasciigrave{}\textasciigrave{}\textbackslash{}mathbb\{R\}},
+\$
+
+a common region convention is
+
+\$ \texttt{\textbackslash{}Omega}=\{x:f(x)\textless0\}, \$
+
+with boundary
+
+\$
+\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}=\{x:f(x)=0\}.
+\$
+
+The sign convention is not universal.
+
+Therefore the system must record which side is declared interior.
+
+It must never infer
+
+\$ f\textless0=\texttt{\textbackslash{}mathrm\{inside\}} \$
+
+merely because that convention is common.
+
+Required metadata for an implicit region includes:
+
+\begin{itemize}
+\tightlist
+\item
+  function or field provenance;
+\item
+  boundary level;
+\item
+  interior-side convention;
+\item
+  coordinate frame;
+\item
+  units where applicable.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{9. Membership
+Classification}\label{membership-classification}
+
+For every query point \(p\) for which classification is supported, the
+primitive should return one of:
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+State & Meaning \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{INTERIOR} & \(p\in\operatorname{int}(\Omega)\) \\
+\texttt{BOUNDARY} & \(p\in\partial\Omega\) \\
+\texttt{EXTERIOR} & \(p\in\operatorname{ext}(\Omega)\) \\
+\texttt{UNKNOWN} & available data cannot determine membership
+reliably \\
+\end{longtable}
+
+\texttt{UNKNOWN} is a valid result.
+
+The implementation must not force uncertain numerical points into one of
+the first three states.
+
+For sampled or floating-point representations, any numerical tolerance
+must be explicit, dimensionally meaningful, and tested across scale.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{10. Orientation and Outward
+Normal}\label{orientation-and-outward-normal}
+
+When \(\partial\Omega\) is sufficiently regular and orientable, the
+region relation determines an outward normal.
+
+For \(p\in\partial\Omega\),
+
+\$ n\_\{\texttt{\textbackslash{}mathrm\{out\}}\}(p) \$
+
+must point from the represented interior toward the represented
+exterior.
+
+For an implicit region with declared interior \(f<0\) and regular
+boundary \(\nabla f\neq0\),
+
+\$
+n\_\{\texttt{\textbackslash{}mathrm\{out\}}\}=\texttt{\textbackslash{}frac\{\textbackslash{}nabla\ f\}\{\textbackslash{}\textbar{}\textbackslash{}nabla\ f\textbackslash{}\textbar{}\}}.
+\$
+
+If the declared interior is \(f>0\), the orientation reverses.
+
+Therefore:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Normal\ orientation\ comes\ from\ the\ region\ relation,\ not\ camera\ view\}\}}
+\$
+
+A renderer must not flip the mathematical normal merely to make lighting
+look better.
+
+If the boundary is non-orientable or the data do not establish a
+coherent inside/outside relation, an outward normal must not be claimed.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{11. Regularity Classes}\label{regularity-classes}
+
+Primitive 16 must not assume every boundary is smooth.
+
+At minimum, distinguish:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Class
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Allowed claim
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{SMOOTH} & differentiable boundary with valid local normal &
+differential geometry permitted where supported \\
+\texttt{PIECEWISE\_SMOOTH} & smooth faces/patches joined by edges or
+corners & local normals on regular patches \\
+\texttt{DISCRETE} & mesh/voxel/sampled boundary & discrete approximation
+only \\
+\texttt{IRREGULAR} & mathematically valid boundary lacking required
+smoothness & topological boundary claims only \\
+\texttt{UNKNOWN\_REGULARITY} & insufficient evidence & no smoothness
+claim \\
+\end{longtable}
+
+Edges and corners are not defects merely because a smooth normal is
+undefined there.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{12. Multiple Boundary
+Components}\label{multiple-boundary-components}
+
+A connected region may have more than one boundary component.
+
+Canonical example: a spherical shell
+
+\$
+\texttt{\textbackslash{}Omega}=\{x:r\_1\textless\textbar x-c\textbar\textless r\_2\},
+\$
+
+where
+
+\$ 0\textless r\_1\textless r\_2. \$
+
+Its boundary is
+
+\$
+\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}=S\_\{r\_1\}\textsuperscript{2\texttt{\textbackslash{}cup}S\_\{r\_2\}}2.
+\$
+
+The inner and outer components have different outward orientations
+relative to the region.
+
+The implementation must preserve all boundary components.
+
+It must not assume:
+
+\$
+\texttt{\textbackslash{}text\{one\ region\}\textasciigrave{}\textasciigrave{}\textbackslash{}Rightarrow\textasciigrave{}\textasciigrave{}\textbackslash{}text\{one\ boundary\ component\}}.
+\$
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{13. Multiple Region
+Components}\label{multiple-region-components}
+
+A region may also be disconnected:
+
+\$
+\texttt{\textbackslash{}Omega}=\texttt{\textbackslash{}Omega}\_1\texttt{\textbackslash{}cup\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}\_2\texttt{\textbackslash{}cup\textasciigrave{}\textasciigrave{}\textbackslash{}cdots\textasciigrave{}\textasciigrave{}\textbackslash{}cup\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}\_k.
+\$
+
+The primitive must preserve component identity when available.
+
+It must not automatically merge spatially separated components merely
+because they share a label or rendering style.
+
+If components are explicitly part of one region, that relation may be
+retained while their connected components remain distinguishable.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{14. Holes, Cavities, and Enclosed
+Exterior}\label{holes-cavities-and-enclosed-exterior}
+
+A cavity inside a solid region is not interior merely because it is
+visually enclosed.
+
+If
+
+\$
+\texttt{\textbackslash{}Omega}=B\_R\texttt{\textbackslash{}setminus\textasciigrave{}\textasciigrave{}\textbackslash{}overline\{B\_r\}},
+\$
+
+then the central cavity belongs to the exterior of \(\Omega\), not its
+interior.
+
+This is a mandatory visual and semantic acceptance case.
+
+The renderer must make it possible to distinguish:
+
+\begin{itemize}
+\tightlist
+\item
+  material/region interior;
+\item
+  boundary;
+\item
+  enclosed cavity/exterior.
+\end{itemize}
+
+A translucent shell that visually fills its cavity without disclosure is
+an incorrect representation.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{15. Unbounded Regions}\label{unbounded-regions}
+
+A region need not be bounded.
+
+Example:
+
+\$ \texttt{\textbackslash{}Omega}=\{(x,y,z):z\textgreater0\}. \$
+
+Its boundary is the plane
+
+\$
+\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}=\{z=0\}.
+\$
+
+Viewport clipping does not create a mathematical boundary.
+
+Therefore:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Viewport\ edge\}\ \textbackslash{}neq\ \textbackslash{}partial\textbackslash{}Omega\}}
+\$
+
+and
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Clipping\ plane\}\ \textbackslash{}neq\ \textbackslash{}partial\textbackslash{}Omega\}}
+\$
+
+unless the clipping plane is explicitly part of the mathematical region
+definition.
+
+Any visual truncation of an unbounded region must be marked as a
+rendering/windowing operation.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{16. Boolean Region
+Operations}\label{boolean-region-operations}
+
+When source semantics authorize set operations, Primitive 16 may
+represent:
+
+\$ A\texttt{\textbackslash{}cup}B, \$
+
+\$ A\texttt{\textbackslash{}cap}B, \$
+
+\$ A\texttt{\textbackslash{}setminus}B, \$
+
+and, relative to a declared ambient domain,
+
+\$ A\^{}c.~\$
+
+The resulting boundary must be derived from the resulting set, not
+constructed by blindly concatenating input boundaries.
+
+In general,
+
+\$
+\texttt{\textbackslash{}partial}(A\texttt{\textbackslash{}cup}B)\texttt{\textbackslash{}neq\textasciigrave{}\textasciigrave{}\textbackslash{}partial}A\texttt{\textbackslash{}cup\textasciigrave{}\textasciigrave{}\textbackslash{}partial}B.
+\$
+
+Likewise for intersection and difference.
+
+This is a required correctness guard.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{17. Boundary Extraction Is
+Derived}\label{boundary-extraction-is-derived}
+
+When the input is a region and the system computes its boundary, the
+boundary provenance must be marked as derived.
+
+When the input is a boundary and the system derives an enclosed region,
+the region provenance must also be marked as derived.
+
+Required provenance categories:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{STATED\_REGION}
+\item
+  \texttt{STATED\_BOUNDARY}
+\item
+  \texttt{DERIVED\_BOUNDARY}
+\item
+  \texttt{DERIVED\_REGION}
+\item
+  \texttt{SAMPLED\_APPROXIMATION}
+\item
+  \texttt{PCS\_REPRESENTATION}
+\end{itemize}
+
+A derived boundary is not source-stated merely because it is
+mathematically deterministic.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{18. Representation Modes}\label{representation-modes}
+
+Primitive 16 should support representation modes without changing
+mathematical identity.
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Mode & Purpose \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{BOUNDARY\_ONLY} & show \(\partial\Omega\) \\
+\texttt{REGION\_FILL} & show the represented region \\
+\texttt{BOUNDARY\_AND\_REGION} & show both \\
+\texttt{CUTAWAY} & expose interior/cavity structure \\
+\texttt{SLICE} & intersect region with a declared plane \\
+\texttt{MEMBERSHIP\_PROBE} & classify selected points \\
+\texttt{COMPONENT\_VIEW} & distinguish connected components \\
+\end{longtable}
+
+Render mode is not evidence.
+
+Changing render mode must not alter:
+
+\begin{itemize}
+\tightlist
+\item
+  region identity;
+\item
+  boundary identity;
+\item
+  membership;
+\item
+  topology;
+\item
+  provenance;
+\item
+  units;
+\item
+  orientation.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{19. Slice Semantics}\label{slice-semantics}
+
+For a declared slicing plane \(P\), the displayed slice is
+
+\$
+\texttt{\textbackslash{}Omega}\_P=\texttt{\textbackslash{}Omega\textasciigrave{}\textasciigrave{}\textbackslash{}cap}P.
+\$
+
+Its boundary within the plane is not automatically identical to
+
+\$
+\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega\textasciigrave{}\textasciigrave{}\textbackslash{}cap}P
+\$
+
+in every degenerate configuration.
+
+The implementation must therefore label slice geometry as a derived
+representation and avoid making stronger topological claims than the
+computation supports.
+
+A slice is a view/derived object, not a mutation of the original region.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{20. Camera and Framing}\label{camera-and-framing}
+
+The camera must frame the represented geometry, not assume the world
+origin is visually central.
+
+For bounded regions, framing should derive from the spatial bounds of
+the displayed region/boundary plus a stable margin.
+
+For unbounded regions, framing derives from the declared visualization
+window.
+
+The acceptance test must include a region translated far from the
+origin.
+
+Required invariant:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Camera\ framing\ does\ not\ alter\ geometry\ or\ membership\}\}}
+\$
+
+This requirement explicitly incorporates the visual defect discovered
+during Primitive 15 acceptance.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{21. Visual Truthfulness}\label{visual-truthfulness}
+
+A mathematically correct region can still be represented misleadingly.
+
+The renderer must avoid:
+
+\begin{itemize}
+\tightlist
+\item
+  opaque fills that hide required inner boundaries;
+\item
+  lighting that reverses perceived orientation without indication;
+\item
+  clipping that looks like a real boundary;
+\item
+  cavity fill that visually converts exterior into interior;
+\item
+  boundary thickness that is presented as physical/geometric thickness;
+\item
+  camera framing that makes a valid off-origin object appear truncated
+  or negligible;
+\item
+  color/style changes that imply unsupported semantic categories.
+\end{itemize}
+
+Display thickness for a mathematical boundary is a rendering aid only.
+
+If used, it must not become part of the region geometry.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{22. Boundary Thickness}\label{boundary-thickness}
+
+For an ideal mathematical boundary,
+
+\$
+\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}\$
+
+has no volumetric thickness merely because the renderer draws a thick
+line or shell.
+
+If a displayed shell of thickness \(\varepsilon\) is used for
+visibility, it is a representation such as
+
+\$
+N\_\texttt{\textbackslash{}varepsilon}(\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega})=\{x:d(x,\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega})\textless{}\texttt{\textbackslash{}varepsilon}\}.
+\$
+
+This neighborhood is not identical to \(\partial\Omega\).
+
+The renderer must keep visual thickness separate from mathematical
+identity.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{23. Signed Distance
+Representation}\label{signed-distance-representation}
+
+A signed distance function may be used as a derived representation when
+the inside/outside convention is known.
+
+One convention is
+
+\$ d\_s(x)=
+
+\begin{verbatim}
+\begin{cases}
+-d(x,\partial\Omega), & x\in\operatorname{int}(\Omega),\\
+0, & x\in\partial\Omega,\\
++d(x,\partial\Omega), & x\in\operatorname{ext}(\Omega).
+\end{cases}
+\end{verbatim}
+
+\$
+
+The opposite sign convention is also possible.
+
+Therefore the sign convention must be stored explicitly.
+
+A signed-distance field is not the region itself.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{24. Numerical Tolerance}\label{numerical-tolerance}
+
+Numerical boundary classification may require tolerance.
+
+A fixed world-space epsilon is not universally valid.
+
+Tolerance should be related to a declared characteristic scale \(L\) or
+to the precision of the source representation.
+
+For example,
+
+\$ \texttt{\textbackslash{}varepsilon}=\texttt{\textbackslash{}tau}L \$
+
+with dimensionless \(\tau\) may be used when appropriate.
+
+The exact policy belongs to implementation, but acceptance must include
+scale mutation over approximately
+
+\$ 10\textsuperscript{\{-6\}~\texttt{\textbackslash{}text\{to\}}~10}7 \$
+
+relative coordinate scales.
+
+Classification must not change merely because the same geometry is
+uniformly rescaled, except where finite precision is explicitly reached
+and reported.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{25. Dimensional Contract}\label{dimensional-contract}
+
+For a regular three-dimensional region,
+
+\$ \texttt{\textbackslash{}dim}(\texttt{\textbackslash{}Omega})=3 \$
+
+and
+
+\$
+\texttt{\textbackslash{}dim}(\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega})=2.
+\$
+
+These are different dimensions belonging to different objects.
+
+The system must not collapse them into one \texttt{dimension} field
+without object qualification.
+
+Recommended record:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4865}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4865}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{ambient\_dimension} & dimension of \(M\) \\
+\texttt{region\_intrinsic\_dimension} & dimension of \(\Omega\) where
+defined \\
+\texttt{boundary\_intrinsic\_dimension} & dimension of
+\(\partial\Omega\) where defined \\
+\end{longtable}
+
+For the standard 3D case:
+
+\$ (3,3,2). \$
+
+If the source instead describes a region on a surface or in another
+ambient dimension, that must be represented explicitly or refused if
+outside Primitive 16 scope.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{26. Coordinate Frame and
+Units}\label{coordinate-frame-and-units}
+
+Region and boundary data must share or explicitly transform between
+compatible coordinate frames.
+
+The primitive must preserve:
+
+\begin{itemize}
+\tightlist
+\item
+  coordinate frame;
+\item
+  handedness where relevant;
+\item
+  length units;
+\item
+  origin;
+\item
+  scale;
+\item
+  transforms applied for placement.
+\end{itemize}
+
+A visual transform may reposition the canonical representation, but it
+must not be rewritten as source geometry.
+
+Primitive orientation and source orientation remain distinct.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{27. Identity, Buildability, and
+Representation}\label{identity-buildability-and-representation}
+
+Primitive 16 follows the frozen authority chain:
+
+\$
+\texttt{\textbackslash{}text\{Semantic\ Identity\}\textasciigrave{}\textasciigrave{}\textbackslash{}neq\textasciigrave{}\textasciigrave{}\textbackslash{}text\{Buildability\}\textasciigrave{}\textasciigrave{}\textbackslash{}neq\textasciigrave{}\textasciigrave{}\textbackslash{}text\{Representation\}}.
+\$
+
+A source may clearly define a region that Primitive 16 cannot construct.
+
+In that case:
+
+\begin{itemize}
+\tightlist
+\item
+  preserve the semantic identity;
+\item
+  return the appropriate buildability status;
+\item
+  do not substitute an unrelated primitive;
+\item
+  do not fabricate a boundary.
+\end{itemize}
+
+\texttt{NOT\_IMPLEMENTED} is preferable to a false picture.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{28. Minimum Buildability
+Requirements}\label{minimum-buildability-requirements}
+
+A Boundary / Region candidate is buildable only if the chosen
+representation path has enough information to establish a coherent
+region-boundary relation.
+
+Examples of sufficient paths include:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  analytic region predicate with declared inside convention;
+\item
+  valid closed boundary plus licensed enclosure rule;
+\item
+  watertight mesh with coherent orientation or independently recoverable
+  inside/outside;
+\item
+  occupancy/label data with declared sampling geometry;
+\item
+  explicit membership classifier.
+\end{enumerate}
+
+Insufficient examples include:
+
+\begin{itemize}
+\tightlist
+\item
+  the word ``boundary'' alone;
+\item
+  a surface with no region relation;
+\item
+  an open mesh claimed to enclose a solid without an explicit completion
+  rule;
+\item
+  a viewport rectangle around an unbounded set;
+\item
+  disconnected boundary fragments with no valid enclosure relation.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{29. Rejection / Non-Buildability
+Codes}\label{rejection-non-buildability-codes}
+
+Use factual, cause-specific statuses.
+
+Recommended canonical set:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4865}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4865}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Code
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{MISSING\_REGION\_DEFINITION} & no region relation is
+established \\
+\texttt{MISSING\_BOUNDARY\_DEFINITION} & boundary required by selected
+representation but unavailable \\
+\texttt{AMBIGUOUS\_INSIDE\_OUTSIDE} & side relation cannot be
+determined \\
+\texttt{OPEN\_BOUNDARY\_CANNOT\_ENCLOSE} & supplied boundary is
+insufficient for enclosure \\
+\texttt{NON\_WATERTIGHT\_BOUNDARY} & discrete enclosure has gaps \\
+\texttt{INCONSISTENT\_ORIENTATION} & boundary orientation is
+contradictory \\
+\texttt{REGION\_BOUNDARY\_MISMATCH} & stated region and boundary
+disagree \\
+\texttt{DIMENSION\_MISMATCH} & object is outside the supported
+dimensional contract \\
+\texttt{FRAME\_MISMATCH} & coordinates cannot be coherently combined \\
+\texttt{INVALID\_PARAMETER} & source parameters violate the selected
+construction \\
+\texttt{REPRESENTATION\_NOT\_IMPLEMENTED} & identity is valid but no
+licensed representation exists \\
+\texttt{INSUFFICIENT\_EVIDENCE} & source does not authorize the claimed
+relation \\
+\texttt{UNKNOWN} & available evidence does not support a stronger
+classification \\
+\end{longtable}
+
+Messages shown to the user must be generated from the actual cause and
+provenance.
+
+They must not be hard-coded to one source type.
+
+This requirement explicitly incorporates the rejection-message defect
+discovered during Primitive 15 acceptance.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{30. Single-Defect Specimens}\label{single-defect-specimens}
+
+Every rejection guard must have a specimen differing from a valid
+control by one defect only.
+
+Required minimum pairs:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3038}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3038}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3671}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Valid control
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Single defect
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Expected result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+watertight closed mesh & one face removed &
+\texttt{NON\_WATERTIGHT\_BOUNDARY} \\
+coherent oriented shell & one component orientation reversed &
+\texttt{INCONSISTENT\_ORIENTATION} \\
+declared \(f<0\) interior & side convention removed &
+\texttt{AMBIGUOUS\_INSIDE\_OUTSIDE} \\
+matching region + boundary & boundary radius changed only &
+\texttt{REGION\_BOUNDARY\_MISMATCH} \\
+3D region in \(\mathbb{R}^3\) & incompatible declared dimension only &
+\texttt{DIMENSION\_MISMATCH} \\
+same coordinate frame & boundary frame changed only &
+\texttt{FRAME\_MISMATCH} \\
+\end{longtable}
+
+Input repair does not count as guard ablation.
+
+Each guard requires a true code-level disable/ablation test
+demonstrating that the invalid specimen would otherwise pass the
+affected guard.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{31. Mandatory Canonical
+Examples}\label{mandatory-canonical-examples}
+
+\subsubsection{31.1 Ball}\label{ball}
+
+\$
+\texttt{\textbackslash{}Omega}=\{x:\textbar x-c\textbar\textless R\},\texttt{\textbackslash{}qquad}R\textgreater0.
+\$
+
+\$
+\texttt{\textbackslash{}partial\textasciigrave{}\textasciigrave{}\textbackslash{}Omega}=\{x:\textbar x-c\textbar=R\}.
+\$
+
+Tests:
+
+\begin{itemize}
+\tightlist
+\item
+  center is \texttt{INTERIOR};
+\item
+  a point at radius \(R\) is \texttt{BOUNDARY};
+\item
+  a point beyond \(R\) is \texttt{EXTERIOR};
+\item
+  outward normal is radial;
+\item
+  translation away from origin does not break framing.
+\end{itemize}
+
+\subsubsection{31.2 Spherical Shell}\label{spherical-shell}
+
+\$
+\texttt{\textbackslash{}Omega}=\{x:r\_1\textless\textbar x-c\textbar\textless r\_2\},\texttt{\textbackslash{}qquad\ 0}\textless r\_1\textless r\_2.
+\$
+
+Tests:
+
+\begin{itemize}
+\tightlist
+\item
+  two boundary components;
+\item
+  cavity is \texttt{EXTERIOR};
+\item
+  shell material is \texttt{INTERIOR};
+\item
+  inner outward normal points toward the cavity;
+\item
+  outer outward normal points away from the center.
+\end{itemize}
+
+\subsubsection{31.3 Cuboid Region}\label{cuboid-region}
+
+For
+
+\$
+\texttt{\textbackslash{}Omega}=(a\_x,b\_x)\texttt{\textbackslash{}times}(a\_y,b\_y)\texttt{\textbackslash{}times}(a\_z,b\_z),
+\$
+
+test faces, edges, and corners as boundary.
+
+Edges/corners must not be rejected merely because a unique smooth normal
+is unavailable.
+
+\subsubsection{31.4 Half-Space}\label{half-space}
+
+\$ \texttt{\textbackslash{}Omega}=\{(x,y,z):z\textgreater z\_0\}. \$
+
+Tests:
+
+\begin{itemize}
+\tightlist
+\item
+  unbounded region;
+\item
+  plane boundary;
+\item
+  viewport clipping is not boundary;
+\item
+  visualization window is recorded separately.
+\end{itemize}
+
+\subsubsection{31.5 Two Disconnected
+Components}\label{two-disconnected-components}
+
+\$
+\texttt{\textbackslash{}Omega}=B(c\_1,R\_1)\texttt{\textbackslash{}cup}B(c\_2,R\_2)
+\$
+
+with disjoint balls.
+
+Tests:
+
+\begin{itemize}
+\tightlist
+\item
+  one logical region may have two connected components;
+\item
+  components remain distinguishable;
+\item
+  camera frames both components rather than the origin.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{32. Adversarial Examples}\label{adversarial-examples}
+
+The acceptance corpus must include at least:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  an open surface patch incorrectly offered as a closed region boundary;
+\item
+  a Möbius strip offered as an orientable enclosing boundary;
+\item
+  a self-intersecting surface with ambiguous inside/outside;
+\item
+  a mesh with one missing face;
+\item
+  a shell with the inner component orientation wrong;
+\item
+  a cavity visually hidden by opacity;
+\item
+  a half-space whose viewport edge looks like a wall;
+\item
+  a region translated far from the origin;
+\item
+  two regions separated by many characteristic lengths;
+\item
+  a boundary displayed with exaggerated thickness;
+\item
+  a valid region at scales near \(10^{-6}\) and \(10^7\);
+\item
+  a source that states a boundary but not which side is the region;
+\item
+  a source that states a region but provides a contradictory boundary;
+\item
+  a boundary with multiple components;
+\item
+  a Boolean union where internal input boundaries must disappear from
+  the final external boundary.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{33. Acceptance Gates}\label{acceptance-gates}
+
+Primitive 16 cannot be frozen until all applicable gates pass.
+
+\subsubsection{Identity gates}\label{identity-gates}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{16.1} Region and boundary identities remain distinct.
+\item
+  \textbf{16.2} Surface does not automatically become
+  boundary-of-region.
+\item
+  \textbf{16.3} Volume/occupancy representation does not become region
+  identity.
+\item
+  \textbf{16.4} Open/closed/boundary-membership semantics are preserved
+  or explicitly \texttt{UNSPECIFIED}.
+\end{itemize}
+
+\subsubsection{Membership gates}\label{membership-gates}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{16.5} Interior / Boundary / Exterior classification is correct
+  on canonical examples.
+\item
+  \textbf{16.6} \texttt{UNKNOWN} is preserved where evidence or
+  numerical certainty is insufficient.
+\item
+  \textbf{16.7} Cavities classify as exterior when mathematically
+  appropriate.
+\item
+  \textbf{16.8} Multiple connected components are preserved.
+\end{itemize}
+
+\subsubsection{Boundary gates}\label{boundary-gates}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{16.9} Multiple boundary components are preserved.
+\item
+  \textbf{16.10} Inner/outer boundary orientation is correct.
+\item
+  \textbf{16.11} Edges and corners are handled as piecewise-smooth
+  boundary, not false errors.
+\item
+  \textbf{16.12} Non-watertight enclosure is rejected when enclosure
+  requires watertightness.
+\end{itemize}
+
+\subsubsection{Representation gates}\label{representation-gates}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{16.13} Boundary-only, region-fill, combined, cutaway, and
+  slice modes do not change identity.
+\item
+  \textbf{16.14} Visual boundary thickness does not change mathematical
+  boundary thickness.
+\item
+  \textbf{16.15} Viewport clipping is never presented as mathematical
+  boundary.
+\item
+  \textbf{16.16} Off-origin and disconnected regions are framed from
+  represented geometry, not world origin.
+\item
+  \textbf{16.17} Hidden cavities/inner boundaries remain inspectable in
+  an appropriate mode.
+\end{itemize}
+
+\subsubsection{Provenance / message
+gates}\label{provenance-message-gates}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{16.18} Stated and derived region/boundary provenance remain
+  distinct.
+\item
+  \textbf{16.19} Rejection messages match the actual failing condition
+  and source provenance.
+\item
+  \textbf{16.20} \texttt{REPRESENTATION\_NOT\_IMPLEMENTED} does not
+  become semantic invalidity.
+\end{itemize}
+
+\subsubsection{Numerical / implementation
+gates}\label{numerical-implementation-gates}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{16.21} Scale mutation approximately \(10^{-6}\) to \(10^7\)
+  does not silently alter classification.
+\item
+  \textbf{16.22} Boolean boundaries are derived from the resulting set,
+  not naïvely concatenated.
+\item
+  \textbf{16.23} Every rejection guard has a single-defect specimen.
+\item
+  \textbf{16.24} Every rejection guard has a true code-level ablation.
+\item
+  \textbf{16.25} Frozen primitives 01--15 remain unchanged.
+\item
+  \textbf{16.26} Full regression suite has zero failures; skipped tests
+  remain explicitly unverified.
+\end{itemize}
+
+\subsubsection{Human visual gates}\label{human-visual-gates}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{16.27} Human foreground inspection confirms camera/framing
+  truthfulness.
+\item
+  \textbf{16.28} Human foreground inspection confirms cavity and
+  multi-boundary visibility.
+\item
+  \textbf{16.29} Human foreground inspection confirms clipping is
+  visually distinguishable from real boundary.
+\item
+  \textbf{16.30} Human foreground inspection confirms rejection/status
+  wording is truthful for more than one provenance class.
+\end{itemize}
+
+Automated tests do not substitute for gates 16.27--16.30.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{34. Required Visual Acceptance
+Sequence}\label{required-visual-acceptance-sequence}
+
+When implementation begins, the visual acceptance page should expose
+cases in a fixed order so human inspection is reproducible.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3243}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Step
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Scene
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Primary question
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+16.1 & Ball & Are region and boundary visibly distinct? \\
+16.2 & Open vs closed ball & Is boundary membership represented
+truthfully? \\
+16.3 & Translated ball & Is framing based on geometry rather than
+origin? \\
+16.4 & Spherical shell & Is the cavity exterior and visible? \\
+16.5 & Shell normals & Are inner and outer outward normals opposite as
+required? \\
+16.6 & Cuboid & Are faces/edges/corners handled correctly? \\
+16.7 & Two disconnected components & Are both components preserved and
+framed? \\
+16.8 & Half-space & Is clipping distinguished from mathematical
+boundary? \\
+16.9 & Boundary-only vs fill & Does render mode leave identity
+unchanged? \\
+16.10 & Cutaway & Can inner boundaries be inspected without changing
+geometry? \\
+16.11 & Slice & Is the slice explicitly derived? \\
+16.12 & Non-watertight mesh & Is the single defect rejected for the
+right reason? \\
+16.13 & Ambiguous side & Is \texttt{UNKNOWN}/ambiguity preserved? \\
+16.14 & Contradictory region/boundary & Is mismatch detected without
+inventing repair? \\
+16.15 & Boolean union & Are internal seams excluded from the final
+boundary where appropriate? \\
+16.16 & Scale mutation & Does the same object remain semantically stable
+across scale? \\
+16.17 & Provenance messages & Do different failure sources receive
+truthful messages? \\
+\end{longtable}
+
+Additional substeps may be added during implementation, but existing
+acceptance meanings must not be weakened merely to make the
+implementation pass.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{35. Registry Contract}\label{registry-contract}
+
+The registry entry for Primitive 16 should minimally declare:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{id: BOUNDARY\_REGION}
+\NormalTok{ordinal: 16}
+\NormalTok{intrinsic\_dimensions:}
+\NormalTok{  region: 3}
+\NormalTok{  boundary: 2}
+\NormalTok{ambient\_dimension: 3}
+\NormalTok{identity:}
+\NormalTok{  REGION\_BOUNDARY\_RELATION}
+\NormalTok{supports:}
+\NormalTok{  {-} membership}
+\NormalTok{  {-} multiple\_region\_components}
+\NormalTok{  {-} multiple\_boundary\_components}
+\NormalTok{  {-} orientation\_when\_defined}
+\NormalTok{  {-} bounded\_regions}
+\NormalTok{  {-} unbounded\_regions\_with\_view\_window}
+\NormalTok{  {-} derived\_slice}
+\NormalTok{  {-} boolean\_region\_operations}
+\NormalTok{does\_not\_imply:}
+\NormalTok{  {-} smooth\_boundary}
+\NormalTok{  {-} single\_component}
+\NormalTok{  {-} watertightness\_without\_evidence}
+\NormalTok{  {-} source\_stated\_boundary}
+\NormalTok{  {-} source\_stated\_region}
+\NormalTok{  {-} physical\_material}
+\NormalTok{  {-} physical\_thickness}
+\end{Highlighting}
+\end{Shaded}
+
+Exact code-field names may follow repository conventions, but the
+mathematical content must remain equivalent.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{36. Frozen-Primitives Interaction
+Contract}\label{frozen-primitives-interaction-contract}
+
+Primitive 16 may use frozen primitives as representations, but may not
+alter their contracts.
+
+Examples:
+
+\begin{itemize}
+\tightlist
+\item
+  01 Sphere may represent a spherical boundary.
+\item
+  02 Ellipsoid may represent an ellipsoidal boundary.
+\item
+  03 Cuboid may represent a cuboidal region/boundary geometry where its
+  frozen identity permits.
+\item
+  08 Surface may render a regular boundary patch.
+\item
+  09 Mesh may represent a discrete boundary.
+\item
+  10 Volume may represent sampled region data.
+\item
+  11 Vector may render a boundary normal.
+\item
+  15 Trajectory is not converted into a region merely because its trace
+  encloses something visually.
+\end{itemize}
+
+Representation reuse must preserve:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{Reused\ Primitive\ Identity\}\ \textbackslash{}neq\ \textbackslash{}text\{Primitive\ 16\ Identity\}\}}
+\$
+
+Primitive 16 owns the region/boundary relation.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{37. Non-Goals}\label{non-goals}
+
+Primitive 16 v1.0 does not claim to solve:
+
+\begin{itemize}
+\tightlist
+\item
+  arbitrary fractal-boundary measurement;
+\item
+  general measure-theoretic finite-perimeter sets;
+\item
+  arbitrary algebraic geometry boundary notions;
+\item
+  spacetime causal boundaries;
+\item
+  semantic geopolitical boundaries;
+\item
+  physical material interfaces without a geometric region model;
+\item
+  automatic inference that every closed-looking surface encloses a valid
+  region;
+\item
+  higher-dimensional \(n\)-region boundaries.
+\end{itemize}
+
+These may become later semantic or higher-dimensional extensions.
+
+They must not be silently folded into Primitive 16.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{38. Freeze Rule}\label{freeze-rule}
+
+Primitive 16 becomes \texttt{FROZEN\ v1.0} only after:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  the textual specification is in the repository;
+\item
+  implementation follows this contract;
+\item
+  single-defect and code-ablation tests pass;
+\item
+  full regression tests pass with zero failures;
+\item
+  skipped tests remain explicitly listed as unverified;
+\item
+  the acceptance page is deployed;
+\item
+  Alvin performs foreground visual inspection;
+\item
+  any defects found visually are fixed, redeployed, and re-inspected;
+\item
+  Alvin explicitly states the freeze decision.
+\end{enumerate}
+
+Until step 9:
+
+\$
+\texttt{\textbackslash{}boxed\{\textbackslash{}text\{BOUNDARY\ /\ REGION\ —\ NOT\ FROZEN\}\}}
+\$
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{39. Final Canonical Summary}\label{final-canonical-summary}
+
+Primitive 16 closes the 3D dictionary by adding the distinction that the
+earlier primitives intentionally do not own:
+
+\$
+\texttt{\textbackslash{}boxed\{\ \textbackslash{}text\{What\ occupies\ a\ region\}\ \textbackslash{}quad\textbackslash{}neq\textbackslash{}quad\ \textbackslash{}text\{what\ separates\ it\ from\ its\ exterior\}\ \}}
+\$
+
+Its canonical mathematical core is:
+
+\$
+\texttt{\textbackslash{}boxed\{\ M\ =\ \textbackslash{}operatorname\{int\}(\textbackslash{}Omega)\ \textbackslash{};\textbackslash{}dot\textbackslash{}cup\textbackslash{};\ \textbackslash{}partial\textbackslash{}Omega\ \textbackslash{};\textbackslash{}dot\textbackslash{}cup\textbackslash{};\ \textbackslash{}operatorname\{ext\}(\textbackslash{}Omega)\ \}}
+\$
+
+Its canonical engineering rule is:
+
+\$
+\texttt{\textbackslash{}boxed\{\ \textbackslash{}text\{Identity\}\ \textbackslash{}rightarrow\ \textbackslash{}text\{Buildability\}\ \textbackslash{}rightarrow\ \textbackslash{}text\{Representation\}\ \textbackslash{}rightarrow\ \textbackslash{}text\{Human-visible\ verification\}\ \}}
+\$
+
+and its canonical epistemic rule is:
+
+\$
+\texttt{\textbackslash{}boxed\{\ \textbackslash{}text\{If\ the\ system\ cannot\ establish\ the\ side,\ boundary,\ or\ membership\ relation,\ it\ must\ preserve\ UNKNOWN\ rather\ than\ draw\ a\ false\ region.\}\ \}}
+\$
+
+\end{document}

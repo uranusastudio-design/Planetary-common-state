@@ -137,3 +137,79 @@ test("no live-pipeline file references a specific paper", () => {
     assert.doesNotMatch(source, /Jaffe/i, `${file} names a specific author`);
   }
 });
+
+// ── Phase K: provenance and representation finalisation ─────────────────────
+
+const PAGES = [{ page: 2, text: PAPER.slice(0, 9).join("\n") }, { page: 3, text: PAPER.slice(9).join("\n") }];
+function ingestWithPages() {
+  const artifact = { title: "fixture", text: PAPER.join("\n"), pages: PAGES, layoutTokens: tokensFromLayoutText(PAPER, { page: 2 }) };
+  const extracted = extractStructures(artifact);
+  const graph = {
+    artifact: { id: "fixture" },
+    mathematicalRepresentation: { mathematical_objects: [{ value: "MATRIX", evidenceIds: [] }], spaces: [], equations: [], transformations: [] },
+    evidence: [], nodes: [], behaviors: [], mathStructures: extracted.structures,
+  };
+  return { extracted, figures: buildStructuralScientificFiguresV1(graph).filter((f) => f.payload.symbol) };
+}
+
+test("every figure carries an evidence record — none is unavailable", () => {
+  const { figures } = ingestWithPages();
+  for (const figure of figures) {
+    const p = figure.payload;
+    assert.ok([p.section, p.page, p.source_text, p.normalized_expression, p.detection_method]
+      .some((v) => v !== null && v !== undefined && v !== ""), `${p.symbol} has no evidence record`);
+    assert.ok(p.detection_method, `${p.symbol} does not say how it was extracted`);
+  }
+});
+
+test("an explicit membership stays EXPLICIT and the derived representation does not overwrite it", () => {
+  const { figures } = ingestWithPages();
+  const a = figures.find((f) => f.payload.symbol === "a");
+  assert.equal(a.payload.support_status, "EXPLICIT");
+  const claims = a.payload.source_claims || [];
+  assert.ok(claims.some((c) => c.support === "EXPLICIT" && /∈/.test(c.claim)));
+  assert.ok(claims.some((c) => c.support === "DERIVED" && /symbolic/.test(c.claim)));
+});
+
+test("each source sentence is kept as its own claim, not merged into a summary", () => {
+  const { figures } = ingestWithPages();
+  assert.ok((figures.find((f) => f.payload.symbol === "a").payload.source_claims || []).length >= 3);
+});
+
+test("Q keeps a token region and reports partial entries rather than claiming exactness", () => {
+  const { figures } = ingestWithPages();
+  const q = figures.find((f) => f.payload.symbol === "Q");
+  assert.ok(q.payload.token_region, "no token region for a layout reconstruction");
+  assert.equal(q.payload.token_region.page, 2);
+  assert.equal(q.payload.confidence.structure, "HIGH");
+  assert.equal(q.payload.confidence.dimension, "HIGH");
+  if (q.payload.confidence.entry !== "HIGH") {
+    assert.equal(q.payload.confidence.entry, "PARTIAL");
+    assert.ok(q.payload.limitation, "partial entries must state their limitation");
+  }
+});
+
+test("γ keeps a full reconstruction at high confidence with no limitation", () => {
+  const { figures } = ingestWithPages();
+  const g = figures.find((f) => f.payload.symbol === "γ");
+  assert.equal(g.payload.confidence.structure, "HIGH");
+  assert.equal(g.payload.confidence.entry, "HIGH");
+  assert.equal(g.payload.limitation, null);
+});
+
+test("provenance survives runtime → structure → figure payload", () => {
+  const { extracted, figures } = ingestWithPages();
+  const s = extracted.structures.find((x) => x.entity === "Q");
+  const f = figures.find((x) => x.payload.symbol === "Q");
+  assert.equal(f.payload.page, s.provenance.page);
+  assert.equal(f.payload.detection_method, s.provenance.extraction_method);
+});
+
+test("no provenance field is fabricated when the source did not supply it", () => {
+  const { figures } = ingestWithPages();
+  for (const figure of figures) {
+    const p = figure.payload;
+    if (!p.token_region) assert.equal(p.reconstruction_method, "TEXT_RULE");
+    if (p.equation) assert.match(String(p.equation), /\S/);
+  }
+});

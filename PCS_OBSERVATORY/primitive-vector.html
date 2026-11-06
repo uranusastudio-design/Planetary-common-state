@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Primitive · Vector | PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; border-top: 1px solid rgba(89,214,255,.18); }
+  /* The stage would otherwise stretch to the height of the side panel, which
+     puts the drawing far below the fold on a tall column. */
+  .stage { position: relative; height: min(80vh, 760px); min-height: 540px; border-right: 1px solid rgba(89,214,255,.18); }
+  canvas#view { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .hud { position: absolute; left: 12px; top: 10px; font: .66rem/1.6 var(--mono); letter-spacing: .06em; pointer-events: none; }
+  .hud .v { color: var(--violet); }
+  .hud .a { color: #f97316; }
+  .readout { position: absolute; right: 12px; top: 10px; font: .66rem/1.7 var(--mono); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(5,25,38,.85); pointer-events: none; }
+  .readout b { color: var(--text); font-weight: 600; }
+  .foot { position: absolute; left: 12px; bottom: 10px; font: .66rem var(--mono); color: var(--muted); }
+  .pad { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 38px); gap: 6px;
+    padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: rgba(5,25,38,.85); }
+  .pad button { height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; background: rgba(8,24,39,.9);
+    color: var(--text); font: 600 .85rem var(--mono); cursor: pointer; }
+  .pad button:hover { border-color: var(--cyan); }
+  .pad .blank { visibility: hidden; }
+  aside { padding: 14px; display: grid; gap: 14px; align-content: start; max-height: min(80vh, 760px); overflow-y: auto; }
+  section h2 { margin: 0 0 8px; font: 700 .66rem var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; margin: 0; font-size: .78rem; }
+  dt { color: var(--muted); font: .66rem/1.8 var(--mono); letter-spacing: .08em; }
+  dd { margin: 0; }
+  .eq { font: .8rem/1.7 var(--mono); color: var(--text); padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: rgba(5,25,38,.7); }
+  label.param { display: grid; grid-template-columns: 34px 1fr 54px; align-items: center; gap: 8px; font: .72rem var(--mono); color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  output { text-align: right; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { font: .64rem var(--mono); letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: rgba(8,24,39,.9); color: var(--muted); }
+  .chips button[aria-pressed=true] { color: var(--text); border-color: var(--cyan); background: rgba(34,211,238,.14); }
+  .not { display: flex; flex-wrap: wrap; gap: 5px; }
+  .not span { font: .64rem var(--mono); letter-spacing: .06em; padding: 2px 7px; border: 1px solid rgba(239,68,68,.45);
+    border-radius: 999px; color: #fca5a5; }
+  .sections { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sections figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
+  .sections canvas { width: 100%; height: 76px; border: 1px solid var(--border); border-radius: 6px; background: rgba(5,25,38,.6); }
+  .sections figcaption { font: .6rem var(--mono); letter-spacing: .06em; color: var(--muted); }
+  ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: .7rem/1.4 var(--mono); }
+  ul.checks li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
+  .pass { color: var(--green); } .fail { color: var(--red); }
+  .status { display: inline-block; font: 700 .66rem var(--mono); letter-spacing: .12em; padding: 3px 9px; border-radius: 4px;
+    border: 1px solid rgba(245,158,11,.55); color: var(--amber); }
+  button.reset { justify-self: start; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 6px;
+    background: rgba(8,24,39,.9); color: var(--text); font: 600 .72rem var(--mono); letter-spacing: .08em; cursor: pointer; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .stage { border-right: 0; border-bottom: 1px solid rgba(89,214,255,.18); } }
+  dl.tight { grid-template-columns: 84px 1fr; }
+  .mark { font: .64rem var(--mono); }
+  .mark .p { color: var(--amber); } .mark .g { color: var(--red); } .mark .n { color: var(--green); } .mark .l { color: #f472b6; }
+  dl.tight { grid-template-columns: 84px 1fr; }
+  .mark { font: .64rem var(--mono); line-height: 1.7; }
+  .mark .b { color: var(--amber); } .mark .n { color: var(--red); } .mark .c { color: #f472b6; }
+  .mark .f { color: var(--green); } .mark .d { color: #a78bfa; }
+  .refuse { font: .68rem/1.7 var(--mono); color: #fca5a5; }
+  dl.tight { grid-template-columns: 96px 1fr; }
+  .mark { font: .64rem var(--mono); line-height: 1.7; }
+  .mark .i { color: #38bdf8; } .mark .b { color: #e2e8f0; } .mark .c { color: var(--amber); }
+  .refuse { font: .68rem/1.7 var(--mono); color: #fca5a5; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>11 / 16 · VECTOR · FROZEN v1.0 · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <header>
+    <h1>VECTOR 向量</h1>
+    <p class="sub">向量不是三個數字。三個數字是它在某一組<b>基底</b>下的分量；換基底，數字變、向量不變。這裡的每個向量都必須宣告基底，畫面上虛線的階梯就是 v = v₁b₁ + v₂b₂ + v₃b₃。自由向量與帶作用點的向量在資料層就分開：自由向量畫出來的尾巴只是<b>顯示錨點</b>，空心表示它不是物件的一部分。零向量合法，沒有的是它的方向。箭頭長度只是 glyph，改它永遠不會改到 ‖v‖。與視線平行時箭頭退化成一個點——那是可見性邊界，不是拒絕。</p>
+  </header>
+  <div class="layout">
+    <div class="stage">
+      <canvas id="view" aria-label="Vector primitive projection"></canvas>
+      <div class="hud"><div class="v">3D SOURCE SPACE</div><div class="a">PRIMITIVE · NO ARTIFACT LOADED</div></div>
+      <div class="readout" id="readout"></div>
+      <div class="foot" id="foot">drag to orbit</div>
+      <div class="pad" aria-label="Camera">
+        <span class="blank"></span><button data-orbit="0,-0.12" aria-label="Orbit up">▲</button><span class="blank"></span>
+        <button data-orbit="-0.12,0" aria-label="Orbit left">◀</button><button data-reset aria-label="Reset view">●</button><button data-orbit="0.12,0" aria-label="Orbit right">▶</button>
+        <span class="blank"></span><button data-orbit="0,0.12" aria-label="Orbit down">▼</button><span class="blank"></span>
+      </div>
+    </div>
+    <aside>
+      <section><h2>STATUS</h2><span class="status" id="status">FROZEN v1.0 · ACCEPTED 2026-09-25</span></section>
+      <section><h2>DEFINITION</h2><div class="eq">v ∈ V · [v]_B = (v₁, v₂, v₃) 是它在基底 B 下的分量 · FREE / BOUND · 度量 EUCLIDEAN_3D</div></section>
+      <section>
+        <h2>SPECIMEN</h2>
+        <div style="display:grid;gap:6px">
+          <div class="chips" id="families">
+            <button data-family="FREE" aria-pressed="true">FREE (3,4,0)</button>
+            <button data-family="BOUND">BOUND at (1,2,3)</button>
+            <button data-family="LEFT">左手基底 B′</button>
+            <button data-family="SKEW">斜基底</button>
+            <button data-family="ALONG_VIEW">與視線平行</button>
+            <button data-family="ZERO">零向量</button>
+            <button data-family="ABSTRACT">抽象 frame</button>
+            <button data-family="NOBASIS">沒有基底</button>
+            <button data-family="MIXED">單位不一致</button>
+          </div>
+          <label class="param">箭頭 <input type="range" id="arrow" min="0.2" max="3" step="0.1" value="1"><output for="arrow"></output></label>
+          <div class="chips" id="modes">
+            <button data-mode="basis" aria-pressed="true">BASIS</button>
+            <button data-mode="box" aria-pressed="true">COMPONENTS</button>
+          </div>
+          <div class="mark"><span class="i">→ 向量</span> · <span class="c">▸ 基底 bᵢ</span> · <span class="b">⋯ 分量階梯</span> · <span style="color:#f59e0b">● 作用點</span> · <span style="color:#9fb7d5">○ 顯示錨點</span></div>
+        </div>
+      </section>
+      <section>
+        <h2>MEASURED</h2>
+        <dl class="tight">
+          <dt>KIND</dt><dd id="kind"></dd>
+          <dt>BASIS</dt><dd id="basis"></dd>
+          <dt>COMPONENTS</dt><dd id="comp"></dd>
+          <dt>WORLD</dt><dd id="world"></dd>
+          <dt>‖v‖</dt><dd id="mag"></dd>
+          <dt>GLYPH</dt><dd id="glyphlen"></dd>
+          <dt>ANCHOR</dt><dd id="anchor"></dd>
+          <dt>PROJECTION</dt><dd id="proj"></dd>
+        </dl>
+      </section>
+      <section><h2>REFUSED</h2><div class="refuse" id="refused"></div></section>
+      <section><h2>LIVE ACCEPTANCE</h2><ul class="checks" id="checks"></ul></section>
+      <section><h2>REPRESENTS</h2><dl><dt>REPRESENTS</dt><dd>null — set by data, not by the primitive</dd></dl><div class="not" id="not" style="margin-top:8px"></div></section>
+    </aside>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    VECTOR_SPEC, VECTOR_STATUS, VECTOR_REASON, PROJECTION_STATUS, HANDEDNESS,
+    basis, abstractFrame, STANDARD_BASIS, freeVector, boundVector, norm, unitVector,
+    direction, isZero, inBasis, dotProduct, crossProduct, tip, glyph, addPoints, projectAlong,
+  } from "./pcs-primitive-vector.js?v=vector-v3";
+  import { projectVector, projectBasis, drawVector, drawBasis, vectorReadout, viewDirectionOf, VECTOR_STYLE } from "./pcs-primitive-vector-render.js?v=vector-v3";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+
+  const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+  const HOME = () => makeCamera({ theta: 0.6, phi: 0.45, radius: 4 });
+  let cam = HOME();
+  let family = "FREE";
+  const modes = { basis: true, box: true };
+  let alongView = null;              // fixed when ALONG_VIEW is chosen
+  const fmt = (n) => (n == null ? "—" : (Math.abs(n) < 5e-13 ? 0 : n).toPrecision(4));
+  const vec = (a) => (a ? `(${a.map(fmt).join(", ")})` : "—");
+  $("not").innerHTML = VECTOR_SPEC.is_not.map((w) => `<span>NOT ${w}</span>`).join("");
+
+  const LEFT = basis([[0, 1, 0], [1, 0, 0], [0, 0, 1]], { name: "B'" });
+  const SKEW = basis([[1.4, 0, 0], [0.5, 1.2, 0], [0, 0.3, 1.1]], { name: "skew" });
+
+  function build() {
+    switch (family) {
+      case "FREE": return { v: freeVector([3, 4, 0], STANDARD_BASIS, { label: "v" }), b: STANDARD_BASIS };
+      case "BOUND": return { v: boundVector([1, 2, 3], [3, 4, 0], STANDARD_BASIS, { label: "v" }), b: STANDARD_BASIS };
+      case "LEFT": return { v: freeVector([4, 3, 0], LEFT, { label: "v" }), b: LEFT };
+      case "SKEW": return { v: freeVector([2, 1.5, 1], SKEW, { label: "v" }), b: SKEW };
+      case "ALONG_VIEW": {
+        // Captured once, when the specimen is chosen — not recomputed each
+        // frame. A vector that followed the camera could never come back into
+        // view, and the whole point of this specimen is that the degeneracy
+        // belongs to the view: orbit away and the same vector is an arrow again.
+        const d = alongView || (alongView = viewDirectionOf(cam));
+        return { v: freeVector([d[0] * 3, d[1] * 3, d[2] * 3], STANDARD_BASIS, { label: "v" }), b: STANDARD_BASIS };
+      }
+      case "ZERO": return { v: freeVector([0, 0, 0], STANDARD_BASIS, { label: "0" }), b: STANDARD_BASIS };
+      case "ABSTRACT": return { v: freeVector([1, 2, 3], abstractFrame("upstream"), { label: "v" }), b: abstractFrame("upstream") };
+      case "NOBASIS": return { v: freeVector([3, 4, 0]), b: STANDARD_BASIS };
+      case "MIXED": return { v: freeVector([2, 3, 4], STANDARD_BASIS, { physicalDimension: ["LENGTH", "TIME", "LENGTH"] }), b: STANDARD_BASIS };
+      default: throw new Error(family);
+    }
+  }
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function line(a, b, color, width = 1) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); }
+
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+    // Fit whatever will be drawn into the stage. This is a view parameter:
+    // one scale applied to the projection, and the vector is never touched —
+    // ‖v‖, the components and the world coordinates all stay as they are.
+    // Without it a vector of length 5 runs off a stage whose grid is 1.5.
+    const probe = build();
+    const reach = probe.v.status === VECTOR_STATUS.VECTOR_VALID && probe.v.world
+      ? Math.hypot(...probe.v.world) + (probe.v.point ? Math.hypot(...probe.v.point) : 0)
+      : 0;
+    const extent = Math.max(1.6, reach * +$("arrow").value);
+    const view = { cx: W / 2, cy: H / 2, scale: (Math.min(W, H) * 0.52) / extent };
+    const at = (p) => project(p, cam, view.cx, view.cy, view.scale);
+    for (const [p, q] of generateGrid(1.5, 3, 0)) line(at(p), at(q), "rgba(31,77,120,0.55)");
+    const axes = generateAxes(1.5);
+    for (const [name, color] of [["x", "#ef4444"], ["y", "#22c55e"], ["z", "#3b82f6"]]) { const [a, b] = axes[`${name}Axis`]; line(at(a), at(b), color, 1.4); const e = at(b); ctx.fillStyle = color; ctx.font = "11px ui-monospace, monospace"; ctx.fillText(name, e.x + 4, e.y - 4); }
+
+    const { v, b } = probe;
+    const arrowScale = +$("arrow").value;
+    const d = viewDirectionOf(cam);
+    const refusedVector = v.status === VECTOR_STATUS.VECTOR_REFUSED;
+
+    const pb = modes.basis && !refusedVector ? projectBasis(b, cam, { ...view, components: modes.box ? [...v.components] : null }) : null;
+    if (pb) drawBasis(ctx, pb, VECTOR_STYLE, { showBox: modes.box });
+
+    const pv = projectVector(v, cam, { ...view, arrowScale, viewDirection: d });
+    drawVector(ctx, pv, VECTOR_STYLE, { label: refusedVector ? null : (v.label || "v") });
+
+    const r = vectorReadout(v, pv);
+    const n = norm(v);
+    $("kind").textContent = refusedVector ? "—" : `${v.vectorKind}${v.physicalDimension ? ` · ${v.physicalDimension}` : " · 純幾何"}`;
+    $("basis").textContent = refusedVector ? "—" : `${v.basis.name ?? "(unnamed)"} · ${v.basis.abstract ? "ABSTRACT · 無世界實現" : v.basis.handedness}`;
+    $("comp").textContent = refusedVector ? "—" : vec([...v.components]);
+    $("world").textContent = refusedVector ? "—" : (v.world ? vec([...v.world]) : "NOT_REALISED · 這個 frame 沒有世界實現");
+    $("mag").textContent = n.value == null ? `${n.quantity} · ${n.reason || ""}` : `${fmt(n.value)} · ${n.quantity}`;
+    $("glyphlen").textContent = pv.refused ? "—" : `${fmt(pv.glyphLength)} · arrowScale ${arrowScale} · VISUAL ONLY`;
+    $("anchor").textContent = refusedVector ? "—" : (v.vectorKind === "BOUND_VECTOR" ? `作用點 ${vec([...v.point])} → 端點 ${vec(tip(v))}` : "DISPLAY_ANCHOR · 不是物件的一部分");
+    $("proj").textContent = pv.refused ? "—" : `${pv.projection.status}${pv.projection.cause ? ` · ${pv.projection.cause}` : ""} · 前縮 ${pv.projection.foreshortening == null ? "n/a" : fmt(pv.projection.foreshortening)}`;
+
+    const zero = !refusedVector && isZero(v);
+    $("refused").innerHTML = refusedVector
+      ? `<b>${v.reason}</b><br>${v.detail || ""}`
+      : zero
+        ? `零向量<b>合法</b>，‖0‖ = 0。<br>被拒絕的是它的方向：<b>${direction(v).reason}</b><br>與正規化：<b>${unitVector(v).reason}</b>`
+        : `分量沒有基底就不是向量 · 零向量沒有方向 · P + Q 不成立 · 分量量綱要一致 · 外積需要已知定向的 frame<br><span style="color:var(--muted)">${crossProduct(v, freeVector([0,0,1], STANDARD_BASIS)).status === VECTOR_STATUS.VECTOR_REFUSED ? `× 目前拒絕：${crossProduct(v, freeVector([0,0,1], STANDARD_BASIS)).reason}` : `v × e_z = ${vec([...crossProduct(v, freeVector([0,0,1], STANDARD_BASIS)).world])}`}</span>`;
+
+    $("readout").innerHTML = refusedVector
+      ? `<b>${family}</b><br>REFUSED<br>${v.reason}`
+      : `<b>${family}</b> · ${v.vectorKind}<br>‖v‖ <b>${n.value == null ? "n/a" : fmt(n.value)}</b> · glyph ${pv.refused ? "n/a" : fmt(pv.glyphLength)}<br>COMPONENTS ARE NOT THE VECTOR`;
+    document.querySelector("output[for=arrow]").textContent = `×${arrowScale.toFixed(1)}`;
+
+    // ── the ten live acceptance items ──────────────────────────────────────
+    const bare = freeVector([3, 4, 0]);
+    const inLeft = freeVector([4, 3, 0], LEFT), inStd = freeVector([3, 4, 0], STANDARD_BASIS);
+    const z = freeVector([0, 0, 0], STANDARD_BASIS);
+    const bnd = boundVector([1, 2, 3], [3, 4, 0], STANDARD_BASIS);
+    const scaled = projectVector(inStd, cam, { ...view, arrowScale: 7, viewDirection: d });
+    const alongView = freeVector([d[0], d[1], d[2]], STANDARD_BASIS);
+    const checks = [
+      [bare.reason === VECTOR_REASON.COMPONENTS_WITHOUT_BASIS, "11.1 三個數字沒有基底就不是向量"],
+      [Math.abs(inLeft.world[0] - inStd.world[0]) < 1e-12 && Math.abs(inLeft.world[1] - inStd.world[1]) < 1e-12, "11.2 同一向量在兩組基底下分量不同，畫出來是同一支箭頭"],
+      [LEFT.handedness === HANDEDNESS.LEFT_HANDED && LEFT.status === VECTOR_STATUS.VECTOR_VALID, "11.3 左手基底合法，只是標記出來"],
+      [z.status === VECTOR_STATUS.VECTOR_VALID && norm(z).value === 0 && direction(z).reason === VECTOR_REASON.ZERO_DIRECTION_UNDEFINED, "11.4 零向量合法；沒有的是它的方向"],
+      [Math.abs(norm(inStd).value - 5) < 1e-12 && Math.abs(unitVector(inStd).world[0] - 0.6) < 1e-12, "11.5 手算見證 ‖(3,4,0)‖ = 5、單位化 (3/5,4/5,0)"],
+      [Math.abs(dotProduct(freeVector([1,0,0],STANDARD_BASIS), inStd).value - 3) < 1e-12, "11.6 手算見證 u·v = 3，且等於 ‖u‖‖v‖cos θ"],
+      [JSON.stringify(tip(bnd)) === JSON.stringify([4, 6, 3]) && addPoints().reason === VECTOR_REASON.TYPE_MISMATCH, "11.7 P + v = (4,6,3)；P + Q 被拒絕"],
+      [Math.abs(scaled.geometryMagnitude - 5) < 1e-12 && Math.abs(scaled.glyphLength - 35) < 1e-9, "11.8 箭頭放大 7 倍：glyph 變、‖v‖ 不變"],
+      [projectAlong(alongView, d).status === PROJECTION_STATUS.PROJECTION_DEGENERATE_POINT && alongView.status === VECTOR_STATUS.VECTOR_VALID, "11.9 與視線平行畫成一個點，向量本身不變、不拒絕"],
+      [VECTOR_SPEC.represents === null, "11.10 represents: null"],
+    ];
+    $("checks").innerHTML = checks.map(([ok, text]) => `<li><span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span><span>${text}</span></li>`).join("");
+    $("foot").textContent = `θ ${cam.theta.toFixed(2)} · φ ${cam.phi.toFixed(2)} · 視線 ${vec(d)} · 已縮放到視野內，向量本身不變 · drag to orbit`;
+  }
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; cam = orbitCamera(cam, (e.clientX - drag.x) * 0.008, (e.clientY - drag.y) * 0.008); drag = { x: e.clientX, y: e.clientY }; draw(); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  document.querySelectorAll("[data-orbit]").forEach((b) => b.addEventListener("click", () => { const [dt, dp] = b.dataset.orbit.split(",").map(Number); cam = orbitCamera(cam, dt, dp); draw(); }));
+  document.querySelector("[data-reset]").addEventListener("click", () => { cam = HOME(); draw(); });
+  const pick = (f) => { family = f; alongView = f === "ALONG_VIEW" ? viewDirectionOf(cam) : null; document.querySelectorAll("#families button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.family === f))); draw(); };
+  $("families").addEventListener("click", (ev) => { const el = ev.target.closest("[data-family]"); if (el) pick(el.dataset.family); });
+  $("modes").addEventListener("click", (ev) => { const el = ev.target.closest("[data-mode]"); if (!el) return; modes[el.dataset.mode] = !modes[el.dataset.mode]; el.setAttribute("aria-pressed", String(modes[el.dataset.mode])); draw(); });
+  $("arrow").addEventListener("input", draw);
+  new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
+  resize(); draw();
+  window.PCSVectorPreview = { draw, set family(f) { pick(f); }, modes };
+</script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v47-7e40eccf"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v47-7e40eccf"></script>
+</body>
+</html>

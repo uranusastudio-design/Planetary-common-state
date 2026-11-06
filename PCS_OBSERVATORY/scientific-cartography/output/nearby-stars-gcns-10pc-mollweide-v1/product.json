@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "pcs-scientific-cartography-product-v1",
+  "productId": "pcs-cartography:nearby-stars:gcns-10pc:sky-distribution:mollweide:v1",
+  "productType": "SKY_DISTRIBUTION_MAP",
+  "productMode": "SCIENTIFIC_PLATE",
+  "title": "Nearby Stars — GCNS 10 pc Sky Distribution",
+  "canonicalObjectId": "gaia:gcns:10pc",
+  "physicalScale": "STELLAR_NEIGHBORHOOD",
+  "objectClass": "STAR",
+  "epoch": "J2016.0",
+  "epochMode": "SOURCE_CATALOG_EPOCH",
+  "coordinateFrame": "ICRS",
+  "projection": "Mollweide · central meridian RA 180° · RA increases left",
+  "units": "RA/Dec degrees; distance metadata pc",
+  "scientificFidelity": "OBSERVED / CATALOG",
+  "recordCount": 303,
+  "sourceDatasets": [
+    "ESA Gaia Archive · Gaia EDR3 / GCNS v1"
+  ],
+  "sourceVersion": "Gaia EDR3 / GCNS v1",
+  "sourceSha256": "8f1196928224bea4d119ac2bfb8a2a9c99e3edd826fce5341295087a2b8f3f4e",
+  "scientificPayloadSha256": "7e40188b2446f8c69030c32b5f2e084ef326b766827553d81c2cef2aa97e5095",
+  "generatedAt": "2026-10-12T00:00:00+08:00",
+  "sourceReleaseCommit": "24c80ce57419f1a0aa84968919fe129edaa28103",
+  "integrationBaseCommit": "db422893bdbd1ba9fe7274f94dbbba5f53802fb3",
+  "transformations": [
+    "Canonical RA/Dec are read without mutation.",
+    "RA is wrapped at 0°/360° around central meridian 180° and transformed by the documented Mollweide equations.",
+    "All star glyphs are equal; physical distance is preserved in JSON but is not encoded in the 2D map."
+  ],
+  "knownLimitations": [
+    "This is a two-dimensional angular distribution of catalog RA/Dec, not a physical three-dimensional distance map.",
+    "The 303 records are the bounded deployed GCNS 10 pc snapshot, not a claim of a complete stellar census.",
+    "Sky density reflects the GCNS selection and quality criteria; unobserved or excluded stars are not filled.",
+    "This product is catalog-epoch position only: no proper-motion propagation, trajectory, interpolation, synthetic completion, or field is provided."
+  ]
+}

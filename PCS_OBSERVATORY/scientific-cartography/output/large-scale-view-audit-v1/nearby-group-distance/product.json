@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "pcs-large-scale-product-view-v1",
+  "id": "nearby-group-distance",
+  "productId": "pcs-cartography:view:nearby-group-distance:v1",
+  "canonicalProductId": "pcs-cartography:data:nearby-group-distance:v1",
+  "canonicalObjectId": "pcs:nearby-galaxy-groups:catalog",
+  "canonicalName": "Nearby Galaxy Groups",
+  "productType": "GROUP_DISTANCE_MAP",
+  "title": "GROUP DISTANCE MAP",
+  "physicalScale": "NEARBY_GALAXY_GROUPS",
+  "viewClassification": "GEOMETRIC_RENDERABLE",
+  "cartographyViewStatus": "REGISTERED",
+  "humanVisualAcceptance": "PENDING",
+  "scientificDataStatus": "SCIENTIFIC_DATA_FROZEN",
+  "source": "assets/deep-space/phase-4a/nearby-galaxy-groups.json",
+  "sourceLabel": "Kourkchi & Tully 2017 / VizieR J/ApJ/843/16",
+  "frame": "Supergalactic Cartesian",
+  "units": "Mpc",
+  "epoch": "J2000",
+  "fidelity": "OBSERVED / CATALOG + DERIVED DISTANCE",
+  "canonicalHash": "071c92dbcc08b0baccf6115455db26f394ab85303041aa3157e350a3c209e358",
+  "renderInputHash": "89ce7ba82cac13e4609cbb0bfe442ab2e8a8397b37349c1b1b05486d7e1af67b",
+  "projection": "ORTHOGRAPHIC",
+  "scientificValuesModified": false,
+  "canonicalCoordinatesModified": false,
+  "sourceDataChanged": false,
+  "syntheticScientificGeometryAdded": 0,
+  "unknownPreserved": true,
+  "diagnostics": [
+    {
+      "id": "isometric",
+      "file": "diagnostics/isometric.svg",
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgx",
+      "file": "diagnostics/plus-sgx.svg",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgx",
+      "file": "diagnostics/minus-sgx.svg",
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgy",
+      "file": "diagnostics/plus-sgy.svg",
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgy",
+      "file": "diagnostics/minus-sgy.svg",
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgz",
+      "file": "diagnostics/plus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "frame": "Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgz",
+      "file": "diagnostics/minus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "frame": "Supergalactic Cartesian"
+    }
+  ]
+}

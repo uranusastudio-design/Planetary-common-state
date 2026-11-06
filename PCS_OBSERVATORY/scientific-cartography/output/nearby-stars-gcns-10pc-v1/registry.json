@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "pcs-cartography-extension-registry-v1",
+  "generatedAt": "2026-10-12T00:00:00+08:00",
+  "objects": [
+    {
+      "canonicalObjectId": "gaia:gcns:10pc",
+      "canonicalName": "Gaia GCNS stars within 10 pc",
+      "aliases": [
+        "Nearby Stars 10 pc",
+        "GCNS 10 pc"
+      ],
+      "physicalScale": "STELLAR_NEIGHBORHOOD",
+      "objectClass": "STAR",
+      "capabilityStatus": "TRACK_B_PHASE_1"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "gaia:gcns:10pc",
+      "productId": "pcs-cartography:nearby-stars:gcns-10pc:catalog-position:v1",
+      "productType": "CATALOG_POSITION_PLATE",
+      "title": "Nearby Stars — GCNS 10 pc Catalog Positions",
+      "physicalScale": "STELLAR_NEIGHBORHOOD",
+      "objectClass": "STAR",
+      "epoch": "J2016.0",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "ICRS",
+      "units": "degrees; pc",
+      "scientificFidelity": "OBSERVED / CATALOG",
+      "sourceDatasets": [
+        "ESA Gaia Archive · Gaia EDR3 / GCNS v1"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "PNG",
+        "JSON"
+      ],
+      "previewPath": "output/nearby-stars-gcns-10pc-v1/plate.png",
+      "files": {
+        "SVG": "output/nearby-stars-gcns-10pc-v1/plate.svg",
+        "PNG": "output/nearby-stars-gcns-10pc-v1/plate.png",
+        "JSON": "output/nearby-stars-gcns-10pc-v1/scientific.json"
+      },
+      "manifestPath": "output/nearby-stars-gcns-10pc-v1/manifest.json",
+      "provenancePath": "output/nearby-stars-gcns-10pc-v1/provenance.json"
+    }
+  ]
+}

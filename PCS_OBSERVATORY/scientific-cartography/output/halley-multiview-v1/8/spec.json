@@ -1,0 +1,1101 @@
+{
+  "schemaVersion": "pcs-multiview-v2",
+  "productId": "pcs-cartography:halley:sequence-8:v1",
+  "productType": "MULTI_VIEW_SEQUENCE",
+  "productMode": "SCIENTIFIC_VIEW_SEQUENCE",
+  "canonicalObjectId": "sbdb:1000036",
+  "canonicalName": "1P/Halley",
+  "title": "1P/Halley orbit",
+  "generatedAt": "2026-09-12T00:00:00Z",
+  "PCSCommit": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+  "engineSha256": "6aefc34d2b6cb7308366d24248bc9eed5f5cde67be756e7458826d7f0193514a",
+  "viewCount": 8,
+  "orbitSampleCount": 1081,
+  "epoch": "2026-09-07T00:00:00.000Z",
+  "orbitalElements": {
+    "semiMajorAxis": {
+      "value": 17.92863504856923,
+      "unit": "AU"
+    },
+    "eccentricity": 0.9679359956953211,
+    "inclination": {
+      "value": 162.1905300439129,
+      "unit": "deg"
+    },
+    "longitudeAscendingNode": {
+      "value": 59.09894720612437,
+      "unit": "deg"
+    },
+    "argumentPeriapsis": {
+      "value": 112.2414314637764,
+      "unit": "deg"
+    },
+    "meanAnomaly": {
+      "value": 274.3823371366792,
+      "unit": "deg"
+    },
+    "perihelion": {
+      "value": 0.5748638313743413,
+      "unit": "AU"
+    },
+    "aphelion": {
+      "value": 35.28240626576412,
+      "unit": "AU"
+    },
+    "period": {
+      "value": 27728.04608790421,
+      "unit": "day",
+      "status": "CATALOG"
+    },
+    "perihelionEpochJdTdb": 2446469.9736161465,
+    "uncertainty": {
+      "e": 7.5527e-9,
+      "aAu": 9.9587e-9,
+      "qAu": 1.3552e-7,
+      "iDeg": 0.000015093,
+      "omDeg": 0.000019861,
+      "wDeg": 0.000020534,
+      "maDeg": 1.2457e-7,
+      "tpDays": 0.000012976,
+      "periodDays": 0.000023103
+    }
+  },
+  "currentPosition": {
+    "value": [
+      -19.3689273189386,
+      27.46547235699829,
+      -9.857126164840478
+    ],
+    "unit": "AU",
+    "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+  },
+  "currentVelocity": {
+    "value": [
+      0.0005444529202776253,
+      0.00012437667825844614,
+      0.0001299856167722414
+    ],
+    "unit": "AU/day",
+    "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+  },
+  "sourceRecords": [
+    "sbdb:1000036"
+  ],
+  "sourceDatasets": [
+    "NASA/JPL SBDB",
+    "NASA/JPL Horizons"
+  ],
+  "referenceFrame": {
+    "id": "HELIOCENTRIC_ECLIPTIC_J2000",
+    "referenceSystem": "ICRF",
+    "referencePlane": "Earth mean ecliptic at J2000.0",
+    "origin": "Sun",
+    "units": "AU"
+  },
+  "cameraTarget": [
+    -7.732188073441426,
+    11.216457544115059,
+    -4.912789309197499
+  ],
+  "cameraDistance": 62.54575887853176,
+  "projection": "ORTHOGRAPHIC",
+  "physicalScale": "SOLAR_SYSTEM",
+  "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+  "units": "AU",
+  "dataBounds": {
+    "min": [
+      -20.4223229815418,
+      -5.26127618092401,
+      -10.015014865212715
+    ],
+    "max": [
+      4.957946834658948,
+      27.69419126915413,
+      0.1894362468177178
+    ]
+  },
+  "scalePixelsPerAu": 15.71263405082735,
+  "orthographicHalfHeightAu": 24.184360099698946,
+  "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+  "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+  "sourceDataset": "NASA/JPL SBDB + Horizons",
+  "sourceVersion": "2026-08-09T03:04:00.677Z",
+  "sourceVersions": [
+    "DE441",
+    "SBDB snapshot",
+    "IMO 2026 calendar"
+  ],
+  "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+  "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+  "styleSpecification": {
+    "width": 1920,
+    "height": 1080,
+    "plotCenter": [
+      960,
+      550
+    ],
+    "background": "#050708"
+  },
+  "transformations": {
+    "sampling": "NONE",
+    "smoothing": "NONE",
+    "interpolation": "NONE",
+    "synthetic": 0,
+    "perViewRefit": false,
+    "geometryMutation": false
+  },
+  "knownLimitations": [
+    "The full closed orbit is deterministically derived from the deployed SBDB osculating elements; it is not a long-horizon numerical ephemeris.",
+    "The current-position marker is a cached Horizons state at the declared epoch.",
+    "Planetary orbit paths are reference context from the accepted Phase 1 product."
+  ],
+  "views": [
+    {
+      "viewId": "view-001",
+      "sequenceIndex": 0,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        54.81357080509033,
+        11.216457544115059,
+        -4.912789309197499
+      ]
+    },
+    {
+      "viewId": "view-002",
+      "sequenceIndex": 1,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -70.27794695197318,
+        11.216457544115066,
+        -4.912789309197499
+      ]
+    },
+    {
+      "viewId": "view-003",
+      "sequenceIndex": 2,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -7.732188073441423,
+        73.76221642264682,
+        -4.912789309197499
+      ]
+    },
+    {
+      "viewId": "view-004",
+      "sequenceIndex": 3,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -7.732188073441438,
+        -51.3293013344167,
+        -4.912789309197499
+      ]
+    },
+    {
+      "viewId": "view-005",
+      "sequenceIndex": 4,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        0.8191520442889918,
+        0,
+        0.573576436351046
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        -0.573576436351046,
+        0,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        43.50229817351422,
+        11.216457544115059,
+        30.961984177222547
+      ]
+    },
+    {
+      "viewId": "view-006",
+      "sequenceIndex": 5,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": 35,
+      "roll": 0,
+      "direction": [
+        -0.8191520442889918,
+        1.0031719290535247e-16,
+        0.573576436351046
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0.573576436351046,
+        -7.024285468436541e-17,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -58.966674320397075,
+        11.216457544115066,
+        30.961984177222547
+      ]
+    },
+    {
+      "viewId": "view-007",
+      "sequenceIndex": 6,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 0,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        0.8191520442889918,
+        0,
+        -0.573576436351046
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0.573576436351046,
+        0,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        43.50229817351422,
+        11.216457544115059,
+        -40.787562795617546
+      ]
+    },
+    {
+      "viewId": "view-008",
+      "sequenceIndex": 7,
+      "role": "SEQUENCE_VIEW",
+      "azimuth": 180,
+      "pitch": -35,
+      "roll": 0,
+      "direction": [
+        -0.8191520442889918,
+        1.0031719290535247e-16,
+        -0.573576436351046
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        -0.573576436351046,
+        7.024285468436541e-17,
+        0.8191520442889918
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -58.966674320397075,
+        11.216457544115066,
+        -40.787562795617546
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "viewId": "plus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "right": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        54.81357080509033,
+        11.216457544115059,
+        -4.912789309197499
+      ]
+    },
+    {
+      "viewId": "minus-sgx",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 180,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1,
+        1.2246467991473532e-16,
+        0
+      ],
+      "right": [
+        -1.2246467991473532e-16,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -70.27794695197318,
+        11.216457544115066,
+        -4.912789309197499
+      ]
+    },
+    {
+      "viewId": "plus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 90,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        1,
+        0
+      ],
+      "right": [
+        -1,
+        6.123233995736766e-17,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -7.732188073441423,
+        73.76221642264682,
+        -4.912789309197499
+      ]
+    },
+    {
+      "viewId": "minus-sgy",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 270,
+      "pitch": 0,
+      "roll": 0,
+      "direction": [
+        -1.8369701987210297e-16,
+        -1,
+        0
+      ],
+      "right": [
+        1,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -7.732188073441438,
+        -51.3293013344167,
+        -4.912789309197499
+      ]
+    },
+    {
+      "viewId": "plus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": 90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        1
+      ],
+      "right": [
+        1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -7.732188073441423,
+        11.216457544115059,
+        57.63296956933426
+      ]
+    },
+    {
+      "viewId": "minus-sgz",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 0,
+      "pitch": -90,
+      "roll": 0,
+      "direction": [
+        6.123233995736766e-17,
+        0,
+        -1
+      ],
+      "right": [
+        -1,
+        0,
+        -6.123233995736766e-17
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        -7.732188073441423,
+        11.216457544115059,
+        -67.45854818772925
+      ]
+    },
+    {
+      "viewId": "isometric",
+      "sequenceIndex": null,
+      "role": "DIAGNOSTIC_VIEW",
+      "azimuth": 45,
+      "pitch": 35.264389682754654,
+      "roll": 0,
+      "direction": [
+        0.5773502691896258,
+        0.5773502691896257,
+        0.5773502691896257
+      ],
+      "right": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        0
+      ],
+      "up": [
+        -0.4082482904638631,
+        -0.408248290463863,
+        0.8164965809277261
+      ],
+      "cameraTarget": [
+        -7.732188073441426,
+        11.216457544115059,
+        -4.912789309197499
+      ],
+      "cameraDistance": 62.54575887853176,
+      "projection": "ORTHOGRAPHIC",
+      "physicalScale": "SOLAR_SYSTEM",
+      "coordinateFrame": "HELIOCENTRIC_ECLIPTIC_J2000",
+      "units": "AU",
+      "dataBounds": {
+        "min": [
+          -20.4223229815418,
+          -5.26127618092401,
+          -10.015014865212715
+        ],
+        "max": [
+          4.957946834658948,
+          27.69419126915413,
+          0.1894362468177178
+        ]
+      },
+      "scalePixelsPerAu": 15.71263405082735,
+      "orthographicHalfHeightAu": 24.184360099698946,
+      "geometrySha256": "f09e072c343def4dd487d39f8c474e049c6d5ec781e63ce7221bfccdbbfbd33e",
+      "sourceGeometrySha256": "c42aa70ffa08385258aaa9673770a61b79b2575228eb01f02f8ba06181fef4bc",
+      "sourceDataset": "NASA/JPL SBDB + Horizons",
+      "sourceVersion": "2026-08-09T03:04:00.677Z",
+      "sourceVersions": [
+        "DE441",
+        "SBDB snapshot",
+        "IMO 2026 calendar"
+      ],
+      "scientificFidelity": "MODEL-DERIVED OSCULATING ORBIT + OBSERVATION-DERIVED CURRENT STATE",
+      "PCS_SHA": "edf57af0fa7706111498e3e0e449452c3d1524a6",
+      "cameraPosition": [
+        28.378622651748316,
+        47.327268269304795,
+        31.198021415992237
+      ]
+    }
+  ]
+}

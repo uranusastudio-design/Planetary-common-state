@@ -1,0 +1,12 @@
+import {chromium} from 'playwright-core';
+const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--lang=en-US']});
+const ctx = await b.newContext({viewport:{width:1920,height:1080},locale:'en-US', acceptDownloads:true});
+const p = await ctx.newPage();
+await p.goto('https://planetarycommonstate.org/PCS_OBSERVATORY/paper-analysis',{waitUntil:'load',timeout:120000}); await p.waitForTimeout(5000);
+const dl = p.getByRole('button',{name:/DOWNLOAD LEAN PROJECT/});
+console.log('download enabled', await dl.isEnabled());
+const [d] = await Promise.all([p.waitForEvent('download',{timeout:20000}).catch(e=>null), dl.click().catch(e=>console.log('click err', e.message.split('\n')[0]))]);
+if (d) { const path='out/lean/'+d.suggestedFilename(); await d.saveAs(path); console.log('saved', path); } else console.log('no download');
+const note = await p.evaluate(()=>{const t=document.body.innerText; const i=t.indexOf('Lean'); return t.slice(i-200,i+600).replace(/\n+/g,' | ');});
+console.log(note);
+await b.close();

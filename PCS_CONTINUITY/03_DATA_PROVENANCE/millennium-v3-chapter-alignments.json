@@ -1,0 +1,442 @@
+{
+  "table_id": "PCS-ALIGN-MILLENNIUM-V3-CHAPTERS",
+  "generated_at": "2026-09-16T00:00:00Z",
+  "source_document": {
+    "original_object_id": "millennium-v3.0",
+    "doi": "10.5281/zenodo.22769958",
+    "tables": "the per-chapter section x.8 Structural alignment tables (4.1, 5.1, 6.1, 7.1, 8.1, 9.1, 10.1)",
+    "criteria_defined_in": "3.3",
+    "columns": [
+      "Mathematical object",
+      "Physical / engineering object",
+      "Level",
+      "Upgrade condition"
+    ]
+  },
+  "support_status": "INFERRED",
+  "support_status_rationale": "The author's own correspondences, own level assignments and own upgrade conditions. Never EXPLICIT.",
+  "extraction": {
+    "method": "VISION_READ",
+    "extracted_by": "claude-opus-5",
+    "extracted_at": "2026-09-16",
+    "verification_status": "NEEDS_VERIFICATION",
+    "complete": true,
+    "chapters_done": 7,
+    "chapters_total": 7
+  },
+  "relationship_to_table_13_1": {
+    "finding": "Table 13.1 is a SELECTION. The per-chapter tables hold 29 alignments; Table 13.1 lists 20.",
+    "consequence": "millennium-v3-alignment-levels.json (20 entries) MUST NOT be read as the document's alignment count. This file is authoritative.",
+    "also": "Table 13.1 carries no upgrade conditions at all, and section 3.3 requires every alignment to state one. Every entry taken from Table 13.1 is therefore incomplete by the paper's own rule."
+  },
+  "chapters": [
+    {
+      "chapter": 4,
+      "problem": "Poincare",
+      "section": "4.8",
+      "table": "Table 4.1",
+      "printed_page": 20,
+      "alignments": [
+        {
+          "id": "C4-01",
+          "mathematical_object": "Three-manifold",
+          "physical_object": "Energy level set Sigma_h = H^{-1}(h) of a Hamiltonian system with two degrees of freedom",
+          "level": "B",
+          "upgrade_condition": "Already holds: at a regular value h, Sigma_h is a smooth three-manifold",
+          "load_bearing": true
+        },
+        {
+          "id": "C4-02",
+          "mathematical_object": "Theorem (4.4) itself",
+          "physical_object": "Classification of such energy surfaces",
+          "level": "D",
+          "upgrade_condition": "One would first need a class of Sigma_h that is both closed and simply connected; the generic Sigma_h is neither"
+        },
+        {
+          "id": "C4-03",
+          "mathematical_object": "Ricci flow (4.5)",
+          "physical_object": "Geometric optimisation, mesh smoothing",
+          "level": "C",
+          "upgrade_condition": "Discrete Ricci flow is used in mesh processing, but is unrelated to the proof of (4.4)"
+        },
+        {
+          "id": "C4-04",
+          "mathematical_object": "Gamma = contour integral of F.dr over dM = 0",
+          "physical_object": "Closed-loop life support",
+          "level": "D",
+          "upgrade_condition": "See the correction",
+          "corrected_in_v3": true,
+          "correction_ref": "REF-0001 #3"
+        }
+      ],
+      "load_bearing_count": "1 of 4",
+      "notes": [
+        {
+          "title": "The one load-bearing link",
+          "quote": "Only 'three-manifold <-> energy level set' reaches Level B. ... That is the only link in this chapter available for later inference; the remaining entries are descriptive."
+        },
+        {
+          "title": "Correction (REF-0001 #3)",
+          "quote": "If the correspondence is to be kept, the correct statement is that on a simply connected domain a closed form is exact (H^1_dR(M) = 0) - but that is the Poincare LEMMA, not the Poincare conjecture. Rewritten that way the entry rises to Level B, at the cost of no longer being about the subject of this chapter."
+        },
+        {
+          "title": "Derivation scope (4.7.7)",
+          "quote": "no physical mapping or engineering correspondence participates in the argument at any point ... When other chapters cite 'Poincare is solved' as a control case, it is this path that is meant, and not the physical correspondences listed in Section 4.8.",
+          "why": "Forbids citing the solved status of Poincare as support for any of the chapter's physical correspondences."
+        }
+      ],
+      "mathematical_boundary": "The only solved problem of the seven. The boundary lies not in the original statement but in the mapping chain 'topological closedness -> phase-space structure -> orbit design', which remains a correspondence at the descriptive level: no rigorous derivation of concrete orbit-design criteria from topological hypotheses is given."
+    },
+    {
+      "chapter": 5,
+      "problem": "Navier-Stokes",
+      "section": "5.8",
+      "table": "Table 5.1",
+      "printed_page": 26,
+      "alignments": [
+        {
+          "id": "C5-01",
+          "mathematical_object": "Equation (5.6)",
+          "physical_object": "Engineering model of a viscous incompressible flow",
+          "level": "A",
+          "upgrade_condition": "Already holds: they are the same equation",
+          "load_bearing": true
+        },
+        {
+          "id": "C5-02",
+          "mathematical_object": "Energy inequality (5.8)",
+          "physical_object": "Dissipativity of a discrete scheme",
+          "level": "B",
+          "upgrade_condition": "Requires a structure-preserving scheme; monotone decay measured in Appendix D",
+          "load_bearing": true
+        },
+        {
+          "id": "C5-03",
+          "mathematical_object": "Leray weak solution",
+          "physical_object": "CFD numerical solution",
+          "level": "C",
+          "upgrade_condition": "Convergence of discrete solutions to a weak solution is unproven in general"
+        },
+        {
+          "id": "C5-04",
+          "mathematical_object": "omega = curl u and E(k)",
+          "physical_object": "Multiscale structure of turbulence",
+          "level": "B",
+          "upgrade_condition": "Already holds (Kolmogorov theory is phenomenological, but E(k) itself is rigorously defined)",
+          "load_bearing": true
+        },
+        {
+          "id": "C5-05",
+          "mathematical_object": "Equation (5.6)",
+          "physical_object": "RANS / LES turbulence models",
+          "level": "C",
+          "upgrade_condition": "Not the same object: closure hypotheses are not consequences of (5.6) and must be calibrated independently"
+        }
+      ],
+      "load_bearing_count": "3 of 5",
+      "notes": [
+        {
+          "title": "What is distinctive here",
+          "quote": "This is the one problem of the seven whose alignment is unproblematic: the engineering model and the mathematical object are the same equation. The difficulty lies entirely in solution theory, not in the mapping."
+        },
+        {
+          "title": "One downgrade worth emphasising",
+          "quote": "RANS and LES are not consequences of Navier-Stokes; they are different systems obtained after introducing closure models. Presenting their predictions as 'derived from Navier-Stokes' crosses an unlabelled layer of approximation."
+        }
+      ],
+      "mathematical_boundary": "3D global smoothness and uniqueness of Leray weak solutions remain open; regularity obtained only under the additional hypothesis (5.14), which cannot be derived from the energy estimate. Appendix D checks only qualitative consistency of dissipation and boundary-layer behaviour in two dimensions, and constitutes no evidence whatever about three-dimensional regularity."
+    },
+    {
+      "chapter": 6,
+      "problem": "Yang-Mills",
+      "section": "6.9",
+      "table": "Table 6.1",
+      "printed_page": 33,
+      "alignments": [
+        {
+          "id": "C6-01",
+          "mathematical_object": "Quantum Yang-Mills, SU(3)",
+          "physical_object": "Quantum chromodynamics",
+          "level": "A",
+          "upgrade_condition": "Already holds: QCD is an SU(3) gauge theory",
+          "load_bearing": true
+        },
+        {
+          "id": "C6-02",
+          "mathematical_object": "Mass gap Delta > 0",
+          "physical_object": "Glueball masses, hadronic mass scale",
+          "level": "B",
+          "upgrade_condition": "Supported numerically on the lattice; rigorous continuum limit incomplete (Section 6.8)",
+          "load_bearing": true
+        },
+        {
+          "id": "C6-03",
+          "mathematical_object": "Instantons and charge k",
+          "physical_object": "Strong CP problem, theta-vacua",
+          "level": "B",
+          "upgrade_condition": "Already holds (internal to particle physics)",
+          "load_bearing": true
+        },
+        {
+          "id": "C6-04",
+          "mathematical_object": "F_munu containing [A_mu, A_nu]",
+          "physical_object": "Plasma propulsion, magnetic shielding",
+          "level": "D",
+          "upgrade_condition": "See the correction",
+          "corrected_in_v3": true,
+          "correction_ref": "REF-0001 #1"
+        }
+      ],
+      "load_bearing_count": "3 of 4",
+      "notes": [
+        {
+          "title": "Correction (REF-0001 #1)",
+          "quote": "Plasma propulsion, electromagnetic attitude control and magnetic shielding rest on Maxwell electromagnetism (abelian U(1)) and magnetohydrodynamics, not on Yang-Mills theory. The two field strengths look similar ... but the commutator is precisely the difference: it makes the field equations nonlinear, makes the gauge field self-interacting, and is the source of the difficulty of the mass gap problem. In plasma engineering, setting [A_mu, A_nu] = 0 is physically correct - the gauge group of electromagnetism is abelian - and once that is done, what remains is Maxwell theory, with every distinguishing feature of Yang-Mills gone."
+        },
+        {
+          "title": "The correct statement",
+          "quote": "the engineering correspondence of Yang-Mills lies in particle physics and lattice computation, not in plasma propulsion. The plasma passages should be read as contextual narrative and must not carry a step of any argument."
+        }
+      ],
+      "mathematical_boundary": "A research path, not a proof: existence of the lattice limit, persistence of the OS axioms in that limit, and uniformity of the variational bound under the double limit are all incomplete. The run in Appendix E verifies only the correctness of the action and the update algorithm; it does not measure glueball correlators, and performs neither the L -> infinity nor the a -> 0 extrapolation."
+    },
+    {
+      "chapter": 7,
+      "problem": "Hodge",
+      "section": "7.8",
+      "table": "Table 7.1",
+      "printed_page": 38,
+      "alignments": [
+        {
+          "id": "C7-01",
+          "mathematical_object": "Hodge decomposition (7.2)",
+          "physical_object": "Helmholtz-Hodge decomposition of flow and electromagnetic fields",
+          "level": "B",
+          "upgrade_condition": "Already holds: a theorem on compact Riemannian manifolds, implemented in computational mechanics via discrete exterior calculus",
+          "load_bearing": true
+        },
+        {
+          "id": "C7-02",
+          "mathematical_object": "Harmonic forms and H^k_dR",
+          "physical_object": "Topological invariants of meshes and porous structures (genus, connectivity)",
+          "level": "B",
+          "upgrade_condition": "Already holds (standard applied algebraic topology)",
+          "load_bearing": true
+        },
+        {
+          "id": "C7-03",
+          "mathematical_object": "Hard Lefschetz, Hodge-Riemann relations",
+          "physical_object": null,
+          "level": null,
+          "upgrade_condition": "No engineering correspondence at present",
+          "null_reason": "NO_CORRESPONDENCE_AT_PRESENT",
+          "pipeline_rule": "A gap. The null MUST be preserved; an extraction pipeline MUST NOT invent a counterpart."
+        },
+        {
+          "id": "C7-04",
+          "mathematical_object": "The Hodge conjecture (are rational (p,p) classes rational combinations of algebraic cycles?)",
+          "physical_object": "Lightweight lattices, porous materials",
+          "level": "D",
+          "upgrade_condition": "See the correction",
+          "corrected_in_v3": true,
+          "correction_ref": "REF-0001 #2"
+        }
+      ],
+      "load_bearing_count": "2 of 4",
+      "notes": [
+        {
+          "title": "Correction (REF-0001 #2) - two things that must be kept apart",
+          "quote": "Hodge theory - the existence and orthogonal decomposition of harmonic forms - is a proved analytic result, and its engineering correspondence is solid, at Level B. Everything engineering uses comes from this layer. The Hodge conjecture asks whether rational (p,p) cohomology classes must be rational combinations of algebraic cycle classes. This is a question about algebraicity in algebraic geometry, and shares no mathematical object with scale decomposition or material structure. The engineering sections rely entirely on the former and are unrelated to the conjecture."
+        },
+        {
+          "title": "Consequence",
+          "quote": "whether the Hodge conjecture is proved or refuted, not one of the engineering applications listed in this chapter would change."
+        },
+        {
+          "title": "Explicit absence is recorded as data",
+          "quote": "Hard Lefschetz and the Hodge-Riemann relations are listed with no physical object and no level: 'No engineering correspondence at present.'",
+          "why": "A null correspondence is recorded rather than omitted or filled in. An extraction pipeline MUST preserve the null and MUST NOT invent a counterpart."
+        }
+      ],
+      "mathematical_boundary": "Apart from the Lefschetz (1,1) case p = 1, the conjecture is open in higher degrees. Appendix J verifies a proved decomposition theorem and has nothing to do with the conjecture. There is not, and cannot be, a numerical experiment bearing on the Hodge conjecture itself."
+    },
+    {
+      "chapter": 8,
+      "problem": "Riemann",
+      "section": "8.8",
+      "table": "Table 8.1",
+      "printed_page": 43,
+      "alignments": [
+        {
+          "id": "C8-01",
+          "mathematical_object": "Explicit formula: zeros <-> primes",
+          "physical_object": null,
+          "level": "A",
+          "upgrade_condition": "Already holds (internal to mathematics, Section 8.7)",
+          "load_bearing": true,
+          "null_reason": "INTERNAL_TO_MATHEMATICS",
+          "pipeline_rule": "By design, not a gap. The alignment is between two mathematical objects; no physical counterpart is expected or required."
+        },
+        {
+          "id": "C8-02",
+          "mathematical_object": "Pair correlation of zeros",
+          "physical_object": "Eigenvalue statistics of the GUE ensemble",
+          "level": "C",
+          "upgrade_condition": "Montgomery's dictionary is explicit and Odlyzko's numerics agree closely, but equivalence is unproven"
+        },
+        {
+          "id": "C8-03",
+          "mathematical_object": "GUE statistics",
+          "physical_object": "Level-spacing statistics of heavy nuclei",
+          "level": "C",
+          "upgrade_condition": "Standard random-matrix theory; the connection to zeros is indirect"
+        },
+        {
+          "id": "C8-04",
+          "mathematical_object": "zeta zeros",
+          "physical_object": "Communication spectra, combustion resonance",
+          "level": "D",
+          "upgrade_condition": "See below"
+        }
+      ],
+      "load_bearing_count": "1 of 4",
+      "notes": [
+        {
+          "title": "Two senses of 'spectrum'",
+          "quote": "The spectrum in the engineering sections is the support of the Fourier transform S(omega) of a signal f(t); the zeros of zeta are the zero set of an analytically continued Dirichlet series. The word is shared, the object is not: one is a transform of a function, the other the location of the zeros of a function. No dictionary currently links them."
+        },
+        {
+          "title": "The one entry with an upgrade path",
+          "quote": "The condition that would raise 'zeta zeros -> physical spectrum' to Level B is explicit: the Hilbert-Polya programme, that is, the construction of a self-adjoint operator H whose spectrum is exactly {gamma_n}. Were such an operator constructed, Re(rho) = 1/2 would follow from self-adjointness and RH with it. No such operator is known, which is why this alignment cannot be upgraded."
+        },
+        {
+          "title": "Circularity in the chapter's own numerics",
+          "quote": "Appendix G verifies the counting formula N(T), not RH. The zeros it uses are produced by a root-finder operating on the critical line, so their real part being 1/2 is a premise of the algorithm and carries no evidential weight.",
+          "why": "The author identifies an assumption baked into his own computation and states that it therefore proves nothing about the hypothesis. This is the numerical-agreement-is-not-a-theorem rule applied to his own figure."
+        }
+      ],
+      "mathematical_boundary": "The hypothesis is open; what is assembled consists of established results together with current research directions."
+    },
+    {
+      "chapter": 9,
+      "problem": "BSD",
+      "section": "9.8",
+      "table": "Table 9.1",
+      "printed_page": 48,
+      "alignments": [
+        {
+          "id": "C9-01",
+          "mathematical_object": "Group structure of E(F_p)",
+          "physical_object": "Elliptic curve cryptography (TLS, digital signatures)",
+          "level": "A",
+          "upgrade_condition": "Already holds; this is the principal real-world deployment of elliptic curves",
+          "load_bearing": true,
+          "newly_added_in_v3": true
+        },
+        {
+          "id": "C9-02",
+          "mathematical_object": "E(C) ~= C/Lambda and the Weierstrass p function",
+          "physical_object": "Solutions of integrable mechanical systems (Euler top, spherical pendulum)",
+          "level": "B",
+          "upgrade_condition": "Already holds: p does solve those equations of motion",
+          "load_bearing": true
+        },
+        {
+          "id": "C9-03",
+          "mathematical_object": "rank E(Q), L(E,s), Sha(E)",
+          "physical_object": "Stability of orbit families",
+          "level": "D",
+          "upgrade_condition": "See below"
+        },
+        {
+          "id": "C9-04",
+          "mathematical_object": "Main formula (9.6)",
+          "physical_object": null,
+          "level": "A",
+          "upgrade_condition": "Internal to mathematics; verified numerically to 1.7e-9 in Appendix F",
+          "load_bearing": true,
+          "null_reason": "INTERNAL_TO_MATHEMATICS",
+          "pipeline_rule": "By design, not a gap. The alignment is between two mathematical objects; no physical counterpart is expected or required."
+        }
+      ],
+      "load_bearing_count": "3 of 4",
+      "notes": [
+        {
+          "title": "A correction concerning names",
+          "quote": "The 'elliptic curve' of number theory is a genus-one algebraic curve, named after elliptic integrals; the 'elliptic orbit' of celestial mechanics is a conic-section solution of the Kepler problem. They are not the same object, and the correspondence 'elliptic curve -> orbit family' built in the physical mapping section is a coincidence of naming, Level D, carrying no inference."
+        },
+        {
+          "title": "Why C9-03 cannot be upgraded",
+          "quote": "rank, the order of vanishing of L(E,s) and Sha(E) are arithmetic invariants of E over the rational field Q. Their definitions depend on the notion of a rational point, whereas orbital stability is a real-analytic property; the two share no common structure. Upgrading this entry would require an explicit dictionary sending arithmetic invariants to mechanical quantities, and none exists."
+        },
+        {
+          "title": "A FOURTH item: an omission found, not an error removed",
+          "quote": "The first row records something earlier versions omitted: elliptic curves do have a large-scale engineering application, but it is in cryptography, not orbital mechanics. The security of ECC rests on the difficulty of the discrete logarithm problem in E(F_p), which is directly tied to the arithmetic structure of this chapter and connects substantively to the complexity themes of the P versus NP chapter.",
+          "why": "Section 13.3 lists three corrections, all of which REMOVE a false link. This is a separate kind of result: the grading also surfaced a true correspondence the series had been missing. Recorded as REF-0002."
+        }
+      ],
+      "mathematical_boundary": "Proved in its main part only for ranks 0 and 1; higher ranks and the general main value formula remain open. |Sha(E)| = 1.000000002 from Appendix F is a numerical estimate whose accuracy depends on the depth of the height iteration (error 1.6e-4 at k = 7, falling to 1.7e-9 at k = 10). It supports BSD without proving it, and 37a1 is a rank-one curve already covered in its main part by Gross-Zagier and Kolyvagin."
+    },
+    {
+      "chapter": 10,
+      "problem": "P vs NP",
+      "section": "10.8",
+      "table": "Table 10.1",
+      "printed_page": 53,
+      "alignments": [
+        {
+          "id": "C10-01",
+          "mathematical_object": "NP-complete problems (TSP, scheduling, packing)",
+          "physical_object": "Mission planning, resource allocation, route selection",
+          "level": "A",
+          "upgrade_condition": "Already holds: these engineering problems are the problems on Karp's list",
+          "load_bearing": true
+        },
+        {
+          "id": "C10-02",
+          "mathematical_object": "Verifier characterisation (10.6)",
+          "physical_object": "'Checking a trajectory is feasible' is easy, 'finding the best one' is hard",
+          "level": "A",
+          "upgrade_condition": "Already holds",
+          "load_bearing": true
+        },
+        {
+          "id": "C10-03",
+          "mathematical_object": "Worst-case complexity",
+          "physical_object": "Difficulty of actual instances",
+          "level": "C",
+          "upgrade_condition": "Requires specifying the parameter regime of real instances; NP-hardness is a worst-case statement and does not imply any given instance is hard"
+        },
+        {
+          "id": "C10-04",
+          "mathematical_object": "'Geometry' of the search space",
+          "physical_object": "Geometry in the differential-geometric sense",
+          "level": "D",
+          "upgrade_condition": "A combinatorial search space is a discrete graph, not a manifold; 'geometry' here differs in meaning from other chapters"
+        }
+      ],
+      "load_bearing_count": "2 of 4",
+      "notes": [
+        {
+          "title": "The substance of the Level A entries",
+          "quote": "This is the chapter with the firmest engineering correspondence of the seven: trajectory selection, observation scheduling and resource allocation in aerospace missions simply are NP-complete problems, requiring no analogy. The price is that the alignment inherits the difficulty: if P != NP, no general polynomial-time optimal algorithm for those tasks exists.",
+          "why": "A Level A identity cuts both ways. Identity transfers the problem's hardness along with its structure."
+        },
+        {
+          "title": "The practical gap at Level C",
+          "quote": "Appendix H quantifies exactly this gap: on the same random 3-SAT instances, exhaustive scanning grows as 2^(1.041n) while a CDCL solver is faster by orders of magnitude. Engineering cares about the latter, but the latter does not refute NP-hardness - it shows only that real instances often have exploitable structure. The correct statement in an engineering context is therefore 'no general efficient algorithm exists', not 'these tasks cannot be solved in practice'."
+        },
+        {
+          "title": "The numerical experiment proves nothing about separation",
+          "quote": "exhaustive search is the cost of one algorithm, an upper bound, whereas P != NP demands a lower bound over all algorithms. The CDCL curve on the same instances, orders of magnitude faster, illustrates the distance between 'this algorithm is slow' and 'the problem is intrinsically hard'."
+        }
+      ],
+      "mathematical_boundary": "Entirely open, and its boundary differs in kind from the other six: here it is known that certain routes to a proof cannot succeed. Relativisation, natural proofs and algebrisation respectively close off diagonalisation, most combinatorial circuit lower bound techniques, and arithmetisation. Any claimed solution must first explain how it evades all three."
+    }
+  ],
+  "null_semantics": {
+    "NO_CORRESPONDENCE_AT_PRESENT": "A recorded gap. Level is also null. MUST NOT be filled in.",
+    "INTERNAL_TO_MATHEMATICS": "Level is assigned (A here) and the alignment is real; it simply has no physical side. Not a gap.",
+    "why_the_distinction_matters": "Both appear as a null physical_object. Collapsing them would either turn a gap into a claim or turn a real internal-to-mathematics Level A alignment into a missing-data report."
+  }
+}

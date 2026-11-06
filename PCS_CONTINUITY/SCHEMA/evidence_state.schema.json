@@ -1,0 +1,9 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/evidence_state.schema.json",
+  "title": "EVIDENCE_STATE",
+  "description": "Union of v0.3 and OP MASTER TASK sec.5. No state was removed; removal would retroactively modify a frozen historical record.",
+  "enum": ["OBSERVATION", "HYPOTHESIS", "NEEDS_VERIFICATION", "UNRESOLVED", "TESTED",
+           "PARTIALLY_SUPPORTED", "SUPPORTED", "VALIDATED", "REFUTED", "FAILED",
+           "SUPERSEDED", "NOT_APPLICABLE"],
+  "$comment": "Forbidden equivalences: SUPPORTED!=VALIDATED, UNKNOWN!=ZERO, NOT_MEASURED!=MEASURED_ZERO, CORRELATION!=MECHANISM, REFUTED!=FAILED, UNRESOLVED!=FAILED, AI_AGREEMENT!=VALIDATION."
+}

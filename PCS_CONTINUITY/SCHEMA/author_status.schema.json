@@ -1,0 +1,26 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/author_status.schema.json",
+  "title": "AUTHOR_STATUS",
+  "description": "Independent of CREDENTIAL_STATUS. INVARIANT-01, INVARIANT-10.",
+  "type": "object",
+  "required": ["status", "as_of", "set_by"],
+  "properties": {
+    "status": { "enum": ["ACTIVE", "PAUSED", "UNCONFIRMED", "CONFIRMED_UNAVAILABLE"] },
+    "as_of": { "type": "string", "format": "date-time" },
+    "set_by": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["AUTHOR", "LAWFUL_HUMAN_PROCESS", "SYSTEM_TIMEOUT"] },
+        "reference": { "type": "string", "description": "legal document identifier or credential id" } } },
+    "transparency_commitment_id": { "type": "string" },
+    "objection_window_closes_at": { "type": "string", "format": "date-time" } },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "CONFIRMED_UNAVAILABLE" } } },
+      "then": { "properties": { "set_by": { "properties": { "kind": { "const": "LAWFUL_HUMAN_PROCESS" } } } },
+                "required": ["transparency_commitment_id", "objection_window_closes_at"],
+                "description": "INVARIANT-01: system timeout and AI MUST NOT set this. CLASS_4 operation." } },
+    { "if": { "properties": { "set_by": { "properties": { "kind": { "const": "SYSTEM_TIMEOUT" } } } } },
+      "then": { "properties": { "status": { "const": "UNCONFIRMED" } },
+                "description": "Timeout MAY only move to UNCONFIRMED. It MAY trigger notification and preservation guarantees, never a further status change." } } ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "pcs-cartography-extension-registry-v1",
+  "generatedAt": "2026-10-13T00:00:00+08:00",
+  "objects": [
+    {
+      "canonicalObjectId": "gaia:gcns:10pc",
+      "canonicalName": "Gaia GCNS stars within 10 pc",
+      "aliases": [
+        "Nearby Stars 10 pc",
+        "GCNS 10 pc"
+      ],
+      "physicalScale": "STELLAR_NEIGHBORHOOD",
+      "objectClass": "STAR",
+      "capabilityStatus": "TRACK_B_PHASE_4"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "gaia:gcns:10pc",
+      "productId": "pcs-cartography:nearby-stars:gcns-10pc:proper-motion-vector-map:v1",
+      "productType": "PROPER_MOTION_VECTOR_MAP",
+      "title": "Nearby Stars — GCNS 10 pc Proper-Motion Vectors",
+      "physicalScale": "STELLAR_NEIGHBORHOOD",
+      "objectClass": "STAR",
+      "epoch": "J2016.0",
+      "epochMode": "SOURCE_CATALOG_EPOCH",
+      "coordinateFrame": "ICRS",
+      "units": "proper motion mas/year; arrows display-scaled 8–34 px",
+      "scientificFidelity": "OBSERVED / CATALOG + PROJECTION-DERIVED GLYPHS",
+      "sourceDatasets": [
+        "ESA Gaia Archive · Gaia EDR3 / GCNS v1"
+      ],
+      "viewCount": 1,
+      "legendText": "303 source-supported angular-motion vectors. Direction uses the local Mollweide Jacobian; arrow length is log-bounded display scaling (8–34 px), not elapsed-time displacement.",
+      "limitationsSummary": "Eligible 303/303; excluded 0. Angular proper motion only; no radial-velocity inference, 3D velocity, trajectory, temporal propagation or 4D Field.",
+      "availableFormats": [
+        "SVG",
+        "PNG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/nearby-stars-gcns-10pc-proper-motion-v1/plate.png",
+      "files": {
+        "SVG": "output/nearby-stars-gcns-10pc-proper-motion-v1/plate.svg",
+        "PNG": "output/nearby-stars-gcns-10pc-proper-motion-v1/plate.png",
+        "JSON": "output/nearby-stars-gcns-10pc-proper-motion-v1/scientific.json",
+        "CSV": "output/nearby-stars-gcns-10pc-proper-motion-v1/data.csv"
+      },
+      "manifestPath": "output/nearby-stars-gcns-10pc-proper-motion-v1/manifest.json",
+      "provenancePath": "output/nearby-stars-gcns-10pc-proper-motion-v1/provenance.json"
+    }
+  ]
+}

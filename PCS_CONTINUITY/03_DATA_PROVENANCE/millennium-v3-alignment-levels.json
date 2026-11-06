@@ -1,0 +1,185 @@
+{
+  "table_id": "PCS-ALIGN-MILLENNIUM-V3-T131",
+  "generated_at": "2026-09-16T00:00:00Z",
+  "source_document": {
+    "original_object_id": "millennium-v3.0",
+    "doi": "10.5281/zenodo.22769958",
+    "table": "Table 13.1 - Distribution of structural alignments by level",
+    "section": "13.3",
+    "criteria_defined_in": "3.3",
+    "printed_page": 61
+  },
+  "support_status": "INFERRED",
+  "support_status_rationale": "These are the AUTHOR'S OWN structural alignments and the AUTHOR'S OWN level assignments. They are not extracted third-party facts. Section 13.4 states plainly: 'levels are assigned by the author. Borderline cases, especially between B and C, may be disputed.' Ingesting these as EXPLICIT would be exactly the failure mode 03_DATA_PROVENANCE/README.md warns about.",
+  "extraction": {
+    "method": "VISION_READ",
+    "extracted_by": "claude-opus-5",
+    "extracted_at": "2026-09-16",
+    "verification_status": "NEEDS_VERIFICATION",
+    "complete": false,
+    "note": "Transcribed from Table 13.1 only. The per-chapter section x.8 alignment tables, which carry each correspondence's individual UPGRADE CONDITION, are NOT yet extracted. An entry without its upgrade condition is incomplete: section 3.3 requires every alignment to state what would raise it one level."
+  },
+  "level_definitions": {
+    "A": {
+      "name": "identity",
+      "definition": "The physical or engineering model IS the mathematical object; there is no approximation between them.",
+      "may_carry_inference": true,
+      "figure_eligible": true,
+      "label_required": null
+    },
+    "B": {
+      "name": "rigorous specialisation or limit",
+      "definition": "The physical object is a rigorous special case, restriction or limit of the mathematical object, and a theorem supports the relation.",
+      "may_carry_inference": true,
+      "figure_eligible": true,
+      "label_required": null
+    },
+    "C": {
+      "name": "correspondence with an explicit dictionary",
+      "definition": "A definite dictionary between the two can be written down and numerical or experimental agreement is observed, but equivalence is unproven.",
+      "may_carry_inference": false,
+      "figure_eligible": true,
+      "label_required": "CONJECTURAL"
+    },
+    "D": {
+      "name": "verbal analogy",
+      "definition": "Only vocabulary or a name is shared; there is no common mathematical structure.",
+      "may_carry_inference": false,
+      "figure_eligible": false,
+      "label_required": null
+    }
+  },
+  "inference_rule": {
+    "quote": "Level D is not an error: it can be a useful figure of speech. But it may not appear as a link in an argument. The rule adopted here is that inferences travel only along links of Level A or B; Level C links must be labelled as conjectural; Level D links carry no argumentative weight.",
+    "source_section": "3.3"
+  },
+  "self_check_note": {
+    "quote": "This table is the most direct self-check in the work: it shows that the links able to carry an inference are few.",
+    "source_section": "13.3"
+  },
+  "author_stated_limitations": [
+    "Subjectivity of the grading: levels are assigned by the author. Borderline cases, especially between B and C, may be disputed. The value of the table is that it makes such disputes specific, not that it claims the grading is beyond question.",
+    "Cross-problem: shared vocabulary such as 'topology', 'field' and 'spectrum' denotes different mathematical objects in different chapters. As Table 13.1 shows, most cross-problem commonality sits at Level D - shared words, not shared structure - and no inference in this work rests on it."
+  ],
+  "alignments": [
+    {
+      "id": "A-01",
+      "level": "A",
+      "statement": "Navier-Stokes = the engineering flow model"
+    },
+    {
+      "id": "A-02",
+      "level": "A",
+      "statement": "quantum Yang-Mills = QCD"
+    },
+    {
+      "id": "A-03",
+      "level": "A",
+      "statement": "NP-complete problems = mission planning and scheduling"
+    },
+    {
+      "id": "A-04",
+      "level": "A",
+      "statement": "the group E(F_p) = elliptic curve cryptography"
+    },
+    {
+      "id": "A-05",
+      "level": "A",
+      "statement": "the explicit formula and the BSD main formula (internal to mathematics)"
+    },
+    {
+      "id": "B-01",
+      "level": "B",
+      "statement": "Hodge decomposition -> Helmholtz-Hodge and discrete exterior calculus"
+    },
+    {
+      "id": "B-02",
+      "level": "B",
+      "statement": "the energy inequality -> discrete dissipativity"
+    },
+    {
+      "id": "B-03",
+      "level": "B",
+      "statement": "the mass gap -> glueball masses"
+    },
+    {
+      "id": "B-04",
+      "level": "B",
+      "statement": "the Weierstrass p function -> integrable systems"
+    },
+    {
+      "id": "B-05",
+      "level": "B",
+      "statement": "three-manifolds -> energy level sets"
+    },
+    {
+      "id": "C-01",
+      "level": "C",
+      "statement": "Leray weak solutions -> CFD convergence"
+    },
+    {
+      "id": "C-02",
+      "level": "C",
+      "statement": "pair correlation of zeta zeros -> GUE statistics"
+    },
+    {
+      "id": "C-03",
+      "level": "C",
+      "statement": "worst-case complexity -> real instance difficulty"
+    },
+    {
+      "id": "C-04",
+      "level": "C",
+      "statement": "RANS/LES -> Navier-Stokes"
+    },
+    {
+      "id": "D-01",
+      "level": "D",
+      "statement": "The Poincare conjecture -> closed-loop systems",
+      "corrected_in_v3": true,
+      "correction_ref": "REF-0001 #3"
+    },
+    {
+      "id": "D-02",
+      "level": "D",
+      "statement": "Yang-Mills -> plasma propulsion",
+      "corrected_in_v3": true,
+      "correction_ref": "REF-0001 #1"
+    },
+    {
+      "id": "D-03",
+      "level": "D",
+      "statement": "the Hodge conjecture -> porous materials",
+      "corrected_in_v3": true,
+      "correction_ref": "REF-0001 #2"
+    },
+    {
+      "id": "D-04",
+      "level": "D",
+      "statement": "zeta zeros -> communication spectra"
+    },
+    {
+      "id": "D-05",
+      "level": "D",
+      "statement": "rank E(Q) and Sha(E) -> orbital stability"
+    },
+    {
+      "id": "D-06",
+      "level": "D",
+      "statement": "the 'geometry' of a search space"
+    }
+  ],
+  "figure_generator_gate": {
+    "rule": "A correspondence MUST NOT be rendered as a link in a generated figure unless its level is A or B, or it is C and the figure carries the CONJECTURAL label. Level D correspondences MUST NOT be drawn as links at all.",
+    "why": "The Level D row contains the most visually attractive correspondences in the whole document. An automatic figure generator with no level gate will preferentially draw exactly the links that carry no argumentative weight.",
+    "relates_to": "PCS_OBSERVATORY/pcs-structural-scientific-figures.js and the SUPPORT_STATUS rule in pcs-math-structure-schema.js ('Figures may only use EXPLICIT/DERIVED')"
+  },
+  "completeness_correction": {
+    "added": "2026-09-16",
+    "finding": "This file is built from Table 13.1, which is a SELECTION and not the documents complete alignment set.",
+    "evidence": "The Poincare chapter Table 4.1 carries four correspondences; Table 13.1 lists only two of them.",
+    "consequence": "The 20 entries here MUST NOT be read as the total alignment count. Authoritative per-chapter tables are in millennium-v3-chapter-alignments.json.",
+    "also_missing": "Table 13.1 carries no upgrade conditions. Section 3.3 requires every alignment to state one, so every entry in this file is incomplete by the papers own rule.",
+    "still_valid_for": "the level definitions, the section 3.3 inference rule, the figure_generator_gate, and the author-stated limitations. Those are document-wide and do not depend on the selection."
+  }
+}

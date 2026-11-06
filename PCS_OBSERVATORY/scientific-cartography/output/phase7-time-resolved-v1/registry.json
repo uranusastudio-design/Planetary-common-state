@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "pcs-cartography-phase7-product-registry-v1",
+  "generatedAt": "2026-10-27T20:00:00+08:00",
+  "physicalScales": [],
+  "objects": [
+    {
+      "canonicalObjectId": "kepler-target:757450",
+      "canonicalName": "Kepler-75",
+      "aliases": [
+        "KIC 757450"
+      ],
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "STAR",
+      "capabilityStatus": "SOURCE_BACKED_PHASE7_TIME_RESOLVED"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "kepler-target:757450",
+      "productId": "pcs-cartography:kepler-75:q2-lightcurve:v1",
+      "productType": "MEASUREMENT_TIME_SERIES",
+      "title": "KEPLER-75 · Q2 LIGHT CURVE",
+      "physicalScale": "MILKY_WAY",
+      "objectClass": "STAR",
+      "epoch": "2009-06-20 to 2009-09-16",
+      "epochMode": "OBSERVATION_TIME_SERIES",
+      "coordinateFrame": "KIC target direction in ICRS/J2000; photometry is unresolved target aperture flux",
+      "units": "BJD_TDB days; SAP_FLUX e-/s; PDCSAP_FLUX e-/s; flux error e-/s; SAP_QUALITY bitmask",
+      "scientificFidelity": "OBSERVED SAP + PIPELINE-CORRECTED PDCSAP",
+      "sourceDatasets": [
+        "MAST Kepler DR25 KIC 757450 Q2 long-cadence FITS"
+      ],
+      "viewCount": 1,
+      "recordCount": 4354,
+      "legendText": "SAP / PDCSAP · QUALITY BITMASK EXPOSED",
+      "limitationsSummary": "SAP and PDCSAP are distinct pipeline products and are never silently merged. PDCSAP is pipeline-corrected photometry, not a direct raw measurement and not a transit interpretation. SAP_QUALITY is exposed as a bitmask; the viewer may filter to zero but never deletes source rows. This bounded Phase 7 batch contains KIC 757450 Quarter 2 only; it does not claim target or mission completeness. No orbital phase, transit classification, detrending, interpolation, stitching, or astrophysical inference is added.",
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/phase7-time-resolved-v1/kepler-75-q2-lightcurve/preview.svg",
+      "files": {
+        "JSON": "output/phase7-time-resolved-v1/kepler-75-q2-lightcurve/scientific.json",
+        "CSV": "output/phase7-time-resolved-v1/kepler-75-q2-lightcurve/data.csv",
+        "SVG": "output/phase7-time-resolved-v1/kepler-75-q2-lightcurve/preview.svg"
+      },
+      "manifestPath": "output/phase7-time-resolved-v1/kepler-75-q2-lightcurve/manifest.json"
+    }
+  ]
+}

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4D · Point / State | PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff; --pink: #f472b6;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; border-top: 1px solid rgba(89,214,255,.18); }
+  .stage { position: relative; height: min(80vh, 760px); min-height: 540px; border-right: 1px solid rgba(89,214,255,.18); }
+  canvas#view { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  /* One flex container for the top overlays: absolute offsets cannot know how
+     tall wrapped text becomes, and in flow they cannot overlap at all. */
+  .overlays { position: absolute; left: 12px; right: 12px; top: 10px; display: flex;
+    justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+  .overlays .left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .hud { font: .66rem/1.6 var(--mono); letter-spacing: .06em; }
+  .hud .v { color: var(--violet); }
+  .hud .a { color: #f97316; }
+  .box { font: .66rem/1.7 var(--mono); color: var(--muted); min-width: 0;
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(5,25,38,.85); }
+  .box b { color: var(--text); font-weight: 600; }
+  .box .k { color: var(--muted); letter-spacing: .1em; }
+  .box .hide { color: var(--violet); }
+  .box .coll { color: var(--pink); }
+  .box .cam { color: var(--green); }
+  .legend { position: absolute; left: 12px; bottom: 44px; font: .62rem/1.6 var(--mono);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; background: rgba(5,25,38,.85); pointer-events: none; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .foot { position: absolute; left: 12px; right: 168px; bottom: 10px; font: .66rem/1.4 var(--mono); color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pad { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 38px); gap: 6px;
+    padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: rgba(5,25,38,.85); }
+  .pad button { height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; background: rgba(8,24,39,.9);
+    color: var(--text); font: 600 .85rem var(--mono); cursor: pointer; }
+  .pad button:hover { border-color: var(--cyan); }
+  .pad .blank { visibility: hidden; }
+  aside { padding: 14px; display: grid; gap: 14px; align-content: start; max-height: min(80vh, 760px); overflow-y: auto; }
+  section h2 { margin: 0 0 8px; font: 700 .66rem var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  table.coords { width: 100%; border-collapse: collapse; font: .66rem/1.7 var(--mono); }
+  table.coords th { text-align: left; color: var(--muted); font-weight: 600; letter-spacing: .08em;
+    border-bottom: 1px solid var(--border); padding: 2px 4px; }
+  table.coords td { padding: 2px 4px; border-bottom: 1px solid rgba(31,77,120,.35); overflow-wrap: anywhere; }
+  table.coords tr.shown td:first-child { color: var(--cyan); }
+  table.coords tr.hidden td:first-child { color: var(--violet); }
+  table.coords td.role-unknown { color: var(--amber); }
+  table.coords td.missing { color: var(--red); }
+  dl { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 4px 10px; margin: 0; font-size: .78rem; }
+  dt { color: var(--muted); font: .66rem/1.8 var(--mono); letter-spacing: .08em; }
+  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .eq { font: .8rem/1.7 var(--mono); color: var(--text); padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: rgba(5,25,38,.7); }
+  label.param { display: grid; grid-template-columns: 58px 1fr 66px; align-items: center; gap: 8px; font: .72rem var(--mono); color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  output { text-align: right; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { font: .64rem var(--mono); letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: rgba(8,24,39,.9); color: var(--muted); }
+  .chips button[aria-pressed=true] { color: var(--text); border-color: var(--cyan); background: rgba(34,211,238,.14); }
+  .not { display: flex; flex-wrap: wrap; gap: 5px; }
+  .not span { font: .64rem var(--mono); letter-spacing: .06em; padding: 2px 7px; border: 1px solid rgba(239,68,68,.45);
+    border-radius: 999px; color: #fca5a5; }
+  ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: .7rem/1.4 var(--mono); }
+  ul.checks li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; overflow-wrap: anywhere; }
+  .pass { color: var(--green); } .fail { color: var(--red); }
+  .status { display: inline-block; font: 700 .66rem var(--mono); letter-spacing: .12em; padding: 3px 9px; border-radius: 4px;
+    border: 1px solid rgba(245,158,11,.55); color: var(--amber); }
+  .human { border: 1px solid rgba(157,124,255,.5); border-radius: 6px; padding: 8px 10px;
+    font: .66rem/1.7 var(--mono); color: #cbb8ff; }
+  .chain { font: .62rem/1.7 var(--mono); color: var(--muted); }
+  .chain b { color: var(--text); }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .stage { border-right: 0; border-bottom: 1px solid rgba(89,214,255,.18); }
+    .overlays { flex-direction: column; align-items: stretch; gap: 10px; }
+    .overlays .left { gap: 10px; }
+  }
+  .mark { font: .64rem var(--mono); line-height: 1.7; overflow-wrap: anywhere; }
+  .mark .b { color: var(--amber); } .mark .n { color: var(--muted); }
+  .refuse { font: .68rem/1.7 var(--mono); color: #fca5a5; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sync"><span>4D REPRESENTATION LAYER</span><span>17 · POINT / STATE · v1.0 DRAFT · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <header>
+    <h1>4D POINT / STATE 四維點與狀態</h1>
+    <p class="sub"><b>四維身分不等於三維投影。</b>X = (q₁, q₂, q₃, q₄)。3D 字典問的是「這是什麼形狀」；這一關問得更早：<b>在決定人能看見幾維之前，這個物件身上有什麼</b>。所以六件事不猜：<b>第四維預設不是時間</b>（可能是參數、相位、溫度、尺度，或未知 —— UNKNOWN 就維持 UNKNOWN）；四個數字<b>不等於有度規</b>；<b>藏起來 ≠ 不存在</b>；<b>編碼 ≠ 空間軸</b>；投影碰撞<b>不准去重</b>；<b>相機不是投影</b>。</p>
+  </header>
+  <div class="layout">
+    <div class="stage">
+      <canvas id="view" aria-label="4D point / state projection"></canvas>
+      <div class="overlays">
+        <div class="left">
+          <div class="hud"><div class="v">4D SOURCE STATE</div><div class="a">PRIMITIVE · NO ARTIFACT LOADED</div></div>
+          <div class="box" id="axes"></div>
+        </div>
+        <div class="box" id="readout"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="foot" id="foot">drag to orbit</div>
+      <div class="pad" aria-label="Camera">
+        <span class="blank"></span><button data-orbit="0,-0.12" aria-label="Orbit up">▲</button><span class="blank"></span>
+        <button data-orbit="-0.12,0" aria-label="Orbit left">◀</button><button data-reset aria-label="Reset view">●</button><button data-orbit="0.12,0" aria-label="Orbit right">▶</button>
+        <span class="blank"></span><button data-orbit="0,0.12" aria-label="Orbit down">▼</button><span class="blank"></span>
+      </div>
+    </div>
+    <aside>
+      <section><h2>STATUS</h2><span class="status" id="status">v1.0 DRAFT · 待驗收</span></section>
+      <section><h2>DEFINITION</h2><div class="eq">X = (q₁, q₂, q₃, q₄) ∈ M⁴ · 4D identity ≠ 3D projection</div></section>
+      <section>
+        <h2>SPECIMEN</h2>
+        <div style="display:grid;gap:6px">
+          <div class="chips" id="families">
+            <button data-family="GENERIC" aria-pressed="true">17.A 通用 (1,2,3,4)</button>
+            <button data-family="COLLISION">17.E 投影碰撞</button>
+            <button data-family="SPACETIME">17.H 空間×3＋時間</button>
+            <button data-family="PARAMETRIC">17.I 空間×3＋參數</button>
+            <button data-family="UNKNOWN">17.J 第四維未知</button>
+            <button data-family="HETERO">17.K (m,m,m,K)</button>
+            <button data-family="PARTIAL">17.L 少一個座標</button>
+            <button data-family="SCALE">17.O 尺度 1e-6…1e7</button>
+          </div>
+          <div class="chips" id="selects">
+            <button data-select="1,2,3" aria-pressed="true">17.B 選 q₁q₂q₃</button>
+            <button data-select="1,2,4">17.C 選 q₁q₂q₄</button>
+            <button data-select="1,3,4">選 q₁q₃q₄</button>
+            <button data-select="2,3,4">選 q₂q₃q₄</button>
+            <button data-select="MATRIX">17.M 線性投影 P</button>
+          </div>
+          <div class="chips" id="encodings">
+            <button data-encode="NONE" aria-pressed="true">不編碼</button>
+            <button data-encode="COLOR">17.G q₄ → 顏色</button>
+            <button data-encode="SIZE">q₄ → 大小</button>
+            <button data-encode="ANIMATION">q₄ → 動畫</button>
+          </div>
+          <div class="chips" id="extras">
+            <button data-extra="compare">17.D 兩種投影並排</button>
+            <button data-extra="badmatrix">17.M 壞掉的投影矩陣</button>
+            <button data-extra="metric">17.N 問距離</button>
+          </div>
+          <label class="param">縮放 q₃<input type="range" id="dscale" min="-3" max="3" step="1" value="0"><output for="dscale"></output></label>
+        </div>
+      </section>
+      <section>
+        <h2>來源狀態 · 四個座標都在</h2>
+        <table class="coords" id="coordtable"></table>
+      </section>
+      <section>
+        <h2>身分 · 維度</h2>
+        <dl>
+          <dt>STATE ID</dt><dd id="i-id"></dd>
+          <dt>SPACE CLASS</dt><dd id="i-class"></dd>
+          <dt>COMPLETENESS</dt><dd id="i-complete"></dd>
+          <dt>FRAME</dt><dd id="i-frame"></dd>
+          <dt>PROVENANCE</dt><dd id="i-prov"></dd>
+          <dt>DIMENSIONS</dt><dd id="i-dim"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>表示 · 相機（兩件事）</h2>
+        <dl>
+          <dt>4D→3D</dt><dd id="r-op"></dd>
+          <dt>AXES</dt><dd id="r-axes"></dd>
+          <dt>HIDDEN</dt><dd id="r-hidden"></dd>
+          <dt>ENCODING</dt><dd id="r-enc"></dd>
+          <dt>CAMERA</dt><dd id="r-cam"></dd>
+        </dl>
+      </section>
+      <section><h2>損失了什麼</h2><div class="chain" id="loss"></div></section>
+      <section><h2>回溯鏈</h2><div class="chain" id="chain"></div></section>
+      <section><h2>標記</h2><div class="mark" id="marks"></div></section>
+      <section><h2>REFUSED</h2><div class="refuse" id="refused"></div></section>
+      <section><h2>LIVE ACCEPTANCE</h2><ul class="checks" id="checks"></ul></section>
+      <section>
+        <h2>要你本人看的八條</h2>
+        <div class="human">
+          17.43 看得出現在是四取三裡的哪三個<br>
+          17.44 分得出「藏起來」和「根本沒有」<br>
+          17.45 同一點上的兩個狀態，看得出來是兩個<br>
+          17.46 換投影時畫面變、但不暗示來源變了<br>
+          17.47 編碼的那一維，看得出來是編碼<br>
+          17.48 異質狀態沒有看起來像 Euclidean R⁴<br>
+          17.49 UNKNOWN 有被保住，不是被猜掉<br>
+          17.50 拒絕訊息分得清是身分無效、語意不足、投影損失、還是沒實作<br><br>
+          規格原文：<b>Automated tests do not substitute for gates 17.43–17.50.</b>
+        </div>
+      </section>
+      <section><h2>REPRESENTS</h2><dl><dt>REPRESENTS</dt><dd>null — set by data, not by the primitive</dd></dl><div class="not" id="not" style="margin-top:8px"></div></section>
+    </aside>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    POINT_STATE_4D_SPEC, STATE_STATUS, STATE_REASON, SEMANTIC_ROLE, PROVENANCE,
+    SPACE_CLASS, COMPLETENESS, ENCODING_CHANNEL, MISSING,
+    coordinate, pointState4D, euclideanMetric, distance, selectCoordinates,
+    linearProjection, project, projectionCollision, buildability,
+  } from "./pcs-primitive-4d-point-state.js?v=p4d-v2";
+  import {
+    RENDER_MODE, STATE_MARK, STATE_STYLE, display, axisLabel, colourFor,
+    camera3D, projectStates, compareProjections, drawStates, drawAxisLabels,
+    drawCollisionBadge, stateReadout, projectionAndCameraDistinguished,
+    axesAreAttributed, readoutIsTruthfullyFormatted,
+  } from "./pcs-primitive-4d-point-state-render.js?v=p4d-v2";
+  import { makeCamera, orbitCamera, project as project3, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+
+  const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+  const HOME = () => makeCamera({ theta: 0.6, phi: 0.45, radius: 6 });
+  let cam = HOME();
+  let family = "GENERIC", selection = [1, 2, 3], encode = "NONE";
+  const extras = { compare: false, badmatrix: false, metric: false };
+  $("not").innerHTML = POINT_STATE_4D_SPEC.is_not.map((w) => `<span>NOT ${w}</span>`).join("");
+  $("legend").innerHTML = [
+    ["來源狀態", STATE_STYLE.point], ["投影碰撞", STATE_STYLE.collided], ["被藏起來的座標", STATE_STYLE.hidden],
+  ].map(([t, c]) => `<div><i style="background:${c}"></i>${t}</div>`).join("");
+
+  const M4 = { 1: { unit: "m" }, 2: { unit: "m" }, 3: { unit: "m" }, 4: { unit: "m" } };
+  const co = (values, over = {}) => values.map((v, i) => coordinate({ index: i + 1, value: v, ...(over[i + 1] ?? {}) }));
+  const st = (stateId, values, over = {}, opts = {}) =>
+    pointState4D({ stateId, coordinates: co(values, over), frame: "SOURCE", ...opts });
+
+  const SPATIAL = (u = "m") => ({ unit: u, semanticRole: SEMANTIC_ROLE.SPACE });
+
+  function specimen() {
+    switch (family) {
+      case "GENERIC": return { states: [st("X", [1, 2, 3, 4], M4,
+        { spaceClass: SPACE_CLASS.EUCLIDEAN_R4_POINT, metric: euclideanMetric({ unit: "m" }) })] };
+      case "COLLISION": return { states: [
+        st("X", [1, 2, 3, 4], M4, { spaceClass: SPACE_CLASS.EUCLIDEAN_R4_POINT, metric: euclideanMetric({ unit: "m" }) }),
+        st("Y", [1, 2, 3, 9], M4, { spaceClass: SPACE_CLASS.EUCLIDEAN_R4_POINT, metric: euclideanMetric({ unit: "m" }) }),
+      ] };
+      case "SPACETIME": return { states: [st("event", [1, 2, 3, 5], {
+        1: { ...SPATIAL(), symbol: "x" }, 2: { ...SPATIAL(), symbol: "y" },
+        3: { ...SPATIAL(), symbol: "z" }, 4: { unit: "s", semanticRole: SEMANTIC_ROLE.TIME, symbol: "t" },
+      })] };
+      case "PARAMETRIC": return { states: [st("param", [1, 2, 3, 0.4], {
+        1: SPATIAL(), 2: SPATIAL(), 3: SPATIAL(),
+        4: { semanticRole: SEMANTIC_ROLE.PARAMETER, symbol: "λ" },
+      })] };
+      case "UNKNOWN": return { states: [st("unknown", [1, 2, 3, 0.4], {
+        1: SPATIAL(), 2: SPATIAL(), 3: SPATIAL(),
+      })] };
+      case "HETERO": return { states: [st("hetero", [1, 2, 3, 300], {
+        1: SPATIAL(), 2: SPATIAL(), 3: SPATIAL(),
+        4: { unit: "K", semanticRole: SEMANTIC_ROLE.STATE_VARIABLE, symbol: "T" },
+      })] };
+      case "PARTIAL": return { states: [st("partial", [1, 2, 3, MISSING], M4)] };
+      case "SCALE": return { states: [st("scaled", [1e-6, 2, 3, 1e7], M4,
+        { spaceClass: SPACE_CLASS.EUCLIDEAN_R4_POINT, metric: euclideanMetric({ unit: "m" }) })] };
+      default: throw new Error(family);
+    }
+  }
+
+  const GOOD_P = linearProjection([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], { name: "P123" });
+  const BAD_P = () => linearProjection([[1, 0, 0, 0], [0, 1, 0, 0]], { name: "P_broken" });
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function line2(a, b, color, width = 1) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); }
+
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+
+    const s = specimen();
+    const states = s.states;
+    const primary = states[0];
+    const exp = +$("dscale").value;
+    const dscales = exp === 0 ? null : [1, 1, Math.pow(10, exp)];
+
+    // The 4D→3D step. Declared, never defaulted — a bad matrix is offered on
+    // purpose so its refusal can be seen.
+    const operation = extras.badmatrix ? BAD_P()
+      : (selection === "MATRIX" ? GOOD_P : selection);
+
+    const camera = camera3D({ theta: cam.theta, phi: cam.phi, radius: cam.radius });
+    const encoding = encode === "NONE" ? null
+      : { coordinateIndex: 4, channel: ENCODING_CHANNEL[encode] };
+
+    // Fit the visible positions, then centre on them.
+    let scale = Math.min(W, H) * 0.22;
+    const probe = projectStates(states, operation, camera, {
+      cx: 0, cy: 0, scale: 1, encoding, encodingRange: null,
+    });
+    if (probe.status === STATE_STATUS.STATE_VALID) {
+      const reach = probe.points.reduce((m, p) => Math.max(m, Math.hypot(...p.position3)), 0);
+      scale = (Math.min(W, H) * 0.34) / Math.max(1e-12, reach);
+    }
+
+    const range4 = [Math.min(...states.map((x) => Number.isFinite(x.values[3]) ? x.values[3] : 0)),
+                    Math.max(...states.map((x) => Number.isFinite(x.values[3]) ? x.values[3] : 1))];
+    const projected = projectStates(states, operation, camera, {
+      cx: W / 2, cy: H / 2, scale, mode: RENDER_MODE.SELECT_3_OF_4,
+      encoding, encodingRange: range4[1] > range4[0] ? range4 : [range4[0], range4[0] + 1],
+      viewport: { width: W, height: H }, displayScales: dscales,
+      pointRadius: 6,
+    });
+    const refused = projected.status === STATE_STATUS.STATE_REFUSED;
+
+    // The scaffold. Axes are labelled by coordinate, never X/Y/Z.
+    const at = (p) => project3(p, camera, W / 2, H / 2, scale);
+    const reach = refused ? 1.5 : Math.max(1.2, projected.points.reduce((m, p) => Math.max(m, Math.hypot(...p.position3)), 0));
+    for (const [p, q] of generateGrid(reach, 3, 0)) line2(at(p), at(q), "rgba(31,77,120,0.45)");
+    const ax = generateAxes(reach);
+    const ends = [];
+    ["x", "y", "z"].forEach((nm, i) => {
+      const [a, b] = ax[`${nm}Axis`];
+      line2(at(a), at(b), STATE_STYLE.axis[i], 1.2);
+      ends.push(at(b));
+    });
+    if (!refused && projected.axes) drawAxisLabels(ctx, projected, ends, STATE_STYLE);
+
+    if (!refused) {
+      drawStates(ctx, projected, STATE_STYLE);
+      drawCollisionBadge(ctx, projected, STATE_STYLE);
+    }
+
+    const r = refused ? null : stateReadout(primary, projected);
+
+    // ── the source state, all four coordinates, always ────────────────────
+    $("coordtable").innerHTML =
+      "<tr><th>座標</th><th>值</th><th>單位</th><th>語意角色</th><th></th></tr>" +
+      primary.coordinates.map((c) => {
+        const shown = Array.isArray(operation) ? operation.includes(c.index) : true;
+        const roleCls = c.semanticRole === SEMANTIC_ROLE.UNKNOWN ? ' class="role-unknown"' : "";
+        const valCls = c.present ? "" : ' class="missing"';
+        const tag = !c.present ? "MISSING"
+          : (Array.isArray(operation) ? (shown ? `軸 ${operation.indexOf(c.index) + 1}` : "藏起來") : "投影");
+        return `<tr class="${shown ? "shown" : "hidden"}"><td>${c.symbol}</td>` +
+          `<td${valCls}>${c.present ? display(c.value) : "—"}</td>` +
+          `<td>${c.unit ?? "—"}</td><td${roleCls}>${c.semanticRole}</td><td>${tag}</td></tr>`;
+      }).join("");
+
+    $("i-id").textContent = primary.stateId;
+    $("i-class").textContent = primary.spaceClass;
+    $("i-complete").textContent = primary.completeness +
+      (primary.completeness === COMPLETENESS.PARTIAL ? ` · 缺 q${primary.missingCoordinates.join(", q")}` : "");
+    $("i-frame").textContent = primary.frame;
+    $("i-prov").textContent = primary.provenance;
+    $("i-dim").textContent = `(${primary.dimensions.source_coordinate_count}, ${primary.dimensions.ambient_dimension}, ${primary.dimensions.object_dimension}) · 座標數 / 環境維 / 物件維`;
+
+    $("r-op").textContent = refused ? "—" : projected.operationDeclared;
+    $("r-axes").innerHTML = refused || !projected.axisLabels ? "—"
+      : projected.axisLabels.map((l) => `<div>${l}</div>`).join("");
+    $("r-hidden").textContent = refused ? "—"
+      : (projected.hidden && projected.hidden.length
+        ? `q${projected.hidden.join(", q")} — 沒畫出來，但仍是狀態的一部分`
+        : "（線性投影沒有單獨藏起某一維）");
+    $("r-enc").textContent = refused ? "—"
+      : (projected.encoding
+        ? `${projected.encoding.sourceCoordinate} → ${projected.encoding.encodingChannel} · 表示用，不是物件的性質`
+        : "無");
+    $("r-cam").innerHTML = refused ? "—"
+      : `θ ${display(cam.theta, { precision: 3 })} · φ ${display(cam.phi, { precision: 3 })}<br>` +
+        `<span style="color:var(--green)">${camera.stage} · isProjection4Dto3D: false</span>`;
+
+    $("loss").innerHTML = !r || !r.loss ? "—"
+      : `來源 <b>${r.loss.sourceDimension}</b> 維 → 表示 <b>${r.loss.representationDimension}</b> 維<br>` +
+        (r.loss.operation.hidden
+          ? `保留 <b>${r.loss.operation.retained.join(", ")}</b>　藏起 <b>${r.loss.operation.hidden.join(", ")}</b>`
+          : `套用 <b>${r.loss.operation.map}</b> —— 一般線性映射不是「藏起某一維」，所以記的是映射本身`) +
+        `<br>source_identity_preserved: <b>true</b>`;
+
+    $("chain").innerHTML = !r || !r.chain ? "—"
+      : `<b>${r.chain.sourceState}</b> → 四個座標 → ${r.chain.operation} → 相機 → 螢幕<br>` +
+        `這個像素回得去它的來源狀態：<b>${r.chain.answerable}</b>`;
+
+    $("marks").innerHTML = !refused && projected.marks.length
+      ? projected.marks.map((m) => `<span class="b">${m.cause}</span><br><span class="n">${m.note}</span>`).join("<br>")
+      : "<span class='n'>目前沒有標記</span>";
+
+    // A refusal, when one was asked for.
+    let refusalText = "第四維沒宣告就不是時間 · 四個數字不等於有度規 · 藏起來 ≠ 不存在 · 編碼 ≠ 空間軸 · 碰撞不去重";
+    if (refused) refusalText = `<b>${projected.reason}</b><br>${projected.detail || ""}`;
+    else if (extras.metric) {
+      const d = distance(states[0], states[states.length - 1]);
+      refusalText = d.status === STATE_STATUS.STATE_REFUSED
+        ? `<b>${d.reason}</b><br>${d.detail}`
+        : `距離 = <b>${display(d.value, { unit: d.unit })}</b>（度規 ${d.metric} 已宣告）`;
+    }
+    $("refused").innerHTML = refusalText;
+
+    $("axes").innerHTML = refused ? "" :
+      `<div><span class="k">AXES</span></div>` +
+      (projected.axisLabels ?? []).map((l, i) =>
+        `<div style="color:${STATE_STYLE.axis[i]}">${l}</div>`).join("") +
+      (projected.hidden && projected.hidden.length
+        ? `<div class="hide">hidden · q${projected.hidden.join(", q")}</div>` : "") +
+      `<div class="cam">camera ≠ 4D projection</div>`;
+    $("axes").style.display = refused ? "none" : "block";
+
+    $("readout").innerHTML = refused
+      ? `<b>${family}</b><br>REFUSED<br>${projected.reason}`
+      : `<b>${family}</b> · ${states.length} state${states.length > 1 ? "s" : ""}<br>` +
+        `${primary.stateId} = (${primary.coordinates.map((c) => c.present ? display(c.value, { precision: 4 }) : "?").join(", ")})<br>` +
+        `4D IDENTITY ≠ 3D PROJECTION`;
+
+    $("legend").style.display = refused ? "none" : "block";
+    document.querySelector("output[for=dscale]").textContent = exp === 0 ? "×1" : `×10^${exp}`;
+
+    // ── the ten live acceptance items ─────────────────────────────────────
+    const G = st("G", [1, 2, 3, 4], M4, { spaceClass: SPACE_CLASS.EUCLIDEAN_R4_POINT, metric: euclideanMetric({ unit: "m" }) });
+    const Xc = st("X", [1, 2, 3, 4], M4), Yc = st("Y", [1, 2, 3, 9], M4);
+    const SP = st("sp", [1, 2, 3, 5], { 1: SPATIAL(), 2: SPATIAL(), 3: SPATIAL(), 4: { unit: "s", semanticRole: SEMANTIC_ROLE.TIME, symbol: "t" } });
+    const UN = st("un", [1, 2, 3, 0.4], { 1: SPATIAL(), 2: SPATIAL(), 3: SPATIAL() });
+    const HE = st("he", [1, 2, 3, 300], { 1: SPATIAL(), 2: SPATIAL(), 3: SPATIAL(), 4: { unit: "K", semanticRole: SEMANTIC_ROLE.STATE_VARIABLE, symbol: "T" } });
+    const PA = st("pa", [1, 2, 3, MISSING], M4);
+    const camA = camera3D({ theta: 0, phi: 0, radius: 6 }), camB = camera3D({ theta: 1.2, phi: 0.8, radius: 6 });
+    const V = { cx: 0, cy: 0, scale: 60 };
+    const pA = projectStates([G], [1, 2, 3], camA, V), pB = projectStates([G], [1, 2, 3], camB, V);
+    const coll = projectStates([Xc, Yc], [1, 2, 3], camA, V);
+    const apart = projectStates([Xc, Yc], [1, 2, 4], camA, V);
+    const sel123 = projectStates([G], [1, 2, 3], camA, V), sel124 = projectStates([G], [1, 2, 4], camA, V);
+    const readA = stateReadout(G, sel124);
+    const rr = r ?? readA;
+
+    const checks = [
+      [G.semanticRoles[3] === SEMANTIC_ROLE.UNKNOWN && SP.timeCoordinateIndex === 4 && UN.timeCoordinateIndex === null,
+        "17.1 第四維預設不是時間；宣告了才是（名字叫 t 也不算）"],
+      [distance(Xc, Yc).reason === STATE_REASON.MISSING_METRIC && distance(G, G).status === STATE_STATUS.STATE_VALID,
+        "17.2 沒宣告度規就沒有距離；宣告了才算得出來"],
+      [HE.spaceClass === SPACE_CLASS.FOUR_COORDINATE_STATE
+        && buildability(HE, "EUCLIDEAN_R4_GEOMETRY").buildable === false,
+        "17.3 (m,m,m,K) 是四座標狀態，不是 Euclidean R⁴ 點"],
+      [sel124.axisLabels[2].startsWith("q4 (") && !/^[XYZ]$/.test(sel124.axisLabels[2])
+        && sel124.hidden[0] === 3 && G.values[2] === 3,
+        "17.4 軸標的是它真正裝的那一維；被藏起來的 q₃ 仍在狀態裡"],
+      [coll.marks.some(m => m.cause === STATE_MARK.PROJECTION_COLLISION_ON_SCREEN)
+        && coll.points.length === 2
+        && !apart.marks.some(m => m.cause === STATE_MARK.PROJECTION_COLLISION_ON_SCREEN),
+        "17.5 X 與 Y 投到同一點仍是兩個；換選取就分開"],
+      [pA.points[0].at.x !== pB.points[0].at.x
+        && JSON.stringify(pA.hidden) === JSON.stringify(pB.hidden)
+        && JSON.stringify(pA.axisLabels) === JSON.stringify(pB.axisLabels),
+        "17.6 轉相機：像素變，存活的座標與被藏的那一維不變"],
+      [PA.completeness === COMPLETENESS.PARTIAL && PA.values[3] === MISSING
+        && selectCoordinates(PA, [1, 2, 4]).reason === STATE_REASON.MISSING_COORDINATE,
+        "17.7 少的那一維維持 MISSING，不補零、也不畫在原點"],
+      [JSON.stringify(sel123.points[0].position3) !== JSON.stringify(sel124.points[0].position3)
+        && sel123.stateIdentities[0].stateId === sel124.stateIdentities[0].stateId,
+        "17.8 同一個狀態、兩種投影：畫面不同，來源相同"],
+      [linearProjection([[1,0,0,0],[0,1,0,0]]).reason === STATE_REASON.PROJECTION_DIMENSION_MISMATCH
+        && buildability(UN, "TIME_ANIMATION").reason === STATE_REASON.UNKNOWN_COORDINATE_ROLE
+        && buildability(G, "TESSERACT_VIEW").reason === STATE_REASON.REPRESENTATION_NOT_IMPLEMENTED,
+        "17.9 三種失敗拿到三個不同的碼：投影形狀、語意不足、沒實作"],
+      [axesAreAttributed(readA) && projectionAndCameraDistinguished(readA)
+        && readoutIsTruthfullyFormatted(rr) && POINT_STATE_4D_SPEC.represents === null,
+        "17.10 軸有具名、投影與相機分開、沒有裸浮點、represents: null"],
+    ];
+    $("checks").innerHTML = checks.map(([ok, text]) => `<li><span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span><span>${text}</span></li>`).join("");
+    $("foot").textContent = `θ ${cam.theta.toFixed(2)} · φ ${cam.phi.toFixed(2)} · 轉相機只改 3D 視角，不改 4D→3D 那一步 · drag to orbit`;
+  }
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; cam = orbitCamera(cam, (e.clientX - drag.x) * 0.008, (e.clientY - drag.y) * 0.008); drag = { x: e.clientX, y: e.clientY }; draw(); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  document.querySelectorAll("[data-orbit]").forEach((b) => b.addEventListener("click", () => { const [dt, dp] = b.dataset.orbit.split(",").map(Number); cam = orbitCamera(cam, dt, dp); draw(); }));
+  document.querySelector("[data-reset]").addEventListener("click", () => { cam = HOME(); draw(); });
+  const group = (id, attr, set) => $(id).addEventListener("click", (ev) => { const el = ev.target.closest(`[data-${attr}]`); if (!el) return; set(el.dataset[attr]); document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute("aria-pressed", String(b === el))); draw(); });
+  group("families", "family", (v) => { family = v; });
+  group("selects", "select", (v) => { selection = v === "MATRIX" ? "MATRIX" : v.split(",").map(Number); });
+  group("encodings", "encode", (v) => { encode = v; });
+  $("extras").addEventListener("click", (ev) => {
+    const el = ev.target.closest("[data-extra]"); if (!el) return;
+    extras[el.dataset.extra] = !extras[el.dataset.extra];
+    el.setAttribute("aria-pressed", String(extras[el.dataset.extra]));
+    draw();
+  });
+  $("dscale").addEventListener("input", draw);
+  new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
+  resize(); draw();
+  window.PCS4DPreview = { draw, set family(f) { family = f; draw(); }, set selection(s) { selection = s; draw(); } };
+</script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v47-7e40eccf"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v47-7e40eccf"></script>
+</body>
+</html>

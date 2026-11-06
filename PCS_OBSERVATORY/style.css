@@ -369,6 +369,202 @@ select {
   outline-offset: 2px;
 }
 
+.principle-nav-link {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.principle-nav-link:hover {
+  color: var(--cyan);
+}
+
+.principle-nav-link:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.human-machine-principle {
+  max-width: 66ch;
+  margin-top: 24px;
+  padding: 16px 0 0 16px;
+  border-top: 1px solid var(--border);
+  border-left: 2px solid var(--cyan);
+}
+
+.human-machine-principle__eyebrow {
+  display: block;
+  color: var(--cyan);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.pcs-update-banner__summary .human-machine-principle h3 {
+  margin: 6px 0 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pcs-update-banner__summary .human-machine-principle p {
+  font-size: 0.8rem;
+}
+
+.pcs-update-banner__summary .human-machine-principle__formula {
+  margin-top: 10px;
+  color: var(--text);
+  font-weight: 750;
+  white-space: pre-line;
+}
+
+.human-machine-principle a {
+  display: inline-block;
+  margin-top: 12px;
+  min-height: 36px;
+  padding: 7px 0;
+  color: var(--cyan);
+  font-size: 0.78rem;
+  font-weight: 850;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.human-machine-principle a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/*
+ * Deposited papers.
+ *
+ * Shares the left cyan rule with .human-machine-principle so the two read as
+ * the same column of standing statements rather than two unrelated boxes.
+ *
+ * Titles wrap rather than truncate: these are long, and a clipped title is a
+ * title somebody has to click to identify. The Chinese half of a bilingual
+ * title sits on its own line, dimmer, because it is the same record said twice
+ * and not a second paper.
+ */
+.pcs-publications {
+  max-width: 66ch;
+  margin-top: 24px;
+  padding: 16px 0 0 16px;
+  border-top: 1px solid var(--border);
+  border-left: 2px solid var(--cyan);
+}
+
+.pcs-publications__eyebrow {
+  display: block;
+  color: var(--cyan);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.pcs-update-banner__summary .pcs-publications h3 {
+  margin: 6px 0 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.pcs-publications__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pcs-publication {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--border);
+}
+
+/*
+ * The anchor carries no underline of its own.
+ *
+ * A parent's text-decoration is drawn through its descendants and cannot be
+ * switched off from inside, so underlining the whole link put a rule under the
+ * Chinese half too and it read as a second link. The underline lives on the
+ * title span instead; the anchor still wraps both, so the whole block stays
+ * clickable.
+ */
+.pcs-publication__title {
+  display: block;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 750;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.pcs-publication__name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.pcs-publication__title:hover,
+.pcs-publication__title:focus-visible {
+  color: var(--cyan);
+}
+
+.pcs-publication__title:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/*
+ * 同一筆紀錄的另一個語言,不是第二篇。
+ *
+ * 不畫底線:它在連結裡面,整塊都點得到,但兩行都有底線時讀起來像兩個連結,
+ * 而它們是同一筆紀錄說了兩次。
+ */
+.pcs-publication__alt {
+  display: block;
+  margin-top: 2px;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+.pcs-publication__meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  opacity: 0.66;
+}
+
+.pcs-publication__doi {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*
+ * One line saying what the record actually is.
+ *
+ * It exists because a title travels alone. In a Zenodo listing, a citation or
+ * this page, the title is all that moves; a term defined in the abstract stays
+ * behind in the abstract. Every gist is drawn from the paper's own words, so
+ * the page does not describe the work in language the work does not use.
+ *
+ * Localised, unlike the titles: this is explanatory text about the record, not
+ * part of the record.
+ */
+.pcs-publication__gist {
+  display: block;
+  margin-top: 5px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--cyan);
+  font-size: 0.72rem;
+  line-height: 1.65;
+  opacity: 0.82;
+}
+
 .pcs-update-banner__meta {
   flex: 0 0 auto;
   justify-content: flex-end;
@@ -411,21 +607,119 @@ select {
   display: none;
 }
 
+/*
+ * Three columns: the release and its principle, the deposited papers, and a narrow
+ * side column for the showcase video and the admission record. The video used to take
+ * half the banner; it is one item among several, so it gets a column sized to match.
+ */
 .pcs-release-banner__columns {
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 28px;
+  align-items: start;
 }
 
-.pcs-release-banner__info {
-  flex: 0 1 46%;
+.pcs-release-banner__info,
+.pcs-release-banner__papers,
+.pcs-release-side {
   min-width: 0;
+}
+
+.pcs-release-banner__papers .pcs-publications {
+  max-width: none;
+  margin-top: 0;
+}
+
+.pcs-release-side {
+  display: grid;
+  gap: 18px;
 }
 
 .pcs-release-video {
-  flex: 1 1 54%;
   min-width: 0;
-  align-self: center;
+}
+
+/* An admission record: what was applied for, the result as it stands, and the full PDF. */
+.pcs-record-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 14px;
+  padding: 14px 14px 14px 16px;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--cyan);
+  border-radius: 8px;
+  background: rgba(8, 14, 26, 0.6);
+}
+
+.pcs-record-card__eyebrow {
+  display: block;
+  color: var(--muted, #8b98ab);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pcs-update-banner__summary .pcs-record-card h3 {
+  margin: 6px 0 2px;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.pcs-record-card__meta {
+  margin: 0 0 8px;
+  color: var(--cyan);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+.pcs-record-card__result {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 0.8rem;
+}
+
+.pcs-record-card__note {
+  margin: 0;
+  color: var(--muted, #8b98ab);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.pcs-record-card__cover {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  color: var(--muted, #8b98ab);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.pcs-record-card__cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.pcs-record-card__cover:hover span,
+.pcs-record-card__cover:focus-visible span {
+  color: var(--cyan);
+}
+
+/* Narrower screens: release and side column side by side, papers below them. */
+@media (max-width: 1100px) {
+  .pcs-release-banner__columns {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
+  }
+
+  .pcs-release-banner__papers {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .pcs-release-video__facade {
@@ -558,14 +852,12 @@ select {
   }
 
   .pcs-release-banner__columns {
-    flex-direction: column;
+    grid-template-columns: 1fr;
     gap: 14px;
   }
 
-  .pcs-release-banner__info,
-  .pcs-release-video {
-    flex: none;
-    width: 100%;
+  .pcs-release-banner__papers {
+    grid-row: auto;
   }
 
   .pcs-release-banner__actions {
@@ -575,6 +867,18 @@ select {
 
   .pcs-release-banner__actions button {
     width: 100%;
+  }
+
+  .human-machine-principle {
+    margin-top: 20px;
+    padding: 16px 0 0;
+    border-left: 0;
+  }
+
+  .pcs-publications {
+    margin-top: 20px;
+    padding: 16px 0 0;
+    border-left: 0;
   }
 
   .pcs-release-metadata, .pcs-release-grid, .pcs-release-columns { grid-template-columns: 1fr; }
@@ -1073,6 +1377,17 @@ body.generic-model-space-popout > .panel.model-mapping-panel.is-maximized { posi
 .research-profile-status { display: inline-block; padding: 2px 5px; border: 1px solid rgba(123, 195, 239, 0.3); border-radius: 999px; color: #7bc3ef; font-size: 0.53rem; font-weight: 850; }
 .mapping-mathematical-profile { margin: 8px 0 12px; padding: 10px; border: 1px solid rgba(188, 134, 255, 0.28); border-radius: 7px; background: rgba(12, 7, 25, 0.76); }
 .mathematical-profile-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+/* Sketch pipeline figures. The SVGs carry a white plate and their own caption,
+   so they are shown at their own colours rather than themed: a figure whose
+   disclaimer is recoloured to match the panel is easier to stop reading. */
+.mapping-pipeline-figures { margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
+.pipeline-figures-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 11px; letter-spacing: 0.06em; }
+.pipeline-figures-heading span { opacity: 0.72; letter-spacing: 0; }
+.pipeline-figures-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.pipeline-figure { margin: 0; background: #fff; border-radius: 4px; overflow: hidden; }
+.pipeline-figure svg { display: block; width: 100%; height: auto; }
+.pipeline-figure figcaption { padding: 3px 6px; font-size: 10px; color: #1b2430; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pipeline-figures-withheld { margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; opacity: 0.75; }
 .mapping-mathematical-profile h3 { margin: 0; color: #d6b4ff; font-size: 0.72rem; letter-spacing: 0.08em; }
 .mapping-mathematical-profile p { margin: 4px 0 8px; color: var(--muted); font-size: 0.66rem; }
 .mapping-mathematical-profile dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin: 0; }
@@ -2417,6 +2732,43 @@ body.generic-model-space-popout > .panel.model-mapping-panel.is-maximized { posi
   margin-top: 8px;
 }
 
+.earth-layer-group {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid rgba(142, 168, 189, 0.2);
+  border-radius: 9px;
+}
+
+.earth-layer-group h3,
+.earth-layer-group-title { margin: 0; }
+.earth-layer-group h3 { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.14em; }
+.earth-layer-group-title { color: var(--text); font-size: 0.82rem; font-weight: 700; }
+.owid-geographic-time { display: grid; gap: 4px; padding: 0 6px 6px 34px; }
+.owid-geographic-time label { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.72rem; }
+.owid-geographic-time input { width: 100%; }
+.owid-country-hover {
+  position: absolute;
+  z-index: 20;
+  right: 12px;
+  bottom: 12px;
+  width: min(230px, calc(100% - 24px));
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid rgba(99, 222, 218, 0.48);
+  border-radius: 9px;
+  background: rgba(7, 15, 25, 0.92);
+  color: var(--text);
+  pointer-events: none;
+}
+.owid-country-hover[hidden] { display: none; }
+.owid-country-hover strong { font-size: 0.92rem; }
+.owid-country-hover span { color: var(--muted); font-size: 0.68rem; }
+.owid-country-hover b { color: #8fe5d2; font-size: 1rem; }
+
 .weather-legend {
   display: grid;
   grid-template-columns: minmax(88px, auto) minmax(80px, 1fr);
@@ -2448,6 +2800,11 @@ body.generic-model-space-popout > .panel.model-mapping-panel.is-maximized { posi
   width: 100%;
   max-width: 320px;
   min-height: 18px;
+}
+
+@media (max-width: 430px) {
+  .earth-layer-group { padding: 8px; }
+  .owid-geographic-time { padding-left: 6px; }
 }
 
 .layer-provider-details {
@@ -3616,6 +3973,21 @@ body[data-pcs-system-mode="ARCHIVED"] [data-live-context] { display: none !impor
 }
 
 @media (max-width: 620px) {
+  .solar-system-panel .celestial-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .solar-system-panel .celestial-navigation > .framework-button,
+  .solar-system-panel .celestial-navigation > .celestial-system,
+  .solar-system-panel .celestial-navigation > .celestial-system > .framework-button {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+  }
+
   .nav-status,
   .nav-controls {
     grid-template-columns: 1fr;

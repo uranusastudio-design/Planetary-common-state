@@ -18,7 +18,9 @@
   const EXPERIMENTAL_RESEARCH_MAX_YEAR = 100000;
   const EXPERIMENTAL_RESEARCH_LABEL = "EXPERIMENTAL LONG-HORIZON RECONSTRUCTION";
   const BODY_IDS = Object.freeze(["sun", "mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"]);
-  const dataset = global.PCSSolarSystemLongHorizonDataset || null;
+  // Read once here for scripts that load the dataset first (tests, tools); the page loads it
+  // on demand through solar-ephemeris-loader.js and calls attachDataset() when it arrives.
+  let dataset = global.PCSSolarSystemLongHorizonDataset || null;
   const cache = new Map();
 
   function epochFromYear(year) {
@@ -265,7 +267,8 @@
     DAY_SECONDS,
     PUBLIC_LIMITS: Object.freeze({ minYear: PUBLIC_MIN_YEAR, maxYear: PUBLIC_MAX_YEAR }),
     RESEARCH_LIMITS: Object.freeze({ maxYear: EXPERIMENTAL_RESEARCH_MAX_YEAR, label: EXPERIMENTAL_RESEARCH_LABEL }),
-    dataset,
+    get dataset() { return dataset; },
+    attachDataset() { dataset = global.PCSSolarSystemLongHorizonDataset || null; cache.clear(); return Boolean(dataset); },
     epochFromYear,
     publicEpochFromYear,
     coverageMetadata,

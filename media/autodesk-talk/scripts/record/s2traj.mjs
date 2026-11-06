@@ -1,0 +1,11 @@
+import {chromium} from 'playwright-core';
+import {record, smooth} from './common.mjs';
+const b = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true, args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--lang=en-US']});
+const p = await (await b.newContext({viewport:{width:1920,height:1080},locale:'en-US'})).newPage();
+await p.goto('https://planetarycommonstate.org/PCS_OBSERVATORY/primitive-trajectory',{waitUntil:'load',timeout:180000}); await p.waitForTimeout(6000);
+const c = await p.evaluate(()=>{const e=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0]; const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height};});
+console.log('canvas', JSON.stringify(c));
+const cx=c.x+c.w/2, cy=c.y+c.h/2;
+console.log('traj', await record(p,'out/s2-trajectory-primitive.mp4', async()=>{ await p.waitForTimeout(1500); await smooth(p, cx+150, cy, cx-150, cy-40, 6000); await p.waitForTimeout(1000); await smooth(p, cx-150, cy-40, cx+80, cy+30, 5000); await p.waitForTimeout(2000); }));
+await p.screenshot({path:'s2/traj-full.jpg',type:'jpeg',quality:70});
+await b.close();

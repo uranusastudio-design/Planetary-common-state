@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "pcs-study-compatibility-contracts-v3",
+  "contracts": {
+    "kepler-dr25-lightcurve-multi-quarter-v1": {
+      "id": "kepler-dr25-lightcurve-multi-quarter-v1",
+      "variableDefinition": "KEPLER_STELLAR_FLUX_MULTI_QUARTER_TIME_SERIES",
+      "coordinateFrame": "KIC target direction in ICRS/J2000; photometry is unresolved target aperture flux",
+      "epochSemantics": "Per-cadence BJD_TDB = TIME + 2454833; each source quarter retains its own published cadence rows and gaps",
+      "units": [
+        "BJD_TDB days",
+        "SAP_FLUX e-/s",
+        "PDCSAP_FLUX e-/s",
+        "flux error e-/s",
+        "derived relative flux ppm",
+        "SAP_QUALITY bitmask"
+      ],
+      "spatialScale": "MILKY_WAY_ANGULAR_TARGET",
+      "temporalScale": "KEPLER_LONG_CADENCE_29_4_MIN",
+      "measurementQuality": "DR25_PIPELINE_SAP_AND_PDCSAP_WITH_QUALITY_BITMASK",
+      "uncertaintyPolicy": "Per-cadence SAP and PDCSAP 1-sigma error columns retained. Relative-view errors divide the source error by the declared per-quarter median; median-estimation uncertainty is not propagated.",
+      "transforms": {
+        "quarterMedianRelativePpm": {
+          "id": "PCS_KEPLER_QUARTER_MEDIAN_RELATIVE_PPM_V1",
+          "formula": "relative_ppm = (flux / finite-quarter-series-median - 1) * 1e6",
+          "scope": "SAP and PDCSAP independently within each quarter, using every finite source value before display-only quality filtering",
+          "parameters": "one finite-source median per quarter and series, recorded in quarter statistics",
+          "limitations": "Removes quarter-level offsets for descriptive visual comparison only. It is not detrending, stitching, calibration, transit normalization, or physical inference."
+        },
+        "kepler-quarter-presence": "AGGREGATE_CADENCE_ROWS_TO_SOURCE_QUARTER_PRESENCE"
+      }
+    }
+  },
+  "decisions": {
+    "phase7Q2": {
+      "status": "SUBSET_COMPATIBLE",
+      "reason": "The accepted Phase 7 Q2 source snapshot and rows are reused byte-identically as one declared quarter of this product."
+    },
+    "keplerQuarterPresence": {
+      "status": "TRANSFORM_REQUIRED",
+      "transform": "AGGREGATE_CADENCE_ROWS_TO_SOURCE_QUARTER_PRESENCE",
+      "reason": "Cadence rows may be aggregated to source quarter presence; flux and presence are not directly composable."
+    },
+    "gaiaDr3ProperMotion": {
+      "status": "INCOMPATIBLE",
+      "reason": "Gaia DR3 proper motion is a J2016.0 astrometric solution, not an observed photometric time series."
+    },
+    "jplHorizons": {
+      "status": "INCOMPATIBLE",
+      "reason": "Solar-system ephemeris state vectors differ in variable, frame, spatial scale, temporal scale, units, and measurement semantics."
+    }
+  }
+}

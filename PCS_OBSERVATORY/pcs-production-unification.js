@@ -25,8 +25,13 @@ import { findInPcsV1 } from "./pcs-find-in-pcs.js";
 import { buildObservationMatchingV1 } from "./pcs-observation-matching.js";
 import { buildDataScientificFiguresV1, buildStructuralScientificFiguresV1 } from "./pcs-structural-scientific-figures.js";
 import { extractSourceNumericDatasets } from "./pcs-source-numeric-data.js?v=source-section-offset-v1";
+import { bindSourcePrimitives } from "./pcs-primitive-source-binding.js?v=binding-17-switcher-v2";
+import { bindPointClouds, mergeBindings } from "./pcs-point-cloud-binding.js?v=binding-17-switcher-v2";
 
-export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v2";
+// v3: the graph also carries primitiveFigures. Graphs stored under an older
+// version are rebuilt on load, so a paper analysed before binding existed
+// gains its primitives instead of being shown without them.
+export const PRODUCTION_PIPELINE_VERSION = "pcs-production-s3-s5-v27";
 export const RENDERER_REGISTRY_VERSION = "pcs-renderer-registry-v1";
 
 export const CAPABILITY_STATUS = Object.freeze({
@@ -296,6 +301,21 @@ export function routeRendererCapabilities(graph, rendererProfile) {
       records.push({ component_id: `${profile.phenomenon_id}-renderer-${index}`, source_phenomenon_id: profile.phenomenon_id, renderer, family: registry?.family || "PHENOMENON", status, render_status: sourceDatasets.length ? "DATA_RENDER" : undefined, dataset_ids: sourceDatasets.map((dataset) => dataset.dataset_id), requiredInputs: requirement.requiredInputs || [], optionalInputs: requirement.optionalInputs || [], evidenceIds: [...new Set([...(profile.evidenceIds || []), ...sourceDatasets.map((dataset) => dataset.source_evidence_id)])] });
     });
   });
+  // Primitives the source states with their parameters: drawn by the 3D
+  // primitive renderers, or refused with the binding's reason.
+  (graph.primitiveFigures?.figures || []).forEach((figure) => {
+    const drawn = figure.status !== "UNBOUND";
+    records.push({
+      component_id: `${graph.artifact.id}-${figure.id}`,
+      renderer: `PRIMITIVE_${figure.primitive}`,
+      family: "MATHEMATICAL",
+      status: drawn ? CAPABILITY_STATUS.AVAILABLE : CAPABILITY_STATUS.NOT_RENDERABLE_FROM_SOURCE,
+      render_status: drawn ? figure.status : "UNAVAILABLE",
+      reason: figure.reason || null,
+      requiredInputs: ["shape named in the source", "every parameter stated in the source"],
+      evidenceIds: [],
+    });
+  });
   (graph.numericDatasets || []).filter((dataset) => dataset.source_status === "SOURCE_DEFINED").forEach((dataset) => {
     records.push({ component_id: `${graph.artifact.id}-dataset-${dataset.dataset_id}`, renderer: dataset.dataset_type, family: "SOURCE_DATA", status: CAPABILITY_STATUS.AVAILABLE, render_status: "DATA_RENDER", dataset_ids: [dataset.dataset_id], requiredInputs: ["source numeric values", "source provenance"], evidenceIds: [dataset.source_evidence_id] });
   });
@@ -313,6 +333,10 @@ export function buildUnifiedProductionGraph(artifact, buildBaseGraph) {
   const rawBehaviors = buildDynamicBehaviorProfilesV1(artifact, rawPhenomena);
   graph.behaviors = rawBehaviors.map((profile) => finalizeBehavior(profile, graph, artifact));
   graph.mathematicalRendererProfile = preliminaryMath;
+  const sourceText = artifact.text != null ? artifact.text : typeof artifact.rawData === "string" ? artifact.rawData : "";
+  // Shapes named in the text, and point clouds from the uploaded CSV or from
+  // tables whose columns name coordinates.
+  graph.primitiveFigures = mergeBindings(bindSourcePrimitives(sourceText), bindPointClouds(artifact, artifact.numericDatasets));
   graph.structuralScientificFigures = buildStructuralScientificFiguresV1(graph);
   graph.dataScientificFigures = buildDataScientificFiguresV1(graph);
   graph.s5ScientificFigures = Object.freeze([...graph.structuralScientificFigures, ...graph.dataScientificFigures]);

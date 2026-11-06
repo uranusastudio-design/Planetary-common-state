@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "pcs-large-scale-product-view-v1",
+  "id": "local-group-galaxies",
+  "productId": "pcs-cartography:view:local-group-galaxies:v1",
+  "canonicalProductId": "pcs-cartography:data:local-group-galaxies:v1",
+  "canonicalObjectId": "pcs:local-group:catalog",
+  "canonicalName": "Local Group galaxy catalog",
+  "productType": "GALAXY_CATALOG",
+  "title": "GALAXY CATALOG",
+  "physicalScale": "LOCAL_GROUP",
+  "viewClassification": "GEOMETRIC_RENDERABLE",
+  "cartographyViewStatus": "REGISTERED",
+  "humanVisualAcceptance": "PENDING",
+  "scientificDataStatus": "SCIENTIFIC_DATA_FROZEN",
+  "source": "assets/deep-space/phase-3/local-group-galaxies.json",
+  "sourceLabel": "McConnachie 2012 / VizieR J/AJ/144/4",
+  "frame": "ICRS/J2000 + heliocentric Galactic Cartesian",
+  "units": "kpc",
+  "epoch": "J2000",
+  "fidelity": "OBSERVED / CATALOG",
+  "canonicalHash": "03ddcd155a59523b200738e331845e235752d7cc9a2959d292e5c8fde21a48be",
+  "renderInputHash": "cf32e0131d9b3c3cf11a761c8893e7173e354194d6efd5609006934d2c5c67dd",
+  "projection": "ORTHOGRAPHIC",
+  "scientificValuesModified": false,
+  "canonicalCoordinatesModified": false,
+  "sourceDataChanged": false,
+  "syntheticScientificGeometryAdded": 0,
+  "unknownPreserved": true,
+  "diagnostics": [
+    {
+      "id": "isometric",
+      "file": "diagnostics/isometric.svg",
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "frame": "ICRS/J2000 + heliocentric Galactic Cartesian"
+    },
+    {
+      "id": "plus-sgx",
+      "file": "diagnostics/plus-sgx.svg",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "frame": "ICRS/J2000 + heliocentric Galactic Cartesian"
+    },
+    {
+      "id": "minus-sgx",
+      "file": "diagnostics/minus-sgx.svg",
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "frame": "ICRS/J2000 + heliocentric Galactic Cartesian"
+    },
+    {
+      "id": "plus-sgy",
+      "file": "diagnostics/plus-sgy.svg",
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "frame": "ICRS/J2000 + heliocentric Galactic Cartesian"
+    },
+    {
+      "id": "minus-sgy",
+      "file": "diagnostics/minus-sgy.svg",
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "frame": "ICRS/J2000 + heliocentric Galactic Cartesian"
+    },
+    {
+      "id": "plus-sgz",
+      "file": "diagnostics/plus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "frame": "ICRS/J2000 + heliocentric Galactic Cartesian"
+    },
+    {
+      "id": "minus-sgz",
+      "file": "diagnostics/minus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "frame": "ICRS/J2000 + heliocentric Galactic Cartesian"
+    }
+  ]
+}

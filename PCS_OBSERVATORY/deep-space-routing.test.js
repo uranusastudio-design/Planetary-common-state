@@ -47,7 +47,43 @@ test("GW and low-fidelity FRB placement cannot manufacture exact points", () => 
 
 test("all ten audited classes expose explicit PCS data status", () => {
   assert.equal(R.OBJECT_CLASS_IDS.length, 10);
-  for (const id of R.OBJECT_CLASS_IDS) assert.ok(["PARTIAL", "MISSING"].includes(R.DATASETS[id].status), id);
-  assert.equal(R.DATASETS.NEUTRON_STAR.count, 0);
+  for (const id of R.OBJECT_CLASS_IDS) assert.ok(["PARTIAL", "MISSING", "SOURCE_GAP"].includes(R.DATASETS[id].status), id);
+  assert.equal(R.DATASETS.NEUTRON_STAR.count, 4);
   assert.equal(R.DATASETS.TIDAL_DISRUPTION_EVENT.count, 0);
+  assert.equal(R.DATASETS.TIDAL_DISRUPTION_EVENT.status, "SOURCE_GAP");
+});
+
+test("HEASARC neutron-star eligibility keeps evidence classes and distance support separate", () => {
+  assert.deepEqual({ ...R.DATASETS.NEUTRON_STAR.eligibility }, {
+    confirmedPulsar: 1,
+    candidate: 1,
+    catalogIns: 2,
+    unknown: 0,
+    angularOnly: 4,
+    distanceSupported: 0,
+  });
+});
+
+test("nearby-galaxy acceptance scales expose source-supported match counts", () => {
+  assert.equal(R.compactMatchCount("PULSAR", "MILKY_WAY"), 4226);
+  assert.equal(R.compactMatchCount("PULSAR", "MILKY_WAY", "ANGULAR_SKY"), 4368);
+  assert.equal(R.compactMatchCount("MAGNETAR", "MILKY_WAY", "ANGULAR_SKY"), 25);
+  assert.equal(R.compactMatchCount("PULSAR", "MAGELLANIC_SYSTEM"), 44);
+  assert.equal(R.compactMatchCount("PULSAR", "MAGELLANIC_SYSTEM", "ANGULAR_SKY"), 2);
+  assert.equal(R.compactMatchCount("MAGNETAR", "MAGELLANIC_SYSTEM", "ANGULAR_SKY"), 1);
+  assert.equal(R.compactMatchCount("SUPERNOVA", "MAGELLANIC_SYSTEM", "ANGULAR_SKY"), 1);
+  assert.equal(R.compactMatchCount("X_RAY_BINARY", "MILKY_WAY", "ANGULAR_SKY"), 301);
+  assert.equal(R.objectAvailability("PULSAR", "GALACTIC_CENTER"), "NO MATCHING OBJECTS");
+  assert.equal(R.objectAvailability("X_RAY_BINARY", "MAGELLANIC_SYSTEM"), "NO MATCHING OBJECTS");
+  assert.equal(R.objectAvailability("X_RAY_BINARY", "MILKY_WAY", "ANGULAR_SKY"), "PARTIAL");
+});
+
+test("HOW availability is scale-aware and never implies catalog membership", () => {
+  assert.equal(R.observationAvailability("ATNF", "MILKY_WAY"), "AVAILABLE");
+  assert.equal(R.observationAvailability("ATNF", "GALACTIC_CENTER"), "NO MATCHING OBJECTS");
+  assert.equal(R.observationAvailability("ATNF", "MAGELLANIC_SYSTEM"), "PARTIAL");
+  assert.equal(R.observationAvailability("HEASARC", "MILKY_WAY"), "NO MATCHING OBJECTS");
+  assert.equal(R.observationAvailability("HEASARC", "MILKY_WAY", "ANGULAR_SKY"), "PARTIAL");
+  assert.equal(R.observationAvailability("HEASARC", "MAGELLANIC_SYSTEM"), "NO MATCHING OBJECTS");
+  assert.equal(R.observationAvailability("KEPLER", "MAGELLANIC_SYSTEM"), "NOT APPLICABLE AT THIS SCALE");
 });

@@ -1,0 +1,121 @@
+/**
+ * scripts/lane-guard.mjs — check what a push is about to change before it goes.
+ *
+ * Two agents share this repository on separate lanes: deep space, and paper
+ * upload with figure generation. The lanes have never overlapped, but "has not
+ * happened yet" is not a safeguard, so this states the boundary in a form that
+ * can fail.
+ *
+ * It also refuses any file over Cloudflare Pages' 25 MiB per-file limit that
+ * is not excluded from upload. That is not hypothetical: it is what broke the
+ * production build, and it broke it at push time with no warning.
+ *
+ *   node scripts/lane-guard.mjs [--lane figures|deep-space] [--base origin/main] [--head HEAD]
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, statSync } from "node:fs";
+
+const PAGES_FILE_LIMIT = 25 * 1024 * 1024;
+
+const LANES = {
+  "deep-space": [
+    /^PCS_OBSERVATORY\/DEEP_SPACE_/,
+    /^PCS_OBSERVATORY\/assets\/deep-space\//,
+    /^PCS_OBSERVATORY\/scripts\/deep-space\//,
+    /^PCS_OBSERVATORY\/(deep-space|milky-way|cosmic-web|celestial-bodies|compact-transient|canonical-object-search|unified-object-card|comet-catalog|astronomical-)/,
+  ],
+  figures: [
+    /^PCS_OBSERVATORY\/(KAKEYA_RAIN_|PHASE_L_)/,
+    /^PCS_OBSERVATORY\/pcs-(kakeya-rain|phenomenon-geometry-library|phenomenon-views|phenomenon-matching|mathematical-sketch|geometry-primitives|geometry-svg|geometry-verbs|geometry-3d|representation-binding|figure-pipeline|source-classification|visual-levels)/,
+    /^PCS_OBSERVATORY\/pcs-(structural-scientific-figures|math-structure-schema|math-relation-extraction|matrix-layout-reconstruction|figure-evidence-validator)/,
+    /^PCS_OBSERVATORY\/(phase-l-|PHASE_L_)/,
+    /^PCS_OBSERVATORY\/pcs-(formula-|figure-decision|licensed-figure)/,
+    /^PCS_OBSERVATORY\/scripts\/(phase-l-|canonical-formula-loader|render-geometry-sketches|figure-pipeline-report|generate-renderer-capabilities)/,
+    /^PCS_OBSERVATORY\/(canonical-formula-loader|formula-interface-contract)/,
+    /^PCS_OBSERVATORY\/data\/canonical-formulas\//,
+    /^PCS_OBSERVATORY\/pcs-(math-structure-bridge|evidence-panel|math-profile)/,
+    /^PCS_OBSERVATORY\/(renderer-capability-drift|mathematical-representation|pipeline-figures-panel|geometry-2d-freeze|projection-decoupling)/,
+    /^PCS_OBSERVATORY\/pcs-(primitive-|math-renderer-3d)/,
+    /^PCS_OBSERVATORY\/(primitive-|renderer-hidpi)/,
+  ],
+};
+
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+};
+
+const lane = arg("lane", "figures");
+const base = arg("base", "origin/main");
+const head = arg("head", "HEAD");
+if (!LANES[lane]) {
+  console.error(`Unknown lane "${lane}". Known lanes: ${Object.keys(LANES).join(", ")}`);
+  process.exit(2);
+}
+
+// `git ls-files` over this repository returns well past Node's default 1 MiB
+// capture buffer, so every run of this guard died with ENOBUFS before it
+// checked anything. A guard that always throws is worse than no guard: the
+// push goes ahead and the crash reads as a tooling problem rather than as the
+// check not having run.
+const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).trim();
+const changed = git("diff", "--name-only", `${base}...${head}`).split("\n").filter(Boolean);
+// Untracked files are part of what a push will carry once they are added, and
+// the guard was blind to them: a brand new file in the wrong lane reported
+// nothing at all until after it had been committed.
+const untracked = git("ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean);
+for (const file of untracked) if (!changed.includes(file)) changed.push(file);
+
+const laneOf = (file) => {
+  for (const [name, patterns] of Object.entries(LANES)) {
+    if (patterns.some((p) => p.test(file))) return name;
+  }
+  return "shared";
+};
+
+const ignored = existsSync(".assetsignore")
+  ? new Set(readFileSync(".assetsignore", "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")))
+  : new Set();
+
+const foreign = [];
+const shared = [];
+const oversized = [];
+
+for (const file of changed) {
+  const owner = laneOf(file);
+  if (owner !== lane && owner !== "shared") foreign.push({ file, owner });
+  if (owner === "shared") shared.push(file);
+}
+
+// Size is checked across the whole tree, not just this diff: a build breaks on
+// whatever is present, regardless of who last touched it.
+for (const file of git("ls-files").split("\n").filter(Boolean)) {
+  if (ignored.has(file)) continue;
+  let size;
+  try { size = statSync(file).size; } catch { continue; }
+  if (size > PAGES_FILE_LIMIT) oversized.push({ file, size, owner: laneOf(file) });
+}
+
+const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+
+console.log(`lane: ${lane}   base: ${base}..${head}   files changed: ${changed.length}`);
+
+if (foreign.length) {
+  console.log(`\nFiles outside your lane (${foreign.length}):`);
+  for (const f of foreign) console.log(`  [${f.owner}] ${f.file}`);
+}
+
+if (shared.length) {
+  console.log(`\nShared files, owned by neither lane (${shared.length}). Coordinate before pushing:`);
+  for (const f of shared) console.log(`  ${f}`);
+}
+
+if (oversized.length) {
+  console.log(`\nOver Cloudflare Pages' ${mb(PAGES_FILE_LIMIT)} per-file limit and not in .assetsignore (${oversized.length}):`);
+  for (const f of oversized) console.log(`  ${mb(f.size).padStart(9)}  [${f.owner}]  ${f.file}`);
+  console.log("  A Pages build fails on these. Excluding one the app fetches at runtime\n  trades a failed build for a silent 404, so shard it or move it behind a Worker.");
+}
+
+const blocking = foreign.length + oversized.length;
+if (blocking === 0 && shared.length === 0) console.log("\nClear: nothing outside this lane, nothing over the size limit.");
+process.exit(blocking > 0 ? 1 : 0);

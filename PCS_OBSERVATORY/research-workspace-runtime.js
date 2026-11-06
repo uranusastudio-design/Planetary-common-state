@@ -17,15 +17,42 @@
   const $ = (id) => document.getElementById(id);
   let workspaceChannel = null, popoutWindow = null, viewportObserver = null, resizeFrame = null, suppressWorkspaceBroadcast = false;
   let productionPipelinePromise = null;
+  // Must match PRODUCTION_PIPELINE_VERSION in pcs-production-unification.js;
+  // a stored graph under any other version is rebuilt.
+  const PRODUCTION_PIPELINE_SCHEMA = "pcs-production-s3-s5-v27";
 
   function productionPipeline() {
-    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=s5-source-numeric-data-bridge-v1");
+    if (!productionPipelinePromise) productionPipelinePromise = import("./pcs-production-unification.js?v=binding-17-switcher-v2");
     return productionPipelinePromise;
+  }
+
+  // The canonical formula corpus is fetched once per session. A failure to
+  // fetch is carried, not swallowed: "no corpus" and "no match" are different
+  // answers, and the analysis says which one it is.
+  let corpusPromise = null;
+  function canonicalCorpus() {
+    if (!corpusPromise) {
+      corpusPromise = import("./pcs-corpus-runtime.js?v=corpus-wiring-v1")
+        .then((m) => m.loadCorpusBundle({ version: "corpus-wiring-v1" }))
+        .catch((error) => ({ status: "CORPUS_UNAVAILABLE", detail: String(error && error.message || error), corpus: null, records: [] }));
+    }
+    return corpusPromise;
   }
 
   async function buildUnifiedGraph(artifact) {
     const pipeline = await productionPipeline();
-    return pipeline.buildUnifiedProductionGraph(artifact, Core.buildResearchGraph);
+    const graph = pipeline.buildUnifiedProductionGraph(artifact, Core.buildResearchGraph);
+    // The paper against the corpus. Attached to the graph so the analysis can
+    // show it; nothing here decides whether a figure may be drawn.
+    try {
+      const [wiring, corpus] = await Promise.all([import("./pcs-formula-wiring.js?v=corpus-wiring-v1"), canonicalCorpus()]);
+      graph.formulaAlignment = wiring.alignArtifactWithCorpus(artifact, corpus);
+      graph.formulaAlignmentSummary = wiring.describeAlignment(graph.formulaAlignment);
+    } catch (error) {
+      graph.formulaAlignment = { status: "CORPUS_UNAVAILABLE", detail: String(error && error.message || error), relations: 0, matched: [], unmatched: [], unreadable: [], corpus: null };
+      graph.formulaAlignmentSummary = `CORPUS_UNAVAILABLE · ${error && error.message || error}`;
+    }
+    return graph;
   }
 
   function openDb() {
@@ -58,7 +85,7 @@
       const items = await tx("readonly", (store) => store.getAll());
       state.items = Array.isArray(items) ? items : [];
       for (const item of state.items) {
-        if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v2")) {
+        if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== PRODUCTION_PIPELINE_SCHEMA)) {
           Core.enrichArtifact?.(item.artifact);
           item.graph = await buildUnifiedGraph(item.artifact);
           item.status = "ANALYZED";
@@ -363,15 +390,31 @@
     }
     const text = pages.map((page) => page.text).join("\n");
     if (text.replace(/\s/g, "").length < 20) throw new Error("TEXT EXTRACTION UNAVAILABLE — This PDF may require OCR.");
-    return { pages, pageCount: pdf.numPages, layoutTokens };
+    // The PDF's own metadata dictionary, read so that it can agree or disagree
+    // with the cover page. Unread, a disagreement between the two could never
+    // have been detected at all.
+    let embeddedMetadata = null;
+    try {
+      const meta = await pdf.getMetadata();
+      const info = (meta && meta.info) || {};
+      const authors = String(info.Author || "").trim();
+      embeddedMetadata = {
+        title: String(info.Title || "").trim() || null,
+        authors: authors ? authors.split(/\s*[;,]\s*/).filter(Boolean) : null,
+        doi: (String(info.Subject || "").match(/\b10\.\d{4,9}\/[^\s)"']+/) || [null])[0],
+      };
+    } catch { embeddedMetadata = null; }
+    return { pages, pageCount: pdf.numPages, layoutTokens, embeddedMetadata };
   }
 
   async function readPaperFile(file) {
     const extension = file.name.split(".").pop().toLowerCase();
     if (extension === "pdf" || file.type === "application/pdf") {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const { pages, pageCount, layoutTokens } = await parsePdfBytes(bytes);
-      return Core.normalizePdfPages({ name: file.name, title: file.name.replace(/\.pdf$/i, ""), pages, layoutTokens, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: file.name, mimeType: file.type, pageCount } });
+      const { pages, pageCount, layoutTokens, embeddedMetadata } = await parsePdfBytes(bytes);
+      // The filename is handed over as a filename, not as a title. It may still
+      // stand in when the document states none, and then it says so.
+      return Core.normalizePdfPages({ name: file.name, pages, layoutTokens, embeddedMetadata, source: "PDF UPLOAD", provenance: { method: "PARSER", filename: file.name, mimeType: file.type, pageCount } });
     }
     const text = await file.text();
     return Core.normalizeTextArtifact({ name: file.name, title: file.name.replace(/\.(txt|md|markdown)$/i, ""), text, source: extension === "md" || extension === "markdown" ? "MARKDOWN UPLOAD" : "TXT UPLOAD", provenance: { method: "USER_PROVIDED", filename: file.name, mimeType: file.type } });
@@ -468,10 +511,14 @@
 
   async function analyze() {
     setStatus("ANALYZING — deterministic parser; external AI calls: 0");
-    for (const item of state.items) if ((!item.graph || item.graph.productionPipeline?.schema_version !== "pcs-production-s3-s5-v2") && item.status !== "ERROR") {
+    const analysedNow = [];
+    for (const item of state.items) if ((!item.graph || item.graph.productionPipeline?.schema_version !== PRODUCTION_PIPELINE_SCHEMA) && item.status !== "ERROR") {
       item.status = "ANALYZED"; item.graph = await buildUnifiedGraph(item.artifact); await persist(item);
+      analysedNow.push(item.id);
     }
-    state.selectedId = analyzedItems()[0]?.id || state.selectedId; renderAll(); setStatus(`ANALYZED — ${analyzedItems().length} graph(s); external AI calls: 0`);
+    // Show what was just analysed — the paper the reader added last — rather
+    // than whichever stored paper happens to be first in the queue.
+    state.selectedId = analysedNow[analysedNow.length - 1] || state.selectedId || analyzedItems()[0]?.id; renderAll(); setStatus(`ANALYZED — ${analyzedItems().length} graph(s); external AI calls: 0`);
   }
 
   function compare() {
@@ -844,8 +891,22 @@
     viewport.textContent = "";
     if (cameraPad) viewport.append(cameraPad);
     viewport.dataset.graphState = graph ? (state.comparison && $("mapping-view").value === "Comparison" ? "comparison" : item.artifact.type) : "empty";
-    if (!graph) {
-      const empty = document.createElement("div"); empty.className = "mapping-empty-state"; empty.innerHTML = "<strong>NO ARTIFACT LOADED</strong><p>Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span>"; viewport.append(empty); updateGraphStatus(null); return;
+    const panelState = Core.graphPanelState(item);
+    if (panelState.kind !== "GRAPH") {
+      const empty = document.createElement("div"); empty.className = "mapping-empty-state";
+      empty.innerHTML = panelState.kind === "NOT_ANALYZED"
+        ? `<strong>NOT ANALYZED</strong><p>${Core.escapeHtml(panelState.artifactName || "This artifact")} is in the queue but has not been analyzed, so it has no research graph and no profile.</p><span>NO VALIDATED SPATIAL MAPPING</span>`
+        : "<strong>NO ARTIFACT LOADED</strong><p>Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span>";
+      viewport.append(empty); updateGraphStatus(null);
+      // Every other exit from this function renders the two profile panels.
+      // This one used to return without them, so the panels kept the last
+      // analyzed artifact's content — its fields, its evidence quotes and its
+      // page locators — under the newly selected artifact's name. A profile
+      // attributed to the wrong source is worse than an empty one, and it was
+      // reachable by selecting any queued-but-unanalyzed artifact.
+      renderResearchProfile(panelState.profileGraph);
+      renderMathematicalProfile(panelState.profileGraph);
+      return;
     }
     if ($("mapping-view").value === "Phenomenon") { renderPhenomenonView(viewport, item, graph); return; }
     const canvas = workspaceBounds(viewport), canvasWidth = canvas.width, canvasHeight = canvas.height;
@@ -991,12 +1052,86 @@
     renderMathematicalProfile(graph);
   }
 
+  // Each render bumps this. A figure request that comes back after a newer
+  // one started is discarded, whatever selection it was for.
+  let pipelineFigureToken = 0;
+
+  /**
+   * Draws the sketches the figure pipeline can produce for the selected paper.
+   *
+   * The pipeline is loaded on demand and runs asynchronously, so the reader
+   * can change the selection before it finishes. A result is therefore drawn
+   * only if it is still the newest request and still for the selected
+   * artifact. Without that check this panel would repeat the defect the
+   * profile panels had: one paper's figures under another paper's name, which
+   * is worse here than there, because a picture is read as evidence faster
+   * than a table is.
+   */
+  function renderPipelineFigures(graph) {
+    const host = $("mapping-pipeline-figures");
+    if (!host) return;
+    const token = ++pipelineFigureToken;
+    const requestedId = state.selectedId;
+    const comparison = state.comparison && $("mapping-view")?.value === "Comparison";
+    host.textContent = "";
+    host.hidden = true;
+    // Nothing to draw, or two artifacts on screen whose figures would need to
+    // be told apart: clear rather than guess.
+    if (!graph?.mathematicalRepresentation || comparison) return;
+
+    import("./pcs-figure-pipeline.js").then(({ figuresForProfile }) => {
+      if (token !== pipelineFigureToken || state.selectedId !== requestedId) return;
+      const result = figuresForProfile(graph.mathematicalRepresentation, { limit: 6 });
+      if (!result.total) return;
+
+      const heading = document.createElement("div");
+      heading.className = "pipeline-figures-heading";
+      heading.innerHTML = `<strong>SKETCH PIPELINE</strong><span>${result.drawnCount} of ${result.total} detected representations can be drawn</span>`;
+      host.append(heading);
+
+      const grid = document.createElement("div");
+      grid.className = "pipeline-figures-grid";
+      for (const figure of result.figures) {
+        const cell = document.createElement("figure");
+        cell.className = "pipeline-figure";
+        cell.dataset.representation = figure.representation;
+        // The SVG is produced by our own renderer from our own geometry; it
+        // contains no source text, and its caption states that no source
+        // authorises it as a figure of anything.
+        cell.innerHTML = `${figure.svg}<figcaption>#${figure.rank ?? "-"} ${Core.escapeHtml(figure.representation)}</figcaption>`;
+        grid.append(cell);
+      }
+      host.append(grid);
+
+      // What was left out is part of what the panel says.
+      const lines = [];
+      if (result.notShown.length) lines.push(`Also drawable, not shown: ${result.notShown.join(", ")}`);
+      if (result.withheld.length) {
+        lines.push(`Not drawn: ${result.withheld.map((w) => `${w.representation} (${w.reason})`).join(", ")}`);
+      }
+      if (lines.length) {
+        const note = document.createElement("p");
+        note.className = "pipeline-figures-withheld";
+        note.textContent = lines.join(" · ");
+        host.append(note);
+      }
+      host.hidden = false;
+    }).catch((error) => {
+      if (token !== pipelineFigureToken) return;
+      host.hidden = false;
+      host.textContent = `SKETCH PIPELINE UNAVAILABLE: ${error?.message || error}`;
+    });
+  }
+
   function renderMathematicalProfile(graph) {
     const panel = $("mapping-mathematical-profile"), list = panel?.querySelector("dl"), statusLabel = $("mapping-mathematical-status");
     if (!panel || !list) return;
     const comparison = state.comparison && $("mapping-view").value === "Comparison";
     const graphs = comparison ? comparisonItems().map((item) => item.graph) : [graph];
     panel.hidden = !graphs.some((candidate) => candidate?.mathematicalRepresentation); list.textContent = "";
+    // Before the early return, so that hiding the panel also clears and
+    // invalidates any figures still loading for the previous selection.
+    renderPipelineFigures(comparison ? null : graph);
     if (panel.hidden) return;
     const renderEntry = (candidate, label, entries, extraClass) => {
       const values = (Array.isArray(entries) ? entries : [entries]).filter(Boolean);
@@ -1034,7 +1169,17 @@
       renderEntry(candidate, "TOPOLOGY", profile.topology?.slice(0, 5));
       renderEntry(candidate, "SECONDARY", profile.representation_candidates?.slice(1, 5));
       renderEntry(candidate, "DOMAIN HINT", profile.domain_hints?.slice(0, 3));
-      renderEntry(candidate, "RENDERER", [{ value: profile.renderer_capability || "NOT_IMPLEMENTED", status: "CAPABILITY REGISTRY", evidenceIds: [] }], "mathematical-profile-renderer");
+      // The status line carries why, not just whether. "NOT_IMPLEMENTED" alone
+      // put a missing scene, a space that is not an object and a term nobody
+      // declared behind one word, and a reader could not tell which they had.
+      const rendererReason = Core.mathematicalRendererReason
+        ? Core.mathematicalRendererReason(profile.primary_representation?.value)
+        : null;
+      renderEntry(candidate, "RENDERER", [{
+        value: profile.renderer_capability || "NOT_IMPLEMENTED",
+        status: rendererReason || "CAPABILITY REGISTRY",
+        evidenceIds: [],
+      }], "mathematical-profile-renderer");
     });
     const currentProfile = graphs[0]?.mathematicalRepresentation;
     if (statusLabel) statusLabel.textContent = currentProfile?.status || "UNKNOWN";
@@ -1157,12 +1302,53 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+
+  // The cards on the stage and the report on paper read one function, published
+  // by the module that draws them. When it is absent — an artifact that was
+  // never read for primitives — the report says so rather than printing an
+  // empty section that looks like a source with no geometry in it.
+  function primitiveAnalysis(graph) {
+    const binding = graph?.primitiveFigures;
+    if (!binding?.figures?.length) return null;
+    // A source that was read and a page that cannot render the reading are two
+    // different facts, and the report must not print the first when it means
+    // the second.
+    if (!window.PCSPrimitiveReport) return { counts: "SOURCE PRIMITIVES — READING NOT AVAILABLE ON THIS PAGE", share: null, conservation: null, figures: [], unavailable: true };
+    // The report draws its own pictures, off screen, at print resolution.
+    const createCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+    try { return window.PCSPrimitiveReport(binding, { createCanvas }); } catch { return { counts: "SOURCE PRIMITIVES — READING FAILED TO RENDER", share: null, conservation: null, figures: [], unavailable: true }; }
+  }
+
+  // The print window is the PDF writer. Nothing is loaded from a CDN on this
+  // page, so there is no PDF library to call; the browser's print pipeline also
+  // lays out CJK titles correctly, which a hand-rolled writer would not.
+  function printDocument(html, suggestedName) {
+    const status = $("research-export-status");
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+    document.body.appendChild(frame);
+    frame.onload = () => {
+      try {
+        frame.contentDocument.title = suggestedName.replace(/\.pdf$/, "");
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+        if (status) status.textContent = "PDF — SAVE FROM THE PRINT DIALOG";
+      } catch {
+        if (status) status.textContent = "PDF UNAVAILABLE — use MARKDOWN or JSON";
+      }
+      setTimeout(() => frame.remove(), 60000);
+    };
+    frame.srcdoc = html;
+  }
+
   function exportAction(kind) {
     const item = currentItem(); if (!item?.graph) return;
     const markdown = Core.exportMarkdown(item.graph, state.comparison), base = `pcs-research-context-${Core.slug(item.artifact.title)}`;
     if (kind === "copy") navigator.clipboard.writeText(Core.copyPrompt(item.graph, state.comparison)).then(() => $("research-export-status").textContent = "COPIED FOR AI").catch(() => $("research-export-status").textContent = "COPY UNAVAILABLE — use downloads");
     if (kind === "markdown") { download(`${base}.md`, "text/markdown", markdown); $("research-export-status").textContent = "MARKDOWN DOWNLOADED"; }
     if (kind === "json") { download(`${base}.json`, "application/json", JSON.stringify(Core.createExport(item.graph, state.comparison), null, 2)); $("research-export-status").textContent = "JSON DOWNLOADED"; }
+    if (kind === "pdf") printDocument(Core.exportPdfDocument(item.graph, state.comparison, undefined, primitiveAnalysis(item.graph), item.artifact?.text), `pcs-analysis-${Core.slug(item.artifact.title)}.pdf`);
   }
 
   function bind() {

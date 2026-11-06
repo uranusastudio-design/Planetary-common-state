@@ -1,0 +1,2422 @@
+{
+  "schemaVersion": 1,
+  "family": "TEMPORAL / 4D SCIENTIFIC PRODUCTS",
+  "objects": [
+    {
+      "canonicalObjectId": "sun",
+      "canonicalName": "Sun",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "STAR",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "mercury",
+      "canonicalName": "Mercury",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "venus",
+      "canonicalName": "Venus",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "earth",
+      "canonicalName": "Earth",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "moon",
+      "canonicalName": "Moon",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "MOON",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "mars",
+      "canonicalName": "Mars",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "jupiter",
+      "canonicalName": "Jupiter",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "saturn",
+      "canonicalName": "Saturn",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "uranus",
+      "canonicalName": "Uranus",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "neptune",
+      "canonicalName": "Neptune",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20000001",
+      "canonicalName": "Ceres",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20134340",
+      "canonicalName": "Pluto",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136199",
+      "canonicalName": "Eris",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136108",
+      "canonicalName": "Haumea",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136472",
+      "canonicalName": "Makemake",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "canonicalName": "2I/Borisov",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "canonicalName": "3I/ATLAS",
+      "aliases": [],
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "capabilityStatus": "TEMPORAL_PRODUCTS_AVAILABLE"
+    }
+  ],
+  "products": [
+    {
+      "canonicalObjectId": "sun",
+      "productId": "pcs-cartography:temporal:sun:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Sun — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "STAR",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sun/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sun/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sun/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sun/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sun/epoch_state/manifest.json",
+      "scientificHash": "fff1ecf6607c020a28bd59d0c6dae8cd56a2e73ebb80947a8b58da35cb7806b5",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sun",
+      "productId": "pcs-cartography:temporal:sun:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Sun — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "STAR",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sun/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sun/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sun/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sun/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sun/multi_epoch_state/manifest.json",
+      "scientificHash": "0bcaf9682df29eca42d8b703e2e7c698f38bdaff6cbfec27a6b57f98afcc2e49",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "sun",
+      "productId": "pcs-cartography:temporal:sun:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Sun — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "STAR",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sun/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sun/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/sun/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/sun/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sun/trajectory/manifest.json",
+      "scientificHash": "414d5631f26525691d20d7c2e04fc30748506557a2180e887c26eefd49cfae5f",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "sun",
+      "productId": "pcs-cartography:temporal:sun:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Sun — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "STAR",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sun/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sun/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/sun/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/sun/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sun/state_vector/manifest.json",
+      "scientificHash": "cdaf1ec75dd35ce97ece3d04c7874684477e4e7dfda96af7c7669b5048cf897a",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "mercury",
+      "productId": "pcs-cartography:temporal:mercury:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Mercury — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/mercury/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/mercury/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/mercury/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/mercury/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/mercury/epoch_state/manifest.json",
+      "scientificHash": "d4e129e3dae01b5b25b66d9fc0273d5c2c28d02d13a71a225047f108c45191cf",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "mercury",
+      "productId": "pcs-cartography:temporal:mercury:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Mercury — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/mercury/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/mercury/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/mercury/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/mercury/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/mercury/multi_epoch_state/manifest.json",
+      "scientificHash": "d2b167e77bae6889dcf7052421bbdcd00d3df0f479679971c201e27ed000c722",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "mercury",
+      "productId": "pcs-cartography:temporal:mercury:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Mercury — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/mercury/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/mercury/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/mercury/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/mercury/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/mercury/trajectory/manifest.json",
+      "scientificHash": "8e959602c0c9d5d33a4ba02ed9f8d2928818cd55b5c115d903f643bf3b0c3666",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "mercury",
+      "productId": "pcs-cartography:temporal:mercury:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Mercury — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/mercury/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/mercury/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/mercury/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/mercury/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/mercury/state_vector/manifest.json",
+      "scientificHash": "a277fcc91873b31c32c773bca4390b0f7c2a468a9522d2ea56c65c3180c20465",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "venus",
+      "productId": "pcs-cartography:temporal:venus:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Venus — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/venus/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/venus/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/venus/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/venus/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/venus/epoch_state/manifest.json",
+      "scientificHash": "68c0be7a83ae746e25378b6eb2803ab6463880e7ce5762d566ad25346d0a0bf8",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "venus",
+      "productId": "pcs-cartography:temporal:venus:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Venus — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/venus/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/venus/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/venus/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/venus/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/venus/multi_epoch_state/manifest.json",
+      "scientificHash": "9605cb97c13b104480fbbe28ee1196a48aa3db419757a940eb13697de466c756",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "venus",
+      "productId": "pcs-cartography:temporal:venus:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Venus — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/venus/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/venus/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/venus/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/venus/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/venus/trajectory/manifest.json",
+      "scientificHash": "83231ec4f13e2b840d19005b2551e80ea47b4bdc2a714db8510757c87acbfba5",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "venus",
+      "productId": "pcs-cartography:temporal:venus:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Venus — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/venus/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/venus/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/venus/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/venus/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/venus/state_vector/manifest.json",
+      "scientificHash": "9f54ae238a2568f2ca0f06f2a23817b6bfa27ed4f486fe81ca5409741e306d01",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "earth",
+      "productId": "pcs-cartography:temporal:earth:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Earth — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/earth/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/earth/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/earth/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/earth/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/earth/epoch_state/manifest.json",
+      "scientificHash": "09d92bf61171e188d925182a21693171b596f5596f62426f79c7248426fd5b1a",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "earth",
+      "productId": "pcs-cartography:temporal:earth:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Earth — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/earth/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/earth/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/earth/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/earth/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/earth/multi_epoch_state/manifest.json",
+      "scientificHash": "2d4c9c29d400a0fb3c237861ec6966cd64c4d5fe88467690fd6f5553a0706b6f",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "earth",
+      "productId": "pcs-cartography:temporal:earth:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Earth — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/earth/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/earth/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/earth/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/earth/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/earth/trajectory/manifest.json",
+      "scientificHash": "4fa8bc12c6e9309e7a68c26e359b7bb07c9b32a41c6e465d7b706a283e70c45e",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "earth",
+      "productId": "pcs-cartography:temporal:earth:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Earth — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/earth/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/earth/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/earth/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/earth/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/earth/state_vector/manifest.json",
+      "scientificHash": "7f91ad9a1c1e5b9996244669dc3af32cefef570fc939600bfb79e8f5e70cb6ff",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "moon",
+      "productId": "pcs-cartography:temporal:moon:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Moon — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "MOON",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/moon/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/moon/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/moon/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/moon/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/moon/epoch_state/manifest.json",
+      "scientificHash": "51369d27c0edb906cad859d1f488d0b9e5c8b74fd033bf6f3f166d2e107540cb",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "moon",
+      "productId": "pcs-cartography:temporal:moon:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Moon — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "MOON",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/moon/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/moon/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/moon/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/moon/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/moon/multi_epoch_state/manifest.json",
+      "scientificHash": "dc8c0c823084f7303d024a48ae32d5a223264c354975fa959194f74f3e18e76c",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "moon",
+      "productId": "pcs-cartography:temporal:moon:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Moon — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "MOON",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/moon/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/moon/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/moon/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/moon/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/moon/trajectory/manifest.json",
+      "scientificHash": "6ba5da270beb42e913f81e886b9dee126939d43b4fde446bd8ca3afade215583",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "moon",
+      "productId": "pcs-cartography:temporal:moon:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Moon — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "MOON",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/moon/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/moon/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/moon/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/moon/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/moon/state_vector/manifest.json",
+      "scientificHash": "cb17d81908824df7139bae13a5e045427b358e0abdab9e17fe24647dbda9ac71",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "mars",
+      "productId": "pcs-cartography:temporal:mars:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Mars — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/mars/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/mars/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/mars/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/mars/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/mars/epoch_state/manifest.json",
+      "scientificHash": "e171785b5ff984480da610e7c83bb52af2bef811cdf189b6b28e7bcbd7423752",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "mars",
+      "productId": "pcs-cartography:temporal:mars:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Mars — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/mars/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/mars/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/mars/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/mars/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/mars/multi_epoch_state/manifest.json",
+      "scientificHash": "4041e03beb63a3cac9b6c28c668b2fe95166cdc3520fed0649a028a7873edc0b",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "mars",
+      "productId": "pcs-cartography:temporal:mars:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Mars — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/mars/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/mars/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/mars/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/mars/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/mars/trajectory/manifest.json",
+      "scientificHash": "94069f5e716d764fc7908e2a70aee7102dd90b76923205d7af892174a577d8bd",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "mars",
+      "productId": "pcs-cartography:temporal:mars:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Mars — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/mars/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/mars/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/mars/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/mars/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/mars/state_vector/manifest.json",
+      "scientificHash": "26ab58fce3e7d87f0f69c030196020b25da99c540bf22d601dd41f367e03991c",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "jupiter",
+      "productId": "pcs-cartography:temporal:jupiter:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Jupiter — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/jupiter/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/jupiter/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/jupiter/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/jupiter/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/jupiter/epoch_state/manifest.json",
+      "scientificHash": "a9f189300ca476d21a15e6bed75f94a63c6198fc929d0eaac095538c7fdf9aad",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "jupiter",
+      "productId": "pcs-cartography:temporal:jupiter:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Jupiter — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/jupiter/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/jupiter/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/jupiter/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/jupiter/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/jupiter/multi_epoch_state/manifest.json",
+      "scientificHash": "6becb5a3b649c5bb0f01b8d5e5d2284088fed681005343eedf15c9ae25f6ba2b",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "jupiter",
+      "productId": "pcs-cartography:temporal:jupiter:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Jupiter — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/jupiter/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/jupiter/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/jupiter/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/jupiter/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/jupiter/trajectory/manifest.json",
+      "scientificHash": "b5f94db7361169d7003df7f309fe11be8c20234a01b141f491e1568ad038417c",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "jupiter",
+      "productId": "pcs-cartography:temporal:jupiter:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Jupiter — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/jupiter/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/jupiter/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/jupiter/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/jupiter/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/jupiter/state_vector/manifest.json",
+      "scientificHash": "64eb2a748a7064d5f4a54e484c3d03c957bf400459691c91e582fa6ee94aabc4",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "saturn",
+      "productId": "pcs-cartography:temporal:saturn:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Saturn — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/saturn/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/saturn/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/saturn/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/saturn/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/saturn/epoch_state/manifest.json",
+      "scientificHash": "63e4cba0800884f2c9c29abff67fec44c5dccc66d93507b7b5b89eda45da8fc1",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "saturn",
+      "productId": "pcs-cartography:temporal:saturn:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Saturn — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/saturn/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/saturn/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/saturn/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/saturn/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/saturn/multi_epoch_state/manifest.json",
+      "scientificHash": "3d778583dd0888693c7a595de7e9c5a7837b7ca9a0a8dd53358eba3e8bcf8740",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "saturn",
+      "productId": "pcs-cartography:temporal:saturn:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Saturn — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/saturn/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/saturn/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/saturn/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/saturn/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/saturn/trajectory/manifest.json",
+      "scientificHash": "897a5b5617d252a2b755bd7ba18aadff39c6caa1cfe1809eaee79374bbf648e2",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "saturn",
+      "productId": "pcs-cartography:temporal:saturn:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Saturn — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/saturn/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/saturn/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/saturn/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/saturn/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/saturn/state_vector/manifest.json",
+      "scientificHash": "ee1c9adca7603275c984202554f1a30256bbd375f79245646cece2ad7b6ed174",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "uranus",
+      "productId": "pcs-cartography:temporal:uranus:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Uranus — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/uranus/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/uranus/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/uranus/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/uranus/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/uranus/epoch_state/manifest.json",
+      "scientificHash": "7e1e8c1681be079d932d235eb35362e8a8570e81744cbcf44cd8c965b9d61c2d",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "uranus",
+      "productId": "pcs-cartography:temporal:uranus:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Uranus — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/uranus/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/uranus/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/uranus/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/uranus/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/uranus/multi_epoch_state/manifest.json",
+      "scientificHash": "c361ae91f7f468f32cbb1d09873406485f20393fcda0926ce06683571432c9ae",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "uranus",
+      "productId": "pcs-cartography:temporal:uranus:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Uranus — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/uranus/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/uranus/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/uranus/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/uranus/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/uranus/trajectory/manifest.json",
+      "scientificHash": "219e8c386e374497db0f0f859fc8505dc5bc4ff10b4710a9a12c53fc2f94cbdf",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "uranus",
+      "productId": "pcs-cartography:temporal:uranus:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Uranus — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/uranus/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/uranus/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/uranus/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/uranus/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/uranus/state_vector/manifest.json",
+      "scientificHash": "8ca7c303df220ff981cef60a65353e6feade0af3296220bbacc37d1c175c9df3",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "neptune",
+      "productId": "pcs-cartography:temporal:neptune:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Neptune — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/neptune/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/neptune/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/neptune/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/neptune/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/neptune/epoch_state/manifest.json",
+      "scientificHash": "c2bcb834f1df0474d5d42d8c29325be6ba261bd13e688dc4a10162249cc7b6f1",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "neptune",
+      "productId": "pcs-cartography:temporal:neptune:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Neptune — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/neptune/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/neptune/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/neptune/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/neptune/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/neptune/multi_epoch_state/manifest.json",
+      "scientificHash": "d8568fa379eb41c89366eef0781d66db313aa483261e9a8ea4ed923a0c80c186",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "neptune",
+      "productId": "pcs-cartography:temporal:neptune:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Neptune — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/neptune/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/neptune/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/neptune/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/neptune/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/neptune/trajectory/manifest.json",
+      "scientificHash": "e14a999618da8ecb5c90d25aa9d3cc85e0413f0f9312c78a56ed1928b57246fc",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "neptune",
+      "productId": "pcs-cartography:temporal:neptune:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Neptune — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/neptune/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/neptune/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/neptune/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/neptune/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/neptune/state_vector/manifest.json",
+      "scientificHash": "de0f306a3563761741007cafaa346a002a25c4b8edfc89831b7aa5093ec30b8c",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20000001",
+      "productId": "pcs-cartography:temporal:sbdb:20000001:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Ceres — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20000001/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20000001/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20000001/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20000001/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20000001/epoch_state/manifest.json",
+      "scientificHash": "344c887aab8584cafd17f567373c1cae410e75419d7afba87b98232683dd8ec8",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20000001",
+      "productId": "pcs-cartography:temporal:sbdb:20000001:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Ceres — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20000001/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20000001/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20000001/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20000001/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20000001/multi_epoch_state/manifest.json",
+      "scientificHash": "532b1b7f7385cbc728134817bf0be7f81de363936a63375d2d3a5f2151e9653c",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "sbdb:20000001",
+      "productId": "pcs-cartography:temporal:sbdb:20000001:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Ceres — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20000001/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20000001/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20000001/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20000001/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20000001/trajectory/manifest.json",
+      "scientificHash": "8ee604d4fb06619b346d5a0f97340c3681e8b2ce2162c8218e1ef3d46c6ea589",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "sbdb:20000001",
+      "productId": "pcs-cartography:temporal:sbdb:20000001:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Ceres — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20000001/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20000001/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20000001/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20000001/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20000001/state_vector/manifest.json",
+      "scientificHash": "c5555283821e29abf04fd1fba88dcd64d1449ba61bd8402ee9c941dcf2d45bc1",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20134340",
+      "productId": "pcs-cartography:temporal:sbdb:20134340:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Pluto — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20134340/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20134340/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20134340/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20134340/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20134340/epoch_state/manifest.json",
+      "scientificHash": "60b41dd4a1f944506f49d9573c9d6cd2415410804c3032b90253372e1baf7a4e",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20134340",
+      "productId": "pcs-cartography:temporal:sbdb:20134340:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Pluto — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20134340/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20134340/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20134340/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20134340/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20134340/multi_epoch_state/manifest.json",
+      "scientificHash": "c5b799af6974863187922ba0bb3eecae3f4c8118528e43fa382eb7f14b740e79",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "sbdb:20134340",
+      "productId": "pcs-cartography:temporal:sbdb:20134340:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Pluto — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20134340/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20134340/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20134340/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20134340/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20134340/trajectory/manifest.json",
+      "scientificHash": "b5dd8e3c017bd1eecf43780170264448e63c60c8c8a9081d109467d22695d0ba",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "sbdb:20134340",
+      "productId": "pcs-cartography:temporal:sbdb:20134340:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Pluto — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20134340/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20134340/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20134340/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20134340/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20134340/state_vector/manifest.json",
+      "scientificHash": "61970201d257e9443fe4a5005e367db2e78f4ab91900dc9a4219ba68244a2f9b",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136199",
+      "productId": "pcs-cartography:temporal:sbdb:20136199:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Eris — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136199/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136199/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136199/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136199/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136199/epoch_state/manifest.json",
+      "scientificHash": "743f1716b564f7daa5ce6d1912fd3635cc6ed559d42c4946fbc5b7ef86c64e46",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136199",
+      "productId": "pcs-cartography:temporal:sbdb:20136199:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Eris — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136199/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136199/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136199/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136199/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136199/multi_epoch_state/manifest.json",
+      "scientificHash": "a498c92b8091874f94a3eaddc818bc25b19b69e465f3208ca85f5cf9dc03a20d",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136199",
+      "productId": "pcs-cartography:temporal:sbdb:20136199:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Eris — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136199/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136199/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136199/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136199/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136199/trajectory/manifest.json",
+      "scientificHash": "d888979363c8acd26406adda4023120f4e0e4a92530884e3db7edf3e4a8381af",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136199",
+      "productId": "pcs-cartography:temporal:sbdb:20136199:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Eris — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136199/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136199/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136199/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136199/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136199/state_vector/manifest.json",
+      "scientificHash": "827ae67249348680761719576a5e6ecdb03ad4fc14e040383a04a13ab3ba2d3c",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136108",
+      "productId": "pcs-cartography:temporal:sbdb:20136108:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Haumea — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136108/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136108/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136108/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136108/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136108/epoch_state/manifest.json",
+      "scientificHash": "e09ce17b860fb6bc3cca66ca623155384d93439965ee73ca482c657fffb708fe",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136108",
+      "productId": "pcs-cartography:temporal:sbdb:20136108:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Haumea — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136108/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136108/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136108/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136108/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136108/multi_epoch_state/manifest.json",
+      "scientificHash": "a8aa42e74e6b1c27e7febc3b6297213dc3356d1ca0e7d90a1c7cedf0824ff9ae",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136108",
+      "productId": "pcs-cartography:temporal:sbdb:20136108:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Haumea — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136108/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136108/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136108/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136108/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136108/trajectory/manifest.json",
+      "scientificHash": "606551cafab3c6c5070c0d789769c8c9d98493a33b17b195b18b87add62a62e8",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136108",
+      "productId": "pcs-cartography:temporal:sbdb:20136108:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Haumea — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136108/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136108/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136108/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136108/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136108/state_vector/manifest.json",
+      "scientificHash": "881b20037522706533efb4ae8901943df387bfd56e9174d64108af890bb347a8",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136472",
+      "productId": "pcs-cartography:temporal:sbdb:20136472:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "Makemake — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136472/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136472/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136472/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136472/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136472/epoch_state/manifest.json",
+      "scientificHash": "2d9b22039dfa58c847ac6d695706779a3d34a535d50b7caea1fde9d52624400e",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136472",
+      "productId": "pcs-cartography:temporal:sbdb:20136472:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "Makemake — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136472/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136472/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136472/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136472/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136472/multi_epoch_state/manifest.json",
+      "scientificHash": "505371ca51ee1e36a5f2d9d31499f7392edd4fa6567670bfbb8961502a7ee090",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136472",
+      "productId": "pcs-cartography:temporal:sbdb:20136472:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "Makemake — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136472/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136472/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136472/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136472/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136472/trajectory/manifest.json",
+      "scientificHash": "24e3442556236dfb2f704a2b1c5e2f5c1c95a692cd37c5ace07ab784faeb3082",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136472",
+      "productId": "pcs-cartography:temporal:sbdb:20136472:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "Makemake — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "DWARF_PLANET",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/sbdb-20136472/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/sbdb-20136472/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/sbdb-20136472/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/sbdb-20136472/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/sbdb-20136472/state_vector/manifest.json",
+      "scientificHash": "1da17ed6d9d09d29a216dde9e2c7d73cf024cabd8515ff5bf94092bf07167d36",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:temporal:interstellar:2I:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "2I/Borisov — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/interstellar-2i/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/interstellar-2i/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/interstellar-2i/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/interstellar-2i/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/interstellar-2i/epoch_state/manifest.json",
+      "scientificHash": "51e42a86eb0d5f27fccc5cbbd7cbe8829377b0341e6d22cbc64d7e070a8a8164",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:temporal:interstellar:2I:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "2I/Borisov — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/interstellar-2i/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/interstellar-2i/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/interstellar-2i/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/interstellar-2i/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/interstellar-2i/multi_epoch_state/manifest.json",
+      "scientificHash": "cc5bf0400b64e734a0993cf1d700c4f5e5e765bb949f4e2c308809f95163d635",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:temporal:interstellar:2I:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "2I/Borisov — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/interstellar-2i/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/interstellar-2i/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/interstellar-2i/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/interstellar-2i/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/interstellar-2i/trajectory/manifest.json",
+      "scientificHash": "ae149404d01133807c3b32acdd4f3ca28fc1ae6092218883191cd0c93c22faf6",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "productId": "pcs-cartography:temporal:interstellar:2I:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "2I/Borisov — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/interstellar-2i/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/interstellar-2i/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/interstellar-2i/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/interstellar-2i/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/interstellar-2i/state_vector/manifest.json",
+      "scientificHash": "69ec70d42cfe2196033b75328676da776e2ae501d379afb5bb488590eb8595cd",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:temporal:interstellar:3I:epoch_state:v1",
+      "productType": "EPOCH_STATE",
+      "title": "3I/ATLAS — EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/interstellar-3i/epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/interstellar-3i/epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/interstellar-3i/epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/interstellar-3i/epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/interstellar-3i/epoch_state/manifest.json",
+      "scientificHash": "ea64fad4d541c1881df77154079d109bf945bef50482a3807fdd3c469d912771",
+      "semanticType": "OBJECT_STATE"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:temporal:interstellar:3I:multi_epoch_state:v1",
+      "productType": "MULTI_EPOCH_STATE",
+      "title": "3I/ATLAS — MULTI EPOCH STATE",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/interstellar-3i/multi_epoch_state/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/interstellar-3i/multi_epoch_state/plate.svg",
+        "JSON": "output/temporal-4d-v1/interstellar-3i/multi_epoch_state/scientific.json",
+        "CSV": "output/temporal-4d-v1/interstellar-3i/multi_epoch_state/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/interstellar-3i/multi_epoch_state/manifest.json",
+      "scientificHash": "6061024d9017aff008fdf62c0749b9d81db07bffdb3c779de941ade74a22e1b6",
+      "semanticType": "OBJECT_STATE_SERIES"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:temporal:interstellar:3I:trajectory:v1",
+      "productType": "TRAJECTORY",
+      "title": "3I/ATLAS — TRAJECTORY",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2026-06-01T00:00:00.000Z / 2026-08-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": [
+        "2026-06-01T00:00:00.000Z",
+        "2026-08-01T00:00:00.000Z"
+      ],
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.trajectory"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/interstellar-3i/trajectory/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/interstellar-3i/trajectory/plate.svg",
+        "JSON": "output/temporal-4d-v1/interstellar-3i/trajectory/scientific.json",
+        "CSV": "output/temporal-4d-v1/interstellar-3i/trajectory/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/interstellar-3i/trajectory/manifest.json",
+      "scientificHash": "1d046daa37c37d49ff430b9d78ad66d8f96b7cccde8135738e1bd8bd51160812",
+      "semanticType": "TRAJECTORY"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "productId": "pcs-cartography:temporal:interstellar:3I:state_vector:v1",
+      "productType": "STATE_VECTOR",
+      "title": "3I/ATLAS — STATE VECTOR",
+      "physicalScale": "SOLAR_SYSTEM",
+      "objectClass": "INTERSTELLAR_OBJECT",
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "epochMode": "TEMPORAL_EVALUATED",
+      "epochRange": null,
+      "timeMode": "EVOLVED",
+      "coordinateFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+      "units": "AU; AU/day",
+      "scientificFidelity": "MODEL-DERIVED / ACCEPTED TEMPORAL EVALUATOR",
+      "sourceDatasets": [
+        "PCSDeepSpaceTemporalEvolution.stateAt"
+      ],
+      "viewCount": 1,
+      "availableFormats": [
+        "SVG",
+        "JSON",
+        "CSV"
+      ],
+      "previewPath": "output/temporal-4d-v1/interstellar-3i/state_vector/plate.svg",
+      "files": {
+        "SVG": "output/temporal-4d-v1/interstellar-3i/state_vector/plate.svg",
+        "JSON": "output/temporal-4d-v1/interstellar-3i/state_vector/scientific.json",
+        "CSV": "output/temporal-4d-v1/interstellar-3i/state_vector/data.csv"
+      },
+      "manifestPath": "output/temporal-4d-v1/interstellar-3i/state_vector/manifest.json",
+      "scientificHash": "6f5eb242de806cd718988957bc032a98ae49336da6f03e5e4c3299402391f52c",
+      "semanticType": "OBJECT_STATE"
+    }
+  ]
+}

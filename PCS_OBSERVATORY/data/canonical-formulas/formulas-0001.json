@@ -1,0 +1,4290 @@
+{
+  "shard": "0001",
+  "count": 44,
+  "records": [
+    {
+      "id": "PHY-F-00001",
+      "family": "canonical_v2",
+      "canonical_name": "Newton's Second Law (momentum form)",
+      "expression": "F = dp/dt",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Classical Mechanics",
+        "Newtonian mechanics"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "net force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "p",
+          "meaning": "momentum",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "inertial frame",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical mechanics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "dp/dt",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [
+        {
+          "source": "PHY-F-00001",
+          "relation": "GENERALIZES",
+          "target": "PHY-F-00002",
+          "original_predicate": "GENERAL_FORM",
+          "predicate_mapped": true,
+          "conditions": [],
+          "target_resolved": true
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00002",
+      "family": "canonical_v2",
+      "canonical_name": "Newton's Second Law (constant mass)",
+      "expression": "F = m a",
+      "classification": "SPECIAL_CASE",
+      "canonical_status": "CANONICAL_SPECIAL_CASE",
+      "domain": [
+        "Classical Mechanics",
+        "Newtonian mechanics"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "net force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "m",
+          "meaning": "mass",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "a",
+          "meaning": "acceleration",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "constant mass",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "inertial frame",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical mechanics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "m a",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [
+        {
+          "source": "PHY-F-00002",
+          "relation": "SPECIAL_CASE_OF",
+          "target": "PHY-F-00001",
+          "original_predicate": "SPECIAL_CASE",
+          "predicate_mapped": true,
+          "conditions": [],
+          "target_resolved": true
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00003",
+      "family": "canonical_v2",
+      "canonical_name": "Hooke's Law",
+      "expression": "F = -k x",
+      "classification": "CONSTITUTIVE_RELATION",
+      "canonical_status": "CANONICAL_SPECIAL_CASE",
+      "domain": [
+        "Classical Mechanics",
+        "Elasticity and oscillations"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "restoring force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "k",
+          "meaning": "spring constant",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "displacement",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "linear elastic regime",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within small deformation about equilibrium",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        },
+        {
+          "source_id": "SRC-00009",
+          "source_quality": "SOURCE_B",
+          "title": "ES.1803 S24 Class 01: Introduction to Differential Equations",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "-k x",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [
+        {
+          "source": "PHY-F-00003",
+          "relation": "RELATED_TO",
+          "target": "PHY-F-00004",
+          "original_predicate": "RELATED_FORM",
+          "predicate_mapped": false,
+          "conditions": [],
+          "target_resolved": true
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00004",
+      "family": "canonical_v2",
+      "canonical_name": "Simple Harmonic Oscillator Equation",
+      "expression": "m x'' + k x = 0",
+      "classification": "DERIVED_EQUATION",
+      "canonical_status": "CANONICAL_DERIVED",
+      "domain": [
+        "Classical Mechanics",
+        "Oscillations"
+      ],
+      "symbols": [
+        {
+          "symbol": "m",
+          "meaning": "mass",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "displacement",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "k",
+          "meaning": "spring constant",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "no damping",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "linear restoring force",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within simple harmonic regime",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        },
+        {
+          "source_id": "SRC-00009",
+          "source_quality": "SOURCE_B",
+          "title": "ES.1803 S24 Class 01: Introduction to Differential Equations",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "m x'' + k x",
+          "compound": true
+        },
+        "rhs": {
+          "atom": "ZERO"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [
+        {
+          "source": "PHY-F-00004",
+          "relation": "RELATED_TO",
+          "target": "PHY-F-00003",
+          "original_predicate": "RELATED_FORM",
+          "predicate_mapped": false,
+          "conditions": [],
+          "target_resolved": true
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00005",
+      "family": "canonical_v2",
+      "canonical_name": "Newton's Law of Universal Gravitation",
+      "expression": "F = -G m1 m2 r_hat / r^2",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Classical Mechanics",
+        "Gravitation"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "gravitational force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "G",
+          "meaning": "gravitational constant",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "m1",
+          "meaning": "mass 1",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "m2",
+          "meaning": "mass 2",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "r",
+          "meaning": "separation",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "point masses or spherical symmetry",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "nonrelativistic weak field",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within Newtonian gravity",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00002",
+          "source_quality": "SOURCE_B",
+          "title": "Classical Dynamics",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "-G m1 m2 r_hat / r^2",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00006",
+      "family": "canonical_v2",
+      "canonical_name": "Gauss's Law for Electricity",
+      "expression": "div E = rho/epsilon0",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Electromagnetism",
+        "Maxwell equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "E",
+          "meaning": "electric field",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "rho",
+          "meaning": "charge density",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "epsilon0",
+          "meaning": "vacuum permittivity",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "SI convention",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00006",
+          "source_quality": "SOURCE_B",
+          "title": "Electromagnetism",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "div E",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "rho/epsilon0",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00007",
+      "family": "canonical_v2",
+      "canonical_name": "Gauss's Law for Magnetism",
+      "expression": "div B = 0",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Electromagnetism",
+        "Maxwell equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "B",
+          "meaning": "magnetic flux density",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "absence of magnetic monopoles in classical Maxwell theory",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00006",
+          "source_quality": "SOURCE_B",
+          "title": "Electromagnetism",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "div B",
+          "compound": true
+        },
+        "rhs": {
+          "atom": "ZERO"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00008",
+      "family": "canonical_v2",
+      "canonical_name": "Faraday's Law",
+      "expression": "curl E = -dB/dt",
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Electromagnetism",
+        "Maxwell equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "E",
+          "meaning": "electric field",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "B",
+          "meaning": "magnetic flux density",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "classical continuum fields",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_PASS",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00006",
+          "source_quality": "SOURCE_B",
+          "title": "Electromagnetism",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "curl E",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "-dB/dt",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-00009",
+      "family": "canonical_v2",
+      "canonical_name": "Fundamental Theorem of Calculus, Part I",
+      "expression": "d/dx integral_a^x f(t)dt = f(x)",
+      "classification": "THEOREM",
+      "canonical_status": "CANONICAL_FOUNDATION",
+      "domain": [
+        "Mathematics",
+        "Calculus"
+      ],
+      "symbols": [
+        {
+          "symbol": "f",
+          "meaning": "integrand function",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "upper limit",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "dummy integration variable",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "f continuous on the interval",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within single-variable real calculus",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-00007",
+          "source_quality": "SOURCE_B",
+          "title": "Calculus Revisited: Single Variable Calculus — Lecture Notes for Part I",
+          "edition": null,
+          "locator": null,
+          "locator_status": "LOCATOR_MISSING"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "d/dx integral_a^x f(t)dt",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "f(x)"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "PHY-F-A0001",
+      "family": "canonical_v2",
+      "canonical_name": "Scaled Dot-Product Attention",
+      "expression": "Attention(Q, K, V) = softmax(Q K^T / sqrt(d_k)) V",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Transformer architecture"
+      ],
+      "symbols": [
+        {
+          "symbol": "Q",
+          "meaning": "query matrix",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "K",
+          "meaning": "key matrix",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "V",
+          "meaning": "value matrix",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "d_k",
+          "meaning": "key dimension",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00001",
+          "source_quality": "SOURCE_A",
+          "title": "Attention Is All You Need",
+          "edition": null,
+          "locator": {
+            "section": "3.2.1 Scaled Dot-Product Attention",
+            "equation_number": "1"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "Attention(Q, K, V)",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "softmax(Q K^T / sqrt(d_k)) V",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0002",
+      "family": "canonical_v2",
+      "canonical_name": "Multi-Head Attention",
+      "expression": "MultiHead(Q, K, V) = Concat(head_1, ..., head_h) W^O, head_i = Attention(Q W_i^Q, K W_i^K, V W_i^V)",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Transformer architecture"
+      ],
+      "symbols": [
+        {
+          "symbol": "h",
+          "meaning": "number of heads",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "W_i^Q",
+          "meaning": "query projection of head i",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "W^O",
+          "meaning": "output projection",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00001",
+          "source_quality": "SOURCE_A",
+          "title": "Attention Is All You Need",
+          "edition": null,
+          "locator": {
+            "section": "3.2.2 Multi-Head Attention"
+          },
+          "locator_status": "LOCATOR_SECTION_ONLY"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0003",
+      "family": "canonical_v2",
+      "canonical_name": "Root Mean Square Layer Normalization",
+      "expression": "a_bar_i = a_i / RMS(a) * g_i, RMS(a) = sqrt((1/n) * sum_i a_i^2)",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Normalization"
+      ],
+      "symbols": [
+        {
+          "symbol": "a_i",
+          "meaning": "i-th summed input",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "g_i",
+          "meaning": "gain",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "n",
+          "meaning": "layer width",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00002",
+          "source_quality": "SOURCE_A",
+          "title": "Root Mean Square Layer Normalization",
+          "edition": null,
+          "locator": {
+            "equation_number": "4"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0004",
+      "family": "canonical_v2",
+      "canonical_name": "Adam Update Rule",
+      "expression": "m_t = b1 m_{t-1} + (1-b1) g_t; v_t = b2 v_{t-1} + (1-b2) g_t^2; m_hat = m_t/(1-b1^t); v_hat = v_t/(1-b2^t); theta_t = theta_{t-1} - alpha * m_hat / (sqrt(v_hat) + eps)",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Stochastic optimization"
+      ],
+      "symbols": [
+        {
+          "symbol": "g_t",
+          "meaning": "stochastic gradient at step t",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "m_t",
+          "meaning": "first moment estimate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "v_t",
+          "meaning": "second raw moment estimate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "alpha",
+          "meaning": "stepsize",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "b1",
+          "meaning": "first moment decay",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "b2",
+          "meaning": "second moment decay",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "eps",
+          "meaning": "numerical floor",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00003",
+          "source_quality": "SOURCE_A",
+          "title": "Adam: A Method for Stochastic Optimization",
+          "edition": null,
+          "locator": {
+            "section": "Algorithm 1"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0005",
+      "family": "canonical_v2",
+      "canonical_name": "Diffusion Forward Process (single step)",
+      "expression": "q(x_t | x_{t-1}) = N(x_t; sqrt(1 - beta_t) x_{t-1}, beta_t I)",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Generative diffusion models"
+      ],
+      "symbols": [
+        {
+          "symbol": "x_t",
+          "meaning": "state at step t",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "beta_t",
+          "meaning": "variance schedule",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00004",
+          "source_quality": "SOURCE_A",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "edition": null,
+          "locator": {
+            "equation_number": "2"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "q(x_t | x_{t-1})",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "N(x_t; sqrt(1 - beta_t) x_{t-1}, beta_t I)",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0006",
+      "family": "canonical_v2",
+      "canonical_name": "Diffusion Forward Process (closed form)",
+      "expression": "q(x_t | x_0) = N(x_t; sqrt(alphabar_t) x_0, (1 - alphabar_t) I), alphabar_t = prod_{s=1}^{t} (1 - beta_s)",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Generative diffusion models"
+      ],
+      "symbols": [
+        {
+          "symbol": "alphabar_t",
+          "meaning": "cumulative signal retention",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x_0",
+          "meaning": "clean sample",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00004",
+          "source_quality": "SOURCE_A",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "edition": null,
+          "locator": {
+            "equation_number": "4"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0007",
+      "family": "canonical_v2",
+      "canonical_name": "Simplified Denoising Objective",
+      "expression": "L_simple(theta) = E_{t, x_0, eps}[ || eps - eps_theta(sqrt(alphabar_t) x_0 + sqrt(1 - alphabar_t) eps, t) ||^2 ]",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Generative diffusion models"
+      ],
+      "symbols": [
+        {
+          "symbol": "eps",
+          "meaning": "added Gaussian noise",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "eps_theta",
+          "meaning": "noise prediction network",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00004",
+          "source_quality": "SOURCE_A",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "edition": null,
+          "locator": {
+            "equation_number": "14"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "L_simple(theta)"
+        },
+        "rhs": {
+          "symbol": "E_{t, x_0, eps}[ || eps - eps_theta(sqrt(alphabar_t) x_0 + sqrt(1 - alphabar_t) eps, t) ||^2 ]",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0008",
+      "family": "canonical_v2",
+      "canonical_name": "Neural Scaling Laws (loss vs N, D, C)",
+      "expression": "L(N) = (N_c/N)^alpha_N; L(D) = (D_c/D)^alpha_D; L(C_min) = (C_c_min/C_min)^alpha_C_min",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Empirical scaling"
+      ],
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "non-embedding parameters",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "D",
+          "meaning": "dataset size in tokens",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "C_min",
+          "meaning": "compute in PF-days",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "alpha_N",
+          "meaning": "exponent ~0.076",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "alpha_D",
+          "meaning": "exponent ~0.095",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "alpha_C_min",
+          "meaning": "exponent ~0.050",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00005",
+          "source_quality": "SOURCE_A",
+          "title": "Scaling Laws for Neural Language Models",
+          "edition": null,
+          "locator": {
+            "equation_number": "1.1, 1.2, 1.3"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0009",
+      "family": "canonical_v2",
+      "canonical_name": "PPO Clipped Surrogate Objective",
+      "expression": "L^CLIP(theta) = E_t[ min( r_t(theta) A_t, clip(r_t(theta), 1 - eps, 1 + eps) A_t ) ]",
+      "classification": null,
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Policy optimization"
+      ],
+      "symbols": [
+        {
+          "symbol": "r_t",
+          "meaning": "probability ratio pi_theta/pi_theta_old",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "A_t",
+          "meaning": "advantage estimate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "eps",
+          "meaning": "clipping range, suggested 0.2",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00006",
+          "source_quality": "SOURCE_A",
+          "title": "Proximal Policy Optimization Algorithms",
+          "edition": null,
+          "locator": {
+            "section": "3 Clipped Surrogate Objective",
+            "equation_number": "7"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "L^CLIP(theta)",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "E_t[ min( r_t(theta) A_t, clip(r_t(theta), 1 - eps, 1 + eps) A_t ) ]",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "PHY-F-A0010",
+      "family": "canonical_v2",
+      "canonical_name": "Rotary Position Embedding",
+      "expression": "f_{q,k}(x_m, m) = R^d_{Theta,m} W_{q,k} x_m, Theta = { theta_i = 10000^{-2(i-1)/d} }",
+      "classification": "DEFINITION",
+      "canonical_status": "CANONICAL_CANDIDATE",
+      "domain": [
+        "Machine Learning",
+        "Position encoding"
+      ],
+      "symbols": [
+        {
+          "symbol": "R^d_{Theta,m}",
+          "meaning": "block rotation matrix at position m",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "Theta",
+          "meaning": "rotation frequencies",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "d",
+          "meaning": "even model dimension",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "valid within machine learning models as defined in the cited source",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": "DIMENSION_NOT_APPLICABLE",
+      "mathematical_structures": "MISSING",
+      "sources": [
+        {
+          "source_id": "SRC-AI-00007",
+          "source_quality": "SOURCE_A",
+          "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+          "edition": null,
+          "locator": {
+            "equation_number": "14, 15"
+          },
+          "locator_status": "LOCATOR_PRESENT"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": "2.0",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "CF-CM-NEWTON-2-GENERAL",
+      "family": "cf_family",
+      "canonical_name": "Newton's second law, momentum form",
+      "expression": "F_net = dp/dt",
+      "equivalent_forms": [],
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": null,
+      "domain": [
+        "Classical Mechanics",
+        "Dynamics"
+      ],
+      "symbols": [
+        {
+          "symbol": "F_net",
+          "meaning": "net external force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector"
+        },
+        {
+          "symbol": "p",
+          "meaning": "linear momentum",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector"
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "net external force is defined",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "inertial frame",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "classical regime",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within Newtonian mechanics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "time derivative",
+        "vector"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-CM-002",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "section 1.2, equation (1.1)"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F_net"
+        },
+        "rhs": {
+          "symbol": "dp/dt",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-CM-NEWTON-2-GENERAL",
+          "relation": "GENERALIZES",
+          "target": "CF-CM-NEWTON-2-CONSTANT-MASS",
+          "family": "cf_family"
+        },
+        {
+          "source": "CF-CM-NEWTON-2-GENERAL",
+          "relation": "GENERALIZES",
+          "target": "CF-CM-NEWTON-2-CONSTANT-MASS",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-CM-NEWTON-2-CONSTANT-MASS",
+      "family": "cf_family",
+      "canonical_name": "Newton's second law, constant-mass form",
+      "expression": "F_net = m a",
+      "equivalent_forms": [],
+      "classification": "SPECIAL_CASE",
+      "canonical_status": null,
+      "domain": [
+        "Classical Mechanics",
+        "Dynamics"
+      ],
+      "symbols": [
+        {
+          "symbol": "F_net",
+          "meaning": "net external force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector"
+        },
+        {
+          "symbol": "m",
+          "meaning": "constant mass",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar"
+        },
+        {
+          "symbol": "a",
+          "meaning": "acceleration",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "m does not vary with time",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "constant mass",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "inertial frame",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "classical regime",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within Newtonian point-particle or center-of-mass dynamics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "time derivative",
+        "vector"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-CM-002",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "section 1.2, discussion following equation (1.1)"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F_net"
+        },
+        "rhs": {
+          "symbol": "m a",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-CM-NEWTON-2-CONSTANT-MASS",
+          "relation": "DERIVED_FROM",
+          "target": "CF-CM-NEWTON-2-GENERAL",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-CM-EULER-LAGRANGE",
+      "family": "cf_family",
+      "canonical_name": "Euler–Lagrange equation",
+      "expression": "d/dt(∂L/∂qdot_i) - ∂L/∂q_i = 0",
+      "equivalent_forms": [],
+      "classification": "GOVERNING_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Classical Mechanics",
+        "Lagrangian mechanics"
+      ],
+      "symbols": [
+        {
+          "symbol": "L",
+          "meaning": "Lagrangian",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar function"
+        },
+        {
+          "symbol": "q_i",
+          "meaning": "generalized coordinate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "generalized coordinate"
+        },
+        {
+          "symbol": "qdot_i",
+          "meaning": "generalized velocity",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "time derivative"
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "action principle applies to the modeled system",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "differentiable Lagrangian",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "admissible variations",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "constraints handled consistently",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical variational mechanics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "calculus of variations",
+        "ODE"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-CM-002",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "section 2"
+        },
+        {
+          "source_id": "SRC-B2-MIT-CM",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Advanced Classical Mechanics",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "chapter 1, Euler–Lagrange equations"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "d/dt(∂L/∂qdot_i) - ∂L/∂q_i",
+          "compound": true
+        },
+        "rhs": {
+          "atom": "ZERO"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-CM-EULER-LAGRANGE",
+          "relation": "GENERALIZES",
+          "target": "CF-CM-HAMILTON-Q",
+          "family": "cf_family"
+        },
+        {
+          "source": "CF-CM-EULER-LAGRANGE",
+          "relation": "GENERALIZES",
+          "target": "CF-CM-HAMILTON-P",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-CM-HAMILTON-Q",
+      "family": "cf_family",
+      "canonical_name": "Hamilton's first canonical equation",
+      "expression": "qdot_i = ∂H/∂p_i",
+      "equivalent_forms": [],
+      "classification": "GOVERNING_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Classical Mechanics",
+        "Hamiltonian mechanics"
+      ],
+      "symbols": [
+        {
+          "symbol": "q_i",
+          "meaning": "generalized coordinate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "generalized coordinate"
+        },
+        {
+          "symbol": "p_i",
+          "meaning": "canonical momentum",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "canonical momentum"
+        },
+        {
+          "symbol": "H",
+          "meaning": "Hamiltonian",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar function"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "canonical variables are defined",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "Legendre transform is well defined",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within Hamiltonian mechanics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "first-order ODE",
+        "symplectic structure"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-CM-002",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "section 4"
+        },
+        {
+          "source_id": "SRC-B2-MIT-CM",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Advanced Classical Mechanics",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "chapter 4, equation (4.4)"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "qdot_i"
+        },
+        "rhs": {
+          "symbol": "∂H/∂p_i",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-CM-HAMILTON-Q",
+          "relation": "DERIVED_FROM",
+          "target": "CF-CM-EULER-LAGRANGE",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-CM-HAMILTON-P",
+      "family": "cf_family",
+      "canonical_name": "Hamilton's second canonical equation",
+      "expression": "pdot_i = -∂H/∂q_i",
+      "equivalent_forms": [],
+      "classification": "GOVERNING_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Classical Mechanics",
+        "Hamiltonian mechanics"
+      ],
+      "symbols": [
+        {
+          "symbol": "q_i",
+          "meaning": "generalized coordinate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "generalized coordinate"
+        },
+        {
+          "symbol": "p_i",
+          "meaning": "canonical momentum",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "canonical momentum"
+        },
+        {
+          "symbol": "H",
+          "meaning": "Hamiltonian",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar function"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "canonical variables are defined",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "Legendre transform is well defined",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within Hamiltonian mechanics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "first-order ODE",
+        "symplectic structure"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-CM-002",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "section 4"
+        },
+        {
+          "source_id": "SRC-B2-MIT-CM",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Advanced Classical Mechanics",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "chapter 4, equation (4.4)"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "pdot_i"
+        },
+        "rhs": {
+          "symbol": "-∂H/∂q_i",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-CM-HAMILTON-P",
+          "relation": "DERIVED_FROM",
+          "target": "CF-CM-EULER-LAGRANGE",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-EM-GAUSS-E-INTEGRAL",
+      "family": "cf_family",
+      "canonical_name": "Gauss's law for electricity, integral form",
+      "expression": "∮_S E·dA = Q_enclosed/ε0",
+      "equivalent_forms": [],
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": null,
+      "domain": [
+        "Electromagnetism",
+        "Maxwell equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "E",
+          "meaning": "electric field",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector field"
+        },
+        {
+          "symbol": "dA",
+          "meaning": "oriented area element",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "Q_enclosed",
+          "meaning": "enclosed electric charge",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar charge"
+        },
+        {
+          "symbol": "epsilon_0",
+          "meaning": "vacuum permittivity",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "classical electromagnetic field description",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "SI units",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "closed orientable surface",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "surface integral",
+        "vector calculus"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-EM-001",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": {
+            "page": "8",
+            "pdf_page": "15",
+            "chapter": "2",
+            "section": "2.1",
+            "equation_number": "(2.3)"
+          },
+          "locator_status": "EXACT_EQUATION",
+          "locator_text": "printed page 8 (PDF page 15), section 2.1 Gauss’ Law, equation (2.3)"
+        },
+        {
+          "source_id": "SRC-B2-OPENSTAX-UP2",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "University Physics Volume 2",
+          "edition": null,
+          "locator": {
+            "page": "683",
+            "pdf_page": "695",
+            "chapter": "16",
+            "section": "16.1"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 683 (PDF page 695), section 16.1"
+        },
+        {
+          "source_id": "SRC-B2-MIT-EM",
+          "source_role": "SECONDARY",
+          "source_quality": "SOURCE_B",
+          "title": "Brief History of Maxwell's Equations",
+          "edition": null,
+          "locator": null,
+          "locator_status": "UNLOCATED",
+          "locator_text": "Maxwell equations reference sheet"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "∮_S E·dA",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "Q_enclosed/ε0",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-EM-FARADAY-INTEGRAL",
+      "family": "cf_family",
+      "canonical_name": "Faraday's law, integral form",
+      "expression": "∮_C E·dl = -d/dt ∫_S B·dA",
+      "equivalent_forms": [],
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": null,
+      "domain": [
+        "Electromagnetism",
+        "Maxwell equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "E",
+          "meaning": "electric field",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector field"
+        },
+        {
+          "symbol": "dl",
+          "meaning": "oriented line element",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "B",
+          "meaning": "magnetic flux density",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "pseudovector field"
+        },
+        {
+          "symbol": "dA",
+          "meaning": "oriented area element",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "classical electromagnetic field description",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "fixed contour/surface form as written",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "SI units",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "line integral",
+        "surface integral",
+        "vector calculus"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-EM-001",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": {
+            "page": "67",
+            "pdf_page": "74",
+            "chapter": "4",
+            "section": "4.1"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 67 (PDF page 74), section 4.1 Faraday’s Law of Induction"
+        },
+        {
+          "source_id": "SRC-B2-OPENSTAX-UP2",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "University Physics Volume 2",
+          "edition": null,
+          "locator": {
+            "page": "683",
+            "pdf_page": "695",
+            "chapter": "16",
+            "section": "16.1"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 683 (PDF page 695), section 16.1"
+        },
+        {
+          "source_id": "SRC-B2-MIT-EM",
+          "source_role": "SECONDARY",
+          "source_quality": "SOURCE_B",
+          "title": "Brief History of Maxwell's Equations",
+          "edition": null,
+          "locator": null,
+          "locator_status": "UNLOCATED",
+          "locator_text": "Maxwell equations reference sheet"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "∮_C E·dl",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "-d/dt ∫_S B·dA",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-EM-LORENTZ-FORCE",
+      "family": "cf_family",
+      "canonical_name": "Lorentz force on a point charge",
+      "expression": "F = q(E + v × B)",
+      "equivalent_forms": [],
+      "classification": "FUNDAMENTAL_LAW",
+      "canonical_status": null,
+      "domain": [
+        "Electromagnetism",
+        "Force on charges"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "electromagnetic force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector"
+        },
+        {
+          "symbol": "q",
+          "meaning": "electric charge",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "E",
+          "meaning": "electric field",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector field"
+        },
+        {
+          "symbol": "v",
+          "meaning": "particle velocity",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "B",
+          "meaning": "magnetic flux density",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "pseudovector field"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "classical particle description",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "point charge",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "classical fields",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "SI units",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within classical electromagnetism",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "CANONICAL_VERIFIED",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "vector addition",
+        "cross product"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B2-MIT-CM",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Advanced Classical Mechanics",
+          "edition": null,
+          "locator": {
+            "page": "10",
+            "pdf_page": "13",
+            "chapter": "1",
+            "section": "1.2"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 10 (PDF page 13), section 1.2 Lagrangian & Hamiltonian Mechanics"
+        },
+        {
+          "source_id": "SRC-B2-OPENSTAX-UP2",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "University Physics Volume 2",
+          "edition": null,
+          "locator": {
+            "page": "683",
+            "pdf_page": "695",
+            "chapter": "16",
+            "section": "16.1"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 683 (PDF page 695), section 16.1"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "q(E + v × B)",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": true,
+      "blocked_reasons": []
+    },
+    {
+      "id": "CF-THERMO-FIRST-LAW-CLOSED",
+      "family": "cf_family",
+      "canonical_name": "First law for a closed system, work-on-system convention",
+      "expression": "dU = δQ + δW",
+      "equivalent_forms": [],
+      "classification": "CONSERVATION_LAW",
+      "canonical_status": null,
+      "domain": [
+        "Thermodynamics",
+        "Energy balance"
+      ],
+      "symbols": [
+        {
+          "symbol": "U",
+          "meaning": "internal energy",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "state function"
+        },
+        {
+          "symbol": "Q",
+          "meaning": "heat transferred to the system",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "path-dependent transfer"
+        },
+        {
+          "symbol": "W",
+          "meaning": "work performed on the system",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "path-dependent transfer"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "system boundary and transfer conventions specified",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "closed system",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "sign convention: heat into and work on system are positive",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within equilibrium thermodynamic bookkeeping for closed systems",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "CANONICAL_VERIFIED",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "differential forms",
+        "state/path functions"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B2-MIT-THERMO-1",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Lecture 3 Notes — Process Variables and the First Law",
+          "edition": null,
+          "locator": {
+            "page": "4",
+            "pdf_page": "5",
+            "chapter": "Lecture 3",
+            "section": "5"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 4 (PDF page 5), section 5 First law bookkeeping"
+        },
+        {
+          "source_id": "SRC-B2-OPENSTAX-UP2",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "University Physics Volume 2",
+          "edition": null,
+          "locator": {
+            "page": "116",
+            "pdf_page": "128",
+            "chapter": "3",
+            "section": "3.3"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 116 (PDF page 128), section 3.3"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "dU"
+        },
+        "rhs": {
+          "symbol": "δQ + δW",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-THERMO-FIRST-LAW-CLOSED",
+          "relation": "GENERALIZES",
+          "target": "CF-THERMO-FUNDAMENTAL-RELATION",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": true,
+      "blocked_reasons": []
+    },
+    {
+      "id": "CF-THERMO-ENTROPY-REV",
+      "family": "cf_family",
+      "canonical_name": "Entropy differential for reversible heat transfer",
+      "expression": "dS = δQ_rev/T",
+      "equivalent_forms": [],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Thermodynamics",
+        "Entropy"
+      ],
+      "symbols": [
+        {
+          "symbol": "S",
+          "meaning": "entropy",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "state function"
+        },
+        {
+          "symbol": "Q_rev",
+          "meaning": "heat transferred along a reversible path",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "path-dependent transfer"
+        },
+        {
+          "symbol": "T",
+          "meaning": "absolute temperature",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar absolute temperature"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "T is nonzero and thermodynamic state variables are defined",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "reversible path",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "absolute temperature",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within equilibrium thermodynamics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "CANONICAL_VERIFIED",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "exact differential",
+        "path integral"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B2-MIT-THERMO-2",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Lecture 5 Notes — Second Law and Entropy Maximization",
+          "edition": null,
+          "locator": {
+            "page": "2",
+            "pdf_page": "3",
+            "chapter": "Lecture 5",
+            "section": "1.2"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 2 (PDF page 3), section 1.2 Reversible processes and entropy"
+        },
+        {
+          "source_id": "SRC-B2-OPENSTAX-UP2",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "University Physics Volume 2",
+          "edition": null,
+          "locator": {
+            "page": "158",
+            "pdf_page": "170",
+            "chapter": "4",
+            "section": "4.6"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "printed page 158 (PDF page 170), section 4.6"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "dS"
+        },
+        "rhs": {
+          "symbol": "δQ_rev/T",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-THERMO-ENTROPY-REV",
+          "relation": "GENERALIZES",
+          "target": "CF-THERMO-FUNDAMENTAL-RELATION",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": true,
+      "blocked_reasons": []
+    },
+    {
+      "id": "CF-THERMO-FUNDAMENTAL-RELATION",
+      "family": "cf_family",
+      "canonical_name": "Fundamental thermodynamic relation for a simple compressible multicomponent system",
+      "expression": "dU = T dS - P dV + Σ_i μ_i dN_i",
+      "equivalent_forms": [],
+      "classification": "DERIVED_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Thermodynamics",
+        "Thermodynamic potentials"
+      ],
+      "symbols": [
+        {
+          "symbol": "U",
+          "meaning": "internal energy",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "state function"
+        },
+        {
+          "symbol": "T",
+          "meaning": "absolute temperature",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar"
+        },
+        {
+          "symbol": "S",
+          "meaning": "entropy",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "P",
+          "meaning": "pressure",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar"
+        },
+        {
+          "symbol": "V",
+          "meaning": "volume",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "mu_i",
+          "meaning": "chemical potential of component i",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar intensive quantity"
+        },
+        {
+          "symbol": "N_i",
+          "meaning": "amount of component i",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "U is a differentiable state function of S,V,N_i",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "simple compressible system",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "equilibrium states",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "composition coordinates N_i",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within equilibrium thermodynamics",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "exact differential",
+        "multivariable calculus",
+        "Legendre transforms"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B2-MIT-THERMO-2",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Lecture 5 Notes — Second Law and Entropy Maximization",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "lecture 5, combined first and second laws"
+        },
+        {
+          "source_id": "SRC-B2-MIT-THERMO-POT",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Lecture 6 Notes — Thermodynamic Potentials",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "lecture 6, thermodynamic potentials"
+        },
+        {
+          "source_id": "SRC-B2-OPENSTAX-UP2",
+          "source_role": "SECONDARY",
+          "source_quality": "SOURCE_A",
+          "title": "University Physics Volume 2",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "chapters 3-4 provide independent first/second-law foundation; exact multicomponent relation not used as independent direct verification"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "dU"
+        },
+        "rhs": {
+          "symbol": "T dS - P dV + Σ_i μ_i dN_i",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-THERMO-FUNDAMENTAL-RELATION",
+          "relation": "DERIVED_FROM",
+          "target": "CF-THERMO-FIRST-LAW-CLOSED",
+          "family": "cf_family"
+        },
+        {
+          "source": "CF-THERMO-FUNDAMENTAL-RELATION",
+          "relation": "DERIVED_FROM",
+          "target": "CF-THERMO-ENTROPY-REV",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-WAVE-1D",
+      "family": "cf_family",
+      "canonical_name": "One-dimensional linear wave equation",
+      "expression": "∂²u/∂t² = c² ∂²u/∂x²",
+      "equivalent_forms": [],
+      "classification": "GOVERNING_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Waves and Optics",
+        "Wave propagation"
+      ],
+      "symbols": [
+        {
+          "symbol": "u",
+          "meaning": "wave field",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar field in this record"
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "position",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "c",
+          "meaning": "wave speed",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar parameter"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "one spatial dimension",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "linear homogeneous nondispersive medium",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "constant wave speed in the written form",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within ideal linear wave propagation",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "NEEDS_VERIFICATION",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "linear second-order hyperbolic PDE"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B2-MIT-PDE",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Introduction to Partial Differential Equations — Lecture 1",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "lecture 1, wave equation example"
+        },
+        {
+          "source_id": "SRC-B2-MIT-WAVES",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Introduction to Waves: 1D and 3D Wave Equations",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "1D and 3D wave equations"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "∂²u/∂t²",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "c² ∂²u/∂x²",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-MATH-LINEAR-SYSTEM",
+      "family": "cf_family",
+      "canonical_name": "Matrix form of a linear system",
+      "expression": "A x = b",
+      "equivalent_forms": [],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Linear Algebra"
+      ],
+      "symbols": [
+        {
+          "symbol": "A",
+          "meaning": "linear map matrix",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "matrix"
+        },
+        {
+          "symbol": "x",
+          "meaning": "unknown vector",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector"
+        },
+        {
+          "symbol": "b",
+          "meaning": "target vector",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "vector"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "specified scalar field",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "dimensions of A, x, and b are compatible",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within linear algebra",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "matrix",
+        "vector space",
+        "linear map"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-MATH-LA-001",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "linear systems and matrix equations"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "A x",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "b"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-MATH-ODE-FIRST-ORDER",
+      "family": "cf_family",
+      "canonical_name": "First-order ordinary differential equation, explicit form",
+      "expression": "dy/dx = f(x,y)",
+      "equivalent_forms": [],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Ordinary Differential Equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "independent variable",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar independent variable"
+        },
+        {
+          "symbol": "y",
+          "meaning": "unknown function",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "scalar function in this record"
+        },
+        {
+          "symbol": "f",
+          "meaning": "specified function",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "function"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "differentiability appropriate to the solution concept",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "f is specified on a domain",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within ordinary differential equations",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "function",
+        "derivative",
+        "ODE"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-MATH-ODE-001",
+          "source_role": "CANONICAL",
+          "source_quality": null,
+          "title": null,
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "class 1, differential equations and separable equations"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "dy/dx",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "f(x,y)"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-MATH-PDE-GENERAL",
+      "family": "cf_family",
+      "canonical_name": "Partial differential equation, general implicit form",
+      "expression": "F(x, u, ∂u, ∂²u, …) = 0",
+      "equivalent_forms": [],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Partial Differential Equations"
+      ],
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "independent-variable tuple",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "tuple/vector of independent variables"
+        },
+        {
+          "symbol": "u",
+          "meaning": "unknown function",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "function"
+        },
+        {
+          "symbol": "F",
+          "meaning": "specified relation involving u and partial derivatives",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "function/functional expression"
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "solution concept and regularity are specified",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "orders and domains are specified per concrete PDE",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within partial differential equations",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "function of several variables",
+        "partial derivatives",
+        "PDE"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B2-MIT-PDE",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_B",
+          "title": "Introduction to Partial Differential Equations — Lecture 1",
+          "edition": null,
+          "locator": null,
+          "locator_status": null,
+          "locator_text": "lecture 1, definition and examples of PDEs"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F(x, u, ∂u, ∂²u, …)",
+          "compound": true
+        },
+        "rhs": {
+          "atom": "ZERO"
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [
+        {
+          "source": "CF-MATH-PDE-GENERAL",
+          "relation": "GENERALIZES",
+          "target": "CF-WAVE-1D",
+          "family": "cf_family"
+        },
+        {
+          "source": "CF-MATH-PDE-GENERAL",
+          "relation": "GENERALIZES",
+          "target": "CF-WAVE-1D",
+          "family": "cf_family"
+        }
+      ],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SOURCE_LOCATOR_MISSING"
+      ]
+    },
+    {
+      "id": "CF-NT-ZETA-FUNCTIONAL-EQUATION",
+      "family": "cf_family",
+      "canonical_name": "Functional equation of the Riemann zeta function",
+      "expression": "π^{-s/2} Γ(s/2) ζ(s) = π^{-(1-s)/2} Γ((1-s)/2) ζ(1-s)",
+      "equivalent_forms": [],
+      "classification": "DERIVED_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Analytic number theory"
+      ],
+      "symbols": [
+        {
+          "symbol": "s",
+          "meaning": "complex variable",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "complex variable"
+        },
+        {
+          "symbol": "ζ",
+          "meaning": "Riemann zeta function",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "meromorphic function on C"
+        },
+        {
+          "symbol": "Γ",
+          "meaning": "Euler gamma function",
+          "scope": "FORMULA_LOCAL",
+          "object_type": "meromorphic function"
+        },
+        {
+          "symbol": "π",
+          "meaning": "the constant pi",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "ζ(s) is defined on the whole complex plane C by analytic continuation",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "ζ(s) is meromorphic with only a simple pole at s = 1, of residue 1",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "s is a complex variable",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "ζ is the function defined for Re(s) > 1 by the absolutely convergent series sum over n of 1/n^s, continued to the whole complex plane",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "Γ is the Euler gamma function",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "valid within the complex plane",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "domain_of_validity"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "analytic continuation",
+        "meromorphic function",
+        "gamma function"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-RH",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "Problems of the Millennium: the Riemann Hypothesis",
+          "edition": null,
+          "locator": {
+            "pdf_page": "1",
+            "section": "I",
+            "equation_number": "1"
+          },
+          "locator_status": "EXACT_EQUATION",
+          "locator_text": "PDF page 1, equation (1)"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "π^{-s/2} Γ(s/2) ζ(s)",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "π^{-(1-s)/2} Γ((1-s)/2) ζ(1-s)",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": "Riemann",
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-PDE-NAVIER-STOKES-MOMENTUM",
+      "family": "cf_family",
+      "canonical_name": "Navier-Stokes momentum equation for an incompressible fluid",
+      "expression": "(∂/∂t) u_i + Σ_{j=1}^{n} u_j (∂u_i/∂x_j) = ν Δu_i - ∂p/∂x_i + f_i(x,t)",
+      "equivalent_forms": [],
+      "classification": "GOVERNING_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Partial differential equations, fluid dynamics"
+      ],
+      "symbols": [
+        {
+          "symbol": "u",
+          "meaning": "unknown velocity vector",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "p",
+          "meaning": "pressure",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "ν",
+          "meaning": "viscosity coefficient",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "f",
+          "meaning": "given externally applied force",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "Δ",
+          "meaning": "Laplacian in the space variables",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "n",
+          "meaning": "space dimension",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "position",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "t",
+          "meaning": "time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "x in R^n and t >= 0",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "n = 2 or 3",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "the fluid is incompressible and fills all of R^n",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "ν is a positive coefficient, the viscosity",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "f_i(x,t) are the components of a given externally applied force",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "nonlinear PDE",
+        "vector field",
+        "Laplacian"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-NS",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "Existence and Smoothness of the Navier-Stokes Equation",
+          "edition": null,
+          "locator": {
+            "page": "1",
+            "pdf_page": "1",
+            "section": "unnumbered opening statement",
+            "equation_number": "1"
+          },
+          "locator_status": "EXACT_EQUATION",
+          "locator_text": "PDF page 1 (printed page 1), equation (1)"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "(∂/∂t) u_i + Σ_{j=1}^{n} u_j (∂u_i/∂x_j)",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "ν Δu_i - ∂p/∂x_i + f_i(x,t)",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-PDE-NAVIER-STOKES-INCOMPRESSIBILITY",
+      "family": "cf_family",
+      "canonical_name": "Incompressibility condition for the Navier-Stokes equations",
+      "expression": "div u = Σ_{i=1}^{n} ∂u_i/∂x_i = 0",
+      "equivalent_forms": [],
+      "classification": "GOVERNING_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Partial differential equations, fluid dynamics"
+      ],
+      "symbols": [
+        {
+          "symbol": "u",
+          "meaning": "unknown velocity vector",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "n",
+          "meaning": "space dimension",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "position",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "x in R^n and t >= 0",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "n = 2 or 3",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "the fluid is incompressible and fills all of R^n",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "divergence",
+        "vector field"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-NS",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "Existence and Smoothness of the Navier-Stokes Equation",
+          "edition": null,
+          "locator": {
+            "page": "1",
+            "pdf_page": "1",
+            "section": "unnumbered opening statement",
+            "equation_number": "2"
+          },
+          "locator_status": "EXACT_EQUATION",
+          "locator_text": "PDF page 1 (printed page 1), equation (2)"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "CF-QFT-YANG-MILLS-LAGRANGIAN",
+      "family": "cf_family",
+      "canonical_name": "Yang-Mills Lagrangian",
+      "expression": "L = (1/(4g^2)) ∫ Tr F ∧ *F",
+      "equivalent_forms": [],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics and physics",
+        "Quantum field theory, gauge theory"
+      ],
+      "symbols": [
+        {
+          "symbol": "L",
+          "meaning": "Yang-Mills Lagrangian",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "g",
+          "meaning": "coupling constant",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "F",
+          "meaning": "curvature, F = dA + A ∧ A",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "A",
+          "meaning": "connection",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "Tr",
+          "meaning": "invariant quadratic form on the Lie algebra of G",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "*",
+          "meaning": "Hodge star",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "classical gauge theory, as the Lagrangian whose variational equations are the Yang-Mills equations",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "G is the gauge group",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "Tr denotes an invariant quadratic form on the Lie algebra of G",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "F = dA + A ∧ A, with the Yang-Mills equations 0 = d_A F = d_A * F",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "differential forms",
+        "exterior product",
+        "Hodge star",
+        "Lie algebra"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-YM",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "Quantum Yang-Mills Theory",
+          "edition": null,
+          "locator": {
+            "page": "2",
+            "pdf_page": "2",
+            "section": "1",
+            "equation_number": "1"
+          },
+          "locator_status": "EXACT_EQUATION",
+          "locator_text": "PDF page 2 (printed page 2), equation (1)"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "L"
+        },
+        "rhs": {
+          "symbol": "(1/(4g^2)) ∫ Tr F ∧ *F",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-AG-HODGE-DECOMPOSITION",
+      "family": "cf_family",
+      "canonical_name": "Hodge decomposition map on the cohomology of a projective non-singular variety",
+      "expression": "⊕_{p+q=n} H^{p,q} → H^n(X, C)",
+      "equivalent_forms": [],
+      "classification": "DERIVED_EQUATION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Algebraic geometry"
+      ],
+      "symbols": [
+        {
+          "symbol": "X",
+          "meaning": "compact complex analytic manifold admitting a Kahler metric",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "H^n(X, C)",
+          "meaning": "space of closed n-forms modulo exact forms",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "H^{p,q}",
+          "meaning": "space of closed (p,q)-forms modulo the d'd'' of (p-1,q-1)-forms",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "n",
+          "meaning": "degree",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "p",
+          "meaning": "holomorphic degree",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "q",
+          "meaning": "antiholomorphic degree",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "p + q = n",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "X is compact and admits a Kahler metric, for instance if X is a projective non-singular algebraic variety",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "X is complex analytic",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "direct sum",
+        "cohomology",
+        "differential forms"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-HODGE",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "The Hodge Conjecture",
+          "edition": null,
+          "locator": {
+            "page": "1",
+            "pdf_page": "1",
+            "section": "1",
+            "equation_number": "1"
+          },
+          "locator_status": "EXACT_EQUATION",
+          "locator_text": "PDF page 1 (printed page 1), equation (1)"
+        }
+      ],
+      "signature": null,
+      "signature_power": "NOT_DERIVABLE",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE",
+        "SIGNATURE_NOT_DERIVABLE"
+      ]
+    },
+    {
+      "id": "CF-NT-BSD-TAYLOR-EXPANSION",
+      "family": "cf_family",
+      "canonical_name": "Birch and Swinnerton-Dyer conjecture, Taylor expansion form",
+      "expression": "L(C, s) = c(s - 1)^r + higher order terms",
+      "equivalent_forms": [],
+      "classification": null,
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Arithmetic geometry, elliptic curves"
+      ],
+      "symbols": [
+        {
+          "symbol": "L(C, s)",
+          "meaning": "incomplete L-series of the curve C",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "s",
+          "meaning": "complex variable",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "c",
+          "meaning": "leading coefficient, non-zero",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "r",
+          "meaning": "rank of C(Q)",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "C",
+          "meaning": "non-singular projective model of the curve",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "the expansion is taken at s = 1",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "c is not zero",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "r = rank(C(Q))",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "C is an elliptic curve over Q",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "L(C, s) is the incomplete L-series, omitting the Euler factors for primes dividing 2 times the discriminant",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "L(C, s) has a holomorphic continuation to the whole complex plane",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "Taylor expansion",
+        "L-function",
+        "elliptic curve"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-BSD",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "The Birch and Swinnerton-Dyer Conjecture",
+          "edition": null,
+          "locator": {
+            "page": "2",
+            "pdf_page": "2",
+            "section": "Conjecture (Birch and Swinnerton-Dyer)"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "PDF page 2 (printed page 2), the displayed equation in the block headed Conjecture (Birch and Swinnerton-Dyer)"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "L(C, s)",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "c(s - 1)^r + higher order terms",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "CLASSIFICATION_MISSING",
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-NT-ZETA-DIRICHLET-SERIES",
+      "family": "cf_family",
+      "canonical_name": "Riemann zeta function, Dirichlet series definition",
+      "expression": "ζ(s) := Σ_{n=1}^{∞} 1/n^s",
+      "equivalent_forms": [],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Analytic number theory"
+      ],
+      "symbols": [
+        {
+          "symbol": "ζ",
+          "meaning": "Riemann zeta function",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "s",
+          "meaning": "complex variable",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "n",
+          "meaning": "summation index over positive integers",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "the half-plane Re(s) > 1, where the series converges absolutely",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "s is a complex variable",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "the series is taken over the positive integers",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "Dirichlet series",
+        "absolutely convergent series"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-RH",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "Problems of the Millennium: the Riemann Hypothesis",
+          "edition": null,
+          "locator": {
+            "pdf_page": "1",
+            "section": "I"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "PDF page 1, the displayed series in section I"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "ζ(s) :",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "Σ_{n=1}^{∞} 1/n^s",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-AG-BSD-WEIERSTRASS-FORM",
+      "family": "cf_family",
+      "canonical_name": "Weierstrass form of an elliptic curve",
+      "expression": "C : y^2 = x^3 + ax + b",
+      "equivalent_forms": [
+        {
+          "expression": "y^2 = x^3 + ax + b",
+          "form_origin": "AUTHOR_RENDERING",
+          "origin_document": "The_Complete_Conquest_of_the_Seven_Millennium_Problems_English_Zenodo_Two_Figures.pdf",
+          "origin_locator": "PDF page 4, Figure 1, Birch and Swinnerton-Dyer panel",
+          "difference_from_canonical": "the figure drops the curve label; Wiles writes C : y^2 = x^3 + ax + b on page 1"
+        }
+      ],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Arithmetic geometry, elliptic curves"
+      ],
+      "symbols": [
+        {
+          "symbol": "C",
+          "meaning": "the curve",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "x",
+          "meaning": "affine coordinate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "y",
+          "meaning": "affine coordinate",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "a",
+          "meaning": "coefficient in Z",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "b",
+          "meaning": "coefficient in Z",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "an affine model of the curve",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "C is a non-singular projective model of a curve of genus 1 with a rational point",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "a and b are integers",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "cubic curve",
+        "affine model"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-BSD",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "The Birch and Swinnerton-Dyer Conjecture",
+          "edition": null,
+          "locator": {
+            "pdf_page": "1",
+            "section": "unnumbered opening statement"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "PDF page 1, the displayed Weierstrass model"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "C : y^2",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "x^3 + ax + b",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-QFT-YANG-MILLS-CURVATURE",
+      "family": "cf_family",
+      "canonical_name": "Yang-Mills curvature of a non-abelian gauge connection",
+      "expression": "F = dA + A ∧ A",
+      "equivalent_forms": [
+        {
+          "expression": "F_A = dA + A ∧ A",
+          "form_origin": "AUTHOR_RENDERING",
+          "origin_document": "The_Complete_Conquest_of_the_Seven_Millennium_Problems_English_Zenodo_Two_Figures.pdf",
+          "origin_locator": "PDF page 4, Figure 1, Yang-Mills and Mass Gap panel",
+          "difference_from_canonical": "the figure subscripts the curvature as F_A; Jaffe and Witten write F on page 2"
+        }
+      ],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics and physics",
+        "Quantum field theory, gauge theory"
+      ],
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "curvature two-form",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "A",
+          "meaning": "gauge connection, locally a one-form on space-time",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "d",
+          "meaning": "exterior derivative",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "the non-abelian case; page 1 gives F = dA for the abelian U(1) case",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "the gauge group is non-abelian",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        },
+        {
+          "statement": "A is a connection, locally a one-form on space-time",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "differential forms",
+        "exterior derivative",
+        "exterior product"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-YM",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "Quantum Yang-Mills Theory",
+          "edition": null,
+          "locator": {
+            "page": "2",
+            "pdf_page": "2",
+            "section": "1"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "PDF page 2 (printed page 2), inline in section 1"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "F"
+        },
+        "rhs": {
+          "symbol": "dA + A ∧ A",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    },
+    {
+      "id": "CF-AG-HODGE-CLASSES",
+      "family": "cf_family",
+      "canonical_name": "The group of Hodge classes",
+      "expression": "H^{2p}(X, Q) ∩ H^{p,p}(X) = H^{2p}(X, Q) ∩ F^p ⊂ H^{2p}(X, C)",
+      "equivalent_forms": [
+        {
+          "expression": "H^{2p}(X, Q) ∩ H^{p,p}(X)",
+          "form_origin": "AUTHOR_RENDERING",
+          "origin_document": "The_Complete_Conquest_of_the_Seven_Millennium_Problems_English_Zenodo_Two_Figures.pdf",
+          "origin_locator": "PDF page 4, Figure 1, Hodge Conjecture panel",
+          "difference_from_canonical": "the figure shows the left-hand side only; Deligne's page 2 line continues with = H^{2p}(X, Q) ∩ F^p ⊂ H^{2p}(X, C)"
+        }
+      ],
+      "classification": "DEFINITION",
+      "canonical_status": null,
+      "domain": [
+        "Mathematics",
+        "Algebraic geometry"
+      ],
+      "symbols": [
+        {
+          "symbol": "X",
+          "meaning": "projective non-singular algebraic variety over C",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "p",
+          "meaning": "codimension",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "H^{2p}(X, Q)",
+          "meaning": "rational cohomology in degree 2p",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "H^{p,p}(X)",
+          "meaning": "classes of type (p,p)",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "F^p",
+          "meaning": "Hodge filtration in degree p",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        },
+        {
+          "symbol": "H^{2p}(X, C)",
+          "meaning": "complex cohomology in degree 2p",
+          "scope": "FORMULA_LOCAL",
+          "object_type": null
+        }
+      ],
+      "conditions": [
+        {
+          "statement": "classes of type (p, p) that are rational",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "validity_conditions"
+        },
+        {
+          "statement": "X is a projective non-singular algebraic variety over C",
+          "status": "SOURCE_SUPPORTED",
+          "origin": "assumptions"
+        }
+      ],
+      "scope": "CANONICAL",
+      "verification_status": "SINGLE_SOURCE",
+      "dimension_status": null,
+      "mathematical_structures": [
+        "cohomology",
+        "Hodge filtration",
+        "intersection of groups"
+      ],
+      "sources": [
+        {
+          "source_id": "SRC-B3-CLAY-HODGE",
+          "source_role": "CANONICAL",
+          "source_quality": "SOURCE_A",
+          "title": "The Hodge Conjecture",
+          "edition": null,
+          "locator": {
+            "page": "2",
+            "pdf_page": "2",
+            "section": "1"
+          },
+          "locator_status": "PAGE_SECTION",
+          "locator_text": "PDF page 2 (printed page 2), the displayed line defining Hodge classes"
+        }
+      ],
+      "signature": {
+        "predicate": "EQUALS",
+        "lhs": {
+          "symbol": "H^{2p}(X, Q) ∩ H^{p,p}(X)",
+          "compound": true
+        },
+        "rhs": {
+          "symbol": "H^{2p}(X, Q) ∩ F^p ⊂ H^{2p}(X, C)",
+          "compound": true
+        }
+      },
+      "signature_power": "LITERAL_EXPRESSION",
+      "schema_version": null,
+      "historical_origin": null,
+      "relations": [],
+      "authorize_figure": false,
+      "blocked_reasons": [
+        "VERIFICATION_NOT_ELIGIBLE"
+      ]
+    }
+  ]
+}

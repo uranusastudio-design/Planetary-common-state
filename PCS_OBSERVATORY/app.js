@@ -25,7 +25,10 @@ const WEATHER_PROXY_BASE = USE_LOCAL_BACKEND
 const ASTRONOMY_PROXY_BASE = WEATHER_PROXY_BASE;
 const VISITOR_API_BASE = WEATHER_PROXY_BASE;
 const LUNAR_IMAGERY_CONFIG = Object.freeze({
-  url: `${ASTRONOMY_PROXY_BASE}/api/astronomy/lunar-image`,
+  // The official USGS WMS permits cross-origin image retrieval. Keep this
+  // rendering path direct so a Worker outage cannot replace available LROC
+  // global imagery with a non-scientific preview sphere.
+  url: "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/earth/moon_simp_cyl.map&SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=LROC_WAC&STYLES=&SRS=EPSG:4326&BBOX=0,-90,360,90&WIDTH=1024&HEIGHT=512&FORMAT=image/png",
   source: "NASA/ASU LROC via USGS Astrogeology",
   product: "LROC WAC Global Mosaic (LOLA-controlled), WMS layer LROC_WAC",
   mosaicDate: "Not published by the WMS service",
@@ -40,6 +43,12 @@ const PLANET_IMAGERY_CONFIG = Object.freeze({
   saturn: { id: "saturn", displayName: "Saturn", radius: 58232000, sourceAgency: "NASA / JPL Photojournal", mission: "Cassini-Huygens", instrument: "ISS Narrow Angle Camera", productName: "PIA05389 Saturn and its Rings", productType: "atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL/Space Science Institute", fallbackColor: "#cbb77b", pcsAvailability: false, supportsRings: true, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3500000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 26.7, ringInnerRadius: 1.25, ringOuterRadius: 2.25, ringOpacity: 0.34 },
   uranus: { id: "uranus", displayName: "Uranus", radius: 25362000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Wide Angle Camera", productName: "PIA00143 Uranus - Final Image", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#78b8c4", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 97.8 },
   neptune: { id: "neptune", displayName: "Neptune", radius: 24622000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Narrow Angle Camera", productName: "PIA00046 Neptune Full Disk", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#4169b1", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 28.3 },
+});
+// Exact local copies of fixed official products. Used only when the Worker
+// cannot deliver the same product; neither asset is live or generated.
+const LOCAL_PLANETARY_ASSET_FALLBACKS = Object.freeze({
+  mercury: { path: "./assets/planetary-textures/mercury-messenger-mdis-1024.jpg", resolution: "1024 × 512", sha256: "4a047a09da2374973a27f4478fa1ce2c721e9e670eac8e8fc3711b8fda569d2a" },
+  venus: { path: "./assets/planetary-textures/venus-magellan-c3-mdir-1024.jpg", resolution: "1024 × 512", sha256: "d2bb8d1bfa52a5dda75380074d17d1fdc77a94def35c451afc5db0c8f7177e90" },
 });
 const SOLAR_IMAGE_MODE_LABELS = Object.freeze({
   "hmi-continuum": "HMI Continuum",
@@ -81,6 +90,7 @@ const WEATHER_LAYER_CONFIG = {
   "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
   "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
   "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["Estimated resident population distribution", "SPARSE → DENSE", "Visual scale: LOG", "Reference year: 2025", "Dataset: WorldPop Global2 Population Counts", "Data class: MODELLED POPULATION ESTIMATE"] },
+  "owid-population": { id: "owid-population", capabilityId: "owid-population", kind: "owid_choropleth", slug: "population", label: "Population", metricLabel: "Population", provider: "Our World in Data", baseUrl: WEATHER_PROXY_BASE, opacity: 0.78, order: 51, availableStatus: "AVAILABLE", legend: ["Low → High", "Scale: LOG", "Year: LATEST", "Unit: metadata", "Source: Our World in Data", "PCS validation: PENDING_VALIDATION"] },
 };
 
 const regionConfig = {
@@ -460,6 +470,8 @@ const selectors = {
   weatherLegends: document.querySelector("#weather-legends"),
   copernicusLayerStatus: document.querySelector("#copernicus-layer-status"),
   weatherLayerMetadata: document.querySelectorAll("[data-weather-metadata]"),
+  owidGeographicYearControls: document.querySelectorAll("[data-owid-year]"),
+  owidCountryHover: document.querySelector("#owid-country-hover"),
   domainGrid: document.querySelector("#domain-readiness-grid"),
   domainReadinessStatus: document.querySelector("#domain-readiness-status"),
   connectedDatasetCount: document.querySelector("#connected-dataset-count"),
@@ -1372,12 +1384,35 @@ function renderPlanetImageryMetadata(config, result = null, unavailable = false)
     product_type: planetProductTypeLabel(result?.product_type) || config.productType,
     projection: result?.projection || config.projection,
     date: date ? String(date).slice(0, 10) : "Not published",
-    status: unavailable ? "Scientific imagery unavailable" : config.statusLabel,
+    status: unavailable ? "Scientific imagery unavailable" : result?.local_fallback
+      ? `Official packaged source asset active — Worker delivery unavailable (${result.local_asset_resolution})`
+      : config.statusLabel,
     attribution: result?.attribution || config.attribution,
   };
   selectors.planetImageryValues.forEach((element) => {
     element.textContent = values[element.dataset.planetImageryValue] || "Unavailable";
   });
+}
+
+function localPlanetaryFallbackMetadata(config) {
+  const asset = LOCAL_PLANETARY_ASSET_FALLBACKS[config.id];
+  if (!asset) return null;
+  return {
+    success: true,
+    body: config.id,
+    source: config.sourceAgency,
+    mission: config.mission,
+    instrument: config.instrument || null,
+    product: config.productName,
+    product_type: config.productType,
+    projection: config.projection,
+    image_url: asset.path,
+    attribution: config.attribution,
+    status: "archival-local-fallback",
+    local_fallback: true,
+    local_asset_resolution: asset.resolution,
+    local_asset_sha256: asset.sha256,
+  };
 }
 
 function showPlanetImageryFallback(targetId) {
@@ -1762,7 +1797,7 @@ async function applyPlanetTexture(config, metadata, requestId, preloadedImage = 
   return false;
 }
 
-async function loadPlanetImagery(targetId) {
+async function loadPlanetImagery(targetId, packagedOnly = false) {
   const config = PLANET_IMAGERY_CONFIG[targetId];
   if (!config || !cesiumViewer) return false;
   clearCelestialImagery();
@@ -1771,17 +1806,22 @@ async function loadPlanetImagery(targetId) {
   renderPlanetImageryMetadata(config);
   updateText(selectors.solarSystemStatus, `Loading ${config.displayName} scientific imagery…`);
   try {
-    let metadata = planetImageryCache.get(targetId);
+    let metadata = packagedOnly ? localPlanetaryFallbackMetadata(config) : planetImageryCache.get(targetId);
     if (!metadata) {
-      const versionQuery = config.textureVersion ? `?v=${encodeURIComponent(config.textureVersion)}` : "";
-      const response = await fetch(`${ASTRONOMY_PROXY_BASE}/api/astronomy/planet-image/${targetId}${versionQuery}`, {
-        signal: planetImageryRequestController.signal,
-        headers: { accept: "application/json" },
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error("planet metadata unavailable");
-      metadata = await response.json();
-      if (!metadata.success || !metadata.image_url) throw new Error("planet image unavailable");
+      try {
+        const versionQuery = config.textureVersion ? `?v=${encodeURIComponent(config.textureVersion)}` : "";
+        const response = await fetch(`${ASTRONOMY_PROXY_BASE}/api/astronomy/planet-image/${targetId}${versionQuery}`, {
+          signal: planetImageryRequestController.signal,
+          headers: { accept: "application/json" },
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("planet metadata unavailable");
+        metadata = await response.json();
+        if (!metadata.success || !metadata.image_url) throw new Error("planet image unavailable");
+      } catch (proxyError) {
+        metadata = localPlanetaryFallbackMetadata(config);
+        if (!metadata) throw proxyError;
+      }
       planetImageryCache.set(targetId, metadata);
     }
     if (requestId !== planetImageryRequestId || activeCelestialTargetId !== targetId) return false;
@@ -1819,13 +1859,21 @@ async function loadPlanetImagery(targetId) {
           `${previewTexture.width} x ${previewTexture.height} validated texture active; higher-resolution texture unavailable.`);
       }
     }
-    if (config.renderMode !== "observation-disc") {
+    if (metadata.local_fallback) {
+      updateText(selectors.solarSystemStatus,
+        `${config.displayName} official packaged source asset active; Worker delivery is unavailable. Source, projection, and SHA-256 are recorded locally.`);
+      showObservatoryMessage(`${config.displayName} official source fallback active — not a generated texture.`, "warning");
+    } else if (config.renderMode !== "observation-disc") {
       updateText(selectors.solarSystemStatus, `${config.statusLabel} active. JPL numerical observations remain separate.`);
     }
     showObservatoryMessage(`${config.displayName} ${config.statusLabel.toLowerCase()} active.`);
     return true;
   } catch (error) {
-    if (error.name === "AbortError" || requestId !== planetImageryRequestId) return false;
+    if (error.name === "AbortError" || requestId !== planetImageryRequestId || activeCelestialTargetId !== targetId) return false;
+    if (!packagedOnly && LOCAL_PLANETARY_ASSET_FALLBACKS[targetId]) {
+      planetImageryCache.delete(targetId);
+      return loadPlanetImagery(targetId, true);
+    }
     showPlanetImageryFallback(targetId);
     return false;
   }
@@ -1987,12 +2035,12 @@ function renderMoonImageryMetadata(status) {
   });
 }
 
-async function loadMoonImagery() {
+async function loadMoonImagery(useProxy = false) {
   moonImageryActive = false;
   clearCelestialImagery();
   renderMoonImageryMetadata("Loading");
   try {
-    const provider = await Cesium.SingleTileImageryProvider.fromUrl(LUNAR_IMAGERY_CONFIG.url, {
+    const provider = await Cesium.SingleTileImageryProvider.fromUrl(useProxy ? `${ASTRONOMY_PROXY_BASE}/api/astronomy/lunar-image` : LUNAR_IMAGERY_CONFIG.url, {
       rectangle: Cesium.Rectangle.fromDegrees(-180, -90, 180, 90),
       credit: `${LUNAR_IMAGERY_CONFIG.attribution} · ${LUNAR_IMAGERY_CONFIG.product}`,
     });
@@ -2010,6 +2058,8 @@ async function loadMoonImagery() {
     updateMoonStatusMessage();
     return true;
   } catch {
+    if (activeCelestialTargetId !== "moon") return false;
+    if (!useProxy) return loadMoonImagery(true);
     renderMoonImageryMetadata("Unavailable — preview sphere active");
     updateMoonStatusMessage();
     return false;
@@ -4055,11 +4105,13 @@ function earthLayerOpacityControl(layerId) {
 function updateWeatherLayerMetadata(layerId, status, observationTime = null, retrievalTime = null, reason = null) {
   const source = weatherControl(layerId)?.closest(".weather-layer")?.querySelector("small");
   if (!source) return;
+  const config = WEATHER_LAYER_CONFIG[layerId];
+  const isAnnualObservation = config?.kind === "owid_choropleth";
   const times = [
-    observationTime ? `observed ${formatPcsTime(observationTime)}` : "observation time not supplied",
+    observationTime ? (isAnnualObservation ? `year ${observationTime}` : `observed ${formatPcsTime(observationTime)}`) : "observation time not supplied",
     retrievalTime ? `retrieved ${formatPcsTime(retrievalTime)}` : null,
   ].filter(Boolean).join("; ");
-  source.textContent = `OpenWeather · ${status}${times ? ` · ${times}` : ""}${reason ? ` · ${reason}` : ""}`;
+  source.textContent = `${config?.provider || "Provider unavailable"} · ${status}${times ? ` · ${times}` : ""}${reason ? ` · ${reason}` : ""}`;
 }
 
 function updateLayerCapabilityRuntime(layerId, runtimeStatus, failureReason = null, timestamps = {}) {
@@ -4089,7 +4141,9 @@ function updateLayerCapabilityRuntime(layerId, runtimeStatus, failureReason = nu
 }
 
 function renderWeatherLegend(config, visible) {
-  const host = ["weather", "population_raster"].includes(config.kind)
+  const host = config.kind === "owid_choropleth"
+    ? selectors.weatherLegends
+    : ["weather", "population_raster"].includes(config.kind)
     ? selectors.weatherLegends
     : config.kind.startsWith("regional_")
       ? selectors.regionalLegends
@@ -4118,6 +4172,22 @@ function renderWeatherLegend(config, visible) {
     host.append(legend);
   }
   legend.hidden = !visible;
+}
+
+function updateOwidGeographicUi(config, renderer) {
+  const controls = document.querySelector(`[data-owid-geographic-controls="${CSS.escape(config.id)}"]`);
+  const slider = document.querySelector(`[data-owid-year="${CSS.escape(config.id)}"]`);
+  const output = document.querySelector(`#${CSS.escape(config.id)}-year-output`);
+  const column = renderer.metadata?.columns?.find((item) => item.unit || item.timespan) || renderer.metadata?.columns?.[0] || {};
+  const range = window.PCSOwidGeographicLayer.parseYearRange(column.timespan, null);
+  if (slider && Number.isFinite(range.min) && Number.isFinite(range.max)) {
+    slider.min = String(range.min); slider.max = String(range.max); slider.value = String(renderer.year);
+  }
+  if (output) output.textContent = String(renderer.year) === String(range.max) ? `LATEST · ${renderer.year}` : String(renderer.year);
+  if (controls) controls.hidden = false;
+  config.legend = ["Low → High", "Scale: LOG", `Year: ${renderer.year}`, `Unit: ${column.unit || "not reported"}`, `Source: ${config.provider}`, "PCS validation: PENDING_VALIDATION"];
+  const legend = selectors.weatherLegends?.querySelector(`[data-weather-legend="${CSS.escape(config.id)}"]`);
+  if (legend) legend.querySelector("span").textContent = `${config.label}: ${config.legend.join(" · ")}`;
 }
 
 async function validateWeatherTile(config) {
@@ -4595,6 +4665,13 @@ class CesiumLayerRuntimeController {
 
   async createEntry(config, viewer) {
     if (["weather", "gibs_wmts", "external_raster", "marine_wmts", "population_raster"].includes(config.kind)) return this.createImageryEntry(config, viewer);
+    if (config.kind === "owid_choropleth") {
+      if (!window.PCSOwidGeographicLayer) throw new Error("OWID geographic renderer is unavailable.");
+      const renderer = new window.PCSOwidGeographicLayer.OwidChoroplethRenderer(config, viewer, { hoverHost: selectors.owidCountryHover });
+      const entry = await renderer.load();
+      updateOwidGeographicUi(config, renderer);
+      return entry;
+    }
     if (config.kind === "station") return this.createStationEntry(config, viewer);
     if (config.kind === "tropical_cyclones") return this.createCycloneEntry(config, viewer);
     if (config.kind === "fire_detections") return this.createFireEntry(config, viewer);
@@ -4632,6 +4709,7 @@ class CesiumLayerRuntimeController {
       const opacity = Number(earthLayerOpacityControl(layerId)?.value) || config.opacity;
       entry.opacity = opacity;
       if (entry.layer) entry.layer.alpha = opacity;
+      else if (entry.renderer?.setOpacity) entry.renderer.setOpacity(opacity);
       else applyEntityOpacity(entry, config, opacity);
       const opacityControl = earthLayerOpacityControl(layerId);
       if (opacityControl) opacityControl.dataset.appliedOpacity = String(opacity);
@@ -4668,7 +4746,8 @@ class CesiumLayerRuntimeController {
   activationFailure(layerId, reason) {
     this.lastActivationError = { layerId, reason, at: new Date().toISOString() };
     this.synchronizeControl(layerId, false);
-    setWeatherTileError(`Activation failed: ${reason}`);
+    const config = this.registry.get(layerId);
+    setWeatherTileError(config?.kind === "owid_choropleth" ? `DATA PENDING / UNAVAILABLE: ${reason}` : `Activation failed: ${reason}`);
     updateWeatherActiveLayersStatus();
     return { ok: false, layerId, error: reason };
   }
@@ -4680,6 +4759,7 @@ class CesiumLayerRuntimeController {
     this.operationGeneration.set(layerId, (this.operationGeneration.get(layerId) || 0) + 1);
     if (entry) {
       entry.unsubscribeErrorListener?.();
+      entry.renderer?.destroy?.();
       geographicMarkers.removeLayer(layerId);
       if (viewer && !viewer.isDestroyed()) {
         if (entry.layer) viewer.imageryLayers.remove(entry.layer, true);
@@ -4721,11 +4801,24 @@ class CesiumLayerRuntimeController {
     const value = Math.max(0, Math.min(1, Number(opacity)));
     if (!entry || !config || !Number.isFinite(value)) return { ok: false, error: "Layer is not active." };
     if (entry.layer) entry.layer.alpha = value;
+    else if (entry.renderer?.setOpacity) entry.renderer.setOpacity(value);
     else applyEntityOpacity(entry, config, value);
     entry.opacity = value;
     const control = earthLayerOpacityControl(layerId);
     if (control) control.dataset.appliedOpacity = String(value);
     return { ok: true, opacity: value };
+  }
+
+  debugLayer(layerId) {
+    const entry = activeEarthLayers.get(layerId);
+    return entry ? {
+      active: true,
+      kind: entry.kind,
+      dataSourceCount: entry.dataSources?.length || 0,
+      entityCount: entry.dataSources?.reduce((total, source) => total + source.entities.values.length, 0) || entry.entities?.length || 0,
+      renderer: entry.renderer?.debug || null,
+      year: entry.renderer?.year || entry.timestamps?.observationTime || null,
+    } : { active: false, kind: this.registry.get(layerId)?.kind || null };
   }
 
   clearReplayFrame() {
@@ -4882,6 +4975,23 @@ function initializeWeatherLayers() {
   });
   selectors.weatherOpacityControls.forEach((control) => {
     control.addEventListener("input", () => pcsSystemMode === "LIVE" ? earthLayerRuntime.updateOpacity(control.dataset.weatherOpacity, control.value) : earthLayerRuntime.updateReplayOpacity(control.dataset.weatherOpacity, control.value));
+  });
+  selectors.owidGeographicYearControls.forEach((control) => {
+    control.addEventListener("change", async () => {
+      const layerId = control.dataset.owidYear;
+      const entry = activeEarthLayers.get(layerId);
+      const config = earthLayerRuntime.registry.get(layerId);
+      if (!entry?.renderer || !config) return;
+      control.disabled = true;
+      try {
+        await entry.renderer.updateYear(control.value);
+        entry.timestamps.observationTime = entry.renderer.year;
+        updateOwidGeographicUi(config, entry.renderer);
+        updateLayerCapabilityRuntime(layerId, "ACTIVE", null, entry.timestamps);
+      } catch (error) {
+        setWeatherTileError(`DATA PENDING / UNAVAILABLE: ${error?.message || "OWID year unavailable"}`);
+      } finally { control.disabled = false; }
+    });
   });
   selectors.regionalLayerControls.forEach((control) => {
     control.addEventListener("change", async () => {
@@ -6475,6 +6585,7 @@ async function initializeApp() {
   runSafe("historical reconstruction initialization", initializeHistoricalMode);
   runSafe("layer snapshot runtime initialization", initializeLayerSnapshotRuntime);
   await loadLayerCapabilitySnapshot();
+  await runSafeAsync("Copernicus and WorldPop layer status initialization", loadBatch3LayerStatus);
   await runSafeAsync("visitor network initialization", initializeVisitorNetwork);
   await runSafeAsync("PCS evidence panels initialization", loadPcsEvidencePanels);
   await runSafeAsync("Evidence Explorer event loading", () => loadEvidenceExplorer(false));

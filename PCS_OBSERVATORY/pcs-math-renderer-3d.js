@@ -15,11 +15,9 @@
  */
 
 import {
-  OBJECT_TYPE,
-  RENDERER_CAPABILITY,
-  canRender3D,
-  insufficientDataSummary,
-} from "./pcs-math-profile.js";
+  OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
+} from "./pcs-math-profile.js?v=knowledge-panel-v47-7e40eccf";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=knowledge-panel-v47-7e40eccf";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 
@@ -31,15 +29,26 @@ export function makeCamera({ theta = 0.5, phi = 0.4, radius = 4.0 } = {}) {
 
 /**
  * Project a 3D point [x,y,z] to canvas [px,py].
- * Uses a right-hand coordinate system with perspective divide.
+ *
+ * z is up. The viewer labels its third axis "z — Spatial z (vertical)" and the
+ * 3D ladder declares z vertical, but this projection used to treat y as up and
+ * z as depth: its default view looked down from above, tilted 23°, with +z
+ * pointing slightly down the screen, and a trajectory falling along z was
+ * drawn nearly as a point.
+ *
+ * The camera orbits the origin: theta is the azimuth about z, phi the
+ * elevation above the horizontal plane. At phi = 0 the camera looks
+ * horizontally along +y (after the azimuth), +x is to the right and +z is up.
+ * The frame is right-handed and unmirrored: right × up points back at the
+ * camera.
  *
  * @param {[number,number,number]} p3  — world point
  * @param {object} cam  — { theta, phi, radius }
- * @param {number} cx   — canvas center x
- * @param {number} cy   — canvas center y
+ * @param {number} cx   — canvas center x (CSS pixels)
+ * @param {number} cy   — canvas center y (CSS pixels)
  * @param {number} scale — pixels per unit
- * @param {number} fov  — perspective field parameter (0 = orthographic, >0 = perspective)
- * @returns {{ x: number, y: number, depth: number }}
+ * @param {number} fov  — perspective field parameter
+ * @returns {{ x: number, y: number, depth: number }} depth grows away from the camera
  */
 export function project(p3, cam, cx, cy, scale, fov = 800) {
   const sinTheta = Math.sin(cam.theta);
@@ -47,22 +56,18 @@ export function project(p3, cam, cx, cy, scale, fov = 800) {
   const sinPhi   = Math.sin(cam.phi);
   const cosPhi   = Math.cos(cam.phi);
 
-  // Rotate world point into camera frame
   const [wx, wy, wz] = p3;
-  // Azimuth rotation around Z (theta)
+  // Azimuth about z.
   const rx = wx * cosTheta + wy * sinTheta;
   const ry = -wx * sinTheta + wy * cosTheta;
-  const rz = wz;
-  // Elevation rotation around X (phi)
-  const cx3 = rx;
-  const cy3 = ry * cosPhi - rz * sinPhi;
-  const cz3 = ry * sinPhi + rz * cosPhi;
+  // Elevation: screen-up and view direction in the vertical plane through ry.
+  const up = ry * sinPhi + wz * cosPhi;
+  const forward = ry * cosPhi - wz * sinPhi;
 
-  // Translate so camera is at (0,0,radius) looking at origin
-  const dz = cam.radius + cz3;
+  const dz = cam.radius + forward;
   const perspective = fov / (fov + dz);
-  const px = cx + cx3 * scale * perspective;
-  const py = cy - cy3 * scale * perspective;
+  const px = cx + rx * scale * perspective;
+  const py = cy - up * scale * perspective;
 
   return { x: px, y: py, depth: dz };
 }
@@ -96,16 +101,12 @@ export function resetCamera() {
  * This is the canonical mathematical sphere — not an ellipse.
  */
 export function generateSpherePoints(N = 256) {
-  const pts = [];
-  const phi = Math.PI * (Math.sqrt(5) - 1); // golden angle
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = phi * i;
-    pts.push([r * Math.cos(theta), r * Math.sin(theta), y]);
-  }
-  return pts;
+  // The unit sphere from the primitive dictionary. The sampler that was here
+  // divided by N − 1 and returned NaN for a single point.
+  return surfacePoints(UNIT_SPHERE, N).map((p) => [...p]);
 }
+
+const UNIT_SPHERE = sphere({ center: [0, 0, 0], radius: 1 });
 
 /**
  * Generate coordinate axis lines [start, end] pairs.
@@ -147,57 +148,98 @@ export function generateGrid(size = 1.5, steps = 4, zVal = 0) {
 // ── Object compositions ───────────────────────────────────────────────────────
 
 /**
- * Resolve which objects to render from a profile.
- * Returns an ordered composition: [{ kind, data, label, evidenceRef, representationType }]
+ * The projection's own geometry: axes and a reference grid.
+ *
+ * This is visualisation infrastructure and takes no artifact. It used to be
+ * produced only when an artifact declared a coordinate-space object, so an
+ * artifact without one was shown with no frame at all — the projection
+ * depended on the thing being projected.
  */
-export function resolveComposition(profile) {
-  const composition = [];
+export function projectionScaffold() {
+  return Object.freeze([
+    Object.freeze({ kind: "GRID", layer: "PROJECTION", data: generateGrid(1.5, 3, 0), label: null, evidenceRef: null }),
+    Object.freeze({ kind: "AXES", layer: "PROJECTION", data: generateAxes(1.5), label: null, evidenceRef: null }),
+  ]);
+}
+
+/** Object types that name a coordinate frame; the scaffold already draws one. */
+const FRAME_OBJECT_TYPES = new Set([
+  OBJECT_TYPE.COORDINATE_SPACE_3D, OBJECT_TYPE.STATE_SPACE_3D, OBJECT_TYPE.PARAMETER_SPACE_3D,
+]);
+
+/**
+ * The artifact's objects, with the geometry the artifact supplied.
+ *
+ * Returns what can be drawn and, separately, what was declared and could not
+ * be, with the reason. An object whose geometry the artifact did not supply is
+ * withheld rather than drawn from defaults.
+ */
+export function resolveArtifactObjects(profile) {
+  const drawn = [];
+  const withheld = [];
   for (const obj of profile.objects) {
     const cap = profile.rendererCapability[obj.type];
     if (cap === RENDERER_CAPABILITY.NOT_RENDERABLE_FROM_SOURCE ||
-        cap === RENDERER_CAPABILITY.NOT_IMPLEMENTED) continue;
-
-    if (obj.type === OBJECT_TYPE.SPHERE) {
-      composition.push({
-        kind: "SPHERE_POINTS",
-        data: generateSpherePoints(320),
-        label: obj.label,
-        evidenceRef: obj.evidenceRef,
-        representationType: obj.representationType,
-        color: "rgba(34,211,238,0.5)",
-        pointRadius: 1.5,
-      });
-    } else if (obj.type === OBJECT_TYPE.COORDINATE_SPACE_3D ||
-               obj.type === OBJECT_TYPE.STATE_SPACE_3D ||
-               obj.type === OBJECT_TYPE.PARAMETER_SPACE_3D) {
-      composition.push({
-        kind: "AXES",
-        data: generateAxes(1.5),
-        label: obj.label,
-        evidenceRef: obj.evidenceRef,
-        representationType: obj.representationType,
-      });
-      composition.push({
-        kind: "GRID",
-        data: generateGrid(1.5, 3, 0),
-        label: null,
-        evidenceRef: null,
-      });
-    } else if (obj.type === OBJECT_TYPE.TRAJECTORY_3D) {
-      // Hypothetical example from Ch.1: (0,0,10) and (0.03,0,9.70) normalized
-      const pts = [[0, 0, 1.0], [0.03, 0, 0.97]];
-      composition.push({
-        kind: "TRAJECTORY",
-        data: pts,
-        label: obj.label,
-        evidenceRef: obj.evidenceRef,
-        representationType: obj.representationType,
-        color: "rgba(249,115,22,0.9)",
-      });
+        cap === RENDERER_CAPABILITY.NOT_IMPLEMENTED) {
+      withheld.push(Object.freeze({ label: obj.label, type: obj.type, reason: cap }));
+      continue;
     }
+    if (FRAME_OBJECT_TYPES.has(obj.type)) {
+      // The frame is the scaffold's. The artifact's frame object is recorded
+      // so its label and evidence stay reachable, and is not drawn twice.
+      drawn.push(Object.freeze({
+        kind: "FRAME_REFERENCE", layer: "ARTIFACT", data: null,
+        label: obj.label, evidenceRef: obj.evidenceRef, representationType: obj.representationType,
+      }));
+      continue;
+    }
+    if (obj.type === OBJECT_TYPE.SPHERE) {
+      drawn.push(Object.freeze({
+        kind: "SPHERE_POINTS", layer: "ARTIFACT",
+        data: generateSpherePoints(320),
+        label: obj.label, evidenceRef: obj.evidenceRef, representationType: obj.representationType,
+        color: "rgba(34,211,238,0.5)", pointRadius: 1.5,
+      }));
+      continue;
+    }
+    if (obj.type === OBJECT_TYPE.TRAJECTORY_3D) {
+      const waypoints = obj.geometry?.waypoints;
+      if (!Array.isArray(waypoints) || waypoints.length < 2) {
+        withheld.push(Object.freeze({ label: obj.label, type: obj.type, reason: "NO_SOURCE_GEOMETRY" }));
+        continue;
+      }
+      drawn.push(Object.freeze({
+        kind: "TRAJECTORY", layer: "ARTIFACT",
+        data: generateTrajectory(waypoints),
+        label: obj.label, evidenceRef: obj.evidenceRef, representationType: obj.representationType,
+        color: "rgba(249,115,22,0.9)",
+      }));
+      continue;
+    }
+    withheld.push(Object.freeze({ label: obj.label, type: obj.type, reason: "NO_RENDERER_FOR_TYPE" }));
   }
-  return composition;
+  return Object.freeze({ drawn: Object.freeze(drawn), withheld: Object.freeze(withheld) });
 }
+
+/** The whole scene: the projection's scaffold, then the artifact's objects. */
+export function resolveScene(profile) {
+  const artifact = resolveArtifactObjects(profile);
+  return Object.freeze({
+    scaffold: projectionScaffold(),
+    artifact: artifact.drawn,
+    withheld: artifact.withheld,
+    sourceSpace: sourceSpaceLabel(profile),
+  });
+}
+
+/**
+ * Kept for existing callers: the drawable artifact objects, in order.
+ * The frame is no longer part of it; it comes from `projectionScaffold`.
+ */
+export function resolveComposition(profile) {
+  return resolveArtifactObjects(profile).drawn;
+}
+
 
 // ── Browser-only rendering ────────────────────────────────────────────────────
 
@@ -229,6 +271,8 @@ export function createRenderer(canvas, profile, options = {}) {
     pointerMode: null, // "orbit" | "zoom"
     destroyed: false,
     labelClickHandlers: [],
+    cssWidth: 0,
+    cssHeight: 0,
   };
 
   const profile3D = profile;
@@ -238,8 +282,11 @@ export function createRenderer(canvas, profile, options = {}) {
 
   function draw() {
     if (state.destroyed) return;
-    const W = canvas.width;
-    const H = canvas.height;
+    // CSS pixels. The context is scaled by devicePixelRatio in syncSize, so
+    // measuring with canvas.width put the origin at the bottom-right corner on
+    // a 2x display and drew three quarters of the scene off the canvas.
+    const W = state.cssWidth;
+    const H = state.cssHeight;
     ctx.clearRect(0, 0, W, H);
 
     if (insufficient) {
@@ -251,9 +298,10 @@ export function createRenderer(canvas, profile, options = {}) {
     const scale = Math.min(W, H) * 0.32;
     const cam = state.camera;
 
-    const composition = resolveComposition(profile3D);
+    const scene = resolveScene(profile3D);
+    const composition = [...scene.scaffold, ...scene.artifact];
 
-    // Draw in back-to-front order based on rough depth
+    // Projection first, then the artifact on top of it.
     composition.forEach((obj) => {
       if (obj.kind === "GRID") drawGrid(ctx, obj.data, cam, cx, cy, scale, state.palette);
       else if (obj.kind === "AXES") drawAxes(ctx, obj.data, cam, cx, cy, scale, profile3D, state.palette);
@@ -315,6 +363,8 @@ export function createRenderer(canvas, profile, options = {}) {
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
+    state.cssWidth = rect.width;
+    state.cssHeight = rect.height;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
@@ -467,20 +517,16 @@ function drawHUD(ctx, W, H, profile, composition) {
   const hasHypothetical = composition.some((o) =>
     o.representationType?.includes("HYPOTHETICAL")
   );
-  const hasSource5D = profile.geometry.dimensionality >= 5 &&
-    profile.dimensions.length >= 5;
+  const sourceSpace = sourceSpaceLabel(profile);
 
   ctx.font = "9px monospace";
   ctx.textAlign = "left";
   let y = 10;
   const lineH = 13;
 
-  if (hasSource5D) {
-    ctx.fillStyle = "rgba(157,124,255,0.85)";
-    ctx.fillText("5D SOURCE SPACE — 3D PROJECTION", 10, y); y += lineH;
-  } else if (profile.geometry.dimensionality === 4) {
-    ctx.fillStyle = "rgba(157,124,255,0.85)";
-    ctx.fillText("4D SOURCE SPACE — 3D PROJECTION", 10, y); y += lineH;
+  if (sourceSpace) {
+    ctx.fillStyle = /MISMATCH/.test(sourceSpace) ? "rgba(248,113,113,0.95)" : "rgba(157,124,255,0.85)";
+    ctx.fillText(sourceSpace, 10, y); y += lineH;
   }
   if (hasCanonical) {
     ctx.fillStyle = "rgba(249,115,22,0.75)";

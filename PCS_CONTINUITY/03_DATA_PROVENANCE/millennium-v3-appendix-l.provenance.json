@@ -1,0 +1,104 @@
+{
+  "table_id": "PCS-PROV-MILLENNIUM-V3-L",
+  "generated_at": "2026-09-16T00:00:00Z",
+
+  "source_document": {
+    "original_object_id": "millennium-v3.0",
+    "doi": "10.5281/zenodo.22769958",
+    "manifest": "PCS_CONTINUITY/15_INTEGRITY_MANIFEST/author-originals.manifest.json",
+    "appendix": "L - Provenance and attribution of results",
+    "printed_pages": "112-116",
+    "appendix_note": "Entries marked \"Textbook-level attribution\" are standard material for which a single originating reference is hard to identify; a customary textbook source is given instead."
+  },
+
+  "extraction": {
+    "method": "VISION_READ",
+    "extracted_by": "claude-opus-5",
+    "extracted_at": "2026-09-16",
+    "verification_status": "NEEDS_VERIFICATION",
+    "note": "Transcribed by reading rendered PDF pages, NOT parsed from the PDF text layer. Entries MUST be checked against the source before any downstream use. This is EXTRACTION_INCOMPLETE in the sense of pcs-math-structure-schema.js, not a verified parse.",
+    "complete": false,
+    "not_yet_transcribed": [
+      "L.8 Algorithms underlying the numerical appendices",
+      "L.9 Remarks"
+    ]
+  },
+
+  "support_status": "EXPLICIT",
+  "support_status_rationale": "Every entry below is a prior third-party result that V3.0 cites in support of a specific derivation step. These are NOT the author's structural alignments. The author's own mappings live in each chapter's section x.8 and MUST be ingested separately as INFERRED. Appendix L exists precisely to let a reader separate prior results from this work's contribution line by line.",
+
+  "ingestion_rules": {
+    "may_enter_source_supported_figures": true,
+    "must_not_be_conflated_with": "chapter section x.8 Structural alignment (author-authored, INFERRED)",
+    "evidence_state_ceiling": "These entries carry the evidence state of their own original literature. Citing them here does NOT raise the state of any claim in V3.0 that they support."
+  },
+
+  "entries": [
+    { "id": "L1-01", "problem": "Poincare", "supports_section": "4.7", "result_as_used_here": "Ricci flow d_t g_ij = -2 R_ij; normalised flow; d_t R = Laplacian R + 2|R_ij|^2; R_min non-decreasing and finite-time singularity", "source": "Hamilton, Three-manifolds with positive Ricci curvature, J. Diff. Geom. 17, 255-306", "year": "1982", "attribution_type": "PRIMARY" },
+    { "id": "L1-02", "problem": "Poincare", "supports_section": "4.7", "result_as_used_here": "DeTurck trick (reduction to strictly parabolic form)", "source": "DeTurck, J. Diff. Geom. 18", "year": "1983", "attribution_type": "PRIMARY" },
+    { "id": "L1-03", "problem": "Poincare", "supports_section": "4.7", "result_as_used_here": "F functional; W-entropy; no local collapsing; kappa-solutions and canonical neighbourhoods", "source": "Perelman, arXiv:math/0211159", "year": "2002", "attribution_type": "PRIMARY" },
+    { "id": "L1-04", "problem": "Poincare", "supports_section": "4.7", "result_as_used_here": "Ricci flow with surgery; finitely many surgeries in finite time", "source": "Perelman, arXiv:math/0303109", "year": "2003", "attribution_type": "PRIMARY" },
+    { "id": "L1-05", "problem": "Poincare", "supports_section": "4.7", "result_as_used_here": "Finite extinction time in the simply connected case", "source": "Perelman, arXiv:math/0307245", "year": "2003", "attribution_type": "PRIMARY" },
+    { "id": "L1-06", "problem": "Poincare", "supports_section": "4.7", "result_as_used_here": "Uniqueness of the prime (connected sum) decomposition", "source": "Kneser; Milnor", "year": "1929; 1962", "attribution_type": "PRIMARY" },
+    { "id": "L1-07", "problem": "Poincare", "supports_section": "4.7", "result_as_used_here": "Homeomorphism equals diffeomorphism in dimension three", "source": "Moise", "year": "1952", "attribution_type": "PRIMARY" },
+    { "id": "L1-08", "problem": "Poincare", "supports_section": "4.7", "result_as_used_here": "Full verification of the details", "source": "Morgan-Tian; Kleiner-Lott; Cao-Zhu", "year": "2006-2008", "attribution_type": "PRIMARY" },
+
+    { "id": "L2-01", "problem": "Navier-Stokes", "supports_section": "5.7", "result_as_used_here": "Energy identity and inequality; existence of weak solutions", "source": "Leray, Acta Math. 63, 193-248", "year": "1934", "attribution_type": "PRIMARY" },
+    { "id": "L2-02", "problem": "Navier-Stokes", "supports_section": "5.7", "result_as_used_here": "Weak solutions on bounded domains", "source": "Hopf, Math. Nachr. 4", "year": "1951", "attribution_type": "PRIMARY" },
+    { "id": "L2-03", "problem": "Navier-Stokes", "supports_section": "5.7", "result_as_used_here": "Presentation via Galerkin approximation", "source": "Temam Ch. III; Constantin-Foias", "year": "1977; 1988", "attribution_type": "TEXTBOOK_LEVEL" },
+    { "id": "L2-04", "problem": "Navier-Stokes", "supports_section": "5.7", "result_as_used_here": "Aubin-Lions compactness theorem", "source": "Aubin; J.-L. Lions", "year": "1963; 1969", "attribution_type": "PRIMARY" },
+    { "id": "L2-05", "problem": "Navier-Stokes", "supports_section": "5.7", "result_as_used_here": "Regularity condition (Ladyzhenskaya-Prodi-Serrin)", "source": "Prodi; Serrin, ARMA 9, 187-195", "year": "1959; 1962", "attribution_type": "PRIMARY" },
+    { "id": "L2-06", "problem": "Navier-Stokes", "supports_section": "5.7", "result_as_used_here": "Gagliardo-Nirenberg interpolation inequality", "source": "Gagliardo; Nirenberg", "year": "1958; 1959", "attribution_type": "PRIMARY" },
+    { "id": "L2-07", "problem": "Navier-Stokes", "supports_section": "5.7", "result_as_used_here": "Gronwall's lemma", "source": "Gronwall", "year": "1919", "attribution_type": "PRIMARY" },
+    { "id": "L2-08", "problem": "Navier-Stokes", "supports_section": "5.7", "result_as_used_here": "Global smoothness and uniqueness in two dimensions", "source": "Leray; Ladyzhenskaya", "year": "1933; 1969", "attribution_type": "PRIMARY" },
+
+    { "id": "L3-01", "problem": "Yang-Mills", "supports_section": "6.7, 6.8", "result_as_used_here": "F_munu with [A_mu, A_nu]; the Lagrangian; D^mu F_munu = 0", "source": "Yang & Mills, Phys. Rev. 96, 191-195", "year": "1954", "attribution_type": "PRIMARY" },
+    { "id": "L3-02", "problem": "Yang-Mills", "supports_section": "6.7, 6.8", "result_as_used_here": "Self-dual solutions, instantons and the second Chern number", "source": "Belavin-Polyakov-Schwartz-Tyupkin, Phys. Lett. B 59", "year": "1975", "attribution_type": "PRIMARY" },
+    { "id": "L3-03", "problem": "Yang-Mills", "supports_section": "6.7, 6.8", "result_as_used_here": "Precise statement of the mass gap problem", "source": "Jaffe & Witten (official Clay problem description)", "year": "2000", "attribution_type": "PRIMARY" },
+    { "id": "L3-04", "problem": "Yang-Mills", "supports_section": "6.7, 6.8", "result_as_used_here": "Wilson lattice action", "source": "Wilson, Phys. Rev. D 10, 2445", "year": "1974", "attribution_type": "PRIMARY" },
+    { "id": "L3-05", "problem": "Yang-Mills", "supports_section": "6.7, 6.8", "result_as_used_here": "Lattice reflection positivity", "source": "Osterwalder-Seiler, Ann. Phys. 110", "year": "1978", "attribution_type": "PRIMARY" },
+    { "id": "L3-06", "problem": "Yang-Mills", "supports_section": "6.7, 6.8", "result_as_used_here": "OS axioms and reconstruction (continuum Euclidean QFT)", "source": "Osterwalder-Schrader, CMP 31; CMP 42", "year": "1973; 1975", "attribution_type": "PRIMARY" },
+    { "id": "L3-07", "problem": "Yang-Mills", "supports_section": "6.7, 6.8", "result_as_used_here": "Wilsonian renormalisation group", "source": "Wilson; Wilson-Kogut", "year": "1971; 1974", "attribution_type": "PRIMARY" },
+    { "id": "L3-08", "problem": "Yang-Mills", "supports_section": "6.7, 6.8", "result_as_used_here": "Strong- and weak-coupling expansions beta/4, 1 - 3/4beta", "source": "Montvay-Munster; Creutz", "year": "1994; 1983", "attribution_type": "TEXTBOOK_LEVEL" },
+
+    { "id": "L4-01", "problem": "Hodge", "supports_section": "7.7", "result_as_used_here": "Orthogonal decomposition of harmonic forms; H^k = direct sum H^{p,q}; Hodge-Riemann relations", "source": "Hodge, The Theory and Applications of Harmonic Integrals", "year": "1941", "attribution_type": "PRIMARY" },
+    { "id": "L4-02", "problem": "Hodge", "supports_section": "7.7", "result_as_used_here": "Lefschetz (1,1) theorem; Hard Lefschetz", "source": "Lefschetz", "year": "1924", "attribution_type": "PRIMARY" },
+    { "id": "L4-03", "problem": "Hodge", "supports_section": "7.7", "result_as_used_here": "Formulation of the Hodge conjecture", "source": "Hodge (ICM address)", "year": "1950", "attribution_type": "PRIMARY" },
+    { "id": "L4-04", "problem": "Hodge", "supports_section": "7.7", "result_as_used_here": "Counterexamples to the integral version", "source": "Atiyah-Hirzebruch; Kollar; Voisin", "year": "1962; 1992; 2002", "attribution_type": "PRIMARY" },
+    { "id": "L4-05", "problem": "Hodge", "supports_section": "7.7", "result_as_used_here": "Mixed Hodge structures", "source": "Deligne, Theorie de Hodge II", "year": "1971", "attribution_type": "PRIMARY" },
+    { "id": "L4-06", "problem": "Hodge", "supports_section": "7.7", "result_as_used_here": "Abel-Jacobi map and intermediate Jacobian", "source": "Griffiths", "year": "1968-69", "attribution_type": "PRIMARY" },
+    { "id": "L4-07", "problem": "Hodge", "supports_section": "7.7", "result_as_used_here": "Discrete exterior calculus in computational mechanics", "source": "Desbrun-Hirani-Leok-Marsden", "year": "2005", "attribution_type": "PRIMARY" },
+
+    { "id": "L5-01", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "Euler product (real variable)", "source": "Euler", "year": "1737", "attribution_type": "PRIMARY" },
+    { "id": "L5-02", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "Analytic continuation; functional equation xi(s) = xi(1-s); the hypothesis itself", "source": "Riemann, Uber die Anzahl der Primzahlen...", "year": "1859", "attribution_type": "PRIMARY" },
+    { "id": "L5-03", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "pi(x) = Li(x) + O(x^{1/2} log x) equivalent to RH", "source": "von Koch", "year": "1901", "attribution_type": "PRIMARY" },
+    { "id": "L5-04", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "Zero-counting formula N(T) (stated by Riemann, proved by von Mangoldt)", "source": "von Mangoldt", "year": "1905", "attribution_type": "PRIMARY" },
+    { "id": "L5-05", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "Explicit formula for psi(x) (stated by Riemann, proved by von Mangoldt)", "source": "von Mangoldt", "year": "1895", "attribution_type": "PRIMARY" },
+    { "id": "L5-06", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "Zero-free region", "source": "Hadamard; de la Vallee Poussin", "year": "1896", "attribution_type": "PRIMARY" },
+    { "id": "L5-07", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "Infinitely many zeros on the critical line", "source": "Hardy", "year": "1914", "attribution_type": "PRIMARY" },
+    { "id": "L5-08", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "A positive proportion of zeros on the critical line", "source": "Selberg; Levinson; Conrey", "year": "1942; 1974; 1989", "attribution_type": "PRIMARY" },
+    { "id": "L5-09", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "Zero-density estimates", "source": "Ingham; Selberg", "year": "1940; 1946", "attribution_type": "PRIMARY" },
+    { "id": "L5-10", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "Pair correlation of zeros and GUE statistics", "source": "Montgomery", "year": "1973", "attribution_type": "PRIMARY" },
+    { "id": "L5-11", "problem": "Riemann", "supports_section": "8.7", "result_as_used_here": "High-precision numerical verification", "source": "Odlyzko", "year": "1987", "attribution_type": "PRIMARY" },
+
+    { "id": "L6-01", "problem": "BSD", "supports_section": "9.7", "result_as_used_here": "Finite generation of the group of rational points (Mordell-Weil)", "source": "Mordell; Weil", "year": "1922; 1929", "attribution_type": "PRIMARY" },
+    { "id": "L6-02", "problem": "BSD", "supports_section": "9.7", "result_as_used_here": "The conjecture and the main value formula", "source": "Birch & Swinnerton-Dyer, Crelle 218, 79-108", "year": "1965", "attribution_type": "PRIMARY" },
+    { "id": "L6-03", "problem": "BSD", "supports_section": "9.7", "result_as_used_here": "Analytic continuation of L(E,s) (modularity theorem)", "source": "Wiles; Taylor-Wiles; Breuil-Conrad-Diamond-Taylor", "year": "1995; 2001", "attribution_type": "PRIMARY" },
+    { "id": "L6-04", "problem": "BSD", "supports_section": "9.7", "result_as_used_here": "The main part for ranks 0 and 1", "source": "Gross-Zagier, Invent. Math. 84; Kolyvagin", "year": "1986; 1990", "attribution_type": "PRIMARY" },
+    { "id": "L6-05", "problem": "BSD", "supports_section": "9.7", "result_as_used_here": "Neron-Tate canonical height", "source": "Neron; Tate", "year": "1963-65", "attribution_type": "PRIMARY" },
+    { "id": "L6-06", "problem": "BSD", "supports_section": "9.7", "result_as_used_here": "Rapidly convergent series and numerical algorithms for L", "source": "Cremona; Dokchitser", "year": "1997; 2004", "attribution_type": "TEXTBOOK_LEVEL" },
+    { "id": "L6-07", "problem": "BSD", "supports_section": "9.7", "result_as_used_here": "Computation of periods by the AGM", "source": "Gauss (classical)", "year": null, "attribution_type": "PRIMARY" },
+
+    { "id": "L7-01", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "The Turing machine model", "source": "Turing", "year": "1936", "attribution_type": "PRIMARY" },
+    { "id": "L7-02", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "Polynomial time as the criterion of feasibility", "source": "Cobham; Edmonds", "year": "1965", "attribution_type": "PRIMARY" },
+    { "id": "L7-03", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "Time hierarchy theorem", "source": "Hartmanis & Stearns", "year": "1965", "attribution_type": "PRIMARY" },
+    { "id": "L7-04", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "NP-completeness of SAT (tableau encoding)", "source": "Cook, STOC; Levin", "year": "1971; 1973", "attribution_type": "PRIMARY" },
+    { "id": "L7-05", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "Twenty-one NP-complete problems", "source": "Karp", "year": "1972", "attribution_type": "PRIMARY" },
+    { "id": "L7-06", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "Relativisation barrier", "source": "Baker-Gill-Solovay, SIAM J. Comput. 4", "year": "1975", "attribution_type": "PRIMARY" },
+    { "id": "L7-07", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "IP = PSPACE (an achievement of arithmetisation)", "source": "Shamir; Lund-Fortnow-Karloff-Nisan", "year": "1992", "attribution_type": "PRIMARY" },
+    { "id": "L7-08", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "Natural proofs barrier", "source": "Razborov-Rudich, JCSS 55, 24-35", "year": "1997", "attribution_type": "PRIMARY" },
+    { "id": "L7-09", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "Algebrisation barrier", "source": "Aaronson-Wigderson", "year": "2008", "attribution_type": "PRIMARY" },
+    { "id": "L7-10", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "5n - o(n) lower bound for general circuits", "source": "Iwama-Morizumi (preceded by Blum's 3n)", "year": "2002; 1984", "attribution_type": "PRIMARY" },
+    { "id": "L7-11", "problem": "P vs NP", "supports_section": "10.7", "result_as_used_here": "NEXP not contained in ACC^0", "source": "Williams", "year": "2011", "attribution_type": "PRIMARY" }
+  ]
+}

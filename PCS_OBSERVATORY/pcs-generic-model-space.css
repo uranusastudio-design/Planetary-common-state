@@ -24,7 +24,13 @@
 #pcs-gms-math-panel.is-production-math .pcs-gms-production-math{grid-column:1;grid-row:1;border-right:1px solid rgba(89,214,255,.18)}
 #pcs-gms-math-panel.is-production-math #pcs-gms-canvas{grid-column:2;grid-row:1;min-width:0;min-height:360px}
 #pcs-gms-math-panel.is-production-math .pcs-s5-structural-host{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:hidden}
-@media(max-width:768px){#pcs-gms-math-panel.is-production-math{grid-template-columns:1fr;grid-template-rows:minmax(220px,auto) minmax(460px,1fr);min-height:720px}#pcs-gms-math-panel.is-production-math .pcs-gms-production-math{grid-column:1;grid-row:1;max-height:280px;border-right:0;border-bottom:1px solid rgba(89,214,255,.18)}#pcs-gms-math-panel.is-production-math #pcs-gms-canvas,#pcs-gms-math-panel.is-production-math .pcs-s5-structural-host{grid-column:1;grid-row:2}}
+/* The primitive stage keeps one screen's height whatever the profile column
+   beside it holds, and the camera pad sits on the stage's lower right. */
+#pcs-gms-math-panel.is-production-math .pcs-primitive-scene-host.is-stage{grid-column:2;grid-row:1;align-self:start;height:min(80vh,760px);min-height:520px;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+#pcs-gms-math-panel.is-production-math.has-primitive-stage{grid-template-columns:minmax(240px,34%) minmax(0,1fr)}
+#pcs-gms-math-panel.has-primitive-stage .pcs-gms-camera-pad{top:calc(max(min(80vh,760px),520px) - 176px);bottom:auto}
+#pcs-gms-math-panel.is-production-math .pcs-primitive-scene-host.is-stage>.pcs-prim{flex:1 1 auto}
+@media(max-width:768px){#pcs-gms-math-panel.is-production-math{grid-template-columns:1fr;grid-template-rows:minmax(220px,auto) minmax(460px,1fr);min-height:720px}#pcs-gms-math-panel.is-production-math .pcs-gms-production-math{grid-column:1;grid-row:1;max-height:280px;border-right:0;border-bottom:1px solid rgba(89,214,255,.18)}#pcs-gms-math-panel.is-production-math #pcs-gms-canvas,#pcs-gms-math-panel.is-production-math .pcs-s5-structural-host,#pcs-gms-math-panel.is-production-math .pcs-primitive-scene-host.is-stage{grid-column:1;grid-row:2}#pcs-gms-math-panel.is-production-math.has-primitive-stage{grid-template-columns:1fr}#pcs-gms-math-panel.has-primitive-stage .pcs-gms-camera-pad{top:auto;bottom:40px}}
 
 .pcs-s5-structural-view{height:100%;display:grid;grid-template-rows:auto auto minmax(320px,1fr) minmax(110px,auto);background:#020812;color:#dff9ff;overflow:auto}
 .pcs-s5-structural-header{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(80,213,255,.25);color:#63dff4;font-size:12px;letter-spacing:.08em}.pcs-s5-structural-header span{color:#e5b84a}

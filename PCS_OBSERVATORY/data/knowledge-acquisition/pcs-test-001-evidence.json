@@ -1,0 +1,669 @@
+{
+  "kind": "PCS_TEST_001_FORMULA_E2E",
+  "ranAt": "2026-10-26T10:03:52.777Z",
+  "api": "http://127.0.0.1:8787",
+  "academicSearch": "LIVE_OPENALEX",
+  "documentId": "PCS-TEST-001",
+  "documentIsAcademicSource": false,
+  "canonicalBundleRecords": 44,
+  "rows": [
+    {
+      "formulaId": "F01",
+      "name": "Newton momentum law",
+      "domain": "mechanics",
+      "extracted": "F = dp/dt",
+      "extractionOk": true,
+      "registry": {
+        "found": true,
+        "where": "REFERENCE_CORPUS",
+        "id": "NEWTON_SECOND_LAW",
+        "verdict": "EQUIVALENT_UNDER_CONDITION",
+        "matchedForm": "F = dp/dt",
+        "formVerdict": "STRING_IDENTICAL",
+        "entryIdentity": "CONDITIONAL",
+        "entryIdentityBecause": "F = dp/dt 是一般式;F = ma 是它在質量固定時的形式。兩者不得無條件互換。",
+        "matchedFormCondition": {
+          "text": "一般式。不要求質量固定。",
+          "basis": "PCS_INFERRED_PENDING_REVIEW"
+        }
+      },
+      "search": {
+        "result": "NOT_ATTEMPTED",
+        "reason": "Registry 已有,不需外求來源",
+        "evidenceLevel": "NONE"
+      },
+      "d1": "NOT_SUBMITTED_ALREADY_IN_REGISTRY",
+      "candidateId": null,
+      "reuse": "NOT_CITED_BY_USER_B",
+      "readBackOk": false
+    },
+    {
+      "formulaId": "F02",
+      "name": "Newton constant-mass law",
+      "domain": "mechanics",
+      "extracted": "F = m a",
+      "extractionOk": true,
+      "registry": {
+        "found": true,
+        "where": "REFERENCE_CORPUS",
+        "id": "NEWTON_SECOND_LAW",
+        "verdict": "EQUIVALENT_UNDER_CONDITION",
+        "matchedForm": "F = m a",
+        "formVerdict": "STRING_IDENTICAL",
+        "entryIdentity": "CONDITIONAL",
+        "entryIdentityBecause": "F = dp/dt 是一般式;F = ma 是它在質量固定時的形式。兩者不得無條件互換。",
+        "matchedFormCondition": {
+          "text": "僅在質量固定時成立。與 F = ma 是同一式的不同排版。",
+          "basis": "PCS_INFERRED_PENDING_REVIEW"
+        }
+      },
+      "search": {
+        "result": "NOT_ATTEMPTED",
+        "reason": "Registry 已有,不需外求來源",
+        "evidenceLevel": "NONE"
+      },
+      "d1": "NOT_SUBMITTED_ALREADY_IN_REGISTRY",
+      "candidateId": null,
+      "reuse": "NOT_CITED_BY_USER_B",
+      "readBackOk": false
+    },
+    {
+      "formulaId": "F03",
+      "name": "Kinetic energy",
+      "domain": "mechanics",
+      "extracted": "E_k = (1/2) m v^2",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-A0001",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 1.033
+          },
+          {
+            "canonicalId": "PHY-F-00004",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 0.8
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "kinetic energy of a point mass",
+        "reason": null,
+        "works": [
+          {
+            "title": "application of kinetic energy theorem of mass point system",
+            "doi": null,
+            "year": 2005
+          },
+          {
+            "title": "Fragment mass and kinetic energy distribution for the photofission of U235 and U238 with 25-MeV end-point bremsstrahlung",
+            "doi": "https://doi.org/10.1103/physrevc.13.1536",
+            "year": 1976
+          },
+          {
+            "title": "Scission-point model predictions of fission-fragment mass and total kinetic energy distributions for 236U and 252Cf",
+            "doi": "https://doi.org/10.1051/epjconf/201714604055",
+            "year": 2017
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000001",
+      "reuse": "EXISTING_SOURCE_LINKED",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-3",
+          "page": 1,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 2
+    },
+    {
+      "formulaId": "F04",
+      "name": "Universal gravitation",
+      "domain": "gravitation",
+      "extracted": "F = G m_1 m_2 / r^2",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-00005",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.643
+          },
+          {
+            "canonicalId": "PHY-F-00002",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.3
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "Newton law of universal gravitation inverse square",
+        "reason": null,
+        "works": [
+          {
+            "title": "THE INDUCTIVE EPOCH OF NEWTON. DISCOVERY OF THE UNIVERSAL GRAVITATION OF MATTER, ACCORDING TO THE LAW OF THE INVERSE SQUARE OF THE DISTANCE",
+            "doi": "https://doi.org/10.1017/cbo9780511734342.011",
+            "year": 2010
+          },
+          {
+            "title": "HOOKE-KEPLER'S LAW OF GRAVITATION: a law of gravity not discovered by Newton",
+            "doi": "https://doi.org/10.33774/coe-2025-53vlv",
+            "year": 2025
+          },
+          {
+            "title": "Newton Demonstrates How an Inverse Square Law Could Explain Planetary Motions",
+            "doi": "https://doi.org/10.1007/978-1-4614-5444-1_7",
+            "year": 2012
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000002",
+      "reuse": "EXISTING_SOURCE_LINKED",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-4",
+          "page": 2,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 2
+    },
+    {
+      "formulaId": "F05",
+      "name": "Coulomb's law",
+      "domain": "electromagnetism",
+      "extracted": "F = k q_1 q_2 / r^2",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-00003",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.3
+          },
+          {
+            "canonicalId": "PHY-F-A0010",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.115
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "Coulomb electrostatic force between point charges",
+        "reason": null,
+        "works": [
+          {
+            "title": "The Electrostatic Field",
+            "doi": "https://doi.org/10.1201/9781003529125-2",
+            "year": 2024
+          },
+          {
+            "title": "Intermolecular Coulomb Couplings from Ab Initio Electrostatic Potentials: Application to Optical Transitions of Strongly Coupled Pigments in Photosynthetic Antennae and Reaction Centers",
+            "doi": "https://doi.org/10.1021/jp0615398",
+            "year": 2006
+          },
+          {
+            "title": "Interaction between two point-like charges in nonlinear electrostatics",
+            "doi": "https://doi.org/10.1140/epjc/s10052-018-5517-6",
+            "year": 2018
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000003",
+      "reuse": "EXISTING_SOURCE_LINKED",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-5",
+          "page": 2,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 2
+    },
+    {
+      "formulaId": "F06",
+      "name": "Gauss's electric law",
+      "domain": "electromagnetism",
+      "extracted": "\\nabla \\cdot \\mathbf{E} = \\rho / \\epsilon_0",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-00006",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.143
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "Gauss law for the electric field differential form",
+        "reason": null,
+        "works": [
+          {
+            "title": "A Method Of Stating The Differential Form Of Gauss' Theorem",
+            "doi": "https://doi.org/10.51699/cajotas.v4i11.1332",
+            "year": 2023
+          },
+          {
+            "title": "Notes on Gauss law applied for time varying electric field in vacuum",
+            "doi": "https://doi.org/10.48550/arxiv.1501.06246",
+            "year": 2015
+          },
+          {
+            "title": "DIFFERENTIAL FORM OF RECORDING ELECTROSTATICS OF VACUUM",
+            "doi": "https://doi.org/10.58168/mist2025_115-122",
+            "year": 2025
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000004",
+      "reuse": "NOT_CITED_BY_USER_B",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-6",
+          "page": 2,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 1
+    },
+    {
+      "formulaId": "F07",
+      "name": "Gauss's magnetic law",
+      "domain": "electromagnetism",
+      "extracted": "\\nabla \\cdot \\mathbf{B} = 0",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-00007",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.4
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "Gauss law for magnetism no magnetic monopoles",
+        "reason": null,
+        "works": [
+          {
+            "title": "Gauss's Law for Magnetism & Law of Universal Magnetism: Calculate the Charge of a Monopole",
+            "doi": "https://doi.org/10.4236/jhepgc.2018.44035",
+            "year": 2018
+          },
+          {
+            "title": "Torsion, magnetic monopoles and Faraday's law via a variational principle",
+            "doi": "https://doi.org/10.1088/1742-6596/615/1/012004",
+            "year": 2015
+          },
+          {
+            "title": "Moving Electron Is Magnetic Monopole",
+            "doi": "https://doi.org/10.9790/4861-06333942",
+            "year": 2014
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000005",
+      "reuse": "NOT_CITED_BY_USER_B",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-7",
+          "page": 3,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 1
+    },
+    {
+      "formulaId": "F08",
+      "name": "Faraday's law",
+      "domain": "electromagnetism",
+      "extracted": "\\nabla \\times \\mathbf{E} = - \\partial \\mathbf{B} / \\partial t",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-00008",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.6
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "Faraday law of induction differential form",
+        "reason": null,
+        "works": [
+          {
+            "title": "On the Laws of Electromagnetic Induction",
+            "doi": "https://doi.org/10.48550/arxiv.1105.3340",
+            "year": 2011
+          },
+          {
+            "title": "Faraday's equation and law of electromagnetic induction - theory and practice",
+            "doi": "https://doi.org/10.5281/zenodo.7385968",
+            "year": 2022
+          },
+          {
+            "title": "Differential forms for plasma physics",
+            "doi": "https://doi.org/10.1017/s0022377819000928",
+            "year": 2020
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000006",
+      "reuse": "NOT_CITED_BY_USER_B",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-8",
+          "page": 3,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 1
+    },
+    {
+      "formulaId": "F09",
+      "name": "First law of thermodynamics",
+      "domain": "thermodynamics",
+      "extracted": "dU = Q - W",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "CF-THERMO-FIRST-LAW-CLOSED",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 3.1
+          },
+          {
+            "canonicalId": "CF-CM-EULER-LAGRANGE",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 1.944
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "first law of thermodynamics internal energy heat work",
+        "reason": null,
+        "works": [
+          {
+            "title": "Heat and the First Law of Thermodynamics",
+            "doi": "https://doi.org/10.1007/978-3-642-23026-4_12",
+            "year": 2012
+          },
+          {
+            "title": "Heat and the First Law of Thermodynamics",
+            "doi": "https://doi.org/10.1007/978-3-030-48028-8_12",
+            "year": 2024
+          },
+          {
+            "title": "Energy and the First Law of Thermodynamics",
+            "doi": "https://doi.org/10.1002/9781119013167.ch4",
+            "year": 2016
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000007",
+      "reuse": "NOT_CITED_BY_USER_B",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-9",
+          "page": 3,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 1
+    },
+    {
+      "formulaId": "F10",
+      "name": "Boltzmann entropy",
+      "domain": "statistical mechanics",
+      "extracted": "S = k_B ln W",
+      "extractionOk": true,
+      "registry": {
+        "found": true,
+        "where": "REFERENCE_CORPUS",
+        "id": "BOLTZMANN_ENTROPY",
+        "verdict": "STRING_IDENTICAL",
+        "matchedForm": "S = k_B ln W",
+        "formVerdict": "STRING_IDENTICAL",
+        "entryIdentity": "UNCONDITIONAL",
+        "entryIdentityBecause": null,
+        "matchedFormCondition": null
+      },
+      "search": {
+        "result": "NOT_ATTEMPTED",
+        "reason": "Registry 已有,不需外求來源",
+        "evidenceLevel": "NONE"
+      },
+      "d1": "NOT_SUBMITTED_ALREADY_IN_REGISTRY",
+      "candidateId": null,
+      "reuse": "NOT_CITED_BY_USER_B",
+      "readBackOk": false
+    }
+  ],
+  "submissionA": {
+    "httpStatus": 201,
+    "outcome": "ACCEPTED",
+    "status": "OK",
+    "droppedFields": [],
+    "authorization": {
+      "scientificFigure": false,
+      "because": "Admission into the pending area grants labelled exploratory use only; a scientific figure still requires CANONICAL_VERIFIED."
+    },
+    "accepted": 7,
+    "rejected": 0
+  },
+  "readBack": {
+    "ok": true,
+    "count": 7
+  },
+  "repeatSubmission": {
+    "httpStatus": 201,
+    "admissions": [
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED"
+    ],
+    "rejected": [],
+    "candidatesBefore": 7,
+    "candidatesAfter": 7,
+    "sourcesBefore": 7,
+    "sourcesAfter": 7
+  },
+  "userB": {
+    "httpStatus": 201,
+    "accepted": [
+      {
+        "expression": "E_k = (1/2) m v^2",
+        "candidateId": "PCS-CAND-000001",
+        "admission": "EXISTING_SOURCE_LINKED",
+        "review": "CONSISTENT_MATCH_CANDIDATE",
+        "figureAuthorized": false
+      },
+      {
+        "expression": "F = G m_1 m_2 / r^2",
+        "candidateId": "PCS-CAND-000002",
+        "admission": "EXISTING_SOURCE_LINKED",
+        "review": "CONSISTENT_MATCH_CANDIDATE",
+        "figureAuthorized": false
+      },
+      {
+        "expression": "F = k q_1 q_2 / r^2",
+        "candidateId": "PCS-CAND-000003",
+        "admission": "EXISTING_SOURCE_LINKED",
+        "review": "CONSISTENT_MATCH_CANDIDATE",
+        "figureAuthorized": false
+      }
+    ]
+  },
+  "finalReport": {
+    "status": "OK",
+    "summary": {
+      "candidates": 7,
+      "sources": 10,
+      "pendingReview": 7,
+      "verifiedByHuman": 0,
+      "figureAuthorized": 0
+    },
+    "eligibility": {
+      "EXPLORATORY_PREVIEW": 7,
+      "SCIENTIFIC_FIGURE": 0
+    }
+  },
+  "eligibilityCrossCheck": [
+    {
+      "id": "PCS-CAND-000007",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000006",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000005",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000004",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000003",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000002",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000001",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    }
+  ]
+}

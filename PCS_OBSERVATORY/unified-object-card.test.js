@@ -13,6 +13,16 @@ test("the unified model preserves the complete reusable Phase 4 contract",()=>{
   assert.equal(model.dataStatus,"Unavailable");
 });
 
+test("canonical compact cards expose position fidelity in the primary state",()=>{
+  const angular=cards.canonical({pcsObjectId:"xrb:1",canonicalName:"1H 1253-761",aliases:[],objectClass:"X_RAY_BINARY",sourceRecords:[],positionFidelity:"POSITION_ANGULAR_ONLY",focusCapability:"FOCUS_DATA_NOT_YET_DEPLOYED"});
+  assert.match(angular.distance,/ANGULAR POSITION ONLY/);
+  assert.match(angular.distance,/UNKNOWN \/ NOT APPLIED/);
+  assert.match(angular.dataStatus,/POSITION_ANGULAR_ONLY/);
+  const dm=cards.canonical({pcsObjectId:"psr:1",canonicalName:"PSR TEST",aliases:[],objectClass:"PULSAR",sourceRecords:[],distance:2,distanceUnit:"kpc",distanceMethod:"DM_BASED",positionFidelity:"POSITION_3D_MODEL_DERIVED",focusCapability:"FOCUS_READY"});
+  assert.match(dm.distanceType,/POSITION_3D_MODEL_DERIVED/);
+  assert.match(dm.dataStatus,/DM_BASED/);
+});
+
 test("approved data statuses remain distinct and missing values are unavailable",()=>{
   assert.equal(cards.status("catalog-observation"),"Catalog observation");
   assert.equal(cards.status("ephemeris-derived"),"JPL ephemeris");
@@ -82,7 +92,10 @@ test("Milky Way cards preserve motion evidence behind four compact information g
     const group=cards.GROUP_COPY[language];
     for(const key of ["primary","scientific","provenance","limitations","motionClass","modelEpoch","velocitySource","integrationMethod","validityRange","modelVersion"])assert.ok(group[key],`${language}:${key}`);
   }
-  assert.match(source,/appendGroup\(groupCopy\.primary,primary,true\)/);
-  assert.match(source,/appendGroup\(groupCopy\.scientific,scientific\)/);
+  assert.match(source,/expandedGroups\.has\(key\)/);
+  assert.match(source,/appendGroup\("primary",groupCopy\.primary,primary,true\)/);
+  assert.match(source,/appendGroup\("scientific",groupCopy\.scientific,scientific\)/);
+  assert.match(source,/appendGroup\("provenance",groupCopy\.provenance,provenance\)/);
+  assert.match(source,/appendGroup\("limitations",groupCopy\.limitations,limitations\)/);
   assert.match(source,/details\.className="deep-space-card-group"/);
 });

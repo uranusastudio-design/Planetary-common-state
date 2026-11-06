@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "semantic_type": "OBJECT_STATE",
+  "product_type": "STATE_VECTOR",
+  "object_id": "sbdb:20134340",
+  "epoch": "2026-06-01T00:00:00.000Z",
+  "scientific_coordinates": {
+    "object_id": "sbdb:20134340",
+    "epoch": "2026-06-01T00:00:00.000Z",
+    "frame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin",
+    "position_units": "AU",
+    "velocity_units": "AU/day",
+    "r_x": 19.63633193468955,
+    "r_y": -29.497909901272376,
+    "r_z": -2.5225021619304857,
+    "v_x": 0.00268503298328912,
+    "v_y": 0.0010298131703451192,
+    "v_z": -0.00088634590583994,
+    "time_standard": "TDB",
+    "time_mode": "EVOLVED",
+    "source_model": "plu060_merged",
+    "provenance": {
+      "source": "NASA/JPL Horizons API",
+      "solutionId": "plu060_merged",
+      "sourceEpochTdb": "Horizons bracket 2461192.5–2461193.5",
+      "method": "Cached Horizons vectors · cubic Hermite state"
+    },
+    "fidelity": "ephemeris-derived",
+    "validated_temporal_domain": null
+  },
+  "display_coordinates": {
+    "projection": "XY_ORTHOGRAPHIC",
+    "width": 1200,
+    "height": 760,
+    "padding": 90,
+    "plot_bounds": {
+      "left": 90,
+      "right": 1110,
+      "top": 150,
+      "bottom": 670
+    },
+    "scale_px_per_au": 8.814183814046602,
+    "points": [
+      {
+        "x": 773.078239105987,
+        "y": 670,
+        "source": [
+          19.63633193468955,
+          -29.497909901272376,
+          -2.5225021619304857
+        ]
+      }
+    ]
+  },
+  "field_admission": "NOT_REQUESTED",
+  "source_contract": "PCSDeepSpaceTemporalEvolution.stateAt",
+  "scientific_hash": "61970201d257e9443fe4a5005e367db2e78f4ab91900dc9a4219ba68244a2f9b"
+}

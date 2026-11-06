@@ -1,0 +1,588 @@
+{
+  "kind": "PCS_TEST_001_FORMULA_E2E",
+  "ranAt": "2026-10-26T09:24:44.169Z",
+  "api": "http://127.0.0.1:8787",
+  "academicSearch": "LIVE_OPENALEX",
+  "documentId": "PCS-TEST-001",
+  "documentIsAcademicSource": false,
+  "canonicalBundleRecords": 44,
+  "rows": [
+    {
+      "formulaId": "F01",
+      "name": "Newton momentum law",
+      "domain": "mechanics",
+      "extracted": "F = dp/dt",
+      "extractionOk": true,
+      "registry": {
+        "found": true,
+        "where": "REFERENCE_CORPUS",
+        "id": "NEWTON_SECOND_LAW",
+        "verdict": "STRING_IDENTICAL"
+      },
+      "search": {
+        "result": "NOT_ATTEMPTED",
+        "reason": "Registry 已有,不需外求來源",
+        "evidenceLevel": "NONE"
+      },
+      "d1": "NOT_SUBMITTED_ALREADY_IN_REGISTRY",
+      "candidateId": null,
+      "reuse": "NOT_CITED_BY_USER_B",
+      "readBackOk": false
+    },
+    {
+      "formulaId": "F02",
+      "name": "Newton constant-mass law",
+      "domain": "mechanics",
+      "extracted": "F = m a",
+      "extractionOk": true,
+      "registry": {
+        "found": true,
+        "where": "REFERENCE_CORPUS",
+        "id": "NEWTON_SECOND_LAW",
+        "verdict": "STRING_IDENTICAL"
+      },
+      "search": {
+        "result": "NOT_ATTEMPTED",
+        "reason": "Registry 已有,不需外求來源",
+        "evidenceLevel": "NONE"
+      },
+      "d1": "NOT_SUBMITTED_ALREADY_IN_REGISTRY",
+      "candidateId": null,
+      "reuse": "NOT_CITED_BY_USER_B",
+      "readBackOk": false
+    },
+    {
+      "formulaId": "F03",
+      "name": "Kinetic energy",
+      "domain": "mechanics",
+      "extracted": "E_k = (1/2) m v^2",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-A0001",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 1.033
+          },
+          {
+            "canonicalId": "PHY-F-00004",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 0.8
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "E_k = (1/2) m v^2 kinetic energy of a point mass",
+        "reason": null,
+        "works": [
+          {
+            "title": "From Forcing to Dissipation: Kinetic and Available Potential Energy Pathways in Idealized Models of Ocean Circulation",
+            "doi": null,
+            "year": 2015
+          },
+          {
+            "title": "Counter-Rotating Vortex Geometry and Energy Condensation: A Unified Model of Vortex Dynamics, Zero-Point Energy, and Cosmological Interactions",
+            "doi": "https://doi.org/10.21203/rs.3.rs-9068031/v1",
+            "year": 2026
+          },
+          {
+            "title": "Measurements of the ionization efficiency of protons in methane",
+            "doi": "https://doi.org/10.48550/arxiv.2201.09566",
+            "year": 2022
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000001",
+      "reuse": "EXISTING_SOURCE_LINKED",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-3",
+          "page": 1,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 2
+    },
+    {
+      "formulaId": "F04",
+      "name": "Universal gravitation",
+      "domain": "gravitation",
+      "extracted": "F = G m_1 m_2 / r^2",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-00005",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.643
+          },
+          {
+            "canonicalId": "PHY-F-00002",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.3
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "F = G m_1 m_2 / r^2 Newton law of universal gravitation inverse square",
+        "reason": null,
+        "works": [
+          {
+            "title": "Reconstructing the gravitational waveform from its probe limit",
+            "doi": "https://doi.org/10.1016/j.nuclphysb.2026.117538",
+            "year": 2026
+          },
+          {
+            "title": "Compact Muon Solenoid Experimental Discovery Potential for Supersymmetry is Same-Charge Di-Lepton Events",
+            "doi": null,
+            "year": 2010
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000002",
+      "reuse": "EXISTING_SOURCE_LINKED",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-4",
+          "page": 2,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 2
+    },
+    {
+      "formulaId": "F05",
+      "name": "Coulomb's law",
+      "domain": "electromagnetism",
+      "extracted": "F = k q_1 q_2 / r^2",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "PHY-F-00003",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.3
+          },
+          {
+            "canonicalId": "PHY-F-A0010",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 2.115
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "F = k q_1 q_2 / r^2 Coulomb electrostatic force between point charges",
+        "reason": null,
+        "works": [
+          {
+            "title": "Quantum Zeno Dynamics of two interacting particles",
+            "doi": "https://doi.org/10.1038/s41598-025-17686-8",
+            "year": 2025
+          },
+          {
+            "title": "Axiomatic World Modeling for Physics Reasoning",
+            "doi": "https://doi.org/10.48550/arxiv.2610.24519",
+            "year": 2026
+          },
+          {
+            "title": "A computational study of supported rhodium catalysts",
+            "doi": null,
+            "year": 2010
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000003",
+      "reuse": "EXISTING_SOURCE_LINKED",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-5",
+          "page": 2,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 2
+    },
+    {
+      "formulaId": "F06",
+      "name": "Gauss's electric law",
+      "domain": "electromagnetism",
+      "extracted": "\\nabla \\cdot \\mathbf{E} = \\rho / \\epsilon_0",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": []
+      },
+      "search": {
+        "result": "NO_RESULT",
+        "evidenceLevel": "NONE",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": null,
+        "reason": null,
+        "works": []
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000004",
+      "reuse": "NOT_CITED_BY_USER_B",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-6",
+          "page": 2,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 1
+    },
+    {
+      "formulaId": "F07",
+      "name": "Gauss's magnetic law",
+      "domain": "electromagnetism",
+      "extracted": "\\nabla \\cdot \\mathbf{B} = 0",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": []
+      },
+      "search": {
+        "result": "NO_RESULT",
+        "evidenceLevel": "NONE",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": null,
+        "reason": null,
+        "works": []
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000005",
+      "reuse": "NOT_CITED_BY_USER_B",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-7",
+          "page": 3,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 1
+    },
+    {
+      "formulaId": "F08",
+      "name": "Faraday's law",
+      "domain": "electromagnetism",
+      "extracted": "\\nabla \\times \\mathbf{E} = - \\partial \\mathbf{B} / \\partial t",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": []
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "\\nabla \\times \\mathbf{E} = - \\partial \\mathbf{B} / \\partial t Faraday law of induction differential form",
+        "reason": null,
+        "works": [
+          {
+            "title": "Spatial Unit Conservation and Dynamic Reorganization: A Unified Framework of Gravity, Cosmology and Quantum Discreteness",
+            "doi": "https://doi.org/10.20944/preprints202602.1314.v10",
+            "year": 2026
+          },
+          {
+            "title": "Spatial Unit Conservation and Dynamic Reorganization: A Unified Framework of Gravity, Cosmology and Quantum Discreteness",
+            "doi": "https://doi.org/10.20944/preprints202602.1314.v9",
+            "year": 2026
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000006",
+      "reuse": "NOT_CITED_BY_USER_B",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-8",
+          "page": 3,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 1
+    },
+    {
+      "formulaId": "F09",
+      "name": "First law of thermodynamics",
+      "domain": "thermodynamics",
+      "extracted": "dU = Q - W",
+      "extractionOk": true,
+      "registry": {
+        "found": false,
+        "nearest": [
+          {
+            "canonicalId": "CF-THERMO-FIRST-LAW-CLOSED",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 3.1
+          },
+          {
+            "canonicalId": "CF-CM-EULER-LAGRANGE",
+            "verdict": "UNDECIDABLE",
+            "recallScore": 1.944
+          }
+        ]
+      },
+      "search": {
+        "result": "BIBLIOGRAPHIC_ONLY",
+        "evidenceLevel": "BIBLIOGRAPHIC_ONLY",
+        "confirmsFormulaInSource": false,
+        "caveat": "只有 DOI、標題或摘要,不足以確認這篇論文寫了這條公式",
+        "query": "dU = Q - W first law of thermodynamics internal energy heat work",
+        "reason": null,
+        "works": [
+          {
+            "title": "Prvi zakon termodinamke",
+            "doi": null,
+            "year": 2018
+          },
+          {
+            "title": "The First Law: Work, Heat and Thermochemistry",
+            "doi": "https://doi.org/10.1007/978-3-031-53407-2_2",
+            "year": 2024
+          },
+          {
+            "title": "First and Second Law of Quantum Thermodynamics: A Consistent Derivation Based on a Microscopic Definition of Entropy",
+            "doi": "https://doi.org/10.1103/prxquantum.2.030202",
+            "year": 2021
+          }
+        ]
+      },
+      "d1": "NEW",
+      "candidateId": "PCS-CAND-000007",
+      "reuse": "NOT_CITED_BY_USER_B",
+      "reviewState": "PENDING_HUMAN_REVIEW",
+      "figureAuthorized": false,
+      "analysisAllowed": true,
+      "mustLabel": true,
+      "readBackOk": true,
+      "storedReviewState": "PENDING_HUMAN_REVIEW",
+      "storedVerifiedByHuman": false,
+      "storedGrantsFigureAuthorization": false,
+      "storedSources": [
+        {
+          "documentId": "PCS-TEST-001",
+          "spanId": "eq-9",
+          "page": 3,
+          "precision": "EQUATION_NUMBER"
+        }
+      ],
+      "sourceCountAfterReuse": 1
+    },
+    {
+      "formulaId": "F10",
+      "name": "Boltzmann entropy",
+      "domain": "statistical mechanics",
+      "extracted": "S = k_B ln W",
+      "extractionOk": true,
+      "registry": {
+        "found": true,
+        "where": "REFERENCE_CORPUS",
+        "id": "BOLTZMANN_ENTROPY",
+        "verdict": "STRING_IDENTICAL"
+      },
+      "search": {
+        "result": "NOT_ATTEMPTED",
+        "reason": "Registry 已有,不需外求來源",
+        "evidenceLevel": "NONE"
+      },
+      "d1": "NOT_SUBMITTED_ALREADY_IN_REGISTRY",
+      "candidateId": null,
+      "reuse": "NOT_CITED_BY_USER_B",
+      "readBackOk": false
+    }
+  ],
+  "submissionA": {
+    "httpStatus": 201,
+    "outcome": "ACCEPTED",
+    "status": "OK",
+    "droppedFields": [],
+    "authorization": {
+      "scientificFigure": false,
+      "because": "Admission into the pending area grants labelled exploratory use only; a scientific figure still requires CANONICAL_VERIFIED."
+    },
+    "accepted": 7,
+    "rejected": 0
+  },
+  "readBack": {
+    "ok": true,
+    "count": 7
+  },
+  "repeatSubmission": {
+    "httpStatus": 201,
+    "admissions": [
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED",
+      "EXISTING_UNCHANGED"
+    ],
+    "rejected": [],
+    "candidatesBefore": 7,
+    "candidatesAfter": 7,
+    "sourcesBefore": 7,
+    "sourcesAfter": 7
+  },
+  "userB": {
+    "httpStatus": 201,
+    "accepted": [
+      {
+        "expression": "E_k = (1/2) m v^2",
+        "candidateId": "PCS-CAND-000001",
+        "admission": "EXISTING_SOURCE_LINKED",
+        "review": "CONSISTENT_MATCH_CANDIDATE",
+        "figureAuthorized": false
+      },
+      {
+        "expression": "F = G m_1 m_2 / r^2",
+        "candidateId": "PCS-CAND-000002",
+        "admission": "EXISTING_SOURCE_LINKED",
+        "review": "CONSISTENT_MATCH_CANDIDATE",
+        "figureAuthorized": false
+      },
+      {
+        "expression": "F = k q_1 q_2 / r^2",
+        "candidateId": "PCS-CAND-000003",
+        "admission": "EXISTING_SOURCE_LINKED",
+        "review": "CONSISTENT_MATCH_CANDIDATE",
+        "figureAuthorized": false
+      }
+    ]
+  },
+  "finalReport": {
+    "status": "OK",
+    "summary": {
+      "candidates": 7,
+      "sources": 10,
+      "pendingReview": 7,
+      "verifiedByHuman": 0,
+      "figureAuthorized": 0
+    },
+    "eligibility": {
+      "EXPLORATORY_PREVIEW": 7,
+      "SCIENTIFIC_FIGURE": 0
+    }
+  },
+  "eligibilityCrossCheck": [
+    {
+      "id": "PCS-CAND-000007",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000006",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000005",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000004",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000003",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000002",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    },
+    {
+      "id": "PCS-CAND-000001",
+      "backendFigure": false,
+      "localFigure": false,
+      "agree": true
+    }
+  ]
+}

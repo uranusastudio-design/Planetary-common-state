@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "pcs-cartography-grey-option-decisions-v1",
+  "generatedAt": "2026-10-26T19:30:00+08:00",
+  "decisions": [
+    {
+      "id": "SUPERNOVA",
+      "classification": "HOLD",
+      "reason": "The normalized SIMBAD snapshot is present, but this bounded release did not establish explicit bulk-redistribution authorization for a new derived Cartography export."
+    },
+    {
+      "id": "FAST_RADIO_BURST",
+      "classification": "HOLD",
+      "reason": "CHIME/FRB Catalog 1 is publicly downloadable with DOI provenance, but an explicit redistribution license was not verified for this release."
+    },
+    {
+      "id": "EXOPLANET",
+      "classification": "CONTRACT_GAP",
+      "reason": "The deployed bounded Kepler file contains target/host records, not a planet-identity table with planet-specific coordinates; host stars are not relabeled as exoplanets."
+    },
+    {
+      "id": "FILAMENT_WALL",
+      "classification": "NO_MATCHING_PRODUCT",
+      "reason": "Published filament geometry is exposed under SURVEY_REGION; no independent wall-class product is declared."
+    },
+    {
+      "id": "VOID",
+      "classification": "RENDERER_GAP",
+      "reason": "No source-backed void boundary geometry is admitted; ZOBOV center markers are not void volumes."
+    },
+    {
+      "id": "OTHER",
+      "classification": "NOT_APPLICABLE",
+      "reason": "A catch-all class is not scientifically eligible without a declared source contract."
+    }
+  ]
+}

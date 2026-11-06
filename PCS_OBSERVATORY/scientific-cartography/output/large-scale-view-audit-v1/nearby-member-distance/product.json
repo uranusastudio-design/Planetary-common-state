@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "pcs-large-scale-product-view-v1",
+  "id": "nearby-member-distance",
+  "productId": "pcs-cartography:view:nearby-member-distance:v1",
+  "canonicalProductId": "pcs-cartography:data:nearby-member-distance:v1",
+  "canonicalObjectId": "pcs:nearby-galaxy-groups:catalog",
+  "canonicalName": "Nearby Galaxy Groups",
+  "productType": "MEMBER_DISTANCE_MAP",
+  "title": "MEMBER DISTANCE MAP",
+  "physicalScale": "NEARBY_GALAXY_GROUPS",
+  "viewClassification": "GEOMETRIC_RENDERABLE",
+  "cartographyViewStatus": "REGISTERED",
+  "humanVisualAcceptance": "PENDING",
+  "scientificDataStatus": "SCIENTIFIC_DATA_FROZEN",
+  "source": "assets/deep-space/phase-4a/nearby-galaxy-groups.json",
+  "sourceLabel": "Kourkchi & Tully 2017 / VizieR J/ApJ/843/16",
+  "frame": "ICRS/J2000 + Supergalactic Cartesian",
+  "units": "Mpc",
+  "epoch": "J2000",
+  "fidelity": "OBSERVED / CATALOG INDIVIDUAL DISTANCE",
+  "canonicalHash": "8e7236a390d7ee8bef29912d5d3944a999290e7eba4e3eaa63d7815d7ac58e8d",
+  "renderInputHash": "f03d0aa2f3d0088210c2d1ce37b437358ddff554d3a25de4c984602059d76491",
+  "projection": "ORTHOGRAPHIC",
+  "scientificValuesModified": false,
+  "canonicalCoordinatesModified": false,
+  "sourceDataChanged": false,
+  "syntheticScientificGeometryAdded": 0,
+  "unknownPreserved": true,
+  "diagnostics": [
+    {
+      "id": "isometric",
+      "file": "diagnostics/isometric.svg",
+      "direction": [
+        1,
+        1,
+        1
+      ],
+      "frame": "ICRS/J2000 + Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgx",
+      "file": "diagnostics/plus-sgx.svg",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "frame": "ICRS/J2000 + Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgx",
+      "file": "diagnostics/minus-sgx.svg",
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "frame": "ICRS/J2000 + Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgy",
+      "file": "diagnostics/plus-sgy.svg",
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "frame": "ICRS/J2000 + Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgy",
+      "file": "diagnostics/minus-sgy.svg",
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "frame": "ICRS/J2000 + Supergalactic Cartesian"
+    },
+    {
+      "id": "plus-sgz",
+      "file": "diagnostics/plus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "frame": "ICRS/J2000 + Supergalactic Cartesian"
+    },
+    {
+      "id": "minus-sgz",
+      "file": "diagnostics/minus-sgz.svg",
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "frame": "ICRS/J2000 + Supergalactic Cartesian"
+    }
+  ]
+}

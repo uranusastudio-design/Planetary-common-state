@@ -4,13 +4,38 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PCS Observatory | Uranus A Studio</title>
+    <meta name="description" content="Science should not belong only to scientists. PCS Observatory turns fragmented Earth-system observations into a visual interface anyone can explore.">
+    <link rel="canonical" href="https://planetarycommonstate.org/PCS_OBSERVATORY/">
+
+    <!-- Open Graph: link previews on Facebook, Threads, LINE, Discord, Slack -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Planetary Common State">
+    <meta property="og:url" content="https://planetarycommonstate.org/PCS_OBSERVATORY/">
+    <meta property="og:title" content="PCS Observatory — Planetary Common State">
+    <meta property="og:description" content="From data to understanding. An evolving planetary interface connecting real Earth-system observations, state estimation, and the relationships between Earth, civilization, and information.">
+    <meta property="og:image" content="https://planetarycommonstate.org/PCS_OBSERVATORY/assets/uranus-a-studio-logo.jpeg">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="900">
+    <meta property="og:image:alt" content="Planetary Common State Observatory — Uranus A Studio">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_TW">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta property="og:locale:alternate" content="ko_KR">
+
+    <!-- X / Twitter card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PCS Observatory — Planetary Common State">
+    <meta name="twitter:description" content="From data to understanding. A planetary interface connecting real Earth-system observations, state estimation, and the links between Earth, civilization, and information.">
+    <meta name="twitter:image" content="https://planetarycommonstate.org/PCS_OBSERVATORY/assets/uranus-a-studio-logo.jpeg">
+    <meta name="twitter:image:alt" content="Planetary Common State Observatory — Uranus A Studio">
+
     <link rel="icon" href="./assets/uranus-a-studio-logo.jpeg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css">
-    <link rel="stylesheet" href="./style.css?v=false-positive-gate-1">
+    <link rel="stylesheet" href="./style.css?v=papers-record-columns-v1">
     <link rel="stylesheet" href="./intro-screen.css">
     <link rel="stylesheet" href="./pcs-analysis-core.css">
     <link rel="stylesheet" href="./pcs-scale-controller.css">
-    <link rel="stylesheet" href="./pcs-generic-model-space.css?v=s5-source-numeric-data-bridge-v1">
+    <link rel="stylesheet" href="./pcs-generic-model-space.css?v=primitive-stage-v3">
     <link rel="stylesheet" href="./pcs-phenomenon-inspector.css">
     <link rel="stylesheet" href="./pcs-dynamic-behavior-inspector.css">
     <script>
@@ -52,6 +77,7 @@
       <div class="nav-brand pcs-brand-area">
         <strong data-i18n="pcs_observatory">PCS Observatory</strong>
         <span data-i18n="app_title">Planetary Common State</span>
+        <a class="principle-nav-link" href="./human-machine-collaboration/" data-i18n="human_machine_navigation">Human–Machine Collaboration</a>
         <a class="support-button" href="https://www.paypal.com/ncp/payment/6ZVVA5WATVUF4" target="_blank" rel="noopener noreferrer" data-i18n="support_pcs" data-i18n-aria-label="support_pcs">Support PCS via PayPal</a>
       </div>
       <div class="nav-status" aria-label="Current region and time">
@@ -162,12 +188,86 @@
                 <button id="pcs-release-open" type="button">Open Observatory</button>
                 <button id="pcs-release-notes" type="button">Release Notes</button>
               </div>
+              <aside class="human-machine-principle" data-release-banner-ready hidden aria-labelledby="human-machine-principle-title">
+                <span class="human-machine-principle__eyebrow" data-i18n="human_machine_principle_eyebrow">PCS PRINCIPLE · HUMAN × MACHINE</span>
+                <h3 id="human-machine-principle-title" data-i18n="human_machine_principle_title">Human–Machine Collaboration</h3>
+                <p data-i18n="human_machine_principle_statement">PCS does not ask humans to trust artificial intelligence; PCS asks both humans and machines to account for evidence.</p>
+                <p class="human-machine-principle__formula" data-i18n="human_machine_principle_formula">Human Knowledge × Machine Capability
+Shared Verification × Traceable Responsibility</p>
+                <a href="./human-machine-collaboration/" data-i18n="human_machine_principle_cta">Read the Manifesto →</a>
+              </aside>
             </div>
-            <div class="pcs-release-video" data-release-banner-ready hidden>
-              <button class="pcs-release-video__facade" type="button" aria-label="Play PCS Deep Space showcase video" data-video-id="Zb5IsWZ1sEw">
-                <img src="https://i.ytimg.com/vi/Zb5IsWZ1sEw/maxresdefault.jpg" alt="PCS Deep Space — Solar System to Local Group" loading="lazy" width="1280" height="720">
-                <svg class="pcs-release-video__play" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7c-.8-2.9-2.5-5.4-5.4-6.2C55.8.1 34 0 34 0S12.2.1 6.9 1.5c-2.9.8-4.6 3.3-5.4 6.2S0 17.4 0 24s.2 9 1.5 16.3c.8 2.9 2.5 5.4 5.4 6.2C12.2 48 34 48 34 48s21.8 0 27.1-1.5c2.9-.8 4.6-3.3 5.4-6.2C67.8 33 68 24 68 24s0-9.3-1.5-16.3z" fill="rgba(28,116,144,.85)"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>
-              </button>
+            <div class="pcs-release-banner__papers">
+              <!--
+                Published records. Each entry is a deposited preprint with its own
+                DOI, so the link is the DOI and not a copy of the paper: the record
+                is what can be cited and what resolves if this page moves.
+
+                Titles are shown exactly as deposited, including their Chinese halves,
+                and are deliberately NOT in i18n — a published title is part of the
+                record, not a string to be translated per locale. Only the heading
+                and the one-line gist under each entry are localised — the gist is
+                explanatory text about the record, not part of it, and it is drawn
+                from each paper's own abstract so the page does not characterise the
+                work in words the work does not use.
+              -->
+              <aside class="pcs-publications" data-release-banner-ready hidden aria-labelledby="pcs-publications-title">
+                <span class="pcs-publications__eyebrow" data-i18n="publications_eyebrow">PCS RESEARCH · DEPOSITED RECORDS</span>
+                <h3 id="pcs-publications-title" data-i18n="publications_title">Papers</h3>
+                <ol class="pcs-publications__list">
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.23667681" rel="noopener" target="_blank"><span class="pcs-publication__name">Common State and Unified Field: The PCS Observational Calibration Framework — Version 2.0</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUN HUNG · 2026-10-26 · Preprint v2.0 · <span class="pcs-publication__doi">10.5281/zenodo.23667681</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_uf20">Asks an operational question before the unified-field question: do the observations being compared describe one common reference state? A reference epoch is specified so a continuously evolving system can be compared under one explicit condition.</span>
+                  </li>
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.23667526" rel="noopener" target="_blank"><span class="pcs-publication__name">Common State and Unified Field: The PCS Observational Calibration Framework</span><span class="pcs-publication__alt">可共同狀態與統一場:PCS 觀測校正框架</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUN HUNG · 2026-10-26 · Preprint · <span class="pcs-publication__doi">10.5281/zenodo.23667526</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_uf15">Introduces the common-state reconstruction that must precede a common-field interpretation. The central proposition: observation-state mismatch must be addressed before a residual is read as model deficiency or deeper physics.</span>
+                  </li>
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.22769958" rel="noopener" target="_blank"><span class="pcs-publication__name">The Complete Conquest of the Seven Millennium Problems — Version 3.0: Mathematical and Geometric Derivation</span><span class="pcs-publication__alt">千禧年七大難題的完整攻克 — Version 3.0:數學與幾何推導</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUNHUNG · 2026-09-15 · Preprint v3.0 · <span class="pcs-publication__doi">10.5281/zenodo.22769958</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_mp30">Grades every structural correspondence on an explicit four-level scale and states what would raise it. Of the seven problems only the Poincaré conjecture is solved; the remaining six are open, and this work proves none of them.</span>
+                  </li>
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.22748615" rel="noopener" target="_blank"><span class="pcs-publication__name">The Complete Conquest of the Seven Millennium Problems and the Extension of Technological Knowledge V2.0: Opening the Second Door of Mathematical Geometry — From Astrophysics to Aerospace Engineering</span><span class="pcs-publication__alt">千禧年七大題的全攻克與科技知識延伸 V2.0:推開數學幾何的第二道門——從天文物理到航太工程</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUNHUNG · 2026-09-14 · Preprint v2.0 · <span class="pcs-publication__doi">10.5281/zenodo.22748615</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_mp20">Carries the method outward from Earth to astrophysics and aerospace engineering. The evidentiary boundary is explicit: analogy is not structural mapping; structural mapping is not physical law; physical law is not mathematical proof.</span>
+                  </li>
+                  <li class="pcs-publication">
+                    <a class="pcs-publication__title" href="https://doi.org/10.5281/zenodo.22734129" rel="noopener" target="_blank"><span class="pcs-publication__name">The Complete Conquest of the Seven Millennium Problems and Their Corresponding Fields of Technological Knowledge V1.0</span><span class="pcs-publication__alt">千禧年七大題的全攻克以及再對應的科技知識領域</span></a>
+                    <span class="pcs-publication__meta">LIN, CHUNHUNG · 2026-09-13 · Preprint v1.0 · <span class="pcs-publication__doi">10.5281/zenodo.22734129</span></span>
+                    <span class="pcs-publication__gist" data-i18n="publications_gist_mp10">Where the term is defined: “complete conquest” names the completed geometric–physical alignment of all seven problems and the engineering knowledge chain built from it — not a proof of any of them.</span>
+                  </li>
+                </ol>
+              </aside>
+            </div>
+            <div class="pcs-release-side">
+              <div class="pcs-release-video" data-release-banner-ready hidden>
+                <button class="pcs-release-video__facade" type="button" aria-label="Play PCS Deep Space showcase video" data-video-id="Zb5IsWZ1sEw">
+                  <img src="https://i.ytimg.com/vi/Zb5IsWZ1sEw/maxresdefault.jpg" alt="PCS Deep Space — Solar System to Local Group" loading="lazy" width="1280" height="720">
+                  <svg class="pcs-release-video__play" viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7c-.8-2.9-2.5-5.4-5.4-6.2C55.8.1 34 0 34 0S12.2.1 6.9 1.5c-2.9.8-4.6 3.3-5.4 6.2S0 17.4 0 24s.2 9 1.5 16.3c.8 2.9 2.5 5.4 5.4 6.2C12.2 48 34 48 34 48s21.8 0 27.1-1.5c2.9-.8 4.6-3.3 5.4-6.2C67.8 33 68 24 68 24s0-9.3-1.5-16.3z" fill="rgba(28,116,144,.85)"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>
+                </button>
+              </div>
+              <!--
+                A record of the path, not an achievement: the application, and that it did not pass
+                the second stage. The PDF is the full application as submitted; the card says the
+                result in the same words as the record it links to.
+              -->
+              <aside class="pcs-record-card" data-release-banner-ready hidden aria-labelledby="pcs-record-ntnu-title">
+                <div class="pcs-record-card__text">
+                  <span class="pcs-record-card__eyebrow">[ Research Journey / Admission Record ]</span>
+                  <h3 id="pcs-record-ntnu-title">NTNU Department of Physics</h3>
+                  <p class="pcs-record-card__meta">Special Selection Application · 2026</p>
+                  <p class="pcs-record-card__result">Result: Second-stage selection not passed.</p>
+                  <p class="pcs-record-card__note">Failure remains part of the research record. This application material is preserved as a record of the work, learning, and path taken.</p>
+                </div>
+                <a class="pcs-record-card__cover" href="./assets/records/ntnu-physics-special-selection-2026.pdf" target="_blank">
+                  <img src="./assets/records/ntnu-physics-special-selection-2026-cover.jpg" alt="Cover of the NTNU Department of Physics special selection application, 2026" loading="lazy" width="367" height="520">
+                  <span>Application material · Open complete PDF</span>
+                </a>
+              </aside>
             </div>
           </div>
         </div>
@@ -272,6 +372,50 @@
               <p class="research-connection-state">SAFE PARSER · UPLOADED CODE IS NEVER EXECUTED</p>
             </section>
 
+            <section class="research-input-block" aria-labelledby="formula-explorer-title">
+              <h3 id="formula-explorer-title">FORMULA &amp; MODEL EXPLORER</h3>
+              <p class="research-connection-state">不需要論文 &middot; 這裡分析你自己輸入的式子 / No paper needed &middot; this reads an expression you typed</p>
+              <label class="research-field">
+                <span>Equation, model, or unresolved condition</span>
+                <textarea id="formula-explorer-input" rows="3" placeholder="F = ma&#10;F_{&#956;&#957;} = &#8706;_&#956; A_&#957; &#8722; &#8706;_&#957; A_&#956; + [A_&#956;, A_&#957;]&#10;Given A and B, under what conditions does C follow?"></textarea>
+              </label>
+              <button class="framework-button" type="button" id="formula-explorer-analyse">READ STRUCTURE</button>
+              <div class="formula-explorer-result" id="formula-explorer-result" aria-live="polite"></div>
+            </section>
+
+            <section class="research-input-block" aria-labelledby="pa-title">
+              <h3 id="pa-title">PAPER ANALYSIS</h3>
+              <p class="research-connection-state">SOURCE_BOUND &middot; DOCUMENT ID REQUIRED</p>
+              <p class="research-note">
+                Paste a passage and a formula from a paper you name, and see what PCS can
+                read of it: the block and its voice, polarity and modality, every check it
+                could not make, and the source verdict it refuses to give without extraction.
+              </p>
+              <p class="research-note">
+                <strong>A pasted line is not an extracted span.</strong> There is no PDF
+                extractor here, so every span is marked USER_ASSERTED and the source
+                attribution stays unsettled. SOURCE ATTRIBUTION and PCS PIPELINE STATUS are
+                shown as two axes and are never merged.
+              </p>
+              <a class="framework-button" href="./paper-analysis.html">OPEN PAPER ANALYSIS</a>
+            </section>
+
+            <section class="research-input-block" aria-labelledby="mpli-title">
+              <h3 id="mpli-title">MATHEMATICAL PICTURE LANGUAGE &middot; MPLI</h3>
+              <p class="research-connection-state">STANDALONE TOOL &middot; NO PAPER, NO PDF REQUIRED</p>
+              <p class="research-note">
+                Turn an admissible algebraic expression into a rule-governed two-dimensional diagram,
+                transform it, and check whether it is still the same operation.
+                B0&rsquo;s language is I, X, Y and Z, and what it draws is a
+                <strong>generic operator diagram over textbook Pauli algebra</strong>.
+              </p>
+              <p class="research-note">
+                3 applicable rewrite rules, 2 visible and blocked until their source definitions are read.
+                REFERENCE CITATION &ne; RULE PROOF.
+              </p>
+              <a class="framework-button" href="./mpli.html">OPEN MPLI WORKSPACE</a>
+            </section>
+
             <section class="research-input-block" aria-labelledby="pcs-research-title">
               <h3 id="pcs-research-title">PCS PAPERS / PCS MODELS</h3>
               <div class="research-library-grid">
@@ -372,6 +516,7 @@
                 <div class="satellite-submenu" data-satellite-submenu="neptune" hidden><button type="button" class="satellite-button" data-solar-target="triton">Triton</button></div>
               </div>
               <button type="button" class="framework-button" data-solar-target="deep-space">Deep Space <small>Preview</small></button>
+              <a class="framework-button" data-scientific-cartography-entry href="./scientific-cartography/">Scientific Cartography <small>PDF · SVG · PNG · JSON · CSV</small></a>
             </div>
             <p class="visualization-scale-note"><strong>Visualization scale</strong><span>Not to inter-body distance scale</span></p>
             <p id="solar-system-status" class="framework-status" role="status" aria-live="polite">
@@ -656,10 +801,20 @@
                 <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="marine-sst"><input class="weather-opacity-input" aria-label="Marine SST opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="marine-sst" disabled><span><strong>Copernicus Marine SST</strong><small>Analysis / forecast · lazy WMTS</small></span></label>
                 <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="marine-sea-level"><input class="weather-opacity-input" aria-label="Marine sea level anomaly opacity" type="range" min="0" max="1" step="0.05" value="0.7" data-weather-opacity="marine-sea-level" disabled><span><strong>Copernicus Marine Sea Level Anomaly</strong><small>Reanalysis · lazy WMTS</small></span></label>
                 <label class="layer-entry weather-layer"><input type="checkbox" disabled data-batch3-metadata-layer="era5-temperature"><span><strong>ERA5 Temperature / Precipitation / Wind</strong><small>ERA5 REANALYSIS · raster derivative pending</small></span></label>
-                <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="population-baseline" disabled><input class="weather-opacity-input" aria-label="Population Baseline opacity" type="range" min="0" max="1" step="0.05" value="0.72" data-weather-opacity="population-baseline" disabled><span><strong>POPULATION BASELINE</strong><small>Dataset: WorldPop Global2 Population Counts · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED POPULATION ESTIMATE</small></span></label>
+                <section class="earth-layer-group" aria-labelledby="human-systems-layer-heading">
+                  <h3 id="human-systems-layer-heading">HUMAN SYSTEMS</h3>
+                  <p class="earth-layer-group-title">Population</p>
+                  <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="owid-population"><input class="weather-opacity-input" aria-label="Total population opacity" type="range" min="0" max="1" step="0.05" value="0.78" data-weather-opacity="owid-population" disabled><span><strong>Total population</strong><small>Our World in Data · country-level annual observation · PCS validation: PENDING_VALIDATION</small></span></label>
+                  <div class="owid-geographic-time" data-owid-geographic-controls="owid-population" hidden>
+                    <label for="owid-population-year">Year <output id="owid-population-year-output">LATEST</output></label>
+                    <input id="owid-population-year" type="range" min="1950" max="2023" step="1" value="2023" data-owid-year="owid-population" aria-label="Population observation year">
+                  </div>
+                  <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="population-baseline" disabled><input class="weather-opacity-input" aria-label="Population distribution opacity" type="range" min="0" max="1" step="0.05" value="0.72" data-weather-opacity="population-baseline" disabled><span><strong>Population distribution</strong><small>Dataset: WorldPop Global2 Population Counts · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED POPULATION ESTIMATE</small></span></label>
+                </section>
               </div>
               <p id="copernicus-layer-status" class="framework-status">ERA5 REANALYSIS · SENTINEL · OCEAN · POPULATION BASELINE: DATA PENDING</p>
               <div id="weather-legends" class="weather-legends" aria-live="polite"></div>
+              <aside id="owid-country-hover" class="owid-country-hover" hidden aria-live="polite"></aside>
               <div class="weather-status-block">
                 <p id="weather-proxy-status" class="framework-status" role="status" aria-live="polite">Weather proxy: checking...</p>
                 <p id="weather-active-layers" class="framework-status" role="status" aria-live="polite">Active layers: none</p>
@@ -771,6 +926,7 @@
                 <span id="mapping-mathematical-status" class="research-profile-status">UNKNOWN</span>
               </div>
               <dl></dl>
+              <div id="mapping-pipeline-figures" class="mapping-pipeline-figures" hidden aria-live="polite"></div>
             </section>
             <div id="mapping-viewport" class="mapping-viewport" aria-describedby="mapping-stage-instruction">
               <div class="mapping-empty-state"><strong>NO ARTIFACT LOADED</strong><p id="mapping-stage-instruction">Import and analyze a paper or model to render its PCS Research Graph.</p><span>NO VALIDATED SPATIAL MAPPING</span></div>
@@ -789,7 +945,7 @@
             <section id="research-export-panel" class="research-export-panel" hidden>
               <div class="queue-heading"><h3>EXPORT FOR AI</h3><span id="research-export-status">NOT READY</span></div>
               <p class="panel-note">Exports deterministic PCS Research Graph context for use in your own AI. PCS does not call an AI API.</p>
-              <div class="research-export-actions"><button class="framework-button" type="button" data-research-export="copy">COPY FOR AI</button><button class="framework-button" type="button" data-research-export="markdown">DOWNLOAD MARKDOWN</button><button class="framework-button" type="button" data-research-export="json">DOWNLOAD JSON</button></div>
+              <div class="research-export-actions"><button class="framework-button" type="button" data-research-export="copy">COPY FOR AI</button><button class="framework-button" type="button" data-research-export="markdown">DOWNLOAD MARKDOWN</button><button class="framework-button" type="button" data-research-export="json">DOWNLOAD JSON</button><button class="framework-button" type="button" data-research-export="pdf">DOWNLOAD PDF</button></div>
             </section>
           </section>
         </section>
@@ -1369,14 +1525,13 @@
     <script src="./i18n.js"></script>
     <script src="./intro-screen.js?v=responsive-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Cesium.js"></script>
-    <link rel="stylesheet" href="./deep-space.css?v=planck-routing-repair-1">
+    <link rel="stylesheet" href="./deep-space.css?v=phase-3e-atnf-eligibility-v1">
     <script src="./moon-lighting.js"></script>
     <script src="./geographic-markers.js?v=20260722-marker-pipeline-1"></script>
     <script src="./mission-imagery-registry.js?v=20260717-mission-moon-textures"></script>
     <script src="./celestial-bodies.js?v=20260717-mission-moon-textures"></script>
     <script src="./deep-space-registry.js?v=phase-1"></script>
     <script src="./solar-system-core.js?v=solar-long-horizon-public-20000-1"></script>
-    <script src="./data/solar-system/normalized/major-bodies-horizons-de441.js?v=ss-02b"></script>
     <script src="./data/solar-system/normalized/small-bodies-sbdb.js?v=ss-02c"></script>
     <script src="./data/solar-system/normalized/tno-sbdb.js?v=ss-02d"></script>
     <script src="./data/solar-system/normalized/comets-sbdb.js?v=ss-02e"></script>
@@ -1384,22 +1539,26 @@
     <script src="./data/solar-system/normalized/meteor-showers.js?v=ss-02e"></script>
     <script src="./data/solar-system/normalized/sync-status.js?v=ss-02f"></script>
     <script src="./deep-space-ephemeris-cache.js?v=phase-1"></script>
-    <script src="./data/solar-system/normalized/major-bodies-long-horizon.js?v=pcs-ss-lh-2026-08"></script>
-    <script src="./solar-system-long-horizon.js?v=solar-long-horizon-public-20000-1"></script>
-    <script src="./deep-space-ephemeris.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./solar-ephemeris-loader.js?v=ephemeris-on-demand-1"></script>
+    <script src="./solar-system-long-horizon.js?v=ephemeris-on-demand-1"></script>
+    <script src="./deep-space-ephemeris.js?v=ephemeris-on-demand-1"></script>
+    <script src="./deep-space-temporal-state.js?v=deep-space-4d-phase1"></script>
+    <script src="./deep-space-temporal-audit.js?v=deep-space-4d-phase1"></script>
     <script src="./small-body-catalog.js?v=solar-long-horizon-public-20000-1"></script>
     <script src="./tno-catalog.js?v=solar-long-horizon-public-20000-1"></script>
     <script src="./comet-catalog.js?v=solar-long-horizon-public-20000-1"></script>
     <script src="./interstellar-objects.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./deep-space-temporal-evolution.js?v=deep-space-4d-phase2"></script>
     <script src="./astronomical-camera-scale.js?v=milky-way-scientific-scale-v2"></script>
     <script src="./astronomical-scientific-fidelity.js?v=milky-way-scientific-anchor-2"></script>
     <script src="./pointer-anchored-navigation.js?v=2.2.0-foundation"></script>
-    <script src="./unified-object-card.js?v=solar-long-horizon-public-20000-1"></script>
+    <script src="./unified-object-card.js?v=phase-3b-five-layer-overlay"></script>
     <script src="./kepler-object-card.js?v=kepler-k1-v1"></script>
     <script src="./roman-observation.js?v=roman-foundation-v1"></script>
     <script src="./nearby-stars.js?v=2.2.0-motion-removed"></script>
     <script src="./phase3-coordinates.js?v=milky-way-scientific-scale-v2"></script>
-    <script src="./phase4-coordinates.js?v=phase-4a"></script>
+    <script src="./milky-way-reference-frame.js?v=milky-way-reference-frame-v1"></script>
+    <script src="./phase4-coordinates.js?v=phase-3a-coordinate-normalization"></script>
     <script src="./cosmic-time.js?v=milky-way-human-reopen-1"></script>
     <script src="./milky-way-scientific-model.js?v=milky-way-scientific-anchor-1"></script>
     <script src="./milky-way-dynamics.js?v=milky-way-human-reopen-1"></script>
@@ -1407,34 +1566,38 @@
     <script src="./milky-way-layer.js?v=milky-way-dynamics-audit-1"></script>
     <script src="./local-group-layer.js?v=milky-way-scientific-scale-v2"></script>
     <script src="./galaxy-groups-layer.js?v=phase-4a"></script>
-    <script src="./virgo-cluster-layer.js?v=phase-4b"></script>
-    <script src="./laniakea-layer.js?v=phase-4c"></script>
-    <script src="./local-cosmic-web-layer.js?v=local-cosmic-web-v1"></script>
+    <script src="./virgo-cluster-layer.js?v=virgo-lod-determinism-v1"></script>
+    <script src="./laniakea-layer.js?v=phase-3a-coordinate-normalization"></script>
+    <script src="./local-cosmic-web-layer.js?v=phase-3b-five-layer-overlay"></script>
     <script src="./cosmic-web-layer.js?v=phase-4d"></script>
     <script src="./observable-universe-layer.js?v=phase-4e"></script>
     <script src="./compact-transient.js?v=compact-transient-v1"></script>
-    <script src="./compact-transient-layer.js?v=compact-transient-render-v1"></script>
-    <script src="./deep-space-routing.js?v=three-axis-v1"></script>
+    <script src="./compact-object-spatial.js?v=compact-spatial-semantics-1"></script>
+    <script src="./compact-transient-layer.js?v=compact-spatial-semantics-1"></script>
+    <script src="./canonical-object-search.js?v=canonical-search-v1"></script>
+    <script src="./deep-space-routing.js?v=phase-3e-atnf-eligibility-v1"></script>
     <script src="./planck-healpix.js?v=planck-smica-p0"></script>
     <script src="./planck-observation.js?v=planck-sampled-sky-restore-1"></script>
     <script src="./planck-cosmology.js?v=planck-candidate-1"></script>
-    <script src="./deep-space.js?v=planck-sampled-sky-restore-1"></script>
+    <script src="./deep-space.js?v=phase-3e-atnf-eligibility-v1"></script>
     <script src="./main-panel-layout.js?v=research-operational-v1"></script>
     <script src="./history-replay-runtime.js?v=observation-timeline-1"></script>
     <script src="./pcs-geographic-registry.js"></script>
-    <script src="./owid-data-source.js?v=owid-grapher-v1"></script>
-    <script src="./app.js?v=false-positive-gate-1"></script>
+    <script src="./owid-data-source.js?v=knowledge-panel-v47-7e40eccf"></script>
+    <script src="./owid-geographic-layer.js?v=owid-choropleth-phase1-7"></script>
+    <script src="./app.js?v=planetary-image-recovery-2"></script>
     <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
     <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
     <script type="module" src="./pcs-math-structure-bridge.js?v=math-structure-v1"></script>
-    <script src="./research-workspace.js?v=operational-v1-1"></script>
-    <script src="./generic-model-workspace.js?v=detachable-workspace-1"></script>
+    <script src="./research-workspace.js?v=knowledge-panel-v47-7e40eccf"></script>
+    <script src="./generic-model-workspace.js?v=primitive-source-binding-v1"></script>
     <script src="./structure-space.js?v=structure-space-orbit-1"></script>
     <script src="./visualization-palette.js?v=visual-palette-1"></script>
-    <script src="./research-workspace-runtime.js?v=s5-source-numeric-data-bridge-v1"></script>
+    <script src="./research-workspace-runtime.js?v=knowledge-panel-v47-7e40eccf"></script>
     <script src="./pcs-papers-models-registry.js?v=pcs-registry-v1-1"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
-    <script type="module" src="./pcs-analysis-core.js?v=false-positive-gate-1"></script>
-    <script type="module" src="./pcs-generic-model-space.js?v=s5-source-numeric-data-bridge-v1"></script>
-  </body>
+    <script type="module" src="./pcs-analysis-core.js?v=phase-l-acceptance-1"></script>
+    <script type="module" src="./pcs-generic-model-space.js?v=knowledge-panel-v47-7e40eccf"></script>
+  <script type="module" src="./pcs-formula-explorer-view.js?v=knowledge-panel-v47-7e40eccf"></script>
+</body>
 </html>

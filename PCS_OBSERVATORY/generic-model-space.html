@@ -55,17 +55,20 @@
       <section id="research-export-panel" class="research-export-panel" hidden>
         <div class="queue-heading"><h3>EXPORT FOR AI</h3><span id="research-export-status">NOT READY</span></div>
         <p class="panel-note">Exports deterministic PCS Research Graph context for use in your own AI. PCS does not call an AI API.</p>
-        <div class="research-export-actions"><button class="framework-button" type="button" data-research-export="copy">COPY FOR AI</button><button class="framework-button" type="button" data-research-export="markdown">DOWNLOAD MARKDOWN</button><button class="framework-button" type="button" data-research-export="json">DOWNLOAD JSON</button></div>
+        <div class="research-export-actions"><button class="framework-button" type="button" data-research-export="copy">COPY FOR AI</button><button class="framework-button" type="button" data-research-export="markdown">DOWNLOAD MARKDOWN</button><button class="framework-button" type="button" data-research-export="json">DOWNLOAD JSON</button><button class="framework-button" type="button" data-research-export="pdf">DOWNLOAD PDF</button></div>
       </section>
     </section>
     <div hidden aria-hidden="true">
       <p id="compare-queue-status"></p><span id="compare-queue-count"></span><ul id="compare-queue-list"></ul>
       <button id="compare-queue-clear" type="button"></button><button id="compare-queue-analyze" type="button"></button><button id="research-queue-compare" type="button"></button>
     </div>
-    <script src="./research-workspace.js?v=mathematical-profile-v1"></script>
-    <script src="./generic-model-workspace.js?v=detachable-workspace-1"></script>
+    <script src="./research-workspace.js?v=knowledge-panel-v47-7e40eccf"></script>
+    <script src="./generic-model-workspace.js?v=primitive-source-binding-v1"></script>
     <script src="./structure-space.js?v=structure-space-orbit-1"></script>
     <script src="./visualization-palette.js?v=visual-palette-1"></script>
-    <script src="./research-workspace-runtime.js?v=detachable-workspace-1"></script>
+    <script src="./research-workspace-runtime.js?v=knowledge-panel-v47-7e40eccf"></script>
+    <!-- The pop-out draws no primitive stage, but its export panel signs the
+         same reading, so it publishes the same report builder. -->
+    <script type="module">import { primitiveReport } from "./pcs-primitive-scene.js?v=knowledge-panel-v47-7e40eccf"; window.PCSPrimitiveReport = primitiveReport;</script>
   </body>
 </html>

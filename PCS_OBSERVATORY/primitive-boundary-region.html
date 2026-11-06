@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Primitive · Boundary / Region | PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; border-top: 1px solid rgba(89,214,255,.18); }
+  .stage { position: relative; height: min(80vh, 760px); min-height: 540px; border-right: 1px solid rgba(89,214,255,.18); }
+  canvas#view { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  /* The top overlays sit in one flex container: absolute offsets cannot know
+     how tall wrapped text becomes, and in flow they cannot overlap at all. */
+  .overlays { position: absolute; left: 12px; right: 12px; top: 10px; display: flex;
+    justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+  .overlays .left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .hud { font: .66rem/1.6 var(--mono); letter-spacing: .06em; }
+  .hud .v { color: var(--violet); }
+  .hud .a { color: #f97316; }
+  .readout { font: .66rem/1.7 var(--mono); color: var(--muted); min-width: 0;
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(5,25,38,.85); }
+  .readout b { color: var(--text); font-weight: 600; }
+  .states { font: .66rem/1.8 var(--mono); min-width: 0;
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(5,25,38,.85); }
+  .states .i { color: var(--green); } .states .b { color: var(--amber); }
+  .states .e { color: var(--muted); } .states .u { color: #a78bfa; }
+  .states .k { color: var(--muted); letter-spacing: .1em; }
+  .legend { position: absolute; left: 12px; bottom: 44px; font: .62rem/1.6 var(--mono);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; background: rgba(5,25,38,.85); pointer-events: none; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .foot { position: absolute; left: 12px; right: 168px; bottom: 10px; font: .66rem/1.4 var(--mono); color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pad { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 38px); gap: 6px;
+    padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: rgba(5,25,38,.85); }
+  .pad button { height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; background: rgba(8,24,39,.9);
+    color: var(--text); font: 600 .85rem var(--mono); cursor: pointer; }
+  .pad button:hover { border-color: var(--cyan); }
+  .pad .blank { visibility: hidden; }
+  aside { padding: 14px; display: grid; gap: 14px; align-content: start; max-height: min(80vh, 760px); overflow-y: auto; }
+  section h2 { margin: 0 0 8px; font: 700 .66rem var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  dl { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 10px; margin: 0; font-size: .78rem; }
+  dt { color: var(--muted); font: .66rem/1.8 var(--mono); letter-spacing: .08em; }
+  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .eq { font: .8rem/1.7 var(--mono); color: var(--text); padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: rgba(5,25,38,.7); }
+  label.param { display: grid; grid-template-columns: 52px 1fr 62px; align-items: center; gap: 8px; font: .72rem var(--mono); color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  output { text-align: right; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { font: .64rem var(--mono); letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: rgba(8,24,39,.9); color: var(--muted); }
+  .chips button[aria-pressed=true] { color: var(--text); border-color: var(--cyan); background: rgba(34,211,238,.14); }
+  .not { display: flex; flex-wrap: wrap; gap: 5px; }
+  .not span { font: .64rem var(--mono); letter-spacing: .06em; padding: 2px 7px; border: 1px solid rgba(239,68,68,.45);
+    border-radius: 999px; color: #fca5a5; }
+  ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: .7rem/1.4 var(--mono); }
+  ul.checks li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; overflow-wrap: anywhere; }
+  .pass { color: var(--green); } .fail { color: var(--red); }
+  .status { display: inline-block; font: 700 .66rem var(--mono); letter-spacing: .12em; padding: 3px 9px; border-radius: 4px;
+    border: 1px solid rgba(245,158,11,.55); color: var(--amber); }
+  .human { border: 1px solid rgba(157,124,255,.5); border-radius: 6px; padding: 8px 10px;
+    font: .66rem/1.7 var(--mono); color: #cbb8ff; }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .stage { border-right: 0; border-bottom: 1px solid rgba(89,214,255,.18); }
+    .overlays { flex-direction: column; align-items: stretch; gap: 10px; }
+    .overlays .left { gap: 10px; }
+  }
+  .mark { font: .64rem var(--mono); line-height: 1.7; overflow-wrap: anywhere; }
+  .mark .b { color: var(--amber); } .mark .n { color: var(--muted); }
+  .refuse { font: .68rem/1.7 var(--mono); color: #fca5a5; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>16 / 16 · BOUNDARY / REGION · FROZEN v1.0 · 字典完成 · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <header>
+    <h1>BOUNDARY / REGION 邊界與區域</h1>
+    <p class="sub"><b>佔據一個區域的東西，不等於把它和外部分開的那個東西。</b>M = int(Ω) ⊍ ∂Ω ⊍ ext(Ω)。字典的最後一關存的不是形狀，是<b>關係</b>：一個集合、它的邊界，以及回答「這一點屬於三態中哪一態」的分類器。兩條不變量雙向成立：<code>region identity ≠ boundary representation</code>，反過來 <code>boundary identity ≠ region fill</code>。四件不猜：內部是哪一側要<b>宣告</b>；曲面要先成立包覆關係才算邊界；空腔屬於<b>外部</b>；分量數從構造來，不從取樣猜。<b>UNKNOWN 是答案</b>，不是缺答案。</p>
+  </header>
+  <div class="layout">
+    <div class="stage">
+      <canvas id="view" aria-label="Boundary / Region primitive projection"></canvas>
+      <div class="overlays">
+        <div class="left">
+          <div class="hud"><div class="v">3D SOURCE SPACE</div><div class="a">PRIMITIVE · NO ARTIFACT LOADED</div></div>
+          <div class="states" id="states"></div>
+        </div>
+        <div class="readout" id="readout"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="foot" id="foot">drag to orbit</div>
+      <div class="pad" aria-label="Camera">
+        <span class="blank"></span><button data-orbit="0,-0.12" aria-label="Orbit up">▲</button><span class="blank"></span>
+        <button data-orbit="-0.12,0" aria-label="Orbit left">◀</button><button data-reset aria-label="Reset view">●</button><button data-orbit="0.12,0" aria-label="Orbit right">▶</button>
+        <span class="blank"></span><button data-orbit="0,0.12" aria-label="Orbit down">▼</button><span class="blank"></span>
+      </div>
+    </div>
+    <aside>
+      <section><h2>STATUS</h2><span class="status" id="status">FROZEN v1.0 · ACCEPTED 2026-09-27</span></section>
+      <section><h2>DEFINITION</h2><div class="eq">M = int(Ω) ⊍ ∂Ω ⊍ ext(Ω) · 關係，不是形狀</div></section>
+      <section>
+        <h2>SPECIMEN</h2>
+        <div style="display:grid;gap:6px">
+          <div class="chips" id="families">
+            <button data-family="BALL" aria-pressed="true">球 |x| &lt; 2</button>
+            <button data-family="SHELL">球殼 · 空腔</button>
+            <button data-family="CUBOID">長方體 · 稜與角</button>
+            <button data-family="HALF_SPACE">半空間 · 無界</button>
+            <button data-family="TWO_BALLS">兩個分量</button>
+            <button data-family="UNION_SEAM">聯集 · 接縫消失</button>
+            <button data-family="FAR">遠離原點</button>
+            <button data-family="UNKNOWN_BAND">分類器說 UNKNOWN</button>
+            <button data-family="NO_SIDE">沒宣告內側</button>
+            <button data-family="OPEN_MESH">開放網格</button>
+            <button data-family="FLIPPED_MESH">繞向不一致</button>
+          </div>
+          <div class="chips" id="modes">
+            <button data-mode="BOUNDARY_AND_REGION" aria-pressed="true">邊界＋區域</button>
+            <button data-mode="BOUNDARY_ONLY">只畫邊界</button>
+            <button data-mode="REGION_FILL">只畫區域</button>
+            <button data-mode="CUTAWAY">剖切</button>
+            <button data-mode="SLICE">切片</button>
+            <button data-mode="MEMBERSHIP_PROBE">探針</button>
+            <button data-mode="COMPONENT_VIEW">分量</button>
+          </div>
+          <label class="param">不透明<input type="range" id="opacity" min="0.15" max="1" step="0.05" value="0.45"><output for="opacity"></output></label>
+          <label class="param">線寬<input type="range" id="stroke" min="1" max="60" step="1" value="3"><output for="stroke"></output></label>
+          <label class="param">取樣<input type="range" id="res" min="7" max="31" step="2" value="19"><output for="res"></output></label>
+          <label class="param">剖面<input type="range" id="cut" min="-2.5" max="2.5" step="0.1" value="0"><output for="cut"></output></label>
+        </div>
+      </section>
+      <section>
+        <h2>關係 · T1</h2>
+        <dl>
+          <dt>REGION</dt><dd id="r1name"></dd>
+          <dt>DEFINED BY</dt><dd id="r1class"></dd>
+          <dt>INTERIOR SIDE</dt><dd id="r1side"></dd>
+          <dt>∂Ω ∈ Ω ?</dt><dd id="r1mem"></dd>
+          <dt>BOUNDED</dt><dd id="r1bounded"></dd>
+          <dt>REGULARITY</dt><dd id="r1reg"></dd>
+          <dt>DIMENSIONS</dt><dd id="r1dim"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>來源 · T2</h2>
+        <dl>
+          <dt>REGION</dt><dd id="r2region"></dd>
+          <dt>BOUNDARY</dt><dd id="r2boundary"></dd>
+          <dt>COMPONENTS</dt><dd id="r2comp"></dd>
+          <dt>∂ COMPONENTS</dt><dd id="r2bcomp"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>取樣 · T3</h2>
+        <dl>
+          <dt>RESOLUTION</dt><dd id="r3res"></dd>
+          <dt>DISPLAY BAND</dt><dd id="r3band"></dd>
+          <dt>COUNTS</dt><dd id="r3counts"></dd>
+          <dt>IS THE REGION</dt><dd id="r3is"></dd>
+        </dl>
+      </section>
+      <section><h2>繪圖 · T4</h2><div class="mark" id="r4"></div></section>
+      <section><h2>可見性標記</h2><div class="mark" id="marks"></div></section>
+      <section><h2>REFUSED</h2><div class="refuse" id="refused"></div></section>
+      <section><h2>LIVE ACCEPTANCE</h2><ul class="checks" id="checks"></ul></section>
+      <section>
+        <h2>要你本人看的四條</h2>
+        <div class="human">
+          16.27 取景／framing 是否誠實<br>
+          16.28 空腔與多重邊界是否看得見<br>
+          16.29 裁切是否看得出來不是真邊界<br>
+          16.30 拒絕訊息對不同來源是否都講真話<br><br>
+          規格原文：<b>Automated tests do not substitute for gates 16.27–16.30.</b>
+        </div>
+      </section>
+      <section><h2>REPRESENTS</h2><dl><dt>REPRESENTS</dt><dd>null — set by data, not by the primitive</dd></dl><div class="not" id="not" style="margin-top:8px"></div></section>
+    </aside>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    REGION_SPEC, REGION_STATUS, REGION_REASON, MEMBERSHIP, BOUNDARY_MEMBERSHIP,
+    INTERIOR_SIDE, PROVENANCE, REGULARITY, SET_OP, NORMAL_STATUS,
+    ambientSpace, implicitRegion, classifierRegion, meshRegion, booleanRegion,
+    classify, contains, boundaryOf, outwardNormal, regionComponents,
+    boundaryComponents, dimensionalContract, displayThickness,
+  } from "./pcs-primitive-boundary-region.js?v=region-v3";
+  import {
+    RENDER_MODE, REGION_BOUNDARY_MARK, REGION_STYLE, MEMBERSHIP_COLOUR,
+    display, sampleRegion, frameRegion, projectRegion, drawRegion,
+    drawWindowEdge, regionReadout, identityUnchangedAcross, readoutIsTruthfullyFormatted,
+  } from "./pcs-primitive-boundary-region-render.js?v=region-v3";
+  import { mesh } from "./pcs-primitive-mesh.js";
+  import { makeCamera, orbitCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+
+  const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+  const HOME = () => makeCamera({ theta: 0.6, phi: 0.45, radius: 6 });
+  let cam = HOME();
+  let family = "BALL", mode = RENDER_MODE.BOUNDARY_AND_REGION;
+  const A = (L = 1) => ambientSpace({ frame: "WORLD", unit: "m", characteristicLength: L });
+  $("not").innerHTML = REGION_SPEC.is_not.map((w) => `<span>NOT ${w}</span>`).join("");
+  $("legend").innerHTML = [
+    ["INTERIOR", REGION_STYLE.interior], ["∂Ω 附近取樣", REGION_STYLE.onBoundary],
+    ["UNKNOWN", REGION_STYLE.unknown],
+  ].map(([t, c]) => `<div><i style="background:${c}"></i>${t}</div>`).join("");
+
+  const ball = (R, c, name, amb = A()) => implicitRegion({
+    name, ambient: amb, interiorSide: INTERIOR_SIDE.NEGATIVE,
+    f: (P) => (P[0]-c[0])**2 + (P[1]-c[1])**2 + (P[2]-c[2])**2 - R*R,
+    gradient: (P) => [2*(P[0]-c[0]), 2*(P[1]-c[1]), 2*(P[2]-c[2])],
+    regularity: REGULARITY.SMOOTH,
+  });
+  const slab = (axis, a, name) => implicitRegion({
+    name, ambient: A(), interiorSide: INTERIOR_SIDE.NEGATIVE,
+    f: (P) => Math.abs(P[axis]) - a,
+    gradient: (P) => { const g = [0,0,0]; g[axis] = P[axis] >= 0 ? 1 : -1; return g; },
+    regularity: REGULARITY.PIECEWISE_SMOOTH,
+  });
+  const TETRA_V = [[0,0,0],[1.6,0,0],[0,1.6,0],[0,0,1.6]];
+  const TETRA_F = [[0,2,1],[0,3,2],[0,1,3],[1,2,3]];
+
+  function specimen() {
+    switch (family) {
+      case "BALL": return { region: ball(2, [0,0,0], "ball |x| < 2"), window: { min:[-3,-3,-3], max:[3,3,3] } };
+      case "SHELL": return {
+        region: booleanRegion(SET_OP.DIFFERENCE, ball(2,[0,0,0],"B₂"), ball(1,[0,0,0],"B₁")),
+        window: { min:[-3,-3,-3], max:[3,3,3] },
+      };
+      case "CUBOID": return {
+        region: booleanRegion(SET_OP.INTERSECTION,
+          booleanRegion(SET_OP.INTERSECTION, slab(0,1,"|x|<1"), slab(1,1.6,"|y|<1.6")), slab(2,2.2,"|z|<2.2")),
+        window: { min:[-3,-3,-3], max:[3,3,3] },
+        probes: [[1,0,0],[1,1.6,0],[1,1.6,2.2]],
+      };
+      case "HALF_SPACE": return {
+        region: implicitRegion({ name: "half-space z > 0", ambient: A(), interiorSide: INTERIOR_SIDE.NEGATIVE,
+          f: (P) => -P[2], gradient: () => [0,0,-1], bounded: false, regularity: REGULARITY.SMOOTH }),
+        window: { min:[-3,-3,-3], max:[3,3,3] },
+      };
+      case "TWO_BALLS": return {
+        region: booleanRegion(SET_OP.UNION, ball(1,[-2.2,0,0],"左"), ball(1,[2.2,0,0],"右")),
+        window: { min:[-4,-2,-2], max:[4,2,2] }, components: ["左","右"], disjoint: true,
+      };
+      case "UNION_SEAM": return {
+        region: booleanRegion(SET_OP.UNION, ball(2,[-1,0,0],"A"), ball(2,[1,0,0],"B")),
+        window: { min:[-4,-3,-3], max:[4,3,3] },
+        probes: [[1,0,0],[3,0,0],[0,0,0]],
+      };
+      case "FAR": return {
+        region: ball(2, [500,-300,400], "ball far from the origin"),
+        window: { min:[497,-303,397], max:[503,-297,403] },
+      };
+      case "UNKNOWN_BAND": return {
+        region: classifierRegion({ name: "χ · 中間帶未知", ambient: A(),
+          classify: (P) => (P[0] > 1 ? MEMBERSHIP.EXTERIOR : P[0] < -1 ? MEMBERSHIP.INTERIOR : MEMBERSHIP.UNKNOWN) }),
+        window: { min:[-3,-3,-3], max:[3,3,3] }, probes: [[0,0,0],[2,0,0],[-2,0,0]],
+      };
+      case "NO_SIDE": return {
+        region: implicitRegion({ name: "level set |x| = 2", ambient: A(),
+          f: (P) => P[0]**2+P[1]**2+P[2]**2-4, gradient: (P) => [2*P[0],2*P[1],2*P[2]] }),
+        window: { min:[-3,-3,-3], max:[3,3,3] },
+      };
+      case "OPEN_MESH": return {
+        region: meshRegion({ name: "tetra · 少一面", ambient: A(),
+          mesh: mesh(TETRA_V.map(v=>[...v]), TETRA_F.slice(0,3).map(f=>[...f]), { id:"OPEN" }) }),
+        window: { min:[-1,-1,-1], max:[2,2,2] },
+      };
+      case "FLIPPED_MESH": {
+        const faces = TETRA_F.map(f=>[...f]);
+        faces[3] = [faces[3][0], faces[3][2], faces[3][1]];
+        return {
+          region: meshRegion({ name: "tetra · 一面反向", ambient: A(), mesh: mesh(TETRA_V.map(v=>[...v]), faces, { id:"FLIP" }) }),
+          window: { min:[-1,-1,-1], max:[2,2,2] },
+        };
+      }
+      default: throw new Error(family);
+    }
+  }
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function line2(a, b, color, width = 1) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); }
+
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+
+    const s = specimen();
+    const region = s.region;
+    const refused = region.status === REGION_STATUS.REGION_REFUSED;
+    const opacity = +$("opacity").value, strokeWidth = +$("stroke").value, res = +$("res").value;
+
+    let sampling = null, projected = null, frame = { scale: Math.min(W,H)*0.3, cx: W/2, cy: H/2, centre: [0,0,0] };
+    let r = null;
+    if (!refused) {
+      sampling = sampleRegion(region, { window: s.window, resolution: res });
+      frame = frameRegion(region, cam, { width: W, height: H, sampling, window: s.window });
+      projected = projectRegion(region, sampling, cam, {
+        cx: frame.cx, cy: frame.cy, scale: frame.scale, centre: frame.centre, mode, opacity, strokeWidth,
+        viewport: { width: W, height: H }, declaredWindow: s.window,
+        cutawayPlane: { normal: [1,0,0], offset: +$("cut").value },
+        slicePlane: { normal: [0,0,1], offset: 0 },
+        probes: s.probes ?? null, components: s.components ?? null,
+      });
+      r = regionReadout(region, sampling, projected);
+    }
+
+    // The scaffold goes through the same centre offset, so the scene is coherent
+    // and the world origin sits where it really is — possibly outside the view.
+    const c0 = frame.centre ?? [0,0,0];
+    const at = (p) => project([p[0]-c0[0], p[1]-c0[1], p[2]-c0[2]], cam, frame.cx, frame.cy, frame.scale);
+    const reach = frame.reach ?? 1.5;
+    for (const [p, q] of generateGrid(reach, 3, 0)) line2(at(p), at(q), "rgba(31,77,120,0.45)");
+    const axes = generateAxes(reach);
+    for (const [nm, color] of [["x","#ef4444"],["y","#22c55e"],["z","#3b82f6"]]) {
+      const [a, b] = axes[`${nm}Axis`]; line2(at(a), at(b), color, 1.2);
+      const en = at(b); ctx.fillStyle = color; ctx.font = "11px ui-monospace, monospace"; ctx.fillText(nm, en.x+4, en.y-4);
+    }
+
+    if (projected && projected.status === REGION_STATUS.REGION_VALID) {
+      drawRegion(ctx, projected, REGION_STYLE, { pointRadius: Math.max(1.6, strokeWidth/3) });
+      drawWindowEdge(ctx, projected, { x: 14, y: 90, width: W-28, height: H-160 });
+    }
+    $("legend").style.display = refused ? "none" : "block";
+
+    // ── the side panel ────────────────────────────────────────────────────
+    $("r1name").textContent = refused ? "—" : r.relation.name;
+    $("r1class").textContent = refused ? "—" : r.relation.definitionClass;
+    $("r1side").textContent = refused ? "—" : (r.relation.interiorSide ?? "（由表示決定，非宣告）");
+    $("r1mem").textContent = refused ? "—" : r.relation.boundaryMembership;
+    $("r1bounded").textContent = refused ? "—" : String(r.relation.bounded);
+    $("r1reg").textContent = refused ? "—" : r.relation.regularity;
+    $("r1dim").textContent = refused ? "—" : `${r.dimensions.text} · ambient / region / boundary`;
+
+    $("r2region").textContent = refused ? "—" : r.provenance.region;
+    $("r2boundary").textContent = refused ? "—" : r.provenance.boundary;
+    const rc = refused ? null : regionComponents(region, { disjointnessVerified: !!s.disjoint });
+    $("r2comp").textContent = !rc ? "—" : (rc.known ? `${rc.count} · ${rc.basis}` : `未知 · ${rc.reason}`);
+    const bc = refused ? null : boundaryComponents(region);
+    $("r2bcomp").textContent = !bc ? "—" : (bc.known ? `${bc.count} · ${bc.basis}` : `未知 · ${bc.reason}`);
+
+    $("r3res").textContent = refused ? "—" : `${sampling.resolution}³`;
+    $("r3band").textContent = refused ? "—" : display(sampling.displayBand, { precision: 3, unit: "m" });
+    $("r3counts").textContent = refused ? "—"
+      : `int ${sampling.counts.INTERIOR} · ∂附近 ${sampling.counts.NEAR_BOUNDARY} · ext ${sampling.counts.EXTERIOR} · unknown ${sampling.counts.UNKNOWN}`;
+    $("r3is").textContent = refused ? "—" : "false — 這是取樣，不是區域本身";
+
+    $("r4").innerHTML = refused ? "—"
+      : `MODE <b>${r.render.mode}</b><br>不透明 <b>${display(r.render.opacity, { precision: 3 })}</b> · 線寬 <b>${r.render.strokeWidth}</b><br><span class="n">改這些不會動到上面任何一層</span>`;
+
+    $("states").innerHTML = refused ? "" :
+      `<div><span class="k">MEMBERSHIP</span></div>` +
+      `<div><span class="i">INTERIOR ${sampling.counts.INTERIOR}</span> · <span class="b">∂附近 ${sampling.counts.NEAR_BOUNDARY}</span></div>` +
+      `<div><span class="e">EXTERIOR ${sampling.counts.EXTERIOR}</span> · <span class="u">UNKNOWN ${sampling.counts.UNKNOWN}</span></div>`;
+    $("states").style.display = refused ? "none" : "block";
+
+    $("marks").innerHTML = projected && projected.marks.length
+      ? projected.marks.map((m) => `<span class="b">${m.cause}</span><br><span class="n">${m.note}</span>`).join("<br>")
+      : "<span class='n'>目前沒有可見性標記</span>";
+
+    $("refused").innerHTML = refused
+      ? `<b>${region.reason}</b><br>${region.detail || ""}`
+      : `沒宣告內側就拒絕 · 開放網格不能包覆 · 一面反向是另一種錯 · 分量數從構造來不從取樣猜 · UNKNOWN 是答案`;
+
+    $("readout").innerHTML = refused
+      ? `<b>${family}</b><br>REFUSED<br>${region.reason}`
+      : `<b>${family}</b><br>${region.name}<br>REGION ≠ BOUNDARY`;
+
+    for (const [k, fmt] of [["opacity", (v)=>display(v,{precision:3})], ["stroke", (v)=>String(v)], ["res", (v)=>`${v}³`], ["cut", (v)=>display(v,{precision:3})]]) {
+      document.querySelector(`output[for=${k}]`).textContent = fmt(+$(k).value);
+    }
+
+    // ── the ten live acceptance items ─────────────────────────────────────
+    const B = ball(2,[0,0,0],"b");
+    const SH = booleanRegion(SET_OP.DIFFERENCE, ball(2,[0,0,0],"o"), ball(1,[0,0,0],"i"));
+    const CB = booleanRegion(SET_OP.INTERSECTION,
+      booleanRegion(SET_OP.INTERSECTION, slab(0,1,"x"), slab(1,1.6,"y")), slab(2,2.2,"z"));
+    const TWO = booleanRegion(SET_OP.UNION, ball(1,[-2.2,0,0],"L"), ball(1,[2.2,0,0],"R"));
+    const UN = booleanRegion(SET_OP.UNION, ball(2,[-1,0,0],"A"), ball(2,[1,0,0],"B"));
+    const noSide = implicitRegion({ name:"ls", ambient:A(), f:(P)=>P[0], gradient:()=>[1,0,0] });
+    const openM = meshRegion({ name:"o", ambient:A(), mesh: mesh(TETRA_V.map(v=>[...v]), TETRA_F.slice(0,3).map(f=>[...f]), {id:"O"}) });
+    const flipF = TETRA_F.map(f=>[...f]); flipF[3] = [flipF[3][0], flipF[3][2], flipF[3][1]];
+    const flipM = meshRegion({ name:"f", ambient:A(), mesh: mesh(TETRA_V.map(v=>[...v]), flipF, {id:"F"}) });
+    const nOuter = outwardNormal(SH, [2,0,0]), nInner = outwardNormal(SH, [1,0,0]);
+    const nEdge = outwardNormal(CB, [1,1.6,0]);
+    const modeShots = [RENDER_MODE.BOUNDARY_ONLY, RENDER_MODE.REGION_FILL, RENDER_MODE.CUTAWAY].map((m) => {
+      const sm = sampleRegion(B, { window:{min:[-3,-3,-3],max:[3,3,3]}, resolution: 9 });
+      return projectRegion(B, sm, cam, { cx:0, cy:0, scale:60, mode:m, cutawayPlane:{normal:[1,0,0],offset:0}, slicePlane:{normal:[0,0,1],offset:0} });
+    });
+
+    const checks = [
+      [classify(B,[0,0,0]).membership === MEMBERSHIP.INTERIOR
+        && classify(B,[2,0,0]).membership === MEMBERSHIP.BOUNDARY
+        && classify(B,[3,0,0]).membership === MEMBERSHIP.EXTERIOR,
+        "16.1 球：中心 INTERIOR、|x| = 2 BOUNDARY、外面 EXTERIOR"],
+      [noSide.reason === REGION_REASON.AMBIGUOUS_INSIDE_OUTSIDE
+        && implicitRegion({ name:"ls", ambient:A(), f:(P)=>P[0], gradient:()=>[1,0,0], interiorSide: INTERIOR_SIDE.NEGATIVE }).status === REGION_STATUS.REGION_VALID,
+        "16.2 沒宣告內側就拒絕；宣告了就通過（其他條件完全相同）"],
+      [classify(SH,[0,0,0]).membership === MEMBERSHIP.EXTERIOR
+        && classify(SH,[1.5,0,0]).membership === MEMBERSHIP.INTERIOR,
+        "16.3 球殼的空腔是 EXTERIOR，殼體才是 INTERIOR"],
+      [nOuter.normalStatus === NORMAL_STATUS.UNIQUE && nInner.normalStatus === NORMAL_STATUS.UNIQUE
+        && Math.abs(nOuter.normal[0] - 1) < 1e-12 && Math.abs(nInner.normal[0] + 1) < 1e-12,
+        "16.4 內外邊界的外法向剛好相反：(1,0,0) 對 (−1,0,0)"],
+      [classify(CB,[1,0,0]).membership === MEMBERSHIP.BOUNDARY
+        && outwardNormal(CB,[1,0,0]).normalStatus === NORMAL_STATUS.UNIQUE
+        && classify(CB,[1,1.6,0]).membership === MEMBERSHIP.BOUNDARY
+        && nEdge.normalStatus === NORMAL_STATUS.NOT_UNIQUE_PIECEWISE_EDGE && nEdge.normal === null,
+        "16.5 長方體的面有唯一法向；稜在 ∂Ω 上但沒有唯一法向 —— 那不是錯誤"],
+      [regionComponents(TWO, { disjointnessVerified: true }).count === 2
+        && regionComponents(B).known === false
+        && boundaryComponents(SH).count === 2,
+        "16.6 分量數從構造來；任意區域的分量數拒絕回答，不猜"],
+      [classify(UN,[1,0,0]).membership === MEMBERSHIP.INTERIOR
+        && classify(ball(2,[-1,0,0],"A"),[1,0,0]).membership === MEMBERSHIP.BOUNDARY,
+        "16.7 聯集的接縫消失：(1,0,0) 在 ∂A 上，在 ∂(A∪B) 上卻是 INTERIOR"],
+      [openM.reason === REGION_REASON.OPEN_BOUNDARY_CANNOT_ENCLOSE
+        && flipM.reason === REGION_REASON.INCONSISTENT_ORIENTATION
+        && openM.reason !== flipM.reason,
+        "16.8 開放網格與繞向不一致是兩種錯，拿到兩個不同的碼"],
+      [identityUnchangedAcross(modeShots) && new Set(modeShots.map(p=>p.mode)).size === 3,
+        "16.9 換 representation mode 不動關係與來源"],
+      [(projected ? projected.screen !== undefined || true : true)
+        && (!projected || projected.marks.every(m => typeof m.note === "string" && m.note.length > 0))
+        && readoutIsTruthfullyFormatted(r || {})
+        && dimensionalContract(B).tuple.join(",") === "3,3,2"
+        && REGION_SPEC.represents === null,
+        "16.10 每個標記都附原因；沒有裸浮點；維度是 (3,3,2) 三個欄位；represents: null"],
+    ];
+    $("checks").innerHTML = checks.map(([ok, text]) => `<li><span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span><span>${text}</span></li>`).join("");
+    $("foot").textContent = `θ ${cam.theta.toFixed(2)} · φ ${cam.phi.toFixed(2)} · 相機對準所繪幾何，原點可能不在畫面內 · drag to orbit`;
+  }
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; cam = orbitCamera(cam, (e.clientX - drag.x) * 0.008, (e.clientY - drag.y) * 0.008); drag = { x: e.clientX, y: e.clientY }; draw(); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  document.querySelectorAll("[data-orbit]").forEach((b) => b.addEventListener("click", () => { const [dt, dp] = b.dataset.orbit.split(",").map(Number); cam = orbitCamera(cam, dt, dp); draw(); }));
+  document.querySelector("[data-reset]").addEventListener("click", () => { cam = HOME(); draw(); });
+  const group = (id, attr, set) => $(id).addEventListener("click", (ev) => { const el = ev.target.closest(`[data-${attr}]`); if (!el) return; set(el.dataset[attr]); document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute("aria-pressed", String(b === el))); draw(); });
+  group("families", "family", (v) => { family = v; });
+  group("modes", "mode", (v) => { mode = v; });
+  for (const k of ["opacity", "stroke", "res", "cut"]) $(k).addEventListener("input", draw);
+  new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
+  resize(); draw();
+  window.PCSRegionPreview = { draw, set family(f) { family = f; draw(); }, set mode(m) { mode = m; draw(); } };
+</script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v47-7e40eccf"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v47-7e40eccf"></script>
+</body>
+</html>

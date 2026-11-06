@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "pcs-study-compatibility-contracts-v1",
+  "generatedAt": "2026-10-27T13:00:00+08:00",
+  "contracts": {
+    "kepler-quarter-presence": {
+      "id": "kepler-quarter-presence",
+      "variableDefinition": "KEPLER_TARGET_OBSERVED_IN_QUARTER",
+      "coordinateFrame": "KIC ICRS/J2000 target direction",
+      "epochSemantics": "Kepler mission quarters Q1–Q17, 2009–2013",
+      "units": [
+        "boolean quarter presence",
+        "RA degrees",
+        "Dec degrees"
+      ],
+      "spatialScale": "MILKY_WAY_ANGULAR_FIELD",
+      "temporalScale": "KEPLER_MISSION_QUARTER",
+      "measurementQuality": "MISSION_TARGET_COVERAGE",
+      "uncertaintyPolicy": "No time uncertainty field; source quarter-presence bit retained exactly."
+    },
+    "kepler-exoplanet-host-quarter-presence": {
+      "id": "kepler-exoplanet-host-quarter-presence",
+      "variableDefinition": "KEPLER_TARGET_OBSERVED_IN_QUARTER",
+      "coordinateFrame": "KIC ICRS/J2000 target direction",
+      "epochSemantics": "Kepler mission quarters Q1–Q17, 2009–2013",
+      "units": [
+        "boolean quarter presence",
+        "RA degrees",
+        "Dec degrees"
+      ],
+      "spatialScale": "MILKY_WAY_ANGULAR_FIELD",
+      "temporalScale": "KEPLER_MISSION_QUARTER",
+      "measurementQuality": "CONFIRMED_PLANET_HOST_SUBSET_OF_MISSION_TARGET_COVERAGE",
+      "uncertaintyPolicy": "No time uncertainty field; host quarter-presence bit retained exactly."
+    },
+    "hmsfr-position-map": {
+      "id": "hmsfr-position-map",
+      "variableDefinition": "VLBI_TRIGONOMETRIC_PARALLAX_POSITION",
+      "coordinateFrame": "PCS Galactocentric Cartesian derived from ICRS J2000",
+      "epochSemantics": "SOURCE_ROW_EPOCHS",
+      "units": [
+        "kpc",
+        "mas",
+        "mas/yr",
+        "km/s"
+      ],
+      "spatialScale": "MILKY_WAY_PHYSICAL",
+      "temporalScale": "CATALOG_MEASUREMENT_EPOCH",
+      "measurementQuality": "OBSERVED_VLBI_PARALLAX_WITH_UNCERTAINTY",
+      "uncertaintyPolicy": "Per-row parallax, distance, proper-motion and velocity uncertainties retained."
+    }
+  }
+}

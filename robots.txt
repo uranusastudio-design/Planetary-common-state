@@ -1,0 +1,131 @@
+# robots.txt — planetarycommonstate.org
+#
+# 這是一份請求,不是一道門。
+#
+# 守規矩的爬蟲會讀它;而 2026-10-27 那天在探 /.env、/.git/config、
+# /wp-login.php 的那些,當然不會。這個檔案擋不住它們,也不打算擋 ——
+# 擋它們的是「那些路徑根本不存在」。
+#
+# 這份檔案要做的是另外兩件事:
+#   1. 給正派的搜尋引擎方向,讓 PCS 被找得到
+#   2. 對「把內容拿去訓練模型」的爬蟲說不
+#
+# 這兩件事要分開,因為它們常常被混為一談:同一家公司的搜尋爬蟲與訓練爬蟲
+# 是不同的 token,擋錯了會連「被人搜尋得到」一起失去。
+
+
+# ─────────────────────────────────────────────────────────────────────────
+# 一般爬蟲:歡迎,但有幾個地方沒有索引的價值
+# ─────────────────────────────────────────────────────────────────────────
+
+User-agent: *
+
+# API 不是給人讀的頁面。
+Disallow: /api/
+
+# Cloudflare 的內部路徑。
+Disallow: /cdn-cgi/
+
+# 即時狀態檔。它每隔幾秒就變一次,而且是整個站請求量最大的單一路徑
+# (2026-10-27 那天 24 小時內 6.75k 次)。索引它沒有意義,只會浪費
+# 爬取預算,也讓搜尋結果指向一份隨時過期的快照。
+Disallow: /PCS_ENGINE/output/latest_state.json
+
+# 知識庫的靜態輸出。這些是流程的中間產物,不是給讀者的內容。
+Disallow: /PCS_OBSERVATORY/data/knowledge-acquisition/
+
+
+# ─────────────────────────────────────────────────────────────────────────
+# 訓練用爬蟲:請止步
+# ─────────────────────────────────────────────────────────────────────────
+#
+# PCS 的論文與資料是公開的,任何人都可以讀、可以引用、可以反駁 —— 那正是
+# 它存在的理由。但「公開可讀」與「可以拿去當訓練語料」是兩件事,後者需要
+# 作者自己決定。
+#
+# 下面只列會公布 token 並且宣稱遵守 robots.txt 的那些。不遵守的列了也沒用。
+#
+# 其中包含 Anthropic 自己的 ClaudeBot —— 這份檔案是 Claude 寫的,沒有為
+# 自家爬蟲開例外。一視同仁才是這份清單唯一說得通的寫法。
+
+# OpenAI
+User-agent: GPTBot
+Disallow: /
+
+# Anthropic
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+# Google —— 注意這是 Gemini 的訓練 token,不是 Googlebot。
+# Googlebot 不在這份清單裡,搜尋索引不受影響。
+User-agent: Google-Extended
+Disallow: /
+
+# Apple —— 同理,Applebot(Siri/Spotlight 搜尋)不在清單裡。
+User-agent: Applebot-Extended
+Disallow: /
+
+# Common Crawl。它本身是研究用的公開語料,但下游被大量模型拿去訓練。
+User-agent: CCBot
+Disallow: /
+
+# Meta
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+# ByteDance
+User-agent: Bytespider
+Disallow: /
+
+# 其餘以抓取內容餵給模型為主要用途的
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: Timpibot
+Disallow: /
+
+User-agent: AI2Bot
+Disallow: /
+
+
+# ─────────────────────────────────────────────────────────────────────────
+# 刻意不在上面那份清單裡的
+# ─────────────────────────────────────────────────────────────────────────
+#
+# 這些是「有人正在問問題,代他去讀這一頁」的爬取,不是批次收語料。擋掉它們
+# 等於讓一個真的想讀 PCS 的人讀不到:
+#
+#   ChatGPT-User · Claude-User · OAI-SearchBot · Claude-SearchBot
+#   PerplexityBot · Googlebot · Bingbot · Applebot · DuckDuckBot
+#
+# 如果之後要改變這個判斷,改的是上面那一節,不是這一段註解。
+
+
+# ─────────────────────────────────────────────────────────────────────────
+# Sitemap
+# ─────────────────────────────────────────────────────────────────────────
+#
+# 目前還沒有 sitemap.xml。在它真的存在之前不寫 Sitemap: 那一行 ——
+# 指向一個 404 的 sitemap 比沒有 sitemap 更糟,而且這個站對不存在的路徑
+# 回的是 HTTP 200 加一頁重導頁,爬蟲會把那頁當成格式錯誤的 sitemap。

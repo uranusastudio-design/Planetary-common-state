@@ -40,7 +40,7 @@
 
   const OBJECT_CLASSES = Object.freeze({
     BLACK_HOLE: { label: "Black Hole", kind: "OBJECT", parents: [], datasetStatus: "PARTIAL" },
-    NEUTRON_STAR: { label: "Neutron Star", kind: "OBJECT", parents: [], datasetStatus: "MISSING" },
+    NEUTRON_STAR: { label: "Neutron Star", kind: "OBJECT", parents: [], datasetStatus: "PARTIAL" },
     PULSAR: { label: "Pulsar", kind: "OBJECT", parents: ["NEUTRON_STAR"], datasetStatus: "PARTIAL" },
     MILLISECOND_PULSAR: { label: "Millisecond Pulsar", kind: "OBJECT", parents: ["PULSAR", "NEUTRON_STAR"], datasetStatus: "PARTIAL" },
     MAGNETAR: { label: "Magnetar", kind: "OBJECT", parents: ["NEUTRON_STAR"], datasetStatus: "PARTIAL" },
@@ -50,7 +50,7 @@
     X_RAY_BINARY: { label: "X-ray Binary", kind: "OBJECT_SYSTEM", parents: [], datasetStatus: "PARTIAL" },
     SUPERNOVA: { label: "Supernova", kind: "EVENT", parents: [], datasetStatus: "PARTIAL" },
     GRB: { label: "Gamma-Ray Burst", kind: "EVENT", parents: [], datasetStatus: "PARTIAL" },
-    TIDAL_DISRUPTION_EVENT: { label: "Tidal Disruption Event", kind: "EVENT", parents: [], datasetStatus: "MISSING" },
+    TIDAL_DISRUPTION_EVENT: { label: "Tidal Disruption Event", kind: "EVENT", parents: [], datasetStatus: "SOURCE_GAP" },
     FRB: { label: "Fast Radio Burst", kind: "EVENT", parents: [], datasetStatus: "PARTIAL" },
     GRAVITATIONAL_WAVE_EVENT: { label: "Gravitational-Wave Event", kind: "EVENT", parents: [], datasetStatus: "PARTIAL" },
   });
@@ -58,7 +58,7 @@
   const N = "NOT_APPLICABLE", D = "NO_DATA", P = "PRIMARY", S = "SUPPORTED", C = "CONTEXT";
   const ROUTING = Object.freeze({
     BLACK_HOLE:                 [P,P,C,S,S,P,C,C,C,C],
-    NEUTRON_STAR:               [D,D,D,D,N,N,N,N,N,N],
+    NEUTRON_STAR:               [S,D,D,D,N,N,N,N,N,N],
     PULSAR:                     [P,S,S,S,C,N,N,N,N,C],
     MAGNETAR:                   [P,S,S,S,C,N,N,N,N,C],
     X_RAY_BINARY:               [P,S,S,S,C,N,N,N,N,C],
@@ -86,15 +86,28 @@
 
   const DATASETS = Object.freeze({
     BLACK_HOLE: { count: 1, path: "assets/deep-space/milky-way-scientific-scale/source-contract.json", source: "GRAVITY / PCS Milky Way source contract", status: "PARTIAL" },
-    NEUTRON_STAR: { count: 0, path: null, source: null, status: "MISSING" },
-    PULSAR: { count: 4368, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF Pulsar Catalogue v2.8.1; excludes 25 records routed explicitly as magnetars", status: "PARTIAL" },
-    MAGNETAR: { count: 25, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF subset; not an independent magnetar catalog", status: "PARTIAL" },
+    NEUTRON_STAR: { count: 4, path: "assets/deep-space/compact-transient/neutron-stars.json", source: "HEASARC RASSCNDINS 2020-09-28 snapshot; final ins_category=INS only", status: "PARTIAL", eligibilityContract: "assets/deep-space/compact-transient/neutron-star-eligibility-phase3c.json", eligibility: Object.freeze({ confirmedPulsar: 1, candidate: 1, catalogIns: 2, unknown: 0, angularOnly: 4, distanceSupported: 0 }) },
+    PULSAR: { count: 4368, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF Pulsar Catalogue v2.8.1; excludes 25 records routed explicitly as magnetars", status: "PARTIAL", eligibilityContract: "assets/deep-space/compact-transient/atnf-eligibility-phase3e.json", eligibility: Object.freeze({ total: 4393, angularEligible: 4393, excluded: 0, catalogPulsar: 3551, millisecondPulsar: 817, magnetarSubset: 25, dmModelDistance: 4275, unresolvedLiteratureDistance: 44, noDistance: 74, independentPhysicalFocus: 0 }) },
+    MAGNETAR: { count: 25, path: "assets/deep-space/compact-transient/pulsars.json", source: "ATNF subset; not an independent magnetar catalog", status: "PARTIAL", eligibilityContract: "assets/deep-space/compact-transient/atnf-eligibility-phase3e.json" },
     X_RAY_BINARY: { count: 301, path: "assets/deep-space/compact-transient/xrb-catalog.json", source: "HEASARC HMXB/LMXB catalogs", status: "PARTIAL" },
     SUPERNOVA: { count: 21596, path: "assets/deep-space/compact-transient/supernovae.json", source: "SIMBAD supernova query snapshot", status: "PARTIAL" },
     GRB: { count: 5237, path: "assets/deep-space/compact-transient/swift-grb-catalog.json + fermi-grb-catalog.json", source: "Swift/BAT + Fermi/GBM", status: "PARTIAL" },
-    TIDAL_DISRUPTION_EVENT: { count: 0, path: null, source: null, status: "MISSING" },
+    TIDAL_DISRUPTION_EVENT: { count: 0, path: null, source: "No Phase 3C candidate passed the complete versioned event/provenance/redistribution contract", status: "SOURCE_GAP", reason: "Candidate and confirmed semantics, discovery/observation time, localization, redshift or distance provenance, stable versioned snapshot, and redistribution terms were not all available from one admitted source." },
     FRB: { count: 600, path: "assets/deep-space/compact-transient/frb-chime-catalog1.json", source: "CHIME/FRB Catalog 1", status: "PARTIAL" },
     GRAVITATIONAL_WAVE_EVENT: { count: 391, path: "assets/deep-space/compact-transient/gw-events.json", source: "GWOSC GWTC", status: "PARTIAL" },
+  });
+
+  // Counts are derived from the currently deployed normalized compact snapshot.
+  // They gate controls only; they never manufacture membership or coordinates.
+  const NEARBY_SCALE_MATCHES = Object.freeze({
+    MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ NEUTRON_STAR: 0, PULSAR: 4226, MAGNETAR: 5, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ NEUTRON_STAR: 4, PULSAR: 4368, MAGNETAR: 25, X_RAY_BINARY: 301, SUPERNOVA: 0 }) }),
+    GALACTIC_CENTER: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 0, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 0, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }) }),
+    MAGELLANIC_SYSTEM: Object.freeze({ PHYSICAL_3D: Object.freeze({ PULSAR: 44, MAGNETAR: 0, X_RAY_BINARY: 0, SUPERNOVA: 0 }), ANGULAR_SKY: Object.freeze({ PULSAR: 2, MAGNETAR: 1, X_RAY_BINARY: 0, SUPERNOVA: 1 }) }),
+  });
+  const NEARBY_SOURCE_MATCHES = Object.freeze({
+    MILKY_WAY: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "AVAILABLE", KEPLER: "AVAILABLE", ATNF: "AVAILABLE", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "NOT APPLICABLE AT THIS SCALE", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "PARTIAL", SIMBAD: "NO MATCHING OBJECTS" }) }),
+    GALACTIC_CENTER: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "NO MATCHING OBJECTS", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "NO MATCHING OBJECTS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "NO MATCHING OBJECTS", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }) }),
+    MAGELLANIC_SYSTEM: Object.freeze({ PHYSICAL_3D: Object.freeze({ GAIA: "REPRESENTATIVE ANCHORS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "NO MATCHING OBJECTS" }), ANGULAR_SKY: Object.freeze({ GAIA: "REPRESENTATIVE ANCHORS", KEPLER: "NOT APPLICABLE AT THIS SCALE", ATNF: "PARTIAL", HEASARC: "NO MATCHING OBJECTS", SIMBAD: "PARTIAL" }) }),
   });
 
   const runtimeScale = (context, view = null) => {
@@ -110,6 +123,18 @@
 
   const defaultObjectClasses = scaleId => OBJECT_CLASS_IDS.filter(id => ![N, D].includes(route(id, scaleId)));
   const observationsForScale = scaleId => OBSERVATION_SOURCE_IDS.filter(id => OBSERVATION_SOURCES[id].scales.includes(scaleId));
+  const compactMatchCount = (objectClassId, scaleId, positionMode = "PHYSICAL_3D") => NEARBY_SCALE_MATCHES[scaleId]?.[positionMode]?.[objectClassId] ?? null;
+  function objectAvailability(objectClassId, scaleId, positionMode = "PHYSICAL_3D") {
+    const dataset = DATASETS[objectClassId], routed = route(objectClassId, scaleId), matchCount = compactMatchCount(objectClassId, scaleId, positionMode);
+    if (dataset?.status === "SOURCE_GAP") return "SOURCE_GAP / DISABLED";
+    if (dataset?.status === "MISSING") return "SOURCE EXISTS / PCS INGEST MISSING";
+    if ([N, D].includes(routed)) return "NOT APPLICABLE AT THIS SCALE";
+    if (matchCount === 0) return "NO MATCHING OBJECTS";
+    return dataset?.status === "PARTIAL" ? "PARTIAL" : "AVAILABLE";
+  }
+  function observationAvailability(sourceId, scaleId, positionMode = "PHYSICAL_3D") {
+    return NEARBY_SOURCE_MATCHES[scaleId]?.[positionMode]?.[sourceId] || (OBSERVATION_SOURCES[sourceId]?.scales.includes(scaleId) ? OBSERVATION_SOURCES[sourceId].state : "NOT APPLICABLE AT THIS SCALE");
+  }
 
   function classifyRecord(record) {
     if (!record) return "UNKNOWN";
@@ -122,6 +147,7 @@
   }
 
   function placement(record) {
+    if(record?._pcsSpatial)return Object.freeze({mode:record._pcsSpatial.positionFidelity,exactPointAllowed:record._pcsSpatial.distanceApplied===true,distanceMethod:record._pcsSpatial.distanceMethod,physicalScale:record._pcsSpatial.physicalScale});
     const objectClass = classifyRecord(record);
     if (objectClass === "GRAVITATIONAL_WAVE_EVENT") return Object.freeze({ mode: "SKY_PROBABILITY", exactPointAllowed: false, distance: record?.distancePosterior || record?.luminosityDistanceMpc || null });
     if (objectClass === "FRB") {
@@ -147,5 +173,5 @@
     });
   }
 
-  global.PCSDeepSpaceRouting = Object.freeze({ AXES, SCALE_IDS, SCALES, OBJECT_CLASS_IDS, OBJECT_CLASSES, OBSERVATION_SOURCE_IDS, OBSERVATION_SOURCES, DATASETS, ROUTING, runtimeScale, route, defaultObjectClasses, observationsForScale, classifyRecord, placement, assertArchitecture });
+  global.PCSDeepSpaceRouting = Object.freeze({ AXES, SCALE_IDS, SCALES, OBJECT_CLASS_IDS, OBJECT_CLASSES, OBSERVATION_SOURCE_IDS, OBSERVATION_SOURCES, DATASETS, ROUTING, NEARBY_SCALE_MATCHES, NEARBY_SOURCE_MATCHES, runtimeScale, route, defaultObjectClasses, observationsForScale, compactMatchCount, objectAvailability, observationAvailability, classifyRecord, placement, assertArchitecture });
 })(typeof window === "undefined" ? globalThis : window);

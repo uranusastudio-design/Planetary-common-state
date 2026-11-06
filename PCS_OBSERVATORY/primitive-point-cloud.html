@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Primitive · Point Cloud | PCS Observatory</title>
+<style>
+  /* Tokens copied from style.css so this page reads as part of the site. */
+  :root {
+    --bg: #030712; --bg-elevated: #07111f; --panel: rgba(15, 31, 51, 0.92);
+    --border: rgba(31, 77, 120, 0.78); --border-strong: rgba(34, 211, 238, 0.42);
+    --text: #ffffff; --muted: #9fb7d5; --cyan: #22d3ee; --green: #22c55e;
+    --amber: #f59e0b; --red: #ef4444; --violet: #9d7cff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
+  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elevated); overflow: hidden; }
+  .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
+    font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
+  .sync span:last-child { color: var(--muted); }
+  header { padding: 14px 16px 10px; }
+  h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; border-top: 1px solid rgba(89,214,255,.18); }
+  /* The stage would otherwise stretch to the height of the side panel, which
+     puts the drawing far below the fold on a tall column. */
+  .stage { position: relative; height: min(80vh, 760px); min-height: 540px; border-right: 1px solid rgba(89,214,255,.18); }
+  canvas#view { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  .hud { position: absolute; left: 12px; top: 10px; font: .66rem/1.6 var(--mono); letter-spacing: .06em; pointer-events: none; }
+  .hud .v { color: var(--violet); }
+  .hud .a { color: #f97316; }
+  .readout { position: absolute; right: 12px; top: 10px; font: .66rem/1.7 var(--mono); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: rgba(5,25,38,.85); pointer-events: none; }
+  .readout b { color: var(--text); font-weight: 600; }
+  .foot { position: absolute; left: 12px; bottom: 10px; font: .66rem var(--mono); color: var(--muted); }
+  .pad { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 38px); gap: 6px;
+    padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: rgba(5,25,38,.85); }
+  .pad button { height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; background: rgba(8,24,39,.9);
+    color: var(--text); font: 600 .85rem var(--mono); cursor: pointer; }
+  .pad button:hover { border-color: var(--cyan); }
+  .pad .blank { visibility: hidden; }
+  aside { padding: 14px; display: grid; gap: 14px; align-content: start; max-height: min(80vh, 760px); overflow-y: auto; }
+  section h2 { margin: 0 0 8px; font: 700 .66rem var(--mono); letter-spacing: .14em; color: var(--cyan); }
+  dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; margin: 0; font-size: .78rem; }
+  dt { color: var(--muted); font: .66rem/1.8 var(--mono); letter-spacing: .08em; }
+  dd { margin: 0; }
+  .eq { font: .8rem/1.7 var(--mono); color: var(--text); padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: rgba(5,25,38,.7); }
+  label.param { display: grid; grid-template-columns: 34px 1fr 54px; align-items: center; gap: 8px; font: .72rem var(--mono); color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  output { text-align: right; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { font: .64rem var(--mono); letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: rgba(8,24,39,.9); color: var(--muted); }
+  .chips button[aria-pressed=true] { color: var(--text); border-color: var(--cyan); background: rgba(34,211,238,.14); }
+  .not { display: flex; flex-wrap: wrap; gap: 5px; }
+  .not span { font: .64rem var(--mono); letter-spacing: .06em; padding: 2px 7px; border: 1px solid rgba(239,68,68,.45);
+    border-radius: 999px; color: #fca5a5; }
+  .sections { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sections figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
+  .sections canvas { width: 100%; height: 76px; border: 1px solid var(--border); border-radius: 6px; background: rgba(5,25,38,.6); }
+  .sections figcaption { font: .6rem var(--mono); letter-spacing: .06em; color: var(--muted); }
+  ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: .7rem/1.4 var(--mono); }
+  ul.checks li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
+  .pass { color: var(--green); } .fail { color: var(--red); }
+  .status { display: inline-block; font: 700 .66rem var(--mono); letter-spacing: .12em; padding: 3px 9px; border-radius: 4px;
+    border: 1px solid rgba(245,158,11,.55); color: var(--amber); }
+  button.reset { justify-self: start; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 6px;
+    background: rgba(8,24,39,.9); color: var(--text); font: 600 .72rem var(--mono); letter-spacing: .08em; cursor: pointer; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .stage { border-right: 0; border-bottom: 1px solid rgba(89,214,255,.18); } }
+  textarea.csv { width: 100%; min-height: 86px; resize: vertical; background: rgba(5,25,38,.8); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font: .7rem/1.4 var(--mono); padding: 6px; }
+  .banner { display: none; padding: 8px 10px; border: 1px solid rgba(245,158,11,.55); border-radius: 6px; color: #fcd34d; font: .7rem/1.5 var(--mono); }
+  .banner.show { display: block; }
+  .banner button { margin-top: 6px; padding: 3px 9px; border: 1px solid rgba(245,158,11,.7); border-radius: 999px; background: none; color: #fcd34d; font: 600 .64rem var(--mono); cursor: pointer; }
+  select.pick { width: 100%; background: rgba(8,24,39,.9); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; font: .72rem var(--mono); padding: 4px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sync"><span>3D PRIMITIVE DICTIONARY</span><span>06 / 16 · 3D POINT CLOUD · RENDERER PRIMITIVE, NO ARTIFACT</span></div>
+  <header>
+    <h1>3D POINT CLOUD 三維點雲</h1>
+    <p class="sub">第一個不是實體的 primitive：只有位置，沒有表面、法向量、內外、體積。統計量（質心、包圍盒、主軸、共變異橢球）是推導出來的，不是點雲的表面。畫出來的點有面積，數學上的點沒有。資料決定它代表什麼。</p>
+  </header>
+  <div class="layout">
+    <div class="stage">
+      <canvas id="view" aria-label="Point cloud primitive projection"></canvas>
+      <div class="hud">
+        <div class="v">3D SOURCE SPACE</div>
+        <div class="a">PRIMITIVE · NO ARTIFACT LOADED</div>
+      </div>
+      <div class="readout" id="readout"></div>
+      <div class="foot" id="foot">drag to orbit · wheel to zoom</div>
+      <div class="pad" aria-label="Camera">
+        <span class="blank"></span><button data-orbit="0,-0.12" aria-label="Orbit up">▲</button><span class="blank"></span>
+        <button data-orbit="-0.12,0" aria-label="Orbit left">◀</button><button data-reset aria-label="Reset view">●</button><button data-orbit="0.12,0" aria-label="Orbit right">▶</button>
+        <span class="blank"></span><button data-orbit="0,0.12" aria-label="Orbit down">▼</button><span class="blank"></span>
+      </div>
+    </div>
+    <aside>
+      <section>
+        <h2>STATUS</h2>
+        <span class="status" id="status">FROZEN v1.0 · ACCEPTED 2026-09-22</span>
+      </section>
+      <section>
+        <h2>DEFINITION</h2>
+        <div class="eq">P = { pᵢ }, i = 1…N · pᵢ = (xᵢ, yᵢ, zᵢ) ∈ ℝ³ · positions only</div>
+      </section>
+      <section>
+        <h2>SOURCE</h2>
+        <div style="display:grid;gap:6px">
+          <div class="chips" id="presets">
+            <button data-preset="blob">BLOB · rank 3</button>
+            <button data-preset="plane">PLANE · rank 2</button>
+            <button data-preset="line">LINE · rank 1</button>
+            <button data-preset="single">SINGLE · rank 0</button>
+            <button data-preset="duplicates">DUPLICATES</button>
+            <button data-preset="cube">CUBE CORNERS</button>
+            <button data-preset="invalid">WITH INVALID ROWS</button>
+          </div>
+          <label class="param">N <input type="range" id="n" min="1" max="2000" step="1" value="600"><output for="n"></output></label>
+          <textarea class="csv" id="csv" spellcheck="false" placeholder="paste CSV with a header row: x,y,z[,value]"></textarea>
+          <button class="reset" id="load-csv">LOAD CSV</button>
+          <div class="banner" id="banner"></div>
+        </div>
+      </section>
+      <section>
+        <h2>DISPLAY (SCREEN ONLY)</h2>
+        <div style="display:grid;gap:6px">
+          <label class="param">size <input type="range" id="size" min="1" max="12" step="0.5" value="3"><output for="size"></output></label>
+          <label class="param">α <input type="range" id="alpha" min="0.1" max="1" step="0.05" value="0.9"><output for="alpha"></output></label>
+          <select class="pick" id="colorby"><option value="">colour: none</option><option value="value">colour: value attribute</option><option value="label">colour: label attribute</option></select>
+          <div class="chips" id="modes">
+            <button data-mode="box" aria-pressed="true">BOUNDS</button>
+            <button data-mode="centroid" aria-pressed="true">CENTROID</button>
+            <button data-mode="axes" aria-pressed="true">PRINCIPAL AXES</button>
+            <button data-mode="ellipsoid" aria-pressed="false">2σ ELLIPSOID</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>PROJECTIONS</h2>
+        <div class="sections">
+          <figure><canvas id="sec-XY"></canvas><figcaption>XY</figcaption></figure>
+          <figure><canvas id="sec-XZ"></canvas><figcaption>XZ</figcaption></figure>
+          <figure><canvas id="sec-YZ"></canvas><figcaption>YZ</figcaption></figure>
+        </div>
+      </section>
+      <section>
+        <h2>MEASURED</h2>
+        <dl>
+          <dt>ROWS</dt><dd id="rows"></dd>
+          <dt>RANK</dt><dd id="rank"></dd>
+          <dt>CENTROID</dt><dd id="centroid"></dd>
+          <dt>BOUNDS</dt><dd id="bounds"></dd>
+          <dt>λ (Σ)</dt><dd id="eig"></dd>
+          <dt>AXES</dt><dd id="axes"></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>LIVE ACCEPTANCE</h2>
+        <ul class="checks" id="checks"></ul>
+      </section>
+      <section>
+        <h2>REPRESENTS</h2>
+        <dl><dt>REPRESENTS</dt><dd>null — set by data, not by the primitive</dd></dl>
+        <div class="not" id="not" style="margin-top:8px"></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    POINT_CLOUD_SPEC, INPUT_STATUS, PointCloudInputError, inspectRows, pointCloud, uniquePositionCount,
+    centroid, boundingBox, covariance, principalAxes, projectToPlane,
+  } from "./pcs-primitive-point-cloud.js";
+  import { projectPointCloud, drawPointCloud } from "./pcs-primitive-point-cloud-render.js";
+  import * as PCModule from "./pcs-primitive-point-cloud.js";
+  import { makeCamera, orbitCamera, zoomCamera, project, generateGrid, generateAxes } from "./pcs-math-renderer-3d.js";
+
+  const canvas = document.getElementById("view");
+  const ctx = canvas.getContext("2d");
+  let cam = makeCamera({ theta: 0.6, phi: 0.35, radius: 4 });
+  const modes = { box: true, centroid: true, axes: true, ellipsoid: false };
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => (Math.abs(n) < 5e-13 ? 0 : n).toFixed(3);
+  $("not").innerHTML = POINT_CLOUD_SPEC.is_not.map((w) => `<span>NOT ${w}</span>`).join("");
+
+  // Deterministic example sources. Each is rows plus optional attributes.
+  function rng(seed) { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; }
+  function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
+  const PRESETS = {
+    blob(n) { const r = rng(7); const rows = []; for (let i = 0; i < n; i += 1) { const x = gauss(r) * 0.9, y = gauss(r) * 0.45, z = gauss(r) * 0.18; const a = 0.6; rows.push([x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z + 0.1 * x]); } return rows; },
+    plane(n) { const r = rng(11); const rows = []; for (let i = 0; i < n; i += 1) { const a = (r() - 0.5) * 2.4, b = (r() - 0.5) * 1.4; rows.push([a, b, 0.4 * a - 0.3 * b]); } return rows; },
+    line(n) { const r = rng(13); const rows = []; for (let i = 0; i < n; i += 1) { const t = (r() - 0.5) * 2.4; rows.push([t, 0.5 * t, -0.3 * t]); } return rows; },
+    single() { return [[0.2, -0.1, 0.3]]; },
+    duplicates(n) { const r = rng(17); const base = []; for (let i = 0; i < 12; i += 1) base.push([(r() - 0.5) * 2, (r() - 0.5) * 2, (r() - 0.5) * 2]); const rows = []; for (let i = 0; i < n; i += 1) rows.push([...base[i % 12]]); return rows; },
+    cube() { const rows = []; for (let k = 0; k < 8; k += 1) rows.push([0, 1, 2].map((i) => ((k >> i) & 1 ? 0.8 : -0.8))); return rows; },
+    invalid(n) { const rows = PRESETS.blob(n); rows[3] = [rows[3][0], NaN, rows[3][2]]; rows[10] = [Infinity, rows[10][1], rows[10][2]]; return rows; },
+  };
+
+  let source = { rows: PRESETS.blob(600), attributes: null, name: "blob" };
+  let excludeInvalid = false;
+  let pc = null, problem = null;
+
+  function withAttributes(rows) {
+    return { value: rows.map((p) => (Number.isFinite(p[2]) ? p[2] : 0)), label: rows.map((_, i) => ["a", "b", "c"][i % 3]) };
+  }
+
+  function build() {
+    problem = null; pc = null;
+    try {
+      pc = pointCloud(source.rows, { attributes: source.attributes, excludeInvalid });
+    } catch (e) {
+      problem = e;
+    }
+    const banner = $("banner");
+    if (problem instanceof PointCloudInputError && problem.status === INPUT_STATUS.INVALID_ROWS_PRESENT) {
+      banner.className = "banner show";
+      banner.innerHTML = `INVALID_ROWS_PRESENT · ${problem.validCount} valid / ${problem.invalidRows.length} with a non-finite coordinate (rows ${problem.invalidRows.join(", ")})<br><button id="exclude">EXCLUDE ${problem.invalidRows.length} INVALID ROWS</button>`;
+      $("exclude").onclick = () => { excludeInvalid = true; build(); draw(); };
+    } else if (problem) {
+      banner.className = "banner show"; banner.textContent = `NOT BUILDABLE · ${problem.status || problem.message}`;
+    } else if (pc.excludedRows.length) {
+      banner.className = "banner show"; banner.textContent = `EXCLUDED BY REQUEST · rows ${pc.excludedRows.join(", ")} · ${pc.count} points drawn`;
+    } else { banner.className = "banner"; banner.textContent = ""; }
+  }
+
+  function setPreset(name) {
+    const n = +$("n").value;
+    const rows = PRESETS[name](n);
+    source = { rows, attributes: withAttributes(rows), name };
+    excludeInvalid = false;
+    build(); draw();
+  }
+
+  /** CSV binding: coordinates only from columns named x, y, z. */
+  function loadCsv() {
+    const lines = $("csv").value.trim().split(/\r?\n/).filter(Boolean);
+    const banner = $("banner");
+    if (lines.length < 2) { banner.className = "banner show"; banner.textContent = "NOT BUILDABLE · a header row and at least one data row are needed"; return; }
+    const header = lines[0].split(",").map((h) => h.trim().toLowerCase());
+    const ix = ["x", "y", "z"].map((k) => header.indexOf(k));
+    if (ix.some((i) => i < 0)) {
+      const geo = header.some((h) => /^(lon|lng|longitude)$/.test(h)) && header.some((h) => /^(lat|latitude)$/.test(h));
+      banner.className = "banner show";
+      banner.textContent = geo
+        ? "UNRESOLVED_COORDINATE_SYSTEM · longitude / latitude are angles, not Cartesian x, y, z — no reference frame is stated"
+        : `NOT BUILDABLE · no columns named x, y, z (found: ${header.join(", ")})`;
+      pc = null; problem = { status: "NOT_BOUND" }; draw(); return;
+    }
+    const extra = header.findIndex((h, i) => !ix.includes(i));
+    const rows = [], values = [];
+    for (const line of lines.slice(1)) {
+      const cells = line.split(",").map((c) => c.trim());
+      rows.push(ix.map((i) => (cells[i] === "" || cells[i] == null ? NaN : Number(cells[i]))));
+      values.push(extra >= 0 ? Number(cells[extra]) : 0);
+    }
+    source = { rows, attributes: extra >= 0 ? { value: values, label: values.map(String) } : null, name: "csv" };
+    excludeInvalid = false;
+    build(); draw();
+  }
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    for (const el of document.querySelectorAll("canvas")) {
+      const rect = el.getBoundingClientRect();
+      el.width = Math.round(rect.width * dpr); el.height = Math.round(rect.height * dpr);
+      el.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  function line(a, b, color, width = 1, dash = []) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+  }
+
+  function drawProjections() {
+    for (const plane of ["XY", "XZ", "YZ"]) {
+      const el = $(`sec-${plane}`); const c2 = el.getContext("2d");
+      const W = el.clientWidth, H = el.clientHeight;
+      c2.clearRect(0, 0, W, H);
+      if (!pc) continue;
+      const pts = projectToPlane(pc, plane);
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const half = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1e-9) / 2;
+      const k = (Math.min(W, H) / 2 - 8) / half;
+      c2.fillStyle = "rgba(125,211,252,0.8)";
+      for (const [a, b] of pts) c2.fillRect(W / 2 + (a - mx) * k - 0.75, H / 2 - (b - my) * k - 0.75, 1.5, 1.5);
+    }
+  }
+
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+    const view = { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.24 };
+    const at = (p) => project(p, cam, view.cx, view.cy, view.scale);
+    for (const [p, q] of generateGrid(1.5, 3, 0)) line(at(p), at(q), "rgba(31,77,120,0.55)");
+    const axes = generateAxes(1.5);
+    for (const [name, color] of [["x", "#ef4444"], ["y", "#22c55e"], ["z", "#3b82f6"]]) {
+      const [a, b] = axes[`${name}Axis`]; const [, n] = axes[`${name}Neg`];
+      line(at(a), at(n), color.replace(/^#(..)(..)(..)$/, (m, r, g, bl) => `rgba(${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(bl, 16)},0.3)`), 1, [3, 4]);
+      line(at(a), at(b), color, 1.6);
+      const end = at(b); ctx.fillStyle = color; ctx.font = "11px ui-monospace, monospace"; ctx.fillText(name, end.x + 4, end.y - 4);
+    }
+    for (const key of ["n", "size", "alpha"]) document.querySelector(`output[for=${key}]`).textContent = (+$(key).value).toString();
+    drawProjections();
+    $("foot").textContent = `θ ${cam.theta.toFixed(2)} · φ ${cam.phi.toFixed(2)} · drag to orbit · wheel to zoom · fitted to view: raw coordinates unchanged`;
+    if (!pc) {
+      for (const id of ["rows", "rank", "centroid", "bounds", "eig", "axes"]) $(id).textContent = "—";
+      $("readout").innerHTML = `<b>NOTHING DRAWN</b><br>${problem?.status || "no source"}`;
+      $("checks").innerHTML = "";
+      return;
+    }
+    const projected = projectPointCloud(pc, cam, { ...view, pointSize: +$("size").value, colorBy: $("colorby").value || null, overlays: modes });
+    drawPointCloud(ctx, projected, undefined, { opacity: +$("alpha").value });
+
+    const pa = principalAxes(pc), c = centroid(pc), bb = boundingBox(pc);
+    const seen = inspectRows(source.rows);
+    const rankName = POINT_CLOUD_SPEC.rank_cases[pa.rank];
+    const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    $("rows").textContent = `${pl(seen.total, "row")} · ${pl(pc.count, "point")} · ${pl(uniquePositionCount(pc), "unique position")}${pc.excludedRows.length ? ` · ${pc.excludedRows.length} excluded by request` : ""}`;
+    $("rank").textContent = `${pa.rank} · ${rankName}`;
+    $("centroid").textContent = `(${c.map(fmt).join(", ")})`;
+    $("bounds").textContent = `[${bb.min.map(fmt).join(", ")}] → [${bb.max.map(fmt).join(", ")}]`;
+    $("eig").textContent = pa.eigenvalues.map(fmt).join(" · ");
+    $("axes").textContent = pa.axes.map((a, i) => `${["1st", "2nd", "3rd"][i]}: ${a.unique ? `(${a.direction.map(fmt).join(", ")})` : `not unique (eigenspace dim ${a.multiplicity})`}`).join(" · ");
+    $("readout").innerHTML = `POINTS <b>${pc.count}</b> · UNIQUE <b>${uniquePositionCount(pc)}</b><br>RANK <b>${pa.rank}</b> · ${rankName}<br>CENTROID <b>(${c.map(fmt).join(", ")})</b><br>MARKER SIZE <b>${$("size").value}px</b> · SCREEN ONLY`;
+
+    // Live subset of the acceptance suite.
+    const before = JSON.stringify(pc.points);
+    const small = projectPointCloud(pc, cam, { ...view, pointSize: 1 }), big = projectPointCloud(pc, cam, { ...view, pointSize: 12 });
+    const same = small.markers.every((m, i) => m.x === big.markers[i].x && m.y === big.markers[i].y);
+    const cov = covariance(pc);
+    const eigOk = pa.axes.filter((a) => a.unique).every((a) => [0, 1, 2].every((i) => Math.abs(cov[i].reduce((s, x, j) => s + x * a.direction[j], 0) - a.value * a.direction[i]) < 1e-9));
+    const checks = [
+      [projected.markers.length === pc.count, `one marker per point, duplicates kept (${pc.count})`],
+      [same && JSON.stringify(pc.points) === before, `marker size leaves positions unchanged`],
+      [["normalAt", "inside", "volume"].every((k) => !(k in PCModule)), `no normal, inside or volume exists`],
+      [eigOk, `each claimed axis satisfies Σv = λv`],
+      [pa.axes.every((a) => a.unique || a.direction === null), `no axis claimed where eigenvalues repeat`],
+      [POINT_CLOUD_SPEC.represents === null, `represents: null`],
+    ];
+    $("checks").innerHTML = checks.map(([ok, text]) => `<li><span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span><span>${text}</span></li>`).join("");
+  }
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; cam = orbitCamera(cam, (e.clientX - drag.x) * 0.008, (e.clientY - drag.y) * 0.008); drag = { x: e.clientX, y: e.clientY }; draw(); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); cam = zoomCamera(cam, 1 + e.deltaY * 0.001); draw(); }, { passive: false });
+  document.querySelectorAll("[data-orbit]").forEach((b) => b.addEventListener("click", () => { const [dt, dp] = b.dataset.orbit.split(",").map(Number); cam = orbitCamera(cam, dt, dp); draw(); }));
+  document.querySelector("[data-reset]").addEventListener("click", () => { cam = makeCamera({ theta: 0.6, phi: 0.35, radius: 4 }); draw(); });
+  $("presets").addEventListener("click", (ev) => { const el = ev.target.closest("[data-preset]"); if (el) setPreset(el.dataset.preset); });
+  $("n").addEventListener("input", () => { if (PRESETS[source.name]) setPreset(source.name); });
+  for (const key of ["size", "alpha"]) $(key).addEventListener("input", draw);
+  $("colorby").addEventListener("change", draw);
+  $("load-csv").addEventListener("click", loadCsv);
+  $("modes").addEventListener("click", (ev) => { const el = ev.target.closest("[data-mode]"); if (!el) return; modes[el.dataset.mode] = !modes[el.dataset.mode]; el.setAttribute("aria-pressed", String(modes[el.dataset.mode])); draw(); });
+  $("csv").value = "x,y,z,value\n0,0,0,1\n1,0.5,0.2,2\n-0.8,0.3,0.6,3\n0.4,-0.9,-0.2,4\n1,0.5,0.2,5";
+  new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
+  setPreset("blob"); resize(); draw();
+  window.PCSPointCloudPreview = { draw, setPreset, loadCsv, get cloud() { return pc; }, get problem() { return problem; }, set camera(c) { cam = c; draw(); } };
+</script>
+<script type="module" src="./pcs-viewer-identity.js?v=knowledge-panel-v47-7e40eccf"></script>
+<script type="module" src="./pcs-sweep-controller.js?v=knowledge-panel-v47-7e40eccf"></script>
+</body>
+</html>

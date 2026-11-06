@@ -1,0 +1,24 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/dispute_record.schema.json",
+  "title": "DISPUTE_RECORD",
+  "type": "object",
+  "required": ["dispute_id", "opened_at", "admissible_claim_ids", "effects"],
+  "properties": {
+    "dispute_id": { "type": "string" },
+    "opened_at": { "type": "string", "format": "date-time" },
+    "admissible_claim_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "canonical_status": { "const": "DISPUTED" },
+    "effects": {
+      "type": "object",
+      "required": ["scientific_write", "root_write", "preservation_op"],
+      "properties": {
+        "scientific_write": { "const": "DENIED" },
+        "root_write": { "const": "DENIED" },
+        "preservation_op": { "const": "AVAILABLE",
+          "description": "Preservation MUST NOT stop. The dispute is about which copy is canonical, not about whether bytes may rot." } } },
+    "resolution_path": { "enum": ["ACTIVE_AUTHOR_ROOT_PROCEDURE", "PREDESIGNATED_GOVERNANCE",
+                                  "ARBITER", "M_OF_N", "UNRESOLVED"] },
+    "resolved_at": { "type": "string", "format": "date-time" },
+    "transparency_commitment_id": { "type": "string" } },
+  "$comment": "AI MAY analyse and present evidence. AI MUST NOT select a preferred fork or declare either side canonical (T28)."
+}

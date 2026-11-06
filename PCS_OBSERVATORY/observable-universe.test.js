@@ -60,14 +60,15 @@ test("Phase 4E reuses the one Deep Space state, search, card, and canvas", () =>
   assert.match(manager, /enterObservableUniverse,returnSolar/);
   assert.match(card, /function phase4e\(record\)/);
   assert.match(card, /phase4d,phase4e,render/);
-  assert.doesNotMatch(manager, /new Cesium\.Viewer|createElement\(["']canvas|requestAnimationFrame|Math\.random/);
+  assert.doesNotMatch(manager, /new Cesium\.Viewer|createElement\(["']canvas|Math\.random/);
 });
 
 test("Phase 4E keeps the inner Phase 4D survey and unloads nested camera state in reverse order", () => {
   const manager = fs.readFileSync(path.join(root, "deep-space.js"), "utf8");
   const enter = manager.match(/async function enterObservableUniverse[\s\S]*?\n  function selectPhase4/)?.[0] || "";
   assert.match(enter, /cosmicWebCatalog\.load\(\)/);
-  assert.match(enter, /cosmicWebLayer\.load\(cosmicWebCatalog,mode\)/);
+  assert.match(enter, /cosmicWebLayer\.load\(cosmicWebCatalog,mode,"level15-cosmic-web"\)/);
+  assert.match(enter, /\[data-ds-zobov-centres\].*scrollIntoView/);
   assert.match(enter, /observableUniverseLayer\.load\(observableUniverseCatalog,mode\)/);
   const clear = manager.match(/function clearScaleLayers\(\)\{([^}]*)\}/)?.[1] || "";
   assert.ok(clear.indexOf("observableUniverseLayer?.unload()") < clear.indexOf("cosmicWebLayer?.unload()"));

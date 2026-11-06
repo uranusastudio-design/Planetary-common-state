@@ -1,0 +1,30 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/competing_claim.schema.json",
+  "title": "COMPETING_CLAIM",
+  "description": "A claim MUST pass the admission threshold before it can cause DISPUTED. Otherwise any third party can DoS a living author at near-zero cost.",
+  "type": "object",
+  "required": ["claim_id", "submitted_at", "admission"],
+  "properties": {
+    "claim_id": { "type": "string" },
+    "submitted_at": { "type": "string", "format": "date-time" },
+    "claimed_release": { "type": "string" },
+    "credential_id": { "type": "string" },
+    "signature": { "type": "string" },
+    "interest_disclosure": { "type": "string",
+      "description": "Claimant's declared relationship to D1/D4." },
+    "admission": {
+      "type": "object",
+      "required": ["signed_by_verifiable_credential", "chain_traces_to_genesis",
+                   "has_externally_timestamped_release", "manifest_complete_and_consistent",
+                   "interest_disclosed", "admissible"],
+      "properties": {
+        "signed_by_verifiable_credential": { "type": "boolean" },
+        "chain_traces_to_genesis": { "type": "boolean",
+          "description": "Or to a rebootstrap carrying TRUST_DISCONTINUITY. A stranger with no credential relationship to this archive fails here." },
+        "has_externally_timestamped_release": { "type": "boolean" },
+        "manifest_complete_and_consistent": { "type": "boolean" },
+        "interest_disclosed": { "type": "boolean" },
+        "admissible": { "type": "boolean" } } },
+    "rejection_reason": { "type": "string" } },
+  "$comment": "Rejected claims are logged separately in REJECTED_CLAIMS and MUST NOT trigger DISPUTED. The admission threshold itself is CLASS_4 to change."
+}

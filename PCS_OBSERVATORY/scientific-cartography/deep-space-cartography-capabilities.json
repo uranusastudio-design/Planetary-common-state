@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "pcs-deep-space-cartography-capabilities-v1",
+  "generatedAt": "2026-09-12T00:00:00Z",
+  "purpose": "References shared Deep Space canonical identities and source-backed capabilities; this is not a second identity database.",
+  "records": [
+    {
+      "canonicalObjectId": "sbdb:1000036",
+      "canonicalName": "1P/Halley",
+      "deepSpaceSources": ["NASA/JPL SBDB solution 75", "NASA/JPL Horizons JPL#75", "PCS normalized Solar System registry"],
+      "capabilities": ["ORBITAL_ELEMENTS", "STATE_VECTOR", "TRAJECTORY_REFERENCE", "POSITION", "VELOCITY", "UNCERTAINTY"],
+      "supportedProducts": [
+        {"id": "HALLEY_ORBIT_ONLY", "status": "PRODUCTION_ACCEPTED", "path": "output/halley-multiview-v1/"},
+        {"id": "HALLEY_SOLAR_SYSTEM_CONTEXT", "status": "LOCAL_CANDIDATE_HUMAN_REVIEW_PENDING", "path": "output/halley-solar-system-context-v1/"}
+      ],
+      "unsupportedProducts": [
+        {"id": "ORBIT_PROPAGATION_10Y", "reason": "MODEL_REQUIRED"},
+        {"id": "ORBIT_PROPAGATION_20Y", "reason": "MODEL_REQUIRED"},
+        {"id": "ORBIT_PROPAGATION_50Y", "reason": "MODEL_REQUIRED"}
+      ]
+    },
+    {
+      "canonicalObjectId": "pcs:watershed:laniakea",
+      "canonicalName": "Laniakea",
+      "deepSpaceSources": ["CF4_new_128-z008_BoA.fits label 1"],
+      "capabilities": ["STRUCTURE", "MORPHOLOGY", "RECONSTRUCTED_VOXEL_GEOMETRY"],
+      "supportedProducts": [
+        {"id": "LANIAKEA_WATERSHED_MULTIVIEW", "status": "PRODUCTION_ACCEPTED", "path": "output/laniakea-multiview-v2/"},
+        {"id": "LANIAKEA_WATERSHED_MAP", "status": "LOCAL_CANDIDATE_HUMAN_REVIEW_PENDING", "path": "output/large-scale-phase2-v1/laniakea/watershed-map/"},
+        {"id": "LANIAKEA_GROUPS_MAP", "status": "LOCAL_CANDIDATE_HUMAN_REVIEW_PENDING", "path": "output/large-scale-phase2-v1/laniakea/groups-map/"},
+        {"id": "LANIAKEA_PECULIAR_VELOCITY_MAP", "status": "LOCAL_CANDIDATE_HUMAN_REVIEW_PENDING", "path": "output/large-scale-phase2-v1/laniakea/peculiar-velocity-map/"},
+        {"id": "LANIAKEA_COMPOSITE_MAP", "status": "LOCAL_CANDIDATE_HUMAN_REVIEW_PENDING", "path": "output/large-scale-phase2-v1/laniakea/composite-map/"}
+      ],
+      "scientificFidelity": "RECONSTRUCTED"
+    },
+    {
+      "canonicalObjectId": "pcs:local-cosmic-web:context",
+      "canonicalName": "Local Cosmic Web",
+      "deepSpaceSources": ["Cosmicflows-4", "2MRS", "CF4 watershed/repeller reconstructions", "published reference anchors"],
+      "capabilities": ["CATALOG", "GROUPS", "VELOCITY_FIELD", "WATERSHED_SAMPLES", "REPELLER_SAMPLES", "REFERENCE_CONTEXT"],
+      "supportedProducts": [
+        {"id": "LOCAL_COSMIC_WEB_WATERSHED_MAP", "status": "LOCAL_CANDIDATE_PARTIAL_BOUNDARY_CONTEXT", "path": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-watershed-map/"},
+        {"id": "LOCAL_COSMIC_WEB_BASIN_COMPARISON", "status": "LOCAL_CANDIDATE_PARTIAL_BOUNDARY_CONTEXT", "path": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-basin-comparison/"},
+        {"id": "LOCAL_COSMIC_WEB_MULTI_VIEW", "status": "LOCAL_CANDIDATE_PARTIAL_BOUNDARY_CONTEXT", "path": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-multi-view/32/"},
+        {"id": "LOCAL_COSMIC_WEB_GROUPS_MAP", "status": "LOCAL_CANDIDATE_HUMAN_REVIEW_PENDING", "path": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-groups-map/"},
+        {"id": "LOCAL_COSMIC_WEB_VELOCITY_CONTEXT", "status": "LOCAL_CANDIDATE_HUMAN_REVIEW_PENDING", "path": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-velocity-context/"},
+        {"id": "LOCAL_COSMIC_WEB_VOID_REPELLER_MAP", "status": "LOCAL_CANDIDATE_REFERENCE_CONTEXT_ONLY", "path": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-void-repeller-map/"},
+        {"id": "LOCAL_COSMIC_WEB_COMPOSITE_MAP", "status": "LOCAL_CANDIDATE_MIXED_FIDELITY", "path": "output/large-scale-phase2-v1/local-cosmic-web/local-cosmic-web-composite-map/"}
+      ],
+      "deferredProducts": [
+        {"id": "LOCAL_COSMIC_WEB_FULL_VOLUME_WATERSHED", "reason": "FULL_NORMALIZED_VOXEL_GEOMETRY_AVAILABLE_ONLY_FOR_LANIAKEA"},
+        {"id": "LOCAL_COSMIC_WEB_FILAMENT_MAP", "reason": "MACHINE_READABLE_FILAMENT_GEOMETRY_NOT_AVAILABLE"},
+        {"id": "LOCAL_COSMIC_WEB_VOID_BOUNDARY_MAP", "reason": "MACHINE_READABLE_VOID_BOUNDARY_GEOMETRY_NOT_AVAILABLE"}
+      ],
+      "scientificFidelity": "MIXED — OBSERVED/CATALOG + OBSERVATION-DERIVED + RECONSTRUCTED + REFERENCE CONTEXT"
+    }
+  ]
+}

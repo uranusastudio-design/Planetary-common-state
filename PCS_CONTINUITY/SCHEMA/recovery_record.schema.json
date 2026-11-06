@@ -1,0 +1,27 @@
+{ "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pcs.continuity/v0.4/schema/recovery_record.schema.json",
+  "title": "RECOVERY_RECORD",
+  "description": "Recovery restores operational capability. It does NOT restore author identity (INVARIANT-12).",
+  "type": "object",
+  "required": ["recovery_id", "path", "announced_at", "delay_window_ends_at", "resulting_credential_type"],
+  "properties": {
+    "recovery_id": { "type": "string" },
+    "path": { "enum": ["OFFLINE_RECOVERY_CREDENTIAL", "M_OF_N_QUORUM", "REBOOTSTRAP"] },
+    "quorum": { "type": "object",
+      "properties": { "m": { "type": "integer" }, "n": { "type": "integer" },
+                      "participant_ids": { "type": "array", "items": { "type": "string" } } } },
+    "announced_at": { "type": "string", "format": "date-time" },
+    "delay_window_ends_at": { "type": "string", "format": "date-time",
+      "description": "MUST be longer than a credential-initiated CLASS_4 delay: recovery bypasses more protection, so it absorbs more observation time." },
+    "veto_received": { "type": "boolean", "default": false },
+    "veto_by": { "type": "string",
+      "description": "A SUPERSEDED author key retains standing to veto even though it lost signing authority." },
+    "resulting_credential_type": {
+      "enum": ["RECOVERED_OPERATIONAL_CREDENTIAL", "AUTHOR_CREDENTIAL"],
+      "description": "AUTHOR_CREDENTIAL is only permissible when the author personally participated. Non-author recovery MUST yield RECOVERED_OPERATIONAL_CREDENTIAL." },
+    "trust_discontinuity": { "type": "boolean", "default": false },
+    "supersedes_previous_chain": { "type": "string" },
+    "transparency_commitment_id": { "type": "string" },
+    "audit_record": { "type": "string" } },
+  "$comment": "A recovery quorum that could mint AUTHOR_VERIFIED would let a group of people become the author cryptographically. That is the strongest form of impersonation - the kind that carries a valid signature."
+}
