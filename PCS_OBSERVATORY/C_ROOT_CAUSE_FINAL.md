@@ -277,3 +277,16 @@ RUNNING      1   retry_count 0–0   last_update 2026-11-06T00:17:01.629Z   ← 
 `POST /api/admin/history/reconstruct` 存在,但要 `ADMIN_API_KEY` /
 `INGEST_SECRET`。**我不碰那個密鑰。** 等 cron 自己跑,
 反正只差 19 小時,而且 cron 跑的才是真正要修的那條路徑。
+
+### 版本號更正
+
+Alvin 在 05:2x 又按了一次 `wrangler deploy`。**兩次是同一份程式碼** ——
+`Total Upload 608.37 KiB / gzip 148.58 KiB` 位元組相同。
+
+```
+6feca733-23f5-4b03-86ab-d8b06193f99a   我按的
+69f33f33-9332-4c18-9a93-5fde64f2c71e   ← 線上現在這一個
+```
+
+Cloudflare 每次 `deploy` 都發新的 Version ID,**內容沒變也會發**。
+明天驗收時以 `69f33f33` 為準。
