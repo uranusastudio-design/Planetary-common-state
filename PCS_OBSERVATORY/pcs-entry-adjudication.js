@@ -22,7 +22,7 @@
  * 這四個狀態是**接入審查狀態**,不是科學驗證資格。它們不得被寫進
  * canonical 的 verification_status,也不授予任何產圖授權。
  */
-import { COMPARISON } from "./pcs-formula-normalization.js?v=knowledge-panel-v47-7e40eccf";
+import { COMPARISON } from "./pcs-formula-normalization.js?v=knowledge-panel-v48-1d59016d";
 
 const freeze = Object.freeze;
 

@@ -16,8 +16,8 @@
 
 import {
   OBJECT_TYPE, RENDERER_CAPABILITY, canRender3D, insufficientDataSummary, sourceSpaceLabel,
-} from "./pcs-math-profile.js?v=knowledge-panel-v47-7e40eccf";
-import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=knowledge-panel-v47-7e40eccf";
+} from "./pcs-math-profile.js?v=knowledge-panel-v48-1d59016d";
+import { sphere, surfacePoints } from "./pcs-primitive-sphere.js?v=knowledge-panel-v48-1d59016d";
 
 // ── Camera state ─────────────────────────────────────────────────────────────
 

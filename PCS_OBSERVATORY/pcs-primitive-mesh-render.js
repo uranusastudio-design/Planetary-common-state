@@ -14,9 +14,9 @@
  * rendering quantity.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v47-7e40eccf";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=knowledge-panel-v47-7e40eccf";
-import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=knowledge-panel-v47-7e40eccf";
+import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v48-1d59016d";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=knowledge-panel-v48-1d59016d";
+import { FACE_STATUS, faceGeometry, vertexNormals, edgeReport, vertexLinks, orientationReport } from "./pcs-primitive-mesh.js?v=knowledge-panel-v48-1d59016d";
 
 export const MESH_STYLE = Object.freeze({
   face: [120, 190, 225],                 // flat-shaded base colour

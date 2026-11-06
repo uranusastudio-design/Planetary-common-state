@@ -139,11 +139,21 @@ test("the count is what the report says, so the report cannot quietly age", () =
    *   未受保護  83 →  81   舊報告 2 支退役(凍結清單仍是 83 筆)  = −2
    *
    * 81 = 83 − 2。凍結清單沒有變短:退役的檔案留在裡面繼續被雜湊檢查。
+   *
+   * 2026-11-06 分析核心納入閉包(選項 B,Alvin 核准):SPACE 對不到
+   * space_environment 的修正改了 pcs-analysis-core.js 與 pcs-domain-map.js,
+   * 而兩者原本在閉包外。核心加入 OFF_GRAPH,地圖隨它的 import 進來。
+   *
+   *   可執行   172 → 172   頁面載入的東西沒有變
+   *   閉包內    91 →  93   核心與地圖進入閉包 = +2
+   *   未受保護  81 →  79   兩支以「納入閉包」退役(凍結清單仍是 83 筆) = −2
+   *
+   * 這一次重鑄了 token(v47 → v48),因為閉包變了 digest 就變了。
    */
   assert.equal(pages.length, 24);
   assert.equal(executed.size, 172);
-  assert.equal(executed.size - unguarded.length, 91);
-  assert.equal(unguarded.length, 81);
+  assert.equal(executed.size - unguarded.length, 93);
+  assert.equal(unguarded.length, 79);
 });
 
 // ---------------------------------------------------------------------------

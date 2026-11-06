@@ -165,6 +165,15 @@ export const OFF_GRAPH = Object.freeze([
    * are other lanes' files and are reported, not moved.
    */
   "owid-data-source.js",
+  /*
+   * The same shape as the OWID module, found the same way. index.html loaded
+   * the analysis core under `?v=phase-l-acceptance-1`, a hand-written token,
+   * and the core imported pcs-domain-map.js with no token at all. A fix that
+   * makes SPACE hear space_environment would have shipped and a returning
+   * visitor would have kept the map that cannot. Its closure — the domain
+   * map — comes with it. Admitted 2026-11-06 on Alvin's choice of option B.
+   */
+  "pcs-analysis-core.js",
 ]);
 
 /** The MPLI tree, served to the same visitors from mpli.html. */

@@ -3,7 +3,7 @@
  * Abstract system-state sphere for Planetary Common State Observatory.
  * Does NOT render Earth geography. Does NOT generate fake scores or L(t) values.
  */
-import { PCS_DOMAINS, resolveDomainStatus, resolveReadinessStatuses } from "./pcs-domain-map.js";
+import { PCS_DOMAINS, resolveDomainStatus, resolveReadinessStatuses } from "./pcs-domain-map.js?v=knowledge-panel-v48-1d59016d";
 
 const ENGINE_STATE_URL = "../PCS_ENGINE/output/latest_state.json";
 

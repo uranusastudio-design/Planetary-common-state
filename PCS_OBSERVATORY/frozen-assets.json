@@ -45,8 +45,8 @@
     "nearby-stars.js": "402d7f8b87cf60f24da8383c3afe2621b36e768d314fdcb8422ce608d598f165",
     "observable-universe-layer.js": "cd9023dcbd2c264fb38c274d4075588e0de3e344417156da809529eccaf33b76",
     "owid-geographic-layer.js": "de1752fadc7b70be688682caa9d65839b37da2dc0aac4d7e52d1d5e311fc46e4",
-    "pcs-analysis-core.js": "db7d178986c28c323230c670c417dbe3f9d7898b854981af8b62e2c9599b00aa",
-    "pcs-domain-map.js": "81485c8151682c32a6f2aaab1335b90976623300176c8a4bb1f8706a39170118",
+    "pcs-analysis-core.js": "934e7cb2d83d71cbbbe09e54fa52229654570fe1970a092fe5084237fbd41095",
+    "pcs-domain-map.js": "94439cd63088c00972f17982690a20da370f204e1110c28d909a8bb99ab75b1a",
     "pcs-dynamic-behavior-map-view.js": "6db69f728f202224b16cd7861612fdb9456e1c602b7f9fdbfee3ab80e253fe06",
     "pcs-dynamic-behavior-map.js": "89903507b8627f8166151dfc4136ac70a48429aa3edbab4502ca105f94117645",
     "pcs-dynamic-behavior-profile.js": "8ec983da94871eda28dabce888cc32e231929ed5b68bccd606a978b00eaa2658",
@@ -173,6 +173,36 @@
             "(未提交) V2 兩道閘門顯示"
           ],
           "diffstat": "1 file changed, two-gate block added"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "OPTION B — ADMITTED TO THE DEPLOY CLOSURE",
+      "approvedBy": "Alvin",
+      "lane": "PCS Analysis Core",
+      "why": "SPACE 顯示 UNAVAILABLE,而後端 space_environment 1/1、noaa-swpc 當天有擷取。修正改了這兩個檔。它們原本在部署閉包外:index.html 以手寫的 ?v=phase-l-acceptance-1 載入核心,核心以沒有 token 的路徑 import 地圖,回訪者會留著舊版。Alvin 在兩個選項中選了 B:不是只重設基準,而是把它們納入閉包,由內容雜湊 token 保護。基準仍須移動,因為退役的檔案仍被雜湊檢查,而內容確實變了。",
+      "notAnApproval": "這一筆記的是一次有證據的移動,不代表之後改這兩個檔可以不留紀錄。",
+      "assets": [
+        {
+          "file": "pcs-domain-map.js",
+          "baselineHash": "81485c8151682c32a6f2aaab1335b90976623300176c8a4bb1f8706a39170118",
+          "rebaselinedHash": "94439cd63088c00972f17982690a20da370f204e1110c28d909a8bb99ab75b1a",
+          "sinceBaselineCommit": "6f1c57ef",
+          "releaseCommits": [
+            "0e4444bb 2026-11-06 fix(observatory): SPACE now hears space_environment"
+          ],
+          "diffstat": "1 file changed, 58 insertions(+), 7 deletions(-)"
+        },
+        {
+          "file": "pcs-analysis-core.js",
+          "baselineHash": "db7d178986c28c323230c670c417dbe3f9d7898b854981af8b62e2c9599b00aa",
+          "rebaselinedHash": "934e7cb2d83d71cbbbe09e54fa52229654570fe1970a092fe5084237fbd41095",
+          "sinceBaselineCommit": "3bc84861",
+          "releaseCommits": [
+            "0e4444bb 2026-11-06 fix(observatory): SPACE now hears space_environment"
+          ],
+          "diffstat": "1 file changed, 4 insertions(+), 15 deletions(-)"
         }
       ]
     }
@@ -400,6 +430,15 @@
         "pcs-knowledge-report-view.js"
       ],
       "replacedBy": "pcs-knowledge-panel-mount.js"
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "phase": "PCS ANALYSIS CORE · ADMITTED TO THE DEPLOY CLOSURE",
+      "reason": "這兩支沒有停止執行 —— 它們進了部署閉包。pcs-analysis-core.js 加入 OFF_GRAPH,它 import 的 pcs-domain-map.js 隨之進入;兩者現在以閉包 digest 鑄成的 token(knowledge-panel-v48-1d59016d)被載入,內容一變 URL 就變。所以它們不再是「會執行而沒有保護」的資產。照這份清單的規則,它們留在 assets 裡繼續被雜湊檢查,這筆紀錄只把它們移出「必須等於未受保護集合」的比對。",
+      "files": [
+        "pcs-analysis-core.js",
+        "pcs-domain-map.js"
+      ]
     }
   ]
 }

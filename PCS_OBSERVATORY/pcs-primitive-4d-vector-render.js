@@ -17,9 +17,9 @@
  * record, so a tuple nobody has called a vector may not be drawn that way.
  */
 
-import { project as project3 } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v47-7e40eccf";
-import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=knowledge-panel-v47-7e40eccf";
-import { ADMISSION_GATE, VECTOR_KIND, VECTOR_4D_STATUS, admissionTrace, metricQuantity } from "./pcs-primitive-4d-vector.js?v=knowledge-panel-v47-7e40eccf";
+import { project as project3 } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v48-1d59016d";
+import { wrapToWidth, valueColumn } from "./pcs-readout-wrap.js?v=knowledge-panel-v48-1d59016d";
+import { ADMISSION_GATE, VECTOR_KIND, VECTOR_4D_STATUS, admissionTrace, metricQuantity } from "./pcs-primitive-4d-vector.js?v=knowledge-panel-v48-1d59016d";
 
 /** The five gates, in dependency order, with the question each one asks. */
 export const GATE_SEQUENCE = Object.freeze([

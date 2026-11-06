@@ -25,8 +25,8 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=knowledge-panel-v47-7e40eccf";
-import { SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=knowledge-panel-v47-7e40eccf";
+} from "./pcs-primitive-4d-vector.js?v=knowledge-panel-v48-1d59016d";
+import { SEMANTIC_ROLE } from "./pcs-primitive-4d-point-state.js?v=knowledge-panel-v48-1d59016d";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL, SEMANTIC_ROLE };
 

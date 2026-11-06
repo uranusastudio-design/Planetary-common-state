@@ -13,10 +13,10 @@
  * boundaries are printed rather than implied.
  */
 
-import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=knowledge-panel-v47-7e40eccf";
-import { formulaResearchCard } from "./pcs-formula-card.js?v=knowledge-panel-v47-7e40eccf";
+import { userExpression, parseSyntax } from "./pcs-formula-input.js?v=knowledge-panel-v48-1d59016d";
+import { formulaResearchCard } from "./pcs-formula-card.js?v=knowledge-panel-v48-1d59016d";
 
-import { bilingual, hasWords } from "./pcs-human-words.js?v=knowledge-panel-v47-7e40eccf";
+import { bilingual, hasWords } from "./pcs-human-words.js?v=knowledge-panel-v48-1d59016d";
 
 const STYLE_ID = "pcs-formula-explorer-style";
 
