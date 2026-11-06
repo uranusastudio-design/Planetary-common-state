@@ -3,7 +3,7 @@
  * Abstract system-state sphere for Planetary Common State Observatory.
  * Does NOT render Earth geography. Does NOT generate fake scores or L(t) values.
  */
-import { PCS_DOMAINS, resolveDomainStatus } from "./pcs-domain-map.js";
+import { PCS_DOMAINS, resolveDomainStatus, resolveReadinessStatuses } from "./pcs-domain-map.js";
 
 const ENGINE_STATE_URL = "../PCS_ENGINE/output/latest_state.json";
 
@@ -211,20 +211,9 @@ async function loadEngineState() {
 // ── Domain status from readiness API (via CustomEvent from app.js) ────────────
 function updateDomainStatusFromReadiness(payload) {
   // payload.domains = [{ id: "atmosphere", connected, total, datasets: [{status}] }]
-  const domains = payload.domains || [];
-  const newStatus = { ...domainStatus };
-  domains.forEach((domain) => {
-    const statuses = (domain.datasets || []).map((ds) => ds.status);
-    let status;
-    if (statuses.includes("live")) status = "LIVE";
-    else if (statuses.includes("delayed")) status = "DELAYED";
-    else if (domain.connected > 0) status = "PARTIAL";
-    else status = "UNAVAILABLE";
-    // Try to find which PCS domain this API domain maps to
-    const pcsD = PCS_DOMAINS.find((d) => d.id === domain.id || d.engineIds.some((eid) => eid.toLowerCase() === domain.id.toLowerCase()));
-    if (pcsD) newStatus[pcsD.id] = status;
-  });
-  domainStatus = newStatus;
+  const { status, unmapped } = resolveReadinessStatuses(payload.domains || []);
+  if (unmapped.length) console.warn(`PCS readiness domains with no sphere node: ${unmapped.join(", ")}`);
+  domainStatus = { ...domainStatus, ...status };
   renderDomainNodes();
 
   // Observation layer of the backbone. This counts sources PCS actually
