@@ -25,7 +25,10 @@ const WEATHER_PROXY_BASE = USE_LOCAL_BACKEND
 const ASTRONOMY_PROXY_BASE = WEATHER_PROXY_BASE;
 const VISITOR_API_BASE = WEATHER_PROXY_BASE;
 const LUNAR_IMAGERY_CONFIG = Object.freeze({
-  url: `${ASTRONOMY_PROXY_BASE}/api/astronomy/lunar-image`,
+  // The official USGS WMS permits cross-origin image retrieval. Keep this
+  // rendering path direct so a Worker outage cannot replace available LROC
+  // global imagery with a non-scientific preview sphere.
+  url: "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/earth/moon_simp_cyl.map&SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=LROC_WAC&STYLES=&SRS=EPSG:4326&BBOX=0,-90,360,90&WIDTH=1024&HEIGHT=512&FORMAT=image/png",
   source: "NASA/ASU LROC via USGS Astrogeology",
   product: "LROC WAC Global Mosaic (LOLA-controlled), WMS layer LROC_WAC",
   mosaicDate: "Not published by the WMS service",
