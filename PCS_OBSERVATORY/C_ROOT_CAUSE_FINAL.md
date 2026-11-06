@@ -178,3 +178,49 @@ const execution = await processReconstructionJob(env, incomplete.id);
 剩下一半要逐一去問 provider。
 
 **那一步要唯讀地對 provider 查詢,不碰正式佇列。**
+
+---
+
+## 九、進度(2026-11-06 更新)
+
+| | 狀態 |
+|---|---|
+| **索引(0009)** | **已套用正式庫 2026-11-06 03:55:52** |
+| **程式修正** | 已寫、**已驗證**,在 `fix/rollback-out-of-migrations`(`59ee6d8`) |
+| **部署** | **還沒** —— 修正尚未生效 |
+
+### 索引已在正式庫
+
+```
+idx_pcs_data_snapshots_retrieved_at  ON pcs_data_snapshots (retrieved_at)
+d1_migrations  0009_history_reconstruction_time_index.sql  2026-11-06 03:55:52
+```
+
+### 程式修正的測試結果(撤回先前「未驗證」的標註)
+
+先前 commit 訊息寫「這個工作目錄沒有 node_modules,所以本次改動沒有被
+測試覆蓋到」。**已補做:`npm install` 之後跑全套。**
+
+```
+tests 269 · pass 266 · fail 1 · skipped 2
+```
+
+唯一的失敗是 `daily brief produces ten deduplicated publication items` ——
+**與交接文件記錄的基準(Backend fail 1,日報項目數)完全相同。**
+
+**三項改動帶來零個新紅燈。**
+
+### 還差一步:部署
+
+索引單獨沒有作用 —— `WHERE col >= ? AND col <= ?` 那六處要上線,
+查詢才走得到它。在那之前,排程每天仍然是全表掃描。
+
+部署之後,下一次 `15 0 * * *` 的排程(UTC 00:15)就會用新的查詢跑。
+
+### 一個操作上的觀察
+
+這個 session 兩次吃到 wrangler 的瞬間 `code: 7403
+(account not authorized)`,兩次重試都立刻成功。
+
+**判準:7403 連續兩次才算授權問題;一次只是雜訊。**
+看到它不需要重新登入。
