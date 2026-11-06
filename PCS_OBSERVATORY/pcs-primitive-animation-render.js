@@ -37,13 +37,13 @@
  * like movement is not movement" would be the entry arguing against itself.
  */
 
-import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=knowledge-panel-v48-1d59016d";
+import { VECTOR_STYLE, drawGateStrip, GATE_SEQUENCE } from "./pcs-primitive-4d-vector-render.js?v=knowledge-panel-v49-c4db0690";
 import {
   ANIMATION_STATUS, ORDER_SOURCE, MAPPING_KIND, OWNER, TRANSITION_KIND,
   LOOP_KIND, SCRUB_RESULT, PARAMETER_ROLE, INTEGRITY,
   clocks, animationProvenance, duplicateFrames, displayStationary,
   admissionTrace, isRoadmapBoundary,
-} from "./pcs-primitive-animation.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-animation.js?v=knowledge-panel-v49-c4db0690";
 
 export { drawGateStrip, GATE_SEQUENCE };
 
@@ -647,4 +647,4 @@ export function animationReadout(a, {
 
 export {
   compactReadout, readoutHeight, drawReadout,
-} from "./pcs-primitive-nd-projection-render.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-nd-projection-render.js?v=knowledge-panel-v49-c4db0690";

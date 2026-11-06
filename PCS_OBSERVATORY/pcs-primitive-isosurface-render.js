@@ -19,12 +19,12 @@
  * not reported, which entry 12 learned the hard way.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v48-1d59016d";
+import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v49-c4db0690";
 import {
   ISO_STATUS, ISO_REASON, NORMAL_KIND, LEVEL_SET_RESULT,
   faceNormal, vertexShadingNormals, meshEstimates,
-} from "./pcs-primitive-isosurface.js?v=knowledge-panel-v48-1d59016d";
-import { MESH_STATUS, watertightness } from "./pcs-primitive-mesh.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-isosurface.js?v=knowledge-panel-v49-c4db0690";
+import { MESH_STATUS, watertightness } from "./pcs-primitive-mesh.js?v=knowledge-panel-v49-c4db0690";
 
 export const ISO_BOUNDARY = Object.freeze({
   BACKFACE_HIDDEN: "ISOSURFACE_BACKFACE_HIDDEN",

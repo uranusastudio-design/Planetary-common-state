@@ -26,7 +26,7 @@
  *     geometry does not assign physics.
  */
 
-import { mesh, meshArea, edgeReport, orientationReport, manifoldness, watertightness, signedVolume, MESH_STATUS } from "./pcs-primitive-mesh.js?v=knowledge-panel-v48-1d59016d";
+import { mesh, meshArea, edgeReport, orientationReport, manifoldness, watertightness, signedVolume, MESH_STATUS } from "./pcs-primitive-mesh.js?v=knowledge-panel-v49-c4db0690";
 
 export const VOLUME_SPEC = Object.freeze({
   id: "3D.PRIMITIVE.VOLUME",

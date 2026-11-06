@@ -16,19 +16,19 @@
 
 import {
   PAULI, cText, C1,
-} from "./pcs-mpli-algebra.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-mpli-algebra.js?v=knowledge-panel-v49-c4db0690";
 import {
   provenance, node, edge, diagram, operatorWord, ORIGIN, NODE_KIND,
-} from "./pcs-mpli-diagram.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-mpli-diagram.js?v=knowledge-panel-v49-c4db0690";
 import {
   RULE_REGISTRY, RULE_STATUS, OPERATION_STATUS, registryScope,
   startHistory, step, historySummary, matchPositions,
-} from "./pcs-mpli-rules.js?v=knowledge-panel-v48-1d59016d";
-import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-mpli-rules.js?v=knowledge-panel-v49-c4db0690";
+import { renderDiagramSvg, renderTransformationPair } from "./pcs-mpli-renderer.js?v=knowledge-panel-v49-c4db0690";
 import {
   exportDocument, toJsonText, documentScope, B0_CONVENTIONS,
   DERIVATION_STATUS, derivation, SCHEMA, SCHEMA_VERSION,
-} from "./pcs-mpli-contract.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-mpli-contract.js?v=knowledge-panel-v49-c4db0690";
 
 const freeze = Object.freeze;
 

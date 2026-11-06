@@ -20,7 +20,7 @@
  */
 
 import { minimiseForSharing } from "./pcs-public-submission.mjs";
-import { saveSessionReport } from "./pcs-knowledge-session.js?v=knowledge-panel-v48-1d59016d";
+import { saveSessionReport } from "./pcs-knowledge-session.js?v=knowledge-panel-v49-c4db0690";
 
 const freeze = Object.freeze;
 

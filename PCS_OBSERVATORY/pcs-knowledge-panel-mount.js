@@ -16,10 +16,10 @@
  * 這一支不自己決定要打哪裡。
  */
 
-import { renderKnowledgePanel, renderLoading } from "./pcs-knowledge-panel-view.js?v=knowledge-panel-v48-1d59016d";
-import { loadSharedReport, loadSessionReport } from "./pcs-knowledge-session.js?v=knowledge-panel-v48-1d59016d";
-import { loadCandidates } from "./pcs-exploratory-preview-view.js?v=knowledge-panel-v48-1d59016d";
-import { mountSubmitControl } from "./pcs-knowledge-submit-control.js?v=knowledge-panel-v48-1d59016d";
+import { renderKnowledgePanel, renderLoading } from "./pcs-knowledge-panel-view.js?v=knowledge-panel-v49-c4db0690";
+import { loadSharedReport, loadSessionReport } from "./pcs-knowledge-session.js?v=knowledge-panel-v49-c4db0690";
+import { loadCandidates } from "./pcs-exploratory-preview-view.js?v=knowledge-panel-v49-c4db0690";
+import { mountSubmitControl } from "./pcs-knowledge-submit-control.js?v=knowledge-panel-v49-c4db0690";
 
 const HOST = "pa-knowledge";
 

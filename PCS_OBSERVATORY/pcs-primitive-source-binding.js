@@ -18,48 +18,48 @@
  * sphere S²", "a cylindrical domain"), and it is reported, not drawn.
  */
 
-import { sphere } from "./pcs-primitive-sphere.js?v=knowledge-panel-v48-1d59016d";
-import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=knowledge-panel-v48-1d59016d";
-import { cuboid } from "./pcs-primitive-cuboid.js?v=knowledge-panel-v48-1d59016d";
-import { cylinder } from "./pcs-primitive-cylinder.js?v=knowledge-panel-v48-1d59016d";
-import { cone } from "./pcs-primitive-cone.js?v=knowledge-panel-v48-1d59016d";
-import { pointCloud } from "./pcs-primitive-point-cloud.js?v=knowledge-panel-v48-1d59016d";
-import { polyline } from "./pcs-primitive-curve.js?v=knowledge-panel-v48-1d59016d";
-import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=knowledge-panel-v48-1d59016d";
-import { mesh } from "./pcs-primitive-mesh.js?v=knowledge-panel-v48-1d59016d";
-import { parametricSurface } from "./pcs-primitive-surface.js?v=knowledge-panel-v48-1d59016d";
-import { implicitSolid } from "./pcs-primitive-volume.js?v=knowledge-panel-v48-1d59016d";
-import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=knowledge-panel-v48-1d59016d";
-import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=knowledge-panel-v48-1d59016d";
-import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=knowledge-panel-v48-1d59016d";
-import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=knowledge-panel-v48-1d59016d";
-import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=knowledge-panel-v48-1d59016d";
-import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=knowledge-panel-v48-1d59016d";
-import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=knowledge-panel-v48-1d59016d";
+import { sphere } from "./pcs-primitive-sphere.js?v=knowledge-panel-v49-c4db0690";
+import { ellipsoid } from "./pcs-primitive-ellipsoid.js?v=knowledge-panel-v49-c4db0690";
+import { cuboid } from "./pcs-primitive-cuboid.js?v=knowledge-panel-v49-c4db0690";
+import { cylinder } from "./pcs-primitive-cylinder.js?v=knowledge-panel-v49-c4db0690";
+import { cone } from "./pcs-primitive-cone.js?v=knowledge-panel-v49-c4db0690";
+import { pointCloud } from "./pcs-primitive-point-cloud.js?v=knowledge-panel-v49-c4db0690";
+import { polyline } from "./pcs-primitive-curve.js?v=knowledge-panel-v49-c4db0690";
+import { freeVector, boundVector, abstractFrame, STANDARD_BASIS, VECTOR_STATUS } from "./pcs-primitive-vector.js?v=knowledge-panel-v49-c4db0690";
+import { mesh } from "./pcs-primitive-mesh.js?v=knowledge-panel-v49-c4db0690";
+import { parametricSurface } from "./pcs-primitive-surface.js?v=knowledge-panel-v49-c4db0690";
+import { implicitSolid } from "./pcs-primitive-volume.js?v=knowledge-panel-v49-c4db0690";
+import { analyticDomain, analyticField, FIELD_STATUS } from "./pcs-primitive-vector-field.js?v=knowledge-panel-v49-c4db0690";
+import { streamline, INTEGRATOR, STREAMLINE_STATUS } from "./pcs-primitive-streamline.js?v=knowledge-panel-v49-c4db0690";
+import { analyticScalarField, levelSet, extract, ISO_STATUS, ISO_COMPARISON, AMBIGUITY_POLICY } from "./pcs-primitive-isosurface.js?v=knowledge-panel-v49-c4db0690";
+import { analyticTrajectory, timeCoordinate, TRAJECTORY_STATUS } from "./pcs-primitive-trajectory.js?v=knowledge-panel-v49-c4db0690";
+import { implicitRegion, ambientSpace, INTERIOR_SIDE, BOUNDARY_MEMBERSHIP, REGION_STATUS } from "./pcs-primitive-boundary-region.js?v=knowledge-panel-v49-c4db0690";
+import { coordinate, pointState4D, linearProjection, project as project4D, projectionCollision, SEMANTIC_ROLE, SPACE_CLASS, PROVENANCE as STATE_PROVENANCE, STATE_STATUS } from "./pcs-primitive-4d-point-state.js?v=knowledge-panel-v49-c4db0690";
+import { component as vectorComponent, vector4D, declaredMetric, SIGNATURE, VECTOR_4D_STATUS } from "./pcs-primitive-4d-vector.js?v=knowledge-panel-v49-c4db0690";
 import {
   trajectorySample, trajectory4D, PROGRESSION, CONTINUITY,
   TRAJECTORY_4D_STATUS,
-} from "./pcs-primitive-4d-trajectory.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-4d-trajectory.js?v=knowledge-panel-v49-c4db0690";
 import {
   fieldSample, field4D, DOMAIN_KIND, VALUE_TYPE, ASSIGNMENT_KIND,
   FIELD_4D_STATUS,
-} from "./pcs-primitive-4d-field.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-4d-field.js?v=knowledge-panel-v49-c4db0690";
 import {
   dimension as ndDimension, coordinateRecord, basis as ndBasis,
   chart as ndChart, DIMENSION_SOURCE, ND_STATUS,
-} from "./pcs-primitive-nd-coordinates.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-nd-coordinates.js?v=knowledge-panel-v49-c4db0690";
 import {
   projection as ndProjection, representationIntegrity,
   PROJECTION_PROVENANCE, PROJECTION_METHOD, PROJECTION_STATUS,
-} from "./pcs-primitive-nd-projection.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-nd-projection.js?v=knowledge-panel-v49-c4db0690";
 import {
   sliceCondition, slice as ndSlice, SLICE_PROVENANCE, SLICE_STATUS,
   CONDITION_KIND, AGGREGATION_METHOD,
-} from "./pcs-primitive-slice.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-slice.js?v=knowledge-panel-v49-c4db0690";
 import {
   animationParameter, frameOrder, playbackMapping, animation as ndAnimation,
   PARAMETER_ROLE, MAPPING_KIND, OWNER, LOOP_KIND, ANIMATION_STATUS,
-} from "./pcs-primitive-animation.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-animation.js?v=knowledge-panel-v49-c4db0690";
 
 export const PRIMITIVE_BINDING_VERSION = "pcs-primitive-source-binding-v1";
 

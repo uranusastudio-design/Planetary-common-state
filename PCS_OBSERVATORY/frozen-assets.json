@@ -45,8 +45,8 @@
     "nearby-stars.js": "402d7f8b87cf60f24da8383c3afe2621b36e768d314fdcb8422ce608d598f165",
     "observable-universe-layer.js": "cd9023dcbd2c264fb38c274d4075588e0de3e344417156da809529eccaf33b76",
     "owid-geographic-layer.js": "de1752fadc7b70be688682caa9d65839b37da2dc0aac4d7e52d1d5e311fc46e4",
-    "pcs-analysis-core.js": "934e7cb2d83d71cbbbe09e54fa52229654570fe1970a092fe5084237fbd41095",
-    "pcs-domain-map.js": "94439cd63088c00972f17982690a20da370f204e1110c28d909a8bb99ab75b1a",
+    "pcs-analysis-core.js": "5b3a418f40a7012ef76ff1a65f16139103561f4f42be521b27ef4c2563391f9c",
+    "pcs-domain-map.js": "49c7c10e5b4f7c78245b28822156148a73003f7e8244f61a666f9afb2c1a70a6",
     "pcs-dynamic-behavior-map-view.js": "6db69f728f202224b16cd7861612fdb9456e1c602b7f9fdbfee3ab80e253fe06",
     "pcs-dynamic-behavior-map.js": "89903507b8627f8166151dfc4136ac70a48429aa3edbab4502ca105f94117645",
     "pcs-dynamic-behavior-profile.js": "8ec983da94871eda28dabce888cc32e231929ed5b68bccd606a978b00eaa2658",
@@ -203,6 +203,36 @@
             "0e4444bb 2026-11-06 fix(observatory): SPACE now hears space_environment"
           ],
           "diffstat": "1 file changed, 4 insertions(+), 15 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "FOLLOW-UP TO OPTION B — RACE FIX INSIDE THE CLOSURE",
+      "approvedBy": "Alvin",
+      "lane": "PCS Analysis Core",
+      "why": "同一天第二次移動,原因寫在上一筆之後:這兩支已在閉包內,但退役的檔案仍被雜湊檢查,所以任何修改都要留紀錄。這次修的是引擎檔與即時 readiness 兩個寫入者的競態 —— 引擎檔以整個替換寫入,後到時會把即時狀態洗回兩個月前的值。Alvin 下令修競態時已被告知會再重設基準並重鑄 token。",
+      "notAnApproval": "這一筆不代表之後改這兩個檔可以不留紀錄。",
+      "assets": [
+        {
+          "file": "pcs-domain-map.js",
+          "baselineHash": "94439cd63088c00972f17982690a20da370f204e1110c28d909a8bb99ab75b1a",
+          "rebaselinedHash": "49c7c10e5b4f7c78245b28822156148a73003f7e8244f61a666f9afb2c1a70a6",
+          "sinceBaselineCommit": "830274c8",
+          "releaseCommits": [
+            "709866f9 2026-11-06 fix(observatory): the engine file can no longer erase live domain status"
+          ],
+          "diffstat": "1 file changed, 22 insertions(+)"
+        },
+        {
+          "file": "pcs-analysis-core.js",
+          "baselineHash": "934e7cb2d83d71cbbbe09e54fa52229654570fe1970a092fe5084237fbd41095",
+          "rebaselinedHash": "5b3a418f40a7012ef76ff1a65f16139103561f4f42be521b27ef4c2563391f9c",
+          "sinceBaselineCommit": "830274c8",
+          "releaseCommits": [
+            "709866f9 2026-11-06 fix(observatory): the engine file can no longer erase live domain status"
+          ],
+          "diffstat": "1 file changed, 6 insertions(+), 4 deletions(-)"
         }
       ]
     }

@@ -264,13 +264,45 @@ test("every rebaselined asset carries the evidence that moved it", () => {
       assert.match(a.rebaselinedHash, /^[0-9a-f]{64}$/);
       assert.notEqual(a.baselineHash, a.rebaselinedHash,
         `${a.file} recorded a rebaseline that changed nothing`);
-      assert.equal(FROZEN.assets[a.file], a.rebaselinedHash,
-        `${a.file}'s live baseline is not the hash its rebaseline recorded`);
       assert.ok(Array.isArray(a.releaseCommits) && a.releaseCommits.length > 0,
         `${a.file} was rebaselined with no commit on record`);
       assert.ok(a.diffstat && /file changed/.test(a.diffstat),
         `${a.file} was rebaselined with no diff on record`);
     }
+  }
+});
+
+test("a file rebaselined more than once has an unbroken chain, ending at its live baseline", () => {
+  /*
+   * The check above used to require every event's rebaselinedHash to equal
+   * the live baseline. That holds only while a file has been rebaselined
+   * once: the second move makes the first record permanently false, and the
+   * first record is history that may not be edited. Found on 2026-11-06,
+   * when pcs-domain-map.js moved twice in one day (0e4444bb, then 709866f9).
+   *
+   * So each file's events are read as a chain, in order. Every link must
+   * start where the previous one ended, the first must start somewhere, and
+   * the last must end at the live baseline. For a file moved once this is
+   * exactly the old check. For a file moved twice it is stricter: a gap
+   * between two records, or a record that no longer leads to the live
+   * hash, fails here.
+   */
+  const chains = new Map();
+  for (const event of FROZEN.rebaselines ?? []) {
+    for (const a of event.assets) {
+      if (!chains.has(a.file)) chains.set(a.file, []);
+      chains.get(a.file).push(a);
+    }
+  }
+  assert.ok(chains.size > 0, "no rebaseline chains to check");
+  for (const [file, links] of chains) {
+    for (let i = 1; i < links.length; i += 1) {
+      assert.equal(links[i].baselineHash, links[i - 1].rebaselinedHash,
+        `${file}: rebaseline ${i + 1} starts at ${links[i].baselineHash.slice(0, 8)} `
+        + `but rebaseline ${i} ended at ${links[i - 1].rebaselinedHash.slice(0, 8)} · a move went unrecorded`);
+    }
+    assert.equal(FROZEN.assets[file], links[links.length - 1].rebaselinedHash,
+      `${file}'s live baseline is not the hash its latest rebaseline recorded`);
   }
 });
 

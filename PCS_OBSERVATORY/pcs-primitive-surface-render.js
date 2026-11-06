@@ -14,12 +14,12 @@
  * the start and end are drawn in two colours.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v48-1d59016d";
-import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=knowledge-panel-v48-1d59016d";
+import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v49-c4db0690";
+import { curveViewTransform } from "./pcs-primitive-curve-render.js?v=knowledge-panel-v49-c4db0690";
 import {
   SURFACE_STATUS, SINGULARITY, ORIENTABILITY,
   isoLines, parametricAt, implicitAt, orientability,
-} from "./pcs-primitive-surface.js?v=knowledge-panel-v48-1d59016d";
+} from "./pcs-primitive-surface.js?v=knowledge-panel-v49-c4db0690";
 
 export const SURFACE_STYLE = Object.freeze({
   u: "#22d3ee", v: "#38bdf8",
