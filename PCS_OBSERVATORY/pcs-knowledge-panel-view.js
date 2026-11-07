@@ -15,8 +15,8 @@
  * 的時候繼續說 0。
  */
 
-import { renderExploratoryPreview } from "./pcs-exploratory-preview-view.js?v=knowledge-panel-v47-7e40eccf";
-import { sharedReportIsContentFree } from "./pcs-knowledge-session.js?v=knowledge-panel-v47-7e40eccf";
+import { renderExploratoryPreview } from "./pcs-exploratory-preview-view.js?v=knowledge-panel-v50-c4db0690";
+import { sharedReportIsContentFree } from "./pcs-knowledge-session.js?v=knowledge-panel-v50-c4db0690";
 
 const freeze = Object.freeze;
 

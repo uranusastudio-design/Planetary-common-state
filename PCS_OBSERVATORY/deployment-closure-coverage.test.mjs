@@ -139,13 +139,25 @@ test("the count is what the report says, so the report cannot quietly age", () =
    *   未受保護  83 →  81   舊報告 2 支退役(凍結清單仍是 83 筆)  = −2
    *
    * 81 = 83 − 2。凍結清單沒有變短:退役的檔案留在裡面繼續被雜湊檢查。
+   *
+   * 2026-11-06 分析核心納入閉包(選項 B,Alvin 核准):SPACE 對不到
+   * space_environment 的修正改了 pcs-analysis-core.js 與 pcs-domain-map.js,
+   * 而兩者原本在閉包外。核心加入 OFF_GRAPH,地圖隨它的 import 進來。
+   *
+   *   可執行   172 → 172   頁面載入的東西沒有變
+   *   閉包內    91 →  93   核心與地圖進入閉包 = +2
+   *   未受保護  81 →  79   兩支以「納入閉包」退役(凍結清單仍是 83 筆) = −2
+   *
+   * 這一次重鑄了 token(v47 → v48),因為閉包變了 digest 就變了。
    */
   assert.equal(pages.length, 24);
   // 2026-11-06: two source-catalog modules admitted with individual cache
-  // tokens and recorded integrity baselines; the shared closure is unchanged.
+  // tokens and recorded integrity baselines. Combined with the upstream
+  // analysis-core/domain-map promotion above: 174 executed, 93 in the shared
+  // closure, and 81 individually tracked outside it.
   assert.equal(executed.size, 174);
-  assert.equal(executed.size - unguarded.length, 91);
-  assert.equal(unguarded.length, 83);
+  assert.equal(executed.size - unguarded.length, 93);
+  assert.equal(unguarded.length, 81);
 });
 
 // ---------------------------------------------------------------------------
@@ -268,6 +280,40 @@ test("every rebaselined asset carries the evidence that moved it", () => {
   }
   for (const [file, hash] of latest) assert.equal(FROZEN.assets[file], hash,
     `${file}'s live baseline is not the latest recorded hash`);
+});
+
+test("a file rebaselined more than once has an unbroken chain, ending at its live baseline", () => {
+  /*
+   * The check above used to require every event's rebaselinedHash to equal
+   * the live baseline. That holds only while a file has been rebaselined
+   * once: the second move makes the first record permanently false, and the
+   * first record is history that may not be edited. Found on 2026-11-06,
+   * when pcs-domain-map.js moved twice in one day (0e4444bb, then 709866f9).
+   *
+   * So each file's events are read as a chain, in order. Every link must
+   * start where the previous one ended, the first must start somewhere, and
+   * the last must end at the live baseline. For a file moved once this is
+   * exactly the old check. For a file moved twice it is stricter: a gap
+   * between two records, or a record that no longer leads to the live
+   * hash, fails here.
+   */
+  const chains = new Map();
+  for (const event of FROZEN.rebaselines ?? []) {
+    for (const a of event.assets) {
+      if (!chains.has(a.file)) chains.set(a.file, []);
+      chains.get(a.file).push(a);
+    }
+  }
+  assert.ok(chains.size > 0, "no rebaseline chains to check");
+  for (const [file, links] of chains) {
+    for (let i = 1; i < links.length; i += 1) {
+      assert.equal(links[i].baselineHash, links[i - 1].rebaselinedHash,
+        `${file}: rebaseline ${i + 1} starts at ${links[i].baselineHash.slice(0, 8)} `
+        + `but rebaseline ${i} ended at ${links[i - 1].rebaselinedHash.slice(0, 8)} · a move went unrecorded`);
+    }
+    assert.equal(FROZEN.assets[file], links[links.length - 1].rebaselinedHash,
+      `${file}'s live baseline is not the hash its latest rebaseline recorded`);
+  }
 });
 
 test("rebaselining is an event, not an exemption", () => {

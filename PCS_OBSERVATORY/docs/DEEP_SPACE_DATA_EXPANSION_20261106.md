@@ -57,7 +57,7 @@ node roman-discovery.test.mjs
 node roman-observation.test.js
 ```
 
-Observed: canonical search 29 tests passed; layer/outline 7 tests passed; archive 7 tests passed; Roman pagination 3 tests passed and existing Roman behavior 13 tests passed. Thirteen relevant regression test files passed, including routing, coordinate transforms, solar-system and planetary-imagery freeze checks. Cache-token tests (4) and deployment asset coverage tests (11) passed. Syntax and whitespace checks passed.
+Observed: canonical search 29 tests passed; layer/outline 7 tests passed; archive 7 tests passed; Roman pagination 3 tests passed and existing Roman behavior 13 tests passed. Thirteen relevant regression test files passed, including routing, coordinate transforms, solar-system and planetary-imagery freeze checks. Cache-token tests (4) and deployment asset coverage tests (12 after upstream integration) passed. Syntax and whitespace checks passed.
 
 Release integrity: the four changed/new browser modules have individual content-derived tokens. The shared scene token remains unchanged. New modules are registered in `frozen-assets.json`; rebaseline events retain previous hashes, matching historical commits and diffstats. Pre-existing metadata drift for `app.js` and `milky-way-kepler.js` was reconciled against their existing source commits without modifying either source file. The history guard now checks consecutive hash transitions and the latest baseline, so multiple legitimate releases do not require overwriting historical evidence.
 
@@ -68,3 +68,9 @@ Real Chromium desktop (1440×1000) and mobile (390×844) checks passed: source c
 ## Next prerequisite
 
 Apply/save the environment network additions and publish the environment configuration, then retry the five official sources. Only after actual reads, source identity/rights review and scientific validation can the remaining external catalogs be admitted. The user previously authorized push/deployment. Repository publication is handled after local acceptance; the environment currently has no Cloudflare credentials and blocks the production host, so production deployment and post-deployment visibility remain unverified.
+
+## Upstream integration — 2026-11-07 (Asia/Taipei)
+
+The remote main advanced during this work. Integrated `d4639274` with a merge, preserving its domain-status fixes, shared scene token and complete release-history records. Catalog modules retain their own content-derived tokens. The merged asset graph has 174 executed assets: 93 covered by the shared closure and 81 individually tracked. All six targeted merge regression files passed, including the upstream domain-map and import-token guards. No force push was used.
+
+After the merge, the real Chromium desktop/mobile acceptance harness passed again: catalog/outline counts, resident focus, nonresident focus disabled, no panel overflow, no page exceptions and cleanup. Stored screenshots and browser evidence were refreshed.

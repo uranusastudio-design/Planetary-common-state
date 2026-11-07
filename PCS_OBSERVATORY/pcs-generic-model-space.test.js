@@ -253,7 +253,9 @@ test("popout renderer is destroyed on window unload", () => {
 // ── Evidence linking ──────────────────────────────────────────────────────────
 
 test("pcs-generic-model-space.js imports profile modules (evidence chain intact)", () => {
-  assert.match(gms, /from\s+["']\.\/pcs-math-profile\.js["']/);
+  // The import may carry the deploy token: since 2026-11-06 the stamper points
+  // imports of closure members at it. What this checks is that it is imported.
+  assert.match(gms, /from\s+["']\.\/pcs-math-profile\.js(?:\?v=[A-Za-z0-9._-]+)?["']/);
   assert.match(gms, /BUILT_IN_PROFILES/);
 });
 

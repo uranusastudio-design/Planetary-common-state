@@ -45,17 +45,17 @@
     "nearby-stars.js": "402d7f8b87cf60f24da8383c3afe2621b36e768d314fdcb8422ce608d598f165",
     "observable-universe-layer.js": "cd9023dcbd2c264fb38c274d4075588e0de3e344417156da809529eccaf33b76",
     "owid-geographic-layer.js": "de1752fadc7b70be688682caa9d65839b37da2dc0aac4d7e52d1d5e311fc46e4",
-    "pcs-analysis-core.js": "db7d178986c28c323230c670c417dbe3f9d7898b854981af8b62e2c9599b00aa",
-    "pcs-domain-map.js": "81485c8151682c32a6f2aaab1335b90976623300176c8a4bb1f8706a39170118",
+    "pcs-analysis-core.js": "5b3a418f40a7012ef76ff1a65f16139103561f4f42be521b27ef4c2563391f9c",
+    "pcs-domain-map.js": "49c7c10e5b4f7c78245b28822156148a73003f7e8244f61a666f9afb2c1a70a6",
     "pcs-dynamic-behavior-map-view.js": "6db69f728f202224b16cd7861612fdb9456e1c602b7f9fdbfee3ab80e253fe06",
     "pcs-dynamic-behavior-map.js": "89903507b8627f8166151dfc4136ac70a48429aa3edbab4502ca105f94117645",
     "pcs-dynamic-behavior-profile.js": "8ec983da94871eda28dabce888cc32e231929ed5b68bccd606a978b00eaa2658",
     "pcs-find-in-pcs-view.js": "1aece243157459cc4fc90674c2d3454731ced2ca5fab4aeb1bf84e694103cf4f",
-    "pcs-generic-model-space.js": "dbcc803b7d21aea60ca7c5c2c4bdf14b0c0ba37a75d2d36e53f546c144bc8e7c",
+    "pcs-generic-model-space.js": "632e1f91a36d99f9a6ff63b5f58d0ea7b2ad2bf693a94abe7376b3330fc48ea2",
     "pcs-geographic-registry.js": "0ef42c989690a01235f90fee958880b8d376ca818ce34c81b612f1ab31b217dc",
     "pcs-integrated-visual-model-view.js": "961414207405205fac551bf8506016506b3fed2360bd46b8a22580414dc41de8",
     "pcs-math-relation-extraction.js": "cb8184e56a6733d4974061790eaac57dd7e8c0aafe765701b2f43d2982aba1fc",
-    "pcs-math-renderer-nd.js": "b63f675caccb5ddc99767667a7dd468ae66b7b9e4ef75482836226d52e12e9a6",
+    "pcs-math-renderer-nd.js": "3646ccc9e3a480e5ce31bfa1fbd33114f92accc3e61b5f57bd4deeb530f995db",
     "pcs-math-structure-bridge.js": "912b29c3578f6dadf3d3d0b34174dc0da4de090fc68cdeee476f3533324fac8e",
     "pcs-math-structure-schema.js": "cbeaa85d45f3111e9b1bbc9e155f47c68628b8b40ee8a26ef8ab63f39ad81b71",
     "pcs-matrix-layout-reconstruction.js": "0753e9522b669c8914110507a456382ee71a588be746636ad7b6c36cec9a971b",
@@ -175,6 +175,96 @@
             "(未提交) V2 兩道閘門顯示"
           ],
           "diffstat": "1 file changed, two-gate block added"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "OPTION B — ADMITTED TO THE DEPLOY CLOSURE",
+      "approvedBy": "Alvin",
+      "lane": "PCS Analysis Core",
+      "why": "SPACE 顯示 UNAVAILABLE,而後端 space_environment 1/1、noaa-swpc 當天有擷取。修正改了這兩個檔。它們原本在部署閉包外:index.html 以手寫的 ?v=phase-l-acceptance-1 載入核心,核心以沒有 token 的路徑 import 地圖,回訪者會留著舊版。Alvin 在兩個選項中選了 B:不是只重設基準,而是把它們納入閉包,由內容雜湊 token 保護。基準仍須移動,因為退役的檔案仍被雜湊檢查,而內容確實變了。",
+      "notAnApproval": "這一筆記的是一次有證據的移動,不代表之後改這兩個檔可以不留紀錄。",
+      "assets": [
+        {
+          "file": "pcs-domain-map.js",
+          "baselineHash": "81485c8151682c32a6f2aaab1335b90976623300176c8a4bb1f8706a39170118",
+          "rebaselinedHash": "94439cd63088c00972f17982690a20da370f204e1110c28d909a8bb99ab75b1a",
+          "sinceBaselineCommit": "6f1c57ef",
+          "releaseCommits": [
+            "0e4444bb 2026-11-06 fix(observatory): SPACE now hears space_environment"
+          ],
+          "diffstat": "1 file changed, 58 insertions(+), 7 deletions(-)"
+        },
+        {
+          "file": "pcs-analysis-core.js",
+          "baselineHash": "db7d178986c28c323230c670c417dbe3f9d7898b854981af8b62e2c9599b00aa",
+          "rebaselinedHash": "934e7cb2d83d71cbbbe09e54fa52229654570fe1970a092fe5084237fbd41095",
+          "sinceBaselineCommit": "3bc84861",
+          "releaseCommits": [
+            "0e4444bb 2026-11-06 fix(observatory): SPACE now hears space_environment"
+          ],
+          "diffstat": "1 file changed, 4 insertions(+), 15 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "FOLLOW-UP TO OPTION B — RACE FIX INSIDE THE CLOSURE",
+      "approvedBy": "Alvin",
+      "lane": "PCS Analysis Core",
+      "why": "同一天第二次移動,原因寫在上一筆之後:這兩支已在閉包內,但退役的檔案仍被雜湊檢查,所以任何修改都要留紀錄。這次修的是引擎檔與即時 readiness 兩個寫入者的競態 —— 引擎檔以整個替換寫入,後到時會把即時狀態洗回兩個月前的值。Alvin 下令修競態時已被告知會再重設基準並重鑄 token。",
+      "notAnApproval": "這一筆不代表之後改這兩個檔可以不留紀錄。",
+      "assets": [
+        {
+          "file": "pcs-domain-map.js",
+          "baselineHash": "94439cd63088c00972f17982690a20da370f204e1110c28d909a8bb99ab75b1a",
+          "rebaselinedHash": "49c7c10e5b4f7c78245b28822156148a73003f7e8244f61a666f9afb2c1a70a6",
+          "sinceBaselineCommit": "830274c8",
+          "releaseCommits": [
+            "709866f9 2026-11-06 fix(observatory): the engine file can no longer erase live domain status"
+          ],
+          "diffstat": "1 file changed, 22 insertions(+)"
+        },
+        {
+          "file": "pcs-analysis-core.js",
+          "baselineHash": "934e7cb2d83d71cbbbe09e54fa52229654570fe1970a092fe5084237fbd41095",
+          "rebaselinedHash": "5b3a418f40a7012ef76ff1a65f16139103561f4f42be521b27ef4c2563391f9c",
+          "sinceBaselineCommit": "830274c8",
+          "releaseCommits": [
+            "709866f9 2026-11-06 fix(observatory): the engine file can no longer erase live domain status"
+          ],
+          "diffstat": "1 file changed, 6 insertions(+), 4 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "INBOUND IMPORTS STAMPED WITH THE CLOSURE TOKEN",
+      "approvedBy": "Alvin",
+      "lane": "Deploy closure guard",
+      "why": "這兩支在閉包外,卻以裸路徑 import 閉包成員。重鑄 token 之後,回訪者經由它們拿到閉包成員的舊快取,形成新舊混合的圖 —— 2026-11-06 在正式站上實際量到 pcs-math-renderer-3d.js 以 v48 舊內容被載入。改動只限 import 規格裡的 ?v=,其他一字不動。Alvin 在被告知這個漏洞後指示處理。",
+      "notAnApproval": "這一筆只涵蓋把 import 規格指向閉包 token;不代表這兩支的其他內容可以不留紀錄地修改。",
+      "assets": [
+        {
+          "file": "pcs-generic-model-space.js",
+          "baselineHash": "dbcc803b7d21aea60ca7c5c2c4bdf14b0c0ba37a75d2d36e53f546c144bc8e7c",
+          "rebaselinedHash": "632e1f91a36d99f9a6ff63b5f58d0ea7b2ad2bf693a94abe7376b3330fc48ea2",
+          "sinceBaselineCommit": "910c9969",
+          "releaseCommits": [
+            "57a55894 2026-11-06 fix(deploy): every road into the closure now carries its token, and a guard says so"
+          ],
+          "diffstat": "1 file changed, 3 insertions(+), 3 deletions(-)"
+        },
+        {
+          "file": "pcs-math-renderer-nd.js",
+          "baselineHash": "b63f675caccb5ddc99767667a7dd468ae66b7b9e4ef75482836226d52e12e9a6",
+          "rebaselinedHash": "3646ccc9e3a480e5ce31bfa1fbd33114f92accc3e61b5f57bd4deeb530f995db",
+          "sinceBaselineCommit": "910c9969",
+          "releaseCommits": [
+            "57a55894 2026-11-06 fix(deploy): every road into the closure now carries its token, and a guard says so"
+          ],
+          "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
         }
       ]
     },
@@ -473,6 +563,15 @@
         "pcs-knowledge-report-view.js"
       ],
       "replacedBy": "pcs-knowledge-panel-mount.js"
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "phase": "PCS ANALYSIS CORE · ADMITTED TO THE DEPLOY CLOSURE",
+      "reason": "這兩支沒有停止執行 —— 它們進了部署閉包。pcs-analysis-core.js 加入 OFF_GRAPH,它 import 的 pcs-domain-map.js 隨之進入;兩者現在以閉包 digest 鑄成的 token(knowledge-panel-v48-1d59016d)被載入,內容一變 URL 就變。所以它們不再是「會執行而沒有保護」的資產。照這份清單的規則,它們留在 assets 裡繼續被雜湊檢查,這筆紀錄只把它們移出「必須等於未受保護集合」的比對。",
+      "files": [
+        "pcs-analysis-core.js",
+        "pcs-domain-map.js"
+      ]
     }
   ]
 }

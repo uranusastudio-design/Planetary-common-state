@@ -22,14 +22,14 @@
  * rather than quietly assuming the standard frame.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v47-7e40eccf";
+import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
 import {
   FIELD_STATUS, FIELD_REASON, FIELD_BOUNDARY, GLYPH_SCALE,
-} from "./pcs-primitive-vector-field.js?v=knowledge-panel-v47-7e40eccf";
+} from "./pcs-primitive-vector-field.js?v=knowledge-panel-v50-c4db0690";
 import {
   VECTOR_STATUS, PROJECTION_STATUS, norm, projectAlong,
-} from "./pcs-primitive-vector.js?v=knowledge-panel-v47-7e40eccf";
-import { viewDirectionOf } from "./pcs-primitive-vector-render.js?v=knowledge-panel-v47-7e40eccf";
+} from "./pcs-primitive-vector.js?v=knowledge-panel-v50-c4db0690";
+import { viewDirectionOf } from "./pcs-primitive-vector-render.js?v=knowledge-panel-v50-c4db0690";
 
 export const FIELD_STYLE = Object.freeze({
   // A perceptually ordered ramp, low to high magnitude.

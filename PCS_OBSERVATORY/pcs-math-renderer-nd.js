@@ -23,7 +23,7 @@
 
 import {
   DimensionMapping, ENCODING, D4_TYPE, DIM_STATUS, canRender4D, canRender5D, sourceSpaceLabel,
-} from "./pcs-math-profile.js";
+} from "./pcs-math-profile.js?v=knowledge-panel-v50-c4db0690";
 
 export { DimensionMapping };
 
