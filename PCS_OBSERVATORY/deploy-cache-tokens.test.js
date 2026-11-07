@@ -22,6 +22,8 @@ test("every cache token was minted for the file body it names", () => {
   for (const [file, record] of Object.entries(manifest)) {
     const sha = createHash("sha256").update(readFileSync(path.join(here, file))).digest("hex");
     assert.equal(sha, record.sha256, `${file} changed under token "${record.token}". Mint a new token, update every page that names the file, and record the new hash in deploy-cache-tokens.json.`);
+    if (record.token.startsWith("ds-catalog-")) assert.equal(record.token, `ds-catalog-${sha.slice(0, 12)}`,
+      `${file}'s catalog token must change when its body changes`);
   }
 });
 

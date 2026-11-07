@@ -39,10 +39,10 @@ test("the token the scene is served under is the token it imports with", () => {
     `these imports would be served from a four-hour cache after a deploy:\n${missing.join("\n")}`);
 });
 
-test("every page names this chain's four files under one token", () => {
-  // Only the four the manifest tracks. The pages carry dozens of other
-  // tokens for other subsystems — Deep Space among them — and those are not
-  // this chain's to move.
+test("every page uses the recorded token for each tracked subsystem", () => {
+  // The manifest also tracks Deep Space's individual content-derived tokens.
+  // The shared scene closure still has one token, enforced above and by the
+  // closure digest tests; separate subsystems keep their recorded tokens.
   const tracked = Object.keys(manifest);
   for (const page of ["index.html", "generic-model-space.html", "pcs-generic-model-space.js"]) {
     const body = readFileSync(path.join(here, page), "utf8");
@@ -50,7 +50,7 @@ test("every page names this chain's four files under one token", () => {
       const named = [...body.matchAll(new RegExp(`${file.replace(/\./g, "\\.")}\\?v=([A-Za-z0-9._-]+)`, "g"))]
         .map((m) => m[1]);
       for (const t of named) {
-        assert.equal(t, token, `${page} serves ${file} under ${t} while the manifest says ${token}`);
+        assert.equal(t, manifest[file].token, `${page} serves ${file} under ${t} while the manifest says ${manifest[file].token}`);
       }
     }
   }

@@ -20,3 +20,19 @@ test("compact and transient identities use the canonical interface",async()=>{fo
 test("known EVCC designation collision remains ambiguous",()=>{assert.ok(manifest.ambiguous.some(item=>item.rule==="SAME_CATALOG_DESIGNATION_COLLISION"&&item.record.includes("4257")));});
 test("exact Search crosses lazy segments to expose legitimate ambiguity",async()=>{const results=await Search.exact("NGC 4257");assert.equal(results.length,2);assert.ok(results.every(record=>record.identityStatus==="IDENTITY_AMBIGUOUS"||record.canonicalName==="NGC 4257"));assert.equal(new Set(results.map(record=>record.pcsObjectId)).size,2);});
 test("Deep Space routing auto-selects one exact identity and preserves true ambiguity",()=>{const source=fs.readFileSync(path.join(root,"deep-space.js"),"utf8");assert.match(source,/const exact=await CanonicalSearch\.exact\(term\)/);assert.match(source,/if\(exact\.length===1\)[^{]*\{renderCanonicalChoices\(status,exact\);await selectCanonical\(exact\[0\]\)/);assert.match(source,/if\(exact\.length>1\)\{renderCanonicalChoices\(status,exact\);return exact;\}/);});
+
+test("packaged Cosmic Web objects are searchable with source-native distance and runtime IDs",async()=>{
+  for(const [name,id,cls] of [["SDSS DR8 Galaxy 60","pcs:sdss-dr8-galaxy:60","GALAXY"],["SDSS DR8 Group 15","pcs:sdss-dr8-group:15","GALAXY_GROUP"],["SDSS Filament 1","pcs:filament:tempel2014:1","FILAMENT"]]){
+    const rows=await Search.exact(name);assert.equal(rows.length,1);assert.equal(rows[0].pcsObjectId,id);assert.equal(rows[0].objectClass,cls);assert.equal(rows[0].physicalScale,"COSMIC_WEB");assert.ok(rows[0].provenance[0].sha256);
+  }
+  const galaxy=(await Search.exact("SDSS DR8 Galaxy 60"))[0];assert.equal(galaxy.distanceUnit,"Mpc/h");assert.equal(galaxy.distance,525.5462);assert.deepEqual(galaxy.sourceRecords[0].positionIcrsComovingHinvMpc,[-293.86419901,77.91871164,428.68556688]);
+  assert.equal(manifest.segments.COSMIC_WEB.recordCount,48041+2686+2306+1228);
+});
+
+test("unrelated exact catalog queries do not download Cosmic Web shards",()=>{assert.ok(!Search.segmentOrder("M13").includes("COSMIC_WEB"));assert.ok(Search.segmentOrder("J/MNRAS/438/3465 galaxy 60").includes("COSMIC_WEB"));});
+
+test("OpenNGC stellar associations and published angular extents retain source semantics",()=>{
+ const rows=Object.values(bundles).flatMap(b=>b.records),associations=rows.filter(r=>r.objectClass==="STELLAR_ASSOCIATION");assert.equal(associations.length,64);assert.ok(associations.every(r=>r.distance===null&&r.physicalScale===null));
+ const ic2=rows.find(r=>r.pcsObjectId==="pcs:openngc:ic0002"),size=ic2.sourceRecords.find(s=>s.catalog==="OPENNGC").angularExtent;assert.equal(size.majorArcmin,.98);assert.equal(size.minorArcmin,.32);assert.equal(size.positionAngleDeg,142);assert.match(size.definition,/not a physical boundary/);
+});
+test('a failed manifest request can be retried without reloading the page',async()=>{let attempts=0;const s={fetch:async()=>{attempts++;if(attempts===1)return{ok:false,status:503};return{ok:true,json:async()=>manifest};}};vm.runInNewContext(fs.readFileSync(path.join(root,'canonical-object-search.js'),'utf8'),s);await assert.rejects(s.PCSCanonicalObjectSearch.manifest(),/503/);assert.equal(await s.PCSCanonicalObjectSearch.manifest(),manifest);assert.equal(attempts,2);});

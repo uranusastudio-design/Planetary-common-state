@@ -10,7 +10,7 @@ const endpoint = "https://mast.stsci.edu/api/v0/invoke";
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
 
-export function buildRequest() {
+export function buildRequest(page = 1) {
   return {
     service: "Mast.Caom.Filtered",
     params: {
@@ -19,7 +19,7 @@ export function buildRequest() {
     },
     format: "json",
     pagesize: 5000,
-    page: 1
+    page
   };
 }
 
@@ -62,14 +62,25 @@ export function diff(previous, current) {
 }
 
 export async function discover(fetchImpl = fetch) {
-  const request = JSON.stringify(buildRequest());
-  const body = new URLSearchParams({ request });
-  const response = await fetchImpl(endpoint, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "PCS-Roman-Discovery/1.0" }, body });
-  if (!response.ok) throw new Error(`MAST discovery failed: HTTP ${response.status}`);
-  const text = await response.text();
-  const payload = JSON.parse(text);
-  if (payload.status !== "COMPLETE") throw new Error(`MAST discovery incomplete: ${payload.status}`);
-  return { queriedAt: new Date().toISOString(), service: "Mast.Caom.Filtered", endpoint, requestSha256: sha256(request), responseSha256: sha256(text), status: payload.status, rows: (payload.data || []).map(normalizeRow) };
+  const rows=[], pages=[], ids=new Set();
+  for (let page=1; page<=100; page++) {
+    const request=JSON.stringify(buildRequest(page));
+    const response=await fetchImpl(endpoint, {method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","User-Agent":"PCS-Roman-Discovery/1.1"},body:new URLSearchParams({request}),signal:AbortSignal.timeout(30000)});
+    if(!response.ok) throw new Error(`MAST discovery failed: HTTP ${response.status}`);
+    const text=await response.text(),payload=JSON.parse(text);
+    if(payload.status!=="COMPLETE"||!Array.isArray(payload.data)) throw new Error(`MAST discovery incomplete or invalid: ${payload.status}`);
+    for(const row of payload.data) {
+      if(row.obs_collection!=="Roman"||row.obsid==null&&row.obs_id==null) throw new Error("MAST returned an invalid Roman identity");
+      const normalized=normalizeRow(row);
+      if(ids.has(normalized.observationId)) throw new Error("MAST returned repeated rows across pages; discovery is not complete");
+      ids.add(normalized.observationId);rows.push(normalized);
+    }
+    pages.push({page,requestSha256:sha256(request),responseSha256:sha256(text),rows:payload.data.length});
+    const count=payload.paging?.pagesFiltered;
+    if(count!=null&&(!Number.isInteger(Number(count))||Number(count)<0)) throw new Error("Invalid MAST page count");
+    if(count!=null ? page>=Number(count) : payload.data.length<5000) return {queriedAt:new Date().toISOString(),service:"Mast.Caom.Filtered",endpoint,status:"COMPLETE",pages,rows};
+  }
+  throw new Error("MAST discovery exceeds 100 pages; refusing partial promotion");
 }
 
 async function main() {
