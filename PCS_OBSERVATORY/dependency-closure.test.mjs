@@ -101,8 +101,8 @@ test("a file referenced under more than one token is visible", () => {
 });
 
 test("the existing frozen guard is not weakened by any of this", () => {
-  // The new classifier never writes, and the frozen record still holds all 81.
-  assert.equal(Object.keys(frozen.assets).length, 83);
+  // Original records plus the two explicitly admitted Deep Space modules.
+  assert.equal(Object.keys(frozen.assets).length, 85);
   assert.ok(Array.isArray(frozen.rebaselines) && frozen.rebaselines.length >= 1);
   assert.ok(!("exempt" in frozen) && !("ignore" in frozen));
 });
@@ -127,7 +127,7 @@ test("the eighteen dynamic-reachable modules each carry a baseline and evidence"
 });
 
 test("the dynamic record did not disturb the eighty-one or any token", () => {
-  assert.equal(Object.keys(frozen.assets).length, 83,
+  assert.equal(Object.keys(frozen.assets).length, 85,
     "the frozen list changed without a record");
   // No file may appear in both records: two baselines for one file is how
   // they drift apart.

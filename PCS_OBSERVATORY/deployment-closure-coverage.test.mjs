@@ -141,9 +141,11 @@ test("the count is what the report says, so the report cannot quietly age", () =
    * 81 = 83 − 2。凍結清單沒有變短:退役的檔案留在裡面繼續被雜湊檢查。
    */
   assert.equal(pages.length, 24);
-  assert.equal(executed.size, 172);
+  // 2026-11-06: two source-catalog modules admitted with individual cache
+  // tokens and recorded integrity baselines; the shared closure is unchanged.
+  assert.equal(executed.size, 174);
   assert.equal(executed.size - unguarded.length, 91);
-  assert.equal(unguarded.length, 81);
+  assert.equal(unguarded.length, 83);
 });
 
 // ---------------------------------------------------------------------------
@@ -243,6 +245,7 @@ test("the guard fires on a one-character edit, and says what to do", () => {
  * that moved it, and the diffstat — and that is asserted here, not trusted.
  */
 test("every rebaselined asset carries the evidence that moved it", () => {
+  const latest = new Map();
   for (const event of FROZEN.rebaselines ?? []) {
     assert.match(event.recordedOn, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(event.approvedBy, "a rebaseline with nobody's name on it");
@@ -254,14 +257,17 @@ test("every rebaselined asset carries the evidence that moved it", () => {
       assert.match(a.rebaselinedHash, /^[0-9a-f]{64}$/);
       assert.notEqual(a.baselineHash, a.rebaselinedHash,
         `${a.file} recorded a rebaseline that changed nothing`);
-      assert.equal(FROZEN.assets[a.file], a.rebaselinedHash,
-        `${a.file}'s live baseline is not the hash its rebaseline recorded`);
+      if (latest.has(a.file)) assert.equal(a.baselineHash, latest.get(a.file),
+        `${a.file}'s rebaseline history has a broken hash chain`);
+      latest.set(a.file, a.rebaselinedHash);
       assert.ok(Array.isArray(a.releaseCommits) && a.releaseCommits.length > 0,
         `${a.file} was rebaselined with no commit on record`);
       assert.ok(a.diffstat && /file changed/.test(a.diffstat),
         `${a.file} was rebaselined with no diff on record`);
     }
   }
+  for (const [file, hash] of latest) assert.equal(FROZEN.assets[file], hash,
+    `${file}'s live baseline is not the latest recorded hash`);
 });
 
 test("rebaselining is an event, not an exemption", () => {
@@ -282,25 +288,24 @@ test("new page assets were admitted with a record, not quietly", () => {
    */
   const additions = FROZEN.additions ?? [];
   assert.ok(additions.length >= 1, "no addition record");
-  const latest = additions[additions.length - 1];
-  assert.match(latest.recordedOn, /^\d{4}-\d{2}-\d{2}$/);
-  assert.ok(latest.reason && /未重鑄|not re-mint/.test(latest.reason));
   /*
    * 一筆 addition 記的是**納管當下**的雜湊。檔案後來被改過時,基準會移動
    * —— 那不是紀錄錯了,而是必須有一筆 rebaseline 把移動接起來。兩者都沒
    * 有才是問題。
    */
-  const rebaselined = new Map();
-  for (const ev of FROZEN.rebaselines ?? []) {
-    for (const a of ev.assets) rebaselined.set(a.file, a);
-  }
-  for (const f of latest.files) {
+  for (const event of additions) {
+    assert.match(event.recordedOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(event.reason && /未重鑄|not re-mint/.test(event.reason));
+    for (const f of event.files) {
     assert.match(f.sha256, /^[0-9a-f]{64}$/);
-    if (FROZEN.assets[f.file] === f.sha256) continue;
-    const moved = rebaselined.get(f.file);
-    assert.ok(moved, `${f.file} 的基準移動了,卻沒有任何 rebaseline 紀錄`);
-    assert.equal(moved.baselineHash, f.sha256, `${f.file} 的 rebaseline 不是從納管時的那個雜湊移動的`);
-    assert.equal(FROZEN.assets[f.file], moved.rebaselinedHash);
+    let hash = f.sha256;
+    for (const ev of FROZEN.rebaselines ?? []) for (const moved of ev.assets) {
+      if (moved.file !== f.file) continue;
+      assert.equal(moved.baselineHash, hash, `${f.file} 的 rebaseline 雜湊鏈中斷`);
+      hash = moved.rebaselinedHash;
+    }
+    assert.equal(FROZEN.assets[f.file], hash, `${f.file} 的基準移動了,卻沒有連續的 rebaseline 紀錄`);
+    }
   }
-  assert.ok(latest.files.some((f) => f.file === "pcs-knowledge-report-mount.js"));
+  assert.ok(additions.some(event => event.files.some(f => f.file === "pcs-knowledge-report-mount.js")));
 });

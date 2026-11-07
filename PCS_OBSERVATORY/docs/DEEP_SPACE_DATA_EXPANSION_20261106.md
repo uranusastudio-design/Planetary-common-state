@@ -57,7 +57,9 @@ node roman-discovery.test.mjs
 node roman-observation.test.js
 ```
 
-Observed: canonical search 29 tests passed; layer/outline 7 tests passed; archive 7 tests passed; Roman pagination 3 tests passed and existing Roman behavior 13 tests passed. Eleven relevant regression test files passed, including routing, coordinate transforms, solar-system and planetary-imagery freeze checks. Syntax and whitespace checks passed.
+Observed: canonical search 29 tests passed; layer/outline 7 tests passed; archive 7 tests passed; Roman pagination 3 tests passed and existing Roman behavior 13 tests passed. Thirteen relevant regression test files passed, including routing, coordinate transforms, solar-system and planetary-imagery freeze checks. Cache-token tests (4) and deployment asset coverage tests (11) passed. Syntax and whitespace checks passed.
+
+Release integrity: the four changed/new browser modules have individual content-derived tokens. The shared scene token remains unchanged. New modules are registered in `frozen-assets.json`; rebaseline events retain previous hashes, matching historical commits and diffstats. Pre-existing metadata drift for `app.js` and `milky-way-kepler.js` was reconciled against their existing source commits without modifying either source file. The history guard now checks consecutive hash transitions and the latest baseline, so multiple legitimate releases do not require overwriting historical evidence.
 
 Browser reproduction: serve the repository root on `127.0.0.1:8769`, install/use Playwright and Chromium, and provide Cesium **1.120.0** `Build/Cesium` via `PCS_CESIUM_DIR`; run `node canonical-catalog-layer.acceptance.cjs`. The harness uses real local source data and deliberately blocks other network requests, so it does not validate external live integrations.
 
