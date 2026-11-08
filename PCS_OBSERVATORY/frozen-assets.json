@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "a3d717a4340bee531615417bf1438ef46dae0095e07dbd6fbf991c0e7c3e5641",
+    "app.js": "393f0048f48afcb4070f1d93332990f922daafc754f0d37d09ae11abc023f994",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -357,6 +357,25 @@
             "c7da8025 2026-11-08 fix(layers): the satellite connector reports its R2 summary, not a fixed 403"
           ],
           "diffstat": "1 file changed, 7 insertions(+), 2 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"先做海平面   空氣品質用CAMS PM2.5\"; recorded by Claude",
+      "lane": "Earth data layers (not Observation Body, not the residual panel)",
+      "why": "Adds a cams_wms imagery kind so the air-quality layer can draw CAMS's PM2.5 forecast, labelled a model forecast. Only createEntry routing, one new imagery branch and scientificLayerConfig fields change; Observation Body paths and renderResidualState are untouched.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "a3d717a4340bee531615417bf1438ef46dae0095e07dbd6fbf991c0e7c3e5641",
+          "rebaselinedHash": "393f0048f48afcb4070f1d93332990f922daafc754f0d37d09ae11abc023f994",
+          "sinceBaselineCommit": "c7da8025",
+          "releaseCommits": [
+            "7dfa90c7 2026-11-09 feat(layers): the air-quality layer can draw the CAMS PM2.5 forecast"
+          ],
+          "diffstat": "1 file changed, 22 insertions(+)"
         }
       ]
     }
