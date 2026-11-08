@@ -5220,9 +5220,14 @@ function capabilityExplanationRows(layer) {
     ["Verified vessel records", latestMaritimeSnapshot?.vessel_count ?? 0], ["Geolocated vessels", latestMaritimeSnapshot?.geolocated_count ?? 0], ["Visualization", "DISABLED"],
     ["Reason", "No verified geolocated AIS records are currently available from the upstream provider."],
   ];
+  // Until 2026-11-08 these rows were fixed text ("Worker access BLOCKED, HTTP
+  // 403, cached orbital pipeline NOT YET ENABLED"). The Worker now reads a
+  // 6-hourly CelesTrak summary from R2, so the rows report that summary.
   if (layer.id === "satellite-observations") return [
-    ["Provider availability", "AVAILABLE FROM NORMAL NETWORK"], ["Worker access", "BLOCKED"], ["Worker error", "HTTP 403"],
-    ["Cause class", "PROVIDER / EGRESS IP RESTRICTION"], ["Visualization", "DISABLED"], ["Cached orbital pipeline", "NOT YET ENABLED"],
+    ["Route", layer.details?.route || "GitHub Actions -> R2"], ["Retrieval", layer.retrieval_status || "UNAVAILABLE"],
+    ["Active objects", layer.value ?? "—"], ["Newest GP epoch", formatPcsTime(layer.observation_time)],
+    ["Downloaded from CelesTrak", formatPcsTime(layer.details?.upstream_retrieved_at)],
+    ["Visualization", "DISABLED"], ["Reason", layer.error || layer.failure_reason || "No globe renderer for orbital elements yet."],
   ];
   if (layer.id === "aviation") return [
     ["Current provider", latestAviationSnapshot?.provider], ["Verified aircraft records", latestAviationSnapshot?.aircraft_count], ["Geolocated aircraft", latestAviationSnapshot?.geolocated_count],
