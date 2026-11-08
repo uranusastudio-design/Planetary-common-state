@@ -1,0 +1,144 @@
+{
+  "release": "demo-catalog-v1",
+  "releaseDate": "2026-11-08",
+  "baselineCommit": "21a695749d0bfc03b4d03590e33ac84569433660",
+  "addedProducts": 19,
+  "totalRegisteredProducts": 218,
+  "registeredClasses": 34,
+  "addedSourceRows": 44608,
+  "sourceRowUniqueness": "Source row identity, not global astrophysical-object deduplication.",
+  "collections": [
+    {
+      "class": "GLOBULAR_CLUSTER",
+      "records": 261,
+      "uniqueDisplayNames": 261,
+      "excludedRecords": []
+    },
+    {
+      "class": "OPEN_CLUSTER",
+      "records": 2388,
+      "uniqueDisplayNames": 2388,
+      "excludedRecords": []
+    },
+    {
+      "class": "STELLAR_ASSOCIATION",
+      "records": 64,
+      "uniqueDisplayNames": 64,
+      "excludedRecords": []
+    },
+    {
+      "class": "PLANETARY_NEBULA",
+      "records": 130,
+      "uniqueDisplayNames": 130,
+      "excludedRecords": []
+    },
+    {
+      "class": "HII_REGION",
+      "records": 150,
+      "uniqueDisplayNames": 150,
+      "excludedRecords": []
+    },
+    {
+      "class": "NEBULA",
+      "records": 94,
+      "uniqueDisplayNames": 94,
+      "excludedRecords": []
+    },
+    {
+      "class": "REFLECTION_NEBULA",
+      "records": 38,
+      "uniqueDisplayNames": 38,
+      "excludedRecords": []
+    },
+    {
+      "class": "EMISSION_NEBULA",
+      "records": 8,
+      "uniqueDisplayNames": 8,
+      "excludedRecords": []
+    },
+    {
+      "class": "DARK_NEBULA",
+      "records": 2,
+      "uniqueDisplayNames": 2,
+      "excludedRecords": []
+    },
+    {
+      "class": "GALAXY",
+      "records": 10522,
+      "uniqueDisplayNames": 10522,
+      "excludedRecords": [
+        {
+          "id": "milky-way:galaxy",
+          "name": "Milky Way",
+          "reason": "No valid equatorial direction supplied; no position inferred"
+        }
+      ]
+    },
+    {
+      "class": "GALAXY_GROUP",
+      "records": 270,
+      "uniqueDisplayNames": 270,
+      "excludedRecords": []
+    },
+    {
+      "class": "STAR",
+      "records": 244,
+      "uniqueDisplayNames": 244,
+      "excludedRecords": [
+        {
+          "id": "milky-way:sun",
+          "name": "Sun",
+          "reason": "No valid equatorial direction supplied; no position inferred"
+        }
+      ]
+    },
+    {
+      "class": "SUPERNOVA",
+      "records": 21596,
+      "uniqueDisplayNames": 21596,
+      "excludedRecords": []
+    },
+    {
+      "class": "FAST_RADIO_BURST",
+      "records": 600,
+      "uniqueDisplayNames": 536,
+      "excludedRecords": []
+    },
+    {
+      "class": "PULSAR",
+      "records": 4393,
+      "uniqueDisplayNames": 4393,
+      "excludedRecords": []
+    },
+    {
+      "class": "NEUTRON_STAR",
+      "records": 4,
+      "uniqueDisplayNames": 4,
+      "excludedRecords": []
+    },
+    {
+      "class": "SUPERNOVA_REMNANT",
+      "records": 310,
+      "uniqueDisplayNames": 310,
+      "excludedRecords": []
+    },
+    {
+      "class": "FILAMENT_WALL",
+      "records": 2306,
+      "uniqueDisplayNames": 2306,
+      "excludedRecords": []
+    },
+    {
+      "class": "VOID",
+      "records": 1228,
+      "uniqueDisplayNames": 1228,
+      "excludedRecords": []
+    }
+  ],
+  "buildVerification": {
+    "artifacts": 116,
+    "deterministicRebuild": "identical SHA-256 on all 116 artifacts"
+  },
+  "upstreamRefresh": "Pinned existing source snapshots and source documentation checked locally; fresh CHIME VizieR read returned HTTP 503. No current full-service refresh claimed.",
+  "deployment": "Local acceptance complete; production verification is recorded separately after push."
+}
