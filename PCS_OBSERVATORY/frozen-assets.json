@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "9221d92e22f7571fa813732fb048898341556f08d005157a60759b6c72f7c687",
+    "app.js": "a3d717a4340bee531615417bf1438ef46dae0095e07dbd6fbf991c0e7c3e5641",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -338,6 +338,25 @@
             "38ed7946 2026-11-08 fix(residual): the L_I card says HOLD, not unavailable"
           ],
           "diffstat": "1 file changed, 4 insertions(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-08",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-08: \"CelesTrak開始改\"; recorded by Claude",
+      "lane": "Connector status panel (not Observation Body, not the residual panel)",
+      "why": "The CelesTrak connector details report the backend's R2 summary instead of fixed 'BLOCKED / HTTP 403' text. Only the satellite-observations branch of the layer details changes; Observation Body paths and renderResidualState are untouched.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "9221d92e22f7571fa813732fb048898341556f08d005157a60759b6c72f7c687",
+          "rebaselinedHash": "a3d717a4340bee531615417bf1438ef46dae0095e07dbd6fbf991c0e7c3e5641",
+          "sinceBaselineCommit": "38ed7946",
+          "releaseCommits": [
+            "c7da8025 2026-11-08 fix(layers): the satellite connector reports its R2 summary, not a fixed 403"
+          ],
+          "diffstat": "1 file changed, 7 insertions(+), 2 deletions(-)"
         }
       ]
     }
