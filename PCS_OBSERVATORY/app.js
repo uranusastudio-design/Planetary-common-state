@@ -4507,6 +4507,24 @@ class CesiumLayerRuntimeController {
       });
       const layer = viewer.imageryLayers.addImageryProvider(provider);
       return { kind: "imagery", layer, provider, timestamps: { observationTime: dataset.valid_time, retrievalTime: ocean.retrieved_at } };
+    } else if (config.kind === "cams_wms") {
+      // CAMS's global PM2.5 forecast (ECMWF ecCharts WMS, public token), at the
+      // 3-hour step the backend matched to the CAMS sample values. A model
+      // forecast, credited and labelled as one; not an observation.
+      const validTime = config.record?.details?.map_valid_time;
+      if (!validTime || !config.wmsUrl || !config.wmsLayer) throw new Error(`${config.label} forecast time is unavailable.`);
+      const parameters = { ...(config.wmsParameters || {}), version: "1.3.0", transparent: true, format: "image/png", styles: config.wmsStyle || "", time: validTime };
+      const probe = new URL(config.wmsUrl);
+      Object.entries({ ...parameters, service: "WMS", request: "GetMap", layers: config.wmsLayer, crs: "EPSG:3857", bbox: "-20037508.34,-20037508.34,20037508.34,20037508.34", width: 256, height: 256 })
+        .forEach(([key, value]) => probe.searchParams.set(key, String(value)));
+      await validateImageResource(probe.toString(), `${config.label} CAMS WMS`);
+      const provider = new Cesium.WebMapServiceImageryProvider({
+        url: config.wmsUrl, layers: config.wmsLayer, parameters, crs: "EPSG:3857", tilingScheme: new Cesium.WebMercatorTilingScheme(),
+        minimumLevel: 0, maximumLevel: config.maximumLevel || 6, tileWidth: 256, tileHeight: 256, enablePickFeatures: false,
+        credit: `${config.attribution || "Copernicus Atmosphere Monitoring Service"} ${validTime.slice(0, 4)} · ECMWF · MODELLED FORECAST`,
+      });
+      const layer = viewer.imageryLayers.addImageryProvider(provider);
+      return { kind: "imagery", layer, provider, timestamps: { observationTime: validTime, retrievalTime: config.record?.latest_retrieval_time || null } };
     } else if (config.kind === "population_raster") {
       const population = await fetch(`${WEATHER_PROXY_BASE}/api/population-baseline`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null);
       if (population?.status !== "LIVE" || population?.artifact_status !== "PASS" || population?.renderer_status !== "PASS" || population?.reference_year !== 2025) throw new Error("Validated WorldPop population imagery is unavailable.");
@@ -4665,6 +4683,7 @@ class CesiumLayerRuntimeController {
 
   async createEntry(config, viewer) {
     if (["weather", "gibs_wmts", "external_raster", "marine_wmts", "population_raster"].includes(config.kind)) return this.createImageryEntry(config, viewer);
+    if (config.kind === "cams_wms") return this.createImageryEntry(config, viewer);
     if (config.kind === "owid_choropleth") {
       if (!window.PCSOwidGeographicLayer) throw new Error("OWID geographic renderer is unavailable.");
       const renderer = new window.PCSOwidGeographicLayer.OwidChoroplethRenderer(config, viewer, { hoverHost: selectors.owidCountryHover });
@@ -5133,6 +5152,7 @@ function scientificLayerConfig(layer, index) {
     tropical_cyclones: ["Depression", "Tropical storm", "Hurricane / Typhoon / Cyclone", "NHC forecast uncertainty"],
     fire_detections: ["VIIRS active-fire detection", "confidence in feature details"],
     batched_position: ["Verified aircraft position", "STALE indicates last-good provider state"],
+    cams_wms: ["MODELLED FORECAST · not an observation", `${visualization.units || "μg/m³"} · ${visualization.product || "CAMS PM2.5"}`],
   };
   const colors = { "sea-level": "#29b6f6", co2: "#ab47bc", "tropical-cyclones": "#ef5350", wildfire: "#ff6d00" };
   return {
@@ -5142,6 +5162,8 @@ function scientificLayerConfig(layer, index) {
     legendUrl: visualization.legend_url || null, availableStatus: ["DELAYED", "STALE", "STALE_LAST_GOOD"].includes(layer.runtime_status) ? layer.runtime_status : "AVAILABLE",
     capabilitiesUrl: visualization.capabilities_url, tileBaseUrl: visualization.tile_base_url, gibsLayer: visualization.layer,
     matrixSet: visualization.matrix_set, maximumLevel: visualization.maximum_level, compositeDays: visualization.composite_days || null, product: visualization.product || layer.dataset,
+    wmsUrl: visualization.wms_url || null, wmsLayer: visualization.kind === "cams_wms" ? visualization.layer : null, wmsStyle: visualization.style || null,
+    wmsParameters: visualization.wms_parameters || null, attribution: visualization.attribution || null,
   };
 }
 
