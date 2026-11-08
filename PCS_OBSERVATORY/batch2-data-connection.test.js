@@ -33,10 +33,15 @@ test("current multi-provider aviation capability overrides the stale metadata-on
 test("shipping and satellite blockers remain disabled with specific expanded reasons", () => {
   assert.match(app, /No verified geolocated AIS records are currently available from the upstream provider/);
   assert.match(app, /\["Connector", "READY"\].*\["Upstream", "SILENT \/ BLOCKED"\]/s);
-  assert.match(app, /\["Provider availability", "AVAILABLE FROM NORMAL NETWORK"\]/);
-  assert.match(app, /\["Worker access", "BLOCKED"\].*\["Worker error", "HTTP 403"\]/s);
-  assert.match(app, /PROVIDER \/ EGRESS IP RESTRICTION/);
-  assert.match(app, /Cached orbital pipeline", "NOT YET ENABLED/);
+  // Satellite: until 2026-11-08 these were fixed "Worker access BLOCKED / HTTP
+  // 403 / pipeline NOT YET ENABLED" rows. The backend now reads a 6-hourly
+  // CelesTrak summary from R2, so the rows must come from the layer itself,
+  // the globe renderer stays disabled, and the fixed blocker text must be gone.
+  const satellite = app.match(/if \(layer\.id === "satellite-observations"\) return \[[\s\S]*?\n  \];/)?.[0] || "";
+  assert.match(satellite, /\["Active objects", layer\.value/);
+  assert.match(satellite, /\["Newest GP epoch", formatPcsTime\(layer\.observation_time\)\]/);
+  assert.match(satellite, /\["Visualization", "DISABLED"\]/);
+  assert.doesNotMatch(satellite, /HTTP 403|NOT YET ENABLED|EGRESS IP RESTRICTION/);
 });
 
 test("global mean sea level stays metadata-only with a truthful geometry explanation", () => {
