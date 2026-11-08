@@ -21,7 +21,7 @@
     "deep-space-temporal-audit.js": "0ac73e966cfd17120dc139df4d6cc3d0b1367ad644321345f3668de527baed0c",
     "deep-space-temporal-evolution.js": "22df42405562e094d41e3d8e4ca46b1885583b93dd6c400d2723ccbc4d89d34d",
     "deep-space-temporal-state.js": "6ea8a14d52fb9068cfd2ef168b7c3846ed5d5abb53e2e6e4f35c96cfa3535331",
-    "deep-space.js": "92af9cbb3527c52acca574094b43c5f45f4a4a0b4d0fb7a41c14dac2f547f372",
+    "deep-space.js": "34bd20fe1c208ba679895a5cb2436db64b54132144d0fe850fff08db32d91e0d",
     "galaxy-groups-layer.js": "df7246d3a44055fa1f6ea001273a4a3c367c8c4759ecbaeed2b3fb23661c95ed",
     "generic-model-workspace.js": "7f78a96ae1bd980a717697647771396e036cd0af41c5cf671f638e9b856efe4a",
     "geographic-markers.js": "d9a167649835079a3a2d972f36962a2a71ca98db5c5d7ea5876ed272c065fe7f",
@@ -357,6 +357,25 @@
             "c7da8025 2026-11-08 fix(layers): the satellite connector reports its R2 summary, not a fixed 403"
           ],
           "diffstat": "1 file changed, 7 insertions(+), 2 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-08",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User authorization: complete Deep Space Scientific Cartography DEMO v1, including push and production deployment; recorded by Codex",
+      "lane": "Deep Space catalog return only",
+      "why": "Admit the exact source-record return handler through the existing canonical selection and physical-focus eligibility. Ordinary Observation Body and residual panel code paths remain unchanged. Existing asset guards remain enforced.",
+      "assets": [
+        {
+          "file": "deep-space.js",
+          "baselineHash": "92af9cbb3527c52acca574094b43c5f45f4a4a0b4d0fb7a41c14dac2f547f372",
+          "rebaselinedHash": "34bd20fe1c208ba679895a5cb2436db64b54132144d0fe850fff08db32d91e0d",
+          "sinceBaselineCommit": "21a695749d0bfc03b4d03590e33ac84569433660",
+          "releaseCommits": [
+            "d5795f34 2026-11-08 feat(cartography): add source-backed catalog demo and exact record inspection"
+          ],
+          "diffstat": "1 file changed, 10 insertions(+)"
         }
       ]
     },

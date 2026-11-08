@@ -691,6 +691,16 @@
     if(context==="solar"&&objectId?.startsWith("sbdb:")){paused=true;if(epoch&&Number.isFinite(new Date(epoch).getTime()))setEpoch(new Date(epoch));selectSmallBody(objectId.slice(5),{focus:true});translate();}
     else if(context==="milky-way"&&objectId?.startsWith("kepler-target:")){await enterMilkyWay();searchPhase3(objectId);translate();}
     else if(context==="laniakea")await enterLaniakea({selectedId:objectId});
+    else if(context==="catalog"&&objectId){
+      const status=q("[data-ds-routing-search-status]");
+      status.textContent="Restoring the selected source catalog record…";
+      try{
+        const segment=objectId.startsWith("pcs-compact:")?"COMPACT":/^pcs:(filament|void|sdss-)/.test(objectId)?"COSMIC_WEB":objectId.startsWith("kepler-target:")?"KEPLER":"CORE_P0";
+        const record=(await CanonicalSearch.loadSegment(segment)).find(item=>item.pcsObjectId===objectId);
+        if(!record){status.textContent="Requested source record is unavailable in the deployed catalog. No substitute selected.";return false;}
+        renderCanonicalChoices(status,[record]);await selectCanonical(record);
+      }catch(error){status.textContent=`Source record could not be restored: ${error.message}`;return false;}
+    }
     else return false;
     const clean=new URL(global.location.href);["cartographyReturn","context","object","epoch"].forEach(key=>clean.searchParams.delete(key));global.history?.replaceState?.({},"",`${clean.pathname}${clean.search}${clean.hash}`);return true;
   }
