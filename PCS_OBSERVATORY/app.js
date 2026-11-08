@@ -5396,7 +5396,10 @@ function renderResidualState(state) {
     const projection = selectors.projections[ids[component.component]];
     if (projection) {
       const missing = component.value === null || component.value === undefined;
-      updateText(projection, missing ? pcsStatusLabel("unavailable") : Number(component.value).toFixed(3));
+      // HOLD is not "unavailable": no observable is registered to compute
+      // from (L_I, 2026-11-08). Same wording as the scalar's "L(t): HOLD".
+      const held = missing && component.computation_status === "HOLD";
+      updateText(projection, held ? "HOLD" : missing ? pcsStatusLabel("unavailable") : Number(component.value).toFixed(3));
       projection.classList.toggle("is-missing", missing);
       projection.title = missing
         ? (component.unavailable_reason || "")
