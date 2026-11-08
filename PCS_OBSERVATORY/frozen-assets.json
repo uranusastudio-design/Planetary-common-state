@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "65c89f3df8dc2ac527095cda228e90b391c0573a331a6f850333e91e20c2e818",
+    "app.js": "9221d92e22f7571fa813732fb048898341556f08d005157a60759b6c72f7c687",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -319,6 +319,25 @@
             "b4494556 2026-10-27 feat(observatory): expand phase 5 scientific coverage"
           ],
           "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-08",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-08: \"L_I 改成 HOLD\"; recorded by Claude",
+      "lane": "PCS residual panel (not Observation Body)",
+      "why": "The L_I residual card renders HOLD instead of 'unavailable' when the backend reports computation_status HOLD. Only renderResidualState changes; Observation Body code paths, imagery, lighting and ephemeris rendering are untouched, so the freeze holds.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "65c89f3df8dc2ac527095cda228e90b391c0573a331a6f850333e91e20c2e818",
+          "rebaselinedHash": "9221d92e22f7571fa813732fb048898341556f08d005157a60759b6c72f7c687",
+          "sinceBaselineCommit": "7a14902c",
+          "releaseCommits": [
+            "38ed7946 2026-11-08 fix(residual): the L_I card says HOLD, not unavailable"
+          ],
+          "diffstat": "1 file changed, 4 insertions(+), 1 deletion(-)"
         }
       ]
     }
