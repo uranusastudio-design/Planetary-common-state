@@ -296,6 +296,7 @@ let visitorNetworkDataSource = null;
 let dataConnectionDataSource = null;
 let selectedPopulationRecordId = null;
 let aviationPrimitiveCollection = null;
+let shippingPrimitiveCollection = null;
 let maritimePrimitiveCollection = null;
 let latestAviationSnapshot = null;
 let latestMaritimeSnapshot = null;
@@ -3727,6 +3728,7 @@ function updateVisitorLayerVisibility() {
   if (visitorNetworkDataSource) visitorNetworkDataSource.show = isEarth && networkEnabled;
   if (dataConnectionDataSource) dataConnectionDataSource.show = isEarth;
   if (aviationPrimitiveCollection) aviationPrimitiveCollection.show = isEarth;
+  if (shippingPrimitiveCollection && !shippingPrimitiveCollection.isDestroyed()) shippingPrimitiveCollection.show = isEarth;
   if (maritimePrimitiveCollection) maritimePrimitiveCollection.show = isEarth;
 }
 
@@ -4645,6 +4647,21 @@ class CesiumLayerRuntimeController {
     return { kind: "primitives", primitiveCollection: aviationPrimitiveCollection, points, entities: [], dataSources: [], timestamps: { observationTime: latestAviationSnapshot.latest_timestamp, retrievalTime: latestAviationSnapshot.retrieved_at } };
   }
 
+  // AIS positions from the backend's periodic AISstream snapshot, drawn only
+  // from records with real coordinates and a zero mock count. The snapshot is
+  // a sample of selected port regions, not a census of the world's ships.
+  createVesselPositionEntry(config) {
+    const rows = (latestMaritimeSnapshot?.data || []).filter(validTransportCoordinates);
+    if (!rows.length || latestMaritimeSnapshot?.mock_count !== 0) {
+      const error = new Error("No verified geolocated AIS records are currently available from the upstream provider.");
+      error.runtimeStatus = "UNAVAILABLE";
+      throw error;
+    }
+    shippingPrimitiveCollection = replaceTransportPrimitiveCollection(null, rows, { layerId: "shipping", type: "vessel-position", color: Cesium.Color.fromCssColorString(config.color).withAlpha(config.opacity), pixelSize: 5 });
+    const points = Array.from({ length: shippingPrimitiveCollection.length }, (_, index) => shippingPrimitiveCollection.get(index));
+    return { kind: "primitives", primitiveCollection: shippingPrimitiveCollection, points, entities: [], dataSources: [], timestamps: { observationTime: latestMaritimeSnapshot.latest_timestamp, retrievalTime: latestMaritimeSnapshot.retrieved_at } };
+  }
+
   async regionalPayload() {
     if (activeRegionalObservation?.profile_id === activeRegionId) return activeRegionalObservation;
     const result = await loadRegionalObservation(activeRegionId);
@@ -4695,6 +4712,7 @@ class CesiumLayerRuntimeController {
     if (config.kind === "tropical_cyclones") return this.createCycloneEntry(config, viewer);
     if (config.kind === "fire_detections") return this.createFireEntry(config, viewer);
     if (config.kind === "batched_position") return this.createBatchedPositionEntry(config, viewer);
+    if (config.kind === "vessel_positions") return this.createVesselPositionEntry(config);
     if (config.kind === "regional_earthquakes") return this.createRegionalEarthquakeEntry(config, viewer);
     if (config.kind === "regional_coastal") return this.createRegionalCoastalEntry(config, viewer);
     throw new Error(`Unsupported Cesium layer kind: ${config.kind}`);
@@ -5152,9 +5170,10 @@ function scientificLayerConfig(layer, index) {
     tropical_cyclones: ["Depression", "Tropical storm", "Hurricane / Typhoon / Cyclone", "NHC forecast uncertainty"],
     fire_detections: ["VIIRS active-fire detection", "confidence in feature details"],
     batched_position: ["Verified aircraft position", "STALE indicates last-good provider state"],
+    vessel_positions: ["AIS vessel position", "Sample of selected port regions · not a complete census"],
     cams_wms: ["MODELLED FORECAST · not an observation", `${visualization.units || "μg/m³"} · ${visualization.product || "CAMS PM2.5"}`],
   };
-  const colors = { "sea-level": "#29b6f6", co2: "#ab47bc", "tropical-cyclones": "#ef5350", wildfire: "#ff6d00" };
+  const colors = { "sea-level": "#29b6f6", co2: "#ab47bc", "tropical-cyclones": "#ef5350", wildfire: "#ff6d00", shipping: "#f472b6" };
   return {
     id: layer.id, capabilityId: layer.id, kind: visualization.kind, label: layerDisplayName(layer.id), record: layer,
     opacity: 0.65, order: 100 + index, color: colors[layer.id] || "#00acc1",
@@ -5203,17 +5222,21 @@ function alignCurrentTransportCapabilities(layers) {
     }
     if (layer.id === "shipping" && latestMaritimeSnapshot) {
       const snapshot = latestMaritimeSnapshot;
+      const records = Array.isArray(snapshot.data) ? snapshot.data.filter(validTransportCoordinates) : [];
+      const renderable = records.length > 0 && snapshot.mock_count === 0;
+      const stale = snapshot.status === "STALE" || snapshot.cache_status === "STALE_LAST_SUCCESS";
       return {
         ...layer, provider: snapshot.provider || "AISstream", dataset: "AISstream vessel position snapshot",
         endpoint: `${WEATHER_PROXY_BASE}/api/maritime`, data_endpoint: `${WEATHER_PROXY_BASE}/api/maritime`,
         license: "AISstream provider terms", spatial_resolution: "provider-reported vessel positions", temporal_resolution: "periodic WebSocket snapshot",
-        data_state: "LIVE_POSITION", retrieval_status: snapshot.status, runtime_status: "UPSTREAM_BLOCKED",
+        data_state: "LIVE_POSITION", retrieval_status: snapshot.status, runtime_status: renderable ? (stale ? "STALE_LAST_GOOD" : "AVAILABLE") : "UPSTREAM_BLOCKED",
         value: snapshot.vessel_count ?? 0, unit: "verified vessel positions",
         observation_time: snapshot.latest_timestamp, latest_observation_time: snapshot.latest_timestamp,
         retrieved_at: snapshot.retrieved_at, latest_retrieval_time: snapshot.retrieved_at,
-        source_type: "authenticated_websocket_snapshot", visualization_type: "metadata_only",
-        spatial_data_available: false, time_series_available: false, cesium_renderer_available: false, checkbox_connected: false, legend_available: false, opacity_control_available: false,
-        failure_reason: "No verified geolocated AIS records are currently available from the upstream provider.",
+        source_type: "authenticated_websocket_snapshot", visualization_type: renderable ? "vessel_positions" : "metadata_only",
+        spatial_data_available: renderable, time_series_available: false, cesium_renderer_available: renderable, checkbox_connected: renderable, legend_available: renderable, opacity_control_available: renderable,
+        visualization: renderable ? { kind: "vessel_positions", product: "AISstream periodic vessel position snapshot", units: "position", renderer: "PointPrimitiveCollection" } : null,
+        failure_reason: renderable ? (stale ? `Last-good vessel positions remain viewable; current refresh is unavailable. ${snapshot.error || ""}`.trim() : null) : "No verified geolocated AIS records are currently available from the upstream provider.",
         authentication_requirement: snapshot.auth_status,
         planned_adapter_interface: null,
         details: { connector: "READY", upstream: "SILENT / BLOCKED", authentication: snapshot.auth_status, verified_vessel_records: snapshot.vessel_count ?? 0, geolocated_vessels: snapshot.geolocated_count ?? 0, visualization: "DISABLED", mock_count: snapshot.mock_count },
@@ -5236,6 +5259,15 @@ function capabilityExplanationRows(layer) {
     ["Spatial limitation", "It is NOT a spatial local sea-level raster. It does NOT mean every coastline experiences the same local sea-level change."],
     ["Visualization", "DISABLED"],
     ["Visualization reason", "Visualization unavailable because this source is a global mean indicator without validated local geometry."],
+  ];
+  if (layer.id === "shipping" && layer.cesium_renderer_available) return [
+    ["Connector", "READY"], ["Authentication", latestMaritimeSnapshot?.auth_status || "NOT_CONFIRMED"],
+    ["Vessels in snapshot", latestMaritimeSnapshot?.vessel_count ?? 0], ["Geolocated vessels", latestMaritimeSnapshot?.geolocated_count ?? 0],
+    ["Capture window", `${latestMaritimeSnapshot?.snapshot_window_seconds ?? "?"} s`], ["Freshness", latestMaritimeSnapshot?.cache_status || latestMaritimeSnapshot?.status],
+    ["Latest vessel timestamp", formatPcsTime(latestMaritimeSnapshot?.latest_timestamp)], ["Retrieved", formatPcsTime(latestMaritimeSnapshot?.retrieved_at)],
+    ["Renderer", "BATCHED POSITION · PointPrimitiveCollection"], ["Mock count", latestMaritimeSnapshot?.mock_count],
+    ["Coverage", latestMaritimeSnapshot?.coverage_limitation || "Selected shipping regions; not a complete global vessel census."],
+    ["Semantic boundary", "No crew, cargo, risk, or intent inference."],
   ];
   if (layer.id === "shipping") return [
     ["Connector", "READY"], ["Upstream", "SILENT / BLOCKED"], ["Authentication", latestMaritimeSnapshot?.auth_status || "NOT_CONFIRMED"],
