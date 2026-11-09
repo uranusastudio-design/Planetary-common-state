@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "db167fb1866564006ea397834cba0ff52be3c302b3a1a739deda78c0aea6f0b9",
+    "app.js": "98b442a1853a81a550368dada38270cedf4f644b4830b8cf08588ef0061ea7a4",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -414,6 +414,25 @@
             "8937679b 2026-11-09 feat(layers): shipping draws the AISstream vessel positions on the globe"
           ],
           "diffstat": "1 file changed, 37 insertions(+), 5 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"照這個順序開始修\"; recorded by Claude",
+      "lane": "Live Weather Layers (not Observation Body, not the frozen Layers panel, not the residual panel)",
+      "why": "Live Weather acceptance fixes: Copernicus Marine tile errors no longer close the layer, each card names its provider and says what its time is, and OpenWeather layers get a visibility gain. The gain and the tile-error branch apply only to layers that declare them; frozen layers read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "db167fb1866564006ea397834cba0ff52be3c302b3a1a739deda78c0aea6f0b9",
+          "rebaselinedHash": "98b442a1853a81a550368dada38270cedf4f644b4830b8cf08588ef0061ea7a4",
+          "sinceBaselineCommit": "8937679b",
+          "releaseCommits": [
+            "9f50d0cc 2026-11-09 fix(layers): live weather cards stay up, say who and when, and can be seen"
+          ],
+          "diffstat": "1 file changed, 32 insertions(+), 12 deletions(-)"
         }
       ]
     }
