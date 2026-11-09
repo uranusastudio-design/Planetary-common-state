@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "98b442a1853a81a550368dada38270cedf4f644b4830b8cf08588ef0061ea7a4",
+    "app.js": "19bf3bfc1c54fdd40670d550e327a7bbff2228afd57c1a13e56842f7bd02d8a9",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -433,6 +433,25 @@
             "9f50d0cc 2026-11-09 fix(layers): live weather cards stay up, say who and when, and can be seen"
           ],
           "diffstat": "1 file changed, 32 insertions(+), 12 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"NO₂照這個修法試\"; recorded by Claude",
+      "lane": "Live Weather Layers (not Observation Body, not the frozen Layers panel, not the residual panel)",
+      "why": "Labels the Sentinel-5P NO2 card a 2-day composite and versions its tile URL so blank cached tiles are not reused. Only the NO2 config and an optional tile query on the Sentinel imagery URL change; frozen layers read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "98b442a1853a81a550368dada38270cedf4f644b4830b8cf08588ef0061ea7a4",
+          "rebaselinedHash": "19bf3bfc1c54fdd40670d550e327a7bbff2228afd57c1a13e56842f7bd02d8a9",
+          "sinceBaselineCommit": "9f50d0cc",
+          "releaseCommits": [
+            "86de70d2 2026-11-09 fix(layers): the NO2 card says it is a 2-day composite"
+          ],
+          "diffstat": "1 file changed, 2 insertions(+), 2 deletions(-)"
         }
       ]
     }
