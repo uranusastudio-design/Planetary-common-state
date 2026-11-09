@@ -79,16 +79,23 @@ const EARTH_IMAGERY_CONFIG = {
   },
   fallback: { assetPath: "Assets/Textures/NaturalEarthII" },
 };
+// Copernicus Marine answers an occasional tile with HTTP 500 and serves it a
+// few seconds later. A tile is retried, then skipped; only this many skipped
+// tiles in one activation means the service is really down.
+const MARINE_TILE_FAILURE_LIMIT = 8;
+// OpenWeather paints its tiles at most about half opaque (temperature at 30%),
+// so these layers were close to invisible. timeLabel says what the time on a
+// card is: only a real observation time may be called "observed".
 const WEATHER_LAYER_CONFIG = {
-  clouds: { id: "clouds", capabilityId: "clouds", kind: "weather", label: "Clouds", path: "clouds", opacity: 0.5, order: 10, legend: ["Clear", "Cloud cover", "Dense cloud"] },
-  rain: { id: "rain", capabilityId: "rain", kind: "weather", label: "Rain", path: "rain", opacity: 0.6, order: 20, legend: ["Light", "Moderate", "Heavy"] },
-  temp: { id: "temp", capabilityId: "temperature", kind: "weather", label: "Temperature", path: "temperature", opacity: 0.6, order: 30, legend: ["Cold", "Temperate", "Hot"] },
-  wind: { id: "wind", capabilityId: "wind", kind: "weather", label: "Wind", path: "wind", opacity: 0.6, order: 40, legend: ["Low", "Moderate", "High"] },
-  "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", opacity: 0.85, order: 45, minimumLevel: 7, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
-  "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", opacity: 0.75, order: 46, minimumLevel: 7, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
-  "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
-  "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
-  "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
+  clouds: { id: "clouds", capabilityId: "clouds", kind: "weather", label: "Clouds", path: "clouds", provider: "OpenWeather", timeLabel: "tile updated", alphaGain: 2, opacity: 0.5, order: 10, legend: ["Clear", "Cloud cover", "Dense cloud"] },
+  rain: { id: "rain", capabilityId: "rain", kind: "weather", label: "Rain", path: "rain", provider: "OpenWeather", timeLabel: "tile updated", alphaGain: 2, opacity: 0.6, order: 20, legend: ["Light", "Moderate", "Heavy"] },
+  temp: { id: "temp", capabilityId: "temperature", kind: "weather", label: "Temperature", path: "temperature", provider: "OpenWeather", timeLabel: "tile updated", alphaGain: 3, opacity: 0.6, order: 30, legend: ["Cold", "Temperate", "Hot"] },
+  wind: { id: "wind", capabilityId: "wind", kind: "weather", label: "Wind", path: "wind", provider: "OpenWeather", timeLabel: "tile updated", alphaGain: 2, opacity: 0.6, order: 40, legend: ["Low", "Moderate", "High"] },
+  "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", provider: "Copernicus Data Space", timeLabel: "newest scene in catalog", opacity: 0.85, order: 45, minimumLevel: 7, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
+  "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", provider: "Copernicus Data Space", timeLabel: "newest scene in catalog", opacity: 0.75, order: 46, minimumLevel: 7, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
+  "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", provider: "Copernicus Data Space", timeLabel: "newest scene in catalog", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
+  "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", provider: "Copernicus Marine Service", timeLabel: "analysis valid", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
+  "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", provider: "Copernicus Marine Service", timeLabel: "reanalysis valid", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
   "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["Estimated resident population distribution", "SPARSE → DENSE", "Visual scale: LOG", "Reference year: 2025", "Dataset: WorldPop Global2 Population Counts", "Data class: MODELLED POPULATION ESTIMATE"] },
   "owid-population": { id: "owid-population", capabilityId: "owid-population", kind: "owid_choropleth", slug: "population", label: "Population", metricLabel: "Population", provider: "Our World in Data", baseUrl: WEATHER_PROXY_BASE, opacity: 0.78, order: 51, availableStatus: "AVAILABLE", legend: ["Low → High", "Scale: LOG", "Year: LATEST", "Unit: metadata", "Source: Our World in Data", "PCS validation: PENDING_VALIDATION"] },
 };
@@ -4109,8 +4116,10 @@ function updateWeatherLayerMetadata(layerId, status, observationTime = null, ret
   if (!source) return;
   const config = WEATHER_LAYER_CONFIG[layerId];
   const isAnnualObservation = config?.kind === "owid_choropleth";
+  const isFutureValidTime = config?.kind === "marine_wmts" && observationTime && retrievalTime && new Date(observationTime) > new Date(retrievalTime);
+  const timeLabel = isFutureValidTime ? "forecast valid" : config?.timeLabel || "observed";
   const times = [
-    observationTime ? (isAnnualObservation ? `year ${observationTime}` : `observed ${formatPcsTime(observationTime)}`) : "observation time not supplied",
+    observationTime ? (isAnnualObservation ? `year ${observationTime}` : `${timeLabel} ${formatPcsTime(observationTime)}`) : "observation time not supplied",
     retrievalTime ? `retrieved ${formatPcsTime(retrievalTime)}` : null,
   ].filter(Boolean).join("; ");
   source.textContent = `${config?.provider || "Provider unavailable"} · ${status}${times ? ` · ${times}` : ""}${reason ? ` · ${reason}` : ""}`;
@@ -4745,7 +4754,7 @@ class CesiumLayerRuntimeController {
       }
       const opacity = Number(earthLayerOpacityControl(layerId)?.value) || config.opacity;
       entry.opacity = opacity;
-      if (entry.layer) entry.layer.alpha = opacity;
+      if (entry.layer) entry.layer.alpha = opacity * (config.alphaGain || 1);
       else if (entry.renderer?.setOpacity) entry.renderer.setOpacity(opacity);
       else applyEntityOpacity(entry, config, opacity);
       const opacityControl = earthLayerOpacityControl(layerId);
@@ -4755,6 +4764,17 @@ class CesiumLayerRuntimeController {
         if (config.kind === "gibs_wmts" && code === 404) {
           error.retry = false;
           return;
+        }
+        if (config.kind === "marine_wmts" && code >= 500) {
+          if (error.timesRetried < 2) {
+            error.retry = true;
+            return;
+          }
+          entry.skippedTiles = (entry.skippedTiles || 0) + 1;
+          if (entry.skippedTiles < MARINE_TILE_FAILURE_LIMIT) {
+            error.retry = false;
+            return;
+          }
         }
         const message = `${config.label} tile failed${code ? ` with HTTP ${code}` : ""}`;
         this.deactivate(layerId, { preserveError: true });
@@ -4837,7 +4857,7 @@ class CesiumLayerRuntimeController {
     const config = this.registry.get(layerId);
     const value = Math.max(0, Math.min(1, Number(opacity)));
     if (!entry || !config || !Number.isFinite(value)) return { ok: false, error: "Layer is not active." };
-    if (entry.layer) entry.layer.alpha = value;
+    if (entry.layer) entry.layer.alpha = value * (config.alphaGain || 1);
     else if (entry.renderer?.setOpacity) entry.renderer.setOpacity(value);
     else applyEntityOpacity(entry, config, value);
     entry.opacity = value;

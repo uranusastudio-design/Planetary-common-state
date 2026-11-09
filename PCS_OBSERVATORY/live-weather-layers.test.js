@@ -1,0 +1,38 @@
+// Live Weather Layers acceptance fixes (2026-11-09): an occasional Copernicus
+// Marine tile error must not close the layer, each card names its provider,
+// only a real observation time is called "observed", and OpenWeather's faint
+// tiles are made visible without touching any other layer's opacity.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
+const configBlock = app.slice(app.indexOf("const WEATHER_LAYER_CONFIG = {"), app.indexOf("const regionConfig = {"));
+const line = (id) => configBlock.split("\n").find((row) => row.trim().startsWith(`${id}:`) || row.trim().startsWith(`"${id}":`)) || "";
+
+test("every live weather card names its provider", () => {
+  for (const id of ["clouds", "rain", "temp", "wind"]) assert.match(line(id), /provider: "OpenWeather"/);
+  for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2"]) assert.match(line(id), /provider: "Copernicus Data Space"/);
+  for (const id of ["marine-sst", "marine-sea-level"]) assert.match(line(id), /provider: "Copernicus Marine Service"/);
+});
+
+test("times that are not observations are not called observed", () => {
+  for (const id of ["clouds", "rain", "temp", "wind"]) assert.match(line(id), /timeLabel: "tile updated"/);
+  for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2"]) assert.match(line(id), /timeLabel: "newest scene in catalog"/);
+  assert.match(line("marine-sea-level"), /timeLabel: "reanalysis valid"/);
+  assert.match(app, /isFutureValidTime \? "forecast valid"/);
+});
+
+test("a Copernicus Marine 5xx tile is retried and skipped; only a run of failures closes the layer", () => {
+  const branch = app.match(/if \(config\.kind === "marine_wmts" && code >= 500\) \{[\s\S]*?\n        \}\n/)?.[0] || "";
+  assert.match(branch, /error\.timesRetried < 2/);
+  assert.match(branch, /error\.retry = true/);
+  assert.match(branch, /entry\.skippedTiles < MARINE_TILE_FAILURE_LIMIT/);
+  assert.match(app, /const MARINE_TILE_FAILURE_LIMIT = 8;/);
+});
+
+test("the visibility gain applies only to layers that declare one", () => {
+  assert.equal((app.match(/entry\.layer\.alpha = (?:opacity|value) \* \(config\.alphaGain \|\| 1\)/g) || []).length, 2);
+  for (const id of ["clouds", "rain", "temp", "wind"]) assert.match(line(id), /alphaGain: [23]/);
+  for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2", "marine-sst", "marine-sea-level", "population-baseline", "owid-population"]) assert.doesNotMatch(line(id), /alphaGain/);
+});
