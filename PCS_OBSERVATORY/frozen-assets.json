@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "01fd962a4b12cc6a947b2991620d35e51e06e6171c471fd3127ae90a3de1baf8",
+    "app.js": "ffb97ad13dae0541734ed5665c1a5c4a6c5fe656415e46736ee2710cad140241",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -471,6 +471,25 @@
             "ba64eaab 2026-11-09 fix(layers): one failed Sentinel tile no longer closes the layer"
           ],
           "diffstat": "1 file changed, 8 insertions(+), 6 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"有變色 三件一起修\"; recorded by Claude",
+      "lane": "Live Weather and Human Systems layers (not Observation Body, not the frozen Layers panel, not the residual panel)",
+      "why": "Sentinel cards read their own mission's newest scene and say it is a mosaic timed over Taiwan; WorldPop and OWID cards say estimates, not observations. Only those card labels and the Sentinel timestamp change; frozen layers read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "01fd962a4b12cc6a947b2991620d35e51e06e6171c471fd3127ae90a3de1baf8",
+          "rebaselinedHash": "ffb97ad13dae0541734ed5665c1a5c4a6c5fe656415e46736ee2710cad140241",
+          "sinceBaselineCommit": "ba64eaab",
+          "releaseCommits": [
+            "da4cdc4e 2026-11-09 fix(layers): Sentinel and population cards say what their time really is"
+          ],
+          "diffstat": "1 file changed, 11 insertions(+), 6 deletions(-)"
         }
       ]
     }
