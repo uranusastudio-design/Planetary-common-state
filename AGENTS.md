@@ -28,8 +28,19 @@ User directive recorded 2026-11-09 (Asia/Taipei): the "Layers" panel on the Eart
 
 - In `PCS_OBSERVATORY/app.js`, frozen: `alignCurrentTransportCapabilities`, `scientificLayerConfig`, `capabilityExplanationRows`, and the layer branches of `createImageryEntry` / `createEntry` (`gibs_wmts`, `cams_wms`, station, cyclone, fire, `batched_position`, `vessel_positions`). `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
 - Decided and kept as it stands: sea level stays grey (a global mean has no truthful map); satellite observations stay metadata only; air quality is a CAMS model forecast labelled as one; shipping is a sample of selected port regions, not a census; a Copernicus Marine run that fails while the provider is updating is left to recover on its own.
-- Not part of this freeze: Live Weather Layers, Human Systems, and regional layers on the same page.
+- Live Weather Layers and Human Systems have their own freeze below. Regional layers on the same page are not frozen.
 - The data keeps updating: scheduled ingestion, live provider refresh, and replacing an expired `EARTHDATA_TOKEN` (calendared 2027-01-02). That is the panel working, not a change to it. A provider that stops publishing or changes format needs a future explicit user instruction to re-source.
 - Drawing satellites on the globe, or giving sea level a map, each needs a future explicit user instruction targeting this panel. Do not remove or weaken these layers' tests to make later changes pass.
 
 Reference baselines: frontend `b246c846`; backend `6567c8d` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions or to scientific validation.
+
+# Live Weather Layers and Human Systems freeze
+
+User directive recorded 2026-11-09 (Asia/Taipei): the "Live Weather Layers" and "Human Systems" sections on the Earth view are frozen: Clouds, Rain, Temperature, Wind, Sentinel-2 True Color, Sentinel-2 NDVI, Sentinel-5P NO2, Copernicus Marine SST, Copernicus Marine Sea Level Anomaly, ERA5, Total population, and Population distribution, with their card text, times, checkboxes, opacity, legends, the OWID year control, and what each draws.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: `WEATHER_LAYER_CONFIG`, `updateWeatherLayerMetadata`, `updateOwidGeographicUi`, the transient tile handling and `alphaGain` paths in the layer runtime, and the `weather`, `external_raster`, `marine_wmts`, `population_raster` and `owid_choropleth` branches. `owid-geographic-layer.js` and these sections of `index.html` are included. `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: ERA5 stays grey with no raster; NO2 is a 2-day composite that leaves pixels without a valid orbit blank and keeps the provider's quality filter; Sentinel times are timed over Taiwan only; population figures are estimates, not observations.
+- The data keeps updating: tile proxies, the hourly Sentinel, Copernicus and WorldPop refresh, and scheduled marine ingestion. That is the sections working, not a change to them.
+- Known and not addressed: NO2 tiles take several seconds each and their extra processing-unit cost has not been measured; WorldPop tiles also load slowly. Changing these, adding an ERA5 map, or re-sourcing a layer each needs a future explicit user instruction targeting these sections. Do not remove or weaken these layers' tests to make later changes pass.
+
+Reference baselines: frontend `7132db1a`; backend `e25a7eb` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions or to scientific validation.
