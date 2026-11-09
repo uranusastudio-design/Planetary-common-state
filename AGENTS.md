@@ -21,3 +21,15 @@ User directive recorded 2026-11-08 (Asia/Taipei): the PCS residual status panel 
 - The three-layer presentation (raw observation / indicator / human wording) and an L_I.OBS Data Health module are not authorized by this record; each needs a future explicit user instruction targeting the panel.
 
 Reference baselines: frontend `22ab22aa`; backend `ea74c6e` in `uranusastudio-design/-PCS-Backend`; engine `b30e01c` in `uranusastudio-design/PCS-Core`. Values are computed and UNVALIDATED.
+
+# Earth data Layers freeze
+
+User directive recorded 2026-11-09 (Asia/Taipei): the "Layers" panel on the Earth view is frozen: its twelve cards (global temperature, sea level, precipitation, tropical cyclones, wildfire, CO2, air quality composition, NDVI, sea ice, shipping, aviation, satellite observations), their status lines, details, checkboxes, legends, and what each draws on the globe.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: `alignCurrentTransportCapabilities`, `scientificLayerConfig`, `capabilityExplanationRows`, and the layer branches of `createImageryEntry` / `createEntry` (`gibs_wmts`, `cams_wms`, station, cyclone, fire, `batched_position`, `vessel_positions`). `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: sea level stays grey (a global mean has no truthful map); satellite observations stay metadata only; air quality is a CAMS model forecast labelled as one; shipping is a sample of selected port regions, not a census; a Copernicus Marine run that fails while the provider is updating is left to recover on its own.
+- Not part of this freeze: Live Weather Layers, Human Systems, and regional layers on the same page.
+- The data keeps updating: scheduled ingestion, live provider refresh, and replacing an expired `EARTHDATA_TOKEN` (calendared 2027-01-02). That is the panel working, not a change to it. A provider that stops publishing or changes format needs a future explicit user instruction to re-source.
+- Drawing satellites on the globe, or giving sea level a map, each needs a future explicit user instruction targeting this panel. Do not remove or weaken these layers' tests to make later changes pass.
+
+Reference baselines: frontend `b246c846`; backend `6567c8d` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions or to scientific validation.
