@@ -79,10 +79,10 @@ const EARTH_IMAGERY_CONFIG = {
   },
   fallback: { assetPath: "Assets/Textures/NaturalEarthII" },
 };
-// Copernicus Marine answers an occasional tile with HTTP 500 and serves it a
-// few seconds later. A tile is retried, then skipped; only this many skipped
-// tiles in one activation means the service is really down.
-const MARINE_TILE_FAILURE_LIMIT = 8;
+// Copernicus Marine and the Sentinel tile proxy each fail an occasional tile
+// that loads fine moments later. A tile is retried, then skipped; only this
+// many skipped tiles in one activation means the service is really down.
+const TRANSIENT_TILE_FAILURE_LIMIT = 8;
 // OpenWeather paints its tiles at most about half opaque (temperature at 30%),
 // so these layers were close to invisible. timeLabel says what the time on a
 // card is: only a real observation time may be called "observed".
@@ -4765,13 +4765,15 @@ class CesiumLayerRuntimeController {
           error.retry = false;
           return;
         }
-        if (config.kind === "marine_wmts" && code >= 500) {
+        const transientTileFailure = (config.kind === "marine_wmts" && code >= 500)
+          || (config.kind === "external_raster" && (!code || code >= 500 || code === 429));
+        if (transientTileFailure) {
           if (error.timesRetried < 2) {
             error.retry = true;
             return;
           }
           entry.skippedTiles = (entry.skippedTiles || 0) + 1;
-          if (entry.skippedTiles < MARINE_TILE_FAILURE_LIMIT) {
+          if (entry.skippedTiles < TRANSIENT_TILE_FAILURE_LIMIT) {
             error.retry = false;
             return;
           }

@@ -24,12 +24,19 @@ test("times that are not observations are not called observed", () => {
   assert.match(app, /isFutureValidTime \? "forecast valid"/);
 });
 
-test("a Copernicus Marine 5xx tile is retried and skipped; only a run of failures closes the layer", () => {
-  const branch = app.match(/if \(config\.kind === "marine_wmts" && code >= 500\) \{[\s\S]*?\n        \}\n/)?.[0] || "";
+test("a transient tile failure is retried and skipped; only a run of failures closes the layer", () => {
+  const branch = app.match(/const transientTileFailure = [\s\S]*?\n        \}\n/)?.[0] || "";
+  assert.match(branch, /config\.kind === "marine_wmts" && code >= 500/);
+  assert.match(branch, /config\.kind === "external_raster" && \(!code \|\| code >= 500 \|\| code === 429\)/);
   assert.match(branch, /error\.timesRetried < 2/);
   assert.match(branch, /error\.retry = true/);
-  assert.match(branch, /entry\.skippedTiles < MARINE_TILE_FAILURE_LIMIT/);
-  assert.match(app, /const MARINE_TILE_FAILURE_LIMIT = 8;/);
+  assert.match(branch, /entry\.skippedTiles < TRANSIENT_TILE_FAILURE_LIMIT/);
+  assert.match(app, /const TRANSIENT_TILE_FAILURE_LIMIT = 8;/);
+});
+
+test("a refused Sentinel tile is not treated as transient", () => {
+  const branch = app.match(/const transientTileFailure = [\s\S]*?;\n/)?.[0] || "";
+  assert.doesNotMatch(branch, /401|403/);
 });
 
 test("the visibility gain applies only to layers that declare one", () => {
