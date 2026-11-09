@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "393f0048f48afcb4070f1d93332990f922daafc754f0d37d09ae11abc023f994",
+    "app.js": "db167fb1866564006ea397834cba0ff52be3c302b3a1a739deda78c0aea6f0b9",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -395,6 +395,25 @@
             "7dfa90c7 2026-11-09 feat(layers): the air-quality layer can draw the CAMS PM2.5 forecast"
           ],
           "diffstat": "1 file changed, 22 insertions(+)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"修 把 356 艘船畫在地球\"; recorded by Claude",
+      "lane": "Earth data layers (not Observation Body, not the residual panel)",
+      "why": "The shipping row was fixed UPSTREAM_BLOCKED text although the backend returns geolocated AIS positions. Adds a vessel_positions point layer, gated on real coordinates and a zero mock count; the blocked state remains when there is nothing real to draw. Aviation, Observation Body paths and renderResidualState are untouched.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "393f0048f48afcb4070f1d93332990f922daafc754f0d37d09ae11abc023f994",
+          "rebaselinedHash": "db167fb1866564006ea397834cba0ff52be3c302b3a1a739deda78c0aea6f0b9",
+          "sinceBaselineCommit": "7dfa90c7",
+          "releaseCommits": [
+            "8937679b 2026-11-09 feat(layers): shipping draws the AISstream vessel positions on the globe"
+          ],
+          "diffstat": "1 file changed, 37 insertions(+), 5 deletions(-)"
         }
       ]
     }
