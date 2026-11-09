@@ -18,7 +18,8 @@ test("every live weather card names its provider", () => {
 
 test("times that are not observations are not called observed", () => {
   for (const id of ["clouds", "rain", "temp", "wind"]) assert.match(line(id), /timeLabel: "tile updated"/);
-  for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2"]) assert.match(line(id), /timeLabel: "newest scene in catalog"/);
+  for (const id of ["sentinel-true-color", "sentinel-ndvi"]) assert.match(line(id), /timeLabel: "newest scene in catalog"/);
+  assert.match(line("sentinel-no2"), /timeLabel: "2-day composite · newest scene"/);
   assert.match(line("marine-sea-level"), /timeLabel: "reanalysis valid"/);
   assert.match(app, /isFutureValidTime \? "forecast valid"/);
 });
@@ -35,4 +36,10 @@ test("the visibility gain applies only to layers that declare one", () => {
   assert.equal((app.match(/entry\.layer\.alpha = (?:opacity|value) \* \(config\.alphaGain \|\| 1\)/g) || []).length, 2);
   for (const id of ["clouds", "rain", "temp", "wind"]) assert.match(line(id), /alphaGain: [23]/);
   for (const id of ["sentinel-true-color", "sentinel-ndvi", "sentinel-no2", "marine-sst", "marine-sea-level", "population-baseline", "owid-population"]) assert.doesNotMatch(line(id), /alphaGain/);
+});
+
+test("NO2 tiles leave the browser's day-long cache of the old single-scene tiles", () => {
+  assert.match(line("sentinel-no2"), /tileQuery: "\?composite=orbit-1"/);
+  assert.match(app, /\/\{z\}\/\{x\}\/\{y\}\.png\$\{config\.tileQuery \|\| ""\}`/);
+  for (const id of ["sentinel-true-color", "sentinel-ndvi"]) assert.doesNotMatch(line(id), /tileQuery/);
 });
