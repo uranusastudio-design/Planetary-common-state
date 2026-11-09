@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "19bf3bfc1c54fdd40670d550e327a7bbff2228afd57c1a13e56842f7bd02d8a9",
+    "app.js": "01fd962a4b12cc6a947b2991620d35e51e06e6171c471fd3127ae90a3de1baf8",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -452,6 +452,25 @@
             "86de70d2 2026-11-09 fix(layers): the NO2 card says it is a 2-day composite"
           ],
           "diffstat": "1 file changed, 2 insertions(+), 2 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"修Sentinel三張\"; recorded by Claude",
+      "lane": "Live Weather Layers (not Observation Body, not the frozen Layers panel, not the residual panel)",
+      "why": "Extends the transient tile handling from Copernicus Marine to the three Sentinel layers, so one failed tile no longer closes a layer. It applies only to marine_wmts and external_raster; frozen layers read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "19bf3bfc1c54fdd40670d550e327a7bbff2228afd57c1a13e56842f7bd02d8a9",
+          "rebaselinedHash": "01fd962a4b12cc6a947b2991620d35e51e06e6171c471fd3127ae90a3de1baf8",
+          "sinceBaselineCommit": "86de70d2",
+          "releaseCommits": [
+            "ba64eaab 2026-11-09 fix(layers): one failed Sentinel tile no longer closes the layer"
+          ],
+          "diffstat": "1 file changed, 8 insertions(+), 6 deletions(-)"
         }
       ]
     }
