@@ -18,8 +18,8 @@ test("every live weather card names its provider", () => {
 
 test("times that are not observations are not called observed", () => {
   for (const id of ["clouds", "rain", "temp", "wind"]) assert.match(line(id), /timeLabel: "tile updated"/);
-  for (const id of ["sentinel-true-color", "sentinel-ndvi"]) assert.match(line(id), /timeLabel: "newest scene in catalog"/);
-  assert.match(line("sentinel-no2"), /timeLabel: "2-day composite · newest scene"/);
+  for (const id of ["sentinel-true-color", "sentinel-ndvi"]) assert.match(line(id), /timeLabel: "30-day mosaic · newest scene over Taiwan"/);
+  assert.match(line("sentinel-no2"), /timeLabel: "2-day composite · newest scene over Taiwan"/);
   assert.match(line("marine-sea-level"), /timeLabel: "reanalysis valid"/);
   assert.match(app, /isFutureValidTime \? "forecast valid"/);
 });
@@ -49,4 +49,18 @@ test("NO2 tiles leave the browser's day-long cache of the old single-scene tiles
   assert.match(line("sentinel-no2"), /tileQuery: "\?composite=orbit-1"/);
   assert.match(app, /\/\{z\}\/\{x\}\/\{y\}\.png\$\{config\.tileQuery \|\| ""\}`/);
   for (const id of ["sentinel-true-color", "sentinel-ndvi"]) assert.doesNotMatch(line(id), /tileQuery/);
+});
+
+test("each Sentinel card reads its own mission's newest scene", () => {
+  assert.match(app, /config\.path === "no2" \? "Sentinel-5P" : "Sentinel-2"/);
+  assert.match(app, /scene\.mission === mission/);
+  assert.doesNotMatch(app, /observationTime: satellite\?\.latest_acquisition/);
+});
+
+test("population estimates are not called observations", async () => {
+  const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(line("population-baseline"), /provider: "WorldPop"/);
+  assert.match(app, /modelled estimate · reference year/);
+  assert.match(html, /country-level annual estimates on modern borders/);
+  assert.doesNotMatch(html, /country-level annual observation|Population observation year/);
 });
