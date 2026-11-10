@@ -851,7 +851,9 @@ function renderState(state, source, fallbackToGlobal = false) {
   lastJsonUpdateValue = state.metadata?.generated_at_utc ?? state.timestamp ?? null;
 
   earthPcsReference = null;
-  updateText(selectors.currentState, "UNAVAILABLE");
+  // HOLD, as L(t) reads in the residual panel: the inputs are connected, but no
+  // scalar combination operator is calibrated, so there is no state to show.
+  updateText(selectors.currentState, "HOLD");
   selectors.currentState?.classList.add("is-missing");
   displayCoverage(selectors.coverage, state.coverage_count);
   displayValue(selectors.latestYear, state.latest_year, 0);
@@ -2754,8 +2756,8 @@ function updatePcsAvailability(config) {
   if (config.id === "earth") {
     updateText(selectors.pcsStateLabel, "PCS State");
     updateText(selectors.pcsStateNote,
-      "UNAVAILABLE — component definitions, normalization, weights, and validation method are not scientifically configured.");
-    updateText(selectors.currentState, "UNAVAILABLE");
+      "HOLD — inputs are connected, but the scalar combination operator F_theta is not calibrated: an equal-weight baseline must be computed and tested first. Same status as L(t) in the residual panel.");
+    updateText(selectors.currentState, "HOLD");
     return;
   }
   updateText(selectors.pcsStateLabel, "Earth PCS Reference");
