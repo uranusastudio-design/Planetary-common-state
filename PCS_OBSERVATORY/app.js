@@ -5622,7 +5622,9 @@ function renderDomainReadiness(payload) {
       title.textContent = `${dataset.provider} · ${dataset.dataset}`;
       const itemBadge = document.createElement("span");
       itemBadge.className = `pcs-evidence-tag ${pcsStatusClass(dataset.status)}`;
-      itemBadge.textContent = pcsStatusLabel(dataset.status);
+      // The backend reports a probe that did not answer in time as "delayed",
+      // which read as data waiting for its time. Here it says what happened.
+      itemBadge.textContent = dataset.validation_status === "timeout" ? pcsStatusLabel("probe_timeout") : pcsStatusLabel(dataset.status);
       const metadata = document.createElement("dl");
       metadata.append(
         createDefinitionRow(t("last_update"), formatPcsTime(dataset.timestamp)),
