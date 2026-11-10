@@ -1092,7 +1092,7 @@ function updateRegionalLayerControls(payload) {
   const coastalNote = coastalControl?.closest("label")?.querySelector("small");
   const stationCount = (payload?.coastal?.stations || []).length;
   if (coastalControl && !coastalControl.checked) coastalControl.disabled = stationCount === 0;
-  if (coastalNote) coastalNote.textContent = stationCount ? `${stationCount} stations · official catalog + model/observation status` : "No coastal stations configured for this region";
+  if (coastalNote) coastalNote.textContent = stationCount ? `${stationCount} ${stationCount === 1 ? "station" : "stations"} · official catalog + model/observation status` : "No coastal stations configured for this region";
 }
 
 function renderRegionalObservation(payload) {

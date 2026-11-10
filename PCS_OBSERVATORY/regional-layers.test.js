@@ -21,6 +21,7 @@ test("the earthquake card states the count and the source window", () => {
 test("a region with no coastal stations disables the box, and never unchecks an active layer", () => {
   assert.match(fn, /if \(coastalControl && !coastalControl\.checked\) coastalControl\.disabled = stationCount === 0;/);
   assert.match(fn, /No coastal stations configured for this region/);
+  assert.match(fn, /stationCount === 1 \? "station" : "stations"/);
 });
 
 test("an empty earthquake window names its source instead of always blaming USGS", () => {
