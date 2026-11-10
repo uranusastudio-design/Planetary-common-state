@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "073029642421385b8c4b6cf7d8c7f9b23e3966ab401dd507408a83f9b1d4a85f",
+    "app.js": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -547,6 +547,25 @@
             "63d4bc5c 2026-11-11 fix(regional): \"1 station\", not \"1 stations\""
           ],
           "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-11",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-11: \"改成HOLD\"; recorded by Claude",
+      "lane": "PCS State card (not the residual panel, whose L(t) line it now matches; not Observation Body or the Earth layer sections)",
+      "why": "The Earth PCS State card reads HOLD with the uncalibrated-operator reason instead of a hard-coded UNAVAILABLE. Only the Earth branch of updatePcsAvailability and the state value in renderState change; renderResidualState is untouched.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "073029642421385b8c4b6cf7d8c7f9b23e3966ab401dd507408a83f9b1d4a85f",
+          "rebaselinedHash": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
+          "sinceBaselineCommit": "63d4bc5c",
+          "releaseCommits": [
+            "b85c859a 2026-11-11 fix(state): the Earth PCS State card reads HOLD, as L(t) does"
+          ],
+          "diffstat": "1 file changed, 5 insertions(+), 3 deletions(-)"
         }
       ]
     }
