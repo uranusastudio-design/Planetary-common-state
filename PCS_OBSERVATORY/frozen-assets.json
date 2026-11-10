@@ -28,7 +28,7 @@
     "history-replay-runtime.js": "9b3aded80ca0c601814b7aacb27c993dda7cc73ee32b19ed53506e6b7422d5b0",
     "i18n.js": "51068e3027ed4af4fc20fd04a5b1e82376964f6cfe05b581b1fc94799f6e1730",
     "interstellar-objects.js": "63372d9b855dc0c819764f68ca5935f81b8462fef5c7590104c2af94cef2ac50",
-    "intro-screen.js": "6fc0cb2e6c5724997ec04b371dc92230d9ad3e53658d326c8008264fcd1d3003",
+    "intro-screen.js": "06b368d7014a718e6e9e80fdc128ce16b914af863c48cea4defe75a646462c78",
     "kepler-object-card.js": "b4c41942a8930e01bf6017fb4321c8d02ceb54d344cec293d29407389b0d77fc",
     "laniakea-layer.js": "3f3dd79b2dcd7306e91a167030d4b6d56ee8fbea52f91235bcd3c5d9fe9ae5be",
     "laniakea-voxel-forensic.js": "942fe73e2f26870f3144fc9b5b85f7f7cf56897b42d149364c05c1fcd68e9413",
@@ -566,6 +566,25 @@
             "b85c859a 2026-11-11 fix(state): the Earth PCS State card reads HOLD, as L(t) does"
           ],
           "diffstat": "1 file changed, 5 insertions(+), 3 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-11",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-11: \"核准 淡入保留 照提案實作\"; recorded by Claude",
+      "lane": "Landing page (intro screen); not Observation Body, the residual panel, the Earth layer sections, Domain Readiness or the PCS State card",
+      "why": "The landing page gains a Clay Mathematics Institute tribute between ENTER and the mission text. intro-screen.js only adds applyTributeTranslations, which writes the tribute title, summary and link text from landing.tribute* and points the link at the current language; ENTER, language switching and the existing landing copy are unchanged. index.html re-mints its ?v= token for returning visitors.",
+      "assets": [
+        {
+          "file": "intro-screen.js",
+          "baselineHash": "6fc0cb2e6c5724997ec04b371dc92230d9ad3e53658d326c8008264fcd1d3003",
+          "rebaselinedHash": "06b368d7014a718e6e9e80fdc128ce16b914af863c48cea4defe75a646462c78",
+          "sinceBaselineCommit": "f9f5944a",
+          "releaseCommits": [
+            "7cd93667 2026-11-11 feat(landing): a four-language tribute to the Clay Mathematics Institute"
+          ],
+          "diffstat": "1 file changed, 16 insertions(+)"
         }
       ]
     }
