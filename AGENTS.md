@@ -44,3 +44,13 @@ User directive recorded 2026-11-09 (Asia/Taipei): the "Live Weather Layers" and 
 - Known and not addressed: NO2 tiles take several seconds each and their extra processing-unit cost has not been measured; WorldPop tiles also load slowly. Changing these, adding an ERA5 map, or re-sourcing a layer each needs a future explicit user instruction targeting these sections. Do not remove or weaken these layers' tests to make later changes pass.
 
 Reference baselines: frontend `7132db1a`; backend `e25a7eb` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions or to scientific validation.
+
+# Domain Readiness freeze
+
+User directive recorded 2026-11-10 (Asia/Taipei): the "Domain Readiness" panel (科學領域面板) is frozen: its twelve domain cards, their status and "N / M datasets connected" counts, the dataset lists and badges, and the "connected datasets" headline.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: `renderDomainReadiness`, `datasetHasAvailableData`, `datasetIsIngested`, and the `status_probe_timeout` label in `i18n/*.json`. `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: the eleven probe-only sources (no PCS adapter reads them, OpenStreetMap Overpass among them) stay listed and counted per domain; a probe that does not answer within 8 s shows "connection timeout" (連線逾時), not "delayed"; the headline counts only sources PCS actually ingests.
+- The probes keep running. A source flipping between answering and timing out (Overpass, Copernicus Land) is the panel working, not a change to it. Removing, re-counting or re-sourcing a dataset needs a future explicit user instruction targeting this panel. Do not remove or weaken these tests to make later changes pass.
+
+Reference baselines: frontend `ab2c24da`; backend `9d250e6` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions.
