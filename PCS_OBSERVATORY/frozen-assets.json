@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 85,
   "assets": {
-    "app.js": "3ec13ce753a3afec872c163b07db6ff18b03cabf160ffcd739e28e755fc369e4",
+    "app.js": "dcfb53e99d25f6f22c83edd195db3436831378e01ae4762290344c3deb3847f0",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
@@ -509,6 +509,25 @@
             "23d54191 2026-11-10 fix(readiness): a timed-out probe says connection timeout, not delayed"
           ],
           "diffstat": "1 file changed, 3 insertions(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-11",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-10: \"全部都做\" (regional layer findings); recorded by Claude",
+      "lane": "Regional layers (not Observation Body, not the frozen Earth layer sections, Domain Readiness or the residual panel)",
+      "why": "Regional layer cards state the earthquake count and source window, and the coastal box is disabled for regions without stations. Only renderRegionalObservation, a new updateRegionalLayerControls and the empty-window message change; frozen sections read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "3ec13ce753a3afec872c163b07db6ff18b03cabf160ffcd739e28e755fc369e4",
+          "rebaselinedHash": "dcfb53e99d25f6f22c83edd195db3436831378e01ae4762290344c3deb3847f0",
+          "sinceBaselineCommit": "23d54191",
+          "releaseCommits": [
+            "7fa1e4ea 2026-11-11 fix(regional): layer cards say what the selected region offers"
+          ],
+          "diffstat": "1 file changed, 20 insertions(+), 1 deletion(-)"
         }
       ]
     }
