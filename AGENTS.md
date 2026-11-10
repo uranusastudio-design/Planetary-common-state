@@ -64,3 +64,13 @@ User directive recorded 2026-11-11 (Asia/Taipei): the regional layers on the Ear
 - The data keeps updating on every request. Adding a CWA tide adapter, adding coastal stations, or re-sourcing earthquakes needs a future explicit user instruction targeting these layers. Do not remove or weaken these tests to make later changes pass.
 
 Reference baselines: frontend `cfc7e11f`; backend `6bac997` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions.
+
+# PCS State and Observation Coverage cards freeze
+
+User directive recorded 2026-11-11 (Asia/Taipei): the "PCS STATE" card and the "觀測覆蓋" (observation coverage) card beneath it are frozen.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: the Earth branch of `updatePcsAvailability`, the state value written in `renderState`, `renderCurrentPcsCoverage` and `displayCoverage`. `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: the Earth PCS State reads HOLD with the reason that the scalar combination operator F_theta is not calibrated, matching L(t) in the residual panel; it shows no number and is not a coverage percentage. Non-Earth targets read N/A. The coverage card keeps "Input complete 5 / 5", which counts L_I's connected feeds although L_I itself is HOLD; that wording was raised and left as it is.
+- A number appears here only after F_theta is defined, calibrated against the equal-weight baseline, and the user instructs it. That work is being discussed with GPT; its outcome needs a future explicit user instruction targeting these cards and the residual panel. Do not remove or weaken these tests to make later changes pass.
+
+Reference baseline: frontend `5db059c9`. It identifies the accepted development baseline; it does not attest to a deployed version.
