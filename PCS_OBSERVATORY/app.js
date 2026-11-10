@@ -1077,10 +1077,29 @@ function renderRegionalSeasonal(payload) {
   selectors.regionalSeasonal.replaceChildren(heading, list);
 }
 
+// The regional layer cards say what the selected region actually offers: how
+// many earthquakes and from which window, and whether it has coastal stations
+// at all (17 of 23 profiles have none, and the box used to fail only on click).
+function updateRegionalLayerControls(payload) {
+  const earthquakeNote = document.querySelector('[data-pcs-layer="regional-earthquakes"]')?.closest("label")?.querySelector("small");
+  const quakes = payload?.earthquakes;
+  if (earthquakeNote && quakes) {
+    earthquakeNote.textContent = quakes.status === "AVAILABLE"
+      ? `${(quakes.events || []).length} ${(quakes.events || []).length === 1 ? "event" : "events"} · ${quakes.scope_label || quakes.source || "USGS"}`
+      : `UNAVAILABLE · ${quakes.scope_label || quakes.source || "earthquake source"}`;
+  }
+  const coastalControl = document.querySelector('[data-pcs-layer="regional-coastal"]');
+  const coastalNote = coastalControl?.closest("label")?.querySelector("small");
+  const stationCount = (payload?.coastal?.stations || []).length;
+  if (coastalControl && !coastalControl.checked) coastalControl.disabled = stationCount === 0;
+  if (coastalNote) coastalNote.textContent = stationCount ? `${stationCount} stations · official catalog + model/observation status` : "No coastal stations configured for this region";
+}
+
 function renderRegionalObservation(payload) {
   activeRegionalObservation = payload;
   selectors.regionalObservationStatus.textContent = "AVAILABLE"; selectors.regionalObservationStatus.className = "status-pill status-normal";
   renderRegionalWeather(payload); renderRegionalCoastal(payload); renderRegionalHazards(payload); renderRegionalSeasonal(payload);
+  updateRegionalLayerControls(payload);
   if (selectors.regionalSources) selectors.regionalSources.replaceChildren(...(payload.sources || []).map((source) => { const item = document.createElement("li"); item.textContent = source; return item; }));
 }
 
@@ -4685,7 +4704,7 @@ class CesiumLayerRuntimeController {
 
   async createRegionalEarthquakeEntry(config, viewer) {
     const payload = await this.regionalPayload(); const events = payload.earthquakes?.events || [];
-    if (!events.length) { const error = new Error("USGS returned no qualifying earthquake points for this profile."); error.runtimeStatus = "UNAVAILABLE"; throw error; }
+    if (!events.length) { const error = new Error(`No qualifying earthquakes for this region in the source window (${payload.earthquakes?.scope_label || "USGS"}).`); error.runtimeStatus = "UNAVAILABLE"; throw error; }
     const entities = events.map((event) => upsertGeographicEntity({
       layerId: config.id, markerId: event.id, coordinates: event, type: "earthquake-point", metadata: event,
       entityOptions: {
