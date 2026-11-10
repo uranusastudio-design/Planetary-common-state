@@ -74,3 +74,12 @@ User directive recorded 2026-11-11 (Asia/Taipei): the "PCS STATE" card and the "
 - A number appears here only after F_theta is defined, calibrated against the equal-weight baseline, and the user instructs it. That work is being discussed with GPT; its outcome needs a future explicit user instruction targeting these cards and the residual panel. Do not remove or weaken these tests to make later changes pass.
 
 Reference baseline: frontend `5db059c9`. It identifies the accepted development baseline; it does not attest to a deployed version.
+
+# Entry page and CMI tribute freeze
+
+User directive recorded 2026-11-11 (Asia/Taipei): the observatory's entry page is finished and frozen — 「這個首頁不再動了」. That is the intro screen (logo, the EN / 中文 / 日本語 / 한국어 switch, title and subtitle, ENTER, the Clay Mathematics Institute tribute block with its summary and "Read Tribute" link, the PCS mission text, the footer) and the full tribute page `PCS_OBSERVATORY/tribute/clay-mathematics-institute/`.
+
+- Frozen: `PCS_OBSERVATORY/intro-screen.js`, `PCS_OBSERVATORY/intro-screen.css`, the intro section of `PCS_OBSERVATORY/index.html`, the `intro` keys in `PCS_OBSERVATORY/i18n/*.json`, and the tribute page with its `tribute.css`. The tribute text is Alvin's, signed ALVIN LIN, Independent Researcher, Planetary Common State (PCS), November 2026.
+- Changing any of these needs a future explicit user instruction targeting the entry page. Shared files (`index.html`, `i18n/*.json`) stay shared; edits for other features must leave the entry page reading and behaving exactly as now.
+
+Reference baseline: frontend `1b8c841d`. It identifies the accepted development baseline; it does not attest to a deployed version.
