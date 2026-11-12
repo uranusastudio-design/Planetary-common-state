@@ -83,3 +83,14 @@ User directive recorded 2026-11-11 (Asia/Taipei): the observatory's entry page i
 - Changing any of these needs a future explicit user instruction targeting the entry page. Shared files (`index.html`, `i18n/*.json`) stay shared; edits for other features must leave the entry page reading and behaving exactly as now.
 
 Reference baseline: frontend `1b8c841d`. It identifies the accepted development baseline; it does not attest to a deployed version.
+
+# Seasonal effects freeze
+
+User directive recorded 2026-11-12 (Asia/Taipei): the seasonal effects are finished and frozen — 「凍結 節慶效果 … 我都看了 很完美」. That is the "Seasonal" / 節慶 switch group in the top navigation (❄ Snow, 🛷 Sleigh, 🔔 Music, each on by default and remembered per visitor), the snowfall over the observatory page, Santa's sleigh with two reindeer (the leader's nose glows) and three wrapped gifts with ribbons and bows circling the Earth globe, and the "Jingle Bells" chorus synthesised in the browser at master gain 0.18.
+
+- Frozen: `PCS_OBSERVATORY/pcs-festive.js` and its script tag in `PCS_OBSERVATORY/index.html`, with its entries in `deploy-cache-tokens.json` and `frozen-assets.json`.
+- Decided and kept as it stands: nothing starts before ENTER removes the frozen entry page; music starts on the ENTER click because browsers need an interaction before sound; snow and sleigh default off only when the visitor's system asks for reduced motion and they have not chosen; the sleigh is hidden behind the Earth, for other bodies and while Deep Space has the stage; the module only reads the page and touches no `app.js` state or Cesium scene object.
+- The season ends at local midnight after 25 December 2026: nothing starts, the switches disappear, and an open page turns off within a minute. That is the effect working, not a change to it. Running it again in a later year needs a future explicit user instruction.
+- Changing any of this needs a future explicit user instruction targeting the seasonal effects.
+
+Reference baseline: frontend `74c9bd8a`. It identifies the accepted development baseline; it does not attest to a deployed version.
