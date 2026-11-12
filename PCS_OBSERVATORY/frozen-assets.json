@@ -88,7 +88,7 @@
     "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b",
     "canonical-catalog-layer.js": "f2981053c2e2fe94b8a7cb3d04950e4f149dc7ef4d21adf76dafee1dc970d9af",
     "cosmic-search-archive.js": "0a0d35095379c6a4596ac6f0a4c7f3076a49157b7788095bbd14529216174f8c",
-    "pcs-festive.js": "c5bc0a1e2b768ab4040e200fbf1fcd0d7a767bbb0908a255e40652c4966508f0"
+    "pcs-festive.js": "5f406d008f28045fc3d7124d6d7e010ca390e4b1fd2019ea2b64e42c9dbb97cb"
   },
   "rebaselines": [
     {
@@ -605,6 +605,25 @@
             "8b23f2a6 2026-11-12 feat(festive): end the season after Christmas Day; music three times louder"
           ],
           "diffstat": "1 file changed, 29 insertions(+), 3 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-12",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-12: \"雪橇上面改成 有蝴蝶結彩帶的禮物\"; recorded by Claude",
+      "lane": "Seasonal decoration (pcs-festive.js) only; no frozen panel, layer or the entry page",
+      "why": "The sack on the sleigh becomes three wrapped gifts with ribbons and bows, and Santa sits slightly further forward so all three show. Drawing only; switches, season end and music are unchanged.",
+      "assets": [
+        {
+          "file": "pcs-festive.js",
+          "baselineHash": "c5bc0a1e2b768ab4040e200fbf1fcd0d7a767bbb0908a255e40652c4966508f0",
+          "rebaselinedHash": "5f406d008f28045fc3d7124d6d7e010ca390e4b1fd2019ea2b64e42c9dbb97cb",
+          "sinceBaselineCommit": "8b23f2a6",
+          "releaseCommits": [
+            "298776d8 2026-11-12 feat(festive): wrapped gifts with ribbons and bows on the sleigh"
+          ],
+          "diffstat": "1 file changed, 32 insertions(+), 6 deletions(-)"
         }
       ]
     }
