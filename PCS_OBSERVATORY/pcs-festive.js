@@ -329,13 +329,15 @@
     ctx.quadraticCurveTo(10 * u, 4.2 * u, 9.5 * u, 1.5 * u);
     ctx.stroke();
 
-    // Sack.
-    ctx.fillStyle = "#7a4a22";
-    ctx.beginPath();
-    ctx.ellipse(-8 * u, -3.5 * u, 3.4 * u, 4 * u, -0.2, 0, Math.PI * 2);
-    ctx.fill();
+    // Gifts, wrapped with ribbon and a bow, tallest at the back so every bow
+    // shows. Each stands on the sleigh body (bottom edge at -1.5).
+    paintGift(ctx, u, -12.6, -7.1, 3.4, 5.6, "#f5f5f5", "#d32f2f");
+    paintGift(ctx, u, -9.4, -5.3, 3, 3.8, "#2e7d32", "#ffd54f");
+    paintGift(ctx, u, -6.6, -4.5, 2.8, 3, "#1565c0", "#f48fb1");
 
-    // Santa.
+    // Santa, sitting forward of the gifts.
+    ctx.save();
+    ctx.translate(1.6 * u, 0);
     ctx.fillStyle = "#c62828";
     ctx.beginPath();
     ctx.ellipse(-2 * u, -4 * u, 3.2 * u, 3.6 * u, 0, 0, Math.PI * 2);
@@ -361,6 +363,8 @@
     ctx.fill();
     ctx.fillRect(-3.6 * u, -10.2 * u, 4.4 * u, 0.9 * u);
 
+    ctx.restore();
+
     // Sleigh body.
     ctx.fillStyle = "#b71c1c";
     ctx.beginPath();
@@ -378,6 +382,28 @@
     ctx.moveTo(-11 * u, 0.6 * u);
     ctx.lineTo(5 * u, 0.6 * u);
     ctx.stroke();
+  }
+
+  // A box from (x, y) to (x + w, y + h) in units, ribbon crossing it and a
+  // two-loop bow on the lid.
+  function paintGift(ctx, u, x, y, w, h, paper, ribbon) {
+    ctx.fillStyle = paper;
+    ctx.fillRect(x * u, y * u, w * u, h * u);
+    ctx.fillStyle = ribbon;
+    const band = Math.max(0.55, w * 0.16);
+    ctx.fillRect((x + w / 2 - band / 2) * u, y * u, band * u, h * u);
+    ctx.fillRect(x * u, (y + h / 2 - band / 2) * u, w * u, band * u);
+    const cx = (x + w / 2) * u;
+    const cy = y * u;
+    const loop = Math.max(0.9, w * 0.26) * u;
+    [-1, 1].forEach((side) => {
+      ctx.beginPath();
+      ctx.ellipse(cx + side * loop * 0.75, cy - loop * 0.45, loop * 0.8, loop * 0.5, side * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.beginPath();
+    ctx.arc(cx, cy - loop * 0.2, loop * 0.32, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function paintReindeer(ctx, u, x, leader, gallop) {
