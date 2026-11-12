@@ -155,9 +155,18 @@ test("the count is what the report says, so the report cannot quietly age", () =
   // tokens and recorded integrity baselines. Combined with the upstream
   // analysis-core/domain-map promotion above: 174 executed, 93 in the shared
   // closure, and 81 individually tracked outside it.
-  assert.equal(executed.size, 174);
+  //
+  // 2026-11-12: pcs-festive.js (seasonal snow and sleigh, Alvin's request)
+  // admitted the same way — its own content token in index.html and
+  // deploy-cache-tokens.json, an additions record and a frozen baseline. Not
+  // in OFF_GRAPH, so the shared closure and its token do not move.
+  //
+  //   executed           174 → 175   +1
+  //   shared closure      93 →  93
+  //   tracked outside     81 →  82   +1
+  assert.equal(executed.size, 175);
   assert.equal(executed.size - unguarded.length, 93);
-  assert.equal(unguarded.length, 81);
+  assert.equal(unguarded.length, 82);
 });
 
 // ---------------------------------------------------------------------------

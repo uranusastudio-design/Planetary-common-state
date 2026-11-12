@@ -1,7 +1,7 @@
 {
   "note": "Baseline content hashes for executable assets that run outside the deploy closure. Hashed with every ?v= normalised out, so re-minting the deploy token does not disturb them. A changed hash fails the deployment check until the file is either brought into the closure or its baseline is deliberately updated. FROZEN is not an exemption from integrity checking. Rebaselining is recorded in `rebaselines`, with the previous hash, the release commits that changed the file and the diffstat; a baseline may not move without that record.",
   "recordedOn": "2026-10-22",
-  "count": 85,
+  "count": 86,
   "assets": {
     "app.js": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
@@ -87,7 +87,8 @@
     "pcs-knowledge-report-mount.js": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
     "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b",
     "canonical-catalog-layer.js": "f2981053c2e2fe94b8a7cb3d04950e4f149dc7ef4d21adf76dafee1dc970d9af",
-    "cosmic-search-archive.js": "0a0d35095379c6a4596ac6f0a4c7f3076a49157b7788095bbd14529216174f8c"
+    "cosmic-search-archive.js": "0a0d35095379c6a4596ac6f0a4c7f3076a49157b7788095bbd14529216174f8c",
+    "pcs-festive.js": "b048be67f191c712c12edac3f5fbcfbdb77ebdc1a6d7a5f977dd007e26f0b7e0"
   },
   "rebaselines": [
     {
@@ -815,6 +816,18 @@
           "file": "cosmic-search-archive.js",
           "sha256": "0a0d35095379c6a4596ac6f0a4c7f3076a49157b7788095bbd14529216174f8c",
           "addedBy": "94aa503e"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-12",
+      "phase": "SEASONAL DECORATION (snow, sleigh, music)",
+      "reason": "pcs-festive.js is loaded by index.html directly with its own content-derived token (festive-<sha12>) in index.html and deploy-cache-tokens.json. Did not re-mint the shared scene token; it is not added to OFF_GRAPH because that would move the shared closure digest. It reads the page only and changes no app.js state or Cesium scene object.",
+      "files": [
+        {
+          "file": "pcs-festive.js",
+          "sha256": "b048be67f191c712c12edac3f5fbcfbdb77ebdc1a6d7a5f977dd007e26f0b7e0",
+          "addedBy": "feat(festive) 2026-11-12"
         }
       ]
     }
