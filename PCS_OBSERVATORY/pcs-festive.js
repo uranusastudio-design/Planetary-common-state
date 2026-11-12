@@ -25,6 +25,14 @@
   const doc = global.document;
   if (!doc || global.PCSFestive) return;
 
+  // The season ends after Christmas Day, at midnight in the visitor's own
+  // time zone (Alvin, 2026-11-12: 「聖誕節後自動關掉」). From then on nothing
+  // starts and no switch is shown; a page left open across that midnight
+  // turns everything off at the next frame or music tick.
+  const SEASON_END = new Date(2026, 11, 26).getTime();
+  const seasonOver = () => Date.now() >= SEASON_END;
+  if (seasonOver()) return;
+
   const STORAGE = { snow: "pcs-festive-snow", sleigh: "pcs-festive-sleigh", music: "pcs-festive-music" };
   const KEYS = ["snow", "sleigh", "music"];
   const ICONS = { snow: "❄", sleigh: "🛷", music: "🔔" };
@@ -488,7 +496,7 @@
   }
 
   function musicTick() {
-    if (!music.playing) return;
+    if (!music.playing || endSeasonIfOver()) return;
     const now = music.ctx.currentTime;
     if (now + 0.5 > music.loopStart) {
       scheduleLoop(music.loopStart);
@@ -509,7 +517,8 @@
       music.ctx.resume?.();
       music.master.gain.cancelScheduledValues(music.ctx.currentTime);
       music.master.gain.setValueAtTime(0.0001, music.ctx.currentTime);
-      music.master.gain.exponentialRampToValueAtTime(0.06, music.ctx.currentTime + 1.2);
+      // 0.18 = three times the first release's 0.06 (Alvin: too quiet).
+      music.master.gain.exponentialRampToValueAtTime(0.18, music.ctx.currentTime + 1.2);
       music.loopStart = music.ctx.currentTime + 0.3;
       music.playing = true;
       musicTick();
@@ -552,6 +561,7 @@
 
   function frame(now) {
     running = false;
+    if (endSeasonIfOver()) return;
     const time = now / 1000;
     const dt = last ? Math.min(0.1, time - last) : 0;
     last = time;
@@ -591,7 +601,7 @@
   });
 
   function setEnabled(key, value) {
-    if (!(key in state)) return;
+    if (!(key in state) || ended) return;
     state[key] = Boolean(value);
     writeSetting(key, state[key]);
     renderControls();
@@ -600,6 +610,22 @@
     if (!state.sleigh) sleighCanvas.style.display = "none";
     schedule();
   }
+
+  // Season over while the page is open: switch everything off for this visit
+  // (the visitor's saved choices are left alone) and take the switches away.
+  let ended = false;
+  function endSeasonIfOver() {
+    if (ended || !seasonOver()) return ended;
+    ended = true;
+    KEYS.forEach((key) => { state[key] = false; });
+    updateMusic();
+    snowCanvas.remove();
+    sleighCanvas.remove();
+    controls.remove();
+    global.clearInterval(seasonTimer);
+    return true;
+  }
+  const seasonTimer = global.setInterval(endSeasonIfOver, 60000);
 
   global.PCSFestive = Object.freeze({
     isEnabled: (key) => Boolean(state[key]),
