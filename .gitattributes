@@ -4,6 +4,8 @@
 # Preserve byte-exact upstream catalog downloads and their recorded checksums.
 PCS_OBSERVATORY/assets/deep-space/phase-3/raw/*.tsv -text -diff
 PCS_OBSERVATORY/assets/deep-space/local-cosmic-web/raw/* -text -diff
+PCS_OBSERVATORY/assets/deep-space/canonical-search/raw/openngc-NGC_guide.txt -text -diff
+PCS_OBSERVATORY/assets/deep-space/canonical-search/raw/openngc-README.md -text -diff
 
 # Author originals are preserved byte-exact; their hashes are recorded in
 # PCS_CONTINUITY/15_INTEGRITY_MANIFEST/author-originals.manifest.json

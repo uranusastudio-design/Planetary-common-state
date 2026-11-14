@@ -8,6 +8,9 @@
   const body = document.querySelector("#intro-body");
   const footerTitle = document.querySelector(".intro-screen__footer strong");
   const footerCopyright = document.querySelector(".intro-screen__footer span");
+  const tributeTitle = document.querySelector("#intro-tribute-title");
+  const tributeSummary = document.querySelector("#intro-tribute-summary");
+  const tributeLink = document.querySelector("#intro-tribute-link");
   const languageButtons = document.querySelectorAll("[data-intro-language]");
   const observatoryContent = document.querySelectorAll("[data-observatory-content]");
   const observatoryTitle = document.querySelector("#page-title");
@@ -29,6 +32,18 @@
     });
   }
 
+  // Clay Mathematics Institute tribute: summary on the landing page, full
+  // four-language text on its own page, opened at the current language.
+  function applyTributeTranslations() {
+    if (!tributeTitle || !tributeSummary || !tributeLink) return;
+
+    tributeTitle.textContent = i18n.translate("landing.tributeTitle", tributeTitle.textContent);
+    tributeSummary.textContent = i18n.translate("landing.tributeSummary", tributeSummary.textContent);
+    tributeLink.textContent = i18n.translate("landing.tributeLink", tributeLink.textContent);
+    const page = tributeLink.getAttribute("href").split("#")[0];
+    tributeLink.setAttribute("href", `${page}#${i18n.getLanguage()}`);
+  }
+
   function applyLandingTranslations() {
     if (!i18n) return;
 
@@ -38,6 +53,7 @@
     enterButton.textContent = i18n.translate("landing.enter", "ENTER");
     footerTitle.textContent = i18n.translate("landing.footerTitle", footerTitle.textContent);
     footerCopyright.textContent = i18n.translate("landing.footerCopyright", footerCopyright.textContent);
+    applyTributeTranslations();
     updateLanguageButtons(i18n.getLanguage());
   }
 

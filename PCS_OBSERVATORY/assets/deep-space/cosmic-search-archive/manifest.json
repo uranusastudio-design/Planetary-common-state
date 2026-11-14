@@ -1,0 +1,465 @@
+{
+  "schemaVersion": "pcs-cosmic-search-archive-v1",
+  "scope": "Full locally pinned source catalogs; not the entire SDSS survey. Exact catalog-ID lookup; resident 3D rendering remains separately bounded.",
+  "sources": {
+    "galaxy": {
+      "catalog": "J/MNRAS/438/3465",
+      "doi": "10.1093/mnras/stt2456",
+      "sourceFile": "filament-table3.dat.gz",
+      "sourceSha256": "970506dcd23d5a98a0deb6d8c3caee67672bf5d8a3da721d307bfa4d68d2eab1",
+      "count": 576493,
+      "columns": [
+        "id",
+        "raDeg",
+        "decDeg",
+        "distanceMpcH",
+        "redshift",
+        "resident"
+      ],
+      "shards": {
+        "0": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-0.json",
+          "count": 9999,
+          "sha256": "f9c85abf63c8b2983d5ec92f87f62b18c689d5f9b614da659268087c1dd0f7a8",
+          "bytes": 502272
+        },
+        "1": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-1.json",
+          "count": 10000,
+          "sha256": "0b881b046b1a124cf87e32e5c40ba7af3308dff8f3b0a65d10f5c52464b1cc5b",
+          "bytes": 512623
+        },
+        "2": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-2.json",
+          "count": 10000,
+          "sha256": "bffd609ed48a49d95b1e4c9598f690253513faec0726cd2f661907defb0c5f80",
+          "bytes": 513811
+        },
+        "3": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-3.json",
+          "count": 10000,
+          "sha256": "bf1f1e650d7a24133123c89af0a1a51752b41bfaa9d50dc1c86020bc119cc6cc",
+          "bytes": 514413
+        },
+        "4": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-4.json",
+          "count": 10000,
+          "sha256": "116548085f7c2e43ea480962df31217003ba8f4afe76096e4c3ec0ef8898ffa4",
+          "bytes": 514381
+        },
+        "5": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-5.json",
+          "count": 10000,
+          "sha256": "db4a04b9e79507c676c091e092f91f04d4957f357663f3ee61d4400351037295",
+          "bytes": 514266
+        },
+        "6": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-6.json",
+          "count": 10000,
+          "sha256": "2860694e834c43294614af967d39fb03e82f62379dbf32256f6b71341a38be69",
+          "bytes": 513586
+        },
+        "7": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-7.json",
+          "count": 10000,
+          "sha256": "1c5f7f6ca86404b39b3980b60f6d0b950c3253827a9c615273e109d182c588ee",
+          "bytes": 512805
+        },
+        "8": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-8.json",
+          "count": 10000,
+          "sha256": "905c77e64526c653a5c855da68a0b8a1a998ab2772dbb410754176dc5b3d169e",
+          "bytes": 513941
+        },
+        "9": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-9.json",
+          "count": 10000,
+          "sha256": "9e0e151b06ebec808fb6a88a35181c7c1441fd6f5794bc033f1fbad9a247f9b9",
+          "bytes": 514947
+        },
+        "10": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-10.json",
+          "count": 10000,
+          "sha256": "eb2cbe7c873be4e28f1f9567b26f33bf5720d04cbd598d49a2e56d50f83d1d36",
+          "bytes": 524904
+        },
+        "11": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-11.json",
+          "count": 10000,
+          "sha256": "279757aebaf91e2cf72ab7b78c7b65649f5a8b7aa408e065b82ef3d406691e07",
+          "bytes": 525327
+        },
+        "12": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-12.json",
+          "count": 10000,
+          "sha256": "3660e32345ee31a1480d9b029d93c5891adb5f6723cf951a45c700c74b8737af",
+          "bytes": 524648
+        },
+        "13": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-13.json",
+          "count": 10000,
+          "sha256": "2c5d44f34b0f6651212630460f336323c28115cd9a9f011c8eb812e95a16f1f1",
+          "bytes": 525099
+        },
+        "14": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-14.json",
+          "count": 10000,
+          "sha256": "394e6fd6a7f7a95ec055cdfe10d8454b191f037eca6c7a070b52c14998c4fe22",
+          "bytes": 525185
+        },
+        "15": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-15.json",
+          "count": 10000,
+          "sha256": "22bb16e446978244259ba16dd9717ece543d575cc27f4e9e9775abb0807a4226",
+          "bytes": 524788
+        },
+        "16": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-16.json",
+          "count": 10000,
+          "sha256": "cee6899fac86a89f6217331022c3f2c875bf7a5a8adea1c4f0c184b2526b4cde",
+          "bytes": 525354
+        },
+        "17": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-17.json",
+          "count": 10000,
+          "sha256": "d99562197016ec6c5cb4c0d0a8a745a6edffbe450b4929cb40a00aa5f9b57ddf",
+          "bytes": 524374
+        },
+        "18": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-18.json",
+          "count": 10000,
+          "sha256": "5b7ba1968195d6d54236d7d57dba78633f8d3f680801dcf4da500de546c7d256",
+          "bytes": 524806
+        },
+        "19": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-19.json",
+          "count": 10000,
+          "sha256": "b55ce0975a96c066602b7dda1fad691ba4e4a029b4e418533490549b8b056933",
+          "bytes": 525210
+        },
+        "20": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-20.json",
+          "count": 10000,
+          "sha256": "12cab067d30b3a9a955bc9d24c5f837f9c7ddfaaa5327670adcdd01f4263fbc1",
+          "bytes": 524660
+        },
+        "21": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-21.json",
+          "count": 10000,
+          "sha256": "825b3173a741dad270b7ea85a2a20c435170dba46c62fa7c7e60601da1b539cb",
+          "bytes": 523139
+        },
+        "22": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-22.json",
+          "count": 10000,
+          "sha256": "9f42c747b0b7bd79064e38ce90e5eebc95283cb8ac905acac48797ce6526d7f6",
+          "bytes": 523157
+        },
+        "23": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-23.json",
+          "count": 10000,
+          "sha256": "099724d5bf39e94f42c60f0cdf3d463744dd01e79329d1acc889aa05fa6dc372",
+          "bytes": 523647
+        },
+        "24": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-24.json",
+          "count": 10000,
+          "sha256": "a85d9b8ab90bae97b05ea8dea70a9c97756d0ee4310d083a33b3897b8cdcb802",
+          "bytes": 523254
+        },
+        "25": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-25.json",
+          "count": 10000,
+          "sha256": "aef77c0d85c08b98322ccd8f6ec3064997541a8320a4d8083c4dfa116a57f6b1",
+          "bytes": 523098
+        },
+        "26": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-26.json",
+          "count": 10000,
+          "sha256": "f739482db8806cebd449f4ee83166b1630ee0f49e58d3d839f3bc9010a44cbbc",
+          "bytes": 523732
+        },
+        "27": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-27.json",
+          "count": 10000,
+          "sha256": "fec2665ad8f0657ebc333e1d909520902ab170820a70e88b9cab4271b3d8c210",
+          "bytes": 525906
+        },
+        "28": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-28.json",
+          "count": 10000,
+          "sha256": "27ef9c058e35da95ec0cc9b226675a7bff9a0a44689c5bb5af9e0f13bbbc08d1",
+          "bytes": 525390
+        },
+        "29": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-29.json",
+          "count": 10000,
+          "sha256": "72f60ff4cae119cf89df41495f977ebc7a2fdbefd14ae257c0ed60bfd247565f",
+          "bytes": 526225
+        },
+        "30": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-30.json",
+          "count": 10000,
+          "sha256": "cf70899185a8451e129464c08bdfb10fe919f85c1bd56fc948b9551384dd10f5",
+          "bytes": 526237
+        },
+        "31": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-31.json",
+          "count": 10000,
+          "sha256": "1d8b61cc72f57523d9e90f8f25b19e7dfb04c9025d4f250c795afa7706b3e269",
+          "bytes": 526089
+        },
+        "32": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-32.json",
+          "count": 10000,
+          "sha256": "99e99216040eb24af2954bcac6ab487725b6e9018a0d612ef811c27886a75dc8",
+          "bytes": 526226
+        },
+        "33": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-33.json",
+          "count": 10000,
+          "sha256": "c91e715ae70861f7ae3ce7c9a2317f5b58fa8c26c0016906aa29dc8304d37c01",
+          "bytes": 525498
+        },
+        "34": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-34.json",
+          "count": 10000,
+          "sha256": "9a8b34e46a1519d160aeddf4f0d7f8fcda51a5fa54719cc872ba8d1bb2dcb14b",
+          "bytes": 524746
+        },
+        "35": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-35.json",
+          "count": 10000,
+          "sha256": "019a944dcc81926c03a6fc4254f53c1c760ea5fe50bd6b6b3356e0031ff5d372",
+          "bytes": 524193
+        },
+        "36": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-36.json",
+          "count": 10000,
+          "sha256": "bd18bf2b0835bfb0d3a9b4ac4c1d1e2f5c15c1491e6562a1fd19d878ba9b06ce",
+          "bytes": 525807
+        },
+        "37": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-37.json",
+          "count": 10000,
+          "sha256": "87114e4c0d1f451ee77c6e802ab3de83435a48b06a2d6ccccba8be6c8a3155a0",
+          "bytes": 525411
+        },
+        "38": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-38.json",
+          "count": 10000,
+          "sha256": "816eaed60d0ff800cf788234cfa4245486df835dac7985e9e2080a38e559e5ff",
+          "bytes": 526161
+        },
+        "39": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-39.json",
+          "count": 10000,
+          "sha256": "db86f3366203f3ebfd6641b22c730196eee39d0688294baaace00d0d6e0cf405",
+          "bytes": 525140
+        },
+        "40": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-40.json",
+          "count": 10000,
+          "sha256": "a25dbe11e7ceaef177a647d7ac8d64f00054da3ee52cae0b86f5337de01c5a48",
+          "bytes": 524334
+        },
+        "41": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-41.json",
+          "count": 10000,
+          "sha256": "68b7f34de037253581dc69585a175a65cbb34b1d824cee92f781bf2e662a6c43",
+          "bytes": 524848
+        },
+        "42": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-42.json",
+          "count": 10000,
+          "sha256": "f4a9b29df34ab8eaafa8b8f6a1f2ee7c5bd6f880461592c7850177413c0afaaa",
+          "bytes": 524195
+        },
+        "43": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-43.json",
+          "count": 10000,
+          "sha256": "0d54cd78dee6fb638b64a59d6c1ba3bd46f29da17c48f8277468735ae5bca18c",
+          "bytes": 523446
+        },
+        "44": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-44.json",
+          "count": 10000,
+          "sha256": "c85187ae917e98f69c1ba6de38f032f0b6061a14808174148af3e9246a2b953e",
+          "bytes": 522075
+        },
+        "45": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-45.json",
+          "count": 10000,
+          "sha256": "77cc386adef63debe08f751ac70705413d2b19ad26821d84f9091dec06370ddf",
+          "bytes": 519918
+        },
+        "46": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-46.json",
+          "count": 10000,
+          "sha256": "e40fa122e3ec136a2d6e6f445fc537231663485be6d60b70f3f00ad4ca838320",
+          "bytes": 520924
+        },
+        "47": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-47.json",
+          "count": 10000,
+          "sha256": "94180c176dab525d73d481c43e2bfeace47f53167177a270e05f91b67958003a",
+          "bytes": 522201
+        },
+        "48": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-48.json",
+          "count": 10000,
+          "sha256": "ed834ebaa7f3d8737c715d974b89947987495153e87da76f50c631e847539a96",
+          "bytes": 524700
+        },
+        "49": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-49.json",
+          "count": 10000,
+          "sha256": "2b370d3072b6402b9bd4ea94a8a463407fe612db4ac235a5df601497e32cd6e8",
+          "bytes": 525405
+        },
+        "50": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-50.json",
+          "count": 10000,
+          "sha256": "d9f8760922d6e0e8b455006c9bb708acb50e82a0de6c521a96d905b3dfd1b7da",
+          "bytes": 524351
+        },
+        "51": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-51.json",
+          "count": 10000,
+          "sha256": "8195dc99f2a2143038f78a0cc716aa461a36e5c52d8bdaaa6b8076a038e8192a",
+          "bytes": 522316
+        },
+        "52": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-52.json",
+          "count": 10000,
+          "sha256": "ca6765ec447c7fad8fd23def19b8dd5b2d844603a1a03b122d8d1ce3cfeecf22",
+          "bytes": 522198
+        },
+        "53": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-53.json",
+          "count": 10000,
+          "sha256": "577240393a3dc259c32e6c2cd68667f3d7567b8fbdf0ff8b777654cbfc0d3c57",
+          "bytes": 524435
+        },
+        "54": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-54.json",
+          "count": 10000,
+          "sha256": "807d945a0391936755598008dc766b1588fdb7cbb3ec99090445436dd3f6649c",
+          "bytes": 524458
+        },
+        "55": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-55.json",
+          "count": 10000,
+          "sha256": "88572896934c85f944d36b1d9d0db324b77bce4c82f21bbe361d758cf3878f9e",
+          "bytes": 525832
+        },
+        "56": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-56.json",
+          "count": 10000,
+          "sha256": "0b53fd35a446c8cbb3496380b7638841e138f5dafc2f9777d72be726fdc311b9",
+          "bytes": 524626
+        },
+        "57": {
+          "path": "assets/deep-space/cosmic-search-archive/galaxy-57.json",
+          "count": 6494,
+          "sha256": "2dadfedda00d29398b43254743d1fac10fcbb15b539a1c16cea77e15100d5aae",
+          "bytes": 340088
+        }
+      }
+    },
+    "group": {
+      "catalog": "J/A+A/540/A106",
+      "doi": "10.1051/0004-6361/201118687",
+      "sourceFile": "dr8gr.dat.gz",
+      "sourceSha256": "9816fe6be1802fcea5ecfb054daf5d76078a7bd6f134ec4b3f53ba1e644242f8",
+      "count": 77858,
+      "columns": [
+        "id",
+        "raDeg",
+        "decDeg",
+        "distanceMpcH",
+        "redshift",
+        "richness",
+        "resident"
+      ],
+      "shards": {
+        "0": {
+          "path": "assets/deep-space/cosmic-search-archive/group-0.json",
+          "count": 9999,
+          "sha256": "f5ea51e1634e0f66fb880b22dbb88f343285ffb16f84e40209463148ea51dba2",
+          "bytes": 500106
+        },
+        "1": {
+          "path": "assets/deep-space/cosmic-search-archive/group-1.json",
+          "count": 10000,
+          "sha256": "f2e50ecac41ef694bdff5ce7c64a285fa2c9ec8cd6cc4fe6827ece9506612049",
+          "bytes": 513252
+        },
+        "2": {
+          "path": "assets/deep-space/cosmic-search-archive/group-2.json",
+          "count": 10000,
+          "sha256": "b42c2607cfec956cf26eaa906a714839f4cd24ff2cc6a53e6b31e3f2a586c5d0",
+          "bytes": 513101
+        },
+        "3": {
+          "path": "assets/deep-space/cosmic-search-archive/group-3.json",
+          "count": 10000,
+          "sha256": "1ddbadfca372eec05aa20177358917d4e691989e47ada810408afacdfa9e5bf8",
+          "bytes": 511949
+        },
+        "4": {
+          "path": "assets/deep-space/cosmic-search-archive/group-4.json",
+          "count": 10000,
+          "sha256": "84a9de4e620b04dd9adc0724c08d7969495ac033bc63a385343cd28ef5b05bdb",
+          "bytes": 514312
+        },
+        "5": {
+          "path": "assets/deep-space/cosmic-search-archive/group-5.json",
+          "count": 10000,
+          "sha256": "210063883039671d881e08dd2c723020ae9a0b29f24c5391263644991c465a2d",
+          "bytes": 513316
+        },
+        "6": {
+          "path": "assets/deep-space/cosmic-search-archive/group-6.json",
+          "count": 10000,
+          "sha256": "cd042c1f23355ba86a07821ffcc082ce8acb2ebae22482885dde49638238a81f",
+          "bytes": 511014
+        },
+        "7": {
+          "path": "assets/deep-space/cosmic-search-archive/group-7.json",
+          "count": 7859,
+          "sha256": "b57a9be793b9f892bc944d204211b3af98c0d47ce216dd7b9a791c70b94638ab",
+          "bytes": 403193
+        }
+      }
+    },
+    "filament": {
+      "catalog": "J/MNRAS/438/3465",
+      "doi": "10.1093/mnras/stt2456",
+      "sourceFile": "filament-table1.dat.gz",
+      "sourceSha256": "6a017f1374f402692f653421dd4b624078036a4f01992f54734c5e92a6273f28",
+      "count": 15421,
+      "columns": [
+        "id",
+        "lengthMpcH",
+        "pointCount",
+        "resident"
+      ],
+      "shards": {
+        "0": {
+          "path": "assets/deep-space/cosmic-search-archive/filament-0.json",
+          "count": 9999,
+          "sha256": "13bfe782483fa4a7eef3a4607fd3b602d9e41869fc8421b4737c779c004f98d8",
+          "bytes": 238138
+        },
+        "1": {
+          "path": "assets/deep-space/cosmic-search-archive/filament-1.json",
+          "count": 5422,
+          "sha256": "83242918bf199f873c3943164269f21f2c6df206cedc09bb9aaf9788b3f923bf",
+          "bytes": 132065
+        }
+      }
+    }
+  },
+  "total": 669772
+}

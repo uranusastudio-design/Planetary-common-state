@@ -227,7 +227,7 @@ test("runtime translation rerenders stable scale contexts instead of caching loc
 test("Phase 3 scales use the existing Deep Space state machine and cleanup path", () => {
   assert.match(manager, /let scaleContext="solar"/);
   for (const context of ["nearby", "milky-way", "local-group", "solar"]) assert.ok(manager.includes(`setScaleControls("${context}")`));
-  assert.match(manager, /function clearScaleLayers\(\)\{nearbyLayer\?\.unload\(\);milkyWayLayer\?\.unload\(\);localGroupLayer\?\.unload\(\)/);
+  assert.match(manager, /function clearScaleLayers\(\)\{canonicalCatalogLayer\?\.clear\(\);void canonicalCatalogLayer\?\.show\(scaleContext,mode\);nearbyLayer\?\.unload\(\);milkyWayLayer\?\.unload\(\);localGroupLayer\?\.unload\(\)/);
   assert.match(manager, /function close\(\)[\s\S]*milkyWayLayer\?\.dispose\(\)[\s\S]*localGroupLayer\?\.dispose\(\)/);
   assert.doesNotMatch(manager, /new Cesium\.Viewer|createElement\(["']canvas/);
 });

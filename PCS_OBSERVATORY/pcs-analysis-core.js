@@ -3,12 +3,14 @@
  * Abstract system-state sphere for Planetary Common State Observatory.
  * Does NOT render Earth geography. Does NOT generate fake scores or L(t) values.
  */
-import { PCS_DOMAINS, resolveDomainStatus } from "./pcs-domain-map.js";
+import { PCS_DOMAINS, createDomainStatusStore, resolveDomainStatus, resolveReadinessStatuses } from "./pcs-domain-map.js?v=knowledge-panel-v50-c4db0690";
 
 const ENGINE_STATE_URL = "../PCS_ENGINE/output/latest_state.json";
 
 // ── Internal state ──────────────────────────────────────────────────────────
-let domainStatus = {}; // { atmosphere: "LIVE", ocean: "PARTIAL", ... }
+let domainStatus = {}; // { atmosphere: "LIVE", ocean: "PARTIAL", ... } — derived, never written directly
+// Live readiness over the engine-file fallback, whichever arrives first.
+const domainStatusStore = createDomainStatusStore((statuses) => { domainStatus = statuses; });
 let geographicContext = window.pcsGeoState || { scale: "planet", label: "Earth" };
 let selectedItem = null; // { type, domain, label, source, ... } | null
 let animFrame = null;
@@ -170,7 +172,7 @@ async function loadEngineState() {
     PCS_DOMAINS.forEach((d) => {
       newStatus[d.id] = resolveDomainStatus(engineDomains, d);
     });
-    domainStatus = newStatus;
+    domainStatusStore.setEngine(newStatus);
     renderDomainNodes();
 
     // Pipeline: Observations is NOT written here. The observation registry is
@@ -211,20 +213,9 @@ async function loadEngineState() {
 // ── Domain status from readiness API (via CustomEvent from app.js) ────────────
 function updateDomainStatusFromReadiness(payload) {
   // payload.domains = [{ id: "atmosphere", connected, total, datasets: [{status}] }]
-  const domains = payload.domains || [];
-  const newStatus = { ...domainStatus };
-  domains.forEach((domain) => {
-    const statuses = (domain.datasets || []).map((ds) => ds.status);
-    let status;
-    if (statuses.includes("live")) status = "LIVE";
-    else if (statuses.includes("delayed")) status = "DELAYED";
-    else if (domain.connected > 0) status = "PARTIAL";
-    else status = "UNAVAILABLE";
-    // Try to find which PCS domain this API domain maps to
-    const pcsD = PCS_DOMAINS.find((d) => d.id === domain.id || d.engineIds.some((eid) => eid.toLowerCase() === domain.id.toLowerCase()));
-    if (pcsD) newStatus[pcsD.id] = status;
-  });
-  domainStatus = newStatus;
+  const { status, unmapped } = resolveReadinessStatuses(payload.domains || []);
+  if (unmapped.length) console.warn(`PCS readiness domains with no sphere node: ${unmapped.join(", ")}`);
+  domainStatusStore.setReadiness(status);
   renderDomainNodes();
 
   // Observation layer of the backbone. This counts sources PCS actually

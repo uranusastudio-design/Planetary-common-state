@@ -19,7 +19,7 @@
  *
  * Run it whenever the token is minted, before the hashes are recorded.
  */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 const IMPORT = /from\s+"\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
@@ -105,22 +105,85 @@ export function stamp(token, closure = sceneClosure()) {
   return changed;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const token = process.argv[2];
-  if (!token) { console.error("usage: node stamp-scene-imports.mjs <token>"); process.exit(2); }
-  // Both trees, under one token. Stamping each against its own membership so
-  // an import that leaves the tree keeps its own subsystem's token.
-  let changed = 0;
-  const left = [];
-  for (const closure of [sceneClosure(), mpliClosure(), paperClosure()]) {
-    if (closure.length === 0) continue;
-    changed += stamp(token, closure);
-    left.push(...unstamped(token, closure));
-    console.log(`${closure.length} modules rooted at ${closure[0]}`);
-  }
-  console.log(`${changed} import sites rewritten for ${token}`);
-  if (left.length > 0) { console.error("still unstamped:\n" + left.join("\n")); process.exit(1); }
+/**
+ * The roads into the closure that start outside it.
+ *
+ * `stamp()` rewrites import sites inside a closure. A file outside the
+ * closure that imports a closure member, and the inline module scripts on
+ * the viewer pages, were never rewritten: on 2026-11-06 there were
+ * seventy-five such sites, fifty-five with no token and twenty with a
+ * hand-written one (`field-v7`, `vector-v3`, `binding-17-switcher-v2`, …).
+ * After a re-mint each of those served a returning visitor the cached body
+ * of a closure member, which then imported its siblings under the old token.
+ *
+ * Only the specifier of an import whose target is a closure member is
+ * touched, and only its `?v=`. What the file imports from outside the
+ * closure keeps whatever it had: those are other lanes' tokens.
+ */
+const INBOUND_IMPORT = /((?:from\s+|import\s*\(\s*|import\s+)")\.\/([A-Za-z0-9._-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?(")/g;
+const PAGE_SCRIPT_SRC = /<script[^>]*\bsrc="\.?\/?([A-Za-z0-9._\/-]+\.js)(?:\?v=[A-Za-z0-9._-]+)?"/g;
+const INLINE_MODULE = /(<script[^>]*type="module"[^>]*>)([\s\S]*?)(<\/script>)/g;
+
+function pageFiles() {
+  return readdirSync(".").filter((f) => f.endsWith(".html") && !f.endsWith(".local.html"));
 }
+
+/** Files the pages execute that are not in the closure. */
+function executedOutside(closure) {
+  const inside = new Set(closure);
+  const seen = new Set();
+  const stack = [];
+  for (const page of pageFiles()) {
+    for (const m of readFileSync(page, "utf8").matchAll(PAGE_SCRIPT_SRC)) stack.push(m[1].split("/").pop());
+  }
+  while (stack.length) {
+    const f = stack.pop();
+    if (seen.has(f) || !existsSync(f)) continue;
+    seen.add(f);
+    for (const m of readFileSync(f, "utf8").matchAll(INBOUND_IMPORT)) stack.push(m[2]);
+  }
+  return [...seen].filter((f) => !inside.has(f)).sort();
+}
+
+/**
+ * Files this tool must not rewrite, because another guard already owns them.
+ *
+ * The seventeen viewer pages are frozen: pcs-viewer-identity.test.mjs allows
+ * them two named lines and nothing else, and a re-pointed import is a line it
+ * did not name. The dynamic assets carry baselines with no approval path, and
+ * their record says admission needs separate authorization. Stamping either
+ * set would break a freeze to fix a cache, so both are left alone and
+ * reported by name in scene-import-tokens.test.mjs instead.
+ */
+export function notMineToStamp(read = (f) => readFileSync(f, "utf8")) {
+  const pages = existsSync("viewer-pages-before-banner.json")
+    ? Object.keys(JSON.parse(read("viewer-pages-before-banner.json"))) : [];
+  const dynamic = existsSync("frozen-assets.json")
+    ? Object.keys(JSON.parse(read("frozen-assets.json")).dynamicAssets?.assets ?? {}) : [];
+  return new Set([...pages, ...dynamic]);
+}
+
+export function stampInbound(token, closure = deployedGraph()) {
+  const inside = new Set(closure);
+  const skip = notMineToStamp();
+  const rewrite = (body) => body.replace(INBOUND_IMPORT, (whole, head, target, tail) =>
+    (inside.has(target) ? `${head}./${target}?v=${token}${tail}` : whole));
+  let changed = 0;
+  for (const file of executedOutside(closure)) {
+    if (skip.has(file)) continue;
+    const before = readFileSync(file, "utf8");
+    const after = rewrite(before);
+    if (after !== before) { writeFileSync(file, after); changed += 1; }
+  }
+  for (const page of pageFiles()) {
+    if (skip.has(page)) continue;
+    const before = readFileSync(page, "utf8");
+    const after = before.replace(INLINE_MODULE, (whole, open, body, close) => `${open}${rewrite(body)}${close}`);
+    if (after !== before) { writeFileSync(page, after); changed += 1; }
+  }
+  return changed;
+}
+
 
 /**
  * A digest of what the closure actually is, independent of the token on it.
@@ -165,6 +228,15 @@ export const OFF_GRAPH = Object.freeze([
    * are other lanes' files and are reported, not moved.
    */
   "owid-data-source.js",
+  /*
+   * The same shape as the OWID module, found the same way. index.html loaded
+   * the analysis core under `?v=phase-l-acceptance-1`, a hand-written token,
+   * and the core imported pcs-domain-map.js with no token at all. A fix that
+   * makes SPACE hear space_environment would have shipped and a returning
+   * visitor would have kept the map that cannot. Its closure — the domain
+   * map — comes with it. Admitted 2026-11-06 on Alvin's choice of option B.
+   */
+  "pcs-analysis-core.js",
 ]);
 
 /** The MPLI tree, served to the same visitors from mpli.html. */
@@ -208,4 +280,31 @@ export function closureDigest(closure = deployedGraph(), read = (f) => readFileS
     .map((f) => `${f}\n${read(f).replace(/\?v=[A-Za-z0-9._-]+/g, "?v=")}`)
     .join("\n");
   return createHash("sha256").update(body).digest("hex").slice(0, 8);
+}
+
+// Run last: the routine reaches OFF_GRAPH through deployedGraph(), and a
+// module-level block above that declaration would hit its temporal dead zone.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const token = process.argv[2];
+  if (!token) { console.error("usage: node stamp-scene-imports.mjs <token>"); process.exit(2); }
+  // Both trees, under one token. Stamping each against its own membership so
+  // an import that leaves the tree keeps its own subsystem's token.
+  let changed = 0;
+  const left = [];
+  for (const closure of [sceneClosure(), mpliClosure(), paperClosure()]) {
+    if (closure.length === 0) continue;
+    changed += stamp(token, closure);
+    left.push(...unstamped(token, closure));
+    console.log(`${closure.length} modules rooted at ${closure[0]}`);
+  }
+  // OFF_GRAPH roots are part of the deployed graph but belong to none of the
+  // three trees above, so their own imports were never stamped by this tool —
+  // pcs-analysis-core.js → pcs-domain-map.js was set by hand on 2026-11-06.
+  // Every subsystem shares one token, so stamping the whole graph is safe.
+  changed += stamp(token, deployedGraph());
+  left.push(...unstamped(token, deployedGraph()));
+  const inbound = stampInbound(token);
+  console.log(`${inbound} files outside the closure re-pointed at ${token}`);
+  console.log(`${changed} import sites rewritten for ${token}`);
+  if (left.length > 0) { console.error("still unstamped:\n" + left.join("\n")); process.exit(1); }
 }

@@ -79,17 +79,24 @@ const EARTH_IMAGERY_CONFIG = {
   },
   fallback: { assetPath: "Assets/Textures/NaturalEarthII" },
 };
+// Copernicus Marine and the Sentinel tile proxy each fail an occasional tile
+// that loads fine moments later. A tile is retried, then skipped; only this
+// many skipped tiles in one activation means the service is really down.
+const TRANSIENT_TILE_FAILURE_LIMIT = 8;
+// OpenWeather paints its tiles at most about half opaque (temperature at 30%),
+// so these layers were close to invisible. timeLabel says what the time on a
+// card is: only a real observation time may be called "observed".
 const WEATHER_LAYER_CONFIG = {
-  clouds: { id: "clouds", capabilityId: "clouds", kind: "weather", label: "Clouds", path: "clouds", opacity: 0.5, order: 10, legend: ["Clear", "Cloud cover", "Dense cloud"] },
-  rain: { id: "rain", capabilityId: "rain", kind: "weather", label: "Rain", path: "rain", opacity: 0.6, order: 20, legend: ["Light", "Moderate", "Heavy"] },
-  temp: { id: "temp", capabilityId: "temperature", kind: "weather", label: "Temperature", path: "temperature", opacity: 0.6, order: 30, legend: ["Cold", "Temperate", "Hot"] },
-  wind: { id: "wind", capabilityId: "wind", kind: "weather", label: "Wind", path: "wind", opacity: 0.6, order: 40, legend: ["Low", "Moderate", "High"] },
-  "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", opacity: 0.85, order: 45, minimumLevel: 7, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
-  "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", opacity: 0.75, order: 46, minimumLevel: 7, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
-  "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
-  "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
-  "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
-  "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["Estimated resident population distribution", "SPARSE → DENSE", "Visual scale: LOG", "Reference year: 2025", "Dataset: WorldPop Global2 Population Counts", "Data class: MODELLED POPULATION ESTIMATE"] },
+  clouds: { id: "clouds", capabilityId: "clouds", kind: "weather", label: "Clouds", path: "clouds", provider: "OpenWeather", timeLabel: "tile updated", alphaGain: 2, opacity: 0.5, order: 10, legend: ["Clear", "Cloud cover", "Dense cloud"] },
+  rain: { id: "rain", capabilityId: "rain", kind: "weather", label: "Rain", path: "rain", provider: "OpenWeather", timeLabel: "tile updated", alphaGain: 2, opacity: 0.6, order: 20, legend: ["Light", "Moderate", "Heavy"] },
+  temp: { id: "temp", capabilityId: "temperature", kind: "weather", label: "Temperature", path: "temperature", provider: "OpenWeather", timeLabel: "tile updated", alphaGain: 3, opacity: 0.6, order: 30, legend: ["Cold", "Temperate", "Hot"] },
+  wind: { id: "wind", capabilityId: "wind", kind: "weather", label: "Wind", path: "wind", provider: "OpenWeather", timeLabel: "tile updated", alphaGain: 2, opacity: 0.6, order: 40, legend: ["Low", "Moderate", "High"] },
+  "sentinel-true-color": { id: "sentinel-true-color", capabilityId: "sentinel-2-true-color", kind: "external_raster", label: "Sentinel-2 True Color", path: "true_color", provider: "Copernicus Data Space", timeLabel: "30-day mosaic · newest scene over Taiwan", opacity: 0.85, order: 45, minimumLevel: 7, maximumLevel: 10, legend: ["OBSERVED REMOTE SENSING", "Sentinel-2 L2A"] },
+  "sentinel-ndvi": { id: "sentinel-ndvi", capabilityId: "sentinel-2-ndvi", kind: "external_raster", label: "Sentinel-2 NDVI", path: "ndvi", provider: "Copernicus Data Space", timeLabel: "30-day mosaic · newest scene over Taiwan", opacity: 0.75, order: 46, minimumLevel: 7, maximumLevel: 10, legend: ["LOW VEGETATION", "HIGH VEGETATION", "DERIVED FROM SENTINEL-2"] },
+  "sentinel-no2": { id: "sentinel-no2", capabilityId: "sentinel-5p-no2", kind: "external_raster", label: "Sentinel-5P NO₂", path: "no2", provider: "Copernicus Data Space", timeLabel: "2-day composite · newest scene over Taiwan", tileQuery: "?composite=orbit-1", opacity: 0.7, order: 47, maximumLevel: 8, legend: ["LOW NO₂", "HIGH NO₂", "OBSERVED REMOTE SENSING"] },
+  "marine-sst": { id: "marine-sst", capabilityId: "marine-sst", datasetId: "marine-sst", kind: "marine_wmts", label: "Copernicus Marine SST", provider: "Copernicus Marine Service", timeLabel: "analysis valid", opacity: 0.7, order: 48, maximumLevel: 8, legend: ["LOW SST", "HIGH SST", "FORECAST"] },
+  "marine-sea-level": { id: "marine-sea-level", capabilityId: "marine-sea-level", datasetId: "marine-sea-level", kind: "marine_wmts", label: "Copernicus Marine Sea Level Anomaly", provider: "Copernicus Marine Service", timeLabel: "reanalysis valid", opacity: 0.7, order: 49, maximumLevel: 8, legend: ["LOW SLA", "HIGH SLA", "REANALYSIS"] },
+  "population-baseline": { id: "population-baseline", capabilityId: "population-baseline", kind: "population_raster", provider: "WorldPop", label: "POPULATION BASELINE", opacity: 0.72, order: 50, maximumLevel: 7, legend: ["Estimated resident population distribution", "SPARSE → DENSE", "Visual scale: LOG", "Reference year: 2025", "Dataset: WorldPop Global2 Population Counts", "Data class: MODELLED POPULATION ESTIMATE"] },
   "owid-population": { id: "owid-population", capabilityId: "owid-population", kind: "owid_choropleth", slug: "population", label: "Population", metricLabel: "Population", provider: "Our World in Data", baseUrl: WEATHER_PROXY_BASE, opacity: 0.78, order: 51, availableStatus: "AVAILABLE", legend: ["Low → High", "Scale: LOG", "Year: LATEST", "Unit: metadata", "Source: Our World in Data", "PCS validation: PENDING_VALIDATION"] },
 };
 
@@ -296,6 +303,7 @@ let visitorNetworkDataSource = null;
 let dataConnectionDataSource = null;
 let selectedPopulationRecordId = null;
 let aviationPrimitiveCollection = null;
+let shippingPrimitiveCollection = null;
 let maritimePrimitiveCollection = null;
 let latestAviationSnapshot = null;
 let latestMaritimeSnapshot = null;
@@ -843,7 +851,9 @@ function renderState(state, source, fallbackToGlobal = false) {
   lastJsonUpdateValue = state.metadata?.generated_at_utc ?? state.timestamp ?? null;
 
   earthPcsReference = null;
-  updateText(selectors.currentState, "UNAVAILABLE");
+  // HOLD, as L(t) reads in the residual panel: the inputs are connected, but no
+  // scalar combination operator is calibrated, so there is no state to show.
+  updateText(selectors.currentState, "HOLD");
   selectors.currentState?.classList.add("is-missing");
   displayCoverage(selectors.coverage, state.coverage_count);
   displayValue(selectors.latestYear, state.latest_year, 0);
@@ -1069,10 +1079,29 @@ function renderRegionalSeasonal(payload) {
   selectors.regionalSeasonal.replaceChildren(heading, list);
 }
 
+// The regional layer cards say what the selected region actually offers: how
+// many earthquakes and from which window, and whether it has coastal stations
+// at all (17 of 23 profiles have none, and the box used to fail only on click).
+function updateRegionalLayerControls(payload) {
+  const earthquakeNote = document.querySelector('[data-pcs-layer="regional-earthquakes"]')?.closest("label")?.querySelector("small");
+  const quakes = payload?.earthquakes;
+  if (earthquakeNote && quakes) {
+    earthquakeNote.textContent = quakes.status === "AVAILABLE"
+      ? `${(quakes.events || []).length} ${(quakes.events || []).length === 1 ? "event" : "events"} · ${quakes.scope_label || quakes.source || "USGS"}`
+      : `UNAVAILABLE · ${quakes.scope_label || quakes.source || "earthquake source"}`;
+  }
+  const coastalControl = document.querySelector('[data-pcs-layer="regional-coastal"]');
+  const coastalNote = coastalControl?.closest("label")?.querySelector("small");
+  const stationCount = (payload?.coastal?.stations || []).length;
+  if (coastalControl && !coastalControl.checked) coastalControl.disabled = stationCount === 0;
+  if (coastalNote) coastalNote.textContent = stationCount ? `${stationCount} ${stationCount === 1 ? "station" : "stations"} · official catalog + model/observation status` : "No coastal stations configured for this region";
+}
+
 function renderRegionalObservation(payload) {
   activeRegionalObservation = payload;
   selectors.regionalObservationStatus.textContent = "AVAILABLE"; selectors.regionalObservationStatus.className = "status-pill status-normal";
   renderRegionalWeather(payload); renderRegionalCoastal(payload); renderRegionalHazards(payload); renderRegionalSeasonal(payload);
+  updateRegionalLayerControls(payload);
   if (selectors.regionalSources) selectors.regionalSources.replaceChildren(...(payload.sources || []).map((source) => { const item = document.createElement("li"); item.textContent = source; return item; }));
 }
 
@@ -2727,8 +2756,8 @@ function updatePcsAvailability(config) {
   if (config.id === "earth") {
     updateText(selectors.pcsStateLabel, "PCS State");
     updateText(selectors.pcsStateNote,
-      "UNAVAILABLE — component definitions, normalization, weights, and validation method are not scientifically configured.");
-    updateText(selectors.currentState, "UNAVAILABLE");
+      "HOLD — inputs are connected, but the scalar combination operator F_theta is not calibrated: an equal-weight baseline must be computed and tested first. Same status as L(t) in the residual panel.");
+    updateText(selectors.currentState, "HOLD");
     return;
   }
   updateText(selectors.pcsStateLabel, "Earth PCS Reference");
@@ -3727,6 +3756,7 @@ function updateVisitorLayerVisibility() {
   if (visitorNetworkDataSource) visitorNetworkDataSource.show = isEarth && networkEnabled;
   if (dataConnectionDataSource) dataConnectionDataSource.show = isEarth;
   if (aviationPrimitiveCollection) aviationPrimitiveCollection.show = isEarth;
+  if (shippingPrimitiveCollection && !shippingPrimitiveCollection.isDestroyed()) shippingPrimitiveCollection.show = isEarth;
   if (maritimePrimitiveCollection) maritimePrimitiveCollection.show = isEarth;
 }
 
@@ -4107,8 +4137,11 @@ function updateWeatherLayerMetadata(layerId, status, observationTime = null, ret
   if (!source) return;
   const config = WEATHER_LAYER_CONFIG[layerId];
   const isAnnualObservation = config?.kind === "owid_choropleth";
+  const isFutureValidTime = config?.kind === "marine_wmts" && observationTime && retrievalTime && new Date(observationTime) > new Date(retrievalTime);
+  const timeLabel = isFutureValidTime ? "forecast valid" : config?.timeLabel || "observed";
+  const isModelledBaseline = config?.kind === "population_raster";
   const times = [
-    observationTime ? (isAnnualObservation ? `year ${observationTime}` : `observed ${formatPcsTime(observationTime)}`) : "observation time not supplied",
+    observationTime ? (isAnnualObservation ? `year ${observationTime}` : isModelledBaseline ? `modelled estimate · reference year ${String(observationTime).slice(0, 4)}` : `${timeLabel} ${formatPcsTime(observationTime)}`) : "observation time not supplied",
     retrievalTime ? `retrieved ${formatPcsTime(retrievalTime)}` : null,
   ].filter(Boolean).join("; ");
   source.textContent = `${config?.provider || "Provider unavailable"} · ${status}${times ? ` · ${times}` : ""}${reason ? ` · ${reason}` : ""}`;
@@ -4488,11 +4521,15 @@ class CesiumLayerRuntimeController {
       credit = "Weather data · OpenWeather";
       maximumLevel = WEATHER_TILE_MAX_ZOOM;
     } else if (config.kind === "external_raster") {
-      url = `${WEATHER_PROXY_BASE}/tiles/sentinel/${config.path}/{z}/{x}/{y}.png`;
+      url = `${WEATHER_PROXY_BASE}/tiles/sentinel/${config.path}/{z}/{x}/{y}.png${config.tileQuery || ""}`;
       const probe = config.path === "no2" ? ["2", "3", "1"] : ["7", "107", "55"];
       await validateImageResource(url.replace("{z}", probe[0]).replace("{x}", probe[1]).replace("{y}", probe[2]), `${config.label} CDSE tile`);
       const satellite = await fetch(`${WEATHER_PROXY_BASE}/api/satellite`).then((response) => response.ok ? response.json() : null);
-      timestamps = { observationTime: satellite?.latest_acquisition || null, retrievalTime: satellite?.retrieved_at || null };
+      // Each card shows its own mission's scene; the backend's single
+      // latest_acquisition is whichever mission happened to pass last.
+      const mission = config.path === "no2" ? "Sentinel-5P" : "Sentinel-2";
+      const acquired = (satellite?.products || []).filter((scene) => scene.mission === mission).map((scene) => scene.acquisition_time).filter(Boolean).sort().at(-1);
+      timestamps = { observationTime: acquired || null, retrievalTime: satellite?.retrieved_at || null };
       credit = `Copernicus Data Space · ${config.label}`;
       maximumLevel = config.maximumLevel;
     } else if (config.kind === "marine_wmts") {
@@ -4507,6 +4544,24 @@ class CesiumLayerRuntimeController {
       });
       const layer = viewer.imageryLayers.addImageryProvider(provider);
       return { kind: "imagery", layer, provider, timestamps: { observationTime: dataset.valid_time, retrievalTime: ocean.retrieved_at } };
+    } else if (config.kind === "cams_wms") {
+      // CAMS's global PM2.5 forecast (ECMWF ecCharts WMS, public token), at the
+      // 3-hour step the backend matched to the CAMS sample values. A model
+      // forecast, credited and labelled as one; not an observation.
+      const validTime = config.record?.details?.map_valid_time;
+      if (!validTime || !config.wmsUrl || !config.wmsLayer) throw new Error(`${config.label} forecast time is unavailable.`);
+      const parameters = { ...(config.wmsParameters || {}), version: "1.3.0", transparent: true, format: "image/png", styles: config.wmsStyle || "", time: validTime };
+      const probe = new URL(config.wmsUrl);
+      Object.entries({ ...parameters, service: "WMS", request: "GetMap", layers: config.wmsLayer, crs: "EPSG:3857", bbox: "-20037508.34,-20037508.34,20037508.34,20037508.34", width: 256, height: 256 })
+        .forEach(([key, value]) => probe.searchParams.set(key, String(value)));
+      await validateImageResource(probe.toString(), `${config.label} CAMS WMS`);
+      const provider = new Cesium.WebMapServiceImageryProvider({
+        url: config.wmsUrl, layers: config.wmsLayer, parameters, crs: "EPSG:3857", tilingScheme: new Cesium.WebMercatorTilingScheme(),
+        minimumLevel: 0, maximumLevel: config.maximumLevel || 6, tileWidth: 256, tileHeight: 256, enablePickFeatures: false,
+        credit: `${config.attribution || "Copernicus Atmosphere Monitoring Service"} ${validTime.slice(0, 4)} · ECMWF · MODELLED FORECAST`,
+      });
+      const layer = viewer.imageryLayers.addImageryProvider(provider);
+      return { kind: "imagery", layer, provider, timestamps: { observationTime: validTime, retrievalTime: config.record?.latest_retrieval_time || null } };
     } else if (config.kind === "population_raster") {
       const population = await fetch(`${WEATHER_PROXY_BASE}/api/population-baseline`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null);
       if (population?.status !== "LIVE" || population?.artifact_status !== "PASS" || population?.renderer_status !== "PASS" || population?.reference_year !== 2025) throw new Error("Validated WorldPop population imagery is unavailable.");
@@ -4627,6 +4682,21 @@ class CesiumLayerRuntimeController {
     return { kind: "primitives", primitiveCollection: aviationPrimitiveCollection, points, entities: [], dataSources: [], timestamps: { observationTime: latestAviationSnapshot.latest_timestamp, retrievalTime: latestAviationSnapshot.retrieved_at } };
   }
 
+  // AIS positions from the backend's periodic AISstream snapshot, drawn only
+  // from records with real coordinates and a zero mock count. The snapshot is
+  // a sample of selected port regions, not a census of the world's ships.
+  createVesselPositionEntry(config) {
+    const rows = (latestMaritimeSnapshot?.data || []).filter(validTransportCoordinates);
+    if (!rows.length || latestMaritimeSnapshot?.mock_count !== 0) {
+      const error = new Error("No verified geolocated AIS records are currently available from the upstream provider.");
+      error.runtimeStatus = "UNAVAILABLE";
+      throw error;
+    }
+    shippingPrimitiveCollection = replaceTransportPrimitiveCollection(null, rows, { layerId: "shipping", type: "vessel-position", color: Cesium.Color.fromCssColorString(config.color).withAlpha(config.opacity), pixelSize: 5 });
+    const points = Array.from({ length: shippingPrimitiveCollection.length }, (_, index) => shippingPrimitiveCollection.get(index));
+    return { kind: "primitives", primitiveCollection: shippingPrimitiveCollection, points, entities: [], dataSources: [], timestamps: { observationTime: latestMaritimeSnapshot.latest_timestamp, retrievalTime: latestMaritimeSnapshot.retrieved_at } };
+  }
+
   async regionalPayload() {
     if (activeRegionalObservation?.profile_id === activeRegionId) return activeRegionalObservation;
     const result = await loadRegionalObservation(activeRegionId);
@@ -4636,7 +4706,7 @@ class CesiumLayerRuntimeController {
 
   async createRegionalEarthquakeEntry(config, viewer) {
     const payload = await this.regionalPayload(); const events = payload.earthquakes?.events || [];
-    if (!events.length) { const error = new Error("USGS returned no qualifying earthquake points for this profile."); error.runtimeStatus = "UNAVAILABLE"; throw error; }
+    if (!events.length) { const error = new Error(`No qualifying earthquakes for this region in the source window (${payload.earthquakes?.scope_label || "USGS"}).`); error.runtimeStatus = "UNAVAILABLE"; throw error; }
     const entities = events.map((event) => upsertGeographicEntity({
       layerId: config.id, markerId: event.id, coordinates: event, type: "earthquake-point", metadata: event,
       entityOptions: {
@@ -4665,6 +4735,7 @@ class CesiumLayerRuntimeController {
 
   async createEntry(config, viewer) {
     if (["weather", "gibs_wmts", "external_raster", "marine_wmts", "population_raster"].includes(config.kind)) return this.createImageryEntry(config, viewer);
+    if (config.kind === "cams_wms") return this.createImageryEntry(config, viewer);
     if (config.kind === "owid_choropleth") {
       if (!window.PCSOwidGeographicLayer) throw new Error("OWID geographic renderer is unavailable.");
       const renderer = new window.PCSOwidGeographicLayer.OwidChoroplethRenderer(config, viewer, { hoverHost: selectors.owidCountryHover });
@@ -4676,6 +4747,7 @@ class CesiumLayerRuntimeController {
     if (config.kind === "tropical_cyclones") return this.createCycloneEntry(config, viewer);
     if (config.kind === "fire_detections") return this.createFireEntry(config, viewer);
     if (config.kind === "batched_position") return this.createBatchedPositionEntry(config, viewer);
+    if (config.kind === "vessel_positions") return this.createVesselPositionEntry(config);
     if (config.kind === "regional_earthquakes") return this.createRegionalEarthquakeEntry(config, viewer);
     if (config.kind === "regional_coastal") return this.createRegionalCoastalEntry(config, viewer);
     throw new Error(`Unsupported Cesium layer kind: ${config.kind}`);
@@ -4708,7 +4780,7 @@ class CesiumLayerRuntimeController {
       }
       const opacity = Number(earthLayerOpacityControl(layerId)?.value) || config.opacity;
       entry.opacity = opacity;
-      if (entry.layer) entry.layer.alpha = opacity;
+      if (entry.layer) entry.layer.alpha = opacity * (config.alphaGain || 1);
       else if (entry.renderer?.setOpacity) entry.renderer.setOpacity(opacity);
       else applyEntityOpacity(entry, config, opacity);
       const opacityControl = earthLayerOpacityControl(layerId);
@@ -4718,6 +4790,19 @@ class CesiumLayerRuntimeController {
         if (config.kind === "gibs_wmts" && code === 404) {
           error.retry = false;
           return;
+        }
+        const transientTileFailure = (config.kind === "marine_wmts" && code >= 500)
+          || (config.kind === "external_raster" && (!code || code >= 500 || code === 429));
+        if (transientTileFailure) {
+          if (error.timesRetried < 2) {
+            error.retry = true;
+            return;
+          }
+          entry.skippedTiles = (entry.skippedTiles || 0) + 1;
+          if (entry.skippedTiles < TRANSIENT_TILE_FAILURE_LIMIT) {
+            error.retry = false;
+            return;
+          }
         }
         const message = `${config.label} tile failed${code ? ` with HTTP ${code}` : ""}`;
         this.deactivate(layerId, { preserveError: true });
@@ -4800,7 +4885,7 @@ class CesiumLayerRuntimeController {
     const config = this.registry.get(layerId);
     const value = Math.max(0, Math.min(1, Number(opacity)));
     if (!entry || !config || !Number.isFinite(value)) return { ok: false, error: "Layer is not active." };
-    if (entry.layer) entry.layer.alpha = value;
+    if (entry.layer) entry.layer.alpha = value * (config.alphaGain || 1);
     else if (entry.renderer?.setOpacity) entry.renderer.setOpacity(value);
     else applyEntityOpacity(entry, config, value);
     entry.opacity = value;
@@ -5133,8 +5218,10 @@ function scientificLayerConfig(layer, index) {
     tropical_cyclones: ["Depression", "Tropical storm", "Hurricane / Typhoon / Cyclone", "NHC forecast uncertainty"],
     fire_detections: ["VIIRS active-fire detection", "confidence in feature details"],
     batched_position: ["Verified aircraft position", "STALE indicates last-good provider state"],
+    vessel_positions: ["AIS vessel position", "Sample of selected port regions · not a complete census"],
+    cams_wms: ["MODELLED FORECAST · not an observation", `${visualization.units || "μg/m³"} · ${visualization.product || "CAMS PM2.5"}`],
   };
-  const colors = { "sea-level": "#29b6f6", co2: "#ab47bc", "tropical-cyclones": "#ef5350", wildfire: "#ff6d00" };
+  const colors = { "sea-level": "#29b6f6", co2: "#ab47bc", "tropical-cyclones": "#ef5350", wildfire: "#ff6d00", shipping: "#f472b6" };
   return {
     id: layer.id, capabilityId: layer.id, kind: visualization.kind, label: layerDisplayName(layer.id), record: layer,
     opacity: 0.65, order: 100 + index, color: colors[layer.id] || "#00acc1",
@@ -5142,6 +5229,8 @@ function scientificLayerConfig(layer, index) {
     legendUrl: visualization.legend_url || null, availableStatus: ["DELAYED", "STALE", "STALE_LAST_GOOD"].includes(layer.runtime_status) ? layer.runtime_status : "AVAILABLE",
     capabilitiesUrl: visualization.capabilities_url, tileBaseUrl: visualization.tile_base_url, gibsLayer: visualization.layer,
     matrixSet: visualization.matrix_set, maximumLevel: visualization.maximum_level, compositeDays: visualization.composite_days || null, product: visualization.product || layer.dataset,
+    wmsUrl: visualization.wms_url || null, wmsLayer: visualization.kind === "cams_wms" ? visualization.layer : null, wmsStyle: visualization.style || null,
+    wmsParameters: visualization.wms_parameters || null, attribution: visualization.attribution || null,
   };
 }
 
@@ -5181,17 +5270,21 @@ function alignCurrentTransportCapabilities(layers) {
     }
     if (layer.id === "shipping" && latestMaritimeSnapshot) {
       const snapshot = latestMaritimeSnapshot;
+      const records = Array.isArray(snapshot.data) ? snapshot.data.filter(validTransportCoordinates) : [];
+      const renderable = records.length > 0 && snapshot.mock_count === 0;
+      const stale = snapshot.status === "STALE" || snapshot.cache_status === "STALE_LAST_SUCCESS";
       return {
         ...layer, provider: snapshot.provider || "AISstream", dataset: "AISstream vessel position snapshot",
         endpoint: `${WEATHER_PROXY_BASE}/api/maritime`, data_endpoint: `${WEATHER_PROXY_BASE}/api/maritime`,
         license: "AISstream provider terms", spatial_resolution: "provider-reported vessel positions", temporal_resolution: "periodic WebSocket snapshot",
-        data_state: "LIVE_POSITION", retrieval_status: snapshot.status, runtime_status: "UPSTREAM_BLOCKED",
+        data_state: "LIVE_POSITION", retrieval_status: snapshot.status, runtime_status: renderable ? (stale ? "STALE_LAST_GOOD" : "AVAILABLE") : "UPSTREAM_BLOCKED",
         value: snapshot.vessel_count ?? 0, unit: "verified vessel positions",
         observation_time: snapshot.latest_timestamp, latest_observation_time: snapshot.latest_timestamp,
         retrieved_at: snapshot.retrieved_at, latest_retrieval_time: snapshot.retrieved_at,
-        source_type: "authenticated_websocket_snapshot", visualization_type: "metadata_only",
-        spatial_data_available: false, time_series_available: false, cesium_renderer_available: false, checkbox_connected: false, legend_available: false, opacity_control_available: false,
-        failure_reason: "No verified geolocated AIS records are currently available from the upstream provider.",
+        source_type: "authenticated_websocket_snapshot", visualization_type: renderable ? "vessel_positions" : "metadata_only",
+        spatial_data_available: renderable, time_series_available: false, cesium_renderer_available: renderable, checkbox_connected: renderable, legend_available: renderable, opacity_control_available: renderable,
+        visualization: renderable ? { kind: "vessel_positions", product: "AISstream periodic vessel position snapshot", units: "position", renderer: "PointPrimitiveCollection" } : null,
+        failure_reason: renderable ? (stale ? `Last-good vessel positions remain viewable; current refresh is unavailable. ${snapshot.error || ""}`.trim() : null) : "No verified geolocated AIS records are currently available from the upstream provider.",
         authentication_requirement: snapshot.auth_status,
         planned_adapter_interface: null,
         details: { connector: "READY", upstream: "SILENT / BLOCKED", authentication: snapshot.auth_status, verified_vessel_records: snapshot.vessel_count ?? 0, geolocated_vessels: snapshot.geolocated_count ?? 0, visualization: "DISABLED", mock_count: snapshot.mock_count },
@@ -5215,14 +5308,28 @@ function capabilityExplanationRows(layer) {
     ["Visualization", "DISABLED"],
     ["Visualization reason", "Visualization unavailable because this source is a global mean indicator without validated local geometry."],
   ];
+  if (layer.id === "shipping" && layer.cesium_renderer_available) return [
+    ["Connector", "READY"], ["Authentication", latestMaritimeSnapshot?.auth_status || "NOT_CONFIRMED"],
+    ["Vessels in snapshot", latestMaritimeSnapshot?.vessel_count ?? 0], ["Geolocated vessels", latestMaritimeSnapshot?.geolocated_count ?? 0],
+    ["Capture window", `${latestMaritimeSnapshot?.snapshot_window_seconds ?? "?"} s`], ["Freshness", latestMaritimeSnapshot?.cache_status || latestMaritimeSnapshot?.status],
+    ["Latest vessel timestamp", formatPcsTime(latestMaritimeSnapshot?.latest_timestamp)], ["Retrieved", formatPcsTime(latestMaritimeSnapshot?.retrieved_at)],
+    ["Renderer", "BATCHED POSITION · PointPrimitiveCollection"], ["Mock count", latestMaritimeSnapshot?.mock_count],
+    ["Coverage", latestMaritimeSnapshot?.coverage_limitation || "Selected shipping regions; not a complete global vessel census."],
+    ["Semantic boundary", "No crew, cargo, risk, or intent inference."],
+  ];
   if (layer.id === "shipping") return [
     ["Connector", "READY"], ["Upstream", "SILENT / BLOCKED"], ["Authentication", latestMaritimeSnapshot?.auth_status || "NOT_CONFIRMED"],
     ["Verified vessel records", latestMaritimeSnapshot?.vessel_count ?? 0], ["Geolocated vessels", latestMaritimeSnapshot?.geolocated_count ?? 0], ["Visualization", "DISABLED"],
     ["Reason", "No verified geolocated AIS records are currently available from the upstream provider."],
   ];
+  // Until 2026-11-08 these rows were fixed text ("Worker access BLOCKED, HTTP
+  // 403, cached orbital pipeline NOT YET ENABLED"). The Worker now reads a
+  // 6-hourly CelesTrak summary from R2, so the rows report that summary.
   if (layer.id === "satellite-observations") return [
-    ["Provider availability", "AVAILABLE FROM NORMAL NETWORK"], ["Worker access", "BLOCKED"], ["Worker error", "HTTP 403"],
-    ["Cause class", "PROVIDER / EGRESS IP RESTRICTION"], ["Visualization", "DISABLED"], ["Cached orbital pipeline", "NOT YET ENABLED"],
+    ["Route", layer.details?.route || "GitHub Actions -> R2"], ["Retrieval", layer.retrieval_status || "UNAVAILABLE"],
+    ["Active objects", layer.value ?? "—"], ["Newest GP epoch", formatPcsTime(layer.observation_time)],
+    ["Downloaded from CelesTrak", formatPcsTime(layer.details?.upstream_retrieved_at)],
+    ["Visualization", "DISABLED"], ["Reason", layer.error || layer.failure_reason || "No globe renderer for orbital elements yet."],
   ];
   if (layer.id === "aviation") return [
     ["Current provider", latestAviationSnapshot?.provider], ["Verified aircraft records", latestAviationSnapshot?.aircraft_count], ["Geolocated aircraft", latestAviationSnapshot?.geolocated_count],
@@ -5396,7 +5503,10 @@ function renderResidualState(state) {
     const projection = selectors.projections[ids[component.component]];
     if (projection) {
       const missing = component.value === null || component.value === undefined;
-      updateText(projection, missing ? pcsStatusLabel("unavailable") : Number(component.value).toFixed(3));
+      // HOLD is not "unavailable": no observable is registered to compute
+      // from (L_I, 2026-11-08). Same wording as the scalar's "L(t): HOLD".
+      const held = missing && component.computation_status === "HOLD";
+      updateText(projection, held ? "HOLD" : missing ? pcsStatusLabel("unavailable") : Number(component.value).toFixed(3));
       projection.classList.toggle("is-missing", missing);
       projection.title = missing
         ? (component.unavailable_reason || "")
@@ -5533,7 +5643,9 @@ function renderDomainReadiness(payload) {
       title.textContent = `${dataset.provider} · ${dataset.dataset}`;
       const itemBadge = document.createElement("span");
       itemBadge.className = `pcs-evidence-tag ${pcsStatusClass(dataset.status)}`;
-      itemBadge.textContent = pcsStatusLabel(dataset.status);
+      // The backend reports a probe that did not answer in time as "delayed",
+      // which read as data waiting for its time. Here it says what happened.
+      itemBadge.textContent = dataset.validation_status === "timeout" ? pcsStatusLabel("probe_timeout") : pcsStatusLabel(dataset.status);
       const metadata = document.createElement("dl");
       metadata.append(
         createDefinitionRow(t("last_update"), formatPcsTime(dataset.timestamp)),

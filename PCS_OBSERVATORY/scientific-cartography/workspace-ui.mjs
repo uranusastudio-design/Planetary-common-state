@@ -1,4 +1,5 @@
-import {productMatches,readBridgeContext,trackAReturnHref} from "./workspace-core.mjs";
+import {productMatches,readBridgeContext} from "./workspace-core.mjs";
+import {catalogBridge} from './catalog-bridge.mjs?v=demo-bbf0b7104208';
 
 const manifestUrl="output/phase-1/manifest.json";
 const overlaySvgUrl="output/phase-1/halley-meteor-showers-orbit.svg";
@@ -11,23 +12,30 @@ function setLayer(svg,key,visible,opacity){
   qa(layerSelectors[key],svg).forEach(node=>{node.style.visibility=visible?"visible":"hidden";node.style.opacity=String(opacity);});
 }
 
-function renderContext(){
-  const context=readBridgeContext(location.search),panel=q("[data-bridge-context]"),returnLink=q("[data-return-track-a]"),halleyOverlay=q("[data-halley-overlay]");
-  returnLink.href=trackAReturnHref(context);
-  halleyOverlay.hidden=Boolean(context.objectId&&context.objectId!=="sbdb:1000036");
+function renderContext(event){
+  const record=event?.type==='pcs-cartography-selection'?null:window.PCSDemoCatalogRecordState;
+  const context=catalogBridge(location.search,window.PCSCartographySelectionState,record),panel=q("[data-bridge-context]"),returnLink=q("[data-return-track-a]"),halleyOverlay=q("[data-halley-overlay]");
+  returnLink.href=context.returnHref;
+  const requested=readBridgeContext(location.search);
+  halleyOverlay.hidden=Boolean(requested.objectId&&requested.objectId!=="sbdb:1000036");
+  panel.replaceChildren();panel.dataset.state=context.state;
+  const append=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;panel.append(node);};
+  if(context.fields.length){
+    append('strong',context.state);
+    for(const [label,value] of context.fields)append('span',`${label}: ${value??'Not declared'}`);
+    return context;
+  }
   if(context.state==="NO_SELECTION"){
-    panel.dataset.state=context.state;
-    panel.innerHTML="<strong>TRACK A CONTEXT</strong><span>No object or region was supplied. Browse only the published cartography registry below.</span>";
+    append('strong','TRACK A CONTEXT');append('span','No object or region was supplied. Browse only the published cartography registry below.');
     return context;
   }
   if(context.state==="NO_COMPATIBLE_LAYER"){
-    panel.dataset.state=context.state;
-    panel.innerHTML=`<strong>NO COMPATIBLE SCIENTIFIC LAYER</strong><span>${context.objectId} has no declared cartography product. No substitute plot was selected.</span>`;
+    append('strong','NO COMPATIBLE SCIENTIFIC LAYER');append('span',`${context.objectId} has no declared cartography product. No substitute plot was selected.`);
     return context;
   }
   const selected=context.supported;
-  panel.dataset.state=context.state;
-  panel.innerHTML=`<strong>${context.state}</strong><span>OBJECT / REGION: ${selected.objectId}</span><span>FRAME: ${context.requestedFrame||selected.frame}</span><span>EPOCH: ${context.requestedEpoch||selected.epoch}</span><span>SOURCE: ${context.requestedSource||selected.sources.join(" + ")}</span><span>PRODUCT: ${selected.productId}</span>`;
+  append('strong',context.state);
+  for(const [label,value] of [['OBJECT / REGION',selected.objectId],['FRAME',context.requestedFrame||selected.frame],['EPOCH',context.requestedEpoch||selected.epoch],['SOURCE',context.requestedSource||selected.sources.join(' + ')],['PRODUCT',selected.productId]])append('span',`${label}: ${value}`);
   return context;
 }
 
@@ -63,6 +71,8 @@ async function installFilters(){
   controls.forEach(control=>control.addEventListener("change",update));update();
 }
 
+window.addEventListener('pcs-cartography-selection',renderContext);
+window.addEventListener('pcs-cartography-record-selection',renderContext);
 renderContext();
 installOverlay();
 installFilters();

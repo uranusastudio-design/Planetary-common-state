@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {discover} from './scripts/roman/roman_pipeline.mjs';
+const row=id=>({obsid:id,obs_collection:'Roman',instrument_name:'WFI',calib_level:2});
+const response=value=>({ok:true,text:async()=>JSON.stringify(value)});
+test('discovery follows all MAST pages and retains checksums',async()=>{const seen=[];const result=await discover(async(_,options)=>{const request=JSON.parse(options.body.get('request'));seen.push(request.page);return response({status:'COMPLETE',paging:{pagesFiltered:2},data:[row(request.page)]});});assert.deepEqual(seen,[1,2]);assert.equal(result.rows.length,2);assert.equal(result.pages.length,2);assert.match(result.pages[0].responseSha256,/^[a-f0-9]{64}$/);});
+test('service failure and invalid responses never become a zero-observation result',async()=>{for(const value of [{status:'ERROR',data:[]},{status:'COMPLETE'},{status:'COMPLETE',data:[{}]}])await assert.rejects(discover(async()=>response(value)));await assert.rejects(discover(async()=>({ok:false,status:403})),/403/);});
+test('repeated pagination is rejected rather than counted as new observations',async()=>{await assert.rejects(discover(async()=>response({status:'COMPLETE',paging:{pagesFiltered:2},data:[row(1)]})),/repeated/);});

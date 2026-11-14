@@ -10,3 +10,87 @@ User directive recorded 2026-11-06 (Asia/Taipei): Observation Body has been revi
 - Do not remove or weaken frozen-feature tests to make later changes pass. If a shared change cannot preserve the frozen behavior, stop that part and obtain explicit user direction.
 
 Reference frontend baseline: `e82bb0bf` (imagery recovery fix). Backend companion baseline: `b983fd4` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions.
+
+# PCS residual panel freeze
+
+User directive recorded 2026-11-08 (Asia/Taipei): the PCS residual status panel ("PCS 殘差狀態") is frozen: the L_T, L_C, L_S, L_I and L_F cards, their readouts (3 dp, `HOLD` for a held coordinate, `不可用` for a missing one), the readiness details, and the vec L(t) / L(t) line.
+
+- In `PCS_OBSERVATORY/app.js`, `renderResidualState` and the residual projections it writes are frozen; `app.js` is otherwise shared, as under the Observation Body freeze, and its frozen-asset rebaseline chain stays enforced.
+- `PCS_ENGINE/output/*.json` here is the hand-copied fallback for the backend's newest-artifact selection; refreshing it with a newer engine output is allowed, editing it is not.
+- The numbers keep updating: daily engine run, hourly backend refresh, and L_F from a new RAPID release (next check 2027-05-08). That is the panel working, not a change to it.
+- The three-layer presentation (raw observation / indicator / human wording) and an L_I.OBS Data Health module are not authorized by this record; each needs a future explicit user instruction targeting the panel.
+
+Reference baselines: frontend `22ab22aa`; backend `ea74c6e` in `uranusastudio-design/-PCS-Backend`; engine `b30e01c` in `uranusastudio-design/PCS-Core`. Values are computed and UNVALIDATED.
+
+# Earth data Layers freeze
+
+User directive recorded 2026-11-09 (Asia/Taipei): the "Layers" panel on the Earth view is frozen: its twelve cards (global temperature, sea level, precipitation, tropical cyclones, wildfire, CO2, air quality composition, NDVI, sea ice, shipping, aviation, satellite observations), their status lines, details, checkboxes, legends, and what each draws on the globe.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: `alignCurrentTransportCapabilities`, `scientificLayerConfig`, `capabilityExplanationRows`, and the layer branches of `createImageryEntry` / `createEntry` (`gibs_wmts`, `cams_wms`, station, cyclone, fire, `batched_position`, `vessel_positions`). `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: sea level stays grey (a global mean has no truthful map); satellite observations stay metadata only; air quality is a CAMS model forecast labelled as one; shipping is a sample of selected port regions, not a census; a Copernicus Marine run that fails while the provider is updating is left to recover on its own.
+- Live Weather Layers, Human Systems and the regional layers have their own freezes below.
+- The data keeps updating: scheduled ingestion, live provider refresh, and replacing an expired `EARTHDATA_TOKEN` (calendared 2027-01-02). That is the panel working, not a change to it. A provider that stops publishing or changes format needs a future explicit user instruction to re-source.
+- Drawing satellites on the globe, or giving sea level a map, each needs a future explicit user instruction targeting this panel. Do not remove or weaken these layers' tests to make later changes pass.
+
+Reference baselines: frontend `b246c846`; backend `6567c8d` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions or to scientific validation.
+
+# Live Weather Layers and Human Systems freeze
+
+User directive recorded 2026-11-09 (Asia/Taipei): the "Live Weather Layers" and "Human Systems" sections on the Earth view are frozen: Clouds, Rain, Temperature, Wind, Sentinel-2 True Color, Sentinel-2 NDVI, Sentinel-5P NO2, Copernicus Marine SST, Copernicus Marine Sea Level Anomaly, ERA5, Total population, and Population distribution, with their card text, times, checkboxes, opacity, legends, the OWID year control, and what each draws.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: `WEATHER_LAYER_CONFIG`, `updateWeatherLayerMetadata`, `updateOwidGeographicUi`, the transient tile handling and `alphaGain` paths in the layer runtime, and the `weather`, `external_raster`, `marine_wmts`, `population_raster` and `owid_choropleth` branches. `owid-geographic-layer.js` and these sections of `index.html` are included. `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: ERA5 stays grey with no raster; NO2 is a 2-day composite that leaves pixels without a valid orbit blank and keeps the provider's quality filter; Sentinel times are timed over Taiwan only; population figures are estimates, not observations.
+- The data keeps updating: tile proxies, the hourly Sentinel, Copernicus and WorldPop refresh, and scheduled marine ingestion. That is the sections working, not a change to them.
+- Known and not addressed: NO2 tiles take several seconds each and their extra processing-unit cost has not been measured; WorldPop tiles also load slowly. Changing these, adding an ERA5 map, or re-sourcing a layer each needs a future explicit user instruction targeting these sections. Do not remove or weaken these layers' tests to make later changes pass.
+
+Reference baselines: frontend `7132db1a`; backend `e25a7eb` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions or to scientific validation.
+
+# Domain Readiness freeze
+
+User directive recorded 2026-11-10 (Asia/Taipei): the "Domain Readiness" panel (科學領域面板) is frozen: its twelve domain cards, their status and "N / M datasets connected" counts, the dataset lists and badges, and the "connected datasets" headline.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: `renderDomainReadiness`, `datasetHasAvailableData`, `datasetIsIngested`, and the `status_probe_timeout` label in `i18n/*.json`. `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: the eleven probe-only sources (no PCS adapter reads them, OpenStreetMap Overpass among them) stay listed and counted per domain; a probe that does not answer within 8 s shows "connection timeout" (連線逾時), not "delayed"; the headline counts only sources PCS actually ingests.
+- The probes keep running. A source flipping between answering and timing out (Overpass, Copernicus Land) is the panel working, not a change to it. Removing, re-counting or re-sourcing a dataset needs a future explicit user instruction targeting this panel. Do not remove or weaken these tests to make later changes pass.
+
+Reference baselines: frontend `ab2c24da`; backend `9d250e6` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions.
+
+# Regional layers freeze
+
+User directive recorded 2026-11-11 (Asia/Taipei): the regional layers on the Earth view are frozen: "Recent earthquakes" and "Coastal stations", with their card text, checkboxes, opacity, and what each draws for every regional profile.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: `updateRegionalLayerControls`, `createRegionalEarthquakeEntry`, `createRegionalCoastalEntry`, and the regional layer configs. `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: Taiwan profiles read CWA felt-earthquake reports and fall back to USGS, with the reason recorded, when CWA cannot be read; other regions read USGS M2.5+ for 7 days, up to 500 events, and say outside the United States it lists mainly larger quakes; the global view is USGS significant earthquakes for the past week; Taiwan tide gauges are NOT_CONNECTED (no CWA tide adapter); regions without coastal stations disable that box.
+- The data keeps updating on every request. Adding a CWA tide adapter, adding coastal stations, or re-sourcing earthquakes needs a future explicit user instruction targeting these layers. Do not remove or weaken these tests to make later changes pass.
+
+Reference baselines: frontend `cfc7e11f`; backend `6bac997` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions.
+
+# PCS State and Observation Coverage cards freeze
+
+User directive recorded 2026-11-11 (Asia/Taipei): the "PCS STATE" card and the "觀測覆蓋" (observation coverage) card beneath it are frozen.
+
+- In `PCS_OBSERVATORY/app.js`, frozen: the Earth branch of `updatePcsAvailability`, the state value written in `renderState`, `renderCurrentPcsCoverage` and `displayCoverage`. `app.js` is otherwise shared, and its frozen-asset rebaseline chain stays enforced.
+- Decided and kept as it stands: the Earth PCS State reads HOLD with the reason that the scalar combination operator F_theta is not calibrated, matching L(t) in the residual panel; it shows no number and is not a coverage percentage. Non-Earth targets read N/A. The coverage card keeps "Input complete 5 / 5", which counts L_I's connected feeds although L_I itself is HOLD; that wording was raised and left as it is.
+- A number appears here only after F_theta is defined, calibrated against the equal-weight baseline, and the user instructs it. That work is being discussed with GPT; its outcome needs a future explicit user instruction targeting these cards and the residual panel. Do not remove or weaken these tests to make later changes pass.
+
+Reference baseline: frontend `5db059c9`. It identifies the accepted development baseline; it does not attest to a deployed version.
+
+# Entry page and CMI tribute freeze
+
+User directive recorded 2026-11-11 (Asia/Taipei): the observatory's entry page is finished and frozen — 「這個首頁不再動了」. That is the intro screen (logo, the EN / 中文 / 日本語 / 한국어 switch, title and subtitle, ENTER, the Clay Mathematics Institute tribute block with its summary and "Read Tribute" link, the PCS mission text, the footer) and the full tribute page `PCS_OBSERVATORY/tribute/clay-mathematics-institute/`.
+
+- Frozen: `PCS_OBSERVATORY/intro-screen.js`, `PCS_OBSERVATORY/intro-screen.css`, the intro section of `PCS_OBSERVATORY/index.html`, the `intro` keys in `PCS_OBSERVATORY/i18n/*.json`, and the tribute page with its `tribute.css`. The tribute text is Alvin's, signed ALVIN LIN, Independent Researcher, Planetary Common State (PCS), November 2026.
+- Changing any of these needs a future explicit user instruction targeting the entry page. Shared files (`index.html`, `i18n/*.json`) stay shared; edits for other features must leave the entry page reading and behaving exactly as now.
+
+Reference baseline: frontend `1b8c841d`. It identifies the accepted development baseline; it does not attest to a deployed version.
+
+# Seasonal effects freeze
+
+User directive recorded 2026-11-12 (Asia/Taipei): the seasonal effects are finished and frozen — 「凍結 節慶效果 … 我都看了 很完美」. That is the "Seasonal" / 節慶 switch group in the top navigation (❄ Snow, 🛷 Sleigh, 🔔 Music, each on by default and remembered per visitor), the snowfall over the observatory page, Santa's sleigh with two reindeer (the leader's nose glows) and three wrapped gifts with ribbons and bows circling the Earth globe, and the "Jingle Bells" chorus synthesised in the browser at master gain 0.18.
+
+- Frozen: `PCS_OBSERVATORY/pcs-festive.js` and its script tag in `PCS_OBSERVATORY/index.html`, with its entries in `deploy-cache-tokens.json` and `frozen-assets.json`.
+- Decided and kept as it stands: nothing starts before ENTER removes the frozen entry page; music starts on the ENTER click because browsers need an interaction before sound; snow and sleigh default off only when the visitor's system asks for reduced motion and they have not chosen; the sleigh is hidden behind the Earth, for other bodies and while Deep Space has the stage; the module only reads the page and touches no `app.js` state or Cesium scene object.
+- The season ends at local midnight after 25 December 2026: nothing starts, the switches disappear, and an open page turns off within a minute. That is the effect working, not a change to it. Running it again in a later year needs a future explicit user instruction.
+- Changing any of this needs a future explicit user instruction targeting the seasonal effects.
+
+Reference baseline: frontend `74c9bd8a`. It identifies the accepted development baseline; it does not attest to a deployed version.

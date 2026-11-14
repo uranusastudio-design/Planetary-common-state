@@ -9,11 +9,11 @@
  * this page has to be able to see that PCS did not read their paper.
  */
 
-import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=knowledge-panel-v47-7e40eccf";
-import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=knowledge-panel-v47-7e40eccf";
-import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=knowledge-panel-v47-7e40eccf";
-import { writeZip } from "./pcs-zip.js?v=knowledge-panel-v47-7e40eccf";
-import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=knowledge-panel-v47-7e40eccf";
+import { analysePassage, CAPABILITIES, SPAN_ORIGIN } from "./pcs-paper-workbench.js?v=knowledge-panel-v50-c4db0690";
+import { bilingual, hasWords, capabilityWords } from "./pcs-human-words.js?v=knowledge-panel-v50-c4db0690";
+import { leanProjectFiles, PINNED } from "./pcs-lean-export.js?v=knowledge-panel-v50-c4db0690";
+import { writeZip } from "./pcs-zip.js?v=knowledge-panel-v50-c4db0690";
+import { importResult, REPORTED_STATUS } from "./pcs-lean-import.js?v=knowledge-panel-v50-c4db0690";
 
 const STYLE_ID = "pcs-paper-analysis-style";
 
@@ -250,8 +250,8 @@ async function leanAssets(fetchImpl) {
     return res.text();
   };
   const [theoremSource, manifestJson] = await Promise.all([
-    get(`./lean/PcsVerify/PauliB0.lean?v=knowledge-panel-v47-7e40eccf`),
-    get(`./lean/lake-manifest.json?v=knowledge-panel-v47-7e40eccf`),
+    get(`./lean/PcsVerify/PauliB0.lean?v=knowledge-panel-v50-c4db0690`),
+    get(`./lean/lake-manifest.json?v=knowledge-panel-v50-c4db0690`),
   ]);
   return { theoremSource, manifestJson };
 }

@@ -18,9 +18,9 @@
  * A rim, like a cuboid edge, is visible when either surface it joins is.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v47-7e40eccf";
-import { eyePosition, convexHull } from "./pcs-primitive-ellipsoid-render.js?v=knowledge-panel-v47-7e40eccf";
-import { COMPONENT, componentsAt, lateralPoint, wireframe, crossSections, surfacePoints } from "./pcs-primitive-cylinder.js?v=knowledge-panel-v47-7e40eccf";
+import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
+import { eyePosition, convexHull } from "./pcs-primitive-ellipsoid-render.js?v=knowledge-panel-v50-c4db0690";
+import { COMPONENT, componentsAt, lateralPoint, wireframe, crossSections, surfacePoints } from "./pcs-primitive-cylinder.js?v=knowledge-panel-v50-c4db0690";
 
 export const CYLINDER_STYLE = Object.freeze({
   outline: "#22d3ee",

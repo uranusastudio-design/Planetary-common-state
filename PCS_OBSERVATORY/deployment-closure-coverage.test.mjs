@@ -139,11 +139,34 @@ test("the count is what the report says, so the report cannot quietly age", () =
    *   未受保護  83 →  81   舊報告 2 支退役(凍結清單仍是 83 筆)  = −2
    *
    * 81 = 83 − 2。凍結清單沒有變短:退役的檔案留在裡面繼續被雜湊檢查。
+   *
+   * 2026-11-06 分析核心納入閉包(選項 B,Alvin 核准):SPACE 對不到
+   * space_environment 的修正改了 pcs-analysis-core.js 與 pcs-domain-map.js,
+   * 而兩者原本在閉包外。核心加入 OFF_GRAPH,地圖隨它的 import 進來。
+   *
+   *   可執行   172 → 172   頁面載入的東西沒有變
+   *   閉包內    91 →  93   核心與地圖進入閉包 = +2
+   *   未受保護  81 →  79   兩支以「納入閉包」退役(凍結清單仍是 83 筆) = −2
+   *
+   * 這一次重鑄了 token(v47 → v48),因為閉包變了 digest 就變了。
    */
   assert.equal(pages.length, 24);
-  assert.equal(executed.size, 172);
-  assert.equal(executed.size - unguarded.length, 91);
-  assert.equal(unguarded.length, 81);
+  // 2026-11-06: two source-catalog modules admitted with individual cache
+  // tokens and recorded integrity baselines. Combined with the upstream
+  // analysis-core/domain-map promotion above: 174 executed, 93 in the shared
+  // closure, and 81 individually tracked outside it.
+  //
+  // 2026-11-12: pcs-festive.js (seasonal snow and sleigh, Alvin's request)
+  // admitted the same way — its own content token in index.html and
+  // deploy-cache-tokens.json, an additions record and a frozen baseline. Not
+  // in OFF_GRAPH, so the shared closure and its token do not move.
+  //
+  //   executed           174 → 175   +1
+  //   shared closure      93 →  93
+  //   tracked outside     81 →  82   +1
+  assert.equal(executed.size, 175);
+  assert.equal(executed.size - unguarded.length, 93);
+  assert.equal(unguarded.length, 82);
 });
 
 // ---------------------------------------------------------------------------
@@ -243,6 +266,7 @@ test("the guard fires on a one-character edit, and says what to do", () => {
  * that moved it, and the diffstat — and that is asserted here, not trusted.
  */
 test("every rebaselined asset carries the evidence that moved it", () => {
+  const latest = new Map();
   for (const event of FROZEN.rebaselines ?? []) {
     assert.match(event.recordedOn, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(event.approvedBy, "a rebaseline with nobody's name on it");
@@ -254,13 +278,50 @@ test("every rebaselined asset carries the evidence that moved it", () => {
       assert.match(a.rebaselinedHash, /^[0-9a-f]{64}$/);
       assert.notEqual(a.baselineHash, a.rebaselinedHash,
         `${a.file} recorded a rebaseline that changed nothing`);
-      assert.equal(FROZEN.assets[a.file], a.rebaselinedHash,
-        `${a.file}'s live baseline is not the hash its rebaseline recorded`);
+      if (latest.has(a.file)) assert.equal(a.baselineHash, latest.get(a.file),
+        `${a.file}'s rebaseline history has a broken hash chain`);
+      latest.set(a.file, a.rebaselinedHash);
       assert.ok(Array.isArray(a.releaseCommits) && a.releaseCommits.length > 0,
         `${a.file} was rebaselined with no commit on record`);
       assert.ok(a.diffstat && /file changed/.test(a.diffstat),
         `${a.file} was rebaselined with no diff on record`);
     }
+  }
+  for (const [file, hash] of latest) assert.equal(FROZEN.assets[file], hash,
+    `${file}'s live baseline is not the latest recorded hash`);
+});
+
+test("a file rebaselined more than once has an unbroken chain, ending at its live baseline", () => {
+  /*
+   * The check above used to require every event's rebaselinedHash to equal
+   * the live baseline. That holds only while a file has been rebaselined
+   * once: the second move makes the first record permanently false, and the
+   * first record is history that may not be edited. Found on 2026-11-06,
+   * when pcs-domain-map.js moved twice in one day (0e4444bb, then 709866f9).
+   *
+   * So each file's events are read as a chain, in order. Every link must
+   * start where the previous one ended, the first must start somewhere, and
+   * the last must end at the live baseline. For a file moved once this is
+   * exactly the old check. For a file moved twice it is stricter: a gap
+   * between two records, or a record that no longer leads to the live
+   * hash, fails here.
+   */
+  const chains = new Map();
+  for (const event of FROZEN.rebaselines ?? []) {
+    for (const a of event.assets) {
+      if (!chains.has(a.file)) chains.set(a.file, []);
+      chains.get(a.file).push(a);
+    }
+  }
+  assert.ok(chains.size > 0, "no rebaseline chains to check");
+  for (const [file, links] of chains) {
+    for (let i = 1; i < links.length; i += 1) {
+      assert.equal(links[i].baselineHash, links[i - 1].rebaselinedHash,
+        `${file}: rebaseline ${i + 1} starts at ${links[i].baselineHash.slice(0, 8)} `
+        + `but rebaseline ${i} ended at ${links[i - 1].rebaselinedHash.slice(0, 8)} · a move went unrecorded`);
+    }
+    assert.equal(FROZEN.assets[file], links[links.length - 1].rebaselinedHash,
+      `${file}'s live baseline is not the hash its latest rebaseline recorded`);
   }
 });
 
@@ -282,25 +343,24 @@ test("new page assets were admitted with a record, not quietly", () => {
    */
   const additions = FROZEN.additions ?? [];
   assert.ok(additions.length >= 1, "no addition record");
-  const latest = additions[additions.length - 1];
-  assert.match(latest.recordedOn, /^\d{4}-\d{2}-\d{2}$/);
-  assert.ok(latest.reason && /未重鑄|not re-mint/.test(latest.reason));
   /*
    * 一筆 addition 記的是**納管當下**的雜湊。檔案後來被改過時,基準會移動
    * —— 那不是紀錄錯了,而是必須有一筆 rebaseline 把移動接起來。兩者都沒
    * 有才是問題。
    */
-  const rebaselined = new Map();
-  for (const ev of FROZEN.rebaselines ?? []) {
-    for (const a of ev.assets) rebaselined.set(a.file, a);
-  }
-  for (const f of latest.files) {
+  for (const event of additions) {
+    assert.match(event.recordedOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(event.reason && /未重鑄|not re-mint/.test(event.reason));
+    for (const f of event.files) {
     assert.match(f.sha256, /^[0-9a-f]{64}$/);
-    if (FROZEN.assets[f.file] === f.sha256) continue;
-    const moved = rebaselined.get(f.file);
-    assert.ok(moved, `${f.file} 的基準移動了,卻沒有任何 rebaseline 紀錄`);
-    assert.equal(moved.baselineHash, f.sha256, `${f.file} 的 rebaseline 不是從納管時的那個雜湊移動的`);
-    assert.equal(FROZEN.assets[f.file], moved.rebaselinedHash);
+    let hash = f.sha256;
+    for (const ev of FROZEN.rebaselines ?? []) for (const moved of ev.assets) {
+      if (moved.file !== f.file) continue;
+      assert.equal(moved.baselineHash, hash, `${f.file} 的 rebaseline 雜湊鏈中斷`);
+      hash = moved.rebaselinedHash;
+    }
+    assert.equal(FROZEN.assets[f.file], hash, `${f.file} 的基準移動了,卻沒有連續的 rebaseline 紀錄`);
+    }
   }
-  assert.ok(latest.files.some((f) => f.file === "pcs-knowledge-report-mount.js"));
+  assert.ok(additions.some(event => event.files.some(f => f.file === "pcs-knowledge-report-mount.js")));
 });

@@ -36,7 +36,7 @@
  *     MAIN TEXT        ≠ SUPPLEMENTARY MATERIAL
  */
 
-import { PA_STATUS } from "./pcs-paper-ingestion.js?v=knowledge-panel-v47-7e40eccf";
+import { PA_STATUS } from "./pcs-paper-ingestion.js?v=knowledge-panel-v50-c4db0690";
 
 export { PA_STATUS };
 

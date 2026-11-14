@@ -1,12 +1,12 @@
 {
   "note": "Baseline content hashes for executable assets that run outside the deploy closure. Hashed with every ?v= normalised out, so re-minting the deploy token does not disturb them. A changed hash fails the deployment check until the file is either brought into the closure or its baseline is deliberately updated. FROZEN is not an exemption from integrity checking. Rebaselining is recorded in `rebaselines`, with the previous hash, the release commits that changed the file and the diffstat; a baseline may not move without that record.",
   "recordedOn": "2026-10-22",
-  "count": 83,
+  "count": 86,
   "assets": {
-    "app.js": "ad4d0636af3b35f6b0fe866c1c2dbb4e67291a8d7212fc9e7ad354ac5fad549c",
+    "app.js": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
-    "canonical-object-search.js": "f7df98139ccb225716510c6e29b9a0bf352a981ad376730ef654719b26b4c105",
+    "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
     "celestial-bodies.js": "2e47c0137e059665baf9c35bf1812980d74309e597a335857d59b7822da717a9",
     "comet-catalog.js": "c84e47825a8b50d14034ab20ad294d3ca23df02fa3b8a0bb1ccba5bd7598cd52",
     "compact-object-spatial.js": "19ccda8f5d903a9707275810b9bb513c730ff8c6d6a6d610bd9ef12b8735c24e",
@@ -21,14 +21,14 @@
     "deep-space-temporal-audit.js": "0ac73e966cfd17120dc139df4d6cc3d0b1367ad644321345f3668de527baed0c",
     "deep-space-temporal-evolution.js": "22df42405562e094d41e3d8e4ca46b1885583b93dd6c400d2723ccbc4d89d34d",
     "deep-space-temporal-state.js": "6ea8a14d52fb9068cfd2ef168b7c3846ed5d5abb53e2e6e4f35c96cfa3535331",
-    "deep-space.js": "4a4d3447671feda30781000d9947d75eee6b634e91d625081425abf63ea15e8f",
+    "deep-space.js": "34bd20fe1c208ba679895a5cb2436db64b54132144d0fe850fff08db32d91e0d",
     "galaxy-groups-layer.js": "df7246d3a44055fa1f6ea001273a4a3c367c8c4759ecbaeed2b3fb23661c95ed",
     "generic-model-workspace.js": "7f78a96ae1bd980a717697647771396e036cd0af41c5cf671f638e9b856efe4a",
     "geographic-markers.js": "d9a167649835079a3a2d972f36962a2a71ca98db5c5d7ea5876ed272c065fe7f",
     "history-replay-runtime.js": "9b3aded80ca0c601814b7aacb27c993dda7cc73ee32b19ed53506e6b7422d5b0",
     "i18n.js": "51068e3027ed4af4fc20fd04a5b1e82376964f6cfe05b581b1fc94799f6e1730",
     "interstellar-objects.js": "63372d9b855dc0c819764f68ca5935f81b8462fef5c7590104c2af94cef2ac50",
-    "intro-screen.js": "6fc0cb2e6c5724997ec04b371dc92230d9ad3e53658d326c8008264fcd1d3003",
+    "intro-screen.js": "06b368d7014a718e6e9e80fdc128ce16b914af863c48cea4defe75a646462c78",
     "kepler-object-card.js": "b4c41942a8930e01bf6017fb4321c8d02ceb54d344cec293d29407389b0d77fc",
     "laniakea-layer.js": "3f3dd79b2dcd7306e91a167030d4b6d56ee8fbea52f91235bcd3c5d9fe9ae5be",
     "laniakea-voxel-forensic.js": "942fe73e2f26870f3144fc9b5b85f7f7cf56897b42d149364c05c1fcd68e9413",
@@ -36,7 +36,7 @@
     "local-group-layer.js": "5ec681c77eaa2a99c9b8a4a697be125d4b117d6a95943e5bd9c96a3f7a210374",
     "main-panel-layout.js": "e1582bfed995754578fec3bd770058c81c6417adbda9da86e2c3603390a479ed",
     "milky-way-dynamics.js": "8e8df802e3346989111d58ce0a00fee7b69afb6618f8a94fa227da8ab18d0960",
-    "milky-way-kepler.js": "2c1eb90e940c8c453494731985085b7ddff54e1b79a01614b46b8f9e2b55a39d",
+    "milky-way-kepler.js": "64e4119fc5652bd6243e1fdb1e2fb9590a2c953b55adbf96c5071fa4f877432b",
     "milky-way-layer.js": "e2068abed25e23835ed5aa466ec4c888c67b6834f7de02dcdd3e41ce4781688d",
     "milky-way-reference-frame.js": "49d4eae4285d164911de4865d3dac03d228bf34a61ba0dba61b3db714ba9aa0d",
     "milky-way-scientific-model.js": "4741e9dcee0b1f55b3d4aa551c6675eba7def98762caa74c5e22528b22fd8dad",
@@ -45,17 +45,17 @@
     "nearby-stars.js": "402d7f8b87cf60f24da8383c3afe2621b36e768d314fdcb8422ce608d598f165",
     "observable-universe-layer.js": "cd9023dcbd2c264fb38c274d4075588e0de3e344417156da809529eccaf33b76",
     "owid-geographic-layer.js": "de1752fadc7b70be688682caa9d65839b37da2dc0aac4d7e52d1d5e311fc46e4",
-    "pcs-analysis-core.js": "db7d178986c28c323230c670c417dbe3f9d7898b854981af8b62e2c9599b00aa",
-    "pcs-domain-map.js": "81485c8151682c32a6f2aaab1335b90976623300176c8a4bb1f8706a39170118",
+    "pcs-analysis-core.js": "5b3a418f40a7012ef76ff1a65f16139103561f4f42be521b27ef4c2563391f9c",
+    "pcs-domain-map.js": "49c7c10e5b4f7c78245b28822156148a73003f7e8244f61a666f9afb2c1a70a6",
     "pcs-dynamic-behavior-map-view.js": "6db69f728f202224b16cd7861612fdb9456e1c602b7f9fdbfee3ab80e253fe06",
     "pcs-dynamic-behavior-map.js": "89903507b8627f8166151dfc4136ac70a48429aa3edbab4502ca105f94117645",
     "pcs-dynamic-behavior-profile.js": "8ec983da94871eda28dabce888cc32e231929ed5b68bccd606a978b00eaa2658",
     "pcs-find-in-pcs-view.js": "1aece243157459cc4fc90674c2d3454731ced2ca5fab4aeb1bf84e694103cf4f",
-    "pcs-generic-model-space.js": "dbcc803b7d21aea60ca7c5c2c4bdf14b0c0ba37a75d2d36e53f546c144bc8e7c",
+    "pcs-generic-model-space.js": "632e1f91a36d99f9a6ff63b5f58d0ea7b2ad2bf693a94abe7376b3330fc48ea2",
     "pcs-geographic-registry.js": "0ef42c989690a01235f90fee958880b8d376ca818ce34c81b612f1ab31b217dc",
     "pcs-integrated-visual-model-view.js": "961414207405205fac551bf8506016506b3fed2360bd46b8a22580414dc41de8",
     "pcs-math-relation-extraction.js": "cb8184e56a6733d4974061790eaac57dd7e8c0aafe765701b2f43d2982aba1fc",
-    "pcs-math-renderer-nd.js": "b63f675caccb5ddc99767667a7dd468ae66b7b9e4ef75482836226d52e12e9a6",
+    "pcs-math-renderer-nd.js": "3646ccc9e3a480e5ce31bfa1fbd33114f92accc3e61b5f57bd4deeb530f995db",
     "pcs-math-structure-bridge.js": "912b29c3578f6dadf3d3d0b34174dc0da4de090fc68cdeee476f3533324fac8e",
     "pcs-math-structure-schema.js": "cbeaa85d45f3111e9b1bbc9e155f47c68628b8b40ee8a26ef8ab63f39ad81b71",
     "pcs-matrix-layout-reconstruction.js": "0753e9522b669c8914110507a456382ee71a588be746636ad7b6c36cec9a971b",
@@ -85,7 +85,10 @@
     "virgo-cluster-layer.js": "c360e4b708bbb1c565c2d99e10106b97789a556481563ba6efe5d6c333ef8425",
     "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507",
     "pcs-knowledge-report-mount.js": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
-    "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b"
+    "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b",
+    "canonical-catalog-layer.js": "f2981053c2e2fe94b8a7cb3d04950e4f149dc7ef4d21adf76dafee1dc970d9af",
+    "cosmic-search-archive.js": "0a0d35095379c6a4596ac6f0a4c7f3076a49157b7788095bbd14529216174f8c",
+    "pcs-festive.js": "5f406d008f28045fc3d7124d6d7e010ca390e4b1fd2019ea2b64e42c9dbb97cb"
   },
   "rebaselines": [
     {
@@ -173,6 +176,454 @@
             "(未提交) V2 兩道閘門顯示"
           ],
           "diffstat": "1 file changed, two-gate block added"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "OPTION B — ADMITTED TO THE DEPLOY CLOSURE",
+      "approvedBy": "Alvin",
+      "lane": "PCS Analysis Core",
+      "why": "SPACE 顯示 UNAVAILABLE,而後端 space_environment 1/1、noaa-swpc 當天有擷取。修正改了這兩個檔。它們原本在部署閉包外:index.html 以手寫的 ?v=phase-l-acceptance-1 載入核心,核心以沒有 token 的路徑 import 地圖,回訪者會留著舊版。Alvin 在兩個選項中選了 B:不是只重設基準,而是把它們納入閉包,由內容雜湊 token 保護。基準仍須移動,因為退役的檔案仍被雜湊檢查,而內容確實變了。",
+      "notAnApproval": "這一筆記的是一次有證據的移動,不代表之後改這兩個檔可以不留紀錄。",
+      "assets": [
+        {
+          "file": "pcs-domain-map.js",
+          "baselineHash": "81485c8151682c32a6f2aaab1335b90976623300176c8a4bb1f8706a39170118",
+          "rebaselinedHash": "94439cd63088c00972f17982690a20da370f204e1110c28d909a8bb99ab75b1a",
+          "sinceBaselineCommit": "6f1c57ef",
+          "releaseCommits": [
+            "0e4444bb 2026-11-06 fix(observatory): SPACE now hears space_environment"
+          ],
+          "diffstat": "1 file changed, 58 insertions(+), 7 deletions(-)"
+        },
+        {
+          "file": "pcs-analysis-core.js",
+          "baselineHash": "db7d178986c28c323230c670c417dbe3f9d7898b854981af8b62e2c9599b00aa",
+          "rebaselinedHash": "934e7cb2d83d71cbbbe09e54fa52229654570fe1970a092fe5084237fbd41095",
+          "sinceBaselineCommit": "3bc84861",
+          "releaseCommits": [
+            "0e4444bb 2026-11-06 fix(observatory): SPACE now hears space_environment"
+          ],
+          "diffstat": "1 file changed, 4 insertions(+), 15 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "FOLLOW-UP TO OPTION B — RACE FIX INSIDE THE CLOSURE",
+      "approvedBy": "Alvin",
+      "lane": "PCS Analysis Core",
+      "why": "同一天第二次移動,原因寫在上一筆之後:這兩支已在閉包內,但退役的檔案仍被雜湊檢查,所以任何修改都要留紀錄。這次修的是引擎檔與即時 readiness 兩個寫入者的競態 —— 引擎檔以整個替換寫入,後到時會把即時狀態洗回兩個月前的值。Alvin 下令修競態時已被告知會再重設基準並重鑄 token。",
+      "notAnApproval": "這一筆不代表之後改這兩個檔可以不留紀錄。",
+      "assets": [
+        {
+          "file": "pcs-domain-map.js",
+          "baselineHash": "94439cd63088c00972f17982690a20da370f204e1110c28d909a8bb99ab75b1a",
+          "rebaselinedHash": "49c7c10e5b4f7c78245b28822156148a73003f7e8244f61a666f9afb2c1a70a6",
+          "sinceBaselineCommit": "830274c8",
+          "releaseCommits": [
+            "709866f9 2026-11-06 fix(observatory): the engine file can no longer erase live domain status"
+          ],
+          "diffstat": "1 file changed, 22 insertions(+)"
+        },
+        {
+          "file": "pcs-analysis-core.js",
+          "baselineHash": "934e7cb2d83d71cbbbe09e54fa52229654570fe1970a092fe5084237fbd41095",
+          "rebaselinedHash": "5b3a418f40a7012ef76ff1a65f16139103561f4f42be521b27ef4c2563391f9c",
+          "sinceBaselineCommit": "830274c8",
+          "releaseCommits": [
+            "709866f9 2026-11-06 fix(observatory): the engine file can no longer erase live domain status"
+          ],
+          "diffstat": "1 file changed, 6 insertions(+), 4 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "INBOUND IMPORTS STAMPED WITH THE CLOSURE TOKEN",
+      "approvedBy": "Alvin",
+      "lane": "Deploy closure guard",
+      "why": "這兩支在閉包外,卻以裸路徑 import 閉包成員。重鑄 token 之後,回訪者經由它們拿到閉包成員的舊快取,形成新舊混合的圖 —— 2026-11-06 在正式站上實際量到 pcs-math-renderer-3d.js 以 v48 舊內容被載入。改動只限 import 規格裡的 ?v=,其他一字不動。Alvin 在被告知這個漏洞後指示處理。",
+      "notAnApproval": "這一筆只涵蓋把 import 規格指向閉包 token;不代表這兩支的其他內容可以不留紀錄地修改。",
+      "assets": [
+        {
+          "file": "pcs-generic-model-space.js",
+          "baselineHash": "dbcc803b7d21aea60ca7c5c2c4bdf14b0c0ba37a75d2d36e53f546c144bc8e7c",
+          "rebaselinedHash": "632e1f91a36d99f9a6ff63b5f58d0ea7b2ad2bf693a94abe7376b3330fc48ea2",
+          "sinceBaselineCommit": "910c9969",
+          "releaseCommits": [
+            "57a55894 2026-11-06 fix(deploy): every road into the closure now carries its token, and a guard says so"
+          ],
+          "diffstat": "1 file changed, 3 insertions(+), 3 deletions(-)"
+        },
+        {
+          "file": "pcs-math-renderer-nd.js",
+          "baselineHash": "b63f675caccb5ddc99767667a7dd468ae66b7b9e4ef75482836226d52e12e9a6",
+          "rebaselinedHash": "3646ccc9e3a480e5ce31bfa1fbd33114f92accc3e61b5f57bd4deeb530f995db",
+          "sinceBaselineCommit": "910c9969",
+          "releaseCommits": [
+            "57a55894 2026-11-06 fix(deploy): every road into the closure now carries its token, and a guard says so"
+          ],
+          "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User task authorization: imagery repair, Observation Body freeze, and Deep Space data expansion; recorded by Codex",
+      "lane": "Deep Space and accepted imagery baseline metadata",
+      "why": "Record the requested Deep Space release and reconcile two pre-existing metadata mismatches against named source commits. app.js and milky-way-kepler.js source bodies are unchanged in this release; the accepted Observation Body freeze remains intact. Integrity guards and source history remain enforced.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "ad4d0636af3b35f6b0fe866c1c2dbb4e67291a8d7212fc9e7ad354ac5fad549c",
+          "rebaselinedHash": "65c89f3df8dc2ac527095cda228e90b391c0573a331a6f850333e91e20c2e818",
+          "sinceBaselineCommit": "7f0270c2e9079a6c385200a301346d586131c0a8",
+          "releaseCommits": [
+            "e82bb0bf 2026-11-06 fix(observatory): recover planetary imagery delivery failures",
+            "9ac96b23 2026-11-06 fix(observatory): load lunar mosaic from official WMS",
+            "6619ba04 2026-11-06 fix(observatory): recover Mercury and Venus imagery"
+          ],
+          "diffstat": "1 file changed, 64 insertions(+), 17 deletions(-)"
+        },
+        {
+          "file": "canonical-object-search.js",
+          "baselineHash": "f7df98139ccb225716510c6e29b9a0bf352a981ad376730ef654719b26b4c105",
+          "rebaselinedHash": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
+          "sinceBaselineCommit": "212887abeba73b91f2f71e36247145c0b023d94f",
+          "releaseCommits": [
+            "94aa503e 2026-11-06 feat(deep-space): add sourced catalog layers and full archive lookup"
+          ],
+          "diffstat": "1 file changed, 7 insertions(+), 6 deletions(-)"
+        },
+        {
+          "file": "deep-space.js",
+          "baselineHash": "4a4d3447671feda30781000d9947d75eee6b634e91d625081425abf63ea15e8f",
+          "rebaselinedHash": "92af9cbb3527c52acca574094b43c5f45f4a4a0b4d0fb7a41c14dac2f547f372",
+          "sinceBaselineCommit": "376552499c026907347463a65e78cc22bae16603",
+          "releaseCommits": [
+            "94aa503e 2026-11-06 feat(deep-space): add sourced catalog layers and full archive lookup",
+            "b4494556 2026-10-27 feat(observatory): expand phase 5 scientific coverage",
+            "39b847da 2026-10-26 feat(observatory): integrate scientific chart contract phase 4",
+            "ffc3ed0c 2026-10-26 feat(observatory): recover dual-track cartography workflow"
+          ],
+          "diffstat": "1 file changed, 26 insertions(+), 9 deletions(-)"
+        },
+        {
+          "file": "milky-way-kepler.js",
+          "baselineHash": "2c1eb90e940c8c453494731985085b7ddff54e1b79a01614b46b8f9e2b55a39d",
+          "rebaselinedHash": "64e4119fc5652bd6243e1fdb1e2fb9590a2c953b55adbf96c5071fa4f877432b",
+          "sinceBaselineCommit": "8c43c64d94d415c5e0f178635551a80c180eab5c",
+          "releaseCommits": [
+            "b4494556 2026-10-27 feat(observatory): expand phase 5 scientific coverage"
+          ],
+          "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-08",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-08: \"L_I 改成 HOLD\"; recorded by Claude",
+      "lane": "PCS residual panel (not Observation Body)",
+      "why": "The L_I residual card renders HOLD instead of 'unavailable' when the backend reports computation_status HOLD. Only renderResidualState changes; Observation Body code paths, imagery, lighting and ephemeris rendering are untouched, so the freeze holds.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "65c89f3df8dc2ac527095cda228e90b391c0573a331a6f850333e91e20c2e818",
+          "rebaselinedHash": "9221d92e22f7571fa813732fb048898341556f08d005157a60759b6c72f7c687",
+          "sinceBaselineCommit": "7a14902c",
+          "releaseCommits": [
+            "38ed7946 2026-11-08 fix(residual): the L_I card says HOLD, not unavailable"
+          ],
+          "diffstat": "1 file changed, 4 insertions(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-08",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-08: \"CelesTrak開始改\"; recorded by Claude",
+      "lane": "Connector status panel (not Observation Body, not the residual panel)",
+      "why": "The CelesTrak connector details report the backend's R2 summary instead of fixed 'BLOCKED / HTTP 403' text. Only the satellite-observations branch of the layer details changes; Observation Body paths and renderResidualState are untouched.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "9221d92e22f7571fa813732fb048898341556f08d005157a60759b6c72f7c687",
+          "rebaselinedHash": "a3d717a4340bee531615417bf1438ef46dae0095e07dbd6fbf991c0e7c3e5641",
+          "sinceBaselineCommit": "38ed7946",
+          "releaseCommits": [
+            "c7da8025 2026-11-08 fix(layers): the satellite connector reports its R2 summary, not a fixed 403"
+          ],
+          "diffstat": "1 file changed, 7 insertions(+), 2 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-08",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User authorization: complete Deep Space Scientific Cartography DEMO v1, including push and production deployment; recorded by Codex",
+      "lane": "Deep Space catalog return only",
+      "why": "Admit the exact source-record return handler through the existing canonical selection and physical-focus eligibility. Ordinary Observation Body and residual panel code paths remain unchanged. Existing asset guards remain enforced.",
+      "assets": [
+        {
+          "file": "deep-space.js",
+          "baselineHash": "92af9cbb3527c52acca574094b43c5f45f4a4a0b4d0fb7a41c14dac2f547f372",
+          "rebaselinedHash": "34bd20fe1c208ba679895a5cb2436db64b54132144d0fe850fff08db32d91e0d",
+          "sinceBaselineCommit": "21a695749d0bfc03b4d03590e33ac84569433660",
+          "releaseCommits": [
+            "d5795f34 2026-11-08 feat(cartography): add source-backed catalog demo and exact record inspection"
+          ],
+          "diffstat": "1 file changed, 10 insertions(+)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"先做海平面   空氣品質用CAMS PM2.5\"; recorded by Claude",
+      "lane": "Earth data layers (not Observation Body, not the residual panel)",
+      "why": "Adds a cams_wms imagery kind so the air-quality layer can draw CAMS's PM2.5 forecast, labelled a model forecast. Only createEntry routing, one new imagery branch and scientificLayerConfig fields change; Observation Body paths and renderResidualState are untouched.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "a3d717a4340bee531615417bf1438ef46dae0095e07dbd6fbf991c0e7c3e5641",
+          "rebaselinedHash": "393f0048f48afcb4070f1d93332990f922daafc754f0d37d09ae11abc023f994",
+          "sinceBaselineCommit": "c7da8025",
+          "releaseCommits": [
+            "7dfa90c7 2026-11-09 feat(layers): the air-quality layer can draw the CAMS PM2.5 forecast"
+          ],
+          "diffstat": "1 file changed, 22 insertions(+)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"修 把 356 艘船畫在地球\"; recorded by Claude",
+      "lane": "Earth data layers (not Observation Body, not the residual panel)",
+      "why": "The shipping row was fixed UPSTREAM_BLOCKED text although the backend returns geolocated AIS positions. Adds a vessel_positions point layer, gated on real coordinates and a zero mock count; the blocked state remains when there is nothing real to draw. Aviation, Observation Body paths and renderResidualState are untouched.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "393f0048f48afcb4070f1d93332990f922daafc754f0d37d09ae11abc023f994",
+          "rebaselinedHash": "db167fb1866564006ea397834cba0ff52be3c302b3a1a739deda78c0aea6f0b9",
+          "sinceBaselineCommit": "7dfa90c7",
+          "releaseCommits": [
+            "8937679b 2026-11-09 feat(layers): shipping draws the AISstream vessel positions on the globe"
+          ],
+          "diffstat": "1 file changed, 37 insertions(+), 5 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"照這個順序開始修\"; recorded by Claude",
+      "lane": "Live Weather Layers (not Observation Body, not the frozen Layers panel, not the residual panel)",
+      "why": "Live Weather acceptance fixes: Copernicus Marine tile errors no longer close the layer, each card names its provider and says what its time is, and OpenWeather layers get a visibility gain. The gain and the tile-error branch apply only to layers that declare them; frozen layers read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "db167fb1866564006ea397834cba0ff52be3c302b3a1a739deda78c0aea6f0b9",
+          "rebaselinedHash": "98b442a1853a81a550368dada38270cedf4f644b4830b8cf08588ef0061ea7a4",
+          "sinceBaselineCommit": "8937679b",
+          "releaseCommits": [
+            "9f50d0cc 2026-11-09 fix(layers): live weather cards stay up, say who and when, and can be seen"
+          ],
+          "diffstat": "1 file changed, 32 insertions(+), 12 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"NO₂照這個修法試\"; recorded by Claude",
+      "lane": "Live Weather Layers (not Observation Body, not the frozen Layers panel, not the residual panel)",
+      "why": "Labels the Sentinel-5P NO2 card a 2-day composite and versions its tile URL so blank cached tiles are not reused. Only the NO2 config and an optional tile query on the Sentinel imagery URL change; frozen layers read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "98b442a1853a81a550368dada38270cedf4f644b4830b8cf08588ef0061ea7a4",
+          "rebaselinedHash": "19bf3bfc1c54fdd40670d550e327a7bbff2228afd57c1a13e56842f7bd02d8a9",
+          "sinceBaselineCommit": "9f50d0cc",
+          "releaseCommits": [
+            "86de70d2 2026-11-09 fix(layers): the NO2 card says it is a 2-day composite"
+          ],
+          "diffstat": "1 file changed, 2 insertions(+), 2 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"修Sentinel三張\"; recorded by Claude",
+      "lane": "Live Weather Layers (not Observation Body, not the frozen Layers panel, not the residual panel)",
+      "why": "Extends the transient tile handling from Copernicus Marine to the three Sentinel layers, so one failed tile no longer closes a layer. It applies only to marine_wmts and external_raster; frozen layers read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "19bf3bfc1c54fdd40670d550e327a7bbff2228afd57c1a13e56842f7bd02d8a9",
+          "rebaselinedHash": "01fd962a4b12cc6a947b2991620d35e51e06e6171c471fd3127ae90a3de1baf8",
+          "sinceBaselineCommit": "86de70d2",
+          "releaseCommits": [
+            "ba64eaab 2026-11-09 fix(layers): one failed Sentinel tile no longer closes the layer"
+          ],
+          "diffstat": "1 file changed, 8 insertions(+), 6 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-09",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-09: \"有變色 三件一起修\"; recorded by Claude",
+      "lane": "Live Weather and Human Systems layers (not Observation Body, not the frozen Layers panel, not the residual panel)",
+      "why": "Sentinel cards read their own mission's newest scene and say it is a mosaic timed over Taiwan; WorldPop and OWID cards say estimates, not observations. Only those card labels and the Sentinel timestamp change; frozen layers read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "01fd962a4b12cc6a947b2991620d35e51e06e6171c471fd3127ae90a3de1baf8",
+          "rebaselinedHash": "ffb97ad13dae0541734ed5665c1a5c4a6c5fe656415e46736ee2710cad140241",
+          "sinceBaselineCommit": "ba64eaab",
+          "releaseCommits": [
+            "da4cdc4e 2026-11-09 fix(layers): Sentinel and population cards say what their time really is"
+          ],
+          "diffstat": "1 file changed, 11 insertions(+), 6 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-10",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-10: \"維持現狀 延遲改成連線逾時\"; recorded by Claude",
+      "lane": "Domain Readiness dataset list (not Observation Body, not the frozen Earth layer sections, not the residual panel)",
+      "why": "A readiness probe that timed out is labelled connection timeout instead of delayed. Only the dataset badge in renderDomainReadiness changes; counts, card status and the shared status labels read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "ffb97ad13dae0541734ed5665c1a5c4a6c5fe656415e46736ee2710cad140241",
+          "rebaselinedHash": "3ec13ce753a3afec872c163b07db6ff18b03cabf160ffcd739e28e755fc369e4",
+          "sinceBaselineCommit": "da4cdc4e",
+          "releaseCommits": [
+            "23d54191 2026-11-10 fix(readiness): a timed-out probe says connection timeout, not delayed"
+          ],
+          "diffstat": "1 file changed, 3 insertions(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-11",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-10: \"全部都做\" (regional layer findings); recorded by Claude",
+      "lane": "Regional layers (not Observation Body, not the frozen Earth layer sections, Domain Readiness or the residual panel)",
+      "why": "Regional layer cards state the earthquake count and source window, and the coastal box is disabled for regions without stations. Only renderRegionalObservation, a new updateRegionalLayerControls and the empty-window message change; frozen sections read as before.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "3ec13ce753a3afec872c163b07db6ff18b03cabf160ffcd739e28e755fc369e4",
+          "rebaselinedHash": "dcfb53e99d25f6f22c83edd195db3436831378e01ae4762290344c3deb3847f0",
+          "sinceBaselineCommit": "23d54191",
+          "releaseCommits": [
+            "7fa1e4ea 2026-11-11 fix(regional): layer cards say what the selected region offers"
+          ],
+          "diffstat": "1 file changed, 20 insertions(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-11",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-10: \"全部都做\" (regional layer findings); recorded by Claude",
+      "lane": "Regional layers (not Observation Body, not the frozen Earth layer sections, Domain Readiness or the residual panel)",
+      "why": "Singular station count on the coastal card. Only updateRegionalLayerControls changes.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "dcfb53e99d25f6f22c83edd195db3436831378e01ae4762290344c3deb3847f0",
+          "rebaselinedHash": "073029642421385b8c4b6cf7d8c7f9b23e3966ab401dd507408a83f9b1d4a85f",
+          "sinceBaselineCommit": "7fa1e4ea",
+          "releaseCommits": [
+            "63d4bc5c 2026-11-11 fix(regional): \"1 station\", not \"1 stations\""
+          ],
+          "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-11",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-11: \"改成HOLD\"; recorded by Claude",
+      "lane": "PCS State card (not the residual panel, whose L(t) line it now matches; not Observation Body or the Earth layer sections)",
+      "why": "The Earth PCS State card reads HOLD with the uncalibrated-operator reason instead of a hard-coded UNAVAILABLE. Only the Earth branch of updatePcsAvailability and the state value in renderState change; renderResidualState is untouched.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "073029642421385b8c4b6cf7d8c7f9b23e3966ab401dd507408a83f9b1d4a85f",
+          "rebaselinedHash": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
+          "sinceBaselineCommit": "63d4bc5c",
+          "releaseCommits": [
+            "b85c859a 2026-11-11 fix(state): the Earth PCS State card reads HOLD, as L(t) does"
+          ],
+          "diffstat": "1 file changed, 5 insertions(+), 3 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-11",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-11: \"核准 淡入保留 照提案實作\"; recorded by Claude",
+      "lane": "Landing page (intro screen); not Observation Body, the residual panel, the Earth layer sections, Domain Readiness or the PCS State card",
+      "why": "The landing page gains a Clay Mathematics Institute tribute between ENTER and the mission text. intro-screen.js only adds applyTributeTranslations, which writes the tribute title, summary and link text from landing.tribute* and points the link at the current language; ENTER, language switching and the existing landing copy are unchanged. index.html re-mints its ?v= token for returning visitors.",
+      "assets": [
+        {
+          "file": "intro-screen.js",
+          "baselineHash": "6fc0cb2e6c5724997ec04b371dc92230d9ad3e53658d326c8008264fcd1d3003",
+          "rebaselinedHash": "06b368d7014a718e6e9e80fdc128ce16b914af863c48cea4defe75a646462c78",
+          "sinceBaselineCommit": "f9f5944a",
+          "releaseCommits": [
+            "7cd93667 2026-11-11 feat(landing): a four-language tribute to the Clay Mathematics Institute"
+          ],
+          "diffstat": "1 file changed, 16 insertions(+)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-12",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-12: \"聖誕節後自動關掉\" and \"那個音樂太小聲 可以調大三倍嗎\"; recorded by Claude",
+      "lane": "Seasonal decoration (pcs-festive.js) only; no frozen panel, layer or the entry page",
+      "why": "The seasonal layer now ends at local midnight after 25 December 2026 (nothing starts, switches removed, an open page turns off within a minute) and the music master gain moves from 0.06 to 0.18. index.html and deploy-cache-tokens.json carry the re-minted festive token.",
+      "assets": [
+        {
+          "file": "pcs-festive.js",
+          "baselineHash": "b048be67f191c712c12edac3f5fbcfbdb77ebdc1a6d7a5f977dd007e26f0b7e0",
+          "rebaselinedHash": "c5bc0a1e2b768ab4040e200fbf1fcd0d7a767bbb0908a255e40652c4966508f0",
+          "sinceBaselineCommit": "9b37da17",
+          "releaseCommits": [
+            "8b23f2a6 2026-11-12 feat(festive): end the season after Christmas Day; music three times louder"
+          ],
+          "diffstat": "1 file changed, 29 insertions(+), 3 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-12",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User instruction 2026-11-12: \"雪橇上面改成 有蝴蝶結彩帶的禮物\"; recorded by Claude",
+      "lane": "Seasonal decoration (pcs-festive.js) only; no frozen panel, layer or the entry page",
+      "why": "The sack on the sleigh becomes three wrapped gifts with ribbons and bows, and Santa sits slightly further forward so all three show. Drawing only; switches, season end and music are unchanged.",
+      "assets": [
+        {
+          "file": "pcs-festive.js",
+          "baselineHash": "c5bc0a1e2b768ab4040e200fbf1fcd0d7a767bbb0908a255e40652c4966508f0",
+          "rebaselinedHash": "5f406d008f28045fc3d7124d6d7e010ca390e4b1fd2019ea2b64e42c9dbb97cb",
+          "sinceBaselineCommit": "8b23f2a6",
+          "releaseCommits": [
+            "298776d8 2026-11-12 feat(festive): wrapped gifts with ribbons and bows on the sleigh"
+          ],
+          "diffstat": "1 file changed, 32 insertions(+), 6 deletions(-)"
         }
       ]
     }
@@ -388,6 +839,35 @@
           "addedBy": ""
         }
       ]
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "phase": "DEEP SPACE SOURCE CATALOG EXPANSION",
+      "reason": "Two new catalog modules have individual content-derived tokens in index.html and deploy-cache-tokens.json. Did not re-mint the shared scene token; integrity baselines record this scoped admission.",
+      "files": [
+        {
+          "file": "canonical-catalog-layer.js",
+          "sha256": "f2981053c2e2fe94b8a7cb3d04950e4f149dc7ef4d21adf76dafee1dc970d9af",
+          "addedBy": "94aa503e"
+        },
+        {
+          "file": "cosmic-search-archive.js",
+          "sha256": "0a0d35095379c6a4596ac6f0a4c7f3076a49157b7788095bbd14529216174f8c",
+          "addedBy": "94aa503e"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-12",
+      "phase": "SEASONAL DECORATION (snow, sleigh, music)",
+      "reason": "pcs-festive.js is loaded by index.html directly with its own content-derived token (festive-<sha12>) in index.html and deploy-cache-tokens.json. Did not re-mint the shared scene token; it is not added to OFF_GRAPH because that would move the shared closure digest. It reads the page only and changes no app.js state or Cesium scene object.",
+      "files": [
+        {
+          "file": "pcs-festive.js",
+          "sha256": "b048be67f191c712c12edac3f5fbcfbdb77ebdc1a6d7a5f977dd007e26f0b7e0",
+          "addedBy": "feat(festive) 2026-11-12"
+        }
+      ]
     }
   ],
   "retirements": [
@@ -400,6 +880,15 @@
         "pcs-knowledge-report-view.js"
       ],
       "replacedBy": "pcs-knowledge-panel-mount.js"
+    },
+    {
+      "recordedOn": "2026-11-06",
+      "phase": "PCS ANALYSIS CORE · ADMITTED TO THE DEPLOY CLOSURE",
+      "reason": "這兩支沒有停止執行 —— 它們進了部署閉包。pcs-analysis-core.js 加入 OFF_GRAPH,它 import 的 pcs-domain-map.js 隨之進入;兩者現在以閉包 digest 鑄成的 token(knowledge-panel-v48-1d59016d)被載入,內容一變 URL 就變。所以它們不再是「會執行而沒有保護」的資產。照這份清單的規則,它們留在 assets 裡繼續被雜湊檢查,這筆紀錄只把它們移出「必須等於未受保護集合」的比對。",
+      "files": [
+        "pcs-analysis-core.js",
+        "pcs-domain-map.js"
+      ]
     }
   ]
 }

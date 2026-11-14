@@ -32,7 +32,7 @@
     <link rel="icon" href="./assets/uranus-a-studio-logo.jpeg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css">
     <link rel="stylesheet" href="./style.css?v=papers-record-columns-v1">
-    <link rel="stylesheet" href="./intro-screen.css">
+    <link rel="stylesheet" href="./intro-screen.css?v=cmi-tribute-1">
     <link rel="stylesheet" href="./pcs-analysis-core.css">
     <link rel="stylesheet" href="./pcs-scale-controller.css">
     <link rel="stylesheet" href="./pcs-generic-model-space.css?v=primitive-stage-v3">
@@ -63,6 +63,11 @@
           <p id="intro-subtitle" class="intro-screen__localized-text">Science should not belong only to scientists.</p>
         </div>
         <button id="intro-enter" class="intro-screen__enter" type="button">ENTER</button>
+        <section class="intro-screen__tribute" aria-labelledby="intro-tribute-title">
+          <h2 id="intro-tribute-title" class="intro-screen__localized-text">A Tribute to the Clay Mathematics Institute</h2>
+          <p id="intro-tribute-summary" class="intro-screen__localized-text">Founded in 1998 by Landon T. Clay and Lavinia D. Clay, the Clay Mathematics Institute has long sustained fundamental mathematics. Its seven Millennium Prize Problems, set out in 2000, invite researchers everywhere to explore together. A note of gratitude, 2026.</p>
+          <a id="intro-tribute-link" class="intro-screen__localized-text" href="./tribute/clay-mathematics-institute/#en">Read Tribute</a>
+        </section>
         <div class="intro-screen__mission">
           <p id="intro-body" class="intro-screen__localized-text">PCS transforms fragmented scientific observations into visual knowledge that anyone—from researchers to students—can explore, understand, and build upon.</p>
         </div>
@@ -804,10 +809,10 @@ Shared Verification × Traceable Responsibility</p>
                 <section class="earth-layer-group" aria-labelledby="human-systems-layer-heading">
                   <h3 id="human-systems-layer-heading">HUMAN SYSTEMS</h3>
                   <p class="earth-layer-group-title">Population</p>
-                  <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="owid-population"><input class="weather-opacity-input" aria-label="Total population opacity" type="range" min="0" max="1" step="0.05" value="0.78" data-weather-opacity="owid-population" disabled><span><strong>Total population</strong><small>Our World in Data · country-level annual observation · PCS validation: PENDING_VALIDATION</small></span></label>
+                  <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="owid-population"><input class="weather-opacity-input" aria-label="Total population opacity" type="range" min="0" max="1" step="0.05" value="0.78" data-weather-opacity="owid-population" disabled><span><strong>Total population</strong><small>Our World in Data · country-level annual estimates on modern borders · PCS validation: PENDING_VALIDATION</small></span></label>
                   <div class="owid-geographic-time" data-owid-geographic-controls="owid-population" hidden>
                     <label for="owid-population-year">Year <output id="owid-population-year-output">LATEST</output></label>
-                    <input id="owid-population-year" type="range" min="1950" max="2023" step="1" value="2023" data-owid-year="owid-population" aria-label="Population observation year">
+                    <input id="owid-population-year" type="range" min="1950" max="2023" step="1" value="2023" data-owid-year="owid-population" aria-label="Population estimate year">
                   </div>
                   <label class="layer-entry weather-layer"><input type="checkbox" data-weather-layer="population-baseline" disabled><input class="weather-opacity-input" aria-label="Population distribution opacity" type="range" min="0" max="1" step="0.05" value="0.72" data-weather-opacity="population-baseline" disabled><span><strong>Population distribution</strong><small>Dataset: WorldPop Global2 Population Counts · Release: R2025A v1 · Reference year: 2025 · Resolution: ~1 km · Data class: MODELLED POPULATION ESTIMATE</small></span></label>
                 </section>
@@ -1523,7 +1528,7 @@ Shared Verification × Traceable Responsibility</p>
     </main>
 
     <script src="./i18n.js"></script>
-    <script src="./intro-screen.js?v=responsive-1"></script>
+    <script src="./intro-screen.js?v=cmi-tribute-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Cesium.js"></script>
     <link rel="stylesheet" href="./deep-space.css?v=phase-3e-atnf-eligibility-v1">
     <script src="./moon-lighting.js"></script>
@@ -1574,30 +1579,33 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./compact-transient.js?v=compact-transient-v1"></script>
     <script src="./compact-object-spatial.js?v=compact-spatial-semantics-1"></script>
     <script src="./compact-transient-layer.js?v=compact-spatial-semantics-1"></script>
-    <script src="./canonical-object-search.js?v=canonical-search-v1"></script>
+    <script src="./cosmic-search-archive.js?v=ds-catalog-0a0d35095379"></script>
+    <script src="./canonical-object-search.js?v=ds-catalog-77b2f5f2a5e0"></script>
     <script src="./deep-space-routing.js?v=phase-3e-atnf-eligibility-v1"></script>
     <script src="./planck-healpix.js?v=planck-smica-p0"></script>
     <script src="./planck-observation.js?v=planck-sampled-sky-restore-1"></script>
     <script src="./planck-cosmology.js?v=planck-candidate-1"></script>
-    <script src="./deep-space.js?v=phase-3e-atnf-eligibility-v1"></script>
+    <script src="./canonical-catalog-layer.js?v=ds-catalog-f2981053c2e2"></script>
+    <script src="./deep-space.js?v=ds-catalog-34bd20fe1c20"></script>
     <script src="./main-panel-layout.js?v=research-operational-v1"></script>
     <script src="./history-replay-runtime.js?v=observation-timeline-1"></script>
     <script src="./pcs-geographic-registry.js"></script>
-    <script src="./owid-data-source.js?v=knowledge-panel-v47-7e40eccf"></script>
+    <script src="./owid-data-source.js?v=knowledge-panel-v50-c4db0690"></script>
     <script src="./owid-geographic-layer.js?v=owid-choropleth-phase1-7"></script>
-    <script src="./app.js?v=planetary-image-recovery-2"></script>
+    <script src="./app.js?v=pcs-state-hold-1"></script>
     <script src="./pcs-scale-controller.js?v=20260826-monitoring-scale-phase2"></script>
+    <script src="./pcs-festive.js?v=festive-5f406d008f28"></script>
     <script type="module">import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs"; window.pdfjsLib = pdfjsLib;</script>
     <script type="module" src="./pcs-math-structure-bridge.js?v=math-structure-v1"></script>
-    <script src="./research-workspace.js?v=knowledge-panel-v47-7e40eccf"></script>
+    <script src="./research-workspace.js?v=knowledge-panel-v50-c4db0690"></script>
     <script src="./generic-model-workspace.js?v=primitive-source-binding-v1"></script>
     <script src="./structure-space.js?v=structure-space-orbit-1"></script>
     <script src="./visualization-palette.js?v=visual-palette-1"></script>
-    <script src="./research-workspace-runtime.js?v=knowledge-panel-v47-7e40eccf"></script>
+    <script src="./research-workspace-runtime.js?v=knowledge-panel-v50-c4db0690"></script>
     <script src="./pcs-papers-models-registry.js?v=pcs-registry-v1-1"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
-    <script type="module" src="./pcs-analysis-core.js?v=phase-l-acceptance-1"></script>
-    <script type="module" src="./pcs-generic-model-space.js?v=knowledge-panel-v47-7e40eccf"></script>
-  <script type="module" src="./pcs-formula-explorer-view.js?v=knowledge-panel-v47-7e40eccf"></script>
+    <script type="module" src="./pcs-analysis-core.js?v=knowledge-panel-v50-c4db0690"></script>
+    <script type="module" src="./pcs-generic-model-space.js?v=knowledge-panel-v50-c4db0690"></script>
+  <script type="module" src="./pcs-formula-explorer-view.js?v=knowledge-panel-v50-c4db0690"></script>
 </body>
 </html>
