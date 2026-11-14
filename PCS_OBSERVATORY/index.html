@@ -1384,14 +1384,17 @@ Shared Verification × Traceable Responsibility</p>
           <span class="panel-label" data-i18n="evidence_explorer">Evidence Explorer</span>
           <p class="panel-note" data-i18n="evidence_explorer_note">Compare traceable event snapshots; correlation does not establish causality.</p>
           <form id="evidence-explorer-form" class="evidence-controls">
+            <label><span data-i18n="scope_region">Region</span><select id="evidence-region"><option value="global" data-i18n="region_global">Global (all regions)</option></select></label>
+            <label><span data-i18n="event_type">Event type</span><select id="evidence-event-type"><option value="" data-i18n="all_event_types">All types</option></select></label>
             <label><span data-i18n="event">Event</span><select id="evidence-event"></select></label>
-            <label><span data-i18n="primary_region">Primary region</span><input id="evidence-primary-region" type="text"></label>
-            <label><span data-i18n="comparison_region">Comparison region</span><input id="evidence-comparison-region" type="text"></label>
+            <label><span data-i18n="primary_region">Primary region</span><select id="evidence-primary-region"><option value="" data-i18n="use_event_region">From the event</option></select></label>
+            <label><span data-i18n="comparison_region">Comparison region</span><select id="evidence-comparison-region"><option value="" data-i18n="none">None</option></select></label>
             <label><span data-i18n="precursor_window">Precursor window</span><input id="evidence-window-start" type="date"><input id="evidence-window-end" type="date"></label>
             <label><span data-i18n="baseline_period">Baseline period</span><input id="evidence-baseline-start" type="date"><input id="evidence-baseline-end" type="date"></label>
             <label><span data-i18n="variables">Variables</span><input id="evidence-variables" type="text" placeholder="temperature, soil moisture"></label>
             <button type="submit" class="framework-button" data-i18n="load_evidence">Load evidence</button>
           </form>
+          <p id="evidence-coverage" class="panel-note"></p>
           <div id="evidence-explorer-results" class="evidence-results" aria-live="polite"><p data-i18n="select_event">Select an event.</p></div>
           <p id="evidence-causal-status" class="framework-status">NOT_ESTABLISHED</p>
         </article>

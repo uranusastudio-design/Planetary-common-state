@@ -525,6 +525,9 @@ const selectors = {
   animationStatuses: document.querySelectorAll("[data-animation-status]"),
   animationDetails: document.querySelectorAll("[data-animation-detail]"),
   evidenceExplorerForm: document.querySelector("#evidence-explorer-form"),
+  evidenceRegion: document.querySelector("#evidence-region"),
+  evidenceEventType: document.querySelector("#evidence-event-type"),
+  evidenceCoverage: document.querySelector("#evidence-coverage"),
   evidenceEvent: document.querySelector("#evidence-event"),
   evidencePrimaryRegion: document.querySelector("#evidence-primary-region"),
   evidenceComparisonRegion: document.querySelector("#evidence-comparison-region"),
@@ -6380,6 +6383,8 @@ function initializePopulationEventFeed() {
 
 function evidenceParameters() {
   const parameters = new URLSearchParams();
+  if (selectors.evidenceRegion?.value) parameters.set("region", selectors.evidenceRegion.value);
+  if (selectors.evidenceEventType?.value) parameters.set("event_type", selectors.evidenceEventType.value);
   if (selectors.evidenceEvent?.value) parameters.set("event_id", selectors.evidenceEvent.value);
   if (selectors.evidencePrimaryRegion?.value) parameters.set("primary_region", selectors.evidencePrimaryRegion.value);
   if (selectors.evidenceComparisonRegion?.value) parameters.set("comparison_region", selectors.evidenceComparisonRegion.value);
@@ -6391,12 +6396,82 @@ function evidenceParameters() {
   return parameters;
 }
 
+// Two different things must not read the same way. An event at 10.9S 165.6E in
+// the Solomon Islands is located precisely; it simply falls outside all 21
+// rectangles, most of which are in Asia. Calling that "unplaced" -- the word
+// for an event with no coordinates and no national feed -- would report a
+// known position as a missing one. A third of the global events are in this
+// state, so it shows the point instead.
+let evidenceRegionNames = new Map();
+
+function evidencePlacementLabel(placement) {
+  if (!placement) return t("unplaced_region");
+  const named = (id) => evidenceRegionNames.get(id) || id;
+  if (placement.primary_region) return named(placement.primary_region);
+  if (placement.basis === "SOURCE_COUNTRY") return placement.regions.length ? named(placement.regions[0]) : t("unplaced_region");
+  if (placement.latitude !== null && placement.longitude !== null) {
+    const lat = `${Math.abs(placement.latitude).toFixed(1)}°${placement.latitude < 0 ? "S" : "N"}`;
+    const lon = `${Math.abs(placement.longitude).toFixed(1)}°${placement.longitude < 0 ? "W" : "E"}`;
+    return `${lat} ${lon}`;
+  }
+  return t("unplaced_region");
+}
+
+// A region option is a rectangle, not a claim: the label carries its own
+// bounds so a reader can see what "Taiwan" or "Amazon Basin" actually selects.
+function evidenceRegionOption(region) {
+  const option = document.createElement("option");
+  option.value = region.id;
+  option.textContent = region.bounds
+    ? `${region.name} · ${region.bounds[0]}…${region.bounds[2]}°N ${region.bounds[1]}…${region.bounds[3]}°E`
+    : region.name;
+  option.title = region.group;
+  return option;
+}
+
+function fillEvidenceRegionSelect(select, regions, keepFirstOption) {
+  if (!select) return;
+  const chosen = select.value;
+  const head = keepFirstOption && select.options.length ? [select.options[0]] : [];
+  select.replaceChildren(...head, ...regions.map(evidenceRegionOption));
+  if ([...select.options].some((option) => option.value === chosen)) select.value = chosen;
+}
+
 function renderEvidenceExplorer(payload) {
   if (!selectors.evidenceResults) return;
-  if (selectors.evidenceEvent && !selectors.evidenceEvent.options.length) {
-    selectors.evidenceEvent.replaceChildren(...(payload.events || []).map((event) => {
-      const option = document.createElement("option"); option.value = event.id; option.textContent = `${event.title} · ${event.region}`; return option;
+  const regions = payload.regions || [];
+  if (regions.length) {
+    evidenceRegionNames = new Map(regions.map((region) => [region.id, region.name]));
+    fillEvidenceRegionSelect(selectors.evidenceRegion, regions, true);
+    fillEvidenceRegionSelect(selectors.evidencePrimaryRegion, regions, true);
+    fillEvidenceRegionSelect(selectors.evidenceComparisonRegion, regions, true);
+  }
+  if (selectors.evidenceEventType && payload.event_types) {
+    const chosen = selectors.evidenceEventType.value;
+    const head = selectors.evidenceEventType.options.length ? [selectors.evidenceEventType.options[0]] : [];
+    selectors.evidenceEventType.replaceChildren(...head, ...payload.event_types.map((type) => {
+      const option = document.createElement("option"); option.value = type; option.textContent = type; return option;
     }));
+    if ([...selectors.evidenceEventType.options].some((option) => option.value === chosen)) selectors.evidenceEventType.value = chosen;
+  }
+  // The list is rebuilt on every query: it is the answer to the current region
+  // and type, not a one-time population.
+  if (selectors.evidenceEvent) {
+    const chosen = selectors.evidenceEvent.value;
+    selectors.evidenceEvent.replaceChildren(...(payload.events || []).map((event) => {
+      const option = document.createElement("option");
+      option.value = event.id;
+      option.textContent = `${event.title} · ${evidencePlacementLabel(event.placement)}`;
+      option.title = `${event.source_name || ""} · ${event.placement?.basis || ""}`;
+      return option;
+    }));
+    if ([...selectors.evidenceEvent.options].some((option) => option.value === chosen)) selectors.evidenceEvent.value = chosen;
+  }
+  if (selectors.evidenceCoverage) {
+    const coverage = payload.coverage;
+    updateText(selectors.evidenceCoverage, coverage
+      ? `${coverage.events} ${t("events_shown")} · ${t("placed_by_coordinates")} ${coverage.placed_by_coordinates} · ${t("placed_by_source_country")} ${coverage.placed_by_source_country} · ${t("unplaced")} ${coverage.unplaced}`
+      : "");
   }
   if (!payload.selection) { updateText(selectors.evidenceCausalStatus, "NOT_ESTABLISHED"); return; }
   timelineFrames = payload.timeline_frames || []; timelineFrameIndex = 0;
@@ -6434,6 +6509,15 @@ function initializeEvidenceExplorer() {
     event.preventDefault();
     void runSafeAsync("Evidence Explorer query", () => loadEvidenceExplorer(true));
   });
+  // Region and type decide which events exist, so the list has to be refetched
+  // when either changes -- otherwise the dropdown keeps offering events from a
+  // region the reader has navigated away from.
+  const refilter = () => {
+    if (selectors.evidenceEvent) selectors.evidenceEvent.value = "";
+    void runSafeAsync("Evidence Explorer region filter", () => loadEvidenceExplorer(true));
+  };
+  selectors.evidenceRegion?.addEventListener("change", refilter);
+  selectors.evidenceEventType?.addEventListener("change", refilter);
 }
 
 async function loadLayerCapabilitySnapshot() {
