@@ -6437,6 +6437,27 @@ function fillEvidenceRegionSelect(select, regions, keepFirstOption) {
   if ([...select.options].some((option) => option.value === chosen)) select.value = chosen;
 }
 
+// A gridded variable is read at the event's point for each day of the window,
+// so what it cannot answer has to be as legible as what it can: a gauge-based
+// product has no value over the ocean, and a day outside the retained range
+// was never ingested. Neither is reported as zero rainfall.
+function describeGriddedVariables(variables) {
+  if (!Array.isArray(variables) || !variables.length) return pcsStatusLabel("insufficient_data");
+  return variables.map((item) => {
+    const units = item.units ? ` ${item.units}` : "";
+    if (item.status === "OBSERVED") {
+      const total = item.window_total?.value !== null && item.window_total?.value !== undefined
+        ? `${t("window_total")} ${item.window_total.value}${units} (${item.window_total.days} ${t("days")})`
+        : `${t("window_total")} ${pcsStatusLabel("insufficient_data")}`;
+      const daily = item.series.map((entry) => `${entry.date_utc.slice(5)} ${entry.value ?? "—"}`).join(", ");
+      return `${item.variable}: ${total} · ${daily}`;
+    }
+    const reason = { NOT_COVERED: t("not_covered"), NOT_RETAINED: t("not_retained"),
+      NOT_APPLICABLE: t("no_event_coordinates"), UNAVAILABLE: pcsStatusLabel("unavailable") }[item.status] || item.status;
+    return `${item.variable}: ${reason}`;
+  }).join("; ");
+}
+
 function renderEvidenceExplorer(payload) {
   if (!selectors.evidenceResults) return;
   const regions = payload.regions || [];
@@ -6478,6 +6499,7 @@ function renderEvidenceExplorer(payload) {
   const grid = document.createElement("dl"); grid.className = "evidence-grid";
   grid.append(
     createDefinitionRow(t("observed_variables"), (payload.observed_variables || []).map((item) => `${item.provider}: ${item.dataset}`).join("; ") || pcsStatusLabel("unavailable")),
+    createDefinitionRow(t("gridded_variables"), describeGriddedVariables(payload.gridded_variables)),
     createDefinitionRow(t("calculated_variables"), (payload.calculated_variables || []).map((item) => `${item.variable}: ${item.anomaly}`).join("; ") || pcsStatusLabel("insufficient_data")),
     createDefinitionRow(t("missing_variables"), (payload.missing_variables || []).map((item) => item.variable || item).join(", ") || t("none")),
     createDefinitionRow(t("anomalies"), (payload.anomalies || []).length ? JSON.stringify(payload.anomalies) : pcsStatusLabel("insufficient_data")),
