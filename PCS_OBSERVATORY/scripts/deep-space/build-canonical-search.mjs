@@ -10,7 +10,7 @@ const RAW=path.join(ROOT,"assets/deep-space/canonical-search/raw");
 const OUT=path.join(ROOT,"assets/deep-space/canonical-search/derived");
 const GENERATED_AT=process.env.SOURCE_DATE_EPOCH
   ? new Date(Number(process.env.SOURCE_DATE_EPOCH)*1000).toISOString()
-  : "2026-11-06T11:53:25.000Z";
+  : "2026-11-16T00:00:00.000Z";
 const readJson=p=>JSON.parse(fs.readFileSync(path.join(ROOT,p),"utf8"));
 const number=v=>v==null||String(v).trim()===""||!Number.isFinite(Number(v))?null:Number(v);
 const unique=values=>[...new Set(values.filter(Boolean).map(v=>String(v).trim()).filter(Boolean))];
@@ -85,6 +85,32 @@ function adaptCompact(){
   return out;
 }
 
+// Existing admitted source snapshots also back the frozen Cartography inspector.
+// Keep their source IDs and classification evidence; an angular position is not
+// a distance, a physical focus target, or proof that a candidate is confirmed.
+function adaptSupplementalCompact(){
+  return [["neutron-stars.json","NEUTRON_STAR"],["snr-green-catalog.json","SUPERNOVA_REMNANT"]].flatMap(([file,objectClass])=>{
+    const asset=`assets/deep-space/compact-transient/${file}`,bundle=readJson(asset),hash=checksum(path.join(ROOT,asset));
+    return bundle.records.map(o=>record({
+      pcsObjectId:o.id,canonicalName:o.canonicalName,aliases:o.aliases||[],objectClass,
+      objectSubclass:o.sourceClass,raDeg:o.raDeg,decDeg:o.decDeg,
+      distance:null,distanceUnit:null,distanceMethod:o.distanceMethod||"NOT_PROVIDED",
+      physicalScale:objectClass==="SUPERNOVA_REMNANT"?"MILKY_WAY":null,
+      sourceFamily:"COMPACT_TRANSIENT",
+      sourceRecords:[{...o,catalog:bundle.datasetId,sourceRecordId:o.catalogId||o.id,
+        coordinateFrame:o.coordinateFrame||(String(o.referenceEpoch||"").startsWith("J2000")?"Equatorial J2000":null),
+        referenceEpoch:o.referenceEpoch||null,
+        angularExtent:objectClass==="SUPERNOVA_REMNANT"?{majorArcmin:o.angularSizeMajArcmin,minorArcmin:o.angularSizeMinArcmin,positionAngleDeg:null,definition:"Catalog angular extent; not a measured 3D boundary"}:null}],
+      observationSources:[bundle.datasetId],positionPrecision:o.positionPrecision||null,
+      positionFidelity:"POSITION_ANGULAR_ONLY",
+      provenance:[{...(o.provenance||{}),source:bundle.sources,sourceSnapshot:bundle.sourceSnapshot||null,
+        license:bundle.license||null,asset,sha256:hash,knownLimitations:bundle.knownLimitations}],
+      references:o.references||[bundle.sources?.url].filter(Boolean),
+      rendererPresent:true,focusCapability:"FOCUS_DATA_NOT_YET_DEPLOYED"
+    }));
+  });
+}
+
 function adaptMilkyWayAnchors(){const contract=readJson("assets/deep-space/milky-way-scientific-scale/source-contract.json");return Object.values(contract.anchors).filter(o=>o.id!=="milky-way:north-galactic-pole").map(o=>record({pcsObjectId:o.id,canonicalName:o.canonicalName,aliases:o.aliases||[],objectClass:o.id==="milky-way:sgr-a-star"?"BLACK_HOLE":o.objectType==="star"?"STAR":o.objectType==="galaxy"?"GALAXY":"GALACTIC_STRUCTURE",objectSubclass:o.objectType,raDeg:o.raDeg,decDeg:o.decDeg,distance:o.distanceKpc,distanceUnit:o.distanceKpc!=null?"kpc":null,distanceMethod:o.id==="milky-way:sgr-a-star"?"GRAVITY R0 adopted reference":null,parentStructureId:o.id==="milky-way:galaxy"?null:"milky-way:galaxy",physicalScale:o.id==="milky-way:sgr-a-star"?"GALACTIC_CENTER":"MILKY_WAY",sourceFamily:"PCS_MILKY_WAY_ANCHORS",sourceRecords:[{catalog:"PCS_MILKY_WAY_SOURCE_CONTRACT",sourceRecordId:o.id,galactocentricCartesianKpc:o.galactocentricCartesianKpc}],observationSources:(o.sources||[]).map(s=>s.title),positionPrecision:o.referenceEpoch||"ADOPTED_REFERENCE",positionFidelity:o.dataStatus,provenance:o.sources||[{source:contract.coordinateFrame?.id||"PCS Milky Way source contract"}],references:(o.sources||[]).map(s=>s.doi&&`https://doi.org/${s.doi}`).filter(Boolean),rendererPresent:true,focusCapability:"FOCUS_READY"}));}
 
 function merge(records){
@@ -135,14 +161,26 @@ async function adaptCosmicWeb() {
   }));
 }
 
-const sourceSets={cosmicWeb:await adaptCosmicWeb(),anchors:adaptMilkyWayAnchors(),harris:harris(),openClusters:openClusters(),openNgc:openNgc(),galaxies:adaptGalaxies(),kepler:adaptKepler(),compact:adaptCompact()};
+const sourceSets={cosmicWeb:await adaptCosmicWeb(),anchors:adaptMilkyWayAnchors(),harris:harris(),openClusters:openClusters(),openNgc:openNgc(),galaxies:adaptGalaxies(),kepler:adaptKepler(),compact:[...adaptCompact(),...adaptSupplementalCompact()]};
 const merged=merge(Object.values(sourceSets).flat());
 merged.canonical.sort((a,b)=>a.pcsObjectId.localeCompare(b.pcsObjectId));
 fs.mkdirSync(OUT,{recursive:true});
-for(const file of fs.readdirSync(OUT))if(/^canonical-.*\.json$/.test(file))fs.unlinkSync(path.join(OUT,file));
-const segments={};
+const outputs=new Map(),segments={};
 const SHARD_RECORDS=8000;
-for(const family of ["CORE_P0","GALAXIES","KEPLER","COMPACT","COSMIC_WEB"]){const rows=merged.canonical.filter(r=>family==="CORE_P0"?["PCS_MILKY_WAY_ANCHORS","HARRIS","CANTAT_GAUDIN_2020","OPENNGC"].includes(r.sourceFamily):family==="GALAXIES"?["MCCONNACHIE_2012","KARACHENTSEV_2013","EVCC"].includes(r.sourceFamily):family==="KEPLER"?r.sourceFamily==="KEPLER":family==="COSMIC_WEB"?r.sourceFamily==="COSMIC_WEB":r.sourceFamily==="COMPACT_TRANSIENT"),shards=[];for(let offset=0;offset<rows.length;offset+=SHARD_RECORDS){const part=String(shards.length+1).padStart(3,"0"),file=`canonical-${family.toLowerCase().replaceAll("_","-")}-${part}.json`,partRows=rows.slice(offset,offset+SHARD_RECORDS),absolute=path.join(OUT,file);fs.writeFileSync(absolute,JSON.stringify({schemaVersion:"pcs-canonical-object-index-v1",segment:family,part:Number(part),recordCount:partRows.length,records:partRows}));shards.push({path:`assets/deep-space/canonical-search/derived/${file}`,recordCount:partRows.length,sha256:checksum(absolute),bytes:fs.statSync(absolute).size});}segments[family]={recordCount:rows.length,shards};}
+for(const family of ["CORE_P0","GALAXIES","KEPLER","COMPACT","COSMIC_WEB"]){const rows=merged.canonical.filter(r=>family==="CORE_P0"?["PCS_MILKY_WAY_ANCHORS","HARRIS","CANTAT_GAUDIN_2020","OPENNGC"].includes(r.sourceFamily):family==="GALAXIES"?["MCCONNACHIE_2012","KARACHENTSEV_2013","EVCC"].includes(r.sourceFamily):family==="KEPLER"?r.sourceFamily==="KEPLER":family==="COSMIC_WEB"?r.sourceFamily==="COSMIC_WEB":r.sourceFamily==="COMPACT_TRANSIENT"),shards=[];for(let offset=0;offset<rows.length;offset+=SHARD_RECORDS){const part=String(shards.length+1).padStart(3,"0"),file=`canonical-${family.toLowerCase().replaceAll("_","-")}-${part}.json`,partRows=rows.slice(offset,offset+SHARD_RECORDS),content=JSON.stringify({schemaVersion:"pcs-canonical-object-index-v1",segment:family,part:Number(part),recordCount:partRows.length,records:partRows});outputs.set(file,content);shards.push({path:`assets/deep-space/canonical-search/derived/${file}`,recordCount:partRows.length,sha256:crypto.createHash("sha256").update(content).digest("hex"),bytes:Buffer.byteLength(content)});}segments[family]={recordCount:rows.length,shards};}
+// Validate every proposed pinned shard before writing anything. Unchanged shards
+// are not rewritten, keeping Cartography's shared inputs byte-identical.
+const freezePath=path.join(ROOT,"cartography-freeze.json");
+if(fs.existsSync(freezePath)){
+  const pins=JSON.parse(fs.readFileSync(freezePath,"utf8")).pinnedExternalInputs;
+  for(const [asset,pin]of Object.entries(pins)){
+    if(!asset.startsWith("PCS_OBSERVATORY/assets/deep-space/canonical-search/derived/"))continue;
+    const content=outputs.get(path.basename(asset));
+    if(content===undefined||Buffer.byteLength(content)!==pin.bytes||crypto.createHash("sha256").update(content).digest("hex")!==pin.sha256)throw Error(`Cartography freeze prohibits changing ${asset}; use a separate Deep Space source version.`);
+  }
+}
+for(const [file,content]of outputs){const absolute=path.join(OUT,file);if(!fs.existsSync(absolute)||fs.readFileSync(absolute,"utf8")!==content)fs.writeFileSync(absolute,content);}
+for(const file of fs.readdirSync(OUT))if(/^canonical-.*\.json$/.test(file)&&!outputs.has(file))fs.unlinkSync(path.join(OUT,file));
 const countsBy=(rows,key)=>Object.fromEntries([...Map.groupBy(rows,r=>r[key]||"NULL")].map(([k,v])=>[k,v.length]).sort());
 const countsBySourceRecordCatalog=Object.fromEntries([...Map.groupBy(merged.canonical.flatMap(r=>r.sourceRecords.map(s=>s.catalog||"NULL")),x=>x)].map(([k,v])=>[k,v.length]).sort());
 const normalizedSourceRecordCount=Object.values(countsBySourceRecordCatalog).reduce((sum,count)=>sum+count,0);

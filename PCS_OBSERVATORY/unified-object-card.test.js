@@ -2,9 +2,11 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
+const path=require("node:path");
 
 const source=fs.readFileSync(`${__dirname}/unified-object-card.js`,"utf8"),manager=fs.readFileSync(`${__dirname}/deep-space.js`,"utf8"),html=fs.readFileSync(`${__dirname}/index.html`,"utf8");
 const window={};vm.runInNewContext(source,{window,Object,Number,String,Math});const cards=window.PCSUnifiedObjectCard;
+vm.runInNewContext(fs.readFileSync(`${__dirname}/canonical-catalog-layer.js`,"utf8"),{window,Object,Number,String,Math,Set,Map});
 
 test("the unified model preserves the complete reusable Phase 4 contract",()=>{
   const model=cards.normalize({id:"test",canonicalName:"Test",aliases:[],catalogIds:[],dataSources:[],references:[],knownLimitations:[]});
@@ -21,6 +23,55 @@ test("canonical compact cards expose position fidelity in the primary state",()=
   const dm=cards.canonical({pcsObjectId:"psr:1",canonicalName:"PSR TEST",aliases:[],objectClass:"PULSAR",sourceRecords:[],distance:2,distanceUnit:"kpc",distanceMethod:"DM_BASED",positionFidelity:"POSITION_3D_MODEL_DERIVED",focusCapability:"FOCUS_READY"});
   assert.match(dm.distanceType,/POSITION_3D_MODEL_DERIVED/);
   assert.match(dm.dataStatus,/DM_BASED/);
+});
+
+test("canonical cards distinguish coordinate frame, epoch, equinox, and precision",()=>{
+  const unknown=cards.canonical({pcsObjectId:"unknown",canonicalName:"Unknown frame",objectClass:"STAR",positionPrecision:"CATALOG_MEAN",raDeg:1,decDeg:2});
+  assert.equal(unknown.coordinateFrame,null);
+  assert.equal(unknown.epoch,null);
+  assert.ok(unknown.knownLimitations.includes("Source position precision: CATALOG_MEAN"));
+  const explicit=cards.canonical({pcsObjectId:"explicit",canonicalName:"Explicit frame",objectClass:"STAR",coordinateFrame:"ICRS",referenceEpoch:"J2015.5",coordinateEquinox:"J2000",positionPrecision:"SUBARCSEC"});
+  assert.equal(explicit.coordinateFrame,"ICRS");
+  assert.equal(explicit.epoch,"J2015.5");
+  assert.ok(explicit.knownLimitations.some(value=>value.includes("equinox: J2000")&&value.includes("not an observation epoch")));
+});
+
+test("actual Gaia open-cluster and Harris records retain their different time references",()=>{
+  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,"assets/deep-space/canonical-search/derived/manifest.json"),"utf8"));
+  const rows=manifest.segments.CORE_P0.shards.flatMap(shard=>JSON.parse(fs.readFileSync(path.join(__dirname,shard.path),"utf8")).records);
+  const open=cards.canonical(rows.find(row=>row.pcsObjectId==="pcs:open-cluster:ngc7789"));
+  const globular=cards.canonical(rows.find(row=>row.pcsObjectId==="pcs:globular-cluster:ngc104"));
+  assert.equal(open.coordinateFrame,"ICRS");
+  assert.equal(open.epoch,"J2015.5");
+  assert.match(globular.coordinateFrame,/Equatorial/);
+  assert.equal(globular.epoch,null,"Harris J2000 equinox is not a measurement epoch");
+  assert.ok(globular.knownLimitations.some(value=>value.includes("Coordinate equinox: J2000")));
+});
+
+test("a source candidate remains a candidate without a fabricated distance or rendered-sky claim",()=>{
+  const bundle=JSON.parse(fs.readFileSync(path.join(__dirname,"assets/deep-space/compact-transient/neutron-stars.json"),"utf8"));
+  const candidate=bundle.records.find(row=>row.confirmationStatus==="CANDIDATE");
+  assert.ok(candidate,"the real HEASARC snapshot contains a candidate");
+  const model=cards.canonical({pcsObjectId:candidate.id,canonicalName:candidate.canonicalName,objectClass:"NEUTRON_STAR",raDeg:candidate.raDeg,decDeg:candidate.decDeg,sourceRecords:[candidate],positionFidelity:"POSITION_ANGULAR_ONLY",focusCapability:"FOCUS_DATA_NOT_YET_DEPLOYED",rendererPresent:true});
+  assert.equal(model.id,candidate.id);
+  assert.match(model.observationStatus,/CANDIDATE/);
+  assert.match(model.dataStatus,/CANDIDATE/);
+  assert.equal(model.epoch,candidate.referenceEpoch);
+  assert.match(model.distance,/UNKNOWN \/ NOT APPLIED/);
+  assert.doesNotMatch(model.visualizationStatus,/ANGULAR SKY PROJECTION|FOCUS EXISTS/);
+  assert.match(model.visualizationStatus,/physical 3D focus unavailable/);
+});
+
+test("canonical catalog metadata does not borrow Solar System freshness",()=>{
+  window.PCSSolarSystemSyncStatus={lastSuccessfulSynchronization:"2026-11-16T00:00:00Z"};
+  try {
+    const unknown=cards.canonical({pcsObjectId:"unknown",canonicalName:"Catalog snapshot",objectClass:"STAR",sourceRecords:[]});
+    const dated=cards.canonical({pcsObjectId:"dated",canonicalName:"Dated catalog",objectClass:"STAR",provenance:[{sourceSnapshot:"2020-09-28",retrievedAt:"2026-10-22T02:26:07Z"}],sourceRecords:[]});
+    assert.equal(unknown.lastUpdated,null);
+    assert.equal(dated.lastUpdated,"2026-10-22T02:26:07Z");
+    assert.equal(dated.release,"2020-09-28");
+    assert.equal(cards.normalize({id:"unchanged",canonicalName:"Existing adapter"}).lastUpdated,"2026-11-16T00:00:00Z","other adapters retain their existing contract");
+  } finally { delete window.PCSSolarSystemSyncStatus; }
 });
 
 test("approved data statuses remain distinct and missing values are unavailable",()=>{
