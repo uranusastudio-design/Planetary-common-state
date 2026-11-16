@@ -5495,6 +5495,22 @@ function renderPcsLayers(payload) {
   refreshAnimationStatus();
 }
 
+function renderInformationObservationSystem(system) {
+  const host = document.querySelector("#information-observation-note");
+  if (!host) return;
+  if (!system) { host.textContent = ""; return; }
+  const parts = [t("describes_observing_system")];
+  if (system.baseline_status === "NOT_ACCUMULATED") {
+    parts.push(`${t("baseline")}: ${t("not_accumulated")}`);
+  } else {
+    parts.push(`${t("baseline")}: ${system.baseline_status} (${system.baseline_days} ${t("days")})`);
+  }
+  // Named, so a reader can tell a proxy from the thing it stands in for.
+  parts.push(`${system.proxy.quantity} · ${system.proxy.status}`);
+  host.textContent = parts.join(" · ");
+  host.title = system.raw_observables_are_not_residuals;
+}
+
 function renderResidualState(state) {
   (state?.components || []).forEach((component) => {
     const ids = { thermal: "L_T", chemical: "L_C", structural: "L_S", informational: "L_I", flow: "L_F" };
@@ -5515,6 +5531,13 @@ function renderResidualState(state) {
         ? (component.unavailable_reason || "")
         : `z = ${component.value} (${component.formula_version || "step07"}), ${component.computation_status}`;
     }
+    // The fifth slot is not a fifth residual. The other four are standardised
+    // residuals of physical quantities, so a large z there says something
+    // about the Earth; this one would say something about how PCS sees it.
+    // GPT 2026-11-16 ruled it keeps its place in the row but must declare
+    // what it describes, and must not borrow their scale: a raw ratio of
+    // 0.7996 beside 11.616 implies the two are measured the same way.
+    if (component.component === "informational") renderInformationObservationSystem(component.observation_system);
     const host = document.querySelector(`[data-residual-reason="${component.component}"]`);
     if (!host) return;
     const details = document.createElement("details"); details.className = "residual-readiness-details";
