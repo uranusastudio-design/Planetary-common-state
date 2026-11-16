@@ -1,0 +1,116 @@
+{
+  "baseCommit": "c5188d75af2a3cb81eb00dfba611f34c1162a5d2",
+  "mode": "Local read-only product audit; unrelated external services blocked; no production check or performance benchmark.",
+  "scales": [
+    {
+      "scale": "nearby",
+      "timeDisabled": true,
+      "timeLabel": "CATALOG REFERENCE · ASTROMETRIC COMPARISON",
+      "viewerCount": 1,
+      "errorVisible": false,
+      "status": "312 objects · Gaia EDR3 GCNS · Gaia EDR3 / GCNS v1 · 2020"
+    },
+    {
+      "scale": "milky-way",
+      "timeDisabled": true,
+      "timeLabel": "CATALOG REFERENCE + GALACTIC MODEL",
+      "viewerCount": 1,
+      "errorVisible": false,
+      "status": "1200 Gaia/GCNS · 199 HMSFR · 12,719 Kepler · 11,450 Representative density visualization"
+    },
+    {
+      "scale": "local-group",
+      "timeDisabled": true,
+      "timeLabel": "STATIC_REFERENCE · TEMPORAL_EVOLUTION_UNAVAILABLE",
+      "viewerCount": 1,
+      "errorVisible": false,
+      "status": "102 Catalog observation · McConnachie 2012"
+    },
+    {
+      "scale": "galaxy-groups",
+      "timeDisabled": true,
+      "timeLabel": "STATIC_REFERENCE · TEMPORAL_EVOLUTION_UNAVAILABLE",
+      "viewerCount": 1,
+      "errorVisible": false,
+      "status": "77 groups · 456 galaxies · 228 3D · Kourkchi & Tully 2017"
+    },
+    {
+      "scale": "virgo",
+      "timeDisabled": true,
+      "timeLabel": "STATIC_REFERENCE · TEMPORAL_EVOLUTION_UNAVAILABLE",
+      "viewerCount": 1,
+      "errorVisible": false,
+      "status": "1589 EVCC galaxies · 1028 members · 561 possible · Kim et al. 2014"
+    },
+    {
+      "scale": "laniakea",
+      "timeDisabled": true,
+      "timeLabel": "STATIC_REFERENCE · TEMPORAL_EVOLUTION_UNAVAILABLE",
+      "viewerCount": 1,
+      "errorVisible": false,
+      "status": "2387 CF2 groups · 4,079 CF4 Laniakea watershed voxels · 2387 radial peculiar velocities"
+    },
+    {
+      "scale": "cosmic-web",
+      "timeDisabled": true,
+      "timeLabel": "STATIC_REFERENCE · TEMPORAL_EVOLUTION_UNAVAILABLE",
+      "viewerCount": 1,
+      "errorVisible": false,
+      "status": "48,041 galaxies · 2,686 groups/clusters · 2,306 filaments · 1,228 voids"
+    },
+    {
+      "scale": "observable-universe",
+      "timeDisabled": true,
+      "timeLabel": "STATIC_REFERENCE · TEMPORAL_EVOLUTION_UNAVAILABLE",
+      "viewerCount": 1,
+      "errorVisible": false,
+      "status": "2 JADES catalog landmarks · 6 model epoch scales · 2 model horizons · 48,041 inner survey points"
+    }
+  ],
+  "errors": [],
+  "mobile": {
+    "panelScrollWidth": 375,
+    "panelClientWidth": 375,
+    "overflow": false
+  },
+  "lifecycle": {
+    "before": 1,
+    "after": 1
+  },
+  "retry": {
+    "before": {
+      "scale": "local-cosmic-web",
+      "error": "Catalog loading failed: Local Cosmic Web catalog missing (503)",
+      "reducedHidden": true
+    },
+    "after": {
+      "scale": "local-cosmic-web",
+      "errorVisible": false,
+      "status": "Five-layer scientific overlay · 55,877 CF4 galaxies · 38,053 CF4 groups · 2,387 CF2 context groups · 4,079 Laniakea voxels"
+    }
+  },
+  "returns": [
+    {
+      "query": "",
+      "objectCardId": "pcs-compact:neutron-star:1rxs-j130848-6-212708",
+      "scale": "milky-way",
+      "focusDisabled": true,
+      "skyId": "pcs-compact:neutron-star:1rxs-j130848-6-212708"
+    },
+    {
+      "query": "",
+      "objectCardId": "pcs-compact:snr:478c6500eaf2b19d",
+      "scale": "milky-way",
+      "focusDisabled": true,
+      "skyId": "pcs-compact:snr:478c6500eaf2b19d"
+    }
+  ],
+  "exactSearch": {
+    "id": "pcs:open-cluster:ngc7789",
+    "focusDisabled": false,
+    "skyId": "pcs:open-cluster:ngc7789",
+    "detail": "Catalog layers / 目錄圖層\nClusters & associations / 星團、星協 Nebulae & H II / 星雲 NGC / IC galaxies / 星系\n\nCatalog RA 360° → 0°, Dec +90° → −90°. Source frames and epochs are retained: Cantat-Gaudin ICRS J2015.5; OpenNGC J2000; Harris equinox J2000 (epoch unspecified). No epoch propagation. Catalog markers only; not imagery, object boundaries, or a distance map. / 保留各來源座標與曆元，僅目錄點位。\n\n DSS2 traced reference contours / 人工描繪參考輪廓\n\nNGC 7789 · OPEN_CLUSTER · RA 359.334°, Dec 56.726° · ICRS · epoch J2015.5. Source RA -0.666° wrapped to 0–360° for display. Catalog axes 14.4 × unknown arcmin; position angle unknown° (north through east). Not a 3D boundary. Sky location only; no distance inferred. / 僅天空座標定位。\n\n13,978 sky markers · 2,024 additional Galactic 3D markers · 11,842 without admitted distance (sky only). Source: Harris / Cantat-Gaudin / OpenNGC + linked catalogs / Green SNR. OpenNGC CC BY-SA 4.0. Source catalog entries may describe the same object; they are not a unique-object census. Click a marker or use canonical search for provenance. No inferred shape or motion. 379 source outline files: manually traced DSS2 reference contours, not measured physical boundaries. Credit: Mattia Verga / OpenNGC; CDS Aladin; CC BY-SA 4.0.",
+    "card": "NGC 7789\nUse in Scientific Analysis\nFocus\nLocate on sky map / 定位天球圖\n×\nPRIMARY\nScientific Fidelity\nLevel B — Catalog-Derived\nOfficial name\nNGC 7789\nObject type\nOPEN_CLUSTER · GAIA_DR2_OPEN_CLUSTER\nDistance\n2100 pc\nCoordinate frame\nICRS\nData status\nCANONICAL · OBSERVATION_DERIVED · ANN distance modulus converted to parsecs\nSCIENTIFIC\nLocalized name\nNGC 7789\nAliases\nNGC_7789; NGC 7789; NGC7789; MWSC 3779\nParent system / structure\npcs:galaxy:milky-way\nCatalog ID\nNGC_7789; NGC7789\nCoordinates\nRA -0.666°; Dec 56.726°\nDistance type\nOBSERVATION_DERIVED · ANN distance modulus converted to parsecs\nScientific Fidelity — Data status\nCatalog observation\nObservation status\nCANONICAL SEARCH RECORD\nEpoch\nJ2015.5\nPROVENANCE\nLIMITATIONS"
+  },
+  "probesCompleted": true
+}
