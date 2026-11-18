@@ -1,6 +1,6 @@
 # LI-P05 交付 4 · `published_at` 不可變與更正稽核
 
-> 2026-11-18(台北)。後端 commit `d356fb3`。**未部署、未改 D1。**
+> 2026-11-18(台北)。後端 commit `d356fb3`。**2026-11-19 已套用遷移並部署 —— 見文末紀錄。**
 
 ## 缺口
 
@@ -79,3 +79,25 @@ export const IMMUTABLE_SOURCE_FIELDS = Object.freeze(["published_at", "observed_
 當成來源端修訂(相對於管理端更正)的歷史,是下一個可以談的題目 —— 本輪沒有做。
 
 **對應啟動條件 3 的另一半(歷史稽核機制):完成,等驗收。**
+
+---
+
+## 套用與部署紀錄(2026-11-19 台北)
+
+Alvin 授權後執行,並逐項檢查:
+
+| 項目 | 結果 |
+|---|---|
+| `0012_li_history_sampling_policy.sql` | 已套用;`d1_migrations` 有紀錄 |
+| `0013_event_correction_audit.sql` | 已套用;`d1_migrations` 有紀錄 |
+| 六欄唯一性鍵 | `UNIQUE(observation_date, region_id, source_id, definition_version, sampling_policy_version, ingest_schema_version)` — 已生效 |
+| 新欄位 | `sampling_policy_version`/`_fingerprint`/`sampling_completeness`、`alert_identity_contract`、`alert_count`、`row_count`、`first_observed_version_count`、`segment_divergence_count` 全部存在 |
+| 索引重建 | `idx_li_history_date`、`idx_li_history_series` 都回來了;`pcs_event_corrections` 有 `idx_event_corrections_event` |
+| `pcs_event_corrections` 結構 | 九欄如設計(`status` 預設 `RECORDED`) |
+| 測試 | 453 通過 / 0 失敗 / 2 跳過(`npm test` 全套) |
+| 部署 | Worker 版本 `13fe2598-f454-4ad5-92ac-bd8405e3867f`,backend commit `34a77e8` |
+| 線上檢查 | `/api/system-status`、`/api/pcs/residual-state`、`/api/evidence-explorer` 皆 HTTP 200 |
+
+未做:沒有寫入任何 `pcs_event_corrections` 列(那要真的改一筆事件),
+沒有改擷取取樣(`ACTIVE_SAMPLING_POLICY` 仍是 `noaa_active_top100_6x_daily`),
+沒有解除 `L_I` / `F_theta` 的 HOLD。

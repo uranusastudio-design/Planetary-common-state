@@ -1,6 +1,6 @@
 # LI-P05 交付 2 · 穩定警報 ID 與首次觀測版本契約
 
-> 2026-11-18(台北)。後端 commit `d356fb3`。**未部署、未啟用排程、未改 D1。**
+> 2026-11-18(台北)。後端 commit `d356fb3`。**2026-11-19 已套用遷移並部署 —— 見文末紀錄。**
 > 全部量測為唯讀查詢。
 
 ## 他留下的那個問題
@@ -98,3 +98,25 @@ version_state  := FIRST_VERSION_OBSERVED   若最早收錄那列的版本 = 1
   第一版我把它過濾掉了 —— 那會讓它同時從分子和分母消失,等於沒發生過。測試擋下了。
 
 **對應啟動條件 1(警報識別與首次觀測版本規則凍結):程式與測試完成,等核准凍結。**
+
+---
+
+## 套用與部署紀錄(2026-11-19 台北)
+
+Alvin 授權後執行,並逐項檢查:
+
+| 項目 | 結果 |
+|---|---|
+| `0012_li_history_sampling_policy.sql` | 已套用;`d1_migrations` 有紀錄 |
+| `0013_event_correction_audit.sql` | 已套用;`d1_migrations` 有紀錄 |
+| 六欄唯一性鍵 | `UNIQUE(observation_date, region_id, source_id, definition_version, sampling_policy_version, ingest_schema_version)` — 已生效 |
+| 新欄位 | `sampling_policy_version`/`_fingerprint`/`sampling_completeness`、`alert_identity_contract`、`alert_count`、`row_count`、`first_observed_version_count`、`segment_divergence_count` 全部存在 |
+| 索引重建 | `idx_li_history_date`、`idx_li_history_series` 都回來了;`pcs_event_corrections` 有 `idx_event_corrections_event` |
+| `pcs_event_corrections` 結構 | 九欄如設計(`status` 預設 `RECORDED`) |
+| 測試 | 453 通過 / 0 失敗 / 2 跳過(`npm test` 全套) |
+| 部署 | Worker 版本 `13fe2598-f454-4ad5-92ac-bd8405e3867f`,backend commit `34a77e8` |
+| 線上檢查 | `/api/system-status`、`/api/pcs/residual-state`、`/api/evidence-explorer` 皆 HTTP 200 |
+
+未做:沒有寫入任何 `pcs_event_corrections` 列(那要真的改一筆事件),
+沒有改擷取取樣(`ACTIVE_SAMPLING_POLICY` 仍是 `noaa_active_top100_6x_daily`),
+沒有解除 `L_I` / `F_theta` 的 HOLD。
