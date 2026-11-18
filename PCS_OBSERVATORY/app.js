@@ -5495,6 +5495,22 @@ function renderPcsLayers(payload) {
   refreshAnimationStatus();
 }
 
+function renderInformationObservationSystem(system) {
+  const host = document.querySelector("#information-observation-note");
+  if (!host) return;
+  if (!system) { host.textContent = ""; return; }
+  const parts = [t("describes_observing_system")];
+  if (system.baseline_status === "NOT_ACCUMULATED") {
+    parts.push(`${t("baseline")}: ${t("not_accumulated")}`);
+  } else {
+    parts.push(`${t("baseline")}: ${system.baseline_status} (${system.baseline_days} ${t("days")})`);
+  }
+  // Named, so a reader can tell a proxy from the thing it stands in for.
+  parts.push(`${system.proxy.quantity} · ${system.proxy.status}`);
+  host.textContent = parts.join(" · ");
+  host.title = system.raw_observables_are_not_residuals;
+}
+
 function renderResidualState(state) {
   (state?.components || []).forEach((component) => {
     const ids = { thermal: "L_T", chemical: "L_C", structural: "L_S", informational: "L_I", flow: "L_F" };
@@ -5515,6 +5531,13 @@ function renderResidualState(state) {
         ? (component.unavailable_reason || "")
         : `z = ${component.value} (${component.formula_version || "step07"}), ${component.computation_status}`;
     }
+    // The fifth slot is not a fifth residual. The other four are standardised
+    // residuals of physical quantities, so a large z there says something
+    // about the Earth; this one would say something about how PCS sees it.
+    // GPT 2026-11-16 ruled it keeps its place in the row but must declare
+    // what it describes, and must not borrow their scale: a raw ratio of
+    // 0.7996 beside 11.616 implies the two are measured the same way.
+    if (component.component === "informational") renderInformationObservationSystem(component.observation_system);
     const host = document.querySelector(`[data-residual-reason="${component.component}"]`);
     if (!host) return;
     const details = document.createElement("details"); details.className = "residual-readiness-details";
@@ -6437,6 +6460,27 @@ function fillEvidenceRegionSelect(select, regions, keepFirstOption) {
   if ([...select.options].some((option) => option.value === chosen)) select.value = chosen;
 }
 
+// A gridded variable is read at the event's point for each day of the window,
+// so what it cannot answer has to be as legible as what it can: a gauge-based
+// product has no value over the ocean, and a day outside the retained range
+// was never ingested. Neither is reported as zero rainfall.
+function describeGriddedVariables(variables) {
+  if (!Array.isArray(variables) || !variables.length) return pcsStatusLabel("insufficient_data");
+  return variables.map((item) => {
+    const units = item.units ? ` ${item.units}` : "";
+    if (item.status === "OBSERVED") {
+      const total = item.window_total?.value !== null && item.window_total?.value !== undefined
+        ? `${t("window_total")} ${item.window_total.value}${units} (${item.window_total.days} ${t("days")})`
+        : `${t("window_total")} ${pcsStatusLabel("insufficient_data")}`;
+      const daily = item.series.map((entry) => `${entry.date_utc.slice(5)} ${entry.value ?? "—"}`).join(", ");
+      return `${item.variable}: ${total} · ${daily}`;
+    }
+    const reason = { NOT_COVERED: t("not_covered"), NOT_RETAINED: t("not_retained"),
+      NOT_APPLICABLE: t("no_event_coordinates"), UNAVAILABLE: pcsStatusLabel("unavailable") }[item.status] || item.status;
+    return `${item.variable}: ${reason}`;
+  }).join("; ");
+}
+
 function renderEvidenceExplorer(payload) {
   if (!selectors.evidenceResults) return;
   const regions = payload.regions || [];
@@ -6478,6 +6522,7 @@ function renderEvidenceExplorer(payload) {
   const grid = document.createElement("dl"); grid.className = "evidence-grid";
   grid.append(
     createDefinitionRow(t("observed_variables"), (payload.observed_variables || []).map((item) => `${item.provider}: ${item.dataset}`).join("; ") || pcsStatusLabel("unavailable")),
+    createDefinitionRow(t("gridded_variables"), describeGriddedVariables(payload.gridded_variables)),
     createDefinitionRow(t("calculated_variables"), (payload.calculated_variables || []).map((item) => `${item.variable}: ${item.anomaly}`).join("; ") || pcsStatusLabel("insufficient_data")),
     createDefinitionRow(t("missing_variables"), (payload.missing_variables || []).map((item) => item.variable || item).join(", ") || t("none")),
     createDefinitionRow(t("anomalies"), (payload.anomalies || []).length ? JSON.stringify(payload.anomalies) : pcsStatusLabel("insufficient_data")),
