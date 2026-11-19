@@ -9,6 +9,12 @@ GPT 2026-11-19 的前置條件:
 
 ---
 
+> **狀態標籤(GPT 2026-11-19 要求)**
+> Cron CPU 模型 = `ISOLATED_ESTIMATE`;`batch()` 計數 = `DOCUMENTED_NOT_RUNTIME_VERIFIED`;
+> 每筆 3 句與 741 / 1,509 = `MEASURED_ON_PRODUCTION_DATA`。
+> 「不能把『使用 batch 就能解決全部限制』當成已驗證事實」—— `rows_read`、`rows_written`、
+> 批次大小上限、交易失敗處理仍未獨立檢查。
+
 ## 結論先講
 
 **兩項都過,但卡住的不是我原本擔心的那一項。**

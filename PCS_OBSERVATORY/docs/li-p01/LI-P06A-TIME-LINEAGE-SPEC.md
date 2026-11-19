@@ -187,3 +187,101 @@ test/collection-lineage.test.js    13 通過 / 0 失敗
 **246 筆 bounded window 的 Cron CPU 實測、D1 `batch()` 子請求計數。**
 
 > 本輪為設計完成,**不是 production implementation completed**。
+
+---
+
+# 修訂 · 依 GPT 2026-11-19 的 DESIGN PASS 補充要求
+
+裁示見 `GPT-RULING-LI-P06A-DESIGN-PASS.md`。七項逐條落實,全部仍是設計與隔離測試,未套用、未部署。
+
+## 1. 保留 `EXISTING_COLUMN_MAPPING`,不新增語意重複的實體欄位 ✔
+
+原規格即如此,測試已固定。本次另加一條:`0014` **不得**在 `pcs_events` 加 `source_time_semantics`。
+`published_at` 維持它既有的意義,語意屬於那一次擷取,不屬於事件列。
+
+## 2. `first_seen_at` 的時點、精度與批次語意
+
+```
+boundary  = RESPONSE_BODY_PARSED
+precision = milliseconds
+format    = ISO-8601 UTC,結尾 Z
+scope     = 批次:一次回應裡的每一列共用它
+```
+
+被排除的三個邊界,以及排除的理由(寫在程式裡,有測試固定):
+
+| 邊界 | 為什麼不是它 |
+|---|---|
+| `REQUEST_SENT` | PCS 還沒拿到位元組 |
+| `RESPONSE_HEADERS_RECEIVED` | 內容可能還在串流 |
+| `NORMALISATION_COMPLETE` | 它會隨 PCS 自己的運算而動,就不是觀測時間 |
+
+**它刻意排除的那一段**:請求送出到回應收到,是來源與網路的,不是 PCS 的。
+2026-11-17 在 296 筆的窗口量到 **1.84 秒**。用 `requested_at` 當 `first_seen_at` 會把這一段再算進來源一次。
+批次登記表因此同時存 `requested_at` 與 `first_seen_at`,這一段才看得見。
+
+`firstSeenAt()` 是唯一產生它的地方,邊界與精度不會跟定義走散。
+
+## 3. 來源時間語意三分
+
+```
+source_time_semantics = SENT | UPDATED | UNKNOWN
+```
+
+| 來源 | 欄位 | 語意 |
+|---|---|---|
+| NOAA National Weather Service | `sent` | **SENT** |
+| GDACS | `updated` | **UPDATED** |
+| USGS Earthquake Hazards Program | `updated` | **UPDATED** |
+| 未列入者 | —— | **UNKNOWN** |
+
+**未列入的來源回 UNKNOWN,不是預設 SENT。** UNKNOWN 的延遲直接是 `UNAVAILABLE`,不產生數字。
+依 GPT「不要求本輪增加 production D1 欄位」:`pcs_events` 不加欄位,
+語意記在來源契約,並在新的批次登記表上記一份(那是該次擷取的性質)。
+
+## 4. 54,159 列維持 NULL,禁止推測回填 ✔
+
+寫成 `HISTORICAL_ROWS_WITHOUT_LINEAGE`,`backfill: "FORBIDDEN"`,並記下:
+仍可用於**符合其原始語意的描述分析**,但**不得納入任何做延遲分解的序列**。
+
+## 5. 出處狀態三分,`PROVENANCE_UNRESOLVED` 不作任何推定
+
+| 狀態 | 意思 |
+|---|---|
+| `TRACED` | 這一列帶著 `collection_batch_id` |
+| `PROVENANCE_INFERRED_FROM_SCHEDULE` | 沒有 id,但持久化時刻落在某條 cron 的窗口內 —— **是推論,永遠不升格為事實** |
+| `PROVENANCE_UNRESOLVED` | 沒有 id,也沒有任何 cron 解釋得了 |
+
+那約 1,315 列落在 `PROVENANCE_UNRESOLVED`。
+依 GPT:**不得直接推定為異常寫入或管理員修正**。有測試拿 01:16、04:46、21:31、22:16 四個時刻驗證它們不會被排程「解釋掉」。
+
+## 6. 延遲拆成兩段,各有各的名字
+
+```
+D_source_to_seen    = first_seen_at − 來源時間
+D_seen_to_persisted = persisted_at  − first_seen_at
+```
+
+- `D_source_to_seen` **仍含 PCS 的取樣節奏**(6 小時 cron 與 100 筆截斷主導),不是來源的傳輸延遲。
+- `D_seen_to_persisted` 才是 PCS 自己的寫入佇列:125 個 production 批次,批內 10–108 秒、平均 51 秒,由順位決定。
+- **語意是 UPDATED 的來源換一個量名** `D_update_to_seen`,並標 `comparable_series: false`,
+  不折進同一條參考序列。UNKNOWN 則是 `D_unknown_to_seen` 且不產生數字。
+- 沒有 `first_seen_at` 時回 `UNAVAILABLE`,理由明寫「`persisted_at` 不得頂替」。
+
+## 7. 量測狀態標籤
+
+| 量測 | 標籤 |
+|---|---|
+| Cron CPU 模型 | **`ISOLATED_ESTIMATE`** —— 開發機上的 Node V8 配假資料庫,不是 production 端到端 |
+| `batch()` 子請求計數 | **`DOCUMENTED_NOT_RUNTIME_VERIFIED`** |
+| 每筆 3 句、741 / 1,509 | `MEASURED_ON_PRODUCTION_DATA` |
+
+`batch()` 那一項另記 `not_settled`:`rows_read`、`rows_written`、批次大小上限、交易失敗處理 —— 依 GPT「不能把『使用 batch 就能解決全部限制』當成已驗證事實」。
+
+## 測試
+
+`test/collection-lineage.test.js` **22 條**通過;全套 `npm test` **475 通過 / 0 失敗 / 2 跳過**。
+
+## 仍需人工授權(不變)
+
+套用 `0014`、修改 `jobs.js` 擷取路徑、部署。三項皆 **NOT AUTHORIZED**。
