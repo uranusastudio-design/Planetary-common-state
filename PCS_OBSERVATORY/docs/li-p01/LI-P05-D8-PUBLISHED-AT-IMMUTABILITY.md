@@ -101,3 +101,26 @@ Alvin 授權後執行,並逐項檢查:
 未做:沒有寫入任何 `pcs_event_corrections` 列(那要真的改一筆事件),
 沒有改擷取取樣(`ACTIVE_SAMPLING_POLICY` 仍是 `noaa_active_top100_6x_daily`),
 沒有解除 `L_I` / `F_theta` 的 HOLD。
+
+---
+
+## 更正(2026-11-19,LI-P06B 查證後)
+
+上面「順帶:那 962 列其實已經是修訂紀錄」一節說它們是 NOAA 的修訂,
+**那是錯的**。原文保留,不靜默覆寫。
+
+那 962 列是 **GDACS 896 筆與 USGS 66 筆**,涵蓋 68 個事件,不含任何 NOAA 列。
+NOAA 的改版以新的事件 id 存在(`alert-identity.js` 量到 53,586 列 / 24,746 個 base),
+要稽核 NOAA 的修訂得走那條路,不是這一條;而且 51,682 筆 NOAA 快照已在
+2026-11-18 的回填中清空 payload,這套比對對 NOAA 已不可重現。
+
+「PCS 其實一直在記錄來源的修訂,只是記在一個沒有人當成修訂紀錄在讀的地方」
+這句話本身成立,只是記錄的是 GDACS 與 USGS,不是 NOAA。
+
+接進 `pcs_event_corrections` 的構想,LI-P06B 已給出否定的理由:
+來源端修訂與管理端更正是兩件事,不得等同;而且這 962 列裡有 894 列
+(92.9%)PCS 保留的欄位一個都沒變,把它們寫成修訂紀錄會把供應方的
+刷新節奏記成修訂。`pcs_event_corrections` 至今仍是 **0 列**。
+
+另見 D5 末尾關於回填造成的 22 列血緣缺口。完整稽核見
+`LI-P06B-SOURCE-REVISION-AUDIT.md`。
