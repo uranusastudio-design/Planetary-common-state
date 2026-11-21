@@ -203,3 +203,20 @@ GDACS 的 61 筆中位數 **220 公里**、最大 2,997 公里 —— 那是颱�
 建議下一步交人工審查:(a) 上面那條 GDACS 覆蓋率下界指標要不要做;
 (b) 要不要為 GDACS/USGS 保留原始記錄(等同把 NOAA 的 v2 擷取推廣到這兩個來源),
 因為沒有它,894 筆 UNRESOLVED 永遠是 UNRESOLVED。
+
+---
+
+## 更正(2026-11-20,LI-P08B 查證後)
+
+上面「沒有可回溯來源證據的紀錄」第 2 點寫:
+「中間那 73 版發生過什麼,PCS 沒有資料,**也不可能回填**。」
+
+**後半句錯了。** GDACS 自己有逐 episode 的封存:
+`gdacs.org/contentdata/resources/{type}/{eventid}/rss_{eventid}_{episode}.xml`。
+2026-11-20 逐一測過那 73 版,**73 / 73 回 HTTP 200,每一筆都是完整記錄**。
+
+正確的說法是:那 73 版是 PCS **沒去拿**,不是拿不到。對 GDACS 而言是**取樣缺口**,
+不是證據缺口。對 USGS 仍然成立 —— USGS 沒有版本識別,也沒有對應的封存。
+
+封存檔另外帶著逐版的 `pubDate`(真正的發布時刻),而 PCS 用的 `geteventlist`
+端點只給 `datemodified`。詳見 `LI-P08B-GDACS-OFFICIAL-SEMANTICS.md`。
