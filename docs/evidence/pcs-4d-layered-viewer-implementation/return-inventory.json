@@ -1,0 +1,358 @@
+{
+  "schemaVersion": "pcs-deep-space-demo-audit-v1",
+  "auditedAt": "2026-11-16",
+  "integrationCommit": "2a94d06f3557da219ba1d9820c01d5b539755ec8",
+  "canonical": {
+    "declared": 170257,
+    "actual": 170257,
+    "segments": {
+      "CORE_P0": {
+        "records": 15164,
+        "uniqueIds": 15164
+      },
+      "GALAXIES": {
+        "records": 1728,
+        "uniqueIds": 1728
+      },
+      "KEPLER": {
+        "records": 66272,
+        "uniqueIds": 66272
+      },
+      "COMPACT": {
+        "records": 32832,
+        "uniqueIds": 32832
+      },
+      "COSMIC_WEB": {
+        "records": 54261,
+        "uniqueIds": 54261
+      }
+    },
+    "countsByClass": {
+      "GALACTIC_STRUCTURE": 1,
+      "GALAXY": 60292,
+      "BLACK_HOLE": 1,
+      "STAR": 245,
+      "GLOBULAR_CLUSTER": 261,
+      "OPEN_CLUSTER": 2388,
+      "DARK_NEBULA": 2,
+      "HII_REGION": 150,
+      "STELLAR_ASSOCIATION": 64,
+      "GALAXY_GROUP": 2544,
+      "OTHER": 975,
+      "REFLECTION_NEBULA": 38,
+      "PLANETARY_NEBULA": 130,
+      "NEBULA": 94,
+      "SUPERNOVA_REMNANT": 321,
+      "NOVA": 3,
+      "EMISSION_NEBULA": 8,
+      "KEPLER_TARGET": 22676,
+      "CONFIRMED_PLANET": 2748,
+      "PLANET_CANDIDATE": 1977,
+      "FALSE_POSITIVE": 4839,
+      "TCE": 34032,
+      "FRB": 600,
+      "NEUTRON_STAR": 4,
+      "PULSAR": 4368,
+      "MAGNETAR": 25,
+      "SUPERNOVA": 21596,
+      "X_RAY_BINARY": 301,
+      "GRB": 5237,
+      "GRAVITATIONAL_WAVE_EVENT": 391,
+      "FILAMENT": 2306,
+      "GALAXY_CLUSTER": 412,
+      "VOID": 1228
+    },
+    "declaredCoverage": {
+      "BLACK_HOLE": {
+        "searchable": 1,
+        "focusCapable": 1,
+        "rendererPresent": 1,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "CONFIRMED_PLANET": {
+        "searchable": 2748,
+        "focusCapable": 2748,
+        "rendererPresent": 2748,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "DARK_NEBULA": {
+        "searchable": 2,
+        "focusCapable": 2,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "EMISSION_NEBULA": {
+        "searchable": 8,
+        "focusCapable": 8,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "FALSE_POSITIVE": {
+        "searchable": 4839,
+        "focusCapable": 4736,
+        "rendererPresent": 4736,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "FILAMENT": {
+        "searchable": 2306,
+        "focusCapable": 2306,
+        "rendererPresent": 2306,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "FRB": {
+        "searchable": 600,
+        "focusCapable": 0,
+        "rendererPresent": 600,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GALACTIC_STRUCTURE": {
+        "searchable": 1,
+        "focusCapable": 1,
+        "rendererPresent": 1,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GALAXY": {
+        "searchable": 60292,
+        "focusCapable": 60292,
+        "rendererPresent": 50182,
+        "identityMerged": 419,
+        "identityAmbiguous": 3
+      },
+      "GALAXY_CLUSTER": {
+        "searchable": 412,
+        "focusCapable": 412,
+        "rendererPresent": 412,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GALAXY_GROUP": {
+        "searchable": 2544,
+        "focusCapable": 2544,
+        "rendererPresent": 2274,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GLOBULAR_CLUSTER": {
+        "searchable": 261,
+        "focusCapable": 261,
+        "rendererPresent": 0,
+        "identityMerged": 104,
+        "identityAmbiguous": 0
+      },
+      "GRAVITATIONAL_WAVE_EVENT": {
+        "searchable": 391,
+        "focusCapable": 0,
+        "rendererPresent": 391,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GRB": {
+        "searchable": 5237,
+        "focusCapable": 0,
+        "rendererPresent": 5237,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "HII_REGION": {
+        "searchable": 150,
+        "focusCapable": 150,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "KEPLER_TARGET": {
+        "searchable": 22676,
+        "focusCapable": 12719,
+        "rendererPresent": 12719,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "MAGNETAR": {
+        "searchable": 25,
+        "focusCapable": 5,
+        "rendererPresent": 25,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "NEBULA": {
+        "searchable": 94,
+        "focusCapable": 94,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "NEUTRON_STAR": {
+        "searchable": 4,
+        "focusCapable": 0,
+        "rendererPresent": 4,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "NOVA": {
+        "searchable": 3,
+        "focusCapable": 3,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "OPEN_CLUSTER": {
+        "searchable": 2388,
+        "focusCapable": 2388,
+        "rendererPresent": 0,
+        "identityMerged": 292,
+        "identityAmbiguous": 0
+      },
+      "OTHER": {
+        "searchable": 975,
+        "focusCapable": 968,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "PLANET_CANDIDATE": {
+        "searchable": 1977,
+        "focusCapable": 1971,
+        "rendererPresent": 1971,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "PLANETARY_NEBULA": {
+        "searchable": 130,
+        "focusCapable": 130,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "PULSAR": {
+        "searchable": 4368,
+        "focusCapable": 4270,
+        "rendererPresent": 4368,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "REFLECTION_NEBULA": {
+        "searchable": 38,
+        "focusCapable": 38,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "STAR": {
+        "searchable": 245,
+        "focusCapable": 245,
+        "rendererPresent": 1,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "STELLAR_ASSOCIATION": {
+        "searchable": 64,
+        "focusCapable": 64,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "SUPERNOVA": {
+        "searchable": 21596,
+        "focusCapable": 0,
+        "rendererPresent": 21596,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "SUPERNOVA_REMNANT": {
+        "searchable": 321,
+        "focusCapable": 11,
+        "rendererPresent": 310,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "TCE": {
+        "searchable": 34032,
+        "focusCapable": 12449,
+        "rendererPresent": 12449,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "VOID": {
+        "searchable": 1228,
+        "focusCapable": 1228,
+        "rendererPresent": 1228,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "X_RAY_BINARY": {
+        "searchable": 301,
+        "focusCapable": 0,
+        "rendererPresent": 301,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      }
+    },
+    "note": "Manifest rendererPresent/focusCapable flags are declarations, not proof of current rendering or physical-focus eligibility."
+  },
+  "catalogRuntime": {
+    "skyMarkers": 13978,
+    "additionalPhysicalMarkers": 2024,
+    "physicalByClass": {
+      "GLOBULAR_CLUSTER": 157,
+      "OPEN_CLUSTER": 1867
+    },
+    "missingAdmittedDistance": 11842,
+    "excludedDirections": [
+      {
+        "id": "milky-way:galaxy",
+        "raDeg": null,
+        "decDeg": null,
+        "objectClass": "GALAXY"
+      }
+    ],
+    "coordinateLabel": "Inspect current code"
+  },
+  "cosmicArchive": {
+    "sources": {
+      "galaxy": {
+        "declaredRows": 576493,
+        "shardRows": 576493,
+        "shards": 58
+      },
+      "group": {
+        "declaredRows": 77858,
+        "shardRows": 77858,
+        "shards": 8
+      },
+      "filament": {
+        "declaredRows": 15421,
+        "shardRows": 15421,
+        "shards": 2
+      }
+    },
+    "totalExactIdRows": 669772,
+    "residentCanonicalRows": 54261,
+    "note": "Archive and resident subsets overlap; never sum these as distinct objects. Exact-ID archive is not the entire SDSS survey or complete resident geometry."
+  },
+  "cartographyReturn": {
+    "frozenChartRows": 44608,
+    "missingCanonicalRows": 0,
+    "missingByClass": {},
+    "missing": []
+  },
+  "romanSnapshot": {
+    "queriedAt": "2026-08-31",
+    "recordCount": 0,
+    "note": "Historical local discovery result only; does not establish present upstream availability."
+  },
+  "sha256": {
+    "deep-space.js": "e2f505446c59efd1be58e93fbd99c80fbf9aafd8fc089f481defb1b17f98c132",
+    "canonical-object-search.js": "700bfd5af646e7d25f15a61fda8f7a535052dad5a2c256784310fdb10cd8514c",
+    "canonical-catalog-layer.js": "7ada3881df340b7f633b8272facf921b763b55ce5f4ef04bba4515cbc2851f00",
+    "deep-space-routing.js": "c4732b92495059ab3884be537cc1755c2280d19c512725a1c67edaf0fcc3310b",
+    "scientific-cartography/output/demo-catalog-v1/record-index.json": "9ba663f5ff65339c57981abbf911bb3d4eb0b11fa97c2edb44921052411bd622"
+  }
+}

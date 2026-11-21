@@ -1,0 +1,70 @@
+✔ every executable asset is either in the deploy closure or on the frozen list (40.255025ms)
+✔ the corpus is covered, because the card that imports it is (10.237626ms)
+✔ the count is what the report says, so the report cannot quietly age (39.21631ms)
+✖ every frozen asset still has the body its baseline was taken from (12.482266ms)
+✔ the frozen list and the unguarded set are the same set (25.265093ms)
+✔ 退役要有日期、理由與檔名,而且退役的檔案仍然被雜湊檢查 (0.868107ms)
+✖ a baseline is a sha256 of the body with versions normalised out (2.170648ms)
+✔ the guard fires on a one-character edit, and says what to do (1.77257ms)
+✔ every rebaselined asset carries the evidence that moved it (0.877111ms)
+✔ a file rebaselined more than once has an unbroken chain, ending at its live baseline (0.575787ms)
+✔ rebaselining is an event, not an exemption (0.248394ms)
+✔ new page assets were admitted with a record, not quietly (0.320392ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.964985
+
+✖ failing tests:
+
+test at deployment-closure-coverage.test.mjs:176:1
+✖ every frozen asset still has the body its baseline was taken from (12.482266ms)
+  AssertionError [ERR_ASSERTION]: frozen asset changed without being re-admitted: app.js · it runs outside the deploy closure, so this edit can ship and a returning visitor will keep the old body · bring it into the closure, or update its baseline in frozen-assets.json deliberately and say why
+  + actual - expected
+  
+  + [
+  +   'app.js'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///workspace/Planetary-common-state/PCS_OBSERVATORY/deployment-closure-coverage.test.mjs:184:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'app.js' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at deployment-closure-coverage.test.mjs:233:1
+✖ a baseline is a sha256 of the body with versions normalised out (2.170648ms)
+  AssertionError [ERR_ASSERTION]: re-minting the deploy token would fail the frozen-asset guard
+  + actual - expected
+  
+  + 'ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc'
+  - '3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8'
+  
+      at TestContext.<anonymous> (file:///workspace/Planetary-common-state/PCS_OBSERVATORY/deployment-closure-coverage.test.mjs:240:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc',
+    expected: '3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
