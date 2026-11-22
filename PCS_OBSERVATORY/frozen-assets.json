@@ -3,7 +3,7 @@
   "recordedOn": "2026-10-22",
   "count": 86,
   "assets": {
-    "app.js": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
+    "app.js": "ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-object-search.js": "700bfd5af646e7d25f15a61fda8f7a535052dad5a2c256784310fdb10cd8514c",
@@ -683,6 +683,27 @@
             "482fbf78de45ddf51c36f5a58cd30436fca3d165 local Deep Space DEMO repair; not pushed or deployed"
           ],
           "diffstat": "1 file changed, 13 insertions(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-22",
+      "decision": "CONTROLLED RE-ADMISSION OF ALREADY-DEPLOYED MAIN WITH BYTE-PARITY EVIDENCE",
+      "approvedBy": "User instruction 2026-11-22 to push/deploy the verified 4D Viewer after the inherited app.js integrity mismatch was disclosed; recorded by Codex. This reconciles release metadata only, not new residual-panel behavior or scientific acceptance.",
+      "lane": "Existing production app.js release-integrity metadata only",
+      "why": "The prior recorded app.js baseline predates three named commits already present on origin/main and served in production. Fresh live, remote-main and local app.js bytes match exactly. Record the missing release-history link without modifying app.js, weakening checks, changing Scientific Cartography pins, or replacing any deployed behavior. See docs/PCS_APP_RELEASE_READMISSION_20261122.md and its byte-parity evidence.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
+          "rebaselinedHash": "ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc",
+          "sinceBaselineCommit": "b85c859a",
+          "releaseCommits": [
+            "c5188d75af2a3cb81eb00dfba611f34c1162a5d2 2026-11-15 feat(observatory): region and type selectors for the evidence explorer",
+            "dec9d713a3a53df2f77f83833989cac844dbea24 2026-11-15 feat(observatory): show the gridded values a window actually returned",
+            "36da0d808ba0a046e5978bd960081cccddb13f6d 2026-11-16 docs+ui(li-p03): the fifth slot, and an honest V1 matrix"
+          ],
+          "diffstat": "1 file changed, 131 insertions(+), 2 deletions(-)"
         }
       ]
     }

@@ -47,7 +47,7 @@ The isolated `release-manifest.json` records every executable, stylesheet, page 
 
 ## Publication boundary
 
-An isolated branch preview is authorized. Production promotion remains blocked by the pre-existing application integrity mismatch: live/main `app.js` SHA-256 is `ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc`, while the frozen baseline is `3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8`. This implementation neither changes that file nor signs off unrelated changes by moving its baseline. Actual deployment status and preview verification are recorded separately when available.
+The isolated branch preview was authorized and verified. At preview delivery, production promotion was blocked by the pre-existing application integrity mismatch: live/main `app.js` SHA-256 is `ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc`, while the frozen baseline is `3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8`. This implementation neither changes that file nor signs off unrelated changes by moving its baseline. The 2026-11-22 renewed production request is now covered by [controlled release-metadata reconciliation](PCS_APP_RELEASE_READMISSION_20261122.md), which resolves this historical blocker using unchanged, already-deployed bytes and exact commit evidence. It does not modify application behavior or scientific acceptance. Actual deployment status is recorded separately after release.
 
 Human acceptance is still provisional; HA-03 and HA-04 remain pending. No formal freeze or Phase 11 start is declared. Browser automation is software acceptance evidence, not a replacement for the user's scientific/human acceptance.
 
