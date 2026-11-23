@@ -1,0 +1,59 @@
+// Real immutable source browser acceptance; injected failures never fabricate values.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../../..'),out=process.env.PCS_4D_EVIDENCE||'/tmp/pcs-4d-browser';
+const mime={'.html':'text/html','.mjs':'application/javascript','.js':'application/javascript','.css':'text/css','.json':'application/json'};
+(async()=>{
+ fs.mkdirSync(out,{recursive:true});const server=http.createServer((req,res)=>{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(root,'.'+p+(p.endsWith('/')?'index.html':''));if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=process.env.PCS_4D_ORIGIN||`http://127.0.0.1:${server.address().port}`,url=origin+'/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/';
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const errors=[],report={url,mode:'Real frozen source samples; injected HTTP failures only',tests:[],screenshots:[]};
+ const snap=p=>p.evaluate(()=>PCS4DDebug.snapshot());const fingerprint=p=>p.evaluate(()=>PCS4DDebug.scientificFingerprint());
+ async function open(width=1440){const p=await browser.newPage({viewport:{width,height:1000},acceptDownloads:true});p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForFunction(()=>window.PCS4DDebug?.snapshot().ready);return p;}
+ try{
+  const p=await open();let state=await snap(p);assert.equal(state.productCount,5);assert.equal(state.analysis.temporal.commonSampleCount,64);assert.equal(state.analysis.geometric.status,'SAMPLED_GEOMETRIC_MINIMUM');assert.equal(state.analysisError,null);assert(state.pending.some(x=>x.name==='2026 ED138'&&x.status==='SOURCE_PENDING'));
+  const hash=await fingerprint(p),scientific=await p.evaluate(()=>PCS4DDebug.exportBundle().then(b=>b.scientificHash));
+  for(const view of ['xy','xz','yz','free'])await p.locator(`[data-view=${view}]`).click();
+  await p.locator('#scene').focus();for(let i=0;i<43;i++)await p.keyboard.press('ArrowRight');await p.keyboard.press('Shift+ArrowLeft');await p.keyboard.press('+');await p.locator('#zoom-out').click();await p.locator('#center-object').click();await p.locator('#follow').check();await p.locator('#step-next').click();await p.locator('#follow').uncheck();await p.locator('#time-reset').click();await p.locator('#frame-all').click();assert.equal(await fingerprint(p),hash);report.tests.push('TEST-01 camera orbit/pan/zoom/presets/follow preserve all source samples');
+  for(const layer of state.layers){const row=p.locator(`[data-layer=${layer.id}]`);await row.locator('[data-visible]').uncheck();await row.locator('[data-visible]').check();await row.locator('input[type=range]').fill('0.5');await row.locator('[data-lock]').click();assert(await row.locator('[data-visible]').isDisabled());assert(await row.locator('input[type=range]').isDisabled());await row.locator('[data-lock]').click();await row.locator('input[type=range]').fill('1');}
+  const beforeOrder=(await snap(p)).layers.find(x=>x.id==='L02').displayOrder;await p.locator('[data-layer=L02] [data-down]').click();assert.equal((await snap(p)).layers.find(x=>x.id==='L02').displayOrder,beforeOrder+1);assert.equal(await fingerprint(p),hash);assert.equal(await p.evaluate(()=>PCS4DDebug.exportBundle().then(b=>b.scientificHash)),scientific);report.tests.push('TEST-02 all ten layer controls, locks and order preserve scientific result/hash');
+  await p.locator('#epoch-select').selectOption('1');assert.match((await snap(p)).epoch,/2026-06-01T23:14/);assert.equal(await p.evaluate(()=>PCS4DDebug.exportBundle().then(b=>b.scientific.products[0].samples[1].velocity)),null);
+  await p.locator('#range-start').selectOption('10');await p.locator('#range-end').selectOption('20');assert.equal((await snap(p)).analysis.temporal.commonSampleCount,11);await p.locator('#rate').selectOption('5');await p.locator('#play').click();await p.waitForFunction(()=>PCS4DDebug.snapshot().epoch!==PCS4DDebug.snapshot().analysis.selection.start);await p.locator('#play').click();assert.equal((await snap(p)).playing,false);await p.locator('#step-back').click();await p.locator('#time-reset').click();assert.equal((await snap(p)).range[0],10);report.tests.push('Timeline uses actual stored epochs, bounded range, rate, pause/steps; missing velocity stays null');
+  await p.locator('[data-object=neptune]').check();assert.deepEqual((await snap(p)).range,[0,63]);assert.equal(await p.locator('#timeline').getAttribute('min'),'0');await p.locator('#object-b').selectOption('neptune');await p.locator('#projection').selectOption('XZ');assert.equal((await snap(p)).analysis.projected.plane,'XZ');assert.equal((await snap(p)).analysis.contract.objectB,'neptune');
+  await p.locator('[data-object="sbdb:20134340"]').check();await p.locator('[data-object="sbdb:20136199"]').check();await p.locator('#frame-all').click();assert.equal((await snap(p)).selected.length,5);assert.equal(await fingerprint(p),hash);report.tests.push('Five real objects overlay and selected pair/projection update analysis');
+  await p.locator('#range-start').selectOption('10');await p.locator('#range-end').selectOption('20');
+  const selectedInterval=(await snap(p)).analysis.selection;
+  const downloads=[];p.on('download',d=>downloads.push(d));
+  for(const [kind,count]of [['json',1],['csv',2],['svg',1],['png',2],['contract',1]]){const start=downloads.length;await p.locator(`[data-export=${kind}]`).click();await p.waitForFunction(kind=>document.querySelector('#export-status').textContent.startsWith(kind.toUpperCase()+' exported'),kind);const deadline=Date.now()+10000;while(downloads.length<start+count&&Date.now()<deadline)await new Promise(r=>setTimeout(r,20));assert.equal(downloads.length,start+count,kind+' download count');}
+  for(const d of downloads)await d.saveAs(path.join(out,d.suggestedFilename()));
+  const bundle=JSON.parse(fs.readFileSync(path.join(out,'pcs-4d-json.json')));assert.equal(bundle.scientific.products.length,5);assert.equal(bundle.scientific.analysis.contract.objectB,'neptune');assert.equal(bundle.scientific.products[0].timeScale,'UTC');assert.match(bundle.scientific.products[0].provenance.timeSemantics.sampleEpoch,/UTC ISO-8601/);assert.equal(bundle.scientific.products[0].provenance.timeSemantics.evaluatorTimeScale,'TDB');
+  const csv=fs.readFileSync(path.join(out,'pcs-4d-csv.csv'),'utf8');assert.equal(csv.trim().split('\n').length,321);assert(csv.includes('velocity_time_scale'));assert(csv.includes('TDB'));const svg=fs.readFileSync(path.join(out,'pcs-4d-svg.svg'),'utf8');assert(svg.includes(bundle.scientificHash));assert(!svg.includes('parsererror'));assert(fs.readFileSync(path.join(out,'pcs-4d-png.png')).subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));assert.equal(JSON.parse(fs.readFileSync(path.join(out,'pcs-4d-png.manifest.json'))).scientificHash,bundle.scientificHash);assert.equal(JSON.parse(fs.readFileSync(path.join(out,'pcs-4d-contract.json'))).comparison.objectB,'neptune');report.tests.push('TEST-08 all 7 downloaded artifacts valid, PNG decode succeeds, complete metadata and matching scientific hashes');
+  const contract=JSON.parse(fs.readFileSync(path.join(out,'pcs-4d-contract.json')));
+  assert.deepEqual(contract.selection,selectedInterval);assert.deepEqual(contract.timeRange,[selectedInterval.start,selectedInterval.end]);
+  assert.equal(contract.method,'pcs-orbital-samples-v1');
+  for(const product of contract.products){assert.equal(product.positionUnits,'AU');assert.equal(product.velocityUnits,'AU/day');assert.equal(product.timeRepresentation,'ISO_8601');assert(product.quality);assert(product.uncertainty);}
+  report.tests.push('Comparison contract preserves narrowed analysis range, method, units, quality and uncertainty');
+  await p.locator('#time-reset').click();await p.locator('#play').click();
+  const atomic=await p.evaluate(async()=>{
+    const before=PCS4DDebug.snapshot(),original=crypto.subtle.digest;
+    crypto.subtle.digest=async function(...args){await new Promise(r=>setTimeout(r,450));return original.apply(this,args);};
+    try{
+      const pending=PCS4DDebug.svgExport();PCS4DDebug.setView('yz');
+      const xml=await pending,doc=new DOMParser().parseFromString(xml,'image/svg+xml'),bundle=JSON.parse(doc.querySelector('metadata').textContent);
+      const title=[...doc.querySelectorAll('svg > text')].find(n=>n.textContent.startsWith('PCS ·')).textContent;
+      const line=doc.querySelector('line'),first=bundle.render.commands.find(c=>c.kind==='line');
+      return {before,after:PCS4DDebug.snapshot(),display:bundle.display,title,lineX:Number(line.getAttribute('x1')),capturedX:first.p.x,parseErrors:doc.querySelectorAll('parsererror').length};
+    }finally{crypto.subtle.digest=original;PCS4DDebug.stop();}
+  });
+  assert.notEqual(atomic.after.epoch,atomic.before.epoch,'playback advanced while digest was pending');
+  assert.deepEqual(atomic.display.camera,atomic.before.camera);assert.equal(atomic.display.epoch,atomic.before.epoch);
+  assert(atomic.title.includes(atomic.before.epoch.replace('T',' ').replace(/\.000Z$/,' UTC').replace(/Z$/,' UTC')));
+  assert.equal(atomic.lineX,atomic.capturedX);assert.equal(atomic.parseErrors,0);
+  report.tests.push('Playback and camera changes during delayed hashing cannot alter captured SVG geometry, epoch or metadata');
+  await p.locator('#reset-camera').click();await p.screenshot({path:path.join(out,'desktop.png'),fullPage:true});report.screenshots.push('desktop.png');
+  await p.setViewportSize({width:390,height:844});assert.equal((await snap(p)).overflow,false);await p.locator('#scene').scrollIntoViewIfNeeded();await p.locator('#scene').focus();await p.keyboard.press('ArrowUp');assert.equal(await fingerprint(p),hash);await p.screenshot({path:path.join(out,'mobile.png'),fullPage:true});report.screenshots.push('mobile.png');report.tests.push('390px viewport no horizontal overflow; keyboard rotation preserves sources');
+  for(const check of await p.locator('[data-object]').all())if(await check.isChecked())await check.uncheck();assert.equal((await snap(p)).selected.length,0);assert(await p.locator('[data-export=json]').isDisabled());assert.equal((await snap(p)).analysis,null);await p.close();
+  const broken=await browser.newPage();broken.on('pageerror',e=>errors.push(e.message));await broken.route('**/earth/trajectory/scientific.json',r=>r.fulfill({status:503,body:'Injected failure'}));await broken.goto(url);await broken.waitForFunction(()=>window.PCS4DDebug?.snapshot().ready);assert.equal((await snap(broken)).productCount,4);assert((await snap(broken)).pending.some(x=>x.canonicalObjectId==='earth'));await broken.close();
+  const failed=await browser.newPage();failed.on('pageerror',e=>errors.push(e.message));await failed.route('**/data-manifest.json',r=>r.fulfill({status:503,body:'Injected failure'}));await failed.goto(url);await failed.waitForFunction(()=>document.querySelector('#status').textContent.includes('SOURCE_UNAVAILABLE'));assert(await failed.locator('[data-export=json]').isDisabled());assert.equal((await snap(failed)).ready,false);await failed.close();report.tests.push('TEST-07 partial and complete source failure never substitute data; empty exports disabled');
+  assert.deepEqual(errors,[]);report.status='PASS';report.errors=errors;console.log(JSON.stringify(report,null,2));
+ }finally{fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');await browser.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

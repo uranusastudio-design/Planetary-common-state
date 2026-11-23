@@ -1,6 +1,6 @@
 {
   "schemaVersion": "pcs-canonical-object-index-v1",
-  "generatedAt": "2026-11-06T11:53:25.000Z",
+  "generatedAt": "2026-11-16T00:00:00.000Z",
   "pipeline": "SOURCE → RAW SNAPSHOT → NORMALIZE → IDENTITY MATCH → CANONICAL INDEX → VALIDATE → DIFF → PROMOTE → SEARCH RUNTIME",
   "sourceCounts": {
     "cosmicWeb": 54261,
@@ -10,14 +10,14 @@
     "openNgc": 13382,
     "galaxies": 2147,
     "kepler": 66272,
-    "compact": 32518
+    "compact": 32832
   },
-  "normalizedSourceRecordCount": 171285,
+  "normalizedSourceRecordCount": 171599,
   "excludedSourceRowCount": 125,
-  "canonicalObjectCount": 169943,
-  "searchableCount": 169943,
+  "canonicalObjectCount": 170257,
+  "searchableCount": 170257,
   "focusCapableCount": 110044,
-  "rendererPresentCount": 123546,
+  "rendererPresentCount": 123860,
   "identityMergedCount": 815,
   "identityAmbiguousCount": 3,
   "countsByClass": {
@@ -39,6 +39,7 @@
     "KEPLER_TARGET": 22676,
     "MAGNETAR": 25,
     "NEBULA": 94,
+    "NEUTRON_STAR": 4,
     "NOVA": 3,
     "OPEN_CLUSTER": 2388,
     "OTHER": 975,
@@ -49,14 +50,14 @@
     "STAR": 245,
     "STELLAR_ASSOCIATION": 64,
     "SUPERNOVA": 21596,
-    "SUPERNOVA_REMNANT": 11,
+    "SUPERNOVA_REMNANT": 321,
     "TCE": 34032,
     "VOID": 1228,
     "X_RAY_BINARY": 301
   },
   "countsByCatalog": {
     "CANTAT_GAUDIN_2020": 2017,
-    "COMPACT_TRANSIENT": 32518,
+    "COMPACT_TRANSIENT": 32832,
     "COSMIC_WEB": 54261,
     "EVCC": 1303,
     "HARRIS": 157,
@@ -90,6 +91,8 @@
     "pcs-ct-atnf-pulsars-v1": 4393,
     "pcs-ct-chime-frb-catalog1-v1": 600,
     "pcs-ct-fermi-grb-v1": 4365,
+    "pcs-ct-green-snr-catalog-v1": 310,
+    "pcs-ct-heasarc-rasscndins-v1": 4,
     "pcs-ct-simbad-supernovae-v1": 21596,
     "pcs-ct-swift-grb-v1": 872,
     "pcs-ct-xrb-v1": 301
@@ -99,9 +102,9 @@
     "GALACTIC_CENTER": 1,
     "LOCAL_GROUP": 98,
     "MAGELLANIC_SYSTEM": 50,
-    "MILKY_WAY": 73832,
+    "MILKY_WAY": 74142,
     "NEARBY_GALAXY_GROUPS": 451,
-    "NULL": 13207,
+    "NULL": 13211,
     "VIRGO_CLUSTER": 1589
   },
   "coverageByClass": {
@@ -231,6 +234,13 @@
       "identityMerged": 0,
       "identityAmbiguous": 0
     },
+    "NEUTRON_STAR": {
+      "searchable": 4,
+      "focusCapable": 0,
+      "rendererPresent": 4,
+      "identityMerged": 0,
+      "identityAmbiguous": 0
+    },
     "NOVA": {
       "searchable": 3,
       "focusCapable": 3,
@@ -302,9 +312,9 @@
       "identityAmbiguous": 0
     },
     "SUPERNOVA_REMNANT": {
-      "searchable": 11,
+      "searchable": 321,
       "focusCapable": 11,
-      "rendererPresent": 0,
+      "rendererPresent": 310,
       "identityMerged": 0,
       "identityAmbiguous": 0
     },
@@ -339,9 +349,9 @@
       "identityAmbiguous": 0
     },
     "COMPACT_TRANSIENT": {
-      "searchable": 32518,
+      "searchable": 32832,
       "focusCapable": 4275,
-      "rendererPresent": 32518,
+      "rendererPresent": 32832,
       "identityMerged": 0,
       "identityAmbiguous": 0
     },
@@ -432,9 +442,9 @@
       "identityAmbiguous": 0
     },
     "MILKY_WAY": {
-      "searchable": 73832,
+      "searchable": 74142,
       "focusCapable": 42183,
-      "rendererPresent": 38857,
+      "rendererPresent": 39167,
       "identityMerged": 396,
       "identityAmbiguous": 0
     },
@@ -446,9 +456,9 @@
       "identityAmbiguous": 0
     },
     "NULL": {
-      "searchable": 13207,
+      "searchable": 13211,
       "focusCapable": 64,
-      "rendererPresent": 13143,
+      "rendererPresent": 13147,
       "identityMerged": 0,
       "identityAmbiguous": 0
     },
@@ -549,37 +559,37 @@
       ]
     },
     "COMPACT": {
-      "recordCount": 32518,
+      "recordCount": 32832,
       "shards": [
         {
           "path": "assets/deep-space/canonical-search/derived/canonical-compact-001.json",
           "recordCount": 8000,
-          "sha256": "3b5dee715105c857c6af4cbf2cb69d4dab139fbeecd9911f8c3da09ebebcfcb9",
-          "bytes": 7533609
+          "sha256": "8e7b91da3fe28fc2f08d2263fc82d983517aeb13f390e992597033281031a835",
+          "bytes": 7931993
         },
         {
           "path": "assets/deep-space/canonical-search/derived/canonical-compact-002.json",
           "recordCount": 8000,
-          "sha256": "4fe3f3a582f85ea41bfab3abec1929f85c73748cd4ceeaad42d84667187532f5",
-          "bytes": 7444461
+          "sha256": "ce51570f6622d964bb26b4505ab5bffb037541e962c2f0c7447454db8788e8f9",
+          "bytes": 7444608
         },
         {
           "path": "assets/deep-space/canonical-search/derived/canonical-compact-003.json",
           "recordCount": 8000,
-          "sha256": "86f33bf4c7f8af260a5c527bbffd0c03c6d3b15e7bac1c42c9b72bbd61692daf",
-          "bytes": 7445173
+          "sha256": "ba822b06194d67ab52bd2cb3c1f2f343a1e17e161141c25db6e58fc640f21953",
+          "bytes": 7445088
         },
         {
           "path": "assets/deep-space/canonical-search/derived/canonical-compact-004.json",
           "recordCount": 8000,
-          "sha256": "e715a0852c3c68a0602cdc78bf384141a2ac6641a44bf4177a3c62e09dea04ca",
-          "bytes": 7447371
+          "sha256": "2361e58a9a19221bb145f168d68016b8a8cc8394f043b45a70772a8871c980f7",
+          "bytes": 7448582
         },
         {
           "path": "assets/deep-space/canonical-search/derived/canonical-compact-005.json",
-          "recordCount": 518,
-          "sha256": "b0f96e853e861570efe8dc79cb4a4871735db3d13ecbf5b4c17be080cc99c8f6",
-          "bytes": 502032
+          "recordCount": 832,
+          "sha256": "71d73f21a4a23c8e07e168f6d11f0239513423cb1fd8ff8c1883989adc625fec",
+          "bytes": 792904
         }
       ]
     },

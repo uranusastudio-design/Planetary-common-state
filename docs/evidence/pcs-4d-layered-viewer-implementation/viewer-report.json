@@ -1,0 +1,21 @@
+{
+  "url": "http://127.0.0.1:41419/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/",
+  "mode": "Real frozen source samples; injected HTTP failures only",
+  "tests": [
+    "TEST-01 camera orbit/pan/zoom/presets/follow preserve all source samples",
+    "TEST-02 all ten layer controls, locks and order preserve scientific result/hash",
+    "Timeline uses actual stored epochs, bounded range, rate, pause/steps; missing velocity stays null",
+    "Five real objects overlay and selected pair/projection update analysis",
+    "TEST-08 all 7 downloaded artifacts valid, PNG decode succeeds, complete metadata and matching scientific hashes",
+    "Comparison contract preserves narrowed analysis range, method, units, quality and uncertainty",
+    "Playback and camera changes during delayed hashing cannot alter captured SVG geometry, epoch or metadata",
+    "390px viewport no horizontal overflow; keyboard rotation preserves sources",
+    "TEST-07 partial and complete source failure never substitute data; empty exports disabled"
+  ],
+  "screenshots": [
+    "desktop.png",
+    "mobile.png"
+  ],
+  "status": "PASS",
+  "errors": []
+}

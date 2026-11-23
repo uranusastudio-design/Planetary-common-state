@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "name": "cache",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "errors": []
+    },
+    {
+      "name": "dependency",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "errors": []
+    },
+    {
+      "name": "closure",
+      "tests": 12,
+      "pass": 10,
+      "fail": 2,
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: frozen asset changed without being re-admitted: app.js \u00b7 it runs outside the deploy closure, so this edit can ship and a returning visitor will keep the old body \u00b7 bring it into the closure, or update its baseline in frozen-assets.json deliberately and say why",
+        "AssertionError [ERR_ASSERTION]: re-minting the deploy token would fail the frozen-asset guard"
+      ]
+    }
+  ],
+  "preexistingBlocker": {
+    "file": "PCS_OBSERVATORY/app.js",
+    "introducedBy": "c5188d75af2a3cb81eb00dfba611f34c1162a5d2",
+    "author": "uranusastudio-design",
+    "subject": "feat(observatory): region and type selectors for the evidence explorer",
+    "expectedNormalizedSha256": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
+    "actualNormalizedSha256": "58aa584c8ed79f2a1488e876ed75b7af3898b43e25064b37bca6b237841f00f5",
+    "unchangedByThisWork": true
+  }
+}

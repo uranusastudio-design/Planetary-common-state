@@ -4,7 +4,7 @@ User directive recorded 2026-11-06 (Asia/Taipei): Observation Body has been revi
 
 - Preserve the existing behavior, appearance, controls, body selection, imagery, lighting, ephemeris values, units, provenance, and unavailable/error states for the Sun, planets, Moon, and other selectable satellites in Observation Body.
 - Do not refactor, redesign, replace assets, change calculations, or change API contracts for those frozen features during unrelated fixes or construction. A future explicit user instruction targeting a frozen feature is required to change it.
-- Deep Space and `PCS_OBSERVATORY/scientific-cartography/` remain open for development. Their exemption does not authorize changes to the other Observation Body targets.
+- Deep Space remains open for development. Scientific Cartography was initially exempt, but the later Scientific Cartography freeze below supersedes that exemption. Deep Space work does not authorize changes to the other Observation Body targets.
 - Shared files such as `PCS_OBSERVATORY/app.js`, `index.html`, styles, rendering utilities, and backend consumers are not frozen wholesale. Changes for exempt or unrelated features must leave frozen behavior intact; inspect the affected call paths and run relevant existing regression tests before committing.
 - Normal live data refresh remains enabled. This is a development-scope freeze, not a freeze of observation timestamps or a claim that numerical data has received independent scientific validation.
 - Do not remove or weaken frozen-feature tests to make later changes pass. If a shared change cannot preserve the frozen behavior, stop that part and obtain explicit user direction.
@@ -94,3 +94,17 @@ User directive recorded 2026-11-12 (Asia/Taipei): the seasonal effects are finis
 - Changing any of this needs a future explicit user instruction targeting the seasonal effects.
 
 Reference baseline: frontend `74c9bd8a`. It identifies the accepted development baseline; it does not attest to a deployed version.
+
+# Scientific Cartography freeze
+
+User directive: 「Scientific Cartography 這塊先凍結」, recorded 2026-11-16 (Asia/Taipei). The complete `PCS_OBSERVATORY/scientific-cartography/` feature is frozen while Deep Space is audited and developed toward a complete DEMO.
+
+- Preserve all Cartography pages, controls, source records, calculations, coordinate frames, epochs, units, provenance, scientific limitations, source pins, chart artifacts, export formats, registries, cache tokens, generators, tests, and selection/return behavior. Do not regenerate, expand, refactor, redesign, re-source, or rebaseline them without a future explicit user instruction targeting Scientific Cartography.
+- The freeze includes all 218 registered products and the catalog-record inspector, not only the original 114-product and 68-temporal-product families. It does not imply complete astronomical coverage or independent scientific validation.
+- Deep Space work may consume the frozen charts and repair its own side of existing links. Preserve exact object IDs and the Cartography request/return contract. Do not change Cartography to accommodate a Deep Space change.
+- Shared files and upstream datasets remain shared, but changes must preserve the frozen Cartography behavior, recorded inputs and byte-pinned source assets. If a source is pinned by Cartography, use a separately versioned Deep Space source for new work instead of replacing that input.
+- Freeze metadata and audit records belong outside the frozen directory. Run `python scripts/verify-cartography-freeze.py` when changing Deep Space or shared consumers. Never update the freeze baseline merely to make a check pass.
+
+Accepted release: `c6d87faa078192ac7175379fc556fc29d02e9ea7`. Its Cartography tree is `a4254c01ccc19fce2d6e67eb9d69bba973b9ac9b`, unchanged in the audited integration `c5188d75`. See `PCS_OBSERVATORY/cartography-freeze.json` for the enforced baseline and source/document pins.
+
+Current task boundary: freeze Scientific Cartography, inventory Deep Space, and repair the locally verifiable Deep Space DEMO paths. The user's most recent environment instruction pauses publication. Do not push, deploy or publish environment changes until the user authorizes publication again; read-only remote checks and local audit work remain allowed.

@@ -1,0 +1,70 @@
+{
+  "earthMars": {
+    "schemaVersion": "pcs-cross-object-temporal-comparison-contract-v1",
+    "status": "COMPARABLE_WITH_LIMITATIONS",
+    "method": "RAW_DESCRIPTIVE_ONLY",
+    "pairs": [
+      {
+        "leftProductId": "pcs-cartography:temporal:earth:trajectory:v1",
+        "rightProductId": "pcs-cartography:temporal:mars:trajectory:v1",
+        "status": "COMPARABLE_WITH_LIMITATIONS",
+        "reasons": [],
+        "limitations": [
+          "Different canonical objects: descriptive comparison only; no causal or physical equivalence is implied."
+        ],
+        "method": "RAW_DESCRIPTIVE_ONLY"
+      }
+    ],
+    "reasons": [],
+    "limitations": [
+      "Different canonical objects: descriptive comparison only; no causal or physical equivalence is implied."
+    ],
+    "prohibitions": [
+      "No interpolation",
+      "No resampling",
+      "No gap filling",
+      "No baseline alignment",
+      "No causal interpretation"
+    ]
+  },
+  "keplerEarth": {
+    "schemaVersion": "pcs-cross-object-temporal-comparison-contract-v1",
+    "status": "NOT_COMPARABLE",
+    "method": "RAW_DESCRIPTIVE_ONLY",
+    "pairs": [
+      {
+        "leftProductId": "pcs-cartography:kepler-75:temporal-analysis:v1",
+        "rightProductId": "pcs-cartography:temporal:earth:trajectory:v1",
+        "status": "NOT_COMPARABLE",
+        "reasons": [
+          "quantity differs: flux vs position",
+          "units differ: e-/s vs AU",
+          "measurement definition differs",
+          "time coordinate differs: BJD vs epoch",
+          "time system differs: TDB vs UTC_ISO_8601"
+        ],
+        "limitations": [
+          "No interpolation, resampling, coordinate conversion, unit conversion, or baseline alignment was applied."
+        ],
+        "method": "NONE"
+      }
+    ],
+    "reasons": [
+      "quantity differs: flux vs position",
+      "units differ: e-/s vs AU",
+      "measurement definition differs",
+      "time coordinate differs: BJD vs epoch",
+      "time system differs: TDB vs UTC_ISO_8601"
+    ],
+    "limitations": [
+      "No interpolation, resampling, coordinate conversion, unit conversion, or baseline alignment was applied."
+    ],
+    "prohibitions": [
+      "No interpolation",
+      "No resampling",
+      "No gap filling",
+      "No baseline alignment",
+      "No causal interpretation"
+    ]
+  }
+}

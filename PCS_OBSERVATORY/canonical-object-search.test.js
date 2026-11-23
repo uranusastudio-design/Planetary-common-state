@@ -36,3 +36,10 @@ test("OpenNGC stellar associations and published angular extents retain source s
  const ic2=rows.find(r=>r.pcsObjectId==="pcs:openngc:ic0002"),size=ic2.sourceRecords.find(s=>s.catalog==="OPENNGC").angularExtent;assert.equal(size.majorArcmin,.98);assert.equal(size.minorArcmin,.32);assert.equal(size.positionAngleDeg,142);assert.match(size.definition,/not a physical boundary/);
 });
 test('a failed manifest request can be retried without reloading the page',async()=>{let attempts=0;const s={fetch:async()=>{attempts++;if(attempts===1)return{ok:false,status:503};return{ok:true,json:async()=>manifest};}};vm.runInNewContext(fs.readFileSync(path.join(root,'canonical-object-search.js'),'utf8'),s);await assert.rejects(s.PCSCanonicalObjectSearch.manifest(),/503/);assert.equal(await s.PCSCanonicalObjectSearch.manifest(),manifest);assert.equal(attempts,2);});
+
+test('exact canonical IDs select the original core and newly admitted source records',async()=>{
+ const compact=Object.values(bundles).filter(b=>b.segment==='COMPACT').flatMap(b=>b.records);
+ for(const id of ['pcs:open-cluster:ngc7789',compact.find(r=>r.objectClass==='SUPERNOVA_REMNANT').pcsObjectId,'pcs-compact:neutron-star:1rxs-j063354-1-174612']){
+  const results=await Search.exact(id);assert.equal(results.length,1);assert.equal(results[0].pcsObjectId,id);assert.equal((await Search.search(id))[0].pcsObjectId,id);
+ }
+});

@@ -1,0 +1,48 @@
+{
+  "mode": "Local read-only product audit; unrelated external services blocked; no production check or performance benchmark.",
+  "scales": [
+    {
+      "scale": "local-group",
+      "timeDisabled": false,
+      "timeVisible": true,
+      "timeLabel": "EVOLVED · EPHEMERIS_PROPAGATED",
+      "cardCount": 1
+    },
+    {
+      "scale": "cosmic-web",
+      "timeDisabled": false,
+      "timeVisible": true,
+      "timeLabel": "EVOLVED · EPHEMERIS_PROPAGATED",
+      "cardCount": 1
+    },
+    {
+      "scale": "observable-universe",
+      "timeDisabled": false,
+      "timeVisible": true,
+      "timeLabel": "EVOLVED · EPHEMERIS_PROPAGATED",
+      "cardCount": 1
+    }
+  ],
+  "errors": [],
+  "mobile": {
+    "panelScrollWidth": 375,
+    "panelClientWidth": 375,
+    "overflow": false
+  },
+  "retry": {
+    "before": {
+      "scale": "local-cosmic-web",
+      "error": "Catalog loading failed: Local Cosmic Web catalog missing (503)"
+    },
+    "after": {
+      "scale": "nearby",
+      "errorVisible": false
+    }
+  },
+  "missingReturn": {
+    "query": "?cartographyReturn=1&context=catalog&object=pcs-compact%3Aneutron-star%3A1rxs-j063354-1-174612",
+    "status": "Requested source record is unavailable in the deployed catalog. No substitute selected.",
+    "objectCardId": "sun"
+  },
+  "probesCompleted": true
+}

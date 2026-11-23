@@ -1,0 +1,1936 @@
+{
+  "schemaVersion": "pcs-deep-space-demo-audit-v1",
+  "auditedAt": "2026-11-16",
+  "integrationCommit": "c5188d75af2a3cb81eb00dfba611f34c1162a5d2",
+  "canonical": {
+    "declared": 169943,
+    "actual": 169943,
+    "segments": {
+      "CORE_P0": {
+        "records": 15164,
+        "uniqueIds": 15164
+      },
+      "GALAXIES": {
+        "records": 1728,
+        "uniqueIds": 1728
+      },
+      "KEPLER": {
+        "records": 66272,
+        "uniqueIds": 66272
+      },
+      "COMPACT": {
+        "records": 32518,
+        "uniqueIds": 32518
+      },
+      "COSMIC_WEB": {
+        "records": 54261,
+        "uniqueIds": 54261
+      }
+    },
+    "countsByClass": {
+      "GALACTIC_STRUCTURE": 1,
+      "GALAXY": 60292,
+      "BLACK_HOLE": 1,
+      "STAR": 245,
+      "GLOBULAR_CLUSTER": 261,
+      "OPEN_CLUSTER": 2388,
+      "DARK_NEBULA": 2,
+      "HII_REGION": 150,
+      "STELLAR_ASSOCIATION": 64,
+      "GALAXY_GROUP": 2544,
+      "OTHER": 975,
+      "REFLECTION_NEBULA": 38,
+      "PLANETARY_NEBULA": 130,
+      "NEBULA": 94,
+      "SUPERNOVA_REMNANT": 11,
+      "NOVA": 3,
+      "EMISSION_NEBULA": 8,
+      "KEPLER_TARGET": 22676,
+      "CONFIRMED_PLANET": 2748,
+      "PLANET_CANDIDATE": 1977,
+      "FALSE_POSITIVE": 4839,
+      "TCE": 34032,
+      "FRB": 600,
+      "PULSAR": 4368,
+      "MAGNETAR": 25,
+      "SUPERNOVA": 21596,
+      "X_RAY_BINARY": 301,
+      "GRB": 5237,
+      "GRAVITATIONAL_WAVE_EVENT": 391,
+      "FILAMENT": 2306,
+      "GALAXY_CLUSTER": 412,
+      "VOID": 1228
+    },
+    "declaredCoverage": {
+      "BLACK_HOLE": {
+        "searchable": 1,
+        "focusCapable": 1,
+        "rendererPresent": 1,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "CONFIRMED_PLANET": {
+        "searchable": 2748,
+        "focusCapable": 2748,
+        "rendererPresent": 2748,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "DARK_NEBULA": {
+        "searchable": 2,
+        "focusCapable": 2,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "EMISSION_NEBULA": {
+        "searchable": 8,
+        "focusCapable": 8,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "FALSE_POSITIVE": {
+        "searchable": 4839,
+        "focusCapable": 4736,
+        "rendererPresent": 4736,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "FILAMENT": {
+        "searchable": 2306,
+        "focusCapable": 2306,
+        "rendererPresent": 2306,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "FRB": {
+        "searchable": 600,
+        "focusCapable": 0,
+        "rendererPresent": 600,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GALACTIC_STRUCTURE": {
+        "searchable": 1,
+        "focusCapable": 1,
+        "rendererPresent": 1,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GALAXY": {
+        "searchable": 60292,
+        "focusCapable": 60292,
+        "rendererPresent": 50182,
+        "identityMerged": 419,
+        "identityAmbiguous": 3
+      },
+      "GALAXY_CLUSTER": {
+        "searchable": 412,
+        "focusCapable": 412,
+        "rendererPresent": 412,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GALAXY_GROUP": {
+        "searchable": 2544,
+        "focusCapable": 2544,
+        "rendererPresent": 2274,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GLOBULAR_CLUSTER": {
+        "searchable": 261,
+        "focusCapable": 261,
+        "rendererPresent": 0,
+        "identityMerged": 104,
+        "identityAmbiguous": 0
+      },
+      "GRAVITATIONAL_WAVE_EVENT": {
+        "searchable": 391,
+        "focusCapable": 0,
+        "rendererPresent": 391,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "GRB": {
+        "searchable": 5237,
+        "focusCapable": 0,
+        "rendererPresent": 5237,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "HII_REGION": {
+        "searchable": 150,
+        "focusCapable": 150,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "KEPLER_TARGET": {
+        "searchable": 22676,
+        "focusCapable": 12719,
+        "rendererPresent": 12719,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "MAGNETAR": {
+        "searchable": 25,
+        "focusCapable": 5,
+        "rendererPresent": 25,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "NEBULA": {
+        "searchable": 94,
+        "focusCapable": 94,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "NOVA": {
+        "searchable": 3,
+        "focusCapable": 3,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "OPEN_CLUSTER": {
+        "searchable": 2388,
+        "focusCapable": 2388,
+        "rendererPresent": 0,
+        "identityMerged": 292,
+        "identityAmbiguous": 0
+      },
+      "OTHER": {
+        "searchable": 975,
+        "focusCapable": 968,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "PLANET_CANDIDATE": {
+        "searchable": 1977,
+        "focusCapable": 1971,
+        "rendererPresent": 1971,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "PLANETARY_NEBULA": {
+        "searchable": 130,
+        "focusCapable": 130,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "PULSAR": {
+        "searchable": 4368,
+        "focusCapable": 4270,
+        "rendererPresent": 4368,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "REFLECTION_NEBULA": {
+        "searchable": 38,
+        "focusCapable": 38,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "STAR": {
+        "searchable": 245,
+        "focusCapable": 245,
+        "rendererPresent": 1,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "STELLAR_ASSOCIATION": {
+        "searchable": 64,
+        "focusCapable": 64,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "SUPERNOVA": {
+        "searchable": 21596,
+        "focusCapable": 0,
+        "rendererPresent": 21596,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "SUPERNOVA_REMNANT": {
+        "searchable": 11,
+        "focusCapable": 11,
+        "rendererPresent": 0,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "TCE": {
+        "searchable": 34032,
+        "focusCapable": 12449,
+        "rendererPresent": 12449,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "VOID": {
+        "searchable": 1228,
+        "focusCapable": 1228,
+        "rendererPresent": 1228,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      },
+      "X_RAY_BINARY": {
+        "searchable": 301,
+        "focusCapable": 0,
+        "rendererPresent": 301,
+        "identityMerged": 0,
+        "identityAmbiguous": 0
+      }
+    },
+    "note": "Manifest rendererPresent/focusCapable flags are declarations, not proof of current rendering or physical-focus eligibility."
+  },
+  "catalogRuntime": {
+    "skyMarkers": 13666,
+    "additionalPhysicalMarkers": 2022,
+    "physicalByClass": {
+      "GLOBULAR_CLUSTER": 157,
+      "OPEN_CLUSTER": 1865
+    },
+    "missingAdmittedDistance": 11532,
+    "excludedDirections": [
+      {
+        "id": "milky-way:galaxy",
+        "raDeg": null,
+        "decDeg": null,
+        "objectClass": "GALAXY"
+      },
+      {
+        "id": "pcs:open-cluster:ngc7789",
+        "raDeg": -0.666,
+        "decDeg": 56.726,
+        "objectClass": "OPEN_CLUSTER"
+      },
+      {
+        "id": "pcs:open-cluster:ngc7790",
+        "raDeg": -0.387,
+        "decDeg": 61.21,
+        "objectClass": "OPEN_CLUSTER"
+      }
+    ],
+    "coordinateLabel": "Uniform ICRS/J2000 label present"
+  },
+  "cosmicArchive": {
+    "sources": {
+      "galaxy": {
+        "declaredRows": 576493,
+        "shardRows": 576493,
+        "shards": 58
+      },
+      "group": {
+        "declaredRows": 77858,
+        "shardRows": 77858,
+        "shards": 8
+      },
+      "filament": {
+        "declaredRows": 15421,
+        "shardRows": 15421,
+        "shards": 2
+      }
+    },
+    "totalExactIdRows": 669772,
+    "residentCanonicalRows": 54261,
+    "note": "Archive and resident subsets overlap; never sum these as distinct objects. Exact-ID archive is not the entire SDSS survey or complete resident geometry."
+  },
+  "cartographyReturn": {
+    "frozenChartRows": 44608,
+    "missingCanonicalRows": 314,
+    "missingByClass": {
+      "NEUTRON_STAR": 4,
+      "SUPERNOVA_REMNANT": 310
+    },
+    "missing": [
+      {
+        "id": "pcs-compact:neutron-star:1rxs-j063354-1-174612",
+        "name": "SN 437",
+        "objectClass": "NEUTRON_STAR"
+      },
+      {
+        "id": "pcs-compact:neutron-star:1rxs-j130848-6-212708",
+        "name": "RX J1308.8+2127",
+        "objectClass": "NEUTRON_STAR"
+      },
+      {
+        "id": "pcs-compact:neutron-star:1rxs-j160518-8-324907",
+        "name": "RX J1605.3+3249",
+        "objectClass": "NEUTRON_STAR"
+      },
+      {
+        "id": "pcs-compact:neutron-star:1rxs-j141256-0-792204",
+        "name": "RX J1412.9+7922",
+        "objectClass": "NEUTRON_STAR"
+      },
+      {
+        "id": "pcs-compact:snr:478c6500eaf2b19d",
+        "name": "G0.0+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ec1bad853fbc3936",
+        "name": "G0.3+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0930d720c5dc4c08",
+        "name": "G0.9+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:511d28da21ecddf5",
+        "name": "G1.0-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ecd6d7cb56129602",
+        "name": "G1.4-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b0949183f6dd74bd",
+        "name": "G1.9+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:91860028351eeef0",
+        "name": "G3.1-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:cb6d5be5f6926ed6",
+        "name": "G3.7-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6d10422bab502d6e",
+        "name": "G3.8+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:77a1153a5f2fbfe0",
+        "name": "G4.2-3.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f347e0ae0e4c8a49",
+        "name": "G4.5+6.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7384e114ee4a55c3",
+        "name": "G4.8+6.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b25fe80d3a3c515d",
+        "name": "G5.2-2.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:fa4ed3a172ce9cd9",
+        "name": "G5.4-1.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:dd5ea349c2a809cb",
+        "name": "G5.5+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b534da4a07437512",
+        "name": "G5.9+3.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f6a3e043f8efce2e",
+        "name": "G6.1+0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:23ee3609422074b9",
+        "name": "G6.1+1.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2c111d6a427d637a",
+        "name": "G6.4-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f9715414be31df90",
+        "name": "G6.4+4.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:836e6170942abccc",
+        "name": "G6.5-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8f33f35e7ace02ac",
+        "name": "G7.0-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:171d1a192ccdc299",
+        "name": "G7.2+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8cd93a0e376f133b",
+        "name": "G7.5-1.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:05dc3aba8b9060c0",
+        "name": "G7.7-3.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:45978cfb4fa87836",
+        "name": "G8.7-5.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c8d24a44622691a1",
+        "name": "G8.7-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:24a95915738fb093",
+        "name": "G8.9+0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b1efe2c34b7c3c30",
+        "name": "G9.7+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1a90f42f5a54b46d",
+        "name": "G9.8+0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:bfe4482bef3564bf",
+        "name": "G9.9-0.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a508812245c3ca22",
+        "name": "G11.0+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:03bb38e564c855b7",
+        "name": "G11.1-0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:43a02829b718fc08",
+        "name": "G11.1+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:072600fd226ce36b",
+        "name": "G11.2-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:43876ace8806fea8",
+        "name": "G11.4-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:3ebf480e42b11992",
+        "name": "G11.8-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f6df4456e18e0532",
+        "name": "G12.0-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:cee547057c206926",
+        "name": "G12.2+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e78b2661dbddff7d",
+        "name": "G12.5+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e7f003c30a4b0789",
+        "name": "G12.7+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:5e0a3d0e4b049d10",
+        "name": "G12.8+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b2005b60e9bcd65b",
+        "name": "G13.1-0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:38352097f44af5f5",
+        "name": "G13.3-1.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:225f1f5b4b62550d",
+        "name": "G13.5+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:12073acd3817e6ab",
+        "name": "G14.1-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b13bcd031afdf36f",
+        "name": "G15.1-1.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:41ee883b389d955f",
+        "name": "G15.4+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7c83e602d75d97c9",
+        "name": "G15.5-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7ee332e368cd7b13",
+        "name": "G15.9+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:44378597ef76e996",
+        "name": "G16.0-0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:92d487a2311c2810",
+        "name": "G16.2-2.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:4630a12eb4105d57",
+        "name": "G16.7+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1df73fdea73749ff",
+        "name": "G17.0+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a09a3fa2b9c01ea2",
+        "name": "G17.4-2.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c75554294d93149d",
+        "name": "G17.4-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a6f2761d18e876e1",
+        "name": "G17.8-2.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f537eede2828bb21",
+        "name": "G17.8+16.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b7144c507a20234e",
+        "name": "G18.1-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:495d314a5c53814f",
+        "name": "G18.6-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:48be8f5f19929d4f",
+        "name": "G18.8+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b4b66eeca813d18c",
+        "name": "G18.9-1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:94f09195889a55f3",
+        "name": "G19.1+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2fdc99b5eb093284",
+        "name": "G20.0-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9e4d3e778c27c699",
+        "name": "G21.0-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2131d2100b9cb0be",
+        "name": "G21.5-0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9bf2db99ca34ba4d",
+        "name": "G21.6-0.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8ecee048d4be590d",
+        "name": "G21.8-3.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:cd5a1882ceabf158",
+        "name": "G21.8-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2aca216e2aafb715",
+        "name": "G22.7-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:387d33536f3ae3af",
+        "name": "G23.3-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8b936aff99537bfd",
+        "name": "G24.7-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:52943f057e1bc8d5",
+        "name": "G24.7+0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:156f5b62da09dc47",
+        "name": "G25.1-2.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f3a184147901f7d7",
+        "name": "G27.4+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b35145253d5082f0",
+        "name": "G27.8+0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2fc0ad34948df4fb",
+        "name": "G28.3+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0e0c845db07620a7",
+        "name": "G28.6-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f00672d5c0c346dd",
+        "name": "G28.7-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a10062a2ac484c24",
+        "name": "G28.8+1.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7e61bf0fd1c18db9",
+        "name": "G29.3+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:464765baa743e37c",
+        "name": "G29.6+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:215655c725facd3e",
+        "name": "G29.7-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:90e14dd18a861b60",
+        "name": "G30.7-2.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f4e84a70a83b03cb",
+        "name": "G30.7+1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:12b9a4db6848d507",
+        "name": "G31.5-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:43b9e0320fd11447",
+        "name": "G31.9+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:80e388ccfdcc8448",
+        "name": "G32.0-4.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:447ed65457652b7e",
+        "name": "G32.1-0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:acc19c0fd99dfae2",
+        "name": "G32.4+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0640611f133a904f",
+        "name": "G32.8-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:912b1a833fd14a85",
+        "name": "G33.2-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:24e096f496c9d6b5",
+        "name": "G33.6+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9592671ce538b6be",
+        "name": "G34.7-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2f7b3a104223fcdd",
+        "name": "G35.6-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:3fffbecf02c01450",
+        "name": "G36.6-0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:d630ad27b0a5dd8c",
+        "name": "G36.6+2.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7f343560f75eea48",
+        "name": "G38.7-1.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:38b8c8624e8ade6c",
+        "name": "G39.2-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8a0be014abd056aa",
+        "name": "G39.7-2.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f10386ed35a27681",
+        "name": "G40.5-0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:25094f5419f08bdf",
+        "name": "G41.1-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:5c89831237096330",
+        "name": "G41.5+0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c0aaea89482167e4",
+        "name": "G42.0-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:495a6aafb39e0c5e",
+        "name": "G42.8+0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:84de037e94846662",
+        "name": "G43.3-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6a60d2f654b8bdf2",
+        "name": "G43.9+1.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:545212a63c55bbf9",
+        "name": "G45.7-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:656cf9d9663a301a",
+        "name": "G46.8-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6cc63e46fc9a2b8a",
+        "name": "G49.2-0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e2afd791e437896f",
+        "name": "G53.4+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:3f9fb6ecd137a162",
+        "name": "G53.6-2.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c311ccdd33aa120e",
+        "name": "G54.1+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:78a16c7e6e5bd3a7",
+        "name": "G54.4-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:deee3feae1dfc470",
+        "name": "G55.0+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c02f7a0bf14735d9",
+        "name": "G55.7+3.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:df2650aaa71ff021",
+        "name": "G57.2+0.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:5f1f7facefe0f10d",
+        "name": "G59.5+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9853f5eb322fad45",
+        "name": "G63.7+1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ac0df86a301e9d27",
+        "name": "G64.5+0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a505c33d71208d26",
+        "name": "G65.1+0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e4ec7bbaa4d00804",
+        "name": "G65.3+5.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0049dfb9161ec39c",
+        "name": "G65.7+1.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a6453c18925861b6",
+        "name": "G66.0+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6c3c3cd946763d83",
+        "name": "G67.6+0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ae600d093f298f29",
+        "name": "G67.7+1.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e7e5a42b627ff470",
+        "name": "G67.8+0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:289325bcd4be0422",
+        "name": "G68.6-1.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:bee22133f11653a8",
+        "name": "G69.0+2.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ecbcdce6b059f922",
+        "name": "G69.7+1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1139b048d3983230",
+        "name": "G70.0-21.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:24b892af5816ec82",
+        "name": "G73.9+0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8beb96c1e93df20f",
+        "name": "G74.0-8.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7d2dbc981fccf41b",
+        "name": "G74.9+1.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:06ef2e2a0602d1b5",
+        "name": "G76.9+1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:d33ac20754744555",
+        "name": "G78.2+2.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e168af77dbc31a67",
+        "name": "G82.2+5.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:d4d781eff345e47f",
+        "name": "G83.0-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6437d58f587a6eed",
+        "name": "G84.2-0.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:93ab705b048a1f59",
+        "name": "G85.4+0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:eabd9a1ee2ff2afb",
+        "name": "G85.9-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ee7c26f8b282f0fd",
+        "name": "G89.0+4.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:68fca1061878c695",
+        "name": "G93.3+6.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:cae2e35a0c852ef3",
+        "name": "G93.7-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:bee6be6357a1cb51",
+        "name": "G94.0+1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:30f9f7d554553413",
+        "name": "G96.0+2.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:5da7df783aa9036c",
+        "name": "G106.3+2.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7c5d600502bdb3b8",
+        "name": "G107.0+9.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a264f9a803bb072a",
+        "name": "G108.2-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a19b8af6907e63ec",
+        "name": "G109.1-1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:14515a75ca411daf",
+        "name": "G111.7-2.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:25244530d10e067d",
+        "name": "G113.0+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:24db21cd0a05ed24",
+        "name": "G114.3+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:34d15cd12da9c12b",
+        "name": "G116.5+1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f136a2d68a0396cd",
+        "name": "G116.6-26.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:176d18090a0fe1ec",
+        "name": "G116.9+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0cf94abc231cc2e0",
+        "name": "G119.5+10.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:48f3771dde973a1c",
+        "name": "G120.1+1.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a1e984a5edb6d018",
+        "name": "G126.2+1.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b85c78c49cb95bab",
+        "name": "G127.1+0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:54ec7cf6b0c5ecff",
+        "name": "G130.7+3.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:d5104f8b183ecd65",
+        "name": "G132.7+1.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:dc396bd310163394",
+        "name": "G150.3+4.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:fbe0ffc0a1564241",
+        "name": "G152.4-2.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2e2dec7a47433e5b",
+        "name": "G156.2+5.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:36e1ef274c3aa37c",
+        "name": "G159.6+7.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:fbb026561abe5203",
+        "name": "G160.9+2.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9cb1f6490058af82",
+        "name": "G166.0+4.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:971b5319ac37d3d7",
+        "name": "G178.2-4.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e92e5cb2d50eb84f",
+        "name": "G179.0+2.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:dbd32c62b3f4ab58",
+        "name": "G180.0-1.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1b2c26330bc35852",
+        "name": "G181.1+9.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:abfbaed8a062d34c",
+        "name": "G182.4+4.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:74941e732ec09f18",
+        "name": "G184.6-5.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2c4a5143d420d88c",
+        "name": "G189.1+3.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7bdc47d434885d33",
+        "name": "G189.6+3.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:d85b3a538f54c320",
+        "name": "G190.9-2.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c98afc4cbe642ab9",
+        "name": "G203.1+6.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f801e7a1466dbebf",
+        "name": "G205.5+0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:cbd838bc0b84fe2f",
+        "name": "G206.7+5.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c31df31b40812ca2",
+        "name": "G206.9+2.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:66fd4a2d36d04662",
+        "name": "G213.0-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2970f530925cfa77",
+        "name": "G249.5+24.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:fc25dc56d1a6fc10",
+        "name": "G260.4-3.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b0ab1a9a60448313",
+        "name": "G261.9+5.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:caea0f49535065c6",
+        "name": "G263.9-3.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1a6957791d665d60",
+        "name": "G266.2-1.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:09cba2c11cfe38a3",
+        "name": "G272.2-3.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f83dce09311a1976",
+        "name": "G279.0+1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:351ea1027e0f49e2",
+        "name": "G284.3-1.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:64b4268327f2bb09",
+        "name": "G286.5-1.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a715442e58f5dd39",
+        "name": "G288.8-6.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a088021f1bc9f065",
+        "name": "G289.7-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:5109694a7437b8d1",
+        "name": "G290.1-0.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:df0f58ccec612e6f",
+        "name": "G291.0-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0cfcc329dc8aa48d",
+        "name": "G292.0+1.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6c42cc5e04d6f605",
+        "name": "G292.2-0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:72e18e268e36e73e",
+        "name": "G293.8+0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f1a3d0b68380c900",
+        "name": "G294.1+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f90dbf2bd0cfa0af",
+        "name": "G296.1-0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f92d420504c8c744",
+        "name": "G296.5+10.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:4192bc479ad1655d",
+        "name": "G296.7-0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:fbbe645ef4a89cea",
+        "name": "G296.8-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9c85e116226a07bc",
+        "name": "G298.5-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a3dcc847f7a635b5",
+        "name": "G298.6+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1edbfe23c317df3f",
+        "name": "G299.2-2.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:4dcbde912d5b4754",
+        "name": "G299.6-0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6bb063670482726a",
+        "name": "G301.4-1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:060d3bee26180680",
+        "name": "G302.3+0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c2cff880a10b28c4",
+        "name": "G304.6+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:20ae24e78ce6c062",
+        "name": "G306.3-0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:58f5f626358480eb",
+        "name": "G308.1-0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:67635e44a44c6359",
+        "name": "G308.4-1.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9aab33a412bd1282",
+        "name": "G308.8-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:959ed6015f155bca",
+        "name": "G309.2-0.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e726d65da40b07db",
+        "name": "G309.8+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:cb68d304c968e91e",
+        "name": "G310.6-1.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:61c326fdf04b0597",
+        "name": "G310.6-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1a235701daec994a",
+        "name": "G310.8-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:93eb8a852b0cdc40",
+        "name": "G311.5-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8a5518c782078ccb",
+        "name": "G312.4-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:cc1b3e10238c7b92",
+        "name": "G312.5-3.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:daf45e349f813b7e",
+        "name": "G315.1+2.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:4fccf0b1e833976f",
+        "name": "G315.4-2.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e96f3ad823f10754",
+        "name": "G315.4-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e742ee4e35a016b5",
+        "name": "G315.9+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:20deab707dcd67b7",
+        "name": "G316.3+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:36a8b671ab691ab1",
+        "name": "G317.3-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6194c5f85b9edc81",
+        "name": "G318.2+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0dd083b3e1baf8bc",
+        "name": "G318.9+0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:92ae967d83bcb275",
+        "name": "G320.4-1.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:39f97dca81bb285e",
+        "name": "G320.6-1.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ee7d998ff9a8dba7",
+        "name": "G321.9-1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:734b0ac1dde391c8",
+        "name": "G321.9-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:d6bd7f0fe2e6fad4",
+        "name": "G322.1+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:e87244488e984e02",
+        "name": "G322.5-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:897c7229acea2bb3",
+        "name": "G323.5+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9c75f09ac03441f1",
+        "name": "G323.7-1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c53db89168e55feb",
+        "name": "G326.3-1.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:45efc484a3478713",
+        "name": "G327.1-1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7b9679dde6849f2b",
+        "name": "G327.2-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8956931f6aef06bd",
+        "name": "G327.4+0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a6f25a355b9441ae",
+        "name": "G327.4+1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:aea10e5de6ce5d2a",
+        "name": "G327.6+14.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:51ebb400fa60820a",
+        "name": "G328.4+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:12fc7b7162d2ce23",
+        "name": "G329.7+0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:bbd665798d8e8eda",
+        "name": "G330.0+15.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2a07ada77ea5d2db",
+        "name": "G330.2+1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:63690e30d4e3b9cb",
+        "name": "G332.0+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:4859cb58c134b49e",
+        "name": "G332.4-0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8cf3ff2f7c020cbf",
+        "name": "G332.4+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:f7fad3cebb712b51",
+        "name": "G332.5-5.6",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ea90df315c4d5ca6",
+        "name": "G335.2+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0f2fbb9265fb92ff",
+        "name": "G336.7+0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:64326bd8d1cfc36e",
+        "name": "G337.0-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:9217d8031a90cd2c",
+        "name": "G337.2-0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b86c47cd814e9036",
+        "name": "G337.2+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c9aea3d0677352d8",
+        "name": "G337.3+1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:b15d993369e1eafb",
+        "name": "G337.8-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1a2ef1e52ec55234",
+        "name": "G338.1+0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:00b66fe242c293dd",
+        "name": "G338.3+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6699d30523d0bece",
+        "name": "G338.5+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a5f375c9e8d55dc6",
+        "name": "G340.4+0.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:fcaa88561f92f6a1",
+        "name": "G340.6+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:1d64330b829da846",
+        "name": "G341.2+0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7a18f6dc7cb220fc",
+        "name": "G341.9-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:bd76e309b47019f3",
+        "name": "G342.0-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:fb505ec2ee111324",
+        "name": "G342.1+0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:3b853e6e3bb266bc",
+        "name": "G343.0-6.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:408d24382986316d",
+        "name": "G343.1-2.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:70e54bcc1dc0fc09",
+        "name": "G343.1-0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:4b023eccb446bebe",
+        "name": "G344.7-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:5189c40381c9af94",
+        "name": "G345.1-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c7d5f9b4b3fdabd1",
+        "name": "G345.1+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:90e14e240b360928",
+        "name": "G345.7-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c519b5c73fdf7eeb",
+        "name": "G346.6-0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:854efa3d77275c71",
+        "name": "G347.3-0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:04ba2ed1c91db981",
+        "name": "G348.5+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2fe6d4c161dd4ee5",
+        "name": "G348.5+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2667ce4b974b645c",
+        "name": "G348.7+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:acb91d449b3edccf",
+        "name": "G348.8+1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ec669e3f4e2edf86",
+        "name": "G349.2-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:964b95e9b5effa90",
+        "name": "G349.7+0.2",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:41228f1706a80b86",
+        "name": "G350.0-2.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:317feb416441a54f",
+        "name": "G350.1-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:3fde294ba3a6b8d1",
+        "name": "G351.0-5.4",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:440c2fffc1821677",
+        "name": "G351.2+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6ea148bc6d08b687",
+        "name": "G351.7+0.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:d8b9e2b63545982a",
+        "name": "G351.9-0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7bd3ecd2a92d0ce5",
+        "name": "G352.7-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:ae47a2d9609f64f4",
+        "name": "G353.3-1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0f703e983438623d",
+        "name": "G353.6-0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0796191d1ce18592",
+        "name": "G353.9-2.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:c6c3a9ec35fd1fef",
+        "name": "G354.1+0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:fbff02993841f8e5",
+        "name": "G354.8-0.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:777ac3fca4a82b8e",
+        "name": "G355.4+0.7",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:397a7e93255f5455",
+        "name": "G355.6+0.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:a1eba1425dfc8457",
+        "name": "G355.9-2.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6a9431bb5a14487f",
+        "name": "G356.2+4.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:2d4adfc276a869a4",
+        "name": "G356.3-1.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0d4b2165c86e5b06",
+        "name": "G356.3-0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:0315bb06e7a8c434",
+        "name": "G357.7-0.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:6a54155bef4fd8bb",
+        "name": "G357.7+0.3",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:683c8d7f91aeddbe",
+        "name": "G358.0+3.8",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:34c5293da16259f9",
+        "name": "G358.1+1.0",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:68eb6395c3a93363",
+        "name": "G358.5-0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:8ef02924da35946d",
+        "name": "G359.0-0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:7168172df0901dee",
+        "name": "G359.1-0.5",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:42e21cfb5861e3bb",
+        "name": "G359.1+0.9",
+        "objectClass": "SUPERNOVA_REMNANT"
+      },
+      {
+        "id": "pcs-compact:snr:821232f36b318dae",
+        "name": "G359.2-1.1",
+        "objectClass": "SUPERNOVA_REMNANT"
+      }
+    ]
+  },
+  "romanSnapshot": {
+    "queriedAt": "2026-08-31",
+    "recordCount": 0,
+    "note": "Historical local discovery result only; does not establish present upstream availability."
+  },
+  "sha256": {
+    "deep-space.js": "34bd20fe1c208ba679895a5cb2436db64b54132144d0fe850fff08db32d91e0d",
+    "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
+    "canonical-catalog-layer.js": "f2981053c2e2fe94b8a7cb3d04950e4f149dc7ef4d21adf76dafee1dc970d9af",
+    "deep-space-routing.js": "c4732b92495059ab3884be537cc1755c2280d19c512725a1c67edaf0fcc3310b",
+    "scientific-cartography/output/demo-catalog-v1/record-index.json": "9ba663f5ff65339c57981abbf911bb3d4eb0b11fa97c2edb44921052411bd622"
+  }
+}

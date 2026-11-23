@@ -3,10 +3,10 @@
   "recordedOn": "2026-10-22",
   "count": 86,
   "assets": {
-    "app.js": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
+    "app.js": "ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
-    "canonical-object-search.js": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
+    "canonical-object-search.js": "700bfd5af646e7d25f15a61fda8f7a535052dad5a2c256784310fdb10cd8514c",
     "celestial-bodies.js": "2e47c0137e059665baf9c35bf1812980d74309e597a335857d59b7822da717a9",
     "comet-catalog.js": "c84e47825a8b50d14034ab20ad294d3ca23df02fa3b8a0bb1ccba5bd7598cd52",
     "compact-object-spatial.js": "19ccda8f5d903a9707275810b9bb513c730ff8c6d6a6d610bd9ef12b8735c24e",
@@ -21,7 +21,7 @@
     "deep-space-temporal-audit.js": "0ac73e966cfd17120dc139df4d6cc3d0b1367ad644321345f3668de527baed0c",
     "deep-space-temporal-evolution.js": "22df42405562e094d41e3d8e4ca46b1885583b93dd6c400d2723ccbc4d89d34d",
     "deep-space-temporal-state.js": "6ea8a14d52fb9068cfd2ef168b7c3846ed5d5abb53e2e6e4f35c96cfa3535331",
-    "deep-space.js": "34bd20fe1c208ba679895a5cb2436db64b54132144d0fe850fff08db32d91e0d",
+    "deep-space.js": "e2f505446c59efd1be58e93fbd99c80fbf9aafd8fc089f481defb1b17f98c132",
     "galaxy-groups-layer.js": "df7246d3a44055fa1f6ea001273a4a3c367c8c4759ecbaeed2b3fb23661c95ed",
     "generic-model-workspace.js": "7f78a96ae1bd980a717697647771396e036cd0af41c5cf671f638e9b856efe4a",
     "geographic-markers.js": "d9a167649835079a3a2d972f36962a2a71ca98db5c5d7ea5876ed272c065fe7f",
@@ -81,13 +81,13 @@
     "solar-system-long-horizon.js": "16f84584a9627131010cdd34d198df485932f6607ee6a0fd0c9d590eefd0b34a",
     "structure-space.js": "e133c92fdc7ab7de2f3063f559113648f053a91e85a551e5160f5234ec965dc3",
     "tno-catalog.js": "8297d0ceceb8f708930e635bd5a81df385b17bf0d4fa635afe60679fed9187c7",
-    "unified-object-card.js": "76140d5bd730c9c5b8d9328108e427ae21244042be29d0617f04a841d97fd527",
+    "unified-object-card.js": "e1f6c72146266186b647fd6cc5b0d9209a5a3790d68d4a4b5231e6f96e732666",
     "virgo-cluster-layer.js": "c360e4b708bbb1c565c2d99e10106b97789a556481563ba6efe5d6c333ef8425",
     "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507",
     "pcs-knowledge-report-mount.js": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
     "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b",
-    "canonical-catalog-layer.js": "f2981053c2e2fe94b8a7cb3d04950e4f149dc7ef4d21adf76dafee1dc970d9af",
-    "cosmic-search-archive.js": "0a0d35095379c6a4596ac6f0a4c7f3076a49157b7788095bbd14529216174f8c",
+    "canonical-catalog-layer.js": "7ada3881df340b7f633b8272facf921b763b55ce5f4ef04bba4515cbc2851f00",
+    "cosmic-search-archive.js": "11e004b4c09ebac9756afceb83ace88565f89899b2a7c7aabed8dd9617725089",
     "pcs-festive.js": "5f406d008f28045fc3d7124d6d7e010ca390e4b1fd2019ea2b64e42c9dbb97cb"
   },
   "rebaselines": [
@@ -624,6 +624,86 @@
             "298776d8 2026-11-12 feat(festive): wrapped gifts with ribbons and bows on the sleigh"
           ],
           "diffstat": "1 file changed, 32 insertions(+), 6 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-16",
+      "decision": "CONTROLLED LOCAL REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "User request to freeze Scientific Cartography and complete the Deep Space DEMO; recorded by Codex. Publication remains paused.",
+      "lane": "Deep Space catalog search, sky map, manager, archive metadata, and canonical object card only",
+      "why": "Records the verified local repair of 314 source-ID returns, exact ID search, source coordinate metadata, angular sky location, static time semantics and same-scale retry. Each changed module receives a content-derived cache token. Cartography, its pinned inputs, app.js, entry page and festive assets remain unchanged. This record is not a deployment claim.",
+      "assets": [
+        {
+          "file": "canonical-object-search.js",
+          "baselineHash": "77b2f5f2a5e030d494281801a899ee857ef7b2c26735e99512f3d05fa20aa596",
+          "rebaselinedHash": "700bfd5af646e7d25f15a61fda8f7a535052dad5a2c256784310fdb10cd8514c",
+          "sinceBaselineCommit": "c5188d75",
+          "releaseCommits": [
+            "482fbf78de45ddf51c36f5a58cd30436fca3d165 local Deep Space DEMO repair; not pushed or deployed"
+          ],
+          "diffstat": "1 file changed, 3 insertions(+), 3 deletions(-)"
+        },
+        {
+          "file": "canonical-catalog-layer.js",
+          "baselineHash": "f2981053c2e2fe94b8a7cb3d04950e4f149dc7ef4d21adf76dafee1dc970d9af",
+          "rebaselinedHash": "7ada3881df340b7f633b8272facf921b763b55ce5f4ef04bba4515cbc2851f00",
+          "sinceBaselineCommit": "c5188d75",
+          "releaseCommits": [
+            "482fbf78de45ddf51c36f5a58cd30436fca3d165 local Deep Space DEMO repair; not pushed or deployed"
+          ],
+          "diffstat": "1 file changed, 42 insertions(+), 12 deletions(-)"
+        },
+        {
+          "file": "cosmic-search-archive.js",
+          "baselineHash": "0a0d35095379c6a4596ac6f0a4c7f3076a49157b7788095bbd14529216174f8c",
+          "rebaselinedHash": "11e004b4c09ebac9756afceb83ace88565f89899b2a7c7aabed8dd9617725089",
+          "sinceBaselineCommit": "c5188d75",
+          "releaseCommits": [
+            "482fbf78de45ddf51c36f5a58cd30436fca3d165 local Deep Space DEMO repair; not pushed or deployed"
+          ],
+          "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)"
+        },
+        {
+          "file": "deep-space.js",
+          "baselineHash": "34bd20fe1c208ba679895a5cb2436db64b54132144d0fe850fff08db32d91e0d",
+          "rebaselinedHash": "e2f505446c59efd1be58e93fbd99c80fbf9aafd8fc089f481defb1b17f98c132",
+          "sinceBaselineCommit": "c5188d75",
+          "releaseCommits": [
+            "482fbf78de45ddf51c36f5a58cd30436fca3d165 local Deep Space DEMO repair; not pushed or deployed"
+          ],
+          "diffstat": "1 file changed, 46 insertions(+), 10 deletions(-)"
+        },
+        {
+          "file": "unified-object-card.js",
+          "baselineHash": "76140d5bd730c9c5b8d9328108e427ae21244042be29d0617f04a841d97fd527",
+          "rebaselinedHash": "e1f6c72146266186b647fd6cc5b0d9209a5a3790d68d4a4b5231e6f96e732666",
+          "sinceBaselineCommit": "c5188d75",
+          "releaseCommits": [
+            "482fbf78de45ddf51c36f5a58cd30436fca3d165 local Deep Space DEMO repair; not pushed or deployed"
+          ],
+          "diffstat": "1 file changed, 13 insertions(+), 1 deletion(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-22",
+      "decision": "CONTROLLED RE-ADMISSION OF ALREADY-DEPLOYED MAIN WITH BYTE-PARITY EVIDENCE",
+      "approvedBy": "User instruction 2026-11-22 to push/deploy the verified 4D Viewer after the inherited app.js integrity mismatch was disclosed; recorded by Codex. This reconciles release metadata only, not new residual-panel behavior or scientific acceptance.",
+      "lane": "Existing production app.js release-integrity metadata only",
+      "why": "The prior recorded app.js baseline predates three named commits already present on origin/main and served in production. Fresh live, remote-main and local app.js bytes match exactly. Record the missing release-history link without modifying app.js, weakening checks, changing Scientific Cartography pins, or replacing any deployed behavior. See docs/PCS_APP_RELEASE_READMISSION_20261122.md and its byte-parity evidence.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "3f2418bcfb508882af9479b163794b44397fbc8435b488678b1c8d6c1a501cd8",
+          "rebaselinedHash": "ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc",
+          "sinceBaselineCommit": "b85c859a",
+          "releaseCommits": [
+            "c5188d75af2a3cb81eb00dfba611f34c1162a5d2 2026-11-15 feat(observatory): region and type selectors for the evidence explorer",
+            "dec9d713a3a53df2f77f83833989cac844dbea24 2026-11-15 feat(observatory): show the gridded values a window actually returned",
+            "36da0d808ba0a046e5978bd960081cccddb13f6d 2026-11-16 docs+ui(li-p03): the fifth slot, and an honest V1 matrix"
+          ],
+          "diffstat": "1 file changed, 131 insertions(+), 2 deletions(-)"
         }
       ]
     }

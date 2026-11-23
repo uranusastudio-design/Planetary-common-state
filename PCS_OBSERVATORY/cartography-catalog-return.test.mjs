@@ -27,3 +27,17 @@ test('absent or failed source restores keep the URL and never substitute another
   assert.equal(h.calls.some(c=>c[0]==='selected'||c[0]==='clean'),false);
  }
 });
+
+test('all 314 admitted neutron-star and Green SNR return IDs resolve with unchanged source evidence',async()=>{
+ const compact=new Map(rows('COMPACT').map(r=>[r.pcsObjectId,r]));
+ let total=0;
+ for(const name of ['neutron-stars.json','snr-green-catalog.json']){
+  const source=JSON.parse(fs.readFileSync(new URL(`./assets/deep-space/compact-transient/${name}`,import.meta.url)));
+  for(const input of source.records){
+   const record=compact.get(input.id);assert.ok(record,input.id);assert.equal(record.raDeg,input.raDeg);assert.equal(record.decDeg,input.decDeg);assert.equal(record.distance,null);assert.equal(record.positionFidelity,'POSITION_ANGULAR_ONLY');
+   const original=record.sourceRecords.find(s=>s.id===input.id);assert.ok(original);assert.equal(original.confirmationStatus,input.confirmationStatus);assert.deepEqual(original.provenance,input.provenance);
+   const h=harness(input.id,s=>{assert.equal(s,'COMPACT');return[record];});assert.equal(await h.run(),true);assert.equal(h.calls.find(c=>c[0]==='selected')[1],input.id);total++;
+  }
+ }
+ assert.equal(total,314);
+});
