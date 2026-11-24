@@ -152,3 +152,90 @@ Gate 2 狀態 **`BLOCKED_UNTIL_GATE_1_PASS`**,而且還要再一次授權。
 
 不搬移、不刪除、不部署、不加 binding、不加欄位、不執行 0014 或 0015、
 不動 Earth Layers、不解除 `L_I` 或 `F_theta` 的 HOLD。
+
+---
+
+## GPT 裁示後的補強(2026-11-24)
+
+裁示:**採第二組,7,085,835 bytes 的十列**,並接受偏離原本的 1.95 MB 估算 ——
+理由是我沒有為了符合估算而選資料,而是依實際分布與可偵測性重新選樣。
+2.00 MB 那組**保留為後續一般性測試候選**。
+
+他同時附了三件事,全部已經補進程式。
+
+### 一、這個樣本不具代表性 —— 寫進清單,不只寫進文件
+
+`sample_standing`:
+
+```
+kind: DELIBERATELY_LARGE_HISTORICAL_ENGINEERING_SAMPLE
+statistically_representative: false
+may_not_be_used_for: 估計全庫的平均回收效率
+```
+
+**不得拿這十列推估全庫。** 清單與 `storage-pilot-gates.js` 兩邊都有,並有測試。
+另外列了一份 `FORBIDDEN_CONCLUSIONS`,寫明這個試驗**無論結果如何都不能推出**的四個結論,
+第一條就是「容量危機已解除」。
+
+### 二、Gate 1 與 Gate 2 之間的那段時間 —— 這是我原本漏掉的
+
+我原本的並行保護只涵蓋**搬移當下**。但 Gate 1 與 Gate 2 之間可能隔好幾天,
+中間的改動我沒有處理。GPT 指出來,補了兩層:
+
+**第一層,比對凍結的雜湊。** `migrateRow` 多了 `expectedHash`,
+來自**清單凍結時**的雜湊而不是當下重算的。對不上就在 `HASH` 這一步停住,
+連複製都不做 —— 那已經不是 Gate 1 驗證過的那一列。
+
+**第二層,把守衛放進 SQL 本身。** 在 JavaScript 裡比對雜湊,
+只證明「讀取當下沒變」,不證明「UPDATE 落地時沒變」。所以:
+
+```sql
+UPDATE pcs_data_snapshots
+   SET payload = NULL, payload_r2_key = ?2, payload_hash = ?3, payload_bytes = ?4
+ WHERE id = ?1 AND payload = ?5
+```
+
+列變了就比對不到,`changes` 是 0 —— 那是**拒絕,不是成功**,
+`interpretClear()` 明確這樣判。
+
+這個寫法可行是因為 D1 的限制剛好容得下:綁定參數是字串,
+**字串/列的上限是 2,000,000 bytes**,而 **100,000 bytes 的上限是 SQL 文字**不是綁定值。
+試驗裡最大的 payload 是 895,234 bytes,放得下。超過 2 MB 的列會被
+`interpretClear()` 擋掉並說明原因。
+
+### 三、兩關驗收寫成會失敗的程式,不是文件裡的核對表
+
+| 驗收項目 | Gate 1 | Gate 2 |
+|---|---|---|
+| R2 物件寫入 | 10 個 | 已存在並**重新確認** |
+| SHA-256 | 10/10 | **清除前再確認一次** |
+| D1 資料列修改 | **0** | 最多 10 列,不得擴大 |
+| 自清單凍結後未被修改 | — | 必須通過 |
+| 條件式 UPDATE | — | 必須使用 |
+| 外部讀取能力 | 不影響現行讀取 | **必須先完成部署驗收** |
+| 實體容量回收 | 不適用 | **實測並記錄,不預設結果** |
+
+`gate1Acceptance()` 在 `d1_rows_written !== 0` 時直接不通過 ——
+**寫了一列 D1 的 Gate 1 就不是 Gate 1**,其他做對了也一樣。
+
+`gate2Acceptance()` 把回收**記錄下來但不當成通過條件**:
+`database_size` 完全沒動照樣可以通過,回報
+`NO_IMMEDIATE_SHRINK — this is not a failed migration`;
+但 `database_size` 沒有記錄則**不通過**。空間重用一律回
+`UNDETERMINED_UNTIL_LATER` —— 那只能在後續的正常寫入裡看見。
+
+`reclamationVerdict()` 用 11/18 回填當刻度:釋放 67.1 MB、回收 3.1 MB,
+回報 `PARTIAL — 5%`,而不是「失敗」或「成功」。
+
+### 四、清單跑了第二次,十列完全相同
+
+為了確認那十列在這段期間沒有變,我重跑了一次產生器,
+**十個 id、十個 SHA-256、十個長度與第一次逐項相同**。
+
+---
+
+**現在的狀態:Gate 1 `PENDING_HUMAN_AUTHORIZATION`、Gate 2 `BLOCKED_UNTIL_GATE_1_PASS`。**
+GPT 明講「本裁示只批准樣本選擇與驗收設計,不構成 production 操作授權」。
+
+Gate 1 真要跑,需要的只有 **R2 bucket 與 binding** ——
+不需要新欄位的 migration,也不需要部署讀取 Worker(那兩樣是 Gate 2 的前置)。
