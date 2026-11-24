@@ -1446,7 +1446,7 @@
     return {
       schema_version: GRAPH_SCHEMA, artifact: summarizeArtifact(artifact), nodes, edges, evidence, profile, mathematicalRepresentation, numericDatasets: artifact.numericDatasets || [], phenomena,
       mathStructures, mathRelations, mathEntities, mathCoverage,
-      analysis: { method: "DETERMINISTIC", externalAiCalls: 0, state: analysisState, nodeLimit: MAX_GRAPH_NODES, truncated: nodes.length >= MAX_GRAPH_NODES },
+      analysis: { method: "DETERMINISTIC", externalAiCalls: 0, state: analysisState, sourceCharacters: sourceCharacterCount(artifact), nodeLimit: MAX_GRAPH_NODES, truncated: nodes.length >= MAX_GRAPH_NODES },
       provenance: { generatedAt: new Date().toISOString(), artifactHash: artifact.hash, detectorVersion: DETECTOR_VERSION }
     };
   }
@@ -1484,8 +1484,38 @@
     const text = String(artifact && (artifact.text || artifact.rawData) || "").trim();
     const provenanceMethod = String(artifact && artifact.provenance && artifact.provenance.method || "").toUpperCase();
     if (provenanceMethod === "METADATA" || /METADATA/.test(String(artifact && artifact.source || ""))) return "METADATA_ONLY";
-    if ((partialGraph.nodes || []).length <= 1) return text.length >= 1200 ? "INSUFFICIENT_STRUCTURE" : "METADATA_ONLY";
+    if ((partialGraph.nodes || []).length <= 1) {
+      if (text.length >= 1200) return "INSUFFICIENT_STRUCTURE";
+      // Source text was read but is too short for structure. That is not
+      // "metadata only": the content is here, there is just little of it.
+      return text.length > 0 ? "SOURCE_TOO_SHORT" : "METADATA_ONLY";
+    }
     return "STRUCTURE_AVAILABLE";
+  }
+
+  function sourceCharacterCount(artifact) {
+    return String(artifact && (artifact.text || artifact.rawData) || "").trim().length;
+  }
+
+  // Graphs stored before SOURCE_TOO_SHORT existed carry METADATA_ONLY for a
+  // short source that was in fact read. Corrected in place, so every reader
+  // (badge, structure line, sync view, export) sees one state.
+  function reconcileAnalysisState(graph, artifact) {
+    if (!graph || !graph.analysis || !artifact) return graph;
+    if (graph.analysis.state === "METADATA_ONLY") {
+      const corrected = determineAnalysisState(artifact, { nodes: graph.nodes || [] });
+      if (corrected === "SOURCE_TOO_SHORT") graph.analysis.state = corrected;
+    }
+    if (graph.analysis.state === "SOURCE_TOO_SHORT" && graph.analysis.sourceCharacters == null) graph.analysis.sourceCharacters = sourceCharacterCount(artifact);
+    return graph;
+  }
+
+  function analysisStateLabel(graph) {
+    const analysis = graph && graph.analysis || {};
+    if (analysis.state === "METADATA_ONLY") return "METADATA ONLY";
+    if (analysis.state === "SOURCE_TOO_SHORT") return analysis.sourceCharacters != null ? `SOURCE TOO SHORT · ${analysis.sourceCharacters} CHARACTERS` : "SOURCE TOO SHORT";
+    if (analysis.state === "INSUFFICIENT_STRUCTURE") return "INSUFFICIENT STRUCTURE";
+    return null;
   }
 
   function classifyResearchStructure(graph) {
@@ -1530,6 +1560,7 @@
     });
     const signals = { theoremCount, lemmaCount, propositionCount, definitionCount, corollaryCount, proofCount, conjectureCount, hypothesisCount, assumptionCount, equationCount, variableCount, methodCount, resultCount, inputCount, outputCount, referenceCount, sectionCount };
     if (graph && graph.analysis && graph.analysis.state === "METADATA_ONLY") return { type: "GENERIC_NETWORK", label: "Metadata only", status: "UNKNOWN", analysisState: "METADATA_ONLY", signals, evidenceIds: [] };
+    if (graph && graph.analysis && graph.analysis.state === "SOURCE_TOO_SHORT") return { type: "GENERIC_NETWORK", label: graph.analysis.sourceCharacters != null ? `Source too short (${graph.analysis.sourceCharacters} characters)` : "Source too short", status: "UNKNOWN", analysisState: "SOURCE_TOO_SHORT", signals, evidenceIds: [] };
     if (graph && graph.analysis && graph.analysis.state === "INSUFFICIENT_STRUCTURE") return { type: "GENERIC_NETWORK", label: "Insufficient structure for visualization", status: "HUMAN_REVIEW", analysisState: "INSUFFICIENT_STRUCTURE", signals, evidenceIds: [] };
     const explicitMathCount = theoremCount + lemmaCount + propositionCount + definitionCount + corollaryCount;
     const profileMath = profile.structural_style && profile.structural_style.value === "Mathematical-style" && profile.structural_style.evidenceIds && profile.structural_style.evidenceIds.length;
@@ -1842,5 +1873,5 @@ ${drawn.length
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, REMOTE_LIMITS, planRemoteSource, classifyRemoteContent, markdownTitle, selectRecordFile, filenameFromUrl, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, buildSourceMetadata, METADATA_STATUS, METADATA_PROVENANCE, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, REMOTE_LIMITS, planRemoteSource, classifyRemoteContent, markdownTitle, selectRecordFile, filenameFromUrl, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, reconcileAnalysisState, analysisStateLabel, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, buildSourceMetadata, METADATA_STATUS, METADATA_PROVENANCE, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });

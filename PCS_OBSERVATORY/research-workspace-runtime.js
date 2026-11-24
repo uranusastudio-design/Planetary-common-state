@@ -42,6 +42,7 @@
   async function buildUnifiedGraph(artifact) {
     const pipeline = await productionPipeline();
     const graph = pipeline.buildUnifiedProductionGraph(artifact, Core.buildResearchGraph);
+    Core.reconcileAnalysisState(graph, artifact);
     // The paper against the corpus. Attached to the graph so the analysis can
     // show it; nothing here decides whether a figure may be drawn.
     try {
@@ -84,6 +85,7 @@
     try {
       const items = await tx("readonly", (store) => store.getAll());
       state.items = Array.isArray(items) ? items : [];
+      state.items.forEach((item) => Core.reconcileAnalysisState(item.graph, item.artifact));
       for (const item of state.items) {
         if (item.artifact && (!item.graph || item.graph.productionPipeline?.schema_version !== PRODUCTION_PIPELINE_SCHEMA)) {
           Core.enrichArtifact?.(item.artifact);
@@ -1072,14 +1074,15 @@
     }
     if ($("mapping-view").value === "Phenomenon") { renderPhenomenonView(viewport, item, graph); return; }
     const canvas = workspaceBounds(viewport), canvasWidth = canvas.width, canvasHeight = canvas.height;
-    if (graph.analysis?.state === "METADATA_ONLY" || graph.analysis?.state === "INSUFFICIENT_STRUCTURE") {
+    if (graph.analysis?.state === "METADATA_ONLY" || graph.analysis?.state === "SOURCE_TOO_SHORT" || graph.analysis?.state === "INSUFFICIENT_STRUCTURE") {
       const empty = document.createElement("div"); empty.className = "mapping-empty-state";
-      const metadataOnly = graph.analysis.state === "METADATA_ONLY";
-      // Short source text also lands in METADATA_ONLY. Its content was read,
-      // so the panel must not say that only metadata exists.
-      const sourceChars = String(item.artifact.text || "").trim().length;
-      const contentRead = metadataOnly && sourceChars > 0 && String(item.artifact.provenance?.method || "").toUpperCase() !== "METADATA" && !/METADATA/.test(String(item.artifact.source || ""));
-      empty.innerHTML = `<strong>${contentRead ? "SOURCE TOO SHORT FOR A STRUCTURE" : metadataOnly ? "METADATA ONLY" : "INSUFFICIENT STRUCTURE FOR VISUALIZATION"}</strong><p>${contentRead ? `The source text was read (${sourceChars} characters) but is too short for defensible structural nodes. No artificial graph was generated.` : metadataOnly ? (item.artifact.metadata?.ingest?.warning ? Core.escapeHtml(item.artifact.metadata.ingest.warning) : "Only bibliographic metadata is available. Import the paper text or PDF to build a research structure.") : "Source text exists, but no defensible structural nodes were extracted. No artificial graph was generated."}</p><span>EXTERNAL AI CALLS: 0</span>`;
+      const analysisState = graph.analysis.state;
+      const sourceChars = graph.analysis.sourceCharacters ?? String(item.artifact.text || "").trim().length;
+      const heading = analysisState === "SOURCE_TOO_SHORT" ? "SOURCE TOO SHORT FOR A STRUCTURE" : analysisState === "METADATA_ONLY" ? "METADATA ONLY" : "INSUFFICIENT STRUCTURE FOR VISUALIZATION";
+      const message = analysisState === "SOURCE_TOO_SHORT" ? `The source text was read (${sourceChars} characters) but is too short for defensible structural nodes. No artificial graph was generated.`
+        : analysisState === "METADATA_ONLY" ? (item.artifact.metadata?.ingest?.warning ? Core.escapeHtml(item.artifact.metadata.ingest.warning) : "Only bibliographic metadata is available. Import the paper text or PDF to build a research structure.")
+        : "Source text exists, but no defensible structural nodes were extracted. No artificial graph was generated.";
+      empty.innerHTML = `<strong>${heading}</strong><p>${message}</p><span>EXTERNAL AI CALLS: 0</span>`;
       viewport.append(empty);
       const structure = Core.classifyResearchStructure(graph);
       updateGraphStatus({ graph, visibleNodes: graph.nodes.length, visibleEdges: graph.edges.length, item, structure, autoViewActive: false, totalNodeCount: graph.nodes.length });
@@ -1385,7 +1388,7 @@
       return;
     }
     const comparison = state.comparison && $("mapping-view").value === "Comparison";
-    label.textContent = comparison ? "COMPARISON" : data.graph.analysis?.state === "METADATA_ONLY" ? "METADATA ONLY" : data.graph.analysis?.state === "INSUFFICIENT_STRUCTURE" ? "INSUFFICIENT STRUCTURE" : `${data.item.artifact.type.toUpperCase()} LOADED`;
+    label.textContent = comparison ? "COMPARISON" : Core.analysisStateLabel(data.graph) || `${data.item.artifact.type.toUpperCase()} LOADED`;
     label.className = "status-pill status-cyan";
     const visibleNodes = data.visibleNodes, totalNodes = data.totalNodeCount || data.graph.nodes.length;
     let autoViewPart = "";

@@ -135,3 +135,47 @@ test("a repository record fills a contested title but never overrides what the p
   const agreed = await Core.normalizeTextArtifact({ name: "paper.pdf", text, externalMetadata: { title: "Record" } });
   assert.equal(agreed.title, "THE COMPLETE CONQUEST VERSION 3.0");
 });
+
+test("a short source that was read is SOURCE_TOO_SHORT everywhere, never METADATA ONLY", async () => {
+  const text = "import Mathlib\n\ntheorem example_true : True := trivial\n";
+  const short = await Core.normalizeTextArtifact({ name: "Main.lean", title: "Main.lean", text, source: "TXT URL", provenance: { method: "USER_PROVIDED" } });
+  const graph = Core.buildResearchGraph(short);
+  assert.equal(graph.analysis.state, "SOURCE_TOO_SHORT");
+  assert.equal(graph.analysis.sourceCharacters, text.trim().length);
+  assert.equal(Core.analysisStateLabel(graph), `SOURCE TOO SHORT · ${text.trim().length} CHARACTERS`);
+  const structure = Core.classifyResearchStructure(graph);
+  assert.equal(structure.analysisState, "SOURCE_TOO_SHORT");
+  assert.equal(structure.label, `Source too short (${text.trim().length} characters)`);
+  assert.doesNotMatch(`${Core.analysisStateLabel(graph)} ${structure.label}`, /metadata/i);
+  assert.equal(Core.createExport(graph).graph.analysis.state, "SOURCE_TOO_SHORT");
+
+  // Real bibliographic metadata keeps its label.
+  const metadata = await Core.normalizeTextArtifact({ title: "T", text: "T", source: "CROSSREF METADATA", provenance: { method: "METADATA" } });
+  const metadataGraph = Core.buildResearchGraph(metadata);
+  assert.equal(Core.analysisStateLabel(metadataGraph), "METADATA ONLY");
+  assert.equal(Core.classifyResearchStructure(metadataGraph).label, "Metadata only");
+  // So does an empty source.
+  const empty = await Core.normalizeTextArtifact({ title: "Empty", text: "", source: "TXT UPLOAD" });
+  assert.equal(Core.buildResearchGraph(empty).analysis.state, "METADATA_ONLY");
+});
+
+test("a graph stored before SOURCE_TOO_SHORT existed is corrected on load", async () => {
+  const text = "short but real source text";
+  const artifact = await Core.normalizeTextArtifact({ name: "x.txt", text, source: "TXT UPLOAD", provenance: { method: "USER_PROVIDED" } });
+  const stored = Core.buildResearchGraph(artifact);
+  stored.analysis.state = "METADATA_ONLY"; delete stored.analysis.sourceCharacters;
+  Core.reconcileAnalysisState(stored, artifact);
+  assert.equal(stored.analysis.state, "SOURCE_TOO_SHORT");
+  assert.equal(stored.analysis.sourceCharacters, text.length);
+  const metadata = await Core.normalizeTextArtifact({ title: "T", text: "T", source: "CROSSREF METADATA", provenance: { method: "METADATA" } });
+  const metadataGraph = Core.buildResearchGraph(metadata);
+  Core.reconcileAnalysisState(metadataGraph, metadata);
+  assert.equal(metadataGraph.analysis.state, "METADATA_ONLY");
+});
+
+test("the runtime takes its badge and empty-state wording from the analysis state", () => {
+  const runtime = require("node:fs").readFileSync(require("node:path").join(__dirname, "research-workspace-runtime.js"), "utf8");
+  assert.match(runtime, /Core\.analysisStateLabel\(data\.graph\)/);
+  assert.match(runtime, /Core\.reconcileAnalysisState\(graph, artifact\)/);
+  assert.match(runtime, /Core\.reconcileAnalysisState\(item\.graph, item\.artifact\)/);
+});
