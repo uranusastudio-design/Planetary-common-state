@@ -239,3 +239,84 @@ GPT 明講「本裁示只批准樣本選擇與驗收設計,不構成 production 
 
 Gate 1 真要跑,需要的只有 **R2 bucket 與 binding** ——
 不需要新欄位的 migration,也不需要部署讀取 Worker(那兩樣是 Gate 2 的前置)。
+
+---
+
+## Gate 1 證據保存(2026-11-24,GPT 第二次裁示後)
+
+裁示:**Gate 1 的驗收證據必須以獨立檔案進版控,與凍結的 manifest 配對,
+不能只留在對話或報告裡。** 他同時確認架構判斷正確:
+**Gate 1 不應為了留下稽核紀錄而寫入 D1,否則就破壞了 Gate 1 自己的隔離契約。**
+
+模組 `cloudflare/src/pcs/gate1-evidence.js`、產生器 `scripts/gate1-run.mjs`、
+12 條測試 `test/gate1-evidence.test.js`。全套 581 通過 / 0 失敗 / 2 跳過。
+
+### 查到一件事,而且它改變了檔案要放哪裡
+
+GPT 說「放私有研究 repository,不要放公開的 Observatory」。我去查了實際情形:
+
+| | |
+|---|---|
+| `Planetary-common-state` repo | **PRIVATE** |
+| `-PCS-Backend` repo | **PRIVATE** |
+| `planetarycommonstate.org/PCS_OBSERVATORY/docs/li-p01/…` | **HTTP 200** |
+
+**repo 是私有的,但那個目錄是被網站服務出去的。**
+所以 LI-P01 以來寫在 `PCS_OBSERVATORY/docs/li-p01/` 的 39 份文件
+(含這份、含 10 列清單與它們的 SHA-256)**現在都在公開網址上拿得到**。
+
+後端 repo 沒有 `assets` 也沒有 `site` 指令,裡面沒有任何檔案被服務出去。
+**所以證據放後端 repo 的 `cloudflare/storage-pilot/`。**
+這一條連同查證結果寫進 `EVIDENCE_LOCATION` 常數,有測試。
+
+> 既有那 39 份文件要不要搬,是 Alvin 的決定,本輪沒有動。
+
+### 四份配對檔案
+
+```
+cloudflare/storage-pilot/
+  gate1-manifest.json          凍結的十列,凍結後不再編輯
+                               sha256 867f74b4a1916ad7…(6,225 bytes)
+  runs/<run_id>/
+    gate1-evidence.json        由執行產生,不得手寫
+    gate1-attestation.md       同一組事實,給人看的
+    SHA256SUMS                 上面三份的校驗
+```
+
+`runs/` **現在是空的** —— Gate 1 還沒有被授權,所以不應該存在任何證據檔案。
+
+### 不能造假,是程式上的不能
+
+- `result` 是**從每一列推導出來的**,不是傳進去的。測試直接掃過產生器原始碼,
+  確認 `PASS` 這個字**從來沒有被字面指派**過。
+- 十個裡過九個 → 驗證器把 `PASS` 否決並改判 `PARTIAL`,而且說出
+  「result says PASS; 9/10 objects verified」。
+- **`d1_writes_evidence` 必須說出零是怎麼確定的,不能只宣告。**
+  填 `"none"` 會被擋下 —— 那正是裁示裡「不得只填入宣告值」。
+- 產生器**預設拒絕執行**:沒有 `--authorization` 回 `REFUSED`,
+  有授權但沒有 bucket 也回 `REFUSED`。授權後的路徑**刻意沒有實作** ——
+  bucket 還不存在,先把程式寫好只會增加被誤觸的機會。
+- `--dry-run` 產生的檔案帶 `dry_run: true` 與
+  `not_evidence: "produced without writing any object"`,而且**驗證器會拒絕它**。
+  本輪沒有把任何 dry-run 檔案提交進 `runs/` —— 在證據目錄裡放一份長得像證據的東西,
+  正是要避免的那種混淆。
+
+### 失敗的執行要留著
+
+`RUN_RETENTION`:每一次執行都保留,**不得刪掉 FAIL 或 PARTIAL 只留重跑成功的那份**。
+理由寫在常數裡:「一次搬移試了三次才成,跟一次就成,是兩個不同的事實。」
+每次執行有自己的 `run_id` 與自己的目錄。並且記下 commit hash ——
+**版控提供可追溯性,不等於不可竄改。**
+
+### Gate 2 必須消費證據,而不是信任它
+
+`gate2EvidencePreconditions()` 要五項同時成立才准清除 inline:
+儲存的 Gate 1 證據通過驗證、十個物件現在仍存在、十個雜湊現在仍相符、
+D1 的 payload 仍符合凍結時的雜湊、以及 Alvin 對 Gate 2 的獨立授權。
+缺一項就拒絕。常數裡那句是:
+**「a stored PASS records a past moment; Gate 2 re-checks the present one.」**
+
+### 狀態
+
+Gate 1 `PENDING_HUMAN_AUTHORIZATION`、Gate 2 `BLOCKED_UNTIL_GATE_1_PASS`。
+本輪只建 schema、產生器、驗證器與隔離測試,**沒有產生任何正式證據**。
