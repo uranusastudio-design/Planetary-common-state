@@ -454,34 +454,186 @@
     }
   }
 
-  async function resolveReference(raw) {
-    const ref = Core.classifyReference(raw);
-    if (ref.kind === "doi") {
-      const response = await fetch(`https://api.crossref.org/works/${encodeURIComponent(ref.value)}`, { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error(`DOI METADATA UNAVAILABLE (${response.status})`);
-      return Core.normalizeTextArtifact(parseCrossref((await response.json()).message, ref.value));
+  // ---------------------------------------------------------------------------
+  // Remote content. A pasted address is resolved to the paper's own bytes,
+  // which then go through exactly the parser an upload uses: PDF text layer
+  // through pdf.js (no eval), everything else as plain text. Nothing fetched
+  // is ever executed. Size and time are capped, and a source that cannot be
+  // read says so instead of being queued as an empty artifact.
+  // ---------------------------------------------------------------------------
+  function contentUnavailable(reason) {
+    const error = new Error(`CONTENT UNAVAILABLE — ${reason}`);
+    error.code = "CONTENT_UNAVAILABLE"; error.reason = reason;
+    return error;
+  }
+
+  async function fetchLimited(url, { maxBytes, timeoutMs = Core.REMOTE_LIMITS.timeoutMs, accept } = {}) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let response;
+    try {
+      response = await fetch(url, { signal: controller.signal, credentials: "omit", redirect: "follow", referrerPolicy: "no-referrer", headers: accept ? { Accept: accept } : undefined });
+    } catch (error) {
+      clearTimeout(timer);
+      if (error && error.name === "AbortError") throw contentUnavailable(`no response within ${Math.round(timeoutMs / 1000)} s (${new URL(url).hostname}).`);
+      throw contentUnavailable(`${new URL(url).hostname} did not let the browser read this address (cross-origin access refused) or could not be reached.`);
     }
-    if (ref.kind === "arxiv") {
-      const meta = await resolveArxivMetadata(ref);
+    if (!response.ok) { clearTimeout(timer); controller.abort(); throw contentUnavailable(`${new URL(url).hostname} answered HTTP ${response.status}.`); }
+    const declared = Number(response.headers.get("content-length")) || 0;
+    if (maxBytes && declared > maxBytes) { clearTimeout(timer); controller.abort(); throw contentUnavailable(`file is ${(declared / 1048576).toFixed(1)} MB; the limit is ${Math.round(maxBytes / 1048576)} MB.`); }
+    try {
+      const chunks = []; let total = 0;
+      if (response.body && response.body.getReader) {
+        const reader = response.body.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (maxBytes && total > maxBytes) { controller.abort(); throw contentUnavailable(`file exceeds the ${Math.round(maxBytes / 1048576)} MB limit.`); }
+          chunks.push(value);
+        }
+      } else {
+        const buffer = new Uint8Array(await response.arrayBuffer()); total = buffer.byteLength;
+        if (maxBytes && total > maxBytes) throw contentUnavailable(`file exceeds the ${Math.round(maxBytes / 1048576)} MB limit.`);
+        chunks.push(buffer);
+      }
+      const bytes = new Uint8Array(total); let offset = 0;
+      chunks.forEach((chunk) => { bytes.set(chunk, offset); offset += chunk.byteLength; });
+      return { bytes, contentType: response.headers.get("content-type") || "", finalUrl: response.url || url };
+    } catch (error) {
+      if (error && error.code === "CONTENT_UNAVAILABLE") throw error;
+      if (error && error.name === "AbortError") throw contentUnavailable(`download did not finish within ${Math.round(timeoutMs / 1000)} s.`);
+      throw contentUnavailable(`download interrupted (${error && error.message || error}).`);
+    } finally { clearTimeout(timer); }
+  }
+
+  function decodeText(bytes) {
+    return new TextDecoder("utf-8", { fatal: false }).decode(bytes).replace(/^﻿/, "");
+  }
+
+  // Bytes in hand → artifact, through the upload parsers. `context` carries
+  // where the bytes came from so the artifact can say so.
+  async function artifactFromRemoteBytes(fetched, context) {
+    const filename = context.filename || Core.filenameFromUrl(fetched.finalUrl) || null;
+    const kind = Core.classifyRemoteContent({ contentType: fetched.contentType, filename, head: fetched.bytes.subarray(0, 4096) });
+    const ingest = { requestedUrl: context.requestedUrl, resolvedUrl: fetched.finalUrl, rewrittenFrom: context.rewrittenFrom || null, contentType: fetched.contentType || null, bytes: fetched.bytes.byteLength, detectedAs: kind, note: context.note || null, fetchedAt: new Date().toISOString() };
+    const provenanceBase = { filename, url: fetched.finalUrl, requestedUrl: context.requestedUrl, contentType: fetched.contentType || null, resolver: context.resolver || "DIRECT URL" };
+    if (kind === "pdf") {
+      const { pages, pageCount, layoutTokens, embeddedMetadata } = await parsePdfBytes(fetched.bytes);
+      return Core.normalizePdfPages({ name: filename || "remote.pdf", externalMetadata: context.externalMetadata || null, doi: context.doi || undefined, arxivId: context.arxivId || null, url: context.landingUrl || fetched.finalUrl, pages, layoutTokens, embeddedMetadata, source: context.source || "PDF URL", metadata: { ingest }, provenance: { method: "PARSER", pageCount, ...provenanceBase } });
+    }
+    if (kind === "markdown" || kind === "text") {
+      if (fetched.bytes.byteLength > Core.REMOTE_LIMITS.maxTextBytes) throw contentUnavailable(`text file exceeds the ${Math.round(Core.REMOTE_LIMITS.maxTextBytes / 1048576)} MB limit.`);
+      const text = decodeText(fetched.bytes);
+      if (!text.trim()) throw contentUnavailable("the file is empty.");
+      // The same title rule as an upload — the filename — except that a
+      // Markdown file that names itself in its first heading is called that.
+      const title = (kind === "markdown" && Core.markdownTitle(text)) || (filename ? filename.replace(/\.(txt|md|markdown)$/i, "") : null);
+      return Core.normalizeTextArtifact({ name: filename, externalMetadata: context.externalMetadata || null, title: title || undefined, doi: context.doi || undefined, url: context.landingUrl || fetched.finalUrl, text, source: context.source || (kind === "markdown" ? "MARKDOWN URL" : "TXT URL"), metadata: { ingest }, provenance: { method: "USER_PROVIDED", ...provenanceBase } });
+    }
+    if (kind === "html") return null; // caller decides what a web page means
+    throw contentUnavailable(`the address returned a file PCS cannot read as text (${fetched.contentType || "unknown type"}). Paste a PDF, TXT, Markdown or plain-text source file.`);
+  }
+
+  function maxBytesFor(filename) {
+    return /\.pdf$/i.test(filename || "") ? Core.REMOTE_LIMITS.maxPdfBytes : Math.max(Core.REMOTE_LIMITS.maxPdfBytes, Core.REMOTE_LIMITS.maxTextBytes);
+  }
+
+  async function ingestFromUrl(url, context) {
+    const fetched = await fetchLimited(url, { maxBytes: maxBytesFor(context.filename) });
+    const artifact = await artifactFromRemoteBytes(fetched, { requestedUrl: url, ...context });
+    if (artifact) return artifact;
+    // A web page. A scholarly landing page usually names its PDF; follow that
+    // one link, once, and otherwise keep only what the page says about itself.
+    const html = decodeText(fetched.bytes.subarray(0, 2 * 1024 * 1024));
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const pdfHref = doc.querySelector('meta[name="citation_pdf_url"]')?.content;
+    if (pdfHref && !context.followedLanding) {
+      const pdfUrl = new URL(pdfHref, fetched.finalUrl).href;
       try {
-        const response = await fetch(`https://arxiv.org/pdf/${encodeURIComponent(ref.value)}`);
-        if (!response.ok) throw new Error(String(response.status));
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        const { pages, pageCount } = await parsePdfBytes(bytes);
-        return Core.normalizePdfPages({ title: meta.title, authors: meta.authors, year: meta.year, arxivId: ref.value, doi: meta.doi, url: ref.canonicalUrl, pages, source: "arXiv PDF (auto-fetched)", metadata: meta.metadata, provenance: { method: "PARSER", provider: "arXiv PDF", canonicalSource: "arXiv", pageCount, metadataProvider: meta.source, resolvedAt: new Date().toISOString() } });
-      } catch (_) {
-        return Core.normalizeTextArtifact({ title: meta.title, authors: meta.authors, year: meta.year, arxivId: ref.value, doi: meta.doi, url: ref.canonicalUrl, source: meta.source, text: `${meta.title || ""}\n\nAbstract\n${meta.abstract || ""}`, metadata: meta.metadata, provenance: meta.provenance });
+        return await ingestFromUrl(pdfUrl, { ...context, filename: Core.filenameFromUrl(pdfUrl), landingUrl: fetched.finalUrl, followedLanding: true, note: `PDF found through the page's citation_pdf_url: ${pdfUrl}` });
+      } catch (error) {
+        context = { ...context, landingFailure: error.reason || error.message };
       }
     }
-    if (ref.kind === "url") {
-      let title = new URL(ref.value).hostname, description = null, status = "METADATA PARTIAL";
+    const title = doc.querySelector('meta[name="citation_title"]')?.content || doc.querySelector('meta[property="og:title"]')?.content || doc.title || new URL(fetched.finalUrl).hostname;
+    const description = doc.querySelector('meta[name="description"]')?.content || doc.querySelector('meta[property="og:description"]')?.content || null;
+    const reason = context.landingFailure
+      ? `This address is a web page. Its PDF link could not be read: ${context.landingFailure}`
+      : "This address is a web page, not a paper file. Only its title and description were read. Paste the PDF, TXT or Markdown file's own address to analyse the content.";
+    return Core.normalizeTextArtifact({ title, url: fetched.finalUrl, source: "WEB URL", text: [title, description].filter(Boolean).join("\n\n"), metadata: { status: description ? "METADATA" : "METADATA PARTIAL", description, ingest: { requestedUrl: url, resolvedUrl: fetched.finalUrl, detectedAs: "html", warning: reason } }, provenance: { method: "METADATA", canonicalUrl: fetched.finalUrl } });
+  }
+
+  async function resolveZenodo(plan) {
+    let record;
+    try {
+      const fetched = await fetchLimited(`https://zenodo.org/api/records/${plan.recordId}`, { maxBytes: 4 * 1024 * 1024, accept: "application/json" });
+      record = JSON.parse(decodeText(fetched.bytes));
+    } catch (error) {
+      throw error.code === "CONTENT_UNAVAILABLE" ? contentUnavailable(`Zenodo record ${plan.recordId}: ${error.reason}`) : contentUnavailable(`Zenodo record ${plan.recordId} could not be read.`);
+    }
+    const { file, alternatives } = Core.selectRecordFile(record.files);
+    if (!file) throw contentUnavailable(`Zenodo record ${plan.recordId} has no PDF or text file that is openly downloadable (it may be restricted or embargoed).`);
+    const url = file.links?.self || file.links?.content || `https://zenodo.org/api/records/${plan.recordId}/files/${encodeURIComponent(file.key)}/content`;
+    const note = alternatives.length ? `Zenodo record ${plan.recordId} has ${alternatives.length + 1} files; analysed "${file.key}". Other files: ${alternatives.join(", ")}.` : `Zenodo record ${plan.recordId}: analysed "${file.key}".`;
+    const md = record.metadata || {};
+    const externalMetadata = { provider: `Zenodo record ${plan.recordId}`, title: md.title || null, authors: (md.creators || []).map((creator) => creator.name).filter(Boolean), year: String(md.publication_date || "").slice(0, 4) || null };
+    if (!externalMetadata.authors.length) externalMetadata.authors = null;
+    return ingestFromUrl(url, { filename: file.key, externalMetadata, doi: record.doi || plan.doi, landingUrl: record.links?.self_html || record.doi_url || plan.ref.canonicalUrl, source: "ZENODO PDF", resolver: "ZENODO API", note });
+  }
+
+  async function resolveRepository(plan) {
+    for (const url of plan.readmeUrls) {
       try {
-        const response = await fetch(ref.value); const html = await response.text(); const doc = new DOMParser().parseFromString(html, "text/html");
-        title = doc.querySelector('meta[name="citation_title"]')?.content || doc.querySelector('meta[property="og:title"]')?.content || doc.title || title;
-        description = doc.querySelector('meta[name="description"]')?.content || doc.querySelector('meta[property="og:description"]')?.content || null;
-        status = description ? "METADATA" : status;
-      } catch (_) {}
-      return Core.normalizeTextArtifact({ title, url: ref.value, source: "WEB URL", text: [title, description].filter(Boolean).join("\n\n"), metadata: { status, description }, provenance: { method: "METADATA", canonicalUrl: ref.canonicalUrl } });
+        const artifact = await ingestFromUrl(url, { filename: Core.filenameFromUrl(url), source: "GITHUB README", resolver: "GITHUB REPOSITORY README", rewrittenFrom: plan.ref.value, note: `This is a whole repository. Only its README was analysed. To analyse a specific file, open it on GitHub and paste that file's address.` });
+        if (artifact.type === "paper" && artifact.source !== "WEB URL") return artifact;
+      } catch (_) { /* try the next README name */ }
+    }
+    throw contentUnavailable(`github.com/${plan.owner}/${plan.repo} is a whole repository and no readable README was found. Open one file on GitHub and paste that file's address.`);
+  }
+
+  async function metadataFallback(meta, reason) {
+    const artifact = await Core.normalizeTextArtifact(meta);
+    artifact.metadata = { ...(artifact.metadata || {}), ingest: { warning: `Content could not be read: ${reason} Only bibliographic metadata was imported.` } };
+    return artifact;
+  }
+
+  async function resolveReference(raw) {
+    const plan = Core.planRemoteSource(raw);
+    const ref = plan.ref;
+    if (plan.action === "zenodo") return resolveZenodo(plan);
+    if (plan.action === "repository") return resolveRepository(plan);
+    if (plan.action === "unsupported") throw contentUnavailable(plan.hint);
+    if (plan.action === "fetch") return ingestFromUrl(plan.url, { filename: plan.filename, rewrittenFrom: plan.rewrittenFrom, note: plan.rewrittenFrom ? `GitHub page address rewritten to the raw file: ${plan.url}` : null, resolver: plan.rewrittenFrom ? "GITHUB RAW REWRITE" : "DIRECT URL" });
+    if (plan.action === "doi") {
+      const response = await fetch(`https://api.crossref.org/works/${encodeURIComponent(plan.doi)}`, { headers: { Accept: "application/json" } }).catch(() => null);
+      if (!response || !response.ok) throw contentUnavailable(`DOI ${plan.doi} could not be resolved (Crossref ${response ? `HTTP ${response.status}` : "unreachable"}). Paste the paper's PDF address instead.`);
+      const item = (await response.json()).message;
+      const meta = parseCrossref(item, plan.doi);
+      // Crossref sometimes lists the publisher's full-text file. Try those that
+      // say they are PDF or text; most publishers refuse cross-origin reads.
+      const links = (item.link || []).filter((link) => link.URL && /pdf|text\/plain|unspecified/i.test(link["content-type"] || "unspecified"));
+      let lastReason = "the publisher lists no openly downloadable file.";
+      for (const link of links.slice(0, 3)) {
+        try {
+          const artifact = await ingestFromUrl(link.URL, { filename: Core.filenameFromUrl(link.URL), doi: plan.doi, landingUrl: ref.canonicalUrl, source: "DOI FULL TEXT", resolver: "CROSSREF LINK", followedLanding: true });
+          if (artifact.source !== "WEB URL") return artifact;
+          lastReason = "the publisher's link leads to a web page, not the file.";
+        } catch (error) { lastReason = error.reason || error.message; }
+      }
+      return metadataFallback(meta, lastReason);
+    }
+    if (plan.action === "arxiv") {
+      const meta = await resolveArxivMetadata(ref);
+      try {
+        const fetched = await fetchLimited(plan.url, { maxBytes: Core.REMOTE_LIMITS.maxPdfBytes });
+        const head = fetched.bytes.subarray(0, 8);
+        if (Core.classifyRemoteContent({ contentType: fetched.contentType, filename: "x.pdf", head }) !== "pdf") throw contentUnavailable("arXiv did not return a PDF.");
+        const { pages, pageCount, layoutTokens, embeddedMetadata } = await parsePdfBytes(fetched.bytes);
+        return Core.normalizePdfPages({ title: meta.title, authors: meta.authors, year: meta.year, arxivId: ref.value, doi: meta.doi || plan.doi || undefined, url: ref.canonicalUrl, pages, layoutTokens, embeddedMetadata, source: "arXiv PDF (auto-fetched)", metadata: { ...(meta.metadata || {}), ingest: { requestedUrl: raw, resolvedUrl: fetched.finalUrl, detectedAs: "pdf" } }, provenance: { method: "PARSER", provider: "arXiv PDF", canonicalSource: "arXiv", pageCount, metadataProvider: meta.source, resolvedAt: new Date().toISOString() } });
+      } catch (error) {
+        return metadataFallback({ title: meta.title, authors: meta.authors, year: meta.year, arxivId: ref.value, doi: meta.doi, url: ref.canonicalUrl, source: meta.source, text: `${meta.title || ""}\n\nAbstract\n${meta.abstract || ""}`, metadata: meta.metadata, provenance: meta.provenance }, error.reason || error.message);
+      }
     }
     if (!ref.value) throw new Error("Enter a DOI, arXiv ID, research URL, or paper file.");
     return Core.normalizeTextArtifact({ title: ref.value.slice(0, 100), text: ref.value, source: "USER PROVIDED TEXT", provenance: { method: "USER_PROVIDED" } });
@@ -489,14 +641,24 @@
 
   async function addItem(artifact) {
     const duplicate = state.items.find((item) => item.artifact.hash === artifact.hash);
-    if (duplicate) { state.selectedId = duplicate.id; setStatus("Artifact already exists in Research Queue."); renderAll(); return; }
+    if (duplicate) { state.selectedId = duplicate.id; setStatus("Artifact already exists in Research Queue."); renderAll(); return false; }
     const item = { id: artifact.id, artifact, status: "READY", graph: null, addedAt: new Date().toISOString() };
     state.items.push(item); state.selectedId = item.id; await persist(item); renderAll(); setStatus("READY — deterministic analysis available.");
+    return true;
   }
 
   async function importPaper() {
     const file = $("research-paper-file").files[0], reference = $("research-paper-reference").value.trim();
-    try { setStatus("IMPORTING / PARSING"); await addItem(file ? await readPaperFile(file) : await resolveReference(reference)); }
+    try {
+      setStatus(file ? "IMPORTING / PARSING" : "DOWNLOADING / PARSING — content is read as data, never executed");
+      const artifact = file ? await readPaperFile(file) : await resolveReference(reference);
+      const added = await addItem(artifact);
+      // addItem reports READY; a remote import also says what was read, and a
+      // metadata-only import says why the content was not.
+      const ingest = artifact.metadata && artifact.metadata.ingest;
+      if (added && ingest && ingest.warning) setStatus(`METADATA ONLY — ${ingest.warning}`, true);
+      else if (added && ingest && ingest.note) setStatus(`READY — ${ingest.note}`);
+    }
     catch (error) { setStatus(error.message || "PAPER IMPORT ERROR", true); }
   }
 
@@ -913,7 +1075,11 @@
     if (graph.analysis?.state === "METADATA_ONLY" || graph.analysis?.state === "INSUFFICIENT_STRUCTURE") {
       const empty = document.createElement("div"); empty.className = "mapping-empty-state";
       const metadataOnly = graph.analysis.state === "METADATA_ONLY";
-      empty.innerHTML = `<strong>${metadataOnly ? "METADATA ONLY" : "INSUFFICIENT STRUCTURE FOR VISUALIZATION"}</strong><p>${metadataOnly ? "Only bibliographic metadata is available. Import the paper text or PDF to build a research structure." : "Source text exists, but no defensible structural nodes were extracted. No artificial graph was generated."}</p><span>EXTERNAL AI CALLS: 0</span>`;
+      // Short source text also lands in METADATA_ONLY. Its content was read,
+      // so the panel must not say that only metadata exists.
+      const sourceChars = String(item.artifact.text || "").trim().length;
+      const contentRead = metadataOnly && sourceChars > 0 && String(item.artifact.provenance?.method || "").toUpperCase() !== "METADATA" && !/METADATA/.test(String(item.artifact.source || ""));
+      empty.innerHTML = `<strong>${contentRead ? "SOURCE TOO SHORT FOR A STRUCTURE" : metadataOnly ? "METADATA ONLY" : "INSUFFICIENT STRUCTURE FOR VISUALIZATION"}</strong><p>${contentRead ? `The source text was read (${sourceChars} characters) but is too short for defensible structural nodes. No artificial graph was generated.` : metadataOnly ? (item.artifact.metadata?.ingest?.warning ? Core.escapeHtml(item.artifact.metadata.ingest.warning) : "Only bibliographic metadata is available. Import the paper text or PDF to build a research structure.") : "Source text exists, but no defensible structural nodes were extracted. No artificial graph was generated."}</p><span>EXTERNAL AI CALLS: 0</span>`;
       viewport.append(empty);
       const structure = Core.classifyResearchStructure(graph);
       updateGraphStatus({ graph, visibleNodes: graph.nodes.length, visibleEdges: graph.edges.length, item, structure, autoViewActive: false, totalNodeCount: graph.nodes.length });

@@ -145,6 +145,133 @@
     return { kind: "text", value, canonicalUrl: null };
   }
 
+  // ---------------------------------------------------------------------------
+  // Remote source planning. A pasted address is turned into a plan for where
+  // the paper's own bytes live; the runtime fetches them and hands them to the
+  // same parser an upload uses. Nothing here touches the network, so every
+  // rewrite below is testable without a browser.
+  // ---------------------------------------------------------------------------
+  const REMOTE_LIMITS = Object.freeze({ maxPdfBytes: 40 * 1024 * 1024, maxTextBytes: 8 * 1024 * 1024, timeoutMs: 45000 });
+  // Plain-text formats read as text, never executed. Proof-assistant and
+  // source files are text like any other.
+  const REMOTE_TEXT_EXTENSIONS = new Set(["txt", "text", "md", "markdown", "rst", "tex", "bib", "org", "adoc", "lean", "agda", "v", "thy", "hs", "ml", "py", "jl", "sage"]);
+  const REMOTE_MARKDOWN_EXTENSIONS = new Set(["md", "markdown"]);
+
+  function remoteExtension(name) {
+    const match = String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+    return match ? match[1] : "";
+  }
+
+  function filenameFromUrl(url) {
+    try {
+      const segments = new URL(url).pathname.split("/").filter(Boolean);
+      const last = segments.length ? segments[segments.length - 1] : "";
+      // Zenodo serves a file at .../files/<name>/content.
+      const name = last === "content" && segments.length > 1 ? segments[segments.length - 2] : last;
+      return decodeURIComponent(name) || null;
+    } catch (_) { return null; }
+  }
+
+  function planRemoteSource(input) {
+    const ref = classifyReference(input);
+    if (ref.kind === "doi") {
+      const zenodo = ref.value.match(/^10\.5281\/zenodo\.(\d+)$/i);
+      if (zenodo) return { action: "zenodo", recordId: zenodo[1], doi: ref.value, ref };
+      const arxiv = ref.value.match(/^10\.48550\/arxiv\.(.+)$/i);
+      if (arxiv) return { action: "arxiv", id: arxiv[1], url: `https://arxiv.org/pdf/${arxiv[1]}`, doi: ref.value, ref: { kind: "arxiv", value: arxiv[1], canonicalUrl: `https://arxiv.org/abs/${arxiv[1]}` } };
+      return { action: "doi", doi: ref.value, ref };
+    }
+    if (ref.kind === "arxiv") return { action: "arxiv", id: ref.value, url: `https://arxiv.org/pdf/${ref.value}`, ref };
+    if (ref.kind !== "url") return { action: "text", ref };
+    const parsed = new URL(ref.value);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    if (host === "zenodo.org") {
+      const index = segments.findIndex((segment) => segment === "records" || segment === "record");
+      const recordId = index >= 0 && /^\d+$/.test(segments[index + 1] || "") ? segments[index + 1] : null;
+      if (recordId && segments[index + 2] === "files" && segments[index + 3]) {
+        const name = decodeURIComponent(segments[index + 3]);
+        return { action: "fetch", url: `https://zenodo.org/api/records/${recordId}/files/${encodeURIComponent(name)}/content`, filename: name, rewrittenFrom: ref.value, ref };
+      }
+      if (recordId) return { action: "zenodo", recordId, doi: null, ref };
+    }
+    if (host === "github.com" && segments.length >= 2) {
+      const owner = segments[0], repo = segments[1].replace(/\.git$/i, ""), rest = segments.slice(2);
+      if ((rest[0] === "blob" || rest[0] === "raw") && rest.length >= 3) {
+        const url = `https://raw.githubusercontent.com/${owner}/${repo}/${rest.slice(1).join("/")}`;
+        return { action: "fetch", url, filename: decodeURIComponent(rest[rest.length - 1]), rewrittenFrom: ref.value, ref };
+      }
+      if (rest.length === 0) {
+        const base = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD`;
+        return { action: "repository", owner, repo, readmeUrls: [`${base}/README.md`, `${base}/readme.md`, `${base}/README.markdown`, `${base}/README.txt`, `${base}/README`], ref };
+      }
+      if (rest[0] === "tree") return { action: "unsupported", reason: "GITHUB_DIRECTORY", hint: "This is a GitHub folder, not a file. Open one file in it and paste that file's address.", ref };
+    }
+    return { action: "fetch", url: ref.value, filename: filenameFromUrl(ref.value), rewrittenFrom: null, ref };
+  }
+
+  function startsWithBytes(head, text) {
+    if (!head || head.length < text.length) return false;
+    for (let i = 0; i < text.length; i += 1) if (head[i] !== text.charCodeAt(i)) return false;
+    return true;
+  }
+
+  // Decide what fetched bytes are. The bytes outrank the label: a ".pdf"
+  // address that returns an HTML error page is an HTML page.
+  function classifyRemoteContent({ contentType, filename, head }) {
+    const type = String(contentType || "").toLowerCase().split(";")[0].trim();
+    const extension = remoteExtension(filename);
+    const bytes = head || new Uint8Array(0);
+    let offset = 0;
+    while (offset < bytes.length && offset < 1024 && bytes[offset] !== 0x25 && (bytes[offset] <= 0x20 || bytes[offset] === 0xef || bytes[offset] === 0xbb || bytes[offset] === 0xbf)) offset += 1;
+    if (startsWithBytes(bytes.subarray(offset), "%PDF-")) return "pdf";
+    const sniff = Array.from(bytes.subarray(0, 512)).map((code) => String.fromCharCode(code)).join("").trim().toLowerCase();
+    const looksHtml = sniff.startsWith("<!doctype html") || sniff.startsWith("<html") || (sniff.startsWith("<") && /<(?:head|body|script|meta)\b/.test(sniff));
+    if (type === "text/html" || type === "application/xhtml+xml" || looksHtml) {
+      // A Markdown or source file served as text/html by a misconfigured host
+      // is still that file, unless its bytes are a web page.
+      if (!looksHtml && (REMOTE_MARKDOWN_EXTENSIONS.has(extension) || REMOTE_TEXT_EXTENSIONS.has(extension))) return REMOTE_MARKDOWN_EXTENSIONS.has(extension) ? "markdown" : "text";
+      return "html";
+    }
+    if (type === "application/pdf" || extension === "pdf") return "binary";
+    if (REMOTE_MARKDOWN_EXTENSIONS.has(extension) || type === "text/markdown" || type === "text/x-markdown") return "markdown";
+    if (REMOTE_TEXT_EXTENSIONS.has(extension) || type.startsWith("text/")) return "text";
+    // Unlabelled bytes with no NUL in the first block are read as text.
+    const probe = bytes.subarray(0, 4096);
+    for (let i = 0; i < probe.length; i += 1) if (probe[i] === 0) return "binary";
+    return probe.length ? "text" : "binary";
+  }
+
+  function markdownTitle(text) {
+    const lines = splitLines(text);
+    let index = 0;
+    if ((lines[0] || "").trim() === "---") {
+      for (index = 1; index < lines.length && index < 60; index += 1) {
+        const line = lines[index].trim();
+        if (line === "---" || line === "...") { index += 1; break; }
+        const yaml = line.match(/^title\s*:\s*["']?(.+?)["']?\s*$/i);
+        if (yaml) return yaml[1].trim();
+      }
+    }
+    for (; index < lines.length && index < 200; index += 1) {
+      const heading = lines[index].match(/^\s{0,3}#\s+(.+?)\s*#*\s*$/);
+      if (heading) return heading[1].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim() || null;
+      const next = lines[index + 1] || "";
+      if (lines[index].trim() && /^\s*=+\s*$/.test(next)) return lines[index].trim();
+    }
+    return null;
+  }
+
+  // One deterministic pick from a record's files: an English PDF, then any
+  // PDF, then a readable text file. The others are reported, not dropped.
+  function selectRecordFile(files) {
+    const list = (Array.isArray(files) ? files : []).filter((file) => file && file.key);
+    const pdfs = list.filter((file) => remoteExtension(file.key) === "pdf");
+    const english = pdfs.find((file) => /english|(?:^|[^a-z])en(?:[^a-z]|$)/i.test(file.key.replace(/\.pdf$/i, "")));
+    const chosen = english || pdfs[0] || list.find((file) => REMOTE_TEXT_EXTENSIONS.has(remoteExtension(file.key))) || null;
+    return { file: chosen, alternatives: list.filter((file) => file !== chosen).map((file) => file.key) };
+  }
+
   function splitLines(text) { return String(text || "").replace(/\r\n?/g, "\n").split("\n"); }
 
   function detectSections(text, pages) {
@@ -1012,6 +1139,8 @@
     for (const line of lines.slice(0, 8)) {
       if (!line) break;
       if (/[.。]$/.test(line) || line.length > 90) break;
+      // A line with a sentence ending inside it is running prose, not a title.
+      if (/[a-z]{3,}[.!?]\s+[A-Z]/.test(line)) break;
       if (block.length && cjk(line) !== cjk(block[0])) break;
       block.push(line);
       if (block.length >= 6) break;
@@ -1104,6 +1233,16 @@
       const given = supplied[key];
       if (given != null && given !== "") record[key] = field(given, METADATA_STATUS.PRESENT, METADATA_PROVENANCE.USER_SUPPLIED, null);
     }
+    // A repository's own record (Zenodo, Crossref) fills what the text left
+    // absent or contested; it never overrides what the person typed, and a
+    // contested field keeps its candidates.
+    const external = (input && input.external) || {};
+    for (const key of ["title", "authors", "doi", "year"]) {
+      const given = external[key];
+      if (given == null || given === "" || record[key].status === METADATA_STATUS.PRESENT) continue;
+      const contested = record[key].status === METADATA_STATUS.CONFLICTING ? { candidates: record[key].candidates } : null;
+      record[key] = field(given, METADATA_STATUS.PRESENT, METADATA_PROVENANCE.EXTERNAL_METADATA, external.provider || null, contested);
+    }
     if (record.title.status !== METADATA_STATUS.PRESENT && filename) {
       record.title = field(String(filename).replace(/\.[a-z0-9]+$/i, ""), METADATA_STATUS.PRESENT, METADATA_PROVENANCE.FILENAME_FALLBACK, filename);
     }
@@ -1116,7 +1255,7 @@
     // One metadata channel, built before the record is, so that every reader
     // downstream sees the same fields with the same provenance.
     const metadata = buildSourceMetadata({
-      text, embedded: input.embeddedMetadata, filename: input.name || null,
+      text, embedded: input.embeddedMetadata, filename: input.name || null, external: input.externalMetadata || null,
       supplied: { title: input.title, authors: input.authors, doi: input.doi, year: input.year },
     });
     const artifact = {
@@ -1703,5 +1842,5 @@ ${drawn.length
     return `Analyze the following PCS Research Context.\n\nDistinguish source facts from your interpretation.\nDo not assume that similar terminology means scientific equivalence.\nWhen making a claim, refer to the supplied page, section, equation, or evidence reference where available.\nDo not claim that PCS models are validated unless explicit supporting evidence is present.\n\n${exportMarkdown(graph, comparison)}`;
   }
 
-  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, buildSourceMetadata, METADATA_STATUS, METADATA_PROVENANCE, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
+  return { GRAPH_SCHEMA, EXPORT_SCHEMA, PHENOMENON_SCHEMA, MATHEMATICAL_SCHEMA, MATHEMATICAL_RENDERER_CAPABILITIES, MATHEMATICAL_RENDERER_REASONS, mathematicalRendererReason, DETECTOR_VERSION, MAX_GRAPH_NODES, escapeHtml, slug, sha256, googleSearchUrl, classifyReference, REMOTE_LIMITS, planRemoteSource, classifyRemoteContent, markdownTitle, selectRecordFile, filenameFromUrl, detectSections, detectEquations, detectVariables, detectUnits, detectReferences, detectStructuralBlocks, buildResearchProfile, buildMathematicalRepresentationProfile, mathematicalRendererCapability, extractPhenomenonSegments, buildPhenomenonProfiles, selectPhenomenonRenderer, isEarthMappingEligible, determineAnalysisState, graphPanelState, enrichArtifact, parseCsv, extractJsonModel, normalizeTextArtifact, normalizePdfPages, normalizeModelArtifact, buildResearchGraph, compareGraphs, buildSourceMetadata, METADATA_STATUS, METADATA_PROVENANCE, createExport, exportMarkdown, exportPdfDocument, partitionEquationCandidates, copyPrompt, classifyResearchStructure, nodeVisualPriority, selectResearchLayout };
 });
