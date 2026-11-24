@@ -1,0 +1,142 @@
+{
+  "manifest_id": "PCS-STORAGE-P02-PILOT-10",
+  "generated_at": "2026-11-24T10:09:27.351Z",
+  "status": "PENDING_HUMAN_AUTHORIZATION",
+  "read_only": true,
+  "selection": {
+    "mode": "oldest_large",
+    "rule": "the ten oldest snapshots over 100 KB and older than 30 days",
+    "options_considered": {
+      "oldest": {
+        "label": "the ten oldest wildfire snapshots",
+        "rows": 10,
+        "total_bytes": 10074
+      },
+      "oldest_large": {
+        "label": "the ten oldest snapshots over 100 KB and older than 30 days",
+        "rows": 10,
+        "total_bytes": 7085835
+      },
+      "typical": {
+        "label": "ten snapshots nearest the 195 KB mean, older than 30 days",
+        "rows": 10,
+        "total_bytes": 1997840
+      }
+    },
+    "newest_wildfire_retrieved_at": "2026-11-24T06:00:45.403Z",
+    "oldest_selected": "2026-08-21T23:45:34.573Z",
+    "newest_selected": "2026-08-26T04:43:52.938Z"
+  },
+  "rows": [
+    {
+      "id": "layer:wildfire:2026-08-21T04:02:00.000Z",
+      "retrieved_at": "2026-08-21T23:45:34.573Z",
+      "byte_length": 893345,
+      "sha256": "40a3b2cb48b1bb51bbf2791de704421887ffc8c90cef6e57603bde1108690a91",
+      "candidate_r2_key": "layer/40/40a3b2cb48b1bb51bbf2791de704421887ffc8c90cef6e57603bde1108690a91"
+    },
+    {
+      "id": "layer:wildfire:2026-08-22T03:10:00.000Z",
+      "retrieved_at": "2026-08-22T06:00:22.303Z",
+      "byte_length": 808429,
+      "sha256": "fb53c9b87bc0baa57f9151f303f0482094513c8c7a42b06b7f0dea91ed24c73d",
+      "candidate_r2_key": "layer/fb/fb53c9b87bc0baa57f9151f303f0482094513c8c7a42b06b7f0dea91ed24c73d"
+    },
+    {
+      "id": "layer:wildfire:2026-08-22T04:21:00.000Z",
+      "retrieved_at": "2026-08-22T12:00:22.303Z",
+      "byte_length": 893274,
+      "sha256": "1e98669afbea78bdfa808cb5705c5a4061a4e4e82a106b1d126b320dadde01cb",
+      "candidate_r2_key": "layer/1e/1e98669afbea78bdfa808cb5705c5a4061a4e4e82a106b1d126b320dadde01cb"
+    },
+    {
+      "id": "layer:wildfire:2026-08-23T03:28:00.000Z",
+      "retrieved_at": "2026-08-23T06:00:22.319Z",
+      "byte_length": 649311,
+      "sha256": "3faedfb198904f85ea490cf3501e9398382dacc992b55da0b2b4a25993d9282b",
+      "candidate_r2_key": "layer/3f/3faedfb198904f85ea490cf3501e9398382dacc992b55da0b2b4a25993d9282b"
+    },
+    {
+      "id": "layer:wildfire:2026-08-23T04:08:00.000Z",
+      "retrieved_at": "2026-08-23T12:00:17.210Z",
+      "byte_length": 895234,
+      "sha256": "e20df5d3cb530884de064c88393e797038d511cde0815c07497e98f08173491e",
+      "candidate_r2_key": "layer/e2/e20df5d3cb530884de064c88393e797038d511cde0815c07497e98f08173491e"
+    },
+    {
+      "id": "layer:wildfire:2026-08-24T03:08:00.000Z",
+      "retrieved_at": "2026-08-24T06:00:21.199Z",
+      "byte_length": 220902,
+      "sha256": "f7bc6a6fa0bca40806bce6dff6d6ee672a2fa7e8df9e383c4de479af05175965",
+      "candidate_r2_key": "layer/f7/f7bc6a6fa0bca40806bce6dff6d6ee672a2fa7e8df9e383c4de479af05175965"
+    },
+    {
+      "id": "layer:wildfire:2026-08-24T04:12:00.000Z",
+      "retrieved_at": "2026-08-24T12:00:02.467Z",
+      "byte_length": 894765,
+      "sha256": "b476d0db12d9b4bada8be53892cdec2a7eddbd05c3bcfd3de26abaeed11d2187",
+      "candidate_r2_key": "layer/b4/b476d0db12d9b4bada8be53892cdec2a7eddbd05c3bcfd3de26abaeed11d2187"
+    },
+    {
+      "id": "layer:wildfire:2026-08-25T05:55:00.000Z",
+      "retrieved_at": "2026-08-25T06:00:08.602Z",
+      "byte_length": 559126,
+      "sha256": "c130678d75f20f9f8c0433a08e1a9a479e94d0598a0577d6b563bc0b3a640e21",
+      "candidate_r2_key": "layer/c1/c130678d75f20f9f8c0433a08e1a9a479e94d0598a0577d6b563bc0b3a640e21"
+    },
+    {
+      "id": "layer:wildfire:2026-08-25T04:25:00.000Z",
+      "retrieved_at": "2026-08-25T12:00:08.583Z",
+      "byte_length": 894026,
+      "sha256": "7bf5d487c9b9ca107f0809bd3b157e73a2123aa72b8eb44546002fc6423b2604",
+      "candidate_r2_key": "layer/7b/7bf5d487c9b9ca107f0809bd3b157e73a2123aa72b8eb44546002fc6423b2604"
+    },
+    {
+      "id": "layer:wildfire:2026-08-26T02:21:00.000Z",
+      "retrieved_at": "2026-08-26T04:43:52.938Z",
+      "byte_length": 377423,
+      "sha256": "fb435c53b26e2402f0d7278132df9327169aa94b4051a73f829697c30e724e2e",
+      "candidate_r2_key": "layer/fb/fb435c53b26e2402f0d7278132df9327169aa94b4051a73f829697c30e724e2e"
+    }
+  ],
+  "total_byte_length": 7085835,
+  "distinct_hashes": 10,
+  "detectability": {
+    "database_size_bytes": 414289920,
+    "released_fraction_of_file": 0.0171,
+    "daily_growth_bytes": 4290000,
+    "released_vs_one_day_of_growth": 1.65,
+    "verdict": "MEASURABLE_WITH_CARE — larger than a day of growth, but still under 2% of the file",
+    "note": "logical bytes released is exact regardless; it is physical reclamation that is hard to see"
+  },
+  "required_production_changes": [
+    {
+      "item": "R2 bucket pcs-storage and binding PCS_STORAGE",
+      "status": "NOT_CONFIGURED",
+      "authorization": "SEPARATE"
+    },
+    {
+      "item": "columns payload_hash, payload_r2_key, payload_bytes on pcs_data_snapshots",
+      "status": "NOT_CREATED",
+      "authorization": "SEPARATE",
+      "note": "a new migration of its own — the ruling forbids using 0014 or 0015 for this"
+    },
+    {
+      "item": "deploy a Worker that reads the external tier",
+      "status": "NOT_DEPLOYED",
+      "authorization": "SEPARATE"
+    }
+  ],
+  "estimated_cost": {
+    "r2_class_a_writes": 10,
+    "r2_class_b_reads": 10,
+    "d1_rows_written_gate_1": 0,
+    "d1_rows_written_gate_2": 10,
+    "note": "Gate 1 touches D1 not at all; the D1 cost begins at Gate 2"
+  },
+  "backup_and_recovery": {
+    "gate_1": "nothing to undo — D1 is untouched and the objects are content-addressed",
+    "gate_2": "restore inline from R2 with restorePlan(); the object is never deleted as part of a restore",
+    "refused": "a whole-database Time Travel restore, which would discard every observation since"
+  }
+}
