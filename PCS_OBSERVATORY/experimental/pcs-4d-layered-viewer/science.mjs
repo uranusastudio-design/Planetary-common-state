@@ -67,9 +67,20 @@ export function admitProduct(input, {verifiedSourceHash} = {}) {
     if (!text(input[key]) || /^(UNKNOWN|MISSING|SOURCE_PENDING)$/i.test(input[key])) reasons.push(`MISSING_${key}`);
   }
   if (!hashPattern.test(input.provenanceHash || '') || verifiedSourceHash?.toLowerCase() !== input.provenanceHash?.toLowerCase()) reasons.push('SOURCE_HASH_NOT_VERIFIED');
-  for (const key of ['url','version','retrievedAt','license']) if (!text(input.source?.[key])) reasons.push(`MISSING_SOURCE_${key}`);
+  for (const key of ['url','version','license']) if (!text(input.source?.[key])) reasons.push(`MISSING_SOURCE_${key}`);
   if (input.source?.url && !/^https?:\/\//.test(input.source.url)) reasons.push('INVALID_SOURCE_URL');
-  if (!Number.isFinite(Date.parse(input.source?.retrievedAt))) reasons.push('INVALID_RETRIEVAL_TIME');
+  // An explicitly absent acquisition timestamp stays null. This exception needs
+  // matching provenance, a source pin and a reason; a generation date is not a substitute.
+  const retrieval = input.provenance?.retrievalMetadata;
+  const declaredUnknownRetrieval = input.source?.retrievedAt === null
+    && input.source.retrievalStatus === 'NOT_DECLARED_IN_FROZEN_METADATA'
+    && text(input.source.retrievalReason) && retrieval?.status === input.source.retrievalStatus
+    && retrieval.reason === input.source.retrievalReason && hashPattern.test(retrieval.sourceHash || '');
+  if (input.source?.retrievalStatus === 'NOT_DECLARED_IN_FROZEN_METADATA' && input.source.retrievedAt !== null) reasons.push('CONTRADICTORY_RETRIEVAL_METADATA');
+  if (!declaredUnknownRetrieval) {
+    if (!text(input.source?.retrievedAt)) reasons.push('MISSING_SOURCE_retrievedAt');
+    if (!Number.isFinite(Date.parse(input.source?.retrievedAt))) reasons.push('INVALID_RETRIEVAL_TIME');
+  }
   if (!['UTC','TT','TDB'].includes(input.timeScale)) reasons.push('UNSUPPORTED_TIME_SCALE');
   if (!['JD','ISO_8601'].includes(input.timeRepresentation) || (input.timeRepresentation === 'ISO_8601' && input.timeScale !== 'UTC')) reasons.push('UNVERIFIED_TIME_REPRESENTATION');
   if (input.positionUnits !== 'AU') reasons.push('UNSUPPORTED_POSITION_UNITS');

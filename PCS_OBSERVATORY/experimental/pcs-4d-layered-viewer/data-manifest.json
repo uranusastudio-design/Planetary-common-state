@@ -1,6 +1,6 @@
 {
   "schemaVersion": "pcs-4d-read-only-source-adapter-v1",
-  "adapterVersion": "1.0.0",
+  "adapterVersion": "1.1.0",
   "sourceCommit": "6022744bc60cbf458a5fb8294f5367a9e6d4f8a7",
   "artifacts": [
     {
@@ -87,6 +87,214 @@
       },
       "sourceFamily": "dwarf",
       "originalFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "sun",
+      "name": "Sun",
+      "productId": "pcs-cartography:temporal:sun:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/sun/trajectory/scientific.json",
+        "sha256": "5c35c780b4cb91e523da1ab2565b102bef92f05b383a6f50d1fb93053303fa81",
+        "scientificHash": "414d5631f26525691d20d7c2e04fc30748506557a2180e887c26eefd49cfae5f"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/sun/state_vector/scientific.json",
+        "sha256": "96491abfb6ba33aaf032a09c0bcc8ef6b825316c32e8ea149a70f2d1cdafcb89",
+        "scientificHash": "cdaf1ec75dd35ce97ece3d04c7874684477e4e7dfda96af7c7669b5048cf897a"
+      },
+      "sourceFamily": "origin",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "mercury",
+      "name": "Mercury",
+      "productId": "pcs-cartography:temporal:mercury:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/mercury/trajectory/scientific.json",
+        "sha256": "aa789bba1646c48a7c31f1fb1f61075a404399d72c148f1d003376fed9c248e6",
+        "scientificHash": "8e959602c0c9d5d33a4ba02ed9f8d2928818cd55b5c115d903f643bf3b0c3666"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/mercury/state_vector/scientific.json",
+        "sha256": "1fe24b9b7eb76866d0cfdd045df457ebfcd6da49ba3bc922db4e589b0ab0acb3",
+        "scientificHash": "a277fcc91873b31c32c773bca4390b0f7c2a468a9522d2ea56c65c3180c20465"
+      },
+      "sourceFamily": "major",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "venus",
+      "name": "Venus",
+      "productId": "pcs-cartography:temporal:venus:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/venus/trajectory/scientific.json",
+        "sha256": "64f3144563dccda3395776940cd367d93968797fb862c23979e9ad19225c40c1",
+        "scientificHash": "83231ec4f13e2b840d19005b2551e80ea47b4bdc2a714db8510757c87acbfba5"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/venus/state_vector/scientific.json",
+        "sha256": "dca06f6fe054cdb8ac494c6a206e05f59c61f0cda5f49c1ba9f1ab23b52b5b7f",
+        "scientificHash": "9f54ae238a2568f2ca0f06f2a23817b6bfa27ed4f486fe81ca5409741e306d01"
+      },
+      "sourceFamily": "major",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "moon",
+      "name": "Moon",
+      "productId": "pcs-cartography:temporal:moon:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/moon/trajectory/scientific.json",
+        "sha256": "9f55b5c51f6c01cf924d64b49ff0ce9e33f100814e5eb9be9e55bf9ad250c89f",
+        "scientificHash": "6ba5da270beb42e913f81e886b9dee126939d43b4fde446bd8ca3afade215583"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/moon/state_vector/scientific.json",
+        "sha256": "8d41dc6344c3e35f9cacfeb663f056a2f5d2f17c921a47dba7aa857929a75574",
+        "scientificHash": "cb17d81908824df7139bae13a5e045427b358e0abdab9e17fe24647dbda9ac71"
+      },
+      "sourceFamily": "major",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin",
+      "knownConflict": {
+        "status": "FRAME_CONFLICT",
+        "reason": "Frozen product declares heliocentric coordinates; upstream Moon vectors use Earth-centered origin 500@399. No origin conversion was applied by the original evaluator."
+      }
+    },
+    {
+      "canonicalObjectId": "jupiter",
+      "name": "Jupiter",
+      "productId": "pcs-cartography:temporal:jupiter:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/jupiter/trajectory/scientific.json",
+        "sha256": "5c4b3220aa7cc2bd830c3851884dae46cfcdfbc2b4b31bdf7f8ca1128a66b403",
+        "scientificHash": "b5f94db7361169d7003df7f309fe11be8c20234a01b141f491e1568ad038417c"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/jupiter/state_vector/scientific.json",
+        "sha256": "fefe5e80e40b825bb2d769320c5a26420cbe1ce8323f5f18ad12982131d6a42e",
+        "scientificHash": "64eb2a748a7064d5f4a54e484c3d03c957bf400459691c91e582fa6ee94aabc4"
+      },
+      "sourceFamily": "major",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "saturn",
+      "name": "Saturn",
+      "productId": "pcs-cartography:temporal:saturn:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/saturn/trajectory/scientific.json",
+        "sha256": "dcc496a60a1b42083015a6bc67c99af3eb360a0f07d95a1a1a209e44f44adb51",
+        "scientificHash": "897a5b5617d252a2b755bd7ba18aadff39c6caa1cfe1809eaee79374bbf648e2"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/saturn/state_vector/scientific.json",
+        "sha256": "526ce04de77d93739d52424babce08fed157603383a7ca0e204315cd7c286d82",
+        "scientificHash": "ee1c9adca7603275c984202554f1a30256bbd375f79245646cece2ad7b6ed174"
+      },
+      "sourceFamily": "major",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "uranus",
+      "name": "Uranus",
+      "productId": "pcs-cartography:temporal:uranus:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/uranus/trajectory/scientific.json",
+        "sha256": "bafea14ddc334eb89c9a7c911d81bd4d777c7f8e4d0eabf2a654017ef11bcacd",
+        "scientificHash": "219e8c386e374497db0f0f859fc8505dc5bc4ff10b4710a9a12c53fc2f94cbdf"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/uranus/state_vector/scientific.json",
+        "sha256": "d2a52fc20809ffbe361ea5da3cd6492b1e7a3fe97cffbb0336f3356f1aadbd18",
+        "scientificHash": "8ca7c303df220ff981cef60a65353e6feade0af3296220bbacc37d1c175c9df3"
+      },
+      "sourceFamily": "major",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80); heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "sbdb:20000001",
+      "name": "Ceres",
+      "productId": "pcs-cartography:temporal:sbdb:20000001:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/sbdb-20000001/trajectory/scientific.json",
+        "sha256": "44231d082b8d031beddaa9881aec7f0466f06d275bf2ea7de1545ecacd623be3",
+        "scientificHash": "8ee604d4fb06619b346d5a0f97340c3681e8b2ce2162c8218e1ef3d46c6ea589"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/sbdb-20000001/state_vector/scientific.json",
+        "sha256": "7caf7ca68fe15bbd1dbf313d17cb52f96ed49570f4bf2fedd0d7ab3d5d941107",
+        "scientificHash": "c5555283821e29abf04fd1fba88dcd64d1449ba61bd8402ee9c941dcf2d45bc1"
+      },
+      "sourceFamily": "dwarf",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136108",
+      "name": "Haumea",
+      "productId": "pcs-cartography:temporal:sbdb:20136108:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/sbdb-20136108/trajectory/scientific.json",
+        "sha256": "b156b70cc978b32888f803454405866b8dd97675b3b4a0c964d0bf68ba95cb89",
+        "scientificHash": "606551cafab3c6c5070c0d789769c8c9d98493a33b17b195b18b87add62a62e8"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/sbdb-20136108/state_vector/scientific.json",
+        "sha256": "1c85354b6a138214b673ce6434784c459885196c6f2a2b113cfc58e1242b9108",
+        "scientificHash": "881b20037522706533efb4ae8901943df387bfd56e9174d64108af890bb347a8"
+      },
+      "sourceFamily": "dwarf",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "sbdb:20136472",
+      "name": "Makemake",
+      "productId": "pcs-cartography:temporal:sbdb:20136472:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/sbdb-20136472/trajectory/scientific.json",
+        "sha256": "353ebed66ca72d62753d3b03f4b7e59ebba7a68696de4d83cc829b0418aff567",
+        "scientificHash": "24e3442556236dfb2f704a2b1c5e2f5c1c95a692cd37c5ace07ab784faeb3082"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/sbdb-20136472/state_vector/scientific.json",
+        "sha256": "2d41b2194dafaa3a97bac698a5ce6aa50d9761803789627d1403c62a1ad1ae05",
+        "scientificHash": "1da17ed6d9d09d29a216dde9e2c7d73cf024cabd8515ff5bf94092bf07167d36"
+      },
+      "sourceFamily": "dwarf",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "interstellar:2I",
+      "name": "2I/Borisov",
+      "productId": "pcs-cartography:temporal:interstellar:2I:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/interstellar-2i/trajectory/scientific.json",
+        "sha256": "1cd0daf5fbb4ccea0605dc7877a99ff7c3f060ad6f8f825cc416b0a8b7bda691",
+        "scientificHash": "ae149404d01133807c3b32acdd4f3ca28fc1ae6092218883191cd0c93c22faf6"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/interstellar-2i/state_vector/scientific.json",
+        "sha256": "89e2c02bf72c4a9af116be753e13f30d7eed09e62cc10c5c365c7fe916bc2ce6",
+        "scientificHash": "69ec70d42cfe2196033b75328676da776e2ae501d379afb5bb488590eb8595cd"
+      },
+      "sourceFamily": "interstellar",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
+    },
+    {
+      "canonicalObjectId": "interstellar:3I",
+      "name": "3I/ATLAS",
+      "productId": "pcs-cartography:temporal:interstellar:3I:trajectory:v1",
+      "trajectory": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/interstellar-3i/trajectory/scientific.json",
+        "sha256": "385051d5c778ec0f1caaa390d3f166f17c205b21e76486bdbb5bd610c46b6f38",
+        "scientificHash": "1d046daa37c37d49ff430b9d78ad66d8f96b7cccde8135738e1bd8bd51160812"
+      },
+      "stateVector": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/interstellar-3i/state_vector/scientific.json",
+        "sha256": "e26211412c8bb06ce34b39767f91c6fa9cdab2e0c8941e93ac2917bf1d335f8e",
+        "scientificHash": "6f5eb242de806cd718988957bc032a98ae49336da6f03e5e4c3299402391f52c"
+      },
+      "sourceFamily": "interstellar",
+      "originalFrame": "ICRF; Earth mean ecliptic at J2000.0; heliocentric origin"
     }
   ],
   "evidence": [
@@ -150,5 +358,29 @@
         "MPC identity, covariance, validity and license review pending"
       ]
     }
-  ]
+  ],
+  "sourceFamilies": {
+    "interstellar": {
+      "evidence": [
+        {
+          "path": "../../interstellar-objects.js",
+          "sha256": "63372d9b855dc0c819764f68ca5935f81b8462fef5c7590104c2af94cef2ac50"
+        },
+        {
+          "path": "../../scripts/build-interstellar-objects.mjs",
+          "sha256": "3e168d4fac2bb5c048d9543c04aba36bcdbbd1bec8935ed545fc7807a1e312c2"
+        },
+        {
+          "path": "../../data/solar-system/normalized/interstellar-objects-horizons.js",
+          "sha256": "d41eddce5c58e26fb926a4456c59b8c86b171b1dc1a388ab5475b4bea506440d"
+        },
+        {
+          "path": "../../test-results/interstellar-objects/authoritative-position-comparison.json",
+          "sha256": "32b8544c66e4954e4c0a9c9e2d3d79550e5f5b9af1df783b0fb0dd2282ff25d0"
+        }
+      ],
+      "retrievalStatus": "NOT_DECLARED_IN_FROZEN_METADATA",
+      "retrievalReason": "The frozen source records dataset generation time but do not declare an upstream acquisition timestamp. Generation time is preserved separately; acquisition time remains null."
+    }
+  }
 }
