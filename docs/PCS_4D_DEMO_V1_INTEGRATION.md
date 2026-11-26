@@ -49,7 +49,7 @@ Local acceptance completed 2026-11-25 (Asia/Taipei):
 
 Evidence: [archive browser report](evidence/pcs-4d-demo-v1/archive-browser-report.json), [orbital browser report](evidence/pcs-4d-demo-v1/orbital-browser-report.json). Full logs and screenshots are retained in `/workspace/pcs-4d-demo-v1-verification/`.
 
-Main advanced during implementation to `8b80aa9bf9ca146b83c5d319f84967d7afd2d783`. Its two research-workspace fixes were preserved by fast-forward integration. They leave a pre-existing release-integrity mismatch for two research files; exact deployed-byte and commit evidence is being checked before promotion. No source rollback or test relaxation is part of this integration.
+Main advanced during implementation to `8b80aa9bf9ca146b83c5d319f84967d7afd2d783`. Its two research-workspace fixes were preserved by fast-forward integration. Their pre-existing two-file integrity mismatch is resolved by [documented metadata-only reconciliation](PCS_RESEARCH_RELEASE_READMISSION_20261126.md), backed by identical local, remote and production bytes. The 30 existing release/cache/dependency guards are retained without modification. No source rollback or test relaxation is part of this integration.
 
 Reproduce the data and source checks from the repository root:
 
@@ -61,3 +61,5 @@ python scripts/verify-cartography-freeze.py
 ```
 
 Both browser scripts in the isolated directory accept `PCS_4D_ORIGIN` for verification of the actual deployed site. The archive suite uses `PCS_4D_ARCHIVE_EVIDENCE` and the orbital suite uses `PCS_4D_EVIDENCE` to retain their reports and downloads.
+
+The later main commit `9a3bad71` and its [2026-11-25 five-body data acceptance](../PCS_OBSERVATORY/docs/DEEP_SPACE_4D_VIEWER_DATA_ACCEPTANCE_2026-11-25.md) are preserved. That record applies to viewer `31852de4`; it is not silently extended to the additional products or new version. Expanded-source admission, software tests and publication checks here are separate from independent scientific/human acceptance.
