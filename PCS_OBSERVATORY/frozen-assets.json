@@ -72,8 +72,8 @@
     "planck-observation.js": "3bf3ff1828d4e0ec029bb4b0b89da2aefbe010a6d47d80a1ee7d8717a51836e8",
     "pointer-anchored-navigation.js": "b9b06f2121f7619d0074bba2e10d1f6cd0533c94f9f5695dc04f289477831153",
     "release-center.js": "bed4d30f2ad9a7811116ce65064d7107289cfe9ac2ce415bb71fc277b3b9521d",
-    "research-workspace-runtime.js": "5b3a1a635ab61a69ebafe43584d75da9cac0953b4b0c3acd6c47ce4aba724ab9",
-    "research-workspace.js": "602fbbe5586c8cc4adc80ce70f80edae7be612858d447539adcca674d16b379d",
+    "research-workspace-runtime.js": "265ab7aea631340a0470a360bdbbac4faa8c52845e6bcf32b4c9ba31e1f4abc0",
+    "research-workspace.js": "f6cfc253d54328afa42e77c3d6402bf6712c531e5e868a8556ac4560564c00a4",
     "roman-observation.js": "20891feeb95a23a2b2a6a798854dfbdff882ef6f52a6a893294a3ab67a7921a5",
     "small-body-catalog.js": "1bf5fda0c148f4b6618465e5b917d6395db189840dcdaae6bd04a6a2a1e962b2",
     "solar-ephemeris-loader.js": "fd1163cca48ad608e2f0594b8108f96c06bcce5d2f2eeb0eeded64147848c805",
@@ -704,6 +704,37 @@
             "36da0d808ba0a046e5978bd960081cccddb13f6d 2026-11-16 docs+ui(li-p03): the fifth slot, and an honest V1 matrix"
           ],
           "diffstat": "1 file changed, 131 insertions(+), 2 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-11-26",
+      "decision": "CONTROLLED RELEASE-METADATA RECONCILIATION OF UNCHANGED DEPLOYED MAIN",
+      "approvedBy": "Codex: routine release-integrity reconciliation within the user-authorized continuing PCS integration/publication task. This records existing deployed main bytes; it is not a new approval of research behavior or scientific acceptance.",
+      "lane": "Already-deployed research-workspace release metadata only",
+      "why": "Both research files changed in two named origin/main commits before this 4D archive integration. Their existing cache tokens are correct, and local, GitHub HEAD and production bytes match exactly. Record the missing integrity-history link while preserving both research fixes, all source bytes and all tests. Evidence: docs/PCS_RESEARCH_RELEASE_READMISSION_20261126.md.",
+      "assets": [
+        {
+          "file": "research-workspace-runtime.js",
+          "baselineHash": "5b3a1a635ab61a69ebafe43584d75da9cac0953b4b0c3acd6c47ce4aba724ab9",
+          "rebaselinedHash": "265ab7aea631340a0470a360bdbbac4faa8c52845e6bcf32b4c9ba31e1f4abc0",
+          "sinceBaselineCommit": "5dd74726913265994c6a5d5fcfc2c46dca85665c",
+          "releaseCommits": [
+            "8c1e5a86d2c24aa34e99f0582304f0318206db42 2026-11-24 fix(research): read paper content from pasted URLs",
+            "8b80aa9bf9ca146b83c5d319f84967d7afd2d783 2026-11-24 fix(research): label a short source as too short, not metadata only"
+          ],
+          "diffstat": "1 file changed, 198 insertions(+), 29 deletions(-)"
+        },
+        {
+          "file": "research-workspace.js",
+          "baselineHash": "602fbbe5586c8cc4adc80ce70f80edae7be612858d447539adcca674d16b379d",
+          "rebaselinedHash": "f6cfc253d54328afa42e77c3d6402bf6712c531e5e868a8556ac4560564c00a4",
+          "sinceBaselineCommit": "5dd74726913265994c6a5d5fcfc2c46dca85665c",
+          "releaseCommits": [
+            "8c1e5a86d2c24aa34e99f0582304f0318206db42 2026-11-24 fix(research): read paper content from pasted URLs",
+            "8b80aa9bf9ca146b83c5d319f84967d7afd2d783 2026-11-24 fix(research): label a short source as too short, not metadata only"
+          ],
+          "diffstat": "1 file changed, 174 insertions(+), 4 deletions(-)"
         }
       ]
     }

@@ -46,6 +46,25 @@ test('admitted source is deeply immutable and detached from mutable input',()=>{
   assert.equal(stableStringify(product),before);
 });
 
+test('unknown acquisition time must be explicit null with matching pinned provenance, never a substituted generation time',()=>{
+  const valid=contract('A',[sample([1,0,0],0)]);
+  const reason='Frozen source declares generation time only; upstream acquisition time was not recorded.';
+  const source={...valid.source,retrievedAt:null,generatedAt:'2026-11-18T00:00:00.000Z',retrievalStatus:'NOT_DECLARED_IN_FROZEN_METADATA',retrievalReason:reason};
+  const provenance={retrievalMetadata:{status:source.retrievalStatus,reason,sourceHash:fixtureHash}};
+  const unknown=admit({...valid,source,provenance});
+  assert.equal(unknown.source.retrievedAt,null);
+  assert.equal(unknown.source.generatedAt,source.generatedAt);
+  assert.deepEqual(JSON.parse(stableStringify(unknown)).provenance,provenance);
+  assert.throws(()=>admit({...valid,source:{...source,retrievedAt:source.generatedAt},provenance}),/CONTRADICTORY_RETRIEVAL_METADATA/);
+  for(const changed of [{...source,retrievalReason:''},{...source,retrievalStatus:'UNKNOWN'},{...source,retrievedAt:undefined},
+    {...source,retrievedAt:'not a timestamp'},{...source,retrievedAt:undefined,retrievalStatus:undefined,retrievalReason:undefined}]){
+    assert.throws(()=>admit({...valid,source:changed,provenance}),/RETRIEVAL_TIME|MISSING_SOURCE_retrievedAt/);
+  }
+  assert.throws(()=>admit({...valid,source}),/RETRIEVAL_TIME/);
+  assert.throws(()=>admit({...valid,source,provenance:{retrievalMetadata:{...provenance.retrievalMetadata,sourceHash:'unverified'}}}),/RETRIEVAL_TIME/);
+  assert.throws(()=>admit({...valid,source,provenance:{retrievalMetadata:{...provenance.retrievalMetadata,reason:'different reason'}}}),/RETRIEVAL_TIME/);
+});
+
 test('TEST-05 incompatible frames, origins, timescales and time representations refuse comparisons',()=>{
   const a=admit(contract('A',[sample([0,0,0],0)]));
   for(const extra of [{frame:'OTHER_FRAME'},{origin:'OTHER_ORIGIN'},{timeScale:'TT'}]){
