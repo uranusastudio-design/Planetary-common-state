@@ -12,7 +12,9 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const localFetch = async url => new Response(await fs.readFile(url));
 
 test('all 17 frozen trajectories are accounted for: 16 admitted objects and one explicit Moon frame conflict', async () => {
-  const {products,pending} = await loadData({fetchImpl:localFetch});
+  const {products:allProducts,pending} = await loadData({fetchImpl:localFetch});
+  const products=allProducts.filter(p=>p.canonicalObjectId!=='sbdb:1000036');
+  assert.equal(allProducts.length,17);
   assert.deepEqual(products.map(p=>p.name),['Earth','Mars','Neptune','Pluto','Eris','Sun','Mercury','Venus','Jupiter','Saturn','Uranus','Ceres','Haumea','Makemake','2I/Borisov','3I/ATLAS']);
   assert.equal(pending.length,2);assert.equal(pending[0].name,'2026 ED138');
   assert.equal(pending.find(p=>p.canonicalObjectId==='moon').status,'FRAME_CONFLICT');
@@ -35,7 +37,7 @@ test('tampered source bytes cannot be silently admitted; other products survive'
     const bytes=await fs.readFile(url);
     return new Response(url.pathname.endsWith('/earth/trajectory/scientific.json') ? Buffer.concat([bytes,Buffer.from(' ')]) : bytes);
   }});
-  assert.equal(result.products.length,15);
+  assert.equal(result.products.length,16);
   assert.match(result.pending.find(p=>p.name==='Earth').reasons.join(' '),/SOURCE_HASH_MISMATCH/);
 });
 
@@ -59,7 +61,7 @@ test('unknown time mapping evidence fails closed for the whole selection', async
 
 test('missing source is pending and never replaced by a different body', async () => {
   const result=await loadData({fetchImpl:async url=>url.pathname.includes('/neptune/') ? new Response('',{status:503}) : localFetch(url)});
-  assert.equal(result.products.length,15);
+  assert.equal(result.products.length,16);
   assert.match(result.pending.find(p=>p.name==='Neptune').reasons.join(' '),/SOURCE_UNAVAILABLE/);
 });
 
@@ -71,7 +73,7 @@ test('all 1024 admitted stored positions reproduce from the original UTC-to-TDB 
     vm.runInContext((await read(name)).toString(),context,{filename:name});
   }
   const {products}=await loadData({fetchImpl:localFetch});
-  for(const product of products)for(const sample of product.samples){
+  for(const product of products.filter(p=>p.canonicalObjectId!=='sbdb:1000036'))for(const sample of product.samples){
     const original=window.PCSDeepSpaceTemporalEvolution.stateAt({objectId:product.canonicalObjectId,epoch:sample.epoch});
     assert.equal(original.available,true);assert.equal(original.timeStandard,'TDB');
     assert.deepEqual([...original.positionAu],sample.position);
@@ -140,9 +142,9 @@ test('interstellar source metadata retains unknown acquisition time, observation
   }
 });
 
-test('failed interstellar evidence refuses both affected products without losing the 14 independent objects',async()=>{
+test('failed interstellar evidence refuses both affected products without losing the 15 independent objects',async()=>{
   const result=await loadData({fetchImpl:async url=>url.pathname.endsWith('/interstellar-objects/authoritative-position-comparison.json')?new Response('unavailable',{status:503}):localFetch(url)});
-  assert.equal(result.products.length,14);
+  assert.equal(result.products.length,15);
   for(const id of ['interstellar:2I','interstellar:3I'])assert.match(result.pending.find(p=>p.canonicalObjectId===id).reasons.join(' '),/SOURCE_UNAVAILABLE/);
 });
 

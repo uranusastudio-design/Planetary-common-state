@@ -1,4 +1,5 @@
 import {admitProduct} from './science.mjs';
+import {loadHalley} from './halley-data.mjs';
 
 const BASE = new URL('./', import.meta.url);
 const fail = message => { throw new Error(message); };
@@ -137,6 +138,11 @@ export async function loadData({fetchImpl = globalThis.fetch} = {}) {
     } catch (error) {
       pending.push({canonicalObjectId:entry.canonicalObjectId,name:entry.name,status:error.message.startsWith('FRAME_CONFLICT:') ? 'FRAME_CONFLICT' : 'SOURCE_PENDING',reasons:[error.message]});
     }
+  }
+  try {
+    products.push(await loadHalley(manifest.sourceFamilies?.halley,pin=>verified(fetchImpl,pin),manifest));
+  } catch(error) {
+    pending.push({canonicalObjectId:'sbdb:1000036',name:'1P/Halley',status:'SOURCE_PENDING',reasons:[error.message]});
   }
   return {products,pending,manifest};
 }

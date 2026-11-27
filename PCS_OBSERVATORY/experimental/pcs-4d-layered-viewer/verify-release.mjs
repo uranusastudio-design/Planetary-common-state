@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const root=fileURLToPath(new URL('./',import.meta.url));
-const names=['index.html','styles.css','viewer.mjs','data.mjs','science.mjs','data-manifest.json','archive-data.mjs','archive-viewer.mjs','archive-styles.css','archive-manifest.json'];
+const names=['index.html','styles.css','viewer.mjs','data.mjs','science.mjs','data-manifest.json','archive-data.mjs','archive-viewer.mjs','archive-styles.css','archive-manifest.json','halley-data.mjs','halley-vectors.mjs','halley-source-v1/raw-response.json','halley-source-v1/request.json','halley-source-v1/product.json','halley-source-v1/verification.json'];
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const assets={};
 for(const name of names){

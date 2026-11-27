@@ -1,0 +1,1651 @@
+{
+  "schemaVersion": "pcs-4d-halley-horizons-samples-v1",
+  "productId": "pcs-4d:halley:horizons-exact-epochs:v1",
+  "canonicalObjectId": "sbdb:1000036",
+  "name": "1P/Halley",
+  "frame": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80)",
+  "origin": "Sun (10)",
+  "timeScale": "UTC",
+  "timeRepresentation": "ISO_8601",
+  "positionUnits": "AU",
+  "velocityUnits": "AU/day",
+  "velocityTimeScale": "TDB",
+  "source": {
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27DES%3D1P%3BCAP%3BNOFRAG%27&CENTER=%27500%4010%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27ECLIPTIC%27&OUT_UNITS=%27AU-D%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&CAL_TYPE=%27GREGORIAN%27&TIME_DIGITS=%27FRACSEC%27&TLIST_TYPE=%27JD%27&TLIST=%272461192.500800751150%2C2461193.469054709654%2C2461194.437308678869%2C2461195.405562649015%2C2461196.373816618230%2C2461197.342070587911%2C2461198.310324557591%2C2461199.278578527272%2C2461200.246832485311%2C2461201.215086454991%2C2461202.183340424206%2C2461203.151594394352%2C2461204.119848363567%2C2461205.088102333248%2C2461206.056356302928%2C2461207.024610260967%2C2461207.992864230648%2C2461208.961118200328%2C2461209.929372169543%2C2461210.897626139689%2C2461211.865880108904%2C2461212.834134078585%2C2461213.802388036624%2C2461214.770642006304%2C2461215.738895975519%2C2461216.707149945665%2C2461217.675403914880%2C2461218.643657884561%2C2461219.611911854241%2C2461220.580165812280%2C2461221.548419781495%2C2461222.516673751641%2C2461223.484927720856%2C2461224.453181690536%2C2461225.421435660217%2C2461226.389689629897%2C2461227.357943587471%2C2461228.326197557617%2C2461229.294451526832%2C2461230.262705496512%2C2461231.230959466193%2C2461232.199213435873%2C2461233.167467405088%2C2461234.135721363593%2C2461235.103975332808%2C2461236.072229302488%2C2461237.040483272169%2C2461238.008737241849%2C2461238.976991211064%2C2461239.945245181210%2C2461240.913499139249%2C2461241.881753108464%2C2461242.850007078145%2C2461243.818261047825%2C2461244.786515017040%2C2461245.754768987186%2C2461246.723022956401%2C2461247.691276914440%2C2461248.659530884586%2C2461249.627784853801%2C2461250.596038823947%2C2461251.564292793162%2C2461252.532546762843%2C2461253.500800732523%27",
+    "version": "NASA/JPL Horizons API 1.2; 1P/Halley JPL#75; center DE441",
+    "retrievedAt": "2026-11-27T09:05:10.546Z",
+    "license": "NOT_DECLARED_IN_API_RESPONSE — no redistribution license inferred",
+    "licenseReference": "https://ssd.jpl.nasa.gov/disclaimer.html"
+  },
+  "provenanceHash": "c0c1384161d5b003a615cec69b5642c6c8fef332fcd858c6d43408b5ba08a275",
+  "sourceHash": "c0c1384161d5b003a615cec69b5642c6c8fef332fcd858c6d43408b5ba08a275",
+  "velocitySourceHash": "c0c1384161d5b003a615cec69b5642c6c8fef332fcd858c6d43408b5ba08a275",
+  "dataLevel": "MODEL_DERIVED",
+  "validity": {
+    "start": "2026-06-01T00:00:00.000Z",
+    "end": "2026-08-01T00:00:00.000Z"
+  },
+  "uncertainty": "No position/velocity covariance supplied by the Horizons VEC_TABLE=2 response. Historical SBDB element sigmas are retained separately and are not uncertainty estimates for these states.",
+  "quality": "PINNED_DIRECT_HORIZONS_RESPONSE; VERIFIED_FRAME_TIME_IDENTITY; EXACT_REQUESTED_SAMPLES",
+  "limitations": [
+    "Model-derived Horizons ephemeris states, not direct observations.",
+    "All requested epochs are outside the recorded observation arc (1835-08-21 through 1994-01-11).",
+    "No local interpolation, propagation, resampling or gap filling; runtime reads these 64 stored samples.",
+    "This bounded 61-day trajectory is not the full closed Halley orbit. The archived SBDB reference orbit is separate geometry.",
+    "The Sun/planet origin is preserved; no per-object coordinate scaling.",
+    "UTC labels use the pinned existing naif0012.tls DELTET mapping; returned TDB serialization agrees within 0.1 ms.",
+    "Source element uncertainties and historical interpolation checks are not position/velocity covariance.",
+    "No continuous closest approach, exact MOID or collision prediction is established by these finite samples.",
+    "No redistribution license is declared by the API response."
+  ],
+  "provenance": {
+    "originalProduct": "halley-source-v1/raw-response.json",
+    "request": "halley-source-v1/request.json",
+    "method": "Direct JPL Horizons VECTORS TLIST at existing PCS stored UTC epochs mapped to TDB; exact returned position/velocity values.",
+    "sourcePins": {
+      "timeConverter": {
+        "path": "../../solar-system-core.js",
+        "sha256": "0eb18c2168714d1a3ba395b15ad253ace834a8ff9f3ec2e7719628c6f53ae1c5"
+      },
+      "epochTemplate": {
+        "path": "../../scientific-cartography/output/temporal-4d-v1/earth/trajectory/scientific.json",
+        "sha256": "0991c92058c65745f7983938589e101eeb3c3a290c1d54ed7395c50e1d67fce2"
+      },
+      "historicalCatalog": {
+        "path": "../../data/solar-system/normalized/comets-sbdb.js",
+        "sha256": "86f3e35c12db275b67a193e40e1dd8a9279aa1079b3c04e03adcad6080d8389f"
+      },
+      "historicalManifest": {
+        "path": "../../data/solar-system/comet-manifest.json",
+        "sha256": "13900bb8165ec43e0445ec6526d44426e1030aa80a5bf54d1bc4619e78656da6"
+      },
+      "historicalValidation": {
+        "path": "../../test-results/solar-system-ss02e/authoritative-position-comparison.json",
+        "sha256": "c14e55236ce9ac27f00a69c7f7515c2fd189b7fbf9decb670b0d11c8fe3c1352"
+      }
+    },
+    "requestFields": {
+      "format": "json",
+      "COMMAND": "'DES=1P;CAP;NOFRAG'",
+      "CENTER": "'500@10'",
+      "OBJ_DATA": "'YES'",
+      "MAKE_EPHEM": "'YES'",
+      "EPHEM_TYPE": "'VECTORS'",
+      "TIME_TYPE": "'TDB'",
+      "REF_SYSTEM": "'ICRF'",
+      "REF_PLANE": "'ECLIPTIC'",
+      "OUT_UNITS": "'AU-D'",
+      "VEC_TABLE": "'2'",
+      "VEC_CORR": "'NONE'",
+      "CSV_FORMAT": "'YES'",
+      "CAL_TYPE": "'GREGORIAN'",
+      "TIME_DIGITS": "'FRACSEC'",
+      "TLIST_TYPE": "'JD'",
+      "TLIST": "'2461192.500800751150,2461193.469054709654,2461194.437308678869,2461195.405562649015,2461196.373816618230,2461197.342070587911,2461198.310324557591,2461199.278578527272,2461200.246832485311,2461201.215086454991,2461202.183340424206,2461203.151594394352,2461204.119848363567,2461205.088102333248,2461206.056356302928,2461207.024610260967,2461207.992864230648,2461208.961118200328,2461209.929372169543,2461210.897626139689,2461211.865880108904,2461212.834134078585,2461213.802388036624,2461214.770642006304,2461215.738895975519,2461216.707149945665,2461217.675403914880,2461218.643657884561,2461219.611911854241,2461220.580165812280,2461221.548419781495,2461222.516673751641,2461223.484927720856,2461224.453181690536,2461225.421435660217,2461226.389689629897,2461227.357943587471,2461228.326197557617,2461229.294451526832,2461230.262705496512,2461231.230959466193,2461232.199213435873,2461233.167467405088,2461234.135721363593,2461235.103975332808,2461236.072229302488,2461237.040483272169,2461238.008737241849,2461238.976991211064,2461239.945245181210,2461240.913499139249,2461241.881753108464,2461242.850007078145,2461243.818261047825,2461244.786515017040,2461245.754768987186,2461246.723022956401,2461247.691276914440,2461248.659530884586,2461249.627784853801,2461250.596038823947,2461251.564292793162,2461252.532546762843,2461253.500800732523'"
+    },
+    "acquisitionBatches": [
+      {
+        "fields": {
+          "format": "json",
+          "COMMAND": "'DES=1P;CAP;NOFRAG'",
+          "CENTER": "'500@10'",
+          "OBJ_DATA": "'YES'",
+          "MAKE_EPHEM": "'YES'",
+          "EPHEM_TYPE": "'VECTORS'",
+          "TIME_TYPE": "'TDB'",
+          "REF_SYSTEM": "'ICRF'",
+          "REF_PLANE": "'ECLIPTIC'",
+          "OUT_UNITS": "'AU-D'",
+          "VEC_TABLE": "'2'",
+          "VEC_CORR": "'NONE'",
+          "CSV_FORMAT": "'YES'",
+          "CAL_TYPE": "'GREGORIAN'",
+          "TIME_DIGITS": "'FRACSEC'",
+          "TLIST_TYPE": "'JD'",
+          "TLIST": "'2461192.500800751150,2461193.469054709654,2461194.437308678869,2461195.405562649015,2461196.373816618230,2461197.342070587911,2461198.310324557591,2461199.278578527272,2461200.246832485311,2461201.215086454991,2461202.183340424206,2461203.151594394352,2461204.119848363567,2461205.088102333248,2461206.056356302928,2461207.024610260967,2461207.992864230648,2461208.961118200328,2461209.929372169543,2461210.897626139689,2461211.865880108904,2461212.834134078585,2461213.802388036624,2461214.770642006304,2461215.738895975519,2461216.707149945665,2461217.675403914880,2461218.643657884561,2461219.611911854241,2461220.580165812280,2461221.548419781495,2461222.516673751641'"
+        },
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27DES%3D1P%3BCAP%3BNOFRAG%27&CENTER=%27500%4010%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27ECLIPTIC%27&OUT_UNITS=%27AU-D%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&CAL_TYPE=%27GREGORIAN%27&TIME_DIGITS=%27FRACSEC%27&TLIST_TYPE=%27JD%27&TLIST=%272461192.500800751150%2C2461193.469054709654%2C2461194.437308678869%2C2461195.405562649015%2C2461196.373816618230%2C2461197.342070587911%2C2461198.310324557591%2C2461199.278578527272%2C2461200.246832485311%2C2461201.215086454991%2C2461202.183340424206%2C2461203.151594394352%2C2461204.119848363567%2C2461205.088102333248%2C2461206.056356302928%2C2461207.024610260967%2C2461207.992864230648%2C2461208.961118200328%2C2461209.929372169543%2C2461210.897626139689%2C2461211.865880108904%2C2461212.834134078585%2C2461213.802388036624%2C2461214.770642006304%2C2461215.738895975519%2C2461216.707149945665%2C2461217.675403914880%2C2461218.643657884561%2C2461219.611911854241%2C2461220.580165812280%2C2461221.548419781495%2C2461222.516673751641%27",
+        "startedAt": "2026-11-27T09:05:09.520Z",
+        "retrievedAt": "2026-11-27T09:05:09.974Z",
+        "responseSha256": "b53b543c402638f9744b6f88b422f06d2ebc73eebc452dd3e233905418dd29e8",
+        "responseBytes": 14006
+      },
+      {
+        "fields": {
+          "format": "json",
+          "COMMAND": "'DES=1P;CAP;NOFRAG'",
+          "CENTER": "'500@10'",
+          "OBJ_DATA": "'YES'",
+          "MAKE_EPHEM": "'YES'",
+          "EPHEM_TYPE": "'VECTORS'",
+          "TIME_TYPE": "'TDB'",
+          "REF_SYSTEM": "'ICRF'",
+          "REF_PLANE": "'ECLIPTIC'",
+          "OUT_UNITS": "'AU-D'",
+          "VEC_TABLE": "'2'",
+          "VEC_CORR": "'NONE'",
+          "CSV_FORMAT": "'YES'",
+          "CAL_TYPE": "'GREGORIAN'",
+          "TIME_DIGITS": "'FRACSEC'",
+          "TLIST_TYPE": "'JD'",
+          "TLIST": "'2461223.484927720856,2461224.453181690536,2461225.421435660217,2461226.389689629897,2461227.357943587471,2461228.326197557617,2461229.294451526832,2461230.262705496512,2461231.230959466193,2461232.199213435873,2461233.167467405088,2461234.135721363593,2461235.103975332808,2461236.072229302488,2461237.040483272169,2461238.008737241849,2461238.976991211064,2461239.945245181210,2461240.913499139249,2461241.881753108464,2461242.850007078145,2461243.818261047825,2461244.786515017040,2461245.754768987186,2461246.723022956401,2461247.691276914440,2461248.659530884586,2461249.627784853801,2461250.596038823947,2461251.564292793162,2461252.532546762843,2461253.500800732523'"
+        },
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27DES%3D1P%3BCAP%3BNOFRAG%27&CENTER=%27500%4010%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27ECLIPTIC%27&OUT_UNITS=%27AU-D%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&CAL_TYPE=%27GREGORIAN%27&TIME_DIGITS=%27FRACSEC%27&TLIST_TYPE=%27JD%27&TLIST=%272461223.484927720856%2C2461224.453181690536%2C2461225.421435660217%2C2461226.389689629897%2C2461227.357943587471%2C2461228.326197557617%2C2461229.294451526832%2C2461230.262705496512%2C2461231.230959466193%2C2461232.199213435873%2C2461233.167467405088%2C2461234.135721363593%2C2461235.103975332808%2C2461236.072229302488%2C2461237.040483272169%2C2461238.008737241849%2C2461238.976991211064%2C2461239.945245181210%2C2461240.913499139249%2C2461241.881753108464%2C2461242.850007078145%2C2461243.818261047825%2C2461244.786515017040%2C2461245.754768987186%2C2461246.723022956401%2C2461247.691276914440%2C2461248.659530884586%2C2461249.627784853801%2C2461250.596038823947%2C2461251.564292793162%2C2461252.532546762843%2C2461253.500800732523%27",
+        "startedAt": "2026-11-27T09:05:09.974Z",
+        "retrievedAt": "2026-11-27T09:05:10.546Z",
+        "responseSha256": "114bccecabc03083cd22094d253c7d9059a3895ec2cb4844c0dc2708b771c828",
+        "responseBytes": 14006
+      }
+    ],
+    "apiSignature": {
+      "version": "1.2",
+      "source": "NASA/JPL Horizons API"
+    },
+    "timeSemantics": {
+      "sampleEpoch": "Original Earth trajectory UTC ISO-8601 epochs preserved exactly",
+      "evaluatorTimeScale": "TDB",
+      "method": "solar-system-core.js:utcToJdTdb; naif0012.tls DELTET; no runtime conversion",
+      "validatedUtcStart": "1972-01-01T00:00:00.000Z",
+      "validatedUtcEnd": "2026-12-31T23:59:59.999Z",
+      "returnedJdToleranceDays": 1e-9,
+      "mapping": [
+        {
+          "epoch": "2026-06-01T00:00:00.000Z",
+          "requestedJdTdb": 2461192.500800751,
+          "queryJdTdb": "2461192.500800751150"
+        },
+        {
+          "epoch": "2026-06-01T23:14:17.142Z",
+          "requestedJdTdb": 2461193.4690547097,
+          "queryJdTdb": "2461193.469054709654"
+        },
+        {
+          "epoch": "2026-06-02T22:28:34.285Z",
+          "requestedJdTdb": 2461194.437308679,
+          "queryJdTdb": "2461194.437308678869"
+        },
+        {
+          "epoch": "2026-06-03T21:42:51.428Z",
+          "requestedJdTdb": 2461195.405562649,
+          "queryJdTdb": "2461195.405562649015"
+        },
+        {
+          "epoch": "2026-06-04T20:57:08.571Z",
+          "requestedJdTdb": 2461196.373816618,
+          "queryJdTdb": "2461196.373816618230"
+        },
+        {
+          "epoch": "2026-06-05T20:11:25.714Z",
+          "requestedJdTdb": 2461197.342070588,
+          "queryJdTdb": "2461197.342070587911"
+        },
+        {
+          "epoch": "2026-06-06T19:25:42.857Z",
+          "requestedJdTdb": 2461198.3103245576,
+          "queryJdTdb": "2461198.310324557591"
+        },
+        {
+          "epoch": "2026-06-07T18:40:00.000Z",
+          "requestedJdTdb": 2461199.2785785273,
+          "queryJdTdb": "2461199.278578527272"
+        },
+        {
+          "epoch": "2026-06-08T17:54:17.142Z",
+          "requestedJdTdb": 2461200.2468324853,
+          "queryJdTdb": "2461200.246832485311"
+        },
+        {
+          "epoch": "2026-06-09T17:08:34.285Z",
+          "requestedJdTdb": 2461201.215086455,
+          "queryJdTdb": "2461201.215086454991"
+        },
+        {
+          "epoch": "2026-06-10T16:22:51.428Z",
+          "requestedJdTdb": 2461202.183340424,
+          "queryJdTdb": "2461202.183340424206"
+        },
+        {
+          "epoch": "2026-06-11T15:37:08.571Z",
+          "requestedJdTdb": 2461203.1515943944,
+          "queryJdTdb": "2461203.151594394352"
+        },
+        {
+          "epoch": "2026-06-12T14:51:25.714Z",
+          "requestedJdTdb": 2461204.1198483636,
+          "queryJdTdb": "2461204.119848363567"
+        },
+        {
+          "epoch": "2026-06-13T14:05:42.857Z",
+          "requestedJdTdb": 2461205.0881023332,
+          "queryJdTdb": "2461205.088102333248"
+        },
+        {
+          "epoch": "2026-06-14T13:20:00.000Z",
+          "requestedJdTdb": 2461206.056356303,
+          "queryJdTdb": "2461206.056356302928"
+        },
+        {
+          "epoch": "2026-06-15T12:34:17.142Z",
+          "requestedJdTdb": 2461207.024610261,
+          "queryJdTdb": "2461207.024610260967"
+        },
+        {
+          "epoch": "2026-06-16T11:48:34.285Z",
+          "requestedJdTdb": 2461207.9928642306,
+          "queryJdTdb": "2461207.992864230648"
+        },
+        {
+          "epoch": "2026-06-17T11:02:51.428Z",
+          "requestedJdTdb": 2461208.9611182003,
+          "queryJdTdb": "2461208.961118200328"
+        },
+        {
+          "epoch": "2026-06-18T10:17:08.571Z",
+          "requestedJdTdb": 2461209.9293721695,
+          "queryJdTdb": "2461209.929372169543"
+        },
+        {
+          "epoch": "2026-06-19T09:31:25.714Z",
+          "requestedJdTdb": 2461210.8976261397,
+          "queryJdTdb": "2461210.897626139689"
+        },
+        {
+          "epoch": "2026-06-20T08:45:42.857Z",
+          "requestedJdTdb": 2461211.865880109,
+          "queryJdTdb": "2461211.865880108904"
+        },
+        {
+          "epoch": "2026-06-21T08:00:00.000Z",
+          "requestedJdTdb": 2461212.8341340786,
+          "queryJdTdb": "2461212.834134078585"
+        },
+        {
+          "epoch": "2026-06-22T07:14:17.142Z",
+          "requestedJdTdb": 2461213.8023880366,
+          "queryJdTdb": "2461213.802388036624"
+        },
+        {
+          "epoch": "2026-06-23T06:28:34.285Z",
+          "requestedJdTdb": 2461214.7706420063,
+          "queryJdTdb": "2461214.770642006304"
+        },
+        {
+          "epoch": "2026-06-24T05:42:51.428Z",
+          "requestedJdTdb": 2461215.7388959755,
+          "queryJdTdb": "2461215.738895975519"
+        },
+        {
+          "epoch": "2026-06-25T04:57:08.571Z",
+          "requestedJdTdb": 2461216.7071499457,
+          "queryJdTdb": "2461216.707149945665"
+        },
+        {
+          "epoch": "2026-06-26T04:11:25.714Z",
+          "requestedJdTdb": 2461217.675403915,
+          "queryJdTdb": "2461217.675403914880"
+        },
+        {
+          "epoch": "2026-06-27T03:25:42.857Z",
+          "requestedJdTdb": 2461218.6436578846,
+          "queryJdTdb": "2461218.643657884561"
+        },
+        {
+          "epoch": "2026-06-28T02:40:00.000Z",
+          "requestedJdTdb": 2461219.6119118542,
+          "queryJdTdb": "2461219.611911854241"
+        },
+        {
+          "epoch": "2026-06-29T01:54:17.142Z",
+          "requestedJdTdb": 2461220.5801658123,
+          "queryJdTdb": "2461220.580165812280"
+        },
+        {
+          "epoch": "2026-06-30T01:08:34.285Z",
+          "requestedJdTdb": 2461221.5484197815,
+          "queryJdTdb": "2461221.548419781495"
+        },
+        {
+          "epoch": "2026-07-01T00:22:51.428Z",
+          "requestedJdTdb": 2461222.5166737516,
+          "queryJdTdb": "2461222.516673751641"
+        },
+        {
+          "epoch": "2026-07-01T23:37:08.571Z",
+          "requestedJdTdb": 2461223.484927721,
+          "queryJdTdb": "2461223.484927720856"
+        },
+        {
+          "epoch": "2026-07-02T22:51:25.714Z",
+          "requestedJdTdb": 2461224.4531816905,
+          "queryJdTdb": "2461224.453181690536"
+        },
+        {
+          "epoch": "2026-07-03T22:05:42.857Z",
+          "requestedJdTdb": 2461225.42143566,
+          "queryJdTdb": "2461225.421435660217"
+        },
+        {
+          "epoch": "2026-07-04T21:20:00.000Z",
+          "requestedJdTdb": 2461226.38968963,
+          "queryJdTdb": "2461226.389689629897"
+        },
+        {
+          "epoch": "2026-07-05T20:34:17.142Z",
+          "requestedJdTdb": 2461227.3579435875,
+          "queryJdTdb": "2461227.357943587471"
+        },
+        {
+          "epoch": "2026-07-06T19:48:34.285Z",
+          "requestedJdTdb": 2461228.3261975576,
+          "queryJdTdb": "2461228.326197557617"
+        },
+        {
+          "epoch": "2026-07-07T19:02:51.428Z",
+          "requestedJdTdb": 2461229.294451527,
+          "queryJdTdb": "2461229.294451526832"
+        },
+        {
+          "epoch": "2026-07-08T18:17:08.571Z",
+          "requestedJdTdb": 2461230.2627054965,
+          "queryJdTdb": "2461230.262705496512"
+        },
+        {
+          "epoch": "2026-07-09T17:31:25.714Z",
+          "requestedJdTdb": 2461231.230959466,
+          "queryJdTdb": "2461231.230959466193"
+        },
+        {
+          "epoch": "2026-07-10T16:45:42.857Z",
+          "requestedJdTdb": 2461232.199213436,
+          "queryJdTdb": "2461232.199213435873"
+        },
+        {
+          "epoch": "2026-07-11T16:00:00.000Z",
+          "requestedJdTdb": 2461233.167467405,
+          "queryJdTdb": "2461233.167467405088"
+        },
+        {
+          "epoch": "2026-07-12T15:14:17.142Z",
+          "requestedJdTdb": 2461234.1357213636,
+          "queryJdTdb": "2461234.135721363593"
+        },
+        {
+          "epoch": "2026-07-13T14:28:34.285Z",
+          "requestedJdTdb": 2461235.103975333,
+          "queryJdTdb": "2461235.103975332808"
+        },
+        {
+          "epoch": "2026-07-14T13:42:51.428Z",
+          "requestedJdTdb": 2461236.0722293025,
+          "queryJdTdb": "2461236.072229302488"
+        },
+        {
+          "epoch": "2026-07-15T12:57:08.571Z",
+          "requestedJdTdb": 2461237.040483272,
+          "queryJdTdb": "2461237.040483272169"
+        },
+        {
+          "epoch": "2026-07-16T12:11:25.714Z",
+          "requestedJdTdb": 2461238.008737242,
+          "queryJdTdb": "2461238.008737241849"
+        },
+        {
+          "epoch": "2026-07-17T11:25:42.857Z",
+          "requestedJdTdb": 2461238.976991211,
+          "queryJdTdb": "2461238.976991211064"
+        },
+        {
+          "epoch": "2026-07-18T10:40:00.000Z",
+          "requestedJdTdb": 2461239.945245181,
+          "queryJdTdb": "2461239.945245181210"
+        },
+        {
+          "epoch": "2026-07-19T09:54:17.142Z",
+          "requestedJdTdb": 2461240.9134991392,
+          "queryJdTdb": "2461240.913499139249"
+        },
+        {
+          "epoch": "2026-07-20T09:08:34.285Z",
+          "requestedJdTdb": 2461241.8817531085,
+          "queryJdTdb": "2461241.881753108464"
+        },
+        {
+          "epoch": "2026-07-21T08:22:51.428Z",
+          "requestedJdTdb": 2461242.850007078,
+          "queryJdTdb": "2461242.850007078145"
+        },
+        {
+          "epoch": "2026-07-22T07:37:08.571Z",
+          "requestedJdTdb": 2461243.818261048,
+          "queryJdTdb": "2461243.818261047825"
+        },
+        {
+          "epoch": "2026-07-23T06:51:25.714Z",
+          "requestedJdTdb": 2461244.786515017,
+          "queryJdTdb": "2461244.786515017040"
+        },
+        {
+          "epoch": "2026-07-24T06:05:42.857Z",
+          "requestedJdTdb": 2461245.754768987,
+          "queryJdTdb": "2461245.754768987186"
+        },
+        {
+          "epoch": "2026-07-25T05:20:00.000Z",
+          "requestedJdTdb": 2461246.7230229564,
+          "queryJdTdb": "2461246.723022956401"
+        },
+        {
+          "epoch": "2026-07-26T04:34:17.142Z",
+          "requestedJdTdb": 2461247.6912769144,
+          "queryJdTdb": "2461247.691276914440"
+        },
+        {
+          "epoch": "2026-07-27T03:48:34.285Z",
+          "requestedJdTdb": 2461248.6595308846,
+          "queryJdTdb": "2461248.659530884586"
+        },
+        {
+          "epoch": "2026-07-28T03:02:51.428Z",
+          "requestedJdTdb": 2461249.627784854,
+          "queryJdTdb": "2461249.627784853801"
+        },
+        {
+          "epoch": "2026-07-29T02:17:08.571Z",
+          "requestedJdTdb": 2461250.596038824,
+          "queryJdTdb": "2461250.596038823947"
+        },
+        {
+          "epoch": "2026-07-30T01:31:25.714Z",
+          "requestedJdTdb": 2461251.564292793,
+          "queryJdTdb": "2461251.564292793162"
+        },
+        {
+          "epoch": "2026-07-31T00:45:42.857Z",
+          "requestedJdTdb": 2461252.532546763,
+          "queryJdTdb": "2461252.532546762843"
+        },
+        {
+          "epoch": "2026-08-01T00:00:00.000Z",
+          "requestedJdTdb": 2461253.5008007325,
+          "queryJdTdb": "2461253.500800732523"
+        }
+      ]
+    },
+    "frameNormalization": {
+      "canonical": "ICRF; Earth mean ecliptic at J2000.0 (IAU76/80)",
+      "origin": "Sun (10)",
+      "method": "Identity coordinates; verified Horizons REF_SYSTEM=ICRF REF_PLANE=ECLIPTIC CENTER=500@10 VEC_CORR=NONE response."
+    },
+    "observationArc": {
+      "start": "1835-08-21",
+      "end": "1994-01-11",
+      "sampleStatus": "EPHEMERIS_DERIVED_OUTSIDE_OBSERVATION_ARC"
+    },
+    "historicalSbdbMetadata": {
+      "datasetId": "pcs-ss02e-sbdb-priority-comets",
+      "generatedAt": "2026-08-09T03:04:00.677Z",
+      "role": "Historical identity, orbit solution, element uncertainty and non-gravitational metadata; not current state covariance",
+      "record": {
+        "spkid": "1000036",
+        "fullName": "1P/Halley",
+        "name": "Halley",
+        "designation": "1P",
+        "classification": "comet",
+        "orbitClass": "HTC",
+        "orbitClassName": "Halley-type Comet*",
+        "orbitId": "75",
+        "absoluteMagnitude": null,
+        "diameterKm": 11,
+        "elements": {
+          "e": 0.9679359956953211,
+          "a": 17.92863504856923,
+          "q": 0.5748638313743413,
+          "i": 162.1905300439129,
+          "om": 59.09894720612437,
+          "w": 112.2414314637764,
+          "ma": 274.3823371366792,
+          "tp": 2446469.9736161465,
+          "epochJdTdb": 2439875.5,
+          "periodDays": 27728.04608790421,
+          "aphelionAu": 35.28240626576412,
+          "meanMotionDegPerDay": 0.01298324443268444
+        },
+        "uncertainty": {
+          "e": 7.5527e-9,
+          "aAu": 9.9587e-9,
+          "qAu": 1.3552e-7,
+          "iDeg": 0.000015093,
+          "omDeg": 0.000019861,
+          "wDeg": 0.000020534,
+          "maDeg": 1.2457e-7,
+          "tpDays": 0.000012976,
+          "periodDays": 0.000023103
+        },
+        "conditionCode": "0",
+        "dataArcDays": 57852,
+        "observationsUsed": 8518,
+        "source": "NASA/JPL SBDB",
+        "referenceFrame": "J2000 ecliptic heliocentric osculating elements",
+        "solutionEpochTimeScale": "TDB",
+        "prefix": "P",
+        "kind": "cn",
+        "aliases": [
+          "1P/1982 U1",
+          "1986 III",
+          "1982i",
+          "1P/1909 R1",
+          "1910 II",
+          "1909c",
+          "1P/1835 P1",
+          "1835 III",
+          "1P/1758 Y1",
+          "1759 I",
+          "1P/1682 Q1",
+          "1682",
+          "1P/1607 S1",
+          "1607",
+          "1P/1531 P1",
+          "1531",
+          "1P/1456 K1",
+          "1456",
+          "1P/1378 S1",
+          "1378",
+          "1P/1301 R1",
+          "1301",
+          "1P/1222 R1",
+          "1222",
+          "1P/1145 G1",
+          "1145",
+          "1P/1066 G1",
+          "1066",
+          "1P/989 N1",
+          "989",
+          "1P/912 J1",
+          "912",
+          "1P/837 F1",
+          "837",
+          "1P/760 K1",
+          "760",
+          "1P/684 R1",
+          "684",
+          "1P/607 H1",
+          "607",
+          "1P/530 Q1",
+          "530",
+          "1P/451 L1",
+          "451",
+          "1P/374 E1",
+          "374",
+          "1P/295 J1",
+          "295",
+          "1P/218 H1",
+          "218",
+          "1P/141 F1",
+          "141",
+          "1P/66 B1",
+          "66",
+          "1P/-11 Q1",
+          "-11",
+          "1P/-86 Q1",
+          "-86",
+          "1P/-163 U1",
+          "-163",
+          "1P/-239 K1",
+          "-239"
+        ],
+        "orbitSolutionDate": "2025-11-21 15:57:34",
+        "firstObservation": "1835-08-21",
+        "lastObservation": "1994-01-11",
+        "perihelionCalendarTdb": "1986-Feb-08.47361615",
+        "modelParameters": [
+          {
+            "name": "A1",
+            "kind": "EST",
+            "value": 4.887055280193953e-10,
+            "sigma": 4e-11,
+            "units": "au/d^2",
+            "title": "non-grav. radial accel."
+          },
+          {
+            "name": "A2",
+            "kind": "EST",
+            "value": 1.554720285182461e-10,
+            "sigma": 4.575e-15,
+            "units": "au/d^2",
+            "title": "non-grav. transverse accel."
+          },
+          {
+            "name": "S0",
+            "kind": "EST",
+            "value": 577.878759926215,
+            "sigma": 27.33,
+            "units": "km",
+            "title": "center-of-light/mass offset"
+          }
+        ],
+        "nextPerihelionTdb": null
+      }
+    },
+    "historicalSourceValidation": {
+      "role": "Previous cache interpolation evidence only; the new product uses direct response rows and does not interpolate",
+      "method": "Independent direct Horizons comet vectors versus promoted cached-vector cubic-Hermite state.",
+      "comparisons": [
+        {
+          "epochUtc": "2025-04-17T06:17:00Z",
+          "jdTdb": 2460782.7626063153,
+          "object": "Halley",
+          "designation": "1P",
+          "spkid": "1000036",
+          "objectClass": "priority comet",
+          "referenceSource": "NASA/JPL Horizons direct VECTORS query",
+          "referenceCommand": "DES=1P;CAP;NOFRAG",
+          "pcsPositionAu": [
+            -19.62766689865566,
+            27.37684498347702,
+            -9.914369977043036
+          ],
+          "referencePositionAu": [
+            -19.62766689865611,
+            27.37684498347668,
+            -9.914369977043078
+          ],
+          "difference": 0.00008442982314174526,
+          "units": "km",
+          "tolerance": 0.5,
+          "toleranceBasis": "Object-specific cubic-Hermite ceiling for the deployed 3 d 1P cache, selected after withheld-epoch measurement; not observational uncertainty.",
+          "positionMode": "Cached Horizons vectors · cubic Hermite state",
+          "pass": true
+        },
+        {
+          "epochUtc": "2026-08-08T12:41:00Z",
+          "jdTdb": 2461261.0292729526,
+          "object": "Halley",
+          "designation": "1P",
+          "spkid": "1000036",
+          "objectClass": "priority comet",
+          "referenceSource": "NASA/JPL Horizons direct VECTORS query",
+          "referenceCommand": "DES=1P;CAP;NOFRAG",
+          "pcsPositionAu": [
+            -19.38491336702817,
+            27.4617215970104,
+            -9.860927526215233
+          ],
+          "referencePositionAu": [
+            -19.38491336702778,
+            27.46172159701037,
+            -9.860927526215274
+          ],
+          "difference": 0.00005840763861509908,
+          "units": "km",
+          "tolerance": 0.5,
+          "toleranceBasis": "Object-specific cubic-Hermite ceiling for the deployed 3 d 1P cache, selected after withheld-epoch measurement; not observational uncertainty.",
+          "positionMode": "Cached Horizons vectors · cubic Hermite state",
+          "pass": true
+        }
+      ]
+    },
+    "scope": "Validity covers the stored sample interval only. The authoritative source performs its own ephemeris integration; PCS performs no new orbit propagation."
+  },
+  "samples": [
+    {
+      "epoch": "2026-06-01T00:00:00.000Z",
+      "jdTdb": 2461192.500800751,
+      "calendarTdb": "A.D. 2026-Jun-01 00:01:09.1849",
+      "position": [
+        -19.42161986325635,
+        27.45234225321712,
+        -9.869538509926944
+      ],
+      "velocity": [
+        0.0005308564091379767,
+        0.0001436005223813891,
+        0.0001233302878127103
+      ]
+    },
+    {
+      "epoch": "2026-06-01T23:14:17.142Z",
+      "jdTdb": 2461193.46905471,
+      "calendarTdb": "A.D. 2026-Jun-01 23:15:26.3269",
+      "position": [
+        -19.42110579382021,
+        27.45248120232949,
+        -9.869419063106013
+      ],
+      "velocity": [
+        0.0005309919467825684,
+        0.0001434091347329147,
+        0.0001233959353441354
+      ]
+    },
+    {
+      "epoch": "2026-06-02T22:28:34.285Z",
+      "jdTdb": 2461194.437308679,
+      "calendarTdb": "A.D. 2026-Jun-02 22:29:43.4699",
+      "position": [
+        -19.42059159313911,
+        27.45261996616691,
+        -9.869299552719111
+      ],
+      "velocity": [
+        0.0005311274929052346,
+        0.0001432178197962268,
+        0.0001234615853213334
+      ]
+    },
+    {
+      "epoch": "2026-06-03T21:42:51.428Z",
+      "jdTdb": 2461195.405562649,
+      "calendarTdb": "A.D. 2026-Jun-03 21:44:00.6129",
+      "position": [
+        -19.42007726121176,
+        27.45275854479749,
+        -9.869179978765002
+      ],
+      "velocity": [
+        0.0005312630440631577,
+        0.0001430265757918266,
+        0.0001235272378701746
+      ]
+    },
+    {
+      "epoch": "2026-06-04T20:57:08.571Z",
+      "jdTdb": 2461196.373816618,
+      "calendarTdb": "A.D. 2026-Jun-04 20:58:17.7558",
+      "position": [
+        -19.41956279803576,
+        27.45289693828876,
+        -9.86906034124139
+      ],
+      "velocity": [
+        0.0005313985972194999,
+        0.0001428354008534673,
+        0.0001235928930749509
+      ]
+    },
+    {
+      "epoch": "2026-06-05T20:11:25.714Z",
+      "jdTdb": 2461197.342070588,
+      "calendarTdb": "A.D. 2026-Jun-05 20:12:34.8988",
+      "position": [
+        -19.41904820360975,
+        27.45303514670688,
+        -9.868940640145498
+      ],
+      "velocity": [
+        0.0005315341497004214,
+        0.0001426442930862503,
+        0.000123658550986652
+      ]
+    },
+    {
+      "epoch": "2026-06-06T19:25:42.857Z",
+      "jdTdb": 2461198.310324558,
+      "calendarTdb": "A.D. 2026-Jun-06 19:26:52.0418",
+      "position": [
+        -19.4185334779358,
+        27.4531731701159,
+        -9.868820875474754
+      ],
+      "velocity": [
+        0.0005316696991506852,
+        0.0001424532506101742,
+        0.0001237242116301362
+      ]
+    },
+    {
+      "epoch": "2026-06-07T18:40:00.000Z",
+      "jdTdb": 2461199.278578527,
+      "calendarTdb": "A.D. 2026-Jun-07 18:41:09.1848",
+      "position": [
+        -19.41801862101788,
+        27.45331100857815,
+        -9.868701047226502
+      ],
+      "velocity": [
+        0.000531805243490968,
+        0.000142262271590012,
+        0.0001237898750107465
+      ]
+    },
+    {
+      "epoch": "2026-06-08T17:54:17.142Z",
+      "jdTdb": 2461200.246832485,
+      "calendarTdb": "A.D. 2026-Jun-08 17:55:26.3267",
+      "position": [
+        -19.41750363286802,
+        27.45344866215256,
+        -9.868581155399543
+      ],
+      "velocity": [
+        0.0005319407808757784,
+        0.0001420713542579944,
+        0.0001238555411188843
+      ]
+    },
+    {
+      "epoch": "2026-06-09T17:08:34.285Z",
+      "jdTdb": 2461201.215086455,
+      "calendarTdb": "A.D. 2026-Jun-09 17:09:43.4697",
+      "position": [
+        -19.4169885134814,
+        27.45358613090133,
+        -9.868461199988358
+      ],
+      "velocity": [
+        0.0005320763096630631,
+        0.0001418804969170788,
+        0.0001239212099376022
+      ]
+    },
+    {
+      "epoch": "2026-06-10T16:22:51.428Z",
+      "jdTdb": 2461202.183340424,
+      "calendarTdb": "A.D. 2026-Jun-10 16:24:00.6127",
+      "position": [
+        -19.41647326287351,
+        27.45372341488006,
+        -9.868341180991834
+      ],
+      "velocity": [
+        0.0005322118283714025,
+        0.0001416896979611271,
+        0.0001239868814413998
+      ]
+    },
+    {
+      "epoch": "2026-06-11T15:37:08.571Z",
+      "jdTdb": 2461203.151594394,
+      "calendarTdb": "A.D. 2026-Jun-11 15:38:17.7557",
+      "position": [
+        -19.41595788105403,
+        27.45386051414471,
+        -9.868221098407215
+      ],
+      "velocity": [
+        0.0005323473356579501,
+        0.0001414989558670835,
+        0.0001240525556023692
+      ]
+    },
+    {
+      "epoch": "2026-06-12T14:51:25.714Z",
+      "jdTdb": 2461204.119848364,
+      "calendarTdb": "A.D. 2026-Jun-12 14:52:34.8986",
+      "position": [
+        -19.4154423680356,
+        27.45399742874939,
+        -9.868100952232167
+      ],
+      "velocity": [
+        0.000532482830291119,
+        0.0001413082691967558,
+        0.0001241182323912466
+      ]
+    },
+    {
+      "epoch": "2026-06-13T14:05:42.857Z",
+      "jdTdb": 2461205.088102333,
+      "calendarTdb": "A.D. 2026-Jun-13 14:06:52.0416",
+      "position": [
+        -19.41492672383029,
+        27.4541341587473,
+        -9.867980742463988
+      ],
+      "velocity": [
+        0.0005326183111301657,
+        0.000141117636591755,
+        0.0001241839117795239
+      ]
+    },
+    {
+      "epoch": "2026-06-14T13:20:00.000Z",
+      "jdTdb": 2461206.056356303,
+      "calendarTdb": "A.D. 2026-Jun-14 13:21:09.1846",
+      "position": [
+        -19.41441094845224,
+        27.45427070419007,
+        -9.867860469100233
+      ],
+      "velocity": [
+        0.000532753777106473,
+        0.0001409270567691847,
+        0.0001242495937403383
+      ]
+    },
+    {
+      "epoch": "2026-06-15T12:34:17.142Z",
+      "jdTdb": 2461207.024610261,
+      "calendarTdb": "A.D. 2026-Jun-15 12:35:26.3265",
+      "position": [
+        -19.41389504192253,
+        27.4544070651266,
+        -9.867740132139874
+      ],
+      "velocity": [
+        0.0005328892272071928,
+        0.0001407365285172458,
+        0.0001243152782487291
+      ]
+    },
+    {
+      "epoch": "2026-06-16T11:48:34.285Z",
+      "jdTdb": 2461207.992864231,
+      "calendarTdb": "A.D. 2026-Jun-16 11:49:43.4695",
+      "position": [
+        -19.4133790042446,
+        27.45454324160953,
+        -9.86761973157755
+      ],
+      "velocity": [
+        0.0005330246604691499,
+        0.000140546050679428,
+        0.0001243809652853815
+      ]
+    },
+    {
+      "epoch": "2026-06-17T11:02:51.428Z",
+      "jdTdb": 2461208.9611182,
+      "calendarTdb": "A.D. 2026-Jun-17 11:04:00.6125",
+      "position": [
+        -19.4128628354414,
+        27.45467923368551,
+        -9.867499267412281
+      ],
+      "velocity": [
+        0.0005331600759588597,
+        0.0001403556221613974,
+        0.0001244466548322778
+      ]
+    },
+    {
+      "epoch": "2026-06-18T10:17:08.571Z",
+      "jdTdb": 2461209.92937217,
+      "calendarTdb": "A.D. 2026-Jun-18 10:18:17.7554",
+      "position": [
+        -19.41234653553083,
+        27.4548150414017,
+        -9.867378739641694
+      ],
+      "velocity": [
+        0.0005332954727705217,
+        0.0001401652419150772,
+        0.0001245123468760526
+      ]
+    },
+    {
+      "epoch": "2026-06-19T09:31:25.714Z",
+      "jdTdb": 2461210.89762614,
+      "calendarTdb": "A.D. 2026-Jun-19 09:32:34.8985",
+      "position": [
+        -19.41183010453067,
+        27.45495066480456,
+        -9.867258148263206
+      ],
+      "velocity": [
+        0.0005334308500179188,
+        0.0001399749089339095,
+        0.0001245780414074587
+      ]
+    },
+    {
+      "epoch": "2026-06-20T08:45:42.857Z",
+      "jdTdb": 2461211.865880109,
+      "calendarTdb": "A.D. 2026-Jun-20 08:46:52.0414",
+      "position": [
+        -19.41131354246127,
+        27.45508610393911,
+        -9.86713749327464
+      ],
+      "velocity": [
+        0.000533566206828119,
+        0.0001397846222473947,
+        0.0001246437384210114
+      ]
+    },
+    {
+      "epoch": "2026-06-21T08:00:00.000Z",
+      "jdTdb": 2461212.834134079,
+      "calendarTdb": "A.D. 2026-Jun-21 08:01:09.1844",
+      "position": [
+        -19.41079684934209,
+        27.45522135884991,
+        -9.86701677467342
+      ],
+      "velocity": [
+        0.0005337015423381813,
+        0.0001395943809141011,
+        0.0001247094379153579
+      ]
+    },
+    {
+      "epoch": "2026-06-22T07:14:17.142Z",
+      "jdTdb": 2461213.802388037,
+      "calendarTdb": "A.D. 2026-Jun-22 07:15:26.3264",
+      "position": [
+        -19.41028002520065,
+        27.45535642957875,
+        -9.866895992458652
+      ],
+      "velocity": [
+        0.000533836855689262,
+        0.0001394041840192993,
+        0.0001247751398920097
+      ]
+    },
+    {
+      "epoch": "2026-06-23T06:28:34.285Z",
+      "jdTdb": 2461214.770642006,
+      "calendarTdb": "A.D. 2026-Jun-23 06:29:43.4693",
+      "position": [
+        -19.40976307004637,
+        27.45549131617147,
+        -9.866775146625033
+      ],
+      "velocity": [
+        0.0005339721460306552,
+        0.0001392140306601598,
+        0.0001248408443584925
+      ]
+    },
+    {
+      "epoch": "2026-06-24T05:42:51.428Z",
+      "jdTdb": 2461215.738895976,
+      "calendarTdb": "A.D. 2026-Jun-24 05:44:00.6123",
+      "position": [
+        -19.40924598390841,
+        27.4556260186681,
+        -9.866654237171648
+      ],
+      "velocity": [
+        0.0005341074125078153,
+        0.0001390239199550034,
+        0.0001249065513233583
+      ]
+    },
+    {
+      "epoch": "2026-06-25T04:57:08.571Z",
+      "jdTdb": 2461216.707149946,
+      "calendarTdb": "A.D. 2026-Jun-25 04:58:17.7553",
+      "position": [
+        -19.40872876680955,
+        27.4557605371097,
+        -9.866533264095905
+      ],
+      "velocity": [
+        0.0005342426542675727,
+        0.0001388338510290495,
+        0.0001249722607992727
+      ]
+    },
+    {
+      "epoch": "2026-06-26T04:11:25.714Z",
+      "jdTdb": 2461217.675403915,
+      "calendarTdb": "A.D. 2026-Jun-26 04:12:34.8982",
+      "position": [
+        -19.40821141877513,
+        27.45589487153607,
+        -9.866412227395596
+      ],
+      "velocity": [
+        0.0005343778704545628,
+        0.0001386438230140729,
+        0.0001250379728016869
+      ]
+    },
+    {
+      "epoch": "2026-06-27T03:25:42.857Z",
+      "jdTdb": 2461218.643657885,
+      "calendarTdb": "A.D. 2026-Jun-27 03:26:52.0412",
+      "position": [
+        -19.40769393982957,
+        27.45602902198658,
+        -9.86629112706809
+      ],
+      "velocity": [
+        0.0005345130602111617,
+        0.0001384538350431055,
+        0.0001251036873490386
+      ]
+    },
+    {
+      "epoch": "2026-06-28T02:40:00.000Z",
+      "jdTdb": 2461219.611911854,
+      "calendarTdb": "A.D. 2026-Jun-28 02:41:09.1842",
+      "position": [
+        -19.40717632999914,
+        27.45616298849951,
+        -9.866169963110972
+      ],
+      "velocity": [
+        0.0005346482226760518,
+        0.0001382638862479493,
+        0.0001251694044621803
+      ]
+    },
+    {
+      "epoch": "2026-06-29T01:54:17.142Z",
+      "jdTdb": 2461220.580165812,
+      "calendarTdb": "A.D. 2026-Jun-29 01:55:26.3262",
+      "position": [
+        -19.40665858931691,
+        27.45629677111078,
+        -9.866048735523206
+      ],
+      "velocity": [
+        0.0005347833569823874,
+        0.0001380739757578414,
+        0.0001252351241635264
+      ]
+    },
+    {
+      "epoch": "2026-06-30T01:08:34.285Z",
+      "jdTdb": 2461221.548419781,
+      "calendarTdb": "A.D. 2026-Jun-30 01:09:43.4691",
+      "position": [
+        -19.40614071779835,
+        27.45643036986019,
+        -9.865927444299416
+      ],
+      "velocity": [
+        0.0005349184622638968,
+        0.0001378841026873923,
+        0.0001253008464799117
+      ]
+    },
+    {
+      "epoch": "2026-07-01T00:22:51.428Z",
+      "jdTdb": 2461222.516673752,
+      "calendarTdb": "A.D. 2026-Jul-01 00:24:00.6121",
+      "position": [
+        -19.40562271547748,
+        27.45656378478213,
+        -9.865806089438335
+      ],
+      "velocity": [
+        0.0005350535376450071,
+        0.000137694266147045,
+        0.0001253665714378129
+      ]
+    },
+    {
+      "epoch": "2026-07-01T23:37:08.571Z",
+      "jdTdb": 2461223.484927721,
+      "calendarTdb": "A.D. 2026-Jul-01 23:38:17.7551",
+      "position": [
+        -19.40510458238466,
+        27.45669701591128,
+        -9.86568467093763
+      ],
+      "velocity": [
+        0.000535188582246517,
+        0.0001375044652320111,
+        0.0001254322990659164
+      ]
+    },
+    {
+      "epoch": "2026-07-02T22:51:25.714Z",
+      "jdTdb": 2461224.453181691,
+      "calendarTdb": "A.D. 2026-Jul-02 22:52:34.8981",
+      "position": [
+        -19.40458631854937,
+        27.45683006328188,
+        -9.86556318879453
+      ],
+      "velocity": [
+        0.0005353235951846718,
+        0.0001373146990205911,
+        0.0001254980293945551
+      ]
+    },
+    {
+      "epoch": "2026-07-03T22:05:42.857Z",
+      "jdTdb": 2461225.42143566,
+      "calendarTdb": "A.D. 2026-Jul-03 22:06:52.0410",
+      "position": [
+        -19.40406792400296,
+        27.45696292692703,
+        -9.865441643006454
+      ],
+      "velocity": [
+        0.0005354585755703676,
+        0.0001371249665724542,
+        0.0001255637624551323
+      ]
+    },
+    {
+      "epoch": "2026-07-04T21:20:00.000Z",
+      "jdTdb": 2461226.38968963,
+      "calendarTdb": "A.D. 2026-Jul-04 21:21:09.1840",
+      "position": [
+        -19.40354939877738,
+        27.45709560687893,
+        -9.865320033570745
+      ],
+      "velocity": [
+        0.0005355935225092814,
+        0.0001369352669255049,
+        0.0001256294982800559
+      ]
+    },
+    {
+      "epoch": "2026-07-05T20:34:17.142Z",
+      "jdTdb": 2461227.357943587,
+      "calendarTdb": "A.D. 2026-Jul-05 20:35:26.3260",
+      "position": [
+        -19.40303074291192,
+        27.45722810316722,
+        -9.865198360486234
+      ],
+      "velocity": [
+        0.0005357284351000739,
+        0.0001367455990955028,
+        0.0001256952369016421
+      ]
+    },
+    {
+      "epoch": "2026-07-06T19:48:34.285Z",
+      "jdTdb": 2461228.326197558,
+      "calendarTdb": "A.D. 2026-Jul-06 19:49:43.4690",
+      "position": [
+        -19.40251195642708,
+        27.4573604158256,
+        -9.865076623747095
+      ],
+      "velocity": [
+        0.0005358633124411421,
+        0.0001365559620635574,
+        0.0001257609783551784
+      ]
+    },
+    {
+      "epoch": "2026-07-07T19:02:51.428Z",
+      "jdTdb": 2461229.294451527,
+      "calendarTdb": "A.D. 2026-Jul-07 19:04:00.6119",
+      "position": [
+        -19.40199303936464,
+        27.45749254488153,
+        -9.864954823352265
+      ],
+      "velocity": [
+        0.0005359981536201082,
+        0.0001363663547877432,
+        0.0001258267226735679
+      ]
+    },
+    {
+      "epoch": "2026-07-08T18:17:08.571Z",
+      "jdTdb": 2461230.262705497,
+      "calendarTdb": "A.D. 2026-Jul-08 18:18:17.7549",
+      "position": [
+        -19.40147399175932,
+        27.4576244903635,
+        -9.864832959298779
+      ],
+      "velocity": [
+        0.0005361329577212672,
+        0.0001361767761894001,
+        0.0001258924698906349
+      ]
+    },
+    {
+      "epoch": "2026-07-09T17:31:25.714Z",
+      "jdTdb": 2461231.230959466,
+      "calendarTdb": "A.D. 2026-Jul-09 17:32:34.8979",
+      "position": [
+        -19.40095481364772,
+        27.45775625229867,
+        -9.86471103158387
+      ],
+      "velocity": [
+        0.0005362677238232804,
+        0.0001359872251528293,
+        0.0001259582200396689
+      ]
+    },
+    {
+      "epoch": "2026-07-10T16:45:42.857Z",
+      "jdTdb": 2461232.199213436,
+      "calendarTdb": "A.D. 2026-Jul-10 16:46:52.0409",
+      "position": [
+        -19.40043550506708,
+        27.45788783071318,
+        -9.864589040204685
+      ],
+      "velocity": [
+        0.000536402450999738,
+        0.0001357977005209253,
+        0.0001260239731532115
+      ]
+    },
+    {
+      "epoch": "2026-07-11T16:00:00.000Z",
+      "jdTdb": 2461233.167467405,
+      "calendarTdb": "A.D. 2026-Jul-11 16:01:09.1838",
+      "position": [
+        -19.39991606605578,
+        27.45801922563195,
+        -9.864466985158401
+      ],
+      "velocity": [
+        0.0005365371383193863,
+        0.0001356082010910379,
+        0.0001260897292625839
+      ]
+    },
+    {
+      "epoch": "2026-07-12T15:14:17.142Z",
+      "jdTdb": 2461234.135721364,
+      "calendarTdb": "A.D. 2026-Jul-12 15:15:26.3258",
+      "position": [
+        -19.39939649665838,
+        27.45815043707739,
+        -9.864344866443389
+      ],
+      "velocity": [
+        0.0005366717848453895,
+        0.0001354187256120235,
+        0.0001261554883967829
+      ]
+    },
+    {
+      "epoch": "2026-07-13T14:28:34.285Z",
+      "jdTdb": 2461235.103975333,
+      "calendarTdb": "A.D. 2026-Jul-13 14:29:43.4688",
+      "position": [
+        -19.39887679690331,
+        27.45828146507496,
+        -9.864222684054008
+      ],
+      "velocity": [
+        0.0005368063896420297,
+        0.000135229272770854,
+        0.0001262212505847478
+      ]
+    },
+    {
+      "epoch": "2026-07-14T13:42:51.428Z",
+      "jdTdb": 2461236.072229302,
+      "calendarTdb": "A.D. 2026-Jul-14 13:44:00.6117",
+      "position": [
+        -19.39835696683696,
+        27.45841230964455,
+        -9.864100437988583
+      ],
+      "velocity": [
+        0.000536940951767094,
+        0.0001350398411990843,
+        0.0001262870158504325
+      ]
+    },
+    {
+      "epoch": "2026-07-15T12:57:08.571Z",
+      "jdTdb": 2461237.040483272,
+      "calendarTdb": "A.D. 2026-Jul-15 12:58:17.7547",
+      "position": [
+        -19.39783700650133,
+        27.45854297080598,
+        -9.863978128244174
+      ],
+      "velocity": [
+        0.0005370754702795522,
+        0.0001348504294582104,
+        0.0001263527842148807
+      ]
+    },
+    {
+      "epoch": "2026-07-16T12:11:25.714Z",
+      "jdTdb": 2461238.008737242,
+      "calendarTdb": "A.D. 2026-Jul-16 12:12:34.8977",
+      "position": [
+        -19.3973169159391,
+        27.45867344857773,
+        -9.863855754817783
+      ],
+      "velocity": [
+        0.0005372099442407275,
+        0.0001346610360341943,
+        0.000126418555694732
+      ]
+    },
+    {
+      "epoch": "2026-07-17T11:25:42.857Z",
+      "jdTdb": 2461238.976991211,
+      "calendarTdb": "A.D. 2026-Jul-17 11:26:52.0406",
+      "position": [
+        -19.39679669519413,
+        27.45880374297672,
+        -9.86373331770644
+      ],
+      "velocity": [
+        0.0005373443727175977,
+        0.0001344716593296157,
+        0.0001264843303011555
+      ]
+    },
+    {
+      "epoch": "2026-07-18T10:40:00.000Z",
+      "jdTdb": 2461239.945245181,
+      "calendarTdb": "A.D. 2026-Jul-18 10:41:09.1837",
+      "position": [
+        -19.39627634431015,
+        27.45893385401849,
+        -9.86361081690694
+      ],
+      "velocity": [
+        0.0005374787547876294,
+        0.0001342822976542866,
+        0.0001265501080388291
+      ]
+    },
+    {
+      "epoch": "2026-07-19T09:54:17.142Z",
+      "jdTdb": 2461240.913499139,
+      "calendarTdb": "A.D. 2026-Jul-19 09:55:26.3256",
+      "position": [
+        -19.39575586333953,
+        27.45906378171502,
+        -9.863488252417904
+      ],
+      "velocity": [
+        0.0005376130895424696,
+        0.000134092949218747,
+        0.0001266158889034572
+      ]
+    },
+    {
+      "epoch": "2026-07-20T09:08:34.285Z",
+      "jdTdb": 2461241.881753108,
+      "calendarTdb": "A.D. 2026-Jul-20 09:09:43.4686",
+      "position": [
+        -19.39523525231601,
+        27.45919352608131,
+        -9.863365624233356
+      ],
+      "velocity": [
+        0.0005377473761026871,
+        0.0001339036121138408,
+        0.0001266816728836166
+      ]
+    },
+    {
+      "epoch": "2026-07-21T08:22:51.428Z",
+      "jdTdb": 2461242.850007078,
+      "calendarTdb": "A.D. 2026-Jul-21 08:24:00.6116",
+      "position": [
+        -19.39471451129241,
+        27.45932308712592,
+        -9.863242932351653
+      ],
+      "velocity": [
+        0.0005378816136178777,
+        0.0001337142843131657,
+        0.0001267474599541153
+      ]
+    },
+    {
+      "epoch": "2026-07-22T07:37:08.571Z",
+      "jdTdb": 2461243.818261048,
+      "calendarTdb": "A.D. 2026-Jul-22 07:38:17.7545",
+      "position": [
+        -19.39419364031689,
+        27.45945246485679,
+        -9.863120176769876
+      ],
+      "velocity": [
+        0.0005380158012852878,
+        0.0001335249636526959,
+        0.0001268132500768577
+      ]
+    },
+    {
+      "epoch": "2026-07-23T06:51:25.714Z",
+      "jdTdb": 2461244.786515017,
+      "calendarTdb": "A.D. 2026-Jul-23 06:52:34.8975",
+      "position": [
+        -19.3936726394383,
+        27.45958165927964,
+        -9.862997357485154
+      ],
+      "velocity": [
+        0.0005381499383640948,
+        0.0001333356478205879,
+        0.0001268790431976682
+      ]
+    },
+    {
+      "epoch": "2026-07-24T06:05:42.857Z",
+      "jdTdb": 2461245.754768987,
+      "calendarTdb": "A.D. 2026-Jul-24 06:06:52.0405",
+      "position": [
+        -19.39315150870522,
+        27.45971067039816,
+        -9.862874474494442
+      ],
+      "velocity": [
+        0.0005382840241950788,
+        0.0001331463343448936,
+        0.0001269448392436247
+      ]
+    },
+    {
+      "epoch": "2026-07-25T05:20:00.000Z",
+      "jdTdb": 2461246.723022956,
+      "calendarTdb": "A.D. 2026-Jul-25 05:21:09.1834",
+      "position": [
+        -19.39263024816854,
+        27.4598394982131,
+        -9.862751527795183
+      ],
+      "velocity": [
+        0.0005384180582238358,
+        0.0001329570205832778,
+        0.0001270106381195557
+      ]
+    },
+    {
+      "epoch": "2026-07-26T04:34:17.142Z",
+      "jdTdb": 2461247.691276914,
+      "calendarTdb": "A.D. 2026-Jul-26 04:35:26.3254",
+      "position": [
+        -19.39210885788415,
+        27.4599681427215,
+        -9.862628517386
+      ],
+      "velocity": [
+        0.0005385520400290613,
+        0.0001327677037143277,
+        0.0001270764397041963
+      ]
+    },
+    {
+      "epoch": "2026-07-27T03:48:34.285Z",
+      "jdTdb": 2461248.659530885,
+      "calendarTdb": "A.D. 2026-Jul-27 03:49:43.4684",
+      "position": [
+        -19.39158733789022,
+        27.46009660392198,
+        -9.862505443261384
+      ],
+      "velocity": [
+        0.0005386859693630579,
+        0.0001325783807224149,
+        0.0001271422438492418
+      ]
+    },
+    {
+      "epoch": "2026-07-28T03:02:51.428Z",
+      "jdTdb": 2461249.627784854,
+      "calendarTdb": "A.D. 2026-Jul-28 03:04:00.6114",
+      "position": [
+        -19.39106568824461,
+        27.46022488180535,
+        -9.862382305420594
+      ],
+      "velocity": [
+        0.00053881984618318,
+        0.0001323890484086802,
+        0.0001272080503705625
+      ]
+    },
+    {
+      "epoch": "2026-07-29T02:17:08.571Z",
+      "jdTdb": 2461250.596038824,
+      "calendarTdb": "A.D. 2026-Jul-29 02:18:17.7544",
+      "position": [
+        -19.39054390899708,
+        27.4603529763612,
+        -9.862259103861193
+      ],
+      "velocity": [
+        0.0005389536707063482,
+        0.0001321997033841782,
+        0.0001272738590475709
+      ]
+    },
+    {
+      "epoch": "2026-07-30T01:31:25.714Z",
+      "jdTdb": 2461251.564292793,
+      "calendarTdb": "A.D. 2026-Jul-30 01:32:34.8973",
+      "position": [
+        -19.39002200019905,
+        27.46048088757528,
+        -9.862135838581462
+      ],
+      "velocity": [
+        0.0005390874434609408,
+        0.0001320103420859862,
+        0.0001273396696179061
+      ]
+    },
+    {
+      "epoch": "2026-07-31T00:45:42.857Z",
+      "jdTdb": 2461252.532546763,
+      "calendarTdb": "A.D. 2026-Jul-31 00:46:52.0403",
+      "position": [
+        -19.38949996189948,
+        27.46060861543022,
+        -9.862012509579529
+      ],
+      "velocity": [
+        0.000539221165347482,
+        0.0001318209607987879,
+        0.0001274054817742775
+      ]
+    },
+    {
+      "epoch": "2026-08-01T00:00:00.000Z",
+      "jdTdb": 2461253.500800733,
+      "calendarTdb": "A.D. 2026-Aug-01 00:01:09.1833",
+      "position": [
+        -19.38897779414727,
+        27.46073615990476,
+        -9.861889116854089
+      ],
+      "velocity": [
+        0.0005393548377022148,
+        0.0001316315556941574,
+        0.0001274712951613018
+      ]
+    }
+  ]
+}

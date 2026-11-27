@@ -144,9 +144,9 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
     const mercury=find(e=>e.canonicalObjectId==='mercury'&&e.productType==='TRAJECTORY');await select(mercury);
     await page.locator('[data-archive-orbit]').click();
     await page.waitForFunction(()=>PCS4DDebug.snapshot().selected.includes('mercury'));
-    const orbital=await page.evaluate(()=>PCS4DDebug.snapshot());assert.equal(orbital.productCount,16);assert(!orbital.selected.includes('moon'));
+    const orbital=await page.evaluate(()=>PCS4DDebug.snapshot());assert.equal(orbital.productCount,17);assert(!orbital.selected.includes('moon'));
     assert.equal(orbital.analysis.contract.objectB,'mercury');
-    report.tests.push('Admitted archive trajectory enters the shared 16-object orbital workspace; Moon remains excluded');
+    report.tests.push('Admitted archive trajectory enters the shared 17-object orbital workspace; Moon remains excluded');
 
     await select(gcns);
     const voidUrl='**/'+voids.files.JSON;
