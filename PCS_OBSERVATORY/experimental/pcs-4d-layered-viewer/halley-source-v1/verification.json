@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "pcs-4d-halley-source-verification-v1",
+  "status": "PASS",
+  "checks": [
+    "Canonical 1P/Halley / SBDB 1000036 identity",
+    "JPL#75; Sun (10), DE441; ICRF J2000 ecliptic; AU and AU/day; geometric vectors",
+    "64 original UTC epochs, pinned validated UTC to TDB mapping, <= 0.1 ms returned-JD serialization error",
+    "All 64 positions and velocities copied exactly from raw response",
+    "No interpolation, missing-value filling, inferred epochs or original artifact replacement"
+  ],
+  "samples": 64,
+  "scientificHash": "385eae0850fef11e1895aa4ee6654804b14760dc7317c994fac75f8e8db9147f",
+  "files": {
+    "raw-response.json": {
+      "sha256": "c0c1384161d5b003a615cec69b5642c6c8fef332fcd858c6d43408b5ba08a275",
+      "bytes": 28530
+    },
+    "request.json": {
+      "sha256": "80f9879ecc20b7316e306d9411830aa41b7689ae3d58b73dd3729b27e5b17503",
+      "bytes": 19705
+    },
+    "product.json": {
+      "sha256": "56e2ab8eba8f011c5ac3daa429d0348cdb3298ce5f6146b190193f9e76f97238",
+      "bytes": 54592
+    }
+  },
+  "limitation": "Software/source-contract validation; not independent scientific or human acceptance."
+}

@@ -116,9 +116,12 @@ if (host) {
     if(scene.status==='FRAME_CONFLICT')limitations.unshift('來源座標契約存在衝突；原始資料保留供檢查，三維疊加與軌道比較停用。');
     if(scene.status==='NATIVE_3D')limitations.unshift('僅呈現來源已存 XYZ；未進行座標／時間轉換、軌道傳播或距離推算。不同產品各自保留原始尺度。');
     for(const value of [...new Set(limitations.map(printable))]){const li=document.createElement('li');li.textContent=value;list.append(li);}
-    const temporal=entry.epochMode==='TEMPORAL_EVALUATED'&&scene.status!=='FRAME_CONFLICT'&&admittedTemporal.has(entry.canonicalObjectId);
+    // Halley's archive geometry has no sample times. The bridge opens the
+    // separately verified Horizons state-vector product, never that geometry.
+    const halley=entry.canonicalObjectId==='sbdb:1000036';
+    const temporal=scene.status!=='FRAME_CONFLICT'&&(halley||(entry.epochMode==='TEMPORAL_EVALUATED'&&admittedTemporal.has(entry.canonicalObjectId)));
     $('[data-archive-orbit]').disabled=!temporal;
-    $('[data-archive-orbit]').title=temporal?'Open the admitted stored trajectory for this object':'This product is not admitted to the orbital time/coordinate comparison.';
+    $('[data-archive-orbit]').title=halley?'Open 64 separately sourced JPL Horizons state vectors; this static orbit is not assigned observation times.':temporal?'Open the admitted stored trajectory for this object':'This product is not admitted to the orbital time/coordinate comparison.';
   }
 
   function renderDownloads(result) {

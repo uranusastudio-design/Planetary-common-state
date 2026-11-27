@@ -1,6 +1,6 @@
 {
   "schemaVersion": "pcs-4d-read-only-source-adapter-v1",
-  "adapterVersion": "1.1.0",
+  "adapterVersion": "1.2.0",
   "sourceCommit": "6022744bc60cbf458a5fb8294f5367a9e6d4f8a7",
   "artifacts": [
     {
@@ -381,6 +381,26 @@
       ],
       "retrievalStatus": "NOT_DECLARED_IN_FROZEN_METADATA",
       "retrievalReason": "The frozen source records dataset generation time but do not declare an upstream acquisition timestamp. Generation time is preserved separately; acquisition time remains null."
+    },
+    "halley": {
+      "canonicalObjectId": "sbdb:1000036",
+      "name": "1P/Halley",
+      "product": {
+        "path": "halley-source-v1/product.json",
+        "sha256": "56e2ab8eba8f011c5ac3daa429d0348cdb3298ce5f6146b190193f9e76f97238"
+      },
+      "raw": {
+        "path": "halley-source-v1/raw-response.json",
+        "sha256": "c0c1384161d5b003a615cec69b5642c6c8fef332fcd858c6d43408b5ba08a275"
+      },
+      "request": {
+        "path": "halley-source-v1/request.json",
+        "sha256": "80f9879ecc20b7316e306d9411830aa41b7689ae3d58b73dd3729b27e5b17503"
+      },
+      "verification": {
+        "path": "halley-source-v1/verification.json",
+        "sha256": "9ebf9c8dda39bc4f8059ad8d0a5cad20292803fb2694a9a75a6bdfee4249b0cf"
+      }
     }
   }
 }

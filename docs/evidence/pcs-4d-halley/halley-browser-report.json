@@ -1,0 +1,19 @@
+{
+  "url": "http://127.0.0.1:32865/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/",
+  "checkedAt": "2026-11-27T09:06:09.580Z",
+  "mode": "Pinned Halley JPL state vectors; no synthetic ephemerides",
+  "tests": [
+    "Halley is selectable as the 17th source; all 64 stored position/velocity states and metadata match the pinned product; Earth/Halley has 64 exact common epochs",
+    "360-degree camera and stored-time navigation preserve source hashes; Halley label and velocity arrow render at a later stored epoch",
+    "Archive Halley search and Load orbital comparison open the separately sourced time trajectory without assigning times to the static orbit or altering 218 archive entries",
+    "Downloaded Scientific JSON preserves all Halley source states, provenance, units, validity, uncertainties and pair-analysis results",
+    "Missing or hash-tampered Halley source leaves the original 16 sources and Earth/Mars results intact, with an explicit pending state and no substitute coordinates"
+  ],
+  "screenshots": [
+    "halley-desktop.png",
+    "halley-mobile.png"
+  ],
+  "errors": [],
+  "status": "PASS",
+  "productFixtureSha256": "56e2ab8eba8f011c5ac3daa429d0348cdb3298ce5f6146b190193f9e76f97238"
+}
