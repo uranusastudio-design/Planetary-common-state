@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildExport,toJSON,toCSV,toSVG,stableJSON} from './export.mjs';
+
+const fixture=()=>({schemaVersion:'pcs-geometric-evolution-v0.1',modelVersion:'0.1.0',dataMode:'PURE_MATHEMATICS',experiment:{schemaVersion:'pcs-geometric-experiment-v0.1',name:'Test <geometry>',mode:'PURE_MATHEMATICS',precision:150,parameters:{a:'1e100'},time:{start:'-1e100',end:'1e100',samples:2,method:'LINEAR'},objects:[{id:'p',type:'point',coordinates:['t','0','0']}],analysis:{mode:'FINITE_DOMAIN'}},precision:{digits:150},coordinateFrame:'MATHEMATICAL_CARTESIAN',positionUnit:'u',time:{times:['-1e100','1e100'],method:'LINEAR',breakBefore:[]},frames:[{t:'-1e100',objects:[{id:'p',unit:'u',status:'VALID',vertices:[['-1e100','0','0']],edges:[],faces:[]}],metrics:{distance:{value:null,status:'UNDEFINED',unit:'u',method:'Two points required'}}},{t:'1e100',objects:[{id:'p',unit:'u',status:'VALID',vertices:[['1e100','0','0']],edges:[],faces:[]}],metrics:{}}],analysis:{asymptotic:{status:'INCONCLUSIVE',reason:'Finite mode'}},limitations:['Mathematical model only'],diagnostics:{samples:2}});
+const display=()=>({index:0,camera:{q:[0,0,0,1],pan:[0,0],zoom:1},layers:[],render:{viewport:{width:800,height:600},time:'-1e100',normalization:{span:'2e100'},limitations:[],commands:[{kind:'line',a:{x:1,y:2},b:{x:100,y:200},color:'#9ae3bf',opacity:1,lineWidth:1.2}]}});
+
+test('JSON preserves complete experiment, decimal values, method and layer settings',async()=>{
+  const result=fixture(),view=display(),bundle=await buildExport(result,view),decoded=JSON.parse(toJSON(bundle));
+  assert.deepEqual(decoded.scientific,result);assert.deepEqual(decoded.display,view);
+  assert.equal(decoded.scientific.frames[0].objects[0].vertices[0][0],'-1e100');
+  assert.match(bundle.scientificHash,/^[a-f0-9]{64}$/);
+  assert.equal(bundle.provenance.observation,false);
+  assert.equal(bundle.provenance.arithmeticLibrary.version,'10.6.0');
+});
+
+test('camera and history style changes do not change scientific hashes',async()=>{
+  const first=await buildExport(fixture(),display()),view=display();view.camera.zoom=12;view.layers=[{id:'TRAILS',opacity:.2}];
+  const second=await buildExport(fixture(),view);
+  assert.equal(first.scientificHash,second.scientificHash);
+});
+
+test('export captures scientific and display data before asynchronous hashing',async()=>{
+  const source=fixture(),view=display(),pending=buildExport(source,view);
+  source.frames[0].t='999';view.camera.zoom=50;view.render.commands[0].a.x=999;
+  const bundle=await pending;
+  assert.equal(bundle.scientific.frames[0].t,'-1e100');assert.equal(bundle.display.camera.zoom,1);assert.equal(bundle.display.render.commands[0].a.x,1);
+});
+
+test('CSV contains exact coordinate strings, metric status and science hash',async()=>{
+  const bundle=await buildExport(fixture(),display()),csv=toCSV(bundle);
+  assert(csv.includes('"-1e100"'));assert(csv.includes('"UNDEFINED"'));assert(csv.includes('"MATHEMATICAL_CARTESIAN"'));assert(csv.includes(bundle.scientificHash));assert(csv.includes('"analysis"'));
+});
+
+test('SVG uses captured projected commands and embeds all reproducible metadata',async()=>{
+  const bundle=await buildExport(fixture(),display()),svg=toSVG(bundle);
+  assert(svg.includes('<line x1="1" y1="2" x2="100" y2="200"'));
+  assert(svg.includes('Test &lt;geometry&gt;'));assert(svg.includes(bundle.scientificHash));assert(svg.includes('DISPLAY SPACE'));assert(svg.includes('1e100'));
+});
+
+test('invalid numbers or other data modes are rejected, not coerced to zero',async()=>{
+  assert.throws(()=>stableJSON({value:NaN}),/Non-finite/);assert.throws(()=>stableJSON({value:undefined}),/Undefined/);
+  const source=fixture();source.dataMode='OBSERVED_ASTRONOMY';await assert.rejects(buildExport(source,display()),/PURE_MATHEMATICS/);
+  const bundle=await buildExport(fixture(),display());bundle.display.render.commands[0].a.x=Infinity;
+  assert.throws(()=>toSVG(bundle),/Non-finite/);
+});

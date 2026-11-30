@@ -1,0 +1,592 @@
+TAP version 13
+# Subtest: distance, angle, area, normal and centroid agree with analytic geometry
+ok 1 - distance, angle, area, normal and centroid agree with analytic geometry
+  ---
+  duration_ms: 3.608567
+  type: 'test'
+  ...
+# Subtest: 3-4-5 distance and tetrahedron analytic volume
+ok 2 - 3-4-5 distance and tetrahedron analytic volume
+  ---
+  duration_ms: 16.769131
+  type: 'test'
+  ...
+# Subtest: degenerate triangle and coplanar tetrahedron have zero measure, undefined normals only when needed
+ok 3 - degenerate triangle and coplanar tetrahedron have zero measure, undefined normals only when needed
+  ---
+  duration_ms: 9.82465
+  type: 'test'
+  ...
+# Subtest: missing, nonfinite or implicit projection coordinates are not coerced to zero
+ok 4 - missing, nonfinite or implicit projection coordinates are not coerced to zero
+  ---
+  duration_ms: 0.608511
+  type: 'test'
+  ...
+# Subtest: large exact coordinate offsets remain distinct with sufficient precision
+ok 5 - large exact coordinate offsets remain distinct with sufficient precision
+  ---
+  duration_ms: 6.277994
+  type: 'test'
+  ...
+# Subtest: finite recurrence distinguishes absolute coordinates and translation
+ok 6 - finite recurrence distinguishes absolute coordinates and translation
+  ---
+  duration_ms: 12.351905
+  type: 'test'
+  ...
+# Subtest: full-rank reflection has identical distances but opposite chirality
+ok 7 - full-rank reflection has identical distances but opposite chirality
+  ---
+  duration_ms: 3.728886
+  type: 'test'
+  ...
+# Subtest: proper rotation, uniform scaling and anisotropic stretch are distinct
+ok 8 - proper rotation, uniform scaling and anisotropic stretch are distinct
+  ---
+  duration_ms: 10.910439
+  type: 'test'
+  ...
+# Subtest: planar mirror can be a proper 3D rotation while chirality remains underdetermined
+ok 9 - planar mirror can be a proper 3D rotation while chirality remains underdetermined
+  ---
+  duration_ms: 2.251447
+  type: 'test'
+  ...
+# Subtest: near-degenerate orientation and correspondence/resource failures stay explicit
+ok 10 - near-degenerate orientation and correspondence/resource failures stay explicit
+  ---
+  duration_ms: 14.140026
+  type: 'test'
+  ...
+# Subtest: nonuniform rates match quadratic analytic derivatives and retain units
+ok 11 - nonuniform rates match quadratic analytic derivatives and retain units
+  ---
+  duration_ms: 53.652232
+  type: 'test'
+  ...
+# Subtest: curvature from nonuniform derivatives matches a quadratic trajectory
+ok 12 - curvature from nonuniform derivatives matches a quadratic trajectory
+  ---
+  duration_ms: 5.203301
+  type: 'test'
+  ...
+# Subtest: finite stencil is not labeled analytic even when it fits samples exactly
+ok 13 - finite stencil is not labeled analytic even when it fits samples exactly
+  ---
+  duration_ms: 1.061022
+  type: 'test'
+  ...
+# Subtest: rates do not bridge invalid gaps, duplicate times or topology changes
+ok 14 - rates do not bridge invalid gaps, duplicate times or topology changes
+  ---
+  duration_ms: 0.39154
+  type: 'test'
+  ...
+# Subtest: asymptotic polynomial and rational limits are verified symbolically without sample time
+ok 15 - asymptotic polynomial and rational limits are verified symbolically without sample time
+  ---
+  duration_ms: 2.836523
+  type: 'test'
+  ...
+# Subtest: proof coefficient algebra cannot round away a leading term
+ok 16 - proof coefficient algebra cannot round away a leading term
+  ---
+  duration_ms: 0.766115
+  type: 'test'
+  ...
+# Subtest: simple exponential and sinusoidal limits distinguish decay, divergence and no limit
+ok 17 - simple exponential and sinusoidal limits distinguish decay, divergence and no limit
+  ---
+  duration_ms: 0.330821
+  type: 'test'
+  ...
+# Subtest: unsupported or transformed expressions stay inconclusive; undefined domains remain undefined
+ok 18 - unsupported or transformed expressions stay inconclusive; undefined domains remain undefined
+  ---
+  duration_ms: 0.799305
+  type: 'test'
+  ...
+# Subtest: comparison declares tolerance units and never promotes a 2D projection to 3D equivalence
+ok 19 - comparison declares tolerance units and never promotes a 2D projection to 3D equivalence
+  ---
+  duration_ms: 3.256006
+  type: 'test'
+  ...
+# Subtest: raw nonliteral parameter definitions are not silently treated as exact rounded constants
+ok 20 - raw nonliteral parameter definitions are not silently treated as exact rounded constants
+  ---
+  duration_ms: 0.168099
+  type: 'test'
+  ...
+# Subtest: numerical range and cancellation cannot manufacture zero geometry or a zero exponential constant
+ok 21 - numerical range and cancellation cannot manufacture zero geometry or a zero exponential constant
+  ---
+  duration_ms: 1.103525
+  type: 'test'
+  ...
+# Subtest: ten editable experiments compute independently of DOM and leave definitions unchanged
+ok 22 - ten editable experiments compute independently of DOM and leave definitions unchanged
+  ---
+  duration_ms: 882.254357
+  type: 'test'
+  ...
+# Subtest: 1e100 finite time is independent of sample count and astronomy epochs
+ok 23 - 1e100 finite time is independent of sample count and astronomy epochs
+  ---
+  duration_ms: 1.444872
+  type: 'test'
+  ...
+# Subtest: insufficient trigonometric phase precision is reported, not fabricated
+ok 24 - insufficient trigonometric phase precision is reported, not fabricated
+  ---
+  duration_ms: 2.057149
+  type: 'test'
+  ...
+# Subtest: singular and unresolved discontinuous intervals produce explicit gaps
+ok 25 - singular and unresolved discontinuous intervals produce explicit gaps
+  ---
+  duration_ms: 1.454466
+  type: 'test'
+  ...
+# Subtest: adaptive error refinement is bounded and honestly uncertified
+ok 26 - adaptive error refinement is bounded and honestly uncertified
+  ---
+  duration_ms: 7.151067
+  type: 'test'
+  ...
+# Subtest: true 3D and explicit projection measurements keep separate unit-bearing outputs
+ok 27 - true 3D and explicit projection measurements keep separate unit-bearing outputs
+  ---
+  duration_ms: 8.561798
+  type: 'test'
+  ...
+# Subtest: finite recurrence cannot prove an infinite period; symbolic infinity is separate
+ok 28 - finite recurrence cannot prove an infinite period; symbolic infinity is separate
+  ---
+  duration_ms: 4.119265
+  type: 'test'
+  ...
+# Subtest: sequence prefix uses explicit recurrence initial conditions and remains reproducible
+ok 29 - sequence prefix uses explicit recurrence initial conditions and remains reproducible
+  ---
+  duration_ms: 797.579789
+  type: 'test'
+  ...
+# Subtest: wrong modes, mixed units, duplicate IDs and unsafe JSON fail admission
+ok 30 - wrong modes, mixed units, duplicate IDs and unsafe JSON fail admission
+  ---
+  duration_ms: 0.930038
+  type: 'test'
+  ...
+# Subtest: many simultaneous objects and high precision retain independent IDs and exact geometry
+ok 31 - many simultaneous objects and high precision retain independent IDs and exact geometry
+  ---
+  duration_ms: 9.593237
+  type: 'test'
+  ...
+# Subtest: coarse sampling exposes aliasing; refinement is evidence, not a periodicity proof
+ok 32 - coarse sampling exposes aliasing; refinement is evidence, not a periodicity proof
+  ---
+  duration_ms: 55.905846
+  type: 'test'
+  ...
+# Subtest: finite-difference curvature converges toward the analytic circle value
+ok 33 - finite-difference curvature converges toward the analytic circle value
+  ---
+  duration_ms: 148.974858
+  type: 'test'
+  ...
+# Subtest: frequency ratios remain declared-model approximations, not period proofs
+ok 34 - frequency ratios remain declared-model approximations, not period proofs
+  ---
+  duration_ms: 39.403645
+  type: 'test'
+  ...
+# Subtest: expansion evaluates implicit time at every sample instead of reusing static geometry
+ok 35 - expansion evaluates implicit time at every sample instead of reusing static geometry
+  ---
+  duration_ms: 1.738446
+  type: 'test'
+  ...
+# Subtest: contraction evaluates implicit time at every sample instead of reusing static geometry
+ok 36 - contraction evaluates implicit time at every sample instead of reusing static geometry
+  ---
+  duration_ms: 1.395197
+  type: 'test'
+  ...
+# Subtest: oscillation evaluates implicit time at every sample instead of reusing static geometry
+ok 37 - oscillation evaluates implicit time at every sample instead of reusing static geometry
+  ---
+  duration_ms: 1.735793
+  type: 'test'
+  ...
+# Subtest: default rotation evaluates implicit time at every sample instead of reusing static geometry
+ok 38 - default rotation evaluates implicit time at every sample instead of reusing static geometry
+  ---
+  duration_ms: 1.903551
+  type: 'test'
+  ...
+# Subtest: null-angle rotation evaluates implicit time at every sample instead of reusing static geometry
+ok 39 - null-angle rotation evaluates implicit time at every sample instead of reusing static geometry
+  ---
+  duration_ms: 2.28711
+  type: 'test'
+  ...
+# Subtest: nested composition evaluates implicit time at every sample instead of reusing static geometry
+ok 40 - nested composition evaluates implicit time at every sample instead of reusing static geometry
+  ---
+  duration_ms: 1.575024
+  type: 'test'
+  ...
+# Subtest: constant nested transforms still safely reuse static geometry
+ok 41 - constant nested transforms still safely reuse static geometry
+  ---
+  duration_ms: 7.450211
+  type: 'test'
+  ...
+# Subtest: ten independently identified editable constructions declare pure mathematics
+ok 42 - ten independently identified editable constructions declare pure mathematics
+  ---
+  duration_ms: 2.216434
+  type: 'test'
+  ...
+# Subtest: editable copies cannot mutate other experiments or the frozen library
+ok 43 - editable copies cannot mutate other experiments or the frozen library
+  ---
+  duration_ms: 1.097026
+  type: 'test'
+  ...
+# Subtest: time span is independent of sample count, and signed domains are explicit
+ok 44 - time span is independent of sample count, and signed domains are explicit
+  ---
+  duration_ms: 0.177664
+  type: 'test'
+  ...
+# Subtest: sequence definition preserves its initial conditions and model-space embedding
+ok 45 - sequence definition preserves its initial conditions and model-space embedding
+  ---
+  duration_ms: 0.862068
+  type: 'test'
+  ...
+# Subtest: editable circle/ellipse and signed helix match analytic positions
+ok 46 - editable circle/ellipse and signed helix match analytic positions
+  ---
+  duration_ms: 11.046687
+  type: 'test'
+  ...
+# Subtest: rigid triangle preserves area and zero-amplitude tetrahedron restores its initial vertices
+ok 47 - rigid triangle preserves area and zero-amplitude tetrahedron restores its initial vertices
+  ---
+  duration_ms: 22.414171
+  type: 'test'
+  ...
+# Subtest: geometric growth and golden-ratio construction preserve their mathematical definitions
+ok 48 - geometric growth and golden-ratio construction preserve their mathematical definitions
+  ---
+  duration_ms: 1.225175
+  type: 'test'
+  ...
+# Subtest: every non-sequence template evaluates finite 3D geometry across its initial interval
+ok 49 - every non-sequence template evaluates finite 3D geometry across its initial interval
+  ---
+  duration_ms: 561.789324
+  type: 'test'
+  ...
+# Subtest: the editable recurrence produces Fibonacci values without JavaScript execution
+ok 50 - the editable recurrence produces Fibonacci values without JavaScript execution
+  ---
+  duration_ms: 1.41037
+  type: 'test'
+  ...
+# Subtest: JSON preserves complete experiment, decimal values, method and layer settings
+ok 51 - JSON preserves complete experiment, decimal values, method and layer settings
+  ---
+  duration_ms: 24.639738
+  type: 'test'
+  ...
+# Subtest: camera and history style changes do not change scientific hashes
+ok 52 - camera and history style changes do not change scientific hashes
+  ---
+  duration_ms: 7.194369
+  type: 'test'
+  ...
+# Subtest: export captures scientific and display data before asynchronous hashing
+ok 53 - export captures scientific and display data before asynchronous hashing
+  ---
+  duration_ms: 1.281538
+  type: 'test'
+  ...
+# Subtest: CSV contains exact coordinate strings, metric status and science hash
+ok 54 - CSV contains exact coordinate strings, metric status and science hash
+  ---
+  duration_ms: 2.415128
+  type: 'test'
+  ...
+# Subtest: SVG uses captured projected commands and embeds all reproducible metadata
+ok 55 - SVG uses captured projected commands and embeds all reproducible metadata
+  ---
+  duration_ms: 2.3619
+  type: 'test'
+  ...
+# Subtest: invalid numbers or other data modes are rejected, not coerced to zero
+ok 56 - invalid numbers or other data modes are rejected, not coerced to zero
+  ---
+  duration_ms: 2.691168
+  type: 'test'
+  ...
+# Subtest: decimal arithmetic, polynomial precedence, negative powers and right associativity
+ok 57 - decimal arithmetic, polynomial precedence, negative powers and right associativity
+  ---
+  duration_ms: 2.463059
+  type: 'test'
+  ...
+# Subtest: piecewise conditions and logical operators evaluate only their selected branch
+ok 58 - piecewise conditions and logical operators evaluate only their selected branch
+  ---
+  duration_ms: 0.65499
+  type: 'test'
+  ...
+# Subtest: function whitelist covers real arithmetic and rejects domains and singularities
+ok 59 - function whitelist covers real arithmetic and rejects domains and singularities
+  ---
+  duration_ms: 3.431855
+  type: 'test'
+  ...
+# Subtest: safe parser rejects JavaScript, properties, assignment, unknown calls and accessor parameters
+ok 60 - safe parser rejects JavaScript, properties, assignment, unknown calls and accessor parameters
+  ---
+  duration_ms: 0.424829
+  type: 'test'
+  ...
+# Subtest: compiled AST is immutable and does not retain prior variables
+ok 61 - compiled AST is immutable and does not retain prior variables
+  ---
+  duration_ms: 0.529745
+  type: 'test'
+  ...
+# Subtest: finite extreme positive and negative times remain decimal values without a fixed time cap
+ok 62 - finite extreme positive and negative times remain decimal values without a fixed time cap
+  ---
+  duration_ms: 0.184463
+  type: 'test'
+  ...
+# Subtest: precision loss, numeric range and underflow have explicit statuses
+ok 63 - precision loss, numeric range and underflow have explicit statuses
+  ---
+  duration_ms: 2.185057
+  type: 'test'
+  ...
+# Subtest: period reduction handles huge exact periods without floating-point phase loss
+ok 64 - period reduction handles huge exact periods without floating-point phase loss
+  ---
+  duration_ms: 5.933863
+  type: 'test'
+  ...
+# Subtest: high precision numerical functions agree with analytic identities to declared tolerance
+ok 65 - high precision numerical functions agree with analytic identities to declared tolerance
+  ---
+  duration_ms: 7.881307
+  type: 'test'
+  ...
+# Subtest: expression size and nesting budgets fail explicitly
+ok 66 - expression size and nesting budgets fail explicitly
+  ---
+  duration_ms: 0.729691
+  type: 'test'
+  ...
+# Subtest: a tangent pole cannot masquerade as a large finite result
+ok 67 - a tangent pole cannot masquerade as a large finite result
+  ---
+  duration_ms: 2.721862
+  type: 'test'
+  ...
+# Subtest: two-dimensional fixed and parameterized moving points preserve declared units and inputs
+ok 68 - two-dimensional fixed and parameterized moving points preserve declared units and inputs
+  ---
+  duration_ms: 5.045215
+  type: 'test'
+  ...
+# Subtest: all required primitive families build finite topology without viewing state
+ok 69 - all required primitive families build finite topology without viewing state
+  ---
+  duration_ms: 137.612575
+  type: 'test'
+  ...
+# Subtest: translation, rotation about a center and reflection match analytic coordinates
+ok 70 - translation, rotation about a center and reflection match analytic coordinates
+  ---
+  duration_ms: 4.304378
+  type: 'test'
+  ...
+# Subtest: shear, matrix and ordered composition preserve the definition and obey analytic transforms
+ok 71 - shear, matrix and ordered composition preserve the definition and obey analytic transforms
+  ---
+  duration_ms: 0.475515
+  type: 'test'
+  ...
+# Subtest: rotation/reflection preserve tetrahedron volume; scaling multiplies by determinant
+ok 72 - rotation/reflection preserve tetrahedron volume; scaling multiplies by determinant
+  ---
+  duration_ms: 2.094473
+  type: 'test'
+  ...
+# Subtest: deformation, expansion, contraction and oscillation evaluate scientific model coordinates
+ok 73 - deformation, expansion, contraction and oscillation evaluate scientific model coordinates
+  ---
+  duration_ms: 1.326165
+  type: 'test'
+  ...
+# Subtest: implicit transform time dependencies are exported even when an object declares STATIC
+ok 74 - implicit transform time dependencies are exported even when an object declares STATIC
+  ---
+  duration_ms: 1.077617
+  type: 'test'
+  ...
+# Subtest: explicitly constant transforms remain static while unknown dependencies stay conservative
+ok 75 - explicitly constant transforms remain static while unknown dependencies stay conservative
+  ---
+  duration_ms: 0.579649
+  type: 'test'
+  ...
+# Subtest: sphere and ellipsoid sampled vertices satisfy analytic implicit equations
+ok 76 - sphere and ellipsoid sampled vertices satisfy analytic implicit equations
+  ---
+  duration_ms: 360.480778
+  type: 'test'
+  ...
+# Subtest: degenerate triangles and coplanar tetrahedra retain zero quantities and explicit limitations
+ok 77 - degenerate triangles and coplanar tetrahedra retain zero quantities and explicit limitations
+  ---
+  duration_ms: 0.778774
+  type: 'test'
+  ...
+# Subtest: a fixed scientific time upper bound is absent; large finite point coordinates remain decimal strings
+ok 78 - a fixed scientific time upper bound is absent; large finite point coordinates remain decimal strings
+  ---
+  duration_ms: 27.966668
+  type: 'test'
+  ...
+# Subtest: invalid coordinates, singularities, malformed topology and resource limits fail explicitly
+ok 79 - invalid coordinates, singularities, malformed topology and resource limits fail explicitly
+  ---
+  duration_ms: 5.657263
+  type: 'test'
+  ...
+# Subtest: finite parametric samples never bridge unresolved jumps or missed poles
+ok 80 - finite parametric samples never bridge unresolved jumps or missed poles
+  ---
+  duration_ms: 6.43883
+  type: 'test'
+  ...
+# Subtest: unresolved spatial surface branches suppress faces as well as edges
+ok 81 - unresolved spatial surface branches suppress faces as well as edges
+  ---
+  duration_ms: 0.866033
+  type: 'test'
+  ...
+# Subtest: continuous sampled curves retain topology while discontinuous spatial deformations are flagged
+ok 82 - continuous sampled curves retain topology while discontinuous spatial deformations are flagged
+  ---
+  duration_ms: 1.819986
+  type: 'test'
+  ...
+# Subtest: history LOD leaves the complete computation unchanged and fits display budgets
+ok 83 - history LOD leaves the complete computation unchanged and fits display budgets
+  ---
+  duration_ms: 27.304852
+  type: 'test'
+  ...
+# Subtest: trails never bridge a declared time break or an invalid omitted sample
+ok 84 - trails never bridge a declared time break or an invalid omitted sample
+  ---
+  duration_ms: 0.734338
+  type: 'test'
+  ...
+# Subtest: each history layer applies its own finite time interval
+ok 85 - each history layer applies its own finite time interval
+  ---
+  duration_ms: 2.310323
+  type: 'test'
+  ...
+# Subtest: envelope is a sampled AABB with explicit approximate semantics
+ok 86 - envelope is a sampled AABB with explicit approximate semantics
+  ---
+  duration_ms: 0.569674
+  type: 'test'
+  ...
+# Subtest: layer and resource validation does not accept Infinity as a finite bound
+ok 87 - layer and resource validation does not accept Infinity as a finite bound
+  ---
+  duration_ms: 0.725655
+  type: 'test'
+  ...
+# Subtest: decimal normalization displays huge coordinates without Number overflow
+ok 88 - decimal normalization displays huge coordinates without Number overflow
+  ---
+  duration_ms: 1.445662
+  type: 'test'
+  ...
+# Subtest: large offsets retain a small representable span at the declared precision
+ok 89 - large offsets retain a small representable span at the declared precision
+  ---
+  duration_ms: 0.737223
+  type: 'test'
+  ...
+# Subtest: display underflow and missing coordinates remain explicit, never zero-filled
+ok 90 - display underflow and missing coordinates remain explicit, never zero-filled
+  ---
+  duration_ms: 0.339783
+  type: 'test'
+  ...
+# Subtest: display rotation preserves 3D norms, distances, and right-handed quarter turns
+ok 91 - display rotation preserves 3D norms, distances, and right-handed quarter turns
+  ---
+  duration_ms: 2.303103
+  type: 'test'
+  ...
+# Subtest: signed billion and 1e100 spans use fixed independent sample budgets
+ok 92 - signed billion and 1e100 spans use fixed independent sample budgets
+  ---
+  duration_ms: 1.884973
+  type: 'test'
+  ...
+# Subtest: exact large timestamps retain offsets when precision supports them
+ok 93 - exact large timestamps retain offsets when precision supports them
+  ---
+  duration_ms: 1.392043
+  type: 'test'
+  ...
+# Subtest: logarithmic negative time and explicit signed segments keep boundaries
+ok 94 - logarithmic negative time and explicit signed segments keep boundaries
+  ---
+  duration_ms: 11.983605
+  type: 'test'
+  ...
+# Subtest: interval density refuses oversized workloads without enumerating the span
+ok 95 - interval density refuses oversized workloads without enumerating the span
+  ---
+  duration_ms: 0.528243
+  type: 'test'
+  ...
+# Subtest: infinity and unrepresentable underflow remain errors, never finite stand-ins
+ok 96 - infinity and unrepresentable underflow remain errors, never finite stand-ins
+  ---
+  duration_ms: 0.29673
+  type: 'test'
+  ...
+# Subtest: presentation clock reverses/loops/pauses without changing timestamps
+ok 97 - presentation clock reverses/loops/pauses without changing timestamps
+  ---
+  duration_ms: 40.846261
+  type: 'test'
+  ...
+1..97
+# tests 97
+# suites 0
+# pass 97
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4311.158161

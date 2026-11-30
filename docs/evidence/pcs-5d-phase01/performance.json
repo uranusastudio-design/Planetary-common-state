@@ -1,0 +1,157 @@
+{
+  "recordedAt": "2026-11-30T09:26:44.423Z",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 3
+  },
+  "method": "Single-process wall-clock CPU computation timings. Browser measurements are reported separately; these are not universal FPS guarantees.",
+  "experiments": [
+    {
+      "id": "circle-ellipse",
+      "status": "COMPLETE",
+      "ms": 227.85218600000002,
+      "samples": 97,
+      "vertexEvaluations": 162,
+      "outputVertices": 6402,
+      "staticReuses": 96
+    },
+    {
+      "id": "helix",
+      "status": "COMPLETE",
+      "ms": 128.802098,
+      "samples": 129,
+      "vertexEvaluations": 129,
+      "outputVertices": 129,
+      "staticReuses": 0
+    },
+    {
+      "id": "lissajous",
+      "status": "COMPLETE",
+      "ms": 380.18635099999995,
+      "samples": 193,
+      "vertexEvaluations": 193,
+      "outputVertices": 193,
+      "staticReuses": 0
+    },
+    {
+      "id": "rotating-triangle",
+      "status": "COMPLETE",
+      "ms": 294.6810449999999,
+      "samples": 97,
+      "vertexEvaluations": 291,
+      "outputVertices": 291,
+      "staticReuses": 0
+    },
+    {
+      "id": "frequency-overlay",
+      "status": "COMPLETE",
+      "ms": 929.2207660000001,
+      "samples": 193,
+      "vertexEvaluations": 579,
+      "outputVertices": 579,
+      "staticReuses": 0
+    },
+    {
+      "id": "tetrahedron-deformation",
+      "status": "COMPLETE",
+      "ms": 731.389891,
+      "samples": 97,
+      "vertexEvaluations": 388,
+      "outputVertices": 388,
+      "staticReuses": 0
+    },
+    {
+      "id": "geometric-growth",
+      "status": "COMPLETE",
+      "ms": 86.46828600000026,
+      "samples": 97,
+      "vertexEvaluations": 194,
+      "outputVertices": 194,
+      "staticReuses": 0
+    },
+    {
+      "id": "golden-ratio",
+      "status": "COMPLETE",
+      "ms": 722.7115519999998,
+      "samples": 193,
+      "vertexEvaluations": 197,
+      "outputVertices": 965,
+      "staticReuses": 192
+    },
+    {
+      "id": "quasiperiodic",
+      "status": "COMPLETE",
+      "ms": 359.6563580000002,
+      "samples": 257,
+      "vertexEvaluations": 257,
+      "outputVertices": 257,
+      "staticReuses": 0
+    },
+    {
+      "id": "discrete-sequence",
+      "status": "COMPLETE",
+      "ms": 1101.2766299999998,
+      "samples": 49,
+      "vertexEvaluations": 1568,
+      "outputVertices": 1568,
+      "staticReuses": 0
+    }
+  ],
+  "spanScaling": [
+    {
+      "span": "10",
+      "status": "COMPLETE",
+      "objects": 128,
+      "samples": 64,
+      "computeMs": 467.72345399999995,
+      "historyMs": 387.2271810000002,
+      "vertexEvaluations": 8192,
+      "outputVertices": 8192,
+      "renderedVertices": 12000,
+      "historyLimitations": [
+        "Trails connect displayed valid sample endpoints only; they do not certify continuous motion or resolve unsampled singularities.",
+        "ENVELOPE is an axis-aligned bounding box of computed samples, not a continuous geometry envelope or proof of boundedness.",
+        "PERIODIC_COMPARISON compares two stored finite times; it does not establish periodicity.",
+        "DISPLAY_RESOURCE_LIMIT: 20897 drawing items omitted after the 12000-vertex budget; full calculations remain in the result/export."
+      ]
+    },
+    {
+      "span": "1e9",
+      "status": "COMPLETE",
+      "objects": 128,
+      "samples": 64,
+      "computeMs": 423.0363889999999,
+      "historyMs": 281.0303439999998,
+      "vertexEvaluations": 8192,
+      "outputVertices": 8192,
+      "renderedVertices": 12000,
+      "historyLimitations": [
+        "Trails connect displayed valid sample endpoints only; they do not certify continuous motion or resolve unsampled singularities.",
+        "ENVELOPE is an axis-aligned bounding box of computed samples, not a continuous geometry envelope or proof of boundedness.",
+        "PERIODIC_COMPARISON compares two stored finite times; it does not establish periodicity.",
+        "DISPLAY_RESOURCE_LIMIT: 20897 drawing items omitted after the 12000-vertex budget; full calculations remain in the result/export."
+      ]
+    },
+    {
+      "span": "1e100",
+      "status": "COMPLETE",
+      "objects": 128,
+      "samples": 64,
+      "computeMs": 426.4033590000008,
+      "historyMs": 288.24830999999995,
+      "vertexEvaluations": 8192,
+      "outputVertices": 8192,
+      "renderedVertices": 12000,
+      "historyLimitations": [
+        "Trails connect displayed valid sample endpoints only; they do not certify continuous motion or resolve unsampled singularities.",
+        "ENVELOPE is an axis-aligned bounding box of computed samples, not a continuous geometry envelope or proof of boundedness.",
+        "PERIODIC_COMPARISON compares two stored finite times; it does not establish periodicity.",
+        "DISPLAY_RESOURCE_LIMIT: 20897 drawing items omitted after the 12000-vertex budget; full calculations remain in the result/export."
+      ]
+    }
+  ],
+  "conclusion": "Each span produced 64 samples and 8,192 mathematical vertices. Time magnitude does not cause a per-year loop. Precision cost and scene complexity still affect runtime."
+}
