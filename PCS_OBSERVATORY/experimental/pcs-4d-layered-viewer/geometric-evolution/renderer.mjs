@@ -52,7 +52,7 @@ export function createRenderer(canvas,{onChange,camera:restoredCamera}={}){
   const raf=globalThis.requestAnimationFrame||((fn)=>setTimeout(fn,0)),caf=globalThis.cancelAnimationFrame||clearTimeout;
   const requestDraw=()=>{if(!active||destroyed||frameHandle)return;frameHandle=raf(()=>{frameHandle=0;draw();});};
   const rebuild=()=>{if(result)history=buildHistory(result,{index,layers});else history={items:[],limitations:[]};};
-  function snapshot(){return structuredClone({index,layers,camera,active,destroyed,render:{commands,viewport:size,normalization,limitations:[...(history.limitations||[]),...(normalization?.limitations||[]),...issues],renderedVertexCount:history.renderedVertexCount||0,sourceFrameCount:result?.frames?.length||0,projection:'ORTHOGRAPHIC',displayScale:'UNIFORM_LINEAR',quantitySpace:'DISPLAY_SPACE',sourceCoordinateSpace:'TRUE_3D',binaryDisplayPrecision:'IEEE-754 binary64 after decimal normalization',time:result?.frames?.[index]?.t??null,positionUnit:result?.positionUnit||'u'}});}
+  function snapshot(){return structuredClone({index,layers,camera,active,destroyed,render:{commands,viewport:size,normalization,limitations:[...(history.limitations||[]),...(normalization?.limitations||[]),...issues],renderedVertexCount:history.renderedVertexCount||0,sourceFrameCount:result?.frames?.length||0,projection:'ORTHOGRAPHIC',displayScale:'UNIFORM_LINEAR',quantitySpace:'DISPLAY_SPACE',sourceCoordinateSpace:'TRUE_3D',binaryDisplayPrecision:'IEEE-754 binary64 after decimal normalization',time:result?.frames?.[index]?.t??null,epoch:result?.frames?.[index]?.epoch??null,timeScale:result?.time?.timeScale??null,dataMode:result?.dataMode??null,positionUnit:result?.positionUnit||'u'}});}
   function restoreCamera(value){
     if(!value||!Array.isArray(value.q)||value.q.length!==4||!value.q.every(Number.isFinite)||!Array.isArray(value.pan)||value.pan.length!==2||!value.pan.every(Number.isFinite)||!Number.isFinite(value.zoom))throw new TypeError('Invalid camera state.');
     camera={q:unit(value.q),pan:[...value.pan],zoom:Math.max(.02,Math.min(100,value.zoom)),view:['free','xy','xz','yz'].includes(value.view)?value.view:'free'};requestDraw();
@@ -73,14 +73,19 @@ export function createRenderer(canvas,{onChange,camera:restoredCamera}={}){
         for(const face of item.faces){const p=face.map(i=>positions[i]);if(p.length>=3&&p.every(Boolean))push({...common,kind:'polygon',points:p,z:p.reduce((sum,x)=>sum+x.z,0)/p.length,opacity:common.opacity*.13});}
         for(const edge of item.edges){const [a,b]=edge.map(i=>positions[i]);if(a&&b)push({...common,kind:'line',a,b,z:(a.z+b.z)/2});}
         if(!item.edges.length||item.kind==='geometry')for(const p of positions)if(p)push({...common,kind:'point',p,r:item.kind==='geometry'?2.5:1.5,z:p.z});
+        if(result?.dataMode==='EPHEMERIS_MODEL'&&item.layerId==='CURRENT'&&item.kind==='geometry'&&positions.length===1&&positions[0]){
+          const object=result.frames[index].objects.find(object=>object.id===item.objectId),p=positions[0];
+          push({...common,kind:'label',text:object?.name||object?.canonicalObjectId||item.objectId,p:{x:p.x+7,y:p.y-7},z:p.z});
+        }
       }
       if(commands.length>=30000)issues.push('DISPLAY_RESOURCE_LIMIT: command budget reached; complete coordinates remain in scientific exports.');
       commands.sort((a,b)=>a.displayOrder-b.displayOrder||a.z-b.z);
-      for(const c of commands){ctx.globalAlpha=c.opacity;ctx.fillStyle=c.color;ctx.strokeStyle=c.color;ctx.lineWidth=c.lineWidth;if(c.kind==='line'){ctx.beginPath();ctx.moveTo(c.a.x,c.a.y);ctx.lineTo(c.b.x,c.b.y);ctx.stroke();}else if(c.kind==='point'){ctx.beginPath();ctx.arc(c.p.x,c.p.y,c.r,0,Math.PI*2);ctx.fill();}else if(c.kind==='polygon'){ctx.beginPath();c.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();}}
+      for(const c of commands){ctx.globalAlpha=c.opacity;ctx.fillStyle=c.color;ctx.strokeStyle=c.color;ctx.lineWidth=c.lineWidth;if(c.kind==='line'){ctx.beginPath();ctx.moveTo(c.a.x,c.a.y);ctx.lineTo(c.b.x,c.b.y);ctx.stroke();}else if(c.kind==='point'){ctx.beginPath();ctx.arc(c.p.x,c.p.y,c.r,0,Math.PI*2);ctx.fill();}else if(c.kind==='polygon'){ctx.beginPath();c.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();}else if(c.kind==='label'){ctx.font='12px sans-serif';ctx.fillText(c.text,c.p.x,c.p.y);}}
     }
     ctx.globalAlpha=1;ctx.fillStyle='#a3c8bd';ctx.font='11px ui-monospace, monospace';
-    const title=`PURE MATHEMATICS · ${camera.view.toUpperCase()} / ORTHOGRAPHIC`;
-    ctx.fillText(title,14,23);ctx.fillText(`t = ${result?.frames?.[index]?.t??'—'} · mathematical parameter`,14,size.height-16);
+    const astronomical=result?.dataMode==='EPHEMERIS_MODEL',frame=result?.frames?.[index];
+    const title=`${astronomical?'EPHEMERIS MODEL':'PURE MATHEMATICS'} · ${camera.view.toUpperCase()} / ORTHOGRAPHIC`;
+    ctx.fillText(title,14,23);ctx.fillText(astronomical?`${frame?.epoch??'—'} · UTC · stored model samples`:`t = ${frame?.t??'—'} · mathematical parameter`,14,size.height-16);
     if(normalization)ctx.fillText(`Normalized full span: ${normalization.span} ${result?.positionUnit||'u'}`,14,42);
     if(!commands.length)ctx.fillText('No valid geometry at this sample / 此樣本無有效幾何',14,66);
     issues=[...new Set(issues)];onChange?.(snapshot());

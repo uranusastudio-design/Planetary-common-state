@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildExport,toJSON,toCSV,toSVG,stableJSON} from './export.mjs';
+import fs from 'node:fs/promises';
+import {loadAstronomy,buildAstronomyEvolution} from './astronomy.mjs';
 
 const fixture=()=>({schemaVersion:'pcs-geometric-evolution-v0.1',modelVersion:'0.1.0',dataMode:'PURE_MATHEMATICS',experiment:{schemaVersion:'pcs-geometric-experiment-v0.1',name:'Test <geometry>',mode:'PURE_MATHEMATICS',precision:150,parameters:{a:'1e100'},time:{start:'-1e100',end:'1e100',samples:2,method:'LINEAR'},objects:[{id:'p',type:'point',coordinates:['t','0','0']}],analysis:{mode:'FINITE_DOMAIN'}},precision:{digits:150},coordinateFrame:'MATHEMATICAL_CARTESIAN',positionUnit:'u',time:{times:['-1e100','1e100'],method:'LINEAR',breakBefore:[]},frames:[{t:'-1e100',objects:[{id:'p',unit:'u',status:'VALID',vertices:[['-1e100','0','0']],edges:[],faces:[]}],metrics:{distance:{value:null,status:'UNDEFINED',unit:'u',method:'Two points required'}}},{t:'1e100',objects:[{id:'p',unit:'u',status:'VALID',vertices:[['1e100','0','0']],edges:[],faces:[]}],metrics:{}}],analysis:{asymptotic:{status:'INCONCLUSIVE',reason:'Finite mode'}},limitations:['Mathematical model only'],diagnostics:{samples:2}});
 const display=()=>({index:0,camera:{q:[0,0,0,1],pan:[0,0],zoom:1},layers:[],render:{viewport:{width:800,height:600},time:'-1e100',normalization:{span:'2e100'},limitations:[],commands:[{kind:'line',a:{x:1,y:2},b:{x:100,y:200},color:'#9ae3bf',opacity:1,lineWidth:1.2}]}});
@@ -43,4 +45,22 @@ test('invalid numbers or other data modes are rejected, not coerced to zero',asy
   const source=fixture();source.dataMode='OBSERVED_ASTRONOMY';await assert.rejects(buildExport(source,display()),/PURE_MATHEMATICS/);
   const bundle=await buildExport(fixture(),display());bundle.display.render.commands[0].a.x=Infinity;
   assert.throws(()=>toSVG(bundle),/Non-finite/);
+});
+
+test('verified celestial exports retain exact epochs, source metadata and model-derived status',async()=>{
+  const {products}=await loadAstronomy({fetchImpl:async url=>new Response(await fs.readFile(url))});
+  const result=buildAstronomyEvolution(products,{selectedIds:['sun','earth','mars']});
+  const view=display();view.render.epoch=result.frames[0].epoch;view.render.time=result.frames[0].t;
+  view.render.commands.push({kind:'label',text:'Earth <label>',p:{x:20,y:30},color:'#9ae3bf',opacity:1,lineWidth:1});
+  const bundle=await buildExport(result,view),csv=toCSV(bundle),svg=toSVG(bundle);
+  assert.equal(bundle.provenance.kind,'VERIFIED_EPHEMERIS_PRODUCTS');assert.equal(bundle.provenance.observation,false);
+  assert.equal(bundle.scientific.dataMode,'EPHEMERIS_MODEL');
+  assert.deepEqual(bundle.scientific.sources,result.sources);
+  assert.deepEqual(bundle.provenance.sourceProvenanceHashes,result.sources.map(p=>p.provenanceHash));
+  assert(csv.includes('"'+result.frames[0].epoch+'"'));assert(csv.includes('"UTC"'));assert(csv.includes('"EPHEMERIS_MODEL"'));
+  assert(csv.includes('"'+result.coordinateFrame+'"'));assert(csv.includes('"'+result.origin+'"'));
+  const title=svg.match(/<title>(.*?)<\/title>/)[1];assert.match(title,/EPHEMERIS MODEL/);assert.match(title,/UTC/);assert(!title.includes('PURE MATHEMATICS'));
+  assert(svg.includes('Earth &lt;label&gt;'));
+  const sameScience=await buildExport(result,{...view,camera:{zoom:9}});assert.equal(bundle.scientificHash,sameScience.scientificHash);
+  await assert.rejects(buildExport(structuredClone(result),view),/verified celestial-data/,'An imported result must be reverified and rebuilt before claiming source admission');
 });

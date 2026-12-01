@@ -2,7 +2,7 @@
 
 2026-11-30（Asia/Taipei）。分支 `codex/5d-geometric-evolution-lab`，基底 `155f718eb596fd7a63bfa5d31a0123ce9936f3d5`。
 
-本機實作與自動驗證已完成，等待人工驗收。2026-11-30 使用者追加「直接推送部署 我才能驗收」，因此發布範圍擴為推送隔離分支及 Cloudflare Pages 驗收預覽；正式 production 與 FORMAL_FREEZE 仍不在本次發布步驟內。預覽網址與對應提交由本輪 PR 及部署驗證紀錄提供。
+本文件保留 Phase 01 純數學版的驗收紀錄。後續使用者要求「正式網站我還沒看到，幾何演化是要可以帶入天體資料的」；目前交付已擴充天體接入，且已授權正式站發布。最新功能、資料界線與發布紀錄請見 [天體幾何演化整合](PCS_5D_CELESTIAL_INTEGRATION.md)。人工驗收及 FORMAL_FREEZE 仍待完成。
 
 ## 開啟與操作
 
@@ -50,4 +50,4 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Level 14 的 Mpc/h、Level 15 的 Mpc 及紫色泡泡位置／半徑／跨層比例仍未在本輪驗證。5D 第一階段只接納 `PURE_MATHEMATICS`；沒有增加真實天體長期外推。
 
-下一個門檻是依[人工驗收案例](PCS_5D_ACCEPTANCE_REPORT.md#人工驗收清單待執行)操作驗收預覽或本機版本並確認結果。`PREVIEW_DEPLOYMENT = AUTHORIZED`；維持 `HUMAN_ACCEPTANCE = PENDING`、`FORMAL_FREEZE = NO`、`PRODUCTION_DEPLOYMENT = HOLD`。
+可依[人工驗收案例](PCS_5D_ACCEPTANCE_REPORT.md#人工驗收清單待執行)與[天體接入紀錄](PCS_5D_CELESTIAL_INTEGRATION.md)核對結果。使用者後續已授權 production 發布；`HUMAN_ACCEPTANCE = PENDING`、`FORMAL_FREEZE = NO` 保持不變。

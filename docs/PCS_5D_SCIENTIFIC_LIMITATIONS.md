@@ -2,6 +2,8 @@
 
 日期：2026-11-30（Asia/Taipei）。模型版本 `0.1.0`。`PRODUCTION_DEPLOYMENT = HOLD`、`FORMAL_FREEZE = NO`，人工驗收待完成。
 
+後續更新（2026-12-01）：本文記錄原純數學 Phase 01 界線。已另外加入受資料有效範圍約束的 `EPHEMERIS_MODEL` 天體接入，並取得使用者正式站發布授權；其獨立契約與限制見 [天體資料整合](PCS_5D_CELESTIAL_INTEGRATION.md)。下文關於任意有限時間及數學建構的條款不延伸至天體模式。
+
 ## 模式與證據邊界
 
 5D 是 PCS 自定義的幾何演化研究架構；本階段只接納 `PURE_MATHEMATICS`。使用者方程式、幾何物件及變換是數學模型，沒有被標為天體觀測。`OBSERVED_ASTRONOMY`、`EPHEMERIS_MODEL`、`PHYSICAL_SIMULATION`、`COMPARATIVE_OVERLAY` 尚未啟用；不新增引力模型，也不把既有軌道外推到百萬年或十億年。

@@ -4,6 +4,8 @@
 
 5D 是 PCS 自定義的幾何演化研究架構，不是物理學的第五個時空維度。本機實作在既有 `PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/` 中加入模式切換；沒有新增網站頁面。
 
+2026-12-01 擴充：同一 5D 容器新增預設的 Celestial data 子模式，以獨立 `astronomy.mjs` 接入原 4D 已驗證來源，`astronomy-lab.mjs`／`astronomy.css` 提供 UI。純數學引擎仍獨立。天體模式的資料契約、時間限制、匯出保護與發布授權詳見 [天體資料整合](PCS_5D_CELESTIAL_INTEGRATION.md)。以下原數學架構仍適用於 Pure mathematics 子模式。
+
 ## 模組與資料流
 
 以下路徑均相對於 Viewer 的 `geometric-evolution/` 目錄。
@@ -89,6 +91,6 @@ JSON 包含完整實驗和結果。CSV 保留座標字串、幾何量／狀態�
 
 匯入 JSON 的實驗定義後，使用同版本 Engine、decimal.js 與精度重新計算；瀏覽器驗收已比對 Decimal frames 完全一致。PNG／SVG 是投影圖像，幾何分析應使用完整座標資料。
 
-`OBSERVED_ASTRONOMY`、`EPHEMERIS_MODEL`、`PHYSICAL_SIMULATION`、`COMPARATIVE_OVERLAY` 目前拒絕 admission。這一版沒有天文軌道外推、引力模型或觀測資料轉換。
+純數學引擎拒絕非 `PURE_MATHEMATICS` admission。新增的獨立天體 adapter 可接納已驗證的 `EPHEMERIS_MODEL`，並保留原資料有效範圍。`OBSERVED_ASTRONOMY`、`PHYSICAL_SIMULATION`、`COMPARATIVE_OVERLAY` 尚未開放；沒有天文軌道外推、引力模型或觀測資料轉換。
 
-PRODUCTION_DEPLOYMENT = HOLD。FORMAL_FREEZE = NO。
+PRODUCTION_DEPLOYMENT = AUTHORIZED_BY_USER（後續明示要求正式站）。FORMAL_FREEZE = NO。
