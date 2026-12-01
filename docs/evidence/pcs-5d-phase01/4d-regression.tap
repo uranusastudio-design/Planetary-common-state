@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: All14 frozen registries preserve218 entries including duplicate product identities
+ok 1 - All14 frozen registries preserve218 entries including duplicate product identities
+  ---
+  duration_ms: 26.769498
+  type: 'test'
+  ...
+# Subtest: Every registered product loads original documents and every original export is pinned
+ok 2 - Every registered product loads original documents and every original export is pinned
+  ---
+  duration_ms: 18222.884486
+  type: 'test'
+  ...
+# Subtest: All19 DEMO catalogs retain44608 rows, identities, nulls and original provenance
+ok 3 - All19 DEMO catalogs retain44608 rows, identities, nulls and original provenance
+  ---
+  duration_ms: 3694.461986
+  type: 'test'
+  ...
+# Subtest: GCNS native XYZ remains identical to303 source triples; no angular-only catalog depth is invented
+ok 4 - GCNS native XYZ remains identical to303 source triples; no angular-only catalog depth is invented
+  ---
+  duration_ms: 64.81819
+  type: 'test'
+  ...
+# Subtest: Filament vertices and void centers preserve source Mpc/h and do not synthesize radii
+ok 5 - Filament vertices and void centers preserve source Mpc/h and do not synthesize radii
+  ---
+  duration_ms: 795.818023
+  type: 'test'
+  ...
+# Subtest: All four Moon products remain inspectable but spatial admission rejects the known frame conflict
+ok 6 - All four Moon products remain inspectable but spatial admission rejects the known frame conflict
+  ---
+  duration_ms: 10.169699
+  type: 'test'
+  ...
+# Subtest: Metadata-only products use full upstream arrays instead of three diagnostic samplePoints
+ok 7 - Metadata-only products use full upstream arrays instead of three diagnostic samplePoints
+  ---
+  duration_ms: 5.630332
+  type: 'test'
+  ...
+# Subtest: Kepler Q1–Q17 collections expose every69302 original cadences with exact quality/time metadata
+ok 8 - Kepler Q1–Q17 collections expose every69302 original cadences with exact quality/time metadata
+  ---
+  duration_ms: 1758.141706
+  type: 'test'
+  ...
+# Subtest: Planck frequency samples and binary SMICA fields retain distinct source values and masks
+ok 9 - Planck frequency samples and binary SMICA fields retain distinct source values and masks
+  ---
+  duration_ms: 72.068727
+  type: 'test'
+  ...
+# Subtest: Paper composition is a separate supplement with199 linked source rows
+ok 10 - Paper composition is a separate supplement with199 linked source rows
+  ---
+  duration_ms: 10.665939
+  type: 'test'
+  ...
+# Subtest: Revisiting an evicted record collection verifies its source again and preserves exact rows
+ok 11 - Revisiting an evicted record collection verifies its source again and preserves exact rows
+  ---
+  duration_ms: 582.984513
+  type: 'test'
+  ...
+# Subtest: Registry/source hash mismatch and missing files fail closed without substitute data
+ok 12 - Registry/source hash mismatch and missing files fail closed without substitute data
+  ---
+  duration_ms: 4.933441
+  type: 'test'
+  ...
+# Subtest: CSV parser preserves quoted commas, embedded line breaks, identifiers and empty cells
+ok 13 - CSV parser preserves quoted commas, embedded line breaks, identifiers and empty cells
+  ---
+  duration_ms: 0.395077
+  type: 'test'
+  ...
+# Subtest: all 17 frozen trajectories are accounted for: 16 admitted objects and one explicit Moon frame conflict
+ok 14 - all 17 frozen trajectories are accounted for: 16 admitted objects and one explicit Moon frame conflict
+  ---
+  duration_ms: 96.153113
+  type: 'test'
+  ...
+# Subtest: tampered source bytes cannot be silently admitted; other products survive
+ok 15 - tampered source bytes cannot be silently admitted; other products survive
+  ---
+  duration_ms: 40.424947
+  type: 'test'
+  ...
+# Subtest: scientific payload hash is separately verified from artifact byte hash
+ok 16 - scientific payload hash is separately verified from artifact byte hash
+  ---
+  duration_ms: 47.97772
+  type: 'test'
+  ...
+# Subtest: unknown time mapping evidence fails closed for the whole selection
+ok 17 - unknown time mapping evidence fails closed for the whole selection
+  ---
+  duration_ms: 2.467176
+  type: 'test'
+  ...
+# Subtest: missing source is pending and never replaced by a different body
+ok 18 - missing source is pending and never replaced by a different body
+  ---
+  duration_ms: 47.348726
+  type: 'test'
+  ...
+# Subtest: all 1024 admitted stored positions reproduce from the original UTC-to-TDB evaluator
+ok 19 - all 1024 admitted stored positions reproduce from the original UTC-to-TDB evaluator
+  ---
+  duration_ms: 849.391586
+  type: 'test'
+  ...
+# Subtest: the original five complete scientific contracts and Earth/Mars comparison results are unchanged
+ok 20 - the original five complete scientific contracts and Earth/Mars comparison results are unchanged
+  ---
+  duration_ms: 44.071546
+  type: 'test'
+  ...
+# Subtest: Moon original data is preserved but cannot enter heliocentric comparison under its conflicting label
+ok 21 - Moon original data is preserved but cannot enter heliocentric comparison under its conflicting label
+  ---
+  duration_ms: 28.222456
+  type: 'test'
+  ...
+# Subtest: Sun admission requires unchanged zero origin values, not a fabricated observed trajectory
+ok 22 - Sun admission requires unchanged zero origin values, not a fabricated observed trajectory
+  ---
+  duration_ms: 57.25163
+  type: 'test'
+  ...
+# Subtest: interstellar source metadata retains unknown acquisition time, observation arc, model limitations and element errors
+ok 23 - interstellar source metadata retains unknown acquisition time, observation arc, model limitations and element errors
+  ---
+  duration_ms: 34.098596
+  type: 'test'
+  ...
+# Subtest: failed interstellar evidence refuses both affected products without losing the 15 independent objects
+ok 24 - failed interstellar evidence refuses both affected products without losing the 15 independent objects
+  ---
+  duration_ms: 34.528065
+  type: 'test'
+  ...
+# Subtest: an undeclared source family cannot fall through to the dwarf validator
+ok 25 - an undeclared source family cannot fall through to the dwarf validator
+  ---
+  duration_ms: 41.481167
+  type: 'test'
+  ...
+# Subtest: Halley adds 64 provider state vectors without changing any of the original 16 contracts
+ok 26 - Halley adds 64 provider state vectors without changing any of the original 16 contracts
+  ---
+  duration_ms: 204.115714
+  type: 'test'
+  ...
+# Subtest: Earth/Halley comparison uses exact common epochs and source TDB velocities
+ok 27 - Earth/Halley comparison uses exact common epochs and source TDB velocities
+  ---
+  duration_ms: 42.705571
+  type: 'test'
+  ...
+# Subtest: Halley source failure and byte tampering isolate only Halley; never replace it with static orbit geometry
+ok 28 - Halley source failure and byte tampering isolate only Halley; never replace it with static orbit geometry
+  ---
+  duration_ms: 296.973616
+  type: 'test'
+  ...
+# Subtest: a re-pinned normalized Halley value still must match the pinned original provider vector
+ok 29 - a re-pinned normalized Halley value still must match the pinned original provider vector
+  ---
+  duration_ms: 28.644247
+  type: 'test'
+  ...
+# Subtest: a missing provider coordinate or velocity never becomes zero during CSV parsing
+ok 30 - a missing provider coordinate or velocity never becomes zero during CSV parsing
+  ---
+  duration_ms: 6.270858
+  type: 'test'
+  ...
+# Subtest: hash validation checks bytes and recursive stable export preserves nested provenance
+ok 31 - hash validation checks bytes and recursive stable export preserves nested provenance
+  ---
+  duration_ms: 5.418011
+  type: 'test'
+  ...
+# Subtest: admission fails closed on identity, source, hash, temporal, units, and finite data
+ok 32 - admission fails closed on identity, source, hash, temporal, units, and finite data
+  ---
+  duration_ms: 1.342214
+  type: 'test'
+  ...
+# Subtest: admitted source is deeply immutable and detached from mutable input
+ok 33 - admitted source is deeply immutable and detached from mutable input
+  ---
+  duration_ms: 0.384601
+  type: 'test'
+  ...
+# Subtest: unknown acquisition time must be explicit null with matching pinned provenance, never a substituted generation time
+ok 34 - unknown acquisition time must be explicit null with matching pinned provenance, never a substituted generation time
+  ---
+  duration_ms: 0.615284
+  type: 'test'
+  ...
+# Subtest: TEST-05 incompatible frames, origins, timescales and time representations refuse comparisons
+ok 35 - TEST-05 incompatible frames, origins, timescales and time representations refuse comparisons
+  ---
+  duration_ms: 1.375223
+  type: 'test'
+  ...
+# Subtest: TEST-03 projected crossing with separated Z is not a 3D intersection
+ok 36 - TEST-03 projected crossing with separated Z is not a 3D intersection
+  ---
+  duration_ms: 0.816223
+  type: 'test'
+  ...
+# Subtest: projected crossing handles parallel, collinear and zero-length segments explicitly
+ok 37 - projected crossing handles parallel, collinear and zero-length segments explicitly
+  ---
+  duration_ms: 0.641063
+  type: 'test'
+  ...
+# Subtest: TEST-04 independent-time geometric minimum differs from simultaneous minimum
+ok 38 - TEST-04 independent-time geometric minimum differs from simultaneous minimum
+  ---
+  duration_ms: 0.469447
+  type: 'test'
+  ...
+# Subtest: temporal local minima are candidates with explicit boundary semantics
+ok 39 - temporal local minima are candidates with explicit boundary semantics
+  ---
+  duration_ms: 0.311583
+  type: 'test'
+  ...
+# Subtest: TEST-07 missing positions, unmatched epochs and explicit segment gaps are never filled
+ok 40 - TEST-07 missing positions, unmatched epochs and explicit segment gaps are never filled
+  ---
+  duration_ms: 3.904241
+  type: 'test'
+  ...
+# Subtest: TEST-06 source velocity, relative direction, inclination and named-plane nodes are consistent
+ok 41 - TEST-06 source velocity, relative direction, inclination and named-plane nodes are consistent
+  ---
+  duration_ms: 0.544199
+  type: 'test'
+  ...
+# Subtest: TEST-08 analysis results retain traceability and round-trip without loss or source mutation
+ok 42 - TEST-08 analysis results retain traceability and round-trip without loss or source mutation
+  ---
+  duration_ms: 0.779518
+  type: 'test'
+  ...
+# Subtest: velocity derivative timescale is explicit and cannot be mixed across products
+ok 43 - velocity derivative timescale is explicit and cannot be mixed across products
+  ---
+  duration_ms: 0.384371
+  type: 'test'
+  ...
+# Subtest: selected exact-sample ranges are traceable and cannot claim an out-of-domain interval
+ok 44 - selected exact-sample ranges are traceable and cannot claim an out-of-domain interval
+  ---
+  duration_ms: 0.339725
+  type: 'test'
+  ...
+# Subtest: shared endpoint projected crossings are counted once with every segment reference retained
+ok 45 - shared endpoint projected crossings are counted once with every segment reference retained
+  ---
+  duration_ms: 0.214028
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27648.600797
