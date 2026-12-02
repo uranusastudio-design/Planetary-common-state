@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: the walk follows script src, static import and literal dynamic import
+ok 1 - the walk follows script src, static import and literal dynamic import
+  ---
+  duration_ms: 6.030607
+  type: 'test'
+  ...
+# Subtest: the dynamic edges are the ones that were invisible before
+ok 2 - the dynamic edges are the ones that were invisible before
+  ---
+  duration_ms: 0.935085
+  type: 'test'
+  ...
+# Subtest: eighteen executed modules have no guard, and the corpus chain is among them
+ok 3 - eighteen executed modules have no guard, and the corpus chain is among them
+  ---
+  duration_ms: 87.110538
+  type: 'test'
+  ...
+# Subtest: the four states are expressible, and BASELINE_MISMATCH is one of them
+ok 4 - the four states are expressible, and BASELINE_MISMATCH is one of them
+  ---
+  duration_ms: 0.389447
+  type: 'test'
+  ...
+# Subtest: coverage is claimed only for edges actually resolved
+ok 5 - coverage is claimed only for edges actually resolved
+  ---
+  duration_ms: 310.421222
+  type: 'test'
+  ...
+# Subtest: a file referenced under more than one token is visible
+ok 6 - a file referenced under more than one token is visible
+  ---
+  duration_ms: 0.45219
+  type: 'test'
+  ...
+# Subtest: the existing frozen guard is not weakened by any of this
+ok 7 - the existing frozen guard is not weakened by any of this
+  ---
+  duration_ms: 0.120248
+  type: 'test'
+  ...
+# Subtest: the eighteen dynamic-reachable modules each carry a baseline and evidence
+ok 8 - the eighteen dynamic-reachable modules each carry a baseline and evidence
+  ---
+  duration_ms: 0.279174
+  type: 'test'
+  ...
+# Subtest: the dynamic record did not disturb the eighty-one or any token
+ok 9 - the dynamic record did not disturb the eighty-one or any token
+  ---
+  duration_ms: 0.184003
+  type: 'test'
+  ...
+# Subtest: a dynamic asset changing is detectable from its recorded baseline
+ok 10 - a dynamic asset changing is detectable from its recorded baseline
+  ---
+  duration_ms: 0.453302
+  type: 'test'
+  ...
+# Subtest: all eighteen baselines recompute, with a path and a commit
+ok 11 - all eighteen baselines recompute, with a path and a commit
+  ---
+  duration_ms: 1.444531
+  type: 'test'
+  ...
+# Subtest: an unapproved change to a dynamic asset is caught
+ok 12 - an unapproved change to a dynamic asset is caught
+  ---
+  duration_ms: 2.513696
+  type: 'test'
+  ...
+# Subtest: the guard says what a hash does not prove
+ok 13 - the guard says what a hash does not prove
+  ---
+  duration_ms: 1.075374
+  type: 'test'
+  ...
+# Subtest: a dynamic asset that stops being reachable is reported, not forgotten
+ok 14 - a dynamic asset that stops being reachable is reported, not forgotten
+  ---
+  duration_ms: 2.633052
+  type: 'test'
+  ...
+# Subtest: every cache token was minted for the file body it names
+ok 15 - every cache token was minted for the file body it names
+  ---
+  duration_ms: 4.195367
+  type: 'test'
+  ...
+# Subtest: no page is left pointing at a token the manifest does not carry
+ok 16 - no page is left pointing at a token the manifest does not carry
+  ---
+  duration_ms: 6.820397
+  type: 'test'
+  ...
+# Subtest: every module in the scene's closure is covered by a minted token
+ok 17 - every module in the scene's closure is covered by a minted token
+  ---
+  duration_ms: 21.934003
+  type: 'test'
+  ...
+# Subtest: the deploy token carries the digest of the closure it names
+ok 18 - the deploy token carries the digest of the closure it names
+  ---
+  duration_ms: 47.536855
+  type: 'test'
+  ...
+# Subtest: every executable asset is either in the deploy closure or on the frozen list
+ok 19 - every executable asset is either in the deploy closure or on the frozen list
+  ---
+  duration_ms: 72.436102
+  type: 'test'
+  ...
+# Subtest: the corpus is covered, because the card that imports it is
+ok 20 - the corpus is covered, because the card that imports it is
+  ---
+  duration_ms: 9.144381
+  type: 'test'
+  ...
+# Subtest: the count is what the report says, so the report cannot quietly age
+ok 21 - the count is what the report says, so the report cannot quietly age
+  ---
+  duration_ms: 63.099798
+  type: 'test'
+  ...
+# Subtest: every frozen asset still has the body its baseline was taken from
+ok 22 - every frozen asset still has the body its baseline was taken from
+  ---
+  duration_ms: 12.991703
+  type: 'test'
+  ...
+# Subtest: the frozen list and the unguarded set are the same set
+ok 23 - the frozen list and the unguarded set are the same set
+  ---
+  duration_ms: 30.117972
+  type: 'test'
+  ...
+# Subtest: 退役要有日期、理由與檔名,而且退役的檔案仍然被雜湊檢查
+ok 24 - 退役要有日期、理由與檔名,而且退役的檔案仍然被雜湊檢查
+  ---
+  duration_ms: 0.33739
+  type: 'test'
+  ...
+# Subtest: a baseline is a sha256 of the body with versions normalised out
+ok 25 - a baseline is a sha256 of the body with versions normalised out
+  ---
+  duration_ms: 1.472912
+  type: 'test'
+  ...
+# Subtest: the guard fires on a one-character edit, and says what to do
+ok 26 - the guard fires on a one-character edit, and says what to do
+  ---
+  duration_ms: 2.035736
+  type: 'test'
+  ...
+# Subtest: every rebaselined asset carries the evidence that moved it
+ok 27 - every rebaselined asset carries the evidence that moved it
+  ---
+  duration_ms: 0.633099
+  type: 'test'
+  ...
+# Subtest: a file rebaselined more than once has an unbroken chain, ending at its live baseline
+ok 28 - a file rebaselined more than once has an unbroken chain, ending at its live baseline
+  ---
+  duration_ms: 0.423348
+  type: 'test'
+  ...
+# Subtest: rebaselining is an event, not an exemption
+ok 29 - rebaselining is an event, not an exemption
+  ---
+  duration_ms: 0.184123
+  type: 'test'
+  ...
+# Subtest: new page assets were admitted with a record, not quietly
+ok 30 - new page assets were admitted with a record, not quietly
+  ---
+  duration_ms: 0.39813
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1495.049608

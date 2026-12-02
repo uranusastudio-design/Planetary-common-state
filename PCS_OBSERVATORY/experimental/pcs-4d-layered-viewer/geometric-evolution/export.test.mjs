@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {buildExport,toJSON,toCSV,toSVG,stableJSON} from './export.mjs';
 import fs from 'node:fs/promises';
 import {loadAstronomy,buildAstronomyEvolution} from './astronomy.mjs';
+import {createCelestialSeedExperiment} from './celestial-seed.mjs';
+import {runExperiment} from './engine.mjs';
 
 const fixture=()=>({schemaVersion:'pcs-geometric-evolution-v0.1',modelVersion:'0.1.0',dataMode:'PURE_MATHEMATICS',experiment:{schemaVersion:'pcs-geometric-experiment-v0.1',name:'Test <geometry>',mode:'PURE_MATHEMATICS',precision:150,parameters:{a:'1e100'},time:{start:'-1e100',end:'1e100',samples:2,method:'LINEAR'},objects:[{id:'p',type:'point',coordinates:['t','0','0']}],analysis:{mode:'FINITE_DOMAIN'}},precision:{digits:150},coordinateFrame:'MATHEMATICAL_CARTESIAN',positionUnit:'u',time:{times:['-1e100','1e100'],method:'LINEAR',breakBefore:[]},frames:[{t:'-1e100',objects:[{id:'p',unit:'u',status:'VALID',vertices:[['-1e100','0','0']],edges:[],faces:[]}],metrics:{distance:{value:null,status:'UNDEFINED',unit:'u',method:'Two points required'}}},{t:'1e100',objects:[{id:'p',unit:'u',status:'VALID',vertices:[['1e100','0','0']],edges:[],faces:[]}],metrics:{}}],analysis:{asymptotic:{status:'INCONCLUSIVE',reason:'Finite mode'}},limitations:['Mathematical model only'],diagnostics:{samples:2}});
 const display=()=>({index:0,camera:{q:[0,0,0,1],pan:[0,0],zoom:1},layers:[],render:{viewport:{width:800,height:600},time:'-1e100',normalization:{span:'2e100'},limitations:[],commands:[{kind:'line',a:{x:1,y:2},b:{x:100,y:200},color:'#9ae3bf',opacity:1,lineWidth:1.2}]}});
@@ -63,4 +65,23 @@ test('verified celestial exports retain exact epochs, source metadata and model-
   assert(svg.includes('Earth &lt;label&gt;'));
   const sameScience=await buildExport(result,{...view,camera:{zoom:9}});assert.equal(bundle.scientificHash,sameScience.scientificHash);
   await assert.rejects(buildExport(structuredClone(result),view),/verified celestial-data/,'An imported result must be reverified and rebuilt before claiming source admission');
+});
+
+test('free geometry exports keep initial source hashes separate from transformed mathematical positions and model years',async()=>{
+  const {products}=await loadAstronomy({fetchImpl:async url=>new Response(await fs.readFile(url))});
+  const source=buildAstronomyEvolution(products,{selectedIds:['sun','earth','mars']}),definition=createCelestialSeedExperiment(source,{index:10});
+  definition.time.samples=3;
+  const baseline=await buildExport(runExperiment(definition),display());
+  definition.objects.forEach(object=>object.transforms=[{type:'translation',vector:['t/15000','0','0']}]);
+  const calculated=runExperiment(definition),view=display();view.render.time='-15000';view.render.epoch=source.frames[10].epoch;
+  const bundle=await buildExport(calculated,view),csv=toCSV(bundle),svg=toSVG(bundle);
+  assert.equal(bundle.provenance.kind,'USER_DEFINED_MATHEMATICS');assert.equal(bundle.provenance.observation,false);
+  assert.equal(bundle.provenance.initialConditions.physicalTimeMapping,'NONE');
+  assert.equal(bundle.provenance.initialConditions.metadataStatus,'SAVED_EXPERIMENT_METADATA_NOT_REVERIFIED');
+  assert.deepEqual(bundle.provenance.initialConditions.sourceProvenanceHashes,baseline.provenance.initialConditions.sourceProvenanceHashes);
+  assert.notEqual(bundle.scientificHash,baseline.scientificHash);
+  assert.deepEqual(bundle.scientific.experiment.initialConditions,definition.initialConditions);
+  assert(csv.includes('"year"'));assert(csv.includes('User-defined celestial-seeded free geometry; not ephemeris'));
+  const title=svg.match(/<title>(.*?)<\/title>/)[1];assert.match(title,/FREE GEOMETRY \/ PURE MATHEMATICS/);assert.match(title,/t = -15000 model year/);assert(!title.includes('UTC'));
+  assert.deepEqual(runExperiment(JSON.parse(toJSON(bundle)).scientific.experiment),calculated);
 });

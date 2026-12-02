@@ -1,0 +1,19 @@
+{
+  "url": "http://127.0.0.1:43667/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/",
+  "startedAt": "2026-12-02T16:01:59.493Z",
+  "tests": [
+    "5D defaults to verified celestial data: 17 admitted sources including Halley; unresolved Moon/ED138 remain explicit.",
+    "Sun/Earth/Mars/Halley geometry preserves every stored position and derives unit-bearing distances, area and volume.",
+    "Camera and body labels use display geometry; source result stays byte-identical.",
+    "Timeline shows actual stored UTC epochs and supports reverse playback without changing astronomical time validity.",
+    "JSON/CSV/SVG/PNG download with source provenance, exact epochs, correct model labels and science hash.",
+    "JSON import revalidates source hashes and recomputes matching frames; mismatched sources are rejected.",
+    "History bounds keep their exact UTC epoch when the visible time range narrows; no silent reset to All.",
+    "All 17 admitted celestial objects can enter one compatible common-epoch geometry calculation.",
+    "Desktop and 390px mobile celestial UI have no horizontal overflow.",
+    "Celestial/mathematics/4D mode switching preserves states, stops inactive work and keeps original source hashes unchanged."
+  ],
+  "errors": [],
+  "status": "PASS",
+  "finishedAt": "2026-12-02T16:02:20.715Z"
+}

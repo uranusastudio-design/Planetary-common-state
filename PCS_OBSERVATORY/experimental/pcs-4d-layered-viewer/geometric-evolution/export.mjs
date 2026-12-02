@@ -22,6 +22,7 @@ export async function buildExport(result,display={}){
   // Capture before hashing: playback/camera changes cannot mix export epochs.
   const scientific=structuredClone(result),view=structuredClone(display);
   stableJSON(scientific);stableJSON(view);
+  const seed=!astronomical&&scientific.experiment.initialConditions?.kind==='CELESTIAL_SNAPSHOT'?scientific.experiment.initialConditions:null;
   const bundle={
     schemaVersion:'pcs-5d-reproducible-export-v0.1',
     exportedAtUtc:new Date().toISOString(),
@@ -30,6 +31,10 @@ export async function buildExport(result,display={}){
     provenance:{kind:astronomical?'VERIFIED_EPHEMERIS_PRODUCTS':'USER_DEFINED_MATHEMATICS',observation:false,dataMode:result.dataMode,modelVersion:result.modelVersion||'0.1.0',arithmeticLibrary:{name:'decimal.js',version:'10.6.0',license:'MIT',localProvenance:'./geometric-evolution/vendor/provenance.json',source:'https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz'},reproduction:astronomical?'Reload the hash-pinned sources in scientific.sources through the verified data adapter, then rebuild scientific.experiment at its exact common stored epochs. No interpolation or extrapolation. Decimal arithmetic does not add precision to upstream binary64 coordinates.':'Import scientific.experiment and recompute with the declared model/library version and precision. Decimal values are strings. Scientific data is independent of camera and display history sampling.',...(astronomical?{sourceProductIds:result.sources.map(source=>source.productId),sourceProvenanceHashes:result.sources.map(source=>source.provenanceHash)}:{})},
     limitations:['PCS 5D is a geometric evolution research framework, not a physical fifth spacetime dimension.','Finite numerical samples are not proofs of infinite limits, exact periodicity or continuous bounds.','SVG/PNG contain orthographic display-space geometry; use scientific decimal coordinates for geometry calculations.','CSV text identifiers that begin with spreadsheet formula characters are prefixed by an apostrophe; exact definitions remain in the JSON manifest.'],
   };
+  if(seed){
+    bundle.provenance.initialConditions={kind:'RECORDED_CELESTIAL_SNAPSHOT',sourceEpoch:seed.sourceEpoch,sourceTimeScale:seed.sourceTimeScale,sourceCoordinateFrame:seed.sourceCoordinateFrame,sourceOrigin:seed.sourceOrigin,sourceProductIds:seed.sources.map(source=>source.productId),sourceProvenanceHashes:seed.sources.map(source=>source.provenanceHash),physicalTimeMapping:'NONE',metadataStatus:'SAVED_EXPERIMENT_METADATA_NOT_REVERIFIED',role:'Initial-condition provenance only. Source hashes do not authenticate user transformations or imported metadata.'};
+    bundle.limitations.push('FREE GEOMETRY: source-derived initial points follow user-defined mathematical transformations, not astronomical orbits. Model time is independent of the recorded source epoch; no past/future ephemeris is inferred.');
+  }
   bundle.scientificHash=await sha256(scientific);
   return bundle;
 }
@@ -48,7 +53,7 @@ export function toCSV(bundle){
     const epoch=frame.epoch??frame.t;
     for(const object of frame.objects||[]){
       if(object.status!=='VALID'||!object.vertices?.length)append(['position',epoch,object.id,'','','','','','',object.unit||result.positionUnit,object.status||'UNDEFINED','No substitution'],frame);
-      else object.vertices.forEach((p,index)=>append(['position',epoch,object.id,index,...p,'','',object.unit||result.positionUnit,'VALID',result.dataMode==='EPHEMERIS_MODEL'?'Stored model-derived coordinate; see source manifest':'Computed mathematical coordinate'],frame));
+      else object.vertices.forEach((p,index)=>append(['position',epoch,object.id,index,...p,'','',object.unit||result.positionUnit,'VALID',result.dataMode==='EPHEMERIS_MODEL'?'Stored model-derived coordinate; see source manifest':result.experiment?.initialConditions?.kind==='CELESTIAL_SNAPSHOT'?'User-defined celestial-seeded free geometry; not ephemeris':'Computed mathematical coordinate'],frame));
     }
     for(const [name,metric] of Object.entries(frame.metrics||{})){
       if(!metric||typeof metric!=='object'||!Object.hasOwn(metric,'value'))continue;
@@ -76,7 +81,8 @@ export function toSVG(bundle){
   const width=Math.max(1,Number(render.viewport?.width)),height=Math.max(1,Number(render.viewport?.height));
   checkedCoordinate(width);checkedCoordinate(height);
   const astronomical=bundle.scientific.dataMode==='EPHEMERIS_MODEL';
-  const title=`PCS 5D · ${astronomical?'EPHEMERIS MODEL': 'PURE MATHEMATICS'} · ${astronomical?'UTC':'t'} = ${render.epoch??render.time??'—'} · ORTHOGRAPHIC / DISPLAY SPACE`;
+  const seeded=!astronomical&&bundle.scientific.experiment?.initialConditions?.kind==='CELESTIAL_SNAPSHOT';
+  const title=`PCS 5D · ${astronomical?'EPHEMERIS MODEL':seeded?'FREE GEOMETRY / PURE MATHEMATICS':'PURE MATHEMATICS'} · ${astronomical?'UTC':'t'} = ${astronomical?(render.epoch??render.time??'—'):(render.time??'—')}${seeded?' model '+(bundle.scientific.time?.unit||'dimensionless'):''} · ORTHOGRAPHIC / DISPLAY SPACE`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${escape(title)}</title><metadata>${escape(toJSON(bundle))}</metadata><rect width="100%" height="100%" fill="#080f13"/>${render.commands.map(shape).join('')}<text x="14" y="23" fill="#a3c8bd" font-family="monospace" font-size="11">${escape(title)}</text><text x="14" y="${height-16}" fill="#a3c8bd" font-family="monospace" font-size="10">SHA ${escape(bundle.scientificHash)} · full definitions, precision and limitations in metadata</text></svg>`;
 }
 
