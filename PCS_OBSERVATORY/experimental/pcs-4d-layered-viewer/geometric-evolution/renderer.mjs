@@ -1,6 +1,15 @@
 /** Orthographic display adapter; all computation products remain read-only. */
 import Decimal from './vendor/decimal.mjs';
 import {buildHistory,DEFAULT_LAYERS,normalizeLayers} from './history.mjs';
+import {buildRelationDisplay} from './relation-display.mjs';
+
+export function normalizeDisplayOptions(value={}){
+  const options={relationMode:'CLOSED_CHAIN',maxHistoryFrames:64,referenceGrid:true,...value};
+  if(!['NONE','CLOSED_CHAIN','ALL_PAIRS'].includes(options.relationMode))throw new TypeError('Choose a supported geometric connection mode.');
+  if(!Number.isInteger(options.maxHistoryFrames)||options.maxHistoryFrames<2||options.maxHistoryFrames>64)throw new RangeError('History display density must be 2–64 frames; complete calculated samples are preserved.');
+  if(typeof options.referenceGrid!=='boolean')throw new TypeError('Reference grid must be visible or hidden.');
+  return {relationMode:options.relationMode,maxHistoryFrames:options.maxHistoryFrames,referenceGrid:options.referenceGrid};
+}
 
 const unit=q=>{const n=Math.hypot(...q);if(!n)throw new TypeError('Invalid camera quaternion');return q.map(x=>x/n);};
 const multiply=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
@@ -47,12 +56,13 @@ export function createRenderer(canvas,{onChange,camera:restoredCamera}={}){
   if(!canvas?.getContext)throw new TypeError('A canvas is required.');
   const ctx=canvas.getContext('2d');if(!ctx)throw new TypeError('Canvas 2D is unavailable.');
   let result=null,index=0,layers=normalizeLayers(DEFAULT_LAYERS),history={items:[],limitations:[]},normalization=null,camera=initialCamera(),active=true,destroyed=false,frameHandle=0;
-  let commands=[],issues=[],size={width:1,height:1},pointerState=null,normalize=null,normalizedPoints=new WeakMap(),displayRadius=.5;
+  let commands=[],issues=[],size={width:1,height:1},pointerState=null,normalize=null,normalizedPoints=new WeakMap(),displayRadius=.5,displayOptions=normalizeDisplayOptions(),relationCache=null;
   const pointers=new Map(),abort=new AbortController();
   const raf=globalThis.requestAnimationFrame||((fn)=>setTimeout(fn,0)),caf=globalThis.cancelAnimationFrame||clearTimeout;
   const requestDraw=()=>{if(!active||destroyed||frameHandle)return;frameHandle=raf(()=>{frameHandle=0;draw();});};
-  const rebuild=()=>{if(result)history=buildHistory(result,{index,layers});else history={items:[],limitations:[]};};
-  function snapshot(){return structuredClone({index,layers,camera,active,destroyed,render:{commands,viewport:size,normalization,limitations:[...(history.limitations||[]),...(normalization?.limitations||[]),...issues],renderedVertexCount:history.renderedVertexCount||0,sourceFrameCount:result?.frames?.length||0,projection:'ORTHOGRAPHIC',displayScale:'UNIFORM_LINEAR',quantitySpace:'DISPLAY_SPACE',sourceCoordinateSpace:'TRUE_3D',binaryDisplayPrecision:'IEEE-754 binary64 after decimal normalization',time:result?.frames?.[index]?.t??null,epoch:result?.frames?.[index]?.epoch??null,timeScale:result?.time?.timeScale??null,dataMode:result?.dataMode??null,positionUnit:result?.positionUnit||'u'}});}
+  const seeded=()=>result?.dataMode==='PURE_MATHEMATICS'&&result?.experiment?.initialConditions?.kind==='CELESTIAL_SNAPSHOT';
+  const rebuild=()=>{if(result){if(seeded()&&(relationCache?.source!==result||relationCache?.mode!==displayOptions.relationMode))relationCache={source:result,mode:displayOptions.relationMode,...buildRelationDisplay(result,{mode:displayOptions.relationMode})};const display=seeded()?relationCache:{result,limitations:[]};history=buildHistory(display.result,{index,layers,maxHistoryFrames:displayOptions.maxHistoryFrames});history.limitations.push(...display.limitations);}else history={items:[],limitations:[]};};
+  function snapshot(){return structuredClone({index,layers,camera,displayOptions,active,destroyed,render:{commands,viewport:size,normalization,limitations:[...(history.limitations||[]),...(normalization?.limitations||[]),...issues],renderedVertexCount:history.renderedVertexCount||0,sourceFrameCount:result?.frames?.length||0,projection:'ORTHOGRAPHIC',displayScale:'UNIFORM_LINEAR',quantitySpace:'DISPLAY_SPACE',sourceCoordinateSpace:'TRUE_3D',binaryDisplayPrecision:'IEEE-754 binary64 after decimal normalization',time:result?.frames?.[index]?.t??null,epoch:result?.frames?.[index]?.epoch??null,timeScale:result?.time?.timeScale??null,dataMode:result?.dataMode??null,positionUnit:result?.positionUnit||'u'}});}
   function restoreCamera(value){
     if(!value||!Array.isArray(value.q)||value.q.length!==4||!value.q.every(Number.isFinite)||!Array.isArray(value.pan)||value.pan.length!==2||!value.pan.every(Number.isFinite)||!Number.isFinite(value.zoom))throw new TypeError('Invalid camera state.');
     camera={q:unit(value.q),pan:[...value.pan],zoom:Math.max(.02,Math.min(100,value.zoom)),view:['free','xy','xz','yz'].includes(value.view)?value.view:'free'};requestDraw();
@@ -72,20 +82,35 @@ export function createRenderer(canvas,{onChange,camera:restoredCamera}={}){
         const common={color:item.color,opacity:item.opacity,lineWidth:item.lineWidth,layerId:item.layerId,objectId:item.objectId,displayOrder:item.displayOrder};
         for(const face of item.faces){const p=face.map(i=>positions[i]);if(p.length>=3&&p.every(Boolean))push({...common,kind:'polygon',points:p,z:p.reduce((sum,x)=>sum+x.z,0)/p.length,opacity:common.opacity*.13});}
         for(const edge of item.edges){const [a,b]=edge.map(i=>positions[i]);if(a&&b)push({...common,kind:'line',a,b,z:(a.z+b.z)/2});}
-        if(!item.edges.length||item.kind==='geometry')for(const p of positions)if(p)push({...common,kind:'point',p,r:item.kind==='geometry'?2.5:1.5,z:p.z});
-        if(result?.dataMode==='EPHEMERIS_MODEL'&&item.layerId==='CURRENT'&&item.kind==='geometry'&&positions.length===1&&positions[0]){
+        const outlineHistory=seeded()&&displayOptions.relationMode!=='NONE'&&item.layerId!=='CURRENT'&&item.kind==='geometry'&&positions.length===1;
+        if(!outlineHistory&&item.objectId!=='pcs:display:geometric-relations'&&(!item.edges.length||item.kind==='geometry'))for(const p of positions)if(p)push({...common,kind:'point',p,r:item.kind==='geometry'?2.5:1.5,z:p.z});
+        if((result?.dataMode==='EPHEMERIS_MODEL'||result?.experiment?.initialConditions?.kind==='CELESTIAL_SNAPSHOT')&&item.layerId==='CURRENT'&&item.kind==='geometry'&&positions.length===1&&positions[0]){
           const object=result.frames[index].objects.find(object=>object.id===item.objectId),p=positions[0];
-          push({...common,kind:'label',text:object?.name||object?.canonicalObjectId||item.objectId,p:{x:p.x+7,y:p.y-7},z:p.z});
+          const seedSources=result.experiment?.initialConditions?.sources,seedSource=Array.isArray(seedSources)?seedSources.find(source=>source.geometryObjectId===item.objectId):null;
+          if(item.objectId!=='pcs:display:geometric-relations')push({...common,kind:'label',text:seedSource?(seedSource.name||item.objectId)+' · geometry':object?.name||object?.canonicalObjectId||item.objectId,p:{x:p.x+7,y:p.y-7},z:p.z});
         }
+      }
+      if(seeded()&&displayOptions.referenceGrid){
+        const origin=normalize(['0','0','0']).position;
+        if(origin&&origin.every(value=>Math.abs(value)<10)){
+          const common={color:'#52657b',opacity:.3,lineWidth:1,layerId:'DISPLAY_REFERENCE_GRID',objectId:null,displayOrder:-1};
+          for(const radius of [.125,.25,.375,.5])for(let i=0;i<64;i++){
+            const vertex=n=>project([origin[0]+radius*Math.cos(n*Math.PI/32),origin[1]+radius*Math.sin(n*Math.PI/32),origin[2]]),a=vertex(i),b=vertex(i+1);
+            push({...common,kind:'line',a,b,z:(a.z+b.z)/2});
+          }
+          for(const axis of [0,1]){const left=[...origin],right=[...origin];left[axis]-=.55;right[axis]+=.55;const a=project(left),b=project(right);push({...common,kind:'line',a,b,z:(a.z+b.z)/2});}
+          const p=project(origin);push({...common,kind:'point',p,r:4,color:'#e6be67',opacity:.85,z:p.z});
+          issues.push('Reference rings lie in the mathematical XY plane around zero; they are display guides, not orbital paths.');
+        }else issues.push('Reference origin is outside the useful display range; reference grid omitted without changing geometry.');
       }
       if(commands.length>=30000)issues.push('DISPLAY_RESOURCE_LIMIT: command budget reached; complete coordinates remain in scientific exports.');
       commands.sort((a,b)=>a.displayOrder-b.displayOrder||a.z-b.z);
       for(const c of commands){ctx.globalAlpha=c.opacity;ctx.fillStyle=c.color;ctx.strokeStyle=c.color;ctx.lineWidth=c.lineWidth;if(c.kind==='line'){ctx.beginPath();ctx.moveTo(c.a.x,c.a.y);ctx.lineTo(c.b.x,c.b.y);ctx.stroke();}else if(c.kind==='point'){ctx.beginPath();ctx.arc(c.p.x,c.p.y,c.r,0,Math.PI*2);ctx.fill();}else if(c.kind==='polygon'){ctx.beginPath();c.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();}else if(c.kind==='label'){ctx.font='12px sans-serif';ctx.fillText(c.text,c.p.x,c.p.y);}}
     }
     ctx.globalAlpha=1;ctx.fillStyle='#a3c8bd';ctx.font='11px ui-monospace, monospace';
-    const astronomical=result?.dataMode==='EPHEMERIS_MODEL',frame=result?.frames?.[index];
-    const title=`${astronomical?'EPHEMERIS MODEL':'PURE MATHEMATICS'} · ${camera.view.toUpperCase()} / ORTHOGRAPHIC`;
-    ctx.fillText(title,14,23);ctx.fillText(astronomical?`${frame?.epoch??'—'} · UTC · stored model samples`:`t = ${frame?.t??'—'} · mathematical parameter`,14,size.height-16);
+    const astronomical=result?.dataMode==='EPHEMERIS_MODEL',isSeeded=seeded(),frame=result?.frames?.[index];
+    const title=`${astronomical?'EPHEMERIS MODEL':isSeeded?'FREE GEOMETRY / PURE MATHEMATICS':'PURE MATHEMATICS'} · ${camera.view.toUpperCase()} / ORTHOGRAPHIC`;
+    ctx.fillText(title,14,23);ctx.fillText(astronomical?`${frame?.epoch??'—'} · UTC · stored model samples`:`t = ${frame?.t??'—'} · ${result?.time?.unit&&result.time.unit!=='dimensionless'?'model '+result.time.unit:'mathematical parameter'}`,14,size.height-16);
     if(normalization)ctx.fillText(`Normalized full span: ${normalization.span} ${result?.positionUnit||'u'}`,14,42);
     if(!commands.length)ctx.fillText('No valid geometry at this sample / 此樣本無有效幾何',14,66);
     issues=[...new Set(issues)];onChange?.(snapshot());
@@ -98,6 +123,7 @@ export function createRenderer(canvas,{onChange,camera:restoredCamera}={}){
     const next=normalizeLayers(value);
     layers=next.map(layer=>{const before=layers.find(x=>x.id===layer.id);return before?.locked&&layer.locked?{...before}:layer;});rebuild();requestDraw();
   }
+  function setDisplayOptions(value){const next=normalizeDisplayOptions({...displayOptions,...value});if(seeded()&&(relationCache?.source!==result||relationCache?.mode!==next.relationMode))relationCache={source:result,mode:next.relationMode,...buildRelationDisplay(result,{mode:next.relationMode})};displayOptions=next;rebuild();requestDraw();}
   function setView(view){const presets={xy:[0,0,0,1],xz:axisAngle([1,0,0],Math.PI/2),yz:axisAngle([0,1,0],-Math.PI/2),free:initialCamera().q};if(!presets[view])return;camera.q=presets[view];camera.view=view;requestDraw();}
   function zoom(factor){if(!Number.isFinite(factor)||factor<=0)return;camera.zoom=Math.max(.02,Math.min(100,camera.zoom*factor));requestDraw();}
   function pan(dx,dy){if(!Number.isFinite(dx)||!Number.isFinite(dy))return;camera.pan[0]+=dx;camera.pan[1]+=dy;requestDraw();}
@@ -123,6 +149,6 @@ export function createRenderer(canvas,{onChange,camera:restoredCamera}={}){
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(requestDraw):null;
   observer?.observe(canvas);
   function setActive(value){active=Boolean(value)&&!destroyed;if(!active){if(frameHandle)caf(frameHandle);frameHandle=0;observer?.disconnect();pointers.clear();pointerState=null;}else{observer?.observe(canvas);requestDraw();}}
-  function destroy(){if(destroyed)return;setActive(false);destroyed=true;abort.abort();observer?.disconnect();result=null;commands=[];history={items:[],limitations:[]};setNormalization(null);}
-  return Object.freeze({setData,setFrame,setLayers,setView,fit,zoom,pan,draw,snapshot,setActive,restoreCamera,destroy});
+  function destroy(){if(destroyed)return;setActive(false);destroyed=true;abort.abort();observer?.disconnect();result=null;relationCache=null;commands=[];history={items:[],limitations:[]};setNormalization(null);}
+  return Object.freeze({setData,setFrame,setLayers,setDisplayOptions,setView,fit,zoom,pan,draw,snapshot,setActive,restoreCamera,destroy});
 }

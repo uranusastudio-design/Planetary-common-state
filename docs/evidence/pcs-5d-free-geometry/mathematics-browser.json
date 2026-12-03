@@ -1,0 +1,115 @@
+{
+  "url": "http://127.0.0.1:38781/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/",
+  "scope": "Local real-browser verification; human acceptance pending",
+  "tests": [
+    "Lazy 5D activation, independent worker computation and rendered mathematical geometry",
+    "All ten editable experiments calculate through the UI",
+    "Editable safe coordinate functions change computed geometry",
+    "Negative/positive 1e100 time at 140 digits; periodic reduction and camera invariance",
+    "Independent playback rate, forward/reverse, pause, loop and discrete step",
+    "History visibility, opacity, color, lock and order preserve calculated frames",
+    "Singular values stay explicitly undefined and are never filled with zero",
+    "Asymptotic mode separates symbolic infinity from the displayed finite diagnostic window",
+    "Invalid finite-time input is rejected visibly; corrected input recovers",
+    "JSON/CSV/SVG/PNG download valid; manifest hashes agree; importing JSON reproduces decimal frames",
+    "128 objects across a billion-unit span use only 64 samples; measured worker/presentation and camera response",
+    "390px layout has no horizontal overflow including diagnostics; fit bounds, mouse drag and real two-point touch pinch operate",
+    "5D off stops timers/workers/rendering; 4D camera, layers, selection, range, epoch and source hashes survive round-trip"
+  ],
+  "errors": [],
+  "screenshots": [
+    "desktop.png",
+    "mobile.png"
+  ],
+  "startedAt": "2026-12-02T16:01:59.709Z",
+  "experiments": [
+    {
+      "id": "circle-ellipse",
+      "status": "COMPLETE",
+      "samples": 97
+    },
+    {
+      "id": "helix",
+      "status": "COMPLETE",
+      "samples": 129
+    },
+    {
+      "id": "lissajous",
+      "status": "COMPLETE",
+      "samples": 193
+    },
+    {
+      "id": "rotating-triangle",
+      "status": "COMPLETE",
+      "samples": 97
+    },
+    {
+      "id": "frequency-overlay",
+      "status": "COMPLETE",
+      "samples": 193
+    },
+    {
+      "id": "tetrahedron-deformation",
+      "status": "COMPLETE",
+      "samples": 97
+    },
+    {
+      "id": "geometric-growth",
+      "status": "COMPLETE",
+      "samples": 97
+    },
+    {
+      "id": "golden-ratio",
+      "status": "COMPLETE",
+      "samples": 193
+    },
+    {
+      "id": "quasiperiodic",
+      "status": "COMPLETE",
+      "samples": 257
+    },
+    {
+      "id": "discrete-sequence",
+      "status": "COMPLETE",
+      "samples": 49
+    }
+  ],
+  "performance": {
+    "dirty": false,
+    "objectCount": 128,
+    "sampleCount": 64,
+    "renderedVertices": 128,
+    "diagnostics": {
+      "samples": 64,
+      "geometryEvaluations": 8320,
+      "vertexEvaluations": 8320,
+      "retainedVertices": 8320,
+      "outputVertices": 8192,
+      "staticReuses": 0,
+      "invalidSamples": 0,
+      "adaptiveEvaluations": 0,
+      "adaptiveBudgetExhausted": false,
+      "issues": [],
+      "resourceBudget": {
+        "objects": 128,
+        "vertexEvaluations": 200000,
+        "retainedVertices": 200000,
+        "sequenceTerms": 2048,
+        "inputBytes": 262144
+      }
+    },
+    "workerAndFirstPresentationMs": 436,
+    "cameraTwoFramesMs": 49.5,
+    "accumulatedHistory": {
+      "renderedVertices": 12000,
+      "sourceFrameCount": 64,
+      "limits": [
+        "Trails connect displayed valid sample endpoints only; they do not certify continuous motion or resolve unsampled singularities.",
+        "DISPLAY_RESOURCE_LIMIT: 6224 drawing items omitted after the 12000-vertex budget; full calculations remain in the result/export."
+      ]
+    },
+    "scope": "One local Chromium run; includes configured 128 objects × 64 samples over 1e9 time units, not a universal latency guarantee."
+  },
+  "status": "PASS",
+  "finishedAt": "2026-12-02T16:02:27.335Z"
+}
