@@ -30,11 +30,11 @@ const clone=value=>JSON.parse(JSON.stringify(value));
   // Every supplied experiment reaches a computed result through the actual selector.
   const experiments=await page.locator('[data-ge-experiment] option').evaluateAll(options=>options.map(option=>option.value).filter(value=>value!=='custom'));
   assert.equal(experiments.filter(id=>!id.startsWith('GEF-')).length,10);assert.equal(experiments.filter(id=>id.startsWith('GEF-')).length,9);report.experiments=[];
-  for(const id of experiments){await page.locator('[data-ge-experiment]').selectOption(id);state=await ready();assert.equal(state.dirty,false,id);assert(state.result.frames.length>0,id);assert(state.result.frames.some(frame=>frame.objects.some(object=>object.status==='VALID')),id);report.experiments.push({id,status:state.result.status,samples:state.result.frames.length});}
+  for(const id of experiments){await page.locator('[data-ge-experiment]').selectOption(id);state=await ready();assert.equal(state.dirty,false,id);assert.equal(await page.locator('[data-ge-experiment]').inputValue(),id,'menu keeps showing the picked item');assert(state.result.frames.length>0,id);assert(state.result.frames.some(frame=>frame.objects.some(object=>object.status==='VALID')),id);report.experiments.push({id,status:state.result.status,samples:state.result.frames.length});}
   report.tests.push('All ten editable experiments and nine PCS-GEF templates calculate through the UI');
 
   await page.locator('[data-ge-experiment]').selectOption('circle-ellipse');await ready();
-  await page.locator('[data-ge-tab=FUNCTION]').click();await page.locator('[data-ge-coordinate=x]').fill('2*cospi(2*t)');await page.locator('[data-ge-apply-function]').click();
+  await page.locator('[data-ge-tab=FUNCTION]').click();await page.locator('[data-ge-coordinate=x]').fill('2*cospi(2*t)');await page.locator('[data-ge-apply-function]').click();assert.equal(await page.locator('[data-ge-experiment]').inputValue(),'custom','an edited definition is no longer the library item');assert.match(await page.locator('[data-ge-experiment] option[value=custom]').textContent(),/Circle & ellipse/);
   await page.locator('[data-ge-run]').click();state=await ready();assert.equal(state.result.frames[0].objects[0].vertices[0][0],'2');
   report.tests.push('Editable safe coordinate functions change computed geometry');
 
