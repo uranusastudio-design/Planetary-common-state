@@ -47,3 +47,14 @@ async function setMode(next){
 buttons.forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.workspaceMode)));
 window.addEventListener('pagehide',stopLaboratories);
 window.PCSWorkspaceModes=Object.freeze({setMode,setDomain,openFreeGeometry,snapshot:()=>({mode,domain,laboratoryLoaded:Object.values(laboratories).some(Boolean)})});
+// Deep link, e.g. ?mode=5d&domain=mathematics&experiment=GEF-CALC-RIEMANN-INTEGRAL (used by the PCS-GEF page).
+// The 4D view loads and draws first, exactly as before a manual click on 5D EVOLUTION, so its state is untouched.
+async function openFromLink(){
+  const link=new URLSearchParams(location.search);if(link.get('mode')!=='5d')return false;
+  for(let wait=0;wait<200&&!window.PCS4DDebug?.snapshot().ready;wait++)await new Promise(resolve=>setTimeout(resolve,50));
+  if(['celestial','mathematics'].includes(link.get('domain')))domain=link.get('domain');
+  if(!await setMode('5d'))return false;
+  const id=link.get('experiment');if(!id||domain!=='mathematics')return true;
+  try{return laboratories.mathematics.selectExperiment(id);}catch(error){status.textContent='實驗未載入 / Experiment unavailable: '+error.message;return false;}
+}
+openFromLink();

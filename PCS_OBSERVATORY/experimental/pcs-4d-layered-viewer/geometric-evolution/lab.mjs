@@ -1,4 +1,5 @@
 import {EXPERIMENTS, getExperiment} from './experiments.mjs';
+import {PCS_GEF_EXPERIMENTS, isPcsGefExperiment, getPcsGefExperiment} from './pcs-gef-experiments.mjs';
 import {ExtendedTimeController, TIME_PRESETS} from './time.mjs';
 import {DEFAULT_LAYERS, normalizeLayers} from './history.mjs';
 import {createRenderer} from './renderer.mjs';
@@ -35,7 +36,7 @@ export function createLaboratory(container, {initialExperiment, debugName='PCS5D
   container.innerHTML = `
     <header class="ge-header"><div><p class="ge-kicker">PCS · GEOMETRIC EVOLUTION LABORATORY · V0.1</p><h1 data-ge-title>Geometry, through time.</h1><p class="ge-intro" data-ge-intro>由方程式建立幾何，研究它如何演化。5D 是 PCS 自定義的幾何研究架構，並非物理學上的第五個時空維度。<br>PURE_MATHEMATICS · Mathematical constructions, never astronomical observations.</p></div><span class="ge-badge">MATHEMATICAL MODEL · V0.1</span></header>
     <details class="ge-seed-info" data-ge-seed-info hidden><summary>Initial celestial geometry / 初始天體幾何</summary><p data-ge-seed-summary></p><p>這裡保存來源快照與初始條件。變換結果是自由數學幾何，不是天體軌道或歷史／未來位置；匯入的來源聲明不等於重新驗證。</p><pre data-ge-seed-provenance></pre></details>
-    <div class="ge-runbar"><label>Experiment / 可修改的實驗<select data-ge-experiment><option value="custom">Custom definition / 自訂實驗</option>${EXPERIMENTS.map(item=>`<option value="${escape(item.id)}">${escape(item.name.en)} · ${escape(item.name.zh)}</option>`).join('')}</select></label><button class="ge-primary" type="button" data-ge-run>Run experiment / 計算</button><button type="button" data-ge-cancel disabled>Cancel / 取消</button></div>
+    <div class="ge-runbar"><label>Experiment / 可修改的實驗<select data-ge-experiment><option value="custom">Custom definition / 自訂實驗</option>${EXPERIMENTS.map(item=>`<option value="${escape(item.id)}">${escape(item.name.en)} · ${escape(item.name.zh)}</option>`).join('')}<optgroup label="PCS-GEF · 公式幾何演化 · EXPLORATORY_PREVIEW" data-ge-gef-group>${PCS_GEF_EXPERIMENTS.map(item=>`<option value="${escape(item.id)}">${escape(item.name.en)} · ${escape(item.name.zh)}</option>`).join('')}</optgroup></select></label><button class="ge-primary" type="button" data-ge-run>Run experiment / 計算</button><button type="button" data-ge-cancel disabled>Cancel / 取消</button></div>
     <p class="ge-status" data-ge-status role="status" aria-live="polite">準備數學實驗 / Ready for a mathematical experiment.</p>
     <div class="ge-layout">
       <details class="ge-tools" open><summary>Research tools / 研究工具</summary><div class="ge-tabs" role="tablist" aria-label="Geometry research tools">${tabs.map((tab,index)=>`<button type="button" role="tab" id="ge-tab-${tab}" data-ge-tab="${tab}" aria-controls="ge-panel-${tab}" aria-selected="${index===0}" tabindex="${index===0?'0':'-1'}">${tab==='TRANSFORMATION'?'TRANSFORM':tab}<br>${labels[tab]}</button>`).join('')}</div>
@@ -393,7 +394,8 @@ export function createLaboratory(container, {initialExperiment, debugName='PCS5D
 
   $('[data-ge-run]').addEventListener('click',run);
   $('[data-ge-cancel]').addEventListener('click',()=>{stopWorker();status('計算已取消；先前結果保留 / Calculation cancelled; previous result retained.');});
-  $('[data-ge-experiment]').addEventListener('change',event=>{if(event.target.value==='custom')return;pause();stopWorker();fillInputs(getExperiment(event.target.value));markDirty();run();});
+  function selectExperiment(id){const experiment=isPcsGefExperiment(id)?getPcsGefExperiment(id):getExperiment(id);pause();stopWorker();fillInputs(experiment);markDirty();run();return true;}
+  $('[data-ge-experiment]').addEventListener('change',event=>{if(event.target.value==='custom')return;selectExperiment(event.target.value);});
   all('[data-ge-tab]').forEach(button=>{
     button.addEventListener('click',()=>activateTab(button.dataset.geTab));
     button.addEventListener('keydown',event=>{const index=tabs.indexOf(button.dataset.geTab);if(['ArrowRight','ArrowLeft','Home','End'].includes(event.key)){event.preventDefault();activateTab(event.key==='Home'?tabs[0]:event.key==='End'?tabs.at(-1):tabs[(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length],true);}});
@@ -434,7 +436,7 @@ export function createLaboratory(container, {initialExperiment, debugName='PCS5D
     deactivate(){state.active=false;pause();stopWorker();renderer.setActive(false);},
     runtimeStatus(){return {active:state.active,busy:state.busy,dirty:state.dirty,workerActive:Boolean(state.worker),index:state.index,playing:state.controller?.snapshot().playing||false,sampleCount:state.result?.frames.length||0};},
     snapshot(){return {active:state.active,busy:state.busy,dirty:state.dirty,workerActive:Boolean(state.worker),request:state.request,index:state.index,experiment:clone(state.experiment),result:state.result?clone(state.result):null,playback:state.controller?.snapshot()||null,renderer:renderer.snapshot()};},
-    run,applyDefinition,exportResult,showTab:activateTab,
+    run,applyDefinition,exportResult,selectExperiment,showTab:activateTab,
   });
   window[debugName]=api;
   return api;
