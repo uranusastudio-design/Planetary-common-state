@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>PCS · Geometric Evolution Framework（PCS-GEF）</title>
+<link rel="stylesheet" href="./gef.css">
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="../../">PCS<span>PLANETARY COMMON STATE</span></a>
+  <div class="edition">GEOMETRIC EVOLUTION FRAMEWORK<span>PCS-GEF · DEMO V0.1</span></div>
+  <a class="lab-link" href="../pcs-4d-layered-viewer/?mode=5d&amp;domain=mathematics">5D 幾何演化實驗室 ↗</a>
+</header>
+<main>
+  <div class="title-row">
+    <div>
+      <p class="eyebrow">PCS-GEF · 幾何演化數學框架</p>
+      <h1>看見公式在做什麼。</h1>
+      <p class="subtitle">以幾何呈現公式的結構，以演化呈現公式的規律。演化不一定是時間：也可以是參數、迭代、極限或插值。</p>
+    </div>
+    <span class="mode-tag" title="pcs-formula-eligibility.js：EXPLORATORY_PREVIEW">EXPLORATORY_PREVIEW · 非正式科學圖</span>
+  </div>
+  <p class="notice">這裡每一張圖都是純數學構造：不是證明，也不是 PCS 的科學結論。有限步的演化只是數值證據，不等於極限。</p>
+
+  <div class="workspace">
+    <aside class="panel formula-panel" aria-labelledby="formula-heading">
+      <div class="panel-heading"><h2 id="formula-heading">01 / 公式</h2><span id="entry-count">—</span></div>
+      <nav id="entry-list" class="entry-list" aria-label="代表性公式"></nav>
+      <p class="hint">演化軸：<span class="axis-legend" id="axis-legend"></span></p>
+    </aside>
+
+    <section class="stage-panel" aria-labelledby="stage-title">
+      <div class="stage-head">
+        <div>
+          <p class="stage-id" id="stage-id">—</p>
+          <h2 id="stage-title">—</h2>
+          <p class="stage-formula" id="stage-formula"></p>
+        </div>
+        <div class="stage-axes" id="stage-axes"></div>
+      </div>
+      <div class="canvas-wrap"><canvas id="scene" role="img" aria-label="幾何演化圖"></canvas></div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="controls">
+        <div class="play-row">
+          <button type="button" id="play" aria-pressed="false">▶ 播放演化</button>
+          <button type="button" id="reset">重設</button>
+          <span class="play-hint" id="play-hint"></span>
+        </div>
+        <div class="control-grid" id="controls"></div>
+      </div>
+      <div class="readouts" id="readouts" aria-label="即時讀數"></div>
+    </section>
+
+    <aside class="panel attribute-panel" aria-labelledby="attr-heading">
+      <div class="panel-heading"><h2 id="attr-heading">02 / 12 屬性</h2><span>GEF ENTRY V0.1</span></div>
+      <section class="corpus-card" id="corpus-card" aria-label="語料庫連結"></section>
+      <dl class="attributes" id="attributes"></dl>
+      <div class="engine-card" id="engine-card"></div>
+    </aside>
+  </div>
+
+  <footer>PCS-GEF <span>公式庫：canonical corpus 只讀；幾何演化層另存於 experimental/pcs-gef/registry.mjs。9 條 5D 引擎模板在 5D 實驗室「Pure mathematics / 純數學」的實驗選單裡，也可從各條目直接開啟。</span><span id="corpus-status" role="status"></span></footer>
+</main>
+<script type="module" src="./demo.mjs"></script>
+</body>
+</html>
