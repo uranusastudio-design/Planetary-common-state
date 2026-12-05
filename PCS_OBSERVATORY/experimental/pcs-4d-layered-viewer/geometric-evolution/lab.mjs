@@ -56,7 +56,8 @@ export function createLaboratory(container, {initialExperiment, debugName='PCS5D
   function error(error) { status(`${error.code||'INVALID_INPUT'} · ${error.message||error}`, 'error'); }
   function markDirty() {
     state.dirty=true;
-    $('[data-ge-experiment]').value='custom';
+    const menu=$('[data-ge-experiment]');
+    if(menu.value!=='custom'){menu.value='custom';menu.querySelector('option[value="custom"]').textContent=`Custom / 自訂 · ${state.experiment.name||'Mathematical experiment'}`;}
     all('[data-ge-export]').forEach(button=>button.disabled=true);
     status('定義已變更；畫面保留上次結果。按 Run 重新計算 / Definitions changed; displaying the previous run until recalculated.');
   }
@@ -394,7 +395,8 @@ export function createLaboratory(container, {initialExperiment, debugName='PCS5D
 
   $('[data-ge-run]').addEventListener('click',run);
   $('[data-ge-cancel]').addEventListener('click',()=>{stopWorker();status('計算已取消；先前結果保留 / Calculation cancelled; previous result retained.');});
-  function selectExperiment(id){const experiment=isPcsGefExperiment(id)?getPcsGefExperiment(id):getExperiment(id);pause();stopWorker();fillInputs(experiment);markDirty();run();return true;}
+  function showMenuItem(id){const menu=$('[data-ge-experiment]');menu.value=id;menu.querySelector('option[value="custom"]').textContent='Custom definition / 自訂實驗';}
+  function selectExperiment(id){const experiment=isPcsGefExperiment(id)?getPcsGefExperiment(id):getExperiment(id);pause();stopWorker();fillInputs(experiment);markDirty();showMenuItem(id);run();return true;}
   $('[data-ge-experiment]').addEventListener('change',event=>{if(event.target.value==='custom')return;selectExperiment(event.target.value);});
   all('[data-ge-tab]').forEach(button=>{
     button.addEventListener('click',()=>activateTab(button.dataset.geTab));
@@ -429,7 +431,7 @@ export function createLaboratory(container, {initialExperiment, debugName='PCS5D
   all('[data-ge-export]').forEach(button=>button.addEventListener('click',()=>exportResult(button.dataset.geExport)));
   $('[data-ge-apply-experiment]').addEventListener('click',()=>{try{applyDefinition(parseJSON($('[data-ge-experiment-json]').value,'Experiment','object'));}catch(err){error(err);}});
   $('[data-ge-import]').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>20*1024*1024)throw new Error('Import exceeds the 20 MiB local resource budget.');applyDefinition(parseJSON(await file.text(),'Imported experiment','object'));}catch(err){error(err);}finally{event.target.value='';}});
-  fillInputs(state.experiment);drawMetrics(null);
+  fillInputs(state.experiment);if(!initialExperiment)showMenuItem(EXPERIMENTS[0].id);drawMetrics(null);
 
   const api=Object.freeze({
     activate(){state.active=true;renderer.setActive(true);if(!state.result)run();else renderer.draw();},
