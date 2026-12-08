@@ -38,7 +38,7 @@ Symmetry · Invariant · Limit · Interaction · Validation
 - **接進 5D 實驗室**：4D 分層檢視器的 5D EVOLUTION →「Pure mathematics / 純數學」實驗選單
   有一組「PCS-GEF · 公式幾何演化」。條目頁的「在 5D 實驗室開啟」連到
   `../pcs-4d-layered-viewer/?mode=5d&domain=mathematics&experiment=<id>`，也可下載 JSON 匯入。
-  反方向：檢視器頁首有固定入口「PCS-GEF 公式幾何演化 ↗」；實驗選單選到 PCS-GEF 模板時，
+  反方向：檢視器頁首有固定入口「看見公式在做什麼 / See what formulas do ↗」（用本頁的標題命名）；實驗選單選到 PCS-GEF 模板時，
   旁邊出現「在 PCS-GEF 開啟這條公式」，連到 `../pcs-gef/#<id>`。定義一經修改，選單變回自訂，
   這個連結就收起來。兩者都只是超連結，不是 import。
   檢視器是隔離發布的頁面（`verify-release.mjs` 不准從資料夾外 import），所以模板以生成檔
