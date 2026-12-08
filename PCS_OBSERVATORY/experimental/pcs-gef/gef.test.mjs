@@ -217,7 +217,12 @@ test('the laboratory menu and the deep link are wired to the copy', () => {
 
 test('the viewer links back to this page: a masthead entry and a per-formula link', () => {
   const viewer = readFileSync(fileURLToPath(new URL('../pcs-4d-layered-viewer/index.html', import.meta.url)), 'utf8');
-  assert.match(viewer, /<header class="masthead">.*<a class="gef-link" href="\.\.\/pcs-gef\/">[^<]*PCS-GEF[^<]*<\/a>.*<\/header>/);
+  const entry = viewer.match(/<header class="masthead">.*(<a class="gef-link" href="\.\.\/pcs-gef\/"[^>]*>.*?<\/a>).*<\/header>/)?.[1] ?? '';
+  // Named by this page's own headline, in both languages.
+  const page = readFileSync(fileURLToPath(new URL('./index.html', import.meta.url)), 'utf8');
+  assert.match(page, /<h1>看見公式在做什麼。<\/h1>/);
+  assert.match(entry, /<span>看見公式在做什麼<\/span>/);
+  assert.match(entry, /<span>See what formulas do ↗<\/span>/);
   const lab = readFileSync(fileURLToPath(new URL('../pcs-4d-layered-viewer/geometric-evolution/lab.mjs', import.meta.url)), 'utf8');
   assert.match(lab, /new URL\('\.\.\/\.\.\/pcs-gef\/', import\.meta\.url\)/);
   // Hidden unless the menu shows a PCS-GEF template; then it carries that entry's id, which this page resolves from the hash.
