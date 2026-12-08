@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="PCS Research &amp; Work Journal — a dated record of work, education and scientific research.">
+    <title>PCS 研究與工作日誌</title>
+    <link rel="stylesheet" href="./journal.css?v=research-journal-1">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="back-link" href="../" data-journal-copy="back">← 返回 PCS Observatory</a>
+      <label class="language-control">
+        <span data-journal-copy="language">語言</span>
+        <select id="research-journal-language" aria-label="語言">
+          <option value="zh-TW">繁體中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語（English fallback）</option>
+          <option value="ko">한국어（English fallback）</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <header class="journal-heading">
+        <p class="eyebrow">PCS RECORD · RESEARCH &amp; WORK JOURNAL</p>
+        <h1 data-journal-copy="archiveTitle">歷史日誌</h1>
+        <p class="subtitle" data-journal-copy="intro">研究者個人工作、求學歷程與科學研究的長期紀錄。依日期由新至舊排列；舊紀錄完整保留。</p>
+      </header>
+      <div class="journal-archive" data-research-journal-archive></div>
+      <noscript><p>This page lists the journal entries with JavaScript. The records are in <a href="./journal-data.js">journal-data.js</a>.</p></noscript>
+    </main>
+
+    <script src="./journal-data.js?v=research-journal-1"></script>
+    <script src="./journal.js?v=research-journal-1"></script>
+  </body>
+</html>

@@ -1,0 +1,135 @@
+/* PCS Research & Work Journal — archive page. Same palette as the manifesto page. */
+:root {
+  color-scheme: dark;
+  --bg: #07111f;
+  --surface: #0a1828;
+  --text: #e8eef3;
+  --muted: #a7b5bf;
+  --line: rgba(148, 180, 195, 0.35);
+  --accent: #67d4e7;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+a { color: var(--accent); }
+
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.site-header,
+main {
+  width: min(100% - 40px, 1040px);
+  margin-inline: auto;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.back-link { font-weight: 700; text-underline-offset: 4px; }
+
+.language-control {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+}
+
+main { padding-block: 64px 80px; }
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.25;
+}
+
+.subtitle {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.journal-archive {
+  display: grid;
+  gap: 40px;
+  margin-top: 48px;
+}
+
+.research-journal--archive {
+  max-width: 68ch;
+  padding: 4px 0 4px 20px;
+  border-left: 2px solid var(--accent);
+}
+
+.research-journal__date {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.research-journal__entry-title {
+  margin: 6px 0 0;
+  font-size: 1.1rem;
+}
+
+.research-journal__text { margin: 12px 0 0; overflow-wrap: anywhere; }
+
+.research-journal__quote {
+  margin: 20px 0 0;
+  font-weight: 700;
+}
+
+.research-journal__quote p { margin: 0; }
+
+.research-journal__author {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 720px) {
+  .site-header { align-items: flex-start; flex-direction: column; }
+  main { padding-block: 40px 56px; }
+  .research-journal--archive { padding-left: 14px; }
+}

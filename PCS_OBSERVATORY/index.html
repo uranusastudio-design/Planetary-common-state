@@ -31,7 +31,7 @@
 
     <link rel="icon" href="./assets/uranus-a-studio-logo.jpeg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css">
-    <link rel="stylesheet" href="./style.css?v=papers-record-columns-v1">
+    <link rel="stylesheet" href="./style.css?v=research-journal-1">
     <link rel="stylesheet" href="./intro-screen.css?v=cmi-tribute-1">
     <link rel="stylesheet" href="./pcs-analysis-core.css">
     <link rel="stylesheet" href="./pcs-scale-controller.css">
@@ -200,6 +200,17 @@
                 <p class="human-machine-principle__formula" data-i18n="human_machine_principle_formula">Human Knowledge × Machine Capability
 Shared Verification × Traceable Responsibility</p>
                 <a href="./human-machine-collaboration/" data-i18n="human_machine_principle_cta">Read the Manifesto →</a>
+              </aside>
+              <!--
+                Research & Work Journal: the latest dated entry. The records live in
+                research-journal/journal-data.js and are drawn by research-journal/journal.js;
+                this block stays hidden until an entry has been drawn into it.
+              -->
+              <aside class="research-journal" data-research-journal hidden aria-labelledby="research-journal-title">
+                <span class="research-journal__eyebrow" data-research-journal-eyebrow>PCS RECORD · RESEARCH &amp; WORK JOURNAL</span>
+                <h3 id="research-journal-title" data-research-journal-title>Research &amp; Work Journal</h3>
+                <div data-research-journal-entry></div>
+                <a href="./research-journal/" data-research-journal-archive-link hidden>Journal Archive →</a>
               </aside>
             </div>
             <div class="pcs-release-banner__papers">
@@ -1610,6 +1621,8 @@ Shared Verification × Traceable Responsibility</p>
     <script src="./research-workspace-runtime.js?v=research-url-ingest-0a34eada"></script>
     <script src="./pcs-papers-models-registry.js?v=pcs-registry-v1-1"></script>
     <script src="./release-center.js?v=20260812-milky-way-freeze-1"></script>
+    <script src="./research-journal/journal-data.js?v=research-journal-1"></script>
+    <script src="./research-journal/journal.js?v=research-journal-1"></script>
     <script type="module" src="./pcs-analysis-core.js?v=knowledge-panel-v50-c4db0690"></script>
     <script type="module" src="./pcs-generic-model-space.js?v=knowledge-panel-v50-c4db0690"></script>
   <script type="module" src="./pcs-formula-explorer-view.js?v=knowledge-panel-v50-c4db0690"></script>
