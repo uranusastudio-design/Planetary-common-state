@@ -214,3 +214,15 @@ test('the laboratory menu and the deep link are wired to the copy', () => {
   const demo = readFileSync(fileURLToPath(new URL('./demo.mjs', import.meta.url)), 'utf8');
   assert.match(demo, /\.\.\/pcs-4d-layered-viewer\/\?mode=5d&domain=mathematics&experiment=/);
 });
+
+test('the viewer links back to this page: a masthead entry and a per-formula link', () => {
+  const viewer = readFileSync(fileURLToPath(new URL('../pcs-4d-layered-viewer/index.html', import.meta.url)), 'utf8');
+  assert.match(viewer, /<header class="masthead">.*<a class="gef-link" href="\.\.\/pcs-gef\/">[^<]*PCS-GEF[^<]*<\/a>.*<\/header>/);
+  const lab = readFileSync(fileURLToPath(new URL('../pcs-4d-layered-viewer/geometric-evolution/lab.mjs', import.meta.url)), 'utf8');
+  assert.match(lab, /new URL\('\.\.\/\.\.\/pcs-gef\/', import\.meta\.url\)/);
+  // Hidden unless the menu shows a PCS-GEF template; then it carries that entry's id, which this page resolves from the hash.
+  assert.match(lab, /<a class="ge-gef-link" data-ge-gef-link href="\$\{escape\(GEF_PAGE\)\}" hidden>/);
+  assert.match(lab, /link\.hidden=!known;link\.href=GEF_PAGE\+\(known\?'#'\+encodeURIComponent\(id\):''\)/);
+  const demo = readFileSync(fileURLToPath(new URL('./demo.mjs', import.meta.url)), 'utf8');
+  assert.match(demo, /select\(decodeURIComponent\(location\.hash\.slice\(1\)\)/);
+});
