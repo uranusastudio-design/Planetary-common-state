@@ -113,7 +113,12 @@ test("mpli.html loads one script, and it carries the deploy token", () => {
     "the page must be served under this chain's token, not a stale one");
   assert.match(html, /一般的算符圖/);
   assert.match(html, /教科書的 Pauli 代數/);
-  assert.ok(!/Jaffe/.test(html), "the page says what the diagram is, not what it is not");
+  /* Alignment section added 2026-12-13 at Alvin's instruction: the page may
+     name Jaffe-Liu to show where B0 sits, but must keep the BLOCKED status
+     and the non-claim next to the name. */
+  assert.match(html, /Jaffe–Liu/);
+  assert.match(html, /BLOCKED/);
+  assert.match(html, /不宣稱已實作 Jaffe–Liu 圖像語言/);
 });
 
 test("every MPLI module imports its siblings under that same token", () => {
@@ -340,7 +345,7 @@ test("the page's blocked rules carry no apply button", () => {
   for (const li of blocked) {
     assert.equal(li.children.some((c) => c.attributes && c.attributes["data-apply"]), false);
     assert.match(li.children[1].textContent, /^還不能用 \/ Cannot be used yet · /);
-    assert.match(li.children[1].textContent, /原文的定義和圖還沒讀過|原文沒讀之前/);
+    assert.match(li.children[1].textContent, /原文定義已讀|原文已讀/);
   }
 });
 

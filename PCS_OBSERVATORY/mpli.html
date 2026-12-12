@@ -73,6 +73,15 @@
   footer { padding: 10px 16px; border-top: 1px solid rgba(89,214,255,.18);
     font: .66rem/1.7 var(--mono); color: var(--muted); }
   .hard { color: var(--amber); }
+  .align { font: .68rem/1.7 var(--mono); color: var(--muted); }
+  .align b { color: var(--text); }
+  .align a { color: var(--cyan); }
+  @media (max-width: 760px) {
+    body { padding: 8px; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .stage { border-right: none; min-height: 0; }
+    .side { border-top: 1px solid rgba(89,214,255,.18); }
+  }
 </style>
 </head>
 <body>
@@ -130,6 +139,20 @@
         <h2>可以套用的規則 / Supported rules</h2>
         <ul class="rules" id="mpli-rules"></ul>
         <div class="line" id="mpli-registry"></div>
+      </div>
+      <div>
+        <h2>與 Jaffe–Liu 接軌 / Alignment with Jaffe–Liu</h2>
+        <p class="align">
+          語言 <b>L</b>:帶電荷的弦,電荷 k ∈ Z<sub>d</sub>,以 para isotopy 取代一般 isotopy。<br>
+          模擬 <b>S</b>:弦傅立葉變換 (string Fourier transform),90° 旋轉把乘法變卷積。<br>
+          現實 <b>R</b>:量子資訊、反射正定性、parafermion 代數。<br>
+          PCS B0 目前只實作 d=2 的教科書 Pauli 核心;charged-string 與 braid
+          兩條規則的原文定義已讀(2026-12-13),圖的定向與相位尚未逐圖核驗,
+          狀態維持 <b>BLOCKED</b>,不宣稱已實作 Jaffe–Liu 圖像語言。<br>
+          來源:<a href="https://arxiv.org/abs/1602.02662">Planar Para Algebras, Reflection Positivity (arXiv:1602.02662)</a> ·
+          <a href="https://doi.org/10.1007/s11425-017-9207-3">Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593–626</a> ·
+          <a href="https://doi.org/10.1073/pnas.1710707114">Mathematical Picture Language Program, PNAS 115 (2018) 81–86</a>
+        </p>
       </div>
       <div>
         <h2>從哪裡進來 / Entry points</h2>

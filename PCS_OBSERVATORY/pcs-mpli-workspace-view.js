@@ -72,8 +72,10 @@ export function paint(doc, view) {
   }
 
   const history = $(doc, "mpli-history");
-  if (history && view.summary) {
-    history.textContent = view.summary.lines.join(" · ");
+  if (history) {
+    /* A failed parse must not leave the previous expression's matrix on
+       screen: stale history reads as the current result. */
+    history.textContent = view.summary ? view.summary.lines.join(" · ") : "";
     written.history = history.textContent;
   }
 
@@ -110,7 +112,7 @@ export function paint(doc, view) {
         none.setAttribute("data-nomatch", r.id);
         none.textContent = "現在這個式子裡沒有這個樣式 / this pattern is not in the current expression";
         li.appendChild(none);
-      } else if (r.selectable) {
+      } else if (r.selectable && r.wordKnown) {
         const row = doc.createElement("div");
         row.className = "rpos";
         const positions = r.positions.length > 0 ? r.positions : [0];
