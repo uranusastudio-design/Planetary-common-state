@@ -90,3 +90,45 @@ export function chargedScope() {
       + "braid figures not yet verified · human acceptance pending",
   });
 }
+
+/**
+ * String Fourier transform on the zero-graded 2-box space
+ * (Proposition 6.2): Fs sends basis element i to
+ * (1/sqrt(N)) * sum_j q^(i*j) * basis element j — the discrete
+ * Fourier transform on Z_N. Returned as exact q-exponents.
+ */
+export function stringFourierTransform(N, i) {
+  requireN(N);
+  const charge = requireCharge(N, i, "i");
+  return freeze({
+    kind: "STRING_FOURIER_TRANSFORM",
+    N,
+    input: charge,
+    normalization: `1/sqrt(${N})`,
+    terms: freeze(Array.from({ length: N }, (_, j) => freeze({
+      basis: j,
+      phase: phase(N, charge * j),
+    }))),
+    source: "Jaffe–Liu, arXiv:1602.02662, Proposition 6.2",
+    isProvenEquivalence: false,
+    isJaffeLiuVerified: false,
+  });
+}
+
+/**
+ * Braid status, §8: parafermion planar para algebras are half-braided
+ * (Theorem 8.2, Definition 8.3, Eq. VIII.11). The braid itself is given
+ * by a figure (VIII.4) whose strand labels must be verified figure by
+ * figure before any rule is applied here, so this stays a record only.
+ */
+export function braidStatus(N) {
+  return freeze({
+    kind: "BRAID_STATUS",
+    N: requireN(N),
+    property: "half-braided",
+    status: "BLOCKED_FIGURE_VERIFICATION",
+    source: "Jaffe–Liu, arXiv:1602.02662, §8, Theorem 8.2, Definition 8.3",
+    isProvenEquivalence: false,
+    isJaffeLiuVerified: false,
+  });
+}

@@ -35,3 +35,19 @@ test("alignment records do not claim proof or Jaffe-Liu verification", () => {
   assert.equal(r.isJaffeLiuVerified, false);
   assert.match(r.source, /1602\.02662/);
 });
+
+import { stringFourierTransform, braidStatus } from "./pcs-mpli-charged.js";
+
+test("SFT on Z_2 is the Hadamard sign pattern", () => {
+  const sft = stringFourierTransform(2, 1);
+  assert.deepEqual(sft.terms.map((t) => t.phase.exponent), [0, 1]);
+  assert.equal(sft.normalization, "1/sqrt(2)");
+  assert.deepEqual(stringFourierTransform(3, 2).terms.map((t) => t.phase.exponent), [0, 2, 1]);
+});
+
+test("braid stays blocked pending figure verification", () => {
+  const b = braidStatus(3);
+  assert.equal(b.property, "half-braided");
+  assert.equal(b.status, "BLOCKED_FIGURE_VERIFICATION");
+  assert.equal(b.isJaffeLiuVerified, false);
+});

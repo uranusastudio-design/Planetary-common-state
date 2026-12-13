@@ -153,6 +153,15 @@
           <a href="https://doi.org/10.1007/s11425-017-9207-3">Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593–626</a> ·
           <a href="https://doi.org/10.1073/pnas.1710707114">Mathematical Picture Language Program, PNAS 115 (2018) 81–86</a>
         </p>
+        <div class="align" id="mpli-charged-tool">
+          <b>試算工具 / Charged-string tool</b><br>
+          N <input id="cs-n" type="number" value="3" min="2" style="width:3.5em">
+          g <input id="cs-g" type="number" value="1" style="width:3.5em">
+          h <input id="cs-h" type="number" value="2" style="width:3.5em">
+          <button id="cs-run" type="button">計算 para isotopy 相位</button>
+          <div id="cs-out" class="line"></div>
+        </div>
+
       </div>
       <div>
         <h2>從哪裡進來 / Entry points</h2>
@@ -168,5 +177,26 @@
   </footer>
 </div>
 <script type="module" src="./pcs-mpli-workspace-view.js?v=knowledge-panel-v50-c4db0690"></script>
+<script type="module">
+import { paraIsotopyPhase, rotationPhase, stringFourierTransform, braidStatus }
+  from "./pcs-mpli-charged.js";
+const out = document.getElementById("cs-out");
+document.getElementById("cs-run").addEventListener("click", () => {
+  const N = Number(document.getElementById("cs-n").value);
+  const g = Number(document.getElementById("cs-g").value);
+  const h = Number(document.getElementById("cs-h").value);
+  try {
+    const iso = paraIsotopyPhase(N, g, h);
+    const rot = rotationPhase(N, g);
+    const sft = stringFourierTransform(N, g);
+    const braid = braidStatus(N);
+    out.textContent =
+      `para isotopy chi(${iso.g},${iso.h}) = q^${iso.phase.exponent} (q = exp(2pi i/${N})) · ` +
+      `rotation chi(${rot.g},${rot.g}) = q^${rot.phase.exponent} · ` +
+      `SFT(${sft.input}) = ${sft.normalization} sum q^[${sft.terms.map(t => t.phase.exponent).join(",")}] · ` +
+      `braid: ${braid.property}, ${braid.status}`;
+  } catch (e) { out.textContent = String(e.message || e); }
+});
+</script>
 </body>
 </html>
