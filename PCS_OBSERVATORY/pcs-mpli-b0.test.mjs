@@ -278,19 +278,22 @@ test("every rule carries all six documented fields plus a status", () => {
   }
 });
 
-test("the Jaffe–Liu rules are listed and BLOCKED, with a reason", () => {
+test("the braid rule stays BLOCKED after para isotopy unblocks, with a reason", () => {
   const blocked = RULE_REGISTRY.filter((r) => r.status === RULE_STATUS.BLOCKED);
-  assert.equal(blocked.length, 2);
-  assert.deepEqual(blocked.map((r) => r.id).sort(), ["JAFFE_LIU.BRAID", "JAFFE_LIU.PARAISOTOPY"]);
+  assert.equal(blocked.length, 1);
+  assert.deepEqual(blocked.map((r) => r.id).sort(), ["JAFFE_LIU.BRAID"]);
   for (const r of blocked) assert.ok(r.blockedBecause && r.blockedBecause.length > 10, r.id);
   assert.match(registryScope().line, /REFERENCE CITATION ≠ RULE PROOF/);
 });
 
-test("the applicable rules cite a textbook convention, not Jaffe–Liu", () => {
-  for (const r of RULE_REGISTRY.filter((x) => x.status === RULE_STATUS.ALGEBRA_VERIFIED)) {
+test("Pauli rules cite a textbook; para isotopy cites Jaffe-Liu Definition 2.3", () => {
+  for (const r of RULE_REGISTRY.filter((x) => x.id.startsWith("PAULI."))) {
     assert.ok(!/Jaffe|Liu/.test(r.source), `${r.id} must not claim Jaffe–Liu support`);
     assert.match(r.source, /Nielsen and I\. L\. Chuang/);
   }
+  const para = ruleById("JAFFE_LIU.PARAISOTOPY");
+  assert.equal(para.status, RULE_STATUS.ALGEBRA_VERIFIED);
+  assert.match(para.verificationMethod, /accepted by Alvin 2026-12-13/);
 });
 
 test("a blocked rule is rejected on application and produces nothing", () => {
@@ -446,12 +449,12 @@ test("two sign-costing rewrites accumulate to no sign, and the algebra agrees", 
 test("the summary re-checks the chain against the arithmetic rather than trusting the steps", () => {
   let h = startHistory({ word: ["Z", "X", "Z", "X"], prov: prov() });
   h = step(h, "PAULI.ZX_TO_XZ");
-  h = step(h, "JAFFE_LIU.PARAISOTOPY");
+  h = step(h, "JAFFE_LIU.BRAID");
   h = step(h, "PAULI.ZX_TO_XZ", { at: 2 });
   const s = historySummary(h);
   assert.equal(s.verifiedAgainstAlgebra, true);
   assert.equal(s.rejected, 1);
-  assert.match(s.lines.join("\n"), /REJECTED JAFFE_LIU\.PARAISOTOPY · RULE_BLOCKED/);
+  assert.match(s.lines.join("\n"), /REJECTED JAFFE_LIU\.BRAID · RULE_BLOCKED/);
 });
 
 test("a history never claims a proven equivalence", () => {
@@ -495,7 +498,7 @@ test("a pattern absent from the word reports no position and says why", () => {
 });
 
 test("a blocked rule offers no position at all, even where its pattern occurs", () => {
-  const m = matchPositions(["CHARGED_STRING"], "JAFFE_LIU.PARAISOTOPY");
+  const m = matchPositions(["BRAID"], "JAFFE_LIU.BRAID");
   assert.deepEqual([...m.positions], []);
   assert.equal(m.reason, REJECTION_REASON.RULE_BLOCKED);
   // offering a position would invite applying a rule whose figures are not yet verified
@@ -597,8 +600,8 @@ test("I_ELIM is a new rule in the registry, not a change to an existing one", ()
   assert.deepEqual([...ruleById("PAULI.ZZ_TO_I").replacement], ["I"]);
   assert.deepEqual([...ruleById("PAULI.XX_TO_I").pattern], ["X", "X"]);
   assert.equal(RULE_REGISTRY.length, 6);
-  assert.equal(registryScope().applicable, 4);
-  assert.equal(registryScope().blocked, 2);
+  assert.equal(registryScope().applicable, 5);
+  assert.equal(registryScope().blocked, 1);
 });
 
 test("removing the last operator is refused, because an empty word is not the identity", () => {

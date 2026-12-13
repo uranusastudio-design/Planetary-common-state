@@ -251,7 +251,7 @@ test("the blocked rules say why in both languages", () => {
 test("a blocked rule is offered as visible and unselectable, not hidden", () => {
   const rules = offeredRules();
   const blocked = rules.filter((r) => !r.selectable);
-  assert.equal(blocked.length, 2);
+  assert.equal(blocked.length, 1);
   for (const r of blocked) {
     assert.ok(r.blockedBecause && r.blockedBecause.length > 10, r.id);
     assert.ok(r.label.length > 0, "a blocked rule still shows what it would do");
@@ -341,7 +341,7 @@ test("the page's blocked rules carry no apply button", () => {
   mountWorkspace(doc);
   const items = nodes["mpli-rules"].children;
   const blocked = items.filter((li) => li.getAttribute("data-blocked") === "true");
-  assert.equal(blocked.length, 2);
+  assert.equal(blocked.length, 1);
   for (const li of blocked) {
     assert.equal(li.children.some((c) => c.attributes && c.attributes["data-apply"]), false);
     assert.match(li.children[1].textContent, /^還不能用 \/ Cannot be used yet · /);

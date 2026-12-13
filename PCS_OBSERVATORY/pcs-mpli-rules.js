@@ -175,15 +175,14 @@ const RULES = freeze([
     status: RULE_STATUS.ALGEBRA_VERIFIED,
   }),
   requireRuleFields({
-    id: "JAFFE_LIU.PARAISOTOPY", version: "0.0",
+    id: "JAFFE_LIU.PARAISOTOPY", version: "1.0",
     pattern: ["CHARGED_STRING"], replacement: ["CHARGED_STRING"],
-    preconditions: ["unread"],
+    preconditions: ["homogeneous boxes with charges g, h in Z_N", "phase chi(g,h)=q^(gh) carried by the caller"],
     relationType: RELATION_TYPE.UP_TO_PHASE,
     source: "A. Jaffe and Z. Liu, Planar Para Algebras, Reflection Positivity, arXiv:1602.02662 §2.1-2.2 (charged strings, para isotopy); Jaffe, Liu & Wozniakowski, Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593-626, §3.2-3.3 (charge k in Z_d, para isotopy)",
-    verificationMethod: "source sections read 2026-12-13; figure-level phase/orientation verification not yet done",
-    knownLimitations: ["charge convention recorded as k in Z_d; orientation and phase factors not yet verified figure by figure"],
-    status: RULE_STATUS.BLOCKED,
-    blockedBecause: "原文定義已讀(2026-12-13,arXiv:1602.02662 §2.1-2.2;Sci. China Math. 61 (2018) §3.2-3.3),但圖的定向與相位尚未逐圖核驗,也未經 Alvin 接受 —— 有引用不等於規則被支持 · definitions read, figure-level phase/orientation not yet verified, human acceptance pending · REFERENCE CITATION ≠ RULE PROOF",
+    verificationMethod: "Definition 2.3(iv)-(v) read 2026-12-13; phases exact as q-exponents in pcs-mpli-charged.js; N=2 reduces to ZX=-XZ; accepted by Alvin 2026-12-13",
+    knownLimitations: ["algebraic phase relation only; diagram drawing of charged strings not yet in B0 language", "braid figures remain separately BLOCKED"],
+    status: RULE_STATUS.ALGEBRA_VERIFIED,
   }),
   requireRuleFields({
     id: "JAFFE_LIU.BRAID", version: "0.0",
@@ -194,7 +193,7 @@ const RULES = freeze([
     verificationMethod: "source sections read 2026-12-13; braid phase factors not yet verified figure by figure",
     knownLimitations: ["braid relation located in source; phase factors not yet verified figure by figure"],
     status: RULE_STATUS.BLOCKED,
-    blockedBecause: "原文已讀(2026-12-13,arXiv:1602.02662 §8;Sci. China Math. 61 (2018) §3.7),但編織相位尚未逐圖核驗,也未經 Alvin 接受 —— 核驗之前發明編織規則仍是禁止的 · source read, braid phases not yet verified figure by figure, human acceptance pending",
+    blockedBecause: "原文已讀(2026-12-13,arXiv:1602.02662 §8;Sci. China Math. 61 (2018) §3.7),但編織相位尚未逐圖核驗,Alvin 已於 2026-12-13 接受對齊方向,但圖未核驗之前發明編織規則仍是禁止的 · source read, braid phases not yet verified figure by figure, accepted by Alvin 2026-12-13, figure verification pending",
   }),
 ]);
 
