@@ -498,7 +498,7 @@ test("a blocked rule offers no position at all, even where its pattern occurs", 
   const m = matchPositions(["CHARGED_STRING"], "JAFFE_LIU.PARAISOTOPY");
   assert.deepEqual([...m.positions], []);
   assert.equal(m.reason, REJECTION_REASON.RULE_BLOCKED);
-  // offering a position would invite applying a rule nobody has read the source for
+  // offering a position would invite applying a rule whose figures are not yet verified
   assert.equal(m.applicable, false);
 });
 

@@ -214,8 +214,8 @@ export const ruleById = (id) => RULE_REGISTRY.find((r) => r.id === id) || null;
  * back refused. This is what the page was missing, not a new ability.
  *
  * A blocked rule reports no positions at all. Its pattern may well occur,
- * but offering a position would invite a reader to apply a rule whose source
- * nobody has read.
+ * but offering a position would invite a reader to apply a rule whose
+ * figures have not yet been verified phase by phase.
  */
 export function matchPositions(word, ruleId, { registry = RULE_REGISTRY } = {}) {
   const rule = registry === RULE_REGISTRY ? ruleById(ruleId) : (registry.find((r) => r.id === ruleId) || null);
@@ -259,7 +259,7 @@ export function registryScope() {
     blocked: blocked.length,
     blockedIds: freeze(blocked.map((r) => r.id)),
     line: `${applicable.length} applicable rules, ${blocked.length} blocked · `
-      + "the blocked ones name a paper nobody has read yet, and cannot be applied · "
+      + "the blocked ones' source definitions were read 2026-12-13, but their figures are not yet verified phase by phase, so they cannot be applied · "
       + "REFERENCE CITATION ≠ RULE PROOF",
   });
 }
