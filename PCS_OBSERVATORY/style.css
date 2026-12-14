@@ -855,22 +855,23 @@ select {
   outline-offset: 3px;
 }
 
-.pcs-release-video__frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  border-radius: 10px;
-  background: var(--bg);
+/* The card links to the channel, so it names the channel instead of showing one video. */
+.pcs-release-channel__label {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 2px;
+  padding: 28px 14px 10px;
+  background: linear-gradient(transparent, rgba(5, 12, 22, 0.94) 55%);
+  color: var(--muted, #8b98ab);
+  font-size: 0.7rem;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
-.pcs-release-video__frame iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
+.pcs-release-channel__label strong {
+  color: var(--text);
+  font-size: 0.92rem;
 }
 
 .pcs-release-tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 1; padding: 4px 0 10px; background: rgba(9, 25, 43, 0.98); }

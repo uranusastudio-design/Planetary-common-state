@@ -43,13 +43,13 @@ test("responsibility chain and epistemic distinctions preserve approved semantic
   assert.match(runtime, /Where humans decide/);
 });
 
-test("homepage reuses the existing release hero left column and preserves the video", () => {
+test("homepage reuses the existing release hero left column and preserves the YouTube channel card", () => {
   const infoStart = home.indexOf('<div class="pcs-release-banner__info">');
   const actions = home.indexOf('class="pcs-release-banner__actions"', infoStart);
   const principle = home.indexOf('class="human-machine-principle"', actions);
   const infoEnd = home.indexOf('<div class="pcs-release-video"', principle);
   assert.ok(infoStart >= 0 && actions > infoStart && principle > actions && infoEnd > principle);
-  assert.match(home, /data-video-id="Zb5IsWZ1sEw"/);
+  assert.match(home, /class="pcs-release-video__facade pcs-release-channel" href="https:\/\/www\.youtube\.com\/@URANUSASTUDIO0217"/);
   assert.equal((home.match(/class="human-machine-principle"/g) || []).length, 1);
 });
 
