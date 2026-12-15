@@ -118,7 +118,7 @@ test("mpli.html loads one script, and it carries the deploy token", () => {
      and the non-claim next to the name. */
   assert.match(html, /Jaffe–Liu/);
   assert.match(html, /BLOCKED/);
-  assert.match(html, /不宣稱已實作 Jaffe–Liu 圖像語言/);
+  assert.match(html, /不宣稱已實作完整 Jaffe–Liu 圖像語言/);
 });
 
 test("every MPLI module imports its siblings under that same token", () => {
@@ -234,7 +234,7 @@ test("a rejected rule leaves the drawing exactly as it was", () => {
   let s = openSession({ raw: "ZX" });
   s = applyRuleToSession(s, "PAULI.ZX_TO_XZ");
   const before = sessionView(s);
-  const after = sessionView(applyRuleToSession(s, "JAFFE_LIU.BRAID"));
+  const after = sessionView(applyRuleToSession(s, "JAFFE_LIU.BRAID_1STRING"));
   assert.equal(after.diagramSvg, before.diagramSvg, "the diagram must not be redrawn on a refusal");
   assert.equal(after.summary.relation, before.summary.relation);
   assert.equal(after.lastRejection.reasonCode, "RULE_BLOCKED");
@@ -256,7 +256,7 @@ test("a blocked rule is offered as visible and unselectable, not hidden", () => 
     assert.ok(r.blockedBecause && r.blockedBecause.length > 10, r.id);
     assert.ok(r.label.length > 0, "a blocked rule still shows what it would do");
   }
-  assert.equal(rules.length, 6);
+  assert.equal(rules.length, 8);
 });
 
 test("an expression outside the language produces no session state at all", () => {
@@ -305,7 +305,7 @@ test("mounting writes the schema line, the rules and the entry points", () => {
   const ctl = mountWorkspace(doc);
   assert.ok(ctl);
   assert.equal(nodes["schema-line"].textContent, `${SCHEMA}/${SCHEMA_VERSION}`);
-  assert.equal(nodes["mpli-rules"].children.length, 6);
+  assert.equal(nodes["mpli-rules"].children.length, 8);
   assert.equal(nodes["mpli-entry"].children.length, 5);
 });
 
@@ -322,7 +322,7 @@ test("the page runs the flow and a refusal writes only the notice", () => {
   assert.equal(nodes["mpli-relation"].textContent, "ZX = -1 · XZ");
   const drawnAfterApply = nodes["mpli-diagram"].innerHTML;
 
-  ctl.apply("JAFFE_LIU.BRAID");
+  ctl.apply("JAFFE_LIU.BRAID_1STRING");
   assert.equal(nodes["mpli-diagram"].innerHTML, drawnAfterApply, "a refusal must not redraw");
   assert.equal(nodes["mpli-relation"].textContent, "ZX = -1 · XZ");
   const notice = nodes["mpli-reject"].children[0];

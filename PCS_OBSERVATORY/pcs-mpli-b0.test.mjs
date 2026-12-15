@@ -278,10 +278,10 @@ test("every rule carries all six documented fields plus a status", () => {
   }
 });
 
-test("the braid rule stays BLOCKED after para isotopy unblocks, with a reason", () => {
+test("only 1-string braid stays BLOCKED; 2-string RII/RIII applicable", () => {
   const blocked = RULE_REGISTRY.filter((r) => r.status === RULE_STATUS.BLOCKED);
   assert.equal(blocked.length, 1);
-  assert.deepEqual(blocked.map((r) => r.id).sort(), ["JAFFE_LIU.BRAID"]);
+  assert.deepEqual(blocked.map((r) => r.id).sort(), ["JAFFE_LIU.BRAID_1STRING"]);
   for (const r of blocked) assert.ok(r.blockedBecause && r.blockedBecause.length > 10, r.id);
   assert.match(registryScope().line, /REFERENCE CITATION ≠ RULE PROOF/);
 });
@@ -297,7 +297,7 @@ test("Pauli rules cite a textbook; para isotopy cites Jaffe-Liu Definition 2.3",
 });
 
 test("a blocked rule is rejected on application and produces nothing", () => {
-  const a = applyRule(["X", "Z"], "JAFFE_LIU.BRAID");
+  const a = applyRule(["X", "Z"], "JAFFE_LIU.BRAID_1STRING");
   assert.equal(a.operationStatus, OPERATION_STATUS.REJECTED);
   assert.equal(a.reasonCode, REJECTION_REASON.RULE_BLOCKED);
   assert.equal(a.producedNode, false);
@@ -416,7 +416,7 @@ test("a history keeps the original word whatever happens to the current one", ()
 
 test("a rejected step is recorded and advances nothing", () => {
   const h0 = startHistory({ word: ["X", "Z"], prov: prov() });
-  const h1 = step(h0, "JAFFE_LIU.BRAID");
+  const h1 = step(h0, "JAFFE_LIU.BRAID_1STRING");
   assert.equal(h1.rejectedCount, 1);
   assert.equal(h1.steps.length, 1);
   assert.deepEqual([...h1.current], ["X", "Z"]);
@@ -449,12 +449,12 @@ test("two sign-costing rewrites accumulate to no sign, and the algebra agrees", 
 test("the summary re-checks the chain against the arithmetic rather than trusting the steps", () => {
   let h = startHistory({ word: ["Z", "X", "Z", "X"], prov: prov() });
   h = step(h, "PAULI.ZX_TO_XZ");
-  h = step(h, "JAFFE_LIU.BRAID");
+  h = step(h, "JAFFE_LIU.BRAID_1STRING");
   h = step(h, "PAULI.ZX_TO_XZ", { at: 2 });
   const s = historySummary(h);
   assert.equal(s.verifiedAgainstAlgebra, true);
   assert.equal(s.rejected, 1);
-  assert.match(s.lines.join("\n"), /REJECTED JAFFE_LIU\.BRAID · RULE_BLOCKED/);
+  assert.match(s.lines.join("\n"), /REJECTED JAFFE_LIU\.BRAID_1STRING · RULE_BLOCKED/);
 });
 
 test("a history never claims a proven equivalence", () => {
@@ -498,7 +498,7 @@ test("a pattern absent from the word reports no position and says why", () => {
 });
 
 test("a blocked rule offers no position at all, even where its pattern occurs", () => {
-  const m = matchPositions(["BRAID"], "JAFFE_LIU.BRAID");
+  const m = matchPositions(["BRAID"], "JAFFE_LIU.BRAID_1STRING");
   assert.deepEqual([...m.positions], []);
   assert.equal(m.reason, REJECTION_REASON.RULE_BLOCKED);
   // offering a position would invite applying a rule whose figures are not yet verified
@@ -507,10 +507,10 @@ test("a blocked rule offers no position at all, even where its pattern occurs", 
 
 test("applicableRules reports every rule and where each one fits", () => {
   const rows = applicableRules(["X", "Z", "Z", "X"]);
-  assert.equal(rows.length, 6, "I_ELIM joined the registry");
+  assert.equal(rows.length, 8, "braid RII/RIII joined the registry");
   const byId = Object.fromEntries(rows.map((r) => [r.ruleId, r]));
   assert.deepEqual([...byId["PAULI.ZZ_TO_I"].positions], [1]);
-  assert.equal(byId["JAFFE_LIU.BRAID"].selectable, false);
+  assert.equal(byId["JAFFE_LIU.BRAID_1STRING"].selectable, false);
 });
 
 /* ---------------- the per-step effective check ---------------- */
@@ -599,8 +599,8 @@ test("I_ELIM is a new rule in the registry, not a change to an existing one", ()
   // the rules it does not touch are untouched
   assert.deepEqual([...ruleById("PAULI.ZZ_TO_I").replacement], ["I"]);
   assert.deepEqual([...ruleById("PAULI.XX_TO_I").pattern], ["X", "X"]);
-  assert.equal(RULE_REGISTRY.length, 6);
-  assert.equal(registryScope().applicable, 5);
+  assert.equal(RULE_REGISTRY.length, 8);
+  assert.equal(registryScope().applicable, 7);
   assert.equal(registryScope().blocked, 1);
 });
 

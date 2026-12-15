@@ -45,9 +45,9 @@ test("SFT on Z_2 is the Hadamard sign pattern", () => {
   assert.deepEqual(stringFourierTransform(3, 2).terms.map((t) => t.phase.exponent), [0, 2, 1]);
 });
 
-test("braid stays blocked pending figure verification", () => {
+test("braid 2-string token applicable, 1-string blocked", () => {
   const b = braidStatus(3);
   assert.equal(b.property, "half-braided");
-  assert.equal(b.status, "FIGURE_VERIFIED_RULE_NOT_APPLICABLE_IN_B0");
+  assert.equal(b.status, "FIGURE_VERIFIED_2STRING_TOKEN_APPLICABLE_1STRING_BLOCKED");
   assert.equal(b.isJaffeLiuVerified, false);
 });

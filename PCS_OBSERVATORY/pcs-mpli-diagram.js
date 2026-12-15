@@ -42,6 +42,8 @@ export const MPLI_DIAGRAM_SPEC = freeze({
 /** What a wire carries. B0 needs one qubit; the enum exists so a second kind cannot be added silently. */
 export const WIRE_TYPE = freeze({
   QUBIT: "QUBIT",
+  // A qudit strand carrying a charge in Z_d (braid tokens, 2026-12-16).
+  QUDIT: "QUDIT",
 });
 
 /** What a node is. Nothing here is a charged string — see `languageClaim`. */
@@ -50,6 +52,8 @@ export const NODE_KIND = freeze({
   OUTPUT: "OUTPUT",
   OPERATOR: "OPERATOR",
   SCALAR: "SCALAR",
+  // One adjacent-strand braid crossing b_m (pcs-mpli-braid.js token).
+  BRAID: "BRAID",
 });
 
 export const PORT_DIRECTION = freeze({ IN: "IN", OUT: "OUT" });
@@ -144,7 +148,7 @@ export function derivedFrom(prov, ruleId) {
   });
 }
 
-export function node({ id, nodeKind, label = null, ports = [], operator = null, scalar = null, prov = null } = {}) {
+export function node({ id, nodeKind, label = null, ports = [], operator = null, scalar = null, braid = null, prov = null } = {}) {
   if (!id) throw new TypeError("a node needs a stable id");
   if (!Object.hasOwn(NODE_KIND, nodeKind)) throw new TypeError(`unknown node kind ${nodeKind}`);
   if (!prov || prov.kind !== "PROVENANCE") throw new TypeError(`node ${id} has no provenance`);
@@ -154,8 +158,11 @@ export function node({ id, nodeKind, label = null, ports = [], operator = null, 
   if (nodeKind === NODE_KIND.SCALAR && !scalar) {
     throw new TypeError(`scalar node ${id} does not say which scalar it is`);
   }
+  if (nodeKind === NODE_KIND.BRAID && (!braid || braid.kind !== "BRAID_TOKEN")) {
+    throw new TypeError(`braid node ${id} needs a BRAID_TOKEN from pcs-mpli-braid.js`);
+  }
   return freeze({
-    kind: "NODE", id, nodeKind, label, operator, scalar,
+    kind: "NODE", id, nodeKind, label, operator, scalar, braid,
     ports: freeze(ports.map((p) => (p.kind === "PORT" ? p : port(p)))),
     prov,
   });
@@ -242,6 +249,7 @@ export function operatorWord(d) {
   for (const n of d.nodes) {
     if (n.nodeKind === NODE_KIND.OPERATOR) out.push(n.operator);
     if (n.nodeKind === NODE_KIND.SCALAR) out.push(n.scalar);
+    if (n.nodeKind === NODE_KIND.BRAID) out.push(n.braid.label);
   }
   return freeze(out);
 }

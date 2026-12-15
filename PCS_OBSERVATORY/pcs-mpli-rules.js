@@ -27,6 +27,7 @@ import {
   PAULI, product, op, scalar, evaluate, mEq, mScale, mText, phaseBetween, cText, cMul, C1, CI, CM1,
 } from "./pcs-mpli-algebra.js?v=knowledge-panel-v50-c4db0690";
 import { operatorWord, derivedFrom } from "./pcs-mpli-diagram.js?v=knowledge-panel-v50-c4db0690";
+import { BRAID_RULE, applyBraidRule, braidMatchPositions, isBraidToken } from "./pcs-mpli-braid.js?v=knowledge-panel-v50-c4db0690";
 
 const freeze = Object.freeze;
 
@@ -181,19 +182,40 @@ const RULES = freeze([
     relationType: RELATION_TYPE.UP_TO_PHASE,
     source: "A. Jaffe and Z. Liu, Planar Para Algebras, Reflection Positivity, arXiv:1602.02662 §2.1-2.2 (charged strings, para isotopy); Jaffe, Liu & Wozniakowski, Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593-626, §3.2-3.3 (charge k in Z_d, para isotopy)",
     verificationMethod: "Definition 2.3(iv)-(v) read 2026-12-13; phases exact as q-exponents in pcs-mpli-charged.js; N=2 reduces to ZX=-XZ; accepted by Alvin 2026-12-13",
-    knownLimitations: ["algebraic phase relation only; diagram drawing of charged strings not yet in B0 language", "braid figures FIGURE_VERIFIED 2026-12-16; BRAID rule separately not applicable in B0 word language"],
+    knownLimitations: ["algebraic phase relation only; diagram drawing of charged strings not yet in B0 language", "braid figures FIGURE_VERIFIED 2026-12-16; 2-string braid token rules RII/RIII applicable in the token layer; 1-string cup/cap BLOCKED"],
     status: RULE_STATUS.ALGEBRA_VERIFIED,
   }),
   requireRuleFields({
-    id: "JAFFE_LIU.BRAID", version: "0.0",
-    pattern: ["BRAID"], replacement: ["BRAID"],
-    preconditions: ["unread"],
+    id: "JAFFE_LIU.BRAID_RII", version: "1.0",
+    pattern: ["BRAID_TOKEN(b_m)", "BRAID_TOKEN(b_-m)"], replacement: [],
+    preconditions: ["braid-token word (pcs-mpli-braid.js)", "same strand pair", "indices sum to 0 mod d"],
+    relationType: RELATION_TYPE.EXACT,
+    source: "Jaffe, Liu & Wozniakowski, Holographic Software, Sci. China Math. 61 (2018), §3.7-3.8 (Reidemeister II, Eq. 3.57; b_m|k,l>=q^(mkl)|l,k>); figures 3.48/3.49 FIGURE_VERIFIED 2026-12-16",
+    verificationMethod: "exact monomial-operator equality over all basis states, re-checked on every application in applyBraidRule",
+    knownLimitations: ["2-string token layer only; 1-string cup/cap forms remain BLOCKED", "empty result means identity on the same strands, stated explicitly"],
+    status: RULE_STATUS.ALGEBRA_VERIFIED,
+  }),
+  requireRuleFields({
+    id: "JAFFE_LIU.BRAID_RIII", version: "1.0",
+    pattern: ["BRAID_TOKEN(b_i)", "BRAID_TOKEN(b_i+1)", "BRAID_TOKEN(b_i)"],
+    replacement: ["BRAID_TOKEN(b_i+1)", "BRAID_TOKEN(b_i)", "BRAID_TOKEN(b_i+1)"],
+    preconditions: ["braid-token word with n>=3 strands", "one index m for all three tokens", "adjacent strand pairs"],
+    relationType: RELATION_TYPE.EXACT,
+    source: "Jaffe, Liu & Wozniakowski, Holographic Software, Sci. China Math. 61 (2018), §3.7-3.8 (Reidemeister III / Yang-Baxter, Eq. 3.58)",
+    verificationMethod: "exact monomial-operator equality over all basis states, re-checked on every application; Yang-Baxter alone is necessary not sufficient, the §3.8 phase law is what is implemented",
+    knownLimitations: ["swap-type monomial braids only; not the full Jaffe-Liu picture language"],
+    status: RULE_STATUS.ALGEBRA_VERIFIED,
+  }),
+  requireRuleFields({
+    id: "JAFFE_LIU.BRAID_1STRING", version: "0.0",
+    pattern: ["BRAID_1STRING_CUP_CAP"], replacement: ["BRAID_1STRING_CUP_CAP"],
+    preconditions: ["cup/cap token design", "VIII.4 vs 3.48 coefficient adjudication"],
     relationType: RELATION_TYPE.UP_TO_PHASE,
-    source: "A. Jaffe and Z. Liu, Planar Para Algebras, Reflection Positivity, arXiv:1602.02662 §8 (braid relations); Jaffe, Liu & Wozniakowski, Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593-626, §3.7 (braided relations, Reidemeister I-III)",
-    verificationMethod: "source sections read 2026-12-13; 2-string braid action b_m|k,l>=q^(mkl)|l,k> (Holographic §3.8) verified exactly 2026-12-16 in pcs-mpli-braid.js (Reidemeister II, unitarity, Yang-Baxter, q-exponents mod d); 1-string braid figures VIII.1-VIII.4 / 3.48-3.51 and Reidemeister I omega sign verified figure by figure 2026-12-16 (rendered ppa pp.33-34, holographic pp.20-21; BRAID_FIGURE_VERIFICATION)",
-    knownLimitations: ["2-string algebraic action verified exact; 1-string figures and Reidemeister I sign FIGURE_VERIFIED 2026-12-16", "coefficient discrepancy recorded: VIII.4 omega^{+1/2} vs 3.48 omega^{-1/2} for slash-over-backslash vertical form, not adjudicated", "Yang-Baxter for swap-type monomial braids holds for any phase law, so it is necessary, not sufficient", "B0 operator-word language has no braid token or diagram drawing, so the rule cannot be applied here yet"],
+    source: "A. Jaffe and Z. Liu, Planar Para Algebras, arXiv:1602.02662 §8 (VIII.1-VIII.4); Holographic Eqs. 3.48-3.51, 3.55-3.56",
+    verificationMethod: "figures FIGURE_VERIFIED 2026-12-16 (crossings, labels, Reidemeister I omega sign, both papers); coefficient discrepancy VIII.4 omega^{+1/2} vs 3.48 omega^{-1/2} recorded, not adjudicated",
+    knownLimitations: ["no cup/cap token in the token layer yet", "coefficient discrepancy unresolved"],
     status: RULE_STATUS.BLOCKED,
-    blockedBecause: "圖已逐圖核驗(2026-12-16,VIII.1-VIII.4 / 3.48-3.51 與 Reidemeister I 符號,兩篇一致),但 B0 算子字語言沒有 braid token / 圖形繪製,規則在此仍不可套用 · figures verified 2026-12-16, rule not applicable in B0 word language yet",
+    blockedBecause: "圖已逐圖核驗,但 1-string cup/cap 形式尚無 token,且 VIII.4 與 3.48 係數差一個 omega 未裁定,此規則維持 BLOCKED · cup/cap token not implemented and coefficient discrepancy not adjudicated",
   }),
 ]);
 
@@ -226,6 +248,15 @@ export function matchPositions(word, ruleId, { registry = RULE_REGISTRY } = {}) 
     });
   }
   const w = Array.isArray(word) ? word : [];
+  if (Object.values(BRAID_RULE).includes(ruleId)) {
+    const positions = w.length && w.every(isBraidToken) ? braidMatchPositions(w, ruleId) : freeze([]);
+    return freeze({
+      kind: "MATCH_POSITIONS", ruleId, positions,
+      applicable: positions.length > 0,
+      reason: positions.length > 0 ? null : REJECTION_REASON.PATTERN_DOES_NOT_MATCH,
+      pattern: freeze([...rule.pattern]),
+    });
+  }
   const positions = [];
   for (let i = 0; i + rule.pattern.length <= w.length; i += 1) {
     if (rule.pattern.every((p, k) => w[i + k] === p)) positions.push(i);
@@ -258,7 +289,7 @@ export function registryScope() {
     blocked: blocked.length,
     blockedIds: freeze(blocked.map((r) => r.id)),
     line: `${applicable.length} applicable rules, ${blocked.length} blocked · `
-      + "the blocked ones' source definitions were read 2026-12-13, but their figures are not yet verified phase by phase, so they cannot be applied · "
+      + "the blocked one (1-string cup/cap) has verified figures but no token and an unadjudicated coefficient discrepancy, so it cannot be applied · "
       + "REFERENCE CITATION ≠ RULE PROOF",
   });
 }
@@ -301,6 +332,27 @@ export function applyRule(word, ruleId, { at = 0, registry = RULE_REGISTRY } = {
   if (!rule) return rejected({ ruleId, reasonCode: REJECTION_REASON.UNKNOWN_RULE, at });
   if (rule.status === RULE_STATUS.BLOCKED) {
     return rejected({ ruleId, reasonCode: REJECTION_REASON.RULE_BLOCKED, evidence: rule.blockedBecause, at });
+  }
+  if (Object.values(BRAID_RULE).includes(ruleId)) {
+    if (!Array.isArray(word) || !word.length || !word.every(isBraidToken)) {
+      return rejected({ ruleId, at, reasonCode: REJECTION_REASON.PATTERN_DOES_NOT_MATCH,
+        evidence: "braid rules apply to a braid-token word, not the Pauli operator word" });
+    }
+    const attempt = applyBraidRule(word, ruleId, { at });
+    if (attempt.operationStatus === "REJECTED") {
+      return rejected({ ruleId, at, reasonCode: attempt.reasonCode, evidence: attempt.evidence });
+    }
+    return freeze({
+      kind: "TRANSFORMATION_ATTEMPT", operationStatus: OPERATION_STATUS.ACCEPTED,
+      at, verdict: TRANSFORMATION_VERDICT.RULE_VERIFIED_TRANSFORMATION,
+      ruleId: rule.id, ruleVersion: rule.version,
+      before: attempt.beforeLabels, after: attempt.afterLabels,
+      relationType: rule.relationType, phaseFactor: null,
+      conditions: rule.preconditions,
+      verificationEvidence: attempt.verificationEvidence,
+      isProvenEquivalence: false, isJaffeLiuVerified: false,
+      producedNode: true, changedOriginal: false,
+    });
   }
 
   const slice = word.slice(at, at + rule.pattern.length);

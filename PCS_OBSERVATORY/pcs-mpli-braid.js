@@ -235,7 +235,195 @@ export const BRAID_FIGURE_VERIFICATION = freeze({
   ]),
   agreement: "crossing type, strand labels (i/-i, k/-k, cup -k / cap k) and Reidemeister I sign assignment agree across both papers; cup/cap forms 3.50-3.51 draw the opposite crossing direction to the vertical-strand form with the same formula, consistent with the pi/2 rotation behaviour (VIII.6-VIII.8)",
   discrepancy: "PARTIAL coefficient: slash-over-backslash vertical form printed omega^{+1/2} zeta^{+i^2} in VIII.4 but omega^{-1/2} zeta^{+k^2} in 3.48 (factor omega apart); recorded as printed in both, not adjudicated here",
-  remainingBlock: "BRAID rewrite rule still not applicable in B0 operator-word language (no braid token / diagram drawing); figure block removed, applicability block remains",
+  remainingBlock: "resolved 2026-12-16 for the 2-string token layer (braidToken/applyBraidRule/renderBraidSvg); 1-string cup/cap forms and VIII.4 coefficient discrepancy remain BLOCKED",
   isProvenEquivalence: false,
   isJaffeLiuVerified: false,
 });
+
+/* ------------------------------------------------------------------ *
+ * Application layer (2026-12-16): braid tokens in a word language.
+ *
+ * A token is one adjacent-strand crossing b_m on n qudit strands.
+ * A braid word is a sequence of tokens with one (d, n); it evaluates
+ * to the exact monomial operator obtained by composing the tokens in
+ * order. Two rewrite rules are applicable here, and each application
+ * re-checks operator equality exactly before accepting:
+ *   JAFFE_LIU.BRAID_RII   b_m then b_-m on one strand pair -> removed
+ *   JAFFE_LIU.BRAID_RIII  b_i b_{i+1} b_i -> b_{i+1} b_i b_{i+1} (same m)
+ * Drawing follows the figure verification above: b_-1 (positive,
+ * Eq. 3.49) draws backslash-over-slash; b_1 (negative, Eq. 3.48)
+ * draws slash-over-backslash. Other m are algebraic interpolations
+ * (§3.8) and are drawn as a plain crossing labelled with m — no
+ * figure in either paper is claimed for them. The 1-string cup/cap
+ * forms and the VIII.4 vs 3.48 coefficient discrepancy remain
+ * BLOCKED (JAFFE_LIU.BRAID_1STRING in pcs-mpli-rules.js); this layer
+ * does not implement the full Jaffe–Liu picture language.
+ * ------------------------------------------------------------------ */
+
+export const BRAID_RULE = freeze({
+  RII: "JAFFE_LIU.BRAID_RII",
+  RIII: "JAFFE_LIU.BRAID_RIII",
+});
+
+export function braidToken(d, m, { n = 2, strand = 0 } = {}) {
+  const op = twoStringBraid(d, m, { n, strand });
+  const mm = op.m;
+  const overStrand = mm === mod(-1, d) ? "BACKSLASH_OVER_SLASH"
+    : mm === 1 ? "SLASH_OVER_BACKSLASH" : "PLAIN_CROSSING_ALGEBRAIC";
+  return freeze({
+    kind: "BRAID_TOKEN", d, n, strand, m: mm,
+    label: `b_${mm === mod(-1, d) && d > 2 ? -1 : mm}@${strand}`,
+    role: op.role, overStrand,
+    figureEq: overStrand === "BACKSLASH_OVER_SLASH" ? "3.49 b_- / VIII.1-VIII.2"
+      : overStrand === "SLASH_OVER_BACKSLASH" ? "3.48 b_+ (coefficient discrepancy vs VIII.4 recorded)"
+        : null,
+    isProvenEquivalence: false, isJaffeLiuVerified: false,
+  });
+}
+
+export const isBraidToken = (t) => Boolean(t) && t.kind === "BRAID_TOKEN";
+
+export function braidWord(tokens) {
+  if (!Array.isArray(tokens) || tokens.some((t) => !isBraidToken(t))) {
+    throw new TypeError("a braid word is an array of BRAID_TOKENs");
+  }
+  if (tokens.length > 0) {
+    const { d, n } = tokens[0];
+    if (tokens.some((t) => t.d !== d || t.n !== n)) {
+      throw new TypeError("all tokens in a braid word share one (d, n)");
+    }
+  }
+  return freeze([...tokens]);
+}
+
+/** Exact operator of a braid word; the empty word is the identity. */
+export function evaluateBraidWord(tokens, { d = null, n = null } = {}) {
+  const word = braidWord(tokens);
+  if (word.length === 0) {
+    if (d === null || n === null) throw new TypeError("empty braid word needs its (d, n) to name the identity");
+    return identityOperator(d, n);
+  }
+  let acc = identityOperator(word[0].d, word[0].n);
+  for (const t of word) acc = compose(twoStringBraid(t.d, t.m, { n: t.n, strand: t.strand }), acc);
+  return acc;
+}
+
+const braidRejected = (ruleId, at, reasonCode, evidence) => freeze({
+  kind: "BRAID_TRANSFORMATION_ATTEMPT", operationStatus: "REJECTED",
+  ruleId, at, reasonCode, evidence, verdict: null,
+  producedNode: false, changedOriginal: false,
+  isProvenEquivalence: false, isJaffeLiuVerified: false,
+});
+
+/**
+ * Apply RII or RIII at position `at`. Accepted only if the exact
+ * operators before and after agree on every basis state.
+ */
+export function applyBraidRule(tokens, ruleId, { at = 0 } = {}) {
+  let word;
+  try { word = braidWord(tokens); } catch (e) {
+    return braidRejected(ruleId, at, "PATTERN_DOES_NOT_MATCH", String(e.message || e));
+  }
+  if (!Object.values(BRAID_RULE).includes(ruleId)) {
+    return braidRejected(ruleId, at, "UNKNOWN_RULE", `${ruleId} is not a braid-token rule`);
+  }
+  let after = null;
+  if (ruleId === BRAID_RULE.RII) {
+    const a = word[at]; const b = word[at + 1];
+    if (!a || !b || a.strand !== b.strand || mod(a.m + b.m, a.d) !== 0) {
+      return braidRejected(ruleId, at, "PATTERN_DOES_NOT_MATCH",
+        `RII needs b_m then b_-m on one strand pair at ${at}`);
+    }
+    after = [...word.slice(0, at), ...word.slice(at + 2)];
+  } else {
+    const [a, b, c] = [word[at], word[at + 1], word[at + 2]];
+    if (!a || !b || !c || a.m !== b.m || b.m !== c.m
+      || !(Math.abs(a.strand - b.strand) === 1 && a.strand === c.strand)) {
+      return braidRejected(ruleId, at, "PATTERN_DOES_NOT_MATCH",
+        `RIII needs b_i b_{i+1} b_i with one m at ${at}`);
+    }
+    const mk = (strand) => braidToken(a.d, a.m, { n: a.n, strand });
+    after = [...word.slice(0, at), mk(b.strand), mk(a.strand), mk(b.strand), ...word.slice(at + 3)];
+  }
+  const beforeOp = evaluateBraidWord(word);
+  const afterOp = after.length
+    ? evaluateBraidWord(after) : identityOperator(word[0].d, word[0].n);
+  if (!operatorEqual(beforeOp, afterOp)) {
+    return braidRejected(ruleId, at, "ALGEBRA_DISAGREES",
+      "exact monomial operators before/after differ; rewrite refused");
+  }
+  return freeze({
+    kind: "BRAID_TRANSFORMATION_ATTEMPT", operationStatus: "ACCEPTED",
+    ruleId, at, verdict: "RULE_VERIFIED_TRANSFORMATION",
+    before: word, after: freeze(after),
+    beforeLabels: freeze(word.map((t) => t.label)),
+    afterLabels: freeze(after.map((t) => t.label)),
+    verificationEvidence: freeze([
+      `exact monomial-operator equality over all ${word[0].d ** word[0].n} basis states (d=${word[0].d}, n=${word[0].n})`,
+      "source: Holographic §3.8 action; figures 3.48/3.49 FIGURE_VERIFIED 2026-12-16",
+    ]),
+    producedNode: true, changedOriginal: false,
+    isProvenEquivalence: false, isJaffeLiuVerified: false,
+  });
+}
+
+/** Positions where a braid rule matches (discovery only). */
+export function braidMatchPositions(tokens, ruleId) {
+  let word;
+  try { word = braidWord(tokens); } catch { return freeze([]); }
+  const out = [];
+  for (let at = 0; at < word.length; at += 1) {
+    if (applyBraidRule(word, ruleId, { at }).operationStatus === "ACCEPTED") out.push(at);
+  }
+  return freeze(out);
+}
+
+/**
+ * Draw a braid word as SVG text: horizontal strands, one crossing per
+ * token, the over strand continuous and the under strand broken by a
+ * gap — the over/under reading verified figure by figure. The claim
+ * is written inside the picture.
+ */
+export function renderBraidSvg(tokens, { d = null, n = null } = {}) {
+  const word = braidWord(tokens);
+  const strands = word.length ? word[0].n : (n ?? 2);
+  const dim = word.length ? word[0].d : (d ?? 2);
+  const dx = 64; const dy = 34; const padX = 30; const padY = 34;
+  const width = Math.max(420, padX * 2 + Math.max(1, word.length) * dx);
+  const height = padY * 2 + (strands - 1) * dy + 22;
+  const y = (s) => padY + s * dy;
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const claim = `BRAID TOKEN WORD · d=${dim} · 2-STRING ACTION §3.8 · NOT THE FULL JAFFE–LIU PICTURE LANGUAGE`;
+  const parts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" class="mpli-braid">`,
+    `<title>braid word ${esc(word.map((t) => t.label).join(" ") || "(identity)")}</title>`,
+    `<desc>${esc(claim)}</desc>`];
+  // strand baselines
+  for (let s = 0; s < strands; s += 1) {
+    parts.push(`<line x1="0" y1="${y(s)}" x2="${width}" y2="${y(s)}" class="mpli-wire" />`);
+    parts.push(`<text x="4" y="${y(s) - 5}" class="mpli-claim">k${s}</text>`);
+  }
+  word.forEach((t, i) => {
+    const x0 = padX + i * dx; const x1 = x0 + dx - 14;
+    const yt = y(t.strand); const yb = y(t.strand + 1);
+    const xm = (x0 + x1) / 2; const ym = (yt + yb) / 2;
+    // In left-to-right drawing, top-left to bottom-right is the
+    // backslash strand; bottom-left to top-right is the slash strand.
+    const backslash = `M ${x0} ${yt} L ${x1} ${yb}`;
+    const slash = `M ${x0} ${yb} L ${x1} ${yt}`;
+    const gap = 7;
+    const under = (path, over) => over
+      ? `<path d="${path}" class="mpli-braid-strand mpli-braid-over" fill="none" />`
+      : `<path d="${path}" class="mpli-braid-strand mpli-braid-under" fill="none" stroke-dasharray="${Math.hypot(dx - 14, dy) / 2 - gap} ${gap * 2} 999" />`;
+    if (t.overStrand === "BACKSLASH_OVER_SLASH") {
+      parts.push(under(slash, false), under(backslash, true));
+    } else if (t.overStrand === "SLASH_OVER_BACKSLASH") {
+      parts.push(under(backslash, false), under(slash, true));
+    } else {
+      parts.push(under(backslash, true), under(slash, true));
+    }
+    parts.push(`<text x="${xm}" y="${ym - dy / 2 - 4}" class="mpli-op" text-anchor="middle" font-size="12">${esc(t.label)}</text>`);
+  });
+  parts.push(`<text x="${padX}" y="${height - 8}" class="mpli-claim" textLength="${width - padX * 2}" lengthAdjust="spacingAndGlyphs">${esc(claim)}</text>`);
+  parts.push("</svg>");
+  return parts.join("");
+}

@@ -47,6 +47,9 @@
   .mpli-op { fill: var(--text); font: 600 18px var(--mono); }
   .mpli-scalar { fill: var(--amber); font: 600 15px var(--mono); }
   .mpli-port { fill: var(--cyan); }
+  .mpli-braid { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px 0; }
+  .mpli-braid-strand { stroke: var(--cyan); stroke-width: 2.5; stroke-linecap: round; }
+  .mpli-braid-under { stroke: rgba(34,211,238,.75); }
   .mpli-claim { fill: #6f8db0; font: 600 9px var(--mono); letter-spacing: .08em; }
   .mpli-caption { fill: var(--violet); font: 600 9px var(--mono); letter-spacing: .14em; }
   .mpli-illtyped { fill: var(--red); font: 600 10px var(--mono); letter-spacing: .08em; }
@@ -149,8 +152,9 @@
           PCS B0 目前只實作 d=2 的教科書 Pauli 核心;charged-string 與 braid
           兩條規則的原文定義已讀(2026-12-13),braid 圖的定向、strand labels
           與 Reidemeister I 符號已逐圖核驗(2026-12-16,兩篇一致);
-          BRAID 規則因 B0 字語言無 braid token 仍維持 <b>BLOCKED</b> 不可套用,
-          不宣稱已實作 Jaffe–Liu 圖像語言。<br>
+          2-string braid token 已可套用(RII/RIII,每次精確複核,交叉繪圖照逐圖核驗的 over/under);
+          1-string cup/cap 形式仍維持 <b>BLOCKED</b>(係數差異未裁定),
+          不宣稱已實作完整 Jaffe–Liu 圖像語言。<br>
           來源:<a href="https://arxiv.org/abs/1602.02662">Planar Para Algebras, Reflection Positivity (arXiv:1602.02662)</a> ·
           <a href="https://doi.org/10.1007/s11425-017-9207-3">Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593–626</a> ·
           <a href="https://doi.org/10.1073/pnas.1710707114">Mathematical Picture Language Program, PNAS 115 (2018) 81–86</a>
@@ -164,6 +168,14 @@
           <div id="cs-out" class="line"></div>
         </div>
 
+        <div class="align" id="mpli-braid-tool">
+          <b>試算工具 / Braid token tool</b><br>
+          d <input id="br-d" type="number" value="3" min="2" style="width:3.5em">
+          m <input id="br-m" type="number" value="-1" style="width:3.5em">
+          <button id="br-run" type="button">畫交叉並驗 RII/RIII</button>
+          <div id="br-out" class="line"></div>
+          <div id="br-svg"></div>
+        </div>
       </div>
       <div>
         <h2>從哪裡進來 / Entry points</h2>
@@ -198,6 +210,21 @@ document.getElementById("cs-run").addEventListener("click", () => {
       `SFT(${sft.input}) = ${sft.normalization} sum q^[${sft.terms.map(t => t.phase.exponent).join(",")}] · ` +
       `braid: ${braid.property}, ${braid.status}`;
   } catch (e) { out.textContent = String(e.message || e); }
+});
+import { braidToken, applyBraidRule, renderBraidSvg, BRAID_RULE } from "./pcs-mpli-braid.js";
+const brOut = document.getElementById("br-out");
+document.getElementById("br-run").addEventListener("click", () => {
+  const d = Number(document.getElementById("br-d").value);
+  const m = Number(document.getElementById("br-m").value);
+  try {
+    const word = [braidToken(d, m, { n: 3, strand: 0 }), braidToken(d, m, { n: 3, strand: 1 }), braidToken(d, m, { n: 3, strand: 0 })];
+    const riii = applyBraidRule(word, BRAID_RULE.RIII);
+    const rii = applyBraidRule([braidToken(d, m), braidToken(d, -m)], BRAID_RULE.RII);
+    document.getElementById("br-svg").innerHTML = renderBraidSvg(word);
+    brOut.textContent =
+      `RIII ${riii.beforeLabels.join(" ")} -> ${riii.afterLabels.join(" ")} (${riii.operationStatus}, exact) · ` +
+      `RII b_m b_-m -> identity (${rii.operationStatus}, exact) · over: ${word[0].overStrand}`;
+  } catch (e) { brOut.textContent = String(e.message || e); }
 });
 </script>
 </body>

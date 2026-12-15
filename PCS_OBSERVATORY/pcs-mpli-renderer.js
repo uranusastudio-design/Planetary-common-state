@@ -94,11 +94,12 @@ const CLAIM_PX_PER_CHAR = 5.6;
 
 export function layoutDiagram(d) {
   if (!d || d.kind !== "DIAGRAM") throw new TypeError("layoutDiagram needs a diagram");
-  const drawable = d.nodes.filter((n) => n.nodeKind === "OPERATOR" || n.nodeKind === "SCALAR");
+  const drawable = d.nodes.filter((n) => ["OPERATOR", "SCALAR", "BRAID"].includes(n.nodeKind));
   const positions = drawable.map((n, i) => freeze({
     id: n.id,
     nodeKind: n.nodeKind,
-    label: n.nodeKind === "SCALAR" ? (n.scalar ? scalarText(n.scalar) : "?") : n.operator,
+    label: n.nodeKind === "SCALAR" ? (n.scalar ? scalarText(n.scalar) : "?") : n.nodeKind === "BRAID" ? n.braid.label : n.operator,
+    braid: n.nodeKind === "BRAID" ? n.braid : null,
     x: LAYOUT.padX + i * (LAYOUT.boxW + LAYOUT.gapX),
     y: LAYOUT.padY,
   }));
@@ -162,6 +163,22 @@ export function renderDiagramSvg(d, { caption = null } = {}) {
     if (p.nodeKind === "SCALAR") {
       parts.push(`<text x="${p.x + LAYOUT.boxW / 2}" y="${midY + 5}" class="mpli-scalar" `
         + `text-anchor="middle">${esc(p.label)}</text>`);
+      continue;
+    }
+    if (p.nodeKind === "BRAID") {
+      // Crossing drawn per figure verification: over strand continuous,
+      // under strand broken. Backslash = top-left to bottom-right here.
+      const x0 = p.x + 8; const x1 = p.x + LAYOUT.boxW - 8;
+      const yt = p.y + 8; const yb = p.y + LAYOUT.boxH - 8;
+      const bs = `M ${x0} ${yt} L ${x1} ${yb}`;
+      const sl = `M ${x0} ${yb} L ${x1} ${yt}`;
+      const seg = Math.hypot(x1 - x0, yb - yt) / 2 - 5;
+      const under = (dAttr) => `<path d="${dAttr}" class="mpli-braid-strand mpli-braid-under" fill="none" stroke-dasharray="${seg} 10 999" />`;
+      const over = (dAttr) => `<path d="${dAttr}" class="mpli-braid-strand mpli-braid-over" fill="none" />`;
+      if (p.braid.overStrand === "BACKSLASH_OVER_SLASH") parts.push(under(sl), over(bs));
+      else if (p.braid.overStrand === "SLASH_OVER_BACKSLASH") parts.push(under(bs), over(sl));
+      else parts.push(over(bs), over(sl));
+      parts.push(`<text x="${p.x + LAYOUT.boxW / 2}" y="${p.y - 4}" class="mpli-op" font-size="11" text-anchor="middle">${esc(p.label)}</text>`);
       continue;
     }
     parts.push(`<rect x="${p.x}" y="${p.y}" width="${LAYOUT.boxW}" height="${LAYOUT.boxH}" `
