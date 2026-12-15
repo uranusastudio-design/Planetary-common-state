@@ -5303,6 +5303,20 @@ function alignCurrentAviationCapability(layers) {
   return alignCurrentTransportCapabilities(layers);
 }
 
+// PCS-SOURCE-LIFECYCLE (2026-12-15, GPT MFU ruling): a limited-scope amendment
+// to the frozen Layers panel. A provider that has announced its own shutdown
+// must say so on its card before the date arrives. Rows only: no status value,
+// checkbox, legend or globe geometry changes. Guarded so that a missing module
+// leaves the frozen rows exactly as they were.
+function sourceLifecycleRows(layerId) {
+  try {
+    return globalThis.PCSSourceLifecycle?.lifecycleExplanationRows(layerId, new Date()) || [];
+  } catch (error) {
+    console.warn("source lifecycle rows unavailable", error);
+    return [];
+  }
+}
+
 function capabilityExplanationRows(layer) {
   if (layer.id === "sea-level") return [
     ["Indicator", "GLOBAL MEAN SEA LEVEL"],
@@ -5319,11 +5333,13 @@ function capabilityExplanationRows(layer) {
     ["Renderer", "BATCHED POSITION · PointPrimitiveCollection"], ["Mock count", latestMaritimeSnapshot?.mock_count],
     ["Coverage", latestMaritimeSnapshot?.coverage_limitation || "Selected shipping regions; not a complete global vessel census."],
     ["Semantic boundary", "No crew, cargo, risk, or intent inference."],
+    ...sourceLifecycleRows("shipping"),
   ];
   if (layer.id === "shipping") return [
     ["Connector", "READY"], ["Upstream", "SILENT / BLOCKED"], ["Authentication", latestMaritimeSnapshot?.auth_status || "NOT_CONFIRMED"],
     ["Verified vessel records", latestMaritimeSnapshot?.vessel_count ?? 0], ["Geolocated vessels", latestMaritimeSnapshot?.geolocated_count ?? 0], ["Visualization", "DISABLED"],
     ["Reason", "No verified geolocated AIS records are currently available from the upstream provider."],
+    ...sourceLifecycleRows("shipping"),
   ];
   // Until 2026-11-08 these rows were fixed text ("Worker access BLOCKED, HTTP
   // 403, cached orbital pipeline NOT YET ENABLED"). The Worker now reads a

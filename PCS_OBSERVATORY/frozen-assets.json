@@ -1,17 +1,19 @@
 {
   "note": "Baseline content hashes for executable assets that run outside the deploy closure. Hashed with every ?v= normalised out, so re-minting the deploy token does not disturb them. A changed hash fails the deployment check until the file is either brought into the closure or its baseline is deliberately updated. FROZEN is not an exemption from integrity checking. Rebaselining is recorded in `rebaselines`, with the previous hash, the release commits that changed the file and the diffstat; a baseline may not move without that record.",
-  "recordedOn": "2026-10-22",
-  "count": 86,
+  "recordedOn": "2026-12-15",
+  "count": 87,
   "assets": {
-    "app.js": "ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc",
+    "app.js": "2a316cb8c5e4fdeb06d82ae9ae08078caf7667dff56879c7a7833e57401a849d",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
+    "canonical-catalog-layer.js": "7ada3881df340b7f633b8272facf921b763b55ce5f4ef04bba4515cbc2851f00",
     "canonical-object-search.js": "700bfd5af646e7d25f15a61fda8f7a535052dad5a2c256784310fdb10cd8514c",
     "celestial-bodies.js": "2e47c0137e059665baf9c35bf1812980d74309e597a335857d59b7822da717a9",
     "comet-catalog.js": "c84e47825a8b50d14034ab20ad294d3ca23df02fa3b8a0bb1ccba5bd7598cd52",
     "compact-object-spatial.js": "19ccda8f5d903a9707275810b9bb513c730ff8c6d6a6d610bd9ef12b8735c24e",
     "compact-transient-layer.js": "5d35f6ff053e4d8ce72e20a243f8413e4dd3e14b329108a13a1d54a1459be930",
     "compact-transient.js": "5702d46bf551beb79cad4e2c60160194bbaa9c09224a3e16a2ea47e2aab0e88b",
+    "cosmic-search-archive.js": "11e004b4c09ebac9756afceb83ace88565f89899b2a7c7aabed8dd9617725089",
     "cosmic-time.js": "e5e942c37e86f602820df74eaeaf7e914fbcdaebecb6900c46e7a8fbda5eb9d0",
     "cosmic-web-layer.js": "04687197220d066563a1abfe09bb05b943afabcff442547cccc313258e4c57e7",
     "deep-space-ephemeris-cache.js": "e809b7e692009c0b95fee98b63a8ba2a02be18bf99b1c582fffe8239fc1b125c",
@@ -50,10 +52,13 @@
     "pcs-dynamic-behavior-map-view.js": "6db69f728f202224b16cd7861612fdb9456e1c602b7f9fdbfee3ab80e253fe06",
     "pcs-dynamic-behavior-map.js": "89903507b8627f8166151dfc4136ac70a48429aa3edbab4502ca105f94117645",
     "pcs-dynamic-behavior-profile.js": "8ec983da94871eda28dabce888cc32e231929ed5b68bccd606a978b00eaa2658",
+    "pcs-festive.js": "5f406d008f28045fc3d7124d6d7e010ca390e4b1fd2019ea2b64e42c9dbb97cb",
     "pcs-find-in-pcs-view.js": "1aece243157459cc4fc90674c2d3454731ced2ca5fab4aeb1bf84e694103cf4f",
     "pcs-generic-model-space.js": "632e1f91a36d99f9a6ff63b5f58d0ea7b2ad2bf693a94abe7376b3330fc48ea2",
     "pcs-geographic-registry.js": "0ef42c989690a01235f90fee958880b8d376ca818ce34c81b612f1ab31b217dc",
     "pcs-integrated-visual-model-view.js": "961414207405205fac551bf8506016506b3fed2360bd46b8a22580414dc41de8",
+    "pcs-knowledge-report-mount.js": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
+    "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b",
     "pcs-math-relation-extraction.js": "cb8184e56a6733d4974061790eaac57dd7e8c0aafe765701b2f43d2982aba1fc",
     "pcs-math-renderer-nd.js": "3646ccc9e3a480e5ce31bfa1fbd33114f92accc3e61b5f57bd4deeb530f995db",
     "pcs-math-structure-bridge.js": "912b29c3578f6dadf3d3d0b34174dc0da4de090fc68cdeee476f3533324fac8e",
@@ -64,6 +69,7 @@
     "pcs-phenomenon-profile.js": "d2eb7c6e77777ffb0c950086e6d810274c9d9f9c1e8e5685b1b20d5b2221ba8c",
     "pcs-phenomenon-signature-view.js": "0f11a5b26f29e5744c77bd91d7bf3bc5392ff7eabe3e646d207c78977493661c",
     "pcs-scale-controller.js": "da2cb48d759dcaa93c822d92e3e9b982c5f3e31463ce0c2ef88e98b3b63e3925",
+    "pcs-source-lifecycle.js": "dc6ac0ceb722271acf9d28fd422eaf68ae740965d2f746dc32919c0862d9b370",
     "pcs-structural-scientific-figures-view.js": "60aa80f70ad10f3d3618b4a83f70ea0c7fb63f44e9ae509e7039dcbccbd13c73",
     "phase3-coordinates.js": "630c344f8d5260230d27ae9d72a1c9759e7e32c703a80acd41e747835a2a8198",
     "phase4-coordinates.js": "3cdf5d4a06f425ffad9d6f090b1172e2b5d64227a17c408d5fba283a2cdcab01",
@@ -83,12 +89,7 @@
     "tno-catalog.js": "8297d0ceceb8f708930e635bd5a81df385b17bf0d4fa635afe60679fed9187c7",
     "unified-object-card.js": "e1f6c72146266186b647fd6cc5b0d9209a5a3790d68d4a4b5231e6f96e732666",
     "virgo-cluster-layer.js": "c360e4b708bbb1c565c2d99e10106b97789a556481563ba6efe5d6c333ef8425",
-    "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507",
-    "pcs-knowledge-report-mount.js": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
-    "pcs-knowledge-report-view.js": "358d2c74bd668b7413fd1b77c7dbfcac85f36825b158b19a34f6f771b269ec0b",
-    "canonical-catalog-layer.js": "7ada3881df340b7f633b8272facf921b763b55ce5f4ef04bba4515cbc2851f00",
-    "cosmic-search-archive.js": "11e004b4c09ebac9756afceb83ace88565f89899b2a7c7aabed8dd9617725089",
-    "pcs-festive.js": "5f406d008f28045fc3d7124d6d7e010ca390e4b1fd2019ea2b64e42c9dbb97cb"
+    "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507"
   },
   "rebaselines": [
     {
@@ -737,6 +738,25 @@
           "diffstat": "1 file changed, 174 insertions(+), 4 deletions(-)"
         }
       ]
+    },
+    {
+      "recordedOn": "2026-12-15",
+      "decision": "CONTROLLED REBASELINE WITH COMMIT EVIDENCE",
+      "approvedBy": "GPT ruling PCS MFU M6 Limited Production Deployment Authorization (2026-12-15), M6_DEPLOYMENT = CONDITIONALLY_AUTHORIZED; recorded by Claude",
+      "lane": "The shipping card's explanation rows only. No status value, checkbox, legend, opacity or globe geometry; no other layer, no residual card, no entry page.",
+      "why": "aisstream.io published a shutdown for 2026-12-31 and the card said nothing about it. app.js gains a guarded helper and one spread in each of the two shipping branches of capabilityExplanationRows; it deletes nothing. app.js's cache token was the fixed string pcs-state-hold-1, which would have served the old body to returning visitors, so it is replaced by a content-derived token.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "ea24b23ffa7e3126f22afeec9a3ea04e9d51fbfcc878dc2b1f47336c9c3e8dcc",
+          "rebaselinedHash": "2a316cb8c5e4fdeb06d82ae9ae08078caf7667dff56879c7a7833e57401a849d",
+          "sinceBaselineCommit": "bd566482",
+          "releaseCommits": [
+            "M6 deployment candidate, branch claude/m6-shipping-lifecycle, cut from main at bd566482"
+          ],
+          "diffstat": "1 file changed, 16 insertions(+)"
+        }
+      ]
     }
   ],
   "dynamicAssets": {
@@ -977,6 +997,18 @@
           "file": "pcs-festive.js",
           "sha256": "b048be67f191c712c12edac3f5fbcfbdb77ebdc1a6d7a5f977dd007e26f0b7e0",
           "addedBy": "feat(festive) 2026-11-12"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-12-15",
+      "phase": "PCS-SOURCE-LIFECYCLE (M6, limited-scope amendment to the frozen Layers panel)",
+      "reason": "pcs-source-lifecycle.js is loaded by index.html directly with its own content-derived token (source-lifecycle-dc6ac0ceb722). This branch carries M6 and nothing else: it is cut from main so that 01A, 01B and the research documents, none of which have deployment authorization, cannot travel with it. Did not re-mint the shared scene token, which is not mine to do; not added to OFF_GRAPH, so the shared closure digest does not move. Pure: no DOM, no network, no timer, no clock of its own, and it never derives an observation from the clock.",
+      "files": [
+        {
+          "file": "pcs-source-lifecycle.js",
+          "sha256": "dc6ac0ceb722271acf9d28fd422eaf68ae740965d2f746dc32919c0862d9b370",
+          "addedBy": "M6 deployment candidate 2026-12-15"
         }
       ]
     }

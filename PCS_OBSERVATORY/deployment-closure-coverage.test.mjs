@@ -173,9 +173,21 @@ test("the count is what the report says, so the report cannot quietly age", () =
   //   executed           175 -> 176   +1
   //   shared closure      93 ->  94   +1
   //   tracked outside     82 ->  82
-  assert.equal(executed.size, 176);
+  //
+  // 2026-12-16: pcs-source-lifecycle.js (M6, the limited-scope lifecycle
+  // notice on the frozen Layers panel) admitted the same way as
+  // pcs-festive.js - its own content-derived token in index.html, an
+  // additions record, and a frozen baseline. app.js was rebaselined in the
+  // same change, with commit evidence. Not in OFF_GRAPH, so the shared
+  // closure and its token do not move and the scene token is not re-minted
+  // again for it.
+  //
+  //   executed           176 -> 177   +1
+  //   shared closure      94 ->  94
+  //   tracked outside     82 ->  83   +1
+  assert.equal(executed.size, 177);
   assert.equal(executed.size - unguarded.length, 94);
-  assert.equal(unguarded.length, 82);
+  assert.equal(unguarded.length, 83);
 });
 
 // ---------------------------------------------------------------------------
