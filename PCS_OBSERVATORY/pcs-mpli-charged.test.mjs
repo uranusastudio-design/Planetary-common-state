@@ -48,6 +48,6 @@ test("SFT on Z_2 is the Hadamard sign pattern", () => {
 test("braid stays blocked pending figure verification", () => {
   const b = braidStatus(3);
   assert.equal(b.property, "half-braided");
-  assert.equal(b.status, "BLOCKED_FIGURE_VERIFICATION");
+  assert.equal(b.status, "FIGURE_VERIFIED_RULE_NOT_APPLICABLE_IN_B0");
   assert.equal(b.isJaffeLiuVerified, false);
 });

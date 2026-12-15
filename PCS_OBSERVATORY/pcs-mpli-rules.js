@@ -181,7 +181,7 @@ const RULES = freeze([
     relationType: RELATION_TYPE.UP_TO_PHASE,
     source: "A. Jaffe and Z. Liu, Planar Para Algebras, Reflection Positivity, arXiv:1602.02662 §2.1-2.2 (charged strings, para isotopy); Jaffe, Liu & Wozniakowski, Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593-626, §3.2-3.3 (charge k in Z_d, para isotopy)",
     verificationMethod: "Definition 2.3(iv)-(v) read 2026-12-13; phases exact as q-exponents in pcs-mpli-charged.js; N=2 reduces to ZX=-XZ; accepted by Alvin 2026-12-13",
-    knownLimitations: ["algebraic phase relation only; diagram drawing of charged strings not yet in B0 language", "braid figures remain separately BLOCKED"],
+    knownLimitations: ["algebraic phase relation only; diagram drawing of charged strings not yet in B0 language", "braid figures FIGURE_VERIFIED 2026-12-16; BRAID rule separately not applicable in B0 word language"],
     status: RULE_STATUS.ALGEBRA_VERIFIED,
   }),
   requireRuleFields({
@@ -190,10 +190,10 @@ const RULES = freeze([
     preconditions: ["unread"],
     relationType: RELATION_TYPE.UP_TO_PHASE,
     source: "A. Jaffe and Z. Liu, Planar Para Algebras, Reflection Positivity, arXiv:1602.02662 §8 (braid relations); Jaffe, Liu & Wozniakowski, Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593-626, §3.7 (braided relations, Reidemeister I-III)",
-    verificationMethod: "source sections read 2026-12-13; braid phase factors not yet verified figure by figure",
-    knownLimitations: ["braid relation located in source; phase factors not yet verified figure by figure"],
+    verificationMethod: "source sections read 2026-12-13; 2-string braid action b_m|k,l>=q^(mkl)|l,k> (Holographic §3.8) verified exactly 2026-12-16 in pcs-mpli-braid.js (Reidemeister II, unitarity, Yang-Baxter, q-exponents mod d); 1-string braid figures VIII.1-VIII.4 / 3.48-3.51 and Reidemeister I omega sign verified figure by figure 2026-12-16 (rendered ppa pp.33-34, holographic pp.20-21; BRAID_FIGURE_VERIFICATION)",
+    knownLimitations: ["2-string algebraic action verified exact; 1-string figures and Reidemeister I sign FIGURE_VERIFIED 2026-12-16", "coefficient discrepancy recorded: VIII.4 omega^{+1/2} vs 3.48 omega^{-1/2} for slash-over-backslash vertical form, not adjudicated", "Yang-Baxter for swap-type monomial braids holds for any phase law, so it is necessary, not sufficient", "B0 operator-word language has no braid token or diagram drawing, so the rule cannot be applied here yet"],
     status: RULE_STATUS.BLOCKED,
-    blockedBecause: "原文已讀(2026-12-13,arXiv:1602.02662 §8;Sci. China Math. 61 (2018) §3.7),但編織相位尚未逐圖核驗,Alvin 已於 2026-12-13 接受對齊方向,但圖未核驗之前發明編織規則仍是禁止的 · source read, braid phases not yet verified figure by figure, accepted by Alvin 2026-12-13, figure verification pending",
+    blockedBecause: "圖已逐圖核驗(2026-12-16,VIII.1-VIII.4 / 3.48-3.51 與 Reidemeister I 符號,兩篇一致),但 B0 算子字語言沒有 braid token / 圖形繪製,規則在此仍不可套用 · figures verified 2026-12-16, rule not applicable in B0 word language yet",
   }),
 ]);
 

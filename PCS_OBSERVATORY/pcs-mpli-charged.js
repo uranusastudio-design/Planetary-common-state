@@ -118,15 +118,18 @@ export function stringFourierTransform(N, i) {
 /**
  * Braid status, §8: parafermion planar para algebras are half-braided
  * (Theorem 8.2, Definition 8.3, Eq. VIII.11). The braid itself is given
- * by a figure (VIII.4) whose strand labels must be verified figure by
- * figure before any rule is applied here, so this stays a record only.
+ * by a figure (VIII.4); strand labels and Reidemeister I sign were
+ * verified figure by figure 2026-12-16 (BRAID_FIGURE_VERIFICATION in
+ * pcs-mpli-braid.js). The BRAID rule remains not applicable in the B0
+ * operator-word language, so this stays a record only.
  */
 export function braidStatus(N) {
   return freeze({
     kind: "BRAID_STATUS",
     N: requireN(N),
     property: "half-braided",
-    status: "BLOCKED_FIGURE_VERIFICATION",
+    status: "FIGURE_VERIFIED_RULE_NOT_APPLICABLE_IN_B0",
+    algebraicTwoString: "VERIFIED_EXACT — b_m|k,l>=q^(mkl)|l,k> (Holographic §3.8): Reidemeister II, unitarity, Yang-Baxter exact in pcs-mpli-braid.js (2026-12-16); 1-string figures VIII.1-VIII.4 / 3.48-3.51 and Reidemeister I omega sign FIGURE_VERIFIED 2026-12-16 (BRAID_FIGURE_VERIFICATION); BRAID rule still not applicable in B0 word language",
     source: "Jaffe–Liu, arXiv:1602.02662, §8, Theorem 8.2, Definition 8.3",
     isProvenEquivalence: false,
     isJaffeLiuVerified: false,

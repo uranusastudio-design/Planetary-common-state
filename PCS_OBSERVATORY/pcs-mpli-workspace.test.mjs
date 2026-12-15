@@ -345,7 +345,7 @@ test("the page's blocked rules carry no apply button", () => {
   for (const li of blocked) {
     assert.equal(li.children.some((c) => c.attributes && c.attributes["data-apply"]), false);
     assert.match(li.children[1].textContent, /^還不能用 \/ Cannot be used yet · /);
-    assert.match(li.children[1].textContent, /原文定義已讀|原文已讀/);
+    assert.match(li.children[1].textContent, /圖已逐圖核驗/);
   }
 });
 
