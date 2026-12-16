@@ -164,8 +164,17 @@ test("the count is what the report says, so the report cannot quietly age", () =
   //   executed           174 → 175   +1
   //   shared closure      93 →  93
   //   tracked outside     81 →  82   +1
-  assert.equal(executed.size, 175);
-  assert.equal(executed.size - unguarded.length, 93);
+  //
+  // 2026-12-16: the MPLI work of 2026-12-13/16 added one module INSIDE the
+  // shared closure and left this pin at 175. Found while re-minting the
+  // shared scene token, which the same work had left stale. The module is in
+  // the closure, so the closure grows and the unguarded set does not.
+  //
+  //   executed           175 -> 176   +1
+  //   shared closure      93 ->  94   +1
+  //   tracked outside     82 ->  82
+  assert.equal(executed.size, 176);
+  assert.equal(executed.size - unguarded.length, 94);
   assert.equal(unguarded.length, 82);
 });
 

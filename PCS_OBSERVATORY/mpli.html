@@ -208,7 +208,7 @@
     <span class="hard">B0 只證明 PCS 的第一個代數核心與它自己的測試案例成立。</span>
   </footer>
 </div>
-<script type="module" src="./pcs-mpli-workspace-view.js?v=knowledge-panel-v50-c4db0690"></script>
+<script type="module" src="./pcs-mpli-workspace-view.js?v=knowledge-panel-v51-f45c5da4"></script>
 <script type="module">
 import { paraIsotopyPhase, rotationPhase, stringFourierTransform, braidStatus }
   from "./pcs-mpli-charged.js";
@@ -229,7 +229,7 @@ document.getElementById("cs-run").addEventListener("click", () => {
       `braid: ${braid.property}, ${braid.status}`;
   } catch (e) { out.textContent = String(e.message || e); }
 });
-import { braidToken, applyBraidRule, renderBraidSvg, BRAID_RULE, verifyQuditIsotopyValues } from "./pcs-mpli-braid.js";
+import { braidToken, applyBraidRule, renderBraidSvg, BRAID_RULE, verifyQuditIsotopyValues } from "./pcs-mpli-braid.js?v=knowledge-panel-v51-f45c5da4";
 const brOut = document.getElementById("br-out");
 document.getElementById("br-run").addEventListener("click", () => {
   const d = Number(document.getElementById("br-d").value);

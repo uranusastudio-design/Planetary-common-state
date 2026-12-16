@@ -17,8 +17,8 @@
  * only strokes it.
  */
 
-import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v50-c4db0690";
-import { normalAt, surfacePoints, wireframe, crossSections } from "./pcs-primitive-ellipsoid.js?v=knowledge-panel-v50-c4db0690";
+import { project } from "./pcs-math-renderer-3d.js?v=knowledge-panel-v51-f45c5da4";
+import { normalAt, surfacePoints, wireframe, crossSections } from "./pcs-primitive-ellipsoid.js?v=knowledge-panel-v51-f45c5da4";
 
 export const ELLIPSOID_STYLE = Object.freeze({
   outline: "#22d3ee",

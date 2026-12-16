@@ -12,7 +12,7 @@
  * anybody can repeat.
  */
 
-import { TEMPLATES } from "./pcs-lean-adapter.js?v=knowledge-panel-v50-c4db0690";
+import { TEMPLATES } from "./pcs-lean-adapter.js?v=knowledge-panel-v51-f45c5da4";
 
 const freeze = Object.freeze;
 

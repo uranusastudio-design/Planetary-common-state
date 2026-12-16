@@ -35,7 +35,7 @@
 
 import {
   PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL,
-} from "./pcs-primitive-4d-vector.js?v=knowledge-panel-v50-c4db0690";
+} from "./pcs-primitive-4d-vector.js?v=knowledge-panel-v51-f45c5da4";
 
 export { PROVENANCE, ADMISSION_GATE, REFUSAL_LEVEL };
 
