@@ -16,7 +16,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
     font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 18px; }
-  .shell { max-width: 1280px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
+  .shell { max-width: 1440px; margin: 0 auto; border: 1px solid var(--border); border-radius: 10px;
     background: var(--bg-elevated); overflow: hidden; }
   .sync { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid rgba(80,220,255,.2);
     font: 600 .66rem/1.4 var(--mono); letter-spacing: .12em; color: #8deaff; }
@@ -24,10 +24,19 @@
   header { padding: 14px 16px 10px; }
   h1 { margin: 0; font-size: .8rem; letter-spacing: .16em; color: var(--cyan); }
   .sub { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px;
-    border-top: 1px solid rgba(89,214,255,.18); }
-  .stage { padding: 16px; border-right: 1px solid rgba(89,214,255,.18); min-height: 520px; }
-  .side { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0;
+    border-top: 1px solid rgba(89,214,255,.18); align-items: start; }
+  .stage { padding: 18px; border-right: 1px solid rgba(89,214,255,.18); min-height: 520px; }
+  .side { padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .bottom { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr) minmax(0,.85fr);
+    gap: 18px; padding: 18px; border-top: 1px solid rgba(89,214,255,.18); align-items: start; }
+  .panel { border: 1px solid rgba(89,214,255,.18); border-radius: 8px; padding: 14px 16px; background: var(--panel); min-width: 0; }
+  .tools { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .tool { border: 1px solid rgba(89,214,255,.14); border-radius: 6px; padding: 10px 12px; }
+  .tool input { background:#040c17; color:var(--text); border:1px solid var(--border); border-radius:4px; padding:4px 6px; }
+  .rules { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1100px) { .bottom { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0,1fr); } .stage{border-right:none} .bottom{grid-template-columns:1fr} .rules{grid-template-columns:1fr} }
   h2 { margin: 0 0 6px; font: 600 .64rem/1.4 var(--mono); letter-spacing: .14em; color: var(--cyan); }
   textarea { width: 100%; background: #040c17; color: var(--text); border: 1px solid var(--border);
     border-radius: 6px; padding: 8px 10px; font: .86rem/1.5 var(--mono); resize: vertical; }
@@ -41,19 +50,19 @@
   .step > .n { font: 600 .6rem/1 var(--mono); letter-spacing: .16em; color: var(--violet); }
   .line { font: .72rem/1.6 var(--mono); color: var(--muted); margin-top: 6px; }
   .relation { font: 600 .9rem/1.5 var(--mono); color: var(--text); margin-top: 8px; }
-  .mpli-diagram { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px 0; }
+  .mpli-diagram { width: 100%; max-width: 720px; height: auto; display: block; margin: 8px auto; }
   .mpli-wire { stroke: rgba(34,211,238,.45); stroke-width: 1.5; }
   .mpli-box { fill: #0b1b2d; stroke: var(--border-strong); stroke-width: 1.2; }
   .mpli-op { fill: var(--text); font: 600 18px var(--mono); }
   .mpli-scalar { fill: var(--amber); font: 600 15px var(--mono); }
   .mpli-port { fill: var(--cyan); }
-  .mpli-braid { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px 0; }
+  .mpli-braid { width: 100%; max-width: 640px; height: auto; display: block; margin: 8px auto; }
   .mpli-braid-strand { stroke: var(--cyan); stroke-width: 2.5; stroke-linecap: round; }
   .mpli-braid-under { stroke: rgba(34,211,238,.75); }
   .mpli-claim { fill: #6f8db0; font: 600 9px var(--mono); letter-spacing: .08em; }
   .mpli-caption { fill: var(--violet); font: 600 9px var(--mono); letter-spacing: .14em; }
   .mpli-illtyped { fill: var(--red); font: 600 10px var(--mono); letter-spacing: .08em; }
-  .rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .rules li { border: 1px solid rgba(89,214,255,.18); border-radius: 6px; padding: 7px 9px; }
   .rules li[data-blocked="true"] { border-color: rgba(239,68,68,.4); }
   .rules .rl { font: 600 .72rem/1.3 var(--mono); color: var(--text); }
@@ -62,7 +71,7 @@
   .rules .rpos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .rules .rpos button + button { margin-left: 0; }
   .rules [data-nomatch] { color: var(--muted); margin-top: 6px; }
-  .entry { list-style: none; margin: 0; padding: 0; font: .66rem/1.6 var(--mono); }
+  .entry { list-style: none; margin: 0; padding: 0; font: .66rem/1.6 var(--mono); display:grid; grid-template-columns:1fr; gap:0 14px; }
   .entry li { padding: 4px 0; border-bottom: 1px dashed rgba(89,214,255,.14); }
   .entry .st { font-weight: 600; letter-spacing: .1em; }
   .entry .AVAILABLE { color: var(--green); }
@@ -121,6 +130,9 @@
         <div id="mpli-diagram"></div>
       </div>
 
+    </section>
+
+    <aside class="side">
       <div class="step">
         <div class="n">第三步 · 套用規則 / Transformation</div>
         <div id="mpli-reject"></div>
@@ -135,15 +147,16 @@
         <div class="line" id="mpli-doc-scope"></div>
         <pre id="mpli-export-out" hidden></pre>
       </div>
-    </section>
-
-    <aside class="side">
       <div>
         <h2>可以套用的規則 / Supported rules</h2>
         <ul class="rules" id="mpli-rules"></ul>
         <div class="line" id="mpli-registry"></div>
       </div>
-      <div>
+    </aside>
+  </div>
+  <section class="bottom">
+    <div class="panel">
+<div>
         <h2>與 Jaffe–Liu 接軌 / Alignment with Jaffe–Liu</h2>
         <p class="align">
           語言 <b>L</b>:帶電荷的弦,電荷 k ∈ Z<sub>d</sub>,以 para isotopy 取代一般 isotopy。<br>
@@ -159,7 +172,11 @@
           <a href="https://doi.org/10.1007/s11425-017-9207-3">Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593–626</a> ·
           <a href="https://doi.org/10.1073/pnas.1710707114">Mathematical Picture Language Program, PNAS 115 (2018) 81–86</a>
         </p>
-        <div class="align" id="mpli-charged-tool">
+      </div>
+    </div>
+    <div class="panel tools">
+      <h2>試算工具 / Tools</h2>
+<div class="align tool" id="mpli-charged-tool">
           <b>試算工具 / Charged-string tool</b><br>
           N <input id="cs-n" type="number" value="3" min="2" style="width:3.5em">
           g <input id="cs-g" type="number" value="1" style="width:3.5em">
@@ -168,7 +185,7 @@
           <div id="cs-out" class="line"></div>
         </div>
 
-        <div class="align" id="mpli-braid-tool">
+        <div class="align tool" id="mpli-braid-tool">
           <b>試算工具 / Braid token tool</b><br>
           d <input id="br-d" type="number" value="3" min="2" style="width:3.5em">
           m <input id="br-m" type="number" value="-1" style="width:3.5em">
@@ -176,13 +193,14 @@
           <div id="br-out" class="line"></div>
           <div id="br-svg"></div>
         </div>
-      </div>
-      <div>
+    </div>
+    <div class="panel">
+<div>
         <h2>從哪裡進來 / Entry points</h2>
         <ul class="entry" id="mpli-entry"></ul>
       </div>
-    </aside>
-  </div>
+    </div>
+  </section>
 
   <footer>
     結構相容 ≠ 數學等價 · 畫得出來 ≠ 證明 · 看起來一樣 ≠ 是同一個運算<br>
