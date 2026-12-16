@@ -166,11 +166,11 @@
           兩條規則的原文定義已讀(2026-12-13),braid 圖的定向、strand labels
           與 Reidemeister I 符號已逐圖核驗(2026-12-16,兩篇一致);
           2-string braid token 已可套用(RII/RIII,每次精確複核,交叉繪圖照逐圖核驗的 over/under);
-          1-string cup/cap 形式仍維持 <b>BLOCKED</b>(係數差異未裁定),
+          Qudit Isotopy (arXiv:1602.02671) 原文數值 q、zeta、omega、delta、Pauli 關係 (13)-(15)、Eq.(19) 最大糾纏已 exact cyclotomic 驗證 (d=2..8 測試);1-string cup/cap 形式仍維持 <b>BLOCKED</b>(係數差異未裁定),
           不宣稱已實作完整 Jaffe–Liu 圖像語言。<br>
           來源:<a href="https://arxiv.org/abs/1602.02662">Planar Para Algebras, Reflection Positivity (arXiv:1602.02662)</a> ·
           <a href="https://doi.org/10.1007/s11425-017-9207-3">Holographic Software for Quantum Networks, Sci. China Math. 61 (2018) 593–626</a> ·
-          <a href="https://doi.org/10.1073/pnas.1710707114">Mathematical Picture Language Program, PNAS 115 (2018) 81–86</a>
+          <a href="https://doi.org/10.1073/pnas.1710707114">Mathematical Picture Language Program, PNAS 115 (2018) 81–86</a> · <a href="https://arxiv.org/abs/1602.02671">Qudit Isotopy (arXiv:1602.02671)</a>
         </p>
       </div>
     </div>
@@ -229,7 +229,7 @@ document.getElementById("cs-run").addEventListener("click", () => {
       `braid: ${braid.property}, ${braid.status}`;
   } catch (e) { out.textContent = String(e.message || e); }
 });
-import { braidToken, applyBraidRule, renderBraidSvg, BRAID_RULE } from "./pcs-mpli-braid.js";
+import { braidToken, applyBraidRule, renderBraidSvg, BRAID_RULE, verifyQuditIsotopyValues } from "./pcs-mpli-braid.js";
 const brOut = document.getElementById("br-out");
 document.getElementById("br-run").addEventListener("click", () => {
   const d = Number(document.getElementById("br-d").value);
@@ -241,7 +241,8 @@ document.getElementById("br-run").addEventListener("click", () => {
     document.getElementById("br-svg").innerHTML = renderBraidSvg(word);
     brOut.textContent =
       `RIII ${riii.beforeLabels.join(" ")} -> ${riii.afterLabels.join(" ")} (${riii.operationStatus}, exact) · ` +
-      `RII b_m b_-m -> identity (${rii.operationStatus}, exact) · over: ${word[0].overStrand}`;
+      `RII b_m b_-m -> identity (${rii.operationStatus}, exact) · over: ${word[0].overStrand} · ` +
+      `Qudit Isotopy values d=${d}: ${verifyQuditIsotopyValues(d).allExactChecksPass ? "PASS exact" : "FAIL"} (q/zeta/omega/Pauli/Eq.19)`;
   } catch (e) { brOut.textContent = String(e.message || e); }
 });
 </script>

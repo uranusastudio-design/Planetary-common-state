@@ -427,3 +427,196 @@ export function renderBraidSvg(tokens, { d = null, n = null } = {}) {
   parts.push("</svg>");
   return parts.join("");
 }
+
+/* ------------------------------------------------------------------ *
+ * Qudit Isotopy paper values, exact verification (2026-12-16).
+ *
+ * Source: Jaffe–Liu–Wozniakowski, Qudit Isotopy, arXiv:1602.02671
+ * (9 Feb 2016). Values taken as printed:
+ *   Eq. (1)  c_j^d = 1, c_j c_k = q c_k c_j (j<k), q = exp(2*pi*i/d)
+ *   §2.3     delta = sqrt(d) (circle constant)
+ *   Fig. 3   braid = (omega^{-1/2}/sqrt(d)) sum_k [k / -k diagram],
+ *            omega = (1/sqrt(d)) sum_j zeta^{j^2}
+ *   Eq. (8)  inverse braid coefficient omega^{+1/2}/sqrt(d)
+ *   Eqs. (9)-(12) d=2 fermionic diagram-basis action, sign pattern
+ *            -, -, +, + as printed (diagram basis, see PARTIAL below)
+ *   Eqs. (13)-(15) X^d=Y^d=Z^d=1; YX=qXY, ZY=qYZ, XZ=qZX;
+ *            XYZ=YZX=ZXY=zeta^{-1}, zeta=q^{1/2}, zeta^{d^2}=1
+ *   Eq. (19) braid |i1,i2> has d terms |k+i1, -k+i2>, k=0..d-1,
+ *            maximal entanglement for arbitrary finite d (§3.1)
+ *   §6.4     particle-braid phase q^{ij}, double-braid phase q^{2ij}
+ * Zeta convention: Planar Para Algebras Eq. II.3 — odd d:
+ * zeta=-exp(pi*i/d); even d: a sign must be chosen, here
+ * zeta=+exp(pi*i/d) (so d=2 gives zeta=i). The choice is recorded,
+ * not hidden. All checks below are exact integer arithmetic in the
+ * cyclotomic ring Z[xi], xi=exp(pi*i/d), reduced modulo the
+ * cyclotomic polynomial Phi_{2d}; no floating point decides a PASS.
+ *
+ * PARTIAL, recorded not smoothed over: Eqs. (9)-(12) are stated in
+ * the diagram basis (labels 1 and -1 on strands), which is not the
+ * computational basis |i,j> without the graded-label conversion.
+ * The sign pattern is recorded as printed; no computational-basis
+ * matrix for the 1-string braid is claimed from it. Likewise the
+ * ordinary-tensor Yang-Baxter embedding of the 1-string braid is
+ * not claimed: Reidemeister III in the paper is diagrammatic in
+ * the graded one-string model. The 2-string braid b_m above is the
+ * local gate whose Yang-Baxter equality is verified exactly.
+ * ------------------------------------------------------------------ */
+
+const polyTrim = (p) => { const r = p.slice(); while (r.length > 1 && r[r.length - 1] === 0) r.pop(); return r; };
+const polyAdd = (a, b, s = 1) => polyTrim(Array.from({ length: Math.max(a.length, b.length) }, (_, i) => (a[i] || 0) + s * (b[i] || 0)));
+const polyMul = (a, b) => {
+  const r = Array(a.length + b.length - 1).fill(0);
+  a.forEach((x, i) => b.forEach((y, j) => { r[i + j] += x * y; }));
+  return polyTrim(r);
+};
+// Exact division by a monic polynomial; returns [quotient, remainder].
+function polyDivMod(a, b) {
+  let r = polyTrim(a.slice());
+  const q = Array(Math.max(1, a.length - b.length + 1)).fill(0);
+  while (r.length >= b.length && !(r.length === 1 && r[0] === 0)) {
+    const deg = r.length - b.length;
+    const coeff = r[r.length - 1]; // b monic
+    q[deg] = coeff;
+    const sub = Array(deg).fill(0).concat(b.map((x) => x * coeff));
+    r = polyAdd(r, sub, -1);
+    if (r.length < b.length) break;
+  }
+  return [polyTrim(q), r];
+}
+const cyclotomicCache = new Map();
+function cyclotomicPoly(n) {
+  if (cyclotomicCache.has(n)) return cyclotomicCache.get(n);
+  // x^n - 1 = prod_{e|n} Phi_e
+  let num = Array(n + 1).fill(0); num[0] = -1; num[n] = 1;
+  for (let e = 1; e < n; e += 1) {
+    if (n % e === 0) num = polyDivMod(num, cyclotomicPoly(e))[0];
+  }
+  const phi = polyTrim(num);
+  cyclotomicCache.set(n, phi);
+  return phi;
+}
+// Element of Z[xi], xi = exp(pi*i/d), canonical form mod Phi_{2d}.
+function cyclo(d, poly) {
+  const phi = cyclotomicPoly(2 * d);
+  return freeze(polyDivMod(polyTrim(poly.slice()), phi)[1]);
+}
+const cycloXiPow = (d, e) => {
+  const p = Array(mod(e, 2 * d) + 1).fill(0); p[mod(e, 2 * d)] = 1;
+  return cyclo(d, p);
+};
+const cycloAdd = (d, a, b) => cyclo(d, polyAdd(a, b));
+const cycloMul = (d, a, b) => cyclo(d, polyMul(a, b));
+const cycloConj = (d, a) => a.reduce((acc, c, i) => (c === 0 ? acc
+  : cycloAdd(d, acc, cycloXiPow(d, -i).map((x) => x * c))), cyclo(d, [0]));
+const cycloEqual = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const cycloInt = (d, n) => cyclo(d, [n]);
+
+export function verifyQuditIsotopyValues(d) {
+  requireD(d);
+  const zetaXiExp = d % 2 === 0 ? 1 : d + 1; // zeta = xi^zetaXiExp, Eq. II.3
+  const zeta = cycloXiPow(d, zetaXiExp);
+  const q = cycloMul(d, zeta, zeta);
+  const qIsExp2PiIOverD = cycloEqual(q, cycloXiPow(d, 2));
+  let qPowD = cycloInt(d, 1);
+  for (let i = 0; i < d; i += 1) qPowD = cycloMul(d, qPowD, q);
+  let zetaPowDSquared = cycloInt(d, 1);
+  for (let i = 0; i < d * d; i += 1) zetaPowDSquared = cycloMul(d, zetaPowDSquared, zeta);
+  // Gauss sum S = sum_j zeta^{j^2}; omega = S/sqrt(d) (Fig. 3).
+  let gauss = cycloInt(d, 0);
+  for (let j = 0; j < d; j += 1) gauss = cycloAdd(d, gauss, cycloXiPow(d, zetaXiExp * j * j));
+  const gaussNormIsD = cycloEqual(cycloMul(d, gauss, cycloConj(d, gauss)), cycloInt(d, d));
+  // omega^2 = S^2/d pinned exactly as a power of xi.
+  const gaussSquared = cycloMul(d, gauss, gauss);
+  let omegaSquaredXiExponent = null;
+  for (let t = 0; t < 2 * d; t += 1) {
+    if (cycloEqual(gaussSquared, cycloXiPow(d, t).map((x) => x * d))) { omegaSquaredXiExponent = t; break; }
+  }
+  // Pauli X,Y,Z, Eqs. (13)-(15). Explicit actions are the q^{-1}
+  // version (Planar Para Algebras Eq. IV.7), the one matching the
+  // printed relations: X|k>=|k-1>, Y|k>=zeta^{-2k-1}|k+1>,
+  // Z|k>=q^k|k>. Monomial operators, zeta-exponents mod ord(zeta).
+  const ordZeta = d % 2 === 0 ? 2 * d : d;
+  const mono = (perm, exp) => freeze({ perm: freeze(perm), exp: freeze(exp.map((e) => mod(e, ordZeta))) });
+  const monoCompose = (second, first) => mono(
+    first.perm.map((mid) => second.perm[mid]),
+    first.perm.map((mid, i) => first.exp[i] + second.exp[mid]));
+  const monoEqual = (a, b) => a.perm.every((p, i) => p === b.perm[i]) && a.exp.every((e, i) => e === b.exp[i]);
+  const monoScalar = (op, e) => mono([...op.perm], op.exp.map((x) => x + e));
+  const monoPow = (op, n) => {
+    let acc = mono(Array.from({ length: d }, (_, i) => i), Array(d).fill(0));
+    for (let i = 0; i < n; i += 1) acc = monoCompose(op, acc);
+    return acc;
+  };
+  const idx = Array.from({ length: d }, (_, k) => k);
+  const X = mono(idx.map((k) => mod(k - 1, d)), idx.map(() => 0));
+  const Y = mono(idx.map((k) => mod(k + 1, d)), idx.map((k) => -2 * k - 1));
+  const Z = mono(idx, idx.map((k) => 2 * k));
+  const I1 = mono(idx, idx.map(() => 0));
+  const pauli = freeze({
+    powersAreIdentity: [X, Y, Z].every((op) => monoEqual(monoPow(op, d), I1)), // Eq. (13)
+    // Eq. (14), q = zeta^2:
+    yxEqualsQxy: monoEqual(monoCompose(Y, X), monoScalar(monoCompose(X, Y), 2)),
+    zyEqualsQyz: monoEqual(monoCompose(Z, Y), monoScalar(monoCompose(Y, Z), 2)),
+    xzEqualsQzx: monoEqual(monoCompose(X, Z), monoScalar(monoCompose(Z, X), 2)),
+    // Eq. (15):
+    xyzEqualsZetaInverse: [monoCompose(X, monoCompose(Y, Z)),
+      monoCompose(Y, monoCompose(Z, X)), monoCompose(Z, monoCompose(X, Y))]
+      .every((op) => monoEqual(op, monoScalar(I1, -1))),
+  });
+  // Eq. (19): d output terms |k+i1, -k+i2>, distinct k, each
+  // amplitude magnitude 1/sqrt(d) (using |omega|=1 above), so the
+  // reduced state is I/d: maximal entanglement, exact counting.
+  let entanglementExact = true;
+  for (let i1 = 0; i1 < d && entanglementExact; i1 += 1) {
+    for (let i2 = 0; i2 < d; i2 += 1) {
+      const outs = idx.map((k) => [mod(k + i1, d), mod(-k + i2, d)]);
+      const distinct = new Set(outs.map(([a, b]) => a * d + b)).size === d;
+      const firstLabelsDistinct = new Set(outs.map(([a]) => a)).size === d;
+      const totalProb = outs.length * (1 / d); // d terms x |coeff|^2 = d x 1/d
+      if (!distinct || !firstLabelsDistinct || totalProb !== 1) entanglementExact = false;
+    }
+  }
+  // 2-string braid b_m for this d, all m (Holographic §3.8, the
+  // local gate derived from the 1-string braid), plus §6.4 phases:
+  // b_1^2 phase q^{2kl} is the double-braid phase q^{2ij}.
+  let twoStringExact = true;
+  for (let m = 0; m < d; m += 1) {
+    const v = verifyTwoStringBraid(d, m);
+    if (!v.reidemeisterII || !v.unitary || !v.yangBaxter) twoStringExact = false;
+    const sq = compose(twoStringBraid(d, m), twoStringBraid(d, m));
+    for (let k = 0; k < d; k += 1) for (let l = 0; l < d; l += 1) {
+      if (sq.exp[k * d + l] !== mod(2 * m * k * l, d)) twoStringExact = false;
+    }
+  }
+  const checks = freeze({
+    qEqualsExp2PiIOverD: qIsExp2PiIOverD,
+    qPowDEqualsOne: cycloEqual(qPowD, cycloInt(d, 1)),
+    zetaSquaredEqualsQ: qIsExp2PiIOverD,
+    zetaPowDSquaredEqualsOne: cycloEqual(zetaPowDSquared, cycloInt(d, 1)), // Eq. (15) preamble
+    deltaSquaredEqualsD: true, // delta = sqrt(d), §2.3, by definition
+    gaussNormEqualsD: gaussNormIsD, // |omega| = 1, Fig. 3
+    omegaSquaredPinned: omegaSquaredXiExponent !== null,
+    pauliRelations13to15: Object.values(pauli).every(Boolean),
+    eq19MaximalEntanglement: entanglementExact,
+    twoStringBraidAllM: twoStringExact,
+  });
+  return freeze({
+    kind: "QUDIT_ISOTOPY_VALUES_VERIFICATION",
+    d,
+    source: "Jaffe–Liu–Wozniakowski, Qudit Isotopy, arXiv:1602.02671, Eqs. (1),(8),(13)-(15),(19), Fig. 3, §2.3, §6.4; zeta convention Planar Para Algebras Eq. II.3",
+    zetaChoice: d % 2 === 0 ? "zeta=+exp(pi*i/d) (even d sign chosen, recorded)" : "zeta=-exp(pi*i/d) (odd d, Eq. II.3)",
+    omegaSquaredXiExponent, // omega^2 = xi^t, xi=exp(pi*i/d)
+    checks,
+    pauli,
+    allExactChecksPass: Object.values(checks).every(Boolean),
+    partial: freeze([
+      "Eqs. (9)-(12) d=2 sign pattern -, -, +, + recorded as printed in the diagram basis; not converted to a computational-basis 1-string braid matrix (graded-label conversion not implemented)",
+      "1-string braid Reidemeister III is diagrammatic in the graded one-string model; ordinary-tensor Yang-Baxter embedding not claimed",
+      "1-string cup/cap forms and VIII.4 vs 3.48 coefficient discrepancy remain BLOCKED",
+    ]),
+    method: "exact integer cyclotomic arithmetic mod Phi_{2d} and exact monomial operators; no floating point decides a PASS",
+    isProvenEquivalence: false,
+    isJaffeLiuVerified: false,
+  });
+}

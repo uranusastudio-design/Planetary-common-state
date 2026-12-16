@@ -140,3 +140,24 @@ test("drawing: over strand continuous, under broken, per figure verification", (
   assert.deepEqual([...operatorWord(dgr)], ["b_-1@0"]);
   assert.match(renderDiagramSvg(dgr), /mpli-braid-over/);
 });
+
+import { verifyQuditIsotopyValues } from "./pcs-mpli-braid.js";
+
+test("Qudit Isotopy paper values exact, d=2..8 (arXiv:1602.02671)", () => {
+  // omega^2 = xi^t, xi=exp(pi*i/d), pinned by exact cyclotomic arithmetic.
+  const omega2 = { 2: 1, 3: 3, 4: 2, 5: 0, 6: 3, 7: 7, 8: 4 };
+  for (let d = 2; d <= 8; d += 1) {
+    const v = verifyQuditIsotopyValues(d);
+    assert.equal(v.allExactChecksPass, true, `d=${d} ${JSON.stringify(v.checks)}`);
+    assert.equal(v.omegaSquaredXiExponent, omega2[d], `omega^2 d=${d}`);
+    assert.equal(v.checks.gaussNormEqualsD, true); // |omega|=1 exact, not numeric
+    assert.equal(v.checks.pauliRelations13to15, true);
+    assert.equal(v.checks.eq19MaximalEntanglement, true);
+    assert.equal(v.checks.twoStringBraidAllM, true);
+    assert.equal(v.isJaffeLiuVerified, false);
+    assert.match(v.partial[0], /diagram basis/);
+  }
+  // d=2 fermionic case: zeta=i chosen sign recorded, omega^2=i.
+  assert.match(verifyQuditIsotopyValues(2).zetaChoice, /chosen/);
+  assert.throws(() => verifyQuditIsotopyValues(1));
+});
