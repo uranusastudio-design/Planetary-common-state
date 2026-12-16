@@ -109,6 +109,22 @@ Accepted release: `c6d87faa078192ac7175379fc556fc29d02e9ea7`. Its Cartography tr
 
 Current task boundary: freeze Scientific Cartography, inventory Deep Space, and repair the locally verifiable Deep Space DEMO paths. The user's most recent environment instruction pauses publication. Do not push, deploy or publish environment changes until the user authorizes publication again; read-only remote checks and local audit work remain allowed.
 
+# Gate 1, migration 0016 and the capacity watch — frozen
+
+User directive recorded 2026-11-29 (Asia/Taipei): three completed pieces of the storage work are frozen. The storage problem itself is **not** frozen and is not solved — D1 read 85.61% on this date and nothing has released a byte.
+
+**Gate 1 (the external copy).** Run `2026-11-27-gate1-aa45ad38`, authorization `ALVIN-2026-11-27-GATE1`, result PASS 10/10: ten payloads copied to the `pcs-storage` R2 bucket and read back with hashes and lengths matching the frozen manifest, and zero D1 writes. Frozen: the run directory with its evidence, attestation and `SHA256SUMS`; `src/pcs/gate1-evidence.js`; the authorised path in `scripts/gate1-run.mjs`; and the ten-row manifest `storage-pilot/gate1-manifest.json`. Do not re-run Gate 1 over this manifest, do not widen the batch, and do not edit the evidence. Gate 1 copies; it does not clear, so it released no capacity and was never going to.
+
+**Migration 0016.** `pcs_data_snapshots` gained `payload_hash`, `payload_r2_key` and `payload_bytes`, all nullable, applied to production on 2026-11-27 with before/after measurements recorded. Frozen: `migrations/0016_snapshot_external_payload.sql` and `storage-pilot/runs/2026-11-27-p03a-migration/`. The three columns are NULL in every row; populating them is Gate 2's business and Gate 2 is not authorized. The attestation's limits stay as written: equal row counts and an equal character total do not prove content invariance, and SQLite's `LENGTH()` counts characters, not bytes.
+
+**The capacity watch.** `scripts/capacity-watch.mjs`, its seeded history and the daily scheduled task. It runs no SQL, costs zero rows read, and records one reading a day. Frozen: the script, `capacity-watch/history.seed.jsonl` and the README. The live `history.jsonl` keeps growing — that is the watch working, not a change to it. Do not replace it with `storage-inventory.mjs`, which scans every text column and competes with ingestion for the read budget.
+
+- **Not frozen, and explicitly still open:** B1/B2, the `PCS_STORAGE` binding, any Worker deployment, B7 acceptance, Gate 2, the publication allowlist (`IMPLEMENTED_ISOLATED_TEST_PASS`, wired to no build), the four engineering documents still served, the twelve undecided documents, and migrations 0014 / 0015, which remain on HOLD ahead of everything else in the ledger.
+- `PCS-MIGRATION-AUTHORIZATION-CONTRACT-V1` (GPT, 2026-11-27) binds the whole backend: a HOLD migration is never carried along by another one's authorization, and `wrangler d1 migrations apply` is forbidden while the pending list holds an unauthorized item.
+- Changing any frozen item above needs a future explicit user instruction targeting it. Do not remove or weaken its tests to make later changes pass.
+
+Reference baseline: backend `070eb46` in `uranusastudio-design/-PCS-Backend`. It identifies the accepted development baseline; it does not attest to a deployed version, and the numbers are computed and UNVALIDATED.
+
 # Shipping source lifecycle notice freeze (MFU M6)
 
 User directive recorded 2026-12-16 (Asia/Taipei): 「凍結」, after looking at the live page. `M6_PRODUCTION_FROZEN`. This is the first unit frozen under `PCS-MFU-CONTRACT-V1` (GPT, 2026-12-15), which allows a single functional unit to be frozen without waiting for the rest of the interface.
