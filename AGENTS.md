@@ -108,3 +108,21 @@ User directive: 「Scientific Cartography 這塊先凍結」, recorded 2026-11-1
 Accepted release: `c6d87faa078192ac7175379fc556fc29d02e9ea7`. Its Cartography tree is `a4254c01ccc19fce2d6e67eb9d69bba973b9ac9b`, unchanged in the audited integration `c5188d75`. See `PCS_OBSERVATORY/cartography-freeze.json` for the enforced baseline and source/document pins.
 
 Current task boundary: freeze Scientific Cartography, inventory Deep Space, and repair the locally verifiable Deep Space DEMO paths. The user's most recent environment instruction pauses publication. Do not push, deploy or publish environment changes until the user authorizes publication again; read-only remote checks and local audit work remain allowed.
+
+# Shipping source lifecycle notice freeze (MFU M6)
+
+User directive recorded 2026-12-16 (Asia/Taipei): 「凍結」, after looking at the live page. `M6_PRODUCTION_FROZEN`. This is the first unit frozen under `PCS-MFU-CONTRACT-V1` (GPT, 2026-12-15), which allows a single functional unit to be frozen without waiting for the rest of the interface.
+
+Frozen: the provider-lifecycle notice on the Earth view's **Shipping** card — its eight rows, their wording, and the three-state date semantics behind them.
+
+- Frozen files: `PCS_OBSERVATORY/pcs-source-lifecycle.js` with its entries in `frozen-assets.json` and its own content-derived token in `index.html`; `PCS_OBSERVATORY/pcs-source-lifecycle.test.js`; and in `PCS_OBSERVATORY/app.js` the `sourceLifecycleRows` helper and the two `...sourceLifecycleRows("shipping")` spreads in `capabilityExplanationRows`. `app.js` is otherwise shared, as under the Earth data Layers freeze, and its frozen-asset rebaseline chain stays enforced.
+- **The rule this unit exists to keep: a clock may never promote an announcement into an observation.** `ANNOUNCED_TERMINATION_DATE`, `ANNOUNCED_DEADLINE_REACHED` and `SERVICE_TERMINATION_OBSERVED` are three separate things and must never collapse into one word. The clock reaches the first two only; the third needs a caller-supplied observation, and `app.js` supplies none. Do not wire an automatic inference from a zero vessel count — that is a transient blackout as often as a shutdown.
+- The provider published a date with no time of day, so the deadline day is its own state and says plainly that PCS has not seen the service stop. Days since the deadline count from the end of the published day, not its start. Do not pin a time of day the provider did not publish.
+- Decided and kept as it stands: the provider's sentence is quoted verbatim; the notice records that it appears on the documentation page and not the home page; no successor is claimed because none was named; the post-shutdown consequence is labelled as read from the backend code, not observed; Marine Cadastre is named an archive and never offered as a live fallback; and "Already in effect" disappears once the date passes.
+- This is a limited-scope amendment to the frozen Earth data Layers panel, not a reopening of it. It adds explanation rows only: no status value, checkbox, legend, opacity or globe geometry changed, and `alignCurrentTransportCapabilities` was not touched.
+- **The card's text will change by itself** as the date approaches and passes, and the headline's day count moves daily. That is the unit working, not a change to it.
+- Recording an actual observation of the shutdown, adding another provider's termination, re-sourcing Shipping, or giving the notice a different wording each needs a future explicit user instruction targeting this unit. Do not remove or weaken its tests to make later changes pass.
+
+Online acceptance 2026-12-16 against `https://planetarycommonstate.org/PCS_OBSERVATORY/`: eight rows on the Shipping card and on no other of the twelve; other cards' checkboxes, sliders and status values unchanged; no stale token among the page's loaded resources; PCS STATE still HOLD with the F_theta reason; residual panel untouched; console clean; no aisstream request from the browser. Recorded in `PCS_OBSERVATORY/docs/li-p01/PCS-M6-ONLINE-ACCEPTANCE.md`.
+
+Reference baselines: frontend `3c8b7b6a` (the notice), `81bfebd5` (the scene-token re-mint that preceded it). Rollback point `cda03c66`. These identify the accepted deployed version; they do not attest to scientific validation, and the shutdown itself remains an announcement PCS has not observed.
