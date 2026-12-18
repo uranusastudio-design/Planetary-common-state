@@ -1,12 +1,16 @@
 {
   "releaseCandidate": "PCS-MVL-V1-RC1",
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
-  "fixedAtUtc": "2026-12-18T16:39:08.863Z",
+  "fixedAtUtc": "2026-12-18T16:40:12.631Z",
   "branch": "feature/pcs-mvl-01",
-  "describedCommit": "eb828513ca935fe899fa02c46e5fc1ef04cffc89",
+  "describedCommit": "bd1e867fe8b932924b4ce312b45fa98bd02b8027",
   "identityIsTheHashes": "Compare servedAssets[].sha256, not the commit id. Those hashes are what a visitor receives, and they are what a production run must match.",
   "base": "cf885509a12741862073b3e55952ad0b89d9932b",
   "commits": [
+    {
+      "sha": "bd1e867fe8b932924b4ce312b45fa98bd02b8027",
+      "subject": "fix(mvl): the served hashes are the laboratory's identity, not the release's"
+    },
     {
       "sha": "eb828513ca935fe899fa02c46e5fc1ef04cffc89",
       "subject": "chore(mvl): RC1 re-fixed after the entry wording change"
