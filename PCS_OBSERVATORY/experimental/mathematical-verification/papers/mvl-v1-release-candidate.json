@@ -1,12 +1,16 @@
 {
   "releaseCandidate": "PCS-MVL-V1-RC1",
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
-  "fixedAtUtc": "2026-12-18T16:00:36.606Z",
+  "fixedAtUtc": "2026-12-18T16:39:08.863Z",
   "branch": "feature/pcs-mvl-01",
-  "describedCommit": "f90f730a794dff28076e32a1aac2844f8396d0d7",
+  "describedCommit": "eb828513ca935fe899fa02c46e5fc1ef04cffc89",
   "identityIsTheHashes": "Compare servedAssets[].sha256, not the commit id. Those hashes are what a visitor receives, and they are what a production run must match.",
   "base": "cf885509a12741862073b3e55952ad0b89d9932b",
   "commits": [
+    {
+      "sha": "eb828513ca935fe899fa02c46e5fc1ef04cffc89",
+      "subject": "chore(mvl): RC1 re-fixed after the entry wording change"
+    },
     {
       "sha": "f90f730a794dff28076e32a1aac2844f8396d0d7",
       "subject": "feat(mvl): the entry says what a reader can do, not what the page settles"
@@ -78,6 +82,18 @@
     "PCS_OBSERVATORY/index.html",
     "README.md"
   ],
+  "deploymentSurface": {
+    "laboratoryAssets": "servedAssets[] below. These are what a visitor downloads from the laboratory.",
+    "observatoryChange": {
+      "path": "PCS_OBSERVATORY/index.html",
+      "note": "NOT a served laboratory asset, and NOT covered by servedAssets[]. One line added; nothing removed.",
+      "entryLine": "<a class=\"framework-button\" data-mathematical-verification-entry href=\"./experimental/mathematical-verification/\">Mathematical Verification <small>Explore, reproduce, and examine mathematical claims</small></a>",
+      "entryLineSha256": "47e0f881192e6fa5caf02311f9653ffcf478702cae0159ede701cca2bfa2acfd",
+      "wholeFileSha256": "b92727f028f9876c51dcc961d9c81739bd5eef87d040da7d6589269fcc7c6d9c",
+      "diffAgainstBase": "1\t0\tPCS_OBSERVATORY/index.html"
+    },
+    "warning": "Do not use the seven served hashes alone to identify the deployment candidate. They cover the laboratory only. The release also changes the observatory entry, and the commit range plus observatoryChange are what make the candidate whole."
+  },
   "servedAssets": [
     {
       "path": "PCS_OBSERVATORY/experimental/mathematical-verification/index.html",

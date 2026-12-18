@@ -1,9 +1,9 @@
 {
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
   "schemaVersion": "pcs-mvl-acceptance-0.1.0",
-  "ranAtUtc": "2026-12-18T16:00:16.923Z",
+  "ranAtUtc": "2026-12-18T16:40:00.268Z",
   "branch": "feature/pcs-mvl-01",
-  "head": "91b86d9e8b959ac7f54463bb3b26100bfa004c10",
+  "head": "eb828513ca935fe899fa02c46e5fc1ef04cffc89",
   "base": "cf885509a12741862073b3e55952ad0b89d9932b",
   "gates": [
     {
@@ -11,9 +11,9 @@
       "title": "Deployment scope and commit isolation",
       "LOCAL_ACCEPTANCE": "PASS",
       "PRODUCTION_ACCEPTANCE": "NOT_RUN",
-      "note": "14 commits; outside MVL only 8 files, 0 deletions, nothing unauthorized.",
+      "note": "16 commits; outside MVL only 8 files, 0 deletions, nothing unauthorized.",
       "evidence": {
-        "commits": 14,
+        "commits": 16,
         "filesOutsideMvl": [
           ".github/ISSUE_TEMPLATE/01-paper-verification-request.yml",
           ".github/ISSUE_TEMPLATE/02-mathematical-counterexample.yml",

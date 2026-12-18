@@ -398,6 +398,21 @@ test('the release candidate is fixed, hashed, and claims nothing extra', () => {
   assert.ok(!('head' in rc), 'the RC names a HEAD it cannot be accurate about');
   assert.match(rc.describedCommit, /^[0-9a-f]{40}$/);
   assert.match(rc.identityIsTheHashes, /Compare servedAssets\[\]\.sha256, not the commit id/);
+  /* The served hashes cover the laboratory, not the whole release: the
+   * navigation entry lives in the observatory's index.html and moves without
+   * moving any of them. Both identities must be recorded, and the record
+   * must say plainly that one does not stand for the other. */
+  const surface = rc.deploymentSurface;
+  assert.match(surface.warning, /Do not use the seven served hashes alone/);
+  assert.match(surface.observatoryChange.path, /^PCS_OBSERVATORY\/index\.html$/);
+  assert.match(surface.observatoryChange.entryLine, /data-mathematical-verification-entry/);
+  assert.match(surface.observatoryChange.entryLine, /Explore, reproduce, and examine mathematical claims/);
+  assert.ok(!/data-solar-target/.test(surface.observatoryChange.entryLine), 'the entry would be treated as a body');
+  assert.match(surface.observatoryChange.entryLineSha256, /^[0-9a-f]{64}$/);
+  // One line added, nothing removed, against the base.
+  assert.match(surface.observatoryChange.diffAgainstBase, /^1\s+0\s+PCS_OBSERVATORY\/index\.html$/);
+  assert.ok(!rc.servedAssets.some((a) => a.path === 'PCS_OBSERVATORY/index.html'),
+    'the observatory index must not be listed as a served laboratory asset');
   assert.equal(rc.tests.mvl, 175);
   assert.match(rc.tests.scope, /No claim is made about the rest of the repository/);
 });

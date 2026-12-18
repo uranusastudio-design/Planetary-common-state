@@ -34,6 +34,31 @@ served.push({
   sha256: hashOf(here('../pcs-4d-layered-viewer/geometric-evolution/expression.mjs')),
 });
 
+/* GPT's ruling of 2026-12-19: the seven served hashes identify the
+ * LABORATORY'S assets, not the whole deployment candidate. The navigation
+ * entry lives in the observatory's own index.html, outside those seven, so a
+ * change there moves the release without moving a single served hash. The
+ * entry line is therefore recorded and hashed in its own right, and the two
+ * identities are kept visibly separate. */
+const observatoryIndex = readFileSync(here('../../index.html'), 'utf8');
+const entryLine = observatoryIndex.split('\n')
+  .find((l) => l.includes('data-mathematical-verification-entry'))?.trim() ?? null;
+if (!entryLine) throw new Error('ENTRY_MISSING: the release adds a navigation entry; it is not there.');
+
+const deploymentSurface = {
+  laboratoryAssets: 'servedAssets[] below. These are what a visitor downloads from the laboratory.',
+  observatoryChange: {
+    path: 'PCS_OBSERVATORY/index.html',
+    note: 'NOT a served laboratory asset, and NOT covered by servedAssets[]. One line added; nothing removed.',
+    entryLine,
+    entryLineSha256: createHash('sha256').update(entryLine).digest('hex'),
+    wholeFileSha256: createHash('sha256').update(observatoryIndex).digest('hex'),
+    diffAgainstBase: git('diff', '--numstat', 'origin/main', '--', 'PCS_OBSERVATORY/index.html').trim() || 'no change',
+  },
+  warning:
+    'Do not use the seven served hashes alone to identify the deployment candidate. They cover the laboratory only. The release also changes the observatory entry, and the commit range plus observatoryChange are what make the candidate whole.',
+};
+
 const acceptance = JSON.parse(readFileSync(mvl + 'papers/mvl-v1-local-acceptance.json', 'utf8'));
 
 const rc = {
@@ -56,6 +81,7 @@ const rc = {
   }),
   filesChangedOutsideMvl: git('diff', '--name-only', 'origin/main..HEAD', '--', '.',
     ':(exclude)PCS_OBSERVATORY/experimental/mathematical-verification').split('\n').filter(Boolean),
+  deploymentSurface,
   servedAssets: served,
   tests: {
     mvl: 175,
