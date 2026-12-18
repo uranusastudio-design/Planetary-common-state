@@ -1,0 +1,66 @@
+{
+  "engineStatus": "COMPLETE",
+  "samples": 99,
+  "precision": {
+    "digits": 50,
+    "library": "decimal.js",
+    "version": "10.6.0",
+    "arithmetic": "ROUND_HALF_EVEN significant digits",
+    "display": "Separate normalized binary64 projection; never an analysis input"
+  },
+  "invalidSamples": 0,
+  "maxErrorAgainstIndependent70DigitDecimal": "3.41032658064261825668e-53",
+  "maxCrossCheckError": "1e-53",
+  "rows": [
+    {
+      "x": "20000",
+      "deltaR": "0",
+      "difference": "0"
+    },
+    {
+      "x": "100000",
+      "deltaR": "-0.00041912445636304697255228107636098636445979201934076",
+      "difference": "0"
+    },
+    {
+      "x": "500000",
+      "deltaR": "-0.00079175586186153701921085857601347780102314978285571",
+      "difference": "0"
+    },
+    {
+      "x": "1000000",
+      "deltaR": "-0.00093135963742444799332063389279975359737031468825461",
+      "difference": "0"
+    }
+  ],
+  "controlStatus": "COMPLETE",
+  "controlRows": [
+    {
+      "sigma": "0.3",
+      "coordinates": [
+        "0.3",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "sigma": "0.5",
+      "coordinates": [
+        "0.5",
+        "0.1616",
+        "0"
+      ]
+    },
+    {
+      "sigma": "0.7",
+      "coordinates": [
+        "0.7",
+        "0",
+        "0"
+      ]
+    }
+  ],
+  "engineWarnings": [
+    "DISCONTINUITY_NOT_RESOLVED: piecewise/step/remainder/tangent or time-dependent denominator detected. Points are retained; temporal connections and finite-difference stencils are suppressed until continuity is established."
+  ]
+}

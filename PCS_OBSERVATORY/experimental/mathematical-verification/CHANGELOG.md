@@ -1,5 +1,51 @@
 # PCS-MVL CHANGELOG
 
+## 0.5.0 — 2026-12-18 · PCS-RH-001 材料發布（CC BY 4.0）
+
+Alvin 於 2026-12-18 授權 CC BY 4.0。三個 PCS 自有的原始 JSON 連同重現結果
+進入 repo，收在 `experiments/PCS-RH-001/`：
+
+```
+experiments/PCS-RH-001/
+  original/      三個原始 JSON，原始位元組，未重新格式化
+  reproduction/  reproduction-results.json（由 reproductions/ 移入）
+  manifest.json  引擎版本、參數、捨入模式、雜湊、警告、狀態
+  SHA256SUMS     所有檔案的校驗和
+  LICENSE        CC BY 4.0，並寫明它**不**涵蓋什麼
+  README.md      怎麼重跑、重跑出什麼、那不代表什麼
+```
+
+### 授權的邊界
+
+`LICENSE` 把排除項寫在正文而不是附註：
+
+1. **arXiv:2611.38136v2（Baiying Liu）不在授權範圍內，也不在這個目錄裡。**
+   `PCS-RH-001-5D.json` 只記了 `source.url` 與 `source.section = 2.1`，
+   以及那個構造選出的有限整數清單。整數是算術事實，不是表達；
+   它們所實例化的構造是作者的。
+2. **授權不是保證**。RH、GRH、Proposition 47.1 三項均記為
+   `NOT_ESTABLISHED`。允許複製這些檔案，不等於宣稱它們建立了任何事。
+
+### 新增測試（+7，共 88）
+
+`experiment-materials.test.mjs` 守住發布物本身：
+
+- 三個原始檔的 SHA-256 必須等於 GPT 轉交前宣告的值（硬編碼在測試裡）
+- `SHA256SUMS` 與 `manifest.json` 的雜湊必須跟實際檔案一致，且不得漏列
+- manifest 必須留著 RH / GRH / Proposition 47.1 = `NOT_ESTABLISHED`
+  與 `precisionCrossCheckIndependence: PARTIAL`
+- LICENSE 必須點名排除那篇論文
+- 原始檔裡不得出現 LaTeX（`\begin{`、`\cite{`…）—— 漏出論文文本的暗號
+- README 必須寫著怎麼重跑與怎麼校驗雜湊
+
+`reproduce-rh001.test.mjs` 的「材料在就跑」跳過條件拿掉了：材料已在 repo，
+現在每次都真的重跑並比對紀錄。
+
+### 狀態
+
+MVL 88/88、geometric-evolution 139/139、pcs-gef 19/19。未推送。
+正式推送與公開發布仍待 Alvin 獨立授權。
+
 ## 0.4.0 — 2026-12-18 · PCS-RH-001 原始材料重現
 
 ### 材料完整性

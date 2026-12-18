@@ -115,8 +115,16 @@ L(2,χ₋₄)=Catalan、L(3,χ₋₄)=π³/32,全部到 40 位有效數字。
 | Lean 4 / Mathlib 介面 | **未寫**。見下。 |
 | 十個功能模組的頁面 UI | **未寫**。 |
 | JSON / CSV / HTML / Markdown 報告產生器 | **未寫**。 |
-| PCS-RH-001 端對端驗收 | **阻斷**。見 `PCS-RH-001-STATUS.md`。 |
-| GPT 的三個實驗材料檔 | **不在 repo**,標 `SOURCE_HOLD`,未捏造替代。 |
+| PCS-RH-001 端對端驗收 | **部分完成**。數值重現已過，逐命題審查未開始。見 `PCS-RH-001-STATUS.md`。 |
+| 25 條未緊接 proof 的命題 | **未讀**。從 `thm:rh` 反向建依賴圖，先讀這一邊。 |
+| 76 條未被 cite 觸及的文獻 | **未索引**。先建引用索引，不逐篇讀。 |
+
+### 已發布的實驗材料
+
+`experiments/PCS-RH-001/` 收錄 PCS 自己的三個原始 JSON、重現結果、manifest、
+`SHA256SUMS` 與 `LICENSE`（CC BY 4.0，Alvin 2026-12-18 授權）。
+任何人可以用 `node reproduce-rh001.mjs experiments/PCS-RH-001/original` 重跑並反駁它。
+**第三方論文本文不在此處**，只留識別碼、版本與雜湊。
 
 **關於 Lean:** 候選論文 arXiv:2611.38136v2 的摘要自述
 「without reference to any part of the Lean formalization」。

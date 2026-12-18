@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "pcs-geometric-experiment-v0.1",
+  "name": "PCS-RH-001 | weighted prime remainder, finite diagnostic",
+  "mode": "PURE_MATHEMATICS",
+  "unit": "u",
+  "precision": 50,
+  "parameters": {
+    "q0": "18480",
+    "d": "9239",
+    "phi": "3840",
+    "x0": "20000",
+    "n1": "258721",
+    "w1": "2*ln(258721)",
+    "n2": "794641",
+    "w2": "2*ln(794641)",
+    "n3": "850081",
+    "w3": "2*ln(850081)",
+    "n4": "868561",
+    "w4": "2*ln(868561)"
+  },
+  "objects": [
+    {
+      "id": "direct-sum",
+      "type": "point",
+      "coordinates": [
+        "log10(t)",
+        "1000*((t >= n1 ? w1*(1/n1-1/t) : 0) + (t >= n2 ? w2*(1/n2-1/t) : 0) + (t >= n3 ? w3*(1/n3-1/t) : 0) + (t >= n4 ? w4*(1/n4-1/t) : 0) - ln(t/x0)/phi)",
+        "0"
+      ],
+      "unit": "u",
+      "transforms": [],
+      "layer": {
+        "visible": true,
+        "opacity": 0.85,
+        "color": "#7cc8ec",
+        "width": 1.5,
+        "locked": false,
+        "order": 0
+      }
+    },
+    {
+      "id": "step-integral",
+      "type": "point",
+      "coordinates": [
+        "log10(t)",
+        "1000*((t >= n1 ? (w1)*(1/n1-1/min(t,n2)) : 0) + (t >= n2 ? (w1+w2)*(1/n2-1/min(t,n3)) : 0) + (t >= n3 ? (w1+w2+w3)*(1/n3-1/min(t,n4)) : 0) + (t >= n4 ? (w1+w2+w3+w4)*(1/n4-1/t) : 0) - ln(t/x0)/phi)",
+        "0"
+      ],
+      "unit": "u",
+      "transforms": [],
+      "layer": {
+        "visible": true,
+        "opacity": 0.85,
+        "color": "#f1a073",
+        "width": 1.5,
+        "locked": false,
+        "order": 1
+      }
+    },
+    {
+      "id": "log-reference",
+      "type": "point",
+      "coordinates": [
+        "log10(t)",
+        "-1000*ln(t/x0)/phi",
+        "0"
+      ],
+      "unit": "u",
+      "transforms": [],
+      "layer": {
+        "visible": true,
+        "opacity": 0.85,
+        "color": "#a7e1c5",
+        "width": 1.5,
+        "locked": false,
+        "order": 2
+      }
+    }
+  ],
+  "time": {
+    "start": "20000",
+    "end": "1000000",
+    "samples": 99,
+    "method": "LINEAR",
+    "unit": "dimensionless",
+    "tolerance": "0.01"
+  },
+  "analysis": {
+    "mode": "FINITE_DOMAIN",
+    "direction": "POSITIVE",
+    "timeA": "20000",
+    "timeB": "1000000",
+    "tolerance": "1e-40",
+    "points": [
+      {
+        "objectId": "direct-sum",
+        "index": 0
+      },
+      {
+        "objectId": "step-integral",
+        "index": 0
+      }
+    ]
+  },
+  "limitations": [
+    "Source: https://arxiv.org/pdf/2611.38136v2, Section 2.1.",
+    "t is cutoff x, not physical time. X=log10(x), Y=1000*(R(x)-R(20000)), Z=0.",
+    "q0=18480, d=9239, phi(q0)=3840; only four nonzero weights on x<=1e6. Enumeration done independently outside engine; no prime search is implied.",
+    "Subtraction constant cancels in differences; Proposition 47.1 and GRH not verified.",
+    "Reference is log contribution only, not the full remainder."
+  ],
+  "source": {
+    "url": "https://arxiv.org/abs/2611.38136v2",
+    "section": "2.1",
+    "version": "v2",
+    "terms": [
+      {
+        "n": 258721,
+        "p": 258721,
+        "chi": -1
+      },
+      {
+        "n": 794641,
+        "p": 794641,
+        "chi": -1
+      },
+      {
+        "n": 850081,
+        "p": 850081,
+        "chi": -1
+      },
+      {
+        "n": 868561,
+        "p": 868561,
+        "chi": -1
+      }
+    ]
+  }
+}

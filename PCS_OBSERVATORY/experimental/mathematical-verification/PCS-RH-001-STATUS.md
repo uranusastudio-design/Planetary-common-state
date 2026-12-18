@@ -110,7 +110,11 @@ manifest 的 `parserLimitations` 寫了八條,其中三條最重要:
 
 ---
 
-## 2. GPT 的三個實驗材料 —— `SOURCE_HOLD`
+## 2. GPT 的三個實驗材料 —— `SOURCE_HOLD` 已解除，材料已發布
+
+**2026-12-18 更新：** 三個檔已由 Alvin 轉交、雜湊逐位元核對通過，`SOURCE_HOLD`
+解除。Alvin 於同日授權 CC BY 4.0，材料連同重現結果收在
+`experiments/PCS-RH-001/`，原始位元組未重新格式化。以下為當時的原始記錄。
 
 全 repo 搜尋,一個都沒有:
 

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "pcs-mvl-experiment-manifest-0.1.0",
+  "id": "PCS-RH-001",
+  "title": "PCS-RH-001 weighted prime remainder, finite diagnostic, with a symmetry negative control",
+  "owner": "Alvin Lin / Planetary Common State (PCS)",
+  "license": "CC-BY-4.0",
+  "licenseAuthorisedBy": "Alvin Lin, 2026-12-18 (Asia/Taipei)",
+  "licenseCovers": "The files listed below. It does not cover arXiv:2611.38136v2, which is not published here.",
+  "materialsReceived": {
+    "on": "2026-12-18",
+    "from": "Alvin's ChatGPT file store, handed over by GPT in the pinned PCS conversation",
+    "sourceHold": "CLEARED",
+    "sourceHoldClearedBy": "byte-for-byte SHA-256 agreement with the hashes GPT declared before transfer"
+  },
+  "files": [
+    {
+      "path": "original/PCS-RH-001-5D.json",
+      "bytes": 3295,
+      "sha256": "c32099425e998e8c9955d0be36d9bafffaf354baff2073c3abb7c7ab110e03ce",
+      "role": "Weighted prime remainder, finite diagnostic. PCS experiment definition. Carries source.url = https://arxiv.org/abs/2611.38136v2 and source.section = 2.1; contains no text from that paper."
+    },
+    {
+      "path": "original/PCS-RH-001-symmetry-control.5d.json",
+      "bytes": 1627,
+      "sha256": "346c3de7f9523c3d163946dfb1a80c9c7a0ce41f6531f46ecd73e83de6f5f428",
+      "role": "Symmetry negative control. An artificial polynomial with exact zeros at 0.3 +/- i and 0.7 +/- i. Not a zeta or Dirichlet L function, and not a counterexample to anything."
+    },
+    {
+      "path": "original/PCS-RH-001-engine-results.json",
+      "bytes": 1543,
+      "sha256": "5c0788b53bfb814369b1bcd02e18b93c493b542cf0837f4c89548fbd82be687d",
+      "role": "The original engine run as recorded on 2026-12-18. Not modified, not superseded by the reproduction."
+    },
+    {
+      "path": "reproduction/reproduction-results.json",
+      "bytes": 8024,
+      "sha256": "f3dc9d6627be650c2d68ac2370613e933020f9ea55ff9fbb68e72d7911b24ec9",
+      "role": "The independent re-run produced by reproduce-rh001.mjs. A separate file by design."
+    }
+  ],
+  "engine": {
+    "module": "PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/geometric-evolution/engine.mjs",
+    "schemaVersion": "pcs-geometric-evolution-v0.1",
+    "modelVersion": "0.1.0",
+    "decimalLibrary": "decimal.js 10.6.0",
+    "rounding": "ROUND_HALF_EVEN",
+    "secondEngineBuilt": false
+  },
+  "parameters": {
+    "mode": "PURE_MATHEMATICS",
+    "diagnosticRange": [
+      "20000",
+      "1000000"
+    ],
+    "samples": 99,
+    "precisionDigits": 50,
+    "precisionCrossCheckDigits": 70
+  },
+  "warningsPreserved": [
+    "DISCONTINUITY_NOT_RESOLVED, present in the original and in the reproduction. It appears in result.limitations, not in diagnostics.issues."
+  ],
+  "howToReproduce": {
+    "command": "node reproduce-rh001.mjs experiments/PCS-RH-001/original",
+    "runFrom": "PCS_OBSERVATORY/experimental/mathematical-verification",
+    "writesTo": "stdout, or a path given as the second argument. It never writes into original/.",
+    "regressionTest": "node --test reproduce-rh001.test.mjs"
+  },
+  "verificationStatus": {
+    "SOURCE_VERIFIED": "the three originals, by hash",
+    "REPRODUCED_AS_REPORTED": "engine status, sample counts, precision, range, the four delta-R rows, the two-route difference, the control, and the 70-digit cross-check figure",
+    "precisionCrossCheckIndependence": "PARTIAL",
+    "RH": "NOT_ESTABLISHED",
+    "GRH": "NOT_ESTABLISHED",
+    "PROPOSITION_47_1": "NOT_ESTABLISHED"
+  },
+  "knownLimitations": [
+    "Both precision passes share one engine and one copy of decimal.js. Their agreement measures precision sensitivity, not algorithmic independence.",
+    "A finite diagnostic over 20,000 to 1,000,000 cannot decide a statement about an infinite domain.",
+    "Reproducing a number is not verifying that the number means what its author says it means.",
+    "The 5D file states Y = 1000 * (R(x) - R(20000)) in its own limitations; the results file records delta-R. The factor of 1000 between them is that declared convention, read from the file, not a parameter adjusted to make the rows agree."
+  ]
+}

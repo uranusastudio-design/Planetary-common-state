@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { agreeingDigits, DECLARED_Y_SCALE, loadMaterials, reproduce } from './reproduce-rh001.mjs';
 
-const MATERIALS = '/private/tmp/claude-501/s/144978169953/scratchpad/rh001-materials';
-const RECORD = new URL('./reproductions/PCS-RH-001.reproduction.json', import.meta.url);
+const MATERIALS = fileURLToPath(new URL('./experiments/PCS-RH-001/original', import.meta.url));
+const RECORD = new URL('./experiments/PCS-RH-001/reproduction/reproduction-results.json', import.meta.url);
 
-/* The stored record is checked unconditionally. The live re-run is checked
- * only where the original materials are present, because they are not in the
- * repository: the record carries their hashes so the claim stays falsifiable
- * either way. */
+/* The original materials are in the repository under CC BY 4.0, authorised by
+ * Alvin on 2026-12-18, so the live re-run is no longer conditional: anyone who
+ * has this checkout can run it and contradict the stored record. */
 
 test('the stored reproduction record says what it does and does not establish', () => {
   const record = JSON.parse(readFileSync(RECORD, 'utf8'));
@@ -57,7 +57,7 @@ test('agreeingDigits reports exactness as Infinity and disagreement as a count',
   assert.ok(agreeingDigits('1', '2') <= 1);
 });
 
-test('a live re-run matches the stored record, when the materials are present', { skip: existsSync(MATERIALS) ? false : 'original materials are not in this checkout' }, () => {
+test('a live re-run of the committed materials matches the stored record', () => {
   const materials = loadMaterials(MATERIALS);
   for (const [name, m] of Object.entries(materials)) assert.equal(m.hashMatchesDeclared, true, name);
 
