@@ -1,12 +1,20 @@
 {
   "releaseCandidate": "PCS-MVL-V1-RC1",
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
-  "fixedAtUtc": "2026-12-18T13:13:59.751Z",
+  "fixedAtUtc": "2026-12-18T16:00:36.606Z",
   "branch": "feature/pcs-mvl-01",
-  "describedCommit": "b0f7f1f4ac752d81dddd677b3199ec5c693b36b9",
+  "describedCommit": "f90f730a794dff28076e32a1aac2844f8396d0d7",
   "identityIsTheHashes": "Compare servedAssets[].sha256, not the commit id. Those hashes are what a visitor receives, and they are what a production run must match.",
   "base": "cf885509a12741862073b3e55952ad0b89d9932b",
   "commits": [
+    {
+      "sha": "f90f730a794dff28076e32a1aac2844f8396d0d7",
+      "subject": "feat(mvl): the entry says what a reader can do, not what the page settles"
+    },
+    {
+      "sha": "91b86d9e8b959ac7f54463bb3b26100bfa004c10",
+      "subject": "fix(mvl): the RC cannot name its own commit, so it names its hashes"
+    },
     {
       "sha": "b0f7f1f4ac752d81dddd677b3199ec5c693b36b9",
       "subject": "chore(mvl): re-fix RC1 at the commit it actually describes"
