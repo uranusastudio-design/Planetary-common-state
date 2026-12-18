@@ -1,0 +1,60 @@
+name: Mathematical Counterexample
+description: Report a point where a published claim appears to fail.
+title: "[Counterexample] "
+labels: ["counterexample"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A counterexample is a strong claim and it is checked strictly. An apparent
+        failure that has not survived higher precision and an independent method is
+        a **candidate**, and will be recorded as one. That is not a dismissal — a
+        candidate is how every real counterexample starts.
+  - type: input
+    id: claim
+    attributes:
+      label: The claim you are contradicting
+      description: Identify it precisely, with its source.
+    validations:
+      required: true
+  - type: textarea
+    id: point
+    attributes:
+      label: The point, with full precision
+      description: >
+        Give every digit you have. A truncated value cannot be checked, and
+        rounding is where most apparent counterexamples live.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: How you computed it
+      description: >
+        Software and version, precision, algorithm, rounding mode. If you can give
+        a command that reproduces it, give the command.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: certification
+    attributes:
+      label: What supports the failure
+      options:
+        - A numerical estimate only (convergence, step size, residual)
+        - An exact algebraic argument
+        - A certified root enclosure or interval arithmetic
+        - A proof
+    validations:
+      required: true
+  - type: textarea
+    id: higher-precision
+    attributes:
+      label: Does it survive higher precision?
+      description: >
+        Re-run at roughly double the digits. If the deviation shrinks with
+        precision it is probably your arithmetic, not the theorem — which is worth
+        knowing and still worth reporting.
+    validations:
+      required: true

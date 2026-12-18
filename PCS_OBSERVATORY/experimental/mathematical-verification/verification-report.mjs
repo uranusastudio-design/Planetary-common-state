@@ -1,0 +1,141 @@
+/* A verification report somebody can disagree with.
+ *
+ * The point of a report is not to say whether a paper is right. It is to say
+ * exactly what was run, on what, with what result, so a reader can repeat it
+ * and get a different answer if PCS was wrong. A report that cannot be
+ * contradicted is not evidence, it is an advertisement.
+ *
+ * Two rules hold throughout, and both are enforced by tests:
+ *   - there is no overall score, and no field that could become one
+ *   - COMPLETE is an execution word; it never means PROVED
+ *
+ * Publication is the reader's act, never this module's. `toMarkdown` produces
+ * text for a GitHub issue; nothing here posts it anywhere.
+ */
+import { VERIFICATION_STATUS, STATUS_MEANING } from './verification-status.mjs';
+
+export const REPORT_SCHEMA = 'pcs-mvl-verification-report-0.1.0';
+
+const PUBLICATION = Object.freeze({
+  default: 'PRIVATE',
+  means:
+    'Reports are private by default. Nothing is sent anywhere by producing one. Publishing means you export the file and post it yourself.',
+});
+
+function requireItems(items) {
+  if (!Array.isArray(items) || !items.length) {
+    throw new Error('EMPTY_REPORT: a report with no checks in it says nothing, and must not be produced.');
+  }
+  for (const item of items) {
+    if (!item.check || typeof item.check !== 'string') throw new Error('ITEM_WITHOUT_CHECK');
+    if (!(item.status in STATUS_MEANING)) {
+      throw new Error(`UNKNOWN_STATUS: ${item.status}`);
+    }
+    if (item.status === VERIFICATION_STATUS.CONFIRMED_COUNTEREXAMPLE && !item.certification) {
+      throw new Error(
+        'UNCERTIFIED_COUNTEREXAMPLE: a confirmed counterexample needs certification evidence, not a status word.',
+      );
+    }
+  }
+}
+
+export function buildReport({ subject, source, items, engine, author = null, notes = [] }) {
+  if (!subject) throw new Error('MISSING_SUBJECT');
+  if (!source || !source.identifier) {
+    throw new Error('MISSING_SOURCE: a report must name the exact document it read, or it cannot be checked.');
+  }
+  requireItems(items);
+
+  const byStatus = {};
+  for (const item of items) byStatus[item.status] = (byStatus[item.status] ?? 0) + 1;
+
+  return {
+    schemaVersion: REPORT_SCHEMA,
+    producedAtUtc: new Date().toISOString(),
+    subject,
+    author,
+    source,
+    engine,
+    items: items.map((i) => ({
+      check: i.check,
+      status: i.status,
+      establishes: STATUS_MEANING[i.status].establishes,
+      doesNotEstablish: STATUS_MEANING[i.status].doesNotEstablish,
+      evidence: i.evidence ?? null,
+      certification: i.certification ?? null,
+      reproduceWith: i.reproduceWith ?? null,
+    })),
+    tally: {
+      byStatus,
+      total: items.length,
+      score: null,
+      scoreMeans:
+        'There is no score. A single number would let a reader skip the only part that matters, which is which check produced which result.',
+    },
+    executionVersusProof: {
+      COMPLETE: 'COMPLETE is an execution word. It means a computation finished, and nothing more.',
+      warning:
+        'An execution status describes a computation finishing. No arrangement of execution statuses establishes a theorem.',
+    },
+    publication: PUBLICATION,
+    howToDisagree: [
+      'Every item names what to re-run. Run it.',
+      'If you get a different number, that is a finding: open an Independent Reproduction issue with both numbers and your environment.',
+      'If a check is wrong in principle rather than in arithmetic, open a Scientific Error Report. PCS applies the same standard to its own papers.',
+    ],
+    notes,
+  };
+}
+
+const escapePipes = (s) => String(s).replace(/\|/g, '\\|');
+
+export function toMarkdown(report) {
+  const lines = [];
+  lines.push(`# PCS verification report: ${report.subject}`);
+  lines.push('');
+  lines.push(`- Produced: ${report.producedAtUtc}`);
+  lines.push(`- Source: \`${report.source.identifier}\``);
+  if (report.source.sha256) lines.push(`- Source SHA-256: \`${report.source.sha256}\``);
+  if (report.engine) lines.push(`- Engine: ${report.engine.module ?? 'PCS'} ${report.engine.modelVersion ?? ''}`.trim());
+  if (report.author) lines.push(`- Reported by: ${report.author}`);
+  lines.push('');
+  lines.push('| Check | Status | Establishes | Does NOT establish |');
+  lines.push('|---|---|---|---|');
+  for (const item of report.items) {
+    lines.push(
+      `| ${escapePipes(item.check)} | \`${item.status}\` | ${escapePipes(item.establishes)} | ${escapePipes(item.doesNotEstablish)} |`,
+    );
+  }
+  lines.push('');
+  lines.push('## This report does not say the paper is correct');
+  lines.push('');
+  lines.push('There is no overall score, deliberately. Read the rows.');
+  lines.push('');
+  lines.push(report.executionVersusProof.warning);
+  lines.push('');
+  lines.push('## How to contradict it');
+  lines.push('');
+  for (const line of report.howToDisagree) lines.push(`- ${line}`);
+  const reproducible = report.items.filter((i) => i.reproduceWith);
+  if (reproducible.length) {
+    lines.push('');
+    lines.push('### Commands');
+    lines.push('');
+    lines.push('```');
+    for (const item of reproducible) lines.push(item.reproduceWith);
+    lines.push('```');
+  }
+  if (report.notes.length) {
+    lines.push('');
+    lines.push('## Notes');
+    lines.push('');
+    for (const note of report.notes) lines.push(`- ${note}`);
+  }
+  lines.push('');
+  lines.push(`_${report.publication.means}_`);
+  return lines.join('\n') + '\n';
+}
+
+export function toJSON(report) {
+  return JSON.stringify(report, null, 2) + '\n';
+}

@@ -1,0 +1,53 @@
+name: Independent Reproduction
+description: You re-ran a PCS computation. Report what you got, matching or not.
+title: "[Reproduction] "
+labels: ["reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **A reproduction that disagrees is the most useful issue in this repository.**
+        Please file it whether your numbers matched or not; a confirmation is
+        evidence too, and silence from people who matched would bias the record.
+  - type: input
+    id: experiment
+    attributes:
+      label: Which experiment or published figure
+      placeholder: "PCS-RH-001 · the 70-digit cross-check figure"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      options:
+        - Matched exactly
+        - Matched to fewer digits than claimed
+        - Did not match
+        - Could not run it
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Your numbers against the published ones
+      description: Both, in full. Say which digit they first differ at.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Your environment
+      description: OS, Node version, how you obtained the repository, the commands you ran.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: hashes
+    attributes:
+      label: Input hashes
+      description: >
+        Output of `shasum -a 256 -c SHA256SUMS` in the experiment directory, if
+        there is one. A mismatch here explains a lot of mismatches below.
+      render: shell
