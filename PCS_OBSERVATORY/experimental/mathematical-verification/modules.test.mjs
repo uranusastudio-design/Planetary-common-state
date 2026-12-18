@@ -394,6 +394,10 @@ test('the release candidate is fixed, hashed, and claims nothing extra', () => {
     assert.ok(limits.includes(must), `the RC omits the limit: ${must}`);
   }
   assert.match(rc.whatAcceptanceWouldMean, /would not mean that arXiv:2611\.38136v2 has been verified/);
+  // The record must not pretend to name its own commit.
+  assert.ok(!('head' in rc), 'the RC names a HEAD it cannot be accurate about');
+  assert.match(rc.describedCommit, /^[0-9a-f]{40}$/);
+  assert.match(rc.identityIsTheHashes, /Compare servedAssets\[\]\.sha256, not the commit id/);
   assert.equal(rc.tests.mvl, 175);
   assert.match(rc.tests.scope, /No claim is made about the rest of the repository/);
 });

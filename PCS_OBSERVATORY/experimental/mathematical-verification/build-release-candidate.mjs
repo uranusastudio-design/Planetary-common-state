@@ -41,7 +41,14 @@ const rc = {
   specification: 'PCS-MVL-V1-ACCEPTANCE-01',
   fixedAtUtc: new Date().toISOString(),
   branch: git('rev-parse', '--abbrev-ref', 'HEAD'),
-  head: git('rev-parse', 'HEAD'),
+  /* Deliberately not "head". A record that names its own commit can never be
+   * accurate: committing it changes HEAD, and regenerating it changes HEAD
+   * again. The release's identity is the hashes of what it serves, which do
+   * not move. describedCommit is the HEAD this was generated from; the file
+   * itself necessarily lands one commit later. */
+  describedCommit: git('rev-parse', 'HEAD'),
+  identityIsTheHashes:
+    'Compare servedAssets[].sha256, not the commit id. Those hashes are what a visitor receives, and they are what a production run must match.',
   base: git('rev-parse', 'origin/main'),
   commits: git('log', '--format=%H %s', 'origin/main..HEAD').split('\n').map((l) => {
     const [sha, ...rest] = l.split(' ');
@@ -73,4 +80,4 @@ const rc = {
 };
 
 writeFileSync(mvl + 'papers/mvl-v1-release-candidate.json', JSON.stringify(rc, null, 2) + '\n');
-console.error(`RC fixed at ${rc.head.slice(0, 8)}; ${rc.commits.length} commits; ${served.length} served assets hashed.`);
+console.error(`RC fixed at ${rc.describedCommit.slice(0, 8)}; ${rc.commits.length} commits; ${served.length} served assets hashed.`);
