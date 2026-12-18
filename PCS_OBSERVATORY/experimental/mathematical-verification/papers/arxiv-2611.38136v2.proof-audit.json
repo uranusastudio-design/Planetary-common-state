@@ -1,0 +1,1666 @@
+{
+  "schemaVersion": "pcs-mvl-proof-audit-0.1.0",
+  "builtAtUtc": "2026-12-18T09:12:45.492Z",
+  "textWithheld": "The paper’s text is not recorded here. Locations are label names and line numbers in the source the hash below identifies.",
+  "source": {
+    "sha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+    "bytes": 2653827,
+    "root": "thm:rh"
+  },
+  "proofValidity": {
+    "everyStatement": "NOT_ASSESSED: nobody has read this argument for correctness.",
+    "why": "This run located proofs. It did not read one. Locating and checking are separate passes and separate claims."
+  },
+  "counts": {
+    "labelledStatements": 80,
+    "reachableFromRoot": 27,
+    "notReachableFromRoot": 53,
+    "byProofLocation": {
+      "PROOF_ENVIRONMENT": 55,
+      "DEFERRED_PROOF": 2,
+      "DEFERRED_PROOF_TARGET_MISSING": 0,
+      "EXTERNAL_THEOREM": 0,
+      "INLINE_PROOF": 23,
+      "PROOF_NOT_LOCATED": 0
+    },
+    "proofNotLocated": 0,
+    "proofNotLocatedMeans": "The number of statements where THIS SEARCH found nothing. It is not a number of missing proofs, and it must not be quoted as one. A statement moves out of this bucket by being read, not by being counted again.",
+    "logicalGapsConfirmed": 0,
+    "logicalGapsConfirmedMeans": "Zero, and it can only be set by a person who read the mathematics. This tool cannot raise it."
+  },
+  "locationMeanings": {
+    "PROOF_ENVIRONMENT": {
+      "id": "PROOF_ENVIRONMENT",
+      "means": "A \\begin{proof} follows the statement directly.",
+      "establishes": "that the author presents an argument here",
+      "doesNotEstablish": "that the argument is correct, or complete"
+    },
+    "DEFERRED_PROOF": {
+      "id": "DEFERRED_PROOF",
+      "means": "The text after the statement sends the reader elsewhere in this paper, and the target exists.",
+      "establishes": "that the author says where the argument is, and that the place exists",
+      "doesNotEstablish": "that the argument at that place proves this statement"
+    },
+    "DEFERRED_PROOF_TARGET_MISSING": {
+      "id": "DEFERRED_PROOF_TARGET_MISSING",
+      "means": "The text defers to a label this document does not define.",
+      "establishes": "a broken internal reference",
+      "doesNotEstablish": "that the statement is unproved; the target may exist under another name"
+    },
+    "EXTERNAL_THEOREM": {
+      "id": "EXTERNAL_THEOREM",
+      "means": "The statement is attributed to the literature by a citation next to it.",
+      "establishes": "that the author claims this is known",
+      "doesNotEstablish": "that the cited work says this, or that its hypotheses are met here"
+    },
+    "INLINE_PROOF": {
+      "id": "INLINE_PROOF",
+      "means": "No proof environment, but the surrounding prose carries derivation markers, so an argument is plausibly present in running text.",
+      "establishes": "that there is prose that may be the argument",
+      "doesNotEstablish": "that it is an argument, or that it is this statement’s argument"
+    },
+    "PROOF_NOT_LOCATED": {
+      "id": "PROOF_NOT_LOCATED",
+      "means": "This search found no proof environment, no deferral, no citation and no derivation markers.",
+      "establishes": "that this search did not find a proof",
+      "doesNotEstablish": "that the paper does not prove it. This is a statement about the search, not about the paper. It must not be reported, counted or escalated as a gap."
+    }
+  },
+  "readingOrder": {
+    "policy": "Outward from the root theorem by dependency depth, not by page order. A statement the main theorem cannot reach is not urgent, however unproved it looks.",
+    "root": "thm:rh",
+    "first": [
+      {
+        "label": "thm:rh",
+        "type": "theorem",
+        "line": 83,
+        "depth": 0,
+        "proofLocation": "DEFERRED_PROOF"
+      },
+      {
+        "label": "lem:auxiliary-residue-class",
+        "type": "lemma",
+        "line": 1262,
+        "depth": 1,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:cancel",
+        "type": "proposition",
+        "line": 2001,
+        "depth": 1,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:positive-mellin-criterion",
+        "type": "lemma",
+        "line": 52114,
+        "depth": 1,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:zero-free-auxiliary-twist",
+        "type": "proposition",
+        "line": 52218,
+        "depth": 1,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:real-prime-remainder",
+        "type": "proposition",
+        "line": 52419,
+        "depth": 1,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:marked-upper-estimates",
+        "type": "proposition",
+        "line": 1954,
+        "depth": 2,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:marked-determinant",
+        "type": "proposition",
+        "line": 1985,
+        "depth": 2,
+        "proofLocation": "DEFERRED_PROOF"
+      },
+      {
+        "label": "prop:ramified-source-codimension",
+        "type": "proposition",
+        "line": 2089,
+        "depth": 3,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:shortness-normalization",
+        "type": "proposition",
+        "line": 4519,
+        "depth": 3,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:orbital-diagonal-moment",
+        "type": "proposition",
+        "line": 5535,
+        "depth": 3,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:marked-orbital-span",
+        "type": "proposition",
+        "line": 16161,
+        "depth": 3,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:weighted-lower-equivariance",
+        "type": "lemma",
+        "line": 16882,
+        "depth": 3,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:translated-norm-and-index",
+        "type": "proposition",
+        "line": 24015,
+        "depth": 3,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:mixed-gram-inequality",
+        "type": "proposition",
+        "line": 24287,
+        "depth": 3,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:common-period-adjoint",
+        "type": "proposition",
+        "line": 44553,
+        "depth": 3,
+        "proofLocation": "INLINE_PROOF"
+      },
+      {
+        "label": "prop:chain-determinant-height",
+        "type": "proposition",
+        "line": 50999,
+        "depth": 3,
+        "proofLocation": "INLINE_PROOF"
+      },
+      {
+        "label": "prop:marked-completion-vectors",
+        "type": "proposition",
+        "line": 51837,
+        "depth": 3,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:marked-source-freeness",
+        "type": "lemma",
+        "line": 2063,
+        "depth": 4,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:integral-finite-type-projection",
+        "type": "lemma",
+        "line": 2383,
+        "depth": 4,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:ramified-short-generators",
+        "type": "lemma",
+        "line": 2621,
+        "depth": 4,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:upper-terminal-norm",
+        "type": "proposition",
+        "line": 4101,
+        "depth": 4,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "prop:full-orbital-stabilizer-bounds",
+        "type": "proposition",
+        "line": 5406,
+        "depth": 4,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:upper-tensor-class-sum",
+        "type": "lemma",
+        "line": 23964,
+        "depth": 4,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:terminal-class-count",
+        "type": "lemma",
+        "line": 2249,
+        "depth": 5,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:upper-factorial-sums",
+        "type": "lemma",
+        "line": 2536,
+        "depth": 5,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      },
+      {
+        "label": "lem:terminal-branching-norm",
+        "type": "lemma",
+        "line": 4184,
+        "depth": 5,
+        "proofLocation": "PROOF_ENVIRONMENT"
+      }
+    ]
+  },
+  "statements": [
+    {
+      "label": "thm:rh",
+      "proofLocation": "DEFERRED_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 82,
+        "deferredTo": [
+          "sec:prime-remainder"
+        ],
+        "targetsDefinedInDocument": [
+          "sec:prime-remainder"
+        ]
+      },
+      "type": "theorem",
+      "line": 83,
+      "depthFromRoot": 0,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "prop:cancel",
+        "lem:auxiliary-residue-class",
+        "prop:zero-free-auxiliary-twist",
+        "prop:real-prime-remainder",
+        "lem:positive-mellin-criterion"
+      ],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:auxiliary-residue-class",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 1262,
+        "proofLine": 1267
+      },
+      "type": "lemma",
+      "line": 1262,
+      "depthFromRoot": 1,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "thm:rh",
+        "prop:real-prime-remainder"
+      ]
+    },
+    {
+      "label": "prop:marked-level-primes",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 1426,
+        "proofLine": 1452
+      },
+      "type": "proposition",
+      "line": 1426,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:marked-upper-estimates",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 1953,
+        "proofLine": 1974
+      },
+      "type": "proposition",
+      "line": 1954,
+      "depthFromRoot": 2,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "prop:marked-orbital-span",
+        "prop:translated-norm-and-index",
+        "prop:shortness-normalization"
+      ],
+      "dependedOnBy": [
+        "prop:cancel"
+      ]
+    },
+    {
+      "label": "prop:marked-determinant",
+      "proofLocation": "DEFERRED_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 1984,
+        "deferredTo": [
+          "sec:marked-determinant-assembly"
+        ],
+        "targetsDefinedInDocument": [
+          "sec:marked-determinant-assembly"
+        ]
+      },
+      "type": "proposition",
+      "line": 1985,
+      "depthFromRoot": 2,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "prop:chain-determinant-height",
+        "prop:marked-completion-vectors",
+        "prop:common-period-adjoint",
+        "prop:orbital-diagonal-moment",
+        "prop:ramified-source-codimension",
+        "lem:weighted-lower-equivariance",
+        "prop:translated-norm-and-index",
+        "prop:mixed-gram-inequality"
+      ],
+      "dependedOnBy": [
+        "prop:cancel",
+        "prop:marked-completion-vectors"
+      ]
+    },
+    {
+      "label": "prop:cancel",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2001,
+        "proofLine": 2005
+      },
+      "type": "proposition",
+      "line": 2001,
+      "depthFromRoot": 1,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "prop:marked-upper-estimates",
+        "prop:marked-determinant"
+      ],
+      "dependedOnBy": [
+        "thm:rh"
+      ]
+    },
+    {
+      "label": "lem:marked-source-freeness",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2063,
+        "proofLine": 2071
+      },
+      "type": "lemma",
+      "line": 2063,
+      "depthFromRoot": 4,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:ramified-source-codimension"
+      ]
+    },
+    {
+      "label": "prop:ramified-source-codimension",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2089,
+        "proofLine": 2098
+      },
+      "type": "proposition",
+      "line": 2089,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "lem:marked-source-freeness"
+      ],
+      "dependedOnBy": [
+        "prop:marked-determinant",
+        "prop:marked-completion-vectors"
+      ]
+    },
+    {
+      "label": "lem:total-local-denominators",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2207,
+        "proofLine": 2214
+      },
+      "type": "lemma",
+      "line": 2207,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:terminal-class-count",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2249,
+        "proofLine": 2260
+      },
+      "type": "lemma",
+      "line": 2249,
+      "depthFromRoot": 5,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "lem:integral-finite-type-projection"
+      ]
+    },
+    {
+      "label": "lem:integral-finite-type-projection",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2383,
+        "proofLine": 2392
+      },
+      "type": "lemma",
+      "line": 2383,
+      "depthFromRoot": 4,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "lem:terminal-class-count"
+      ],
+      "dependedOnBy": [
+        "prop:translated-norm-and-index"
+      ]
+    },
+    {
+      "label": "lem:upper-factorial-sums",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2536,
+        "proofLine": 2550
+      },
+      "type": "lemma",
+      "line": 2536,
+      "depthFromRoot": 5,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "lem:terminal-branching-norm"
+      ],
+      "dependedOnBy": [
+        "prop:upper-terminal-norm"
+      ]
+    },
+    {
+      "label": "lem:ramified-short-generators",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2621,
+        "proofLine": 2633
+      },
+      "type": "lemma",
+      "line": 2621,
+      "depthFromRoot": 4,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:translated-norm-and-index"
+      ]
+    },
+    {
+      "label": "lem:upper-cm-transport",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 2820,
+        "proofLine": 2858
+      },
+      "type": "lemma",
+      "line": 2821,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "lem:upper-gaussian-kernel",
+        "lem:normalized-elliptic-jet-base-change"
+      ]
+    },
+    {
+      "label": "lem:upper-gaussian-kernel",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 3862,
+        "proofLine": 3875
+      },
+      "type": "lemma",
+      "line": 3862,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [
+        "lem:upper-cm-transport"
+      ],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:upper-terminal-norm",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 4101,
+        "proofLine": 4114
+      },
+      "type": "proposition",
+      "line": 4101,
+      "depthFromRoot": 4,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "lem:upper-tensor-class-sum",
+        "lem:terminal-branching-norm",
+        "lem:upper-factorial-sums"
+      ],
+      "dependedOnBy": [
+        "prop:translated-norm-and-index"
+      ]
+    },
+    {
+      "label": "lem:terminal-branching-norm",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 4184,
+        "proofLine": 4192
+      },
+      "type": "lemma",
+      "line": 4184,
+      "depthFromRoot": 5,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "lem:upper-factorial-sums",
+        "prop:upper-terminal-norm"
+      ]
+    },
+    {
+      "label": "prop:shortness-normalization",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 4519,
+        "proofLine": 4560
+      },
+      "type": "proposition",
+      "line": 4519,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:marked-upper-estimates",
+        "prop:marked-orbital-span",
+        "prop:translated-norm-and-index"
+      ]
+    },
+    {
+      "label": "prop:marked-petersson-blocks",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 5211,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 3,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 5211,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:full-orbital-stabilizer-bounds",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 5405,
+        "proofLine": 5424
+      },
+      "type": "proposition",
+      "line": 5406,
+      "depthFromRoot": 4,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:orbital-diagonal-moment",
+        "prop:orbital-mixed-moment"
+      ]
+    },
+    {
+      "label": "prop:orbital-diagonal-moment",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 5535,
+        "proofLine": 5543
+      },
+      "type": "proposition",
+      "line": 5535,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "prop:full-orbital-stabilizer-bounds"
+      ],
+      "dependedOnBy": [
+        "prop:marked-determinant",
+        "prop:marked-completion-vectors"
+      ]
+    },
+    {
+      "label": "prop:orbital-mixed-moment",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 5609,
+        "proofLine": 5617
+      },
+      "type": "proposition",
+      "line": 5609,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [
+        "prop:full-orbital-stabilizer-bounds"
+      ],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:marked-definite-dimension",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 5731,
+        "proofLine": 5738
+      },
+      "type": "proposition",
+      "line": 5731,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:finite-pivot-null",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 6232,
+        "proofLine": 6240
+      },
+      "type": "lemma",
+      "line": 6232,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:marked-finite-fixer-mass",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 7854,
+        "proofLine": 7868
+      },
+      "type": "lemma",
+      "line": 7854,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:marked-real-frequency-decay",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 9256,
+        "proofLine": 9283
+      },
+      "type": "lemma",
+      "line": 9256,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:marked-real-period",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 10166,
+        "proofLine": 10188
+      },
+      "type": "proposition",
+      "line": 10166,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:formal-degree-weight-comparison",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 10895,
+        "proofLine": 10903
+      },
+      "type": "lemma",
+      "line": 10895,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:open-rational-factorization",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 11066,
+        "proofLine": 11078
+      },
+      "type": "lemma",
+      "line": 11067,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:marked-open-orbital-bound",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 12564,
+        "proofLine": 12577
+      },
+      "type": "proposition",
+      "line": 12564,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:orbital-truncation-error",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 12955,
+        "derivationMarkersBefore": 5,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 12955,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:representatives-fixed-lattice",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 13726,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "lemma",
+      "line": 13727,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:discriminant-pair-lattice",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 14347,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 1,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "lemma",
+      "line": 14347,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:marked-equal-link-weight",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 15899,
+        "proofLine": 15910
+      },
+      "type": "lemma",
+      "line": 15899,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:translated-span-dimension",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 16094,
+        "proofLine": 16113
+      },
+      "type": "lemma",
+      "line": 16095,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:marked-orbital-span",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 16161,
+        "proofLine": 16174
+      },
+      "type": "proposition",
+      "line": 16161,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "prop:shortness-normalization"
+      ],
+      "dependedOnBy": [
+        "prop:marked-upper-estimates",
+        "prop:translated-norm-and-index"
+      ]
+    },
+    {
+      "label": "lem:weil-vacuum-composition",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 16275,
+        "proofLine": 16300
+      },
+      "type": "lemma",
+      "line": 16276,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:weighted-lower-equivariance",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 16882,
+        "proofLine": 16894
+      },
+      "type": "lemma",
+      "line": 16882,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:marked-determinant",
+        "prop:marked-completion-vectors"
+      ]
+    },
+    {
+      "label": "lem:adjacent-eichler-moment",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 17081,
+        "proofLine": 17090
+      },
+      "type": "lemma",
+      "line": 17081,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:adjacent-paired-unfolding",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 17584,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 1,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 17584,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:seesaw-ramified-sandwich",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 18816,
+        "derivationMarkersBefore": 4,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "lemma",
+      "line": 18816,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:measured-seesaw",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 19129,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 19129,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:marked-column-valuation",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 21157,
+        "proofLine": 21168
+      },
+      "type": "lemma",
+      "line": 21157,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:source-hecke-colength",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 23650,
+        "derivationMarkersBefore": 4,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 23650,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:upper-tensor-class-sum",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 23964,
+        "proofLine": 23971
+      },
+      "type": "lemma",
+      "line": 23964,
+      "depthFromRoot": 4,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:upper-terminal-norm",
+        "prop:translated-norm-and-index"
+      ]
+    },
+    {
+      "label": "prop:translated-norm-and-index",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 24015,
+        "proofLine": 24032
+      },
+      "type": "proposition",
+      "line": 24015,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "lem:upper-tensor-class-sum",
+        "lem:ramified-short-generators",
+        "prop:upper-terminal-norm",
+        "lem:integral-finite-type-projection",
+        "prop:shortness-normalization",
+        "prop:marked-orbital-span"
+      ],
+      "dependedOnBy": [
+        "prop:marked-upper-estimates",
+        "prop:marked-determinant",
+        "prop:marked-completion-vectors"
+      ]
+    },
+    {
+      "label": "prop:mixed-gram-inequality",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 24287,
+        "proofLine": 24320
+      },
+      "type": "proposition",
+      "line": 24287,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:marked-determinant",
+        "prop:marked-completion-vectors"
+      ]
+    },
+    {
+      "label": "lem:selmer-relations",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 24494,
+        "proofLine": 24522
+      },
+      "type": "lemma",
+      "line": 24494,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:sharp-selmer",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 25666,
+        "proofLine": 25679
+      },
+      "type": "lemma",
+      "line": 25666,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:joint-norm-selmer-twist"
+      ]
+    },
+    {
+      "label": "lem:common-torsion-specialization",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 25860,
+        "proofLine": 25902
+      },
+      "type": "lemma",
+      "line": 25860,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:joint-norm-selmer-twist"
+      ]
+    },
+    {
+      "label": "prop:marked-frobenius-polynomial",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 27047,
+        "proofLine": 27061
+      },
+      "type": "proposition",
+      "line": 27047,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:continuous-attachment-stable-lattice",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 27088,
+        "proofLine": 27094
+      },
+      "type": "lemma",
+      "line": 27088,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:joint-norm-selmer-twist",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 27871,
+        "proofLine": 27915
+      },
+      "type": "proposition",
+      "line": 27871,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [
+        "lem:common-torsion-specialization",
+        "lem:sharp-selmer"
+      ],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:relative-crystalline-sum",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 28308,
+        "proofLine": 28315
+      },
+      "type": "lemma",
+      "line": 28308,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:marked-line-norm",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 29721,
+        "proofLine": 29734
+      },
+      "type": "proposition",
+      "line": 29722,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:marked-spherical-annihilation",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 31281,
+        "proofLine": 31288
+      },
+      "type": "lemma",
+      "line": 31281,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:clearing-on-original-tests",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 32868,
+        "proofLine": 32880
+      },
+      "type": "proposition",
+      "line": 32869,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:marked-gluing-period-vanishing",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 34116,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 1,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "lemma",
+      "line": 34117,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:first-lift-gram",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 35729,
+        "derivationMarkersBefore": 4,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 35730,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:common-real-slice",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 36944,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 3,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "lemma",
+      "line": 36944,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:normalized-period-exchange",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 39863,
+        "derivationMarkersBefore": 2,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 39863,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:normalized-elliptic-jet-base-change",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 40441,
+        "proofLine": 40450
+      },
+      "type": "lemma",
+      "line": 40441,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [
+        "lem:upper-cm-transport"
+      ],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:four-block-numerator",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 41787,
+        "derivationMarkersBefore": 2,
+        "derivationMarkersAfter": 3,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 41787,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:main-critical-height",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 43116,
+        "derivationMarkersBefore": 2,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 43117,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:common-period-adjoint",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 44552,
+        "derivationMarkersBefore": 5,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 44553,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:marked-determinant",
+        "prop:marked-completion-vectors"
+      ]
+    },
+    {
+      "label": "lem:circle-mean-peak-estimate",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 44784,
+        "proofLine": 44792
+      },
+      "type": "lemma",
+      "line": 44784,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:carrier-uniform-approximation",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 46418,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "lemma",
+      "line": 46419,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:marked-compression-determinant",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 47409,
+        "proofLine": 47421
+      },
+      "type": "lemma",
+      "line": 47409,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:measured-deep-terminal-period",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 50324,
+        "derivationMarkersBefore": 4,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 50324,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:chain-determinant-ratio",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 50843,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 50843,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:chain-determinant-height",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 50999,
+        "derivationMarkersBefore": 2,
+        "derivationMarkersAfter": 1,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 50999,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "prop:marked-determinant"
+      ]
+    },
+    {
+      "label": "prop:marked-completion-vectors",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 51836,
+        "proofLine": 51981
+      },
+      "type": "proposition",
+      "line": 51837,
+      "depthFromRoot": 3,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "prop:marked-determinant",
+        "prop:common-period-adjoint",
+        "prop:orbital-diagonal-moment",
+        "prop:ramified-source-codimension",
+        "lem:weighted-lower-equivariance",
+        "prop:translated-norm-and-index",
+        "prop:mixed-gram-inequality"
+      ],
+      "dependedOnBy": [
+        "prop:marked-determinant"
+      ]
+    },
+    {
+      "label": "lem:positive-mellin-criterion",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 52114,
+        "proofLine": 52125
+      },
+      "type": "lemma",
+      "line": 52114,
+      "depthFromRoot": 1,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "thm:rh"
+      ]
+    },
+    {
+      "label": "prop:zero-free-auxiliary-twist",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 52218,
+        "proofLine": 52228
+      },
+      "type": "proposition",
+      "line": 52218,
+      "depthFromRoot": 1,
+      "reachableFromRoot": true,
+      "dependsOn": [],
+      "dependedOnBy": [
+        "thm:rh"
+      ]
+    },
+    {
+      "label": "prop:real-prime-remainder",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 52419,
+        "proofLine": 52430
+      },
+      "type": "proposition",
+      "line": 52419,
+      "depthFromRoot": 1,
+      "reachableFromRoot": true,
+      "dependsOn": [
+        "lem:auxiliary-residue-class"
+      ],
+      "dependedOnBy": [
+        "thm:rh"
+      ]
+    },
+    {
+      "label": "lem:period-chart-graded-coordinates",
+      "proofLocation": "PROOF_ENVIRONMENT",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 52652,
+        "proofLine": 52662
+      },
+      "type": "lemma",
+      "line": 52652,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "lem:period-basis-full-rank",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 53571,
+        "derivationMarkersBefore": 2,
+        "derivationMarkersAfter": 5,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "lemma",
+      "line": 53571,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:tame-cup-exponent",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 55456,
+        "derivationMarkersBefore": 3,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 55456,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:crystalline-filtration-cup-exponent",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 56979,
+        "derivationMarkersBefore": 2,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 56980,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    },
+    {
+      "label": "prop:crystalline-off-level-colength",
+      "proofLocation": "INLINE_PROOF",
+      "proofValidity": "NOT_ASSESSED: nobody has read this argument for correctness.",
+      "evidence": {
+        "statementLine": 57997,
+        "derivationMarkersBefore": 2,
+        "derivationMarkersAfter": 0,
+        "caution": "Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement."
+      },
+      "type": "proposition",
+      "line": 57998,
+      "depthFromRoot": null,
+      "reachableFromRoot": false,
+      "dependsOn": [],
+      "dependedOnBy": []
+    }
+  ],
+  "limitations": [
+    "Reachability follows \\ref and \\eqref inside statement bodies and their attached proofs. An argument that names a result in prose without referencing its label is invisible here.",
+    "Only labels prefixed thm:, prop:, lem:, cor:, def:, conj: are treated as statements. A statement labelled some other way is missed.",
+    "A deferral is accepted when the sentence names a label the document defines. Whether the text there proves the statement is not checked.",
+    "INLINE_PROOF is a hint from prose markers, not a finding. It is the weakest classification here.",
+    "EXTERNAL_THEOREM records that a citation sits next to the statement. Whether the cited work contains the result, and whether its hypotheses hold here, is unchecked.",
+    "None of this reads an argument. proofValidity is NOT_ASSESSED everywhere, by construction."
+  ]
+}
