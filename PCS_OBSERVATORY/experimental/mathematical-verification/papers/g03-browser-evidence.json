@@ -1,0 +1,17 @@
+{
+  "gate": "G03",
+  "ranAtUtc": "2026-12-18T12:26:00Z",
+  "environment": "LOCAL_STATIC_SERVER",
+  "steps": [
+    { "step": "intro screen rendered, ENTER pressed", "result": "intro dismissed, observatory shown" },
+    { "step": "entry visible in research navigation", "result": "visible, last of thirteen, after 4D Viewer" },
+    { "step": "entry carries no data-solar-target", "result": "confirmed absent, so the frozen body-selection path cannot see it" },
+    { "step": "clicked the entry", "result": "/experimental/mathematical-verification/ loaded" },
+    { "step": "English heading", "result": "PCS Mathematical Verification Laboratory" },
+    { "step": "switched to 中文", "result": "lang=zh-Hant, heading PCS 數學驗證實驗室" },
+    { "step": "switched back to EN", "result": "heading restored exactly" },
+    { "step": "clicked the breadcrumb back", "result": "/index.html, observatory restored, entry still present" }
+  ],
+  "consoleErrors": "Only the observatory's own backend state-file 404s, which a bare static server always produces and which predate this change. None from the laboratory page.",
+  "doesNotEstablish": "Behaviour on the deployed site. This ran against a local static file server; PRODUCTION_ACCEPTANCE stays NOT_RUN."
+}

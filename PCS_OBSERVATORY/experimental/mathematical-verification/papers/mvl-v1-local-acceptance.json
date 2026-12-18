@@ -1,0 +1,183 @@
+{
+  "specification": "PCS-MVL-V1-ACCEPTANCE-01",
+  "schemaVersion": "pcs-mvl-acceptance-0.1.0",
+  "ranAtUtc": "2026-12-18T12:27:29.930Z",
+  "branch": "feature/pcs-mvl-01",
+  "head": "b4865356c4e2217509756c370a0a2e1acc3a5437",
+  "base": "cf885509a12741862073b3e55952ad0b89d9932b",
+  "gates": [
+    {
+      "id": "G01",
+      "title": "Deployment scope and commit isolation",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "10 commits; outside MVL only 8 files, 0 deletions, nothing unauthorized.",
+      "evidence": {
+        "commits": 10,
+        "filesOutsideMvl": [
+          ".github/ISSUE_TEMPLATE/01-paper-verification-request.yml",
+          ".github/ISSUE_TEMPLATE/02-mathematical-counterexample.yml",
+          ".github/ISSUE_TEMPLATE/03-independent-reproduction.yml",
+          ".github/ISSUE_TEMPLATE/04-scientific-error-report.yml",
+          ".github/ISSUE_TEMPLATE/05-mathematical-model-contribution.yml",
+          ".github/ISSUE_TEMPLATE/config.yml",
+          "PCS_OBSERVATORY/index.html",
+          "README.md"
+        ],
+        "deletions": 0
+      }
+    },
+    {
+      "id": "G02",
+      "title": "Protection of frozen features",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "No frozen file changed. index.html gained one line, removed none, carries no recorded hash, and the new entry has no data-solar-target, so the frozen body-selection path cannot see it.",
+      "evidence": {
+        "frozenTouched": [],
+        "indexAdded": 1,
+        "indexRemoved": 0,
+        "indexIsHashed": false
+      }
+    },
+    {
+      "id": "G03",
+      "title": "Research entry, bilingual operation and return navigation",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "Driven in a browser: ENTER, entry visible and last in the research row with no data-solar-target, click through, EN to 中文 (lang=zh-Hant) and back with the heading restored, breadcrumb returns to the observatory. 8 steps recorded; only the observatory's pre-existing backend 404s in the console.",
+      "evidence": {
+        "hasBack": true,
+        "hasLangs": true,
+        "entry": true,
+        "browserSteps": 8
+      }
+    },
+    {
+      "id": "G04",
+      "title": "Numerical engine and reproduction of the original baseline",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "A live re-run of the committed materials reproduces the stored record exactly.",
+      "evidence": {
+        "matched": true
+      }
+    },
+    {
+      "id": "G05",
+      "title": "Document import: safety and stated limits",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "PDF always HOLD; identifiers parsed but never fetched; no network call in the module; embedded instructions are flagged, not executed.",
+      "evidence": {
+        "pdfHolds": true,
+        "idNoFetch": true,
+        "noNetwork": true,
+        "scans": true
+      }
+    },
+    {
+      "id": "G06",
+      "title": "Mathematical semantics: COMPLETE is not PROVED",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "No score, no PROVED status, every proof-check result carries isProof false, and the review mechanism refuses outcomes that mean \"correct\".",
+      "evidence": {
+        "noScore": true,
+        "executionVsProof": true,
+        "noProvenStatus": true,
+        "reviewRefuses": true,
+        "isProofFalse": true
+      }
+    },
+    {
+      "id": "G07",
+      "title": "Actual backend capability, honestly presented",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "No control on the page offers SymPy or Lean, so no visitor can mistake a local-only backend for a web feature. The page says in its own limits list that there is no Lean interface, and MODULE-STATUS.md records BACKEND_NOT_AVAILABLE.",
+      "evidence": {
+        "pageOffersSympy": false,
+        "pageOffersLean": false,
+        "leanStated": true,
+        "pageStatesLeanAbsent": true,
+        "wiresBackend": false
+      }
+    },
+    {
+      "id": "G08",
+      "title": "Privacy and network behaviour",
+      "LOCAL_ACCEPTANCE": "REQUIRES_PRODUCTION",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "Measured locally with a canary: eight requests, all GET, all localhost, all before any input; none from import, compute, report, language switch or download. Recorded as VERIFIED_FOR_THIS_BUILD. The canary run must be repeated against the deployed site before this gate passes.",
+      "evidence": {
+        "localMeasured": true,
+        "scopedToBuild": true
+      }
+    },
+    {
+      "id": "G09",
+      "title": "Report export: source, version and limits",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "Both formats carry schema version, source, per-item \"does not establish\", and default to PRIVATE.",
+      "evidence": {
+        "missing": [],
+        "privateDefault": true
+      }
+    },
+    {
+      "id": "G10",
+      "title": "Public research materials, licence and reproducibility",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "7 files verify against SHA256SUMS; CC BY 4.0 with the third-party paper excluded; all three statuses NOT_ESTABLISHED.",
+      "evidence": {
+        "filesVerified": 7,
+        "bad": []
+      }
+    },
+    {
+      "id": "G11",
+      "title": "GitHub issue templates and voluntary publication",
+      "LOCAL_ACCEPTANCE": "PASS",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "Five templates, none requiring repository write access, and the error report covers PCS’s own work.",
+      "evidence": {
+        "forms": [
+          "01-paper-verification-request.yml",
+          "02-mathematical-counterexample.yml",
+          "03-independent-reproduction.yml",
+          "04-scientific-error-report.yml",
+          "05-mathematical-model-contribution.yml"
+        ],
+        "demandsWriteAccess": false,
+        "saysNoWriteAccessNeeded": true
+      }
+    },
+    {
+      "id": "G12",
+      "title": "Deployment version, cache and rollback",
+      "LOCAL_ACCEPTANCE": "REQUIRES_PRODUCTION",
+      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "note": "Own assets carry ?v= tokens; the page is outside the frozen deploy closure, so no existing token needs re-minting. Rollback base recorded as cf885509. Production verification of cache behaviour is still required.",
+      "evidence": {
+        "versioned": true,
+        "untouchedClosure": true,
+        "rollbackBase": "cf885509a12741862073b3e55952ad0b89d9932b"
+      }
+    }
+  ],
+  "summary": {
+    "PASS": 10,
+    "REQUIRES_PRODUCTION": 2
+  },
+  "productionAcceptance": "NOT_RUN",
+  "productionAcceptanceMeans": "No gate’s production column is filled by this script. A local pass is evidence about a working copy and a static file server, not about the deployed site. G08 and G12 in particular must be re-run there.",
+  "deploymentAuthorization": "NOT_GRANTED",
+  "notEstablished": [
+    "RH",
+    "GRH",
+    "PROPOSITION_47_1"
+  ]
+}

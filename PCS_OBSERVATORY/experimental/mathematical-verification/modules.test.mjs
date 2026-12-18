@@ -272,3 +272,29 @@ test('the module status record does not claim acceptance or deployment', () => {
   assert.match(status, /no file was compiled and no theorem was checked/i);
   assert.match(status, /zero of its displays are checkable/);
 });
+
+test('the acceptance report never fills in production from a local pass', async () => {
+  const report = JSON.parse(readFileSync(new URL('./papers/mvl-v1-local-acceptance.json', import.meta.url), 'utf8'));
+  assert.equal(report.specification, 'PCS-MVL-V1-ACCEPTANCE-01');
+  assert.equal(report.gates.length, 12);
+  assert.equal(report.productionAcceptance, 'NOT_RUN');
+  assert.equal(report.deploymentAuthorization, 'NOT_GRANTED');
+  for (const g of report.gates) {
+    assert.equal(g.PRODUCTION_ACCEPTANCE, 'NOT_RUN', `${g.id} claims production acceptance`);
+    assert.ok(['PASS', 'REQUIRES_BROWSER', 'REQUIRES_PRODUCTION'].includes(g.LOCAL_ACCEPTANCE), `${g.id} failed`);
+  }
+  // The two gates that cannot be settled locally must not be marked PASS.
+  const byId = Object.fromEntries(report.gates.map((g) => [g.id, g.LOCAL_ACCEPTANCE]));
+  assert.equal(byId.G08, 'REQUIRES_PRODUCTION');
+  assert.equal(byId.G12, 'REQUIRES_PRODUCTION');
+  assert.match(report.productionAcceptanceMeans, /G08 and G12 in particular must be re-run there/);
+});
+
+test('the rollback plan exists and says what it cannot undo', () => {
+  const r = readFileSync(new URL('./ROLLBACK.md', import.meta.url), 'utf8');
+  assert.match(r, /cf885509/);
+  assert.match(r, /What rollback does not undo/);
+  assert.match(r, /Reports visitors downloaded/);
+  assert.match(r, /GitHub issues people opened/);
+  assert.match(r, /NOT_AUTHORIZED/);
+});
