@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "pcs-mvl-paper-registry-0.1.0",
+  "builtAtUtc": "2026-12-18T04:47:27.328Z",
+  "textWithheld": "Statement and proof text is deliberately not recorded. PCS_OBSERVATORY is publicly served and the source licence does not grant redistribution. Only hashes, structure and reference edges are kept.",
+  "source": {
+    "id": "arxiv-2611.38136v2",
+    "title": "On a complete written proof of the Generalized Riemann Hypothesis for Dirichlet L-Functions",
+    "authors": [
+      "Baiying Liu"
+    ],
+    "publicationDate": "2026-11-27",
+    "version": "v2",
+    "doi": "10.48550/arXiv.2611.38136",
+    "arxivId": "2611.38136v2",
+    "sourceUrl": "https://arxiv.org/src/2611.38136v2",
+    "sourceKind": "LATEX",
+    "sourceLicense": "arXiv.org perpetual non-exclusive license 1.0 (http://arxiv.org/licenses/nonexclusive-distrib/1.0/)",
+    "retrievalTimestamp": "2026-12-18T12:39:00.000Z",
+    "sha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+    "byteLength": 2653827,
+    "status": "SOURCE_VERIFIED",
+    "contentIsUntrusted": true
+  },
+  "extractionCount": 80,
+  "heldCount": 0,
+  "embeddedInstructionFindings": 0,
+  "heldExtractions": 0,
+  "embeddedInstructionScan": {
+    "linesChecked": 58489,
+    "findings": [],
+    "policy": "Document content is untrusted research data. Matches are reported to the operator and are never executed or followed."
+  },
+  "structure": {
+    "parts": 6,
+    "sections": 52,
+    "subsections": 208,
+    "statements": 80,
+    "statementsByType": {
+      "THEOREM": 1,
+      "LEMMA": 40,
+      "PROPOSITION": 39
+    },
+    "labelledStatements": 80,
+    "proofEnvironments": 56,
+    "statementsWithAttachedProof": 55,
+    "statementsWithoutAttachedProof": 25,
+    "numberedEquations": 118,
+    "uniqueLabels": 678,
+    "bibitems": 84,
+    "citationKeysUsed": 0,
+    "equationNodes": 40,
+    "dependencyEdges": 82,
+    "statementToStatementEdges": 32,
+    "statementToEquationEdges": 50,
+    "sectionReferencesIgnored": 125,
+    "unresolvedReferences": 0,
+    "documentWideReferences": {
+      "plainRef": 2151,
+      "eqref": 578,
+      "cite": 9
+    }
+  },
+  "parserLimitations": [
+    "This manifest is produced by a LaTeX structure parser, not by reading the mathematics. Every number below describes the recorded graph, not the paper.",
+    "The paper declares no \\begin{definition}, \\begin{axiom} or \\begin{assumption} environment: its definitions and hypotheses are written in prose. The graph therefore has no self-standing root nodes, which is why unrootedChains equals the node count. That is a fact about this parser, NOT a finding that the paper has 120 unrooted arguments.",
+    "derivationBreaks counts premises whose verificationStatus is still NOT_RUN. Nothing has been verified yet, so almost every edge qualifies. It will only become meaningful once checks have been run and statuses set.",
+    "unverifiedLemmas equals the statement count for the same reason: no check has been run against any statement.",
+    "statementsWithoutAttachedProof counts statements with no \\begin{proof} immediately following. It does NOT mean those statements are unproved. thm:rh is one of them, and the paper says in its own text that a later section completes its proof. Each of the 25 must be read before anything is concluded.",
+    "Only references appearing inside a statement body or its attached proof become edges. A dependency argued in surrounding prose is invisible here, so 82 edges is a lower bound on the real structure, not a measurement of it.",
+    "citationKeysUsed counts \\cite inside statement and proof bodies only; the document as a whole uses \\cite 9 times against 84 bibliography entries. Whether the other entries are referred to by name in prose has not been checked.",
+    "No statement text, proof text or equation text is recorded anywhere in this file."
+  ],
+  "dependencyAudit": {
+    "nodeCount": 120,
+    "edgeCount": 82,
+    "cycles": [],
+    "undefinedVariables": 0,
+    "missingPremises": 0,
+    "unverifiedLemmas": 80,
+    "derivationBreaks": 65,
+    "unrootedChains": 120,
+    "clean": false,
+    "cleanMeans": "A clean audit means the recorded graph is internally consistent. It does not mean the proof is correct: this checks the bookkeeping of the argument, not the argument.",
+    "doesNotEstablish": "None of these counts is a finding about the paper yet. Read parserLimitations before quoting any of them."
+  },
+  "statementsWithoutAttachedProof": [
+    {
+      "label": "thm:rh",
+      "type": "THEOREM",
+      "line": 82
+    },
+    {
+      "label": "prop:marked-determinant",
+      "type": "PROPOSITION",
+      "line": 1984
+    },
+    {
+      "label": "prop:marked-petersson-blocks",
+      "type": "PROPOSITION",
+      "line": 5211
+    },
+    {
+      "label": "prop:orbital-truncation-error",
+      "type": "PROPOSITION",
+      "line": 12955
+    },
+    {
+      "label": "lem:representatives-fixed-lattice",
+      "type": "LEMMA",
+      "line": 13726
+    },
+    {
+      "label": "lem:discriminant-pair-lattice",
+      "type": "LEMMA",
+      "line": 14347
+    },
+    {
+      "label": "prop:adjacent-paired-unfolding",
+      "type": "PROPOSITION",
+      "line": 17584
+    },
+    {
+      "label": "lem:seesaw-ramified-sandwich",
+      "type": "LEMMA",
+      "line": 18816
+    },
+    {
+      "label": "prop:measured-seesaw",
+      "type": "PROPOSITION",
+      "line": 19129
+    },
+    {
+      "label": "prop:source-hecke-colength",
+      "type": "PROPOSITION",
+      "line": 23650
+    },
+    {
+      "label": "lem:marked-gluing-period-vanishing",
+      "type": "LEMMA",
+      "line": 34116
+    },
+    {
+      "label": "prop:first-lift-gram",
+      "type": "PROPOSITION",
+      "line": 35729
+    },
+    {
+      "label": "lem:common-real-slice",
+      "type": "LEMMA",
+      "line": 36944
+    },
+    {
+      "label": "prop:normalized-period-exchange",
+      "type": "PROPOSITION",
+      "line": 39863
+    },
+    {
+      "label": "prop:four-block-numerator",
+      "type": "PROPOSITION",
+      "line": 41787
+    },
+    {
+      "label": "prop:main-critical-height",
+      "type": "PROPOSITION",
+      "line": 43116
+    },
+    {
+      "label": "prop:common-period-adjoint",
+      "type": "PROPOSITION",
+      "line": 44552
+    },
+    {
+      "label": "lem:carrier-uniform-approximation",
+      "type": "LEMMA",
+      "line": 46418
+    },
+    {
+      "label": "prop:measured-deep-terminal-period",
+      "type": "PROPOSITION",
+      "line": 50324
+    },
+    {
+      "label": "prop:chain-determinant-ratio",
+      "type": "PROPOSITION",
+      "line": 50843
+    },
+    {
+      "label": "prop:chain-determinant-height",
+      "type": "PROPOSITION",
+      "line": 50999
+    },
+    {
+      "label": "lem:period-basis-full-rank",
+      "type": "LEMMA",
+      "line": 53571
+    },
+    {
+      "label": "prop:tame-cup-exponent",
+      "type": "PROPOSITION",
+      "line": 55456
+    },
+    {
+      "label": "prop:crystalline-filtration-cup-exponent",
+      "type": "PROPOSITION",
+      "line": 56979
+    },
+    {
+      "label": "prop:crystalline-off-level-colength",
+      "type": "PROPOSITION",
+      "line": 57997
+    }
+  ]
+}

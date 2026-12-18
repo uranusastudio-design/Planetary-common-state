@@ -1,0 +1,260 @@
+#!/usr/bin/env node
+/** PCS-MVL · Build a structural manifest and dependency graph from a LaTeX paper.
+ *
+ *   node build-paper-manifest.mjs <paper.tex> <registration.json> [out.json]
+ *
+ * What goes into the manifest: hashes, environment types, labels, line numbers,
+ * reference edges, counts. What does NOT go into it: the paper's text.
+ * `PCS_OBSERVATORY/` is publicly served and arXiv's nonexclusive-distrib
+ * licence does not grant redistribution, so statements stay out of the repo
+ * and only their structure is recorded.
+ *
+ * The LaTeX is read as untrusted research data. Nothing in it is executed, and
+ * the registry's embedded-instruction scan runs over it before anything else.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { registerPaper, addExtraction, manifest, heldExtractions } from './paper-registry.mjs';
+import { createGraph } from './dependency-graph.mjs';
+
+const STATEMENT_ENVIRONMENTS = Object.freeze({
+  theorem: 'THEOREM', proposition: 'PROPOSITION', lemma: 'LEMMA',
+  corollary: 'COROLLARY', definition: 'DEFINITION', conjecture: 'CONJECTURE',
+  assumption: 'ASSUMPTION', axiom: 'AXIOM',
+});
+
+/** Find every \begin{env}...\end{env} block, with its line number. */
+function blocks(text, environments) {
+  const out = [];
+  const pattern = new RegExp(`\\\\begin\\{(${environments.join('|')})\\}`, 'g');
+  const lineOf = buildLineIndex(text);
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    const environment = match[1];
+    const close = `\\end{${environment}}`;
+    const end = text.indexOf(close, match.index);
+    if (end === -1) continue;
+    const body = text.slice(match.index + match[0].length, end);
+    out.push({ environment, start: match.index, end: end + close.length, body, line: lineOf(match.index) });
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+
+function buildLineIndex(text) {
+  const offsets = [0];
+  for (let i = 0; i < text.length; i++) if (text[i] === '\n') offsets.push(i + 1);
+  return (index) => {
+    let low = 0, high = offsets.length - 1;
+    while (low < high) { const mid = (low + high + 1) >> 1; if (offsets[mid] <= index) low = mid; else high = mid - 1; }
+    return low + 1;
+  };
+}
+
+const firstLabel = (body) => (body.match(/\\label\{([^}]+)\}/) || [])[1] ?? null;
+const allOf = (body, command) => [...body.matchAll(new RegExp(`\\\\${command}\\{([^}]+)\\}`, 'g'))].flatMap((m) => m[1].split(',').map((x) => x.trim()));
+
+export function analyse(tex) {
+  // eslint-disable-next-line no-unused-vars
+  const statementEnvironments = Object.keys(STATEMENT_ENVIRONMENTS);
+  const statements = blocks(tex, statementEnvironments);
+  const proofs = blocks(tex, ['proof']);
+  const equations = blocks(tex, ['equation', 'align', 'gather', 'multline']);
+
+  // A proof belongs to the statement it immediately follows, if nothing else
+  // intervenes. Anything ambiguous is left unattached rather than guessed.
+  const proofFor = new Map();
+  for (const proof of proofs) {
+    const before = statements.filter((s) => s.end <= proof.start);
+    const candidate = before[before.length - 1];
+    if (!candidate) continue;
+    const between = tex.slice(candidate.end, proof.start);
+    const intervening = proofs.some((p) => p.start >= candidate.end && p.end <= proof.start);
+    if (intervening) continue;
+    // Allow prose between the statement and its proof, but not another
+    // statement environment.
+    if (new RegExp(`\\\\begin\\{(${statementEnvironments.join('|')})\\}`).test(between)) continue;
+    const label = firstLabel(candidate.body);
+    if (label) proofFor.set(label, proof);
+  }
+
+  const labelled = statements.map((s) => ({ ...s, label: firstLabel(s.body) }));
+  const byLabel = new Map(labelled.filter((s) => s.label).map((s) => [s.label, s]));
+  const lineOf = buildLineIndex(tex);
+  // Every label in the document, with the line it sits on. Equation labels are
+  // the ones that matter here: this paper carries its argument through
+  // \eqref, not through references to lemma names.
+  const allLabels = new Map();
+  for (const match of tex.matchAll(/\\label\{([^}]+)\}/g)) allLabels.set(match[1], lineOf(match.index));
+  const equationLabels = new Set([...allLabels.keys()].filter((x) => x.startsWith('eq:')));
+  const sectionLabels = new Set([...allLabels.keys()].filter((x) => x.startsWith('sec:') || x.startsWith('part:')));
+
+  return { statements: labelled, proofs, equations, proofFor, byLabel, allLabels, equationLabels, sectionLabels, statementEnvironments };
+}
+
+export function buildFromTex({ tex, registration }) {
+  let record = registerPaper({ ...registration, content: tex });
+  const a = analyse(tex);
+
+  for (const statement of a.statements) {
+    if (!statement.label) continue;
+    record = addExtraction(record, {
+      id: statement.label,
+      kind: STATEMENT_ENVIRONMENTS[statement.environment],
+      // The LaTeX of a statement is the paper's text, so only its length and
+      // location are retained here. The source file stays outside the repo.
+      latex: `[withheld: ${statement.body.length} characters at line ${statement.line} of the source]`,
+      page: null,
+      equationNumber: null,
+      sourceExcerpt: null,
+      producedBy: 'ORIGINAL_LATEX',
+      status: 'EXTRACTION_VERIFIED',
+      notes: [`line ${statement.line}`, a.proofFor.has(statement.label) ? 'proof environment attached' : 'no proof environment immediately follows'],
+    });
+  }
+
+  const tex_ = tex; void tex_;
+  const graph = createGraph({ paperId: registration.id });
+  for (const statement of a.statements) {
+    if (!statement.label) continue;
+    const hasProof = a.proofFor.has(statement.label);
+    graph.addNode({
+      id: statement.label,
+      type: STATEMENT_ENVIRONMENTS[statement.environment],
+      statement: `[withheld] ${STATEMENT_ENVIRONMENTS[statement.environment]} at line ${statement.line}`,
+      page: null,
+      verificationStatus: 'NOT_RUN',
+      proofAuthorship: hasProof ? 'ORIGINAL_PAPER' : 'ABSENT',
+      attributedTo: hasProof ? 'ORIGINAL_AUTHOR' : null,
+    });
+  }
+  // External references, one node per cited key actually used.
+  const cited = new Set();
+  for (const statement of a.statements) {
+    const body = statement.body + (a.proofFor.get(statement.label)?.body ?? '');
+    for (const key of allOf(body, 'cite')) cited.add(key);
+  }
+  for (const key of cited) graph.addNode({ id: `cite:${key}`, type: 'EXTERNAL_REFERENCE', statement: `[withheld] bibliography entry ${key}` });
+
+  // Equations this paper's statements actually lean on become nodes. Without
+  // them the graph is almost empty: the argument is carried by \eqref, not by
+  // references to lemma names, and a graph that cannot see that is not a
+  // graph of this paper.
+  const equationsUsed = new Set();
+  for (const statement of a.statements) {
+    if (!statement.label) continue;
+    const body = statement.body + (a.proofFor.get(statement.label)?.body ?? '');
+    for (const target of allOf(body, 'eqref')) if (a.equationLabels.has(target)) equationsUsed.add(target);
+  }
+  for (const label of equationsUsed) {
+    graph.addNode({ id: label, type: 'EQUATION', statement: `[withheld] numbered equation at line ${a.allLabels.get(label)}`, verificationStatus: 'NOT_RUN' });
+  }
+
+  let edges = 0, statementRefs = 0, equationRefs = 0, sectionRefs = 0, unresolvedRefs = 0;
+  for (const statement of a.statements) {
+    if (!statement.label) continue;
+    const proof = a.proofFor.get(statement.label);
+    const body = statement.body + (proof?.body ?? '');
+    const seen = new Set();
+    for (const target of [...allOf(body, 'ref'), ...allOf(body, 'eqref'), ...allOf(body, 'autoref'), ...allOf(body, 'cref'), ...allOf(body, 'Cref')]) {
+      if (target === statement.label) continue;
+      if (a.sectionLabels.has(target)) { sectionRefs++; continue; }   // navigational, not derivational
+      if (!a.allLabels.has(target)) { unresolvedRefs++; continue; }
+      if (seen.has(target)) continue;
+      seen.add(target);
+      if (a.byLabel.has(target)) { graph.addRelation({ from: statement.label, to: target, type: proof ? 'DERIVED_FROM' : 'DEPENDS_ON' }); edges++; statementRefs++; }
+      else if (equationsUsed.has(target)) { graph.addRelation({ from: statement.label, to: target, type: 'DEPENDS_ON' }); edges++; equationRefs++; }
+    }
+    for (const key of allOf(body, 'cite')) { graph.addRelation({ from: statement.label, to: `cite:${key}`, type: 'REFERENCES' }); edges++; }
+  }
+
+  const audit = graph.audit();
+  const withoutProof = a.statements.filter((s) => s.label && !a.proofFor.has(s.label));
+
+  return {
+    record, graph, audit,
+    structure: {
+      parts: (tex.match(/^\\part\{/gm) || []).length,
+      sections: (tex.match(/^\\section\{/gm) || []).length,
+      subsections: (tex.match(/^\\subsection\{/gm) || []).length,
+      statements: a.statements.length,
+      statementsByType: countBy(a.statements.map((s) => STATEMENT_ENVIRONMENTS[s.environment])),
+      labelledStatements: a.statements.filter((s) => s.label).length,
+      proofEnvironments: a.proofs.length,
+      statementsWithAttachedProof: a.proofFor.size,
+      statementsWithoutAttachedProof: withoutProof.length,
+      numberedEquations: a.equations.length,
+      uniqueLabels: new Set((tex.match(/\\label\{([^}]+)\}/g) || [])).size,
+      bibitems: (tex.match(/\\bibitem/g) || []).length,
+      citationKeysUsed: cited.size,
+      equationNodes: equationsUsed.size,
+      dependencyEdges: edges,
+      statementToStatementEdges: statementRefs,
+      statementToEquationEdges: equationRefs,
+      sectionReferencesIgnored: sectionRefs,
+      unresolvedReferences: unresolvedRefs,
+      documentWideReferences: {
+        plainRef: (tex.match(/(?<![A-Za-z])\\ref\{/g) || []).length,
+        eqref: (tex.match(/\\eqref\{/g) || []).length,
+        cite: (tex.match(/\\cite\{/g) || []).length,
+      },
+    },
+    withoutProof: withoutProof.map((s) => ({ label: s.label, type: STATEMENT_ENVIRONMENTS[s.environment], line: s.line })),
+  };
+}
+
+const countBy = (values) => values.reduce((acc, v) => ({ ...acc, [v]: (acc[v] || 0) + 1 }), {});
+
+/* ----------------------------- CLI ----------------------------- */
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+  const [texPath, registrationPath, outPath] = process.argv.slice(2);
+  if (!texPath || !registrationPath) {
+    console.error('usage: node build-paper-manifest.mjs <paper.tex> <registration.json> [out.json]');
+    process.exit(2);
+  }
+  const tex = readFileSync(texPath, 'utf8');
+  const registration = JSON.parse(readFileSync(registrationPath, 'utf8'));
+  const built = buildFromTex({ tex, registration });
+
+  const output = {
+    schemaVersion: 'pcs-mvl-paper-manifest-0.1.0',
+    builtAtUtc: new Date().toISOString(),
+    textWithheld: 'Statement and proof text is deliberately not recorded. PCS_OBSERVATORY is publicly served and the source licence does not grant redistribution. Only hashes, structure and reference edges are kept.',
+    ...manifest(built.record),
+    heldExtractions: heldExtractions(built.record).length,
+    embeddedInstructionScan: {
+      linesChecked: built.record.instructionScan.checked,
+      findings: built.record.instructionScan.findings,
+      policy: built.record.instructionScan.policy,
+    },
+    structure: built.structure,
+    parserLimitations: [
+      'This manifest is produced by a LaTeX structure parser, not by reading the mathematics. Every number below describes the recorded graph, not the paper.',
+      'The paper declares no \\begin{definition}, \\begin{axiom} or \\begin{assumption} environment: its definitions and hypotheses are written in prose. The graph therefore has no self-standing root nodes, which is why unrootedChains equals the node count. That is a fact about this parser, NOT a finding that the paper has 120 unrooted arguments.',
+      'derivationBreaks counts premises whose verificationStatus is still NOT_RUN. Nothing has been verified yet, so almost every edge qualifies. It will only become meaningful once checks have been run and statuses set.',
+      'unverifiedLemmas equals the statement count for the same reason: no check has been run against any statement.',
+      'statementsWithoutAttachedProof counts statements with no \\begin{proof} immediately following. It does NOT mean those statements are unproved. thm:rh is one of them, and the paper says in its own text that a later section completes its proof. Each of the 25 must be read before anything is concluded.',
+      'Only references appearing inside a statement body or its attached proof become edges. A dependency argued in surrounding prose is invisible here, so 82 edges is a lower bound on the real structure, not a measurement of it.',
+      'citationKeysUsed counts \\cite inside statement and proof bodies only; the document as a whole uses \\cite 9 times against 84 bibliography entries. Whether the other entries are referred to by name in prose has not been checked.',
+      'No statement text, proof text or equation text is recorded anywhere in this file.',
+    ],
+    dependencyAudit: {
+      nodeCount: built.audit.nodeCount,
+      edgeCount: built.audit.edgeCount,
+      cycles: built.audit.cycles,
+      undefinedVariables: built.audit.undefinedVariables.length,
+      missingPremises: built.audit.missingPremises.length,
+      unverifiedLemmas: built.audit.unverifiedLemmas.length,
+      derivationBreaks: built.audit.derivationBreaks.length,
+      unrootedChains: built.audit.unrootedChains.length,
+      clean: built.audit.clean,
+      cleanMeans: built.audit.cleanMeans,
+      doesNotEstablish: 'None of these counts is a finding about the paper yet. Read parserLimitations before quoting any of them.',
+    },
+    statementsWithoutAttachedProof: built.withoutProof,
+  };
+  // Keep the big per-extraction list out of the committed manifest body; the
+  // counts and the no-proof list are what a reviewer needs.
+  delete output.extractions;
+  const json = JSON.stringify(output, null, 2) + '\n';
+  if (outPath) writeFileSync(outPath, json); else process.stdout.write(json);
+  console.error(`statements ${built.structure.statements}  proofs ${built.structure.proofEnvironments}  edges ${built.structure.dependencyEdges}  without proof ${built.withoutProof.length}`);
+}

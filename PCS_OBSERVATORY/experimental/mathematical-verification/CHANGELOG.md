@@ -1,5 +1,32 @@
 # PCS-MVL CHANGELOG
 
+## 0.2.0 — 2026-12-18 · 論文來源與結構層
+
+### 新增
+
+- `build-paper-manifest.mjs` —— LaTeX 結構解析器。找出命題環境與其緊接的證明,
+  建依賴圖,輸出 manifest。**不記錄論文本文**:每個命題物件的 `latex` 欄位寫的是
+  `[withheld: N characters at line L]`,測試會檢查這件事。
+- `papers/arxiv-2611.38136v2.manifest.json` —— arXiv:2611.38136v2 的結構清冊。
+  雜湊、結構普查、依賴圖審計、八條 `parserLimitations`、25 條無緊接證明的命題清單。
+- `build-paper-manifest.test.mjs` —— 7 項測試(合計 70)。
+
+### 關於 manifest 裡的數字
+
+`unrootedChains = 120`、`derivationBreaks = 65`、`unverifiedLemmas = 80`
+**不是對這篇論文的指控**,是解析器與未執行狀態的產物。
+這篇論文沒有任何 `definition` / `axiom` / `assumption` 環境,定義寫在散文裡,
+所以圖裡沒有自立根節點。`parserLimitations` 把八條都寫在 manifest 本體裡,
+任何引用這些數字的人都會先讀到它們。
+
+### 論文本文的處置
+
+TeX 原始檔下載到 scratchpad 的獨立空目錄,**不進 repo**。
+`PCS_OBSERVATORY/` 是公開 serve 的,arXiv 的 nonexclusive-distrib 1.0
+是給 arXiv 散布的權利,沒有給 PCS 轉發權。
+
+---
+
 ## 0.1.0 — 2026-12-18 · PHASE 01 audit, PHASE 02/03 core
 
 分支 `feature/pcs-mvl-01`,自 `origin/main` `cf885509` 開出。

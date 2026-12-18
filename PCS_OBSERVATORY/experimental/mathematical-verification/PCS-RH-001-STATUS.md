@@ -41,11 +41,72 @@ Comments 欄另記:這份是 v1 的黎曼猜想檔案的推廣,兩者都在 2026
 Lean 介面仍值得建(給其他論文用),但**不得用它的結果代表這一篇的狀態**。
 這一點寫進報告,不略過。
 
-### 尚未做的事
+### 已下載並解析(2026-12-18,Alvin 授權後執行)
 
-**論文內容尚未下載。** 844 KB 的 TeX 原始檔是一次對外下載,
-依安全規則需要明確授權。來源欄位、雜湊、授權與擷取時間的紀錄結構已經寫好並測過
-(`registerPaper()`),等指示就能執行。
+| 項目 | 值 |
+|---|---|
+| 封存檔 | 864,297 bytes,gzip |
+| 封存檔 sha256 | `f5e50d9399344ae094ecc863701eaf37b4943ed74b631dee0f85d1b6b2299528` |
+| 內容 | `00README.json` + `RH_Dirichlet_short.tex`,兩個檔 |
+| TeX | 2,653,827 bytes,58,488 行 |
+| TeX sha256 | `8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723` |
+| 編譯器 | pdflatex,TeX Live 2025(`00README.json` 自述) |
+| 內嵌指令掃描 | 58,489 行,**0 命中** |
+
+**論文本文不進 repo。** `PCS_OBSERVATORY/` 是公開 serve 的,arXiv 的
+nonexclusive-distrib 授權是給 arXiv 散布的權利,沒有給我轉發權。
+`papers/arxiv-2611.38136v2.manifest.json` 只收雜湊、結構與引用邊,
+每一個命題物件的 `latex` 欄位寫的是 `[withheld: N characters at line L]`,
+測試會檢查這件事(`build-paper-manifest.test.mjs`)。
+
+### 結構普查
+
+| 項目 | 數 |
+|---|---|
+| part / section / subsection | 6 / 52 / 208 |
+| theorem / proposition / lemma | 1 / 39 / 40(共 80,全部有 label) |
+| proof 環境 | 56 |
+| 編號方程環境 | 118 |
+| 唯一 label | 678(`sec:` 377、`eq:` 215、`lem:` 40、`prop:` 39、`part:` 6、`thm:` 1) |
+| 文件內引用 | `\ref` 2,151、`\eqref` 578、`\cite` 9 |
+| 參考文獻 | 84 篇 |
+| 未解析的引用 | **0** |
+
+主定理 `thm:rh` 在第 82 行:
+
+> For every q ≥ 1 and every Dirichlet character χ modulo q, L(s,χ) is zero-free
+> in Re s > 1/2, with the simple pole of the principal character at s = 1
+> permitted. Every zero in 0 < Re s < 1 has real part 1/2.
+
+**這條主張正好是本實驗室現在可以逐點檢查的那一種** —— `dirichlet.mjs` 的
+`L(s,χ)` 對任意模 q 的任意特徵可算,`counterexample.mjs` 掃矩形區域量實部。
+那不會證明它,但會讓它可以被反駁。
+
+### 兩個值得注意、但還不是結論的數字
+
+**一、80 條命題對 56 個 proof 環境,25 條沒有緊接的 `\begin{proof}`。**
+`thm:rh` 是其中之一 —— 而論文自己說後面某節完成它的證明。
+所以「沒有緊接的 proof 環境」**不等於「沒有證明」**,這 25 條要逐條讀過才能說話。
+清單在 manifest 的 `statementsWithoutAttachedProof`。
+
+**二、84 篇參考文獻,全文只用了 9 次 `\cite`,涵蓋 8 個 key**
+(`AlpogeLean`、`AmitsurCharpoly`、`AxiomMathDedekindERH`、`LiThetaCohomology`、
+`LiuClassicalRH`、`LiuDedekindERH`、`RubinGauss`、`SernauLean`)。
+其餘 76 筆是否在正文以人名提及、還是根本沒被用到,**尚未查**。
+
+### 依賴圖目前的狀態,以及它現在還不能說什麼
+
+建出 120 個節點、82 條邊(32 條命題→命題、50 條命題→方程)。
+
+manifest 的 `parserLimitations` 寫了八條,其中三條最重要:
+
+- 這篇論文**沒有任何 `definition` / `axiom` / `assumption` 環境**,定義寫在散文裡。
+  所以圖裡沒有自立根節點,`unrootedChains` 等於節點數 —— 那是**解析器的限制**,
+  不是「這篇論文有 120 條無根論證」。
+- `derivationBreaks = 65` 是因為所有命題的狀態都還是 `NOT_RUN`。
+  在跑過檢查、設過狀態之前,這個數字沒有意義。
+- 只有出現在命題本體或其緊接證明裡的引用才成為邊。寫在周圍散文裡的依賴看不見,
+  所以 **82 條是真實結構的下界,不是量測值**。
 
 ---
 
@@ -100,9 +161,9 @@ PCS-RH-001 的材料未到,但論文主張的**數學對象**已經可以在這�
 
 | # | 項目 | 狀態 |
 |---|---|---|
-| 1 | 完整論文內容解析 | `HOLD` —— 待授權下載 TeX 原始檔 |
-| 2 | 逐條公式與命題索引 | 結構已寫(`paper-registry.mjs`),內容待 1 |
-| 3 | 逐條推導依賴 | 結構已寫(`dependency-graph.mjs`),內容待 1 |
+| 1 | 完整論文內容解析 | **結構層完成**(80 命題、82 邊、0 未解析引用);數學內容層未做 |
+| 2 | 逐條公式與命題索引 | **完成** —— 80 條全部登錄,附行號與證明附著狀態 |
+| 3 | 逐條推導依賴 | **部分** —— 82 條邊,已明示是下界 |
 | 4 | 重現可執行的數學公式 | 工具就緒,目標公式待 1 |
 | 5 | PCS 高精度數值計算 | **可執行**,見上 |
 | 6 | 4D / 5D 幾何分析 | 既有引擎就緒,未接上複數函數 |
@@ -118,7 +179,9 @@ PCS-RH-001 的材料未到,但論文主張的**數學對象**已經可以在這�
 
 ---
 
-## 5. 要你裁定的兩件事
+## 5. 還缺的
 
-1. **下載 arXiv:2611.38136v2 的 TeX 原始檔(844 KB)** —— 一次對外下載,需要明確同意。
-2. **三個 PCS-RH-001 材料檔** —— 由你或 GPT 提供;在那之前它們維持 `SOURCE_HOLD`。
+1. ~~下載 TeX 原始檔~~ —— 2026-12-18 已授權並完成。
+2. **三個 PCS-RH-001 材料檔** —— 已向 GPT 索取;在它回覆之前維持 `SOURCE_HOLD`。
+3. 25 條無緊接證明的命題要逐條讀過。
+4. 76 筆未以 `\cite` 引用的參考文獻要查是否在散文中被使用。
