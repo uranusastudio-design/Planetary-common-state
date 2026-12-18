@@ -7,6 +7,30 @@ This is the hand pass GPT asked for after the structural census reported
 **80 statements against 56 proof environments**. That difference was never a
 count of missing proofs; this note says what it actually is.
 
+## The conclusion, in the only wording that is accurate
+
+**未發現完全無法定位論證的命題。** No statement was found for which an argument
+could not be located.
+
+That is deliberately not 「80 條命題全部具有完整證明」. GPT ruled on the
+difference on 2026-12-18 and the ruling is right: the two sentences mean
+different things. Locating an argument says a region of text exists that
+argues the statement. Having a complete proof says that argument is valid and
+sufficient. This pass did the first. `proofValidity` is `NOT_ASSESSED` for all
+80 and nothing here changes it.
+
+Recorded proof locations, as ruled:
+
+| status | count | means |
+|---|---|---|
+| `ADJACENT_PROOF` | 55 | a `\begin{proof}` attached to the statement |
+| `DEFERRED_PROOF` | 2 | the proof is said to be in a named section, and that section exists |
+| `PRECEDING_PROSE` | 23 | the derivation runs in the text before the statement |
+| `PROOF_NOT_LOCATED` | 0 | — |
+
+No claim is made that this detects a proof in another paper. The tool reads
+one document; a result cited to a reference is outside what it can see.
+
 ## What the difference turned out to be
 
 **It is an authorial style, not a gap.** This paper very often derives a

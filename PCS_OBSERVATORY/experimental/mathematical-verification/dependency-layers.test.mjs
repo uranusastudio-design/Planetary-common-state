@@ -166,3 +166,46 @@ test('buildLayers is deterministic apart from its timestamp', () => {
   delete b.builtAtUtc;
   assert.deepEqual(a, b);
 });
+
+/* ---- the wording the ruling fixed, and the reading record -------------- */
+
+const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+
+test('the census conclusion says what was found, not more', () => {
+  const handRead = read('./papers/arxiv-2611.38136v2.hand-read.md');
+  assert.match(handRead, /未發現完全無法定位論證的命題/);
+  // The rejected claim may be quoted in order to be disclaimed, and must not
+  // appear anywhere else. Banning the string outright would forbid saying
+  // what was wrong, which is the part worth keeping.
+  for (const line of handRead.split('\n')) {
+    if (!/全部具有完整證明|all 80 statements have complete proofs/i.test(line)) continue;
+    assert.match(line, /deliberately not 「/, `asserted rather than disclaimed: ${line}`);
+  }
+  assert.match(handRead, /Locating an argument says/);
+  // And the four statuses, as ruled.
+  for (const [status, count] of [['ADJACENT_PROOF', 55], ['DEFERRED_PROOF', 2], ['PRECEDING_PROSE', 23], ['PROOF_NOT_LOCATED', 0]]) {
+    assert.ok(
+      new RegExp(`\`${status}\`\\s*\\|\\s*${count}\\b`).test(handRead),
+      `${status} is not recorded as ${count}`,
+    );
+  }
+  assert.match(handRead, /No claim is made that this detects a proof in another paper/);
+  // The disclosure about changing the detector after seeing the case it missed.
+  assert.match(handRead, /Consequently/);
+});
+
+test('the reading record states its own progress and does not overstate it', () => {
+  const review = read('./papers/arxiv-2611.38136v2.statement-review.md');
+  assert.match(review, /\*\*4 of 27 read\.\*\*/);
+  assert.match(review, /## Not yet read: 23/);
+  assert.match(review, /Nothing about whether the paper proves RH/);
+  assert.match(review, /Not even that the four read are correct/);
+  assert.match(review, /NOT_ASSESSED/);
+  // No verdict words anywhere.
+  assert.ok(!/\bproof is (?:correct|valid|complete)\b/i.test(review));
+  assert.ok(!/\bRH is (?:proved|established)\b/i.test(review));
+  // The one thing it does claim must be the exact-arithmetic check, and the
+  // unstated step must be recorded as a question rather than a gap.
+  assert.match(review, /\*\*Identical\.\*\*/);
+  assert.match(review, /question for the author\*\*, not a gap/);
+});
