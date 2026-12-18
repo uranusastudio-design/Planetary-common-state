@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { searchZeros, classifySearch, OUTCOMES } from './counterexample.mjs';
+import { searchZeros, classifySearch, OUTCOMES, UNCERTAINTY_KINDS } from './counterexample.mjs';
 import { createSpecialFunctions } from './special-functions.mjs';
 import { batch, parameterSweep, precisionConvergence, independentCrossCheck, classifyError, agreeingDigits, numericalCheck, PRECISION_LADDER } from './verification-engine.mjs';
 
@@ -9,6 +9,19 @@ const offLineBy = (zero) => zero.sigma - 0.5;
 
 /* ---------------- the control experiment ---------------- */
 
+/**
+ * The only honest certification available in this file. These control
+ * functions are linear or quadratic factors written down by hand, so their
+ * roots are known exactly and the real part is a literal, not a measurement.
+ * Zeta and Dirichlet L have no such roots, which is exactly why a real
+ * counterexample cannot be certified this way.
+ */
+const exactAlgebraic = (roots) => ({
+  kind: 'EXACT_ALGEBRAIC',
+  justification: 'This control function is a product of hand-written linear factors, so its roots are exact literals and their real parts are known without any numerical step.',
+  certifies: (zero) => roots.some((root) => Math.abs(zero.sigma - root.sigma) < 1e-12 && Math.abs(zero.t - root.t) < 1e-9 && root.sigma !== 0.5),
+});
+
 test('CONTROL: a function with a zero off the line is reported as a confirmed counterexample', () => {
   // (s - (0.3 + 5i)) * (s - (0.5 + 9i)). One zero on the line, one at 0.3.
   // If the search cannot find this, NO_COUNTEREXAMPLE_FOUND from it would
@@ -16,9 +29,21 @@ test('CONTROL: a function with a zero off the line is reported as a confirmed co
   const evaluate = (c, s) => c.mul(c.sub(s, c.C('0.3', '5')), c.sub(s, c.C('0.5', '9')));
   const search = searchZeros({ evaluate, sigmaRange: [0.1, 0.9], sigmaSteps: 9, tRange: [3, 11], tSteps: 41, precision: 30, refinePrecision: 60, label: 'control' });
   assert.equal(search.zeros.length, 2, JSON.stringify(search.zeros));
-  const verdict = classifySearch({ search, claim: 'every zero has real part 1/2', predicate: onTheLine, deviation: offLineBy });
+  const certification = exactAlgebraic([{ sigma: 0.3, t: 5 }, { sigma: 0.5, t: 9 }]);
+  const verdict = classifySearch({ search, claim: 'every zero has real part 1/2', predicate: onTheLine, deviation: offLineBy, certification });
   assert.equal(verdict.outcome, OUTCOMES.CONFIRMED_COUNTEREXAMPLE);
   assert.equal(verdict.confirmed.length, 1);
+  assert.equal(verdict.certification.kind, 'EXACT_ALGEBRAIC');
+  assert.equal(verdict.uncertaintyKind, 'CERTIFIED_ROOT_ENCLOSURE');
+
+  // Without the certification the SAME numbers reach only CANDIDATE. This is
+  // the rule, not an accident: agreement between two passes of one algorithm
+  // is agreement with itself.
+  const uncertified = classifySearch({ search, claim: 'every zero has real part 1/2', predicate: onTheLine, deviation: offLineBy });
+  assert.equal(uncertified.outcome, OUTCOMES.CANDIDATE_COUNTEREXAMPLE);
+  assert.equal(uncertified.reproducedAtHigherPrecision.length, 1);
+  assert.equal(uncertified.uncertaintyKind, 'NUMERICAL_UNCERTAINTY_ESTIMATE');
+  assert.match(uncertified.nextStep, /CERTIFIED_ROOT_ENCLOSURE/);
   assert.ok(Math.abs(verdict.confirmed[0].sigma - 0.3) < 1e-20);
   assert.match(verdict.required, /shares no code/);
   assert.match(verdict.doesNotEstablish, /does not establish|Where in the argument/i);
@@ -29,7 +54,7 @@ test('CONTROL: an artificial symmetric polynomial is not a statement about zeta'
   // Nothing in the record may let that read as a counterexample to RH.
   const evaluate = (c, s) => c.sub(s, c.C('0.3', '5'));
   const search = searchZeros({ evaluate, sigmaRange: [0.1, 0.9], sigmaSteps: 9, tRange: [4, 6], tSteps: 11, precision: 30, label: 'artificial-control' });
-  const verdict = classifySearch({ search, claim: 'every zero of THIS CONTROL POLYNOMIAL has real part 1/2', predicate: onTheLine, deviation: offLineBy });
+  const verdict = classifySearch({ search, claim: 'every zero of THIS CONTROL POLYNOMIAL has real part 1/2', predicate: onTheLine, deviation: offLineBy, certification: exactAlgebraic([{ sigma: 0.3, t: 5 }]) });
   assert.equal(verdict.outcome, OUTCOMES.CONFIRMED_COUNTEREXAMPLE);
   assert.match(verdict.claim, /CONTROL POLYNOMIAL/);
   assert.doesNotMatch(verdict.claim, /Riemann|zeta|Dirichlet/i);
@@ -89,9 +114,13 @@ test('a deviation smaller than the refinement uncertainty is not called a counte
   assert.equal(verdict.withinUncertainty.length, 1);
   assert.match(verdict.reason, /smaller than the refinement uncertainty were set aside/);
 
-  // The same deviation, now larger than the uncertainty, is not set aside.
+  // The same deviation, now larger than the uncertainty, is not set aside —
+  // but a deviation surviving both passes is still only a CANDIDATE, because
+  // nothing here certifies where the true zero is.
   const real = { ...search, zeros: [zero(5, 0.4, 1e-20), zero(9, 0.5, 0)], zerosAtHigherPrecision: [zero(5, 0.4, 1e-30), zero(9, 0.5, 0)] };
-  assert.equal(classifySearch({ search: real, claim: 'c', predicate: strict, deviation: offLineBy }).outcome, OUTCOMES.CONFIRMED_COUNTEREXAMPLE);
+  const survived = classifySearch({ search: real, claim: 'c', predicate: strict, deviation: offLineBy });
+  assert.equal(survived.outcome, OUTCOMES.CANDIDATE_COUNTEREXAMPLE);
+  assert.equal(survived.reproducedAtHigherPrecision.length, 1);
 
   // Without a deviation function nothing can be set aside, which is why one
   // is supplied everywhere a real search is classified.
@@ -189,4 +218,28 @@ test('a numerical check carries both statuses and never upgrades itself', () => 
   assert.equal(pass.verification, 'NUMERICAL_PASS');
   const notRun = numericalCheck({ id: 'n2', passed: true, execution: 'FAILED', precision: 50, method: 'ETA' });
   assert.equal(notRun.verification, 'NOT_RUN');
+});
+
+/* ---- the certification gate itself ---- */
+
+test('a certification without a stated mathematical argument is refused', () => {
+  const search = {
+    zeros: [{ t: 5, sigma: 0.4, re: '0.4', im: '5', uncertainty: 1e-30, precision: 30, residual: '0' }],
+    zerosAtHigherPrecision: [{ t: 5, sigma: 0.4, re: '0.4', im: '5', uncertainty: 1e-40, precision: 60, residual: '0' }],
+    region: { sigmaRange: [0.2, 0.8], tRange: [1, 12], sigmaSteps: 7, tSteps: 12, sigmaStep: 0.1, tStep: 1 },
+    confirmPrecision: 60, samplingLimitation: 'x',
+  };
+  const args = { search, claim: 'c', predicate: (z) => z.sigma === 0.5, deviation: offLineBy };
+  assert.throws(() => classifySearch({ ...args, certification: { kind: 'WISHFUL', certifies: () => true, justification: 'a'.repeat(40) } }), (e) => e.code === 'INVALID_CERTIFICATION');
+  assert.throws(() => classifySearch({ ...args, certification: { kind: 'EXACT_ALGEBRAIC', justification: 'a'.repeat(40) } }), (e) => e.code === 'INVALID_CERTIFICATION');
+  assert.throws(() => classifySearch({ ...args, certification: { kind: 'EXACT_ALGEBRAIC', certifies: () => true, justification: 'short' } }), (e) => e.code === 'INVALID_CERTIFICATION');
+});
+
+test('the two kinds of uncertainty say plainly what they are worth', () => {
+  assert.match(UNCERTAINTY_KINDS.NUMERICAL_UNCERTAINTY_ESTIMATE.doesNotEstablish, /diagnostic, not a bound/);
+  assert.match(UNCERTAINTY_KINDS.CERTIFIED_ROOT_ENCLOSURE.establishes, /mathematical argument/);
+  // Every zero the search produces is labelled as the weaker kind.
+  const evaluate = (c, s) => c.sub(s, c.C('0.5', '5'));
+  const search = searchZeros({ evaluate, sigmaRange: [0.2, 0.8], sigmaSteps: 7, tRange: [4, 6], tSteps: 9, precision: 30 });
+  for (const zero of search.zeros) assert.equal(zero.uncertaintyKind, 'NUMERICAL_UNCERTAINTY_ESTIMATE');
 });

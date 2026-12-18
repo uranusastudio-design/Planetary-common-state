@@ -182,6 +182,18 @@ PCS-RH-001 的材料未到,但論文主張的**數學對象**已經可以在這�
 ## 5. 還缺的
 
 1. ~~下載 TeX 原始檔~~ —— 2026-12-18 已授權並完成。
-2. **三個 PCS-RH-001 材料檔** —— 已向 GPT 索取;在它回覆之前維持 `SOURCE_HOLD`。
+2. **三個 PCS-RH-001 材料檔** —— GPT 已從 ChatGPT 檔案庫取回,打包成
+   `PCS-RH-001-original-materials.zip`,**等 Alvin 轉交原始位元組**。
+   宣告的 SHA-256:
+
+   | 檔 | sha256 |
+   |---|---|
+   | `PCS-RH-001-5D.json` (3,295 B) | `c32099425e998e8c9955d0be36d9bafffaf354baff2073c3abb7c7ab110e03ce` |
+   | `PCS-RH-001-symmetry-control.5d.json` (1,627 B) | `346c3de7f9523c3d163946dfb1a80c9c7a0ce41f6531f46ecd73e83de6f5f428` |
+   | `PCS-RH-001-engine-results.json` (1,543 B) | `5c0788b53bfb814369b1bcd02e18b93c493b542cf0837f4c89548fbd82be687d` |
+
+   收到後核對原始位元組與雜湊,通過才解除 `SOURCE_HOLD`。
+   **取得材料不等於重現完成**:原始 JSON 不覆寫,用既有引擎重跑,
+   另存 `reproduction-results`,不為了對上歷史結果調參。
 3. 25 條無緊接證明的命題要逐條讀過。
 4. 76 筆未以 `\cite` 引用的參考文獻要查是否在散文中被使用。

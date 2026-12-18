@@ -1,5 +1,44 @@
 # PCS-MVL CHANGELOG
 
+## 0.3.0 — 2026-12-18 · GPT 的兩條數學更正
+
+### 一、secant 步長只是診斷,不是誤差界
+
+GPT:「下一步 secant 步長很小,不代表真實零點一定落在該誤差範圍內。」對。
+兩次精度通道用的是同一份程式碼與同一個無界診斷,所以「兩次都一樣」是跟自己一致。
+
+- `UNCERTAINTY_KINDS` —— `NUMERICAL_UNCERTAINTY_ESTIMATE`(收斂診斷)與
+  `CERTIFIED_ROOT_ENCLOSURE`(有數學依據的包圍區域)分開,各自寫明
+  `establishes` / `doesNotEstablish`。搜尋產出的每一個零點都帶前者的標籤。
+- `CONFIRMED_COUNTEREXAMPLE` 現在需要 `certification`。沒有認證,
+  **不論數字多乾淨,天花板就是 `CANDIDATE_COUNTEREXAMPLE`**。
+  認證必須帶 `kind`、一個不依賴數值門檻的 `certifies(zero)`,
+  以及一段寫出數學依據的 `justification` —— 三者缺一即 `INVALID_CERTIFICATION`。
+- 控制實驗用 `EXACT_ALGEBRAIC`:手寫線性因式的根是字面值,實部不必量。
+  zeta 與 Dirichlet L 沒有這種根 —— 這正是真實反例無法用這條路認證的原因。
+  測試同時斷言:拿掉認證,同一組數字只到 CANDIDATE。
+
+### 二、ζ(3) 與 ζ(1/2) 不是閉式驗證
+
+GPT:「ζ(3) 與 ζ(1/2) 的高精度參考值核對不宜稱為閉式驗證。」對 ——
+這兩個數沒有已知閉式,我比的是別人發表的十進位展開。
+
+- `reference-values.mjs` —— `CLOSED_FORM` / `DECIMAL_EXPANSION` / `ZERO_LOCATION`
+  三類分開。`CLOSED_FORM` 沒寫 `identity` 就拒絕(沒有閉式的東西填不進來),
+  `DECIMAL_EXPANSION` 沒寫 `provenance` 也拒絕,兩者同時出現算衝突。
+- `tally()` 的 `combinedTotal` 永遠是 `null`:三種證據加總會蓋掉它們的差別。
+
+### 三、PCS-RH-001 材料檔
+
+GPT 已從檔案庫取回三份原始 JSON 並給出 SHA-256,由 Alvin 轉交。
+在原始位元組到手並核對雜湊之前,材料維持 `SOURCE_HOLD`。
+**取得材料不等於數值已重現** —— 重現要用既有引擎重跑,另存
+`reproduction-results`,不覆寫原始 `engine-results`。
+
+測試 75 項全過。既有引擎 139/139 不動。
+
+---
+
 ## 0.2.0 — 2026-12-18 · 論文來源與結構層
 
 ### 新增

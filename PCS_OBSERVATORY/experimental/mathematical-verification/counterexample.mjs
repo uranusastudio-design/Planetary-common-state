@@ -7,12 +7,25 @@
  *
  * Outcomes, kept apart on purpose:
  *   CANDIDATE_COUNTEREXAMPLE  a point where the claim appears to fail
- *   CONFIRMED_COUNTEREXAMPLE  that point survived higher precision and a
- *                             second, independent algorithm
+ *   CONFIRMED_COUNTEREXAMPLE  that point is certified, by mathematics and not
+ *                             by a numerical threshold, to fail the claim
  *   NO_COUNTEREXAMPLE_FOUND   the search ran and found nothing
  *   SEARCH_INCONCLUSIVE       the search could not complete its own checks
  *
  * NO_COUNTEREXAMPLE_FOUND is not a proof and the record says so in words.
+ *
+ * On the two kinds of uncertainty (GPT ruling, 2026-12-18). The secant step
+ * this module reports is a NUMERICAL_UNCERTAINTY_ESTIMATE: a convergence
+ * diagnostic. A small step does NOT prove the true zero lies within it.
+ * A CERTIFIED_ROOT_ENCLOSURE — an interval with a mathematical argument
+ * behind it — is a different object, and this module does not produce one.
+ * Therefore no amount of agreement between precision passes can, on its own,
+ * promote a candidate to CONFIRMED_COUNTEREXAMPLE for a real mathematical
+ * claim. `classifySearch` requires a `certification` for that promotion, and
+ * without one the ceiling is CANDIDATE_COUNTEREXAMPLE however clean the
+ * numbers look. This is the rule that stops the laboratory from announcing
+ * its own rounding as a refutation of the Riemann Hypothesis — which the
+ * first version of this file did.
  */
 import { createComplexContext } from './complex.mjs';
 
@@ -22,6 +35,30 @@ export const OUTCOMES = Object.freeze({
   CONFIRMED_COUNTEREXAMPLE: 'CONFIRMED_COUNTEREXAMPLE',
   NO_COUNTEREXAMPLE_FOUND: 'NO_COUNTEREXAMPLE_FOUND',
   SEARCH_INCONCLUSIVE: 'SEARCH_INCONCLUSIVE',
+});
+
+/** How much a reported interval is actually worth. */
+export const UNCERTAINTY_KINDS = Object.freeze({
+  NUMERICAL_UNCERTAINTY_ESTIMATE: {
+    id: 'NUMERICAL_UNCERTAINTY_ESTIMATE',
+    establishes: 'How fast the refinement was still moving when it stopped.',
+    doesNotEstablish: 'That the true zero lies inside it. It is a diagnostic, not a bound.',
+  },
+  CERTIFIED_ROOT_ENCLOSURE: {
+    id: 'CERTIFIED_ROOT_ENCLOSURE',
+    establishes: 'That a zero exists in the stated region, by a mathematical argument (interval arithmetic, an argument-principle count, or exact algebra).',
+    doesNotEstablish: 'Anything about zeros outside the stated region.',
+  },
+});
+
+/** What is allowed to promote a candidate to a confirmed counterexample. */
+export const CERTIFICATION_KINDS = Object.freeze({
+  /** The function's roots are known exactly, in closed form. Only honest for
+   *  artificial control functions; zeta and Dirichlet L have no such roots. */
+  EXACT_ALGEBRAIC: 'EXACT_ALGEBRAIC',
+  /** A rigorous enclosure from interval arithmetic or an argument-principle
+   *  count. Not implemented here; declaring it requires supplying the proof. */
+  CERTIFIED_ROOT_ENCLOSURE: 'CERTIFIED_ROOT_ENCLOSURE',
 });
 
 export class SearchError extends Error {
@@ -139,7 +176,11 @@ export function searchZeros({
         re: s1.re.toSignificantDigits(digits).toString(),
         im: s1.im.toSignificantDigits(digits).toString(),
         residual: rc.abs(f1).toSignificantDigits(5).toString(),
-        uncertainty, precision: digits,
+        uncertainty,
+        // The name travels with the number, so no caller can mistake a
+        // convergence diagnostic for a proved bound on where the zero is.
+        uncertaintyKind: UNCERTAINTY_KINDS.NUMERICAL_UNCERTAINTY_ESTIMATE.id,
+        precision: digits,
       });
     }
     return found.sort((a, b) => a.t - b.t);
@@ -167,7 +208,12 @@ export function searchZeros({
  * Decide an outcome for a predicate over the located zeros.
  * `predicate(zero)` returns true when the zero satisfies the claim.
  */
-export function classifySearch({ search, predicate, claim, deviation = null, uncertaintyFactor = 10, tolerance = 1e-20 }) {
+export function classifySearch({ search, predicate, claim, deviation = null, uncertaintyFactor = 10, tolerance = 1e-20, certification = null }) {
+  if (certification !== null) {
+    if (!CERTIFICATION_KINDS[certification.kind]) fail('INVALID_CERTIFICATION', `certification.kind must be one of ${Object.keys(CERTIFICATION_KINDS).join(', ')}.`);
+    if (typeof certification.certifies !== 'function') fail('INVALID_CERTIFICATION', 'certification.certifies(zero) must be a function that decides, without reference to the numerical threshold, whether this point genuinely fails the claim.');
+    if (typeof certification.justification !== 'string' || certification.justification.length < 20) fail('INVALID_CERTIFICATION', 'certification.justification must state the mathematical grounds in words. A certification without a stated argument is not a certification.');
+  }
   if (!search?.zeros) fail('INVALID_SEARCH', 'A completed search record is required.');
   if (typeof predicate !== 'function') fail('INVALID_SEARCH', 'A predicate is required.');
   // `deviation(zero)` says how far this zero is from satisfying the claim.
@@ -198,6 +244,7 @@ export function classifySearch({ search, predicate, claim, deviation = null, unc
   if (!failures.length) {
     return Object.freeze({
       ...base, outcome: OUTCOMES.NO_COUNTEREXAMPLE_FOUND,
+      uncertaintyKind: UNCERTAINTY_KINDS.NUMERICAL_UNCERTAINTY_ESTIMATE.id,
       withinUncertainty: Object.freeze(withinUncertainty.map(Object.freeze)),
       reason: withinUncertainty.length
         ? `All ${search.zeros.length} located zeros satisfied the claim at ${search.zeros[0].precision} digits once ${withinUncertainty.length} apparent deviation(s) smaller than the refinement uncertainty were set aside.`
@@ -224,13 +271,35 @@ export function classifySearch({ search, predicate, claim, deviation = null, unc
       samplingLimitation: search.samplingLimitation,
     });
   }
+  // Surviving two precision passes is NOT enough. Both passes use the same
+  // code and the same unbounded diagnostic, so agreement between them is
+  // agreement with itself. A promotion to CONFIRMED needs an argument from
+  // outside the numerics.
+  const certified = certification ? survived.filter((zero) => certification.certifies(zero) === true) : [];
+  if (!certified.length) {
+    return Object.freeze({
+      ...base, outcome: OUTCOMES.CANDIDATE_COUNTEREXAMPLE,
+      candidates: Object.freeze(failures.map(Object.freeze)),
+      withinUncertainty: Object.freeze(withinUncertainty.map(Object.freeze)),
+      reproducedAtHigherPrecision: Object.freeze(survived.map(Object.freeze)),
+      confirmPrecision: search.confirmPrecision,
+      uncertaintyKind: UNCERTAINTY_KINDS.NUMERICAL_UNCERTAINTY_ESTIMATE.id,
+      reason: `${survived.length} located zero(s) failed the claim at both ${failures[0].precision} and ${search.confirmPrecision} digits${certification ? ', but the supplied certification did not certify any of them' : ', and no certification was supplied'}.`,
+      doesNotEstablish: 'That a counterexample exists. Reproducing a deviation at higher precision shows the deviation is stable under this algorithm; it does not show the true zero is where the algorithm puts it.',
+      nextStep: 'Obtain a CERTIFIED_ROOT_ENCLOSURE, or exact roots, and an independent high-precision computation that shares no code with this one. Until then this stays a candidate, whatever the digits say.',
+      samplingLimitation: search.samplingLimitation,
+    });
+  }
   return Object.freeze({
     ...base, outcome: OUTCOMES.CONFIRMED_COUNTEREXAMPLE,
     candidates: Object.freeze(failures.map(Object.freeze)),
     withinUncertainty: Object.freeze(withinUncertainty.map(Object.freeze)),
-    confirmed: Object.freeze(survived.map(Object.freeze)),
+    reproducedAtHigherPrecision: Object.freeze(survived.map(Object.freeze)),
+    confirmed: Object.freeze(certified.map(Object.freeze)),
     confirmPrecision: search.confirmPrecision,
-    reason: `${survived.length} located zero(s) failed the claim at both ${failures[0].precision} and ${search.confirmPrecision} digits.`,
+    certification: Object.freeze({ kind: certification.kind, justification: certification.justification }),
+    uncertaintyKind: UNCERTAINTY_KINDS.CERTIFIED_ROOT_ENCLOSURE.id,
+    reason: `${certified.length} located zero(s) failed the claim at ${failures[0].precision} and ${search.confirmPrecision} digits AND were certified by ${certification.kind}.`,
     doesNotEstablish: 'Where in the argument the error lies, nor that the rest of the work is wrong. It establishes that this claim, as stated, does not hold at this point.',
     required: 'Before this is published anywhere it must also be reproduced by an algorithm that shares no code with the one that found it.',
     tolerance,
