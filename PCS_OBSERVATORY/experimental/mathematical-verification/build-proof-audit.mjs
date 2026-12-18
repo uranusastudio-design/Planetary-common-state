@@ -94,6 +94,10 @@ export function buildAudit({ tex, root }) {
       line: a.allLabels.get(s.label) ?? found.evidence.statementLine,
       depthFromRoot: reach.has(s.label) ? reach.get(s.label) : null,
       reachableFromRoot: reach.has(s.label),
+      /* Not "unreachable": only that two parsing rules did not reach it. */
+      reachabilityStatus: reach.has(s.label)
+        ? 'REACHABLE_BY_EXPLICIT_REFERENCE'
+        : 'REACHABILITY_NOT_ESTABLISHED',
       dependsOn: edges.filter((e) => e.from === s.label).map((e) => e.to),
       dependedOnBy: edges.filter((e) => e.to === s.label).map((e) => e.from),
     });
@@ -127,7 +131,9 @@ export function buildAudit({ tex, root }) {
     counts: {
       labelledStatements: statements.length,
       reachableFromRoot: statements.filter((s) => s.reachableFromRoot).length,
-      notReachableFromRoot: statements.filter((s) => !s.reachableFromRoot).length,
+      reachabilityNotEstablished: statements.filter((s) => !s.reachableFromRoot).length,
+      reachabilityNotEstablishedMeans:
+        'The explicit-reference walk did not reach these from the root. That is a property of the parsing rule, not a finding that they are unreachable under every possible mathematical dependency, and not an accusation: a statement the main theorem does not use should be here.',
       byProofLocation: byLocation,
       proofNotLocated: byLocation.PROOF_NOT_LOCATED,
       proofNotLocatedMeans:

@@ -140,6 +140,9 @@ a divergence-of-reciprocals argument that was skimmed, not checked).
 3. **The reading order is the tool's, not the mathematics'.** Depth comes from
    explicit references, which `dependency-layers.mjs` records as references
    and not as dependencies. Reading in this order may well be the wrong order.
+   The 27 are the statements the explicit-reference walk reached; for the
+   other 53 the status is `REACHABILITY_NOT_ESTABLISHED`, meaning the walk
+   did not reach them, not that nothing reaches them.
 4. **No new dependency edges were added.** None were found that the explicit
    layer had missed. Had any been, they would go to L3 with this reader named
    and a reason, not into L1.

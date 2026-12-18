@@ -121,12 +121,15 @@ to know a detector was changed after seeing the case that broke it.
 3. **Nothing here supports or refutes GRH.** The paper claims the generalized
    Riemann hypothesis for Dirichlet L-functions. This note is about where its
    arguments are written.
-4. **Reachability is partial.** The dependency walk reaches 27 of 80
-   statements from `thm:rh`. The other 53 are not unused — the walk follows
-   `\ref` and `\eqref` inside statements, their attached proofs, and deferral
-   target sections. A result invoked in prose by name, without its label,
-   is invisible to it. The 53 are a limit of the tool, not a finding about
-   the paper.
+4. **Reachability is `REACHABILITY_NOT_ESTABLISHED` for 53 of the 80.** The
+   walk reaches 27 from `thm:rh` by following `\ref` and `\eqref` inside
+   statements, their attached proofs, and deferral target sections. For the
+   other 53 reachability was **not established** — which is not the same as
+   establishing that they are unreachable. A result invoked in prose by
+   name, without its label, is invisible to the walk, and a dependency the
+   author never wrote down is invisible to every parser. The 53 are a limit
+   of the tool, not a finding about the paper, and the status word is chosen
+   so that the limit cannot be read as the finding.
 
 ## What to read next
 

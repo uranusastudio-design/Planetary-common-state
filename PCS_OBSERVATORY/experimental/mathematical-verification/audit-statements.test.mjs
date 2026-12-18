@@ -138,7 +138,8 @@ test('the audit reads outward from the root, not down the page', () => {
 });
 
 test('the audit says what its reachability misses', () => {
-  assert.ok(AUDIT.counts.notReachableFromRoot > 0);
+  assert.ok(AUDIT.counts.reachabilityNotEstablished > 0);
+  assert.match(AUDIT.counts.reachabilityNotEstablishedMeans, /property of the parsing rule/);
   assert.ok(AUDIT.limitations.some((x) => /without referencing its label is invisible/.test(x)));
   assert.ok(AUDIT.limitations.some((x) => /proofValidity is NOT_ASSESSED everywhere/.test(x)));
 });

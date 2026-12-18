@@ -119,9 +119,13 @@ test('unresolved candidates keep no invented target', () => {
 });
 
 test('the unreachable list is offered as information, not as an accusation', () => {
-  assert.equal(LAYERS.reachability.unreachableUnderEveryRule.length, 53);
-  assert.match(LAYERS.reachability.unreachableMeans, /not an accusation/);
-  assert.match(LAYERS.reachability.unreachableMeans, /should be here/);
+  assert.equal(LAYERS.reachability.reachabilityNotEstablished.length, 53);
+  const means = LAYERS.reachability.reachabilityNotEstablishedMeans;
+  assert.match(means, /not an accusation/);
+  assert.match(means, /should be here/);
+  // The name was changed because the old one overclaimed: not reached by two
+  // parsing rules is not unreachable under every mathematical dependency.
+  assert.match(means, /does not assert that they are unreachable/);
 });
 
 test('the built graph withholds statement text but keeps the matched phrase', () => {

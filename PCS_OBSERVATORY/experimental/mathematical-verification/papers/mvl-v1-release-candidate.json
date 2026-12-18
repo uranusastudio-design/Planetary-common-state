@@ -1,0 +1,171 @@
+{
+  "releaseCandidate": "PCS-MVL-V1-RC1",
+  "specification": "PCS-MVL-V1-ACCEPTANCE-01",
+  "fixedAtUtc": "2026-12-18T13:12:35.184Z",
+  "branch": "feature/pcs-mvl-01",
+  "head": "76754b95a9c8240594394955b8f56d8d68ff6a26",
+  "base": "cf885509a12741862073b3e55952ad0b89d9932b",
+  "commits": [
+    {
+      "sha": "76754b95a9c8240594394955b8f56d8d68ff6a26",
+      "subject": "feat(mvl): PCS-MVL-V1-ACCEPTANCE-01, and the three things it caught"
+    },
+    {
+      "sha": "b4865356c4e2217509756c370a0a2e1acc3a5437",
+      "subject": "feat(mvl): finish the three modules, and let each one say what it cannot do"
+    },
+    {
+      "sha": "ea0e9c912083adc81c798bc7b4ee024f2ab28daf",
+      "subject": "docs(mvl): read four of the twenty-seven, and say so in those words"
+    },
+    {
+      "sha": "6930334aed02989adfb09d14ecec19c01e912c10",
+      "subject": "feat(mvl): measure the privacy claim, and split the dependency graph in three"
+    },
+    {
+      "sha": "8e9cccc76f9611df7ccd3f3d46d16c627553694b",
+      "subject": "feat(mvl): open the laboratory to everyone, on the same terms as ourselves"
+    },
+    {
+      "sha": "bf0063df3a65a88b014ad46b9963a780294e8bbc",
+      "subject": "feat(mvl): the 24 missing proofs were a style, not a gap"
+    },
+    {
+      "sha": "c24b04aedc3a764ca403884bcabfdf09edb74b4f",
+      "subject": "feat(mvl): the materials are published, and the licence says what it does not cover"
+    },
+    {
+      "sha": "f603b2592b93105773dd5c8605b6ed78c735a0f6",
+      "subject": "feat(mvl): PCS-RH-001 reproduces to the last digit, and says what that is worth"
+    },
+    {
+      "sha": "b7ede21141cf7a0589a212427ac5af5fc2f25217",
+      "subject": "fix(mvl): a small secant step is not a proof of where the zero is"
+    },
+    {
+      "sha": "9b2fd8f6d37a03bd8794ddc30c8a0c8e702fe9f7",
+      "subject": "feat(mvl): the paper is now a graph, and the graph says what it cannot say"
+    },
+    {
+      "sha": "1729e03715dc754b6c53dd5e879304732c1bbb8c",
+      "subject": "feat(mvl): PHASE 01 audit, and a verification core that refuses three things"
+    }
+  ],
+  "filesChangedOutsideMvl": [
+    ".github/ISSUE_TEMPLATE/01-paper-verification-request.yml",
+    ".github/ISSUE_TEMPLATE/02-mathematical-counterexample.yml",
+    ".github/ISSUE_TEMPLATE/03-independent-reproduction.yml",
+    ".github/ISSUE_TEMPLATE/04-scientific-error-report.yml",
+    ".github/ISSUE_TEMPLATE/05-mathematical-model-contribution.yml",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    "PCS_OBSERVATORY/index.html",
+    "README.md"
+  ],
+  "servedAssets": [
+    {
+      "path": "PCS_OBSERVATORY/experimental/mathematical-verification/index.html",
+      "bytes": 7497,
+      "sha256": "0c0e07f96588ce8dc4822fc761bda42f2cd9ff8148846b695d01a981e51333a2"
+    },
+    {
+      "path": "PCS_OBSERVATORY/experimental/mathematical-verification/mvl.css",
+      "bytes": 5330,
+      "sha256": "071bcf169b093fa0f2e969e1020ebde467060a4290ea32468f3177ba07e3b73b"
+    },
+    {
+      "path": "PCS_OBSERVATORY/experimental/mathematical-verification/mvl.mjs",
+      "bytes": 13954,
+      "sha256": "dd2b75580f85cc9ee032fc50f782c202c848c5bb07368655bd5b34c7bf2e8cd8"
+    },
+    {
+      "path": "PCS_OBSERVATORY/experimental/mathematical-verification/import-paper.mjs",
+      "bytes": 8236,
+      "sha256": "476568c999e0721e3aecfd754dc1a369c1d27cf7807d22cc7cd54578fc3e3498"
+    },
+    {
+      "path": "PCS_OBSERVATORY/experimental/mathematical-verification/verification-report.mjs",
+      "bytes": 5504,
+      "sha256": "36b2b1fe47fd7d00b0c6ab17b031d69b94045bcce6183ce93890c2dd24c65769"
+    },
+    {
+      "path": "PCS_OBSERVATORY/experimental/mathematical-verification/verification-status.mjs",
+      "bytes": 6900,
+      "sha256": "c1f714e4b1c44b6bae0fa0eaabfbcdfdaac38efacf8fef8918c961f305c13147"
+    },
+    {
+      "path": "PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/geometric-evolution/expression.mjs",
+      "note": "Shared with the 4D viewer. Imported, never modified by this release.",
+      "sha256": "2bf19327a7aba9554fc0c160f63f45cf86b1a8c619be5213dea633e1c09f840e"
+    }
+  ],
+  "tests": {
+    "mvl": 175,
+    "geometricEvolution": 139,
+    "scope": "These two suites only. No claim is made about the rest of the repository."
+  },
+  "gates": {
+    "G01": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G02": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G03": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G04": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G05": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G06": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G07": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G08": {
+      "local": "REQUIRES_PRODUCTION",
+      "production": "NOT_RUN"
+    },
+    "G09": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G10": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G11": {
+      "local": "PASS",
+      "production": "NOT_RUN"
+    },
+    "G12": {
+      "local": "REQUIRES_PRODUCTION",
+      "production": "NOT_RUN"
+    }
+  },
+  "knownLimits": [
+    "Lean is not installed and the page offers no Lean interface. BACKEND_NOT_AVAILABLE.",
+    "PDF import always returns EXTRACTION_HOLD; no text is extracted from a PDF.",
+    "SymPy runs locally in a repository-side virtualenv. It is NOT wired to the public page and no visitor can reach it.",
+    "No SymPy check has been run against arXiv:2611.38136v2: of its 2,869 displayed formulas, 2,802 carry no domain, so none is checkable without a human supplying one.",
+    "Of the paper’s 80 statements, 4 have been read. The other 23 reachable ones have not.",
+    "The privacy measurement is VERIFIED_FOR_THIS_BUILD against a local static server, not against the deployed site."
+  ],
+  "whatAcceptanceWouldMean": "That the laboratory behaves as described and its limits are stated honestly. It would not mean that arXiv:2611.38136v2 has been verified, that RH is established, or that any proof has been checked.",
+  "deploymentAuthorization": "NOT_GRANTED",
+  "notEstablished": [
+    "RH",
+    "GRH",
+    "PROPOSITION_47_1"
+  ]
+}

@@ -225,9 +225,14 @@ export function buildLayers({ tex, root }) {
       addedByCandidates: [...r2.keys()].filter((label) => !r1.has(label)).sort(),
       addedByCandidatesMeans:
         'Nodes added by candidate edges are NOT reachable in any confirmed sense. They are listed so a reader can see what the candidate layer would change if it were believed, which it should not be until reviewed. An empty list does not mean the candidate layer is worthless: see statistics.L2.',
-      unreachableUnderEveryRule: statements.filter((label) => !r1.has(label) && !r2.has(label)).sort(),
-      unreachableMeans:
-        'Not reached from the root by explicit references, nor by candidate ones. This is not an accusation. A statement the main theorem does not use should be here, and some of these are plainly auxiliary results for other parts of the paper. It is the list to read if you want to know what the main line does not touch.',
+      /* Named REACHABILITY_NOT_ESTABLISHED, not "unreachable". The earlier
+       * name claimed more than the walk can support: it said these are
+       * unreachable under every rule, when all that was shown is that two
+       * parsing rules did not reach them. A dependency carried in prose, or
+       * one the author never wrote down, is invisible to both. */
+      reachabilityNotEstablished: statements.filter((label) => !r1.has(label) && !r2.has(label)).sort(),
+      reachabilityNotEstablishedMeans:
+        'Reachability from the root was NOT ESTABLISHED for these, by explicit references or by candidate ones. That is a statement about the parser, not about the paper: it does not assert that they are unreachable under every possible mathematical dependency. It is also not an accusation — a statement the main theorem does not use should be here, and some of these are plainly auxiliary results for other parts of the paper.',
     },
     deferralTargetsFollowed: [...deferralTargets].sort(),
     l1: graph.l1,

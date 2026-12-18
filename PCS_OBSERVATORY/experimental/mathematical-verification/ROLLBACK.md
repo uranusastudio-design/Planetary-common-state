@@ -31,6 +31,40 @@ The new page is **additive and self-contained**:
 
 So a rollback removes files. It does not have to repair anything.
 
+## What a full rollback must remove
+
+GPT's ruling of 2026-12-18 made this explicit, and it is worth stating
+because "take the page down" is not the whole change. A full rollback
+restores **all four** of this release's additions:
+
+| addition | restore by | note |
+|---|---|---|
+| the laboratory page and its modules | revert the commits | self-contained; nothing else imports it |
+| the research-navigation entry in `PCS_OBSERVATORY/index.html` | revert the one line | the visible part; leaving it behind gives a 404 |
+| the `## Open Research Verification` section of `README.md` | revert the section | points at a page that would no longer exist |
+| `.github/ISSUE_TEMPLATE/` (six files) | revert, **or keep deliberately** | see below |
+
+Leaving the navigation entry while removing the page is the failure mode to
+avoid: a visitor clicks a link in the frozen observatory and lands on
+nothing. If only a partial rollback is wanted, remove the entry **first**.
+
+### Cache and stale links
+
+- The page's own assets carry `?v=mvl-1`. After a rollback those URLs 404
+  rather than serving a stale laboratory, which is the safe direction.
+- No existing `?v=` token changes, because the page was never in the frozen
+  deploy closure. No re-mint is needed on the way out, just as none was
+  needed on the way in.
+- A visitor holding the page open keeps a working copy in memory until they
+  reload. Nothing they do there reaches a server, so there is no stale write
+  to worry about.
+- External links to `/experimental/mathematical-verification/` will 404.
+  That is correct after a withdrawal; it is not an error to repair.
+- Verify after deploying a rollback: load the observatory with a **cold
+  cache** and confirm the entry is gone, then with a **warm cache** (hard
+  reload off) and confirm the same, since the observatory's own HTML may be
+  cached.
+
 ## Rollback, in order of how much you want to undo
 
 **1. Hide the entry only** (seconds; the page stays reachable by URL).

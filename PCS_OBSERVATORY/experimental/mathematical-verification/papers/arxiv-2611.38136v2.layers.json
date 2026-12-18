@@ -1,6 +1,6 @@
 {
   "schemaVersion": "pcs-mvl-dependency-layers-0.1.0",
-  "builtAtUtc": "2026-12-18T10:38:53.078Z",
+  "builtAtUtc": "2026-12-18T13:09:05.575Z",
   "source": {
     "sha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
     "bytes": 2653827
@@ -94,7 +94,7 @@
     ],
     "addedByCandidates": [],
     "addedByCandidatesMeans": "Nodes added by candidate edges are NOT reachable in any confirmed sense. They are listed so a reader can see what the candidate layer would change if it were believed, which it should not be until reviewed. An empty list does not mean the candidate layer is worthless: see statistics.L2.",
-    "unreachableUnderEveryRule": [
+    "reachabilityNotEstablished": [
       "lem:adjacent-eichler-moment",
       "lem:carrier-uniform-approximation",
       "lem:circle-mean-peak-estimate",
@@ -149,7 +149,7 @@
       "prop:source-hecke-colength",
       "prop:tame-cup-exponent"
     ],
-    "unreachableMeans": "Not reached from the root by explicit references, nor by candidate ones. This is not an accusation. A statement the main theorem does not use should be here, and some of these are plainly auxiliary results for other parts of the paper. It is the list to read if you want to know what the main line does not touch."
+    "reachabilityNotEstablishedMeans": "Reachability from the root was NOT ESTABLISHED for these, by explicit references or by candidate ones. That is a statement about the parser, not about the paper: it does not assert that they are unreachable under every possible mathematical dependency. It is also not an accusation — a statement the main theorem does not use should be here, and some of these are plainly auxiliary results for other parts of the paper."
   },
   "deferralTargetsFollowed": [
     "sec:marked-determinant-assembly",

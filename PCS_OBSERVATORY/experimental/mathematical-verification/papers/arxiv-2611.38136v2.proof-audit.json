@@ -1,6 +1,6 @@
 {
   "schemaVersion": "pcs-mvl-proof-audit-0.1.0",
-  "builtAtUtc": "2026-12-18T09:12:45.492Z",
+  "builtAtUtc": "2026-12-18T13:09:05.191Z",
   "textWithheld": "The paper’s text is not recorded here. Locations are label names and line numbers in the source the hash below identifies.",
   "source": {
     "sha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
@@ -14,7 +14,8 @@
   "counts": {
     "labelledStatements": 80,
     "reachableFromRoot": 27,
-    "notReachableFromRoot": 53,
+    "reachabilityNotEstablished": 53,
+    "reachabilityNotEstablishedMeans": "The explicit-reference walk did not reach these from the root. That is a property of the parsing rule, not a finding that they are unreachable under every possible mathematical dependency, and not an accusation: a statement the main theorem does not use should be here.",
     "byProofLocation": {
       "PROOF_ENVIRONMENT": 55,
       "DEFERRED_PROOF": 2,
@@ -279,6 +280,7 @@
       "line": 83,
       "depthFromRoot": 0,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "prop:cancel",
         "lem:auxiliary-residue-class",
@@ -300,6 +302,7 @@
       "line": 1262,
       "depthFromRoot": 1,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "thm:rh",
@@ -318,6 +321,7 @@
       "line": 1426,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -333,6 +337,7 @@
       "line": 1954,
       "depthFromRoot": 2,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "prop:marked-orbital-span",
         "prop:translated-norm-and-index",
@@ -359,6 +364,7 @@
       "line": 1985,
       "depthFromRoot": 2,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "prop:chain-determinant-height",
         "prop:marked-completion-vectors",
@@ -386,6 +392,7 @@
       "line": 2001,
       "depthFromRoot": 1,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "prop:marked-upper-estimates",
         "prop:marked-determinant"
@@ -406,6 +413,7 @@
       "line": 2063,
       "depthFromRoot": 4,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:ramified-source-codimension"
@@ -423,6 +431,7 @@
       "line": 2089,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "lem:marked-source-freeness"
       ],
@@ -443,6 +452,7 @@
       "line": 2207,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -458,6 +468,7 @@
       "line": 2249,
       "depthFromRoot": 5,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "lem:integral-finite-type-projection"
@@ -475,6 +486,7 @@
       "line": 2383,
       "depthFromRoot": 4,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "lem:terminal-class-count"
       ],
@@ -494,6 +506,7 @@
       "line": 2536,
       "depthFromRoot": 5,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "lem:terminal-branching-norm"
       ],
@@ -513,6 +526,7 @@
       "line": 2621,
       "depthFromRoot": 4,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:translated-norm-and-index"
@@ -530,6 +544,7 @@
       "line": 2821,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": [
         "lem:upper-gaussian-kernel",
@@ -548,6 +563,7 @@
       "line": 3862,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [
         "lem:upper-cm-transport"
       ],
@@ -565,6 +581,7 @@
       "line": 4101,
       "depthFromRoot": 4,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "lem:upper-tensor-class-sum",
         "lem:terminal-branching-norm",
@@ -586,6 +603,7 @@
       "line": 4184,
       "depthFromRoot": 5,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "lem:upper-factorial-sums",
@@ -604,6 +622,7 @@
       "line": 4519,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:marked-upper-estimates",
@@ -625,6 +644,7 @@
       "line": 5211,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -640,6 +660,7 @@
       "line": 5406,
       "depthFromRoot": 4,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:orbital-diagonal-moment",
@@ -658,6 +679,7 @@
       "line": 5535,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "prop:full-orbital-stabilizer-bounds"
       ],
@@ -678,6 +700,7 @@
       "line": 5609,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [
         "prop:full-orbital-stabilizer-bounds"
       ],
@@ -695,6 +718,7 @@
       "line": 5731,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -710,6 +734,7 @@
       "line": 6232,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -725,6 +750,7 @@
       "line": 7854,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -740,6 +766,7 @@
       "line": 9256,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -755,6 +782,7 @@
       "line": 10166,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -770,6 +798,7 @@
       "line": 10895,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -785,6 +814,7 @@
       "line": 11067,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -800,6 +830,7 @@
       "line": 12564,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -817,6 +848,7 @@
       "line": 12955,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -834,6 +866,7 @@
       "line": 13727,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -851,6 +884,7 @@
       "line": 14347,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -866,6 +900,7 @@
       "line": 15899,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -881,6 +916,7 @@
       "line": 16095,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -896,6 +932,7 @@
       "line": 16161,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "prop:shortness-normalization"
       ],
@@ -916,6 +953,7 @@
       "line": 16276,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -931,6 +969,7 @@
       "line": 16882,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:marked-determinant",
@@ -949,6 +988,7 @@
       "line": 17081,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -966,6 +1006,7 @@
       "line": 17584,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -983,6 +1024,7 @@
       "line": 18816,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1000,6 +1042,7 @@
       "line": 19129,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1015,6 +1058,7 @@
       "line": 21157,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1032,6 +1076,7 @@
       "line": 23650,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1047,6 +1092,7 @@
       "line": 23964,
       "depthFromRoot": 4,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:upper-terminal-norm",
@@ -1065,6 +1111,7 @@
       "line": 24015,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "lem:upper-tensor-class-sum",
         "lem:ramified-short-generators",
@@ -1091,6 +1138,7 @@
       "line": 24287,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:marked-determinant",
@@ -1109,6 +1157,7 @@
       "line": 24494,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1124,6 +1173,7 @@
       "line": 25666,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:joint-norm-selmer-twist"
@@ -1141,6 +1191,7 @@
       "line": 25860,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:joint-norm-selmer-twist"
@@ -1158,6 +1209,7 @@
       "line": 27047,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1173,6 +1225,7 @@
       "line": 27088,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1188,6 +1241,7 @@
       "line": 27871,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [
         "lem:common-torsion-specialization",
         "lem:sharp-selmer"
@@ -1206,6 +1260,7 @@
       "line": 28308,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1221,6 +1276,7 @@
       "line": 29722,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1236,6 +1292,7 @@
       "line": 31281,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1251,6 +1308,7 @@
       "line": 32869,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1268,6 +1326,7 @@
       "line": 34117,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1285,6 +1344,7 @@
       "line": 35730,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1302,6 +1362,7 @@
       "line": 36944,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1319,6 +1380,7 @@
       "line": 39863,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1334,6 +1396,7 @@
       "line": 40441,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [
         "lem:upper-cm-transport"
       ],
@@ -1353,6 +1416,7 @@
       "line": 41787,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1370,6 +1434,7 @@
       "line": 43117,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1387,6 +1452,7 @@
       "line": 44553,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:marked-determinant",
@@ -1405,6 +1471,7 @@
       "line": 44784,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1422,6 +1489,7 @@
       "line": 46419,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1437,6 +1505,7 @@
       "line": 47409,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1454,6 +1523,7 @@
       "line": 50324,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1471,6 +1541,7 @@
       "line": 50843,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1488,6 +1559,7 @@
       "line": 50999,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "prop:marked-determinant"
@@ -1505,6 +1577,7 @@
       "line": 51837,
       "depthFromRoot": 3,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "prop:marked-determinant",
         "prop:common-period-adjoint",
@@ -1530,6 +1603,7 @@
       "line": 52114,
       "depthFromRoot": 1,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "thm:rh"
@@ -1547,6 +1621,7 @@
       "line": 52218,
       "depthFromRoot": 1,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [],
       "dependedOnBy": [
         "thm:rh"
@@ -1564,6 +1639,7 @@
       "line": 52419,
       "depthFromRoot": 1,
       "reachableFromRoot": true,
+      "reachabilityStatus": "REACHABLE_BY_EXPLICIT_REFERENCE",
       "dependsOn": [
         "lem:auxiliary-residue-class"
       ],
@@ -1583,6 +1659,7 @@
       "line": 52652,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1600,6 +1677,7 @@
       "line": 53571,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1617,6 +1695,7 @@
       "line": 55456,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1634,6 +1713,7 @@
       "line": 56980,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     },
@@ -1651,6 +1731,7 @@
       "line": 57998,
       "depthFromRoot": null,
       "reachableFromRoot": false,
+      "reachabilityStatus": "REACHABILITY_NOT_ESTABLISHED",
       "dependsOn": [],
       "dependedOnBy": []
     }

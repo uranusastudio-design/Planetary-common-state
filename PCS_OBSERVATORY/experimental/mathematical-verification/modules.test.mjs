@@ -298,3 +298,112 @@ test('the rollback plan exists and says what it cannot undo', () => {
   assert.match(r, /GitHub issues people opened/);
   assert.match(r, /NOT_AUTHORIZED/);
 });
+
+/* ---- the two fixes required before acceptance ------------------------- */
+
+test('an exact witness refutes what the backend left undecided', { skip: !haveSympy && 'no local sympy venv' }, async () => {
+  const { refuteWithWitness, UNDECIDED_IS_NOT_UNDECIDABLE } = await import('./proof-check.mjs');
+  const runner = createSympyRunner(VENV);
+  const claim = (domain) => ({
+    latex: 'Eq(sqrt(x**2), x)', sympy: 'Eq(sqrt(x**2), x)',
+    domain, freeVariables: ['x'], role: 'ASSERTED_IDENTITY',
+  });
+
+  // The backend does not decide it on the reals...
+  const undecided = await checkWithSympy(claim('REAL'), { runner });
+  assert.equal(undecided.status, 'UNDECIDED');
+
+  // ...but the claim is plainly false, and x = -1 says so exactly.
+  const refuted = await refuteWithWitness(claim('REAL'), { x: '-1' }, { runner });
+  assert.equal(refuted.status, 'FALSE_AT_WITNESS');
+  assert.deepEqual(refuted.sides, { lhs: '1', rhs: '-1' });
+  assert.match(refuted.establishes, /the universal claim is false/);
+  assert.equal(refuted.isProof, false);
+  assert.match(UNDECIDED_IS_NOT_UNDECIDABLE, /not a statement that the mathematics is undecidable/);
+});
+
+test('a satisfying point establishes nothing, and an out-of-domain one refutes nothing', { skip: !haveSympy && 'no local sympy venv' }, async () => {
+  const { refuteWithWitness } = await import('./proof-check.mjs');
+  const runner = createSympyRunner(VENV);
+  const claim = (domain) => ({
+    latex: 'Eq(sqrt(x**2), x)', sympy: 'Eq(sqrt(x**2), x)',
+    domain, freeVariables: ['x'], role: 'ASSERTED_IDENTITY',
+  });
+  const holds = await refuteWithWitness(claim('REAL'), { x: '2' }, { runner });
+  assert.equal(holds.status, 'HOLDS_AT_WITNESS');
+  assert.match(holds.establishes, /never establishes the universal claim/);
+
+  // x = -1 cannot refute the positive-real claim, which is true.
+  const outside = await refuteWithWitness(claim('POSITIVE_REAL'), { x: '-1' }, { runner });
+  assert.equal(outside.status, 'WITNESS_OUTSIDE_DOMAIN');
+  assert.match(outside.establishes, /not in the domain/);
+
+  const onPositives = await checkWithSympy(claim('POSITIVE_REAL'), { runner });
+  assert.equal(onPositives.status, 'TRUE_ON_STATED_DOMAIN');
+});
+
+test('refuting requires a witness', async () => {
+  const { refuteWithWitness } = await import('./proof-check.mjs');
+  await assert.rejects(
+    () => refuteWithWitness({ domain: 'REAL', freeVariables: ['x'] }, {}, { runner: async () => ({}) }),
+    /NO_WITNESS/,
+  );
+});
+
+test('the 53 are REACHABILITY_NOT_ESTABLISHED everywhere they are named', () => {
+  const audit = JSON.parse(readFileSync(new URL('./papers/arxiv-2611.38136v2.proof-audit.json', import.meta.url), 'utf8'));
+  const layers = JSON.parse(readFileSync(new URL('./papers/arxiv-2611.38136v2.layers.json', import.meta.url), 'utf8'));
+  assert.equal(audit.counts.reachabilityNotEstablished, 53);
+  assert.ok(!('notReachableFromRoot' in audit.counts), 'the old count name survives');
+  assert.equal(audit.statements.filter((s) => s.reachabilityStatus === 'REACHABILITY_NOT_ESTABLISHED').length, 53);
+  assert.equal(audit.statements.filter((s) => s.reachabilityStatus === 'REACHABLE_BY_EXPLICIT_REFERENCE').length, 27);
+  assert.equal(layers.reachability.reachabilityNotEstablished.length, 53);
+  assert.ok(!('unreachableUnderEveryRule' in layers.reachability), 'the overclaiming name survives');
+  assert.match(layers.reachability.reachabilityNotEstablishedMeans, /does not assert that they are unreachable/);
+  // And the prose must not claim more than the status word.
+  for (const doc of ['./papers/arxiv-2611.38136v2.hand-read.md', './papers/arxiv-2611.38136v2.statement-review.md']) {
+    const text = readFileSync(new URL(doc, import.meta.url), 'utf8');
+    assert.match(text, /REACHABILITY_NOT_ESTABLISHED/, doc);
+  }
+});
+
+test('the rollback plan covers all four additions and the cache', () => {
+  const r = readFileSync(new URL('./ROLLBACK.md', import.meta.url), 'utf8');
+  assert.match(r, /What a full rollback must remove/);
+  for (const part of ['research-navigation entry', 'README.md', 'ISSUE_TEMPLATE', 'laboratory page']) {
+    assert.ok(r.includes(part), `rollback scope omits ${part}`);
+  }
+  assert.match(r, /cold\s*\n?\s*cache/);
+  assert.match(r, /will 404/);
+  assert.match(r, /remove the entry \*\*first\*\*/);
+});
+
+test('the release candidate is fixed, hashed, and claims nothing extra', () => {
+  const rc = JSON.parse(readFileSync(new URL('./papers/mvl-v1-release-candidate.json', import.meta.url), 'utf8'));
+  assert.equal(rc.releaseCandidate, 'PCS-MVL-V1-RC1');
+  assert.equal(rc.deploymentAuthorization, 'NOT_GRANTED');
+  assert.deepEqual(rc.notEstablished, ['RH', 'GRH', 'PROPOSITION_47_1']);
+  // Every served asset carries a hash, so what was accepted can be compared
+  // to what gets deployed.
+  assert.ok(rc.servedAssets.length >= 7);
+  for (const a of rc.servedAssets) assert.match(a.sha256, /^[0-9a-f]{64}$/, a.path);
+  // The limits must be the real ones, not a shorter list.
+  const limits = rc.knownLimits.join(' ');
+  for (const must of ['Lean is not installed', 'EXTRACTION_HOLD', 'no visitor can reach it',
+    '2,802 carry no domain', '4 have been read', 'VERIFIED_FOR_THIS_BUILD']) {
+    assert.ok(limits.includes(must), `the RC omits the limit: ${must}`);
+  }
+  assert.match(rc.whatAcceptanceWouldMean, /would not mean that arXiv:2611\.38136v2 has been verified/);
+  assert.equal(rc.tests.mvl, 175);
+  assert.match(rc.tests.scope, /No claim is made about the rest of the repository/);
+});
+
+test('the acceptance checklist states what acceptance would not mean', () => {
+  const c = readFileSync(new URL('./ACCEPTANCE-CHECKLIST.md', import.meta.url), 'utf8');
+  assert.match(c, /does \*\*not\*\* mean arXiv:2611\.38136v2 has been\s*\n?verified/);
+  assert.match(c, /0 defects found is not 0 defects/);
+  assert.match(c, /The judgement I cannot make for you/);
+  // Acceptance and deployment authorization must be asked for separately.
+  assert.match(c, /they are two\s*\n?separate decisions/);
+  assert.match(c, /Nothing is pushed\s*\n?until you do/);
+});

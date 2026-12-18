@@ -88,7 +88,19 @@ export const CHECK_STATUS = Object.freeze({
   TRUE_ON_STATED_DOMAIN: 'TRUE_ON_STATED_DOMAIN',
   FALSE_WITH_WITNESS: 'FALSE_WITH_WITNESS',
   UNDECIDED: 'UNDECIDED',
+  FALSE_AT_WITNESS: 'FALSE_AT_WITNESS',
+  HOLDS_AT_WITNESS: 'HOLDS_AT_WITNESS',
+  WITNESS_OUTSIDE_DOMAIN: 'WITNESS_OUTSIDE_DOMAIN',
 });
+
+/* UNDECIDED and "undecidable" are different claims, and conflating them is
+ * the error this distinction exists to prevent. sqrt(x^2) = x comes back
+ * UNDECIDED on the reals because simplify did not finish, not because the
+ * question has no answer: it is plainly false at x = -1. A backend that
+ * cannot decide a claim can still be handed a point and asked whether the
+ * claim survives there. */
+export const UNDECIDED_IS_NOT_UNDECIDABLE =
+  'UNDECIDED means the symbolic backend did not complete a decision. It is not a statement that the mathematics is undecidable, and it must never be read as one. An exact witness can settle a claim the backend left open.';
 
 /** Every result says which backend answered and what that backend cannot do.
  *  A consumer that drops the boundary is at least dropping it visibly. */
@@ -140,6 +152,49 @@ export async function checkWithSympy(formula, { python = null, runner = null } =
       'The answer is relative to exactly these assumptions and this domain. Quoted without them it is not a result.',
     witness: raw.witness ?? null,
     detail: raw.detail ?? null,
+  });
+}
+
+/** Refute a universal claim at one exact point.
+ *
+ * Deliberately separate from checkWithSympy. Deciding a claim and testing a
+ * point are different questions with different costs, and keeping them apart
+ * stops a cheap point test from being reported as a decision.
+ *
+ * A witness that holds is recorded as HOLDS_AT_WITNESS and establishes
+ * nothing: one satisfying point never confirms a universal claim.
+ */
+export async function refuteWithWitness(formula, witness, { runner = null } = {}) {
+  if (!runner) {
+    return result(CHECK_STATUS.BACKEND_NOT_AVAILABLE, BACKEND.SYMPY, {
+      reason: 'No SymPy interpreter was provided. Nothing was run, and nothing is claimed.',
+    });
+  }
+  if (!witness || Object.keys(witness).length === 0) {
+    throw new Error('NO_WITNESS: refuting a claim requires a point to refute it at.');
+  }
+  const raw = await runner({
+    mode: 'WITNESS',
+    expression: formula.sympy ?? formula.latex,
+    domain: formula.domain,
+    assumptions: formula.assumptions ?? {},
+    freeVariables: formula.freeVariables,
+    witness,
+  });
+  const establishes = {
+    FALSE_AT_WITNESS: 'that the universal claim is false, because it fails at this exact point',
+    HOLDS_AT_WITNESS: 'nothing. One point that satisfies a claim never establishes the universal claim.',
+    WITNESS_OUTSIDE_DOMAIN: 'nothing. The point is not in the domain the claim was made over, so it cannot refute it.',
+    UNDECIDED: 'nothing. Substitution did not reduce to a truth value.',
+    NOT_PARSED: 'nothing.',
+  }[raw.status] ?? 'nothing.';
+  return result(raw.status, BACKEND.SYMPY, {
+    witness: raw.witness ?? witness,
+    sides: raw.sides ?? null,
+    domainUsed: formula.domain,
+    establishes,
+    detail: raw.detail ?? null,
+    undecidedIsNotUndecidable: UNDECIDED_IS_NOT_UNDECIDABLE,
   });
 }
 
