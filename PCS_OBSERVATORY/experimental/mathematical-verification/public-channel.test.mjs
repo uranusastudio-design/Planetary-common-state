@@ -274,3 +274,67 @@ test('the page offers both languages and a repeatable demo', () => {
   const zh = read('./mvl.mjs');
   assert.match(zh, /\u540c\u4e00\u5957\u6a19\u6e96\u9069\u7528\u65bc\u6bcf\u4e00\u4f4d\u7814\u7a76\u8005/);
 });
+
+/* ---- the privacy guard, widened after GPT's objection ------------------
+ * A scan of three modules did not cover the page. These cover what the page
+ * as a whole can reach: its own markup, every module it loads, and the
+ * absence of anything third-party. The measured run is in
+ * PRIVACY-ACCEPTANCE.md; a static guard cannot replace it, only defend it
+ * between runs. */
+
+test('the page loads nothing from outside its own origin', () => {
+  const page = read('./index.html');
+  const urls = [...page.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+  const external = urls.filter((u) => /^(?:https?:)?\/\//.test(u));
+  // A link a reader may click is not a resource the page loads. Only the
+  // GitHub issue chooser qualifies, and it is a destination, not an asset.
+  const loaded = [...page.matchAll(/<(?:script|link|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((u) => /^(?:https?:)?\/\//.test(u));
+  assert.deepEqual(loaded, [], `page loads external resources: ${loaded.join(', ')}`);
+  for (const url of external) {
+    assert.ok(/^https:\/\/github\.com\//.test(url), `unexpected external URL: ${url}`);
+  }
+});
+
+test('the page carries no analytics or inline script', () => {
+  const page = read('./index.html');
+  assert.ok(!/gtag|googletagmanager|analytics|plausible|matomo|hotjar|segment\.com/i.test(page));
+  // An inline script is a hole in the module scan: it is not in any .mjs file.
+  const inline = [...page.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+  assert.deepEqual(inline.map((m) => m[1].trim()), []);
+});
+
+test('every module the page loads is covered by the exfiltration scan', () => {
+  // The scan is only as wide as its file list. This fails if the page starts
+  // importing a module nobody checked.
+  const SCANNED = new Set(['./import-paper.mjs', './mvl.mjs', './verification-report.mjs']);
+  const ALLOWED_UNSCANNED = new Set([
+    './verification-status.mjs',                                              // vocabulary only
+    '../pcs-4d-layered-viewer/geometric-evolution/expression.mjs',            // the existing engine
+  ]);
+  // Only real imports: a static `from '...'` or an awaited dynamic import.
+  // A path inside a quoted command string is advice to a reader, not a load.
+  const imports = [...read('./mvl.mjs').matchAll(/\bfrom\s+'([^']+)'|await import\(\s*'([^']+)'/g)]
+    .map((m) => m[1] ?? m[2]);
+  for (const spec of imports) {
+    assert.ok(
+      SCANNED.has(spec) || ALLOWED_UNSCANNED.has(spec),
+      `${spec} is imported by the page but is in neither the scanned nor the allowed list`,
+    );
+  }
+  // And the two allowed modules must themselves be clean.
+  for (const spec of ALLOWED_UNSCANNED) {
+    const source = codeOnly(read(spec));
+    assert.ok(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|\bWebSocket\b/.test(source), `${spec} can reach the network`);
+  }
+});
+
+test('the measured privacy run is recorded, with what it does not establish', () => {
+  const record = read('./PRIVACY-ACCEPTANCE.md');
+  assert.match(record, /PCSCANARY7Q4ZX19MKVDO/);
+  assert.match(record, /Eight requests/);
+  assert.match(record, /VERIFIED_FOR_THIS_BUILD/);
+  assert.match(record, /must be repeated\s*\n?\s*before any deployment/);
+  assert.match(record, /Acceptance on the deployed site is a\s*\n?\s*separate run/);
+});

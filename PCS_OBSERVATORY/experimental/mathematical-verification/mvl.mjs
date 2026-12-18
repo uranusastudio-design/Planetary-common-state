@@ -234,7 +234,12 @@ function buildCurrentReport() {
       check: `Evaluate ${lastCompute.source} at ${lastCompute.precision} digits`,
       status: 'NUMERICAL_PASS',
       evidence: { value: lastCompute.value, precision: lastCompute.precision },
-      reproduceWith: `node -e "import('./expression.mjs').then(m=>{const c=m.createContext({precision:${lastCompute.precision}});console.log(String(c.evaluate(c.compile(${JSON.stringify(lastCompute.source)}),{})))})"`,
+      // Runnable as written, from the repository root. A command a reader
+      // cannot paste is not a way to contradict anything.
+      reproduceWith: [
+        'cd PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/geometric-evolution',
+        `node -e "import('./expression.mjs').then(m=>{const c=m.createContext({precision:${lastCompute.precision}});console.log(String(c.compile(${JSON.stringify(lastCompute.source)}).evaluate({})))})"`,
+      ].join('\n'),
     });
   }
   if (!items.length) {

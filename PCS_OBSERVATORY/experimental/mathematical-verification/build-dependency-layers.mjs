@@ -1,0 +1,262 @@
+#!/usr/bin/env node
+/* Build the three-layer dependency graph for a paper.
+ *
+ *   node build-dependency-layers.mjs <paper.tex> <root-label> [out.json]
+ *
+ * L1 comes from labelled references in statements, their attached proofs, and
+ * sections a deferral named. L2 comes from everywhere else a reference might
+ * hide: ordinary section prose, hand-typed numbers, and unnamed back
+ * references. L3 stays empty — it is written by a reader, not by this file.
+ *
+ * The paper's text is not recorded, with one deliberate exception: a
+ * candidate edge stores the short phrase that produced it, because a reader
+ * cannot judge a candidate without seeing what was matched. Those phrases are
+ * reference fragments such as "Lemma~\\ref{lem:x}" or "the previous lemma" —
+ * never statement or proof content.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { analyse } from './build-paper-manifest.mjs';
+import { locateProof } from './audit-statements.mjs';
+import { createLayeredGraph, MATCH_METHOD, LAYER } from './dependency-layers.mjs';
+
+const STATEMENT_PREFIXES = ['thm:', 'prop:', 'lem:', 'cor:', 'def:', 'conj:'];
+const isStatementLabel = (l) => STATEMENT_PREFIXES.some((p) => l.startsWith(p));
+const CANDIDATE_PHRASE_LIMIT = 120;
+
+function lineIndexer(tex) {
+  const offsets = [0];
+  for (let i = 0; i < tex.length; i++) if (tex[i] === '\n') offsets.push(i + 1);
+  return (index) => {
+    let lo = 0;
+    let hi = offsets.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (offsets[mid] <= index) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
+  };
+}
+
+function sectionSpan(tex, label) {
+  const at = tex.indexOf(`\\label{${label}}`);
+  if (at === -1) return null;
+  const rest = tex.slice(at);
+  const next = rest.slice(1).search(/\\(?:sub)*section\{/);
+  return { start: at, text: next === -1 ? rest : rest.slice(0, next + 1) };
+}
+
+export function buildLayers({ tex, root }) {
+  const a = analyse(tex);
+  const allLabels = new Set(a.allLabels.keys());
+  const lineOf = lineIndexer(tex);
+  const graph = createLayeredGraph();
+
+  /* Regions whose references are explicit: a statement, its attached proof,
+   * and any section a deferral sent the reader to. Everything outside these
+   * is prose, and prose references are candidates. */
+  const explicitRegions = [];
+  const deferralTargets = new Set();
+
+  for (const statement of a.statements) {
+    if (!statement.label) continue;
+    const proof = a.proofFor.get(statement.label);
+    const found = locateProof({
+      tex,
+      label: statement.label,
+      statement,
+      attachedProof: proof,
+      allLabels,
+    });
+    explicitRegions.push({
+      owner: statement.label,
+      text: statement.body,
+      offset: statement.start,
+      method: MATCH_METHOD.LABEL_IN_STATEMENT,
+    });
+    if (proof) {
+      explicitRegions.push({
+        owner: statement.label,
+        text: proof.body,
+        offset: proof.start,
+        method: MATCH_METHOD.LABEL_IN_ATTACHED_PROOF,
+      });
+    }
+    for (const target of found?.evidence.targetsDefinedInDocument ?? []) {
+      if (!target.startsWith('sec:')) continue;
+      const span = sectionSpan(tex, target);
+      if (!span) continue;
+      deferralTargets.add(target);
+      explicitRegions.push({
+        owner: statement.label,
+        text: span.text,
+        offset: span.start,
+        method: MATCH_METHOD.LABEL_IN_DEFERRAL_TARGET,
+      });
+    }
+  }
+
+  const seenExplicit = new Set();
+  for (const region of explicitRegions) {
+    for (const match of region.text.matchAll(/\\(?:ref|eqref)\{([^}]+)\}/g)) {
+      for (const part of match[1].split(',')) {
+        const to = part.trim();
+        if (!to || to === region.owner || !isStatementLabel(to) || !a.byLabel.has(to)) continue;
+        const key = `${region.owner}|${to}|${region.method}`;
+        if (seenExplicit.has(key)) continue;
+        seenExplicit.add(key);
+        graph.addExplicit({
+          from: region.owner,
+          to,
+          matchMethod: region.method,
+          line: lineOf(region.offset + match.index),
+        });
+      }
+    }
+  }
+
+  /* L2. Three sources, all of them questions rather than findings. */
+  const covered = [];
+  for (const region of explicitRegions) covered.push([region.offset, region.offset + region.text.length]);
+  const insideExplicit = (index) => covered.some(([s, e]) => index >= s && index < e);
+
+  const sectionOwnerAt = (index) => {
+    let owner = null;
+    for (const match of tex.matchAll(/\\(?:sub)*section\{[^}]*\}\s*\\label\{([^}]+)\}/g)) {
+      if (match.index > index) break;
+      owner = match[1];
+    }
+    return owner;
+  };
+
+  const phrase = (index, span = 60) =>
+    tex.slice(Math.max(0, index - span), Math.min(tex.length, index + span)).replace(/\s+/g, ' ').trim().slice(0, CANDIDATE_PHRASE_LIMIT);
+
+  const seenCandidate = new Set();
+  const addCandidate = (from, to, index, method, ambiguity) => {
+    const key = `${from}|${to}|${method}`;
+    if (seenCandidate.has(key)) return;
+    seenCandidate.add(key);
+    graph.addCandidate({
+      from,
+      to,
+      quotedReference: phrase(index),
+      line: lineOf(index),
+      matchMethod: method,
+      ambiguity,
+      reviewStatus: 'UNREVIEWED',
+    });
+  };
+
+  // (a) A labelled reference sitting in ordinary section prose.
+  for (const match of tex.matchAll(/\\(?:ref|eqref)\{([^}]+)\}/g)) {
+    if (insideExplicit(match.index)) continue;
+    for (const part of match[1].split(',')) {
+      const to = part.trim();
+      if (!isStatementLabel(to) || !a.byLabel.has(to)) continue;
+      const from = sectionOwnerAt(match.index);
+      if (!from) continue;
+      addCandidate(
+        from,
+        to,
+        match.index,
+        MATCH_METHOD.LABEL_IN_SECTION_PROSE,
+        'The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.',
+      );
+    }
+  }
+
+  // (b) A hand-typed number: "Theorem 2.19". There is no way to tell whether
+  // it means a result in this paper or in a cited work.
+  for (const match of tex.matchAll(/\b(Theorem|Proposition|Lemma|Corollary)\s+(\d+(?:\.\d+)*)/g)) {
+    const from = sectionOwnerAt(match.index);
+    if (!from) continue;
+    addCandidate(
+      from,
+      `UNRESOLVED:${match[1]} ${match[2]}`,
+      match.index,
+      MATCH_METHOD.HAND_TYPED_NUMBER,
+      'A hand-typed number. This document numbers its results automatically, so this most likely names a result in a cited work, not in this paper. Unresolved either way.',
+    );
+  }
+
+  // (c) "the previous lemma" — a reference with no target at all.
+  for (const match of tex.matchAll(/\bthe\s+(?:previous|preceding|last|above)\s+(lemma|proposition|theorem|result|estimate|bound)\b/gi)) {
+    const from = sectionOwnerAt(match.index);
+    if (!from) continue;
+    addCandidate(
+      from,
+      `UNRESOLVED:${match[0]}`,
+      match.index,
+      MATCH_METHOD.UNNAMED_BACK_REFERENCE,
+      'An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.',
+    );
+  }
+
+  const statements = a.statements.filter((s) => s.label).map((s) => s.label);
+  const statistics = graph.statistics(root, statements.length);
+  const r1 = graph.reachable(1, root);
+  const r2 = graph.reachable(2, root);
+
+  /* Candidate edges leave from a section, not from a statement, so a walk
+   * rooted at a statement cannot traverse them. That makes
+   * "reachable with candidates" equal to L1 reachability for structural
+   * reasons, not because the candidates turned out to be worthless. Reporting
+   * the bare number would be read as "the candidate layer found nothing",
+   * which is a different and false claim. */
+  const candidatesStartAtSections = graph.l2.every((e) => !isStatementLabel(e.from));
+  if (candidatesStartAtSections && graph.l2.length) {
+    statistics.L2.reachableWithCandidates = null;
+    statistics.L2.reachableWithCandidatesMeans =
+      'Not computed, and not zero. Every candidate edge here leaves from a section label, while the walk starts at a statement, so no candidate edge is traversable from the root. The number would say something about the shape of the graph, not about the paper. Attaching these references to the statements near them would be a guess, so the tool does not.';
+  }
+
+  return {
+    schemaVersion: 'pcs-mvl-dependency-layers-0.1.0',
+    builtAtUtc: new Date().toISOString(),
+    source: { sha256: createHash('sha256').update(tex).digest('hex'), bytes: Buffer.byteLength(tex) },
+    textWithheld:
+      'Statement and proof text is not recorded. A candidate edge stores the short reference phrase that produced it, because a reader cannot judge a candidate without seeing what matched.',
+    layerMeanings: LAYER,
+    statistics,
+    reachability: {
+      L1Only: [...r1.keys()].sort(),
+      addedByCandidates: [...r2.keys()].filter((label) => !r1.has(label)).sort(),
+      addedByCandidatesMeans:
+        'Nodes added by candidate edges are NOT reachable in any confirmed sense. They are listed so a reader can see what the candidate layer would change if it were believed, which it should not be until reviewed. An empty list does not mean the candidate layer is worthless: see statistics.L2.',
+      unreachableUnderEveryRule: statements.filter((label) => !r1.has(label) && !r2.has(label)).sort(),
+      unreachableMeans:
+        'Not reached from the root by explicit references, nor by candidate ones. This is not an accusation. A statement the main theorem does not use should be here, and some of these are plainly auxiliary results for other parts of the paper. It is the list to read if you want to know what the main line does not touch.',
+    },
+    deferralTargetsFollowed: [...deferralTargets].sort(),
+    l1: graph.l1,
+    l2: graph.l2,
+    l3: graph.l3,
+    l3Note:
+      'Empty by construction. A confirmed logical dependency is written by a reader with a stated reason; no part of this tool can add one.',
+    limitations: [
+      'An argument that uses a result without referring to it at all is invisible to every layer here.',
+      'Section ownership for a candidate edge is the nearest preceding labelled sectioning command, which attributes a reference to a section rather than to the sentence that made it.',
+      'Hand-typed numbers and unnamed back references are recorded with no target resolved. Resolving them by proximity would invent dependencies.',
+      'An explicit reference inside a proof is still only a reference. Whether the proof needs it is an L3 question and L3 is empty.',
+    ],
+  };
+}
+
+const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop());
+if (isMain) {
+  const [texPath, root = 'thm:rh', outPath] = process.argv.slice(2);
+  if (!texPath) {
+    console.error('usage: node build-dependency-layers.mjs <paper.tex> [root-label] [out.json]');
+    process.exit(2);
+  }
+  const result = buildLayers({ tex: readFileSync(texPath, 'utf8'), root });
+  const json = JSON.stringify(result, null, 2) + '\n';
+  if (outPath) {
+    writeFileSync(outPath, json);
+    console.error(`wrote ${outPath}`);
+  } else {
+    process.stdout.write(json);
+  }
+}

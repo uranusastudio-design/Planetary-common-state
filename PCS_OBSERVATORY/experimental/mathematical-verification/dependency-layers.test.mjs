@@ -1,0 +1,168 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createLayeredGraph, LAYER, MATCH_METHOD, LayerError } from './dependency-layers.mjs';
+import { buildLayers } from './build-dependency-layers.mjs';
+
+const LAYERS = JSON.parse(
+  readFileSync(new URL('./papers/arxiv-2611.38136v2.layers.json', import.meta.url), 'utf8'),
+);
+
+const candidate = (over = {}) => ({
+  from: 'sec:a',
+  to: 'lem:b',
+  quotedReference: 'by Lemma~\\ref{lem:b}',
+  line: 42,
+  matchMethod: MATCH_METHOD.LABEL_IN_SECTION_PROSE,
+  ambiguity: 'may be a signpost',
+  reviewStatus: 'UNREVIEWED',
+  ...over,
+});
+
+test('a candidate edge must carry everything a reviewer needs', () => {
+  const g = createLayeredGraph();
+  for (const field of ['from', 'to', 'quotedReference', 'line', 'matchMethod', 'ambiguity']) {
+    assert.throws(
+      () => g.addCandidate(candidate({ [field]: undefined })),
+      (e) => e instanceof LayerError && e.code === 'INCOMPLETE_CANDIDATE',
+      `missing ${field} was accepted`,
+    );
+  }
+  g.addCandidate(candidate());
+  assert.equal(g.l2.length, 1);
+  assert.equal(g.l2[0].layer, 'CANDIDATE_REFERENCE');
+});
+
+test('a candidate cannot be filed already judged', () => {
+  const g = createLayeredGraph();
+  assert.throws(
+    () => g.addCandidate(candidate({ reviewStatus: 'CONFIRMED' })),
+    (e) => e.code === 'CANDIDATE_PRE_JUDGED',
+  );
+});
+
+test('no tool can write a confirmed dependency', () => {
+  const g = createLayeredGraph();
+  const reason = 'The bound in step three is quoted verbatim from the target and the argument does not reprove it.';
+  assert.throws(() => g.confirm({ from: 'a', to: 'b', reasoning: reason }), (e) => e.code === 'NO_REVIEWER');
+  for (const name of ['tool', 'parser', 'AUTO', 'script', 'automatic']) {
+    assert.throws(
+      () => g.confirm({ from: 'a', to: 'b', reviewer: name, reasoning: reason }),
+      (e) => e.code === 'NOT_A_READER',
+      `${name} was accepted as a reviewer`,
+    );
+  }
+  assert.throws(
+    () => g.confirm({ from: 'a', to: 'b', reviewer: 'A. Reader', reasoning: 'yes' }),
+    (e) => e.code === 'NO_REASONING',
+  );
+  g.confirm({ from: 'a', to: 'b', reviewer: 'A. Reader', reasoning: reason });
+  assert.equal(g.l3.length, 1);
+});
+
+test('L3 is declared not machine-writable, and the built graph has none', () => {
+  assert.equal(LAYER.L1.machineWritable, true);
+  assert.equal(LAYER.L2.machineWritable, true);
+  assert.equal(LAYER.L3.machineWritable, false);
+  assert.deepEqual(LAYERS.l3, []);
+  assert.match(LAYERS.l3Note, /no part of this tool can add one/);
+});
+
+test('the layers are never summed into one number', () => {
+  const g = createLayeredGraph();
+  g.addExplicit({ from: 'thm:x', to: 'lem:y', matchMethod: MATCH_METHOD.LABEL_IN_STATEMENT, line: 1 });
+  const stats = g.statistics('thm:x', 2);
+  assert.equal(stats.combined, null);
+  assert.match(stats.combinedMeans, /not a measure of how much of the paper has been verified/);
+  assert.match(stats.fullConnectivityIsNotTheGoal, /should be unreachable/);
+  assert.equal(LAYERS.statistics.combined, null);
+  // No percentage anywhere in the published artefact.
+  assert.ok(!/"[a-zA-Z]*[Pp]ercent/.test(JSON.stringify(LAYERS)));
+});
+
+test('every layer states what it does not establish', () => {
+  for (const key of ['L1', 'L2', 'L3']) {
+    assert.ok(LAYERS.statistics[key].doesNotEstablish.length > 40, key);
+  }
+  assert.match(LAYER.L1.doesNotEstablish, /A reference may be background/);
+  assert.match(LAYER.L2.doesNotEstablish, /a question for a reader, not a finding/);
+});
+
+test('an explicit reference is recorded as a reference, not a dependency', () => {
+  assert.equal(LAYERS.statistics.L1.layer, 'EXPLICIT_REFERENCE');
+  assert.match(LAYERS.statistics.L1.means, /\\ref or \\eqref/);
+  // This is the correction: 27 reachable is a property of the rules.
+  assert.equal(LAYERS.statistics.L1.reachable, 27);
+  assert.equal(LAYERS.statistics.statementCount, 80);
+});
+
+test('the candidate layer does not report a misleading zero', () => {
+  // Every candidate edge leaves a section; the root is a statement. Emitting
+  // "0 added" would read as "the candidate layer found nothing".
+  assert.ok(LAYERS.statistics.L2.edges > 0);
+  assert.equal(LAYERS.statistics.L2.reachableWithCandidates, null);
+  assert.match(LAYERS.statistics.L2.reachableWithCandidatesMeans, /not zero/);
+  assert.match(LAYERS.statistics.L2.reachableWithCandidatesMeans, /would be a guess/);
+  assert.equal(LAYERS.statistics.L2.unreviewed, LAYERS.statistics.L2.edges);
+});
+
+test('unresolved candidates keep no invented target', () => {
+  const unresolved = LAYERS.l2.filter((e) => e.to.startsWith('UNRESOLVED:'));
+  assert.ok(unresolved.length > 0);
+  for (const edge of unresolved) {
+    assert.ok(
+      edge.matchMethod === MATCH_METHOD.HAND_TYPED_NUMBER ||
+        edge.matchMethod === MATCH_METHOD.UNNAMED_BACK_REFERENCE,
+    );
+    assert.match(edge.ambiguity, /Unresolved|fabrication/);
+  }
+});
+
+test('the unreachable list is offered as information, not as an accusation', () => {
+  assert.equal(LAYERS.reachability.unreachableUnderEveryRule.length, 53);
+  assert.match(LAYERS.reachability.unreachableMeans, /not an accusation/);
+  assert.match(LAYERS.reachability.unreachableMeans, /should be here/);
+});
+
+test('the built graph withholds statement text but keeps the matched phrase', () => {
+  assert.match(LAYERS.textWithheld, /not recorded/);
+  assert.match(LAYERS.textWithheld, /cannot judge a candidate without seeing what matched/);
+  for (const edge of LAYERS.l2) {
+    assert.ok(edge.quotedReference.length <= 120, 'a candidate phrase grew into a text excerpt');
+  }
+});
+
+test('buildLayers separates a proof reference from a prose one', () => {
+  const tex = String.raw`
+\section{One}\label{sec:one}
+\begin{theorem}\label{thm:root}Root.\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:used}.
+\end{proof}
+
+Elsewhere in this section we mention Lemma~\ref{lem:mentioned} in passing,
+and we also appeal to the previous lemma.
+
+\begin{lemma}\label{lem:used}Used.\end{lemma}
+\begin{proof}Yes.\end{proof}
+\begin{lemma}\label{lem:mentioned}Mentioned.\end{lemma}
+\begin{proof}Yes.\end{proof}
+`;
+  const built = buildLayers({ tex, root: 'thm:root' });
+  const l1 = built.l1.map((e) => `${e.from}->${e.to}`);
+  assert.ok(l1.includes('thm:root->lem:used'), l1.join(', '));
+  assert.ok(!l1.includes('thm:root->lem:mentioned'), 'a prose mention became an explicit edge');
+  const l2 = built.l2.map((e) => `${e.from}->${e.to}`);
+  assert.ok(l2.some((e) => e.endsWith('->lem:mentioned')), l2.join(', '));
+  assert.ok(l2.some((e) => e.includes('UNRESOLVED:the previous lemma')), l2.join(', '));
+  assert.deepEqual(built.l3, []);
+});
+
+test('buildLayers is deterministic apart from its timestamp', () => {
+  const tex = '\\section{S}\\label{sec:s}\n\\begin{lemma}\\label{lem:a}A.\\end{lemma}\n\\begin{proof}P.\\end{proof}\n';
+  const a = buildLayers({ tex, root: 'lem:a' });
+  const b = buildLayers({ tex, root: 'lem:a' });
+  delete a.builtAtUtc;
+  delete b.builtAtUtc;
+  assert.deepEqual(a, b);
+});

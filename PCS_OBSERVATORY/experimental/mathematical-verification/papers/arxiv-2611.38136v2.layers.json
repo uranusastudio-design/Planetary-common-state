@@ -1,0 +1,2185 @@
+{
+  "schemaVersion": "pcs-mvl-dependency-layers-0.1.0",
+  "builtAtUtc": "2026-12-18T10:38:53.078Z",
+  "source": {
+    "sha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+    "bytes": 2653827
+  },
+  "textWithheld": "Statement and proof text is not recorded. A candidate edge stores the short reference phrase that produced it, because a reader cannot judge a candidate without seeing what matched.",
+  "layerMeanings": {
+    "L1": {
+      "id": "EXPLICIT_REFERENCE",
+      "level": 1,
+      "means": "A \\ref or \\eqref to a labelled statement, inside a statement body, its attached proof, or a section a deferral named.",
+      "establishes": "that the author pointed at this result from here",
+      "doesNotEstablish": "that the argument depends on it. A reference may be background, a comparison, a signpost, or a remark that the reader need not follow.",
+      "machineWritable": true
+    },
+    "L2": {
+      "id": "CANDIDATE_REFERENCE",
+      "level": 2,
+      "means": "A possible reference found some other way: in ordinary section prose outside any statement, written as a hand-typed number, or as an unnamed back-reference such as \"the previous lemma\".",
+      "establishes": "that something here may point at that result",
+      "doesNotEstablish": "anything at all about the paper. A candidate edge is a question for a reader, not a finding. It never becomes L1 and never becomes L3 on its own.",
+      "machineWritable": true
+    },
+    "L3": {
+      "id": "CONFIRMED_LOGICAL_DEPENDENCY",
+      "level": 3,
+      "means": "A person read the argument and recorded that it cannot proceed without the target.",
+      "establishes": "that this step needs that result, as judged by the named reader",
+      "doesNotEstablish": "that either statement is true, or that the step is valid.",
+      "machineWritable": false
+    }
+  },
+  "statistics": {
+    "root": "thm:rh",
+    "statementCount": 80,
+    "L1": {
+      "layer": "EXPLICIT_REFERENCE",
+      "edges": 45,
+      "reachable": 27,
+      "means": "A \\ref or \\eqref to a labelled statement, inside a statement body, its attached proof, or a section a deferral named.",
+      "doesNotEstablish": "that the argument depends on it. A reference may be background, a comparison, a signpost, or a remark that the reader need not follow."
+    },
+    "L2": {
+      "layer": "CANDIDATE_REFERENCE",
+      "edges": 170,
+      "reachableWithCandidates": null,
+      "unreviewed": 170,
+      "means": "A possible reference found some other way: in ordinary section prose outside any statement, written as a hand-typed number, or as an unnamed back-reference such as \"the previous lemma\".",
+      "doesNotEstablish": "anything at all about the paper. A candidate edge is a question for a reader, not a finding. It never becomes L1 and never becomes L3 on its own.",
+      "reachableWithCandidatesMeans": "Not computed, and not zero. Every candidate edge here leaves from a section label, while the walk starts at a statement, so no candidate edge is traversable from the root. The number would say something about the shape of the graph, not about the paper. Attaching these references to the statements near them would be a guess, so the tool does not."
+    },
+    "L3": {
+      "layer": "CONFIRMED_LOGICAL_DEPENDENCY",
+      "edges": 0,
+      "reachable": 1,
+      "means": "A person read the argument and recorded that it cannot proceed without the target.",
+      "doesNotEstablish": "that either statement is true, or that the step is valid."
+    },
+    "combined": null,
+    "combinedMeans": "The layers are not summed and no percentage is offered. A reachability figure is a property of the parsing rules, not a measure of how much of the paper has been verified. Confusing the two is the mistake this structure exists to prevent.",
+    "fullConnectivityIsNotTheGoal": "A statement the main theorem does not use should be unreachable from it. Reaching every node would mean the graph had stopped discriminating."
+  },
+  "reachability": {
+    "L1Only": [
+      "lem:auxiliary-residue-class",
+      "lem:integral-finite-type-projection",
+      "lem:marked-source-freeness",
+      "lem:positive-mellin-criterion",
+      "lem:ramified-short-generators",
+      "lem:terminal-branching-norm",
+      "lem:terminal-class-count",
+      "lem:upper-factorial-sums",
+      "lem:upper-tensor-class-sum",
+      "lem:weighted-lower-equivariance",
+      "prop:cancel",
+      "prop:chain-determinant-height",
+      "prop:common-period-adjoint",
+      "prop:full-orbital-stabilizer-bounds",
+      "prop:marked-completion-vectors",
+      "prop:marked-determinant",
+      "prop:marked-orbital-span",
+      "prop:marked-upper-estimates",
+      "prop:mixed-gram-inequality",
+      "prop:orbital-diagonal-moment",
+      "prop:ramified-source-codimension",
+      "prop:real-prime-remainder",
+      "prop:shortness-normalization",
+      "prop:translated-norm-and-index",
+      "prop:upper-terminal-norm",
+      "prop:zero-free-auxiliary-twist",
+      "thm:rh"
+    ],
+    "addedByCandidates": [],
+    "addedByCandidatesMeans": "Nodes added by candidate edges are NOT reachable in any confirmed sense. They are listed so a reader can see what the candidate layer would change if it were believed, which it should not be until reviewed. An empty list does not mean the candidate layer is worthless: see statistics.L2.",
+    "unreachableUnderEveryRule": [
+      "lem:adjacent-eichler-moment",
+      "lem:carrier-uniform-approximation",
+      "lem:circle-mean-peak-estimate",
+      "lem:common-real-slice",
+      "lem:common-torsion-specialization",
+      "lem:continuous-attachment-stable-lattice",
+      "lem:discriminant-pair-lattice",
+      "lem:finite-pivot-null",
+      "lem:formal-degree-weight-comparison",
+      "lem:marked-column-valuation",
+      "lem:marked-compression-determinant",
+      "lem:marked-equal-link-weight",
+      "lem:marked-finite-fixer-mass",
+      "lem:marked-gluing-period-vanishing",
+      "lem:marked-real-frequency-decay",
+      "lem:marked-spherical-annihilation",
+      "lem:normalized-elliptic-jet-base-change",
+      "lem:open-rational-factorization",
+      "lem:period-basis-full-rank",
+      "lem:period-chart-graded-coordinates",
+      "lem:relative-crystalline-sum",
+      "lem:representatives-fixed-lattice",
+      "lem:seesaw-ramified-sandwich",
+      "lem:selmer-relations",
+      "lem:sharp-selmer",
+      "lem:total-local-denominators",
+      "lem:translated-span-dimension",
+      "lem:upper-cm-transport",
+      "lem:upper-gaussian-kernel",
+      "lem:weil-vacuum-composition",
+      "prop:adjacent-paired-unfolding",
+      "prop:chain-determinant-ratio",
+      "prop:clearing-on-original-tests",
+      "prop:crystalline-filtration-cup-exponent",
+      "prop:crystalline-off-level-colength",
+      "prop:first-lift-gram",
+      "prop:four-block-numerator",
+      "prop:joint-norm-selmer-twist",
+      "prop:main-critical-height",
+      "prop:marked-definite-dimension",
+      "prop:marked-frobenius-polynomial",
+      "prop:marked-level-primes",
+      "prop:marked-line-norm",
+      "prop:marked-open-orbital-bound",
+      "prop:marked-petersson-blocks",
+      "prop:marked-real-period",
+      "prop:measured-deep-terminal-period",
+      "prop:measured-seesaw",
+      "prop:normalized-period-exchange",
+      "prop:orbital-mixed-moment",
+      "prop:orbital-truncation-error",
+      "prop:source-hecke-colength",
+      "prop:tame-cup-exponent"
+    ],
+    "unreachableMeans": "Not reached from the root by explicit references, nor by candidate ones. This is not an accusation. A statement the main theorem does not use should be here, and some of these are plainly auxiliary results for other parts of the paper. It is the list to read if you want to know what the main line does not touch."
+  },
+  "deferralTargetsFollowed": [
+    "sec:marked-determinant-assembly",
+    "sec:prime-remainder"
+  ],
+  "l1": [
+    {
+      "from": "thm:rh",
+      "to": "prop:cancel",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52413,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "thm:rh",
+      "to": "lem:auxiliary-residue-class",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52456,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "thm:rh",
+      "to": "prop:zero-free-auxiliary-twist",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52538,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "thm:rh",
+      "to": "prop:real-prime-remainder",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52542,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "thm:rh",
+      "to": "lem:positive-mellin-criterion",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52550,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-upper-estimates",
+      "to": "prop:marked-orbital-span",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 1974,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-upper-estimates",
+      "to": "prop:translated-norm-and-index",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 1976,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-upper-estimates",
+      "to": "prop:shortness-normalization",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 1978,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:chain-determinant-height",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51974,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:marked-completion-vectors",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51975,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:common-period-adjoint",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51991,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:orbital-diagonal-moment",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51996,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:ramified-source-codimension",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51997,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "lem:weighted-lower-equivariance",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52005,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:translated-norm-and-index",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52043,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:mixed-gram-inequality",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52048,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:cancel",
+      "to": "prop:marked-upper-estimates",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 2006,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:cancel",
+      "to": "prop:marked-determinant",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 2019,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:ramified-source-codimension",
+      "to": "lem:marked-source-freeness",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 2116,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "lem:integral-finite-type-projection",
+      "to": "lem:terminal-class-count",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 2474,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "lem:upper-factorial-sums",
+      "to": "lem:terminal-branching-norm",
+      "matchMethod": "LABEL_IN_STATEMENT",
+      "line": 2547,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "lem:upper-gaussian-kernel",
+      "to": "lem:upper-cm-transport",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 4003,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:upper-terminal-norm",
+      "to": "lem:upper-tensor-class-sum",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 4116,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:upper-terminal-norm",
+      "to": "lem:terminal-branching-norm",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 4147,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:upper-terminal-norm",
+      "to": "lem:upper-factorial-sums",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 4157,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:orbital-diagonal-moment",
+      "to": "prop:full-orbital-stabilizer-bounds",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 5546,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:orbital-mixed-moment",
+      "to": "prop:full-orbital-stabilizer-bounds",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 5620,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-orbital-span",
+      "to": "prop:shortness-normalization",
+      "matchMethod": "LABEL_IN_STATEMENT",
+      "line": 16169,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "lem:upper-tensor-class-sum",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24051,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "lem:ramified-short-generators",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24136,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "prop:upper-terminal-norm",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24138,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "lem:integral-finite-type-projection",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24139,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "prop:shortness-normalization",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24154,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "prop:marked-orbital-span",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24176,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:joint-norm-selmer-twist",
+      "to": "lem:common-torsion-specialization",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 27963,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:joint-norm-selmer-twist",
+      "to": "lem:sharp-selmer",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 27988,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "lem:normalized-elliptic-jet-base-change",
+      "to": "lem:upper-cm-transport",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 40506,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:marked-determinant",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 51981,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:common-period-adjoint",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 51991,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:orbital-diagonal-moment",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 51995,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:ramified-source-codimension",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 51997,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "lem:weighted-lower-equivariance",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 52005,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:translated-norm-and-index",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 52043,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:mixed-gram-inequality",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 52047,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:real-prime-remainder",
+      "to": "lem:auxiliary-residue-class",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 52456,
+      "layer": "EXPLICIT_REFERENCE"
+    }
+  ],
+  "l2": [
+    {
+      "from": "sec:introduction",
+      "to": "thm:rh",
+      "quotedReference": "\\(0<\\Re s<1\\) has real part \\(1/2\\). \\end{theorem} Theorem~\\ref{thm:rh} generalizes the result of the author's paper on",
+      "line": 90,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:introduction",
+      "to": "prop:marked-completion-vectors",
+      "quotedReference": "t to the twisted one. The additional vectors of Proposition~\\ref{prop:marked-completion-vectors} complete \\(y\\) to a bas",
+      "line": 206,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:introduction",
+      "to": "prop:cancel",
+      "quotedReference": "ter rearranging the lower bound is nonpositive. Proposition~\\ref{prop:cancel} gives \\(m\\mathcal R\\le faB^5\\), where \\(f\\",
+      "line": 218,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-scales",
+      "to": "prop:cancel",
+      "quotedReference": "o+1=m/2\\) is the length of the Bessel basis. In Proposition~\\ref{prop:cancel}, \\(n\\) is the dimension of the translated",
+      "line": 346,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-automorphic",
+      "to": "prop:shortness-normalization",
+      "quotedReference": "and \\(P_g=c_B U_g\\) uses the rational scalar of Proposition~\\ref{prop:shortness-normalization}. The finite class represe",
+      "line": 455,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-theta",
+      "to": "prop:joint-norm-selmer-twist",
+      "quotedReference": "ient prime \\(\\ell\\) we use \\(\\ell\\nmid q_\\xi\\); Proposition~\\ref{prop:joint-norm-selmer-twist} supplies twists with thes",
+      "line": 569,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-theta",
+      "to": "lem:upper-cm-transport",
+      "quotedReference": "_0\\mathcal O_K\\), and \\(p_F\\) the algebraic factor in Lemma~\\ref{lem:upper-cm-transport}. Its integral normalization is",
+      "line": 658,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-comparison",
+      "to": "prop:marked-completion-vectors",
+      "quotedReference": "st-comparison}--\\eqref{eq:chain-terminal-gram}. Proposition~\\ref{prop:marked-completion-vectors} gives the vectors for c",
+      "line": 865,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:proof-outlines",
+      "to": "thm:rh",
+      "quotedReference": "ctionopening{In this section, we trace the proof of Theorem~\\ref{thm:rh} through Parts~\\ref{part:parameters}--\\ref{part:",
+      "line": 912,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:proof-outlines",
+      "to": "prop:cancel",
+      "quotedReference": "same translated basis. The two estimates yield Proposition~\\ref{prop:cancel}, from which Section~\\ref{sec:prime-remaind",
+      "line": 916,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-parameters",
+      "to": "prop:marked-upper-estimates",
+      "quotedReference": "ecify the source, target and terminal lifts in Propositions~\\ref{prop:marked-upper-estimates} and~\\ref{prop:marked-deter",
+      "line": 956,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-parameters",
+      "to": "prop:marked-determinant",
+      "quotedReference": "lifts in Propositions~\\ref{prop:marked-upper-estimates} and~\\ref{prop:marked-determinant}. The simultaneous construction",
+      "line": 956,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-orbital",
+      "to": "prop:marked-petersson-blocks",
+      "quotedReference": "\\ref{part:orbital} uses the Petersson blocks of Proposition~\\ref{prop:marked-petersson-blocks} to choose translates of \\",
+      "line": 964,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-orbital",
+      "to": "prop:orbital-diagonal-moment",
+      "quotedReference": "(1+9b^{-4})d_X^2 , \\qquad U\\subseteq C(X). \\] Propositions~\\ref{prop:orbital-diagonal-moment} and~\\ref{prop:orbital-mix",
+      "line": 988,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-orbital",
+      "to": "prop:orbital-mixed-moment",
+      "quotedReference": "(X). \\] Propositions~\\ref{prop:orbital-diagonal-moment} and~\\ref{prop:orbital-mixed-moment} give these bounds, respectiv",
+      "line": 989,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-orbital",
+      "to": "prop:measured-seesaw",
+      "quotedReference": "\\rm ss}\\ne0\\) is the scalar obtained by putting Proposition~\\ref{prop:measured-seesaw} in integral form in Section~\\ref{",
+      "line": 1005,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:measured-seesaw",
+      "quotedReference": "-integral-tensor} gives its integral expansion. Proposition~\\ref{prop:measured-seesaw} uses the same \\(\\Pi\\) and fixed r",
+      "line": 1027,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:shortness-normalization",
+      "quotedReference": ") by \\(\\sum_p e_p\\log p\\le E_0\\). The scalar of Proposition~\\ref{prop:shortness-normalization} is \\[ c_B=\\prod_{p\\in F}",
+      "line": 1038,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:translated-norm-and-index",
+      "quotedReference": "the matching terms in the conjugate norm bound. Proposition~\\ref{prop:translated-norm-and-index} applies it to the same",
+      "line": 1046,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:marked-orbital-span",
+      "quotedReference": "ndex} applies it to the same translated maps as Proposition~\\ref{prop:marked-orbital-span}. Choose a basis of the selec",
+      "line": 1047,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:marked-upper-estimates",
+      "quotedReference": "sis of the selected span from the generators of Proposition~\\ref{prop:marked-upper-estimates}: \\[ y=(P_{g_i}\\phi_i)_{i=",
+      "line": 1050,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-congruences",
+      "to": "lem:selmer-relations",
+      "quotedReference": "gths estimated in Section~\\ref{sec:main-row-budgets}. Lemma~\\ref{lem:selmer-relations} bounds the normalized length of \\",
+      "line": 1079,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-congruences",
+      "to": "lem:sharp-selmer",
+      "quotedReference": "e a maximal minor of \\(A^+\\) attaining the minimum in Lemma~\\ref{lem:sharp-selmer} at a test point. For each integral sp",
+      "line": 1083,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-congruences",
+      "to": "lem:common-torsion-specialization",
+      "quotedReference": "nd a uniform bound on the number of auxiliary primes. Lemma~\\ref{lem:common-torsion-specialization} then fixes \\(H\\) fro",
+      "line": 1094,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-congruences",
+      "to": "prop:clearing-on-original-tests",
+      "quotedReference": "ogonal to every false-lift space \\(F_w\\), as in Proposition~\\ref{prop:clearing-on-original-tests}. \\subsection{Part V.",
+      "line": 1124,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-lower",
+      "to": "prop:chain-determinant-ratio",
+      "quotedReference": "ity before division by the real period factors. Proposition~\\ref{prop:chain-determinant-ratio} computes the chain ratio",
+      "line": 1148,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-lower",
+      "to": "prop:chain-determinant-height",
+      "quotedReference": "\\(Z_j(1)/Z_j(\\xi^j)\\) and the triangle factors. Proposition~\\ref{prop:chain-determinant-height} bounds its height. Using",
+      "line": 1150,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-lower",
+      "to": "prop:marked-completion-vectors",
+      "quotedReference": "ep periods of Section~\\ref{sec:deeper-periods}, Proposition~\\ref{prop:marked-completion-vectors} supplies a spanning set",
+      "line": 1152,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-lower",
+      "to": "prop:cancel",
+      "quotedReference": "), and \\(B\\ge128\\). This is the cancellation in Proposition~\\ref{prop:cancel}, giving \\(m\\mathcal R\\le8L+4I_0\\le faB^5\\)",
+      "line": 1195,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "prop:cancel",
+      "quotedReference": "n, we explain how Part~\\ref{part:analytic} uses Proposition~\\ref{prop:cancel} to obtain the one-sided bound in Section~\\",
+      "line": 1202,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "thm:rh",
+      "quotedReference": "remainder} and apply Section~\\ref{sec:criterion} to Theorem~\\ref{thm:rh}.} Substitute \\(m\\mathcal R\\le faB^5\\) into the",
+      "line": 1204,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "prop:real-prime-remainder",
+      "quotedReference": "_{d,q_0}(x_1)|+B|R_{d,1}(x_1)|. \\] The proof of Proposition~\\ref{prop:real-prime-remainder} bounds both remainders at \\(",
+      "line": 1213,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "prop:zero-free-auxiliary-twist",
+      "quotedReference": "se \\(1/2<\\beta<\\Re\\rho\\) and \\(H_0>|\\Im\\rho|\\). Proposition~\\ref{prop:zero-free-auxiliary-twist} uses a truncated Mellin",
+      "line": 1226,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "lem:positive-mellin-criterion",
+      "quotedReference": "ently large real \\(x\\). The real-abscissa argument of Lemma~\\ref{lem:positive-mellin-criterion} shows that the Mellin in",
+      "line": 1238,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:datum",
+      "to": "lem:auxiliary-residue-class",
+      "quotedReference": "ed. The primes dividing \\(q_1\\) are split in \\(K\\) by Lemma~\\ref{lem:auxiliary-residue-class}. Write \\(W=x^{\\epsilon/6}",
+      "line": 1312,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:different-additive-character-scales",
+      "to": "lem:auxiliary-residue-class",
+      "quotedReference": "d q_1\\), including \\(p=2\\), this group fixes \\(K\\) by Lemma~\\ref{lem:auxiliary-residue-class}. At \\(p=d\\) its projection",
+      "line": 1552,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:different-additive-character-scales",
+      "to": "lem:ramified-short-generators",
+      "quotedReference": "rational integer used in the dual-lattice estimate of Lemma~\\ref{lem:ramified-short-generators}. In the product of root",
+      "line": 1572,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:joint",
+      "to": "prop:marked-upper-estimates",
+      "quotedReference": "adamard's inequality combines the estimates of Propositions~\\ref{prop:marked-upper-estimates} and~\\ref{prop:marked-deter",
+      "line": 1816,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:joint",
+      "to": "prop:marked-determinant",
+      "quotedReference": "mates of Propositions~\\ref{prop:marked-upper-estimates} and~\\ref{prop:marked-determinant}.} Write \\(a=xb\\), \\(B=\\log b\\",
+      "line": 1817,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:short-normalization",
+      "to": "prop:marked-upper-estimates",
+      "quotedReference": "pper-chain-size}.} The short-image estimate of Proposition~\\ref{prop:marked-upper-estimates} is reduced to archimedean",
+      "line": 2152,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:upper-chain-size",
+      "to": "prop:marked-upper-estimates",
+      "quotedReference": "tion~\\ref{sec:terminal-classes} in the proof of Proposition~\\ref{prop:marked-upper-estimates}.} \\subsubsection{The sum",
+      "line": 2488,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:upper-gaussian-jet",
+      "to": "lem:upper-cm-transport",
+      "quotedReference": "g{In this subsection, we apply the vacuum identity of Lemma~\\ref{lem:upper-cm-transport} and integrate the conjugated je",
+      "line": 3859,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:upper-terminal-norm",
+      "to": "lem:upper-factorial-sums",
+      "quotedReference": "orm} \\sectionopening{In this subsection, we combine Lemmas~\\ref{lem:upper-factorial-sums} and~\\ref{lem:upper-gaussian-k",
+      "line": 4096,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:upper-terminal-norm",
+      "to": "lem:upper-gaussian-kernel",
+      "quotedReference": "ction, we combine Lemmas~\\ref{lem:upper-factorial-sums} and~\\ref{lem:upper-gaussian-kernel} with the integral branching",
+      "line": 4097,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:normalized-theta-length-index",
+      "to": "prop:marked-upper-estimates",
+      "quotedReference": "yield bounds for both the norm and the index in Proposition~\\ref{prop:marked-upper-estimates}.} \\begin{proposition}[Nor",
+      "line": 4517,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:period-petersson-blocks",
+      "to": "lem:marked-source-freeness",
+      "quotedReference": "al Weyl isometry above and the trivial stabilizers of Lemma~\\ref{lem:marked-source-freeness}, the class squared norm is",
+      "line": 5137,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-diagonal-moment",
+      "to": "prop:full-orbital-stabilizer-bounds",
+      "quotedReference": "e to estimate the error in the diagonal moment. Proposition~\\ref{prop:full-orbital-stabilizer-bounds} and the finite pro",
+      "line": 5530,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-mixed-moment",
+      "to": "prop:full-orbital-stabilizer-bounds",
+      "quotedReference": "ributions against the stabilizer contributions. Proposition~\\ref{prop:full-orbital-stabilizer-bounds} estimates both sum",
+      "line": 5604,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compact-floor-haar",
+      "to": "lem:finite-pivot-null",
+      "quotedReference": "l block has at least \\(2(3\\varrho+5)+4\\) coordinates. Lemma~\\ref{lem:finite-pivot-null} therefore gives full measure to",
+      "line": 6349,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:real-marked-filling",
+      "to": "prop:marked-real-period",
+      "quotedReference": "me upper and lower bounds at all places. Apply Proposition~\\ref{prop:marked-real-period} with \\((B_{\\rm wt},a,A_{\\rm ga",
+      "line": 10805,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:real-marked-filling",
+      "to": "lem:marked-real-frequency-decay",
+      "quotedReference": "n~\\ref{sec:real-bottom-mass}. The shell estimates and Lemma~\\ref{lem:marked-real-frequency-decay} apply to \\(F\\) on this",
+      "line": 10876,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:adelic-nonzero-frequencies",
+      "to": "lem:marked-real-frequency-decay",
+      "quotedReference": "unds of Section~\\ref{sec:finite-shell-reduction} with Lemma~\\ref{lem:marked-real-frequency-decay}.} Set \\(K_*=k-n^7\\),",
+      "line": 11957,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:main-identity-moments",
+      "to": "lem:formal-degree-weight-comparison",
+      "quotedReference": "sses} gives \\(|\\varepsilon_m|\\le(m-1)2^{1-\\varrho}\\). Lemma~\\ref{lem:formal-degree-weight-comparison} gives \\[ |km S_\\k",
+      "line": 12514,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-full-to-cut",
+      "to": "lem:marked-source-freeness",
+      "quotedReference": "_1=d_2\\). For the fixed representative of this class, Lemma~\\ref{lem:marked-source-freeness} gives \\(a=1\\). Consequently",
+      "line": 12863,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-residue-projection",
+      "to": "lem:marked-source-freeness",
+      "quotedReference": "al definite level with this one principal congruence, Lemma~\\ref{lem:marked-source-freeness} gives \\(\\delta=1\\). Hence a",
+      "line": 13084,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-residue-projection",
+      "to": "lem:marked-finite-fixer-mass",
+      "quotedReference": "split unitary factor. The calculation in the proof of Lemma~\\ref{lem:marked-finite-fixer-mass} applies at either \\(q_i\\)",
+      "line": 13134,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-labelled-frames",
+      "to": "prop:marked-petersson-blocks",
+      "quotedReference": "\\] by the integral Bessel calculation following Proposition~\\ref{prop:marked-petersson-blocks}. Hence \\(s_1H_R=s_2H_R\\).",
+      "line": 13439,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-labelled-frames",
+      "to": "lem:marked-source-freeness",
+      "quotedReference": "ntifies \\(d_1=d_2\\) at the original source level, and Lemma~\\ref{lem:marked-source-freeness} makes its rational definite",
+      "line": 13444,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-pair-count",
+      "to": "lem:representatives-fixed-lattice",
+      "quotedReference": "ose classes the first term determines the residue. By Lemma~\\ref{lem:representatives-fixed-lattice} there are at most \\(",
+      "line": 13769,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-pair-weight-sum",
+      "to": "lem:discriminant-pair-lattice",
+      "quotedReference": "ct links, where the codimension \\(i=k+1-\\dim V_1\\) of Lemma~\\ref{lem:discriminant-pair-lattice} satisfies \\(i\\ge1\\), tak",
+      "line": 15865,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:dimension-short-comparison",
+      "to": "prop:marked-upper-estimates",
+      "quotedReference": "arked-moments} then give the dimension bound in Proposition~\\ref{prop:marked-upper-estimates}.} \\subsection{Constructio",
+      "line": 16024,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-span-proof",
+      "to": "lem:ramified-short-generators",
+      "quotedReference": "\\(\\phi\\) among the everywhere integral generators of Lemma~\\ref{lem:ramified-short-generators}, span the displayed sum.",
+      "line": 16254,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-rational-theta",
+      "to": "lem:weil-vacuum-composition",
+      "quotedReference": "B(\\gamma)\\theta_B, \\] where \\(c_B\\) is a character by Lemma~\\ref{lem:weil-vacuum-composition}. We evaluate it using the",
+      "line": 16482,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:paired-lifts-rational-orbits",
+      "to": "lem:adjacent-eichler-moment",
+      "quotedReference": "l-orbits} \\sectionopening{In this subsection, we use Lemma~\\ref{lem:adjacent-eichler-moment} to identify the terms that",
+      "line": 17339,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:paired-lifts-projected-tests",
+      "to": "prop:adjacent-paired-unfolding",
+      "quotedReference": "s subsection, we verify the decay hypothesis of Proposition~\\ref{prop:adjacent-paired-unfolding} for the projected test.",
+      "line": 17613,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:even-stage-coefficients",
+      "to": "prop:adjacent-paired-unfolding",
+      "quotedReference": "automorphic \\(z\\) of the conjugate target type, Proposition~\\ref{prop:adjacent-paired-unfolding} gives \\[ \\int_{[R_j]}W",
+      "line": 18239,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:even-stage-coefficients",
+      "to": "lem:terminal-branching-norm",
+      "quotedReference": "by Haar invariance. The terminal weights interlace by Lemma~\\ref{lem:terminal-branching-norm}. After a common determinan",
+      "line": 18464,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:seesaw-support-representatives",
+      "to": "lem:seesaw-ramified-sandwich",
+      "quotedReference": "ntatives} \\sectionopening{In this subsection, we use Lemma~\\ref{lem:seesaw-ramified-sandwich} to choose representatives",
+      "line": 18831,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:measured-finite-sum",
+      "to": "prop:adjacent-paired-unfolding",
+      "quotedReference": "_j(F_0)\\backslash U(Y_j)(A)}|I_jz|\\), finite by Proposition~\\ref{prop:adjacent-paired-unfolding} at the preceding arrow.",
+      "line": 19022,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:ramified-translation-sum",
+      "to": "prop:measured-seesaw",
+      "quotedReference": "the local oscillator action to the summands of Proposition~\\ref{prop:measured-seesaw}.} Let \\(v_j\\) be a finite Weil",
+      "line": 19795,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:ramified-direct-lift",
+      "to": "lem:terminal-branching-norm",
+      "quotedReference": "tau=|\\mu(X_m)_\\tau|-|\\mu(Y_m)_\\tau|=a_\\tau-mh_0 \\] by Lemma~\\ref{lem:terminal-branching-norm}. Since \\(\\pi\\bar\\pi=N\\), t",
+      "line": 20256,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:ramified-direct-lift",
+      "to": "lem:total-local-denominators",
+      "quotedReference": "y \\(\\log N=O(mB)\\), \\(m^2\\le4x\\), and \\(a=xb\\), as in Lemma~\\ref{lem:total-local-denominators}. \\subsubsection{Integr",
+      "line": 20299,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-integral-sections-ordinary-jets",
+      "to": "lem:weil-vacuum-composition",
+      "quotedReference": "F\\), \\(h\\) is integral above \\(p\\), and the phases of Lemma~\\ref{lem:weil-vacuum-composition} satisfy \\(\\beta(x,h)=1\\) a",
+      "line": 20762,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-column-gain",
+      "to": "lem:auxiliary-residue-class",
+      "quotedReference": "nly if \\(d^e\\equiv-1\\bmod q_0\\), which is excluded by Lemma~\\ref{lem:auxiliary-residue-class}. At an inert prime \\(p\\nmi",
+      "line": 21197,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:exceptional-jet-hecke",
+      "to": "prop:source-hecke-colength",
+      "quotedReference": "alar, which is a unit here because \\(p\\ne N\\). Proposition~\\ref{prop:source-hecke-colength} gives \\(H_\\lambda M_\\iota\\s",
+      "line": 22007,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:exceptional-hecke-analysis",
+      "to": "lem:auxiliary-residue-class",
+      "quotedReference": "mes below \\(13\\) divide \\(q_0\\) and split in \\(K\\) by Lemma~\\ref{lem:auxiliary-residue-class}. Thus \\(p\\ge13\\). Since \\(",
+      "line": 22335,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:integral-poincare-bounds",
+      "to": "prop:shortness-normalization",
+      "quotedReference": "tions at the level primes. The common scalar of Proposition~\\ref{prop:shortness-normalization} gives the upper estimates",
+      "line": 23666,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-gauge-at-M",
+      "to": "lem:weil-vacuum-composition",
+      "quotedReference": "where \\(\\upsilon_E\\) is the full splitting character. Lemma~\\ref{lem:weil-vacuum-composition} gives \\(\\Delta_A=\\vartheta",
+      "line": 23906,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:short-images-proved",
+      "to": "prop:shortness-normalization",
+      "quotedReference": "\\(\\Theta_\\xi=L_\\xi|_V\\). We apply the scalar of Proposition~\\ref{prop:shortness-normalization}.} \\begin{lemma}[Class su",
+      "line": 23962,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gram-product-formula",
+      "to": "prop:marked-completion-vectors",
+      "quotedReference": "c estimates on the allowed twists. \\end{proof} Proposition~\\ref{prop:marked-completion-vectors} gives the spanning set",
+      "line": 24471,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gram-product-formula",
+      "to": "prop:chain-determinant-height",
+      "quotedReference": "he spanning set and the clearing-scalar height. Proposition~\\ref{prop:chain-determinant-height} gives the determinant-ra",
+      "line": 24472,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gram-product-formula",
+      "to": "prop:marked-determinant",
+      "quotedReference": "substitutes them into this inequality to prove Proposition~\\ref{prop:marked-determinant}. \\part{Selmer bounds and Galo",
+      "line": 24475,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selmer-relations",
+      "to": "lem:selmer-relations",
+      "quotedReference": "hi_w(g)}\\) in \\(\\mathcal B\\). The scalar condition in Lemma~\\ref{lem:selmer-relations} follows if \\(\\sum_{a<\\ell^N}\\alph",
+      "line": 24570,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selmer-polynomials",
+      "to": "lem:selmer-relations",
+      "quotedReference": "ruences, and the conditions on \\(\\rho\\bmod\\ell^M\\) of Lemma~\\ref{lem:selmer-relations}. Write \\(C_0(x)\\) for the module",
+      "line": 25749,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selmer-polynomials",
+      "to": "lem:sharp-selmer",
+      "quotedReference": "\\det((1+Y)\\rho(\\phi_{w,i})-I). \\] Choose by Lemma~\\ref{lem:sharp-selmer} a polynomial \\(G\\) for \\(C_0\\) that i",
+      "line": 25765,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:coefficient-hodge-tate-intervals",
+      "to": "lem:auxiliary-residue-class",
+      "quotedReference": "\\(x\\). If \\(\\ell\\mid q_1\\), then \\(\\ell\\mid q_0\\). By Lemma~\\ref{lem:auxiliary-residue-class}, \\(K\\) splits at \\(\\ell\\),",
+      "line": 28509,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:coefficient-local-defects",
+      "to": "prop:crystalline-off-level-colength",
+      "quotedReference": "\\(e_O=v_{\\rm ord}(\\ell)\\). For \\(\\ell\\nmid M\\), Proposition~\\ref{prop:crystalline-off-level-colength} applies to the act",
+      "line": 28757,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:coefficient-local-defects",
+      "to": "prop:tame-cup-exponent",
+      "quotedReference": "nd \\(\\mu\\le\\rho m/(kc_*)\\). For \\(\\ell\\mid M\\), Proposition~\\ref{prop:tame-cup-exponent} with \\(\\eta=h^2+1\\), \\(W_*=4t\\)",
+      "line": 28769,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:coefficient-local-defects",
+      "to": "prop:marked-level-primes",
+      "quotedReference": "^2((r+t)r+1)^2+150(h^2+4t+2). \\] For \\(i=0,1\\), Proposition~\\ref{prop:marked-level-primes} gives \\(p_i\\ge b^{10}>\\max(2b",
+      "line": 28775,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-ribet-coefficient",
+      "to": "prop:joint-norm-selmer-twist",
+      "quotedReference": ") for the trace comparison. In the application, Proposition~\\ref{prop:joint-norm-selmer-twist} gives the bound for each",
+      "line": 31484,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:bottom-descent-planes",
+      "to": "prop:clearing-on-original-tests",
+      "quotedReference": "\\(X_w=(q^{t'-1}\\nu_w)^{-1}\\), the parameter in Proposition~\\ref{prop:clearing-on-original-tests}. The right-coset sums",
+      "line": 33417,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:first-factor-inverse-gram",
+      "to": "lem:terminal-class-count",
+      "quotedReference": "The integral-level counting argument in the proof of Lemma~\\ref{lem:terminal-class-count}, at \\(n=m,3m\\), gives \\(\\log",
+      "line": 34791,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:original-comparison-fock",
+      "to": "lem:marked-gluing-period-vanishing",
+      "quotedReference": "}u_{j,\\vartheta}\\) on that space. For \\(\\xi\\in F_w\\), Lemma~\\ref{lem:marked-gluing-period-vanishing} applies at that sam",
+      "line": 35037,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:first-lift-sharp-masses",
+      "to": "prop:first-lift-gram",
+      "quotedReference": "ion, we compute the local measures required for Proposition~\\ref{prop:first-lift-gram}.} At a chosen member of a chosen",
+      "line": 35263,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:first-lift-spherical-actions",
+      "to": "prop:first-lift-gram",
+      "quotedReference": "ompare the actions of the coefficient series of Proposition~\\ref{prop:first-lift-gram} on the projected spaces.} For a",
+      "line": 35758,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-square-analytic-pairing",
+      "to": "prop:normalized-period-exchange",
+      "quotedReference": "1,b'_1)\\) satisfies the character hypothesis of Proposition~\\ref{prop:normalized-period-exchange}. Apply that propositio",
+      "line": 35860,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selfdual-fourier-factorization",
+      "to": "lem:common-real-slice",
+      "quotedReference": "ng{In this subsection, we use the real restriction of Lemma~\\ref{lem:common-real-slice} to compare the large period and",
+      "line": 37203,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-mixed-absolute-summability",
+      "to": "prop:normalized-period-exchange",
+      "quotedReference": "subsection, we justify the unfolding needed for Proposition~\\ref{prop:normalized-period-exchange}.} In this mixed model",
+      "line": 37850,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-mixed-absolute-summability",
+      "to": "lem:common-real-slice",
+      "quotedReference": "the original Haar normalizations. For the slices of Lemma~\\ref{lem:common-real-slice}, a nonzero large slice in \\eqref",
+      "line": 38157,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-square-finite-extension",
+      "to": "prop:normalized-period-exchange",
+      "quotedReference": "this subsection, after the analytic exchange of Proposition~\\ref{prop:normalized-period-exchange}, finite Fourier invers",
+      "line": 39903,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:period-finite-fourier-blocks",
+      "to": "prop:normalized-period-exchange",
+      "quotedReference": "e finite transform for the exchange identity in Proposition~\\ref{prop:normalized-period-exchange}.} Write \\(X=(X_1,X_2)",
+      "line": 39998,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:twelve-coordinate-inert-expansion",
+      "to": "lem:auxiliary-residue-class",
+      "quotedReference": "0\\), whereas \\(-1\\notin\\langle d\\bmod q_0\\rangle\\) by Lemma~\\ref{lem:auxiliary-residue-class}. At inert \\(p\\) the partne",
+      "line": 40868,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:twelve-coordinate-finite-pairing",
+      "to": "lem:normalized-elliptic-jet-base-change",
+      "quotedReference": "scaled cell coefficient on the right is algebraic by Lemma~\\ref{lem:normalized-elliptic-jet-base-change}. Applying the",
+      "line": 41106,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:twelve-coordinate-finite-pairing",
+      "to": "lem:upper-gaussian-kernel",
+      "quotedReference": "\\max\\{C_K,C_{\\rm int}+2d+6\\}\\), with the constants of Lemma~\\ref{lem:upper-gaussian-kernel}. The rank-one conjugate vacu",
+      "line": 41118,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:rank-one-cm-transport",
+      "to": "lem:upper-cm-transport",
+      "quotedReference": "nsport} \\sectionopening{In this subsection, we apply Lemma~\\ref{lem:upper-cm-transport} to the coefficient of the origi",
+      "line": 41138,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-derivative",
+      "to": "lem:normalized-elliptic-jet-base-change",
+      "quotedReference": "s the Taylor series at scale \\(\\pi_Ms_{\\rm jet}\\). By Lemma~\\ref{lem:normalized-elliptic-jet-base-change}, this coeffici",
+      "line": 41281,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-class-character",
+      "to": "lem:normalized-elliptic-jet-base-change",
+      "quotedReference": "nate jet is exactly the untwisted cell coefficient of Lemma~\\ref{lem:normalized-elliptic-jet-base-change}. Let \\(s(g)\\)",
+      "line": 41675,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-class-character",
+      "to": "prop:marked-line-norm",
+      "quotedReference": "last and third blocks with the same old places. Proposition~\\ref{prop:marked-line-norm} at \\(Q=\\varnothing\\) gives a pos",
+      "line": 41713,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-class-character",
+      "to": "lem:terminal-class-count",
+      "quotedReference": "modulo \\(M\\). Apply the lattice count in the proof of Lemma~\\ref{lem:terminal-class-count} in these ranks. Its integral",
+      "line": 41807,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-class-character",
+      "to": "lem:upper-gaussian-kernel",
+      "quotedReference": "\\), apply the translated-vacuum bound in the proof of Lemma~\\ref{lem:upper-gaussian-kernel} in \\(a_i\\) coordinates with",
+      "line": 41813,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-reference-norm",
+      "to": "prop:four-block-numerator",
+      "quotedReference": "the untwisted norms in the finite comparison of Proposition~\\ref{prop:four-block-numerator}.} Let \\(m<z\\le r\\) be the h",
+      "line": 41853,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-reference-norm",
+      "to": "prop:marked-line-norm",
+      "quotedReference": "play-nb5} have modulus one. Apply the proof of Proposition~\\ref{prop:marked-line-norm} at the untwisted level to the ra",
+      "line": 41917,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:common-critical-twist",
+      "to": "prop:joint-norm-selmer-twist",
+      "quotedReference": "-and-trace-algebra} give the signed systems for Proposition~\\ref{prop:joint-norm-selmer-twist}. That proposition selects",
+      "line": 42040,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:common-critical-twist",
+      "to": "prop:clearing-on-original-tests",
+      "quotedReference": "ratios for its prescribed powers. We then apply Proposition~\\ref{prop:clearing-on-original-tests} to those twisted summa",
+      "line": 42043,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-signed-systems",
+      "to": "prop:joint-norm-selmer-twist",
+      "quotedReference": "rm the systems for the common torsion choice of Proposition~\\ref{prop:joint-norm-selmer-twist}.} Write each of the two",
+      "line": 42097,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-signed-systems",
+      "to": "prop:marked-line-norm",
+      "quotedReference": "Lambda_\\varnothing(1)|^2,&z=1 . \\end{cases} \\] Proposition~\\ref{prop:marked-line-norm} gives positivity in the first ca",
+      "line": 42256,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-hecke-systems",
+      "to": "prop:marked-line-norm",
+      "quotedReference": "he lift of the constant line form is nonzero by Proposition~\\ref{prop:marked-line-norm}: its squared norm is a positive",
+      "line": 42346,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-hecke-systems",
+      "to": "prop:first-lift-gram",
+      "quotedReference": ") in such a piece and every admissible \\(\\xi\\), Proposition~\\ref{prop:first-lift-gram} gives \\[ \\|u_{j,\\xi^j}y\\|_{\\rm c",
+      "line": 42404,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-hecke-systems",
+      "to": "lem:continuous-attachment-stable-lattice",
+      "quotedReference": "ices, scalar values and local type eigenvalues. Apply Lemma~\\ref{lem:continuous-attachment-stable-lattice} and extend th",
+      "line": 42486,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-common-specialization",
+      "to": "prop:joint-norm-selmer-twist",
+      "quotedReference": "on} \\sectionopening{In this subsection, we use Proposition~\\ref{prop:joint-norm-selmer-twist} for the signed systems of",
+      "line": 42555,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-common-specialization",
+      "to": "lem:common-torsion-specialization",
+      "quotedReference": "ness points for the different polynomials may differ. Lemma~\\ref{lem:common-torsion-specialization} replaces them by one",
+      "line": 42619,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-common-specialization",
+      "to": "prop:marked-level-primes",
+      "quotedReference": "p_0,p_1\\) and the rational level prime \\(N\\) of Proposition~\\ref{prop:marked-level-primes}. This prime is fixed before t",
+      "line": 42643,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-common-specialization",
+      "to": "lem:auxiliary-residue-class",
+      "quotedReference": "up is generated by \\(d\\bmod q_1\\). It omits \\(-1\\) by Lemma~\\ref{lem:auxiliary-residue-class} after reduction modulo \\(q",
+      "line": 42662,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-integral-pairings",
+      "to": "prop:clearing-on-original-tests",
+      "quotedReference": "} \\sectionopening{In this subsection, we apply Proposition~\\ref{prop:clearing-on-original-tests} to the models of Secti",
+      "line": 42758,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-integral-pairings",
+      "to": "prop:four-block-numerator",
+      "quotedReference": "full line form space is the same \\(D_O\\) as in Proposition~\\ref{prop:four-block-numerator}. Indeed contraction with the",
+      "line": 42857,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-main-value-height",
+      "to": "prop:four-block-numerator",
+      "quotedReference": "al-integral-pairings} and the numerator test of Proposition~\\ref{prop:four-block-numerator}.} For each ramified pair \\(",
+      "line": 43009,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-main-value-height",
+      "to": "prop:marked-line-norm",
+      "quotedReference": ":display-rt2} to these two tests at \\(\\kappa\\). Proposition~\\ref{prop:marked-line-norm} uses \\(J_Q\\) for \\(u\\) and the o",
+      "line": 43055,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-exchange-height",
+      "to": "prop:main-critical-height",
+      "quotedReference": "section, we use the same auxiliary twists as in Proposition~\\ref{prop:main-critical-height} for the exchange factors.}",
+      "line": 43133,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-exchange-height",
+      "to": "prop:four-block-numerator",
+      "quotedReference": ". Use its numerator constant \\(c_{0,j,u}\\) from Proposition~\\ref{prop:four-block-numerator} and put \\[ h_{j,u}=\\frac{C_",
+      "line": 43212,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-stacked-determinant-transfer",
+      "to": "prop:normalized-period-exchange",
+      "quotedReference": "_{gk}(v)\\). Write \\(S_g\\) for the small period. Proposition~\\ref{prop:normalized-period-exchange} gives \\(L_{gk}(v)=c_\\n",
+      "line": 43327,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gluing-three-exchanges",
+      "to": "prop:normalized-period-exchange",
+      "quotedReference": "(\\nu,z)=M_\\nu(z)\\) is the normalizing factor of Proposition~\\ref{prop:normalized-period-exchange} on the split support o",
+      "line": 43885,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gluing-real-matched-factors",
+      "to": "lem:weil-vacuum-composition",
+      "quotedReference": "coordinates. Use the vacuum-normalized Weil action of Lemma~\\ref{lem:weil-vacuum-composition} before the determinant cha",
+      "line": 44231,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gluing-real-matched-factors",
+      "to": "prop:normalized-period-exchange",
+      "quotedReference": "may distinguish classes modulo \\(\\varpi_w^2\\). Proposition~\\ref{prop:normalized-period-exchange} applies to these local",
+      "line": 44381,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:v2-measured-gluing-adjoint",
+      "to": "lem:weil-vacuum-composition",
+      "quotedReference": "ibutes the split Weil factor \\(\\upsilon_E^{-r}\\) from Lemma~\\ref{lem:weil-vacuum-composition}. Thus \\(a_r=\\chi_{W,r}=\\up",
+      "line": 44457,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-period-sharp-level",
+      "to": "prop:marked-level-primes",
+      "quotedReference": "e place, since \\(\\upsilon_f\\) is unramified. By Proposition~\\ref{prop:marked-level-primes}, \\(M=p_0p_1\\) and \\(N\\notin\\{",
+      "line": 44879,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:reproduction-and-separation",
+      "to": "prop:common-period-adjoint",
+      "quotedReference": "his subsection, we apply the period identity of Proposition~\\ref{prop:common-period-adjoint} at a peak of the descent te",
+      "line": 45818,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:reproduction-and-separation",
+      "to": "lem:marked-source-freeness",
+      "quotedReference": "he class stabilizers at \\(J(\\pi_M^2)\\) are trivial by Lemma~\\ref{lem:marked-source-freeness} at an old odd split place.",
+      "line": 45862,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:peak-coefficients-weights",
+      "to": "lem:carrier-uniform-approximation",
+      "quotedReference": "we check the weight and source of the approximants in Lemma~\\ref{lem:carrier-uniform-approximation}.} In the reproducti",
+      "line": 46434,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:peak-period-injectivity",
+      "to": "lem:circle-mean-peak-estimate",
+      "quotedReference": "ity} \\sectionopening{In this subsection, we combine Lemmas~\\ref{lem:circle-mean-peak-estimate} and~\\ref{lem:carrier-uni",
+      "line": 46552,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:peak-period-injectivity",
+      "to": "lem:carrier-uniform-approximation",
+      "quotedReference": ", we combine Lemmas~\\ref{lem:circle-mean-peak-estimate} and~\\ref{lem:carrier-uniform-approximation} to prove injectivity",
+      "line": 46552,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-period-carrier-peak",
+      "to": "lem:circle-mean-peak-estimate",
+      "quotedReference": "(W_j,z_s)=\\lambda_1(W_j,z)\\) throughout the circle of Lemma~\\ref{lem:circle-mean-peak-estimate}. \\subsection{Finite ove",
+      "line": 46912,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-period-hecke",
+      "to": "prop:common-period-adjoint",
+      "quotedReference": "ke} \\sectionopening{In this subsection, we use Proposition~\\ref{prop:common-period-adjoint} in the compressed pairing.}",
+      "line": 47407,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-complex-projection",
+      "to": "prop:clearing-on-original-tests",
+      "quotedReference": "e coset, with \\(T_{w,0}=1\\). In the notation of Proposition~\\ref{prop:clearing-on-original-tests} put \\[ A_w=K_w(X_w),\\",
+      "line": 47535,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-trivial-norm",
+      "to": "lem:terminal-class-count",
+      "quotedReference": "rank \\(n\\le r+t\\), the lattice count in the proof of Lemma~\\ref{lem:terminal-class-count} gives \\[ \\begin{aligned} h(",
+      "line": 47602,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-trivial-norm",
+      "to": "prop:clearing-on-original-tests",
+      "quotedReference": "pe and system selected in constructing \\(D_i\\). Proposition~\\ref{prop:clearing-on-original-tests} gives \\(D_i\\pi_Zy\\) in",
+      "line": 47719,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-local-lattice",
+      "to": "prop:clearing-on-original-tests",
+      "quotedReference": "s subsection, we apply the integral clearing of Proposition~\\ref{prop:clearing-on-original-tests} to the local determina",
+      "line": 47750,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:deep-terminal-measure",
+      "to": "lem:marked-source-freeness",
+      "quotedReference": "incipal subgroup at the split place above \\(p_0\\), so Lemma~\\ref{lem:marked-source-freeness} applies to each definite gr",
+      "line": 50286,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-composition",
+      "to": "prop:first-lift-gram",
+      "quotedReference": "group off the support. With \\(A_i=a_{i,0}j_i\\), Proposition~\\ref{prop:first-lift-gram} gives \\[ w_0\\langle A_ix,A_iy\\ra",
+      "line": 50406,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-composition",
+      "to": "prop:normalized-period-exchange",
+      "quotedReference": "\\) and \\((i,n+1)\\) both have rank \\(N+t\\). Thus Proposition~\\ref{prop:normalized-period-exchange} applies with defect ze",
+      "line": 50575,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-ratio-height",
+      "to": "prop:chain-determinant-ratio",
+      "quotedReference": "s of Section~\\ref{sec:common-critical-twist} to Proposition~\\ref{prop:chain-determinant-ratio}.} Use the family \\(\\xi_\\",
+      "line": 50858,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-ratio-height",
+      "to": "lem:marked-compression-determinant",
+      "quotedReference": "a fixed positive definite \\(U_j^\\circ\\). The ratio in Lemma~\\ref{lem:marked-compression-determinant} is \\[ \\rho_j(\\xi)=",
+      "line": 50873,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-ratio-height",
+      "to": "prop:main-critical-height",
+      "quotedReference": "(7m+k)/2\\) in its upper interval. At each point Proposition~\\ref{prop:main-critical-height} gives the term \\(-d_{\\rm dir",
+      "line": 50940,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-completion-bounds",
+      "to": "prop:measured-deep-terminal-period",
+      "quotedReference": "ds} \\sectionopening{In this subsection, we use Proposition~\\ref{prop:measured-deep-terminal-period} to bound the norms",
+      "line": 51018,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-terminal-jets",
+      "to": "lem:upper-cm-transport",
+      "quotedReference": "\\exp(C_K(q_1nn'+1)^2). \\] Apply Lemma~\\ref{lem:upper-cm-transport} at the rank of the Hom space an",
+      "line": 51268,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-terminal-dual",
+      "to": "prop:measured-deep-terminal-period",
+      "quotedReference": "s already absorbed the complex conjugation. In Proposition~\\ref{prop:measured-deep-terminal-period}, use \\(y'=\\delta_x(",
+      "line": 51494,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-outer-generators",
+      "to": "lem:ramified-short-generators",
+      "quotedReference": "evaluation vectors. Apply the exterior-power bound in Lemma~\\ref{lem:ramified-short-generators} with rank \\(n_H\\). Each",
+      "line": 51712,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-good-projection",
+      "to": "lem:integral-finite-type-projection",
+      "quotedReference": "s by dimension and the sum-of-squares identity. Apply Lemma~\\ref{lem:integral-finite-type-projection} with the identity",
+      "line": 51776,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:criterion",
+      "to": "prop:cancel",
+      "quotedReference": "mate used in the Mellin transform argument from Proposition~\\ref{prop:cancel}.} \\subsection{The one-sided Mellin criter",
+      "line": 52075,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:twist-zero-free-rectangle",
+      "to": "lem:auxiliary-residue-class",
+      "quotedReference": "-1\\), the hypotheses on the residue class follow from Lemma~\\ref{lem:auxiliary-residue-class}. The bound for this progre",
+      "line": 52408,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:tame-cup-original-periods",
+      "to": "prop:marked-level-primes",
+      "quotedReference": "f{sec:ramified-source}, so \\(E_v=\\mathbf Q_p\\). Proposition~\\ref{prop:marked-level-primes} gives \\(p\\ge b^{10}\\). Here \\",
+      "line": 55053,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:off-level-coefficient-defect",
+      "to": "prop:crystalline-filtration-cup-exponent",
+      "quotedReference": "ppose \\(\\ell\\le Q_*\\). Apply the sparse case of Proposition~\\ref{prop:crystalline-filtration-cup-exponent} with \\[ \\eta",
+      "line": 57821,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selmer-polynomials",
+      "to": "UNRESOLVED:Theorem 8.42",
+      "quotedReference": "ose form a finite set by Hermite's finiteness theorem \\cite[Theorem 8.42]{MilneANT}. Each such field admits finitely man",
+      "line": 25689,
+      "matchMethod": "HAND_TYPED_NUMBER",
+      "ambiguity": "A hand-typed number. This document numbers its results automatically, so this most likely names a result in a cited work, not in this paper. Unresolved either way.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:terminal-duality",
+      "to": "UNRESOLVED:Theorem 2.19",
+      "quotedReference": "pply also at \\(\\ell=2\\). The Greenberg--Wiles formula \\cite[Theorem 2.19]{DDT}, in unnormalized length, gives \\[ \\opera",
+      "line": 26476,
+      "matchMethod": "HAND_TYPED_NUMBER",
+      "ambiguity": "A hand-typed number. This document numbers its results automatically, so this most likely names a result in a cited work, not in this paper. Unresolved either way.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:off-level-coefficient-defect",
+      "to": "UNRESOLVED:Theorem 2",
+      "quotedReference": "2013/264-1/pjm-v264-n1-p11-s.pdf#page=4}{Published version, Theorem 2}. \\bibitem{ZelevinskyInducedII} A.~V. Zelevinsky,",
+      "line": 58471,
+      "matchMethod": "HAND_TYPED_NUMBER",
+      "ambiguity": "A hand-typed number. This document numbers its results automatically, so this most likely names a result in a cited work, not in this paper. Unresolved either way.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:real-position-ball",
+      "to": "UNRESOLVED:The preceding bound",
+      "quotedReference": "have vector \\(v\\), with \\(u_a y\\) close modulo \\(U_{<a}\\). The preceding bound applies with \\(n_0=1\\) and \\(t=1\\). If \\",
+      "line": 8767,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:orbital-schur-smaller-orbits",
+      "to": "UNRESOLVED:the preceding bound",
+      "quotedReference": "s all weights are nonnegative. Averaging in \\(X\\) and using the preceding bound now yields the inequality on each real f",
+      "line": 15750,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:orbital-schur-smaller-orbits",
+      "to": "UNRESOLVED:The last bound",
+      "quotedReference": "right)^{1/2}. \\label{eq:marked-orbit-schur} \\end{equation} The last bound on \\(D_j\\) holds in lower cells because \\(i\\g",
+      "line": 15822,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-period-circle-separation",
+      "to": "UNRESOLVED:the last bound",
+      "quotedReference": "au(2000\\beta^6 Y^2)^{2n^2}. \\] Put \\(c=10n^3\\). Integrating the last bound against \\(cY^{-c-1}\\,dY\\) gives \\[ \\int (2/\\",
+      "line": 44676,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:reproduction-summability",
+      "to": "UNRESOLVED:the preceding estimate",
+      "quotedReference": "f bounded functions at the prescribed level, \\(a(1)=1\\) and the preceding estimate gives \\[ \\|1-\\mathcal V_B\\|\\le\\tfrac",
+      "line": 45416,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-terminal-dual-coordinates",
+      "to": "UNRESOLVED:The last bound",
+      "quotedReference": "^2 B_\\eta \\le e^{2x^{201}b^2}B_\\eta . \\] The last bound uses \\(\\log N_{\\rm path}\\le x^{99}b^2\\) and t",
+      "line": 51646,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    }
+  ],
+  "l3": [],
+  "l3Note": "Empty by construction. A confirmed logical dependency is written by a reader with a stated reason; no part of this tool can add one.",
+  "limitations": [
+    "An argument that uses a result without referring to it at all is invisible to every layer here.",
+    "Section ownership for a candidate edge is the nearest preceding labelled sectioning command, which attributes a reference to a section rather than to the sentence that made it.",
+    "Hand-typed numbers and unnamed back references are recorded with no target resolved. Resolving them by proximity would invent dependencies.",
+    "An explicit reference inside a proof is still only a reference. Whether the proof needs it is an L3 question and L3 is empty."
+  ]
+}
