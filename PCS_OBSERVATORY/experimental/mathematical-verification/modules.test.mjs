@@ -1,0 +1,274 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import {
+  extractFormulas, classifyRole, inferDomain, assertCheckable,
+  FORMULA_ROLE, DOMAIN, summarise, ContractError,
+} from './formulas.mjs';
+import {
+  checkWithSympy, checkWithLean, interpretLeanReport,
+  BACKEND, LEAN_OUTCOME, CHECK_STATUS,
+} from './proof-check.mjs';
+import {
+  recordReview, buildLedger, REVIEW_OUTCOME, FORBIDDEN_OUTCOMES, ReviewError,
+} from './statement-review.mjs';
+import { createSympyRunner } from './sympy-runner.mjs';
+import { REVIEWS } from './build-review-ledger.mjs';
+
+/* ---- FORMULAS -------------------------------------------------------- */
+
+test('a supposition is never read as an assertion', () => {
+  // The dangerous case: an author supposes something in order to refute it.
+  assert.equal(classifyRole('Suppose that x^2 = 2 for rational x.').id, 'HYPOTHESIS');
+  assert.equal(classifyRole('Assume towards a contradiction that').id, 'HYPOTHESIS');
+  assert.equal(FORMULA_ROLE.HYPOTHESIS.evaluable, false);
+});
+
+test('the cue window stops at the previous formula', () => {
+  // A fixed-width window let one "Suppose" classify the next three displays
+  // as hypotheses. This is that regression.
+  const tex = 'Suppose $x^2=2$.\n\\[ x^2 = 2 \\]\nWe write\n\\[ f(s) = 1 \\]\nFor all integers $n$,\n\\[ \\sigma(n) \\le 2n \\]\n';
+  const roles = extractFormulas(tex).map((f) => f.role);
+  assert.deepEqual(roles, ['HYPOTHESIS', 'DEFINITION', 'ASSERTED_INEQUALITY']);
+});
+
+test('a role cue outranks the shape of the formula', () => {
+  const [f] = extractFormulas('Suppose\n\\[ x = 1 \\]\n');
+  assert.equal(f.role, 'HYPOTHESIS', 'an "=" inside a supposition became an assertion');
+});
+
+test('an undetermined role is a normal answer, not an error', () => {
+  assert.equal(FORMULA_ROLE.SEMANTICS_UNDETERMINED.evaluable, false);
+  assert.match(FORMULA_ROLE.SEMANTICS_UNDETERMINED.means, /is not an error/);
+});
+
+test('nothing may be checked for truth without a domain and variables', () => {
+  const base = { role: 'ASSERTED_IDENTITY', latex: 'x = x', domain: DOMAIN.REAL, freeVariables: ['x'] };
+  assert.equal(assertCheckable(base), true);
+  assert.throws(
+    () => assertCheckable({ ...base, domain: DOMAIN.UNSPECIFIED }),
+    (e) => e instanceof ContractError && e.code === 'DOMAIN_UNSPECIFIED',
+  );
+  assert.throws(
+    () => assertCheckable({ ...base, freeVariables: undefined }),
+    (e) => e.code === 'VARIABLES_UNDECLARED',
+  );
+  assert.throws(
+    () => assertCheckable({ ...base, role: 'HYPOTHESIS' }),
+    (e) => e.code === 'ROLE_NOT_EVALUABLE',
+  );
+  assert.throws(
+    () => assertCheckable({ ...base, role: 'DEFINITION' }),
+    (e) => e.code === 'ROLE_NOT_EVALUABLE',
+  );
+});
+
+test('the summary does not imply extraction produced checkable formulas', () => {
+  const s = summarise(extractFormulas('\\[ a = b \\]\n'));
+  assert.equal(s.checkableWithoutFurtherInput, 0);
+  assert.match(s.checkableMeans, /expected figure for research prose/);
+});
+
+test('domains are inferred only from stated cues', () => {
+  assert.equal(inferDomain('for all integers $n$'), DOMAIN.INTEGER);
+  assert.equal(inferDomain('let x be arbitrary'), DOMAIN.UNSPECIFIED);
+});
+
+/* ---- PROOF CHECK ------------------------------------------------------ */
+
+test('an absent backend produces no result of any kind', async () => {
+  const r = await checkWithSympy({ latex: 'x', domain: 'REAL', freeVariables: ['x'], role: 'ASSERTED_IDENTITY' });
+  assert.equal(r.status, CHECK_STATUS.BACKEND_NOT_AVAILABLE);
+  assert.equal(r.isProof, false);
+  assert.equal(checkWithLean().status, CHECK_STATUS.BACKEND_NOT_AVAILABLE);
+  assert.match(checkWithLean().reason, /No file was compiled and no theorem was checked/);
+});
+
+test('no status this module returns is a proof', async () => {
+  const r = await checkWithSympy({ latex: 'x', domain: 'REAL', freeVariables: ['x'], role: 'ASSERTED_IDENTITY' });
+  assert.equal(r.isProof, false);
+  assert.match(r.isProofMeans, /SYMPY computes/);
+  // There is no status that says "proved".
+  for (const status of Object.values(CHECK_STATUS)) {
+    assert.ok(!/PROV|VERIFIED/i.test(status), `${status} overstates`);
+  }
+  assert.equal(CHECK_STATUS.TRUE_ON_STATED_DOMAIN, 'TRUE_ON_STATED_DOMAIN');
+});
+
+test('each backend records what it cannot do', () => {
+  assert.ok(BACKEND.SYMPY.cannotDo.some((s) => /Certify a theorem/.test(s)));
+  assert.ok(BACKEND.SYMPY.cannotDo.some((s) => /assumption that was not declared/.test(s)));
+  assert.ok(BACKEND.LEAN.cannotDo.some((s) => /is the paper statement/.test(s)));
+  assert.ok(BACKEND.LEAN.cannotDo.some((s) => /not present in this environment/.test(s)));
+});
+
+test('the five Lean outcomes stay apart', () => {
+  assert.deepEqual(
+    Object.keys(LEAN_OUTCOME),
+    ['COMPILED', 'THEOREM_KERNEL_CHECKED', 'PROOF_INCOMPLETE', 'EXTRA_AXIOMS', 'PAPER_CORRESPONDENCE'],
+  );
+  assert.equal(LEAN_OUTCOME.PAPER_CORRESPONDENCE.machineWritable, false);
+  assert.match(LEAN_OUTCOME.COMPILED.doesNotEstablish, /a file of definitions compiles/);
+});
+
+test('a theorem closed by sorry is never reported as kernel-checked', () => {
+  // Such a file DOES compile, with a warning. This is the misreport.
+  const r = interpretLeanReport({ compiled: true, theoremChecked: true, sorries: ['thm_rh'] });
+  assert.deepEqual(r.outcomes, ['COMPILED', 'PROOF_INCOMPLETE']);
+  assert.ok(!r.outcomes.includes('THEOREM_KERNEL_CHECKED'));
+});
+
+test('an added axiom is reported separately and the ambient ones are not', () => {
+  const r = interpretLeanReport({ compiled: true, theoremChecked: true, axioms: ['propext', 'Classical.choice', 'myAxiom'] });
+  assert.deepEqual(r.extraAxioms, ['myAxiom']);
+  assert.ok(r.outcomes.includes('EXTRA_AXIOMS'));
+  const clean = interpretLeanReport({ compiled: true, theoremChecked: true, axioms: ['propext'] });
+  assert.deepEqual(clean.extraAxioms, []);
+  assert.deepEqual(clean.outcomes, ['COMPILED', 'THEOREM_KERNEL_CHECKED']);
+});
+
+test('correspondence to the paper is never written by a tool', () => {
+  const r = interpretLeanReport({ compiled: true, theoremChecked: true });
+  assert.equal(r.paperCorrespondence, 'NOT_ASSESSED');
+  assert.match(r.verifiedShorthandIsForbidden, /no single "verified" field/);
+});
+
+/* ---- SymPy, live where it is installed -------------------------------- */
+
+const VENV = '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
+const haveSympy = existsSync(VENV);
+
+test('SymPy answers relative to the domain it was given', { skip: !haveSympy && 'no local sympy venv' }, async () => {
+  const runner = createSympyRunner(VENV);
+  const f = (expression, domain) => ({
+    latex: expression, sympy: expression, domain, freeVariables: ['x'], role: 'ASSERTED_IDENTITY',
+  });
+  const positive = await checkWithSympy(f('Eq(sqrt(x**2), x)', 'POSITIVE_REAL'), { runner });
+  const real = await checkWithSympy(f('Eq(sqrt(x**2), x)', 'REAL'), { runner });
+  // The whole point: the same string, two domains, two different answers, and
+  // the wider one is NOT reported as true.
+  assert.equal(positive.status, 'TRUE_ON_STATED_DOMAIN');
+  assert.equal(real.status, 'UNDECIDED');
+  assert.equal(positive.domainUsed, 'POSITIVE_REAL');
+  assert.match(positive.assumptionsNote, /Quoted without them it is not a result/);
+  assert.equal(positive.isProof, false);
+
+  const garbage = await checkWithSympy(f('\\frac{\\zeta}{', 'REAL'), { runner });
+  assert.equal(garbage.status, 'NOT_PARSED');
+});
+
+test('the contract is enforced before the backend runs', { skip: !haveSympy && 'no local sympy venv' }, async () => {
+  const runner = createSympyRunner(VENV);
+  const r = await checkWithSympy(
+    { latex: 'Eq(x,x)', sympy: 'Eq(x,x)', domain: 'UNSPECIFIED', freeVariables: ['x'], role: 'ASSERTED_IDENTITY' },
+    { runner },
+  );
+  assert.equal(r.status, 'CONTRACT_REFUSED');
+  assert.equal(r.code, 'DOMAIN_UNSPECIFIED');
+});
+
+test('the python backend is isolated and keeps the assumptions', () => {
+  const py = readFileSync(fileURLToPath(new URL('./sympy_check.py', import.meta.url)), 'utf8');
+  // -I stops a planted sympy.py next to a downloaded paper from being imported.
+  const runnerSource = readFileSync(fileURLToPath(new URL('./sympy-runner.mjs', import.meta.url)), 'utf8');
+  assert.match(runnerSource, /'-I', SCRIPT/);
+  // Assumptions are applied to the symbols, not discarded.
+  assert.match(py, /sympy\.Symbol\(name, \*\*assumptions\)/);
+  assert.match(py, /assumptions\.update\(job\.get\("assumptions"\)/);
+  assert.ok(!/"PROVED"|"VERIFIED"/.test(py));
+});
+
+/* ---- DEPENDENCIES: the review mechanism ------------------------------- */
+
+test('there is no way to record that a proof is correct', () => {
+  for (const banned of FORBIDDEN_OUTCOMES) {
+    assert.throws(
+      () => recordReview({ label: 'thm:x', outcome: banned, reviewer: 'r', date: '2026-12-18', checked: ['x'] }),
+      (e) => e instanceof ReviewError && e.code === 'OUTCOME_OVERSTATES',
+      `${banned} was accepted`,
+    );
+  }
+  assert.ok(!Object.keys(REVIEW_OUTCOME).some((k) => /PROV|VERIF|CORRECT|VALID/.test(k)));
+  assert.match(REVIEW_OUTCOME.READ_NO_DEFECT_FOUND.doesNotEstablish, /weakest possible positive result/);
+});
+
+test('a reading must name a reader, a date and what was checked', () => {
+  const base = { label: 'thm:x', outcome: 'READ_NO_DEFECT_FOUND', checked: ['the algebra'] };
+  assert.throws(() => recordReview({ ...base, date: '2026-12-18' }), (e) => e.code === 'NO_REVIEWER');
+  assert.throws(() => recordReview({ ...base, reviewer: 'r' }), (e) => e.code === 'NO_DATE');
+  assert.throws(
+    () => recordReview({ label: 'thm:x', outcome: 'READ_NO_DEFECT_FOUND', reviewer: 'r', date: 'd' }),
+    (e) => e.code === 'NOTHING_RECORDED_AS_CHECKED',
+  );
+  assert.throws(
+    () => recordReview({ label: 'thm:x', outcome: 'READ_DEFECT_FOUND', reviewer: 'r', date: 'd' }),
+    (e) => e.code === 'NO_DEFECT_STATED',
+  );
+});
+
+test('every review leaves proofValidity untouched', () => {
+  for (const review of REVIEWS) {
+    assert.equal(review.proofValidity, 'NOT_ASSESSED');
+    assert.ok(review.reviewer && review.date);
+    assert.ok(review.checked.length > 0);
+  }
+});
+
+test('the ledger reports counts, never a percentage', () => {
+  const ledger = buildLedger({
+    reviews: REVIEWS,
+    scope: ['prop:cancel', 'lem:positive-mellin-criterion', 'prop:real-prime-remainder', 'prop:marked-determinant', 'lem:unread'],
+    scopeMeans: 'test scope',
+  });
+  assert.equal(ledger.read, 4);
+  assert.equal(ledger.notRead, 1);
+  assert.deepEqual(ledger.notReadLabels, ['lem:unread']);
+  assert.equal(ledger.percentage, null);
+  assert.match(ledger.percentageMeans, /invites the reading/);
+  assert.equal(ledger.defectsFound, 0);
+  assert.equal(ledger.proofValidity, 'NOT_ASSESSED');
+});
+
+test('the published ledger matches the reading record', () => {
+  const published = JSON.parse(readFileSync(new URL('./papers/arxiv-2611.38136v2.review-ledger.json', import.meta.url), 'utf8'));
+  assert.equal(published.ledger.read, 4);
+  assert.equal(published.ledger.scopeSize, 27);
+  assert.equal(published.ledger.notRead, 23);
+  assert.equal(published.ledger.defectsFound, 0);
+  assert.equal(published.ledger.questionsOpen, 2);
+  assert.equal(published.ledger.percentage, null);
+  assert.deepEqual(published.notEstablished, ['RH', 'GRH', 'PROPOSITION_47_1']);
+  assert.match(published.ledger.scopeMeans, /A reference is not a dependency/);
+  // The one question that is the real finding must be in the published record.
+  const cancel = published.reviews.find((r) => r.label === 'prop:cancel');
+  assert.equal(cancel.outcome, 'READ_QUESTION_RAISED');
+  assert.ok(cancel.questions[0].includes('A + L >= 0'));
+});
+
+test('the formula census publishes counts, not the author\'s formulas', () => {
+  const census = JSON.parse(readFileSync(new URL('./papers/arxiv-2611.38136v2.formula-census.json', import.meta.url), 'utf8'));
+  assert.equal(census.summary.total, 2869);
+  assert.equal(census.summary.checkableWithoutFurtherInput, 0);
+  assert.equal(census.summary.byDomain.UNSPECIFIED, 2802);
+  assert.match(census.whatTheDomainCountMeans, /ceiling on automated formula checking/);
+  assert.match(census.whatTheDomainCountMeans, /refuses rather than guesses/);
+  assert.match(census.formulasWithheld, /third-party work/);
+  // The paper's LaTeX must not have travelled into the repository.
+  const text = JSON.stringify(census);
+  assert.ok(!/\\begin\{equation|\\label\{eq:|\\frac|\\sum_/.test(text), 'the paper\'s LaTeX leaked into the census');
+});
+
+test('the module status record does not claim acceptance or deployment', () => {
+  const status = readFileSync(new URL('./MODULE-STATUS.md', import.meta.url), 'utf8');
+  for (const module of ['FORMULAS', 'DEPENDENCIES', 'PROOF CHECK']) {
+    assert.ok(status.includes(`| ${module} | \`IMPLEMENTED_TESTED\``), `${module} status missing`);
+  }
+  assert.match(status, /It does not mean deployed, and it does not mean accepted/);
+  assert.match(status, /Tests passing is not acceptance/);
+  assert.match(status, /is not\s+pushed/);
+  assert.ok(!/\bACCEPTED\b|\bDEPLOYED\b|\bPRODUCTION\b/.test(status.replace(/not (?:accepted|deployed)/gi, '')));
+  // Lean must be stated as absent, not glossed.
+  assert.match(status, /no file was compiled and no theorem was checked/i);
+  assert.match(status, /zero of its displays are checkable/);
+});

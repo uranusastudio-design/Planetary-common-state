@@ -1,0 +1,114 @@
+# The three engineering modules: completion and acceptance status
+
+GPT's ruling of 2026-12-18 separated two pipelines: the engineering of MVL and
+the review of arXiv:2611.38136v2. MVL's completion is not gated on a
+58,488-line paper. This records where the three modules stand.
+
+Status vocabulary: `IMPLEMENTED_TESTED` means the code exists and its tests
+pass here. It does not mean deployed, and it does not mean accepted.
+
+| module | status | tests |
+|---|---|---|
+| FORMULAS | `IMPLEMENTED_TESTED` | 8 |
+| DEPENDENCIES | `IMPLEMENTED_TESTED` | 13 + 6 |
+| PROOF CHECK | `IMPLEMENTED_TESTED`, one backend live, one contract-only | 9 |
+
+Suite: 167 passing in this directory; 139 in the existing expression engine,
+unchanged.
+
+## FORMULAS — 公式擷取與數學語意契約
+
+`formulas.mjs`. Extracts display mathematics and attaches a contract: role,
+domain, the cue text the role was read from, and the label.
+
+The design decision that matters: **a role cue outranks the shape of the
+formula.** "Suppose x² = 2" is a `HYPOTHESIS`, never an `ASSERTED_IDENTITY`,
+because the author may be about to refute it. A tool that reads suppositions
+as assertions will eventually report an author's reductio as their claim.
+
+`assertCheckable` refuses a formula with no domain, with no declared free
+variables, or whose role is not evaluable. Refusal is the common case.
+
+**The finding this module produced.** Run over the paper: 2,869 displays, of
+which **2,802 carry no domain cue**, so **0 are checkable without further
+input**. That is not a defect in the paper — an author states a domain once,
+in the surrounding mathematics, not at every display. It is the ceiling on
+automated formula checking for research prose, and it is why PROOF CHECK
+refuses rather than guesses. Counts are published in
+`papers/arxiv-2611.38136v2.formula-census.json`; the formulas themselves are
+the author's LaTeX and are **not** in this repository.
+
+## DEPENDENCIES — 三層圖及逐條審查機制
+
+`dependency-layers.mjs` (the graph) and `statement-review.mjs` (the reading).
+
+The graph keeps L1 `EXPLICIT_REFERENCE` / L2 `CANDIDATE_REFERENCE` /
+L3 `CONFIRMED_LOGICAL_DEPENDENCY` apart and never sums them. No code path can
+write L3; `confirm` refuses a reviewer named "tool", "parser" or "auto".
+
+The review mechanism has **no outcome meaning "correct"**. `recordReview`
+rejects `PROVED`, `VERIFIED`, `CORRECT`, `CONFIRMED` and `VALID` by name. The
+strongest available outcome is `READ_NO_DEFECT_FOUND`, whose own text says it
+is the weakest possible positive result. A reading must name a reader, a date,
+and what was checked — an unexplained "no defect" is indistinguishable from
+not having read it.
+
+The ledger reports two counts and no percentage, because "15% reviewed"
+invites "15% verified".
+
+Current ledger: **4 read, 23 not read, 2 questions open, 0 defects found**, out
+of the 27 reachable under L1. `proofValidity` is `NOT_ASSESSED` for all 80.
+
+## PROOF CHECK — SymPy and Lean, each with its boundary
+
+`proof-check.mjs`, `sympy-runner.mjs`, `sympy_check.py`.
+
+**SymPy is live.** Installed locally (1.14.0) in a scratchpad virtualenv and
+driven by the real backend in the tests. Assumptions and domain are applied to
+the symbols themselves, so SymPy reasons with them rather than around them.
+The discriminating test: `√(x²) = x` is `TRUE_ON_STATED_DOMAIN` on the
+positive reals and `UNDECIDED` on the reals — the same string, two domains,
+two answers, and the wider one is not reported as true. A result quoted
+without its assumptions is not a result.
+
+The strongest status the module can return is `TRUE_ON_STATED_DOMAIN`. There
+is no status that says proved, and `isProof` is `false` on every result.
+
+**Lean is contract-only.** Lean with mathlib is a multi-gigabyte toolchain and
+is not installed here. `checkWithLean` returns `BACKEND_NOT_AVAILABLE` and
+says that no file was compiled and no theorem was checked. There is no partial
+implementation: a Lean run that cannot report every outcome separately would
+be worse than none.
+
+The five outcomes are kept apart, as ruled:
+
+| outcome | does not establish |
+|---|---|
+| `COMPILED` | that any theorem is proved — a file of definitions compiles |
+| `THEOREM_KERNEL_CHECKED` | that the formal proposition says what the paper says |
+| `PROOF_INCOMPLETE` | anything; note such a file still **compiles**, with a warning |
+| `EXTRA_AXIOMS` | that the result holds unconditionally |
+| `PAPER_CORRESPONDENCE` | anything automatically — recorded by a named human, never a tool |
+
+`interpretLeanReport` will not report `THEOREM_KERNEL_CHECKED` for a theorem
+closed by `sorry`, even though that file compiles. There is no single
+"verified" field; a caller wanting one must choose an outcome and say which.
+
+## What is not done
+
+1. **Lean is not runnable here.** Installing it is a separate decision with a
+   real disk and time cost, and it is not authorized.
+2. **No SymPy check has been run against this paper.** By the census above,
+   zero of its displays are checkable without a human supplying domains, so
+   there is nothing to run yet. The backend is exercised against constructed
+   cases only.
+3. **MVL v1 is not accepted and not deployed.** `feature/pcs-mvl-01` is not
+   pushed. The privacy acceptance in `PRIVACY-ACCEPTANCE.md` is
+   `VERIFIED_FOR_THIS_BUILD` against a static file server; the deployed site
+   needs its own run.
+4. **Tests passing is not acceptance.** 167 tests say the modules behave as
+   their authors intended. Whether that intent is right is the user's call and
+   GPT's.
+
+Recorded 2026-12-18. Values computed and UNVALIDATED. RH, GRH and
+Proposition 47.1 remain `NOT_ESTABLISHED`.

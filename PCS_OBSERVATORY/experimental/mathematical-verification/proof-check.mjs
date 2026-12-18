@@ -1,0 +1,176 @@
+/* PROOF CHECK — two backends, each with its boundary written down.
+ *
+ * The failure mode this module exists to prevent is a tool reporting a check
+ * it did not run. Everything here is built so that the absence of a backend
+ * produces BACKEND_NOT_AVAILABLE and never a pass.
+ *
+ * SymPy answers questions about expressions under stated assumptions. It is
+ * not a proof assistant and cannot certify a theorem. A SymPy "True" is a
+ * result about the domain and assumptions it was given, and those must travel
+ * with it or the answer means nothing.
+ *
+ * Lean, with mathlib, can check a proof. But "lean compiled" is four or five
+ * different claims and conflating them is how a formalisation gets
+ * misreported, so LEAN_OUTCOME keeps them apart. Most importantly: a Lean
+ * file that compiles may state a theorem that is not the paper's theorem, and
+ * it may lean on axioms the paper never granted.
+ */
+
+export const BACKEND = Object.freeze({
+  SYMPY: {
+    id: 'SYMPY',
+    canDo: [
+      'Decide or simplify an identity or inequality over a stated domain, under stated assumptions.',
+      'Produce a counterexample witness for a claim that is false on the stated domain.',
+      'Compute symbolically: limits, series, integrals, solutions.',
+    ],
+    cannotDo: [
+      'Certify a theorem. SymPy has no proof object and no kernel; its answer is a computation, not a proof.',
+      'Know an assumption that was not declared. An unstated positivity or integrality condition silently changes the answer.',
+      'Answer about a domain it was not given. Without a domain it is answering a different question.',
+      'Say anything about a statement it could not parse, which includes most research-paper notation.',
+    ],
+  },
+  LEAN: {
+    id: 'LEAN',
+    canDo: [
+      'Check a proof term against a kernel, which is a far stronger guarantee than any computation.',
+      'Report exactly which axioms a theorem depends on.',
+    ],
+    cannotDo: [
+      'Tell you that the formal statement is the paper statement. That correspondence is a human judgement and is the usual place a formalisation goes wrong.',
+      'Distinguish a complete proof from one closed by sorry, unless the report is read for it.',
+      'Be installed here. Lean with mathlib is a multi-gigabyte toolchain and is not present in this environment.',
+    ],
+  },
+});
+
+/* The five outcomes GPT required be kept distinct. Collapsing any two of
+ * these into "verified" is the misreport. */
+export const LEAN_OUTCOME = Object.freeze({
+  COMPILED: {
+    id: 'COMPILED',
+    means: 'The file compiled.',
+    establishes: 'that the file is syntactically well formed and elaborated',
+    doesNotEstablish: 'that any theorem in it is proved; a file of definitions compiles',
+  },
+  THEOREM_KERNEL_CHECKED: {
+    id: 'THEOREM_KERNEL_CHECKED',
+    means: 'A named theorem was accepted by the kernel.',
+    establishes: 'that the proof term type-checks against the stated formal proposition',
+    doesNotEstablish: 'that the formal proposition says what the paper says',
+  },
+  PROOF_INCOMPLETE: {
+    id: 'PROOF_INCOMPLETE',
+    means: 'The proof contains sorry, admit, or an unfilled goal.',
+    establishes: 'nothing about the theorem',
+    doesNotEstablish: 'anything at all; note that such a file still COMPILES, with a warning',
+  },
+  EXTRA_AXIOMS: {
+    id: 'EXTRA_AXIOMS',
+    means: 'The theorem depends on axioms beyond the ambient ones.',
+    establishes: 'that the result holds given those axioms',
+    doesNotEstablish: 'that it holds unconditionally; an added axiom may be false or may be the thing to be proved',
+  },
+  PAPER_CORRESPONDENCE: {
+    id: 'PAPER_CORRESPONDENCE',
+    means: 'Whether the formal statement matches the paper statement.',
+    establishes: 'nothing on its own — this is recorded by a named human reader, never by a tool',
+    doesNotEstablish: 'anything automatically. A formalisation of the wrong statement checks perfectly.',
+    machineWritable: false,
+  },
+});
+
+export const CHECK_STATUS = Object.freeze({
+  BACKEND_NOT_AVAILABLE: 'BACKEND_NOT_AVAILABLE',
+  CONTRACT_REFUSED: 'CONTRACT_REFUSED',
+  NOT_PARSED: 'NOT_PARSED',
+  TRUE_ON_STATED_DOMAIN: 'TRUE_ON_STATED_DOMAIN',
+  FALSE_WITH_WITNESS: 'FALSE_WITH_WITNESS',
+  UNDECIDED: 'UNDECIDED',
+});
+
+/** Every result says which backend answered and what that backend cannot do.
+ *  A consumer that drops the boundary is at least dropping it visibly. */
+function result(status, backend, extra = {}) {
+  return Object.freeze({
+    status,
+    backend: backend?.id ?? null,
+    backendCannotDo: backend?.cannotDo ?? null,
+    isProof: false,
+    isProofMeans:
+      'No status this module can return is a proof. SYMPY computes; LEAN, when present, checks a formal statement that a human must still match to the paper.',
+    ...extra,
+  });
+}
+
+/* SymPy adapter. Runs the real thing when it is present, and says so plainly
+ * when it is not. The assumptions and the domain are passed through to SymPy
+ * rather than dropped, because dropping them changes the question. */
+export async function checkWithSympy(formula, { python = null, runner = null } = {}) {
+  if (!python && !runner) {
+    return result(CHECK_STATUS.BACKEND_NOT_AVAILABLE, BACKEND.SYMPY, {
+      reason: 'No SymPy interpreter was provided. Nothing was run, and nothing is claimed.',
+    });
+  }
+  let contract;
+  try {
+    const { assertCheckable } = await import('./formulas.mjs');
+    assertCheckable(formula);
+    contract = 'SATISFIED';
+  } catch (error) {
+    return result(CHECK_STATUS.CONTRACT_REFUSED, BACKEND.SYMPY, {
+      reason: error.message,
+      code: error.code,
+    });
+  }
+  const payload = {
+    expression: formula.sympy ?? formula.latex,
+    relation: formula.relation ?? null,
+    domain: formula.domain,
+    assumptions: formula.assumptions ?? {},
+    freeVariables: formula.freeVariables,
+  };
+  const raw = await runner(payload);
+  return result(raw.status, BACKEND.SYMPY, {
+    contract,
+    domainUsed: formula.domain,
+    assumptionsUsed: payload.assumptions,
+    assumptionsNote:
+      'The answer is relative to exactly these assumptions and this domain. Quoted without them it is not a result.',
+    witness: raw.witness ?? null,
+    detail: raw.detail ?? null,
+  });
+}
+
+/** Lean adapter. Not installed here; it reports that and stops. */
+export function checkWithLean({ leanToolchain = null } = {}) {
+  if (!leanToolchain) {
+    return result(CHECK_STATUS.BACKEND_NOT_AVAILABLE, BACKEND.LEAN, {
+      reason: 'No Lean toolchain is present in this environment. No file was compiled and no theorem was checked.',
+      outcomesThatWouldBeReported: Object.keys(LEAN_OUTCOME),
+    });
+  }
+  throw new Error('NOT_IMPLEMENTED: a Lean run must report every LEAN_OUTCOME separately; no partial implementation is offered.');
+}
+
+/** Read a Lean axiom/sorry report into the five outcomes, keeping them apart. */
+export function interpretLeanReport({ compiled, theoremChecked, sorries = [], axioms = [], ambientAxioms = ['propext', 'Classical.choice', 'Quot.sound'] }) {
+  const extra = axioms.filter((a) => !ambientAxioms.includes(a));
+  const outcomes = [];
+  if (compiled) outcomes.push(LEAN_OUTCOME.COMPILED.id);
+  if (sorries.length) outcomes.push(LEAN_OUTCOME.PROOF_INCOMPLETE.id);
+  // A theorem closed by sorry must never be reported as kernel-checked, even
+  // though such a file compiles.
+  if (theoremChecked && !sorries.length) outcomes.push(LEAN_OUTCOME.THEOREM_KERNEL_CHECKED.id);
+  if (extra.length) outcomes.push(LEAN_OUTCOME.EXTRA_AXIOMS.id);
+  return Object.freeze({
+    outcomes,
+    extraAxioms: extra,
+    sorries,
+    paperCorrespondence: 'NOT_ASSESSED',
+    paperCorrespondenceMeans: LEAN_OUTCOME.PAPER_CORRESPONDENCE.establishes,
+    verifiedShorthandIsForbidden:
+      'There is no single "verified" field. A caller that wants one must choose which of these outcomes it means and say so.',
+  });
+}

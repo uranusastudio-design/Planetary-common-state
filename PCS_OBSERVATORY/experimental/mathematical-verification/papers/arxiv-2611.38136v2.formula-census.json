@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "pcs-mvl-formula-census-0.1.0",
+  "paper": {
+    "arxiv": "2611.38136v2",
+    "sha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723"
+  },
+  "builtAtUtc": "2026-12-18T11:23:35.022Z",
+  "formulasWithheld": "Counts only. The extracted formulas are the author's LaTeX and are not published here; the paper is third-party work and only its identifier, version and hash may enter this repository.",
+  "summary": {
+    "total": 2869,
+    "labelled": 213,
+    "byRole": {
+      "DEFINITION": 1050,
+      "ASSERTED_INEQUALITY": 762,
+      "ASSERTED_IDENTITY": 818,
+      "SEMANTICS_UNDETERMINED": 184,
+      "HYPOTHESIS": 55
+    },
+    "byDomain": {
+      "UNSPECIFIED": 2802,
+      "POSITIVE_REAL": 41,
+      "INTEGER": 19,
+      "COMPLEX": 3,
+      "REAL": 4
+    },
+    "checkableWithoutFurtherInput": 0,
+    "checkableMeans": "Zero, and that is the expected figure for research prose. Every extracted formula still needs a declared domain and free-variable list before any checker may touch it; extraction cannot supply those, because the author wrote them in the surrounding mathematics rather than in the display."
+  },
+  "whatTheDomainCountMeans": "2802 of 2869 displays carry no domain cue in the text immediately around them, so 0 are checkable without further input. This is not a defect in the paper: a research author states domains once, in the surrounding mathematics, and does not repeat them at every display. It is the ceiling on automated formula checking for a paper of this kind, and it is the reason PROOF CHECK refuses rather than guesses.",
+  "limitations": [
+    "Role classification is by cue words in the text since the previous display. It has no understanding of the mathematics.",
+    "SEMANTICS_UNDETERMINED (184) means the role was not determined, not that the formula is malformed.",
+    "A formula counted as ASSERTED_IDENTITY may still be a step inside a supposition that began several displays earlier.",
+    "Inline mathematics is not extracted at all; only display environments."
+  ]
+}
