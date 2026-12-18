@@ -35,11 +35,14 @@ beside Scientific Cartography and 4D Viewer.
 
 ## The judgement I cannot make for you
 
-**Is the entry in the right place, and is its wording right?** It reads
-「Mathematical Verification — Papers · Formulas · Counterexamples」. It sits in
-the research row because you chose 「只加在研究導覽,首頁不動」. If the wording
-oversells it, that is a thing to fix before anyone sees it, and it is your
-call, not mine.
+**Is the entry in the right place, and is its wording right?** Decided by
+Alvin on 2026-12-18: it reads 「Mathematical Verification — Explore,
+reproduce, and examine mathematical claims」, the wording GPT proposed. It
+sits in the research row because you chose 「只加在研究導覽,首頁不動」.
+
+The subtitle says what the page lets a reader do, and deliberately does not
+say that it proves, verifies or settles anything. If a later reading finds
+it still claims too much, that remains your call, not mine.
 
 ## Known limits, stated before you look
 

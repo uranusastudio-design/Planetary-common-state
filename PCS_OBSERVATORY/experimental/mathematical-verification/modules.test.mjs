@@ -411,3 +411,21 @@ test('the acceptance checklist states what acceptance would not mean', () => {
   assert.match(c, /they are two\s*\n?separate decisions/);
   assert.match(c, /Nothing is pushed\s*\n?until you do/);
 });
+
+test('the navigation entry describes what the page lets a reader do, and claims nothing more', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const entry = html.match(/<a[^>]*data-mathematical-verification-entry[\s\S]*?<\/a>/);
+  assert.ok(entry, 'the research-navigation entry is missing');
+  const text = entry[0];
+  // Alvin's acceptance decision, 2026-12-18: GPT's wording.
+  assert.match(text, /Explore, reproduce, and examine mathematical claims/);
+  // GPT's limit on it: no claim of proving or of covering all mathematics.
+  for (const overclaim of [/automatically prove/i, /verif(?:y|ies|ied) all/i,
+    /proves?\b/i, /all mathematical papers/i, /solves?\b/i]) {
+    assert.ok(!overclaim.test(text), `the entry overclaims: ${overclaim}`);
+  }
+  // The entry and the page it opens must agree on what the thing is called.
+  const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  assert.match(page, /<h1 data-i18n="title">PCS Mathematical Verification Laboratory<\/h1>/);
+  assert.match(text, /Mathematical Verification/);
+});
