@@ -60,6 +60,73 @@ That is the third time on this release that an HTTP 200 meant nothing —
 the same error caught the first deployment check and the first G08. It is
 now written into the rollback plan so the next person does not repeat it.
 
+## The other ten, measured on production
+
+Run by `production-gates.mjs`, which fetches the live site for every check.
+No local result was copied in. Machine-readable:
+`papers/mvl-v1-production-gates.json`.
+
+| gate | result | what the live site showed |
+|---|---|---|
+| G01 scope | PASS | Every served asset reachable and current; the only hash differences are the three files the accepted privacy-wording change touched |
+| G02 frozen features | PASS | The entry screen, Clay tribute link and seasonal module still served; 9+ body targets; the new entry carries no `data-solar-target` |
+| G03 entry and bilingual | PASS | Breadcrumb back to the observatory; EN ↔ 中文 both directions with `lang` following; entry reads the accepted wording |
+| G04 engine and baseline | PASS | The live page computed √2 to 80 digits and matched an independent `Decimal(2).sqrt()` exactly |
+| G05 import limits | PASS | PDF still holds with `EXTRACTION_HOLD`, no PDF text extractor shipped, embedded instructions reported not obeyed |
+| G06 semantics | PASS | Nothing served claims a proof; the page says *It cannot prove a theorem* |
+| G07 backend honesty | PASS | No backend wired; the page says it has no Lean interface |
+| G09 report export | PASS | Source, version and limits in every report; no report can be issued claiming a proof |
+| G10 public materials | **PASS_WITH_FINDING** | All eight records publicly fetchable; see below |
+| G11 issue templates | PASS | All five fetched **anonymously** — the repository is public |
+
+### Three of those failed first, and all three were my gates, not the site
+
+G06 looked only for the token `NOT_ESTABLISHED` and failed the page for
+saying *It cannot prove a theorem* — the right thing in its own words. G09
+banned the word `PROVED` and failed the report builder for the line saying
+COMPLETE never means PROVED. G07 expected the proof-check modules to be
+unreachable and failed when they turned out to be served.
+
+That is the same bug seven times on this release: **matching a word instead
+of the behaviour, so a denial reads as a use.** It failed G07 over the Lean
+disclaimer, G11 over "no write access needed", the privacy scanners over
+the new wording in two languages, and now three production gates. It is
+written here because counting it is the only way it stops.
+
+### G07's correction: the backend modules are served
+
+`proof-check.mjs` and `sympy-runner.mjs` **are** fetchable as static source.
+They are published code, not a reachable backend: nothing imports them, the
+runner spawns a Python interpreter no browser has, and `proof-check` without
+a runner returns `BACKEND_NOT_AVAILABLE` by construction. A visitor can read
+them; no visitor can run them.
+
+### G10's finding: 20,241 characters of the paper are published
+
+`layers.json` carries 170 `quotedReference` fields — the short phrase that
+produced each candidate edge — totalling **20,241 characters, 0.76% of the
+2,653,827-character source**, in non-contiguous fragments of at most 120
+characters each.
+
+This is disclosed in the file itself: its `textWithheld` field says
+statement and proof text is not recorded, but a candidate edge keeps the
+phrase that matched, because a reader cannot judge a candidate without
+seeing it. The paper is CC BY 4.0, so redistribution with attribution is
+permitted, and the file records the source hash and byte count.
+
+It is still more than the standing rule allows, which was identifier,
+version and hashes only. Disclosed, small and licensed is not the same as
+within the rule. **Alvin's call**, and nothing was removed pending it.
+
+### G11's correction: the repository is public
+
+All five issue templates were fetched **anonymously** from
+`raw.githubusercontent.com`. `private: false`, `visibility: public`. I had
+been working on the assumption that the repository was private with only
+parts served — it is not. Everything pushed on this release is public,
+which is what the public research channel needs, and it means every record
+file above is readable by anyone.
+
 ## Not claimed
 
 `PRODUCTION_FROZEN` is for Alvin and GPT to declare, not for this file. RH,
