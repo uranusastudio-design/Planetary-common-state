@@ -91,6 +91,31 @@ export const CHECK_STATUS = Object.freeze({
   FALSE_AT_WITNESS: 'FALSE_AT_WITNESS',
   HOLDS_AT_WITNESS: 'HOLDS_AT_WITNESS',
   WITNESS_OUTSIDE_DOMAIN: 'WITNESS_OUTSIDE_DOMAIN',
+  UNDEFINED_IN_STATED_DOMAIN: 'UNDEFINED_IN_STATED_DOMAIN',
+  DOMAIN_NOT_ESTABLISHED: 'DOMAIN_NOT_ESTABLISHED',
+  BUDGET_EXHAUSTED: 'BUDGET_EXHAUSTED',
+});
+
+/* The three statuses U1 added, and why each is its own answer rather than a
+ * shade of an existing one. Ruled by GPT, 2026-12-20.
+ *
+ * Before U1 the backend had one way to say "the relation reduced to True",
+ * and it said it whether or not the expression was defined where the claim
+ * was made. Proven-undefined and not-yet-determined were both invisible.
+ *
+ * BUDGET_EXHAUSTED is named here and produced by nothing yet: the execution
+ * limits that raise it — wall clock, memory, killing the Python child — are
+ * U2's work, and U1 does not widen into them. The name exists now so that
+ * U2 adds a mechanism to a settled contract rather than a contract and a
+ * mechanism at once.
+ */
+export const DOMAIN_STATUS_MEANING = Object.freeze({
+  UNDEFINED_IN_STATED_DOMAIN:
+    'A point of the declared domain was PROVEN to leave a sub-expression undefined. The claim is not true on the domain it was stated over, whatever simplify returned after cancelling the exclusion away.',
+  DOMAIN_NOT_ESTABLISHED:
+    'The valid common domain could not be established. This is not a defect and not a clean bill of health: it is unknown. An undetermined exclusion set is not an empty one.',
+  BUDGET_EXHAUSTED:
+    'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. No mechanism raises this yet; the resource controls belong to U2.',
 });
 
 /* UNDECIDED and "undecidable" are different claims, and conflating them is
@@ -152,6 +177,10 @@ export async function checkWithSympy(formula, { python = null, runner = null } =
       'The answer is relative to exactly these assumptions and this domain. Quoted without them it is not a result.',
     witness: raw.witness ?? null,
     detail: raw.detail ?? null,
+    // The four-domain record, kept whatever the verdict. A reader who wants
+    // to know WHY a claim was not called true needs the exclusion set, not
+    // just the status word.
+    domainAnalysis: raw.domain ?? null,
   });
 }
 
@@ -186,11 +215,13 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     HOLDS_AT_WITNESS: 'nothing. One point that satisfies a claim never establishes the universal claim.',
     WITNESS_OUTSIDE_DOMAIN: 'nothing. The point is not in the domain the claim was made over, so it cannot refute it.',
     UNDECIDED: 'nothing. Substitution did not reduce to a truth value.',
+    UNDEFINED_IN_STATED_DOMAIN: 'that the claim has an undefined point inside the domain it was stated over. An undefined side is not a value, so it neither satisfies nor fails the relation.',
     NOT_PARSED: 'nothing.',
   }[raw.status] ?? 'nothing.';
   return result(raw.status, BACKEND.SYMPY, {
     witness: raw.witness ?? witness,
     sides: raw.sides ?? null,
+    undefinedSides: raw.undefinedSides ?? null,
     domainUsed: formula.domain,
     establishes,
     detail: raw.detail ?? null,

@@ -1,5 +1,51 @@
 # PCS-MVL CHANGELOG
 
+## 0.6.0 — 2026-12-20 · U1 原始定義域保存
+
+Alvin 於 2026-12-20 授權 U1 本地實作。修掉一個假陽性,並且修的是產生它的
+那個缺口,不是那一個案例。
+
+**缺陷**:`main()` 直接拿 `sympy.simplify(expr)` 的結果下判定。`simplify`
+回答的是它已經改寫過的那個式子。`(x**2-1)/(x-1)` 約分成 `x+1`,左式在
+x = 1 未定義這件事跟著約掉,PCS 於是在實數上蓋章 `TRUE_ON_STATED_DOMAIN`。
+從 `simplify` 到判定之間,沒有任何一步問過兩側在宣告定義域上是否有定義。
+
+**新增** `domain_analysis.py`,在**化簡前的原始樹**上執行:
+
+- D_valid = D_declared ∩ D_lhs ∩ D_rhs,四層分開記錄。
+- 走訪原始 AST 收集每個運算的要求:除零、根號與分數次方、對數、反三角
+  (asin/acos/atanh/acosh)、三角奇點(tan/sec/cot/csc/tanh/coth)。未登錄
+  定義域規則的函數一律記為 unknown,不猜。
+- 結構解析刻意使用**無假設符號**,宣告定義域只作為待交集的集合進入分析。
+  帶上 `positive=True` 時 `sqrt(x**2)` 在建構階段就已經變成 `x`,偶次根的
+  要求在任何人記錄它之前就消失了。`evaluate=False` 出於同一個理由。
+- **`None` 不等於 `EmptySet`。**`is_empty` 回 None 一律落到
+  `DOMAIN_NOT_ESTABLISHED`,絕不當成「沒有排除點」。
+- 無限排除集有裁定,不是聳肩:`tan` 的奇點是 ImageSet 的 Union,它與實數
+  交集的 `is_empty` 是 None;改問子集關係就能定案。
+
+**三個新狀態**(GPT 2026-12-20 裁定):
+
+| 狀態 | 語意 |
+|---|---|
+| `UNDEFINED_IN_STATED_DOMAIN` | 已**證實**宣告定義域內存在未定義點 |
+| `DOMAIN_NOT_ESTABLISHED` | 尚無法確定定義域完整性 —— 不是缺陷,也不是清白 |
+| `BUDGET_EXHAUSTED` | 僅宣告名稱;實際資源控制屬於 U2,本輪不碰 |
+
+判定順序:`FALSE_WITH_WITNESS` > 已證實缺陷 > `TRUE_ON_STATED_DOMAIN` /
+`DOMAIN_NOT_ESTABLISHED` > `UNDECIDED`。已證實的缺陷不等 `simplify` 完成
+才成立,所以它蓋過 `UNDECIDED`;但不蓋過 `FALSE`,被駁倒是更強的結論。
+
+**Witness 路徑**:宣告定義域內的未定義點回傳 `UNDEFINED_IN_STATED_DOMAIN`,
+以結構方式判斷(substituted tree 裡的 `nan` / `zoo`),不形成浮點數、不用
+`nan` 的普通數值比較代替。精確 witness 檢查未更動。
+
+子模組以絕對路徑載入(`spec_from_file_location`),不碰 `sys.path` ——
+`-I` 把腳本目錄擋在外面,正是為了讓論文旁邊放的假 `sympy.py` 進不來。
+
+測試 196 項全過(既有 184 + 新增 12)。未推送、未部署、未安裝 Lean。
+`CAP-04` 維持 `NOT_ESTABLISHED`:U1 修的是一個缺口,不是一項能力。
+
 ## 0.5.0 — 2026-12-18 · PCS-RH-001 材料發布（CC BY 4.0）
 
 Alvin 於 2026-12-18 授權 CC BY 4.0。三個 PCS 自有的原始 JSON 連同重現結果
