@@ -1,12 +1,16 @@
 {
   "releaseCandidate": "PCS-MVL-V1-RC1",
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
-  "fixedAtUtc": "2026-12-18T17:16:03.446Z",
+  "fixedAtUtc": "2026-12-19T02:45:25.183Z",
   "branch": "feature/pcs-mvl-01",
-  "describedCommit": "b6130970af70af4151374f2d10558bf933914749",
+  "describedCommit": "6027808d495c125cc75d8eab9a38ef5385cfed13",
   "identityIsTheHashes": "Compare servedAssets[].sha256, not the commit id. Those hashes are what a visitor receives, and they are what a production run must match.",
   "base": "cf885509a12741862073b3e55952ad0b89d9932b",
   "commits": [
+    {
+      "sha": "6027808d495c125cc75d8eab9a38ef5385cfed13",
+      "subject": "docs(mvl): Alvin accepted the version; deployment is still not authorized"
+    },
     {
       "sha": "b6130970af70af4151374f2d10558bf933914749",
       "subject": "chore(mvl): RC1 re-fixed after recording the deployment surface"
