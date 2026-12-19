@@ -381,7 +381,9 @@ test('the rollback plan covers all four additions and the cache', () => {
 test('the release candidate is fixed, hashed, and claims nothing extra', () => {
   const rc = JSON.parse(readFileSync(new URL('./papers/mvl-v1-release-candidate.json', import.meta.url), 'utf8'));
   assert.equal(rc.releaseCandidate, 'PCS-MVL-V1-RC1');
-  assert.equal(rc.deploymentAuthorization, 'NOT_GRANTED');
+  /* Authorization is asserted in its own test below. What must hold here,
+   * whatever the authorization says, is that the paper's status does not
+   * move: deploying the laboratory establishes nothing about mathematics. */
   assert.deepEqual(rc.notEstablished, ['RH', 'GRH', 'PROPOSITION_47_1']);
   // Every served asset carries a hash, so what was accepted can be compared
   // to what gets deployed.
@@ -450,11 +452,21 @@ test('acceptance of the version is recorded without granting deployment', () => 
   assert.equal(rc.alvinAcceptance.status, 'ACCEPTED');
   assert.equal(rc.alvinAcceptance.date, '2026-12-19');
   // The two decisions must stay separate in the record itself.
-  assert.equal(rc.deploymentAuthorization, 'NOT_GRANTED');
   assert.match(rc.alvinAcceptance.doesNotCover, /two separate decisions, and only the first was given/);
 
+  /* Deployment was authorized afterwards, as its own decision. The record
+   * must keep the order visible: acceptance did not carry deployment with
+   * it, and authorization does not carry PRODUCTION_FROZEN with it either. */
+  assert.equal(rc.deploymentAuthorization, 'GRANTED');
+  const auth = rc.deploymentAuthorizationDetail;
+  assert.equal(auth.date, '2026-12-19');
+  assert.match(auth.precededBy, /a separate decision given first/);
+  assert.match(auth.doesNotCover, /^PRODUCTION_FROZEN\./);
+  assert.match(auth.doesNotCover, /any major defect or freeze violation stops and rolls back/);
+
   const record = readFileSync(new URL('./ACCEPTANCE-RECORD.md', import.meta.url), 'utf8');
-  assert.match(record, /NOT AUTHORIZED — a separate decision, not given/);
+  assert.match(record, /AUTHORIZED by Alvin, 2026-12-19/);
+  assert.match(record, /the push is the\s*\n?\s*deployment/);
   assert.match(record, /0 defects found is not 0 defects/);
   assert.match(record, /does \*\*not\*\* mean arXiv:2611\.38136v2 has been verified/);
   // Accepting the version accepted the limits; it did not fix them.

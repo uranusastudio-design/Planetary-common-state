@@ -110,8 +110,17 @@ const rc = {
       'Deployment. Acceptance of the version and authorization to deploy are two separate decisions, and only the first was given. It also does not mean the paper was verified or that any proof was checked.',
     record: 'ACCEPTANCE-RECORD.md',
   },
-  /* Unchanged by the acceptance above, deliberately. */
-  deploymentAuthorization: 'NOT_GRANTED',
+  deploymentAuthorization: 'GRANTED',
+  deploymentAuthorizationDetail: {
+    by: 'Alvin',
+    date: '2026-12-19',
+    words: '推上去部署',
+    precededBy: 'ACCEPTANCE-RECORD.md, a separate decision given first.',
+    covers:
+      'Pushing this branch to main, which deploys planetarycommonstate.org, and running the production-applicable gates afterwards.',
+    doesNotCover:
+      'PRODUCTION_FROZEN. That is claimed only after G08 and G12 pass against the live site, and any major defect or freeze violation stops and rolls back instead.',
+  },
   notEstablished: ['RH', 'GRH', 'PROPOSITION_47_1'],
 };
 

@@ -1,12 +1,16 @@
 {
   "releaseCandidate": "PCS-MVL-V1-RC1",
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
-  "fixedAtUtc": "2026-12-19T02:45:25.183Z",
+  "fixedAtUtc": "2026-12-19T03:34:32.034Z",
   "branch": "feature/pcs-mvl-01",
-  "describedCommit": "6027808d495c125cc75d8eab9a38ef5385cfed13",
+  "describedCommit": "fa8e4c087adcc3f1385777e4a71b1d3b4ee8f1de",
   "identityIsTheHashes": "Compare servedAssets[].sha256, not the commit id. Those hashes are what a visitor receives, and they are what a production run must match.",
   "base": "cf885509a12741862073b3e55952ad0b89d9932b",
   "commits": [
+    {
+      "sha": "fa8e4c087adcc3f1385777e4a71b1d3b4ee8f1de",
+      "subject": "chore(mvl): RC1 re-fixed carrying the acceptance"
+    },
     {
       "sha": "6027808d495c125cc75d8eab9a38ef5385cfed13",
       "subject": "docs(mvl): Alvin accepted the version; deployment is still not authorized"
@@ -215,7 +219,15 @@
     "doesNotCover": "Deployment. Acceptance of the version and authorization to deploy are two separate decisions, and only the first was given. It also does not mean the paper was verified or that any proof was checked.",
     "record": "ACCEPTANCE-RECORD.md"
   },
-  "deploymentAuthorization": "NOT_GRANTED",
+  "deploymentAuthorization": "GRANTED",
+  "deploymentAuthorizationDetail": {
+    "by": "Alvin",
+    "date": "2026-12-19",
+    "words": "推上去部署",
+    "precededBy": "ACCEPTANCE-RECORD.md, a separate decision given first.",
+    "covers": "Pushing this branch to main, which deploys planetarycommonstate.org, and running the production-applicable gates afterwards.",
+    "doesNotCover": "PRODUCTION_FROZEN. That is claimed only after G08 and G12 pass against the live site, and any major defect or freeze violation stops and rolls back instead."
+  },
   "notEstablished": [
     "RH",
     "GRH",

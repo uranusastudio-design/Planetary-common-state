@@ -12,7 +12,7 @@ Alvin against a local server at `http://localhost:4179/`, is **PASSED**.
 | Local gates | 10 PASS, G08 and G12 `REQUIRES_PRODUCTION` |
 | Tests | MVL 178, geometric-evolution 139 |
 | Entry copy | decided by Alvin, GPT's wording |
-| **Deployment** | **NOT AUTHORIZED — a separate decision, not given** |
+| **Deployment** | **AUTHORIZED by Alvin, 2026-12-19: 「推上去部署」** |
 
 ## What this acceptance means
 
@@ -22,8 +22,8 @@ The laboratory behaves as described, and its limits are stated honestly.
 
 It does **not** mean arXiv:2611.38136v2 has been verified, that RH or GRH is
 established, that Proposition 47.1 holds, or that any proof has been
-checked. All three remain `NOT_ESTABLISHED`. It does not mean the page has
-been deployed, nor that any production gate has been run: G08 (the privacy
+checked. All three remain `NOT_ESTABLISHED`. Acceptance by itself did not deploy the page,
+and at the time it was given no production gate had been run: G08 (the privacy
 canary) and G12 (cache and rollback) were measured locally only, and a local
 result may never be written into a production column.
 
@@ -47,9 +47,11 @@ Accepting the version accepted these as they stand. None is fixed:
 
 ## Still ahead, in order
 
-1. Alvin's explicit deployment authorization — **not given, and not implied
-   by this acceptance**.
-2. Push and deploy.
+1. Alvin's explicit deployment authorization — **given 2026-12-19, as a
+   second and separate decision after the acceptance above**.
+2. Push to main, which deploys planetarycommonstate.org via Cloudflare
+   Pages. There is no separate deploy step and no staging: the push is the
+   deployment.
 3. Re-run G08 on the live site, and G12 for cold cache, warm cache and
    rollback feasibility; run the production-applicable items of the other
    ten.
