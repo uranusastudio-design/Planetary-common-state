@@ -121,20 +121,33 @@ been dropped; two things have been separated out.
 
 ## 2 · Reuse — and one correction to the brief
 
-GPT asked that PCS 4D / 5D / PCS-GEF, the numerical engines and the dependency
-graph be reused rather than rebuilt. The dependency graph and the numerical
-work are reusable. **The others are not, and I should say so rather than
-write a plan that quietly assumes they are.**
+> ## ⚠ RETRACTED — superseded by `PCS-MVL-V2-ENGINE-INVENTORY-01.md`
+>
+> This section originally said there is no 4D / 5D / GEF code in this
+> repository to reuse. **That is false.** GPT challenged it; the read-only
+> re-verification found 4D primitive modules, a 67-file 4D layered viewer, a
+> 40-file geometric-evolution engine and `experimental/pcs-gef/` — all on the
+> public `origin/main`, with **139/139** and **19/19** tests passing, exactly
+> the figures GPT cited.
+>
+> **`reproduce-rh001.mjs` already imports `engine.mjs` and `expression.mjs`
+> from that engine.** MVL does not need to start reusing it; it is reusing it
+> now.
+>
+> Two errors produced the wrong answer: a filename pattern that could not match
+> `pcs-primitive-4d-*`, and reading a local `main` ref dated 2026-10-07 as
+> current. See §1.1 of the inventory.
+>
+> Consequences: U1 / U2 / U6 gain a dependency on `expression.mjs` and its
+> vendored arbitrary-precision decimal; **U2's budget follows the existing
+> `RESOURCE_BUDGET` rather than inventing one**; U5 is examined against the
+> existing `experiments.mjs` schema before any new module is written.
+>
+> The only part of the original claim that survives: `PCS_ENGINE/` does hold
+> only `output/`. That was over-generalised into a statement about all of PCS.
 
-- `PCS_ENGINE/` in this repository contains only `output/` — hand-copied JSON,
-  frozen as the backend's newest-artifact fallback. No solver, no executable
-  mathematics.
-- There is no 4D / 5D / GEF code in this repository. Those are papers and
-  notes (the GEF paper is on Zenodo, `10.5281/zenodo.24890362`); the three-layer
-  3D / 4D / 5D analysis is a method PCS applies by hand, not a module that can
-  be called. Nothing there can be imported by a proof checker.
-
-What is genuinely reusable, and what every update below builds on:
+The MVL-internal reuse below stands, and is incomplete rather than wrong —
+the inventory's §5 table extends it:
 
 | reused | from | used by |
 |---|---|---|
