@@ -277,11 +277,19 @@ test('the acceptance report never fills in production from a local pass', async 
   const report = JSON.parse(readFileSync(new URL('./papers/mvl-v1-local-acceptance.json', import.meta.url), 'utf8'));
   assert.equal(report.specification, 'PCS-MVL-V1-ACCEPTANCE-01');
   assert.equal(report.gates.length, 12);
-  assert.equal(report.productionAcceptance, 'NOT_RUN');
-  assert.equal(report.deploymentAuthorization, 'NOT_GRANTED');
+  /* The rule this test exists for is unchanged: a production column may be
+   * filled only by a measurement taken against production. Two were, on
+   * 2026-12-19, and they are the only two allowed to be non-NOT_RUN. */
+  const measuredOnProduction = new Set(['G08', 'G12']);
   for (const g of report.gates) {
-    assert.equal(g.PRODUCTION_ACCEPTANCE, 'NOT_RUN', `${g.id} claims production acceptance`);
-    assert.ok(['PASS', 'REQUIRES_BROWSER', 'REQUIRES_PRODUCTION'].includes(g.LOCAL_ACCEPTANCE), `${g.id} failed`);
+    if (measuredOnProduction.has(g.id)) {
+      assert.equal(g.PRODUCTION_ACCEPTANCE, 'PASS_AFTER_FIX', `${g.id} lost its production result`);
+      assert.equal(g.LOCAL_ACCEPTANCE, 'REQUIRES_PRODUCTION',
+        `${g.id} must still say its local run could not settle it`);
+    } else {
+      assert.equal(g.PRODUCTION_ACCEPTANCE, 'NOT_RUN', `${g.id} claims a production result it never had`);
+      assert.ok(['PASS', 'REQUIRES_BROWSER'].includes(g.LOCAL_ACCEPTANCE), `${g.id} failed`);
+    }
   }
   // The two gates that cannot be settled locally must not be marked PASS.
   const byId = Object.fromEntries(report.gates.map((g) => [g.id, g.LOCAL_ACCEPTANCE]));
@@ -374,7 +382,8 @@ test('the rollback plan covers all four additions and the cache', () => {
     assert.ok(r.includes(part), `rollback scope omits ${part}`);
   }
   assert.match(r, /cold\s*\n?\s*cache/);
-  assert.match(r, /will 404/);
+  // Measured, not assumed: a withdrawn page returns 200 here, not 404.
+  assert.match(r, /returns \*\*HTTP 200\*\*/);
   assert.match(r, /remove the entry \*\*first\*\*/);
 });
 
@@ -476,4 +485,24 @@ test('acceptance of the version is recorded without granting deployment', () => 
     'VERIFIED_FOR_THIS_BUILD']) {
     assert.ok(record.includes(limit), `the acceptance record drops the limit: ${limit}`);
   }
+});
+
+test('the production gates are recorded with what they did not establish', () => {
+  const g = readFileSync(new URL('./PRODUCTION-GATES.md', import.meta.url), 'utf8');
+  assert.match(g, /G08 · privacy, on production — PASS/);
+  assert.match(g, /G12 · cache and rollback, on production — PASS/);
+  // The beacon went away; the question it raised did not get answered.
+  assert.match(g, /Closing the beacon removed the question; it did not answer it/);
+  // The fix must be scoped: other pages keep their analytics.
+  assert.match(g, /still inject the beacon/);
+  assert.match(g, /PRODUCTION_FROZEN. is for Alvin and GPT to declare/);
+});
+
+test('the rollback plan no longer claims a withdrawn page 404s', () => {
+  const r = readFileSync(new URL('./ROLLBACK.md', import.meta.url), 'utf8');
+  assert.ok(!/those URLs 404/.test(r), 'the corrected claim came back');
+  assert.match(r, /returns \*\*HTTP 200\*\* with the observatory's redirect page/);
+  assert.match(r, /read the body, never the status code/);
+  // The ?v= token is a cache-buster, not a server-side selector.
+  assert.match(r, /token is a cache-buster only/);
 });

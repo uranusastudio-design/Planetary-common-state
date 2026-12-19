@@ -50,16 +50,33 @@ nothing. If only a partial rollback is wanted, remove the entry **first**.
 
 ### Cache and stale links
 
-- The page's own assets carry `?v=mvl-1`. After a rollback those URLs 404
-  rather than serving a stale laboratory, which is the safe direction.
+- **Measured on production 2026-12-19, and it corrects what this document
+  said before.** A path that does not exist on this host does **not** 404.
+  It returns **HTTP 200** with the observatory's redirect page, which sends
+  the visitor to `/PCS_OBSERVATORY/`. So after a rollback an old link does
+  not announce that the page is gone — it quietly lands the visitor on the
+  observatory home, and no crawler, linker or monitor ever learns of the
+  removal. That is tolerable for a human and misleading for a machine.
+  Anyone checking a rollback must read the body, never the status code.
+- The `?v=mvl-1` token is a cache-buster only. `?v=mvl-OLD` returns the same
+  file with 200, because the static host ignores the query string. The token
+  changes what a browser fetches, not what the server serves.
 - No existing `?v=` token changes, because the page was never in the frozen
   deploy closure. No re-mint is needed on the way out, just as none was
   needed on the way in.
 - A visitor holding the page open keeps a working copy in memory until they
   reload. Nothing they do there reaches a server, so there is no stale write
   to worry about.
-- External links to `/experimental/mathematical-verification/` will 404.
-  That is correct after a withdrawal; it is not an error to repair.
+- External links to `/experimental/mathematical-verification/` will return
+  200 and the redirect page, as measured above — not 404. If a withdrawal
+  should be visible as a withdrawal, that needs a deliberate 404 or a 410,
+  which this host does not give by default and which nobody has asked for.
+- Cache headers measured on production: the page, the modules and the
+  entry all come back `must-revalidate` with ETags, so a change is picked up
+  on the next load. `mvl.css` is the exception — Cloudflare gives it
+  `max-age=14400`, so a warm visitor can hold stylesheet bytes for up to
+  four hours. Its `?v=` token is what moves them off it, which is why the
+  token exists. Cold and warm fetches returned identical bytes.
 - Verify after deploying a rollback: load the observatory with a **cold
   cache** and confirm the entry is gone, then with a **warm cache** (hard
   reload off) and confirm the same, since the observatory's own HTML may be

@@ -12,6 +12,22 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
+/* The release's base, fixed. These gates ask what THIS release changed, and
+ * origin/main stops answering that the moment the release is pushed to it:
+ * the diff collapses to nothing and G02 reports that no line was added,
+ * which is true of the branch and false of the release. The base is the
+ * commit the branch was cut from, and it does not move. */
+const RELEASE_BASE = 'cf885509a12741862073b3e55952ad0b89d9932b';
+
+/* Measured against the live site on 2026-12-19 and recorded in
+ * PRODUCTION-GATES.md. A gate not named here stays NOT_RUN. A local result
+ * is never copied into a production column: the only way into this map is
+ * a measurement taken against production. */
+const PRODUCTION_RESULTS = {
+  G08: 'PASS_AFTER_FIX',
+  G12: 'PASS_AFTER_FIX',
+};
+
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const mvl = here('./');
 const observatory = here('../../');
@@ -35,15 +51,15 @@ const gate = (id, title, fn) => {
   gates.push({
     id, title,
     LOCAL_ACCEPTANCE: local,
-    PRODUCTION_ACCEPTANCE: 'NOT_RUN',
+    PRODUCTION_ACCEPTANCE: PRODUCTION_RESULTS[id] ?? 'NOT_RUN',
     note, evidence,
   });
 };
 
 /* G01 — deployment scope. The ten commits and nothing else. */
 gate('G01', 'Deployment scope and commit isolation', () => {
-  const commits = git('log', '--oneline', 'origin/main..HEAD').trim().split('\n');
-  const outside = git('diff', '--numstat', 'origin/main..HEAD', '--', '.',
+  const commits = git('log', '--oneline', `${RELEASE_BASE}..HEAD`).trim().split('\n');
+  const outside = git('diff', '--numstat', `${RELEASE_BASE}..HEAD`, '--', '.',
     ':(exclude)PCS_OBSERVATORY/experimental/mathematical-verification').trim();
   const rows = outside ? outside.split('\n').map((l) => l.split('\t')) : [];
   const deletions = rows.reduce((n, r) => n + Number(r[1] || 0), 0);
@@ -69,7 +85,7 @@ gate('G01', 'Deployment scope and commit isolation', () => {
 
 /* G02 — the frozen features must be untouched. */
 gate('G02', 'Protection of frozen features', () => {
-  const changed = git('diff', '--name-only', 'origin/main..HEAD').trim().split('\n');
+  const changed = git('diff', '--name-only', `${RELEASE_BASE}..HEAD`).trim().split('\n');
   const frozen = [
     'app.js', 'intro-screen.js', 'intro-screen.css', 'pcs-festive.js',
     'owid-geographic-layer.js', 'frozen-assets.json', 'deploy-cache-tokens.json',
@@ -81,7 +97,7 @@ gate('G02', 'Protection of frozen features', () => {
   // does not break the rebaseline chain. Verified, not assumed:
   const manifest = JSON.parse(read(`${observatory}frozen-assets.json`));
   const indexIsHashed = Object.keys(manifest.assets).some((k) => k.endsWith('index.html'));
-  const htmlDiff = git('diff', 'origin/main..HEAD', '--', 'PCS_OBSERVATORY/index.html');
+  const htmlDiff = git('diff', `${RELEASE_BASE}..HEAD`, '--', 'PCS_OBSERVATORY/index.html');
   const added = htmlDiff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++'));
   const removed = htmlDiff.split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---'));
   const entryHasNoSolarTarget = added.length === 1 && !added[0].includes('data-solar-target');
@@ -281,7 +297,7 @@ gate('G12', 'Deployment version, cache and rollback', () => {
   const versioned = /mvl\.css\?v=/.test(page) && /mvl\.mjs\?v=/.test(page);
   const manifest = JSON.parse(read(`${observatory}frozen-assets.json`));
   const untouchedClosure = !Object.keys(manifest.assets).some((k) => k.includes('mathematical-verification'));
-  const base = git('rev-parse', 'origin/main').trim();
+  const base = RELEASE_BASE;
   const rollbackDocumented = existsSync(`${mvl}ROLLBACK.md`);
   const ok = versioned && untouchedClosure && rollbackDocumented;
   return {
@@ -304,7 +320,7 @@ const report = {
   ranAtUtc: new Date().toISOString(),
   branch: git('rev-parse', '--abbrev-ref', 'HEAD').trim(),
   head: git('rev-parse', 'HEAD').trim(),
-  base: git('rev-parse', 'origin/main').trim(),
+  base: RELEASE_BASE,
   gates,
   summary,
   productionAcceptance: 'NOT_RUN',

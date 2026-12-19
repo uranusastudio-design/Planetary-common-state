@@ -1,9 +1,9 @@
 {
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
   "schemaVersion": "pcs-mvl-acceptance-0.1.0",
-  "ranAtUtc": "2026-12-19T02:45:20.648Z",
+  "ranAtUtc": "2026-12-19T05:43:41.550Z",
   "branch": "feature/pcs-mvl-01",
-  "head": "b6130970af70af4151374f2d10558bf933914749",
+  "head": "264630ab6d44385ae994be07a4272400613e6895",
   "base": "cf885509a12741862073b3e55952ad0b89d9932b",
   "gates": [
     {
@@ -11,9 +11,9 @@
       "title": "Deployment scope and commit isolation",
       "LOCAL_ACCEPTANCE": "PASS",
       "PRODUCTION_ACCEPTANCE": "NOT_RUN",
-      "note": "18 commits; outside MVL only 8 files, 0 deletions, nothing unauthorized.",
+      "note": "25 commits; outside MVL only 8 files, 0 deletions, nothing unauthorized.",
       "evidence": {
-        "commits": 18,
+        "commits": 25,
         "filesOutsideMvl": [
           ".github/ISSUE_TEMPLATE/01-paper-verification-request.yml",
           ".github/ISSUE_TEMPLATE/02-mathematical-counterexample.yml",
@@ -108,7 +108,7 @@
       "id": "G08",
       "title": "Privacy and network behaviour",
       "LOCAL_ACCEPTANCE": "REQUIRES_PRODUCTION",
-      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "PRODUCTION_ACCEPTANCE": "PASS_AFTER_FIX",
       "note": "Measured locally with a canary: eight requests, all GET, all localhost, all before any input; none from import, compute, report, language switch or download. Recorded as VERIFIED_FOR_THIS_BUILD. The canary run must be repeated against the deployed site before this gate passes.",
       "evidence": {
         "localMeasured": true,
@@ -159,7 +159,7 @@
       "id": "G12",
       "title": "Deployment version, cache and rollback",
       "LOCAL_ACCEPTANCE": "REQUIRES_PRODUCTION",
-      "PRODUCTION_ACCEPTANCE": "NOT_RUN",
+      "PRODUCTION_ACCEPTANCE": "PASS_AFTER_FIX",
       "note": "Own assets carry ?v= tokens; the page is outside the frozen deploy closure, so no existing token needs re-minting. Rollback base recorded as cf885509. Production verification of cache behaviour is still required.",
       "evidence": {
         "versioned": true,
