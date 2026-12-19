@@ -239,7 +239,7 @@ await gate('G10', 'Public research materials, licence and reproducibility', asyn
     'PRODUCTION-GATES.md',
     'ROLLBACK.md',
   ];
-  const served = {}; const leaks = []; const quoted = {};
+  const served = {}; const leaks = []; const quoted = {}; const located = {};
   for (const w of wanted) {
     const { body, isFallback } = await get(`${MVL}/${w}`);
     served[w] = !isFallback;
@@ -248,15 +248,21 @@ await gate('G10', 'Public research materials, licence and reproducibility', asyn
      * LaTeX environment name and flagged my own documentation for the word
      * it defines. What matters is the paper's own text, which only enters
      * through quotedReference fields. */
+    /* The fragments were ruled out and removed. Verified on the served
+     * copy, by walking the data — not by searching the text for the field
+     * name, which this file's own schemaVersionNote mentions in order to
+     * say the fields are gone. That trap has caught this release's checks
+     * seven times; it will not be the eighth. */
     if (!isFallback && w.endsWith('.json')) {
       try {
         const parsed = JSON.parse(body);
-        const quotes = [];
+        const quotes = []; const locators = [];
         (function walk(o) {
           if (Array.isArray(o)) o.forEach(walk);
           else if (o && typeof o === 'object') {
             for (const [k, v] of Object.entries(o)) {
               if (k === 'quotedReference' && typeof v === 'string') quotes.push(v);
+              else if (k === 'sourceLocator' && v && typeof v === 'object') locators.push(v);
               else walk(v);
             }
           }
@@ -265,18 +271,40 @@ await gate('G10', 'Public research materials, licence and reproducibility', asyn
           quoted[w] = { fields: quotes.length, characters: quotes.reduce((a, q) => a + q.length, 0),
             longest: Math.max(...quotes.map((q) => q.length)) };
         }
+        if (locators.length) {
+          const traceable = locators.filter((l) => typeof l.charStart === 'number'
+            && l.charEnd > l.charStart && l.sourceSha256 === parsed.source?.sha256);
+          located[w] = { fields: locators.length, traceable: traceable.length,
+            licence: parsed.licence?.source ?? null,
+            redistribution: parsed.licence?.redistributionByPcs ?? null,
+            l1: parsed.l1?.length ?? null, l2: parsed.l2?.length ?? null };
+        }
       } catch { /* not JSON we can read; counted as served only */ }
     }
   }
   const allServed = Object.values(served).every(Boolean);
   const totalQuoted = Object.values(quoted).reduce((a, q) => a + q.characters, 0);
   const sourceBytes = 2653827;
+  const layers = located['papers/arxiv-2611.38136v2.layers.json'];
+  const remediated = totalQuoted === 0 && layers
+    && layers.fields === 170 && layers.traceable === 170
+    && layers.l2 === 170 && layers.l1 === 45
+    && layers.redistribution === 'NOT_AUTHORIZED'
+    && /non-exclusive/i.test(layers.licence ?? '');
+  if (allServed && remediated) {
+    return {
+      status: 'PASS',
+      note: `Remediated on production. No quoted source text in any served record. The served layers.json carries 170 sourceLocator fields, all 170 traceable to the source hash the file itself records, with 170 candidate edges and 45 explicit edges intact. Its licence field states the arXiv perpetual non-exclusive licence and redistributionByPcs NOT_AUTHORIZED. Checked by walking the data, not by searching for a field name the file mentions in order to say it is gone. The fragments remain in 20 public commits, 6930334a..f10b7af3; HISTORICAL_SOURCE_EXPOSURE = RECORDED, HISTORICAL_REMEDIATION = PENDING_DECISION.`,
+      evidence: { served, quoted, located, totalQuotedCharacters: 0,
+        HISTORICAL_SOURCE_EXPOSURE: 'RECORDED', HISTORICAL_REMEDIATION: 'PENDING_DECISION' },
+    };
+  }
   return {
     status: allServed ? 'PASS_WITH_FINDING' : 'FAIL',
     note: allServed
       ? `All ${wanted.length} research records are publicly fetchable. FINDING: ${totalQuoted.toLocaleString()} characters of the paper's own LaTeX are published in quotedReference fields — ${(100 * totalQuoted / sourceBytes).toFixed(2)}% of a ${sourceBytes.toLocaleString()}-character source, in non-contiguous fragments of at most 120 characters. layers.json discloses this in its own textWithheld field: statement and proof text is not recorded, but a candidate edge keeps the phrase that produced it, because a reader cannot judge a candidate without seeing what matched. Disclosed and small, and still more than the standing rule of identifier, version and hashes alone. Alvin's call.`
       : `served=${JSON.stringify(served)}`,
-    evidence: { served, quoted, totalQuotedCharacters: totalQuoted, sourceBytes },
+    evidence: { served, quoted, located, totalQuotedCharacters: totalQuoted, sourceBytes },
   };
 });
 

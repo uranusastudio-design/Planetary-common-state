@@ -141,3 +141,54 @@ file above is readable by anyone.
 `PRODUCTION_FROZEN` is for Alvin and GPT to declare, not for this file. RH,
 GRH and Proposition 47.1 remain `NOT_ESTABLISHED`. Four of the paper's 80
 statements have been read. No SymPy check has been run against it.
+
+---
+
+# PCS-MVL v1 = PRODUCTION_FROZEN
+
+Declared 2026-12-19, after all twelve gates passed **on production**, each
+measured against the live site rather than copied from a local run.
+
+| | |
+|---|---|
+| Gates passed on production | **12 / 12** |
+| MVL tests | 184 / 184 |
+| Candidate dependency edges | 170 / 170 |
+| Explicit dependency edges | 45 / 45 |
+| Research verdicts | unchanged |
+| Deployed commit | `067bad93` |
+| Release base | `cf885509` (still an ancestor) |
+
+## What the freeze means
+
+The laboratory's behaviour, wording, limits and records at this commit are
+settled, and change only on an explicit instruction naming them.
+
+## What it does not mean
+
+It is **not** a claim that any mathematics here is verified, that a proof
+backend works, or that the repository's history was cleaned.
+
+- `RH`, `GRH`, `PROPOSITION_47_1` = `NOT_ESTABLISHED`
+- `HISTORICAL_SOURCE_EXPOSURE` = `RECORDED` — 20 public commits,
+  `6930334a`..`f10b7af3`, still carry the removed fragments
+- `HISTORICAL_REMEDIATION` = `PENDING_DECISION` — history was not
+  rewritten and nothing was force-pushed; that is Alvin's call
+- `HISTORICAL_RUM_POST_BODY` = `UNVERIFIED` — closing the beacon removed
+  the question; it did not answer it
+
+## The eight times a check failed for the wrong reason
+
+This release's own verification kept matching words instead of behaviour,
+so a denial read as a use: G07's Lean disclaimer, G11's "no write access
+needed", both privacy scanners in two languages, G06, G09 and G07 again on
+production, and finally G10's own re-check, which would have read this
+file's note about removed fields as proof the fields were still there.
+
+The eighth was caught before it ran, by walking the data instead of
+searching the text. That is the only reason the count stops at eight.
+
+One more belongs beside them: the deployment verification first reported a
+hash mismatch for eleven minutes. The file was correct the whole time.
+`$(curl …)` strips the trailing newline, so the check was comparing a
+truncated copy. The site was never wrong; the measurement was.

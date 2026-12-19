@@ -1,7 +1,7 @@
 {
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
   "scope": "The production-applicable items of the ten gates settled locally. G08 and G12 were measured separately and are recorded in PRODUCTION-GATES.md.",
-  "measuredAtUtc": "2026-12-19T06:10:45.875Z",
+  "measuredAtUtc": "2026-12-19T06:42:36.471Z",
   "site": "https://planetarycommonstate.org",
   "neverCopiedFromLocal": "Every status here is the result of fetching the live site. A local pass was not written into any of these.",
   "gates": [
@@ -107,8 +107,8 @@
     {
       "id": "G10",
       "title": "Public research materials, licence and reproducibility",
-      "PRODUCTION_ACCEPTANCE": "PASS_WITH_FINDING",
-      "note": "All 8 research records are publicly fetchable. FINDING: 20,241 characters of the paper's own LaTeX are published in quotedReference fields — 0.76% of a 2,653,827-character source, in non-contiguous fragments of at most 120 characters. layers.json discloses this in its own textWithheld field: statement and proof text is not recorded, but a candidate edge keeps the phrase that produced it, because a reader cannot judge a candidate without seeing what matched. Disclosed and small, and still more than the standing rule of identifier, version and hashes alone. Alvin's call.",
+      "PRODUCTION_ACCEPTANCE": "PASS",
+      "note": "Remediated on production. No quoted source text in any served record. The served layers.json carries 170 sourceLocator fields, all 170 traceable to the source hash the file itself records, with 170 candidate edges and 45 explicit edges intact. Its licence field states the arXiv perpetual non-exclusive licence and redistributionByPcs NOT_AUTHORIZED. Checked by walking the data, not by searching for a field name the file mentions in order to say it is gone. The fragments remain in 20 public commits, 6930334a..f10b7af3; HISTORICAL_SOURCE_EXPOSURE = RECORDED, HISTORICAL_REMEDIATION = PENDING_DECISION.",
       "evidence": {
         "served": {
           "papers/arxiv-2611.38136v2.layers.json": true,
@@ -120,15 +120,20 @@
           "PRODUCTION-GATES.md": true,
           "ROLLBACK.md": true
         },
-        "quoted": {
+        "quoted": {},
+        "located": {
           "papers/arxiv-2611.38136v2.layers.json": {
             "fields": 170,
-            "characters": 20241,
-            "longest": 120
+            "traceable": 170,
+            "licence": "arXiv perpetual, non-exclusive licence 1.0 (arxiv.org/licenses/nonexclusive-distrib/1.0)",
+            "redistribution": "NOT_AUTHORIZED",
+            "l1": 45,
+            "l2": 170
           }
         },
-        "totalQuotedCharacters": 20241,
-        "sourceBytes": 2653827
+        "totalQuotedCharacters": 0,
+        "HISTORICAL_SOURCE_EXPOSURE": "RECORDED",
+        "HISTORICAL_REMEDIATION": "PENDING_DECISION"
       }
     },
     {
@@ -147,37 +152,50 @@
         "demandsWrite": [],
         "repositoryIsPublic": true
       }
+    },
+    {
+      "id": "G08",
+      "title": "Privacy and network behaviour",
+      "PRODUCTION_ACCEPTANCE": "PASS",
+      "note": "Re-measured on a fresh browser tab after the G10 deployment: 6 requests, all first-party, 0 POST to /cdn-cgi/rum, no beacon script, and the served HTML carries no analytics token at all. The Cloudflare Configuration Rule still isolates this path.",
+      "evidence": {
+        "requestsOnLoad": 6,
+        "rumRequests": 0,
+        "thirdPartyRequests": 0,
+        "beaconScriptPresent": false,
+        "inlineTokenInHtml": false,
+        "measuredOn": "a tab opened after the deployment, not a reused one"
+      }
+    },
+    {
+      "id": "G12",
+      "title": "Deployment version, cache and rollback",
+      "PRODUCTION_ACCEPTANCE": "PASS",
+      "note": "Cache contract unchanged by the deployment: public, max-age=0, must-revalidate with ETag everywhere except mvl.css at max-age=14400, exactly as ROLLBACK.md records. Cold and warm fetches return identical bytes. A missing path still returns HTTP 200 with the observatory redirect page, which is why nothing here is verified by status code. Release base cf885509 is still an ancestor of what is deployed, and the release still touches exactly 8 files outside the laboratory.",
+      "evidence": {
+        "filesOutsideLaboratory": 8,
+        "coldEqualsWarm": true,
+        "missingPathStatus": 200,
+        "missingPathServesRedirectPage": true,
+        "baseIsAncestor": true,
+        "mvlCssMaxAge": 14400
+      }
     }
   ],
   "summary": {
-    "PASS": 9,
-    "PASS_WITH_FINDING": 1
+    "PASS": 12
   },
-  "browserRun": {
-    "measuredAtUtc": "2026-12-19T06:10:45.875Z",
-    "note": "The items of G03, G04 and G09 that markup alone cannot settle, driven in a real browser on the live site.",
-    "G03": {
-      "breadcrumbHref": "../../index.html",
-      "en": {
-        "lang": "en",
-        "privacyTitle": "Imported research materials are processed locally in your browser",
-        "limits": "What this cannot do"
-      },
-      "zh": {
-        "lang": "zh-Hant",
-        "privacyTitle": "匯入的研究材料在你的瀏覽器內處理",
-        "limits": "這裡做不到的事"
-      },
-      "result": "Both directions switch, the document language attribute follows, and the headings return to English."
-    },
-    "G04": {
-      "expression": "the worked example, at 80 digits",
-      "livePage": "1.4142135623730950488016887242096980785696718753769480731766",
-      "independent": "Decimal(2).sqrt() at precision 90, first 59 characters",
-      "result": "MATCH — the deployed engine reproduces the baseline against a computation made outside it."
-    },
-    "G09": {
-      "result": "A report was built on the live page and carries the limit language."
-    }
+  "closure": {
+    "PCS_MVL_V1": "PRODUCTION_FROZEN",
+    "declaredAtUtc": "2026-12-19T07:00:00Z",
+    "gatesPassedOnProduction": "12 / 12",
+    "authorization": "Alvin authorized the deployment of 067bad93; GPT's closure ruling of 2026-12-19 directed the declaration once all twelve passed.",
+    "HISTORICAL_SOURCE_EXPOSURE": "RECORDED",
+    "HISTORICAL_REMEDIATION": "PENDING_DECISION",
+    "HISTORICAL_RUM_POST_BODY": "UNVERIFIED",
+    "RH": "NOT_ESTABLISHED",
+    "GRH": "NOT_ESTABLISHED",
+    "PROPOSITION_47_1": "NOT_ESTABLISHED",
+    "whatFrozenMeans": "The laboratory's behaviour, wording, limits and records at this commit are settled and change only on an explicit instruction naming them. It is not a claim that the mathematics is verified, that the backend works, or that the history was cleaned."
   }
 }
