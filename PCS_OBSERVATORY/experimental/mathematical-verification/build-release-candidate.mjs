@@ -101,6 +101,16 @@ const rc = {
   ],
   whatAcceptanceWouldMean:
     'That the laboratory behaves as described and its limits are stated honestly. It would not mean that arXiv:2611.38136v2 has been verified, that RH is established, or that any proof has been checked.',
+  alvinAcceptance: {
+    status: 'ACCEPTED',
+    date: '2026-12-19',
+    words: '驗收通過 接受這個版本',
+    scope: 'That the laboratory behaves as described and its limits are stated honestly.',
+    doesNotCover:
+      'Deployment. Acceptance of the version and authorization to deploy are two separate decisions, and only the first was given. It also does not mean the paper was verified or that any proof was checked.',
+    record: 'ACCEPTANCE-RECORD.md',
+  },
+  /* Unchanged by the acceptance above, deliberately. */
   deploymentAuthorization: 'NOT_GRANTED',
   notEstablished: ['RH', 'GRH', 'PROPOSITION_47_1'],
 };

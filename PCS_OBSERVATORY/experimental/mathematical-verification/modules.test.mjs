@@ -444,3 +444,24 @@ test('the navigation entry describes what the page lets a reader do, and claims 
   assert.match(page, /<h1 data-i18n="title">PCS Mathematical Verification Laboratory<\/h1>/);
   assert.match(text, /Mathematical Verification/);
 });
+
+test('acceptance of the version is recorded without granting deployment', () => {
+  const rc = JSON.parse(readFileSync(new URL('./papers/mvl-v1-release-candidate.json', import.meta.url), 'utf8'));
+  assert.equal(rc.alvinAcceptance.status, 'ACCEPTED');
+  assert.equal(rc.alvinAcceptance.date, '2026-12-19');
+  // The two decisions must stay separate in the record itself.
+  assert.equal(rc.deploymentAuthorization, 'NOT_GRANTED');
+  assert.match(rc.alvinAcceptance.doesNotCover, /two separate decisions, and only the first was given/);
+
+  const record = readFileSync(new URL('./ACCEPTANCE-RECORD.md', import.meta.url), 'utf8');
+  assert.match(record, /NOT AUTHORIZED — a separate decision, not given/);
+  assert.match(record, /0 defects found is not 0 defects/);
+  assert.match(record, /does \*\*not\*\* mean arXiv:2611\.38136v2 has been verified/);
+  // Accepting the version accepted the limits; it did not fix them.
+  assert.match(record, /accepted these as they stand\. None is fixed/);
+  for (const limit of ['Lean is not installed', 'PDF import always holds', 'unreachable from',
+    'No SymPy check has been run', '4 of the paper', 'Reachability was not established',
+    'VERIFIED_FOR_THIS_BUILD']) {
+    assert.ok(record.includes(limit), `the acceptance record drops the limit: ${limit}`);
+  }
+});

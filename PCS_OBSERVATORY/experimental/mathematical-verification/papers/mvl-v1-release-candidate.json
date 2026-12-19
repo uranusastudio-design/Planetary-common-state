@@ -1,12 +1,16 @@
 {
   "releaseCandidate": "PCS-MVL-V1-RC1",
   "specification": "PCS-MVL-V1-ACCEPTANCE-01",
-  "fixedAtUtc": "2026-12-18T16:40:12.631Z",
+  "fixedAtUtc": "2026-12-18T17:16:03.446Z",
   "branch": "feature/pcs-mvl-01",
-  "describedCommit": "bd1e867fe8b932924b4ce312b45fa98bd02b8027",
+  "describedCommit": "b6130970af70af4151374f2d10558bf933914749",
   "identityIsTheHashes": "Compare servedAssets[].sha256, not the commit id. Those hashes are what a visitor receives, and they are what a production run must match.",
   "base": "cf885509a12741862073b3e55952ad0b89d9932b",
   "commits": [
+    {
+      "sha": "b6130970af70af4151374f2d10558bf933914749",
+      "subject": "chore(mvl): RC1 re-fixed after recording the deployment surface"
+    },
     {
       "sha": "bd1e867fe8b932924b4ce312b45fa98bd02b8027",
       "subject": "fix(mvl): the served hashes are the laboratory's identity, not the release's"
@@ -199,6 +203,14 @@
     "The privacy measurement is VERIFIED_FOR_THIS_BUILD against a local static server, not against the deployed site."
   ],
   "whatAcceptanceWouldMean": "That the laboratory behaves as described and its limits are stated honestly. It would not mean that arXiv:2611.38136v2 has been verified, that RH is established, or that any proof has been checked.",
+  "alvinAcceptance": {
+    "status": "ACCEPTED",
+    "date": "2026-12-19",
+    "words": "驗收通過 接受這個版本",
+    "scope": "That the laboratory behaves as described and its limits are stated honestly.",
+    "doesNotCover": "Deployment. Acceptance of the version and authorization to deploy are two separate decisions, and only the first was given. It also does not mean the paper was verified or that any proof was checked.",
+    "record": "ACCEPTANCE-RECORD.md"
+  },
   "deploymentAuthorization": "NOT_GRANTED",
   "notEstablished": [
     "RH",
