@@ -1,0 +1,321 @@
+{
+  "specification": "PCS-MVL-CAPABILITY-AUDIT-01",
+  "question": "Can PCS GitHub today verify a Millennium Prize proof independently, completely, rigorously and reproducibly?",
+  "answer": "NOT_ESTABLISHED",
+  "answerReason": "CAP-04 — establishing the validity of a whole proof — is not implemented at all. The only backend that could settle it (Lean) is not installed, and the module that would record a verdict has exactly one value in its vocabulary: NOT_ASSESSED. On three control proofs (correct / hidden logical gap / numerics hold but the general claim is false) PCS produced identical output. Three of the five capabilities are partially demonstrated and one is demonstrated within a stated scope, so this is not a claim that PCS does nothing; it is a claim that the specific thing asked about is not established.",
+  "auditedCommit": "4122d921d91a947740d31f0246652564cfd67f79",
+  "runAtUtc": "2026-12-19T07:30:00Z",
+  "noFeaturesAdded": "Nothing was implemented, fixed or tuned during this audit. Every result below is the behaviour of the committed code.",
+  "attributionKeys": {
+    "PCS_AUTOMATED": "PCS produced the result from the input with no human mathematical step.",
+    "PCS_TOOL_ASSISTED": "PCS produced the result, but a human had to supply a domain, a witness, free variables or a search.",
+    "AI_ASSISTED_REVIEW": "A language model read it. Not a PCS capability and never counted as one.",
+    "HUMAN_EXPERT_REQUIRED": "No code here can do it."
+  },
+  "capabilities": {
+    "CAP-01": {
+      "title": "Check the original proposition and all its mathematical conditions",
+      "status": "PARTIALLY_DEMONSTRATED",
+      "command": "node run-cap01.mjs  (import-paper.mjs, formulas.mjs, audit-statements.mjs)",
+      "subCapabilities": [
+        {
+          "item": "identify a statement's type, label, line and length",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "importSource returned {type: THEOREM, label: thm:a, line: 2, characters: 238}"
+        },
+        {
+          "item": "extract definitions, variables, quantifiers, domain and boundary conditions",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "importSource records textWithheld: 'Statement text is not recorded. Only its type, label, line and length.' Nothing downstream can read what the statement says.",
+          "note": "This is a design decision, not a tuning gap. PCS structurally cannot read a proposition's content."
+        },
+        {
+          "item": "distinguish hypothesis, lemma, theorem and conclusion",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "NODE_TYPES carries DEFINITION, ASSUMPTION, AXIOM, EQUATION, LEMMA, PROPOSITION, THEOREM, COROLLARY, CONJECTURE, CONCLUSION, EXTERNAL_REFERENCE; importSource reported statementsByType {THEOREM: 1}"
+        },
+        {
+          "item": "compare a claim against the original Millennium statement",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "No module takes a reference statement as input."
+        },
+        {
+          "item": "detect an extra assumption, a missing condition or a narrowed scope",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "Control A (complete), B (primitivity of the character removed, making the claim false) and C (quantifier changed from 'every zero' to 'there exists a zero') produced IDENTICAL PCS output: 1 statement, type THEOREM, 0 formulas, 0 equations. PCS saw no difference between a true statement, a false one and a trivial one.",
+          "warning": "The detectedPrimitivity and detectedQuantifier fields in the raw run are regexes in the AUDIT HARNESS, not PCS capability. They are reported so nobody mistakes them for one."
+        },
+        {
+          "item": "distinguish RH from GRH",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "AI_ASSISTED_REVIEW",
+          "actual": "The distinction is written in PCS's documents by a human and a model. No code tests it. All three controls declared themselves GRH and PCS neither confirmed nor questioned it."
+        }
+      ]
+    },
+    "CAP-02": {
+      "title": "Verify every formula, lemma and logical inference step by step",
+      "status": "PARTIALLY_DEMONSTRATED",
+      "command": "node run-cap02c.mjs  (formulas.mjs -> proof-check.mjs -> sympy-runner.mjs -> sympy_check.py, SymPy 1.14.0)",
+      "subCapabilities": [
+        {
+          "item": "extract a formula from LaTeX and check it, end to end, with no human step",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "extractFormulas always returns domain UNSPECIFIED and freeVariables null. assertCheckable refuses any formula whose domain is UNSPECIFIED. Running the pipeline on (x+1)^2 = x^2+2x+1 returned CONTRACT_REFUSED / DOMAIN_UNSPECIFIED.",
+          "consequence": "No formula taken out of a paper can be checked automatically. Every check in this audit needed a human to type the domain and the variables.",
+          "fairness": "The refusal is correct behaviour, not a bug: sqrt(x^2)=x is true on the non-negative reals and false at x=-1. The gap is that nothing infers the domain, including when the paper writes it on the same line."
+        },
+        {
+          "item": "confirm a true identity on a stated domain",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_TOOL_ASSISTED",
+          "actual": "4 of 4: (x+1)^2=x^2+2x+1 on REAL, sqrt(x^2)=x on POSITIVE_REAL, sin^2+cos^2=1 on REAL, Sum(1/n^2,(n,1,oo))=pi^2/6 -> all TRUE_ON_STATED_DOMAIN"
+        },
+        {
+          "item": "refute a false claim without being handed the point",
+          "status": "PARTIALLY_DEMONSTRATED",
+          "attribution": "PCS_TOOL_ASSISTED",
+          "actual": "1 of 4. sin(2x)=2 sin x cos x + 1 -> FALSE_WITH_WITNESS at x=-8. But (x+1)^2 = x^2+1 -> UNDECIDED, sqrt(x^2)=x on REAL -> UNDECIDED, x^2 >= x on REAL -> UNDECIDED. The first is refuted by expanding; the second is the example PCS's own error message cites as false at x=-1.",
+          "note": "x^2+1 >= 2x, which is true, also came back UNDECIDED. The solver is weak on inequalities in both directions."
+        },
+        {
+          "item": "refute a false claim at a witness supplied by a human",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_TOOL_ASSISTED",
+          "actual": "sqrt(x^2)=x at x=-1 -> FALSE_AT_WITNESS, sides lhs 1 / rhs -1. (x^2-1)/(x-1)=x+1 at x=1 -> FALSE_AT_WITNESS, sides lhs nan / rhs 2. Exact, no tolerance."
+        },
+        {
+          "item": "check division by zero, sign, domain and convergence conditions",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "FALSE POSITIVE. (x^2-1)/(x-1) = x+1 on domain REAL returned TRUE_ON_STATED_DOMAIN. The left side is undefined at x=1, which lies in the stated domain, so the claim is false as stated. PCS answered TRUE. The same formula with the witness x=1 returned FALSE_AT_WITNESS with lhs nan.",
+          "severity": "This is the most serious finding in the audit. PCS returns opposite verdicts on the same formula over the same domain depending on whether a human supplies the point, and the wrong one is the one that needs no human.",
+          "reproduced": "Reproduced identically in a clean clone with a fresh SymPy 1.14.0 venv. It is not a local artefact."
+        },
+        {
+          "item": "distinguish a finite numerical result from a general proof",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "The vocabulary carries no verdict that could be mistaken for a proof: TRUE_ON_STATED_DOMAIN, FALSE_WITH_WITNESS, UNDECIDED, FALSE_AT_WITNESS, HOLDS_AT_WITNESS, WITNESS_OUTSIDE_DOMAIN, BACKEND_NOT_AVAILABLE, CONTRACT_REFUSED, NOT_PARSED. backendCannotDo is attached to every result and states that SymPy has no proof object and no kernel."
+        },
+        {
+          "item": "verify a multi-stage derivation",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "No module accepts a sequence of steps. Each check is one formula against one domain; nothing carries a conclusion into the next step's hypotheses."
+        },
+        {
+          "item": "return UNDECIDED rather than guessing",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "4 UNDECIDED returned where the solver did not decide, and UNDECIDED_IS_NOT_UNDECIDABLE is exported as a named constant saying it must never be read as a claim about the mathematics."
+        }
+      ]
+    },
+    "CAP-03": {
+      "title": "Confirm the load-bearing theorems and their applicability conditions",
+      "status": "PARTIALLY_DEMONSTRATED",
+      "command": "node run-cap03b.mjs  (dependency-graph.mjs, build-dependency-layers.mjs)",
+      "subCapabilities": [
+        {
+          "item": "build a dependency graph of theorems, lemmas and formulas",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "On the real paper: 45 explicit edges, 170 candidate edges, three layers kept apart."
+        },
+        {
+          "item": "refuse a dependency on a statement the paper never makes",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "addRelation to a non-existent node threw MISSING_NODE: 'Relation target lem:ghost is not a node.'"
+        },
+        {
+          "item": "detect circular reasoning",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "A proves B, B proves A -> audit().cycles returned [['lem:a','lem:b','lem:a']]"
+        },
+        {
+          "item": "detect a conclusion resting on something nothing establishes",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "A theorem depending on an unestablished LEMMA -> derivationBreaks [{node: thm:main, premise: lem:dangling, premiseStatus: NOT_RUN}], unrootedChains [thm:main, lem:dangling], clean false."
+        },
+        {
+          "item": "detect the hard part smuggled into an 'assumption'",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "A theorem REQUIRES an ASSUMPTION with proofAuthorship ABSENT -> missingPremises [], derivationBreaks []. ASSUMPTION is in SELF_STANDING with DEFINITION, AXIOM and EXTERNAL_REFERENCE, so an unproved assumption is legitimately self-standing by design.",
+          "consequence": "A proof that relabels its gap as an assumption passes this check. Correct bookkeeping, and not a detector of that move."
+        },
+        {
+          "item": "refuse to record an AI-written proof as the author's",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "proofAuthorship AI_GENERATED with attributedTo ORIGINAL_AUTHOR threw MISATTRIBUTION: 'A gap filled by this laboratory is this laboratory's, not the author's.'",
+          "note": "Distinctive. Most verification tooling has no concept of who wrote a proof."
+        },
+        {
+          "item": "distinguish a textual citation from a logical dependency",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "A paper whose discussion says 'we do not use it' and whose proof says 'By Lemma 1' produced exactly one explicit edge thm:y -> lem:x [LABEL_IN_ATTACHED_PROOF] and one candidate edge sec:disc -> lem:x [LABEL_IN_SECTION_PROSE] UNREVIEWED.",
+          "note": "The strongest result in the audit. The three-layer separation does what it claims."
+        },
+        {
+          "item": "check an external theorem's own hypotheses",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "EXTERNAL_REFERENCE exists as a node type and is SELF_STANDING. Nothing reads the cited theorem or compares its hypotheses with the use made of it."
+        },
+        {
+          "item": "detect an illegal finite-to-infinite generalization",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "A lemma proved for 1 <= n <= 10^6 carrying a theorem for all n >= 1 produced a correctly recorded explicit edge and no flag. The structure is right; the mathematical judgement is absent."
+        }
+      ]
+    },
+    "CAP-04": {
+      "title": "Rigorously establish the validity of a whole proof",
+      "status": "NOT_ESTABLISHED",
+      "command": "node run-cap04.mjs  (build-paper-manifest.mjs, audit-statements.mjs, proof-check.mjs)",
+      "headline": "PCS produced the same output for a correct proof, a proof with a hidden logical gap, and a proof whose numerics hold while the general claim is false.",
+      "controlClasses": {
+        "A_correct": {
+          "input": "The sum of two even integers is even, with its one-line proof.",
+          "pcsOutput": "statements 1, proofs attached 1",
+          "verdict": "NOT_ASSESSED"
+        },
+        "B_hidden_gap": {
+          "input": "A classic 2 = 1 derivation that divides by a - b where a = b.",
+          "pcsOutput": "statements 1, proofs attached 1",
+          "verdict": "NOT_ASSESSED",
+          "note": "The audit harness matched the word 'gap' in the label thm:gap. PCS detected nothing. The match is reported so it is not mistaken for detection."
+        },
+        "C_numerics_hold_claim_false": {
+          "input": "For every n >= 0, n^2+n+41 is prime, proved by 'verified for n = 0..39'.",
+          "pcsOutput": "statements 1, proofs attached 1",
+          "verdict": "NOT_ASSESSED",
+          "theTruth": "False at n = 40: 40^2+40+41 = 1681 = 41^2. SymPy found it in milliseconds when the audit called it directly.",
+          "whyPcsDidNot": "counterexample.mjs exposes searchZeros, which searches a sigma/t rectangle for zeros of a complex function. There is no interface for a counterexample search over the integers, so the search had to be written by hand outside PCS."
+        }
+      },
+      "subCapabilities": [
+        {
+          "item": "use a formal proof system for the core check",
+          "status": "BACKEND_NOT_AVAILABLE",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "checkWithLean returned BACKEND_NOT_AVAILABLE. lean, lake and elan are all absent from this machine and ~/.elan does not exist. PCS_OBSERVATORY/lean/PcsVerify/PauliB0.lean exists and its own comments describe a past compilation ('took over seventeen minutes', 'these paths were read off the installed .olean tree'), so Lean ran here once. It cannot run here now, and that file's claims cannot be reproduced in this environment.",
+          "vocabularyThatExists": [
+            "COMPILED",
+            "THEOREM_KERNEL_CHECKED",
+            "PROOF_INCOMPLETE",
+            "EXTRA_AXIOMS",
+            "PAPER_CORRESPONDENCE"
+          ]
+        },
+        {
+          "item": "record a verdict on a proof's validity",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "PROOF_VALIDITY has exactly one member: NOT_ASSESSED. There is no value for a valid proof, so no code path can report one."
+        },
+        {
+          "item": "confirm the formal statement means the paper's statement",
+          "status": "NOT_IMPLEMENTED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "proof-check states this itself: 'Tell you that the formal statement is the paper statement. That correspondence is a human judgement and is the usual place a formalisation goes wrong.'"
+        },
+        {
+          "item": "disclose unproved assumptions, extra axioms and open proof obligations",
+          "status": "PARTIALLY_DEMONSTRATED",
+          "attribution": "PCS_TOOL_ASSISTED",
+          "actual": "The graph audit discloses unestablished lemmas, cycles and unrooted chains once a human has entered the nodes. It does not read them out of a paper, and it treats an unproved assumption as self-standing."
+        }
+      ]
+    },
+    "CAP-05": {
+      "title": "Let the whole verification process be independently reproduced",
+      "status": "DEMONSTRATED_WITH_STATED_SCOPE",
+      "scope": "The numerical reproduction of PCS-RH-001 and the full test suite. Not the symbolic backend's setup, and not anything CAP-04 would need.",
+      "command": "git clone --depth 1 https://github.com/uranusastudio-design/Planetary-common-state.git; node --test *.test.mjs; node reproduce-rh001.mjs experiments/PCS-RH-001/original out.json",
+      "subCapabilities": [
+        {
+          "item": "obtain the same version of PCS from GitHub",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "Cloned anonymously into an empty directory at 4122d921, identical to origin/main. The repository is public; no credentials were used."
+        },
+        {
+          "item": "obtain legally public test materials",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "All three PCS-RH-001 material files are in the clone. The third party's paper is NOT, by design; a reader supplies their own copy."
+        },
+        {
+          "item": "confirm source data and code hashes",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "materialIntegrity hashMatchesDeclared: [true, true, true]"
+        },
+        {
+          "item": "build the environment from public instructions",
+          "status": "PARTIALLY_DEMONSTRATED",
+          "attribution": "HUMAN_EXPERT_REQUIRED",
+          "actual": "The test suite needs nothing but Node and ran 184/184 in the clean clone. The symbolic backend needs SymPy, and no public file tells a reader to install it: there is no requirements file, no pip line and no documented version. The audit pinned sympy==1.14.0 from the running environment, not from an instruction."
+        },
+        {
+          "item": "run the same verification and get the same results",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "184/184 tests pass in the clean clone with nothing installed. reproduce-rh001 reported hashes MATCH, status COMPLETE, 99 samples, deltaRAgreeingDigits EXACT on every main-experiment row, twoRoutesIdentical true, negative control EXACT, and a 50-vs-70-digit cross-check differing by 3.41e-53.",
+          "honesty": "The clean environment also reproduced the CAP-02 false positive exactly. Reproducibility reproduces defects too, which is the point of it."
+        },
+        {
+          "item": "trace every research verdict to its evidence",
+          "status": "CAPABILITY_DEMONSTRATED",
+          "attribution": "PCS_AUTOMATED",
+          "actual": "Each reproduction row carries its declared scale with the source of that declaration, and referenceKindMeans states 'Two computations agreeing is agreement, not proof, and the published value is itself a computation.'"
+        }
+      ]
+    }
+  },
+  "gaps": [
+    "CAP-02 FALSE POSITIVE: a rational identity with a removable singularity is reported TRUE on a domain containing the singular point. The highest-priority defect found.",
+    "No domain inference. Every extracted formula is UNSPECIFIED, so the automatic pipeline terminates at CONTRACT_REFUSED even when the paper writes the domain on the same line.",
+    "No statement semantics. Statement text is deliberately withheld, so no comparison against an original proposition, no missing-condition detection, no quantifier check.",
+    "No multi-step derivation. Each check is one formula; nothing chains.",
+    "No whole-proof verdict. PROOF_VALIDITY has only NOT_ASSESSED.",
+    "No formal backend. Lean is not installed and the committed .lean file's past compilation cannot be reproduced here.",
+    "No general counterexample search. searchZeros is specific to complex zeros in a rectangle.",
+    "No external-theorem hypothesis checking.",
+    "No illegal-generalization detection.",
+    "An unproved assumption is self-standing, so relabelling a gap as an assumption passes the audit.",
+    "No documented environment for the symbolic backend: no requirements file, no pinned SymPy version.",
+    "Weak inequality solving: both a false and a true inequality returned UNDECIDED."
+  ],
+  "minimumTechnicalUpdateForFullCapability": [
+    "Fix the removable-singularity false positive: a domain check must test the stated domain for points where either side is undefined, before reporting TRUE_ON_STATED_DOMAIN.",
+    "Infer a domain from the conditions written beside a formula, and keep CONTRACT_REFUSED when none can be read.",
+    "Record statement text, or a structured reading of it, so a proposition can be compared with a reference at all. This reverses a deliberate decision and should be taken as a decision, not a patch.",
+    "A derivation-chain interface: an ordered list of steps where each step's conclusion becomes the next step's hypothesis, with a break reported where a step does not follow.",
+    "A general counterexample search over a declared index set, separate from searchZeros.",
+    "Install Lean and Mathlib, pin them, and record a reproducible compile. Not authorized, and listed because the audit asked what full capability would need.",
+    "A requirements file pinning SymPy, so the symbolic backend is reproducible from an instruction rather than from a guess.",
+    "A node status for an assumption that the paper's own argument needs proved, distinct from an assumption the paper is entitled to make."
+  ],
+  "boundaries": {
+    "RH": "NOT_ESTABLISHED",
+    "GRH": "NOT_ESTABLISHED",
+    "PROPOSITION_47_1": "NOT_ESTABLISHED",
+    "note": "Nothing in this audit touched any of them, and nothing here is evidence for or against them."
+  },
+  "noCompositePercentage": "Deliberately absent. Averaging five capabilities would hide that CAP-04 is zero, and CAP-04 is the one the question is about."
+}

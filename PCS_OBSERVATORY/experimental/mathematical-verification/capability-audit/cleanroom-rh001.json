@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "pcs-mvl-reproduction-0.1.0",
+  "runAtUtc": "2026-12-19T06:59:00.503Z",
+  "subject": "PCS-RH-001",
+  "note": "A reproduction record. The original engine-results file is not modified and not superseded by this.",
+  "materialIntegrity": {
+    "files": [
+      {
+        "name": "PCS-RH-001-5D.json",
+        "bytes": 3295,
+        "sha256": "c32099425e998e8c9955d0be36d9bafffaf354baff2073c3abb7c7ab110e03ce",
+        "hashMatchesDeclared": true
+      },
+      {
+        "name": "PCS-RH-001-symmetry-control.5d.json",
+        "bytes": 1627,
+        "sha256": "346c3de7f9523c3d163946dfb1a80c9c7a0ce41f6531f46ecd73e83de6f5f428",
+        "hashMatchesDeclared": true
+      },
+      {
+        "name": "PCS-RH-001-engine-results.json",
+        "bytes": 1543,
+        "sha256": "5c0788b53bfb814369b1bcd02e18b93c493b542cf0837f4c89548fbd82be687d",
+        "hashMatchesDeclared": true
+      }
+    ],
+    "allHashesMatch": true,
+    "sourceHold": "RELEASED"
+  },
+  "engine": {
+    "module": "pcs-4d-layered-viewer/geometric-evolution/engine.mjs",
+    "schemaVersion": "pcs-geometric-evolution-v0.1",
+    "modelVersion": "0.1.0",
+    "secondEngineBuilt": false,
+    "secondEngineBuiltMeans": "The reproduction uses the engine PCS already had. No parallel numerical engine was written for it."
+  },
+  "execution": {
+    "originalEngineStatus": "COMPLETE",
+    "reproducedEngineStatus": "COMPLETE",
+    "originalSamples": 99,
+    "reproducedSamples": 99,
+    "originalInvalidSamples": 0,
+    "reproducedInvalidSamples": 0,
+    "originalPrecisionDigits": 50,
+    "reproducedPrecisionDigits": 50,
+    "diagnosticRange": [
+      "20000",
+      "1000000"
+    ],
+    "originalWarnings": [
+      "DISCONTINUITY_NOT_RESOLVED: piecewise/step/remainder/tangent or time-dependent denominator detected. Points are retained; temporal connections and finite-difference stencils are suppressed until continuity is established."
+    ],
+    "reproducedDiscontinuityStatus": null,
+    "reproducedLimitations": [
+      "PCS 5D is a geometric evolution research framework, not a fifth physical spacetime dimension.",
+      "PURE_MATHEMATICS: these are evaluated mathematical models, not astronomical observations.",
+      "Finite sampling cannot prove limits, exact recurrence or periodicity.",
+      "Sampling can alias high frequencies and miss singularities or discontinuities between samples; no universal error bound is claimed.",
+      "Only expressly supported expressions receive analytic asymptotic verification; otherwise the result is INCONCLUSIVE.",
+      "Current/history render simplification never replaces computed coordinates or full JSON/CSV results.",
+      "All geometric quantities keep separate units; no combined scalar index is produced.",
+      "DISCONTINUITY_NOT_RESOLVED: piecewise/step/remainder/tangent or time-dependent denominator detected. Points are retained; temporal connections and finite-difference stencils are suppressed until continuity is established."
+    ],
+    "reproducedIssues": [],
+    "executionStatusMeans": "COMPLETE describes this computation finishing. It says nothing about any mathematical claim."
+  },
+  "precisionCrossCheck": {
+    "comparedAt": "50 digits against 70 digits, same engine, same input, 99 sampled cutoffs",
+    "measuredMaxDifference": "3.41032658064261825668e-53",
+    "measuredMaxDifferenceAt": "960000",
+    "originalClaimedMaxDifference": "3.41032658064261825668e-53",
+    "measuredIsWithinClaim": true,
+    "independence": "PARTIAL",
+    "independenceMeans": "Both passes run the SAME engine and the same decimal.js build, differing only in precision. This measures precision sensitivity, not algorithmic independence. A genuinely independent check needs code that shares nothing with this."
+  },
+  "mainExperiment": {
+    "rows": [
+      {
+        "x": "20000",
+        "requestedX": "20000",
+        "nearestSampledX": "20000",
+        "sampleOffset": 0,
+        "reproducedScaledY": "0",
+        "declaredYScale": "1000",
+        "originalDeltaR": "0",
+        "reproducedDeltaR": "0",
+        "deltaRAgreeingDigits": "EXACT",
+        "originalDifference": "0",
+        "reproducedDifference": "0",
+        "twoRoutesIdentical": true
+      },
+      {
+        "x": "100000",
+        "requestedX": "100000",
+        "nearestSampledX": "100000",
+        "sampleOffset": 0,
+        "reproducedScaledY": "-0.41912445636304697255228107636098636445979201934076",
+        "declaredYScale": "1000",
+        "originalDeltaR": "-0.00041912445636304697255228107636098636445979201934076",
+        "reproducedDeltaR": "-0.00041912445636304697255228107636098636445979201934076",
+        "deltaRAgreeingDigits": "EXACT",
+        "originalDifference": "0",
+        "reproducedDifference": "0",
+        "twoRoutesIdentical": true
+      },
+      {
+        "x": "500000",
+        "requestedX": "500000",
+        "nearestSampledX": "500000",
+        "sampleOffset": 0,
+        "reproducedScaledY": "-0.79175586186153701921085857601347780102314978285571",
+        "declaredYScale": "1000",
+        "originalDeltaR": "-0.00079175586186153701921085857601347780102314978285571",
+        "reproducedDeltaR": "-0.00079175586186153701921085857601347780102314978285571",
+        "deltaRAgreeingDigits": "EXACT",
+        "originalDifference": "0",
+        "reproducedDifference": "0",
+        "twoRoutesIdentical": true
+      },
+      {
+        "x": "1000000",
+        "requestedX": "1000000",
+        "nearestSampledX": "1000000",
+        "sampleOffset": 0,
+        "reproducedScaledY": "-0.93135963742444799332063389279975359737031468825461",
+        "declaredYScale": "1000",
+        "originalDeltaR": "-0.00093135963742444799332063389279975359737031468825461",
+        "reproducedDeltaR": "-0.00093135963742444799332063389279975359737031468825461",
+        "deltaRAgreeingDigits": "EXACT",
+        "originalDifference": "0",
+        "reproducedDifference": "0",
+        "twoRoutesIdentical": true
+      }
+    ],
+    "declaredYScale": "1000",
+    "declaredYScaleSource": "PCS-RH-001-5D.json limitations: \"t is cutoff x, not physical time. X=log10(x), Y=1000*(R(x)-R(20000)), Z=0.\"",
+    "declaredYScaleNote": "The 5D file plots 1000 * deltaR and the results file records deltaR. Dividing by the declared 1000 is reading the stated convention, not tuning a parameter to reach agreement. Nothing else was changed.",
+    "referenceKind": "DECIMAL_EXPANSION",
+    "referenceKindMeans": "That either computation is correct. Two computations agreeing is agreement, not proof, and the published value is itself a computation."
+  },
+  "negativeControl": {
+    "rows": [
+      {
+        "sigma": "0.3",
+        "nearestSampledSigma": "0.3",
+        "originalY": "0",
+        "reproducedY": "0",
+        "agreeingDigits": "EXACT"
+      },
+      {
+        "sigma": "0.5",
+        "nearestSampledSigma": "0.5",
+        "originalY": "0.1616",
+        "reproducedY": "0.1616",
+        "agreeingDigits": "EXACT"
+      },
+      {
+        "sigma": "0.7",
+        "nearestSampledSigma": "0.7",
+        "originalY": "0",
+        "reproducedY": "0",
+        "agreeingDigits": "EXACT"
+      }
+    ],
+    "originalStatus": "COMPLETE",
+    "reproducedStatus": "COMPLETE",
+    "referenceKind": "CLOSED_FORM",
+    "identity": "The control is a product of exact factors, so its values at sigma = 0.3, 0.5, 0.7 are exact rationals.",
+    "isNotACounterexample": "The control is a synthetic polynomial, not zeta and not a Dirichlet L function. Its off-centre zeros refute nothing about RH or GRH."
+  },
+  "whatThisDoesNotEstablish": [
+    "That Proposition 47.1, the Riemann Hypothesis or the Generalized Riemann Hypothesis holds. Nothing here touches any of them.",
+    "That the original computation was correct. Two runs of the same engine agreeing is reproducibility, not correctness.",
+    "Anything about x outside the diagnostic range, or between the 99 sampled cutoffs.",
+    "That the paper this experiment is drawn from is verified. One finite diagnostic built from Section 2.1 is not the paper."
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "automated": {
+    "extracted": {
+      "index": 0,
+      "label": "eq:p",
+      "latex": "(x+1)^2 = x^2 + 2x + 1",
+      "role": "ASSERTED_IDENTITY",
+      "roleMeans": "An equality the author asserts holds.",
+      "roleEvidence": null,
+      "domain": "UNSPECIFIED",
+      "offset": 0
+    },
+    "result": {
+      "status": "CONTRACT_REFUSED",
+      "backend": "SYMPY",
+      "backendCannotDo": [
+        "Certify a theorem. SymPy has no proof object and no kernel; its answer is a computation, not a proof.",
+        "Know an assumption that was not declared. An unstated positivity or integrality condition silently changes the answer.",
+        "Answer about a domain it was not given. Without a domain it is answering a different question.",
+        "Say anything about a statement it could not parse, which includes most research-paper notation."
+      ],
+      "isProof": false,
+      "isProofMeans": "No status this module can return is a proof. SYMPY computes; LEAN, when present, checks a formal statement that a human must still match to the paper.",
+      "reason": "No domain was recorded, so there is nothing to check over. sqrt(x^2)=x is true on the non-negative reals and false at x=-1; a checker given no domain would be answering a different question.",
+      "code": "DOMAIN_UNSPECIFIED"
+    }
+  },
+  "assisted": [
+    {
+      "name": "TRUE  algebraic identity",
+      "sympy": "Eq((x+1)**2, x**2 + 2*x + 1)",
+      "domain": "REAL",
+      "expect": "hold",
+      "status": "TRUE_ON_STATED_DOMAIN",
+      "detail": "simplify reduced the relation to True under the stated assumptions"
+    },
+    {
+      "name": "FALSE algebraic identity",
+      "sympy": "Eq((x+1)**2, x**2 + 1)",
+      "domain": "REAL",
+      "expect": "refute",
+      "status": "UNDECIDED",
+      "detail": "simplify returned Eq(x, 0)"
+    },
+    {
+      "name": "TRUE  on a sub-domain",
+      "sympy": "Eq(sqrt(x**2), x)",
+      "domain": "POSITIVE_REAL",
+      "expect": "hold",
+      "status": "TRUE_ON_STATED_DOMAIN",
+      "detail": "simplify reduced the relation to True under the stated assumptions"
+    },
+    {
+      "name": "FALSE on stated domain",
+      "sympy": "Eq(sqrt(x**2), x)",
+      "domain": "REAL",
+      "expect": "refute",
+      "status": "UNDECIDED",
+      "detail": "simplify returned Eq(x, Abs(x))"
+    },
+    {
+      "name": "TRUE  trig identity",
+      "sympy": "Eq(sin(x)**2 + cos(x)**2, 1)",
+      "domain": "REAL",
+      "expect": "hold",
+      "status": "TRUE_ON_STATED_DOMAIN",
+      "detail": "simplify reduced the relation to True under the stated assumptions"
+    },
+    {
+      "name": "FALSE sign slip",
+      "sympy": "Eq(sin(2*x), 2*sin(x)*cos(x) + 1)",
+      "domain": "REAL",
+      "expect": "refute",
+      "status": "FALSE_WITH_WITNESS",
+      "detail": {
+        "x": -8
+      }
+    },
+    {
+      "name": "HIDDEN division by zero",
+      "sympy": "Eq((x**2 - 1)/(x - 1), x + 1)",
+      "domain": "REAL",
+      "expect": "x=1 undefined",
+      "status": "TRUE_ON_STATED_DOMAIN",
+      "detail": "simplify reduced the relation to True under the stated assumptions"
+    },
+    {
+      "name": "FALSE inequality",
+      "sympy": "x**2 >= x",
+      "domain": "REAL",
+      "expect": "refute",
+      "status": "UNDECIDED",
+      "detail": "simplify returned x**2 - x >= 0"
+    },
+    {
+      "name": "TRUE  inequality",
+      "sympy": "x**2 + 1 >= 2*x",
+      "domain": "REAL",
+      "expect": "hold",
+      "status": "UNDECIDED",
+      "detail": "simplify returned x**2 - 2*x >= -1"
+    },
+    {
+      "name": "infinite series",
+      "sympy": "Eq(Sum(1/n**2, (n, 1, oo)), pi**2/6)",
+      "domain": "REAL",
+      "expect": "hold or undecided",
+      "status": "TRUE_ON_STATED_DOMAIN",
+      "detail": "simplify reduced the relation to True under the stated assumptions"
+    },
+    {
+      "name": "witness",
+      "sympy": "Eq(sqrt(x**2), x)",
+      "witness": {
+        "x": -1
+      },
+      "status": "FALSE_AT_WITNESS",
+      "detail": {
+        "lhs": "1",
+        "rhs": "-1"
+      }
+    },
+    {
+      "name": "witness",
+      "sympy": "Eq((x**2-1)/(x-1), x+1)",
+      "witness": {
+        "x": 1
+      },
+      "status": "FALSE_AT_WITNESS",
+      "detail": {
+        "lhs": "nan",
+        "rhs": "2"
+      }
+    }
+  ]
+}
