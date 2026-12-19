@@ -66,15 +66,28 @@ export class LayerError extends Error {
   }
 }
 
+/* sourceLocator, not quotedReference.
+ *
+ * A candidate edge used to carry the phrase that produced it, so a reader
+ * could judge the match. Published, 170 of those phrases amounted to 20,241
+ * characters of a third party's paper, and the arXiv perpetual
+ * non-exclusive licence 1.0 that this paper carries grants arXiv the right
+ * to distribute it — not us the right to redistribute it. A locator points
+ * a reader at the place in their own legally obtained copy and carries none
+ * of its text. */
 const REQUIRED_CANDIDATE_FIELDS = [
   'from',
   'to',
-  'quotedReference',
+  'sourceLocator',
   'line',
   'matchMethod',
   'ambiguity',
   'reviewStatus',
 ];
+
+/* Enforced, not merely documented: no field of a candidate edge may carry
+ * source text. A locator is a position, a length and a label. */
+const SOURCE_TEXT_SIGNS = [/\\(?:ref|eqref|begin|end|label)\s*\{/, /\\\(/, /\$/];
 
 /** A graph whose layers cannot contaminate each other. */
 export function createLayeredGraph() {
@@ -93,6 +106,13 @@ export function createLayeredGraph() {
   /* Every field is required because a candidate edge exists to be judged by
    * someone, and a judgement needs the evidence that produced it. */
   const addCandidate = (edge) => {
+    for (const [key, value] of Object.entries(edge)) {
+      if (typeof value !== 'string' || key === 'from' || key === 'to') continue;
+      if (SOURCE_TEXT_SIGNS.some((r) => r.test(value))) {
+        throw new LayerError('SOURCE_TEXT_IN_EDGE',
+          `Field ${key} looks like source text. A candidate edge records where a reference is, never what it says.`);
+      }
+    }
     for (const field of REQUIRED_CANDIDATE_FIELDS) {
       if (edge[field] === undefined || edge[field] === null) {
         throw new LayerError('INCOMPLETE_CANDIDATE', `A candidate edge needs ${field}: it has to be reviewable.`);

@@ -22,7 +22,10 @@ import { createLayeredGraph, MATCH_METHOD, LAYER } from './dependency-layers.mjs
 
 const STATEMENT_PREFIXES = ['thm:', 'prop:', 'lem:', 'cor:', 'def:', 'conj:'];
 const isStatementLabel = (l) => STATEMENT_PREFIXES.some((p) => l.startsWith(p));
-const CANDIDATE_PHRASE_LIMIT = 120;
+/* Was the maximum length of a quoted phrase. Nothing is quoted any more;
+ * it is kept as the width of the locator window so a reader opening their
+ * own copy sees the same amount of context a reviewer had. */
+const CANDIDATE_LOCATOR_WINDOW = 120;
 
 function lineIndexer(tex) {
   const offsets = [0];
@@ -130,8 +133,17 @@ export function buildLayers({ tex, root }) {
     return owner;
   };
 
-  const phrase = (index, span = 60) =>
-    tex.slice(Math.max(0, index - span), Math.min(tex.length, index + span)).replace(/\s+/g, ' ').trim().slice(0, CANDIDATE_PHRASE_LIMIT);
+  /* Where the reference is, never what it says. The window that used to be
+   * quoted is reported as a character range so a reader can open their own
+   * copy at the same place; its length is kept because a reviewer wants to
+   * know how much context the match had. */
+  const SOURCE_SHA256 = createHash('sha256').update(tex).digest('hex');
+  const locator = (index, span = CANDIDATE_LOCATOR_WINDOW / 2) => ({
+    charStart: Math.max(0, index - span),
+    charEnd: Math.min(tex.length, index + span),
+    sourceSha256: SOURCE_SHA256,
+    note: 'Open the source at this range in your own copy. PCS does not redistribute the text.',
+  });
 
   const seenCandidate = new Set();
   const addCandidate = (from, to, index, method, ambiguity) => {
@@ -141,7 +153,7 @@ export function buildLayers({ tex, root }) {
     graph.addCandidate({
       from,
       to,
-      quotedReference: phrase(index),
+      sourceLocator: locator(index),
       line: lineOf(index),
       matchMethod: method,
       ambiguity,
@@ -213,11 +225,19 @@ export function buildLayers({ tex, root }) {
   }
 
   return {
-    schemaVersion: 'pcs-mvl-dependency-layers-0.1.0',
+    schemaVersion: 'pcs-mvl-dependency-layers-0.2.0',
     builtAtUtc: new Date().toISOString(),
     source: { sha256: createHash('sha256').update(tex).digest('hex'), bytes: Buffer.byteLength(tex) },
+    schemaVersionNote:
+      'Schema 0.2.0 replaced every candidate edge\'s quotedReference with a sourceLocator. Earlier builds of this file published 20,241 characters of the source in 170 quoted phrases; they are removed, the 170 edges are unchanged, and the removal does not reach commits already pushed.',
     textWithheld:
-      'Statement and proof text is not recorded. A candidate edge stores the short reference phrase that produced it, because a reader cannot judge a candidate without seeing what matched.',
+      'No text from the source is recorded anywhere in this file. A candidate edge records where its reference sits — a character range and the source hash — so a reader can open the same place in their own legally obtained copy. The paper carries the arXiv perpetual non-exclusive licence 1.0, which grants arXiv the right to distribute it and grants no third party the right to redistribute it.',
+    licence: {
+      source: 'arXiv perpetual, non-exclusive licence 1.0 (arxiv.org/licenses/nonexclusive-distrib/1.0)',
+      verifiedFrom: 'the abstract page of arXiv:2611.38136, read 2026-12-19',
+      redistributionByPcs: 'NOT_AUTHORIZED',
+      correction: 'An earlier record of this release stated the paper was CC BY 4.0 and used that to justify keeping quoted excerpts. That was never checked against arXiv and is wrong.',
+    },
     layerMeanings: LAYER,
     statistics,
     reachability: {

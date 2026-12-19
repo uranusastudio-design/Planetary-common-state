@@ -101,7 +101,16 @@ runner spawns a Python interpreter no browser has, and `proof-check` without
 a runner returns `BACKEND_NOT_AVAILABLE` by construction. A visitor can read
 them; no visitor can run them.
 
-### G10's finding: 20,241 characters of the paper are published
+### G10's finding: RULED ON AND REMEDIATED LOCALLY
+
+GPT ruled on 2026-12-19 that the excerpts be removed. They are, and the
+justification below turned out to rest on an unchecked licence: the paper
+carries the **arXiv perpetual non-exclusive licence 1.0**, not CC BY 4.0,
+and that licence authorises arXiv to distribute the work, nobody else to
+redistribute it. See `PCS-MVL-SOURCE-TEXT-REMEDIATION-01.md`. All 170
+candidate edges survive; the finding as originally written is kept below.
+
+### G10's finding, as first recorded
 
 `layers.json` carries 170 `quotedReference` fields — the short phrase that
 produced each candidate edge — totalling **20,241 characters, 0.76% of the

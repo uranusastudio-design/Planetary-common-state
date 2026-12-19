@@ -11,7 +11,7 @@ const LAYERS = JSON.parse(
 const candidate = (over = {}) => ({
   from: 'sec:a',
   to: 'lem:b',
-  quotedReference: 'by Lemma~\\ref{lem:b}',
+  sourceLocator: { charStart: 100, charEnd: 220, sourceSha256: 'a'.repeat(64), note: 'open your own copy here' },
   line: 42,
   matchMethod: MATCH_METHOD.LABEL_IN_SECTION_PROSE,
   ambiguity: 'may be a signpost',
@@ -21,7 +21,7 @@ const candidate = (over = {}) => ({
 
 test('a candidate edge must carry everything a reviewer needs', () => {
   const g = createLayeredGraph();
-  for (const field of ['from', 'to', 'quotedReference', 'line', 'matchMethod', 'ambiguity']) {
+  for (const field of ['from', 'to', 'sourceLocator', 'line', 'matchMethod', 'ambiguity']) {
     assert.throws(
       () => g.addCandidate(candidate({ [field]: undefined })),
       (e) => e instanceof LayerError && e.code === 'INCOMPLETE_CANDIDATE',
@@ -128,12 +128,39 @@ test('the unreachable list is offered as information, not as an accusation', () 
   assert.match(means, /does not assert that they are unreachable/);
 });
 
-test('the built graph withholds statement text but keeps the matched phrase', () => {
-  assert.match(LAYERS.textWithheld, /not recorded/);
-  assert.match(LAYERS.textWithheld, /cannot judge a candidate without seeing what matched/);
+test('the built graph records where a reference is and never what it says', () => {
+  assert.match(LAYERS.textWithheld, /No text from the source is recorded/);
+  assert.match(LAYERS.textWithheld, /non-exclusive licence/);
+  assert.equal(LAYERS.licence.redistributionByPcs, 'NOT_AUTHORIZED');
   for (const edge of LAYERS.l2) {
-    assert.ok(edge.quotedReference.length <= 120, 'a candidate phrase grew into a text excerpt');
+    assert.ok(edge.sourceLocator, 'a candidate edge lost its locator');
+    assert.equal(typeof edge.sourceLocator.charStart, 'number');
+    assert.ok(edge.sourceLocator.charEnd > edge.sourceLocator.charStart);
+    assert.equal(edge.sourceLocator.sourceSha256, LAYERS.source.sha256,
+      'a locator points at a source this file does not identify');
+    assert.ok(!('quotedReference' in edge), 'a quoted excerpt came back');
   }
+  /* The whole published file, not only the fields we expect to be clean. */
+  const whole = JSON.stringify(LAYERS.l2);
+  assert.ok(!/\\(?:ref|eqref|begin|end|label)\s*\{/.test(whole),
+    'source LaTeX is present somewhere in the candidate edges');
+});
+
+test('a candidate edge carrying source text is refused, not merely discouraged', () => {
+  const g = createLayeredGraph();
+  /* The removal of 20,241 published characters has to be enforced by the
+   * contract, or the next builder re-introduces them. */
+  for (const field of ['ambiguity', 'reviewStatus']) {
+    assert.throws(
+      () => g.addCandidate(candidate({ [field]: 'as shown in \\ref{lem:b}' })),
+      (e) => e instanceof LayerError && e.code === 'SOURCE_TEXT_IN_EDGE',
+      `source text in ${field} was accepted`,
+    );
+  }
+  assert.throws(
+    () => g.addCandidate(candidate({ ambiguity: 'the bound \\(x > 0\\) is assumed' })),
+    (e) => e instanceof LayerError && e.code === 'SOURCE_TEXT_IN_EDGE',
+  );
 });
 
 test('buildLayers separates a proof reference from a prose one', () => {
