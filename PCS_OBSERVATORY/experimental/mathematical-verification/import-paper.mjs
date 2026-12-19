@@ -180,7 +180,7 @@ export function importSource(raw) {
     kind: classified.kind,
     bytes: text.length,
     embeddedInstructionScan: instructions,
-    privacy: 'Parsed in your browser. This file was not uploaded and PCS has no copy of it.',
+    privacy: 'Parsed in your browser by this page, which sends nothing. This file was not uploaded.',
     aiGenerated: false,
     aiGeneratedMeans:
       'Nothing here was written by a language model. A formula a model produces is not a verified formula and may not enter a verification as one.',

@@ -87,3 +87,42 @@ If you see a ninth request, PCS is wrong and the issue template for that is
 
 Run date: 2026-12-18. Build: `feature/pcs-mvl-01` at the commit that adds this
 file. Status: `VERIFIED_FOR_THIS_BUILD`, not `VERIFIED`.
+
+---
+
+## Production addendum, 2026-12-19
+
+The measurement above was taken against a **local static server**. On the
+live site it did not hold: Cloudflare injected a RUM beacon at the edge,
+and `G08_PRODUCTION` failed. See `PCS-MVL-PRIVACY-EXCEPTION-01.md`.
+
+Two findings, recorded separately because they are not the same fact:
+
+| | |
+|---|---|
+| `CURRENT_INJECTION_MITIGATION` | **VERIFIED_AS_REPORTED** — a Configuration Rule disables RUM on this path. Re-measured in a real browser: 8 same-origin GETs on load, zero requests from any action, zero POSTs, no third-party script, canary in no request. |
+| `HISTORICAL_POST_BODY` | **UNVERIFIED** — the two RUM POSTs sent before the rule existed were never captured and never can be. Whether anything of a visitor's material left during that window is not established, in either direction. |
+
+Closing the beacon removed the question. It did not answer it.
+
+## The claim on the page was changed to match
+
+It read **"Your file does not leave this page"** and **"Nothing you paste
+or open is uploaded, and PCS keeps no copy"**. Measured against a local
+server that was true; on the live site, with a beacon the page did not know
+about, it promised more than had been shown.
+
+It now reads **"Imported research materials are processed locally in your
+browser · No upload is required"**, and goes on to say only what was
+measured: that the page's own code contains no `fetch`, no
+`XMLHttpRequest`, no `sendBeacon` and no form, that a test asserts their
+absence, and that a measurement on the live page recorded zero requests
+from every action. It links to the privacy record, which says where the
+measurement stops.
+
+Verified before the wording was written, not after: the page's own modules
+contain no network primitive except in the comment that says they are
+absent, `index.html` has no `<form>`, and no module touches
+`localStorage`, `sessionStorage`, IndexedDB or `document.cookie`.
+
+The new sentence is weaker than the old one. It is also true.

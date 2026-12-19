@@ -20,13 +20,18 @@ const codeOnly = (source) =>
 test('the browser modules contain no way to send anything anywhere', () => {
   // The privacy claim is only as good as the code. If someone later adds a
   // fetch to these files, this fails before the claim becomes a lie.
+  /* Matched on syntax, not on the word. The page's own text names fetch,
+   * XMLHttpRequest and sendBeacon in order to say it does not use them, in
+   * both languages, and the zh text lives in a string literal inside
+   * mvl.mjs. A scanner that cannot tell a denial from a use fails the page
+   * for its own disclaimer — the same bug that failed G07. */
   const EXFILTRATION = [
     /\bfetch\s*\(/,
-    /XMLHttpRequest/,
-    /sendBeacon navigator\.sendBeacon/,
-    /navigator\.sendBeacon/,
-    /\bWebSocket\b/,
-    /\bEventSource\b/,
+    /new\s+XMLHttpRequest\s*\(/,
+    /\.send\s*\(/,
+    /navigator\s*\.\s*sendBeacon\s*\(/,
+    /new\s+WebSocket\s*\(/,
+    /new\s+EventSource\s*\(/,
     /\.submit\s*\(/,
     /new\s+Image\s*\(/,
     /import\s*\(\s*["'`]https?:/,
@@ -46,9 +51,12 @@ test('the page never renders imported text as HTML', () => {
 });
 
 test('the page states the privacy property and the import result repeats it', () => {
-  assert.match(read('./index.html'), /does not leave this page/i);
+  assert.match(read('./index.html'), /processed locally in your browser/i);
   const result = importSource('\\begin{theorem}\\label{t}x\\end{theorem}');
   assert.match(result.privacy, /not uploaded/);
+  // A claim about what this page did, not about what PCS's systems hold.
+  assert.ok(!/PCS has no copy/.test(result.privacy),
+    'the import result makes an absolute claim about PCS, not a measured one');
 });
 
 /* ---- untrusted documents ------------------------------------------------ */
@@ -337,4 +345,43 @@ test('the measured privacy run is recorded, with what it does not establish', ()
   assert.match(record, /VERIFIED_FOR_THIS_BUILD/);
   assert.match(record, /must be repeated\s*\n?\s*before any deployment/);
   assert.match(record, /Acceptance on the deployed site is a\s*\n?\s*separate run/);
+});
+
+test('the privacy claim says only what was measured', () => {
+  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('./mvl.mjs', import.meta.url), 'utf8');
+
+  // The old absolute claim must not come back, in either language.
+  for (const banned of ['Your file does not leave this page', 'PCS keeps no copy',
+    '你的檔案不會離開這一頁', 'PCS 也不留副本']) {
+    assert.ok(!html.includes(banned) && !js.includes(banned), `the absolute claim returned: ${banned}`);
+  }
+  assert.match(html, /Imported research materials are processed locally in your browser/);
+  assert.match(html, /No upload is required/);
+  assert.ok(js.includes('匯入的研究材料在你的瀏覽器內處理'), 'the zh title was not updated');
+  assert.ok(js.includes('不需要上傳。'), 'the zh body was not updated');
+
+  // It must point at where the measurement stops, not stop at the good news.
+  assert.match(html, /PCS-MVL-PRIVACY-EXCEPTION-01\.md/);
+  for (const text of [html, js]) {
+    assert.ok(/measurement stops|量測到哪裡為止/.test(text), 'the claim omits its own limit');
+  }
+
+  // And the page must still earn it: no transmission path in its own code.
+  for (const name of ['mvl.mjs', 'import-paper.mjs', 'verification-report.mjs', 'verification-status.mjs']) {
+    const code = codeOnly(readFileSync(new URL(`./${name}`, import.meta.url), 'utf8'));
+    for (const prim of [/\bfetch\s*\(/, /new\s+XMLHttpRequest\s*\(/,
+      /navigator\s*\.\s*sendBeacon\s*\(/, /new\s+WebSocket\s*\(/, /new\s+EventSource\s*\(/]) {
+      assert.ok(!prim.test(code), `${name} gained a transmission path: ${prim}`);
+    }
+  }
+  assert.ok(!/<form/.test(html), 'the page gained a form');
+});
+
+test('the privacy record splits what was fixed from what stays unverified', () => {
+  const r = readFileSync(new URL('./PRIVACY-ACCEPTANCE.md', import.meta.url), 'utf8');
+  assert.match(r, /CURRENT_INJECTION_MITIGATION.*VERIFIED_AS_REPORTED/s);
+  assert.match(r, /HISTORICAL_POST_BODY.*UNVERIFIED/s);
+  assert.match(r, /Closing the beacon removed the question\. It did not answer it\./);
+  assert.match(r, /The new sentence is weaker than the old one\. It is also true\./);
 });

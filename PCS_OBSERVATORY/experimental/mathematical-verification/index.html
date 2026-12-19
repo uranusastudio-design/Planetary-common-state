@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PCS Mathematical Verification Laboratory</title>
-<meta name="description" content="Check a mathematical paper's claims against computation. Your files stay in your browser.">
+<meta name="description" content="Check a mathematical paper's claims against computation. Imported research materials are processed locally in your browser; no upload is required.">
 <link rel="stylesheet" href="./mvl.css?v=mvl-1">
 </head>
 <body>
@@ -33,11 +33,16 @@
   </p>
 
   <section class="privacy" aria-labelledby="privacy-title">
-    <h2 id="privacy-title" data-i18n="privacy.title">Your file does not leave this page</h2>
+    <h2 id="privacy-title" data-i18n="privacy.title">Imported research materials are processed locally in your browser</h2>
     <p data-i18n="privacy.body">
-      Everything below runs in your browser. Nothing you paste or open is uploaded, and
-      PCS keeps no copy. Unpublished work and private research data are yours: if you
-      want a result public, you export it and post it yourself.
+      No upload is required. This page's own code sends nothing: it contains no fetch,
+      no XMLHttpRequest, no sendBeacon and no form, a test asserts their absence, and a
+      measurement on this live page recorded zero requests from every action it offers.
+      A file you open is read with FileReader, parsed, shown, and forgotten when the tab
+      closes. Unpublished work is yours: if you want a result public, you export it and
+      post it yourself. What PCS can state is what it has measured, and the
+      <a href="./PCS-MVL-PRIVACY-EXCEPTION-01.md">privacy record</a> says where that
+      measurement stops.
     </p>
   </section>
 
