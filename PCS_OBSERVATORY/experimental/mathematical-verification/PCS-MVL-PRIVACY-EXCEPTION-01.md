@@ -49,10 +49,35 @@ Every page on the zone, long before this release. Injection happens only for
 requests whose `Accept` header looks like a browser's, which is why `curl`
 never saw it and every real visitor does.
 
-## The fourth option, checked read-only: not supported
+## CORRECTION, 2026-12-19: the fourth option exists
+
+**The section below was wrong when written, and is kept so the error stays
+visible.** It checked the Web Analytics toggle, found it project-level, and
+concluded that excluding one path was impossible. It did not check
+**Configuration Rules**, which are a different mechanism.
+
+A Configuration Rule carries a **Disable Real User Monitoring (RUM)**
+setting (`disable_rum`), it matches on request fields including the URL
+path, it is available on the **Free plan** (10 rules per account), and it
+**takes precedence** over a Web Analytics rule that would enable
+measurement for the same request. It requires the domain's DNS to be
+proxied through Cloudflare, which this one is.
+
+So Analytics can be switched off for the laboratory alone while every other
+PCS page keeps its visitor numbers. Alvin had chosen to switch off the whole
+zone on the strength of the wrong answer; told of the correction, he chose
+the path-only rule instead.
+
+The lesson is the one this page is about: *"I did not find a way"* is not
+*"there is no way"*, and I wrote the second while having only established
+the first.
+
+## What the earlier read-only check actually established (kept as written)
 
 GPT asked whether Analytics could be switched off for the MVL path alone,
-keeping visitor numbers everywhere else. **No documented way to do it.**
+keeping visitor numbers everywhere else. Checking **only the Web Analytics
+toggle**, no way was found — and I wrongly reported that as there being
+none. See the correction above.
 
 - The control is **project-level** — for a Pages project, the whole site.
 - A Cloudflare community responder, asked directly about removing the script
@@ -85,9 +110,17 @@ site, and this round authorizes neither.
 | 2. Replace the claim with what was measured | kept | yes, by correcting the claim |
 | 3. Remove the entry for now, leave the page unlinked | kept | defers it |
 | 4. Roll the page back | kept | no — other pages keep the beacon |
-| 5. Exclude the MVL path only | kept elsewhere | **not available** |
+| 5. Exclude the MVL path only, by Configuration Rule | kept elsewhere | yes — **chosen** |
 
-Option 2 is the smallest honest change: say that PCS's own code sends
+**Alvin chose option 5 on 2026-12-19**, once the correction was in front of
+him: a Configuration Rule disabling RUM for
+`/PCS_OBSERVATORY/experimental/mathematical-verification/*`, with the rest
+of the site keeping its numbers. He operates the dashboard; this session
+does not touch his Cloudflare account, and verifies afterwards by measuring
+the live page in a real browser.
+
+If that rule could not be made to work, option 2 would be the smallest
+honest change: say that PCS's own code sends
 nothing, that Cloudflare records a page view with timings and a URL stripped
 of its query string, and that whether anything else leaves has not been
 verified. That wording is weaker than today's, and it is true.
