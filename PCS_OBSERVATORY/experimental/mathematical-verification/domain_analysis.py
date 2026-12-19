@@ -338,6 +338,27 @@ def analyse_side(expr, declared_name):
     return {"status": ESTABLISHED, "excluded": [], "unknown": []}
 
 
+def combine(lhs, rhs, declared_name):
+    """D_valid = D_declared n D_lhs n D_rhs, as a verdict over the two sides."""
+    if DEFECT in (lhs["status"], rhs["status"]):
+        valid = DEFECT
+    elif NOT_ESTABLISHED in (lhs["status"], rhs["status"]):
+        valid = NOT_ESTABLISHED
+    else:
+        valid = ESTABLISHED
+    return {"declared": declared_name, "lhs": lhs, "rhs": rhs, "valid": valid}
+
+
+def analyse_pair(lhs_expr, rhs_expr, declared_name):
+    """Two sides that were parsed separately, because parsing them together
+    destroyed them. `sqrt(x)*sqrt(x) = x` collapses to a truth value inside
+    `Eq`'s constructor even with evaluate=False; parsed on its own, the left
+    side keeps both square roots and the non-negativity requirement with
+    them."""
+    return combine(analyse_side(lhs_expr, declared_name),
+                   analyse_side(rhs_expr, declared_name), declared_name)
+
+
 def analyse(expr, declared_name):
     """Full four-domain record for a relation or a bare expression.
 
@@ -367,14 +388,7 @@ def analyse(expr, declared_name):
         rhs = {"status": ESTABLISHED, "excluded": [], "unknown": [],
                "note": "not a relation; there is no right-hand side"}
 
-    if DEFECT in (lhs["status"], rhs["status"]):
-        valid = DEFECT
-    elif NOT_ESTABLISHED in (lhs["status"], rhs["status"]):
-        valid = NOT_ESTABLISHED
-    else:
-        valid = ESTABLISHED
-
-    return {"declared": declared_name, "lhs": lhs, "rhs": rhs, "valid": valid}
+    return combine(lhs, rhs, declared_name)
 
 
 def undefined_at_point(expr, point):

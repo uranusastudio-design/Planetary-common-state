@@ -148,8 +148,16 @@ test('SymPy answers relative to the domain it was given', { skip: !haveSympy && 
   const real = await checkWithSympy(f('Eq(sqrt(x**2), x)', 'REAL'), { runner });
   // The whole point: the same string, two domains, two different answers, and
   // the wider one is NOT reported as true.
+  //
+  // U2 strengthened the wider answer rather than weakening this test. Before
+  // it, the reals came back UNDECIDED because simplify stopped there. The
+  // claim is false at x = -1, and the exact candidate scan now says so. The
+  // assertion moved from "not true" to "refuted, with the point"; the thing
+  // this test exists to protect is untouched.
   assert.equal(positive.status, 'TRUE_ON_STATED_DOMAIN');
-  assert.equal(real.status, 'UNDECIDED');
+  assert.equal(real.status, 'FALSE_WITH_WITNESS');
+  assert.notEqual(real.status, 'TRUE_ON_STATED_DOMAIN');
+  assert.ok(real.witness.x, 'the refutation names the point');
   assert.equal(positive.domainUsed, 'POSITIVE_REAL');
   assert.match(positive.assumptionsNote, /Quoted without them it is not a result/);
   assert.equal(positive.isProof, false);
@@ -317,11 +325,17 @@ test('an exact witness refutes what the backend left undecided', { skip: !haveSy
     domain, freeVariables: ['x'], role: 'ASSERTED_IDENTITY',
   });
 
-  // The backend does not decide it on the reals...
-  const undecided = await checkWithSympy(claim('REAL'), { runner });
-  assert.equal(undecided.status, 'UNDECIDED');
+  // simplify does not decide it on the reals, and before U2 that is where
+  // the check stopped. UNDECIDED_IS_NOT_UNDECIDABLE was a principle written
+  // in a comment; the chain that acts on it is what U2 added, so the backend
+  // now reaches the same refutation on its own.
+  const decided = await checkWithSympy(claim('REAL'), { runner });
+  assert.equal(decided.status, 'FALSE_WITH_WITNESS');
+  assert.equal(decided.basis, 'EXACT_CANDIDATE_SCAN');
+  assert.equal(decided.simplifyReturned, 'Eq(x, Abs(x))',
+    'simplify still did not decide it; something after simplify did');
 
-  // ...but the claim is plainly false, and x = -1 says so exactly.
+  // Handing in a witness by hand must keep working, and keep being exact.
   const refuted = await refuteWithWitness(claim('REAL'), { x: '-1' }, { runner });
   assert.equal(refuted.status, 'FALSE_AT_WITNESS');
   assert.deepEqual(refuted.sides, { lhs: '1', rhs: '-1' });

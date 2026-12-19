@@ -91,14 +91,64 @@ test('an infinite exclusion set gets a verdict, not a shrug', { skip }, async ()
 
 test('an undetermined domain is its own verdict, neither true nor defective', { skip }, async () => {
   const runner = createSympyRunner(VENV);
-  // An undeclared function has no recorded domain rule, so the analysis
-  // cannot establish coverage. It has also proven no defect.
-  const r = await checkWithSympy(claim('Eq(f(x)-f(x), 0)', 'REAL', { freeVariables: ['x'] }), { runner });
+  // `zeta` has no domain rule recorded in the analyser, so coverage cannot
+  // be established. No defect has been proven either, and the gap between
+  // those two is the point.
+  //
+  // Note the function has to be one SymPy knows. A bare `f(x)` is not an
+  // unknown function here: `implicit_multiplication_application` reads it
+  // as f times x, which is a separate and pre-existing problem with how
+  // claims are parsed, recorded in the U2 report.
+  const r = await checkWithSympy(claim('Eq(zeta(x)-zeta(x), 0)', 'REAL'), { runner });
 
   assert.equal(r.status, CHECK_STATUS.DOMAIN_NOT_ESTABLISHED);
   assert.equal(r.domainAnalysis.valid, 'NOT_ESTABLISHED');
   assert.notEqual(r.status, CHECK_STATUS.UNDEFINED_IN_STATED_DOMAIN);
   assert.notEqual(r.status, CHECK_STATUS.TRUE_ON_STATED_DOMAIN);
+});
+
+test('a relation that died in its own constructor is recovered from the source', { skip }, async () => {
+  const runner = createSympyRunner(VENV);
+  // `Eq` reduces identical sides to a truth value before anything can look
+  // at them, and evaluate=False does not stop it. U1 first answered
+  // DOMAIN_NOT_ESTABLISHED here — honest, and useless on a claim whose
+  // domain is plain. Splitting the source text recovers both sides.
+  const collapsed = await checkWithSympy(claim('Eq(1/(x-1), 1/(x-1))', 'NATURAL'), { runner });
+  assert.equal(collapsed.status, CHECK_STATUS.UNDEFINED_IN_STATED_DOMAIN);
+  assert.equal(collapsed.domainAnalysis.lhs.excluded[0].violating, '{1}');
+
+  // And the same recovery must not invent a defect where there is none.
+  const clean = await checkWithSympy(claim('Eq(x**2, x*x)', 'INTEGER'), { runner });
+  assert.equal(clean.status, CHECK_STATUS.TRUE_ON_STATED_DOMAIN);
+
+  // The whole point of parsing the sides apart: Mul keeps both roots.
+  const onPositives = await checkWithSympy(claim('Eq(sqrt(x)*sqrt(x), x)', 'POSITIVE_REAL'), { runner });
+  const onReals = await checkWithSympy(claim('Eq(sqrt(x)*sqrt(x), x)', 'REAL'), { runner });
+  assert.equal(onPositives.status, CHECK_STATUS.TRUE_ON_STATED_DOMAIN);
+  assert.equal(onReals.status, CHECK_STATUS.UNDEFINED_IN_STATED_DOMAIN);
+});
+
+test('the source split refuses anything it is not sure of', { skip }, async () => {
+  const { execFileSync } = await import('node:child_process');
+  const dir = fileURLToPath(new URL('.', import.meta.url));
+  const probe = `
+import importlib.util, pathlib, sys
+spec = importlib.util.spec_from_file_location("sc", pathlib.Path(sys.argv[1]) / "sympy_check.py")
+sc = importlib.util.module_from_spec(spec); spec.loader.exec_module(sc)
+for text in ["Eq(f(a, b), g(c))", "x**2 >= x", "Eq(x, y", "sin(x)", "Eq(x)", "Eq(a, b, evaluate=False)"]:
+    print(repr(text), "->", sc.split_relation(text))
+`;
+  const out = execFileSync(VENV, ['-I', '-c', probe, dir], { encoding: 'utf8', timeout: 30000 });
+
+  // A comma inside a call is not the comma between the sides.
+  assert.match(out, /'Eq\(f\(a, b\), g\(c\)\)' -> \('f\(a, b\)', 'g\(c\)'\)/);
+  assert.match(out, /'x\*\*2 >= x' -> \('x\*\*2', 'x'\)/);
+  // Malformed, one-sided, non-relational, or carrying a third argument:
+  // guessing would analyse an expression the author did not write.
+  assert.match(out, /'Eq\(x, y' -> None/);
+  assert.match(out, /'sin\(x\)' -> None/);
+  assert.match(out, /'Eq\(x\)' -> None/);
+  assert.match(out, /'Eq\(a, b, evaluate=False\)' -> None/);
 });
 
 test('the two domain statuses say different things in words, not just in name', () => {
@@ -150,15 +200,14 @@ test('exact witness refutation is unchanged', { skip }, async () => {
 
 /* ---- what U1 deliberately did not build ------------------------------- */
 
-test('BUDGET_EXHAUSTED is a declared name with no mechanism behind it yet', () => {
+test('BUDGET_EXHAUSTED means the run stopped, never that the claim was settled', () => {
+  // U1 declared this name and deliberately shipped no mechanism for it, so
+  // that U2 would add one to a settled contract. U2 did; the behaviour is
+  // tested in counterexample-search.test.mjs. What must not drift is the
+  // meaning: exhaustion is not a mathematical conclusion in either
+  // direction, and the contract has to keep saying so.
   assert.equal(CHECK_STATUS.BUDGET_EXHAUSTED, 'BUDGET_EXHAUSTED');
-  assert.match(DOMAIN_STATUS_MEANING.BUDGET_EXHAUSTED, /No mechanism raises this yet/);
-
-  // U1 was authorized for domain preservation. The wall-clock limit, the
-  // memory ceiling and killing the Python child are U2's, and claiming them
-  // here by emitting the status would be claiming work that was not done.
-  const backend = readFileSync(fileURLToPath(new URL('./sympy_check.py', import.meta.url)), 'utf8');
-  assert.doesNotMatch(backend, /BUDGET_EXHAUSTED/);
+  assert.match(DOMAIN_STATUS_MEANING.BUDGET_EXHAUSTED, /neither that the claim holds nor that it fails/);
 });
 
 test('the sibling import does not reopen the isolated-interpreter hole', () => {

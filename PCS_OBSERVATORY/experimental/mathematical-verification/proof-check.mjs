@@ -103,11 +103,10 @@ export const CHECK_STATUS = Object.freeze({
  * and it said it whether or not the expression was defined where the claim
  * was made. Proven-undefined and not-yet-determined were both invisible.
  *
- * BUDGET_EXHAUSTED is named here and produced by nothing yet: the execution
- * limits that raise it — wall clock, memory, killing the Python child — are
- * U2's work, and U1 does not widen into them. The name exists now so that
- * U2 adds a mechanism to a settled contract rather than a contract and a
- * mechanism at once.
+ * BUDGET_EXHAUSTED was named by U1 and left empty on purpose, so that U2
+ * would add a mechanism to a settled contract rather than inventing a
+ * contract and a mechanism at once. U2 filled it in: see `sympy-runner.mjs`
+ * for the half the child cannot enforce on itself.
  */
 export const DOMAIN_STATUS_MEANING = Object.freeze({
   UNDEFINED_IN_STATED_DOMAIN:
@@ -115,7 +114,7 @@ export const DOMAIN_STATUS_MEANING = Object.freeze({
   DOMAIN_NOT_ESTABLISHED:
     'The valid common domain could not be established. This is not a defect and not a clean bill of health: it is unknown. An undetermined exclusion set is not an empty one.',
   BUDGET_EXHAUSTED:
-    'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. No mechanism raises this yet; the resource controls belong to U2.',
+    'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. U2 built the mechanism: the child carries its own wall clock and ends itself cleanly, and the parent measures the child RSS and kills it, because on darwin the in-process memory limits cannot be set at all.',
 });
 
 /* UNDECIDED and "undecidable" are different claims, and conflating them is
@@ -181,6 +180,20 @@ export async function checkWithSympy(formula, { python = null, runner = null } =
     // to know WHY a claim was not called true needs the exclusion set, not
     // just the status word.
     domainAnalysis: raw.domain ?? null,
+    // U2. `basis` says which kind of evidence produced the status: simplify
+    // deciding it, an exact candidate, or an empty negation solution set are
+    // three different things and a reader must be able to tell them apart.
+    basis: raw.basis ?? null,
+    solutionSet: raw.solutionSet ?? null,
+    simplifyReturned: raw.simplifyReturned ?? null,
+    establishes: raw.establishes ?? null,
+    // Exhaustion reporting. `reason` and `stage` are present only when a
+    // budget ended the run; `budget` and `resources` are always present so
+    // that what a check cost is recorded even when it cost little.
+    reason: raw.reason ?? null,
+    stage: raw.stage ?? null,
+    budget: raw.budget ?? null,
+    resources: raw.resources ?? null,
   });
 }
 

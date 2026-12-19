@@ -18,6 +18,7 @@ first, and the verdict is gated on what it finds. See `domain_analysis.py`.
 import importlib.util
 import json
 import pathlib
+import re
 import sys
 
 import sympy
@@ -42,6 +43,8 @@ def _load_sibling(name):
 
 
 domain_analysis = _load_sibling("domain_analysis")
+execution_budget = _load_sibling("execution_budget")
+counterexample_search = _load_sibling("counterexample_search")
 
 DOMAIN_ASSUMPTIONS = {
     "NATURAL": {"integer": True, "positive": True},
@@ -75,32 +78,59 @@ def main() -> None:
         json.dump({"status": "NOT_PARSED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, sys.stdout)
         return
 
-    domain_record = analyse_domain(job, domain)
+    limits = job.get("budget") or {}
+    budget = execution_budget.Budget(
+        wall_clock_seconds=limits.get("wallClockSeconds"),
+        memory_bytes=limits.get("memoryBytes"),
+    )
 
-    try:
-        verdict = sympy.simplify(expr)
-        # A relational simplifies to a Boolean only when it is decided on the
-        # assumptions given. Anything else is genuinely undecided, and saying
-        # so is the correct answer.
-        if verdict is sympy.false:
-            # Refutation is the stronger result and is not displaced by a
-            # domain finding: a claim shown false is settled.
-            out = {"status": "FALSE_WITH_WITNESS", "witness": find_witness(expr, symbols),
-                   "detail": "simplify reduced the relation to False"}
-        elif domain_record.get("valid") == domain_analysis.DEFECT:
-            # A PROVEN undefined point inside the declared domain is a finding
-            # about the claim as stated, and it does not depend on simplify
-            # having finished. Reporting UNDECIDED here would hide a definite
-            # defect behind "the backend did not decide".
-            out = undefined_verdict(domain_record, verdict)
-        elif verdict is sympy.true:
-            out = true_verdict(domain_record)
-        else:
-            out = {"status": "UNDECIDED", "detail": f"simplify returned {str(verdict)[:200]}"}
-    except Exception as exc:  # noqa: BLE001
-        out = {"status": "UNDECIDED", "detail": f"{type(exc).__name__}: {exc}"[:300]}
+    with budget:
+        try:
+            budget.enter_stage("domain analysis")
+            domain_record = analyse_domain(job, domain)
+
+            budget.enter_stage("simplify")
+            verdict = sympy.simplify(expr)
+            # A relational simplifies to a Boolean only when it is decided on
+            # the assumptions given. Anything else is genuinely undecided
+            # until the U2 chain has had its turn.
+            if verdict is sympy.false:
+                # Refutation is the stronger result and is not displaced by a
+                # domain finding: a claim shown false is settled.
+                out = {"status": "FALSE_WITH_WITNESS",
+                       "witness": find_witness(expr, symbols,
+                                               counterexample_search.candidates_for(domain)),
+                       "basis": "SIMPLIFY_REDUCED_TO_FALSE",
+                       "detail": "simplify reduced the relation to False"}
+            elif domain_record.get("valid") == domain_analysis.DEFECT:
+                # A PROVEN undefined point inside the declared domain is a
+                # finding about the claim as stated, and it does not depend
+                # on simplify having finished. Reporting UNDECIDED here would
+                # hide a definite defect behind "the backend did not decide".
+                out = undefined_verdict(domain_record, verdict)
+            elif verdict is sympy.true:
+                out = true_verdict(domain_record)
+            else:
+                # U2: simplify not deciding is where the work starts, not
+                # where it stops. The chain may refute the claim with an
+                # exact point, or establish it from an empty negation
+                # solution set, or come back undecided with its reason.
+                out = counterexample_search.search(
+                    expr, symbols, domain,
+                    domain_record.get("valid") == domain_analysis.ESTABLISHED,
+                    budget, find_witness, domain_analysis.undefined_at_point,
+                )
+                out.setdefault("simplifyReturned", str(verdict)[:200])
+        except execution_budget.BudgetExhausted as exhausted:
+            execution_budget.emit_and_exit(
+                execution_budget.exhausted_result(exhausted, budget,
+                                                  {"domain": locals().get("domain_record")}))
+        except Exception as exc:  # noqa: BLE001
+            out = {"status": "UNDECIDED", "detail": f"{type(exc).__name__}: {exc}"[:300]}
+            domain_record = locals().get("domain_record")
 
     out["domain"] = domain_record
+    out["budget"] = budget.report()
     json.dump(out, sys.stdout)
 
 
@@ -125,6 +155,15 @@ def analyse_domain(job, domain):
                         "unknown": [f"structural parse failed: {type(exc).__name__}"]},
                 "rhs": {"status": domain_analysis.NOT_ESTABLISHED, "excluded": [], "unknown": []}}
     try:
+        # Prefer the two sides parsed apart, always, not only when the
+        # relation collapsed. `sqrt(x)*sqrt(x) = x` dies inside `Eq`'s
+        # constructor even with evaluate=False, and separately each side
+        # keeps its structure and its requirements.
+        split = split_relation(job["expression"])
+        if split is not None:
+            names = list(job["freeVariables"])
+            sides = [side_record(text, plain, names, domain) for text in split]
+            return domain_analysis.combine(sides[0], sides[1], domain)
         return domain_analysis.analyse(raw, domain)
     except Exception as exc:  # noqa: BLE001
         return {"declared": domain, "valid": domain_analysis.NOT_ESTABLISHED,
@@ -150,6 +189,99 @@ def undefined_verdict(record, verdict):
                   "the claim is not true on the domain it was stated over; simplify returned "
                   f"{str(verdict)[:120]}")
     return {"status": "UNDEFINED_IN_STATED_DOMAIN", "detail": detail}
+
+
+def side_record(text, plain, variable_names, domain):
+    """Domain analysis of one side, with a guard against it collapsing too.
+
+    Splitting the relation stopped `Eq` from destroying both sides at once.
+    It does not stop a single side from destroying itself: `f(x) - f(x)`
+    parses to the integer 0, the undeclared function disappears with it, and
+    a claim PCS cannot assess comes back as ESTABLISHED. That is the same
+    failure as the one U1 was written for, one level down, and it is worse
+    than the DOMAIN_NOT_ESTABLISHED it replaced.
+
+    So a side that holds no variable, written from text that names one, is
+    treated as lost rather than as clean. The variable is matched on word
+    boundaries: `exp(2)` contains the letter x and declares nothing.
+    """
+    try:
+        parsed = parse_expr(text, local_dict=plain, transformations=TRANSFORMS, evaluate=False)
+    except Exception as exc:  # noqa: BLE001
+        return {"status": domain_analysis.NOT_ESTABLISHED, "excluded": [],
+                "unknown": [f"side {text[:40]!r} did not parse: {type(exc).__name__}"]}
+
+    mentions_variable = any(re.search(rf"\b{re.escape(name)}\b", text) for name in variable_names)
+    if mentions_variable and not getattr(parsed, "free_symbols", set()):
+        return {"status": domain_analysis.NOT_ESTABLISHED, "excluded": [],
+                "unknown": [f"side {text[:40]!r} names a free variable but parsed to a constant; "
+                            "the structure, and any domain requirement in it, was lost before "
+                            "it could be recorded"]}
+    return domain_analysis.analyse_side(parsed, domain)
+
+
+RELATION_HEADS = ("Eq", "Ne", "Lt", "Le", "Gt", "Ge", "Equality", "Unequality")
+INFIX_OPERATORS = (">=", "<=", "!=", "==", ">", "<")
+
+
+def split_relation(source):
+    """The two sides of a relation, as source text, or None.
+
+    Text surgery, deliberately narrow: `Head(A, B)` split at the comma that
+    is at paren depth zero, or an infix comparison split at its operator.
+    Anything it is not certain about returns None and the caller falls back
+    to the collapsed tree, which answers DOMAIN_NOT_ESTABLISHED. Guessing
+    wrong here would analyse the domain of an expression the author did not
+    write, so not guessing is the only safe failure.
+    """
+    text = source.strip()
+    for head in RELATION_HEADS:
+        if not text.startswith(f"{head}(") or not text.endswith(")"):
+            continue
+        inner = text[len(head) + 1:-1]
+        depth = 0
+        for index, character in enumerate(inner):
+            if character in "([{":
+                depth += 1
+            elif character in ")]}":
+                depth -= 1
+                if depth < 0:
+                    return None
+            elif character == "," and depth == 0:
+                left, right = inner[:index].strip(), inner[index + 1:].strip()
+                # A third argument (evaluate=, or anything else) means this
+                # is not the plain two-sided form it looks like.
+                if not left or not right or "," in right and depth == 0 and _has_top_comma(right):
+                    return None
+                return left, right
+        return None
+
+    for operator in INFIX_OPERATORS:
+        depth = 0
+        for index in range(len(text) - len(operator) + 1):
+            character = text[index]
+            if character in "([{":
+                depth += 1
+            elif character in ")]}":
+                depth -= 1
+            elif depth == 0 and text[index:index + len(operator)] == operator:
+                left, right = text[:index].strip(), text[index + len(operator):].strip()
+                if left and right:
+                    return left, right
+                return None
+    return None
+
+
+def _has_top_comma(text):
+    depth = 0
+    for character in text:
+        if character in "([{":
+            depth += 1
+        elif character in ")]}":
+            depth -= 1
+        elif character == "," and depth == 0:
+            return True
+    return False
 
 
 def true_verdict(record):
@@ -260,14 +392,22 @@ def check_witness(job) -> None:
                    "detail": f"substitution did not reduce to a truth value: {str(value)[:160]}"}, sys.stdout)
 
 
-def find_witness(expr, symbols):
+def find_witness(expr, symbols, candidates=None):
     """A concrete counterexample, or None. A claim refuted without a witness
-    is still worth less to a reader than one they can check by hand."""
+    is still worth less to a reader than one they can check by hand.
+
+    U2 widened the candidate list rather than adding a second scanner. The
+    integers alone are blind to a claim that holds at every integer and
+    fails between them: x**2 >= x is such a claim, and reporting "no
+    counterexample found" on it is true and useless. The candidates are
+    chosen by the caller from the declared domain; every one is exact, and
+    no float is ever substituted.
+    """
     if not symbols:
         return None
     names = list(symbols)
-    for trial in range(-8, 9):
-        point = {symbols[n]: trial for n in names}
+    for trial in (candidates if candidates is not None else range(-8, 9)):
+        point = {symbols[n]: sympy.sympify(trial) for n in names}
         try:
             if expr.subs(point) is sympy.false:
                 return {n: trial for n in names}
