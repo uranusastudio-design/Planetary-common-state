@@ -1,5 +1,35 @@
 # PCS-MVL CHANGELOG
 
+## U2 正式驗收 — 2026-12-20 · `IMPLEMENTATION_FROZEN`
+
+```
+PCS-MVL-V2 U2
+IMPLEMENTATION_FROZEN
+ACCEPTED_WITH_DECLARED_LIMITATIONS
+實作基準:9630b751
+```
+
+Alvin 於 2026-12-20 宣告 U2 正式本地凍結。存證:
+[`PCS-MVL-V2-U2-ACCEPTANCE-01.md`](PCS-MVL-V2-U2-ACCEPTANCE-01.md)。
+
+- 完整工程回歸 **376 / 376 · 0 失敗**(MVL 218、幾何演化 139、GEF 19)。
+- GPT 外部指定控制案例 **C01–C08 八項全部命中**,相符達集合層級。
+- **C09 確認為假陽性**:`f(x)` 被解析為 `f·x`,PCS 對一個被偷換過的命題
+  給出肯定判定,且自認定義域 `ESTABLISHED`、`unknown` 為空。移交
+  **U3 P0**,完整證據保留。
+- 失敗證據未覆蓋:先前兩次回歸的 5 項與 9 項失敗全部保留於
+  [`PCS-MVL-V2-U2-CANDIDATE-LOCK-01.md`](PCS-MVL-V2-U2-CANDIDATE-LOCK-01.md)。
+  全部為硬性死線逾時,無數學斷言失敗。
+- 環境:Darwin 25.6.0、Node v24.18.0、Python 3.14.7、**SymPy 1.14.0**、
+  mpmath 1.3.0。暫存目錄於 20:36 被系統清空,worktree 與 venv 已重建;
+  七個 commit 皆存於主 repo,版控未受影響。
+- 十項已宣告限制載於存證第四節。`376/376` **不得**引用為完整證明驗證
+  能力。`CAP-04` 維持 `NOT_ESTABLISHED`。
+
+未推送、未部署、未安裝 Lean、未新增付費服務。下一階段 **U3 數學語意保真,
+尚未授權**。
+
+
 ## 0.7.1 — 2026-12-20 · U2 收口:排除集合完整性與資源限制的如實陳述
 
 Alvin 於 2026-12-20 授權 U2 最小收口修正。沒有新增能力,三項都是**讓回報
