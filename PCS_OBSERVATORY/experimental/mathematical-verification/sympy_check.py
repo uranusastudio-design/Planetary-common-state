@@ -45,6 +45,7 @@ def _load_sibling(name):
 domain_analysis = _load_sibling("domain_analysis")
 execution_budget = _load_sibling("execution_budget")
 counterexample_search = _load_sibling("counterexample_search")
+semantic_fidelity = _load_sibling("semantic_fidelity")
 
 DOMAIN_ASSUMPTIONS = {
     "NATURAL": {"integer": True, "positive": True},
@@ -71,11 +72,44 @@ def main() -> None:
     assumptions = dict(DOMAIN_ASSUMPTIONS[domain])
     assumptions.update(job.get("assumptions") or {})
     symbols = {name: sympy.Symbol(name, **assumptions) for name in job["freeVariables"]}
+    declared_functions = job.get("declaredFunctions") or {}
+
+    # U3. Read the text BEFORE it becomes a mathematical object. Without this
+    # the parser silently decides that an undeclared f(x) is the product f*x,
+    # and `Eq`'s constructor then collapses `Eq(f(x), f*x)` to the Boolean
+    # True at parse time - so the whole chain below would be reasoning about
+    # a statement the author never made.
+    try:
+        semantic = semantic_fidelity.analyse(
+            job["expression"], job["freeVariables"], declared_functions)
+    except semantic_fidelity.SemanticRefusal as exc:
+        json.dump({"status": "SEMANTICS_NOT_ESTABLISHED",
+                   "reason": semantic_fidelity.UNREADABLE,
+                   "detail": str(exc)[:200],
+                   "semantics": {"sourceText": str(job["expression"])[:400],
+                                 "semantics": semantic_fidelity.NOT_ESTABLISHED}}, sys.stdout)
+        return
+
+    if semantic["semantics"] == semantic_fidelity.NOT_ESTABLISHED:
+        # No parse, no simplify, no domain claim. Every one of those would be
+        # a statement about an object this code cannot show is the author's,
+        # and a domain analysis of the wrong expression is not a safer answer
+        # than none - it is a more convincing wrong one.
+        json.dump({"status": "SEMANTICS_NOT_ESTABLISHED",
+                   "reason": semantic["problems"][0]["kind"],
+                   "detail": semantic["problems"][0]["detail"][:300],
+                   "semantics": semantic_fidelity.record(job["expression"], semantic)},
+                  sys.stdout)
+        return
+
+    bindings = semantic_fidelity.local_dict(semantic, symbols, declared_functions)
 
     try:
-        expr = parse_expr(job["expression"], local_dict=symbols, transformations=TRANSFORMS)
+        expr = parse_expr(job["expression"], local_dict=bindings, transformations=TRANSFORMS)
     except Exception as exc:  # noqa: BLE001 - any parse failure is the same answer
-        json.dump({"status": "NOT_PARSED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, sys.stdout)
+        json.dump({"status": "NOT_PARSED", "detail": f"{type(exc).__name__}: {exc}"[:300],
+                   "semantics": semantic_fidelity.record(job["expression"], semantic)},
+                  sys.stdout)
         return
 
     limits = job.get("budget") or {}
@@ -87,7 +121,7 @@ def main() -> None:
     with budget:
         try:
             budget.enter_stage("domain analysis")
-            domain_record = analyse_domain(job, domain)
+            domain_record = analyse_domain(job, domain, declared_functions)
 
             budget.enter_stage("simplify")
             verdict = sympy.simplify(expr)
@@ -131,10 +165,11 @@ def main() -> None:
 
     out["domain"] = domain_record
     out["budget"] = budget.report()
+    out["semantics"] = semantic_fidelity.record(job["expression"], semantic, expr)
     json.dump(out, sys.stdout)
 
 
-def analyse_domain(job, domain):
+def analyse_domain(job, domain, declared_functions=None):
     """The four-domain record for this job, computed on the original tree.
 
     The structural parse deliberately uses symbols WITHOUT assumptions. The
@@ -146,6 +181,17 @@ def analyse_domain(job, domain):
     intact for the same reason.
     """
     plain = {name: sympy.Symbol(name) for name in job["freeVariables"]}
+    # Assumption-free symbols, but the FUNCTIONS still have to be functions
+    # here too: a structural analysis that reads f(x) as f*x analyses the
+    # wrong tree, and would do it without assumptions, which makes it no
+    # better. The semantic classification is redone against the plain
+    # symbols so this stays independent of main()'s bindings.
+    try:
+        structural = semantic_fidelity.analyse(
+            job["expression"], job["freeVariables"], declared_functions)
+        plain = semantic_fidelity.local_dict(structural, plain, declared_functions)
+    except semantic_fidelity.SemanticRefusal:
+        pass
     try:
         raw = parse_expr(job["expression"], local_dict=plain,
                          transformations=TRANSFORMS, evaluate=False)
@@ -328,8 +374,30 @@ def check_witness(job) -> None:
     assumptions = dict(DOMAIN_ASSUMPTIONS[domain])
     assumptions.update(job.get("assumptions") or {})
     symbols = {name: sympy.Symbol(name, **assumptions) for name in job["freeVariables"]}
+    declared_functions = job.get("declaredFunctions") or {}
+
+    # Same U3 gate as main(). Substituting an exact point into a statement
+    # whose symbols have not been pinned down refutes nothing about the
+    # author's claim, however exact the arithmetic is.
     try:
-        expr = parse_expr(job["expression"], local_dict=symbols, transformations=TRANSFORMS)
+        semantic = semantic_fidelity.analyse(
+            job["expression"], job["freeVariables"], declared_functions)
+    except semantic_fidelity.SemanticRefusal as exc:
+        json.dump({"status": "SEMANTICS_NOT_ESTABLISHED",
+                   "reason": semantic_fidelity.UNREADABLE,
+                   "detail": str(exc)[:200]}, sys.stdout)
+        return
+    if semantic["semantics"] == semantic_fidelity.NOT_ESTABLISHED:
+        json.dump({"status": "SEMANTICS_NOT_ESTABLISHED",
+                   "reason": semantic["problems"][0]["kind"],
+                   "detail": semantic["problems"][0]["detail"][:300],
+                   "semantics": semantic_fidelity.record(job["expression"], semantic)},
+                  sys.stdout)
+        return
+    bindings = semantic_fidelity.local_dict(semantic, symbols, declared_functions)
+
+    try:
+        expr = parse_expr(job["expression"], local_dict=bindings, transformations=TRANSFORMS)
         point = {symbols[name]: sympy.sympify(value) for name, value in job["witness"].items()}
     except Exception as exc:  # noqa: BLE001
         json.dump({"status": "NOT_PARSED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, sys.stdout)

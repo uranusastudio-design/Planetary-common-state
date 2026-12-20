@@ -94,6 +94,7 @@ export const CHECK_STATUS = Object.freeze({
   UNDEFINED_IN_STATED_DOMAIN: 'UNDEFINED_IN_STATED_DOMAIN',
   DOMAIN_NOT_ESTABLISHED: 'DOMAIN_NOT_ESTABLISHED',
   BUDGET_EXHAUSTED: 'BUDGET_EXHAUSTED',
+  SEMANTICS_NOT_ESTABLISHED: 'SEMANTICS_NOT_ESTABLISHED',
 });
 
 /* The three statuses U1 added, and why each is its own answer rather than a
@@ -115,6 +116,8 @@ export const DOMAIN_STATUS_MEANING = Object.freeze({
     'The valid common domain could not be established. This is not a defect and not a clean bill of health: it is unknown. An undetermined exclusion set is not an empty one.',
   BUDGET_EXHAUSTED:
     'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. U2 built the mechanism: the child carries its own wall clock and ends itself cleanly, and the parent measures the child RSS and kills it, because on darwin the in-process memory limits cannot be set at all.',
+  SEMANTICS_NOT_ESTABLISHED:
+    'The source text could not be read as a definite mathematical statement, so no verdict would be a verdict about the author\'s claim. U3 added this after C09: an undeclared f(x) was parsed as the product f*x, and Eq collapsed the two now-identical sides to the Boolean True at parse time, so the engine affirmed a statement nobody made. It outranks every other status, refutation included: being unable to say WHAT was claimed comes before deciding whether it holds.',
 });
 
 /* UNDECIDED and "undecidable" are different claims, and conflating them is
@@ -166,6 +169,11 @@ export async function checkWithSympy(formula, { python = null, runner = null } =
     domain: formula.domain,
     assumptions: formula.assumptions ?? {},
     freeVariables: formula.freeVariables,
+    // U3. What the claim declares its own functions to be: {name: arity} or
+    // {name: null} when the arity is not stated. A function declared here is
+    // bound as an abstract SymPy Function with NO assumed properties - the
+    // claim said it is a function, and nothing more is read into it.
+    declaredFunctions: formula.declaredFunctions ?? {},
   };
   const raw = await runner(payload);
   return result(raw.status, BACKEND.SYMPY, {
@@ -176,6 +184,10 @@ export async function checkWithSympy(formula, { python = null, runner = null } =
       'The answer is relative to exactly these assumptions and this domain. Quoted without them it is not a result.',
     witness: raw.witness ?? null,
     detail: raw.detail ?? null,
+    // U3. The transformation record: the text as written, what it parsed
+    // to, and the role given to every name in it. A reader handed only the
+    // parsed form cannot tell whether the mathematics survived the parse.
+    semantics: raw.semantics ?? null,
     // The four-domain record, kept whatever the verdict. A reader who wants
     // to know WHY a claim was not called true needs the exclusion set, not
     // just the status word.
@@ -221,6 +233,11 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     domain: formula.domain,
     assumptions: formula.assumptions ?? {},
     freeVariables: formula.freeVariables,
+    // U3. What the claim declares its own functions to be: {name: arity} or
+    // {name: null} when the arity is not stated. A function declared here is
+    // bound as an abstract SymPy Function with NO assumed properties - the
+    // claim said it is a function, and nothing more is read into it.
+    declaredFunctions: formula.declaredFunctions ?? {},
     witness,
   });
   const establishes = {
@@ -230,6 +247,7 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     UNDECIDED: 'nothing. Substitution did not reduce to a truth value.',
     UNDEFINED_IN_STATED_DOMAIN: 'that the claim has an undefined point inside the domain it was stated over. An undefined side is not a value, so it neither satisfies nor fails the relation.',
     NOT_PARSED: 'nothing.',
+    SEMANTICS_NOT_ESTABLISHED: 'nothing. The statement could not be read as a definite mathematical claim, so substituting a point into it refutes nothing about the author claim, however exact the substitution is.',
   }[raw.status] ?? 'nothing.';
   return result(raw.status, BACKEND.SYMPY, {
     witness: raw.witness ?? witness,
@@ -238,6 +256,10 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     domainUsed: formula.domain,
     establishes,
     detail: raw.detail ?? null,
+    // U3. The transformation record: the text as written, what it parsed
+    // to, and the role given to every name in it. A reader handed only the
+    // parsed form cannot tell whether the mathematics survived the parse.
+    semantics: raw.semantics ?? null,
     undecidedIsNotUndecidable: UNDECIDED_IS_NOT_UNDECIDABLE,
   });
 }
