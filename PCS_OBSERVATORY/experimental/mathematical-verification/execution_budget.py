@@ -57,9 +57,26 @@ class BudgetExhausted(BaseException):
     because a solver failing on one constraint should not take down the
     whole check. A budget signal raised as an Exception is caught by the
     first of them and turned into "that constraint was unknown", and the run
-    carries on past its own deadline. Measured before the change: a 0.4 s
-    budget returned an ordinary verdict after 2.47 s. The budget looked like
-    it was in force and was doing nothing.
+    carries on past its own deadline.
+
+    The evidence for that is a controlled experiment, not a timing. ONE
+    condition changed - this class's base - against the same module, the same
+    0.3 s budget and the same deterministic busy loop under an
+    `except Exception`:
+
+        base = BaseException  ->  propagated through `except Exception`
+                                  -> BUDGET_EXHAUSTED at stage
+        base = Exception      ->  SWALLOWED by `except Exception`
+                                  -> the deadline did nothing
+
+    A whole-check timing CANNOT carry this conclusion, and an earlier write-up
+    of this file wrongly offered one: "a 0.4 s budget returned an ordinary
+    verdict after 2.47 s". Roughly a second of that 2.47 s is interpreter
+    start and `import sympy`, which happen BEFORE the timer is armed, so the
+    number is consistent with a budget that works correctly on a slow import.
+    It is a symptom worth recording and it is not proof of the cause. GPT's
+    ruling of 2026-12-20 required the distinction, and it is right: the
+    controlled experiment is the evidence.
 
     Sitting beside KeyboardInterrupt and SystemExit is the correct place for
     a signal that means "stop now", and it is the only way the deadline

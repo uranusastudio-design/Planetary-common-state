@@ -259,15 +259,90 @@ def _inside_declared(violating, declared_set):
     return inside, _is_empty(inside)
 
 
+# How to read the `excluded` list. GPT's ruling of 2026-12-20, after a
+# reported exclusion set of {0} for 1/x + 1/(1-x) = 1/(x(1-x)) where the
+# mathematics requires {0, 1}. The engine had both all along; the ACCEPTANCE
+# REPORT quoted the first entry and presented it as the whole set. The defect
+# was in reporting, so the fix is a field that cannot be compressed that way:
+# a reader asking "what is excluded" gets the union, and a reader handed one
+# entry is told, in the record itself, that an entry is evidence from ONE
+# constraint.
+COMPLETE_FOR_RECORDED_CONSTRAINTS = "COMPLETE_FOR_RECORDED_CONSTRAINTS"
+PARTIAL_EVIDENCE_ONLY = "PARTIAL_EVIDENCE_ONLY"
+NO_EXCLUSION_ESTABLISHED = "NO_EXCLUSION_ESTABLISHED"
+NOTHING_EXCLUDED = "NOTHING_EXCLUDED"
+
+
+def _exclusion_summary(excluded, violating_sets, unknowns):
+    """Say whether the recorded exclusions are the whole set or just evidence.
+
+    Three things can make the union less than the true exclusion set, and all
+    three are reported rather than smoothed over:
+
+      * an unknown constraint - something this module could not decide;
+      * a constant-requirement entry, which excludes the whole declared domain
+        and carries no set to union;
+      * fewer sets than entries, which means an entry arrived without one.
+
+    With none of them, the union is complete FOR THE CONSTRAINTS THIS MODULE
+    RECORDS. That is still not "complete, full stop": an operation with no
+    recorded domain rule lands in `unknown`, which is exactly the first case.
+    """
+    union = None
+    if violating_sets:
+        try:
+            union = str(sympy.Union(*violating_sets))[:400]
+        except Exception:  # noqa: BLE001 - a union that will not form is not a verdict
+            union = None
+
+    complete = (not unknowns
+                and union is not None
+                and len(violating_sets) == len(excluded))
+    if complete:
+        return {
+            "exclusionCompleteness": COMPLETE_FOR_RECORDED_CONSTRAINTS,
+            "excludedUnion": union,
+            "exclusionNote": "Each `excluded` entry is the evidence from ONE constraint and "
+                             "is NOT the exclusion set. `excludedUnion` is their union, and "
+                             "it is complete for the constraints this module records. An "
+                             "operation with no recorded domain rule would appear in "
+                             "`unknown`, which is empty here.",
+        }
+    reasons = []
+    if unknowns:
+        reasons.append(f"{len(unknowns)} constraint(s) undecided")
+    if union is None:
+        reasons.append("no union could be formed from the entries")
+    elif len(violating_sets) != len(excluded):
+        reasons.append(f"{len(excluded) - len(violating_sets)} entry/entries carry no set")
+    return {
+        "exclusionCompleteness": PARTIAL_EVIDENCE_ONLY,
+        "excludedUnion": union,
+        "exclusionNote": "The exclusion recorded here is EVIDENCE OF A DEFECT, not the "
+                         "complete exclusion set: " + "; ".join(reasons) + ". The defect is "
+                         "established; the full set is not. Do not quote `excludedUnion` as "
+                         "the domain's complement.",
+    }
+
+
 def analyse_side(expr, declared_name):
     """Domain analysis of ONE side of a relation, against a declared domain."""
     declared_set = DOMAIN_SETS.get(declared_name)
     if declared_set is None:
         return {"status": NOT_ESTABLISHED, "excluded": [],
-                "unknown": [f"declared domain {declared_name} is not a set this module can intersect"]}
+                "unknown": [f"declared domain {declared_name} is not a set this module can intersect"],
+                "exclusionCompleteness": NO_EXCLUSION_ESTABLISHED,
+                "excludedUnion": None,
+                "exclusionNote": "The declared domain is not a set this module can intersect, "
+                                 "so no exclusion could be established either way."}
 
     constraints, unknowns = collect_constraints(expr)
     excluded = []
+    # The actual SymPy sets behind the `excluded` entries, kept so the union
+    # can be formed exactly. `violating` in an entry is a TRUNCATED string of
+    # ONE constraint's evidence and must never be read as the whole exclusion
+    # set; see `_exclusion_summary` for why that distinction is reported.
+    violating_sets = []
 
     for kind, raw_argument, source in constraints:
         argument = _normalize(raw_argument)
@@ -315,6 +390,7 @@ def analyse_side(expr, declared_name):
         if empty is False:
             excluded.append({"source": source, "kind": kind,
                              "argument": str(argument), "violating": str(inside)[:200]})
+            violating_sets.append(inside)
             continue
         unknowns.append(f"{source}: cannot determine whether {str(inside)[:120]} is empty")
 
@@ -328,14 +404,26 @@ def analyse_side(expr, declared_name):
             if empty is False and not excluded:
                 excluded.append({"source": "singularities cross-check", "kind": NONZERO,
                                  "argument": str(normalized), "violating": str(inside)[:200]})
+                violating_sets.append(inside)
         except Exception:  # noqa: BLE001 - the cross-check never creates an unknown
             pass
 
     if excluded:
-        return {"status": DEFECT, "excluded": excluded, "unknown": unknowns}
+        record = {"status": DEFECT, "excluded": excluded, "unknown": unknowns}
+        record.update(_exclusion_summary(excluded, violating_sets, unknowns))
+        return record
     if unknowns:
-        return {"status": NOT_ESTABLISHED, "excluded": [], "unknown": unknowns}
-    return {"status": ESTABLISHED, "excluded": [], "unknown": []}
+        return {"status": NOT_ESTABLISHED, "excluded": [], "unknown": unknowns,
+                "exclusionCompleteness": NO_EXCLUSION_ESTABLISHED,
+                "excludedUnion": None,
+                "exclusionNote": "No exclusion was established, and the domain was not "
+                                 "established either. Absence of an entry here is not "
+                                 "evidence that nothing is excluded."}
+    return {"status": ESTABLISHED, "excluded": [], "unknown": [],
+            "exclusionCompleteness": NOTHING_EXCLUDED,
+            "excludedUnion": None,
+            "exclusionNote": "Every recorded constraint was satisfied across the declared "
+                             "domain, so nothing is excluded from it."}
 
 
 def combine(lhs, rhs, declared_name):
@@ -376,7 +464,11 @@ def analyse(expr, declared_name):
         # failure U1 exists to catch, and the honest answer is "unknown".
         reason = ("the relation was reduced to a truth value during parsing; "
                   "the two sides are no longer available, so their domains cannot be intersected")
-        unknown = {"status": NOT_ESTABLISHED, "excluded": [], "unknown": [reason]}
+        unknown = {"status": NOT_ESTABLISHED, "excluded": [], "unknown": [reason],
+                   "exclusionCompleteness": NO_EXCLUSION_ESTABLISHED,
+                   "excludedUnion": None,
+                   "exclusionNote": "The sides were lost during parsing, so no exclusion "
+                                    "could be established either way."}
         return {"declared": declared_name, "lhs": unknown, "rhs": unknown,
                 "valid": NOT_ESTABLISHED}
 
@@ -386,6 +478,8 @@ def analyse(expr, declared_name):
     else:
         lhs = analyse_side(expr, declared_name)
         rhs = {"status": ESTABLISHED, "excluded": [], "unknown": [],
+               "exclusionCompleteness": NOTHING_EXCLUDED,
+               "excludedUnion": None,
                "note": "not a relation; there is no right-hand side"}
 
     return combine(lhs, rhs, declared_name)

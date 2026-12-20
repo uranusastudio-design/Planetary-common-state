@@ -218,3 +218,44 @@ test('the sibling import does not reopen the isolated-interpreter hole', () => {
   assert.match(backend, /spec_from_file_location/);
   assert.doesNotMatch(backend, /sys\.path\.(append|insert)/);
 });
+
+/* ---- U2 close-out: one constraint's evidence is not the exclusion set --- */
+
+test('a defect reports the union, not just the first constraint that proved it',
+  { skip }, async () => {
+    const runner = createSympyRunner(VENV);
+    // GPT's case, 2026-12-20. The acceptance report quoted {0} and presented
+    // it as the exclusion set; the mathematics requires {0, 1}. The engine had
+    // both entries all along, so the field that matters is the one a report
+    // cannot compress: the union.
+    const r = await checkWithSympy(
+      claim('Eq(1/x + 1/(1-x), 1/(x*(1-x)))', 'REAL'), { runner });
+
+    assert.equal(r.status, CHECK_STATUS.UNDEFINED_IN_STATED_DOMAIN);
+    for (const side of ['lhs', 'rhs']) {
+      const record = r.domainAnalysis[side];
+      assert.equal(record.status, 'DEFECT', side);
+      assert.equal(record.excludedUnion, '{0, 1}', `${side} union`);
+      assert.equal(record.exclusionCompleteness, 'COMPLETE_FOR_RECORDED_CONSTRAINTS', side);
+      assert.match(record.exclusionNote, /is NOT the exclusion set/, side);
+    }
+    // The left side proves it with two separate constraints, and each entry
+    // alone understates the set. That is the trap, stated in the data.
+    assert.equal(r.domainAnalysis.lhs.excluded.length, 2);
+    assert.deepEqual(r.domainAnalysis.lhs.excluded.map((e) => e.violating), ['{0}', '{1}']);
+  });
+
+test('an exclusion found beside an undecided constraint is evidence, not a set',
+  { skip }, async () => {
+    const runner = createSympyRunner(VENV);
+    // zeta has no recorded domain rule, so it lands in `unknown`. The 1/x
+    // defect is still established - but the exclusion set is not, and the
+    // record must not let the two be read as one.
+    const r = await checkWithSympy(claim('Eq(1/x + zeta(x), 0)', 'REAL'), { runner });
+    const lhs = r.domainAnalysis.lhs;
+    assert.equal(lhs.status, 'DEFECT');
+    assert.ok(lhs.unknown.length > 0, 'zeta is undecided');
+    assert.equal(lhs.exclusionCompleteness, 'PARTIAL_EVIDENCE_ONLY');
+    assert.match(lhs.exclusionNote, /EVIDENCE OF A DEFECT, not the complete exclusion set/);
+    assert.match(lhs.exclusionNote, /Do not quote `excludedUnion` as the domain's complement/);
+  });

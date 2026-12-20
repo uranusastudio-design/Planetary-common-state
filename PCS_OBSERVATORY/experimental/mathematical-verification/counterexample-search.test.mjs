@@ -15,7 +15,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkWithSympy, CHECK_STATUS } from './proof-check.mjs';
-import { createSympyRunner, readRss, isAlive, DEFAULT_BUDGET } from './sympy-runner.mjs';
+import {
+  createSympyRunner, readRss, isAlive, DEFAULT_BUDGET, memoryEnforcement,
+} from './sympy-runner.mjs';
 
 const VENV = '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
 const haveSympy = existsSync(VENV);
@@ -238,4 +240,49 @@ test('there is one witness scanner, not two', () => {
   assert.doesNotMatch(search, /^def find_witness/m);
   assert.match(search, /find_witness\(expr, symbols, candidates_for\(domain_name\)\)/);
   assert.match(search, /This module does NOT contain a witness scanner/);
+});
+
+/* ---- U2 close-out: the limit must not read stronger than it is -------- */
+
+test('the result says the memory ceiling is sampling, not a hard limit',
+  { skip }, async () => {
+    const runner = createSympyRunner(VENV);
+    const r = await checkWithSympy(claim('Eq(sin(x)**2+cos(x)**2, 1)'), { runner });
+
+    // GPT's ruling of 2026-12-20: sampling RSS is monitoring followed by
+    // termination. Every one of these fields exists so that a later reader
+    // cannot mistake it for an OS-enforced ceiling, and so a report cannot
+    // paraphrase the gap away.
+    assert.equal(r.resources.memoryEnforcement, 'PARENT_RSS_SAMPLING_THEN_KILL');
+    assert.equal(r.resources.memoryHardLimit, false);
+    assert.equal(r.resources.memorySpikeBetweenSamplesGuaranteedCaught, false);
+    assert.equal(r.resources.memorySampleIntervalMs, DEFAULT_BUDGET.memorySampleMs);
+    assert.match(r.resources.memoryEnforcementNote, /highest value SAMPLED, not the highest value reached/);
+
+    // And the two clocks stay distinguishable: the in-process budget starts
+    // after `import sympy`, the reported wall clock covers the whole process.
+    assert.equal(r.resources.wallClockScope,
+      'TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT');
+    assert.equal(r.budget.wallClockSeconds, DEFAULT_BUDGET.wallClockSeconds);
+    assert.equal(r.budget.memoryEnforcedInProcess, false);
+  });
+
+test('the sampling interval reported is the one actually in force', () => {
+  // Not DEFAULT_BUDGET's: a caller that samples every two seconds must not
+  // have the result claim it sampled four times a second.
+  const stated = memoryEnforcement(2000);
+  assert.equal(stated.memorySampleIntervalMs, 2000);
+  assert.match(stated.memoryEnforcementNote, /inside one 2000 ms interval/);
+  assert.equal(stated.memoryHardLimit, false);
+});
+
+test('BaseException is what makes the deadline survive, and it is pinned', () => {
+  const source = readFileSync(fileURLToPath(new URL('./execution_budget.py', import.meta.url)), 'utf8');
+  // The controlled experiment is the evidence for this, and the file must
+  // keep saying so rather than offering a whole-check timing: roughly a
+  // second of any such timing is interpreter start and `import sympy`,
+  // before the timer is armed, so the number cannot carry the conclusion.
+  assert.match(source, /class BudgetExhausted\(BaseException\)/);
+  assert.match(source, /controlled experiment, not a timing/);
+  assert.match(source, /interpreter\s*\n?\s*start and `import sympy`/);
 });

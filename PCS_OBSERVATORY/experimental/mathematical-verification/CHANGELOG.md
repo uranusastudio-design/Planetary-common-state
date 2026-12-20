@@ -1,5 +1,68 @@
 # PCS-MVL CHANGELOG
 
+## 0.7.1 — 2026-12-20 · U2 收口:排除集合完整性與資源限制的如實陳述
+
+Alvin 於 2026-12-20 授權 U2 最小收口修正。沒有新增能力,三項都是**讓回報
+不能說謊**。
+
+### 一個缺陷,出在報告而不在引擎
+
+GPT 核對 `1/x + 1/(1−x) = 1/(x(1−x))` 的排除集合,指出數學上應為
+`{0, 1}`,而驗收報告只寫了 `{0}`。重跑之後結論與他的假設相反:**引擎從頭
+就有完整的兩筆**(左式 `{0}` 與 `{1}` 分開記錄,右式合併為 `{0,1}`)。
+壓縮失真發生在報告 —— 我把 `excluded` 陣列的第一筆當成全部來排版。
+
+修法不是改措辭,是加一個**壓縮不掉的欄位**:
+
+| 欄位 | 語意 |
+|---|---|
+| `excluded[]` | **單一約束**的缺陷證據。永遠不是排除集合 |
+| `excludedUnion` | 各筆的聯集 |
+| `exclusionCompleteness` | `COMPLETE_FOR_RECORDED_CONSTRAINTS` / `PARTIAL_EVIDENCE_ONLY` / `NO_EXCLUSION_ESTABLISHED` / `NOTHING_EXCLUDED` |
+| `exclusionNote` | 為什麼是這一級 |
+
+只有在**沒有未決約束、聯集成功形成、每一筆都帶著集合**時才給
+`COMPLETE_FOR_RECORDED_CONSTRAINTS`,而且那句話明寫「對本模組**已登錄的
+約束**而言完整」—— 沒有登錄定義域規則的運算會落在 `unknown`,那正是第一個
+條件擋掉的情形。缺一就是 `PARTIAL_EVIDENCE_ONLY`,並附上「缺陷已成立、
+完整集合未成立,不得把 `excludedUnion` 當成定義域的補集」。
+
+### 記憶體上限:接受現狀,但把缺口寫進欄位
+
+RSS 每 250 ms 取樣屬於**監控後終止**,不是作業系統硬性上限,也不能保證
+攔截兩次取樣之間的尖峰。這點本來只寫在註解裡;現在每一次執行的
+`resources` 都帶著:
+
+```
+memoryEnforcement: "PARENT_RSS_SAMPLING_THEN_KILL"
+memoryHardLimit: false
+memorySpikeBetweenSamplesGuaranteedCaught: false
+memorySampleIntervalMs: <實際生效的間隔,不是預設值>
+wallClockScope: "TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT"
+```
+
+`peakRssBytes` 的說明改為「**取樣到的**最大值,不是達到過的最大值」。
+取樣間隔由實際預算產生而非寫死 —— 呼叫端若改成兩秒一次,報告不得宣稱
+一秒四次。
+
+### 因果敘述更正
+
+`execution_budget.py` 的 docstring 先前以「0.4 秒預算在 2.47 秒後回報了
+正常判定」作為訊號被吞掉的證據。**撤回。**那 2.47 秒裡約一秒是直譯器啟動
+與 `import sympy`,在計時器武裝之前,所以該數字與「預算正常、import 很慢」
+相容,不足以支持因果。證據改為對照實驗:同一份模組只改基底類別,
+`BaseException` 穿過 `except Exception`,`Exception` 被吞掉。
+
+### 控制案例分類更正
+
+先前回報的十三項控制案例中,`√x·√x = x` 兩列參與了程式修正(它們暴露了
+`Eq` 建構子的塌縮)。依 GPT 裁示,**十三項全部改列開發回歸案例**,不再
+稱為最終獨立驗收案例。凍結後的驗收改用 GPT 提供的 C01–C09 外部案例。
+
+`CAP-04` 維持 `NOT_ESTABLISHED`。未推送、未部署、未安裝 Lean。
+`f(x)` 被解析為 `f·x` 列為 **U3 P0**,本輪不碰。
+
+
 ## 0.7.0 — 2026-12-20 · U2 反例搜尋、受限符號求解與執行預算
 
 Alvin 於 2026-12-20 授權 U2 本地實作。U1 讓後端對定義域誠實,但把每一個
@@ -44,8 +107,20 @@ darwin 2026-12-20 實際量測:
 
 `BudgetExhausted` 原本繼承 `Exception`。分析程式到處是 `except Exception`
 (一個約束求解失敗不該拖垮整個檢查),**第一個就把截止訊號吃掉了**,執行
-繼續跑過自己的死線。實測:0.4 秒預算在 2.47 秒後回報了一個正常判定。
-預算看起來在,實際上什麼都沒做。
+繼續跑過自己的死線。
+
+證據是**對照實驗**,不是計時。同一份模組、同一個 0.3 秒預算、同一個
+`except Exception` 底下的確定性忙迴圈,只改這個類別的基底:
+
+| 基底 | 結果 |
+|---|---|
+| `BaseException` | 穿過 `except Exception` → `BUDGET_EXHAUSTED`,附階段名 |
+| `Exception` | **被 `except Exception` 吞掉** → 死線什麼都沒做 |
+
+本檔先前版本曾以「0.4 秒預算在 2.47 秒後回報了一個正常判定」當作證據,
+**那是錯的**:2.47 秒裡約一秒是直譯器啟動與 `import sympy`,發生在計時器
+武裝**之前**,所以那個數字和「預算正常、只是 import 很慢」完全相容。它是
+值得記錄的症狀,不是成因的證明。GPT 2026-12-20 裁示要求區分兩者,正確。
 
 改為繼承 `BaseException` —— 和 `KeyboardInterrupt`、`SystemExit` 並列,
 是「立刻停」這種訊號該在的位置,也是死線能撐過防禦性錯誤處理的唯一辦法。

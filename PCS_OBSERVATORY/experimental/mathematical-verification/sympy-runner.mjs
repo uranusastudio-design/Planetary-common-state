@@ -48,6 +48,31 @@ export const DEFAULT_BUDGET = Object.freeze({
   memorySampleMs: 250,
 });
 
+/** What the memory ceiling actually is, stated in the machine-readable result
+ *  rather than left to a comment a report can paraphrase away.
+ *
+ *  GPT's ruling of 2026-12-20: sampling RSS every `memorySampleMs` is
+ *  monitoring followed by termination. It is NOT an operating-system hard
+ *  limit, and it cannot guarantee that the child stayed under the ceiling
+ *  between two samples. The in-process rlimits that WOULD be a hard limit are
+ *  refused by darwin (see execution_budget.py). So the limit is accepted as
+ *  it is and its gap is reported, because a limit that is weaker than it looks
+ *  is exactly the kind of thing a later reader must not have to rediscover. */
+export function memoryEnforcement(sampleIntervalMs) {
+  return {
+    memoryEnforcement: 'PARENT_RSS_SAMPLING_THEN_KILL',
+    memorySampleIntervalMs: sampleIntervalMs,
+    memoryHardLimit: false,
+    memorySpikeBetweenSamplesGuaranteedCaught: false,
+    memoryEnforcementNote:
+      'peakRssBytes is the highest value SAMPLED, not the highest value reached. '
+      + `A spike that rises and falls inside one ${sampleIntervalMs} ms interval is not `
+      + 'seen and not caught. No in-process hard limit is in force: RLIMIT_AS and '
+      + 'RLIMIT_DATA are refused on this platform and RLIMIT_CPU never fires. '
+      + 'Treat this as monitoring with termination, never as a guaranteed ceiling.',
+  };
+}
+
 /** Resident set size of a process in bytes, or null if it cannot be read. */
 export function readRss(pid) {
   try {
@@ -118,6 +143,11 @@ export function createSympyRunner(pythonPath, options = {}) {
             // Proof, not assertion: the pid is checked after the child is
             // gone, so a surviving process would show up here.
             residualProcess: isAlive(child.pid),
+            ...memoryEnforcement(budget.memorySampleMs),
+            // The child's own clock starts only once the interpreter is up
+            // and sympy is imported. wallClockMs above covers the whole
+            // process; the mathematics gets the smaller of the two.
+            wallClockScope: 'TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT',
           },
         });
       };
