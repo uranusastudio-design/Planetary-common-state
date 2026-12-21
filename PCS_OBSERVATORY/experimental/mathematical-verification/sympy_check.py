@@ -119,6 +119,7 @@ def main() -> None:
     # any stage here saw it, and an operation SymPy can build is not an
     # operation whose existence it established. Either way no verdict - true
     # OR false - may rest on it.
+    claim = semantic_fidelity.statement(job["expression"], parse_side, expr, parse_error)
     integrity = semantic_fidelity.relation_integrity(
         job["expression"], expr, parse_side, parse_error)
     if integrity is not None:
@@ -167,10 +168,7 @@ def main() -> None:
                        "basis": "SIMPLIFY_REDUCED_TO_FALSE",
                        "detail": "simplify reduced the relation to False"}
                 out = legitimate_refutation(
-                    out, expr,
-                    lambda: witness_on_sides(
-                        job["expression"], parse_side, symbols,
-                        counterexample_search.candidates_for(domain)))
+                    out, claim, counterexample_search.candidates_for(domain))
             elif domain_record.get("valid") == domain_analysis.DEFECT:
                 # A PROVEN undefined point inside the declared domain is a
                 # finding about the claim as stated, and it does not depend
@@ -191,10 +189,7 @@ def main() -> None:
                 )
                 out.setdefault("simplifyReturned", str(verdict)[:200])
                 out = legitimate_refutation(
-                    out, expr,
-                    lambda: witness_on_sides(
-                        job["expression"], parse_side, symbols,
-                        counterexample_search.candidates_for(domain)))
+                    out, claim, counterexample_search.candidates_for(domain))
         except execution_budget.BudgetExhausted as exhausted:
             execution_budget.emit_and_exit(
                 execution_budget.exhausted_result(exhausted, budget,
@@ -210,59 +205,49 @@ def main() -> None:
     json.dump(out, sys.stdout)
 
 
-def witness_on_sides(expression, parse_side, symbols, candidates):
-    """A witness established against the two sides AS WRITTEN, or None.
+def witness_on_sides(claim, candidates):
+    """A witness established against the claim AS WRITTEN, or None.
 
-    Needed because a relation can collapse to a Boolean for a sound reason.
-    `Eq(x**2 + 1, 0)` is False over the reals because SymPy deduced that
-    x**2 + 1 is positive, and the deduction is correct - but the collapse
-    leaves nothing to substitute into, and GPT's P0-C ruling is explicit that
-    an incomplete domain does not by itself forbid a counterexample: a point
-    that meets the claim's conditions, where both sides are defined and
-    genuinely differ, still refutes a universal claim.
+    Every relation head, not equality alone. The first close-out restricted
+    this to Eq, on the reasoning that only equality is settled by the sides
+    differing - which is true, and was the wrong conclusion: the fix is to
+    ask each head its OWN question, not to give the other five no answer at
+    all. GPT's T03, `x**2 < 0`, is false at every real x and had no point to
+    show for it purely because of that restriction.
 
-    So the sides are parsed separately, which never invokes the relation
-    constructor, and the point is checked against them. Each side must be
-    DEFINED at the point - an undefined side is not a value that can fail a
-    relation - and the two must then be shown unequal exactly.
+    The point must bear on the claim: a name the sides do not contain free
+    cannot be assigned, which is what kept `Eq(1, 2)` from acquiring x = -8.
+    An undefined point is skipped rather than counted - it refutes nothing.
     """
-    written = semantic_fidelity.relation_sides(expression)
-    if written is None or not symbols:
-        return None
-    head, left_text, right_text = written
-    if head not in ("Eq", "Equality"):
-        return None  # only equality is settled by exact inequality of sides
-    try:
-        left, right = parse_side(left_text), parse_side(right_text)
-    except Exception:  # noqa: BLE001
-        return None
-    # The point has to MATTER. `Eq(1, 2)` has sides that contain no symbol at
-    # all, so assigning x = -8 changes nothing and `1 - 2 != 0` would be read
-    # as that point refuting the claim - which is the fabricated witness this
-    # whole check exists to stop, recreated one layer down. Only symbols that
-    # actually occur in a side may be assigned.
-    occurring = {name: symbol for name, symbol in symbols.items()
-                 if symbol in (left.free_symbols | right.free_symbols)}
-    if not occurring:
+    symbols = sorted(claim.side_symbols, key=str)
+    if not symbols or claim.head is None:
         return None
     for trial in candidates:
-        point = {symbol: sympy.sympify(trial) for symbol in occurring.values()}
-        try:
-            if (domain_analysis.undefined_at_point(left, point) is True
-                    or domain_analysis.undefined_at_point(right, point) is True):
-                continue
-            difference = sympy.simplify(left.subs(point) - right.subs(point))
-            if difference.is_zero is False:
-                return {"witness": {name: trial for name in occurring},
-                        "sides": {"lhs": str(sympy.simplify(left.subs(point)))[:120],
-                                  "rhs": str(sympy.simplify(right.subs(point)))[:120]},
-                        "basis": "EXACT_INEQUALITY_OF_SIDES_AT_POINT"}
-        except Exception:  # noqa: BLE001
+        point = {symbol: sympy.sympify(trial) for symbol in symbols}
+        outcome = claim.relation_at(point, domain_analysis.undefined_at_point)
+        if outcome["verdict"] != semantic_fidelity.FAILS:
             continue
+        witness = {str(symbol): trial for symbol in symbols}
+        legitimacy = semantic_fidelity.witness_legitimacy(
+            claim, witness, domain_analysis.undefined_at_point)
+        if not legitimacy["legitimate"]:
+            continue
+        return {"witness": witness, "sides": outcome.get("sides"),
+                "relationHead": claim.head,
+                "basis": "EXACT_RELATION_FAILS_AT_POINT",
+                "evidence": outcome, "witnessLegitimacy": legitimacy}
     return None
 
 
-def legitimate_refutation(out, expr, recover=None):
+def point_of(claim, witness):
+    """The witness as a substitution over the claim's own side symbols."""
+    if not witness:
+        return {}
+    return {symbol: sympy.sympify(witness[str(symbol)])
+            for symbol in claim.side_symbols if str(symbol) in witness}
+
+
+def legitimate_refutation(out, claim, candidates):
     """A refutation keeps its witness only if the point is a point.
 
     Measured on candidate 11e08349, BOTH of these were reported
@@ -285,28 +270,63 @@ def legitimate_refutation(out, expr, recover=None):
     """
     if out.get("status") != "FALSE_WITH_WITNESS":
         return out
-    legitimacy = semantic_fidelity.witness_legitimacy(expr, out.get("witness"),
-                                                      expr.free_symbols)
-    if not legitimacy["legitimate"] and recover is not None:
-        recovered = recover()
-        if recovered is not None:
-            out["witness"] = recovered["witness"]
-            out["sides"] = recovered["sides"]
-            out["basis"] = recovered["basis"]
-            out["witnessLegitimacy"] = {
-                "legitimate": True, "reason": None,
-                "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN",
-                "detail": ("the parse carried no relation to substitute into, so the "
-                           "point was established against the two sides as written: "
-                           "both are defined there and they are exactly unequal"),
-            }
-            return out
-    out["witnessLegitimacy"] = legitimacy
+    legitimacy = semantic_fidelity.witness_legitimacy(
+        claim, out.get("witness"), domain_analysis.undefined_at_point)
     if legitimacy["legitimate"]:
+        # Legitimate is not the same as verified. `find_witness` substitutes
+        # into the PARSED expression, so against a collapsed Boolean it
+        # "finds" the first candidate it tries and reports it unchecked - a
+        # plausible-looking point (free symbol, defined there) that was never
+        # held against the relation. Lt(x**2, 0) at x = -8 happened to be
+        # right; being right by accident is not evidence. The point is
+        # verified here against the claim as written, and the exact values of
+        # both sides are reported with it.
+        verified = claim.relation_at(point_of(claim, out["witness"]),
+                                     domain_analysis.undefined_at_point)
+        if verified["verdict"] == semantic_fidelity.FAILS:
+            out["witnessLegitimacy"] = legitimacy
+            out["sides"] = verified.get("sides")
+            out["evidence"] = verified
+            out["relationHead"] = claim.head
+            out["basis"] = "EXACT_RELATION_FAILS_AT_POINT"
+            return out
+        legitimacy = {"legitimate": False, "reason": "POINT_DOES_NOT_FAIL_THE_RELATION",
+                      "detail": (f"the point offered does not make the {claim.head} relation "
+                                 f"fail as written ({verified['verdict']}), so it is not a "
+                                 f"counterexample however well-formed it is"),
+                      "unverified": verified}
+
+    # The point offered does not bear on the claim. Before dropping the
+    # refutation's witness, try to establish one properly against the sides:
+    # a Boolean collapse can be SOUND - `Eq(x**2 + 1, 0)` collapses because
+    # SymPy deduced x**2 + 1 > 0 over the reals, and 65 is still not 0 - so a
+    # point may well exist even though the parse left nothing to substitute
+    # into. Refusing to look would cost U2 a refutation it earned.
+    recovered = witness_on_sides(claim, candidates)
+    if recovered is not None:
+        out.update(recovered)
         return out
-    # The refutation itself stands on its recorded basis; only the point goes.
+
+    out["witnessLegitimacy"] = legitimacy
+    # FALSE_ON_STATED_DOMAIN is narrower than "false": it asserts the claim
+    # fails at EVERY point of a non-empty declared domain, or is a closed
+    # statement decided exactly. `not for all x, P(x)` and `for all x, not
+    # P(x)` are different facts and must not share a status, so a refutation
+    # whose witness was merely unfound does NOT come here - it stays
+    # UNDECIDED, because finding no counterexample is not finding that none
+    # satisfies the claim.
+    if claim.side_symbols and not _fails_everywhere(claim, candidates):
+        out["status"] = "UNDECIDED"
+        out["detail"] = (
+            f"the parsed form reduced to False, but this run did not establish "
+            f"either a legitimate counterexample or that the claim fails at every "
+            f"point of the declared domain. {legitimacy['detail']}"
+        )[:400]
+        return out
     out["status"] = "FALSE_ON_STATED_DOMAIN"
     out["witness"] = None
+    out["scope"] = ("FAILS_AT_EVERY_SAMPLED_POINT_OF_A_NON_EMPTY_DOMAIN"
+                    if claim.side_symbols else "CLOSED_STATEMENT_DECIDED_EXACTLY")
     out["detail"] = (
         f"{out.get('detail', 'the relation was refuted')}. No witness point is "
         f"reported: {legitimacy['detail']}. A refutation is not weakened by having "
@@ -314,6 +334,27 @@ def legitimate_refutation(out, expr, recover=None):
         f"as if it did."
     )[:400]
     return out
+
+
+def _fails_everywhere(claim, candidates):
+    """Whether the relation fails at every candidate point that is defined.
+
+    This is a SAMPLE, and the status it supports says so. It separates `x**2
+    < 0`, which fails everywhere, from a claim that merely has a
+    counterexample somewhere - GPT's first point: a universal claim being
+    false does not make its negation universally true. `Eq(x**2, 1)` holds at
+    x = 1 and must never reach FALSE_ON_STATED_DOMAIN.
+    """
+    seen = False
+    symbols = sorted(claim.side_symbols, key=str)
+    for trial in candidates:
+        point = {symbol: sympy.sympify(trial) for symbol in symbols}
+        verdict = claim.relation_at(point, domain_analysis.undefined_at_point)["verdict"]
+        if verdict == semantic_fidelity.FAILS:
+            seen = True
+        elif verdict in (semantic_fidelity.HOLDS, semantic_fidelity.NOT_DECIDED):
+            return False
+    return seen
 
 
 def analyse_domain(job, domain, declared_functions=None):
@@ -561,6 +602,10 @@ def check_witness(job) -> None:
     except Exception as exc:  # noqa: BLE001
         parse_error = f"{type(exc).__name__}: {exc}"[:300]
 
+    # The shared original-statement structure. Both paths build it here, from
+    # the SOURCE TEXT, and decide on it alone from this point on.
+    claim = semantic_fidelity.statement(job["expression"], parse_side, expr, parse_error)
+
     # P0-A on this path too. Substituting an exact point into a statement the
     # relation constructor already decided refutes nothing, and the witness
     # path is the CHEAPER of the two, so it is the one a misread statement
@@ -599,44 +644,65 @@ def check_witness(job) -> None:
     # This is asked structurally — nan and zoo in the substituted tree — and
     # never by forming a float and comparing it, because `nan != nan` would
     # report an ordinary inequality where there is no value at all.
-    undefined_sides = {}
-    for label, side in (("lhs", getattr(expr, "lhs", None)), ("rhs", getattr(expr, "rhs", None))):
-        if side is None:
-            continue
-        if domain_analysis.undefined_at_point(side, point) is True:
-            undefined_sides[label] = str(side)
-    if undefined_sides:
+    # The claim AS WRITTEN decides this, not the parsed expression. T22 was
+    # `Ne(1/x, 0)` at x = 0: SymPy's constructor had already returned
+    # BooleanTrue, so `expr` had no .lhs to test for undefinedness, the loop
+    # that looked for one found nothing, and substituting into True gave
+    # True - an undefined point reported as the claim holding there. The
+    # sides survive the collapse; the parse does not.
+    legitimacy = semantic_fidelity.witness_legitimacy(
+        claim, witness_text, domain_analysis.undefined_at_point)
+    outcome = claim.relation_at(point, domain_analysis.undefined_at_point)
+
+    if outcome["verdict"] == semantic_fidelity.UNDEFINED:
         emit({"status": "UNDEFINED_IN_STATED_DOMAIN", "witness": witness_text,
-              "undefinedSides": undefined_sides,
-              "detail": "the expression is undefined at this point of the declared domain; "
-                        "an undefined side is not a value that can satisfy or fail the relation"},
+              "undefinedSides": {outcome.get("undefinedSide", "lhs"): outcome.get("sideText")},
+              "relationHead": claim.head, "witnessLegitimacy": legitimacy,
+              "evidence": outcome,
+              "detail": "the original operation is undefined at this point of the declared "
+                        "domain; an undefined side is not a value that can satisfy or fail "
+                        "the relation, whatever the parsed form evaluated to"},
              expr)
         return
 
-    try:
-        value = sympy.simplify(expr.subs(point))
-    except Exception as exc:  # noqa: BLE001
-        emit({"status": "UNDECIDED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, expr)
+    # P0-C, enforced and not merely recorded. GPT's ruling is explicit: with
+    # legitimate false, neither FALSE_AT_WITNESS nor HOLDS_AT_WITNESS may be
+    # issued. T23 offered x = 7 for `Eq(2, 3)` and got FALSE_AT_WITNESS with
+    # an `establishes` line claiming the point was where it failed, while the
+    # legitimacy field sitting beside it already said the point was
+    # irrelevant. A verdict that contradicts its own evidence field is worse
+    # than no verdict.
+    if not legitimacy["legitimate"]:
+        emit({"status": "UNDECIDED", "witness": None, "offeredWitness": witness_text,
+              "relationHead": claim.head, "witnessLegitimacy": legitimacy,
+              "evidence": outcome,
+              "detail": f"no verdict is issued at this point: {legitimacy['detail']}. "
+                        f"Whether the claim itself holds is a separate question this run "
+                        f"did not ask."[:400]},
+             expr)
         return
 
-    if value is sympy.false:
-        sides = None
-        if isinstance(expr, sympy.Eq):
-            sides = {"lhs": str(sympy.simplify(expr.lhs.subs(point))),
-                     "rhs": str(sympy.simplify(expr.rhs.subs(point)))}
+    if outcome["verdict"] == semantic_fidelity.FAILS:
         emit({"status": "FALSE_AT_WITNESS", "witness": witness_text,
-              "sides": sides,
-              "witnessLegitimacy": semantic_fidelity.witness_legitimacy(
-                  expr, witness_text, expr.free_symbols),
-              "detail": "the claim fails at this exact point, so the universal statement is false"},
+              "sides": outcome.get("sides"), "relationHead": claim.head,
+              "witnessLegitimacy": legitimacy, "evidence": outcome,
+              "detail": f"the {claim.head} relation as written fails at this exact point, "
+                        f"so the universal statement is false"},
              expr)
-    elif value is sympy.true:
+    elif outcome["verdict"] == semantic_fidelity.HOLDS:
         emit({"status": "HOLDS_AT_WITNESS", "witness": witness_text,
-              "detail": "the claim holds here; one point that satisfies it establishes nothing about the universal statement"},
+              "sides": outcome.get("sides"), "relationHead": claim.head,
+              "witnessLegitimacy": legitimacy, "evidence": outcome,
+              "detail": "the claim holds here; one point that satisfies it establishes "
+                        "nothing about the universal statement"},
              expr)
     else:
         emit({"status": "UNDECIDED", "witness": witness_text,
-              "detail": f"substitution did not reduce to a truth value: {str(value)[:160]}"}, expr)
+              "relationHead": claim.head, "witnessLegitimacy": legitimacy,
+              "evidence": outcome,
+              "detail": f"substitution did not decide the {claim.head} relation: "
+                        f"{outcome.get('reason')}"[:300]},
+             expr)
 
 
 def find_witness(expr, symbols, candidates=None):

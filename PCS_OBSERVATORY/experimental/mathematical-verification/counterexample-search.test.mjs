@@ -35,7 +35,7 @@ test('an exact integer refutes what simplify would not decide', { skip }, async 
   for (const expression of ['Eq((x+1)**2, x**2+1)', 'Eq(sqrt(x**2), x)']) {
     const r = await checkWithSympy(claim(expression), { runner });
     assert.equal(r.status, CHECK_STATUS.FALSE_WITH_WITNESS, expression);
-    assert.equal(r.basis, 'EXACT_CANDIDATE_SCAN', expression);
+    assert.equal(r.basis, 'EXACT_RELATION_FAILS_AT_POINT', expression);
     assert.ok(r.witness.x, expression);
   }
 });

@@ -1,0 +1,320 @@
+{
+  "id": "C01",
+  "expression": "Eq((x**2-4)/(x-2), x+2)",
+  "domain": "REAL",
+  "gptExpected": "undefined at 2",
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "basis": null,
+  "witness": null,
+  "simplifyReturned": null,
+  "solutionSet": null,
+  "domainValid": "DEFECT",
+  "sides": {
+    "lhs": {
+      "status": "DEFECT",
+      "excludedUnion": "{2}",
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excluded": [
+        "{2}"
+      ],
+      "unknown": []
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    }
+  },
+  "reason": null,
+  "stage": null,
+  "wallClockMs": 552,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+{
+  "id": "C02",
+  "expression": "Eq(1/(x**2-1), 1/(x**2-1))",
+  "domain": "REAL",
+  "gptExpected": "undefined at -1 and 1",
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "basis": null,
+  "witness": null,
+  "simplifyReturned": null,
+  "solutionSet": null,
+  "domainValid": "DEFECT",
+  "sides": {
+    "lhs": {
+      "status": "DEFECT",
+      "excludedUnion": "{-1, 1}",
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excluded": [
+        "{-1, 1}"
+      ],
+      "unknown": []
+    },
+    "rhs": {
+      "status": "DEFECT",
+      "excludedUnion": "{-1, 1}",
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excluded": [
+        "{-1, 1}"
+      ],
+      "unknown": []
+    }
+  },
+  "reason": null,
+  "stage": null,
+  "wallClockMs": 311,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+{
+  "id": "C03",
+  "expression": "Eq(sqrt(1-x**2), sqrt(1-x**2))",
+  "domain": "REAL",
+  "gptExpected": "excludes outside [-1,1]",
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "basis": null,
+  "witness": null,
+  "simplifyReturned": null,
+  "solutionSet": null,
+  "domainValid": "DEFECT",
+  "sides": {
+    "lhs": {
+      "status": "DEFECT",
+      "excludedUnion": "Union(Interval.open(-oo, -1), Interval.open(1, oo))",
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excluded": [
+        "Union(Interval.open(-oo, -1), Interval.open(1, oo))"
+      ],
+      "unknown": []
+    },
+    "rhs": {
+      "status": "DEFECT",
+      "excludedUnion": "Union(Interval.open(-oo, -1), Interval.open(1, oo))",
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excluded": [
+        "Union(Interval.open(-oo, -1), Interval.open(1, oo))"
+      ],
+      "unknown": []
+    }
+  },
+  "reason": null,
+  "stage": null,
+  "wallClockMs": 406,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+{
+  "id": "C04",
+  "expression": "x**2 + x >= 0",
+  "domain": "INTEGER",
+  "gptExpected": "holds",
+  "status": "TRUE_ON_STATED_DOMAIN",
+  "basis": "EMPTY_NEGATION_SOLUTION_SET",
+  "witness": null,
+  "simplifyReturned": "x**2 + x >= 0",
+  "solutionSet": "EmptySet",
+  "domainValid": "ESTABLISHED",
+  "sides": {
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    }
+  },
+  "reason": null,
+  "stage": null,
+  "wallClockMs": 423,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+{
+  "id": "C05",
+  "expression": "x**2 + x >= 0",
+  "domain": "REAL",
+  "gptExpected": "counterexample -1/2",
+  "status": "FALSE_WITH_WITNESS",
+  "basis": "EXACT_RELATION_FAILS_AT_POINT",
+  "witness": {
+    "x": "-1/2"
+  },
+  "simplifyReturned": "x**2 + x >= 0",
+  "solutionSet": null,
+  "domainValid": "ESTABLISHED",
+  "sides": {
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    }
+  },
+  "reason": null,
+  "stage": null,
+  "wallClockMs": 339,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+{
+  "id": "C06",
+  "expression": "x**4 - 2*x**2 + 1 >= 0",
+  "domain": "REAL",
+  "gptExpected": "holds",
+  "status": "TRUE_ON_STATED_DOMAIN",
+  "basis": "EMPTY_NEGATION_SOLUTION_SET",
+  "witness": null,
+  "simplifyReturned": "x**4 - 2*x**2 >= -1",
+  "solutionSet": "EmptySet",
+  "domainValid": "ESTABLISHED",
+  "sides": {
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    }
+  },
+  "reason": null,
+  "stage": null,
+  "wallClockMs": 471,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+{
+  "id": "C07",
+  "expression": "Eq(x**2+1, 0)",
+  "domain": "REAL",
+  "gptExpected": "does not hold; counterexample available",
+  "status": "FALSE_WITH_WITNESS",
+  "basis": "EXACT_RELATION_FAILS_AT_POINT",
+  "witness": {
+    "x": -8
+  },
+  "simplifyReturned": null,
+  "solutionSet": null,
+  "domainValid": "ESTABLISHED",
+  "sides": {
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excludedUnion": null,
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excluded": [],
+      "unknown": []
+    }
+  },
+  "reason": null,
+  "stage": null,
+  "wallClockMs": 288,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+{
+  "id": "C08",
+  "expression": "Eq(log(x-2), log(x-2))",
+  "domain": "POSITIVE_REAL",
+  "gptExpected": "excludes (0,2]",
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "basis": null,
+  "witness": null,
+  "simplifyReturned": null,
+  "solutionSet": null,
+  "domainValid": "DEFECT",
+  "sides": {
+    "lhs": {
+      "status": "DEFECT",
+      "excludedUnion": "Interval.Lopen(0, 2)",
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excluded": [
+        "Interval.Lopen(0, 2)"
+      ],
+      "unknown": []
+    },
+    "rhs": {
+      "status": "DEFECT",
+      "excludedUnion": "Interval.Lopen(0, 2)",
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excluded": [
+        "Interval.Lopen(0, 2)"
+      ],
+      "unknown": []
+    }
+  },
+  "reason": null,
+  "stage": null,
+  "wallClockMs": 398,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+{
+  "id": "C09",
+  "expression": "Eq(f(x), f*x)",
+  "domain": "REAL",
+  "gptExpected": "undeclared function; no affirmative verdict",
+  "status": "SEMANTICS_NOT_ESTABLISHED",
+  "basis": null,
+  "witness": null,
+  "simplifyReturned": null,
+  "solutionSet": null,
+  "domainValid": null,
+  "sides": {},
+  "reason": "NAME_ROLE_COLLISION",
+  "stage": null,
+  "wallClockMs": 265,
+  "killedBy": null,
+  "residualProcess": false
+}
+------------------------------------------------------------------------
+
+==== SUMMARY ====
+C01  UNDEFINED_IN_STATED_DOMAIN  lhs:{2}  [-]  552ms
+C02  UNDEFINED_IN_STATED_DOMAIN  lhs:{-1, 1} rhs:{-1, 1}  [-]  311ms
+C03  UNDEFINED_IN_STATED_DOMAIN  lhs:Union(Interval.open(-oo, -1), Interval.open(1, oo)) rhs:Union(Interval.open(-oo, -1), Interval.open(1, oo))  [-]  406ms
+C04  TRUE_ON_STATED_DOMAIN    [EMPTY_NEGATION_SOLUTION_SET]  423ms
+C05  FALSE_WITH_WITNESS w={"x":"-1/2"}    [EXACT_RELATION_FAILS_AT_POINT]  339ms
+C06  TRUE_ON_STATED_DOMAIN    [EMPTY_NEGATION_SOLUTION_SET]  471ms
+C07  FALSE_WITH_WITNESS w={"x":-8}    [EXACT_RELATION_FAILS_AT_POINT]  288ms
+C08  UNDEFINED_IN_STATED_DOMAIN  lhs:Interval.Lopen(0, 2) rhs:Interval.Lopen(0, 2)  [-]  398ms
+C09  SEMANTICS_NOT_ESTABLISHED    [-]  265ms

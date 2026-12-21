@@ -122,11 +122,17 @@ test('a closed false statement is still refuted, without a fabricated point', { 
   assert.equal(r.status, CHECK_STATUS.FALSE_ON_STATED_DOMAIN);
   assert.equal(r.witness, null);
   assert.equal(r.witnessLegitimacy.legitimate, false);
-  assert.equal(r.witnessLegitimacy.reason, 'NO_FREE_SYMBOL_IN_PARSE');
+  assert.equal(r.witnessLegitimacy.reason, 'CLAIM_HAS_NO_FREE_VARIABLE');
   // The refutation is NOT withdrawn. 1 = 2 is false.
   assert.notEqual(r.status, CHECK_STATUS.UNDECIDED);
+  // The contract was narrowed on 2026-12-21: this status now asserts failure
+  // at EVERY point of a non-empty domain, or an exact decision on a closed
+  // statement, and says which in `scope`. A claim merely false somewhere does
+  // not come here.
   assert.match(DOMAIN_STATUS_MEANING.FALSE_ON_STATED_DOMAIN,
-               /not weakened by having no witness/);
+               /fails at EVERY point of a non-empty declared domain/);
+  assert.match(DOMAIN_STATUS_MEANING.FALSE_ON_STATED_DOMAIN, /different facts/);
+  assert.equal(r.scope, 'CLOSED_STATEMENT_DECIDED_EXACTLY');
 });
 
 test('a genuine witness is kept', { skip }, async () => {
@@ -210,7 +216,7 @@ test('C07: a sound Boolean collapse keeps the witness it earned', { skip }, asyn
 
   assert.equal(r.status, CHECK_STATUS.FALSE_WITH_WITNESS);
   assert.ok(r.witness, 'the point survives');
-  assert.equal(r.basis, 'EXACT_INEQUALITY_OF_SIDES_AT_POINT');
+  assert.equal(r.basis, 'EXACT_RELATION_FAILS_AT_POINT');
   assert.equal(r.witnessLegitimacy.establishedAgainst, 'THE_TWO_SIDES_AS_WRITTEN');
 });
 

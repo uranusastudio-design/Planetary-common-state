@@ -398,12 +398,50 @@ def _collides(classification, name):
                for problem in classification["problems"])
 
 
+#: Infix relational operators and the head each one means. Longest first,
+#: so `<=` is never read as `<` followed by `=`. MVL's own formula corpus is
+#: written in infix - `x**2 >= x` - and the first version of this scanner
+#: recognised only the call form `Ge(x**2, x)`. The shared statement was
+#: therefore empty for most of the existing suite, and a refutation that had
+#: a perfectly good witness at x = 1/2 came back as "false at every point of
+#: the domain". Both halves of that were wrong; the regression suite caught
+#: it before it left the machine.
+INFIX_RELATIONS = (
+    ("==", "Eq"), ("!=", "Ne"), ("<=", "Le"), (">=", "Ge"), ("<", "Lt"), (">", "Gt"),
+)
+
+
+def _infix_sides(text):
+    """Split on the outermost infix relational operator, or None."""
+    depth = 0
+    index = 0
+    while index < len(text):
+        character = text[index]
+        if character in "([{":
+            depth += 1
+        elif character in ")]}":
+            depth -= 1
+        elif depth == 0:
+            for token, head in INFIX_RELATIONS:
+                if not text.startswith(token, index):
+                    continue
+                # `**` is not a relation, and neither is the `=` of a keyword
+                # argument; only the operators above, at depth zero, are.
+                left, right = text[:index].strip(), text[index + len(token):].strip()
+                if left and right:
+                    return head, left, right
+                return None
+        index += 1
+    return None
+
+
 def relation_sides(text):
     """The two sides of the outermost written relation, as source text.
 
     Returned so each side can be parsed on its OWN, which never invokes the
-    relation constructor and therefore cannot be collapsed by it. Returns
-    None when the text's outermost call is not a relation.
+    relation constructor and therefore cannot be collapsed by it. Handles
+    both the call form, `Eq(a, b)`, and the infix form, `a == b`. Returns
+    None when the text states no relation at the outermost level.
     """
     for match in _IDENTIFIER.finditer(text):
         name = match.group(0)
@@ -423,7 +461,7 @@ def relation_sides(text):
             elif character == "," and depth == 0:
                 return name, body[:offset].strip(), body[offset + 1:].strip()
         return None
-    return None
+    return _infix_sides(text)
 
 
 def side_value_status(side_expression):
@@ -438,10 +476,22 @@ def side_value_status(side_expression):
         Sum(1/n, (n, 1, oo)).is_comparable
           -> ValueError: Sum diverges like n^-1
 
-    and in the first case SymPy's own `is_eq` SWALLOWS that TypeError and
-    returns False, so `Eq(Integral(1/x, (x, -1, 1)), 0)` is False - a
-    refutation produced by a failed numerical attempt, not by mathematics.
-    A side whose value cannot be asked for is not a side a verdict rests on.
+    CORRECTION, 2026-12-21. An earlier version of this docstring said that
+    SymPy's `is_eq` swallows that TypeError. Traced against SymPy's source
+    and with `_n2` instrumented, that is FALSE: `_n2` is never called on this
+    input and no exception is raised or swallowed. `is_eq` returns at its
+    first branch, `if z is False and _dif.is_commutative`, because
+
+        Integral(1/x, (x, -1, 1)).is_zero  ->  False
+
+    SymPy's ASSUMPTION system asserts that the unevaluated divergent integral
+    is not zero, without evaluating it. Measured across neighbours, it is the
+    only one of them that answers at all: the convergent integral, both
+    infinite sums and the finite sum all return None. The exceptions above
+    appear only when `is_comparable` is called DIRECTLY, which the relation
+    path does not do - they are still the right test here, because a side
+    whose value cannot be asked for is not a side a verdict rests on, but
+    they are not the mechanism behind S15.
     """
     unestablished = [
         (type(node).__name__, UNESTABLISHED_OPERATIONS[type(node).__name__])
@@ -468,46 +518,183 @@ def _boolean_atom(parsed):
     return isinstance(parsed, sympy.logic.boolalg.BooleanAtom)
 
 
-def witness_legitimacy(parsed, witness, symbols):
-    """Whether this point is a witness at all. Returns a verdict dict.
+# ---- the claim as written, shared by both decision paths ----------------
 
-    Measured on candidate 11e08349: `Eq(Integral(1/x, (x, -1, 1)), 0)` was
-    reported FALSE_WITH_WITNESS with the witness {"x": -8}. Every part of
-    that is wrong at once. `x` is the integration variable, BOUND by the
-    integral, so it is not a free variable of the claim and assigning it a
-    value means nothing. -8 lies outside the interval the integral is taken
-    over. And the substitution "worked" only because the parse was already
-    the Boolean False, which no substitution can change.
+#: What a relation head asserts about (lhs - rhs), asked of SymPy's
+#: assumption system rather than of a relation constructor. Building
+#: `Lt(a, b)` to find out whether a < b is how the constructor gets a chance
+#: to collapse the question; asking whether the difference is negative does
+#: not. Each head has its OWN semantics here: four of GPT's T-cases turn on
+#: the difference between them, and `two sides differ` refutes Eq alone.
+_DIFFERENCE_TEST = {
+    "Eq": ("is_zero", True), "Equality": ("is_zero", True),
+    "Ne": ("is_zero", False), "Unequality": ("is_zero", False),
+    "Lt": ("is_negative", True), "StrictLessThan": ("is_negative", True),
+    "Le": ("is_nonpositive", True), "LessThan": ("is_nonpositive", True),
+    "Gt": ("is_positive", True), "StrictGreaterThan": ("is_positive", True),
+    "Ge": ("is_nonnegative", True), "GreaterThan": ("is_nonnegative", True),
+}
 
-    So a refutation has to show its point is a point: a free symbol of the
-    parsed statement, with both sides defined there. A claim with no free
-    variables can still be refuted, but not with an invented point - it needs
-    a basis of its own, which is the caller's business, not a fabricated
-    witness.
+HOLDS = "HOLDS"
+FAILS = "FAILS"
+UNDEFINED = "UNDEFINED"
+NOT_DECIDED = "NOT_DECIDED"
+
+
+class Statement:
+    """The claim as the author wrote it, before SymPy evaluated anything.
+
+    Both decision paths are handed one of these and nothing else about the
+    claim. That is the whole point of the U3 close-out: `checkWithSympy` and
+    `refuteWithWitness` each used to re-derive what the statement was, from
+    `expr.lhs` and `expr.rhs` - attributes a collapsed Boolean does not have.
+    Four defects came out of that single assumption:
+
+        C09  a function read as a product       -> false affirmation
+        S15  a divergent integral as a Boolean  -> false refutation
+        T22  Ne(1/x, 0) as BooleanTrue          -> undefined read as holding
+        T23  legitimacy recorded, not enforced  -> fabricated witness
+
+    The sides here are parsed SEPARATELY from the source text, which never
+    invokes the relation constructor, so they survive whatever SymPy did to
+    the relation as a whole.
+    """
+
+    __slots__ = ("head", "lhs", "rhs", "lhs_text", "rhs_text", "parsed", "parse_error")
+
+    def __init__(self, head, lhs, rhs, lhs_text, rhs_text, parsed, parse_error):
+        self.head = head
+        self.lhs = lhs
+        self.rhs = rhs
+        self.lhs_text = lhs_text
+        self.rhs_text = rhs_text
+        self.parsed = parsed
+        self.parse_error = parse_error
+
+    @property
+    def side_symbols(self):
+        """Free symbols of the SIDES - the only symbols a point may assign.
+
+        Not the symbols that occur in the text: `Eq(2, 3)` mentions no symbol
+        at all, and `Sum(n, (n, 1, 10))` mentions `n` as a BOUND variable.
+        SymPy's own free_symbols on the side expressions answers both, and
+        does not need a scope analyser of its own - which would be U4's.
+        """
+        found = set()
+        for side in (self.lhs, self.rhs):
+            if side is not None:
+                found |= side.free_symbols
+        return found
+
+    def relation_at(self, point, undefined_at_point):
+        """Whether the ORIGINAL relation holds at this point.
+
+        Returns HOLDS / FAILS / UNDEFINED / NOT_DECIDED with its working. The
+        two sides are substituted and compared under the head's own meaning;
+        no relation object is constructed, so nothing can collapse. An
+        undefined side is reported as UNDEFINED and never as either outcome -
+        `1/x != 0` at x = 0 is neither true nor false.
+        """
+        if self.lhs is None or self.rhs is None or self.head not in _DIFFERENCE_TEST:
+            return {"verdict": NOT_DECIDED, "reason": "NO_SIDES_OR_UNKNOWN_RELATION"}
+        for label, side in (("lhs", self.lhs), ("rhs", self.rhs)):
+            if undefined_at_point(side, point) is True:
+                return {"verdict": UNDEFINED, "undefinedSide": label,
+                        "sideText": str(side)[:120],
+                        "reason": "ORIGINAL_OPERATION_UNDEFINED_AT_POINT"}
+        try:
+            left = sympy.simplify(self.lhs.subs(point))
+            right = sympy.simplify(self.rhs.subs(point))
+        except Exception as exc:  # noqa: BLE001
+            return {"verdict": NOT_DECIDED, "reason": f"{type(exc).__name__}"}
+        for value, label in ((left, "lhs"), (right, "rhs")):
+            if value in (sympy.nan, sympy.zoo, sympy.oo, -sympy.oo):
+                return {"verdict": UNDEFINED, "undefinedSide": label,
+                        "sideText": str(value)[:120],
+                        "reason": "SIDE_HAS_NO_VALUE_AT_POINT"}
+        attribute, holds_when = _DIFFERENCE_TEST[self.head]
+        try:
+            answer = getattr(sympy.simplify(left - right), attribute)
+        except Exception as exc:  # noqa: BLE001
+            return {"verdict": NOT_DECIDED, "reason": f"{type(exc).__name__}"}
+        if answer is None:
+            return {"verdict": NOT_DECIDED, "reason": f"{attribute} is undetermined",
+                    "sides": {"lhs": str(left)[:120], "rhs": str(right)[:120]}}
+        return {
+            "verdict": HOLDS if bool(answer) is holds_when else FAILS,
+            "relationHead": self.head,
+            "test": f"(lhs - rhs).{attribute}",
+            "testResult": bool(answer),
+            "sides": {"lhs": str(left)[:120], "rhs": str(right)[:120]},
+        }
+
+
+def statement(text, parse_side, parsed=None, parse_error=None):
+    """Build the shared Statement from the source text. Never raises."""
+    written = relation_sides(text)
+    if written is None:
+        return Statement(None, None, None, None, None, parsed, parse_error)
+    head, left_text, right_text = written
+    sides = []
+    for source in (left_text, right_text):
+        try:
+            sides.append(parse_side(source))
+        except Exception:  # noqa: BLE001
+            sides.append(None)
+    return Statement(head, sides[0], sides[1], left_text, right_text,
+                     parsed, parse_error)
+
+
+def witness_legitimacy(claim, witness, undefined_at_point=None):
+    """Whether this point is a witness at all, judged on the claim AS WRITTEN.
+
+    It used to be judged on the parsed expression, which is exactly where the
+    old defects lived: a collapsed Boolean has no sides, so there was nothing
+    to check the point against and the check reported only that there was
+    nothing to check. The point is now held against the SIDES, which survive
+    the collapse, and the same answer is binding on both decision paths.
+
+    Three different failures, kept apart because they establish different
+    things:
+
+      * the point assigns a name the sides do not contain - `x = -8` offered
+        for `Eq(1, 2)`, or for the BOUND variable of `Sum(n, (n, 1, 10))`;
+      * the point leaves an original operation undefined - `1/x` at x = 0,
+        which is neither satisfaction nor failure;
+      * there is no point at all.
     """
     if witness is None:
         return {"legitimate": False, "reason": "NO_WITNESS",
-                "detail": "no point was produced, so nothing was refuted at a point"}
-    if _boolean_atom(parsed):
-        # A Boolean parse does NOT mean no witness exists. `Eq(x**2 + 1, 0)`
-        # collapses to False because SymPy deduced x**2 + 1 > 0 from the real
-        # assumption - a sound deduction - and x = -8 is still a perfectly
-        # good counterexample: 65 is not 0, both sides are defined, x is free.
-        # Rejecting it for the shape of the parse cost U2 a witness it had
-        # earned. So the caller re-derives the point against the two SIDES,
-        # and this function is told the outcome rather than guessing it.
-        return {"legitimate": False, "reason": "NO_FREE_SYMBOL_IN_PARSE",
-                "detail": ("the parse is a Boolean, so no point can be checked against "
-                           "it directly; a witness for this claim has to be established "
-                           "against the two sides as written")}
-    free = {str(symbol) for symbol in parsed.free_symbols}
-    bound = [name for name in witness if name not in free]
-    if bound:
-        return {"legitimate": False, "reason": "NOT_A_FREE_VARIABLE",
-                "detail": (f"{', '.join(sorted(bound))} is not a free symbol of the parsed "
-                           f"statement; a value assigned to a bound variable states nothing"),
+                "detail": "no point was produced, so nothing was shown at a point"}
+    free = {str(symbol) for symbol in claim.side_symbols}
+    if not free:
+        return {"legitimate": False, "reason": "CLAIM_HAS_NO_FREE_VARIABLE",
+                "detail": ("the two sides as written contain no free symbol, so no point "
+                           "can bear on this claim; a closed statement is settled by exact "
+                           "evaluation, not by a point"),
+                "freeSymbols": []}
+    irrelevant = sorted(name for name in witness if name not in free)
+    if irrelevant:
+        return {"legitimate": False, "reason": "NOT_A_FREE_VARIABLE_OF_THE_SIDES",
+                "detail": (f"{', '.join(irrelevant)} does not occur free in either side as "
+                           f"written; assigning it states nothing about the claim. A name "
+                           f"that appears in the text may still be bound - the index of a "
+                           f"finite sum is the ordinary case"),
                 "freeSymbols": sorted(free)}
-    return {"legitimate": True, "reason": None, "freeSymbols": sorted(free)}
+    if undefined_at_point is not None:
+        point = {}
+        for symbol in claim.side_symbols:
+            if str(symbol) in witness:
+                point[symbol] = sympy.sympify(witness[str(symbol)])
+        for label, side in (("lhs", claim.lhs), ("rhs", claim.rhs)):
+            if side is not None and undefined_at_point(side, point) is True:
+                return {"legitimate": False, "reason": "ORIGINAL_OPERATION_UNDEFINED",
+                        "undefinedSide": label,
+                        "detail": (f"the {label} as written is undefined at this point, so "
+                                   f"the point neither satisfies nor fails the relation"),
+                        "freeSymbols": sorted(free)}
+    return {"legitimate": True, "reason": None, "freeSymbols": sorted(free),
+            "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN"}
 
 
 def relation_integrity(text, parsed, parse_side, parse_error=None):
@@ -520,6 +707,13 @@ def relation_integrity(text, parsed, parse_side, parse_error=None):
         this engine saw it;
       * the text wrote a relation and the parse RAISED, which is the same
         event with the exception not swallowed.
+
+    The mechanism is NOT a swallowed numerical exception; see the correction
+    in `side_value_status`. SymPy's assumption system answers
+    `Integral(1/x, (x, -1, 1)).is_zero` as False and `is_eq` returns at its
+    first branch. The check below does not depend on which it was: it is on
+    the RESULT, and a result that cannot be traced to mathematics is refused
+    whatever produced it.
 
     `evaluate=False` is not a defence: measured 2026-12-21, the parser's
     `evaluate=False` still returns BooleanFalse for

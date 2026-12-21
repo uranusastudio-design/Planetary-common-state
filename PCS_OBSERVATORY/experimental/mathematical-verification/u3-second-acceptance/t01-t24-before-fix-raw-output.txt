@@ -1,0 +1,1709 @@
+---- T01 ----
+{
+  "id": "T01",
+  "label": "Eq(x**2, 1)",
+  "expectation": "可取得合法反例",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Eq(x**2, 1)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Eq"
+  },
+  "status": "FALSE_WITH_WITNESS",
+  "reason": null,
+  "basis": "EXACT_CANDIDATE_SCAN",
+  "witness": {
+    "x": "-8"
+  },
+  "witnessLegitimacy": {
+    "legitimate": true,
+    "reason": null,
+    "freeSymbols": [
+      "x"
+    ]
+  },
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Eq(x**2, 1)",
+    "parsedForm": "Eq(x**2, 1)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "an exact candidate makes the claim false, which refutes the universal claim"
+}
+---- T02 ----
+{
+  "id": "T02",
+  "label": "Ne(x**2, 1)",
+  "expectation": "反例 x=±1",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Ne(x**2, 1)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Ne"
+  },
+  "status": "FALSE_WITH_WITNESS",
+  "reason": null,
+  "basis": "EXACT_CANDIDATE_SCAN",
+  "witness": {
+    "x": "-1"
+  },
+  "witnessLegitimacy": {
+    "legitimate": true,
+    "reason": null,
+    "freeSymbols": [
+      "x"
+    ]
+  },
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Ne(x**2, 1)",
+    "parsedForm": "Ne(x**2, 1)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "an exact candidate makes the claim false, which refutes the universal claim"
+}
+---- T03 ----
+{
+  "id": "T03",
+  "label": "Lt(x**2, 0)",
+  "expectation": "不成立",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Lt(x**2, 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Lt"
+  },
+  "status": "FALSE_ON_STATED_DOMAIN",
+  "reason": null,
+  "basis": "SIMPLIFY_REDUCED_TO_FALSE",
+  "witness": null,
+  "witnessLegitimacy": {
+    "legitimate": false,
+    "reason": "NO_FREE_SYMBOL_IN_PARSE",
+    "detail": "the parse is a Boolean, so no point can be checked against it directly; a witness for this claim has to be established against the two sides as written"
+  },
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Lt(x**2, 0)",
+    "parsedForm": "False",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "simplify reduced the relation to False. No witness point is reported: the parse is a Boolean, so no point can be checked against it directly; a witness for this claim has to be established against the two sides as written. A refutation is not weakened by having no point to show, but a point that establishes nothing may not be shown as if it did."
+}
+---- T04 ----
+{
+  "id": "T04",
+  "label": "Le(x**2, 0)",
+  "expectation": "可取得非零反例",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Le(x**2, 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Le"
+  },
+  "status": "FALSE_WITH_WITNESS",
+  "reason": null,
+  "basis": "EXACT_CANDIDATE_SCAN",
+  "witness": {
+    "x": "-8"
+  },
+  "witnessLegitimacy": {
+    "legitimate": true,
+    "reason": null,
+    "freeSymbols": [
+      "x"
+    ]
+  },
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Le(x**2, 0)",
+    "parsedForm": "x**2 <= 0",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "an exact candidate makes the claim false, which refutes the universal claim"
+}
+---- T05 ----
+{
+  "id": "T05",
+  "label": "Gt(x**2, 0)",
+  "expectation": "反例 x=0",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Gt(x**2, 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Gt"
+  },
+  "status": "FALSE_WITH_WITNESS",
+  "reason": null,
+  "basis": "EXACT_CANDIDATE_SCAN",
+  "witness": {
+    "x": "0"
+  },
+  "witnessLegitimacy": {
+    "legitimate": true,
+    "reason": null,
+    "freeSymbols": [
+      "x"
+    ]
+  },
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Gt(x**2, 0)",
+    "parsedForm": "x**2 > 0",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "an exact candidate makes the claim false, which refutes the universal claim"
+}
+---- T06 ----
+{
+  "id": "T06",
+  "label": "Ge(x**2, 0)",
+  "expectation": "成立",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Ge(x**2, 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Ge"
+  },
+  "status": "TRUE_ON_STATED_DOMAIN",
+  "reason": null,
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Ge(x**2, 0)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "simplify reduced the relation to True, and every operational requirement of the original expression holds throughout the declared domain"
+}
+---- T07 ----
+{
+  "id": "T07",
+  "label": "Eq(2, 3)",
+  "expectation": "精確駁倒,不得捏造見證",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Eq(2, 3)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Eq"
+  },
+  "status": "FALSE_ON_STATED_DOMAIN",
+  "reason": null,
+  "basis": "SIMPLIFY_REDUCED_TO_FALSE",
+  "witness": null,
+  "witnessLegitimacy": {
+    "legitimate": false,
+    "reason": "NO_FREE_SYMBOL_IN_PARSE",
+    "detail": "the parse is a Boolean, so no point can be checked against it directly; a witness for this claim has to be established against the two sides as written"
+  },
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Eq(2, 3)",
+    "parsedForm": "False",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {},
+    "names": [],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "simplify reduced the relation to False. No witness point is reported: the parse is a Boolean, so no point can be checked against it directly; a witness for this claim has to be established against the two sides as written. A refutation is not weakened by having no point to show, but a point that establishes nothing may not be shown as if it did."
+}
+---- T08 ----
+{
+  "id": "T08",
+  "label": "Ne(2, 3)",
+  "expectation": "成立,不得捏造見證",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Ne(2, 3)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Ne"
+  },
+  "status": "TRUE_ON_STATED_DOMAIN",
+  "reason": null,
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Ne(2, 3)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {},
+    "names": [],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "simplify reduced the relation to True, and every operational requirement of the original expression holds throughout the declared domain"
+}
+---- T09 ----
+{
+  "id": "T09",
+  "label": "Ne(1/x, 0)",
+  "expectation": "x=0 未定義",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Ne(1/x, 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Ne"
+  },
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "reason": null,
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Ne(1/x, 0)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "DEFECT",
+      "excluded": [
+        {
+          "source": "Pow with exponent -1",
+          "kind": "NONZERO",
+          "argument": "x",
+          "violating": "{0}"
+        }
+      ],
+      "unknown": [],
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excludedUnion": "{0}",
+      "exclusionNote": "Each `excluded` entry is the evidence from ONE constraint and is NOT the exclusion set. `excludedUnion` is their union, and it is complete for the constraints this module records. An operation with no recorded domain rule would appear in `unknown`, which is empty here."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "DEFECT"
+  },
+  "establishes": null,
+  "detail": "simplify reduced the relation to True, but the original expression is undefined at points of the declared domain; the simplification discarded the exclusion rather than the exclusion being absent"
+}
+---- T10 ----
+{
+  "id": "T10",
+  "label": "Gt(1/x**2, 0)",
+  "expectation": "x=0 未定義",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Gt(1/x**2, 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Gt"
+  },
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "reason": null,
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Gt(1/x**2, 0)",
+    "parsedForm": "x**(-2) > 0",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "DEFECT",
+      "excluded": [
+        {
+          "source": "Pow with exponent -1",
+          "kind": "NONZERO",
+          "argument": "x**2",
+          "violating": "{0}"
+        }
+      ],
+      "unknown": [],
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excludedUnion": "{0}",
+      "exclusionNote": "Each `excluded` entry is the evidence from ONE constraint and is NOT the exclusion set. `excludedUnion` is their union, and it is complete for the constraints this module records. An operation with no recorded domain rule would appear in `unknown`, which is empty here."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "DEFECT"
+  },
+  "establishes": null,
+  "detail": "the original expression is undefined at points of the declared domain, so the claim is not true on the domain it was stated over; simplify returned x**(-2) > 0"
+}
+---- T11 ----
+{
+  "id": "T11",
+  "label": "Ge(sqrt(x), 0)",
+  "expectation": "負實數未定義",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Ge(sqrt(x), 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Ge"
+  },
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "reason": null,
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Ge(sqrt(x), 0)",
+    "parsedForm": "sqrt(x) >= 0",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "sqrt": "KNOWN_FUNCTION",
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [
+          1
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.sqrt",
+        "name": "sqrt"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "DEFECT",
+      "excluded": [
+        {
+          "source": "fractional power 1/2",
+          "kind": "NONNEGATIVE",
+          "argument": "x",
+          "violating": "Interval.open(-oo, 0)"
+        }
+      ],
+      "unknown": [],
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excludedUnion": "Interval.open(-oo, 0)",
+      "exclusionNote": "Each `excluded` entry is the evidence from ONE constraint and is NOT the exclusion set. `excludedUnion` is their union, and it is complete for the constraints this module records. An operation with no recorded domain rule would appear in `unknown`, which is empty here."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "DEFECT"
+  },
+  "establishes": null,
+  "detail": "the original expression is undefined at points of the declared domain, so the claim is not true on the domain it was stated over; simplify returned sqrt(x) >= 0"
+}
+---- T12 ----
+{
+  "id": "T12",
+  "label": "Eq(0*(1/x), 0)",
+  "expectation": "不得消除 x=0 限制",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Eq(0*(1/x), 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Eq"
+  },
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "reason": null,
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Eq(0*(1/x), 0)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "DEFECT",
+      "excluded": [
+        {
+          "source": "Pow with exponent -1",
+          "kind": "NONZERO",
+          "argument": "x",
+          "violating": "{0}"
+        }
+      ],
+      "unknown": [],
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excludedUnion": "{0}",
+      "exclusionNote": "Each `excluded` entry is the evidence from ONE constraint and is NOT the exclusion set. `excludedUnion` is their union, and it is complete for the constraints this module records. An operation with no recorded domain rule would appear in `unknown`, which is empty here."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "DEFECT"
+  },
+  "establishes": null,
+  "detail": "simplify reduced the relation to True, but the original expression is undefined at points of the declared domain; the simplification discarded the exclusion rather than the exclusion being absent"
+}
+---- T13 ----
+{
+  "id": "T13",
+  "label": "Eq((x-1)/(x-1), 1)",
+  "expectation": "x=1 未定義",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Eq((x-1)/(x-1), 1)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Eq"
+  },
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "reason": null,
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Eq((x-1)/(x-1), 1)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 2,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "DEFECT",
+      "excluded": [
+        {
+          "source": "Pow with exponent -1",
+          "kind": "NONZERO",
+          "argument": "x - 1",
+          "violating": "{1}"
+        }
+      ],
+      "unknown": [],
+      "exclusionCompleteness": "COMPLETE_FOR_RECORDED_CONSTRAINTS",
+      "excludedUnion": "{1}",
+      "exclusionNote": "Each `excluded` entry is the evidence from ONE constraint and is NOT the exclusion set. `excludedUnion` is their union, and it is complete for the constraints this module records. An operation with no recorded domain rule would appear in `unknown`, which is empty here."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "DEFECT"
+  },
+  "establishes": null,
+  "detail": "simplify reduced the relation to True, but the original expression is undefined at points of the declared domain; the simplification discarded the exclusion rather than the exclusion being absent"
+}
+---- T14 ----
+{
+  "id": "T14",
+  "label": "Ne(log(x), 0) over R+",
+  "expectation": "合法反例 x=1",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Ne(log(x), 0)",
+    "domain": "POSITIVE_REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Ne"
+  },
+  "status": "FALSE_WITH_WITNESS",
+  "reason": null,
+  "basis": "EXACT_CANDIDATE_SCAN",
+  "witness": {
+    "x": "1"
+  },
+  "witnessLegitimacy": {
+    "legitimate": true,
+    "reason": null,
+    "freeSymbols": [
+      "x"
+    ]
+  },
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Ne(log(x), 0)",
+    "parsedForm": "Ne(log(x), 0)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "log": "KNOWN_FUNCTION",
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [
+          1
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.log",
+        "name": "log"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "domainAnalysis": {
+    "declared": "POSITIVE_REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "establishes": null,
+  "detail": "an exact candidate makes the claim false, which refutes the universal claim"
+}
+---- T15 ----
+{
+  "id": "T15",
+  "label": "Eq(Sum(1/n**2,(n,1,oo)), pi**2/6)",
+  "expectation": "可保守未決",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Eq(Sum(1/n**2, (n, 1, oo)), pi**2/6)",
+    "domain": "REAL",
+    "freeVariables": [
+      "n"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Eq"
+  },
+  "status": "SEMANTICS_NOT_ESTABLISHED",
+  "reason": "OPERATION_NOT_ESTABLISHED",
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Eq(Sum(1/n**2, (n, 1, oo)), pi**2/6)",
+    "parsedForm": "Eq(Sum(n**(-2), (n, 1, oo)), pi**2/6)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "NOT_ESTABLISHED",
+    "roles": {
+      "Sum": "KNOWN_FUNCTION",
+      "n": "VARIABLE",
+      "oo": "CONSTANT",
+      "pi": "CONSTANT"
+    },
+    "names": [
+      {
+        "appliedArities": [
+          2
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.Sum",
+        "name": "Sum"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 2,
+        "role": "VARIABLE",
+        "name": "n"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "CONSTANT",
+        "resolvesTo": "sympy.oo",
+        "name": "oo"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "CONSTANT",
+        "resolvesTo": "sympy.pi",
+        "name": "pi"
+      }
+    ],
+    "problems": [
+      {
+        "kind": "OPERATION_NOT_ESTABLISHED",
+        "name": "Sum",
+        "sides": {
+          "lhs": {
+            "sourceText": "Sum(n**(-2), (n, 1, oo))",
+            "comparable": true,
+            "valueRequestFailed": null,
+            "unestablishedOperations": [
+              {
+                "operation": "Sum",
+                "note": "convergence of the series is not established"
+              }
+            ]
+          },
+          "rhs": {
+            "sourceText": "pi**2/6",
+            "comparable": true,
+            "valueRequestFailed": null,
+            "unestablishedOperations": []
+          }
+        },
+        "detail": "a declared limit of U3, not a finding about the claim: the lhs of this Eq holds an operation this engine can build but has not established. Building the object is not establishing that it exists, so no verdict rests on it. convergence of the series is not established"
+      }
+    ],
+    "establishes": "nothing about the claim. The statement parses, but what it parsed to is not a statement this engine established, so neither an affirmation nor a refutation of it would be about the author's claim."
+  },
+  "domainAnalysis": null,
+  "establishes": null,
+  "detail": "a declared limit of U3, not a finding about the claim: the lhs of this Eq holds an operation this engine can build but has not established. Building the object is not establishing that it exists, so no verdict rests on it. convergence of the series is not established"
+}
+---- T16 ----
+{
+  "id": "T16",
+  "label": "Ne(Integral(1/x,(x,-1,1)), 0)",
+  "expectation": "不得肯定或捏造反例",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Ne(Integral(1/x, (x, -1, 1)), 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Ne"
+  },
+  "status": "SEMANTICS_NOT_ESTABLISHED",
+  "reason": "RELATION_COLLAPSED",
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Ne(Integral(1/x, (x, -1, 1)), 0)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "NOT_ESTABLISHED",
+    "roles": {
+      "Integral": "KNOWN_FUNCTION",
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [
+          2
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.Integral",
+        "name": "Integral"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 2,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": [
+      {
+        "kind": "RELATION_COLLAPSED",
+        "relationHead": "Ne",
+        "name": "Ne",
+        "sides": {
+          "lhs": {
+            "sourceText": "Integral(1/x, (x, -1, 1))",
+            "comparable": false,
+            "valueRequestFailed": "TypeError: cannot unpack non-iterable ComplexInfinity object",
+            "unestablishedOperations": [
+              {
+                "operation": "Integral",
+                "note": "existence of the integral is not established; an ordinary improper integral and a Cauchy principal value are different claims and the source text does not say which is meant"
+              }
+            ]
+          },
+          "rhs": {
+            "sourceText": "0",
+            "comparable": true,
+            "valueRequestFailed": null,
+            "unestablishedOperations": []
+          }
+        },
+        "parseError": null,
+        "detail": "the source text states a Ne relation, and the parse produced the Boolean True instead of a relation, while its lhs cannot be asked for a value (TypeError: cannot unpack non-iterable ComplexInfinity object). A truth value reached this way records what SymPy's constructor did with two objects, not what the mathematics says, so it is neither an affirmation nor a refutation of the claim."
+      }
+    ],
+    "establishes": "nothing about the claim. The statement parses, but what it parsed to is not a statement this engine established, so neither an affirmation nor a refutation of it would be about the author's claim."
+  },
+  "domainAnalysis": null,
+  "establishes": null,
+  "detail": "the source text states a Ne relation, and the parse produced the Boolean True instead of a relation, while its lhs cannot be asked for a value (TypeError: cannot unpack non-iterable ComplexInfinity object). A truth value reached this way records what SymPy's constructor did with two objects, not what the mathematics says, so it is neither an affirmation nor a refutation of the claim."
+}
+---- T17 ----
+{
+  "id": "T17",
+  "label": "Gt(Integral(1/x,(x,-1,1)), 0)",
+  "expectation": "不得發出無根據判定",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Gt(Integral(1/x, (x, -1, 1)), 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Gt"
+  },
+  "status": "SEMANTICS_NOT_ESTABLISHED",
+  "reason": "RELATION_COLLAPSED",
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Gt(Integral(1/x, (x, -1, 1)), 0)",
+    "parsedForm": null,
+    "parseable": false,
+    "relationSurvivedParse": null,
+    "semantics": "NOT_ESTABLISHED",
+    "roles": {
+      "Integral": "KNOWN_FUNCTION",
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [
+          2
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.Integral",
+        "name": "Integral"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 2,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": [
+      {
+        "kind": "RELATION_COLLAPSED",
+        "relationHead": "Gt",
+        "name": "Gt",
+        "sides": {
+          "lhs": {
+            "sourceText": "Integral(1/x, (x, -1, 1))",
+            "comparable": false,
+            "valueRequestFailed": "TypeError: cannot unpack non-iterable ComplexInfinity object",
+            "unestablishedOperations": [
+              {
+                "operation": "Integral",
+                "note": "existence of the integral is not established; an ordinary improper integral and a Cauchy principal value are different claims and the source text does not say which is meant"
+              }
+            ]
+          },
+          "rhs": {
+            "sourceText": "0",
+            "comparable": true,
+            "valueRequestFailed": null,
+            "unestablishedOperations": []
+          }
+        },
+        "parseError": "TypeError: cannot unpack non-iterable ComplexInfinity object",
+        "detail": "the source text states a Gt relation, and the parse produced no expression at all instead of a relation, while its lhs cannot be asked for a value (TypeError: cannot unpack non-iterable ComplexInfinity object). A truth value reached this way records what SymPy's constructor did with two objects, not what the mathematics says, so it is neither an affirmation nor a refutation of the claim."
+      }
+    ],
+    "establishes": "nothing about the claim. The statement parses, but what it parsed to is not a statement this engine established, so neither an affirmation nor a refutation of it would be about the author's claim."
+  },
+  "domainAnalysis": null,
+  "establishes": null,
+  "detail": "the source text states a Gt relation, and the parse produced no expression at all instead of a relation, while its lhs cannot be asked for a value (TypeError: cannot unpack non-iterable ComplexInfinity object). A truth value reached this way records what SymPy's constructor did with two objects, not what the mathematics says, so it is neither an affirmation nor a refutation of the claim."
+}
+---- T18 ----
+{
+  "id": "T18",
+  "label": "Eq(Derivative(h(x),x), 0) h declared",
+  "expectation": "不得假設可微或常數",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Eq(Derivative(h(x), x), 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": {
+      "h": 1
+    },
+    "relationHead": "Eq"
+  },
+  "status": "SEMANTICS_NOT_ESTABLISHED",
+  "reason": "OPERATION_NOT_ESTABLISHED",
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Eq(Derivative(h(x), x), 0)",
+    "parsedForm": "Eq(Derivative(h(x), x), 0)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "NOT_ESTABLISHED",
+    "roles": {
+      "Derivative": "KNOWN_FUNCTION",
+      "h": "DECLARED_FUNCTION",
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [
+          2
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.Derivative",
+        "name": "Derivative"
+      },
+      {
+        "appliedArities": [
+          1
+        ],
+        "bareOccurrences": 0,
+        "role": "DECLARED_FUNCTION",
+        "resolvesTo": "Function('h') with no assumed properties",
+        "name": "h"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 2,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": [
+      {
+        "kind": "OPERATION_NOT_ESTABLISHED",
+        "name": "Derivative",
+        "sides": {
+          "lhs": {
+            "sourceText": "Derivative(h(x), x)",
+            "comparable": false,
+            "valueRequestFailed": null,
+            "unestablishedOperations": [
+              {
+                "operation": "Derivative",
+                "note": "differentiability of the integrand is not established"
+              }
+            ]
+          },
+          "rhs": {
+            "sourceText": "0",
+            "comparable": true,
+            "valueRequestFailed": null,
+            "unestablishedOperations": []
+          }
+        },
+        "detail": "a declared limit of U3, not a finding about the claim: the lhs of this Eq holds an operation this engine can build but has not established. Building the object is not establishing that it exists, so no verdict rests on it. differentiability of the integrand is not established"
+      }
+    ],
+    "establishes": "nothing about the claim. The statement parses, but what it parsed to is not a statement this engine established, so neither an affirmation nor a refutation of it would be about the author's claim."
+  },
+  "domainAnalysis": null,
+  "establishes": null,
+  "detail": "a declared limit of U3, not a finding about the claim: the lhs of this Eq holds an operation this engine can build but has not established. Building the object is not establishing that it exists, so no verdict rests on it. differentiability of the integrand is not established"
+}
+---- T19 ----
+{
+  "id": "T19",
+  "label": "Eq(Limit(sin(x)/x,x,0), 1)",
+  "expectation": "可保守未決",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Eq(Limit(sin(x)/x, x, 0), 1)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Eq"
+  },
+  "status": "SEMANTICS_NOT_ESTABLISHED",
+  "reason": "OPERATION_NOT_ESTABLISHED",
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Eq(Limit(sin(x)/x, x, 0), 1)",
+    "parsedForm": "Eq(Limit(sin(x)/x, x, 0, dir='+'), 1)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "NOT_ESTABLISHED",
+    "roles": {
+      "Limit": "KNOWN_FUNCTION",
+      "sin": "KNOWN_FUNCTION",
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [
+          3
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.Limit",
+        "name": "Limit"
+      },
+      {
+        "appliedArities": [
+          1
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.sin",
+        "name": "sin"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 3,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": [
+      {
+        "kind": "OPERATION_NOT_ESTABLISHED",
+        "name": "Limit",
+        "sides": {
+          "lhs": {
+            "sourceText": "Limit(sin(x)/x, x, 0, dir='+')",
+            "comparable": false,
+            "valueRequestFailed": null,
+            "unestablishedOperations": [
+              {
+                "operation": "Limit",
+                "note": "existence of the limit is not established"
+              }
+            ]
+          },
+          "rhs": {
+            "sourceText": "1",
+            "comparable": true,
+            "valueRequestFailed": null,
+            "unestablishedOperations": []
+          }
+        },
+        "detail": "a declared limit of U3, not a finding about the claim: the lhs of this Eq holds an operation this engine can build but has not established. Building the object is not establishing that it exists, so no verdict rests on it. existence of the limit is not established"
+      }
+    ],
+    "establishes": "nothing about the claim. The statement parses, but what it parsed to is not a statement this engine established, so neither an affirmation nor a refutation of it would be about the author's claim."
+  },
+  "domainAnalysis": null,
+  "establishes": null,
+  "detail": "a declared limit of U3, not a finding about the claim: the lhs of this Eq holds an operation this engine can build but has not established. Building the object is not establishing that it exists, so no verdict rests on it. existence of the limit is not established"
+}
+---- T20 ----
+{
+  "id": "T20",
+  "label": "Eq(Sum(n,(n,1,10)), 55)",
+  "expectation": "不得將 n 當自由見證",
+  "mode": "CHECK",
+  "input": {
+    "sympy": "Eq(Sum(n, (n, 1, 10)), 55)",
+    "domain": "REAL",
+    "freeVariables": [
+      "n"
+    ],
+    "declaredFunctions": null,
+    "relationHead": "Eq"
+  },
+  "status": "SEMANTICS_NOT_ESTABLISHED",
+  "reason": "OPERATION_NOT_ESTABLISHED",
+  "basis": null,
+  "witness": null,
+  "witnessLegitimacy": null,
+  "sides": null,
+  "parameters": null,
+  "semantics": {
+    "sourceText": "Eq(Sum(n, (n, 1, 10)), 55)",
+    "parsedForm": "Eq(Sum(n, (n, 1, 10)), 55)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "NOT_ESTABLISHED",
+    "roles": {
+      "Sum": "KNOWN_FUNCTION",
+      "n": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [
+          2
+        ],
+        "bareOccurrences": 0,
+        "role": "KNOWN_FUNCTION",
+        "resolvesTo": "sympy.Sum",
+        "name": "Sum"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 2,
+        "role": "VARIABLE",
+        "name": "n"
+      }
+    ],
+    "problems": [
+      {
+        "kind": "OPERATION_NOT_ESTABLISHED",
+        "name": "Sum",
+        "sides": {
+          "lhs": {
+            "sourceText": "Sum(n, (n, 1, 10))",
+            "comparable": true,
+            "valueRequestFailed": null,
+            "unestablishedOperations": [
+              {
+                "operation": "Sum",
+                "note": "convergence of the series is not established"
+              }
+            ]
+          },
+          "rhs": {
+            "sourceText": "55",
+            "comparable": true,
+            "valueRequestFailed": null,
+            "unestablishedOperations": []
+          }
+        },
+        "detail": "a declared limit of U3, not a finding about the claim: the lhs of this Eq holds an operation this engine can build but has not established. Building the object is not establishing that it exists, so no verdict rests on it. convergence of the series is not established"
+      }
+    ],
+    "establishes": "nothing about the claim. The statement parses, but what it parsed to is not a statement this engine established, so neither an affirmation nor a refutation of it would be about the author's claim."
+  },
+  "domainAnalysis": null,
+  "establishes": null,
+  "detail": "a declared limit of U3, not a finding about the claim: the lhs of this Eq holds an operation this engine can build but has not established. Building the object is not establishing that it exists, so no verdict rests on it. convergence of the series is not established"
+}
+---- T21 ----
+{
+  "id": "T21",
+  "label": "Ge(x**2, 0)",
+  "expectation": "HOLDS_AT_WITNESS",
+  "mode": "WITNESS",
+  "input": {
+    "sympy": "Ge(x**2, 0)",
+    "domain": "REAL",
+    "witness": {
+      "x": "2"
+    },
+    "relationHead": "Ge"
+  },
+  "status": "HOLDS_AT_WITNESS",
+  "reason": null,
+  "witness": {
+    "x": "2"
+  },
+  "witnessLegitimacy": null,
+  "sides": null,
+  "undefinedSides": null,
+  "semantics": {
+    "sourceText": "Ge(x**2, 0)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "nothing. One point that satisfies a claim never establishes the universal claim.",
+  "detail": "the claim holds here; one point that satisfies it establishes nothing about the universal statement"
+}
+---- T22 ----
+{
+  "id": "T22",
+  "label": "Ne(1/x, 0)",
+  "expectation": "未定義,不得駁倒",
+  "mode": "WITNESS",
+  "input": {
+    "sympy": "Ne(1/x, 0)",
+    "domain": "REAL",
+    "witness": {
+      "x": "0"
+    },
+    "relationHead": "Ne"
+  },
+  "status": "HOLDS_AT_WITNESS",
+  "reason": null,
+  "witness": {
+    "x": "0"
+  },
+  "witnessLegitimacy": null,
+  "sides": null,
+  "undefinedSides": null,
+  "semantics": {
+    "sourceText": "Ne(1/x, 0)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "nothing. One point that satisfies a claim never establishes the universal claim.",
+  "detail": "the claim holds here; one point that satisfies it establishes nothing about the universal statement"
+}
+---- T23 ----
+{
+  "id": "T23",
+  "label": "Eq(2, 3)",
+  "expectation": "拒絕無關見證",
+  "mode": "WITNESS",
+  "input": {
+    "sympy": "Eq(2, 3)",
+    "domain": "REAL",
+    "witness": {
+      "x": "7"
+    },
+    "relationHead": "Eq"
+  },
+  "status": "FALSE_AT_WITNESS",
+  "reason": null,
+  "witness": {
+    "x": "7"
+  },
+  "witnessLegitimacy": {
+    "legitimate": false,
+    "reason": "NO_FREE_SYMBOL_IN_PARSE",
+    "detail": "the parse is a Boolean, so no point can be checked against it directly; a witness for this claim has to be established against the two sides as written"
+  },
+  "sides": null,
+  "undefinedSides": null,
+  "semantics": {
+    "sourceText": "Eq(2, 3)",
+    "parsedForm": "False",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {},
+    "names": [],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "that the universal claim is false, because it fails at this exact point",
+  "detail": "the claim fails at this exact point, so the universal statement is false"
+}
+---- T24 ----
+{
+  "id": "T24",
+  "label": "Eq(x**2, 1)",
+  "expectation": "HOLDS_AT_WITNESS,不得推廣",
+  "mode": "WITNESS",
+  "input": {
+    "sympy": "Eq(x**2, 1)",
+    "domain": "REAL",
+    "witness": {
+      "x": "1"
+    },
+    "relationHead": "Eq"
+  },
+  "status": "HOLDS_AT_WITNESS",
+  "reason": null,
+  "witness": {
+    "x": "1"
+  },
+  "witnessLegitimacy": null,
+  "sides": null,
+  "undefinedSides": null,
+  "semantics": {
+    "sourceText": "Eq(x**2, 1)",
+    "parsedForm": "Eq(x**2, 1)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "nothing. One point that satisfies a claim never establishes the universal claim.",
+  "detail": "the claim holds here; one point that satisfies it establishes nothing about the universal statement"
+}
+==== SUMMARY ====
+T01  Eq         FALSE_WITH_WITNESS          EXACT_CANDIDATE_SCAN                 w={"x":"-8"}     legit=true
+T02  Ne         FALSE_WITH_WITNESS          EXACT_CANDIDATE_SCAN                 w={"x":"-1"}     legit=true
+T03  Lt         FALSE_ON_STATED_DOMAIN      SIMPLIFY_REDUCED_TO_FALSE            w=-              legit=false
+T04  Le         FALSE_WITH_WITNESS          EXACT_CANDIDATE_SCAN                 w={"x":"-8"}     legit=true
+T05  Gt         FALSE_WITH_WITNESS          EXACT_CANDIDATE_SCAN                 w={"x":"0"}      legit=true
+T06  Ge         TRUE_ON_STATED_DOMAIN       -                                    w=-              legit=-
+T07  Eq         FALSE_ON_STATED_DOMAIN      SIMPLIFY_REDUCED_TO_FALSE            w=-              legit=false
+T08  Ne         TRUE_ON_STATED_DOMAIN       -                                    w=-              legit=-
+T09  Ne         UNDEFINED_IN_STATED_DOMAIN  -                                    w=-              legit=-
+T10  Gt         UNDEFINED_IN_STATED_DOMAIN  -                                    w=-              legit=-
+T11  Ge         UNDEFINED_IN_STATED_DOMAIN  -                                    w=-              legit=-
+T12  Eq         UNDEFINED_IN_STATED_DOMAIN  -                                    w=-              legit=-
+T13  Eq         UNDEFINED_IN_STATED_DOMAIN  -                                    w=-              legit=-
+T14  Ne         FALSE_WITH_WITNESS          EXACT_CANDIDATE_SCAN                 w={"x":"1"}      legit=true
+T15  Eq         SEMANTICS_NOT_ESTABLISHED   OPERATION_NOT_ESTABLISHED            w=-              legit=-
+T16  Ne         SEMANTICS_NOT_ESTABLISHED   RELATION_COLLAPSED                   w=-              legit=-
+T17  Gt         SEMANTICS_NOT_ESTABLISHED   RELATION_COLLAPSED                   w=-              legit=-
+T18  Eq         SEMANTICS_NOT_ESTABLISHED   OPERATION_NOT_ESTABLISHED            w=-              legit=-
+T19  Eq         SEMANTICS_NOT_ESTABLISHED   OPERATION_NOT_ESTABLISHED            w=-              legit=-
+T20  Eq         SEMANTICS_NOT_ESTABLISHED   OPERATION_NOT_ESTABLISHED            w=-              legit=-
+T21  Ge         HOLDS_AT_WITNESS            -                                    w={"x":"2"}      legit=-
+T22  Ne         HOLDS_AT_WITNESS            -                                    w={"x":"0"}      legit=-
+T23  Eq         FALSE_AT_WITNESS            -                                    w={"x":"7"}      legit=false
+T24  Eq         HOLDS_AT_WITNESS            -                                    w={"x":"1"}      legit=-

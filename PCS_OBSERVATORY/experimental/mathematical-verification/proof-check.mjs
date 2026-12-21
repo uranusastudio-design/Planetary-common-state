@@ -118,11 +118,13 @@ export const DOMAIN_STATUS_MEANING = Object.freeze({
   BUDGET_EXHAUSTED:
     'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. U2 built the mechanism: the child carries its own wall clock and ends itself cleanly, and the parent measures the child RSS and kills it, because on darwin the in-process memory limits cannot be set at all.',
   FALSE_ON_STATED_DOMAIN:
-    'that the claim is false on the domain it was stated over, on the basis recorded, '
-    + 'and that no point is offered to show it. A refutation is not weakened by having no '
-    + 'witness to show - a closed false statement has no point to vary - but a point that '
-    + 'establishes nothing may not be shown as if it did. Candidate 11e08349 reported '
-    + 'Eq(1, 2) as FALSE_WITH_WITNESS at x = -8, where no free variable exists at all.',
+    'that the claim fails at EVERY point of a non-empty declared domain, or that it is a '
+    + 'closed statement decided exactly. The `scope` field says which. This is NARROWER '
+    + 'than "the claim is false": `not for all x, P(x)` and `for all x, not P(x)` are '
+    + 'different facts, and Eq(x**2, 1) is the first without being the second - it holds '
+    + 'at x = 1 and x = -1. A claim refuted somewhere carries FALSE_WITH_WITNESS and the '
+    + 'point; a claim whose witness was merely not found stays UNDECIDED, because finding '
+    + 'no counterexample is not finding that none satisfies the claim.',
   SEMANTICS_NOT_ESTABLISHED:
     'The source text could not be read as a definite mathematical statement, so no verdict would be a verdict about the author\'s claim. U3 added this after C09: an undeclared f(x) was parsed as the product f*x, and Eq collapsed the two now-identical sides to the Boolean True at parse time, so the engine affirmed a statement nobody made. It outranks every other status, refutation included: being unable to say WHAT was claimed comes before deciding whether it holds.',
 });
@@ -200,6 +202,14 @@ export async function checkWithSympy(formula, { python = null, runner = null } =
     // the parsed statement, with both sides defined there. Candidate
     // 11e08349 offered a bound integration variable as a counterexample.
     witnessLegitimacy: raw.witnessLegitimacy ?? null,
+    // The relation head as the author wrote it, the exact value of each
+    // side at the point, and the test that was applied to them. A reader
+    // checking a counterexample by hand needs all three.
+    relationHead: raw.relationHead ?? null,
+    sides: raw.sides ?? null,
+    evidence: raw.evidence ?? null,
+    scope: raw.scope ?? null,
+    offeredWitness: raw.offeredWitness ?? null,
     // The four-domain record, kept whatever the verdict. A reader who wants
     // to know WHY a claim was not called true needs the exclusion set, not
     // just the status word.
@@ -279,6 +289,13 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     // the parsed statement, with both sides defined there. Candidate
     // 11e08349 offered a bound integration variable as a counterexample.
     witnessLegitimacy: raw.witnessLegitimacy ?? null,
+    // The relation head as the author wrote it, the exact value of each
+    // side at the point, and the test that was applied to them. A reader
+    // checking a counterexample by hand needs all three.
+    relationHead: raw.relationHead ?? null,
+    evidence: raw.evidence ?? null,
+    scope: raw.scope ?? null,
+    offeredWitness: raw.offeredWitness ?? null,
     undecidedIsNotUndecidable: UNDECIDED_IS_NOT_UNDECIDABLE,
   });
 }

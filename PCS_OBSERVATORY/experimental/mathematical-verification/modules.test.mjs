@@ -331,7 +331,7 @@ test('an exact witness refutes what the backend left undecided', { skip: !haveSy
   // now reaches the same refutation on its own.
   const decided = await checkWithSympy(claim('REAL'), { runner });
   assert.equal(decided.status, 'FALSE_WITH_WITNESS');
-  assert.equal(decided.basis, 'EXACT_CANDIDATE_SCAN');
+  assert.equal(decided.basis, 'EXACT_RELATION_FAILS_AT_POINT');
   assert.equal(decided.simplifyReturned, 'Eq(x, Abs(x))',
     'simplify still did not decide it; something after simplify did');
 
