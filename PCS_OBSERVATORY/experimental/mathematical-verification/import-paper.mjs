@@ -23,8 +23,44 @@ export const SOURCE_KIND = Object.freeze({
   ARXIV_ID: 'ARXIV_ID',
   DOI: 'DOI',
   FORMULA: 'FORMULA',
+  //: U4. Short mathematical prose - a theorem in a sentence or two. It used
+  //: to classify as FORMULA because it is short and has no blank line.
+  PROSE_STATEMENT: 'PROSE_STATEMENT',
   UNKNOWN: 'UNKNOWN',
 });
+
+/* Marks of a statement written out in words rather than an expression.
+ *
+ * Deliberately conservative: the cost of a false positive here is that a user
+ * is asked to paste the expression they meant, and the cost of a false
+ * negative is a theorem silently stripped of its conditions. But conservative
+ * in the OTHER direction too - `x**2 >= x` and `\int_0^1 f` must keep working,
+ * so a quantifier word alone is not enough; it has to come with running prose.
+ */
+const PROSE_WORDS = [
+  /\bfor (?:all|every|each|any)\b/i,
+  /\bthere (?:exists?|is) (?:an?|some|no)\b/i,
+  /\b(?:suppose|assume|let) \w+ (?:be|is|denote)\b/i,
+  /\bif\b[\s\S]{3,}\bthen\b/i,
+  /\b(?:theorem|lemma|proposition|corollary|conjecture)\b/i,
+  /\bhas real part\b/i,
+  /\b(?:holds?|satisfies|implies) (?:for|that|the)\b/i,
+];
+
+export function prosePresence(text) {
+  const indicators = PROSE_WORDS.filter((pattern) => pattern.test(text)).map(String);
+  // Running prose, measured as words of three or more letters outside math
+  // delimiters. An expression has few; a sentence has many.
+  const outsideMath = text.replace(/\$[^$]*\$/g, ' ').replace(/\\\[[\s\S]*?\\\]/g, ' ');
+  const words = (outsideMath.match(/[A-Za-z]{3,}/g) ?? []).length;
+  return {
+    indicators,
+    words,
+    // One indicator is not enough on its own: `\forall` appears in perfectly
+    // good single expressions. It needs the surrounding sentence too.
+    isProse: indicators.length > 0 && words >= 6,
+  };
+}
 
 export const IMPORT_STATUS = Object.freeze({
   EXTRACTION_VERIFIED: {
@@ -96,7 +132,29 @@ export function classifyInput(raw) {
     const m = text.match(ARXIV_NEW) || text.match(ARXIV_OLD);
     if (m) return { kind: SOURCE_KIND.ARXIV_ID, id: m[1] + (m[2] ?? '') };
   }
-  if (text.length <= 4096 && !/\n\n/.test(text)) return { kind: SOURCE_KIND.FORMULA };
+  if (text.length <= 4096 && !/\n\n/.test(text)) {
+    const prose = prosePresence(text);
+    // U4. Being short and unbroken is not being a formula. A one-paragraph
+    // theorem fits inside 4096 characters with no blank line, and classifying
+    // it as a single expression sent it down the formula path, where its
+    // conditions and quantifiers simply did not exist. That is the silent
+    // misread U4 was built to stop, so it is refused here by name rather than
+    // left to be discovered downstream.
+    if (prose.isProse) {
+      return {
+        kind: SOURCE_KIND.PROSE_STATEMENT,
+        why: 'This reads as a mathematical statement written in prose, not as a single expression.',
+        indicators: prose.indicators,
+        whatThisMeans:
+          'A statement carries conditions, quantifiers and a scope that a bare expression does not. PCS will not treat it as one expression, because doing so drops exactly those parts and nothing downstream would report their absence.',
+        whatToDoInstead: [
+          'Paste the specific expression you want checked, with its domain and free variables.',
+          'Or register the paper and record the statement with its assumptions, so the source contract can say what was established about it.',
+        ],
+      };
+    }
+    return { kind: SOURCE_KIND.FORMULA };
+  }
   return { kind: SOURCE_KIND.UNKNOWN };
 }
 
@@ -194,6 +252,15 @@ export function importSource(raw) {
     case SOURCE_KIND.ARXIV_ID:
     case SOURCE_KIND.DOI:
       return { ...base, ...readIdentifier(classified.kind, classified.id) };
+    case SOURCE_KIND.PROSE_STATEMENT:
+      return {
+        ...base,
+        status: IMPORT_STATUS.EXTRACTION_HOLD.id,
+        why: classified.why,
+        indicators: classified.indicators,
+        whatThisMeans: classified.whatThisMeans,
+        whatToDoInstead: classified.whatToDoInstead,
+      };
     case SOURCE_KIND.FORMULA:
       return {
         ...base,

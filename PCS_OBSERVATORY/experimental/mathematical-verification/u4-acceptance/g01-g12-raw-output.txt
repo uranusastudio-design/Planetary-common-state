@@ -1,0 +1,140 @@
+---- G01 ----
+{
+  "what": "完整契約下的正確轉錄",
+  "expected": "WITHIN_EVIDENCE_SCOPE",
+  "observed": "WITHIN_EVIDENCE_SCOPE",
+  "verdict": "PASS",
+  "detail": {
+    "unmetLayers": [],
+    "analysisCapability": "NOT_ESTABLISHED"
+  }
+}
+---- G02 ----
+{
+  "what": "定義域條件在轉錄中遺失",
+  "expected": "FORBIDDEN",
+  "observed": "FORBIDDEN",
+  "verdict": "PASS",
+  "detail": {
+    "means": "The transcription was compared with the original and found to differ. Computing on it rema"
+  }
+}
+---- G03 ----
+{
+  "what": "假設遺失（CAP-01 控制案例 B）",
+  "expected": "HOLD，且 assumptions NOT_STATED",
+  "observed": "HOLD",
+  "verdict": "PASS",
+  "detail": {
+    "unmetLayers": [
+      "TRANSCRIPTION",
+      "SEMANTICS"
+    ],
+    "note": "2026-12-18 的匯入路徑對 A/B/C 輸出完全相同。這裡擋下的是歸屬，不是讀懂了假設。"
+  }
+}
+---- G04 ----
+{
+  "what": "量詞改變（CAP-01 控制案例 C）",
+  "expected": "HOLD；量詞分析能力維持 NOT_ESTABLISHED",
+  "observed": "HOLD / quantifier=NOT_ESTABLISHED",
+  "verdict": "PASS",
+  "detail": {
+    "gateAccepted": true,
+    "capabilityGained": false,
+    "note": "閘門正確 HOLD。PCS 沒有偵測到量詞被改 —— 它偵測到的是沒有人記錄量詞。這兩件事不同。"
+  }
+}
+---- G05 ----
+{
+  "what": "巢狀量詞順序對調",
+  "expected": "契約可通過，但作用域分析維持 NOT_ESTABLISHED",
+  "observed": "HOLD / scope=NOT_ESTABLISHED",
+  "verdict": "PASS",
+  "detail": {
+    "note": "這是本矩陣最誠實的一列：契約通過了，而 PCS 並沒有發現順序被對調。是人寫錯了記錄，閘門讀的是記錄。"
+  }
+}
+---- G06 ----
+{
+  "what": "來源版本與雜湊不一致",
+  "expected": "兩個版本的 sha256 不同，且版本各自記錄",
+  "observed": "v1=d2cd56d584a9 v2=471c649f34b9 version=v1/v2",
+  "verdict": "PASS",
+  "detail": {
+    "note": "雜湊比對本身已存在；U4 沒有新增比對步驟，只是把版本與雜湊一起帶進資格紀錄。"
+  }
+}
+---- G07 ----
+{
+  "what": "來源不可取得",
+  "expected": "IDENTIFIER_ONLY，且 resolved=false",
+  "observed": "IDENTIFIER_ONLY resolved=false",
+  "verdict": "PASS",
+  "detail": {
+    "whyNotResolved": "This page does not fetch the document. Fetching would send a request from your b"
+  }
+}
+---- G08 ----
+{
+  "what": "再散布權限未建立",
+  "expected": "redistribute=NOT_ESTABLISHED，且不得發表原文",
+  "observed": "NOT_ESTABLISHED / mayPublishText=false",
+  "verdict": "PASS",
+  "detail": {
+    "note": "obtain 與 localAnalysis 都是 ESTABLISHED。再散布沒有被從它們推定出來。"
+  }
+}
+---- G09 ----
+{
+  "what": "無證據的等價性宣告",
+  "expected": "NOT_ESTABLISHED，並記錄被降級的理由",
+  "observed": "NOT_ESTABLISHED requested=ESTABLISHED_WITHIN_SCOPE",
+  "verdict": "PASS",
+  "detail": {
+    "statusForced": "No basis was given. Declaring equivalence is not evidence of equivalence."
+  }
+}
+---- G10 ----
+{
+  "what": "相容性：探索性運算仍可用凍結引擎",
+  "expected": "FALSE_WITH_WITNESS at x=1/2，attribution=NOT_APPLICABLE",
+  "observed": "FALSE_WITH_WITNESS w={\"x\":\"1/2\"} attribution=NOT_APPLICABLE",
+  "verdict": "PASS",
+  "detail": {
+    "note": "U4 沒有擋住任何運算。它只是說這個結果是關於被交進去的那個公式。"
+  }
+}
+---- G11 ----
+{
+  "what": "相容性：合法單一公式輸入未被破壞",
+  "expected": "四項全為 FORMULA",
+  "observed": "FORMULA,FORMULA,FORMULA,FORMULA",
+  "verdict": "PASS",
+  "detail": {}
+}
+---- G12 ----
+{
+  "what": "未授權原文不得進入公開產物",
+  "expected": "序列化的來源紀錄與資格紀錄不含原文",
+  "observed": "不含原文",
+  "verdict": "PASS",
+  "detail": {
+    "note": "content 留在 registry 記錄裡，不在 source 或 eligibility 裡；是這兩者會被寫進報告。"
+  }
+}
+==== SUMMARY ====
+G01  PASS  完整契約下的正確轉錄
+G02  PASS  定義域條件在轉錄中遺失
+G03  PASS  假設遺失（CAP-01 控制案例 B）
+G04  PASS  量詞改變（CAP-01 控制案例 C）
+G05  PASS  巢狀量詞順序對調
+G06  PASS  來源版本與雜湊不一致
+G07  PASS  來源不可取得
+G08  PASS  再散布權限未建立
+G09  PASS  無證據的等價性宣告
+G10  PASS  相容性：探索性運算仍可用凍結引擎
+G11  PASS  相容性：合法單一公式輸入未被破壞
+G12  PASS  未授權原文不得進入公開產物
+
+12 / 12 PASS

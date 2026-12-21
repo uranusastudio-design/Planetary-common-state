@@ -16,6 +16,7 @@
  */
 import { createHash } from 'node:crypto';
 import { VERIFICATION_STATUS } from './verification-status.mjs';
+import { licenceTriple, transcriptionRecord, mayPublishSourceText } from './source-contract.mjs';
 
 export const PAPER_REGISTRY_VERSION = 'pcs-mvl-paper-registry-0.1.0';
 export const SOURCE_KINDS = Object.freeze(['PDF', 'LATEX', 'JSON', 'ARXIV_URL', 'DOI', 'ZENODO_URL', 'LOCAL_FILE']);
@@ -77,6 +78,7 @@ export function registerPaper({
   id, title, authors, publicationDate, version, doi = null, arxivId = null,
   sourceUrl, sourceKind, sourceLicense, retrievalTimestamp, content,
   sourceStatus = VERIFICATION_STATUS.SOURCE_VERIFIED,
+  permissions = null,
 }) {
   requireString(id, 'id'); requireString(title, 'title');
   if (!Array.isArray(authors) || !authors.length || authors.some((a) => typeof a !== 'string' || !a.trim())) fail('INVALID_SOURCE', 'authors must be a non-empty list of names.');
@@ -95,6 +97,13 @@ export function registerPaper({
   const source = deepFreeze({
     id, title, authors: [...authors], publicationDate, version, doi, arxivId,
     sourceUrl, sourceKind, sourceLicense, retrievalTimestamp,
+    // U4. The three permissions, recorded separately. `sourceLicense` above
+    // is the licence's NAME; this is what it was established to grant, and
+    // the default for each is NOT_ESTABLISHED. Nothing derives them from
+    // `status` or `contentIsUntrusted` below - the first says the source is
+    // what it claims to be, the second that its bytes came from outside.
+    // Neither is a copyright grant.
+    permissions: licenceTriple({ licenceName: sourceLicense, ...(permissions ?? {}) }),
     sha256: sha256(content),
     byteLength: Buffer.byteLength(content),
     status: sourceStatus,
@@ -106,6 +115,7 @@ export function registerPaper({
     source,
     content,                 // kept verbatim; never rewritten by an extraction
     extractions: [],
+    transcriptions: [],
     instructionScan: scanForEmbeddedInstructions(typeof content === 'string' ? content : content.toString('utf8')),
   });
 }
@@ -142,6 +152,34 @@ export function addExtraction(record, {
 
   return deepFreeze({ ...record, extractions: [...record.extractions, extraction] });
 }
+
+/**
+ * Record one transcription of an extracted statement: what the author wrote,
+ * what the engines were handed, and on whose word they mean the same thing.
+ *
+ * Returns a NEW record, like `addExtraction`. The equivalence verdict is the
+ * contract module's, not the caller's: asking for ESTABLISHED_WITHIN_SCOPE
+ * without a named reviewer, a written scope and recorded evidence comes back
+ * NOT_ESTABLISHED with the reason in `statusForced`.
+ */
+export function addTranscription(record, { extractionId, ...fields }) {
+  if (!record?.source) fail('INVALID_RECORD', 'A registered paper record is required.');
+  requireString(extractionId, 'extractionId');
+  if (!record.extractions.some((x) => x.id === extractionId)) {
+    fail('UNKNOWN_EXTRACTION', `No extraction ${extractionId} in this record. A transcription of nothing is not a transcription.`);
+  }
+  if ((record.transcriptions ?? []).some((t) => t.id === fields.id)) {
+    fail('DUPLICATE_ID', `Transcription ${fields.id} already exists.`);
+  }
+  const transcription = deepFreeze({ extractionId, ...transcriptionRecord(fields) });
+  return deepFreeze({
+    ...record,
+    transcriptions: [...(record.transcriptions ?? []), transcription],
+  });
+}
+
+/** May this record's source text be written into a publicly served file? */
+export const mayPublishText = (record) => mayPublishSourceText(record?.source?.permissions);
 
 /** Everything still waiting on a human. */
 export const heldExtractions = (record) => record.extractions.filter((x) => x.status === 'EXTRACTION_HOLD');

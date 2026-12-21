@@ -39,7 +39,7 @@ function requireItems(items) {
   }
 }
 
-export function buildReport({ subject, source, items, engine, author = null, notes = [] }) {
+export function buildReport({ subject, source, items, engine, author = null, notes = [], eligibility = null }) {
   if (!subject) throw new Error('MISSING_SUBJECT');
   if (!source || !source.identifier) {
     throw new Error('MISSING_SOURCE: a report must name the exact document it read, or it cannot be checked.');
@@ -76,6 +76,29 @@ export function buildReport({ subject, source, items, engine, author = null, not
       COMPLETE: 'COMPLETE is an execution word. It means a computation finished, and nothing more.',
       warning:
         'An execution status describes a computation finishing. No arrangement of execution statuses establishes a theorem.',
+    },
+    // U4. What these results are ABOUT, kept apart from what they say.
+    //
+    // A report that names a paper and prints a verdict reads, to anyone, as a
+    // verdict about that paper. When the source and semantic contract is
+    // incomplete it is a verdict about the TRANSCRIPTION, and the difference
+    // is the whole of U4. `items` above is untouched: the engines' findings
+    // are not weakened by this, only addressed.
+    attribution: eligibility ? {
+      verdict: eligibility.attribution,
+      means: eligibility.attributionMeans,
+      unmetLayers: eligibility.unmetLayers,
+      aboutTheOriginalClaim: eligibility.attribution === 'WITHIN_EVIDENCE_SCOPE',
+      aboutTheInputAsGiven: true,
+      analysisCapability: eligibility.analysisCapability,
+      warning: eligibility.attribution === 'WITHIN_EVIDENCE_SCOPE' ? null
+        : 'The checks below ran on the machine-readable form. Until every contract layer is met, they establish nothing about what the author wrote, however exact they are.',
+    } : {
+      verdict: 'NOT_APPLICABLE',
+      means: 'No source and semantic contract was supplied with this report, so no claim is made about an original paper. The results are about the inputs as given.',
+      unmetLayers: [],
+      aboutTheOriginalClaim: false,
+      aboutTheInputAsGiven: true,
     },
     publication: PUBLICATION,
     howToDisagree: [
