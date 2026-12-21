@@ -87,6 +87,7 @@ export const CHECK_STATUS = Object.freeze({
   NOT_PARSED: 'NOT_PARSED',
   TRUE_ON_STATED_DOMAIN: 'TRUE_ON_STATED_DOMAIN',
   FALSE_WITH_WITNESS: 'FALSE_WITH_WITNESS',
+  FALSE_ON_STATED_DOMAIN: 'FALSE_ON_STATED_DOMAIN',
   UNDECIDED: 'UNDECIDED',
   FALSE_AT_WITNESS: 'FALSE_AT_WITNESS',
   HOLDS_AT_WITNESS: 'HOLDS_AT_WITNESS',
@@ -116,6 +117,12 @@ export const DOMAIN_STATUS_MEANING = Object.freeze({
     'The valid common domain could not be established. This is not a defect and not a clean bill of health: it is unknown. An undetermined exclusion set is not an empty one.',
   BUDGET_EXHAUSTED:
     'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. U2 built the mechanism: the child carries its own wall clock and ends itself cleanly, and the parent measures the child RSS and kills it, because on darwin the in-process memory limits cannot be set at all.',
+  FALSE_ON_STATED_DOMAIN:
+    'that the claim is false on the domain it was stated over, on the basis recorded, '
+    + 'and that no point is offered to show it. A refutation is not weakened by having no '
+    + 'witness to show - a closed false statement has no point to vary - but a point that '
+    + 'establishes nothing may not be shown as if it did. Candidate 11e08349 reported '
+    + 'Eq(1, 2) as FALSE_WITH_WITNESS at x = -8, where no free variable exists at all.',
   SEMANTICS_NOT_ESTABLISHED:
     'The source text could not be read as a definite mathematical statement, so no verdict would be a verdict about the author\'s claim. U3 added this after C09: an undeclared f(x) was parsed as the product f*x, and Eq collapsed the two now-identical sides to the Boolean True at parse time, so the engine affirmed a statement nobody made. It outranks every other status, refutation included: being unable to say WHAT was claimed comes before deciding whether it holds.',
 });
@@ -188,6 +195,11 @@ export async function checkWithSympy(formula, { python = null, runner = null } =
     // to, and the role given to every name in it. A reader handed only the
     // parsed form cannot tell whether the mathematics survived the parse.
     semantics: raw.semantics ?? null,
+    parameters: raw.parameters ?? null,
+    // P0-C. Whether the point offered is a point at all: a free symbol of
+    // the parsed statement, with both sides defined there. Candidate
+    // 11e08349 offered a bound integration variable as a counterexample.
+    witnessLegitimacy: raw.witnessLegitimacy ?? null,
     // The four-domain record, kept whatever the verdict. A reader who wants
     // to know WHY a claim was not called true needs the exclusion set, not
     // just the status word.
@@ -247,6 +259,7 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     UNDECIDED: 'nothing. Substitution did not reduce to a truth value.',
     UNDEFINED_IN_STATED_DOMAIN: 'that the claim has an undefined point inside the domain it was stated over. An undefined side is not a value, so it neither satisfies nor fails the relation.',
     NOT_PARSED: 'nothing.',
+    FALSE_ON_STATED_DOMAIN: 'that the claim is false on the stated domain, on the recorded basis, with no witness point offered.',
     SEMANTICS_NOT_ESTABLISHED: 'nothing. The statement could not be read as a definite mathematical claim, so substituting a point into it refutes nothing about the author claim, however exact the substitution is.',
   }[raw.status] ?? 'nothing.';
   return result(raw.status, BACKEND.SYMPY, {
@@ -259,7 +272,13 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     // U3. The transformation record: the text as written, what it parsed
     // to, and the role given to every name in it. A reader handed only the
     // parsed form cannot tell whether the mathematics survived the parse.
+    reason: raw.reason ?? null,
     semantics: raw.semantics ?? null,
+    parameters: raw.parameters ?? null,
+    // P0-C. Whether the point offered is a point at all: a free symbol of
+    // the parsed statement, with both sides defined there. Candidate
+    // 11e08349 offered a bound integration variable as a counterexample.
+    witnessLegitimacy: raw.witnessLegitimacy ?? null,
     undecidedIsNotUndecidable: UNDECIDED_IS_NOT_UNDECIDABLE,
   });
 }

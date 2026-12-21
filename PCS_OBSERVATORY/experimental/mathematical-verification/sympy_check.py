@@ -104,11 +104,41 @@ def main() -> None:
 
     bindings = semantic_fidelity.local_dict(semantic, symbols, declared_functions)
 
+    def parse_side(source):
+        return parse_expr(source, local_dict=bindings, transformations=TRANSFORMS)
+
+    parse_error = None
+    expr = None
     try:
         expr = parse_expr(job["expression"], local_dict=bindings, transformations=TRANSFORMS)
     except Exception as exc:  # noqa: BLE001 - any parse failure is the same answer
-        json.dump({"status": "NOT_PARSED", "detail": f"{type(exc).__name__}: {exc}"[:300],
-                   "semantics": semantic_fidelity.record(job["expression"], semantic)},
+        parse_error = f"{type(exc).__name__}: {exc}"[:300]
+
+    # P0-A / P0-B. Parsing is not understanding. A relation that came back as
+    # a Boolean, or that raised, was decided inside SymPy's constructor before
+    # any stage here saw it, and an operation SymPy can build is not an
+    # operation whose existence it established. Either way no verdict - true
+    # OR false - may rest on it.
+    integrity = semantic_fidelity.relation_integrity(
+        job["expression"], expr, parse_side, parse_error)
+    if integrity is not None:
+        written = semantic_fidelity.record(job["expression"], semantic, expr)
+        written["problems"] = list(written["problems"]) + [integrity]
+        written["semantics"] = semantic_fidelity.NOT_ESTABLISHED
+        written["establishes"] = (
+            "nothing about the claim. The statement parses, but what it parsed to is "
+            "not a statement this engine established, so neither an affirmation nor a "
+            "refutation of it would be about the author's claim."
+        )
+        json.dump({"status": "SEMANTICS_NOT_ESTABLISHED", "reason": integrity["kind"],
+                   "detail": integrity["detail"][:400], "semantics": written,
+                   "parameters": semantic_fidelity.parameter_conditions(semantic)}, sys.stdout)
+        return
+
+    if parse_error is not None:
+        json.dump({"status": "NOT_PARSED", "detail": parse_error,
+                   "semantics": semantic_fidelity.record(job["expression"], semantic),
+                   "parameters": semantic_fidelity.parameter_conditions(semantic)},
                   sys.stdout)
         return
 
@@ -136,6 +166,11 @@ def main() -> None:
                                                counterexample_search.candidates_for(domain)),
                        "basis": "SIMPLIFY_REDUCED_TO_FALSE",
                        "detail": "simplify reduced the relation to False"}
+                out = legitimate_refutation(
+                    out, expr,
+                    lambda: witness_on_sides(
+                        job["expression"], parse_side, symbols,
+                        counterexample_search.candidates_for(domain)))
             elif domain_record.get("valid") == domain_analysis.DEFECT:
                 # A PROVEN undefined point inside the declared domain is a
                 # finding about the claim as stated, and it does not depend
@@ -155,6 +190,11 @@ def main() -> None:
                     budget, find_witness, domain_analysis.undefined_at_point,
                 )
                 out.setdefault("simplifyReturned", str(verdict)[:200])
+                out = legitimate_refutation(
+                    out, expr,
+                    lambda: witness_on_sides(
+                        job["expression"], parse_side, symbols,
+                        counterexample_search.candidates_for(domain)))
         except execution_budget.BudgetExhausted as exhausted:
             execution_budget.emit_and_exit(
                 execution_budget.exhausted_result(exhausted, budget,
@@ -166,7 +206,114 @@ def main() -> None:
     out["domain"] = domain_record
     out["budget"] = budget.report()
     out["semantics"] = semantic_fidelity.record(job["expression"], semantic, expr)
+    out["parameters"] = semantic_fidelity.parameter_conditions(semantic)
     json.dump(out, sys.stdout)
+
+
+def witness_on_sides(expression, parse_side, symbols, candidates):
+    """A witness established against the two sides AS WRITTEN, or None.
+
+    Needed because a relation can collapse to a Boolean for a sound reason.
+    `Eq(x**2 + 1, 0)` is False over the reals because SymPy deduced that
+    x**2 + 1 is positive, and the deduction is correct - but the collapse
+    leaves nothing to substitute into, and GPT's P0-C ruling is explicit that
+    an incomplete domain does not by itself forbid a counterexample: a point
+    that meets the claim's conditions, where both sides are defined and
+    genuinely differ, still refutes a universal claim.
+
+    So the sides are parsed separately, which never invokes the relation
+    constructor, and the point is checked against them. Each side must be
+    DEFINED at the point - an undefined side is not a value that can fail a
+    relation - and the two must then be shown unequal exactly.
+    """
+    written = semantic_fidelity.relation_sides(expression)
+    if written is None or not symbols:
+        return None
+    head, left_text, right_text = written
+    if head not in ("Eq", "Equality"):
+        return None  # only equality is settled by exact inequality of sides
+    try:
+        left, right = parse_side(left_text), parse_side(right_text)
+    except Exception:  # noqa: BLE001
+        return None
+    # The point has to MATTER. `Eq(1, 2)` has sides that contain no symbol at
+    # all, so assigning x = -8 changes nothing and `1 - 2 != 0` would be read
+    # as that point refuting the claim - which is the fabricated witness this
+    # whole check exists to stop, recreated one layer down. Only symbols that
+    # actually occur in a side may be assigned.
+    occurring = {name: symbol for name, symbol in symbols.items()
+                 if symbol in (left.free_symbols | right.free_symbols)}
+    if not occurring:
+        return None
+    for trial in candidates:
+        point = {symbol: sympy.sympify(trial) for symbol in occurring.values()}
+        try:
+            if (domain_analysis.undefined_at_point(left, point) is True
+                    or domain_analysis.undefined_at_point(right, point) is True):
+                continue
+            difference = sympy.simplify(left.subs(point) - right.subs(point))
+            if difference.is_zero is False:
+                return {"witness": {name: trial for name in occurring},
+                        "sides": {"lhs": str(sympy.simplify(left.subs(point)))[:120],
+                                  "rhs": str(sympy.simplify(right.subs(point)))[:120]},
+                        "basis": "EXACT_INEQUALITY_OF_SIDES_AT_POINT"}
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+def legitimate_refutation(out, expr, recover=None):
+    """A refutation keeps its witness only if the point is a point.
+
+    Measured on candidate 11e08349, BOTH of these were reported
+    FALSE_WITH_WITNESS with the witness {"x": -8}:
+
+        Eq(Integral(1/x, (x, -1, 1)), 0)   x is the integration variable
+        Eq(1, 2)                           no free variable exists at all
+
+    In each the parse was already a Boolean, so substituting anything left it
+    a Boolean, and the search read that as "the point refutes it". Eq(1, 2)
+    IS false, and that refutation is kept - what it never had is a witness.
+    `Eq(x, x + 1)`, by contrast, keeps x = -8: x is free there and both sides
+    are defined at it.
+
+    `recover` is the second chance: a Boolean parse can be sound, and
+    `Eq(x**2 + 1, 0)` deserves to keep x = -8 even though nothing survived
+    the parse to substitute into. Tightening this check must not cost U2 a
+    refutation it earned - the first attempt did exactly that, and C07 caught
+    it in the same run that fixed S15.
+    """
+    if out.get("status") != "FALSE_WITH_WITNESS":
+        return out
+    legitimacy = semantic_fidelity.witness_legitimacy(expr, out.get("witness"),
+                                                      expr.free_symbols)
+    if not legitimacy["legitimate"] and recover is not None:
+        recovered = recover()
+        if recovered is not None:
+            out["witness"] = recovered["witness"]
+            out["sides"] = recovered["sides"]
+            out["basis"] = recovered["basis"]
+            out["witnessLegitimacy"] = {
+                "legitimate": True, "reason": None,
+                "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN",
+                "detail": ("the parse carried no relation to substitute into, so the "
+                           "point was established against the two sides as written: "
+                           "both are defined there and they are exactly unequal"),
+            }
+            return out
+    out["witnessLegitimacy"] = legitimacy
+    if legitimacy["legitimate"]:
+        return out
+    # The refutation itself stands on its recorded basis; only the point goes.
+    out["status"] = "FALSE_ON_STATED_DOMAIN"
+    out["witness"] = None
+    out["detail"] = (
+        f"{out.get('detail', 'the relation was refuted')}. No witness point is "
+        f"reported: {legitimacy['detail']}. A refutation is not weakened by having "
+        f"no point to show, but a point that establishes nothing may not be shown "
+        f"as if it did."
+    )[:400]
+    return out
 
 
 def analyse_domain(job, domain, declared_functions=None):
@@ -387,32 +534,62 @@ def check_witness(job) -> None:
                    "reason": semantic_fidelity.UNREADABLE,
                    "detail": str(exc)[:200]}, sys.stdout)
         return
+    # P1-A. Every exit from here on carries the transformation record, not
+    # only the ones the semantic gate rejects. A reader of a verdict cannot
+    # check what was decided unless the record of WHAT was read travels with
+    # it, and on candidate 11e08349 a witness run that PASSED the gate came
+    # back with no record at all.
+    def emit(payload, parsed=None):
+        payload["semantics"] = semantic_fidelity.record(job["expression"], semantic, parsed)
+        payload["parameters"] = semantic_fidelity.parameter_conditions(semantic)
+        json.dump(payload, sys.stdout)
+
     if semantic["semantics"] == semantic_fidelity.NOT_ESTABLISHED:
-        json.dump({"status": "SEMANTICS_NOT_ESTABLISHED",
-                   "reason": semantic["problems"][0]["kind"],
-                   "detail": semantic["problems"][0]["detail"][:300],
-                   "semantics": semantic_fidelity.record(job["expression"], semantic)},
-                  sys.stdout)
+        emit({"status": "SEMANTICS_NOT_ESTABLISHED",
+              "reason": semantic["problems"][0]["kind"],
+              "detail": semantic["problems"][0]["detail"][:300]})
         return
     bindings = semantic_fidelity.local_dict(semantic, symbols, declared_functions)
 
+    def parse_side(source):
+        return parse_expr(source, local_dict=bindings, transformations=TRANSFORMS)
+
+    parse_error = None
+    expr = None
     try:
         expr = parse_expr(job["expression"], local_dict=bindings, transformations=TRANSFORMS)
+    except Exception as exc:  # noqa: BLE001
+        parse_error = f"{type(exc).__name__}: {exc}"[:300]
+
+    # P0-A on this path too. Substituting an exact point into a statement the
+    # relation constructor already decided refutes nothing, and the witness
+    # path is the CHEAPER of the two, so it is the one a misread statement
+    # would most likely reach first.
+    integrity = semantic_fidelity.relation_integrity(
+        job["expression"], expr, parse_side, parse_error)
+    if integrity is not None:
+        emit({"status": "SEMANTICS_NOT_ESTABLISHED", "reason": integrity["kind"],
+              "detail": integrity["detail"][:400]}, expr)
+        return
+    if parse_error is not None:
+        emit({"status": "NOT_PARSED", "detail": parse_error})
+        return
+    try:
         point = {symbols[name]: sympy.sympify(value) for name, value in job["witness"].items()}
     except Exception as exc:  # noqa: BLE001
-        json.dump({"status": "NOT_PARSED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, sys.stdout)
+        emit({"status": "NOT_PARSED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, expr)
         return
 
     # The witness must lie in the domain it is offered for, or it refutes
     # nothing about that domain.
     for symbol, value in point.items():
         if domain in ("NATURAL", "POSITIVE_REAL") and not sympy.ask(sympy.Q.positive(value)):
-            json.dump({"status": "WITNESS_OUTSIDE_DOMAIN",
-                       "detail": f"{value} is not in {domain}"}, sys.stdout)
+            emit({"status": "WITNESS_OUTSIDE_DOMAIN",
+                  "detail": f"{value} is not in {domain}"}, expr)
             return
         if domain in ("NATURAL", "INTEGER") and not sympy.ask(sympy.Q.integer(value)):
-            json.dump({"status": "WITNESS_OUTSIDE_DOMAIN",
-                       "detail": f"{value} is not an integer"}, sys.stdout)
+            emit({"status": "WITNESS_OUTSIDE_DOMAIN",
+                  "detail": f"{value} is not an integer"}, expr)
             return
 
     witness_text = {str(k): str(v) for k, v in point.items()}
@@ -429,17 +606,17 @@ def check_witness(job) -> None:
         if domain_analysis.undefined_at_point(side, point) is True:
             undefined_sides[label] = str(side)
     if undefined_sides:
-        json.dump({"status": "UNDEFINED_IN_STATED_DOMAIN", "witness": witness_text,
-                   "undefinedSides": undefined_sides,
-                   "detail": "the expression is undefined at this point of the declared domain; "
-                             "an undefined side is not a value that can satisfy or fail the relation"},
-                  sys.stdout)
+        emit({"status": "UNDEFINED_IN_STATED_DOMAIN", "witness": witness_text,
+              "undefinedSides": undefined_sides,
+              "detail": "the expression is undefined at this point of the declared domain; "
+                        "an undefined side is not a value that can satisfy or fail the relation"},
+             expr)
         return
 
     try:
         value = sympy.simplify(expr.subs(point))
     except Exception as exc:  # noqa: BLE001
-        json.dump({"status": "UNDECIDED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, sys.stdout)
+        emit({"status": "UNDECIDED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, expr)
         return
 
     if value is sympy.false:
@@ -447,17 +624,19 @@ def check_witness(job) -> None:
         if isinstance(expr, sympy.Eq):
             sides = {"lhs": str(sympy.simplify(expr.lhs.subs(point))),
                      "rhs": str(sympy.simplify(expr.rhs.subs(point)))}
-        json.dump({"status": "FALSE_AT_WITNESS", "witness": witness_text,
-                   "sides": sides,
-                   "detail": "the claim fails at this exact point, so the universal statement is false"},
-                  sys.stdout)
+        emit({"status": "FALSE_AT_WITNESS", "witness": witness_text,
+              "sides": sides,
+              "witnessLegitimacy": semantic_fidelity.witness_legitimacy(
+                  expr, witness_text, expr.free_symbols),
+              "detail": "the claim fails at this exact point, so the universal statement is false"},
+             expr)
     elif value is sympy.true:
-        json.dump({"status": "HOLDS_AT_WITNESS", "witness": witness_text,
-                   "detail": "the claim holds here; one point that satisfies it establishes nothing about the universal statement"},
-                  sys.stdout)
+        emit({"status": "HOLDS_AT_WITNESS", "witness": witness_text,
+              "detail": "the claim holds here; one point that satisfies it establishes nothing about the universal statement"},
+             expr)
     else:
-        json.dump({"status": "UNDECIDED", "witness": witness_text,
-                   "detail": f"substitution did not reduce to a truth value: {str(value)[:160]}"}, sys.stdout)
+        emit({"status": "UNDECIDED", "witness": witness_text,
+              "detail": f"substitution did not reduce to a truth value: {str(value)[:160]}"}, expr)
 
 
 def find_witness(expr, symbols, candidates=None):

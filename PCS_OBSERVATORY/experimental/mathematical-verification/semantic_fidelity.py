@@ -85,6 +85,14 @@ UNKNOWN_FUNCTION_APPLIED = "UNKNOWN_FUNCTION_APPLIED"
 NAME_ROLE_COLLISION = "NAME_ROLE_COLLISION"
 ARGUMENT_COUNT = "ARGUMENT_COUNT"
 UNREADABLE = "UNREADABLE"
+#: The source text wrote a relation and the parse produced a Boolean. The
+#: relation was decided by SymPy's own constructor before any stage of this
+#: engine saw it, and whether that decision rests on mathematics this engine
+#: cannot confirm.
+RELATION_COLLAPSED = "RELATION_COLLAPSED"
+#: A side of the relation holds an operation SymPy constructed without
+#: establishing that the object exists. See UNESTABLISHED_OPERATIONS.
+OPERATION_NOT_ESTABLISHED = "OPERATION_NOT_ESTABLISHED"
 
 #: Names SymPy resolves that are values, not functions. `E` and `I` are
 #: single letters a paper may well be using as its own symbols, so they are
@@ -104,6 +112,22 @@ RELATION_HEADS = frozenset({
 })
 
 MAX_NAMES = 128
+
+#: Operations SymPy will happily CONSTRUCT without establishing that the
+#: object constructed exists. `Sum` does not establish convergence,
+#: `Integral` does not establish that the integral exists, `Derivative` does
+#: not establish differentiability, and none of them establishes what their
+#: bound variable means. Constructing is not understanding; this set is the
+#: difference between PARSEABLE and SEMANTICS_ESTABLISHED.
+UNESTABLISHED_OPERATIONS = {
+    "Sum": "convergence of the series is not established",
+    "Product": "convergence of the product is not established",
+    "Integral": "existence of the integral is not established; an ordinary "
+                "improper integral and a Cauchy principal value are different "
+                "claims and the source text does not say which is meant",
+    "Derivative": "differentiability of the integrand is not established",
+    "Limit": "existence of the limit is not established",
+}
 
 
 class SemanticRefusal(Exception):
@@ -374,6 +398,233 @@ def _collides(classification, name):
                for problem in classification["problems"])
 
 
+def relation_sides(text):
+    """The two sides of the outermost written relation, as source text.
+
+    Returned so each side can be parsed on its OWN, which never invokes the
+    relation constructor and therefore cannot be collapsed by it. Returns
+    None when the text's outermost call is not a relation.
+    """
+    for match in _IDENTIFIER.finditer(text):
+        name = match.group(0)
+        if name not in RELATION_HEADS or not _applied(text, match.end()):
+            continue
+        open_index = text.index("(", match.end())
+        count, close_index = _arity(text, open_index)
+        if count != 2:
+            return None
+        body = text[open_index + 1:close_index]
+        depth = 0
+        for offset, character in enumerate(body):
+            if character == "(":
+                depth += 1
+            elif character == ")":
+                depth -= 1
+            elif character == "," and depth == 0:
+                return name, body[:offset].strip(), body[offset + 1:].strip()
+        return None
+    return None
+
+
+def side_value_status(side_expression):
+    """Whether this side is a value a Boolean verdict could rest on.
+
+    The question is not whether SymPy can BUILD the side - it built
+    `Integral(1/x, (x, -1, 1))` without complaint. The question is whether
+    asking for its value yields one. Measured 2026-12-21 on SymPy 1.14.0:
+
+        Integral(1/x, (x, -1, 1)).is_comparable
+          -> TypeError: cannot unpack non-iterable ComplexInfinity object
+        Sum(1/n, (n, 1, oo)).is_comparable
+          -> ValueError: Sum diverges like n^-1
+
+    and in the first case SymPy's own `is_eq` SWALLOWS that TypeError and
+    returns False, so `Eq(Integral(1/x, (x, -1, 1)), 0)` is False - a
+    refutation produced by a failed numerical attempt, not by mathematics.
+    A side whose value cannot be asked for is not a side a verdict rests on.
+    """
+    unestablished = [
+        (type(node).__name__, UNESTABLISHED_OPERATIONS[type(node).__name__])
+        for node in sympy.preorder_traversal(side_expression)
+        if type(node).__name__ in UNESTABLISHED_OPERATIONS
+    ]
+    try:
+        comparable = bool(side_expression.is_comparable)
+        asked = None
+    except Exception as exc:  # noqa: BLE001 - the failure IS the finding
+        comparable = False
+        asked = f"{type(exc).__name__}: {exc}"[:200]
+    return {
+        "sourceText": str(side_expression)[:200],
+        "comparable": comparable,
+        "valueRequestFailed": asked,
+        "unestablishedOperations": [
+            {"operation": name, "note": note} for name, note in unestablished
+        ],
+    }
+
+
+def _boolean_atom(parsed):
+    return isinstance(parsed, sympy.logic.boolalg.BooleanAtom)
+
+
+def witness_legitimacy(parsed, witness, symbols):
+    """Whether this point is a witness at all. Returns a verdict dict.
+
+    Measured on candidate 11e08349: `Eq(Integral(1/x, (x, -1, 1)), 0)` was
+    reported FALSE_WITH_WITNESS with the witness {"x": -8}. Every part of
+    that is wrong at once. `x` is the integration variable, BOUND by the
+    integral, so it is not a free variable of the claim and assigning it a
+    value means nothing. -8 lies outside the interval the integral is taken
+    over. And the substitution "worked" only because the parse was already
+    the Boolean False, which no substitution can change.
+
+    So a refutation has to show its point is a point: a free symbol of the
+    parsed statement, with both sides defined there. A claim with no free
+    variables can still be refuted, but not with an invented point - it needs
+    a basis of its own, which is the caller's business, not a fabricated
+    witness.
+    """
+    if witness is None:
+        return {"legitimate": False, "reason": "NO_WITNESS",
+                "detail": "no point was produced, so nothing was refuted at a point"}
+    if _boolean_atom(parsed):
+        # A Boolean parse does NOT mean no witness exists. `Eq(x**2 + 1, 0)`
+        # collapses to False because SymPy deduced x**2 + 1 > 0 from the real
+        # assumption - a sound deduction - and x = -8 is still a perfectly
+        # good counterexample: 65 is not 0, both sides are defined, x is free.
+        # Rejecting it for the shape of the parse cost U2 a witness it had
+        # earned. So the caller re-derives the point against the two SIDES,
+        # and this function is told the outcome rather than guessing it.
+        return {"legitimate": False, "reason": "NO_FREE_SYMBOL_IN_PARSE",
+                "detail": ("the parse is a Boolean, so no point can be checked against "
+                           "it directly; a witness for this claim has to be established "
+                           "against the two sides as written")}
+    free = {str(symbol) for symbol in parsed.free_symbols}
+    bound = [name for name in witness if name not in free]
+    if bound:
+        return {"legitimate": False, "reason": "NOT_A_FREE_VARIABLE",
+                "detail": (f"{', '.join(sorted(bound))} is not a free symbol of the parsed "
+                           f"statement; a value assigned to a bound variable states nothing"),
+                "freeSymbols": sorted(free)}
+    return {"legitimate": True, "reason": None, "freeSymbols": sorted(free)}
+
+
+def relation_integrity(text, parsed, parse_side, parse_error=None):
+    """Whether a verdict may rest on this parse. Returns a problem, or None.
+
+    Two different failures, one check:
+
+      * the text wrote a relation and the parse produced a Boolean - the
+        relation was decided inside SymPy's constructor, before any stage of
+        this engine saw it;
+      * the text wrote a relation and the parse RAISED, which is the same
+        event with the exception not swallowed.
+
+    `evaluate=False` is not a defence: measured 2026-12-21, the parser's
+    `evaluate=False` still returns BooleanFalse for
+    `Eq(Integral(1/x, (x, -1, 1)), 0)`, because the collapse happens inside
+    `Eq.__new__`, which the parser flag never reaches. So the check is on the
+    RESULT, not on how it was asked for.
+
+    A Boolean is not rejected for being a Boolean. `Eq(1, 1)` and `Eq(x, x)`
+    are legitimate closed statements whose sides can be asked for a value;
+    they pass. What is rejected is a Boolean standing where the sides cannot
+    be valued at all.
+    """
+    written = relation_sides(text)
+    if written is None:
+        return None
+    head, left_text, right_text = written
+
+    sides = {}
+    for label, source in (("lhs", left_text), ("rhs", right_text)):
+        try:
+            sides[label] = side_value_status(parse_side(source))
+        except Exception as exc:  # noqa: BLE001
+            sides[label] = {"sourceText": source[:200], "comparable": False,
+                            "valueRequestFailed": f"{type(exc).__name__}: {exc}"[:200],
+                            "unestablishedOperations": []}
+
+    blocked = {
+        label: status for label, status in sides.items()
+        if status["valueRequestFailed"] or status["unestablishedOperations"]
+    }
+
+    if parse_error is not None or _boolean_atom(parsed):
+        if not blocked:
+            return None  # a closed statement whose sides are genuine values
+        first = next(iter(blocked))
+        cause = (blocked[first]["valueRequestFailed"]
+                 or blocked[first]["unestablishedOperations"][0]["note"])
+        return {
+            "kind": RELATION_COLLAPSED,
+            "relationHead": head,
+            "name": head,
+            "sides": sides,
+            "parseError": parse_error,
+            "detail": (
+                f"the source text states a {head} relation, and the parse produced "
+                f"{'no expression at all' if parse_error else 'the Boolean ' + str(parsed)} "
+                f"instead of a relation, while its {first} cannot be asked for a value "
+                f"({cause}). A truth value reached this way records what SymPy's "
+                f"constructor did with two objects, not what the mathematics says, so "
+                f"it is neither an affirmation nor a refutation of the claim."
+            ),
+        }
+
+    if blocked:
+        first = next(iter(blocked))
+        notes = blocked[first]["unestablishedOperations"]
+        cause = notes[0]["note"] if notes else blocked[first]["valueRequestFailed"]
+        return {
+            "kind": OPERATION_NOT_ESTABLISHED,
+            "name": (notes[0]["operation"] if notes else head),
+            "sides": sides,
+            "detail": (
+                f"a declared limit of U3, not a finding about the claim: the {first} of "
+                f"this {head} holds an operation this engine can build but has not "
+                f"established. Building the object is not establishing that it exists, "
+                f"so no verdict rests on it. {cause}"
+            ),
+        }
+    return None
+
+
+def parameter_conditions(classification):
+    """The undeclared parameters a verdict is conditional on, for the top level.
+
+    These were already recorded inside `names[].detail`. That was not enough:
+    a reader who takes the status alone reads TRUE_ON_STATED_DOMAIN for
+    `a*x + x = (a+1)*x` as an unconditional statement, and the condition that
+    makes it one - that `a` ranges over something the claim never said - sits
+    three levels down in the record. A condition only a careful reader finds
+    is a condition the report did not state.
+
+    The algebraic identity is NOT withdrawn: it holds for every `a` in any
+    ring where the arithmetic is the arithmetic. What is withdrawn is the
+    pretence that the claim said so.
+    """
+    parameters = sorted(
+        name for name, entry in classification["names"].items()
+        if entry["role"] == PARAMETER
+    )
+    if not parameters:
+        return None
+    return {
+        "undeclaredParameters": parameters,
+        "quantifier": "NOT_STATED",
+        "verdictIsConditional": True,
+        "note": (
+            f"this verdict is conditional on {', '.join(parameters)}, which the claim "
+            f"introduced without saying what {'they range' if len(parameters) > 1 else 'it ranges'} "
+            f"over. Whether the claim is universal in "
+            f"{'them' if len(parameters) > 1 else 'it'} or fixed is not stated in the "
+            f"source text and is not decided here; the quantifier contract is U4's."
+        ),
+    }
+
+
 def record(text, classification, parsed=None):
     """The transformation record: what was written, what it became, and why.
 
@@ -385,6 +636,16 @@ def record(text, classification, parsed=None):
     out = {
         "sourceText": text[:400],
         "parsedForm": None if parsed is None else str(parsed)[:400],
+        # PARSEABLE and SEMANTICS_ESTABLISHED are different facts and are
+        # reported as different fields. SymPy parsed `Eq(Integral(1/x,
+        # (x, -1, 1)), 0)` without complaint; nothing about that parse
+        # established that the integral exists. Collapsing the two into one
+        # status is how a construction gets read as an understanding.
+        "parseable": parsed is not None,
+        "relationSurvivedParse": (
+            None if parsed is None
+            else not isinstance(parsed, sympy.logic.boolalg.BooleanAtom)
+        ),
         "semantics": classification["semantics"],
         "roles": roles,
         "names": [
