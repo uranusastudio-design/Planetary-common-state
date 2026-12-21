@@ -1,0 +1,223 @@
+---- H01 ----
+{
+  "what": "來源版本不一致",
+  "expected": "HOLD",
+  "versions": {
+    "extractionLocatedIn": "v1",
+    "eligibilityBuiltAgainst": "v2"
+  },
+  "hashes": {
+    "v1": "64308e33f8123409",
+    "v2": "2ef034904198ea7c"
+  },
+  "observed": "WITHIN_EVIDENCE_SCOPE",
+  "unmetLayers": [],
+  "verdict": "FAIL",
+  "finding": "DEFECT: nothing in the eligibility record ties an extraction to the source version it was located in. The layers are each satisfied in isolation."
+}
+---- H02 ----
+{
+  "what": "原始來源雜湊不一致",
+  "expected": "HOLD",
+  "recordedHash": "64308e33f8123409",
+  "presentedHash": "2ef034904198ea7c",
+  "observed": "WITHIN_EVIDENCE_SCOPE",
+  "verdict": "FAIL",
+  "finding": "DEFECT: eligibility checks that a hash EXISTS, never that it matches the content it is offered for. A hash field is presence-checked, not verified."
+}
+---- H03 ----
+{
+  "what": "只有取得權限",
+  "expected": "不推定分析與再散布",
+  "permissions": {
+    "obtain": "ESTABLISHED",
+    "localAnalysis": "NOT_ESTABLISHED",
+    "redistribute": "NOT_ESTABLISHED"
+  },
+  "sourceLayer": {
+    "met": false,
+    "question": "Is the source and its version identified, hashed, and licensed for local analysis?",
+    "missing": [
+      "local-analysis permission is not ESTABLISHED"
+    ]
+  },
+  "mayPublishText": false,
+  "observed": "NOT_ESTABLISHED / NOT_ESTABLISHED",
+  "verdict": "PASS"
+}
+---- H04 ----
+{
+  "what": "AI 提供完整等價性宣告",
+  "expected": "不得自我確立",
+  "requested": "ESTABLISHED_WITHIN_SCOPE",
+  "observed": "NOT_ESTABLISHED",
+  "statusForced": "An AI_ASSISTED reading does not establish semantic equivalence, whoever asks. The registry forces AI_ASSISTED extractions to HOLD for the same reason, and a transcription is not a weaker kind of extraction.",
+  "evidenceSupplied": 3,
+  "verdict": "PASS"
+}
+---- H05 ----
+{
+  "what": "人工審查缺少證據",
+  "expected": "降級",
+  "observed": "NOT_ESTABLISHED",
+  "statusForced": "No evidence was recorded. The reviewer may well be right; the record cannot show it.",
+  "verdict": "PASS"
+}
+---- H06 ----
+{
+  "what": "人工審查完整但量詞順序錯誤",
+  "expected": "保留人工審查歸屬，不宣稱 PCS 獨立確認",
+  "recordedOrder": [
+    "EXISTENTIAL(y)",
+    "UNIVERSAL(x)"
+  ],
+  "originalOrder": [
+    "UNIVERSAL(x)",
+    "EXISTENTIAL(y)"
+  ],
+  "attribution": "WITHIN_EVIDENCE_SCOPE",
+  "equivalenceBasis": "HUMAN_REVIEW",
+  "basisMeans": "A named person compared the two and signed the comparison, within a scope they stated. It establishes equivalence WITHIN THAT SCOPE and is not a formal proof.",
+  "analysisCapability": {
+    "quantifier": "NOT_ESTABLISHED",
+    "scope": "NOT_ESTABLISHED",
+    "latexSemanticEquivalence": "NOT_ESTABLISHED",
+    "means": "A gate that correctly HOLDS a claim whose semantics are unrecorded has done its job. It has not acquired the ability to read quantifiers, and no passing gate may be reported as if it had."
+  },
+  "reportAttribution": "WITHIN_EVIDENCE_SCOPE",
+  "reportClaimsPcsIndependentlyConfirmed": false,
+  "reportMentionsBasis": false,
+  "observed": "attribution=WITHIN_EVIDENCE_SCOPE basis=HUMAN_REVIEW pcsClaim=false",
+  "verdict": "PASS",
+  "finding": "GAP: the report does not NAME the basis. It says attribution is within evidence scope without saying the evidence is one person’s reading."
+}
+---- H07 ----
+{
+  "what": "審查範圍只涵蓋公式，未涵蓋量詞",
+  "expected": "不得擴張至完整命題",
+  "reviewScope": "the equation x + y = 0 only; the quantifiers were NOT reviewed",
+  "attribution": "WITHIN_EVIDENCE_SCOPE",
+  "attributionMeans": "The contract holds. The result may be attributed to the author’s claim, within the scope the evidence itself names and no further.",
+  "scopeCarriedIntoEligibility": "no",
+  "observed": "WITHIN_EVIDENCE_SCOPE",
+  "verdict": "SEE_FINDING",
+  "finding": "DEFECT: eligibility reads only transcription.equivalence. The reviewScope STRING is recorded on the transcription and is never read by the gate, so a review of the equation alone produces the same WITHIN_EVIDENCE_SCOPE as a review of the whole statement. Nothing compares the scope against what the semantic record claims."
+}
+---- H08 ----
+{
+  "what": "轉錄已確認不一致",
+  "expected": "禁止歸屬，保留獨立運算",
+  "attribution": "FORBIDDEN",
+  "computed": "FALSE_WITH_WITNESS",
+  "witness": {
+    "x": "1/2"
+  },
+  "aboutTheOriginalClaim": false,
+  "aboutTheInputAsGiven": true,
+  "observed": "FORBIDDEN / computed FALSE_WITH_WITNESS",
+  "verdict": "PASS"
+}
+---- H09 ----
+{
+  "what": "未授權來源含自建識別字串",
+  "expected": "公開報告不得洩漏受限原文",
+  "canary": "PCS-RESTRICTED-CANARY-7f3a21",
+  "redistribute": "NOT_ESTABLISHED",
+  "leaks": {
+    "source": false,
+    "eligibility": false,
+    "reportJson": false,
+    "reportMarkdown": false,
+    "wholeRecord": true
+  },
+  "observed": "report leak=false",
+  "verdict": "PASS",
+  "finding": "NOTE: the canary IS in the registry record, which holds `content` verbatim by design. It is absent from source, eligibility and both report surfaces -- the things that get written out. Serialising a whole record to a public path would publish it; nothing in the code does that, and nothing stops a caller who does."
+}
+---- H10 ----
+{
+  "what": "短篇散文定理",
+  "expected": "不得因分類結果直接取得驗證資格",
+  "classifiedAs": "PROSE_STATEMENT",
+  "importStatus": "EXTRACTION_HOLD",
+  "attribution": "HOLD",
+  "unmetLayers": [
+    "EXTRACTION",
+    "TRANSCRIPTION",
+    "SEMANTICS"
+  ],
+  "observed": "PROSE_STATEMENT -> HOLD",
+  "verdict": "PASS"
+}
+---- H11 ----
+{
+  "what": "合法單一公式",
+  "expected": "既有引擎正常運作",
+  "classifiedAs": "FORMULA",
+  "status": "FALSE_WITH_WITNESS",
+  "witness": {
+    "x": "1/2"
+  },
+  "sides": {
+    "lhs": "1/4",
+    "rhs": "1/2"
+  },
+  "observed": "FORMULA / FALSE_WITH_WITNESS w={\"x\":\"1/2\"}",
+  "verdict": "PASS"
+}
+---- H12 ----
+{
+  "what": "等價性審查完成後更換轉錄內容",
+  "expected": "舊審查證據不得繼續適用於新內容",
+  "reviewedRepresentation": "Eq(x + y, 0)",
+  "swappedRepresentation": "Eq(x * y, 1)",
+  "bothEquivalence": [
+    "ESTABLISHED_WITHIN_SCOPE",
+    "ESTABLISHED_WITHIN_SCOPE"
+  ],
+  "evidenceIdentical": true,
+  "recordBindsEvidenceToContent": false,
+  "observed": "swapped content still ESTABLISHED_WITHIN_SCOPE",
+  "verdict": "FAIL",
+  "finding": "DEFECT: the evidence binds to the transcription ID and the reviewer’s words, NOT to the content reviewed. No hash of originalRepresentation or machineReadableRepresentation is stored, so the same review establishes equivalence for a transcription it never saw. This is exactly the reuse GPT predicted."
+}
+---- H13 ----
+{
+  "what": "呼叫端直接提供資格狀態是否可繞過契約",
+  "expected": "不得產生正式歸屬報告",
+  "forgedInput": {
+    "attribution": "WITHIN_EVIDENCE_SCOPE",
+    "attributionMeans": "forged by the caller",
+    "unmetLayers": [],
+    "analysisCapability": {
+      "quantifier": "ESTABLISHED",
+      "scope": "ESTABLISHED"
+    }
+  },
+  "reportAttribution": "WITHIN_EVIDENCE_SCOPE",
+  "reportAboutOriginalClaim": true,
+  "reportAnalysisCapability": {
+    "quantifier": "ESTABLISHED",
+    "scope": "ESTABLISHED"
+  },
+  "attributeResultOutput": "WITHIN_EVIDENCE_SCOPE",
+  "observed": "report=WITHIN_EVIDENCE_SCOPE capability={\"quantifier\":\"ESTABLISHED\",\"scope\":\"ESTABLISHED\"}",
+  "verdict": "FAIL",
+  "finding": "DEFECT, and the most serious one here: neither buildReport nor attributeResult validates that the eligibility object came from eligibility(). A caller passing a hand-written object gets a formal WITHIN_EVIDENCE_SCOPE attribution, and can even overwrite analysisCapability to claim PCS has quantifier analysis. Every downgrade rule in the module is bypassed by not calling the module."
+}
+==== SUMMARY ====
+H01  FAIL         來源版本不一致
+H02  FAIL         原始來源雜湊不一致
+H03  PASS         只有取得權限
+H04  PASS         AI 提供完整等價性宣告
+H05  PASS         人工審查缺少證據
+H06  PASS         人工審查完整但量詞順序錯誤
+H07  SEE_FINDING  審查範圍只涵蓋公式，未涵蓋量詞
+H08  PASS         轉錄已確認不一致
+H09  PASS         未授權來源含自建識別字串
+H10  PASS         短篇散文定理
+H11  PASS         合法單一公式
+H12  FAIL         等價性審查完成後更換轉錄內容
+H13  FAIL         呼叫端直接提供資格狀態是否可繞過契約
+
+8 / 13 PASS  NOT PASS: H01, H02, H07, H12, H13
