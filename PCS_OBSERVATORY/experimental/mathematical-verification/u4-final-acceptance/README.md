@@ -122,3 +122,50 @@ it is the reason two of the tests exist.
 
 Quantifier analysis, scope analysis and general LaTeX semantic equivalence:
 NOT_ESTABLISHED.
+
+---
+
+## After the fix: 8 of 8
+
+`run-j01-j08-after.mjs`, output in `j01-j08-after-fix-raw-output.txt`. Every
+computation now goes through `execute()`, which records what it handed the
+frozen engine; the engine itself is untouched.
+
+| id | before | after |
+|---|---|---|
+| J01 | FAIL | PASS — the report names `y**3 >= 7*y` and refuses to attribute it |
+| J02 | FAIL | PASS — INTEGER unbound, REAL bound, both from the same contract |
+| J03 | FAIL | PASS — domain swap AND quantifier reorder both lose the review |
+| J04–J08 | PASS | PASS |
+
+J03 is checked twice on purpose: a domain swap and a **quantifier reorder**.
+The reorder is the one a sorted serialisation would have missed, and it is why
+array order is preserved in the snapshot rule.
+
+### One correction found on the way
+
+The first re-run had J03's own baseline reading HOLD. The cause was mine: I
+had counted the execution layer whenever a transcription was present, which
+reads "this claim has not been computed yet" as "this claim was computed
+wrongly". A contract without a computation is not a failed contract. The layer
+is now counted only when an execution is offered, and the requirement to have
+one falls where results actually appear — `attributeResult` and `buildReport`.
+A gate that refuses a paper for not having been checked yet has become a wall.
+
+### A regression in the explanation, also found and fixed
+
+The unbound-result warning initially REPLACED the incomplete-contract warning,
+so a report with both problems reported one. Both are now said. A test pinned
+the old sentence and caught it.
+
+## Remaining limitations
+
+- A matching hash is byte equality, not mathematical correctness.
+- The execution record shows what was handed to the engine. It does not show
+  that the engine is right.
+- `wasExecutedHere` is a WeakSet identity check. It does not survive JSON and
+  is not a cryptographic attestation or a sandbox.
+- A person who signs a review they did not perform still defeats the whole
+  chain, and no code in this process can detect it.
+- Quantifier analysis, scope analysis, general LaTeX semantic equivalence:
+  NOT_ESTABLISHED.

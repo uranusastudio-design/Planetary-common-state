@@ -13,7 +13,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PERMISSION, EQUIVALENCE_STATUS, EQUIVALENCE_BASIS, ATTRIBUTION, LAYER,
-  REVIEW_MARK, REVIEW_COVERAGE, QUANTIFIER,
+  REVIEW_MARK, REVIEW_COVERAGE, QUANTIFIER, semanticSnapshotHash,
   licenceTriple, transcriptionRecord, semanticRecord, eligibility, attributeResult,
   contractVerdict, wasComputedHere, contentDigest, evidenceProvenance,
   publishableRecord, PUBLISHABLE_FIELDS, EVIDENCE_KIND, HASH_RULE, TRUST_BOUNDARY,
@@ -42,6 +42,11 @@ const FULL_MARKS = {
 };
 
 function complete(overrides = {}) {
+  const semantics = semanticRecord({
+    quantifiers: [{ kind: QUANTIFIER.UNIVERSAL, variable: 'x' }],
+    quantifierScope: 'over the reals', boundVariables: ['x'],
+    assumptions: ['x is real'], domain: 'REAL',
+  });
   let record = paper(overrides.paper ?? {});
   record = addExtraction(record, {
     id: 'e1', kind: 'THEOREM', latex: LATEX, producedBy: 'ORIGINAL_LATEX',
@@ -56,13 +61,9 @@ function complete(overrides = {}) {
     reviewMarks: FULL_MARKS,
     reviewedOriginalHash: contentDigest(LATEX),
     reviewedMachineReadableHash: contentDigest(MACHINE),
+    reviewedSemanticsHash: semanticSnapshotHash(semantics),
     evidence: ['side-by-side comparison'],
     ...(overrides.transcription ?? {}),
-  });
-  const semantics = semanticRecord({
-    quantifiers: [{ kind: QUANTIFIER.UNIVERSAL, variable: 'x' }],
-    quantifierScope: 'over the reals', boundVariables: ['x'],
-    assumptions: ['x is real'], domain: 'REAL',
   });
   return {
     record,
@@ -167,6 +168,7 @@ test('D-U4-03: a transcription of some other statement is not a transcription of
     reviewer: 'A. Reviewer', reviewScope: 'all of it', reviewMarks: FULL_MARKS,
     reviewedOriginalHash: contentDigest('y^2 \\ge y'),
     reviewedMachineReadableHash: contentDigest('y**2 >= y'),
+    reviewedSemanticsHash: 'any-nonempty-hash-is-enough-here',
     evidence: ['comparison'],
   });
   const e = eligibility({ ...contract, transcription: { ...other, extractionId: 'e1' } });
@@ -226,6 +228,7 @@ test('D-U4-05: a review of the equation alone does not cover the statement', () 
     reviewMarks: { formula: REVIEW_MARK.REVIEWED, quantifiers: REVIEW_MARK.NOT_REVIEWED },
     reviewedOriginalHash: contentDigest(LATEX),
     reviewedMachineReadableHash: contentDigest(MACHINE),
+    reviewedSemanticsHash: 'any-nonempty-hash-is-enough-here',
     evidence: ['comparison'],
   });
   assert.equal(t.reviewCoverage, REVIEW_COVERAGE.PARTIAL);
@@ -274,7 +277,11 @@ test('H06: a passing report says whose reading it rests on', () => {
     subject: 'Theorem 1', source: { identifier: 'test:p' }, engine: { name: 'mvl' },
     items: [{ check: 'c', status: 'HOLD' }], contract,
   });
-  assert.equal(report.attribution.verdict, ATTRIBUTION.WITHIN_EVIDENCE_SCOPE);
+  // Since D-U4-06 this item carries no execution record, so the verdict is
+  // HOLD however complete the source contract is - that is the fix working.
+  // What H06 is about is whether the report NAMES its evidence, and it does.
+  assert.equal(report.attribution.verdict, ATTRIBUTION.HOLD);
+  assert.ok(report.attribution.unboundItems.includes('c'));
   assert.equal(report.attribution.evidence.kind, EVIDENCE_KIND.HUMAN_REVIEW);
   assert.equal(report.attribution.evidence.createdBy, 'A. Reviewer');
   assert.equal(report.attribution.evidence.pcsIndependentlyConfirmed, false);

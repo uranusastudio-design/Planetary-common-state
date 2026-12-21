@@ -13,8 +13,8 @@ pass here. It does not mean deployed, and it does not mean accepted.
 | DEPENDENCIES | `IMPLEMENTED_TESTED` | 13 + 6 |
 | PROOF CHECK | `IMPLEMENTED_TESTED`, one backend live, one contract-only | 9 |
 
-Suite: 312 passing in this directory; 139 in the existing expression engine,
-unchanged; 19 in PCS-GEF. 470 in all, and a further 45 in the 4D layered
+Suite: 329 passing in this directory; 139 in the existing expression engine,
+unchanged; 19 in PCS-GEF. 487 in all, and a further 45 in the 4D layered
 viewer that earlier totals here left out.
 
 Updated 2026-12-21: the count read 167 until the U1-U3 work, and was stale. The
@@ -112,12 +112,13 @@ closed by `sorry`, even though that file compiles. There is no single
    pushed. The privacy acceptance in `PRIVACY-ACCEPTANCE.md` is
    `VERIFIED_FOR_THIS_BUILD` against a static file server; the deployed site
    needs its own run.
-4. **Tests passing is not acceptance.** 470 tests say the modules behave as
+4. **Tests passing is not acceptance.** 487 tests say the modules behave as
    their authors intended. Whether that intent is right is the user's call and
-   GPT's. Five rounds of external control cases found thirteen defects that
+   GPT's. Six rounds of external control cases found fifteen defects that
    the tests did not: S01-S18, T01-T24, V01-V12 and F01-F06 found eight in U3,
-   and H01-H13 found five in U4 - every one of them in code whose suite was
-   green at the time, and the U4 five in a module written to be a gate.
+   H01-H13 found five in U4, and J01-J08 found two more - every one of them in
+   code whose suite was green at the time, and the U4 seven in a module written
+   to be a gate. Six rounds, fifteen defects, none found by the tests.
 
 Recorded 2026-12-18. Values computed and UNVALIDATED. RH, GRH and
 Proposition 47.1 remain `NOT_ESTABLISHED`.

@@ -895,3 +895,47 @@ rules were written in the producer and nothing was required of the consumer.
 H01-H13 now 13/13. 69 historical control cases byte-identical. U1-U3 frozen
 engines untouched. CAP-04 still NOT_ESTABLISHED: nothing here reads a
 quantifier.
+
+## 2026-12-22 · U4 execution and semantic binding (D-U4-06, D-U4-07)
+
+J01–J08 returned 5 of 8 against `f97ea762`. J02 is the case worth keeping:
+`x**2 >= x` is TRUE over the integers and FALSE over the reals, both engine
+verdicts were correct, and the integer-domain result was attributed to a claim
+whose reviewed domain is REAL. The mathematics was right and the attribution
+was wrong.
+
+- **D-U4-07 — the semantic snapshot.** `semanticRecord` now gains
+  `snapshotHash`, and a review must name it (`reviewedSemanticsHash`) or it
+  establishes nothing. `eligibility` recomputes the snapshot and compares.
+  The serialisation sorts object keys and **preserves array order**, because
+  `forall x, exists y` and `exists y, forall x` are different statements and a
+  sorted quantifier list would hash them alike. Absent, null, empty-list and
+  NOT_ESTABLISHED are four distinct tokens. Two fields were added to cover the
+  ruling: `initialConditions` and `applicabilityLimits`.
+- **D-U4-06 — the execution record.** New `execution-record.mjs`. The frozen
+  engine does not carry the expression it ran on, and is not modified: the
+  wrapper that hands the input over records it, before the call, and hashes
+  the input and the raw result after. A record carries the transcription and
+  semantic-snapshot hashes it was run under. `wasExecutedHere` is an
+  in-process identity check and is documented as neither attestation nor
+  sandbox.
+- **D-U4-06 — derived report status.** `FALSE_WITH_WITNESS` →
+  `CONFIRMED_COUNTEREXAMPLE` was the caller's translation. `reportStatusFor`
+  does it from the engine result and the engine's own witness certification;
+  an uncertified witness is a CANDIDATE. A caller-supplied status that
+  disagrees is refused with `ITEM_STATUS_NOT_DERIVED` rather than corrected.
+- **D-U4-06 — attribution of results.** `buildReport` checks every item's
+  execution against the contract and names what was executed in both the JSON
+  and the Markdown table. `attributeResult` requires that the result being
+  annotated IS the executed one. An item with no execution record cannot be
+  attributed at all.
+- A contract with no execution offered is NOT a failed contract — it is a
+  claim that has not been computed yet. The execution layer is counted only
+  when an execution is offered, and the requirement falls where results
+  appear. Exploratory computation stays free.
+- `source-contract.mjs` cannot import the engine without a cycle, so
+  `execution-record.mjs` registers its verifier on load. With no verifier
+  registered an offered execution is UNVERIFIABLE — it fails closed.
+
+J01–J08 now 8/8. CAP-04 still NOT_ESTABLISHED: nothing here reads a
+quantifier.

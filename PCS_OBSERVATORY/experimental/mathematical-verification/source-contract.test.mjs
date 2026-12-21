@@ -14,7 +14,7 @@ import {
   SEMANTIC_FIELD, QUANTIFIER,
   licenceTriple, mayPublishSourceText, transcriptionRecord, semanticRecord,
   eligibility, attributeResult, ContractError,
-  REVIEW_MARK, REVIEW_COVERAGE, contentDigest, contractVerdict, wasComputedHere,
+  REVIEW_MARK, REVIEW_COVERAGE, contentDigest, contractVerdict, wasComputedHere, semanticSnapshotHash,
   evidenceProvenance, publishableRecord, PUBLISHABLE_FIELDS, EVIDENCE_KIND, HASH_RULE,
 } from './source-contract.mjs';
 import { registerPaper, addExtraction, addTranscription, mayPublishText } from './paper-registry.mjs';
@@ -31,6 +31,11 @@ const LATEX = 'x^2 \\ge x';
 const MACHINE = 'x**2 >= x';
 
 function completeContract() {
+  const semantics = semanticRecord({
+    quantifiers: [{ kind: QUANTIFIER.UNIVERSAL, variable: 'x' }],
+    quantifierScope: 'over the reals', boundVariables: ['x'],
+    assumptions: ['x is real'], domain: 'REAL',
+  });
   let record = registerPaper({
     id: 'pc', title: 'T', authors: ['A'], publicationDate: '2026-01-01', version: 'v2',
     sourceUrl: 'https://example.org/pc', sourceKind: 'LATEX', sourceLicense: 'self-authored test text',
@@ -55,6 +60,7 @@ function completeContract() {
     },
     reviewedOriginalHash: contentDigest(LATEX),
     reviewedMachineReadableHash: contentDigest(MACHINE),
+    reviewedSemanticsHash: semanticSnapshotHash(semantics),
     evidence: ['side-by-side comparison recorded 2026-12-22'],
   });
   return {
@@ -64,11 +70,7 @@ function completeContract() {
     extraction: record.extractions[0],
     transcription: record.transcriptions[0],
     licence: record.source.permissions,
-    semantics: semanticRecord({
-      quantifiers: [{ kind: QUANTIFIER.UNIVERSAL, variable: 'x' }],
-      quantifierScope: 'over the reals', boundVariables: ['x'],
-      assumptions: ['x is real'], domain: 'REAL',
-    }),
+    semantics,
   };
 }
 
@@ -177,6 +179,7 @@ test('a complete human review does establish it, within its scope', () => {
     reviewMarks: { wholeStatement: REVIEW_MARK.REVIEWED },
     reviewedOriginalHash: contentDigest('x squared is at least x for every real x'),
     reviewedMachineReadableHash: contentDigest('x**2 >= x'),
+    reviewedSemanticsHash: 'any-nonempty-hash-is-enough-here',
     evidence: ['side-by-side comparison recorded 2026-12-22'],
   });
   assert.equal(t.equivalence, EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE);

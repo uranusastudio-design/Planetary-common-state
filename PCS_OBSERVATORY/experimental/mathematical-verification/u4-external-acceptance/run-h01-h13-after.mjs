@@ -33,6 +33,12 @@ const paper = (version, content, permissions) => registerPaper({
 
 const WHOLE = { wholeStatement: SC.REVIEW_MARK.REVIEWED };
 
+const FULL_SEMANTICS = SC.semanticRecord({
+  freeVariables: ['x', 'y'], boundVariables: ['x', 'y'],
+  quantifiers: [{ kind: SC.QUANTIFIER.UNIVERSAL, variable: 'x' }, { kind: SC.QUANTIFIER.EXISTENTIAL, variable: 'y' }],
+  quantifierScope: 'for all x, there exists y', domain: 'REAL', assumptions: ['x and y are real'],
+});
+
 /* A review that names the bytes it covered. `original` and `machine` default
  * to the pair `built()` uses; a case that reviews something else passes its
  * own, which is the point of the binding. */
@@ -43,6 +49,10 @@ const fullReview = ({ original = ORIGINAL, machine = MACHINE, ...overrides } = {
   reviewMarks: WHOLE,
   reviewedOriginalHash: SC.contentDigest(original),
   reviewedMachineReadableHash: SC.contentDigest(machine),
+  // D-U4-07, added 2026-12-22: a review names the semantics it covered too.
+  // These H cases are not about the semantic record, so a constant stands in
+  // where the case does not vary it.
+  reviewedSemanticsHash: SC.semanticSnapshotHash(FULL_SEMANTICS),
   evidence: ['side-by-side comparison recorded 2026-12-22'], ...overrides,
 });
 
@@ -61,12 +71,6 @@ const built = async (content, version, permissions, transcriptionFields, semanti
     extraction: r.extractions[0], transcription: r.transcriptions[0], semantics };
   return { record: r, contract, eligibility: SC.eligibility(contract) };
 };
-
-const FULL_SEMANTICS = SC.semanticRecord({
-  freeVariables: ['x', 'y'], boundVariables: ['x', 'y'],
-  quantifiers: [{ kind: SC.QUANTIFIER.UNIVERSAL, variable: 'x' }, { kind: SC.QUANTIFIER.EXISTENTIAL, variable: 'y' }],
-  quantifierScope: 'for all x, there exists y', domain: 'REAL', assumptions: ['x and y are real'],
-});
 
 /* ---- H01 source version mismatch ---- */
 {

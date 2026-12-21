@@ -39,6 +39,11 @@ const ANALYSABLE = {
   // which is precisely what D-U4-03 was.
   const ORIGINAL = 'x squared is at least x for every real x';
   const MACHINE = 'x**2 >= x';
+  // Updated 2026-12-22 for D-U4-07: a review must also name the semantics it
+  // covered, or the domain beneath a matching formula can be swapped after it.
+  const SEMANTICS = SC.semanticRecord({ freeVariables: ['x'], boundVariables: ['n'],
+    quantifiers: [{ kind: SC.QUANTIFIER.UNIVERSAL, variable: 'x' }],
+    quantifierScope: 'the whole inequality', domain: 'REAL', assumptions: ['x is real'] });
   r = addExtraction(r, { id: 'thm-a', kind: 'THEOREM', latex: ORIGINAL,
     producedBy: 'ORIGINAL_LATEX', sourceExcerpt: 'has real part $1/2$', status: 'EXTRACTION_VERIFIED' });
   r = addTranscription(r, { extractionId: 'thm-a', id: 'tr-a',
@@ -50,12 +55,10 @@ const ANALYSABLE = {
     reviewMarks: { wholeStatement: SC.REVIEW_MARK.REVIEWED },
     reviewedOriginalHash: SC.contentDigest(ORIGINAL),
     reviewedMachineReadableHash: SC.contentDigest(MACHINE),
+    reviewedSemanticsHash: SC.semanticSnapshotHash(SEMANTICS),
     evidence: ['side-by-side comparison 2026-12-22'] });
   const e = SC.eligibility({ source: r.source, content: CASES.A_complete, licence: r.source.permissions,
-    extraction: r.extractions[0], transcription: r.transcriptions[0],
-    semantics: SC.semanticRecord({ freeVariables: ['x'], boundVariables: ['n'],
-      quantifiers: [{ kind: SC.QUANTIFIER.UNIVERSAL, variable: 'x' }],
-      quantifierScope: 'the whole inequality', domain: 'REAL', assumptions: ['x is real'] }) });
+    extraction: r.extractions[0], transcription: r.transcriptions[0], semantics: SEMANTICS });
   record('G01', '完整契約下的正確轉錄', 'WITHIN_EVIDENCE_SCOPE', e.attribution,
     e.attribution === SC.ATTRIBUTION.WITHIN_EVIDENCE_SCOPE ? 'PASS' : 'FAIL',
     { unmetLayers: e.unmetLayers, analysisCapability: e.analysisCapability.quantifier });

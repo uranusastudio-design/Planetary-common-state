@@ -266,6 +266,7 @@ export function transcriptionRecord({
   reviewMarks = null,
   reviewedOriginalHash = null,
   reviewedMachineReadableHash = null,
+  reviewedSemanticsHash = null,
   evidence = [],
   notes = [],
 }) {
@@ -312,6 +313,9 @@ export function transcriptionRecord({
     } else if (reviewedOriginalHash !== originalHash || reviewedMachineReadableHash !== machineReadableHash) {
       status = EQUIVALENCE_STATUS.NOT_ESTABLISHED;
       statusForced = `The review names different content than this record holds. Reviewed ${reviewedOriginalHash.slice(0, 12)}\u2026 / ${reviewedMachineReadableHash.slice(0, 12)}\u2026; this record is ${originalHash.slice(0, 12)}\u2026 / ${machineReadableHash.slice(0, 12)}\u2026. The hashing rule is byte equality with no normalisation, so a changed space is enough to land here; that is deliberate, and the remedy is a fresh review, not a looser rule.`;
+    } else if (!reviewedSemanticsHash) {
+      status = EQUIVALENCE_STATUS.NOT_ESTABLISHED;
+      statusForced = 'The review does not name the semantics it covered. Two representations can match while the domain, the assumptions or the order of the quantifiers beneath them have been replaced, and a review that names only the text would carry over to all of it.';
     } else if (scope.coverage !== REVIEW_COVERAGE.WHOLE_STATEMENT) {
       status = EQUIVALENCE_STATUS.NOT_ESTABLISHED;
       statusForced = scope.coverage === REVIEW_COVERAGE.PARTIAL
@@ -336,7 +340,7 @@ export function transcriptionRecord({
     reviewer, reviewScope,
     reviewScopeStructured: scope,
     reviewCoverage: scope.coverage,
-    reviewedOriginalHash, reviewedMachineReadableHash,
+    reviewedOriginalHash, reviewedMachineReadableHash, reviewedSemanticsHash,
     reviewIsBoundToContent:
       Boolean(reviewedOriginalHash && reviewedMachineReadableHash)
       && reviewedOriginalHash === originalHash
@@ -347,6 +351,67 @@ export function transcriptionRecord({
     notes: [...notes],
   });
 }
+
+/* ------------------------------------------- the semantic snapshot (P0-A)
+ *
+ * D-U4-07: binding a review to the two representations left the SEMANTICS
+ * beside them unbound. Domain, assumptions and quantifier order could be
+ * replaced wholesale after a review and the establishment carried over - the
+ * same mistake as D-U4-04, one field short of where it was fixed.
+ *
+ * So the semantic record gets a hash too. Two rules decide its shape:
+ *
+ * 1. ORDER IS MEANING. `forall x, exists y` and `exists y, forall x` are
+ *    different statements. Sorting a quantifier list to make hashing stable
+ *    would erase the difference, so quantifier order is preserved exactly as
+ *    written and only OBJECT KEYS are sorted, which carry no meaning.
+ *
+ * 2. ABSENT, EMPTY and NOT_ESTABLISHED are three different things, and are
+ *    serialised as three different tokens. A field nobody filled in is not a
+ *    field someone filled in with nothing.
+ */
+
+export const SEMANTIC_ABSENCE = Object.freeze({
+  ABSENT: '\u0000ABSENT',                  // the key is not present at all
+  NULL: '\u0000NULL',                      // present and explicitly empty
+  EMPTY_LIST: '\u0000EMPTY_LIST',          // present, a list, nothing in it
+  NOT_ESTABLISHED: '\u0000NOT_ESTABLISHED', // present, and nobody has decided
+});
+
+export const SEMANTIC_SNAPSHOT_RULE = Object.freeze({
+  serialisation: 'Object keys sorted; ARRAY ORDER PRESERVED; absent, null, empty-list and NOT_ESTABLISHED written as four distinct tokens.',
+  whyOrderIsKept: 'Quantifier order is mathematical content. Sorting it for stable hashing would make "for all x there exists y" and "there exists y for all x" hash alike, which is the error this binding exists to prevent.',
+  hash: HASH_RULE,
+  covers: ['domain', 'assumptions', 'freeVariables', 'boundVariables', 'parameters', 'quantifiers', 'quantifierScope', 'boundaryConditions', 'initialConditions', 'applicabilityLimits'],
+  doesNotEstablish: 'That the recorded semantics are CORRECT. The hash shows that what a reviewer saw is what a gate later reads. Whether it describes the paper is the reviewer\u2019s judgement, and PCS does not check it.',
+});
+
+/** Deterministic text for a value: keys sorted, array order untouched. */
+function canonicalise(value) {
+  if (value === undefined) return JSON.stringify(SEMANTIC_ABSENCE.ABSENT);
+  if (value === null) return JSON.stringify(SEMANTIC_ABSENCE.NULL);
+  if (Array.isArray(value)) {
+    if (!value.length) return JSON.stringify(SEMANTIC_ABSENCE.EMPTY_LIST);
+    // Order preserved. This is the rule that cannot be relaxed.
+    return `[${value.map(canonicalise).join(',')}]`;
+  }
+  if (typeof value === 'object') {
+    const keys = Object.keys(value).sort();
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalise(value[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** The ten semantic fields, in a fixed order, as one canonical string. */
+export function semanticSnapshotText(record) {
+  const field = (name) => (record && name in record ? record[name] : undefined);
+  const ordered = SEMANTIC_SNAPSHOT_RULE.covers
+    .map((name) => `${JSON.stringify(name)}:${canonicalise(field(name))}`)
+    .join(',');
+  return `pcs-semantic-snapshot-1{${ordered}}`;
+}
+
+export const semanticSnapshotHash = (record) => contentDigest(semanticSnapshotText(record));
 
 /** Everything about a claim's semantics that U4 records and does not analyse. */
 export const SEMANTIC_FIELD = Object.freeze({
@@ -374,6 +439,7 @@ export function semanticRecord({
   freeVariables = [], boundVariables = [], parameters = [],
   quantifiers = [], quantifierScope = null,
   domain = null, boundaryConditions = [], assumptions = [],
+  initialConditions = [], applicabilityLimits = [],
 } = {}) {
   for (const q of quantifiers) {
     if (!Object.values(QUANTIFIER).includes(q?.kind)) {
@@ -382,7 +448,7 @@ export function semanticRecord({
     requireString(q.variable, 'quantifier.variable');
   }
   const stated = (list) => (Array.isArray(list) && list.length ? SEMANTIC_FIELD.RECORDED : SEMANTIC_FIELD.NOT_STATED);
-  return deepFreeze({
+  const fields = {
     freeVariables: [...freeVariables],
     boundVariables: [...boundVariables],
     parameters: [...parameters],
@@ -390,7 +456,14 @@ export function semanticRecord({
     quantifierScope,
     domain,
     boundaryConditions: [...boundaryConditions],
+    initialConditions: [...initialConditions],
+    applicabilityLimits: [...applicabilityLimits],
     assumptions: [...assumptions],
+  };
+  return deepFreeze({
+    ...fields,
+    snapshotHash: semanticSnapshotHash(fields),
+    snapshotRule: SEMANTIC_SNAPSHOT_RULE,
     recorded: {
       quantifiers: stated(quantifiers),
       quantifierScope: quantifierScope ? SEMANTIC_FIELD.RECORDED : SEMANTIC_FIELD.NOT_STATED,
@@ -421,7 +494,7 @@ export const LAYER_QUESTION = Object.freeze({
   EXTRACTION: 'Is the extracted statement located in that source and not AI-produced?',
   TRANSCRIPTION: 'Is the machine-readable form established to mean what the original says?',
   SEMANTICS: 'Are the assumptions, quantifiers, scope and domain recorded?',
-  VERIFICATION: 'Did a frozen engine reach a verdict on the machine-readable form?',
+  VERIFICATION: 'Did a frozen engine reach a verdict on THIS machine-readable form, over the reviewed domain and assumptions?',
 });
 
 export const ATTRIBUTION = Object.freeze({
@@ -447,6 +520,33 @@ export const ATTRIBUTION_MEANING = Object.freeze({
  * being a gate and start being a wall. U1-U3 were independent before U4 and
  * remain independent after it.
  */
+/* The execution layer is verified by `execution-record.mjs`, which imports
+ * the frozen engine and therefore cannot be imported from here without a
+ * cycle. It registers its verifier on load. If nothing has registered one,
+ * an execution offered as evidence is treated as UNVERIFIABLE - this fails
+ * CLOSED, so forgetting the import downgrades an attribution instead of
+ * silently waving it through.
+ */
+let executionVerifier = null;
+export function registerExecutionVerifier(fn) {
+  if (typeof fn !== 'function') fail('INVALID_VERIFIER', 'An execution verifier must be a function.');
+  executionVerifier = fn;
+}
+export const executionVerifierIsRegistered = () => executionVerifier !== null;
+
+export function verifyExecution(execution, context) {
+  if (!executionVerifier) {
+    return {
+      binding: execution ? 'UNVERIFIABLE' : 'NO_EXECUTION_RECORD',
+      reasons: [execution
+        ? 'no execution verifier is registered in this process, so an execution record cannot be checked; import execution-record.mjs'
+        : 'no execution record was supplied, so nothing shows what was computed'],
+      producedByThisProcess: false,
+    };
+  }
+  return executionVerifier(execution, context);
+}
+
 export function eligibility({
   source = null,
   content = null,
@@ -454,6 +554,7 @@ export function eligibility({
   transcription = null,
   semantics = null,
   licence = null,
+  execution = null,
 } = {}) {
   const layers = {};
 
@@ -543,20 +644,58 @@ export function eligibility({
   const semanticGaps = Object.entries(recorded)
     .filter(([, value]) => value === SEMANTIC_FIELD.NOT_STATED)
     .map(([key]) => `${key} NOT_STATED`);
+  // D-U4-07. The review names a semantic snapshot; this must be that
+  // snapshot. Recomputed from the record in hand rather than read off it, so
+  // a hand-made object claiming a hash does not pass.
+  const snapshotNow = semantics ? semanticSnapshotHash(semantics) : null;
+  const reviewedSnapshot = transcription?.reviewedSemanticsHash ?? null;
+  const semanticsMatchTheReview = Boolean(snapshotNow && reviewedSnapshot && snapshotNow === reviewedSnapshot);
   layers[LAYER.SEMANTICS] = {
-    met: Boolean(semantics) && semanticGaps.length === 0,
+    met: Boolean(semantics) && semanticGaps.length === 0
+      && (transcription ? semanticsMatchTheReview : true),
     question: LAYER_QUESTION.SEMANTICS,
-    missing: semantics ? semanticGaps : ['no semantic record'],
+    snapshotHash: snapshotNow,
+    reviewedSnapshotHash: reviewedSnapshot,
+    boundToTheReview: semanticsMatchTheReview,
+    missing: semantics
+      ? [
+        ...semanticGaps,
+        ...(!transcription || semanticsMatchTheReview ? []
+          : [reviewedSnapshot
+            ? 'the semantic record is not the one the review covered; domain, assumptions or quantifier order have changed since'
+            : 'the review does not name any semantic snapshot']),
+      ]
+      : ['no semantic record'],
   };
 
+  // D-U4-06. The verdict is still the engines'; what this layer decides is
+  // whether the verdict in hand is a verdict about THIS proposition. An
+  // execution bound to nothing is not a defect in the computation - it is a
+  // computation that may not be reported as being about the paper.
+  //
+  // Only when one is OFFERED. A contract with no computation yet is not a
+  // contract with a wrong computation: the first is a paper whose statement
+  // has been established and not yet checked, and reading it as a failure
+  // would make the gate a wall. What may not happen is attributing a RESULT
+  // without this layer, and that is enforced in `attributeResult` and in
+  // `buildReport`, where results actually appear.
+  const executionCheck = execution === null
+    ? null
+    : verifyExecution(execution, { transcription, semantics });
   layers[LAYER.VERIFICATION] = {
-    met: null,
+    met: executionCheck ? executionCheck.binding === 'BOUND' : null,
     question: LAYER_QUESTION.VERIFICATION,
-    missing: ['decided per result, by the frozen engines, not by this module'],
+    binding: executionCheck?.binding ?? 'NOT_OFFERED',
+    executedExpression: executionCheck?.executedExpression ?? null,
+    executedDomain: executionCheck?.executedDomain ?? null,
+    missing: executionCheck
+      ? executionCheck.reasons
+      : ['no execution was offered with this contract. This is not a failure of the contract; it is a claim that has not been computed yet. A RESULT may not be attributed without this layer.'],
   };
 
   const claimsASource = Boolean(source || extraction || transcription);
-  const contractLayers = [LAYER.SOURCE, LAYER.EXTRACTION, LAYER.TRANSCRIPTION, LAYER.SEMANTICS];
+  const contractLayers = [LAYER.SOURCE, LAYER.EXTRACTION, LAYER.TRANSCRIPTION, LAYER.SEMANTICS,
+    ...(executionCheck ? [LAYER.VERIFICATION] : [])];
   const unmet = contractLayers.filter((name) => layers[name].met !== true);
 
   let attribution;
@@ -623,13 +762,33 @@ export const TRUST_BOUNDARY = Object.freeze({
 export function attributeResult(result, contractInput) {
   if (!result || typeof result !== 'object') fail('INVALID_RESULT', 'An engine result object is required.');
   const record = contractVerdict(contractInput);
+  // D-U4-06. If an execution record came with the contract, the result being
+  // annotated must be THAT execution's result. Annotating result B with the
+  // binding established for result A is the same misattribution one step on.
+  const execution = (contractInput && typeof contractInput === 'object') ? contractInput.execution ?? null : null;
+  const resultIsTheExecuted = execution ? execution.rawEngineResult === result : null;
+  const executionLayer = record.layers?.[LAYER.VERIFICATION] ?? null;
+  // A result needs the execution layer, always. Without an execution record
+  // nothing shows that THIS result came from computing the reviewed
+  // proposition, and D-U4-06 was exactly that gap.
+  const boundToThisClaim = record.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE
+    && execution !== null
+    && record.layers?.[LAYER.VERIFICATION]?.met === true
+    && resultIsTheExecuted === true;
   return deepFreeze({
     ...result,
     attribution: record.attribution,
     attributionMeans: record.attributionMeans,
     unmetLayers: record.unmetLayers,
-    aboutTheOriginalClaim: record.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE,
+    aboutTheOriginalClaim: boundToThisClaim,
     aboutTheInputAsGiven: true,
+    resultIsTheExecutedOne: resultIsTheExecuted,
+    resultBinding: executionLayer ? {
+      binding: executionLayer.binding,
+      executedExpression: executionLayer.executedExpression,
+      executedDomain: executionLayer.executedDomain,
+      reasons: executionLayer.missing,
+    } : null,
     // Written from the module's own constant, never copied from an input.
     analysisCapability: record.analysisCapability,
     attributionComputedBy: record.computedBy,
