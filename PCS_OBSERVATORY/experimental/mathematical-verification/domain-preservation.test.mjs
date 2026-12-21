@@ -181,8 +181,16 @@ test('an undefined point is not reported as a numeric mismatch', { skip }, async
   // Reporting FALSE_AT_WITNESS would claim the sides differ; reporting
   // UNDECIDED would claim the backend ran out of road. Neither is true.
   assert.equal(r.status, CHECK_STATUS.UNDEFINED_IN_STATED_DOMAIN);
-  assert.equal(r.undefinedSides.lhs, '(x**2 - 1)/(x - 1)');
+  // The side as the AUTHOR wrote it. Until the 2026-12-21 close-out this was
+  // SymPy's rendering of whichever internal tree answered; a reader of a
+  // verdict is owed the text they wrote, and P0-A keeps it.
+  assert.equal(r.undefinedSides.lhs, '(x**2-1)/(x-1)');
   assert.match(r.establishes, /undefined point inside the domain/);
+  // And it says which representation established it. Here the evaluated one:
+  // with evaluate=False the denominator arrives as `x - 1*1`, which SymPy's
+  // own analysis does not read as a quotient condition at all.
+  assert.equal(r.evidence.establishedOn, 'EVALUATED_STRUCTURE');
+  assert.equal(r.evidence.reason, 'ORIGINAL_OPERATION_UNDEFINED_AT_POINT');
 });
 
 test('exact witness refutation is unchanged', { skip }, async () => {

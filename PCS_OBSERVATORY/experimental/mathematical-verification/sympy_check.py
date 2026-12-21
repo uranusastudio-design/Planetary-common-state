@@ -107,6 +107,18 @@ def main() -> None:
     def parse_side(source):
         return parse_expr(source, local_dict=bindings, transformations=TRANSFORMS)
 
+    # P0-A. The structural parser, reused from the domain analysis rather than
+    # written again: assumption-free symbols (an assumption makes SymPy
+    # rewrite as it builds) and evaluate=False, so `x/x` stays a quotient and
+    # keeps its denominator's condition.
+    structural_bindings = dict(bindings)
+    for name in job["freeVariables"]:
+        structural_bindings[name] = sympy.Symbol(name)
+
+    def parse_side_raw(source):
+        return parse_expr(source, local_dict=structural_bindings,
+                          transformations=TRANSFORMS, evaluate=False)
+
     parse_error = None
     expr = None
     try:
@@ -119,7 +131,8 @@ def main() -> None:
     # any stage here saw it, and an operation SymPy can build is not an
     # operation whose existence it established. Either way no verdict - true
     # OR false - may rest on it.
-    claim = semantic_fidelity.statement(job["expression"], parse_side, expr, parse_error)
+    claim = semantic_fidelity.statement(job["expression"], parse_side, expr, parse_error,
+                                        parse_side_raw)
     integrity = semantic_fidelity.relation_integrity(
         job["expression"], expr, parse_side, parse_error)
     if integrity is not None:
@@ -315,28 +328,56 @@ def legitimate_refutation(out, claim, candidates):
     # whose witness was merely unfound does NOT come here - it stays
     # UNDECIDED, because finding no counterexample is not finding that none
     # satisfies the claim.
-    if claim.side_symbols and not _fails_everywhere(claim, candidates):
+    # P0-B. A finite sample may NOT be promoted into a universal.
+    #
+    #   sampling establishes    for all x in S, not P(x),  S a subset of D
+    #   this status asserts     for all x in D, not P(x)
+    #
+    # Those are different statements whenever S is not D, and S is a handful
+    # of integers. On candidate 751a1da9 the sampling branch was not observed
+    # to fire - eight probed claims all returned a verified witness first -
+    # but "not observed" is not "cannot", and the contract is what a later
+    # reader relies on. So the sample is no longer consulted here at all: with
+    # free variables and no legitimate witness, the verdict is UNDECIDED.
+    #
+    # A universal failure may still be reported - the domain-analysis and
+    # negation-solution-set paths establish one symbolically, which is how
+    # TRUE_ON_STATED_DOMAIN is reached in the mirror case - but not from here,
+    # and no global proof engine is added at this stage.
+    if claim.side_symbols:
         out["status"] = "UNDECIDED"
         out["detail"] = (
-            f"the parsed form reduced to False, but this run did not establish "
-            f"either a legitimate counterexample or that the claim fails at every "
-            f"point of the declared domain. {legitimacy['detail']}"
+            f"the parsed form reduced to False, but no legitimate counterexample was "
+            f"established, and a finite sample of the domain cannot establish that the "
+            f"claim fails at every point of it. {legitimacy['detail']}"
         )[:400]
+        out["establishes"] = (
+            "nothing about the claim: neither a point where it fails nor that it fails "
+            "everywhere. Not finding a counterexample is not finding that none exists."
+        )
+        out["samplingIsNotAProof"] = True
         return out
     out["status"] = "FALSE_ON_STATED_DOMAIN"
     out["witness"] = None
-    out["scope"] = ("FAILS_AT_EVERY_SAMPLED_POINT_OF_A_NON_EMPTY_DOMAIN"
-                    if claim.side_symbols else "CLOSED_STATEMENT_DECIDED_EXACTLY")
+    out["scope"] = "CLOSED_STATEMENT_DECIDED_EXACTLY"
     out["detail"] = (
-        f"{out.get('detail', 'the relation was refuted')}. No witness point is "
-        f"reported: {legitimacy['detail']}. A refutation is not weakened by having "
-        f"no point to show, but a point that establishes nothing may not be shown "
-        f"as if it did."
+        f"{out.get('detail', 'the relation was refuted')}. The two sides as written "
+        f"contain no free variable, so this is a closed statement decided by exact "
+        f"evaluation and not a universal claim over a domain: {legitimacy['detail']}."
     )[:400]
     return out
 
 
 def _fails_everywhere(claim, candidates):
+    """Whether every SAMPLED point fails - evidence about the sample only.
+
+    P0-B of the final close-out forbids this from supporting a verdict over
+    the whole domain, so no status path calls it any more. It is kept, and
+    exercised by the contract tests, because the distinction it draws is the
+    one a reader of a global verdict needs: `not for all x, P(x)` and
+    `for all x, not P(x)` are different facts, and `Eq(x**2, 1)` is the first
+    without being the second.
+    """
     """Whether the relation fails at every candidate point that is defined.
 
     This is a SAMPLE, and the status it supports says so. It separates `x**2
@@ -595,6 +636,18 @@ def check_witness(job) -> None:
     def parse_side(source):
         return parse_expr(source, local_dict=bindings, transformations=TRANSFORMS)
 
+    # P0-A. The structural parser, reused from the domain analysis rather than
+    # written again: assumption-free symbols (an assumption makes SymPy
+    # rewrite as it builds) and evaluate=False, so `x/x` stays a quotient and
+    # keeps its denominator's condition.
+    structural_bindings = dict(bindings)
+    for name in job["freeVariables"]:
+        structural_bindings[name] = sympy.Symbol(name)
+
+    def parse_side_raw(source):
+        return parse_expr(source, local_dict=structural_bindings,
+                          transformations=TRANSFORMS, evaluate=False)
+
     parse_error = None
     expr = None
     try:
@@ -604,7 +657,8 @@ def check_witness(job) -> None:
 
     # The shared original-statement structure. Both paths build it here, from
     # the SOURCE TEXT, and decide on it alone from this point on.
-    claim = semantic_fidelity.statement(job["expression"], parse_side, expr, parse_error)
+    claim = semantic_fidelity.statement(job["expression"], parse_side, expr, parse_error,
+                                        parse_side_raw)
 
     # P0-A on this path too. Substituting an exact point into a statement the
     # relation constructor already decided refutes nothing, and the witness
@@ -618,6 +672,35 @@ def check_witness(job) -> None:
         return
     if parse_error is not None:
         emit({"status": "NOT_PARSED", "detail": parse_error})
+        return
+    # P1-A. A name the claim does not have is recognised HERE, before the
+    # lookup, and reported through the legitimacy contract. On candidate
+    # 751a1da9 `Eq(x+1, 2)` offered the witness y = 1 came back NOT_PARSED
+    # with `KeyError: 'y'` - the offer was correctly refused, but by an
+    # uncaught dictionary lookup, and the reported reason blamed the author's
+    # formula for a defect in the offer.
+    offered = sorted(job["witness"])
+    known = set(symbols) | {str(symbol) for symbol in claim.side_symbols}
+    unknown = [name for name in offered if name not in known]
+    if unknown:
+        emit({"status": "UNDECIDED",
+              "reason": semantic_fidelity.NOT_A_FREE_VARIABLE,
+              "offeredWitness": dict(job["witness"]),
+              "witnessLegitimacy": {
+                  "legitimate": False,
+                  "reason": semantic_fidelity.NOT_A_FREE_VARIABLE,
+                  "offeredNames": offered,
+                  "unknownNames": unknown,
+                  "freeSymbols": sorted(str(s) for s in claim.side_symbols),
+                  "detail": (f"{', '.join(unknown)} is not a free variable of this claim; "
+                             f"assigning it states nothing about the claim, and the claim "
+                             f"itself parsed without trouble")},
+              "establishes": "nothing: the offered point does not bear on this claim",
+              "detail": (f"no verdict is issued: the offered point assigns "
+                         f"{', '.join(unknown)}, which the claim does not contain. "
+                         f"The claim's free variables are "
+                         f"{', '.join(sorted(str(s) for s in claim.side_symbols)) or 'none'}."
+                         )[:400]}, expr)
         return
     try:
         point = {symbols[name]: sympy.sympify(value) for name, value in job["witness"].items()}

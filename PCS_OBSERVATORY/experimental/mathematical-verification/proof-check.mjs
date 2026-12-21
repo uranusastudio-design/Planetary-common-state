@@ -118,13 +118,17 @@ export const DOMAIN_STATUS_MEANING = Object.freeze({
   BUDGET_EXHAUSTED:
     'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. U2 built the mechanism: the child carries its own wall clock and ends itself cleanly, and the parent measures the child RSS and kills it, because on darwin the in-process memory limits cannot be set at all.',
   FALSE_ON_STATED_DOMAIN:
-    'that the claim fails at EVERY point of a non-empty declared domain, or that it is a '
-    + 'closed statement decided exactly. The `scope` field says which. This is NARROWER '
+    'that the claim fails at EVERY point of a non-empty declared domain, on complete '
+    + 'symbolic evidence, or that it is a closed statement decided exactly. The `scope` '
+    + 'field says which. A FINITE SAMPLE OF THE DOMAIN NEVER ESTABLISHES THIS: sampling '
+    + 'gives `for all x in S, not P(x)` for some subset S, and this status asserts it for '
+    + 'all of D, which is a different statement whenever S is not D. This is also NARROWER '
     + 'than "the claim is false": `not for all x, P(x)` and `for all x, not P(x)` are '
     + 'different facts, and Eq(x**2, 1) is the first without being the second - it holds '
     + 'at x = 1 and x = -1. A claim refuted somewhere carries FALSE_WITH_WITNESS and the '
-    + 'point; a claim whose witness was merely not found stays UNDECIDED, because finding '
-    + 'no counterexample is not finding that none satisfies the claim.',
+    + 'point; a claim whose witness was merely not found, or whose only evidence is a '
+    + 'sample, stays UNDECIDED, because finding no counterexample is not finding that '
+    + 'none satisfies the claim.',
   SEMANTICS_NOT_ESTABLISHED:
     'The source text could not be read as a definite mathematical statement, so no verdict would be a verdict about the author\'s claim. U3 added this after C09: an undeclared f(x) was parsed as the product f*x, and Eq collapsed the two now-identical sides to the Boolean True at parse time, so the engine affirmed a statement nobody made. It outranks every other status, refutation included: being unable to say WHAT was claimed comes before deciding whether it holds.',
 });
@@ -210,6 +214,7 @@ export async function checkWithSympy(formula, { python = null, runner = null } =
     evidence: raw.evidence ?? null,
     scope: raw.scope ?? null,
     offeredWitness: raw.offeredWitness ?? null,
+    samplingIsNotAProof: raw.samplingIsNotAProof ?? null,
     // The four-domain record, kept whatever the verdict. A reader who wants
     // to know WHY a claim was not called true needs the exclusion set, not
     // just the status word.
@@ -269,7 +274,7 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     UNDECIDED: 'nothing. Substitution did not reduce to a truth value.',
     UNDEFINED_IN_STATED_DOMAIN: 'that the claim has an undefined point inside the domain it was stated over. An undefined side is not a value, so it neither satisfies nor fails the relation.',
     NOT_PARSED: 'nothing.',
-    FALSE_ON_STATED_DOMAIN: 'that the claim is false on the stated domain, on the recorded basis, with no witness point offered.',
+    FALSE_ON_STATED_DOMAIN: 'that the claim is false on the stated domain, on the recorded basis, with no witness point offered. Never established by a finite sample of the domain.',
     SEMANTICS_NOT_ESTABLISHED: 'nothing. The statement could not be read as a definite mathematical claim, so substituting a point into it refutes nothing about the author claim, however exact the substitution is.',
   }[raw.status] ?? 'nothing.';
   return result(raw.status, BACKEND.SYMPY, {
@@ -296,6 +301,7 @@ export async function refuteWithWitness(formula, witness, { runner = null } = {}
     evidence: raw.evidence ?? null,
     scope: raw.scope ?? null,
     offeredWitness: raw.offeredWitness ?? null,
+    samplingIsNotAProof: raw.samplingIsNotAProof ?? null,
     undecidedIsNotUndecidable: UNDECIDED_IS_NOT_UNDECIDABLE,
   });
 }

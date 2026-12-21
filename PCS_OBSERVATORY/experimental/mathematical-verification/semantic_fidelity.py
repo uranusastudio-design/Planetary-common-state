@@ -89,6 +89,9 @@ UNREADABLE = "UNREADABLE"
 #: relation was decided by SymPy's own constructor before any stage of this
 #: engine saw it, and whether that decision rests on mathematics this engine
 #: cannot confirm.
+#: One reason a point is not a witness, named once so the main path, the
+#: witness path and the tests all say it the same way.
+NOT_A_FREE_VARIABLE = "NOT_A_FREE_VARIABLE_OF_THE_SIDES"
 RELATION_COLLAPSED = "RELATION_COLLAPSED"
 #: A side of the relation holds an operation SymPy constructed without
 #: establishing that the object exists. See UNESTABLISHED_OPERATIONS.
@@ -560,16 +563,58 @@ class Statement:
     the relation as a whole.
     """
 
-    __slots__ = ("head", "lhs", "rhs", "lhs_text", "rhs_text", "parsed", "parse_error")
+    __slots__ = ("head", "lhs", "rhs", "lhs_text", "rhs_text",
+                 "lhs_raw", "rhs_raw", "parsed", "parse_error")
 
-    def __init__(self, head, lhs, rhs, lhs_text, rhs_text, parsed, parse_error):
+    def __init__(self, head, lhs, rhs, lhs_text, rhs_text, parsed, parse_error,
+                 lhs_raw=None, rhs_raw=None):
         self.head = head
+        #: Evaluated structure: what SymPy will compute with. `x/x` is 1 here.
         self.lhs = lhs
         self.rhs = rhs
+        #: The source text of each side, exactly as the author wrote it.
         self.lhs_text = lhs_text
         self.rhs_text = rhs_text
+        #: Unsimplified structure: `x/x` is still a quotient here, so the
+        #: denominator still carries x != 0. P0-A of the final close-out.
+        #: Algebraic cancellation may change the FORM of a claim; it may not
+        #: delete the conditions under which the claim was stated at all.
+        self.lhs_raw = lhs_raw
+        self.rhs_raw = rhs_raw
         self.parsed = parsed
         self.parse_error = parse_error
+
+    def representations(self, label):
+        """Every representation of one side, each tagged with what it is.
+
+        BOTH are asked about structure, because neither alone is sufficient
+        and the close-out's first attempt - "prefer the unsimplified one" -
+        was wrong in a way the regression suite caught:
+
+            x/x              evaluated = 1, defined at 0   | raw keeps x != 0
+            (x**2-1)/(x-1)   evaluated keeps x != 1        | raw is unreadable
+
+        `evaluate=False` preserves the written SHAPE and in doing so can
+        leave a tree SymPy's own analysis no longer recognises: `x - 1`
+        arrives as `x - 1*1`, and the quotient's denominator condition is
+        not found in it. So the flag neither guarantees fidelity (Eq still
+        collapses `sqrt(x)*sqrt(x) = x` with it set) nor suffices for
+        analysis. Keeping the correspondence between the three
+        representations is the contract; no single parse flag is.
+        """
+        evaluated = self.lhs if label == "lhs" else self.rhs
+        raw = self.lhs_raw if label == "lhs" else self.rhs_raw
+        found = []
+        if raw is not None:
+            found.append(("UNSIMPLIFIED_STRUCTURE", raw))
+        if evaluated is not None:
+            found.append(("EVALUATED_STRUCTURE", evaluated))
+        return found
+
+    def structural(self, label):
+        """The unsimplified side when there is one, else the evaluated one."""
+        raw = self.lhs_raw if label == "lhs" else self.rhs_raw
+        return raw if raw is not None else (self.lhs if label == "lhs" else self.rhs)
 
     @property
     def side_symbols(self):
@@ -579,12 +624,36 @@ class Statement:
         at all, and `Sum(n, (n, 1, 10))` mentions `n` as a BOUND variable.
         SymPy's own free_symbols on the side expressions answers both, and
         does not need a scope analyser of its own - which would be U4's.
+
+        Read from the UNSIMPLIFIED structure as well as the evaluated one.
+        `x/x` evaluates to 1, whose free symbols are empty, and on candidate
+        751a1da9 that is precisely how `Eq(x/x, 1)` at x = 0 came back as
+        "no point can bear on this claim" instead of "undefined": the free
+        variable was cancelled away before anything could ask about it.
         """
         found = set()
+        for side in (self.lhs, self.rhs, self.lhs_raw, self.rhs_raw):
+            if side is not None:
+                found |= getattr(side, "free_symbols", set())
+        return found
+
+    @property
+    def cancelled_symbols(self):
+        """Symbols the unsimplified structure has and the evaluated one lost.
+
+        Reported so a reader can see WHERE a condition came from: for
+        `Eq(x/x, 1)` this is {x}, and x's restriction survives only because
+        the raw tree was kept.
+        """
+        evaluated = set()
         for side in (self.lhs, self.rhs):
             if side is not None:
-                found |= side.free_symbols
-        return found
+                evaluated |= getattr(side, "free_symbols", set())
+        raw = set()
+        for side in (self.lhs_raw, self.rhs_raw):
+            if side is not None:
+                raw |= getattr(side, "free_symbols", set())
+        return raw - evaluated
 
     def relation_at(self, point, undefined_at_point):
         """Whether the ORIGINAL relation holds at this point.
@@ -597,14 +666,41 @@ class Statement:
         """
         if self.lhs is None or self.rhs is None or self.head not in _DIFFERENCE_TEST:
             return {"verdict": NOT_DECIDED, "reason": "NO_SIDES_OR_UNKNOWN_RELATION"}
-        for label, side in (("lhs", self.lhs), ("rhs", self.rhs)):
-            if undefined_at_point(side, point) is True:
+        # Re-keyed by NAME for each side. A SymPy symbol's identity includes
+        # its assumptions: `Symbol("x", real=True)` and `Symbol("x")` are
+        # different objects, and the structural side is built from the
+        # assumption-free one on purpose (an assumption makes SymPy rewrite
+        # the tree as it is built). Substituting a point keyed by the
+        # assumption-carrying symbol into that tree replaces nothing at all,
+        # silently, and the undefined check then finds nothing to object to.
+        def at(side):
+            if side is None:
+                return None
+            names = {str(symbol): value for symbol, value in point.items()}
+            return {symbol: names[str(symbol)]
+                    for symbol in side.free_symbols if str(symbol) in names}
+
+        # Asked of the UNSIMPLIFIED side. The evaluated side has already had
+        # `x/x` turned into 1, and 1 is defined at x = 0; the claim's original
+        # operation is not. Simplification changes the form, not the terms on
+        # which the author's statement was made.
+        for label in ("lhs", "rhs"):
+            for representation, side in self.representations(label):
+                if undefined_at_point(side, at(side)) is not True:
+                    continue
+                written = self.lhs_text if label == "lhs" else self.rhs_text
                 return {"verdict": UNDEFINED, "undefinedSide": label,
-                        "sideText": str(side)[:120],
+                        # The side as the AUTHOR wrote it, which is what a
+                        # reader of the verdict is owed - not whichever
+                        # internal tree happened to answer first.
+                        "sideText": str(written)[:120] if written else str(side)[:120],
+                        "establishedOn": representation,
+                        "unsimplifiedSide": str(self.structural(label))[:120],
+                        "evaluatedSide": str(self.lhs if label == "lhs" else self.rhs)[:120],
                         "reason": "ORIGINAL_OPERATION_UNDEFINED_AT_POINT"}
         try:
-            left = sympy.simplify(self.lhs.subs(point))
-            right = sympy.simplify(self.rhs.subs(point))
+            left = sympy.simplify(self.lhs.subs(at(self.lhs)))
+            right = sympy.simplify(self.rhs.subs(at(self.rhs)))
         except Exception as exc:  # noqa: BLE001
             return {"verdict": NOT_DECIDED, "reason": f"{type(exc).__name__}"}
         for value, label in ((left, "lhs"), (right, "rhs")):
@@ -629,20 +725,42 @@ class Statement:
         }
 
 
-def statement(text, parse_side, parsed=None, parse_error=None):
-    """Build the shared Statement from the source text. Never raises."""
+def statement(text, parse_side, parsed=None, parse_error=None, parse_side_raw=None):
+    """Build the shared Statement from the source text. Never raises.
+
+    `parse_side` gives the evaluated structure; `parse_side_raw`, when the
+    caller has one, gives the unsimplified structure that keeps the original
+    operations. Pass the SAME pair on both decision paths - that is what makes
+    the contract shared rather than merely similar. `parse_side_raw` is reused
+    from the domain analysis, which has needed a structural parse since U1;
+    this close-out adds no parsing engine of its own.
+
+    `evaluate=False` is a tool, not a proof of semantic fidelity: SymPy
+    constructors can still evaluate (Eq collapses `sqrt(x)*sqrt(x) = x` with
+    the flag set), and the flag says nothing about whether the text was read
+    as the author meant. That is why all three representations are kept and
+    carried together - source text, unsimplified structure, evaluated
+    structure - rather than trusting any single parse flag.
+    """
     written = relation_sides(text)
     if written is None:
         return Statement(None, None, None, None, None, parsed, parse_error)
     head, left_text, right_text = written
-    sides = []
+    sides, raws = [], []
     for source in (left_text, right_text):
         try:
             sides.append(parse_side(source))
         except Exception:  # noqa: BLE001
             sides.append(None)
+        if parse_side_raw is None:
+            raws.append(None)
+            continue
+        try:
+            raws.append(parse_side_raw(source))
+        except Exception:  # noqa: BLE001
+            raws.append(None)
     return Statement(head, sides[0], sides[1], left_text, right_text,
-                     parsed, parse_error)
+                     parsed, parse_error, raws[0], raws[1])
 
 
 def witness_legitimacy(claim, witness, undefined_at_point=None):
@@ -675,26 +793,49 @@ def witness_legitimacy(claim, witness, undefined_at_point=None):
                 "freeSymbols": []}
     irrelevant = sorted(name for name in witness if name not in free)
     if irrelevant:
-        return {"legitimate": False, "reason": "NOT_A_FREE_VARIABLE_OF_THE_SIDES",
+        return {"legitimate": False, "reason": NOT_A_FREE_VARIABLE,
                 "detail": (f"{', '.join(irrelevant)} does not occur free in either side as "
                            f"written; assigning it states nothing about the claim. A name "
                            f"that appears in the text may still be bound - the index of a "
                            f"finite sum is the ordinary case"),
                 "freeSymbols": sorted(free)}
     if undefined_at_point is not None:
+        # Keyed by every symbol OBJECT the sides hold under each assigned
+        # name - both the assumption-carrying symbol of the evaluated side and
+        # the assumption-free one of the structural side, which SymPy treats
+        # as different symbols.
         point = {}
         for symbol in claim.side_symbols:
             if str(symbol) in witness:
                 point[symbol] = sympy.sympify(witness[str(symbol)])
-        for label, side in (("lhs", claim.lhs), ("rhs", claim.rhs)):
-            if side is not None and undefined_at_point(side, point) is True:
+        for label in ("lhs", "rhs"):
+            undefined = next((representation
+                              for representation, side in claim.representations(label)
+                              if undefined_at_point(side, point) is True), None)
+            if undefined is not None:
                 return {"legitimate": False, "reason": "ORIGINAL_OPERATION_UNDEFINED",
-                        "undefinedSide": label,
+                        "undefinedSide": label, "establishedOn": undefined,
                         "detail": (f"the {label} as written is undefined at this point, so "
                                    f"the point neither satisfies nor fails the relation"),
                         "freeSymbols": sorted(free)}
+    # P1-B. Legal is not complete. A point that assigns only some of the
+    # claim's free variables leaves the rest unquantified, and on candidate
+    # 751a1da9 `Eq(x+y, 2)` with x = 1 alone was reported `legitimate: true`
+    # - true of the ASSIGNMENT, read by a human as "this is a witness". The
+    # four questions are now answered separately, because they establish
+    # four different things.
+    unassigned = sorted(name for name in free if name not in witness)
     return {"legitimate": True, "reason": None, "freeSymbols": sorted(free),
-            "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN"}
+            "assignmentIsLegal": True,
+            "assignmentIsComplete": not unassigned,
+            "unassignedFreeVariables": unassigned,
+            "originalOperationDefinedHere": undefined_at_point is not None,
+            "establishesANumericalWitness": not unassigned,
+            "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN",
+            "detail": (None if not unassigned else
+                       f"the point assigns only part of the claim: "
+                       f"{', '.join(unassigned)} is left unquantified, so this is an input "
+                       f"record and not an established numerical witness")}
 
 
 def relation_integrity(text, parsed, parse_side, parse_error=None):
