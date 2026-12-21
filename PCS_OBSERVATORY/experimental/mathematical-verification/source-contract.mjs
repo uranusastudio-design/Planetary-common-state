@@ -32,7 +32,39 @@
  *    must never be written up as PCS having gained that analysis.
  */
 
-export const SOURCE_CONTRACT_VERSION = 'pcs-mvl-source-contract-0.1.0';
+import { createHash } from 'node:crypto';
+
+export const SOURCE_CONTRACT_VERSION = 'pcs-mvl-source-contract-0.2.0';
+
+/* ------------------------------------------------------------ 01 the hash
+ *
+ * One rule, written down because a hashing rule that is not written down is
+ * not reproducible: SHA-256 over the exact UTF-8 bytes of the string, with no
+ * normalisation whatever. Not Unicode normalisation, not whitespace
+ * collapsing, not LaTeX canonicalisation.
+ *
+ * The temptation is to normalise so that `x+1` and `x + 1` hash alike. That
+ * temptation is refused here. Whitespace inside a LaTeX token changes
+ * mathematics (`\\int_0^1` against `\\int_0 ^1` is benign; `x^{12}` against
+ * `x^{1 2}` is not), and a normaliser that knows which is which is a LaTeX
+ * semantic engine, which PCS does not have and is not building. So the rule is
+ * byte equality, and two spellings of one formula hash differently and are
+ * treated as two transcriptions. That is a false NEGATIVE - it under-claims -
+ * and this layer is allowed to under-claim.
+ */
+export const HASH_RULE = Object.freeze({
+  algorithm: 'SHA-256',
+  over: 'the exact UTF-8 bytes of the text, byte for byte',
+  normalisation: 'NONE',
+  why: 'Any normalisation able to equate two spellings of a formula is a judgement about mathematical meaning. PCS has no LaTeX semantic engine, so it makes no such judgement and compares bytes.',
+  consequence: 'Two spellings of the same formula have different hashes and are treated as different transcriptions. This under-claims, never over-claims.',
+});
+
+/** SHA-256 of the exact bytes. The only hashing this contract performs. */
+export const contentDigest = (text) =>
+  createHash('sha256')
+    .update(typeof text === 'string' ? Buffer.from(text, 'utf8') : text)
+    .digest('hex');
 
 export class ContractError extends Error {
   constructor(code, message) { super(message); this.name = 'ContractError'; this.code = code; }
@@ -140,6 +172,76 @@ export const EQUIVALENCE_MEANING = Object.freeze({
   INCONSISTENT: 'The two were compared and found to differ. Computation on the transcription is still legitimate research; attributing its result to the paper is not.',
 });
 
+/* The review scope, in a form a gate can read.
+ *
+ * `reviewScope` is a sentence a reviewer wrote. It was recorded from the
+ * beginning and read by nothing, which is how a review of one equation came
+ * to carry the same weight as a review of a whole statement. A sentence
+ * cannot be the gate's input, because reading it would need exactly the
+ * natural-language understanding this layer does not have and is not
+ * acquiring. So the reviewer also ticks boxes.
+ *
+ * Six aspects. The default for each is NOT_ESTABLISHED, which is neither a
+ * yes nor a no: nobody said.
+ */
+export const REVIEW_ASPECT = Object.freeze({
+  formula: 'formula',
+  domain: 'domain',
+  assumptions: 'assumptions',
+  quantifiers: 'quantifiers',
+  scope: 'scope',
+  wholeStatement: 'wholeStatement',
+});
+
+export const REVIEW_MARK = Object.freeze({
+  REVIEWED: 'REVIEWED',
+  NOT_REVIEWED: 'NOT_REVIEWED',
+  NOT_ESTABLISHED: 'NOT_ESTABLISHED',
+});
+
+export const REVIEW_COVERAGE = Object.freeze({
+  WHOLE_STATEMENT: 'WHOLE_STATEMENT',
+  PARTIAL: 'PARTIAL',
+  NOT_ESTABLISHED: 'NOT_ESTABLISHED',
+});
+
+const ASPECTS_BELOW_THE_WHOLE = ['formula', 'domain', 'assumptions', 'quantifiers', 'scope'];
+
+/**
+ * Read the ticked boxes. No sentence is parsed, no aspect is inferred from
+ * another, and a partial review is NEVER promoted: five of five ticked is
+ * WHOLE_STATEMENT only because five of five is what the whole statement is
+ * made of, and `wholeStatement: REVIEWED` says so directly.
+ */
+export function reviewScopeStructured(marks = {}) {
+  const out = {};
+  for (const aspect of Object.keys(REVIEW_ASPECT)) {
+    const mark = marks[aspect] ?? REVIEW_MARK.NOT_ESTABLISHED;
+    if (!Object.values(REVIEW_MARK).includes(mark)) {
+      fail('INVALID_REVIEW_MARK', `${aspect} must be one of ${Object.values(REVIEW_MARK).join(', ')}.`);
+    }
+    out[aspect] = mark;
+  }
+  const everyPart = ASPECTS_BELOW_THE_WHOLE.every((a) => out[a] === REVIEW_MARK.REVIEWED);
+  const anyPart = ASPECTS_BELOW_THE_WHOLE.some((a) => out[a] === REVIEW_MARK.REVIEWED);
+  const coverage = (out.wholeStatement === REVIEW_MARK.REVIEWED || everyPart)
+    ? REVIEW_COVERAGE.WHOLE_STATEMENT
+    : anyPart ? REVIEW_COVERAGE.PARTIAL : REVIEW_COVERAGE.NOT_ESTABLISHED;
+  return deepFreeze({
+    marks: out,
+    coverage,
+    notReviewed: Object.entries(out)
+      .filter(([, mark]) => mark !== REVIEW_MARK.REVIEWED)
+      .map(([aspect]) => aspect),
+    coverageMeans: coverage === REVIEW_COVERAGE.WHOLE_STATEMENT
+      ? 'The reviewer marked the whole statement, or every part of it, as reviewed.'
+      : coverage === REVIEW_COVERAGE.PARTIAL
+        ? 'Some aspects were reviewed and others were not. A partial review establishes equivalence for the aspects marked REVIEWED and for nothing else; it is never read as covering the statement.'
+        : 'No aspect was marked REVIEWED. Nobody said what was looked at.',
+    inference: 'NONE. Marks are read as given; no aspect is derived from another and no sentence is parsed.',
+  });
+}
+
 /**
  * One transcription: what the author wrote, what the engines were given, and
  * what connects them.
@@ -161,6 +263,9 @@ export function transcriptionRecord({
   equivalenceBasis = null,
   reviewer = null,
   reviewScope = null,
+  reviewMarks = null,
+  reviewedOriginalHash = null,
+  reviewedMachineReadableHash = null,
   evidence = [],
   notes = [],
 }) {
@@ -174,6 +279,14 @@ export function transcriptionRecord({
   if (equivalenceBasis !== null && !Object.values(EQUIVALENCE_BASIS).includes(equivalenceBasis)) {
     fail('INVALID_BASIS', `equivalenceBasis must be one of ${Object.values(EQUIVALENCE_BASIS).join(', ')}.`);
   }
+
+  // Bind the review to the bytes it covers, not to the record's name. The
+  // hashes are computed HERE from the strings in hand, never accepted from
+  // the caller: a hash a caller supplies is a claim about content, and this
+  // module does not take claims about content.
+  const originalHash = contentDigest(originalRepresentation);
+  const machineReadableHash = contentDigest(machineReadableRepresentation);
+  const scope = reviewScopeStructured(reviewMarks ?? {});
 
   let status = equivalence;
   let statusForced = null;
@@ -193,6 +306,17 @@ export function transcriptionRecord({
     } else if (!Array.isArray(evidence) || evidence.length === 0) {
       status = EQUIVALENCE_STATUS.NOT_ESTABLISHED;
       statusForced = 'No evidence was recorded. The reviewer may well be right; the record cannot show it.';
+    } else if (!reviewedOriginalHash || !reviewedMachineReadableHash) {
+      status = EQUIVALENCE_STATUS.NOT_ESTABLISHED;
+      statusForced = 'The review does not name the content it covers. Evidence bound to an identifier and a reviewer\u2019s name, and not to the text itself, establishes equivalence for whatever text later arrives under that identifier - which is to say, for nothing.';
+    } else if (reviewedOriginalHash !== originalHash || reviewedMachineReadableHash !== machineReadableHash) {
+      status = EQUIVALENCE_STATUS.NOT_ESTABLISHED;
+      statusForced = `The review names different content than this record holds. Reviewed ${reviewedOriginalHash.slice(0, 12)}\u2026 / ${reviewedMachineReadableHash.slice(0, 12)}\u2026; this record is ${originalHash.slice(0, 12)}\u2026 / ${machineReadableHash.slice(0, 12)}\u2026. The hashing rule is byte equality with no normalisation, so a changed space is enough to land here; that is deliberate, and the remedy is a fresh review, not a looser rule.`;
+    } else if (scope.coverage !== REVIEW_COVERAGE.WHOLE_STATEMENT) {
+      status = EQUIVALENCE_STATUS.NOT_ESTABLISHED;
+      statusForced = scope.coverage === REVIEW_COVERAGE.PARTIAL
+        ? `A partial review was offered for the whole statement. Not reviewed: ${scope.notReviewed.join(', ')}. The aspects marked REVIEWED stand as reviewed; the statement does not.`
+        : 'No aspect of the review is marked REVIEWED. A written sentence about the scope is kept for a human reader, but the gate reads the marks, because reading the sentence would need the language understanding this layer does not have.';
     }
   }
 
@@ -206,7 +330,17 @@ export function transcriptionRecord({
     equivalenceRequested: equivalence,
     equivalenceBasis,
     basisMeans: equivalenceBasis ? EQUIVALENCE_BASIS_MEANING[equivalenceBasis] : null,
+    originalHash,
+    machineReadableHash,
+    hashRule: HASH_RULE,
     reviewer, reviewScope,
+    reviewScopeStructured: scope,
+    reviewCoverage: scope.coverage,
+    reviewedOriginalHash, reviewedMachineReadableHash,
+    reviewIsBoundToContent:
+      Boolean(reviewedOriginalHash && reviewedMachineReadableHash)
+      && reviewedOriginalHash === originalHash
+      && reviewedMachineReadableHash === machineReadableHash,
     evidence: [...evidence],
     statusForced,
     means: EQUIVALENCE_MEANING[status],
@@ -315,6 +449,7 @@ export const ATTRIBUTION_MEANING = Object.freeze({
  */
 export function eligibility({
   source = null,
+  content = null,
   extraction = null,
   transcription = null,
   semantics = null,
@@ -322,33 +457,86 @@ export function eligibility({
 } = {}) {
   const layers = {};
 
+  // A hash that is present is not a hash that matches. The first version of
+  // this gate checked `Boolean(source.sha256)`, which a stale or invented
+  // hash satisfies exactly as well as a correct one. So the bytes are hashed
+  // again here when they are in hand, and when they are NOT in hand the
+  // verification is recorded as NOT_PERFORMED rather than assumed.
+  let hashVerification = 'NOT_PERFORMED';
+  if (source?.sha256 && (typeof content === 'string' || Buffer.isBuffer(content))) {
+    hashVerification = contentDigest(content) === source.sha256 ? 'MATCHES' : 'MISMATCH';
+  }
   const licenceOk = licence?.localAnalysis?.status === PERMISSION.ESTABLISHED;
   layers[LAYER.SOURCE] = {
-    met: Boolean(source?.sha256 && source?.version && licenceOk),
+    met: Boolean(source?.sha256 && source?.version && licenceOk) && hashVerification === 'MATCHES',
     question: LAYER_QUESTION.SOURCE,
+    hashVerification,
+    hashVerificationMeans: {
+      MATCHES: 'The content in hand was re-hashed and equals the recorded hash.',
+      MISMATCH: 'The content in hand does NOT hash to the recorded hash. One of the two is not what it claims; this gate does not guess which.',
+      NOT_PERFORMED: 'No content was supplied, so no hash was compared. The recorded hash is unverified, and this is said rather than treated as a pass.',
+    }[hashVerification],
     missing: [
       ...(source?.sha256 ? [] : ['no source hash']),
       ...(source?.version ? [] : ['no source version']),
       ...(licenceOk ? [] : ['local-analysis permission is not ESTABLISHED']),
+      ...(hashVerification === 'MATCHES' ? [] : [`source hash ${hashVerification === 'MISMATCH' ? 'does not match the content' : 'was not verified against any content'}`]),
     ],
   };
 
+  // An extraction satisfied in isolation says nothing. It has to be the
+  // extraction from THIS source, at THIS version, with THESE bytes, and it
+  // has to say where in the document it was found - otherwise four layers can
+  // each be in order while belonging to four different documents.
+  const boundToSource = Boolean(
+    extraction && source
+    && extraction.sourceId === source.id
+    && extraction.sourceVersion === source.version
+    && extraction.sourceSha256 === source.sha256,
+  );
+  const located = Boolean(extraction && (extraction.page || extraction.equationNumber || extraction.sourceExcerpt));
   layers[LAYER.EXTRACTION] = {
-    met: Boolean(extraction && extraction.status === 'EXTRACTION_VERIFIED'),
+    met: Boolean(extraction && extraction.status === 'EXTRACTION_VERIFIED') && boundToSource && located,
     question: LAYER_QUESTION.EXTRACTION,
+    boundToSource,
     missing: extraction
-      ? (extraction.status === 'EXTRACTION_VERIFIED' ? [] : [`extraction is ${extraction.status}`])
+      ? [
+        ...(extraction.status === 'EXTRACTION_VERIFIED' ? [] : [`extraction is ${extraction.status}`]),
+        ...(boundToSource ? [] : [source
+          ? `extraction is not bound to this source at this version (extraction says ${extraction.sourceId ?? 'no source'} ${extraction.sourceVersion ?? 'no version'}, source is ${source.id} ${source.version})`
+          : 'no source record to bind the extraction to']),
+        ...(located ? [] : ['extraction has no locator: no page, equation number or quoted excerpt']),
+      ]
       : ['no extraction record'],
   };
 
   const equivalence = transcription?.equivalence ?? EQUIVALENCE_STATUS.NOT_ESTABLISHED;
+  // The transcription must be of the extraction in hand, and `transcriptionRecord`
+  // must have found the review bound to the content. Both are re-read here
+  // rather than trusted, because this is the gate and that was the producer.
+  const boundToExtraction = Boolean(
+    transcription && extraction && transcription.extractionId === extraction.id,
+  );
+  const transcribesTheExtraction = Boolean(
+    transcription && extraction
+    && transcription.originalHash === contentDigest(extraction.latex ?? ''),
+  );
   layers[LAYER.TRANSCRIPTION] = {
-    met: equivalence === EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE,
+    met: equivalence === EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE
+      && transcription?.reviewIsBoundToContent === true
+      && transcription?.reviewCoverage === REVIEW_COVERAGE.WHOLE_STATEMENT
+      && boundToExtraction && transcribesTheExtraction,
     inconsistent: equivalence === EQUIVALENCE_STATUS.INCONSISTENT,
     question: LAYER_QUESTION.TRANSCRIPTION,
-    missing: equivalence === EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE
-      ? []
-      : [`semantic equivalence is ${equivalence}`],
+    reviewCoverage: transcription?.reviewCoverage ?? REVIEW_COVERAGE.NOT_ESTABLISHED,
+    missing: [
+      ...(equivalence === EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE ? [] : [`semantic equivalence is ${equivalence}`]),
+      ...(!transcription || transcription.reviewIsBoundToContent ? [] : ['the review is not bound to the content it covers']),
+      ...(!transcription || transcription.reviewCoverage === REVIEW_COVERAGE.WHOLE_STATEMENT ? []
+        : [`review coverage is ${transcription.reviewCoverage}; not reviewed: ${transcription.reviewScopeStructured?.notReviewed?.join(', ') ?? 'unknown'}`]),
+      ...(!transcription || boundToExtraction ? [] : ['the transcription is not bound to this extraction']),
+      ...(!transcription || !extraction || transcribesTheExtraction ? [] : ['the transcription\u2019s original text is not the extracted statement']),
+    ],
   };
 
   const recorded = semantics?.recorded ?? {};
@@ -377,8 +565,10 @@ export function eligibility({
   else if (unmet.length) attribution = ATTRIBUTION.HOLD;
   else attribution = ATTRIBUTION.WITHIN_EVIDENCE_SCOPE;
 
-  return deepFreeze({
+  const record = deepFreeze({
     schemaVersion: SOURCE_CONTRACT_VERSION,
+    computedBy: SOURCE_CONTRACT_VERSION,
+    trustBoundary: TRUST_BOUNDARY,
     layers,
     unmetLayers: unmet,
     attribution,
@@ -392,7 +582,36 @@ export function eligibility({
       means: 'A gate that correctly HOLDS a claim whose semantics are unrecorded has done its job. It has not acquired the ability to read quantifiers, and no passing gate may be reported as if it had.',
     },
   });
+  COMPUTED_HERE.add(record);
+  return record;
 }
+
+/**
+ * Was this verdict computed by `eligibility()` in this process?
+ *
+ * Read the boundary before relying on it. The set below is a WeakSet of
+ * object identities, so it answers one question only: is this the very object
+ * that function returned. It is NOT a signature, NOT a credential, and NOT
+ * tamper-proof - any code in this process can call `eligibility()` with
+ * fabricated records and get a genuine verdict out, and nothing here survives
+ * being written to JSON and read back.
+ *
+ * What it does buy is the thing D-U4-01 was about: a caller can no longer
+ * skip the rules by writing the CONCLUSION by hand. To get WITHIN_EVIDENCE_SCOPE
+ * they must now supply primary records, every one of which is re-hashed and
+ * re-bound above. The forgery that remains is forging the evidence, which is
+ * a different and much harder act than typing a status string, and one no
+ * in-process check can prevent.
+ */
+const COMPUTED_HERE = new WeakSet();
+export const wasComputedHere = (record) => COMPUTED_HERE.has(record);
+
+export const TRUST_BOUNDARY = Object.freeze({
+  checked: 'Every layer verdict is recomputed from primary records on each call: the source hash is compared against the bytes, the extraction is bound to the source id, version and hash, the transcription is bound to the extraction and to the reviewed bytes, and the review scope is read from marks.',
+  notChecked: 'That the primary records themselves are truthful. A person who writes a false locator, or signs a review they did not perform, defeats this contract, and no code in the same process can stop them.',
+  notAClaim: 'No object here is unforgeable. These are ordinary JavaScript objects; the identity check is an in-process convenience, not a security boundary, and it does not survive serialisation.',
+  whatMoved: 'The rules used to live only in the producer, so a consumer that never called it was never bound by them. They are now enforced where the verdict is USED.',
+});
 
 /**
  * Attach the attribution verdict to one engine result.
@@ -401,9 +620,9 @@ export function eligibility({
  * sentence about what the result is ABOUT, and changes nothing about what it
  * says.
  */
-export function attributeResult(result, eligibilityRecord) {
+export function attributeResult(result, contractInput) {
   if (!result || typeof result !== 'object') fail('INVALID_RESULT', 'An engine result object is required.');
-  const record = eligibilityRecord ?? eligibility({});
+  const record = contractVerdict(contractInput);
   return deepFreeze({
     ...result,
     attribution: record.attribution,
@@ -411,5 +630,186 @@ export function attributeResult(result, eligibilityRecord) {
     unmetLayers: record.unmetLayers,
     aboutTheOriginalClaim: record.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE,
     aboutTheInputAsGiven: true,
+    // Written from the module's own constant, never copied from an input.
+    analysisCapability: record.analysisCapability,
+    attributionComputedBy: record.computedBy,
+  });
+}
+
+/**
+ * Turn whatever a consumer was handed into a verdict, or refuse it.
+ *
+ * The refusal is the fix. A consumer used to accept a finished verdict, which
+ * meant the easiest way past every rule in this file was to not call this
+ * file. Now a finished verdict is the one thing that is NOT accepted: pass the
+ * primary records and the verdict is computed here, or pass the object this
+ * module itself returned and it is recognised by identity.
+ */
+export function contractVerdict(input) {
+  if (input === null || input === undefined) return eligibility({});
+  if (typeof input !== 'object') fail('INVALID_CONTRACT_INPUT', 'The contract input must be an object of primary records.');
+  if (wasComputedHere(input)) return input;
+  if ('attribution' in input || 'attributionMeans' in input || 'analysisCapability' in input) {
+    fail(
+      'VERDICT_NOT_ACCEPTED',
+      'A finished attribution verdict was supplied instead of the records it should be computed from, and it is refused. '
+      + 'Pass { source, content, extraction, transcription, semantics, licence } and the verdict will be computed from them. '
+      + 'This is not a claim that the records cannot be falsified - see TRUST_BOUNDARY - only that a conclusion may no longer be asserted in place of them.',
+    );
+  }
+  return eligibility(input);
+}
+
+/* ------------------------------------------------- 05 what may be published
+ *
+ * The repository that holds this file is public, and its docs directory is
+ * served. So the question "may this object be written out" has a wrong answer
+ * that is permanent.
+ *
+ * The rule is a whitelist, not a blacklist. A blacklist is a list of the
+ * leaks somebody thought of; everything added later leaks by default. Here a
+ * field is absent from the published record unless it is named below, so a
+ * new field added to a record next year is withheld until someone decides it
+ * may go out.
+ */
+
+/** Source fields that describe a document rather than reproduce it. */
+const PUBLISHABLE_SOURCE_FIELDS = Object.freeze([
+  'id', 'title', 'authors', 'publicationDate', 'version', 'doi', 'arxivId',
+  'sourceUrl', 'sourceKind', 'sourceLicense', 'retrievalTimestamp',
+  'sha256', 'byteLength', 'status',
+]);
+
+/** Extraction fields that locate a statement rather than quote it. */
+const PUBLISHABLE_EXTRACTION_FIELDS = Object.freeze([
+  'id', 'kind', 'page', 'equationNumber', 'producedBy', 'status', 'statusForced',
+  'sourceId', 'sourceVersion', 'sourceSha256',
+]);
+
+/** Transcription fields that describe a review rather than reproduce the text. */
+const PUBLISHABLE_TRANSCRIPTION_FIELDS = Object.freeze([
+  'id', 'extractionId', 'conversionMethod', 'tool', 'toolVersion',
+  'equivalence', 'equivalenceRequested', 'equivalenceBasis', 'reviewer',
+  'reviewScope', 'reviewCoverage', 'statusForced', 'originalHash',
+  'machineReadableHash', 'reviewIsBoundToContent',
+]);
+
+const pick = (object, fields) => {
+  const out = {};
+  for (const field of fields) if (object && field in object) out[field] = object[field];
+  return out;
+};
+
+/**
+ * The publishable view of a registry record.
+ *
+ * `content`, `sourceExcerpt`, `latex`, `originalRepresentation` and
+ * `machineReadableRepresentation` are the document, or pieces of it. They are
+ * withheld unless redistribution is ESTABLISHED - and a hash is published in
+ * their place, which identifies the text to anyone who already has it and
+ * reconstructs it for nobody.
+ *
+ * This separates the local record from the publishable one. It is not a
+ * sandbox: a program reading the repository's files directly is outside what
+ * any function here can govern, and the complete record stays on disk by
+ * design, because withholding it from PCS would defeat the verification.
+ */
+export function publishableRecord(record) {
+  if (!record?.source) fail('INVALID_RECORD', 'A registered paper record is required.');
+  const mayRedistribute = mayPublishSourceText(record.source.permissions);
+  const published = {
+    schemaVersion: record.schemaVersion,
+    publishedUnder: SOURCE_CONTRACT_VERSION,
+    source: pick(record.source, PUBLISHABLE_SOURCE_FIELDS),
+    permissions: record.source.permissions,
+    extractions: (record.extractions ?? []).map((x) => ({
+      ...pick(x, PUBLISHABLE_EXTRACTION_FIELDS),
+      latexHash: contentDigest(x.latex ?? ''),
+    })),
+    transcriptions: (record.transcriptions ?? []).map((t) => pick(t, PUBLISHABLE_TRANSCRIPTION_FIELDS)),
+    embeddedInstructionFindings: record.instructionScan?.findings?.length ?? 0,
+    sourceTextWithheld: !mayRedistribute,
+    withholdingRule: mayRedistribute
+      ? 'Redistribution is ESTABLISHED for this source, so its text may be included; this view still omits it, and a caller that wants it must take it from the record deliberately.'
+      : 'Redistribution is not ESTABLISHED, so no document text, excerpt, formula body or transcription text appears in this view. Hashes identify the text to a reader who already holds it and reconstruct it for a reader who does not.',
+    whitelistRule: 'Fields are omitted unless named in the whitelist. A field added to a record later does not appear here until someone decides it may.',
+    notASandbox: 'This governs what PCS writes out. It does not and cannot govern a program that reads the repository\u2019s files itself.',
+  };
+  return deepFreeze(published);
+}
+
+/** A list of every field this view will ever emit, for a test to pin. */
+export const PUBLISHABLE_FIELDS = Object.freeze({
+  source: PUBLISHABLE_SOURCE_FIELDS,
+  extraction: PUBLISHABLE_EXTRACTION_FIELDS,
+  transcription: PUBLISHABLE_TRANSCRIPTION_FIELDS,
+  neverPublished: Object.freeze([
+    'content', 'sourceExcerpt', 'latex', 'originalRepresentation', 'machineReadableRepresentation', 'evidence',
+  ]),
+});
+
+/* ------------------------------------------------- 06 who made the evidence
+ *
+ * A report that says "attribution: WITHIN_EVIDENCE_SCOPE" and stops has told
+ * the reader that something was established and not who established it. One
+ * person's careful reading and a machine-checked proof are both "within the
+ * evidence scope", and they are not the same thing.
+ */
+
+export const EVIDENCE_KIND = Object.freeze({
+  HUMAN_REVIEW: 'HUMAN_REVIEW',
+  AI_ASSISTED: 'AI_ASSISTED',
+  PCS_COMPUTED: 'PCS_COMPUTED',
+  FORMAL: 'FORMAL',
+  NONE: 'NONE',
+});
+
+export const EVIDENCE_KIND_MEANING = Object.freeze({
+  HUMAN_REVIEW: 'A named person read both forms and signed the comparison. PCS did not confirm it and cannot; this is that person\u2019s judgement, recorded.',
+  AI_ASSISTED: 'A language model reported the two equivalent. It establishes nothing on its own and is held for human confirmation.',
+  PCS_COMPUTED: 'A frozen PCS engine computed this, exactly, on the machine-readable form. It says nothing about whether that form matches the paper.',
+  FORMAL: 'A formal checker verified it. Not available in this build.',
+  NONE: 'No evidence of semantic equivalence was recorded.',
+});
+
+/**
+ * Name the evidence behind an attribution, and name what PCS did not do.
+ *
+ * The last field is the one that matters. A human review is evidence from a
+ * human; describing it as PCS having independently confirmed the equivalence
+ * is the misattribution U4 exists to prevent, and it is prevented by saying
+ * so in the report rather than by hoping the reader infers it.
+ */
+export function evidenceProvenance(transcription) {
+  const basis = transcription?.equivalenceBasis ?? null;
+  const established = transcription?.equivalence === EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE;
+  const kind = !basis ? EVIDENCE_KIND.NONE
+    : basis === EQUIVALENCE_BASIS.HUMAN_REVIEW ? EVIDENCE_KIND.HUMAN_REVIEW
+      : basis === EQUIVALENCE_BASIS.AI_ASSISTED ? EVIDENCE_KIND.AI_ASSISTED
+        : EVIDENCE_KIND.FORMAL;
+  return deepFreeze({
+    kind,
+    kindMeans: EVIDENCE_KIND_MEANING[kind],
+    createdBy: transcription?.reviewer ?? null,
+    method: transcription?.conversionMethod ?? null,
+    tool: transcription?.tool ?? null,
+    toolVersion: transcription?.toolVersion ?? null,
+    scopeAsWritten: transcription?.reviewScope ?? null,
+    scopeAsMarked: transcription?.reviewScopeStructured?.marks ?? null,
+    coverage: transcription?.reviewCoverage ?? REVIEW_COVERAGE.NOT_ESTABLISHED,
+    locator: {
+      originalHash: transcription?.originalHash ?? null,
+      machineReadableHash: transcription?.machineReadableHash ?? null,
+      boundToContent: transcription?.reviewIsBoundToContent ?? false,
+    },
+    pcsIndependentlyConfirmed: false,
+    pcsDidNot: [
+      'read the original document and judge it against the transcription',
+      'parse quantifiers or analyse the scope of the statement',
+      'establish that the LaTeX and the machine-readable form denote the same object',
+    ],
+    whatPcsDid: established
+      ? 'Recorded a named person\u2019s comparison, checked that it names the bytes in hand, and computed on the machine-readable form with frozen engines.'
+      : 'Computed on the machine-readable form with frozen engines. Nothing more is claimed.',
   });
 }

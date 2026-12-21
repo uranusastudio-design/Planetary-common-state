@@ -16,7 +16,7 @@
  */
 import { createHash } from 'node:crypto';
 import { VERIFICATION_STATUS } from './verification-status.mjs';
-import { licenceTriple, transcriptionRecord, mayPublishSourceText } from './source-contract.mjs';
+import { licenceTriple, transcriptionRecord, mayPublishSourceText, publishableRecord, contentDigest } from './source-contract.mjs';
 
 export const PAPER_REGISTRY_VERSION = 'pcs-mvl-paper-registry-0.1.0';
 export const SOURCE_KINDS = Object.freeze(['PDF', 'LATEX', 'JSON', 'ARXIV_URL', 'DOI', 'ZENODO_URL', 'LOCAL_FILE']);
@@ -143,6 +143,14 @@ export function addExtraction(record, {
 
   const extraction = deepFreeze({
     id, kind, latex, page, equationNumber, sourceExcerpt, producedBy,
+    // U4 / D-U4-03. Which document, at which version, with which bytes. Taken
+    // from the record rather than from the caller, so an extraction cannot be
+    // born claiming to come from a source it was not added to, and an
+    // extraction from v1 cannot be presented later as evidence about v2.
+    sourceId: record.source.id,
+    sourceVersion: record.source.version,
+    sourceSha256: record.source.sha256,
+    latexHash: contentDigest(latex),
     status: forced || pdfForced ? 'EXTRACTION_HOLD' : status,
     statusForced: forced ? 'AI_ASSISTED extractions are held for human confirmation; an AI-produced formula is not a verified formula.'
       : pdfForced ? 'A PDF text layer without a quoted source excerpt is held; PDF mathematics extraction is not treated as reliable.'
@@ -180,6 +188,9 @@ export function addTranscription(record, { extractionId, ...fields }) {
 
 /** May this record's source text be written into a publicly served file? */
 export const mayPublishText = (record) => mayPublishSourceText(record?.source?.permissions);
+
+/** The publishable view: a whitelist, with the document itself withheld. */
+export { publishableRecord };
 
 /** Everything still waiting on a human. */
 export const heldExtractions = (record) => record.extractions.filter((x) => x.status === 'EXTRACTION_HOLD');

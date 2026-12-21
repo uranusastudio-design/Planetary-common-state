@@ -856,3 +856,42 @@ mathematical-verification  63 pass / 0 fail   (新增)
 ### Deployment
 未部署。不在任何閉包、不在 `frozen-assets.json`、不在 `deploy-cache-tokens.json`、
 沒有任何既有頁面連入。回滾 = 刪除該目錄或 revert 本分支。
+
+## 2026-12-22 · U4 contract integrity (D-U4-01 … D-U4-05)
+
+H01-H13, GPT's external acceptance of the phase-1 contract, returned 8 of 13.
+The five defects were all in `source-contract.mjs`, and they had a shape: the
+rules were written in the producer and nothing was required of the consumer.
+
+- **D-U4-01** `buildReport` and `attributeResult` accepted a finished
+  attribution verdict, so the way past every rule in the module was to not
+  call the module - including overwriting `analysisCapability` to claim PCS
+  reads quantifiers. Both now take the primary records and compute the verdict
+  themselves; a finished verdict is refused with `VERDICT_NOT_ACCEPTED`.
+  `TRUST_BOUNDARY` says in the module what this does and does not buy.
+- **D-U4-02** the source hash was presence-checked, never compared. It is now
+  recomputed from the content in hand, and when no content is supplied the
+  result is `NOT_PERFORMED` rather than a pass.
+- **D-U4-03** nothing bound a layer to the one below it. `addExtraction` now
+  stamps the source id, version and hash from the record, the gate checks
+  them, requires a locator, and checks that the transcription is of the
+  extraction in hand.
+- **D-U4-04** review evidence bound to an id and a reviewer's name, not to the
+  text reviewed. A transcription now hashes both representations, the review
+  must name both hashes, and a swap loses the establishment. `HASH_RULE`
+  states the rule: SHA-256 over the exact bytes, no normalisation, because any
+  normalisation able to equate two spellings of a formula is a judgement about
+  mathematical meaning that PCS cannot make.
+- **D-U4-05** `reviewScope` was a sentence nothing read. Reviewers now also
+  mark six aspects, a partial review is never promoted to the whole statement,
+  and the sentence is kept for human readers only.
+- **P1-A** reports name the evidence: its kind, who recorded it, the method,
+  the coverage, and what PCS did not do. A human review is never described as
+  PCS having independently confirmed anything.
+- **P1-B** `publishableRecord()` is a whitelist view: the document, excerpts,
+  formula bodies and transcription text are withheld unless redistribution is
+  ESTABLISHED, and hashes go in their place.
+
+H01-H13 now 13/13. 69 historical control cases byte-identical. U1-U3 frozen
+engines untouched. CAP-04 still NOT_ESTABLISHED: nothing here reads a
+quantifier.

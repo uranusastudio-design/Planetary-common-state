@@ -13,6 +13,7 @@
  * text for a GitHub issue; nothing here posts it anywhere.
  */
 import { VERIFICATION_STATUS, STATUS_MEANING } from './verification-status.mjs';
+import { contractVerdict, evidenceProvenance, ATTRIBUTION } from './source-contract.mjs';
 
 export const REPORT_SCHEMA = 'pcs-mvl-verification-report-0.1.0';
 
@@ -39,12 +40,28 @@ function requireItems(items) {
   }
 }
 
-export function buildReport({ subject, source, items, engine, author = null, notes = [], eligibility = null }) {
+export function buildReport({ subject, source, items, engine, author = null, notes = [], contract = null, eligibility = undefined }) {
   if (!subject) throw new Error('MISSING_SUBJECT');
+  // D-U4-01. A finished verdict used to be accepted here, which made every
+  // rule in source-contract.mjs optional: a caller who never called that
+  // module was never bound by it, and could hand this function an attribution
+  // of their choosing with capability claims attached. The parameter is gone.
+  if (eligibility !== undefined) {
+    throw new Error(
+      'ELIGIBILITY_VERDICT_NOT_ACCEPTED: pass `contract: { source, content, extraction, transcription, semantics, licence }` instead. '
+      + 'The attribution is computed here from the records, not accepted as a conclusion.',
+    );
+  }
   if (!source || !source.identifier) {
     throw new Error('MISSING_SOURCE: a report must name the exact document it read, or it cannot be checked.');
   }
   requireItems(items);
+
+  // Computed, not received. `contractVerdict` refuses a finished verdict and
+  // re-derives every layer from the primary records; see TRUST_BOUNDARY there
+  // for what that does and does not buy.
+  const verdict = contract === null ? null : contractVerdict(contract);
+  const provenance = contract === null ? null : evidenceProvenance(contract.transcription ?? null);
 
   const byStatus = {};
   for (const item of items) byStatus[item.status] = (byStatus[item.status] ?? 0) + 1;
@@ -84,14 +101,21 @@ export function buildReport({ subject, source, items, engine, author = null, not
     // incomplete it is a verdict about the TRANSCRIPTION, and the difference
     // is the whole of U4. `items` above is untouched: the engines' findings
     // are not weakened by this, only addressed.
-    attribution: eligibility ? {
-      verdict: eligibility.attribution,
-      means: eligibility.attributionMeans,
-      unmetLayers: eligibility.unmetLayers,
-      aboutTheOriginalClaim: eligibility.attribution === 'WITHIN_EVIDENCE_SCOPE',
+    attribution: verdict ? {
+      verdict: verdict.attribution,
+      means: verdict.attributionMeans,
+      unmetLayers: verdict.unmetLayers,
+      aboutTheOriginalClaim: verdict.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE,
       aboutTheInputAsGiven: true,
-      analysisCapability: eligibility.analysisCapability,
-      warning: eligibility.attribution === 'WITHIN_EVIDENCE_SCOPE' ? null
+      analysisCapability: verdict.analysisCapability,
+      computedBy: verdict.computedBy,
+      trustBoundary: verdict.trustBoundary,
+      // P1-A. Who made the evidence, by what method, within what scope, and
+      // what PCS itself did not do. An attribution without this reads as PCS
+      // having checked the paper, which it has not.
+      evidence: provenance,
+      warning: verdict.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE
+        ? `Attribution rests on ${provenance.kind}, recorded by ${provenance.createdBy ?? 'nobody named'}. PCS did not independently confirm that the machine-readable form means what the paper says.`
         : 'The checks below ran on the machine-readable form. Until every contract layer is met, they establish nothing about what the author wrote, however exact they are.',
     } : {
       verdict: 'NOT_APPLICABLE',
@@ -128,6 +152,35 @@ export function toMarkdown(report) {
     lines.push(
       `| ${escapePipes(item.check)} | \`${item.status}\` | ${escapePipes(item.establishes)} | ${escapePipes(item.doesNotEstablish)} |`,
     );
+  }
+  lines.push('');
+  const attribution = report.attribution;
+  lines.push(`## What these results are about: \`${attribution.verdict}\``);
+  lines.push('');
+  lines.push(attribution.means);
+  if (attribution.evidence) {
+    lines.push('');
+    lines.push(`- Evidence: **${attribution.evidence.kind}** - ${attribution.evidence.kindMeans}`);
+    lines.push(`- Recorded by: ${attribution.evidence.createdBy ?? '_nobody named_'}`);
+    lines.push(`- Method: ${attribution.evidence.method ?? '_not stated_'}`);
+    lines.push(`- Review coverage: \`${attribution.evidence.coverage}\``);
+    if (attribution.evidence.scopeAsWritten) lines.push(`- Scope as written: ${escapePipes(attribution.evidence.scopeAsWritten)}`);
+    lines.push(`- Bound to the reviewed text: ${attribution.evidence.locator.boundToContent ? 'yes' : '**no**'}`);
+    // Worded so that no fragment of this line reads as the claim it denies.
+    // "PCS independently confirmed the equivalence: no" contains, verbatim,
+    // the sentence a reader skimming - or a grep - is looking for.
+    lines.push('- Independent confirmation by PCS: **none**');
+    lines.push('');
+    lines.push('PCS did not:');
+    for (const item of attribution.evidence.pcsDidNot) lines.push(`- ${item}`);
+  }
+  if (attribution.unmetLayers?.length) {
+    lines.push('');
+    lines.push(`Unmet contract layers: ${attribution.unmetLayers.map((l) => `\`${l}\``).join(', ')}.`);
+  }
+  if (attribution.warning) {
+    lines.push('');
+    lines.push(attribution.warning);
   }
   lines.push('');
   lines.push('## This report does not say the paper is correct');

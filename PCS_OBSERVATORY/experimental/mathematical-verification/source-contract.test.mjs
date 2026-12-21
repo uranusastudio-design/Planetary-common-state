@@ -14,10 +14,63 @@ import {
   SEMANTIC_FIELD, QUANTIFIER,
   licenceTriple, mayPublishSourceText, transcriptionRecord, semanticRecord,
   eligibility, attributeResult, ContractError,
+  REVIEW_MARK, REVIEW_COVERAGE, contentDigest, contractVerdict, wasComputedHere,
+  evidenceProvenance, publishableRecord, PUBLISHABLE_FIELDS, EVIDENCE_KIND, HASH_RULE,
 } from './source-contract.mjs';
 import { registerPaper, addExtraction, addTranscription, mayPublishText } from './paper-registry.mjs';
 import { classifyInput, importSource, SOURCE_KIND, IMPORT_STATUS } from './import-paper.mjs';
 import { buildReport } from './verification-report.mjs';
+
+/* A contract that genuinely holds: one source, the bytes it was hashed from,
+ * an extraction bound to it, a transcription of that extraction, and a review
+ * that names the bytes it covered. Built once so the stricter gate is
+ * exercised through the real registry rather than through hand-made objects.
+ */
+const CONTENT = 'Theorem. For every real x, x^2 >= x is PCS-TEST-BODY-GAMMA.';
+const LATEX = 'x^2 \\ge x';
+const MACHINE = 'x**2 >= x';
+
+function completeContract() {
+  let record = registerPaper({
+    id: 'pc', title: 'T', authors: ['A'], publicationDate: '2026-01-01', version: 'v2',
+    sourceUrl: 'https://example.org/pc', sourceKind: 'LATEX', sourceLicense: 'self-authored test text',
+    retrievalTimestamp: '2026-01-01T00:00:00.000Z', content: CONTENT,
+    permissions: { localAnalysis: PERMISSION.ESTABLISHED, localAnalysisBasis: 'written for this test' },
+  });
+  record = addExtraction(record, {
+    id: 'e1', kind: 'THEOREM', latex: LATEX, producedBy: 'ORIGINAL_LATEX',
+    equationNumber: '1', status: 'EXTRACTION_VERIFIED',
+  });
+  record = addTranscription(record, {
+    extractionId: 'e1', id: 't1', originalRepresentation: LATEX,
+    machineReadableRepresentation: MACHINE, conversionMethod: 'by hand',
+    equivalence: EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE,
+    equivalenceBasis: EQUIVALENCE_BASIS.HUMAN_REVIEW,
+    reviewer: 'A. Reviewer',
+    reviewScope: 'the inequality, its domain, its assumptions, its quantifier and its scope',
+    reviewMarks: {
+      formula: REVIEW_MARK.REVIEWED, domain: REVIEW_MARK.REVIEWED,
+      assumptions: REVIEW_MARK.REVIEWED, quantifiers: REVIEW_MARK.REVIEWED,
+      scope: REVIEW_MARK.REVIEWED,
+    },
+    reviewedOriginalHash: contentDigest(LATEX),
+    reviewedMachineReadableHash: contentDigest(MACHINE),
+    evidence: ['side-by-side comparison recorded 2026-12-22'],
+  });
+  return {
+    record,
+    source: record.source,
+    content: CONTENT,
+    extraction: record.extractions[0],
+    transcription: record.transcriptions[0],
+    licence: record.source.permissions,
+    semantics: semanticRecord({
+      quantifiers: [{ kind: QUANTIFIER.UNIVERSAL, variable: 'x' }],
+      quantifierScope: 'over the reals', boundVariables: ['x'],
+      assumptions: ['x is real'], domain: 'REAL',
+    }),
+  };
+}
 
 /* ------------------------------------------------------- 02 licence triple */
 
@@ -121,6 +174,9 @@ test('a complete human review does establish it, within its scope', () => {
     equivalenceBasis: EQUIVALENCE_BASIS.HUMAN_REVIEW,
     reviewer: 'A. Reviewer',
     reviewScope: 'the inequality and its universal quantifier over the reals; NOT the surrounding lemma',
+    reviewMarks: { wholeStatement: REVIEW_MARK.REVIEWED },
+    reviewedOriginalHash: contentDigest('x squared is at least x for every real x'),
+    reviewedMachineReadableHash: contentDigest('x**2 >= x'),
     evidence: ['side-by-side comparison recorded 2026-12-22'],
   });
   assert.equal(t.equivalence, EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE);
@@ -191,18 +247,7 @@ test('an inconsistent transcription forbids attribution, not research', () => {
 });
 
 test('a complete contract attributes within the evidence scope', () => {
-  const e = eligibility({
-    source: { sha256: 'abc', version: 'v2' },
-    licence: licenceTriple({ localAnalysis: PERMISSION.ESTABLISHED, localAnalysisBasis: 'published' }),
-    extraction: { status: 'EXTRACTION_VERIFIED' },
-    transcription: transcriptionRecord({
-      id: 't', originalRepresentation: 'o', machineReadableRepresentation: 'm', conversionMethod: 'c',
-      equivalence: EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE,
-      equivalenceBasis: EQUIVALENCE_BASIS.HUMAN_REVIEW,
-      reviewer: 'A. Reviewer', reviewScope: 'the inequality only', evidence: ['comparison'],
-    }),
-    semantics: semanticRecord({ quantifiers: [{ kind: QUANTIFIER.UNIVERSAL, variable: 'x' }], quantifierScope: 's', boundVariables: ['n'], assumptions: ['a'], domain: 'REAL' }),
-  });
+  const e = eligibility(completeContract());
   assert.equal(e.attribution, ATTRIBUTION.WITHIN_EVIDENCE_SCOPE);
   assert.deepEqual(e.unmetLayers, []);
   // And even here, the capability has not changed.
@@ -273,7 +318,7 @@ test('a report on an incomplete contract warns that it is about the transcriptio
     subject: 'arXiv:2611.38136v2 Theorem 1', source: { identifier: 'arXiv:2611.38136v2' },
     engine: { name: 'mvl' },
     items: [{ check: 'c', status: 'HOLD' }],
-    eligibility: eligibility({ source: { sha256: 'a', version: 'v2' } }),
+    contract: { source: { sha256: 'a', version: 'v2' } },
   });
   assert.equal(report.attribution.verdict, ATTRIBUTION.HOLD);
   assert.match(report.attribution.warning, /establish nothing about what the author wrote/);

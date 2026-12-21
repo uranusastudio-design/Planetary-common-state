@@ -31,16 +31,27 @@ const ANALYSABLE = {
 /* G01 · correct transcription, full contract */
 {
   let r = paper('v2', CASES.A_complete, ANALYSABLE);
-  r = addExtraction(r, { id: 'thm-a', kind: 'THEOREM', latex: 'every zero has real part 1/2',
+  // Updated 2026-12-22 for the contract-integrity fix. "Complete" now means
+  // more than it did: the extraction must be the statement the transcription
+  // transcribes, the review must name the bytes it covered, and the source
+  // hash must be checked against content in hand. The old fixture paired an
+  // extraction about zeros with a transcription about x^2 >= x and passed,
+  // which is precisely what D-U4-03 was.
+  const ORIGINAL = 'x squared is at least x for every real x';
+  const MACHINE = 'x**2 >= x';
+  r = addExtraction(r, { id: 'thm-a', kind: 'THEOREM', latex: ORIGINAL,
     producedBy: 'ORIGINAL_LATEX', sourceExcerpt: 'has real part $1/2$', status: 'EXTRACTION_VERIFIED' });
   r = addTranscription(r, { extractionId: 'thm-a', id: 'tr-a',
-    originalRepresentation: 'x squared is at least x for every real x',
-    machineReadableRepresentation: 'x**2 >= x', conversionMethod: 'by hand',
+    originalRepresentation: ORIGINAL,
+    machineReadableRepresentation: MACHINE, conversionMethod: 'by hand',
     tool: 'none', equivalence: SC.EQUIVALENCE_STATUS.ESTABLISHED_WITHIN_SCOPE,
     equivalenceBasis: SC.EQUIVALENCE_BASIS.HUMAN_REVIEW, reviewer: 'A. Reviewer',
     reviewScope: 'the inequality and its universal quantifier over the reals',
+    reviewMarks: { wholeStatement: SC.REVIEW_MARK.REVIEWED },
+    reviewedOriginalHash: SC.contentDigest(ORIGINAL),
+    reviewedMachineReadableHash: SC.contentDigest(MACHINE),
     evidence: ['side-by-side comparison 2026-12-22'] });
-  const e = SC.eligibility({ source: r.source, licence: r.source.permissions,
+  const e = SC.eligibility({ source: r.source, content: CASES.A_complete, licence: r.source.permissions,
     extraction: r.extractions[0], transcription: r.transcriptions[0],
     semantics: SC.semanticRecord({ freeVariables: ['x'], boundVariables: ['n'],
       quantifiers: [{ kind: SC.QUANTIFIER.UNIVERSAL, variable: 'x' }],
