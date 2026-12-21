@@ -13,8 +13,13 @@ pass here. It does not mean deployed, and it does not mean accepted.
 | DEPENDENCIES | `IMPLEMENTED_TESTED` | 13 + 6 |
 | PROOF CHECK | `IMPLEMENTED_TESTED`, one backend live, one contract-only | 9 |
 
-Suite: 167 passing in this directory; 139 in the existing expression engine,
-unchanged.
+Suite: 266 passing in this directory; 139 in the existing expression engine,
+unchanged; 19 in PCS-GEF. 424 in all.
+
+Updated 2026-12-21: the count read 167 until the U1-U3 work, and was stale. The
+module statuses below are U1's and earlier. For U1, U2 and U3 see
+`PCS-MVL-V2-U3-FREEZE-01.md`, which records them as `IMPLEMENTATION_FROZEN`
+with U3 `ACCEPTED_WITH_DECLARED_LIMITATIONS` at baseline `47471533`.
 
 ## FORMULAS — 公式擷取與數學語意契約
 
@@ -106,9 +111,11 @@ closed by `sorry`, even though that file compiles. There is no single
    pushed. The privacy acceptance in `PRIVACY-ACCEPTANCE.md` is
    `VERIFIED_FOR_THIS_BUILD` against a static file server; the deployed site
    needs its own run.
-4. **Tests passing is not acceptance.** 167 tests say the modules behave as
+4. **Tests passing is not acceptance.** 424 tests say the modules behave as
    their authors intended. Whether that intent is right is the user's call and
-   GPT's.
+   GPT's. U3's acceptance came from four rounds of external control cases that
+   the tests did not catch: S01-S18, T01-T24, V01-V12 and F01-F06 found eight
+   defects between them in code whose suite was green each time.
 
 Recorded 2026-12-18. Values computed and UNVALIDATED. RH, GRH and
 Proposition 47.1 remain `NOT_ESTABLISHED`.
