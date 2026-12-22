@@ -153,3 +153,33 @@ tested. The root-cause fix in U3 is PENDING_AUTHORIZATION; U3 stays frozen.
 U5 is NOT frozen. Freezing is Alvin's word, not a consequence of the tests
 passing.
 
+
+## 2026-12-22 — deterministic regression test repair
+
+    REGRESSION_TEST_TIMING_DEPENDENCY   REPAIRED
+        base commit            a4da0be7
+        scope                  tests and test infrastructure only
+        production changes     none. U1-U4 frozen implementation is
+                               byte-identical to 47471533 and 2d9e81d5
+        defect one             50 ms wall clock against a computation that
+                               finished first
+        defect two             250 ms sample interval against a ~210 ms run;
+                               no sample landed and peakRssBytes read 0
+        repair                 a controllable worker behind the real runner,
+                               reached through createSympyRunner's existing
+                               pythonPath parameter
+        tests in that file     18 -> 23
+        regression             MVL 378/378, geometry 139/139, GEF 19/19,
+                               4D viewer 45/45, U5 44/44
+        main total             536/536 (was 529/531)
+        mutation round 3       6 mutations, 6 caught
+        historical controls    all eight families re-run, substantively
+                               identical; F01-F06 differs only in "ms"
+        evidence               test-repair/, SHA256SUMS 18/18
+
+peakRssBytes is still the sampled maximum, not a measured peak, and the
+memory ceiling is still not a hard limit. The repair makes the distinction
+between "not sampled" and "measured zero" testable. It does not make the
+measurement complete.
+
+U5 is still NOT frozen.

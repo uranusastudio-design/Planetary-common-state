@@ -1,0 +1,10 @@
+=== 1. the sampled peak ===
+caught   an unsampled run reads as one byte, not as nothing — 3 failing: a run shorter than one sample interval reports no sample, not zero memory
+caught   the sampler never records what it saw — 5 failing: a memory ceiling is enforced from the parent, and the child is killed
+=== 2. termination and cleanup ===
+caught   the hard deadline fires but is not attributed — 3 failing: a child that ignores its deadline is killed, and leaves nothing behind
+caught   every run is reported as a parent kill — 27 failing: an exact integer refutes what simplify would not decide
+=== 3. the stage a run died in ===
+caught   the stage is never recorded — 3 failing: the wall clock ends a run that overruns, and names the stage
+=== 4. the test's own margin ===
+caught   the overrun margin is cut to nothing — 3 failing: the wall clock ends a run that overruns, and names the stage
