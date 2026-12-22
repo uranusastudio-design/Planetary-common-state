@@ -51,6 +51,7 @@ test("homepage reuses the existing release hero left column and preserves the Yo
   assert.ok(infoStart >= 0 && actions > infoStart && principle > actions && infoEnd > principle);
   assert.match(home, /class="pcs-release-video__facade pcs-release-channel" href="https:\/\/youtube\.com\/playlist\?list=PLXxgm3DIGLN4&amp;si=WqOpKvm61H4ZrZCU"/);
   assert.match(home, /<strong>Merry X'mas and Happy New Year! 🎁<\/strong>/);
+  assert.match(home, /class="pcs-publications__site" href="https:\/\/alvin-lin-pcs\.uranusastudio\.chatgpt\.site\/" target="_blank" rel="noopener"/);
   assert.equal((home.match(/class="human-machine-principle"/g) || []).length, 1);
 });
 
