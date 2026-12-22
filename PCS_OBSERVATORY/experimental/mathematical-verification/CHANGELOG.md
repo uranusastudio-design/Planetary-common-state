@@ -1,3 +1,90 @@
+## FINAL FREEZE — engineering frozen, capability claim not met (2026-12-23)
+
+ENGINEERING_VERSION = FROZEN. SCIENTIFIC_CAPABILITY = PARTIALLY_DEMONSTRATED.
+ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL. RELEASE_CANDIDATE = HOLD.
+DEPLOYMENT_STATUS = NOT_DEPLOYED. PRODUCTION_ACCEPTANCE = NOT_ASSESSED.
+
+The two statuses are deliberately different claims. FROZEN says the code has
+stopped moving and is evidenced: 440/440 with skipped 0, sixteen frozen modules
+byte-identical, every mutation round closed, 134 hashed evidence files verifying,
+and reproduction from a clean extraction of its own commit. HOLD says four
+required acceptance conditions are not met. What Alvin authorized is an
+engineering release with stated capability limits, not a lowering of the original
+scientific acceptance standard.
+
+Two measurements moved against us in this closure, and both are corrections to
+what was previously claimed rather than regressions in the code.
+
+CAP-02's third criterion went from "not measured" to a measured 0 of 67. All 67
+formulas carrying a declared domain were put to the contract exactly as
+extraction produced them, with no condition written in that the paper does not
+provide: 38 refused VARIABLES_UNDECLARED, 29 refused ROLE_NOT_EVALUABLE, none
+reached a verdict. The cause is structural, not a property of this paper -
+extractFormulas never sets freeVariables and assertCheckable requires it, so a
+domain is only half the contract and no formula this path extracts can satisfy it
+unaided.
+
+CAP-04's prose column went from a reported 2 of 3 to 1 of 3. Separating the three
+input forms - prose review, structured mathematical verification, formal kernel
+verification - shows the earlier count credited class C to U6, but that U6 run had
+a hand-declared index set and predicate, so it belonged in the structured column.
+Prose review separates nothing: all three classes return NO_FINDING. The
+structured and formal columns both separate 3 of 3, and they do so only because a
+person had already read the mathematics and re-stated it. That is not the paper
+being verified automatically, and the acceptance condition is about the prose
+column alone.
+
+The formal column is new: PCS_OBSERVATORY/lean/cap04, core Lean 4.35.0 with no
+mathlib, 192 KB, under 5 s. Class A proves. Class B's unprovable conclusion is
+declared an axiom and the audit confirms no theorem depends on it, while the
+illegal divisor is proved to be 0 under the theorem's own hypothesis - the step
+the prose glides over cannot be glided over once it has to be written. Class C's
+universal claim is refuted with no axioms at all, the kernel evaluating
+f 40 = 41 * 41 by decide.
+
+G-U7-01 stays OPEN and its level is not downgraded. The mitigation sizes the
+budget the assertion is written against - margins of 257x and 63x where the
+shipped default gave 28x and 7x - with no assertion relaxed and DEFAULT_BUDGET
+untouched. But the defect would not reproduce: 18 CPU spinners drove load to
+109.55 and the unrepaired control still passed 26/26, more than three times the
+load average at which the failure was seen. Load average is therefore not the
+operative variable and TIMING-DEPENDENCY-03's attribution to it is incomplete;
+that document is left exactly as written and superseded on this one point, not
+overwritten. With no run in which the control fails and the repair passes, the
+mitigation is unverified.
+
+U8 step 4 is NOT_COMPLETE and was not redefined. It requires a reviewer check
+that a Lean theorem IS a submitted paper's theorem - layer 5, a human judgement.
+Writing the file and then certifying it myself is the same claim twice, which is
+what LEAN_OUTCOME exists to prevent. The five Pauli identities and the three
+CAP-04 fixtures are not offered in its place. A second blocker stands on the
+other half: the only registered claim carries redistributionByPcs NOT_AUTHORIZED.
+
+Two defects were found and closed here, both of which had been making the suite
+look healthier than it was. Mutation m2 - making createSympyRunner ignore its
+options entirely - survived the whole suite, and that was precisely the mechanism
+the G-U7-01 repair relies on, so the repair would have reverted to 20 s with
+every test green; a repair whose mechanism no test exercises is not a repair.
+And seven test files carried a bare absolute path to a virtual environment in the
+session scratchpad; when a reboot cleared it, every SymPy-dependent test in those
+files went to SKIP while the suite still reported green. Six now read MVL_PYTHON.
+This bears on CAP-05: the 439/439 clean extraction ran with that exact path
+present, so it was a weaker pass than it looked, and reproduction kind 5 would
+have caught it.
+
+CAP-05 is assessed by kind rather than as one number: clean extraction PASS;
+clean worktree, clean clone and clean dependency installation NOT RUN; anonymous
+public clone PENDING_POST_RELEASE_ACCEPTANCE; Lean independent build PARTIAL,
+cap04 rebuilt from scratch but the mathlib project not, its rebuild aborted at
+5.6 GiB free on a 99%-full volume.
+
+Delivery: PCS-MVL-V2-FINAL-DELIVERY/MASTER-INDEX.md maps all 22 items - 20
+COMPLETE, item 11 PARTIAL (4 statements read of 27), item 12 NOT_AVAILABLE (no
+Navier-Stokes paper is registered; zero mentions in the committed tree).
+
+Not pushed. Not deployed. U9 not started. V3 not started. Functional development
+stops here. Values computed and UNVALIDATED.
+
 ## FINAL — whole-system acceptance, and the test that decides it (2026-12-22)
 
 The capability plan names one test as the whole update's acceptance: CAP-04's

@@ -263,3 +263,46 @@ an unbounded set.
 | Freeze | `PCS-MVL-V2-U8-FREEZE-01.md` |
 | Basis reachable | `FORMAL_PASS` for the five self-authored Pauli identities. For any submitted claim: nothing — layer 5 is NOT_ESTABLISHED. |
 | Not done | capability-plan step 4: a lemma from a submitted claim with a reviewer-certified correspondence |
+
+---
+
+## FINAL FREEZE · 2026-12-23 (Asia/Taipei)
+
+```
+ENGINEERING_VERSION                 = FROZEN
+SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+RELEASE_CANDIDATE                   = HOLD
+DEPLOYMENT_STATUS                   = NOT_DEPLOYED
+PRODUCTION_ACCEPTANCE               = NOT_ASSESSED
+```
+
+Record: `PCS-MVL-V2-FREEZE-RECORD-01.md` · Index:
+`PCS-MVL-V2-FINAL-DELIVERY/MASTER-INDEX.md` · Rollback baseline: `4122d921`.
+
+| At the freeze | |
+| --- | --- |
+| MVL regression | **440 / 440, skipped 0**, 192 s |
+| 4D / geometric-evolution / GEF | 45 / 45 · 139 / 139 · 19 / 19 |
+| frozen module integrity | **16 / 16 byte-identical** |
+| evidence manifests | 8 manifests, 134 files, all OK |
+| public input guard | 17 inputs, 0 decided |
+
+| Capability | Final |
+| --- | --- |
+| CAP-01 | `DEMONSTRATED_WITH_STATED_SCOPE` |
+| CAP-02 | `PARTIALLY_DEMONSTRATED` — third criterion **NOT MET, 0 of 67** |
+| CAP-03 | `DEMONSTRATED` |
+| CAP-04 | `PARTIALLY_DEMONSTRATED` — **gate FAIL**, prose review **1 of 3** |
+| CAP-05 | `PARTIALLY_DEMONSTRATED` — **1 of 6** reproduction kinds |
+| G-U7-01 | **OPEN / MITIGATED**, mitigation unverified |
+| U8 step 4 | **NOT_COMPLETE**, requires a human reviewer |
+| full natural-language paper proof verification | **NOT_ESTABLISHED** |
+
+Two defects closed at this freeze, both of which had been making the suite look
+healthier than it was: mutation **m2** (the runner could ignore its configured
+budget and nothing noticed — the very mechanism the G-U7-01 repair relies on),
+and **seven hardcoded virtual-environment paths** that turned SymPy tests into
+silent skips when the path they pointed at disappeared.
+
+U9 not started. V3 not started. Functional development stops here.
