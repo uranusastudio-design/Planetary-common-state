@@ -203,3 +203,11 @@ A future change to the frozen implementation needs an explicit user
 instruction targeting U4.
 
 Recorded 2026-12-22 (Asia/Taipei). Values computed and UNVALIDATED.
+
+## Controlled reopen, 2026-12-23 (G-REL-01)
+
+`source-contract.mjs` and `execution-record.mjs` were reopened on Alvin's
+instruction, because their `node:crypto` import stopped the public page from
+running in any browser. Only the source of the SHA-256 changed. The reopened
+modules answer every scenario byte for byte as `2d9e81d5` does. See
+`PCS-MVL-V2-G-REL-01-CLOSURE-01.md`. U4 is `REFROZEN_AFTER_CONTROLLED_REOPEN`.

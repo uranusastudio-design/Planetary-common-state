@@ -1,5 +1,36 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 1 · 2026-12-23 · refrozen after G-REL-01. This block is current; the
+> record below it is the first freeze, kept as written.**
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> G-REL-01                            = CLOSED
+> BROWSER_ACCEPTANCE                  = PASS
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> RELEASE_SCOPE                       = LIMITED_ENGINEERING_RELEASE
+> DEPLOYMENT_STATUS                   = NOT_DEPLOYED
+> PRODUCTION_ACCEPTANCE               = NOT_ASSESSED
+> ```
+>
+> The first freeze would have replaced a working public page with a dead one, and
+> its 440 passing tests could not see that. U4 was reopened for
+> `source-contract.mjs` and `execution-record.mjs` and is refrozen here; the
+> other 14 of 16 frozen modules are byte-identical. The reasons, diffs and
+> evidence are in `PCS-MVL-V2-G-REL-01-CLOSURE-01.md`.
+>
+> | Check | Result |
+> | --- | --- |
+> | MVL in Node · in Chrome | 449 / 449 · 15 / 15, skipped 0 |
+> | 4D · geometric evolution and 5D · PCS-GEF | 45 / 45 · 139 / 139 · 19 / 19 |
+> | historical controls | 102, 0 differing lines |
+> | mutations of the reopened code | 20 / 20 caught |
+> | U8 Mathlib project | rebuilt from an empty directory, `u8-rebuild-01/` |
+>
+> No capability verdict in section 3 changes. Section 4 changes in one place: the
+> Mathlib project has now been rebuilt. U8 step 4 stays **NOT_COMPLETE**.
+
 **Date:** 2026-12-23 (Asia/Taipei)
 **Branch:** `feature/pcs-mvl-01` · **Worktree:** `pcs-mvl-final`
 **Base of this freeze:** `406ddf5e` · **Development baseline:** `4122d921`

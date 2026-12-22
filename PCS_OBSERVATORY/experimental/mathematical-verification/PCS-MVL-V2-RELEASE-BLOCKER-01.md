@@ -97,3 +97,9 @@ release out.
 
 `G-REL-01 = OPEN` · `DEPLOYMENT_STATUS = NOT_DEPLOYED` ·
 `PRODUCTION_ACCEPTANCE = FAIL (step 5, MVL public function)`
+
+---
+
+*Added 2026-12-23, after the fix. Everything above is the original record.*
+G-REL-01 is closed in `PCS-MVL-V2-G-REL-01-CLOSURE-01.md`. Section 5 suggested
+`crypto.subtle`; that route was examined and not used, for the reasons given there.

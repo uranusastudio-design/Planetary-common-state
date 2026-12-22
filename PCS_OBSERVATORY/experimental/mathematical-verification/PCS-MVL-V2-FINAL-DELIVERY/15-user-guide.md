@@ -54,7 +54,7 @@ is not a defect being apologised for; it is what the tool is.
 python3 -m venv mvl-venv
 ./mvl-venv/bin/pip install 'sympy==1.14.0' 'mpmath==1.3.0'
 export MVL_PYTHON="$PWD/mvl-venv/bin/python"     # REQUIRED
-cd PCS_OBSERVATORY/experimental/mathematical-verification
+cd PCS_OBSERVATORY/experimental/mathematical-verification   # inside your clone
 node --test --test-concurrency=1 *.test.mjs
 ```
 
@@ -66,3 +66,8 @@ fails. A green run with it unset is not a green run.
 The issue templates ask for the disagreement and the grounds. Contradiction is
 the point: this layer exists to be checked, including by you, and a report that
 it got something wrong is the most useful thing it can receive.
+
+## Independent testers
+
+Start from `../PCS-MVL-V2-MUSE-ACCEPTANCE-01.md`: what to try on the website, the
+full local commands, and the Lean and Mathlib steps with the expected output.

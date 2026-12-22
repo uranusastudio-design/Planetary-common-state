@@ -64,3 +64,8 @@ has established that the suite passes against a freshly resolved dependency set 
 see `../PCS-MVL-V2-CAP05-FINAL-01.md`, reproduction kind 5, **NOT RUN**. The
 exact versions above are what was used, not what is known to be required or
 sufficient.
+
+## Added 2026-12-23
+
+Google Chrome is required for `browser-e2e.test.mjs`; 159.0.8154.113 was used.
+`PcsVerify` can be built with about 1.5 GB instead of 11: see `17-reproduction-guide.md`.

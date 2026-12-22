@@ -30,6 +30,11 @@ statuses) and closed seven contract defects, D-U4-01 to D-U4-07, found by
 G01-G12, H01-H13 and J01-J08. `CAP-04` stays `NOT_ESTABLISHED`: the chain
 records what was verified and against which text, and does not verify a proof.
 
+Updated 2026-12-23: U1 to U8 are all frozen. U4 was reopened for two modules and
+refrozen (`PCS-MVL-V2-G-REL-01-CLOSURE-01.md`); U3 was reopened and refrozen
+earlier. The suite is 449 tests in Node and 15 in a real browser. U8 step 4 is
+`NOT_COMPLETE`. The current statuses are in `PCS-MVL-V2-FREEZE-RECORD-01.md`.
+
 ## FORMULAS — 公式擷取與數學語意契約
 
 `formulas.mjs`. Extracts display mathematics and attaches a contract: role,

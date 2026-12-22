@@ -1,5 +1,10 @@
 # PCS-MVL V2 · FINAL DELIVERY — 22-item master index
 
+> **Amendment 1 · 2026-12-23, after G-REL-01.** The table is up to date. Sections
+> A to E are the first freeze, kept as written; the current statuses and counts
+> are in `../PCS-MVL-V2-FREEZE-RECORD-01.md`, and the defect list there is
+> continued in `../PCS-MVL-V2-G-REL-01-CLOSURE-01.md` section 6.
+
 **Date:** 2026-12-23 (Asia/Taipei) · **Branch:** `feature/pcs-mvl-01`
 **V2 development baseline:** `4122d921` (MVL v1 PRODUCTION_FROZEN, on `origin/main`)
 
@@ -17,25 +22,25 @@ unless marked otherwise.
 | 1 | Executive Summary | **COMPLETE** | `../PCS-MVL-V2-FINAL-ACCEPTANCE-01.md` §0 and §7, superseded on CAP-04's count by `../PCS-MVL-V2-CAP04-FINAL-01.md`; see §A below |
 | 2 | U1–U8 Module Status | **COMPLETE** | `../MODULE-STATUS.md`; summary table in `19-release-candidate-manifest.md` |
 | 3 | Complete Implementation Report | **COMPLETE** | the eight U-series acceptance documents `../PCS-MVL-V2-U{2..8}-*.md` plus `../CHANGELOG.md` |
-| 4 | Complete Acceptance Report | **COMPLETE** | `../PCS-MVL-V2-FINAL-ACCEPTANCE-01.md`, with the CAP-02 and CAP-04 corrections in `cap02-third-results.json` and `../PCS-MVL-V2-CAP04-FINAL-01.md` |
+| 4 | Complete Acceptance Report | **COMPLETE** | `../PCS-MVL-V2-G-REL-01-CLOSURE-01.md` (current), `../PCS-MVL-V2-FINAL-ACCEPTANCE-01.md`, with the CAP-02 and CAP-04 corrections in `cap02-third-results.json` and `../PCS-MVL-V2-CAP04-FINAL-01.md` |
 | 5 | Historical Regression Attribution | **COMPLETE** | `../PCS-MVL-V2-U5-HISTORICAL-ATTRIBUTION-01.md`; 102 controls in eight families under `../u{3,4,5,6,7}-*/raw/hist/` |
-| 6 | Mutation Testing Report | **COMPLETE** | `../PCS-MVL-V2-U5-MUTATION-CLOSURE-01.md`, the per-unit `run-mutations-*.sh` and their `.out`, plus `raw/final-mutations.out` (m2, below) |
+| 6 | Mutation Testing Report | **COMPLETE** | `../PCS-MVL-V2-U5-MUTATION-CLOSURE-01.md`, the per-unit `run-mutations-*.sh` and their `.out`, plus `raw/final-mutations.out` (m2, below); reopened U4 in `../u4-reopen-g-rel-01/raw/mutations-round{1,2}.out` |
 | 7 | Known Defects and Limitations | **COMPLETE** | §B below, and `../PCS-MVL-V2-G-U7-01-CLOSURE-01.md`, `../PCS-MVL-V2-U8-STEP4-01.md`, `../PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-0{1,2,3}.md` |
 | 8 | CAP-01 to CAP-05 Capability Audit | **COMPLETE** | §C below; `../PCS-MVL-V2-CAP04-FINAL-01.md`, `../PCS-MVL-V2-CAP05-FINAL-01.md`, `cap02-third-results.json`, `../capability-audit/` |
-| 9 | Lean and Mathlib Verification Report | **COMPLETE** | `../PCS-MVL-V2-U8-ACCEPTANCE-01.md`; `raw/cap04-lean.out`; `../../lean/cap04/README.md` |
+| 9 | Lean and Mathlib Verification Report | **COMPLETE** | `../PCS-MVL-V2-U8-ACCEPTANCE-01.md`; `raw/cap04-lean.out`; `../../lean/cap04/README.md`; the independent rebuild in `../u8-rebuild-01/` |
 | 10 | External Paper Verification Report | **COMPLETE** | `../PCS-MVL-V2-U4-INVENTORY-01.md`, `../papers/arxiv-2611.38136v2.*` |
 | 11 | PCS-RH-001 Final Review | **PARTIAL** | `../PCS-RH-001-STATUS.md`, `../papers/arxiv-2611.38136v2.review-ledger.json`. **4 statements read of 27 in scope.** Partial because the review itself is partial, not because the document is missing |
 | 12 | Navier–Stokes Final Review | **NOT_AVAILABLE** | `12-navier-stokes-final-review.md` — no such paper is registered; zero mentions in the committed tree |
 | 13 | Security, Privacy and Licensing Review | **COMPLETE** | `../PCS-MVL-V2-FINAL-ACCEPTANCE-01.md` §5, `../PCS-MVL-PRIVACY-EXCEPTION-01.md`, `../PCS-MVL-SOURCE-TEXT-REMEDIATION-01.md`, `../PRIVACY-ACCEPTANCE.md` |
 | 14 | Public Input Contract | **COMPLETE** | `14-public-input-contract.md` |
-| 15 | User Guide | **COMPLETE** | `15-user-guide.md` |
+| 15 | User Guide | **COMPLETE** | `15-user-guide.md`; for independent testers `../PCS-MVL-V2-MUSE-ACCEPTANCE-01.md` |
 | 16 | Developer Guide | **COMPLETE** | `16-developer-guide.md` |
 | 17 | Reproduction Guide | **COMPLETE** | `17-reproduction-guide.md` |
 | 18 | Installation and Dependency Manifest | **COMPLETE** | `18-installation-and-dependency-manifest.md` |
 | 19 | Release Candidate Manifest | **COMPLETE** | `19-release-candidate-manifest.md` |
-| 20 | Deployment and Rollback Plan | **COMPLETE** | `20-deployment-and-rollback-plan.md` (document only; see §D) |
+| 20 | Deployment and Rollback Plan | **COMPLETE** | `20-deployment-and-rollback-plan.md` (see its amendment) |
 | 21 | Complete Git Commit Index | **COMPLETE** | `21-git-commit-index.txt` — `4122d921..HEAD` |
-| 22 | SHA256SUMS | **COMPLETE** | `../final-delivery/SHA256SUMS` plus seven per-unit manifests; §E below |
+| 22 | SHA256SUMS | **COMPLETE** | `../final-delivery/SHA256SUMS` plus the per-unit manifests; §E below |
 
 **Count: 20 COMPLETE · 2 PARTIAL/NOT_AVAILABLE (items 11, 12).** Neither gap is
 a missing document; both are documented absences of input or of review.

@@ -1,3 +1,22 @@
+## G-REL-01 closed — the page runs in a browser, and a browser checks it (2026-12-23)
+
+The public page had been dead in every browser since `2d9e81d5`: U4's evidence
+check imported `node:crypto`, which only Node can load. 440 of 440 tests passed
+throughout, because all of them ran in Node.
+
+- `sha256.mjs`: one synchronous SHA-256 for Node and the browser. No evidence
+  check was removed or weakened.
+- U4 reopened for `source-contract.mjs` and `execution-record.mjs`, and refrozen.
+  Output identical to the frozen U4 on every scenario.
+- `browser-e2e.test.mjs` uses the page in a real Chrome and compares it with Node;
+  `browser-graph.test.mjs` walks every import. Four negative controls put the
+  defect back and must fail. No browser means failure, not a skip.
+- The page: two command blocks corrected, one false privacy sentence corrected.
+- U8: the Mathlib project rebuilt from an empty directory (`u8-rebuild-01/`).
+
+Capability verdicts do not change. CAP-04's original gate is still FAIL, CAP-02 is
+still 0 of 67, G-U7-01 is still OPEN, and U8 step 4 is still NOT_COMPLETE.
+
 ## FINAL FREEZE — engineering frozen, capability claim not met (2026-12-23)
 
 ENGINEERING_VERSION = FROZEN. SCIENTIFIC_CAPABILITY = PARTIALLY_DEMONSTRATED.

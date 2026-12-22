@@ -1,0 +1,75 @@
+commit e05554c050f71bf950ef8276f973f4cc2690a68d
+started 2026-12-22T20:12:46Z
+free disk 9.5 GB
+
+$ lean --version
+  Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+  exit 0 | 1 s | lowest free disk 9.5 GB
+
+$ lake exe cache get Mathlib.Basic.Complex.Basic Mathlib.Data.Matrix.Basic Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.Notation Mathlib.Tactic.NormNum
+  info: mathlib: materializing new dependency
+  info: mathlib: fetching revision '56a005855ea17e0b0958f73ec801ae140b0a1679' from https://github.com/leanprover-community/mathlib4
+  info: mathlib: checking out revision '56a005855ea17e0b0958f73ec801ae140b0a1679'
+  info: plausible: materializing new dependency
+  info: plausible: fetching revision 'dfa4f38190d07c37e315953e08b90fe2d95b3c24' from https://github.com/leanprover-community/plausible
+  info: plausible: checking out revision 'dfa4f38190d07c37e315953e08b90fe2d95b3c24'
+  info: LeanSearchClient: materializing new dependency
+  info: LeanSearchClient: fetching revision 'd6b4c7be5be75ec4917c873ac50c756dc1436372' from https://github.com/leanprover-community/LeanSearchClient
+  ... 127 lines ...
+  Downloaded: 1129 file(s) [attempted 1129/1271 = 88%, 53 KB/s]
+  Downloaded: 1139 file(s) [attempted 1139/1271 = 89%, 54 KB/s]
+  Downloaded: 1168 file(s) [attempted 1168/1271 = 91%, 22 KB/s]
+  Downloaded: 1177 file(s) [attempted 1177/1271 = 92%, 33 KB/s]
+  Downloaded: 1206 file(s) [attempted 1206/1271 = 94%, 8 KB/s]
+  Downloaded: 1225 file(s) [attempted 1225/1271 = 96%, 28 KB/s]
+  Downloaded: 1235 file(s) [attempted 1235/1271 = 97%, 37 KB/s]
+  Downloaded: 1244 file(s) [attempted 1244/1271 = 97%, 18 KB/s]
+  Downloaded: 1271 file(s) [attempted 1271/1271 = 100%, 18 KB/s]
+  Still decompressing downloaded files...
+  Decompressed 1271 file(s)
+  Already decompressed 1271 file(s)
+  exit 0 | 102 s | lowest free disk 9.4 GB
+
+$ lake build
+  ⚠ [1287/1289] Built PcsVerify.PauliB0 (28s)
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.Basic.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.Data.Matrix.Mul` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.LinearAlgebra.Matrix.Notation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  info: PcsVerify/PauliB0.lean:69:0: 'PcsVerify.X_mul_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+  info: PcsVerify/PauliB0.lean:70:0: 'PcsVerify.Z_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  info: PcsVerify/PauliB0.lean:71:0: 'PcsVerify.Z_mul_X_eq_neg_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  info: PcsVerify/PauliB0.lean:72:0: 'PcsVerify.Y_eq_I_smul_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  info: PcsVerify/PauliB0.lean:73:0: 'PcsVerify.X_mul_Y_eq_I_smul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  ✔ [1288/1289] Built PcsVerify (27s)
+  Build completed successfully (1289 jobs).
+  exit 0 | 65 s | lowest free disk 11.9 GB
+
+$ lake env lean .lake/audit.lean
+  'PcsVerify.X_mul_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'PcsVerify.Z_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'PcsVerify.Z_mul_X_eq_neg_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'PcsVerify.Y_eq_I_smul_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'PcsVerify.X_mul_Y_eq_I_smul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  exit 0 | 30 s | lowest free disk 11.9 GB
+
+$ lake env lean controls/SorryControl.lean
+  controls/SorryControl.lean:16:8: warning: declaration uses `sorry`
+  'PcsVerifyControl.definitely_not_proved' depends on axioms: [sorryAx]
+  exit 0 | 24 s | lowest free disk 16.6 GB
+
+$ lake env lean controls/FalseControl.lean
+  controls/FalseControl.lean:14:2: error: Tactic `rfl` failed: The left-hand side
+    1
+  is not definitionally equal to the right-hand side
+    2
+  ⊢ 1 = 2
+  exit 1 | 20 s | lowest free disk 16.6 GB
+
+$ lake env leanchecker PcsVerify.PauliB0
+  exit 0 | 24 s | lowest free disk 16.6 GB
+
+manifest unchanged 764feb23fa19c021b602b4fdd5e9aa04af66e8b0fd136229b83b5772f3907044
+directory size 1.5 GB
+REBUILD COMPLETE: 5 theorems built and audited from an empty directory.

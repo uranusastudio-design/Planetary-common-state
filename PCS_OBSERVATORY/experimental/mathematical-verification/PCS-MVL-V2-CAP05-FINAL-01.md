@@ -1,5 +1,18 @@
 # CAP-05 · independent reproduction, by kind
 
+> **Amendment 1 · 2026-12-23 · kind 6 has been run.** `PcsVerify` was rebuilt in
+> an empty directory: dependencies cloned again, a new Mathlib cache, five theorems
+> audited, both negative controls behaving, and `leanchecker` accepting the module.
+> The Lean toolchain was then downloaded again and compared with the installed
+> one: 17,901 files, none different. Evidence: `u8-rebuild-01/`.
+>
+> **Limits.** Mathlib's compiled files came from the Mathlib project's cache and
+> were not compiled here. It was the same machine and the same operator. The disk
+> problem in section 5 was avoided by fetching only what `PcsVerify` imports.
+>
+> Kinds 3, 4 and 5 can only be run against a published copy. Their results are
+> added below when they exist. `CAP-05` stays `PARTIALLY_DEMONSTRATED`.
+
 **Date:** 2026-12-23 (Asia/Taipei) · FINAL DELIVERY CLOSURE item 6
 **`CAP-05 = PARTIALLY_DEMONSTRATED`** — one kind of reproduction is done, five are not.
 

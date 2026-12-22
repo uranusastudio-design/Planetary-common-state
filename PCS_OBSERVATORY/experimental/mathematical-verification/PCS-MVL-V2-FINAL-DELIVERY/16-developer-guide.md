@@ -69,3 +69,12 @@ yet known. See `../PCS-MVL-V2-G-U7-01-CLOSURE-01.md`.
 - zsh applies `:P` as a path modifier inside double quotes: `"$commit:PCS_.../f"`
   silently becomes garbage. Put the path in its own variable.
 - Building `PcsVerify` needs ~11 GB free; `cap04/` needs none.
+
+## The page is a browser program
+
+Every module that `mvl.mjs` reaches, at any depth, must load in a browser: no
+`node:` import, no package name, no `Buffer` or `process` without first asking
+whether it exists. `browser-graph.test.mjs` and `browser-e2e.test.mjs` enforce
+this. Hash with `sha256.mjs`. G-REL-01 is what happens otherwise.
+
+Set `MVL_BROWSER` to use a browser other than an installed Chrome.

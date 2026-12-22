@@ -1,5 +1,11 @@
 # 19 · Release candidate manifest
 
+> **Amendment 1 · 2026-12-23.** Refrozen after G-REL-01, as a **limited
+> engineering release**. Current statuses: `../PCS-MVL-V2-FREEZE-RECORD-01.md`.
+> U4 is now `REFROZEN_AFTER_CONTROLLED_REOPEN`; 14 of 16 frozen modules are
+> byte-identical and two were reopened. The four capability gates below that read
+> FAIL, PARTIAL, OPEN or NOT_COMPLETE still do.
+
 **`ENGINEERING_VERSION = FROZEN`** · **`RELEASE_CANDIDATE = HOLD`**
 Date 2026-12-23 (Asia/Taipei). Computed and UNVALIDATED.
 

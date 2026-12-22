@@ -119,7 +119,7 @@
       <li data-i18n="limits.pdf">It cannot read mathematics out of a PDF reliably. Those imports are held, not guessed.</li>
       <li data-i18n="limits.ai">It will not accept a formula written by an AI as a verified formula. Nor will it write a missing proof and attribute it to the author.</li>
       <li data-i18n="limits.lean">Lean 4.35.0 with Mathlib runs as a <em>local</em> formal check, with an axiom audit on every theorem. <strong>It does not run on this website.</strong> The deployed page carries no Lean toolchain and no filesystem to put one on &mdash; what it reports is a build log from a developer machine, and running it yourself is a local install. A successful compile still does not mean a paper that disclaims formalisation has been verified.</li>
-      <li data-i18n="limits.reproduction">Independent reproduction is partial. The suite has reproduced from a clean extraction of its own commit, on the machine that built it. Every run so far was made by PCS: nobody else has repeated it on another machine, and the Mathlib project has not been rebuilt independently.</li>
+      <li data-i18n="limits.reproduction">Independent reproduction is partial. The suite has reproduced from a clean extraction of its own commit, and the U8 Mathlib project has been rebuilt from an empty directory with a new cache. Both were done by PCS, on the machine that built them. Nobody else has repeated either on another machine.</li>
       <li data-i18n="limits.defects">Two items stay open and are not downgraded. G-U7-01, two load-dependent regression tests, is mitigated but the mitigation is unverified &mdash; the defect would not reproduce even unrepaired at three times the load that first exposed it. U8 step 4, certifying that a Lean proposition <em>is</em> a submitted paper&rsquo;s theorem, needs a named human reviewer and has none.</li>
       <li data-i18n="limits.scope">It checks what it is given. A reproduced diagnostic from section 2.1 says nothing about sections 3 to 60.</li>
     </ul>
@@ -129,8 +129,7 @@
     <h2 id="lean-title" data-i18n="lean.title">U8 &middot; running the Lean check yourself</h2>
     <p data-i18n="lean.body">
       Lean runs on your machine, never on this page. The CAP-04 control classes need core
-      Lean only &mdash; no Mathlib, 192 KB, a few seconds. The U8 project needs Mathlib and
-      roughly 11 GB free. The line worth reading is the axiom audit: it says what each
+      Lean only &mdash; no Mathlib, 192 KB, a few seconds. The U8 project needs Mathlib: about 1.5 GB for the part it imports, or roughly 11 GB for all of it. The line worth reading is the axiom audit: it says what each
       theorem actually leaned on, and a theorem that depends on no axioms was computed by
       the kernel rather than asserted by a tactic.
     </p>
@@ -145,7 +144,8 @@ lake env lean .lake/audit.lean
 
 # the U8 project, with Mathlib
 cd ..
-lake exe cache get
+lake exe cache get Mathlib.Basic.Complex.Basic Mathlib.Data.Matrix.Basic \
+  Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.Notation Mathlib.Tactic.NormNum
 lake build</code></pre>
     <p><a href="../../lean/cap04/README.md" data-i18n="lean.link">Read the Lean module record</a></p>
   </section>
