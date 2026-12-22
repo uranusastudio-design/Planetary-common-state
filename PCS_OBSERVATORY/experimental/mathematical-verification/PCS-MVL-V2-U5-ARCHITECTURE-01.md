@@ -187,7 +187,12 @@ another. Five things must be identical across both executions, and each is
 5. **the applicability conditions** of the original claim.
 
 Each execution is additionally put through U4's `verifyExecutionAgainst` and
-must come back `BOUND` to this step's own transcription and semantics.
+must come back `BOUND`. **Found while implementing:** U4 binds a transcription
+to one exact expression text, so the premise and the conclusion cannot share
+one, and the transcription is deliberately **not** among the five. Each
+execution is bound to the transcription of **its own** expression and to the
+step's **shared** semantic snapshot. A half with no recorded transcription is
+unbound and may not take part in a refutation — that was D-U4-06.
 
 And the premise must report **`HOLDS_AT_WITNESS`**, not merely "not refuted".
 `UNDECIDED`, `WITNESS_OUTSIDE_DOMAIN` and `SEMANTICS_NOT_ESTABLISHED` are all

@@ -224,7 +224,7 @@ async function checkByEngine(ob, step, { runner, python }) {
   const execution = await execute({
     expression: step.conclusion,
     domain: step.domain,
-    assumptions: step.semantics?.assumptions ?? {},
+    assumptions: step.semantics?.assumptions ?? [],
     freeVariables: step.semantics?.freeVariables ?? [],
     role: step.role ?? 'ASSERTED_IDENTITY',
     transcription: step.transcription ?? null,
@@ -341,7 +341,7 @@ async function checkAtWitness(ob, step, { runner, python }) {
     const execution = await execute({
       expression,
       domain: step.domain,
-      assumptions: step.semantics?.assumptions ?? {},
+      assumptions: step.semantics?.assumptions ?? [],
       freeVariables: step.semantics?.freeVariables ?? [],
       role: step.role ?? 'ASSERTED_INEQUALITY',
       witness: step.witness,
@@ -432,11 +432,28 @@ export async function refuteInference({ step, witness, runner, python }) {
     return refusalPair(['NO_CONCLUSION_RECORDED'], null);
   }
 
+  /* A transcription is bound by U4 to ONE exact expression text, so the
+   * premise and the conclusion cannot share one. The five things tightening 2
+   * requires to be identical do not include the transcription, and must not:
+   * two different expressions legitimately have two different transcriptions.
+   * What is required is that EACH execution is bound to the transcription of
+   * ITS OWN expression, and that the SEMANTICS are the one shared snapshot. */
+  const transcriptionFor = (expression) => {
+    if (step.transcriptions && typeof step.transcriptions === 'object') {
+      const found = step.transcriptions[expression];
+      if (found) return found;
+    }
+    if (expression === step.conclusion) return step.transcription ?? null;
+    const premise = (step.premises ?? []).find(
+      (pr) => (typeof pr === 'string' ? pr : pr?.expression) === expression,
+    );
+    return (premise && typeof premise === 'object' ? premise.transcription : null) ?? null;
+  };
+
   const common = {
     domain: step.domain,
-    assumptions: step.semantics?.assumptions ?? {},
+    assumptions: step.semantics?.assumptions ?? [],
     freeVariables: step.semantics?.freeVariables ?? [],
-    transcription: step.transcription ?? null,
     semantics: step.semantics ?? null,
   };
 
@@ -456,10 +473,12 @@ export async function refuteInference({ step, witness, runner, python }) {
   for (const expression of premiseExpressions) {
     premiseRuns.push(await execute({
       ...common, expression, witness, role: step.role ?? 'ASSERTED_INEQUALITY',
+      transcription: transcriptionFor(expression),
     }, { runner, python }));
   }
   const conclusionRun = await execute({
     ...common, expression: step.conclusion, witness, role: step.role ?? 'ASSERTED_INEQUALITY',
+    transcription: transcriptionFor(step.conclusion),
   }, { runner, python });
 
   const all = [...premiseRuns, conclusionRun];
@@ -471,20 +490,25 @@ export async function refuteInference({ step, witness, runner, python }) {
   const sameDomain = all.every((e) => inputOf(e).domain === first.domain);
   const sameAssumptions = all.every((e) => JSON.stringify(inputOf(e).assumptions ?? {}) === JSON.stringify(first.assumptions ?? {}));
   const sameSemantics = all.every((e) => e.semanticsHash === all[0].semanticsHash);
-  const sameTranscription = all.every((e) => e.transcriptionHash === all[0].transcriptionHash);
 
   if (!sameWitness) reasons.push('WITNESS_DIFFERS_BETWEEN_EXECUTIONS');
   if (!sameDomain) reasons.push('DOMAIN_DIFFERS_BETWEEN_EXECUTIONS');
   if (!sameAssumptions) reasons.push('ASSUMPTIONS_DIFFER_BETWEEN_EXECUTIONS');
   if (!sameSemantics) reasons.push('SEMANTIC_SNAPSHOT_DIFFERS_BETWEEN_EXECUTIONS');
-  if (!sameTranscription) reasons.push('TRANSCRIPTION_DIFFERS_BETWEEN_EXECUTIONS');
 
-  /* Each execution bound to the step's own transcription and semantics, by
-   * U4's verifier. Fail closed. */
+  /* Each execution bound by U4's verifier to the transcription of its OWN
+   * expression and to the step's shared semantics. Fail closed: a missing
+   * transcription is a missing binding, and an unbound half may not take
+   * part in a refutation. That was D-U4-06. */
   for (const e of all) {
+    const expression = e.actualInput?.expression ?? null;
+    const transcription = transcriptionFor(expression);
+    if (!transcription) {
+      reasons.push(`TRANSCRIPTION_NOT_RECORDED_FOR_${e.executionId}`);
+      continue;
+    }
     const binding = verifyExecutionAgainst(e, {
-      transcription: step.transcription ?? null,
-      semantics: step.semantics ?? null,
+      transcription, semantics: step.semantics ?? null,
     });
     if (binding.binding !== BINDING.BOUND) {
       reasons.push(`EXECUTION_${e.executionId}_${binding.binding}`);
@@ -515,7 +539,7 @@ export async function refuteInference({ step, witness, runner, python }) {
     reasons.push(`CONCLUSION_NOT_FALSE_AT_WITNESS_${conclusionStatus}`);
   }
 
-  const bound = sameWitness && sameDomain && sameAssumptions && sameSemantics && sameTranscription;
+  const bound = sameWitness && sameDomain && sameAssumptions && sameSemantics;
   const refuted = bound && everyPremiseHolds && conclusionStatus === 'FALSE_AT_WITNESS' && reasons.length === 0;
 
   return Object.freeze({

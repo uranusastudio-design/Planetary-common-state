@@ -130,3 +130,23 @@ closed by `sorry`, even though that file compiles. There is no single
 
 Recorded 2026-12-18. Values computed and UNVALIDATED. RH, GRH and
 Proposition 47.1 remain `NOT_ESTABLISHED`.
+
+## 2026-12-22 — U5 implementation
+
+    U5  多步證明與推論鏈檢驗   IMPLEMENTED_NOT_FROZEN
+        design baseline        74cd016d (architecture revision 3)
+        modules                proof-dependency, proof-step,
+                               expression-guard, obligation-check, proof-audit
+        acceptance             M 11/11, N 8/8, P 6/6, Q 14/14 — 42 cases
+        regression             MVL 371/371, geometry 139/139, GEF 19/19,
+                               4D viewer 45/45
+        proofValidity          NOT_ASSESSED
+        CAP-04                 NOT_ESTABLISHED
+
+G-U5-08: a measured defect in frozen U1-U3 (a logical connective gets a
+confident wrong status) and a mandatory guard in U5. The guard is built and
+tested. The root-cause fix in U3 is PENDING_AUTHORIZATION; U3 stays frozen.
+
+U5 is NOT frozen. Freezing is Alvin's word, not a consequence of the tests
+passing.
+

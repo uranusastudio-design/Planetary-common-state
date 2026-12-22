@@ -239,8 +239,14 @@ export function generateObligations(step) {
   const out = [];
 
   /* Every step whose content will be computed must first pass the guard.
-   * Phase 3 before phase 4, in the object as well as in the schedule. */
-  const willBeComputed = rule !== INFERENCE_RULE.PROSE_INFERENCE;
+   * Phase 3 before phase 4, in the object as well as in the schedule.
+   *
+   * An UNRECOGNISED rule is not computed at all, so it gets no guard
+   * obligation: it gets exactly one, which can never be discharged. Adding
+   * a second, dischargeable one would let such a step show partial progress
+   * towards passing, and there is no partial progress to show. */
+  const recognised = Object.hasOwn(INFERENCE_RULE, rule ?? '');
+  const willBeComputed = recognised && rule !== INFERENCE_RULE.PROSE_INFERENCE;
   if (willBeComputed && typeof step.conclusion === 'string') {
     out.push(obligation(OBLIGATION.EXPRESSION_ADMISSIBLE, { target: step.conclusion }));
   }
@@ -362,7 +368,7 @@ export function proofStep(input) {
     witness = null, branches = null,
     citedStatementId = null, citedHypotheses = null,
     hypothesisCompleteness = null,
-    transcription = null, semantics = null,
+    transcription = null, transcriptions = null, semantics = null,
   } = input;
 
   if (typeof stepId !== 'string' || !stepId.trim()) fail('INVALID_STEP', 'Every step needs a stepId.');
@@ -370,6 +376,14 @@ export function proofStep(input) {
   if (!Number.isInteger(ordinal) || ordinal < 1) fail('INVALID_STEP', `Step ${stepId} needs an integer ordinal from 1; order is a checkable property and cannot be checked without it.`);
   if (!Array.isArray(premises)) fail('INVALID_STEP', `Step ${stepId}: premises must be a list.`);
   if (!Array.isArray(applicability)) fail('INVALID_STEP', `Step ${stepId}: applicability must be a list.`);
+  /* U4's semantic record takes assumptions as a LIST of names. Refused here,
+   * at construction, rather than crashing inside the frozen verifier later:
+   * a wrong shape that reaches `verifyExecutionAgainst` throws out of a
+   * frozen module, and a thrown error is not a recorded failure. */
+  if (semantics && 'assumptions' in semantics && !Array.isArray(semantics.assumptions)) {
+    fail('INVALID_SEMANTICS',
+      `Step ${stepId}: semantics.assumptions must be a list of assumption names, as U4's semantic record defines it. Got ${typeof semantics.assumptions}.`);
+  }
 
   const skeleton = {
     stepId, ofStatement, ordinal,
@@ -383,11 +397,21 @@ export function proofStep(input) {
     branches: branches ? Object.freeze([...branches]) : null,
     citedStatementId,
     citedHypotheses: citedHypotheses ? Object.freeze([...citedHypotheses]) : null,
+    /* Three situations, three names. With nothing recorded the state says
+     * nothing was recorded, rather than claiming a recorded list whose
+     * completeness is open - which would describe the wrong absence. Neither
+     * discharges; they are distinguished so the report can say which it is. */
     hypothesisCompleteness:
       Object.hasOwn(HYPOTHESIS_COMPLETENESS, hypothesisCompleteness ?? '')
         ? hypothesisCompleteness
-        : HYPOTHESIS_COMPLETENESS.HYPOTHESIS_COMPLETENESS_NOT_ESTABLISHED,
-    transcription, semantics,
+        : ((Array.isArray(citedHypotheses) && citedHypotheses.length > 0)
+          ? HYPOTHESIS_COMPLETENESS.HYPOTHESIS_COMPLETENESS_NOT_ESTABLISHED
+          : HYPOTHESIS_COMPLETENESS.HYPOTHESES_NOT_RECORDED),
+    transcription,
+    /* One transcription per expression: U4 binds a transcription to one exact
+     * expression text, so a step with a premise and a conclusion needs two. */
+    transcriptions: transcriptions ? Object.freeze({ ...transcriptions }) : null,
+    semantics,
   };
 
   const obligations = generateObligations(skeleton);
