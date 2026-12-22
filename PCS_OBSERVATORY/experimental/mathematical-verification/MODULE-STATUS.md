@@ -137,7 +137,10 @@ Proposition 47.1 remain `NOT_ESTABLISHED`.
         design baseline        74cd016d (architecture revision 3)
         modules                proof-dependency, proof-step,
                                expression-guard, obligation-check, proof-audit
-        acceptance             M 11/11, N 8/8, P 6/6, Q 14/14 — 42 cases
+        acceptance             M 11/11, N 8/8, P 6/6, Q 16/16 — 44 cases
+        mutation               18 mutations, 17 caught, 1 survived
+        historical controls    C09 S18 T24 V12 F06 G12 H13 J08 re-run;
+                               K01-K07, L01-L15 probes re-run
         regression             MVL 371/371, geometry 139/139, GEF 19/19,
                                4D viewer 45/45
         proofValidity          NOT_ASSESSED

@@ -438,3 +438,50 @@ test('Q07/Q08 controls: permitted relations are admitted, bare terms are not', (
   /* And admission is never a confirmation. */
   assert.match(guardExpression('x**2 >= x', V).admissionIsNotAConfirmation, /nothing more/);
 });
+
+/* ---------------- §2.4 the scope source check ----------------
+ * Added because a mutation survived: removing the review-date requirement
+ * left the suite green, which meant nothing was testing what makes a scope
+ * mark usable at all. GPT's required condition 3 is this check.
+ */
+
+import { scopeSourceCheck } from './proof-dependency.mjs';
+
+test('Q05b a scope mark is unusable when any binding field is missing', () => {
+  const complete = reviewedScope(SCOPE_KIND.UNIVERSAL);
+  assert.equal(scopeSourceCheck(complete).usable, true, 'the positive control must be usable');
+
+  const required = {
+    semanticsHash: 'NO_SEMANTIC_SNAPSHOT',
+    sourceId: 'NO_SOURCE',
+    sourceVersion: 'NO_SOURCE_VERSION',
+    reviewer: 'NO_NAMED_REVIEWER',
+    reviewedOn: 'NO_REVIEW_DATE',
+  };
+  for (const [field, reason] of Object.entries(required)) {
+    const mark = { ...complete };
+    delete mark[field];
+    const r = scopeSourceCheck(mark);
+    assert.equal(r.usable, false, `a mark with no ${field} must not be usable`);
+    assert.ok(r.reasons.includes(reason), `expected ${reason}, got ${r.reasons.join(', ')}`);
+
+    /* And an unusable mark makes the comparison NOT_ESTABLISHED, never COVERED. */
+    const coverage = scopeCoverage({ evidenceScope: mark, assertedScope: complete });
+    assert.equal(coverage.coverage, COVERAGE.NOT_ESTABLISHED, `missing ${field} must not yield a comparison`);
+  }
+});
+
+test('Q05c a tool cannot be the reviewer of a scope mark, and open conditions block it', () => {
+  const complete = reviewedScope(SCOPE_KIND.UNIVERSAL);
+  for (const who of ['tool', 'parser', 'pcs', 'claude', 'system']) {
+    const r = scopeSourceCheck({ ...complete, reviewer: who });
+    assert.equal(r.usable, false, `${who} must not be accepted as a scope reviewer`);
+    assert.ok(r.reasons.includes('NO_NAMED_REVIEWER'));
+  }
+  const withOpen = scopeSourceCheck({ ...complete, missingConditions: ['the second quantifier was not read'] });
+  assert.equal(withOpen.usable, false);
+  assert.ok(withOpen.reasons.some((x) => x.startsWith('CONDITIONS_MISSING')));
+  /* A mark that is absent entirely is not a usable one either. */
+  assert.equal(scopeSourceCheck(null).usable, false);
+  assert.ok(scopeSourceCheck(null).reasons.includes('SCOPE_NOT_RECORDED'));
+});
