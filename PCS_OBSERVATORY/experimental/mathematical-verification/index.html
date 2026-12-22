@@ -113,11 +113,31 @@
     <h2 id="limits-title" data-i18n="limits.title">What this cannot do</h2>
     <ul>
       <li data-i18n="limits.proof">It cannot prove a theorem. Finding no counterexample over a finite range is not a proof, and a computation finishing is not a result.</li>
+      <li data-i18n="limits.prose"><strong>It cannot reliably find an illegal step in a natural-language proof.</strong> Measured on three control arguments &mdash; one sound, one dividing by a quantity its own hypothesis makes zero, one asserting a false universal &mdash; prose review returned the same verdict for all three: 1 of 3 separated. The same three separated 3 of 3 once a person had transcribed them into expressions with declared domains, and 3 of 3 again as Lean propositions. That is a person&rsquo;s reading being checked, not a paper being verified.</li>
+      <li data-i18n="limits.contract">A formula reaches the solver only with an expression, a declared domain <em>and</em> a declared variable list. Of 2869 formulas extracted from a real paper, 67 carried a domain and all 67 were still refused &mdash; 38 for undeclared variables, 29 for a role that cannot be evaluated. Verdicts reached on an extracted formula unaided: 0 of 67.</li>
       <li data-i18n="limits.pdf">It cannot read mathematics out of a PDF reliably. Those imports are held, not guessed.</li>
       <li data-i18n="limits.ai">It will not accept a formula written by an AI as a verified formula. Nor will it write a missing proof and attribute it to the author.</li>
-      <li data-i18n="limits.lean">It has no Lean interface yet. When it does, a successful compile will still not mean a paper that disclaims formalisation has been verified.</li>
+      <li data-i18n="limits.lean">Lean 4.35.0 with Mathlib runs as a <em>local</em> formal check, with an axiom audit on every theorem. <strong>It does not run on this website.</strong> The deployed page carries no Lean toolchain and no filesystem to put one on &mdash; what it reports is a build log from a developer machine, and running it yourself is a local install. A successful compile still does not mean a paper that disclaims formalisation has been verified.</li>
+      <li data-i18n="limits.reproduction">Independent reproduction is partial. The suite reproduces from a clean extraction of its own commit, 439 of 439. A clean clone, a clean worktree and a freshly resolved dependency set have never been run, and the Mathlib project has not been rebuilt independently.</li>
+      <li data-i18n="limits.defects">Two items stay open and are not downgraded. G-U7-01, two load-dependent regression tests, is mitigated but the mitigation is unverified &mdash; the defect would not reproduce even unrepaired at three times the load that first exposed it. U8 step 4, certifying that a Lean proposition <em>is</em> a submitted paper&rsquo;s theorem, needs a named human reviewer and has none.</li>
       <li data-i18n="limits.scope">It checks what it is given. A reproduced diagnostic from section 2.1 says nothing about sections 3 to 60.</li>
     </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="lean-title">
+    <h2 id="lean-title" data-i18n="lean.title">U8 &middot; running the Lean check yourself</h2>
+    <p data-i18n="lean.body">
+      Lean runs on your machine, never on this page. The CAP-04 control classes need core
+      Lean only &mdash; no Mathlib, 192 KB, a few seconds. The U8 project needs Mathlib and
+      roughly 11 GB free. The line worth reading is the axiom audit: it says what each
+      theorem actually leaned on, and a theorem that depends on no axioms was computed by
+      the kernel rather than asserted by a tactic.
+    </p>
+    <pre><code>cd PCS_OBSERVATORY/lean/cap04
+lake build
+LEAN_PATH=.lake/build/lib/lean lean &lt;(echo 'import Cap04
+#print axioms Cap04.ClassC.not_all_prime')</code></pre>
+    <p><a href="../../lean/cap04/README.md" data-i18n="lean.link">Read the Lean module record</a></p>
   </section>
 
   <section class="panel" aria-labelledby="demo-title">
@@ -142,6 +162,6 @@ node --test reproduce-rh001.test.mjs</code></pre>
   <p><a href="../../index.html" data-i18n="footer.back">Back to the PCS Observatory</a></p>
 </footer>
 
-<script type="module" src="./mvl.mjs?v=mvl-1"></script>
+<script type="module" src="./mvl.mjs?v=mvl-2"></script>
 </body>
 </html>
