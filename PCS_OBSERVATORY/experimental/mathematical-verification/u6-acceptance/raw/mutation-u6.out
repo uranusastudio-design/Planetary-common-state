@@ -1,0 +1,17 @@
+=== 1. the promotion rule ===
+caught   a caller's own 'EXACT' promotes without checked evidence — 3 failing: search-index-set.test.mjs
+caught   a numerical failure promotes — 3 failing: search-index-set.test.mjs
+=== 2. the evidence check ===
+caught   the factors are not multiplied out — 3 failing: search-index-set.test.mjs
+caught   a factor of 1 is accepted — 3 failing: search-index-set.test.mjs
+caught   unknown evidence kinds are accepted — 3 failing: search-index-set.test.mjs
+caught   rational sides are compared by division, not cross-multiplication — 3 failing: search-index-set.test.mjs
+=== 3. the bounds that must travel with a negative result ===
+caught   a finite search with no failure claims the claim is true — 3 failing: search-index-set.test.mjs
+caught   the bounds are dropped from the negative result — 3 failing: search-index-set.test.mjs
+=== 4. undecided points ===
+caught   a point the predicate could not decide counts as a pass — 3 failing: search-index-set.test.mjs
+caught   a predicate that throws counts as a pass — 3 failing: search-index-set.test.mjs
+=== 5. the set itself ===
+caught   an oversized set is silently truncated — 3 failing: search-index-set.test.mjs
+caught   an empty range reports finding nothing instead of being refused — 3 failing: search-index-set.test.mjs

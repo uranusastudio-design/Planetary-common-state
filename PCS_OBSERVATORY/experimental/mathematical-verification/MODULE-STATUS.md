@@ -218,3 +218,24 @@ G-U5-08 record. Both forms are now refused as LOGICAL_CONNECTIVE_NOT_SUPPORTED.
 
 This is a refusal, not a capability. PCS still cannot decide a logical
 connective; it no longer claims to.
+
+## 2026-12-22 — U6 implementation and freeze
+
+    U6  一般反例搜尋(宣告索引集)   IMPLEMENTATION_FROZEN
+        specification          CAPABILITY-UPDATE-PLAN §U6 (P3, gap 7)
+        module                 search-index-set.mjs
+        acceptance             16/16, ACCEPTED_WITH_DECLARED_LIMITATIONS
+        record                 PCS-MVL-V2-U6-ACCEPTANCE-01.md
+        acceptance condition   n**2+n+41 refuted at n = 40, 1681 = 41 x 41,
+                               through PCS's own interface
+        integration            U6-16 drives the frozen U1-U3 engine
+        regression             MVL 397/397, main total 555/555, 4D 45/45
+        102 historical ctrl    0 differing lines
+        mutation               12/12 caught
+        evidence               u6-acceptance/, SHA256SUMS 13/13
+        counterexample.mjs     unchanged — searchZeros untouched
+
+U6 refutes or finds nothing. There is no code path in it that asserts a claim
+is true, and U6-03 tests that absence rather than trusting it. It is not a
+decision procedure over the natural numbers and does not pretend to enumerate
+an unbounded set.

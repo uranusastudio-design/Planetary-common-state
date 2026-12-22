@@ -1,0 +1,24 @@
+✔ U6-01: n**2+n+41 is refuted at n = 40, by PCS, with 1681 = 41 x 41 (1.274917ms)
+✔ U6-02: n = 41 fails too, and both are reported, not just the first (0.434791ms)
+✔ U6-03: over 0..39 nothing fails, the bounds travel with the answer, and no truth is claimed (0.161ms)
+✔ U6-04: a true claim over a large range finds nothing, and still claims nothing (0.327875ms)
+✔ U6-05: a claim false only at a non-integer point is not refuted by an integer search (0.397542ms)
+✔ U6-06: a floating-point near-miss stays a candidate, whatever the margin (0.129167ms)
+✔ U6-07: a caller cannot promote their own failure by declaring it exact (0.077708ms)
+✔ U6-08: evidence that does not check out names the check that failed (0.076917ms)
+✔ U6-09: a point the predicate could not decide is not a point it passed (0.088167ms)
+✔ U6-10: a predicate that throws leaves a hole, not a pass and not a failure (0.124625ms)
+✔ U6-11: every declared set is finite, exact, and reports its own bounds (0.407167ms)
+✔ U6-12: an unbounded, empty, oversized or unknown set is refused, not approximated (0.353667ms)
+✔ U6-13: the search refuses to run without a stated claim or a predicate (0.181208ms)
+✔ U6-14: a certification without a stated argument is not a certification (0.129667ms)
+✔ U6-15: trial division is exact, and says when it will not answer (0.070042ms)
+✔ U6-16: the index search drives the frozen engine as its predicate (1378.712792ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1433.950083
