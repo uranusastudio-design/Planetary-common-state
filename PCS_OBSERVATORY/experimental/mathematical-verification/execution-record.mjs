@@ -30,7 +30,7 @@
  * must have been produced by the call that executed it, rather than assembled
  * afterwards from values the caller chose.
  */
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.mjs';
 import { checkWithSympy, refuteWithWitness } from './proof-check.mjs';
 import { contentDigest, semanticSnapshotHash, HASH_RULE, registerExecutionVerifier } from './source-contract.mjs';
 import { VERIFICATION_STATUS } from './verification-status.mjs';
@@ -176,8 +176,7 @@ export async function execute({ expression, domain, assumptions = null, operatio
 
   const record = deepFreeze({
     schemaVersion: EXECUTION_RECORD_VERSION,
-    executionId: createHash('sha256')
-      .update(`${startedAtUtc}|${inputText(actualInput)}`).digest('hex').slice(0, 32),
+    executionId: sha256Hex(`${startedAtUtc}|${inputText(actualInput)}`).slice(0, 32),
     startedAtUtc, finishedAtUtc,
     transcriptionHash: transcription?.machineReadableHash ?? null,
     transcriptionId: transcription?.id ?? null,

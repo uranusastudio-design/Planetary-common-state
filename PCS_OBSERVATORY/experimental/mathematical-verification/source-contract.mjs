@@ -32,7 +32,7 @@
  *    must never be written up as PCS having gained that analysis.
  */
 
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.mjs';
 
 export const SOURCE_CONTRACT_VERSION = 'pcs-mvl-source-contract-0.2.0';
 
@@ -61,10 +61,13 @@ export const HASH_RULE = Object.freeze({
 });
 
 /** SHA-256 of the exact bytes. The only hashing this contract performs. */
-export const contentDigest = (text) =>
-  createHash('sha256')
-    .update(typeof text === 'string' ? Buffer.from(text, 'utf8') : text)
-    .digest('hex');
+export const contentDigest = (text) => sha256Hex(text);
+
+/* Content in hand is a string or a Node Buffer, as before. A browser has no
+ * Buffer, so there only a string is; naming the global bare would throw instead
+ * of answering. Bytes of any other kind are refused in both places, and the
+ * verification is then NOT_PERFORMED rather than assumed. */
+const isNodeBuffer = (value) => typeof Buffer !== 'undefined' && Buffer.isBuffer(value);
 
 export class ContractError extends Error {
   constructor(code, message) { super(message); this.name = 'ContractError'; this.code = code; }
@@ -564,7 +567,7 @@ export function eligibility({
   // again here when they are in hand, and when they are NOT in hand the
   // verification is recorded as NOT_PERFORMED rather than assumed.
   let hashVerification = 'NOT_PERFORMED';
-  if (source?.sha256 && (typeof content === 'string' || Buffer.isBuffer(content))) {
+  if (source?.sha256 && (typeof content === 'string' || isNodeBuffer(content))) {
     hashVerification = contentDigest(content) === source.sha256 ? 'MATCHES' : 'MISMATCH';
   }
   const licenceOk = licence?.localAnalysis?.status === PERMISSION.ESTABLISHED;

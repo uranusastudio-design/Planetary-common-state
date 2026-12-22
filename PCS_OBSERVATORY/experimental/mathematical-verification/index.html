@@ -36,8 +36,9 @@
     <h2 id="privacy-title" data-i18n="privacy.title">Imported research materials are processed locally in your browser</h2>
     <p data-i18n="privacy.body">
       No upload is required. This page's own code sends nothing: it contains no fetch,
-      no XMLHttpRequest, no sendBeacon and no form, a test asserts their absence, and a
-      measurement on this live page recorded zero requests from every action it offers.
+      no XMLHttpRequest, no sendBeacon and no form, a test asserts their absence, and in a
+      browser measurement nothing typed or opened here left the page. The first Evaluate loads the calculation
+      engine, two files from this site; no other action on this page made a request.
       A file you open is read with FileReader, parsed, shown, and forgotten when the tab
       closes. Unpublished work is yours: if you want a result public, you export it and
       post it yourself. What PCS can state is what it has measured, and the
@@ -118,7 +119,7 @@
       <li data-i18n="limits.pdf">It cannot read mathematics out of a PDF reliably. Those imports are held, not guessed.</li>
       <li data-i18n="limits.ai">It will not accept a formula written by an AI as a verified formula. Nor will it write a missing proof and attribute it to the author.</li>
       <li data-i18n="limits.lean">Lean 4.35.0 with Mathlib runs as a <em>local</em> formal check, with an axiom audit on every theorem. <strong>It does not run on this website.</strong> The deployed page carries no Lean toolchain and no filesystem to put one on &mdash; what it reports is a build log from a developer machine, and running it yourself is a local install. A successful compile still does not mean a paper that disclaims formalisation has been verified.</li>
-      <li data-i18n="limits.reproduction">Independent reproduction is partial. The suite reproduces from a clean extraction of its own commit, 439 of 439. A clean clone, a clean worktree and a freshly resolved dependency set have never been run, and the Mathlib project has not been rebuilt independently.</li>
+      <li data-i18n="limits.reproduction">Independent reproduction is partial. The suite has reproduced from a clean extraction of its own commit, on the machine that built it. Every run so far was made by PCS: nobody else has repeated it on another machine, and the Mathlib project has not been rebuilt independently.</li>
       <li data-i18n="limits.defects">Two items stay open and are not downgraded. G-U7-01, two load-dependent regression tests, is mitigated but the mitigation is unverified &mdash; the defect would not reproduce even unrepaired at three times the load that first exposed it. U8 step 4, certifying that a Lean proposition <em>is</em> a submitted paper&rsquo;s theorem, needs a named human reviewer and has none.</li>
       <li data-i18n="limits.scope">It checks what it is given. A reproduced diagnostic from section 2.1 says nothing about sections 3 to 60.</li>
     </ul>
@@ -133,10 +134,19 @@
       theorem actually leaned on, and a theorem that depends on no axioms was computed by
       the kernel rather than asserted by a tactic.
     </p>
-    <pre><code>cd PCS_OBSERVATORY/lean/cap04
+    <pre><code># Lean itself, once: https://lean-lang.org/install/ (the pinned version is fetched for you)
+git clone https://github.com/uranusastudio-design/Planetary-common-state
+
+# the three control classes, core Lean only
+cd Planetary-common-state/PCS_OBSERVATORY/lean/cap04
 lake build
-LEAN_PATH=.lake/build/lib/lean lean &lt;(echo 'import Cap04
-#print axioms Cap04.ClassC.not_all_prime')</code></pre>
+printf 'import Cap04\n#print axioms Cap04.ClassC.not_all_prime\n' &gt; .lake/audit.lean
+lake env lean .lake/audit.lean
+
+# the U8 project, with Mathlib
+cd ..
+lake exe cache get
+lake build</code></pre>
     <p><a href="../../lean/cap04/README.md" data-i18n="lean.link">Read the Lean module record</a></p>
   </section>
 
@@ -149,7 +159,7 @@ LEAN_PATH=.lake/build/lib/lean lean &lt;(echo 'import Cap04
       which is less than it sounds.
     </p>
     <pre><code>git clone https://github.com/uranusastudio-design/Planetary-common-state
-cd PCS_OBSERVATORY/experimental/mathematical-verification
+cd Planetary-common-state/PCS_OBSERVATORY/experimental/mathematical-verification
 shasum -a 256 -c experiments/PCS-RH-001/SHA256SUMS
 node reproduce-rh001.mjs experiments/PCS-RH-001/original
 node --test reproduce-rh001.test.mjs</code></pre>

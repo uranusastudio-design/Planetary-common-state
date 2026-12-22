@@ -1,0 +1,19 @@
+V1 CONTROL at 4122d921 (what production serves)
+browser: Chrome/159.0.8154.113
+date: 2026-12-22T19:59:07.567Z
+problems reported by the browser:
+  log: Failed to load resource: the server responded with a status of 404 (Not Found) [/favicon.ico]
+h1 before clicking 中文: PCS Mathematical Verification Laboratory
+h1 after  clicking 中文: PCS 數學驗證實驗室
+compute-out after Evaluate: "運算式\tsqrt(2)\n精度\t50 digits\n值\t1.4142135623730950488016887242096980785696718753769\n\n更高的精度給你更多位數，不給你數學證明。"
+report-out after Build report: "# PCS verification report: ad hoc session\n\n- Produced: 2026-12-22T19:59:08.686Z\n"
+script requests:
+  200 /PCS_OBSERVATORY/experimental/mathematical-verification/
+  200 /PCS_OBSERVATORY/experimental/mathematical-verification/mvl.css?v=mvl-1
+  200 /PCS_OBSERVATORY/experimental/mathematical-verification/mvl.mjs?v=mvl-1
+  200 /PCS_OBSERVATORY/experimental/mathematical-verification/import-paper.mjs
+  200 /PCS_OBSERVATORY/experimental/mathematical-verification/verification-report.mjs
+  200 /PCS_OBSERVATORY/experimental/mathematical-verification/verification-status.mjs
+  404 /favicon.ico
+  200 /PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/geometric-evolution/expression.mjs
+  200 /PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/geometric-evolution/vendor/decimal.mjs

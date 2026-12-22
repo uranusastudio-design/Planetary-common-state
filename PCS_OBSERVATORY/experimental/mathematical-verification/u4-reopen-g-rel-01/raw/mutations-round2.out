@@ -1,0 +1,23 @@
+control  the unmutated copy passes
+CAUGHT      h1 one round constant wrong  <- SHA-256 agrees with node:crypto on every length through three blocks (+6)
+CAUGHT      h2 padding boundary off by one  <- SHA-256 agrees with node:crypto on every length through three blocks (+2)
+CAUGHT      h3 a view ignores its offset  <- SHA-256 agrees with node:crypto on random text, lone surrogates included
+CAUGHT      h4 anything is coerced to text and hashed  <- what node:crypto refused to hash is still refused, with the same code
+CAUGHT      h5 text is normalised before hashing  <- SHA-256 agrees with node:crypto on random text, lone surrogates included
+CAUGHT      c1 whitespace is ignored when hashing  <- SHA-256 agrees with node:crypto on random text, lone surrogates included (+5)
+CAUGHT      c2 bytes of any kind accepted as content  <- the cross-environment scenarios reach the verdicts U4 requires
+CAUGHT      c3 Buffer named without a guard  <- no page module uses a Node global without asking whether it exists
+CAUGHT      c4 a tampered source matches  <- the cross-environment scenarios reach the verdicts U4 requires (+1)
+CAUGHT      c5 an unchecked source counts as checked  <- the cross-environment scenarios reach the verdicts U4 requires (+1)
+CAUGHT      c6 swapped semantics still match the review  <- the cross-environment scenarios reach the verdicts U4 requires
+CAUGHT      c7 node:crypto comes back  <- every import the page can reach is one a browser can resolve (+1)
+CAUGHT      e1 a copied record passes as executed here  <- the cross-environment scenarios reach the verdicts U4 requires
+CAUGHT      e2 an edited result is not noticed  <- the cross-environment scenarios reach the verdicts U4 requires
+CAUGHT      e3 an edited input is not noticed  <- the cross-environment scenarios reach the verdicts U4 requires
+CAUGHT      e4 another domain is accepted  <- the cross-environment scenarios reach the verdicts U4 requires
+CAUGHT      e5 another formula is accepted  <- the cross-environment scenarios reach the verdicts U4 requires
+CAUGHT      e6 the execution id forgets the input  <- the cross-environment scenarios reach the verdicts U4 requires
+CAUGHT      e7 node:crypto comes back  <- every import the page can reach is one a browser can resolve (+1)
+CAUGHT      r1 a caller may upgrade a verdict  <- the cross-environment scenarios reach the verdicts U4 requires
+
+20 of 20 caught

@@ -1,0 +1,489 @@
+---- F01 ----
+{
+  "id": "F01",
+  "expectation": "未定義",
+  "mode": "WITNESS",
+  "threw": null,
+  "ms": 177,
+  "input": {
+    "sympy": "Eq((x**2-4)/(x-2), x+2)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "witnessOffered": {
+      "x": "2"
+    }
+  },
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "scope": null,
+  "basis": null,
+  "reason": null,
+  "witness": {
+    "x": "2"
+  },
+  "offeredWitness": null,
+  "sides": null,
+  "relationHead": "Eq",
+  "evidence": {
+    "verdict": "UNDEFINED",
+    "undefinedSide": "lhs",
+    "sideText": "(x**2-4)/(x-2)",
+    "establishedOn": "EVALUATED_STRUCTURE",
+    "unsimplifiedSide": "(x**2 - 1*4)/(x - 1*2)",
+    "evaluatedSide": "(x**2 - 4)/(x - 2)",
+    "reason": "ORIGINAL_OPERATION_UNDEFINED_AT_POINT"
+  },
+  "undefinedSides": {
+    "lhs": "(x**2-4)/(x-2)"
+  },
+  "witnessLegitimacy": {
+    "legitimate": false,
+    "reason": "ORIGINAL_OPERATION_UNDEFINED",
+    "undefinedSide": "lhs",
+    "establishedOn": "EVALUATED_STRUCTURE",
+    "detail": "the lhs as written is undefined at this point, so the point neither satisfies nor fails the relation",
+    "freeSymbols": [
+      "x"
+    ]
+  },
+  "samplingIsNotAProof": null,
+  "domainAnalysis": null,
+  "semantics": {
+    "sourceText": "Eq((x**2-4)/(x-2), x+2)",
+    "parsedForm": "Eq((x**2 - 4)/(x - 2), x + 2)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 3,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "that the claim has an undefined point inside the domain it was stated over. An undefined side is not a value, so it neither satisfies nor fails the relation.",
+  "detail": "the original operation is undefined at this point of the declared domain; an undefined side is not a value that can satisfy or fail the relation, whatever the parsed form evaluated to"
+}
+---- F02 ----
+{
+  "id": "F02",
+  "expectation": "HOLDS_AT_WITNESS",
+  "mode": "WITNESS",
+  "threw": null,
+  "ms": 175,
+  "input": {
+    "sympy": "Eq((x**2-4)/(x-2), x+2)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "witnessOffered": {
+      "x": "3"
+    }
+  },
+  "status": "HOLDS_AT_WITNESS",
+  "scope": null,
+  "basis": null,
+  "reason": null,
+  "witness": {
+    "x": "3"
+  },
+  "offeredWitness": null,
+  "sides": {
+    "lhs": "5",
+    "rhs": "5"
+  },
+  "relationHead": "Eq",
+  "evidence": {
+    "verdict": "HOLDS",
+    "relationHead": "Eq",
+    "test": "(lhs - rhs).is_zero",
+    "testResult": true,
+    "sides": {
+      "lhs": "5",
+      "rhs": "5"
+    }
+  },
+  "undefinedSides": null,
+  "witnessLegitimacy": {
+    "legitimate": true,
+    "reason": null,
+    "freeSymbols": [
+      "x"
+    ],
+    "assignmentIsLegal": true,
+    "assignmentIsComplete": true,
+    "unassignedFreeVariables": [],
+    "originalOperationDefinedHere": true,
+    "establishesANumericalWitness": true,
+    "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN",
+    "detail": null
+  },
+  "samplingIsNotAProof": null,
+  "domainAnalysis": null,
+  "semantics": {
+    "sourceText": "Eq((x**2-4)/(x-2), x+2)",
+    "parsedForm": "Eq((x**2 - 4)/(x - 2), x + 2)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 3,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "nothing. One point that satisfies a claim never establishes the universal claim.",
+  "detail": "the claim holds here; one point that satisfies it establishes nothing about the universal statement"
+}
+---- F03 ----
+{
+  "id": "F03",
+  "expectation": "未定義",
+  "mode": "WITNESS",
+  "threw": null,
+  "ms": 173,
+  "input": {
+    "sympy": "Ne(0/(x-3), 1)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "witnessOffered": {
+      "x": "3"
+    }
+  },
+  "status": "UNDEFINED_IN_STATED_DOMAIN",
+  "scope": null,
+  "basis": null,
+  "reason": null,
+  "witness": {
+    "x": "3"
+  },
+  "offeredWitness": null,
+  "sides": null,
+  "relationHead": "Ne",
+  "evidence": {
+    "verdict": "UNDEFINED",
+    "undefinedSide": "lhs",
+    "sideText": "0/(x-3)",
+    "establishedOn": "UNSIMPLIFIED_STRUCTURE",
+    "unsimplifiedSide": "0/(x - 1*3)",
+    "evaluatedSide": "0",
+    "reason": "ORIGINAL_OPERATION_UNDEFINED_AT_POINT"
+  },
+  "undefinedSides": {
+    "lhs": "0/(x-3)"
+  },
+  "witnessLegitimacy": {
+    "legitimate": false,
+    "reason": "ORIGINAL_OPERATION_UNDEFINED",
+    "undefinedSide": "lhs",
+    "establishedOn": "UNSIMPLIFIED_STRUCTURE",
+    "detail": "the lhs as written is undefined at this point, so the point neither satisfies nor fails the relation",
+    "freeSymbols": [
+      "x"
+    ]
+  },
+  "samplingIsNotAProof": null,
+  "domainAnalysis": null,
+  "semantics": {
+    "sourceText": "Ne(0/(x-3), 1)",
+    "parsedForm": "True",
+    "parseable": true,
+    "relationSurvivedParse": false,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "that the claim has an undefined point inside the domain it was stated over. An undefined side is not a value, so it neither satisfies nor fails the relation.",
+  "detail": "the original operation is undefined at this point of the declared domain; an undefined side is not a value that can satisfy or fail the relation, whatever the parsed form evaluated to"
+}
+---- F04 ----
+{
+  "id": "F04",
+  "expectation": "明確拒絕無關見證",
+  "mode": "WITNESS",
+  "threw": null,
+  "ms": 170,
+  "input": {
+    "sympy": "Eq(x+2, 4)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "witnessOffered": {
+      "y": "2"
+    }
+  },
+  "status": "UNDECIDED",
+  "scope": null,
+  "basis": null,
+  "reason": "NOT_A_FREE_VARIABLE_OF_THE_SIDES",
+  "witness": {
+    "y": "2"
+  },
+  "offeredWitness": {
+    "y": "2"
+  },
+  "sides": null,
+  "relationHead": null,
+  "evidence": null,
+  "undefinedSides": null,
+  "witnessLegitimacy": {
+    "legitimate": false,
+    "reason": "NOT_A_FREE_VARIABLE_OF_THE_SIDES",
+    "offeredNames": [
+      "y"
+    ],
+    "unknownNames": [
+      "y"
+    ],
+    "freeSymbols": [
+      "x",
+      "x"
+    ],
+    "detail": "y is not a free variable of this claim; assigning it states nothing about the claim, and the claim itself parsed without trouble"
+  },
+  "samplingIsNotAProof": null,
+  "domainAnalysis": null,
+  "semantics": {
+    "sourceText": "Eq(x+2, 4)",
+    "parsedForm": "Eq(x + 2, 4)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "nothing. Substitution did not reduce to a truth value.",
+  "detail": "no verdict is issued: the offered point assigns y, which the claim does not contain. The claim's free variables are x, x."
+}
+---- F05 ----
+{
+  "id": "F05",
+  "expectation": "部分指派,不構成完整數值見證",
+  "mode": "WITNESS",
+  "threw": null,
+  "ms": 215,
+  "input": {
+    "sympy": "Eq(x+y, 3)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x",
+      "y"
+    ],
+    "witnessOffered": {
+      "x": "1"
+    }
+  },
+  "status": "UNDECIDED",
+  "scope": null,
+  "basis": null,
+  "reason": null,
+  "witness": {
+    "x": "1"
+  },
+  "offeredWitness": null,
+  "sides": null,
+  "relationHead": "Eq",
+  "evidence": {
+    "verdict": "NOT_DECIDED",
+    "reason": "is_zero is undetermined",
+    "sides": {
+      "lhs": "y + 1",
+      "rhs": "3"
+    }
+  },
+  "undefinedSides": null,
+  "witnessLegitimacy": {
+    "legitimate": true,
+    "reason": null,
+    "freeSymbols": [
+      "x",
+      "y"
+    ],
+    "assignmentIsLegal": true,
+    "assignmentIsComplete": false,
+    "unassignedFreeVariables": [
+      "y"
+    ],
+    "originalOperationDefinedHere": true,
+    "establishesANumericalWitness": false,
+    "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN",
+    "detail": "the point assigns only part of the claim: y is left unquantified, so this is an input record and not an established numerical witness"
+  },
+  "samplingIsNotAProof": null,
+  "domainAnalysis": null,
+  "semantics": {
+    "sourceText": "Eq(x+y, 3)",
+    "parsedForm": "Eq(x + y, 3)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE",
+      "y": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      },
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "y"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": "nothing. Substitution did not reduce to a truth value.",
+  "detail": "substitution did not decide the Eq relation: is_zero is undetermined"
+}
+---- F06 ----
+{
+  "id": "F06",
+  "expectation": "可合法駁倒,但不得宣告處處不成立",
+  "mode": "CHECK",
+  "threw": null,
+  "ms": 267,
+  "input": {
+    "sympy": "Eq((x-100003)**2, 0)",
+    "domain": "REAL",
+    "freeVariables": [
+      "x"
+    ],
+    "witnessOffered": null
+  },
+  "status": "FALSE_WITH_WITNESS",
+  "scope": null,
+  "basis": "EXACT_RELATION_FAILS_AT_POINT",
+  "reason": null,
+  "witness": {
+    "x": "-8"
+  },
+  "offeredWitness": null,
+  "sides": {
+    "lhs": "10002200121",
+    "rhs": "0"
+  },
+  "relationHead": "Eq",
+  "evidence": {
+    "verdict": "FAILS",
+    "relationHead": "Eq",
+    "test": "(lhs - rhs).is_zero",
+    "testResult": false,
+    "sides": {
+      "lhs": "10002200121",
+      "rhs": "0"
+    }
+  },
+  "undefinedSides": null,
+  "witnessLegitimacy": {
+    "legitimate": true,
+    "reason": null,
+    "freeSymbols": [
+      "x"
+    ],
+    "assignmentIsLegal": true,
+    "assignmentIsComplete": true,
+    "unassignedFreeVariables": [],
+    "originalOperationDefinedHere": true,
+    "establishesANumericalWitness": true,
+    "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN",
+    "detail": null
+  },
+  "samplingIsNotAProof": null,
+  "domainAnalysis": {
+    "declared": "REAL",
+    "lhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "rhs": {
+      "status": "ESTABLISHED",
+      "excluded": [],
+      "unknown": [],
+      "exclusionCompleteness": "NOTHING_EXCLUDED",
+      "excludedUnion": null,
+      "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+    },
+    "valid": "ESTABLISHED"
+  },
+  "semantics": {
+    "sourceText": "Eq((x-100003)**2, 0)",
+    "parsedForm": "Eq((x - 100003)**2, 0)",
+    "parseable": true,
+    "relationSurvivedParse": true,
+    "semantics": "ESTABLISHED",
+    "roles": {
+      "x": "VARIABLE"
+    },
+    "names": [
+      {
+        "appliedArities": [],
+        "bareOccurrences": 1,
+        "role": "VARIABLE",
+        "name": "x"
+      }
+    ],
+    "problems": []
+  },
+  "parameters": null,
+  "establishes": null,
+  "detail": "an exact candidate makes the claim false, which refutes the universal claim"
+}
+==== SUMMARY ====
+F01  UNDEFINED_IN_STATED_DOMAIN  EVALUATED_STRUCTURE     w={"x":"2"}                  legit=false complete=-     177ms
+F02  HOLDS_AT_WITNESS            -                       w={"x":"3"}                  legit=true  complete=true  175ms
+F03  UNDEFINED_IN_STATED_DOMAIN  UNSIMPLIFIED_STRUCTURE  w={"x":"3"}                  legit=false complete=-     173ms
+F04  UNDECIDED                   -                       w={"y":"2"}                  legit=false complete=-     170ms
+F05  UNDECIDED                   -                       w={"x":"1"}                  legit=true  complete=false 215ms
+F06  FALSE_WITH_WITNESS          -                       w={"x":"-8"}                 legit=true  complete=true  267ms
