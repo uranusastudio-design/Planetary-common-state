@@ -5,10 +5,10 @@
  * one sentence in four languages. It is an overlay of its own: the entry page
  * under it is frozen, so this file only reads it and never writes to it.
  *
- * Nobody sees it before Christmas Day: it opens at 00:00 on 2026-12-25 on the
- * visitor's own clock, the same clock pcs-festive.js uses for the season. At
- * that same moment the YouTube card turns from the channel, which is what
- * index.html carries, to the Christmas playlist.
+ * Nobody sees it before Christmas Day in Taiwan: it opens at 2026-12-25 00:00
+ * (UTC+8), one moment for the whole world, because the videos on YouTube open
+ * at that moment too. At the same moment the YouTube card turns from the
+ * channel, which is what index.html carries, to the Christmas playlist.
  *
  * Every movement is a transform or an opacity handed to the Web Animations API
  * up front, on one shared clock. The page is loading Cesium at the same moment,
@@ -20,7 +20,7 @@
 
   const document = global.document;
   const LANGUAGES = ["zh-TW", "en", "ja", "ko"];
-  const OPENS = new Date(2026, 11, 25).getTime();
+  const OPENS = Date.parse("2026-12-25T00:00:00+08:00");
   const PLAYLIST = Object.freeze({
     href: "https://youtube.com/playlist?list=PLXxgm3DIGLN4&si=WqOpKvm61H4ZrZCU",
     title: "Merry X'mas and Happy New Year! 🎁",

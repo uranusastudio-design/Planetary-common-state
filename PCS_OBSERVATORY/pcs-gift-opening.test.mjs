@@ -8,7 +8,8 @@ const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
 const source = read("./pcs-gift-opening.js");
 const html = read("./index.html");
 
-const MIDNIGHT = new Date(2026, 11, 25).getTime();
+// 00:00 on 25 December in Taiwan, wherever the visitor is.
+const MIDNIGHT = Date.UTC(2026, 11, 24, 16);
 
 /** Date as the page sees it: `clock.now` can be moved by the test. */
 function dateAt(clock) {
@@ -85,16 +86,16 @@ function visit(now, { entered = false } = {}) {
   return { seen, clock, card };
 }
 
-test("until 00:00 on 25 December 2026, on the visitor's clock, there is no gift and the card is the channel", () => {
+test("until 00:00 on 25 December 2026 in Taiwan, anywhere in the world, there is no gift and the card is the channel", () => {
   assert.equal(load().api.OPENS, MIDNIGHT);
-  for (const early of [new Date(2026, 11, 22, 14), new Date(2026, 11, 24, 23, 59, 59, 999)]) {
-    const { seen, card } = visit(early.getTime());
+  for (const early of [MIDNIGHT - 2 * 86400000, MIDNIGHT - 1]) {
+    const { seen, card } = visit(early);
     assert.equal(seen.drawn, 0);
     assert.equal(card.href, CHANNEL);
     assert.equal(card.title.textContent, "URANUS A STUDIO");
   }
-  for (const open of [new Date(2026, 11, 25), new Date(2026, 11, 25, 20), new Date(2027, 0, 1)]) {
-    const { seen, card } = visit(open.getTime());
+  for (const open of [MIDNIGHT, MIDNIGHT + 20 * 3600000, MIDNIGHT + 7 * 86400000]) {
+    const { seen, card } = visit(open);
     assert.equal(seen.drawn, 1);
     assert.equal(seen.waits.length, 0);
     assert.equal(card.href, "https://youtube.com/playlist?list=PLXxgm3DIGLN4&si=WqOpKvm61H4ZrZCU");

@@ -55,7 +55,7 @@
     "pcs-festive.js": "5f406d008f28045fc3d7124d6d7e010ca390e4b1fd2019ea2b64e42c9dbb97cb",
     "pcs-find-in-pcs-view.js": "1aece243157459cc4fc90674c2d3454731ced2ca5fab4aeb1bf84e694103cf4f",
     "pcs-generic-model-space.js": "632e1f91a36d99f9a6ff63b5f58d0ea7b2ad2bf693a94abe7376b3330fc48ea2",
-    "pcs-gift-opening.js": "e17c4e12c521f5576903ae249370a9cfae7c6d4e2cf4c659cb289153426c7f63",
+    "pcs-gift-opening.js": "8d119802770ea5c7c18b01eacfc3f07d8c7c1ee33124168ec59db1f9a52b1c56",
     "pcs-geographic-registry.js": "0ef42c989690a01235f90fee958880b8d376ca818ce34c81b612f1ab31b217dc",
     "pcs-integrated-visual-model-view.js": "961414207405205fac551bf8506016506b3fed2360bd46b8a22580414dc41de8",
     "pcs-knowledge-report-mount.js": "27e2b536544720f0ee6635b4a6153534685087753e2ac1bf66318f98f68cfa48",
@@ -1016,11 +1016,11 @@
     {
       "recordedOn": "2026-12-22",
       "phase": "GIFT OPENING (overlay on the frozen entry page, Alvin's request)",
-      "reason": "Alvin asked on 2026-12-22 for a gift that falls to the middle of the screen when the site is opened, unwraps, and shows 「千禧年題目完攻」 in Chinese, English, Japanese and Korean, and that it appear only from 00:00 on 2026-12-25 (the visitor's own clock, as pcs-festive.js does); before that the file draws nothing. At the same moment, also at Alvin's request, it turns the YouTube card (not part of the frozen entry page) from the channel to the Christmas playlist. That is an explicit instruction targeting the entry page, and it is met beside the frozen files, not inside them: intro-screen.js, intro-screen.css, the intro section of index.html and the landing keys are unchanged. pcs-gift-opening.js is loaded by index.html directly with its own content-derived token (gift-e17c4e12c521). Did not re-mint the shared scene token; not added to OFF_GRAPH, so the shared closure digest does not move. It draws its own overlay, only reads the entry page, removes itself, writes nothing else but that card, and touches no app.js state or Cesium scene object.",
+      "reason": "Alvin asked on 2026-12-22 for a gift that falls to the middle of the screen when the site is opened, unwraps, and shows 「千禧年題目完攻」 in Chinese, English, Japanese and Korean, and that it appear only from 2026-12-25 00:00 Taiwan time (UTC+8), one moment worldwide, the moment the videos on YouTube open; before that the file draws nothing. At the same moment, also at Alvin's request, it turns the YouTube card (not part of the frozen entry page) from the channel to the Christmas playlist. That is an explicit instruction targeting the entry page, and it is met beside the frozen files, not inside them: intro-screen.js, intro-screen.css, the intro section of index.html and the landing keys are unchanged. pcs-gift-opening.js is loaded by index.html directly with its own content-derived token (gift-8d119802770e). Did not re-mint the shared scene token; not added to OFF_GRAPH, so the shared closure digest does not move. It draws its own overlay, only reads the entry page, removes itself, writes nothing else but that card, and touches no app.js state or Cesium scene object.",
       "files": [
         {
           "file": "pcs-gift-opening.js",
-          "sha256": "e17c4e12c521f5576903ae249370a9cfae7c6d4e2cf4c659cb289153426c7f63",
+          "sha256": "8d119802770ea5c7c18b01eacfc3f07d8c7c1ee33124168ec59db1f9a52b1c56",
           "addedBy": "feat(entry) 2026-12-22"
         }
       ]
