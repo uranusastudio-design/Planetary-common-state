@@ -1,9 +1,12 @@
 # 20 · Deployment and rollback plan
 
-> **Amendment 1 · 2026-12-23.** Alvin approved the push and the deployment.
+> **Amendment 1 · 2026-12-23. DEPLOYED** as `9dba3ad2`; see
+> `../PCS-MVL-V2-PRODUCTION-ACCEPTANCE-01.md`. After any deployment, wait until
+> `node compare-deployment.mjs https://planetarycommonstate.org origin/main`
+> reports no difference, then run the browser tests.
 > The rollback point for this release is `68f59ecd`, the `main` it replaces, not
 > `4122d921`: five later entry-page commits are on `main` and a return to
-> `4122d921` would undo them. To roll back, `git revert -m 1 <merge>` and push.
+> `4122d921` would undo them. To roll back, `git revert -m 1 9dba3ad2` and push.
 
 **DOCUMENT ONLY. NOTHING HAS BEEN DEPLOYED AND NOTHING HAS BEEN PUSHED.**
 Date 2026-12-23 (Asia/Taipei).

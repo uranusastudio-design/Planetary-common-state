@@ -22,7 +22,7 @@ unless marked otherwise.
 | 1 | Executive Summary | **COMPLETE** | `../PCS-MVL-V2-FINAL-ACCEPTANCE-01.md` §0 and §7, superseded on CAP-04's count by `../PCS-MVL-V2-CAP04-FINAL-01.md`; see §A below |
 | 2 | U1–U8 Module Status | **COMPLETE** | `../MODULE-STATUS.md`; summary table in `19-release-candidate-manifest.md` |
 | 3 | Complete Implementation Report | **COMPLETE** | the eight U-series acceptance documents `../PCS-MVL-V2-U{2..8}-*.md` plus `../CHANGELOG.md` |
-| 4 | Complete Acceptance Report | **COMPLETE** | `../PCS-MVL-V2-G-REL-01-CLOSURE-01.md` (current), `../PCS-MVL-V2-FINAL-ACCEPTANCE-01.md`, with the CAP-02 and CAP-04 corrections in `cap02-third-results.json` and `../PCS-MVL-V2-CAP04-FINAL-01.md` |
+| 4 | Complete Acceptance Report | **COMPLETE** | `../PCS-MVL-V2-PRODUCTION-ACCEPTANCE-01.md` and `../PCS-MVL-V2-G-REL-01-CLOSURE-01.md` (current), `../PCS-MVL-V2-FINAL-ACCEPTANCE-01.md`, with the CAP-02 and CAP-04 corrections in `cap02-third-results.json` and `../PCS-MVL-V2-CAP04-FINAL-01.md` |
 | 5 | Historical Regression Attribution | **COMPLETE** | `../PCS-MVL-V2-U5-HISTORICAL-ATTRIBUTION-01.md`; 102 controls in eight families under `../u{3,4,5,6,7}-*/raw/hist/` |
 | 6 | Mutation Testing Report | **COMPLETE** | `../PCS-MVL-V2-U5-MUTATION-CLOSURE-01.md`, the per-unit `run-mutations-*.sh` and their `.out`, plus `raw/final-mutations.out` (m2, below); reopened U4 in `../u4-reopen-g-rel-01/raw/mutations-round{1,2}.out` |
 | 7 | Known Defects and Limitations | **COMPLETE** | §B below, and `../PCS-MVL-V2-G-U7-01-CLOSURE-01.md`, `../PCS-MVL-V2-U8-STEP4-01.md`, `../PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-0{1,2,3}.md` |
