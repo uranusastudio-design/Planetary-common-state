@@ -24,7 +24,14 @@ import { existsSync } from 'node:fs';
 import { checkWithSympy, refuteWithWitness, CHECK_STATUS, DOMAIN_STATUS_MEANING } from './proof-check.mjs';
 import { createSympyRunner } from './sympy-runner.mjs';
 
-const VENV = '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
+/* MVL_PYTHON first. This was a bare absolute path into the session scratchpad,
+ * which is cleared by routine cleanup - and when it was, every SymPy-dependent
+ * test in this file went to SKIP while the suite still reported green. Seven
+ * files shared that line; search-index-set.test.mjs already read the
+ * environment, and now all of them do. The literal stays as a fallback so
+ * recorded runs remain reproducible on the machine that made them. */
+const VENV = process.env.MVL_PYTHON
+  ?? '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
 const skip = !existsSync(VENV) && 'no local sympy venv';
 
 const claim = (expression, { domain = 'REAL', vars = ['x'], declared = null } = {}) => ({

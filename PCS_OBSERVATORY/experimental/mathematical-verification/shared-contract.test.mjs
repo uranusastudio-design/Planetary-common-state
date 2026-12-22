@@ -18,7 +18,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { checkWithSympy, refuteWithWitness, CHECK_STATUS, DOMAIN_STATUS_MEANING } from './proof-check.mjs';
 import { createSympyRunner } from './sympy-runner.mjs';
 
-const VENV = '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
+/* MVL_PYTHON first. This was a bare absolute path into the session scratchpad,
+ * which is cleared by routine cleanup - and when it was, every SymPy-dependent
+ * test in this file went to SKIP while the suite still reported green. Seven
+ * files shared that line; search-index-set.test.mjs already read the
+ * environment, and now all of them do. The literal stays as a fallback so
+ * recorded runs remain reproducible on the machine that made them. */
+const VENV = process.env.MVL_PYTHON
+  ?? '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
 const skip = !existsSync(VENV) && 'no local sympy venv';
 
 const claim = (expression, { domain = 'REAL', vars = ['x'], declared = null } = {}) => ({
@@ -29,8 +36,36 @@ const claim = (expression, { domain = 'REAL', vars = ['x'], declared = null } = 
 
 /* ---- the six relation heads, each by its own meaning ------------------ */
 
+/* G-U7-01 repair. These SymPy stages cost 0.6-2.9 s on a quiet machine, and
+ * the shipped DEFAULT_BUDGET allows 20 s. At load average 32.78 the same two
+ * stages took 48.6 s and 100.7 s, blew that budget, and the engine correctly
+ * returned BUDGET_EXHAUSTED - while these tests assert the completed verdict,
+ * because what they are testing is the mathematics (INTEGER against REAL; Gt
+ * against Ge), not the resource contract.
+ *
+ * The repair follows the pattern of PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-02:
+ * size the budget the assertion is written against, and state the margin.
+ * 180 s against a quiet cost of 0.7 s and 2.9 s is a margin of about 257x and
+ * 63x, where the shipped default gave 28x and 7x. The observed failure needed
+ * a 70x slowdown.
+ *
+ * NO ASSERTION IS RELAXED. The expected verdicts are unchanged, the budget
+ * shipped in sympy-runner.mjs is unchanged, and the resource contract keeps its
+ * own dedicated tests at the default.
+ *
+ * LIMIT, stated rather than left to be rediscovered: this raises the threshold,
+ * it does not remove the dependency. A machine loaded far enough still fails
+ * here, and the margin is an argument about the direction of an inequality, not
+ * a proof. The sibling tests in this file still run at DEFAULT_BUDGET and are
+ * equally load-sensitive; G-U7-01 names these two and only these two were
+ * repaired. The class is recorded as open. See
+ * PCS-MVL-V2-G-U7-01-CLOSURE-01.md: the defect did NOT reproduce under
+ * synthetic CPU load, so this mitigation is UNVERIFIED against its real
+ * trigger. */
+const G_U7_01_BUDGET = Object.freeze({ wallClockSeconds: 180 });
+
 test('each relation head is decided by its own semantics', { skip }, async () => {
-  const runner = createSympyRunner(VENV);
+  const runner = createSympyRunner(VENV, G_U7_01_BUDGET);
   // The same two sides, x**2 against 0, answered six ways. If "the sides
   // differ" were the refutation test, Gt and Ge would come out identical and
   // both would be wrong: Ge(x**2, 0) is TRUE and Gt(x**2, 0) fails at the

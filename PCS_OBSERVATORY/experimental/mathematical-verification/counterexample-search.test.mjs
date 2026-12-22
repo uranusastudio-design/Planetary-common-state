@@ -24,7 +24,14 @@ import {
 // parameter already is the interpreter path, and a launcher goes there.
 import { launcherFor, cleanupLaunchers } from './test-support/worker-launcher.mjs';
 
-const VENV = '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
+/* MVL_PYTHON first. This was a bare absolute path into the session scratchpad,
+ * which is cleared by routine cleanup - and when it was, every SymPy-dependent
+ * test in this file went to SKIP while the suite still reported green. Seven
+ * files shared that line; search-index-set.test.mjs already read the
+ * environment, and now all of them do. The literal stays as a fallback so
+ * recorded runs remain reproducible on the machine that made them. */
+const VENV = process.env.MVL_PYTHON
+  ?? '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
 const haveSympy = existsSync(VENV);
 const skip = !haveSympy && 'no local sympy venv';
 
@@ -394,6 +401,42 @@ test('the result says the memory ceiling is sampling, not a hard limit',
     assert.equal(r.budget.wallClockSeconds, DEFAULT_BUDGET.wallClockSeconds);
     assert.equal(r.budget.memoryEnforcedInProcess, false);
   });
+
+/* FINAL DELIVERY mutation m2. A mutation that made createSympyRunner ignore its
+ * options entirely -
+ *
+ *     const budget = { ...DEFAULT_BUDGET, ...options };
+ *  -> const budget = { ...DEFAULT_BUDGET };
+ *
+ * - SURVIVED the whole suite. Nothing asserted that a budget passed in is the
+ * budget used. That matters directly: the G-U7-01 repair works by passing
+ * { wallClockSeconds: 180 } to this function, so under that mutation the repair
+ * would have silently reverted to the 20 s default with every test still green.
+ *
+ * A repair whose mechanism no test exercises is not a repair, it is a hope.
+ *
+ * The observable is `resources.hardDeadlineSeconds`, which is the configured
+ * wall clock plus the grace period - the runner does not echo the budget back
+ * under its own name, so the assertion is written against what it does report. */
+test('a budget passed to createSympyRunner is the budget used and reported', async (t) => {
+  if (skip) return t.skip(skip);
+  const widened = 123;
+  assert.notEqual(widened, DEFAULT_BUDGET.wallClockSeconds,
+    'the override must differ from the default, or this test proves nothing');
+
+  const claim = { latex: 'x**2 >= 0', sympy: 'x**2 >= 0', domain: 'REAL',
+                  freeVariables: ['x'], role: 'ASSERTED_IDENTITY' };
+
+  const overridden = await createSympyRunner(VENV, { wallClockSeconds: widened })(claim);
+  assert.equal(overridden.resources.hardDeadlineSeconds, widened + DEFAULT_BUDGET.graceSeconds,
+    'the configured wall clock must be the deadline actually armed, not the default');
+
+  // And a runner given no options still gets the shipped default, so this is an
+  // override rather than a change to the budget PCS ships.
+  const plain = await createSympyRunner(VENV)(claim);
+  assert.equal(plain.resources.hardDeadlineSeconds,
+    DEFAULT_BUDGET.wallClockSeconds + DEFAULT_BUDGET.graceSeconds);
+});
 
 test('the sampling interval reported is the one actually in force', () => {
   // Not DEFAULT_BUDGET's: a caller that samples every two seconds must not

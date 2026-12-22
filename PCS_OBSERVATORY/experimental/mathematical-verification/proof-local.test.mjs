@@ -38,8 +38,38 @@ const transcriptionsFor = (expressions) =>
 
 const PY = process.env.MVL_PYTHON;
 const engine = { skip: PY ? false : 'MVL_PYTHON not set; the frozen engine is not reachable' };
+/* G-U7-01 repair. These SymPy stages cost 0.6-2.9 s on a quiet machine, and
+ * the shipped DEFAULT_BUDGET allows 20 s. At load average 32.78 the same two
+ * stages took 48.6 s and 100.7 s, blew that budget, and the engine correctly
+ * returned BUDGET_EXHAUSTED - while these tests assert the completed verdict,
+ * because what they are testing is the mathematics (INTEGER against REAL; Gt
+ * against Ge), not the resource contract.
+ *
+ * The repair follows the pattern of PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-02:
+ * size the budget the assertion is written against, and state the margin.
+ * 180 s against a quiet cost of 0.7 s and 2.9 s is a margin of about 257x and
+ * 63x, where the shipped default gave 28x and 7x. The observed failure needed
+ * a 70x slowdown.
+ *
+ * NO ASSERTION IS RELAXED. The expected verdicts are unchanged, the budget
+ * shipped in sympy-runner.mjs is unchanged, and the resource contract keeps its
+ * own dedicated tests at the default.
+ *
+ * LIMIT, stated rather than left to be rediscovered: this raises the threshold,
+ * it does not remove the dependency. A machine loaded far enough still fails
+ * here, and the margin is an argument about the direction of an inequality, not
+ * a proof. The sibling tests in this file still run at DEFAULT_BUDGET and are
+ * equally load-sensitive; G-U7-01 names these two and only these two were
+ * repaired. The class is recorded as open. See
+ * PCS-MVL-V2-G-U7-01-CLOSURE-01.md: the defect did NOT reproduce under
+ * synthetic CPU load, so this mitigation is UNVERIFIED against its real
+ * trigger. */
+const G_U7_01_BUDGET = Object.freeze({ wallClockSeconds: 180 });
+
 const runner = PY ? createSympyRunner(PY) : null;
 const run = () => ({ runner, python: PY });
+const slowRunner = PY ? createSympyRunner(PY, G_U7_01_BUDGET) : null;
+const runSlow = () => ({ runner: slowRunner, python: PY });
 
 const mk = (over = {}) => proofStep({
   stepId: 'n', ofStatement: 'PCS-TEST-BODY-ALPHA', ordinal: 1,
@@ -130,8 +160,8 @@ test('N07 positive control: a true step is confirmed (L07)', engine, async () =>
 test('N08 a step verified over INTEGER does not discharge the same step over REAL (L08)', engine, async () => {
   const int = mk({ conclusion: 'x**2 >= x', domain: 'INTEGER', semantics: { freeVariables: ['x'], domain: 'INTEGER' } });
   const real = mk({ conclusion: 'x**2 >= x', domain: 'REAL', semantics: { freeVariables: ['x'], domain: 'REAL' } });
-  const ri = await checkObligation(only(int, OBLIGATION.EQUIVALENCE_ON_DOMAIN.id), int, run());
-  const rr = await checkObligation(only(real, OBLIGATION.EQUIVALENCE_ON_DOMAIN.id), real, run());
+  const ri = await checkObligation(only(int, OBLIGATION.EQUIVALENCE_ON_DOMAIN.id), int, runSlow());
+  const rr = await checkObligation(only(real, OBLIGATION.EQUIVALENCE_ON_DOMAIN.id), real, runSlow());
   assert.equal(ri.engineStatus, 'TRUE_ON_STATED_DOMAIN');
   assert.equal(rr.engineStatus, 'FALSE_WITH_WITNESS');
 
