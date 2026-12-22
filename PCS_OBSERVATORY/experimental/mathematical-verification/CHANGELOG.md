@@ -1,3 +1,56 @@
+## U8 — the Lean backend, actually installed and actually run (2026-12-22)
+
+The Lean backend is no longer `BACKEND_NOT_AVAILABLE`. Lean 4.35.0 and mathlib
+`56a00585` are installed, `lake build` exits 0, and five theorems in
+`PcsVerify/PauliB0.lean` are kernel-checked on exactly the three ambient axioms
+`propext`, `Classical.choice`, `Quot.sound`, with nothing else.
+
+The committed Lean project could not build, for four separate reasons, not one:
+no `lean-toolchain`, no `lakefile.toml`, no library root `PcsVerify.lean` (lake
+failed on that exact path before reading any mathematics), and a
+`lake-manifest.json` still named `LeanSmoke` from a smoke-test project. The
+pins themselves were sound: the toolchain was read off the pinned mathlib
+revision rather than guessed, and `lake update -R` left every dependency
+revision untouched — the only manifest change is the package name.
+
+Each theorem is reported separately through the frozen `interpretLeanReport`,
+which has no `verified` field and refuses to grow one. The six layers the
+directive requires be kept apart are written into the artifact itself:
+environment available, compiles, kernel-checked, axioms within standard — all
+yes; formal statement equals research statement, and research problem settled —
+both NOT_ESTABLISHED, stated in `lean-report.json` so a reader of the JSON alone
+cannot mistake it.
+
+Two negative controls, both outside the library root so nothing imports them:
+
+- a theorem closed by `sorry` **compiles, warns, and exits zero**, depending on
+  `sorryAx`. This is the single most misreportable fact about Lean. Given a
+  caller that claims `theoremChecked: true` alongside a sorry,
+  `interpretLeanReport` overrules the caller.
+- a false statement fails the build. If that ever stops holding, nothing else
+  in that directory means anything.
+
+One frozen line was corrected. `BACKEND.LEAN.cannotDo` said Lean "is not present
+in this environment", which became false during this work; a module that reports
+kernel-checked theorems while saying Lean cannot be installed is incoherent, not
+cautious. The claim was split into the two it conflated — installed in
+development, not in the deployed Worker, so a result never comes from a live
+request; and a reader without the toolchain cannot re-run it. `modules.test.mjs`
+now asserts four properties where it asserted one, plus the absence of the old
+claim. The assertion was not relaxed. Before-fix copy and diff are preserved.
+
+Verification: 13 new cases (U8-01 … U8-13); MVL suite 439 / 439 in 75.9 s at
+load 2.49; mutation 13 / 13; every other frozen module byte-identical to
+`187225dd`.
+
+**Not done, and not glossed:** step 4 of the capability plan — a Lean statement
+of one small lemma from a *submitted* claim, with a reviewer certifying that the
+Lean theorem is the paper's theorem — is NOT DONE. Everything here is layers 1-4
+on theorems PCS wrote for itself. The five identities are about 2x2 complex
+matrices; they are not hard, and proving them is not evidence that this layer
+can formalize anything hard. They say nothing about any submitted paper and
+nothing whatsoever about any Millennium Prize problem.
+
 ## U7 — assumptions, cited hypotheses, and load-bearing scope (2026-12-22)
 
 Gaps 8, 9 and 10 of the capability audit. All three had the same shape: the

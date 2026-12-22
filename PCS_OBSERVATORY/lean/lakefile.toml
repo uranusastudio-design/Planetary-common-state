@@ -1,0 +1,24 @@
+# PCS · PcsVerify — the Lean side of the Mathematical Verification Layer.
+#
+# U8 step 1 of the V2 plan: commit a toolchain pin and a lakefile matching the
+# mathlib revision `lake-manifest.json` already pins. Without these the
+# committed project could not build even on a machine that had Lean, so the
+# manifest was pinning a revision nothing could use.
+#
+# The toolchain is read from the pinned mathlib revision itself
+# (56a005855ea17e0b0958f73ec801ae140b0a1679 -> leanprover/lean4:v4.35.0), not
+# remembered, so the pin and the dependency cannot drift apart.
+#
+# Step 1 alone improves nothing about capability. Committing a lakefile does
+# not verify a theorem, and the honest status without a Lean install stays
+# BACKEND_NOT_AVAILABLE.
+name = "PcsVerify"
+defaultTargets = ["PcsVerify"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "PcsVerify"

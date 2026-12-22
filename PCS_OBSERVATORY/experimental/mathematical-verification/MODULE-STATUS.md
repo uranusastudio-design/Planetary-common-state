@@ -251,3 +251,15 @@ an unbounded set.
 | Freeze | `PCS-MVL-V2-U7-FREEZE-01.md` |
 | Basis reachable | `ANALYTICAL_PASS` at best. U7 verifies no proof; it widens what the bookkeeping covers. |
 | Open item | `PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-03.md` (G-U7-01), recorded, not repaired |
+
+## U8 · Lean formalization integration — IMPLEMENTATION_FROZEN
+
+| | |
+| --- | --- |
+| Artifacts | `PCS_OBSERVATORY/lean/` — toolchain pin, lakefile, library root, controls |
+| Tests | `lean-integration.test.mjs`, 13 cases |
+| Evidence | `u8-acceptance/`, SHA256SUMS 11 / 11 |
+| Acceptance | `PCS-MVL-V2-U8-ACCEPTANCE-01.md` |
+| Freeze | `PCS-MVL-V2-U8-FREEZE-01.md` |
+| Basis reachable | `FORMAL_PASS` for the five self-authored Pauli identities. For any submitted claim: nothing — layer 5 is NOT_ESTABLISHED. |
+| Not done | capability-plan step 4: a lemma from a submitted claim with a reviewer-certified correspondence |

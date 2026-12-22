@@ -1,0 +1,17 @@
+build started 2026-12-22T12:49:59Z
+20:49  up  4:57, 1 user, load averages: 2.74 5.25 16.01
+⚠ [1287/1289] Built PcsVerify.PauliB0 (31s)
+warning: PcsVerify/PauliB0.lean: imports `Mathlib.Basic.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: PcsVerify/PauliB0.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: PcsVerify/PauliB0.lean: imports `Mathlib.Data.Matrix.Mul` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: PcsVerify/PauliB0.lean: imports `Mathlib.LinearAlgebra.Matrix.Notation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: PcsVerify/PauliB0.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: PcsVerify/PauliB0.lean:69:0: 'PcsVerify.X_mul_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PcsVerify/PauliB0.lean:70:0: 'PcsVerify.Z_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PcsVerify/PauliB0.lean:71:0: 'PcsVerify.Z_mul_X_eq_neg_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PcsVerify/PauliB0.lean:72:0: 'PcsVerify.Y_eq_I_smul_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PcsVerify/PauliB0.lean:73:0: 'PcsVerify.X_mul_Y_eq_I_smul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [1288/1289] Built PcsVerify (35s)
+Build completed successfully (1289 jobs).
+LAKE_EXIT=0
+build ended 2026-12-22T12:51:13Z

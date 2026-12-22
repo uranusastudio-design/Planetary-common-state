@@ -1,0 +1,6 @@
+# Lake's build and package directory. 7.2 GB after `lake exe cache get`:
+# mathlib and its nine transitive dependencies, plus the compiled .olean tree.
+# It is reproducible from `lake-manifest.json` and `lean-toolchain`, which ARE
+# committed, so committing it would add gigabytes to the repository to store
+# something a reader can regenerate with one command.
+.lake/

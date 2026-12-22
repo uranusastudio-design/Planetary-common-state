@@ -1,0 +1,25 @@
+diff --git a/PCS_OBSERVATORY/experimental/mathematical-verification/proof-check.mjs b/PCS_OBSERVATORY/experimental/mathematical-verification/proof-check.mjs
+index bd8d4315..4f1825be 100644
+--- a/PCS_OBSERVATORY/experimental/mathematical-verification/proof-check.mjs
++++ b/PCS_OBSERVATORY/experimental/mathematical-verification/proof-check.mjs
+@@ -40,7 +40,19 @@ export const BACKEND = Object.freeze({
+     cannotDo: [
+       'Tell you that the formal statement is the paper statement. That correspondence is a human judgement and is the usual place a formalisation goes wrong.',
+       'Distinguish a complete proof from one closed by sorry, unless the report is read for it.',
+-      'Be installed here. Lean with mathlib is a multi-gigabyte toolchain and is not present in this environment.',
++      // U8 corrected this line. It used to read "Be installed here. Lean with
++      // mathlib is a multi-gigabyte toolchain and is not present in this
++      // environment." That became false on 2026-12-22, when Lean 4.35.0 and
++      // mathlib 56a00585 were installed for the U8 work -- 7.2 GB of .lake --
++      // and five theorems in PcsVerify/PauliB0.lean were kernel-checked. A
++      // module that reports kernel-checked theorems while also stating that
++      // Lean cannot be installed is not being cautious, it is being incoherent,
++      // and a reader cannot tell which half to believe.
++      //
++      // The caution the old line carried is real and is kept, split into the
++      // two claims it was conflating:
++      'Be assumed present. Lean with mathlib is a multi-gigabyte toolchain: it is installed in the development environment where this layer is built and tested, and it is NOT present in the deployed Worker, which has no filesystem to put it on. A Lean result therefore comes from a developer machine and a recorded build log, never from a live request.',
++      'Be re-run by a reader without the toolchain. Reproducing a Lean result means installing the pinned toolchain and mathlib revision and building; reading the recorded log is taking this laboratory\'s word for it.',
+     ],
+   },
+ });

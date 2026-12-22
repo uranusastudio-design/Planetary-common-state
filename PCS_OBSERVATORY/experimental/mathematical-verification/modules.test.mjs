@@ -100,7 +100,17 @@ test('each backend records what it cannot do', () => {
   assert.ok(BACKEND.SYMPY.cannotDo.some((s) => /Certify a theorem/.test(s)));
   assert.ok(BACKEND.SYMPY.cannotDo.some((s) => /assumption that was not declared/.test(s)));
   assert.ok(BACKEND.LEAN.cannotDo.some((s) => /is the paper statement/.test(s)));
-  assert.ok(BACKEND.LEAN.cannotDo.some((s) => /not present in this environment/.test(s)));
+  // U8 corrected the claim this used to assert. The old text said Lean "is not
+  // present in this environment", full stop; after U8 installed it, that was
+  // false. The assertion is not relaxed -- it now requires MORE: that the
+  // module distinguishes the development environment from the deployed one,
+  // and that it still refuses to let a reader assume availability.
+  assert.ok(BACKEND.LEAN.cannotDo.some((s) => /Be assumed present/.test(s)));
+  assert.ok(BACKEND.LEAN.cannotDo.some((s) => /NOT present in the deployed Worker/.test(s)));
+  assert.ok(BACKEND.LEAN.cannotDo.some((s) => /never from a live request/.test(s)));
+  assert.ok(BACKEND.LEAN.cannotDo.some((s) => /taking this laboratory's word for it/.test(s)));
+  assert.ok(!BACKEND.LEAN.cannotDo.some((s) => /is not present in this environment/.test(s)),
+    'the superseded, now-false claim must not come back');
 });
 
 test('the five Lean outcomes stay apart', () => {
