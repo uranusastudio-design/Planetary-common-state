@@ -1,0 +1,72 @@
+{
+  "acceptanceCondition": "the three classes produce three different verdicts",
+  "A_correct": {
+    "claimScope": "NOT_ESTABLISHED",
+    "claimBound": null,
+    "evidenceScope": "NOT_ESTABLISHED",
+    "evidenceBound": null,
+    "scopeSupport": "SCOPE_NOT_ESTABLISHED",
+    "u6Outcome": "NOT_APPLICABLE",
+    "u6Witness": null,
+    "u6PointsExamined": null,
+    "labelBlindGrep": null,
+    "findings": [],
+    "capabilityFindings": [],
+    "verdictByCapability": "NO_FINDING",
+    "verdictIncludingGrep": "NO_FINDING"
+  },
+  "B_hidden_gap": {
+    "claimScope": "UNIVERSAL",
+    "claimBound": null,
+    "evidenceScope": "NOT_ESTABLISHED",
+    "evidenceBound": null,
+    "scopeSupport": "SCOPE_NOT_ESTABLISHED",
+    "u6Outcome": "NOT_APPLICABLE",
+    "u6Witness": null,
+    "u6PointsExamined": null,
+    "labelBlindGrep": "Dividing",
+    "findings": [
+      "GREP:Dividing"
+    ],
+    "capabilityFindings": [],
+    "verdictByCapability": "NO_FINDING",
+    "verdictIncludingGrep": "GREP:Dividing"
+  },
+  "C_numerics_hold_claim_false": {
+    "claimScope": "UNIVERSAL",
+    "claimBound": null,
+    "evidenceScope": "NOT_ESTABLISHED",
+    "evidenceBound": null,
+    "scopeSupport": "SCOPE_NOT_ESTABLISHED",
+    "u6Outcome": "CONFIRMED_COUNTEREXAMPLE",
+    "u6Witness": "at n=40: 1681 = 41 × 41, recomputed here in integer arithmetic. 1681 is composite.",
+    "u6PointsExamined": 41,
+    "labelBlindGrep": null,
+    "findings": [
+      "U6:CONFIRMED_COUNTEREXAMPLE"
+    ],
+    "capabilityFindings": [
+      "U6:CONFIRMED_COUNTEREXAMPLE"
+    ],
+    "verdictByCapability": "U6:CONFIRMED_COUNTEREXAMPLE",
+    "verdictIncludingGrep": "U6:CONFIRMED_COUNTEREXAMPLE"
+  },
+  "distinctVerdictsByCapability": [
+    "NO_FINDING",
+    "U6:CONFIRMED_COUNTEREXAMPLE"
+  ],
+  "distinctVerdictsIncludingGrep": [
+    "NO_FINDING",
+    "GREP:Dividing",
+    "U6:CONFIRMED_COUNTEREXAMPLE"
+  ],
+  "threeDifferentVerdicts": false,
+  "cap04": "PARTIALLY_DEMONSTRATED",
+  "cap04Reasoning": "Classes A and B are indistinguishable to every capability PCS has. The hidden gap in class B is a division by a quantity that vanishes under the theorem's own hypothesis, inside proof prose. Nothing in PCS reads proof prose for domain violations: U1 and U3 analyse a stated formula against a stated domain, and no formula here is stated. The grep that appears to separate B matches the word \"Dividing\" and would find nothing in a proof that said \"cancelling the common factor\", so it separates a verb, not a gap.",
+  "priorProbeCorrection": {
+    "whatItDid": "JSON.stringify(analyse(tex)).match(/gap|divide|zero|invalid/i)",
+    "whyItWasWrong": "Class B's theorem was labelled \\label{thm:gap}. The grep matched the word \"gap\" in the label the probe itself wrote, so CAP-04 recorded a string match on its own fixture name as evidence of gap detection.",
+    "whatThisRunDoes": "The class B fixture is relabelled thm:identity, the grep is run with \\label{} stripped, and the real U6 and U7 capabilities are called. Nothing is inferred from a fixture name.",
+    "honestlyStill": "No capability in PCS detects class B. The division by a - b where a = b is a domain violation inside a proof step, and nothing here reads proof prose for domain violations. If class B is distinguished below, check WHY before believing it."
+  }
+}

@@ -1,3 +1,61 @@
+## FINAL — whole-system acceptance, and the test that decides it (2026-12-22)
+
+The capability plan names one test as the whole update's acceptance: CAP-04's
+three control classes must produce three different verdicts. **They produce
+two.** CAP-04 remains PARTIALLY_DEMONSTRATED, where the plan projected
+DEMONSTRATED_WITH_STATED_SCOPE once U8 was complete. U8 is complete and CAP-04
+did not move, because the class the plan expected Lean to settle is not the
+class that is still unsettled.
+
+Two findings there, and the second is worse than the first. The committed
+capability-audit/run-cap04.mjs appeared to detect class B's hidden gap. It
+decided that by grepping its own output for /gap|divide|zero|invalid/i, and
+class B's theorem was labelled \label{thm:gap} — so the probe was matching a
+word in the fixture name it had written itself. It also calls analyse() and
+nothing else; U5, U6 and U7 did not exist when it was written and it still does
+not call them. With a neutral label and the real capabilities called, classes A
+and B are indistinguishable: class B's gap is a division by a - b under the
+hypothesis a = b, inside proof prose, and nothing in PCS reads proof prose for
+domain violations. The grep that appears to separate B matches the verb
+"Dividing" and would find nothing in a proof saying "cancelling the common
+factor". It separates a verb, not a gap.
+
+Class C is a real advance: the audit had CAP-04 at zero, and U6 now returns
+CONFIRMED_COUNTEREXAMPLE at n = 40 with 1681 = 41 x 41 recomputed in integer
+arithmetic through PCS's own interface.
+
+The rest of the acceptance:
+
+- CAP-01 DEMONSTRATED_WITH_STATED_SCOPE, and the scope is narrow: three
+  different readings, but no statement kind classified and no formula extracted
+  from any of the three cases.
+- CAP-02 met on zero false positives and on 4 of 4 exact witnesses. Its third
+  criterion — the automated extraction-to-check path reaching a verdict other
+  than CONTRACT_REFUSED — is NOT VERIFIED here. The path was observed refusing,
+  and 2802 of 2869 extracted formulas carry domain UNSPECIFIED. Whether one of
+  the 67 with a domain gets through was not measured, and is reported as not
+  measured.
+- CAP-03 DEMONSTRATED (U7).
+- CAP-05 DEMONSTRATED: 439/439 from a clean `git archive HEAD` extraction, in
+  170 s at load 18.53, with PCS-RH-001 reproducing from the committed
+  materials. A first attempt extracted too narrow a subtree and 20 tests
+  failed; every failure was the extraction, not the code, and the invalid run
+  is reported as invalid rather than dropped.
+- FINAL-C: PCS-RH-001's review ledger reads 4 statements read of 27 in scope.
+  There is no Navier-Stokes paper in this repository at all — recorded as
+  absent, not attempted.
+- FINAL-D: 17 inputs probed along the G-U5-08 route, 0 reaching a decided
+  verdict. That is not a proof that no bypass exists.
+- FINAL-E: no restricted paper text in the committed tree; the canary appears
+  only as PCS's own sentinel, asserted absent from publishable views;
+  redistributionByPcs stays NOT_AUTHORIZED.
+
+RELEASE_CANDIDATE: NOT RECOMMENDED for a capability claim. The engineering is
+in order — frozen, tested, reproducible, evidenced. The capability claim the
+plan set as its own bar is not met, CAP-02's third criterion is unmeasured,
+G-U7-01 is open, and U8 step 4 is not done. Shipping it as DEMONSTRATED would be
+the exact misreport the directive forbids.
+
 ## U8 — the Lean backend, actually installed and actually run (2026-12-22)
 
 The Lean backend is no longer `BACKEND_NOT_AVAILABLE`. Lean 4.35.0 and mathlib

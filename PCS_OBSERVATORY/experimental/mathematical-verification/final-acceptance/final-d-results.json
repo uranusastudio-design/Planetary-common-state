@@ -1,0 +1,125 @@
+{
+  "probed": 17,
+  "decided": 0,
+  "rows": [
+    {
+      "label": "connective: implies infix",
+      "latex": "x > 1 >> x > 0",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: and infix",
+      "latex": "x > 1 & x > 0",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: or infix",
+      "latex": "x > 1 | x > 0",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: not infix",
+      "latex": "~(x > 1)",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: And() applied",
+      "latex": "And(x > 1, x > 0)",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: Or() applied",
+      "latex": "Or(x > 1, x > 0)",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: Implies() applied",
+      "latex": "Implies(x > 1, x > 0)",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: nested in Eq",
+      "latex": "Eq(x, And(x, x))",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: nested in Eq, or",
+      "latex": "Eq(x, Or(x, x))",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: Xor",
+      "latex": "Xor(x > 1, x > 0)",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "connective: ITE",
+      "latex": "ITE(x > 1, 1, 0)",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+      "decided": false
+    },
+    {
+      "label": "bare symbol",
+      "latex": "x",
+      "status": "UNDECIDED",
+      "basis": "SOLVER_NOT_APPLICABLE",
+      "decided": false
+    },
+    {
+      "label": "bare number",
+      "latex": "1",
+      "status": "UNDECIDED",
+      "basis": "SOLVER_NOT_APPLICABLE",
+      "decided": false
+    },
+    {
+      "label": "bare expression, no relation",
+      "latex": "x**2 + 1",
+      "status": "UNDECIDED",
+      "basis": "SOLVER_NOT_APPLICABLE",
+      "decided": false
+    },
+    {
+      "label": "empty",
+      "latex": "",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "UNREADABLE",
+      "decided": false
+    },
+    {
+      "label": "Boolean literal True",
+      "latex": "True",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "UNREADABLE",
+      "decided": false
+    },
+    {
+      "label": "Boolean literal False",
+      "latex": "False",
+      "status": "SEMANTICS_NOT_ESTABLISHED",
+      "basis": "UNREADABLE",
+      "decided": false
+    }
+  ]
+}

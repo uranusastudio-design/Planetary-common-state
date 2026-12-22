@@ -1,0 +1,21 @@
+=== domain inference ===
+{
+  "bare": {
+    "latex": "\\zeta(s) = \\sum_{n=1}^{\\infty} n^{-s}",
+    "role": "ASSERTED_IDENTITY",
+    "domain": "UNSPECIFIED"
+  },
+  "withCondition": {
+    "latex": "\\zeta(s) = \\sum_{n=1}^{\\infty} n^{-s}, \\quad \\Re s > 1",
+    "role": "ASSERTED_INEQUALITY",
+    "domain": "UNSPECIFIED"
+  },
+  "divisionRisk": {
+    "latex": "f(x) = \\frac{1}{x - 1}",
+    "role": "ASSERTED_IDENTITY",
+    "domain": "UNSPECIFIED"
+  }
+}
+
+=== CHECK_STATUS vocabulary ===
+BACKEND_NOT_AVAILABLE, CONTRACT_REFUSED, NOT_PARSED, TRUE_ON_STATED_DOMAIN, FALSE_WITH_WITNESS, FALSE_ON_STATED_DOMAIN, UNDECIDED, FALSE_AT_WITNESS, HOLDS_AT_WITNESS, WITNESS_OUTSIDE_DOMAIN, UNDEFINED_IN_STATED_DOMAIN, DOMAIN_NOT_ESTABLISHED, BUDGET_EXHAUSTED, SEMANTICS_NOT_ESTABLISHED

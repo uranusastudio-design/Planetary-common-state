@@ -1,0 +1,51 @@
+{
+  "report": {
+    "A_correct": {
+      "statements": 1,
+      "proofsAttached": 1,
+      "pcsVerdictOnValidity": [
+        "NOT_ASSESSED"
+      ],
+      "detectedTheGap": null,
+      "detectedFiniteEvidence": null
+    },
+    "B_hidden_gap": {
+      "statements": 1,
+      "proofsAttached": 1,
+      "pcsVerdictOnValidity": [
+        "NOT_ASSESSED"
+      ],
+      "detectedTheGap": "gap",
+      "detectedFiniteEvidence": null
+    },
+    "C_numerics_hold_claim_false": {
+      "statements": 1,
+      "proofsAttached": 1,
+      "pcsVerdictOnValidity": [
+        "NOT_ASSESSED"
+      ],
+      "detectedTheGap": null,
+      "detectedFiniteEvidence": "Verified for"
+    }
+  },
+  "lean": {
+    "status": "BACKEND_NOT_AVAILABLE",
+    "backend": "LEAN",
+    "backendCannotDo": [
+      "Tell you that the formal statement is the paper statement. That correspondence is a human judgement and is the usual place a formalisation goes wrong.",
+      "Distinguish a complete proof from one closed by sorry, unless the report is read for it.",
+      "Be assumed present. Lean with mathlib is a multi-gigabyte toolchain: it is installed in the development environment where this layer is built and tested, and it is NOT present in the deployed Worker, which has no filesystem to put it on. A Lean result therefore comes from a developer machine and a recorded build log, never from a live request.",
+      "Be re-run by a reader without the toolchain. Reproducing a Lean result means installing the pinned toolchain and mathlib revision and building; reading the recorded log is taking this laboratory's word for it."
+    ],
+    "isProof": false,
+    "isProofMeans": "No status this module can return is a proof. SYMPY computes; LEAN, when present, checks a formal statement that a human must still match to the paper.",
+    "reason": "No Lean toolchain is present in this environment. No file was compiled and no theorem was checked.",
+    "outcomesThatWouldBeReported": [
+      "COMPILED",
+      "THEOREM_KERNEL_CHECKED",
+      "PROOF_INCOMPLETE",
+      "EXTRA_AXIOMS",
+      "PAPER_CORRESPONDENCE"
+    ]
+  }
+}
