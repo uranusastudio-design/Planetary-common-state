@@ -1,22 +1,28 @@
-# PCS-MVL-V2 — U5 architecture, revised twice
+# PCS-MVL-V2 — U5 architecture, revised three times
 
-Design revision 2, 2026-12-22 (Asia/Taipei).
+Design revision 3, 2026-12-22 (Asia/Taipei).
 
 - Revision 1 answered GPT's three design requirements (local mathematical
   verification, unified dependency contract, proof obligations).
+- Revision 3 folds in GPT's two tightenings of the revision-2 design, and
+  corrects one thing revision 2 got wrong on its own account (§4,
+  `verification-report.mjs`).
 - Revision 2 carries GPT's review ruling
   `ARCHITECTURE = ACCEPTED_WITH_REQUIRED_CLARIFICATIONS` and its six required
   conditions, and adds one hazard the review did not know about, found while
   measuring what that review asked to be measured.
 
-**Nothing here is implemented.** U5 implementation needs its own
-authorization. Revises §4 and §5 of `PCS-MVL-V2-U5-INVENTORY-01.md`; that
+**Implementation is authorized** by Alvin, 2026-12-22, against this
+document. Revises §4 and §5 of `PCS-MVL-V2-U5-INVENTORY-01.md`; that
 document and the K01-K07 probe are kept unchanged, including the error
 revision 1 corrects.
 
     U5 INVENTORY      ACCEPTED
-    U5 ARCHITECTURE   ACCEPTED_WITH_REQUIRED_CLARIFICATIONS
-    U5 IMPLEMENTATION NOT_STARTED
+    U5 ARCHITECTURE   ACCEPTED
+    U5 DESIGN BASELINE 74cd016d
+    U5 IMPLEMENTATION authorized by Alvin 2026-12-22
+    G-U5-08           U3 KNOWN_DEFECT + U5 MANDATORY_GUARD (P0)
+    U3 ROOT CAUSE     PENDING_AUTHORIZATION
     proofValidity     NOT_ASSESSED
     CAP-04            NOT_ESTABLISHED
 
@@ -94,11 +100,30 @@ Scope of the finding, stated carefully:
 - The frozen engines are **not modified**. This is closed on U5's side.
 
 **Required design constraint.** U5 whitelists before it calls: an obligation
-may be sent to the engine only when its top-level head is one of the twelve
+may be sent to the engine only when its outermost head is one of the twelve
 recognised relation heads. Any expression containing `Implies`, `And`, `Or`,
 `Not`, `Xor` or any other logical connective is `MACHINE_REFUSED` by U5 and is
-never posed to the engine. An inference is refuted by **two separate
+never posed to the engine. An inference is refuted by **two bound
 single-relation calls**, per §1.2, never by handing the implication over.
+
+**Tightening 1 (GPT).** The scan is over the **whole expression tree**, not
+the outermost node. Revision 2 wrote "top-level head", and a connective
+nested below a permitted head would have sailed through: `Eq(x, And(y, z))`
+has a permitted head and must still be refused. A guard that only inspects
+the outermost node is the same mistake as a review bound to an identifier
+rather than to the text. The implementation scans every identifier in the
+expression, refuses on any known connective or boolean operator anywhere in
+it (`&`, `|`, `~`, `>>`, `<<`, `^` included), and then requires every
+remaining name to be a declared variable, a declared function, or a member of
+a **closed** function allow-list. Unbalanced brackets, or anything it cannot
+read, fail closed.
+
+**Dual classification.** G-U5-08 is recorded in two places at once, and must
+be: a `KNOWN_DEFECT` against frozen U3, whose root-cause fix is owed and
+`PENDING_AUTHORIZATION`, and a `MANDATORY_GUARD` on U5, which is built here.
+Recording it in only one place would have lost either the obligation or the
+guard. The guard prevents U5 from asking the question; it does not repair
+the engine, and a direct caller of the frozen engine is still exposed.
 
 ## 1. Step verifiability
 
@@ -146,6 +171,29 @@ If the premise cannot be confirmed to hold at the point, the conclusion's
 counterexample **may not be promoted to an inference counterexample**. It
 stays `REFUTED_FORMULA_RELATION` about the conclusion alone, or
 `NOT_ESTABLISHED`.
+
+**Tightening 2 (GPT).** Revision 2 said "two separate single-relation calls"
+and said nothing about tying them together. Two calls that are not bound are
+two unrelated facts, and assembling a refutation out of them is **D-U4-06
+re-enacted inside the new mechanism**: a result about one claim attributed to
+another. Five things must be identical across both executions, and each is
+**recomputed from the execution records**, never taken from the caller:
+
+1. **the witness** — the same assignment, legitimate and **COMPLETE** in
+   both; a partial assignment establishes nothing (U3's L-6);
+2. **the variable semantics** — the same U4 semantic-snapshot hash;
+3. **the domain**;
+4. **the assumptions**;
+5. **the applicability conditions** of the original claim.
+
+Each execution is additionally put through U4's `verifyExecutionAgainst` and
+must come back `BOUND` to this step's own transcription and semantics.
+
+And the premise must report **`HOLDS_AT_WITNESS`**, not merely "not refuted".
+`UNDECIDED`, `WITNESS_OUTSIDE_DOMAIN` and `SEMANTICS_NOT_ESTABLISHED` are all
+failures to establish the premise, and none of them may stand in for holding.
+Any of the five differing, any binding short of `BOUND`, or a premise that
+does not hold, yields `NOT_ESTABLISHED` with the reason recorded.
 
 ## 2. The unified dependency contract
 
@@ -310,7 +358,7 @@ stays `NOT_ASSESSED`. No score, no percentage.
 | `proof-check.mjs` | `checkWithSympy`, `refuteWithWitness`, the 14 statuses | **none — frozen** |
 | `source-contract.mjs` | per-step source chain, `contractVerdict`, snapshot hashes | reused as-is |
 | `execution-record.mjs` | `execute`, `verifyExecutionAgainst` per obligation | reused as-is |
-| `verification-report.mjs` | step-level report, derived statuses | extended, contract unchanged |
+| `verification-report.mjs` | composed by U5's step report | **none — frozen at `2d9e81d5`**. Revision 2 said "extended"; that was wrong. |
 | `dependency-layers.mjs` | L1 / L2 / L3 and the reader rule | adopted whole |
 | `statement-review.mjs` | reviewer discharge, forbidden outcomes | adopted whole |
 | `audit-statements.mjs` | where a proof is; `proofValidity` NOT_ASSESSED | reused as-is |
@@ -320,6 +368,14 @@ stays `NOT_ASSESSED`. No score, no percentage.
 
 **No new mathematical engine.** Every computed obligation is discharged by an
 engine that is already frozen.
+
+**Correction, found while implementing.** Revision 2's table said
+`verification-report.mjs` would be *extended*. That file is **U4-frozen at
+`2d9e81d5`**, and extending it would have violated 不修改 U1–U4 凍結實作 —
+in the very document that records the constraint. U5's step report is a
+**new module that composes it**, leaving the frozen file untouched. The same
+applies to `verification-status.mjs`: U5 adds its vocabulary in its own
+module rather than editing the frozen one.
 
 ## 5. Implementation order
 
@@ -332,12 +388,13 @@ engine that is already frozen.
    Closes G-U5-08. *This precedes phase 4 deliberately: nothing is sent to
    the engine until the gun is unloaded.*
 4. **Computed obligations** through `execute()`, each carrying a bound
-   execution record.
+   execution record, and the paired-execution binding of §1.2 tightening 2.
 5. **Scope source, completeness and escalation.** §2.4 and the
    `NUMERICAL_EVIDENCE` row. Closes G-U5-01.
 6. **Hypothesis discharge.** `CITE_THEOREM`. Closes G-U5-03.
-7. **Structural checks**, then the step-level report extending
-   `verification-report.mjs`, with the publication whitelist applied.
+7. **Structural checks**, then the step-level report as a **new module
+   composing** `verification-report.mjs` rather than editing it — that file
+   is U4-frozen — with the publication whitelist applied.
 
 G-U5-04 is not a phase. It is closed only to the extent that `NONE_RECORDED`
 and `OUT_OF_SCOPE` make absence countable.
@@ -396,6 +453,10 @@ by refusing everything has failed** — J08's lesson.
 | Q05 | a missing or unknown scope does not discharge (`NOT_ESTABLISHED` ≠ `COVERED`) | GPT 5.5 |
 | Q06 | an empty case split, and an unrecognised rule, do not auto-pass | GPT 5.6 |
 | Q07 | an expression containing a logical connective is refused by U5 and never reaches the engine | G-U5-08 |
+| Q08 | a connective **nested below a permitted head** (`Eq(x, And(y, z))`) is refused; the scan is whole-tree | GPT tightening 1 |
+| Q09 | a premise/conclusion pair whose witness, semantic hash, domain, assumptions or applicability differ between the two executions yields `NOT_ESTABLISHED`, not a refutation | GPT tightening 2 |
+| Q10 | a premise that is merely **not refuted** (`UNDECIDED`, `WITNESS_OUTSIDE_DOMAIN`) does not stand in for `HOLDS_AT_WITNESS` | GPT tightening 2 |
+| Q11 | a **partial** witness assignment refutes nothing, on either half | GPT tightening 2, U3 L-6 |
 
 Plus: a **mutation run** on the discharge predicate, the scope comparison, the
 non-vacuity guard and the connective whitelist, each mutation required to
