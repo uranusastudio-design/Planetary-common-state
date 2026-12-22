@@ -185,9 +185,19 @@ test("the count is what the report says, so the report cannot quietly age", () =
   //   executed           176 -> 177   +1
   //   shared closure      94 ->  94
   //   tracked outside     82 ->  83   +1
-  assert.equal(executed.size, 177);
+  //
+  // 2026-12-22: pcs-gift-opening.js (the gift that opens the entry page,
+  // Alvin's request) admitted the same way as pcs-festive.js - its own
+  // content-derived token in index.html, an additions record, and a frozen
+  // baseline. The frozen entry-page files are untouched. Not in OFF_GRAPH, so
+  // the shared closure and its token do not move.
+  //
+  //   executed           177 -> 178   +1
+  //   shared closure      94 ->  94
+  //   tracked outside     83 ->  84   +1
+  assert.equal(executed.size, 178);
   assert.equal(executed.size - unguarded.length, 94);
-  assert.equal(unguarded.length, 83);
+  assert.equal(unguarded.length, 84);
 });
 
 // ---------------------------------------------------------------------------
