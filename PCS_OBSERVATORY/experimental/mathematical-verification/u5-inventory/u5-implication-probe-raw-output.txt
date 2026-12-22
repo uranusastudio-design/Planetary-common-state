@@ -1,0 +1,44 @@
+
+=== L09 — can the engine be handed an implication?
+  status: UNDECIDED
+  relationHead: null
+  semantics.semantics: "ESTABLISHED"
+  MEASURED: this is what the frozen engine does with Implies — not a guess
+
+=== L10 — a false implication
+  status: FALSE_ON_STATED_DOMAIN
+  witness: null
+
+=== L11 — a point where the conclusion fails but the premise does not hold
+  conclusion x>2 at x=0: FALSE_AT_WITNESS
+  premise    x>3 at x=0: FALSE_AT_WITNESS
+  READS AS: both come back FALSE_AT_WITNESS. The engine reports each claim at the point; it does NOT report whether the inference survives. Deciding that x=0 refutes "x>3 therefore x>2" would be U5 doing it, wrongly.
+
+=== L12 — a point that satisfies the premise and falsifies the conclusion
+  premise    x>1 at x=3/2: HOLDS_AT_WITNESS
+  conclusion x>2 at x=3/2: FALSE_AT_WITNESS
+  READS AS: HOLDS_AT_WITNESS and FALSE_AT_WITNESS at the SAME point. This pair is what a legitimate inference refutation needs, and both halves come from the frozen engine.
+
+=== L13 — can a subset relation between two declared domains be decided?
+  status: SEMANTICS_NOT_ESTABLISHED
+  semantics.semantics: "NOT_ESTABLISHED"
+  MEASURED: the six domains are an enum (NATURAL INTEGER REAL POSITIVE_REAL COMPLEX UNSPECIFIED); there is no set-inclusion question to ask the engine
+
+=== L14 — can equivalence of two undeclared functions be decided?
+  status: SEMANTICS_NOT_ESTABLISHED
+  roles: {"f":"UNKNOWN_FUNCTION","x":"VARIABLE","g":"UNKNOWN_FUNCTION"}
+  MEASURED: refused, not answered
+
+=== L15 — G-U5-08: every Boolean connective, swept
+  Implies, true one    | UNDECIDED                  | head=null  | scope=null                             | truth: true everywhere
+  Implies, false one   | FALSE_ON_STATED_DOMAIN     | head=null  | scope=CLOSED_STATEMENT_DECIDED_EXACTLY | truth: TRUE at x = 3
+  Or                   | FALSE_ON_STATED_DOMAIN     | head=null  | scope=CLOSED_STATEMENT_DECIDED_EXACTLY | truth: TRUE at x = 0 and x = 3
+  And                  | FALSE_ON_STATED_DOMAIN     | head=null  | scope=CLOSED_STATEMENT_DECIDED_EXACTLY | truth: TRUE at x = 3
+  Not                  | FALSE_ON_STATED_DOMAIN     | head=null  | scope=CLOSED_STATEMENT_DECIDED_EXACTLY | truth: TRUE at x = 0
+  bare expression      | UNDECIDED                  | head=null  | scope=null                             | truth: not a statement
+  control: Eq          | TRUE_ON_STATED_DOMAIN      | head=null  | scope=null                             | truth: true everywhere
+  control: Gt          | FALSE_WITH_WITNESS         | head=Gt    | scope=null                             | truth: false at x = 0
+  FINDING: Implies / Or / And / Not all return FALSE_ON_STATED_DOMAIN with scope CLOSED_STATEMENT_DECIDED_EXACTLY. Each is TRUE somewhere on REAL. No relation head is recognised, so no two sides are found, so the statement is judged to have no free variable and is decided as a closed one.
+  NOT A FIX: The frozen engine is NOT modified. This input is outside its declared contract. U5 closes it with a whitelist on its own side: no logical connective is ever posed to the engine.
+
+Every case called the frozen engine. Nothing written, nothing modified.

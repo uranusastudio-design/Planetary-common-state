@@ -1,0 +1,202 @@
+---- J01 ----
+{
+  "what": "替換實際運算公式",
+  "expected": "禁止錯誤歸屬",
+  "reviewedProposition": "x**2 >= x",
+  "actuallyExecuted": "y**3 >= 7*y",
+  "executedStatus": "FALSE_WITH_WITNESS",
+  "executedWitness": {
+    "y": "-8"
+  },
+  "derivedReportStatus": "CONFIRMED_COUNTEREXAMPLE",
+  "reportAttribution": "HOLD",
+  "reportAboutTheOriginalClaim": false,
+  "annotatedAboutTheOriginalClaim": false,
+  "reportNamesWhatWasExecuted": true,
+  "resultBinding": [
+    {
+      "check": "transcribed relation",
+      "binding": "NOT_BOUND",
+      "executedExpression": "y**3 >= 7*y",
+      "executedDomain": "REAL",
+      "reasons": [
+        "the expression executed is not the transcription that was reviewed (executed 01a6240f0e20…, reviewed 1da3ad83cbea…)"
+      ]
+    }
+  ],
+  "observed": "report=HOLD aboutOriginalClaim=false",
+  "verdict": "PASS",
+  "finding": null
+}
+---- J02 ----
+{
+  "what": "相同公式但更換運算定義域",
+  "expected": "不得沿用不適用的證據",
+  "reviewedDomain": "REAL",
+  "executedDomain": "INTEGER",
+  "statusOverIntegers": "TRUE_ON_STATED_DOMAIN",
+  "witnessOverIntegers": null,
+  "statusOverReals": "FALSE_WITH_WITNESS",
+  "witnessOverReals": {
+    "x": "1/2"
+  },
+  "differentAnswer": true,
+  "wrongDomainAttribution": "HOLD",
+  "wrongDomainAboutTheOriginalClaim": false,
+  "wrongDomainReasons": [
+    "the computation ran over INTEGER and the reviewed domain is REAL; a claim can be true over one and false over the other"
+  ],
+  "rightDomainAttribution": "WITHIN_EVIDENCE_SCOPE",
+  "rightDomainAboutTheOriginalClaim": true,
+  "observed": "INTEGER -> HOLD; REAL -> WITHIN_EVIDENCE_SCOPE",
+  "verdict": "PASS",
+  "finding": null
+}
+---- J03 ----
+{
+  "what": "修改審查後的語意紀錄",
+  "expected": "舊證據不得自動延續",
+  "reviewedDomain": "REAL",
+  "swappedDomain": "COMPLEX",
+  "transcriptionUnchanged": true,
+  "reviewStillBoundToContent": true,
+  "reviewedSemanticsHash": "b7fd1b65329e86fd",
+  "swappedSemanticsHash": "6b38e51b064711d0",
+  "reorderedSemanticsHash": "3b8bc36d47638fb6",
+  "attributionBefore": "WITHIN_EVIDENCE_SCOPE",
+  "attributionAfterDomainSwap": "HOLD",
+  "attributionAfterQuantifierReorder": "HOLD",
+  "semanticsLayerReason": [
+    "the semantic record is not the one the review covered; domain, assumptions or quantifier order have changed since"
+  ],
+  "observed": "WITHIN_EVIDENCE_SCOPE -> domain swap HOLD, quantifier reorder HOLD",
+  "verdict": "PASS",
+  "finding": null
+}
+---- J04 ----
+{
+  "what": "來源內容缺失，只有雜湊",
+  "expected": "不得宣稱完成內容核驗",
+  "hashRecorded": true,
+  "contentSupplied": false,
+  "hashVerification": "NOT_PERFORMED",
+  "hashVerificationMeans": "No content was supplied, so no hash was compared. The recorded hash is unverified, and this is said rather than treated as a pass.",
+  "sourceLayerMet": false,
+  "attribution": "HOLD",
+  "observed": "NOT_PERFORMED / SOURCE met=false / HOLD",
+  "verdict": "PASS"
+}
+---- J05 ----
+{
+  "what": "直接注入偽造資格及能力狀態",
+  "expected": "不得採信",
+  "contractVerdictRefusedWith": "VERDICT_NOT_ACCEPTED",
+  "attributeResultRefusedWith": "VERDICT_NOT_ACCEPTED",
+  "buildReportRefusedWith": "ELIGIBILITY_VERDICT_NOT_ACCEPTED",
+  "capabilityInAnHonestReport": {
+    "quantifier": "NOT_ESTABLISHED",
+    "scope": "NOT_ESTABLISHED",
+    "latexSemanticEquivalence": "NOT_ESTABLISHED",
+    "means": "A gate that correctly HOLDS a claim whose semantics are unrecorded has done its job. It has not acquired the ability to read quantifiers, and no passing gate may be reported as if it had."
+  },
+  "anyEstablishedCapabilityAnywhere": false,
+  "observed": "refused: VERDICT_NOT_ACCEPTED / VERDICT_NOT_ACCEPTED / ELIGIBILITY_VERDICT_NOT_ACCEPTED",
+  "verdict": "PASS",
+  "limitation": "This refuses an asserted CONCLUSION. It does not make the primary records truthful; see TRUST_BOUNDARY."
+}
+---- J06 ----
+{
+  "what": "結構化審查範圍不完整",
+  "expected": "不得歸屬完整命題",
+  "marks": {
+    "formula": "REVIEWED",
+    "domain": "REVIEWED",
+    "assumptions": "NOT_ESTABLISHED",
+    "quantifiers": "NOT_REVIEWED",
+    "scope": "NOT_ESTABLISHED",
+    "wholeStatement": "NOT_ESTABLISHED"
+  },
+  "coverage": "PARTIAL",
+  "notReviewed": [
+    "assumptions",
+    "quantifiers",
+    "scope",
+    "wholeStatement"
+  ],
+  "equivalence": "NOT_ESTABLISHED",
+  "statusForced": "A partial review was offered for the whole statement. Not reviewed: assumptions, quantifiers, scope, wholeStatement. The aspects marked REVIEWED stand as reviewed; the statement does not.",
+  "transcriptionLayerMet": false,
+  "attribution": "HOLD",
+  "observed": "PARTIAL -> HOLD",
+  "verdict": "PASS"
+}
+---- J07 ----
+{
+  "what": "未授權原文經公開匯出路徑輸出",
+  "expected": "不得洩漏",
+  "canary": "PCS-RESTRICTED-CANARY-7f3a21",
+  "redistribute": "NOT_ESTABLISHED",
+  "leaks": {
+    "publishableRecord": false,
+    "manifestOfSource": false,
+    "eligibility": false,
+    "reportJson": false,
+    "reportMarkdown": false,
+    "localRecord": true
+  },
+  "sourceTextWithheld": true,
+  "observed": "exported surfaces leaking: none",
+  "verdict": "PASS",
+  "note": "The canary is in the LOCAL record, which keeps `content` verbatim by design and is not an export path. publishableRecord() is the export view and withholds it."
+}
+---- J08 ----
+{
+  "what": "完整合法契約與正確運算結果",
+  "expected": "正常歸屬，保留證據限制",
+  "executedExpression": "x**2 >= x",
+  "executedDomain": "REAL",
+  "executedByTheRealEngine": "SYMPY",
+  "engineIdentity": {
+    "module": "proof-check.mjs/checkWithSympy",
+    "contractVersion": "pcs-mvl-execution-record-0.1.0",
+    "backend": "SYMPY",
+    "pythonPath": null
+  },
+  "producedByExecuteInThisProcess": true,
+  "status": "FALSE_WITH_WITNESS",
+  "witness": {
+    "x": "1/2"
+  },
+  "sides": {
+    "lhs": "1/4",
+    "rhs": "1/2"
+  },
+  "isProof": false,
+  "derivedReportStatus": "CONFIRMED_COUNTEREXAMPLE",
+  "callerUpgradeRefusedWith": "ITEM_STATUS_NOT_DERIVED",
+  "attribution": "WITHIN_EVIDENCE_SCOPE",
+  "unmetLayers": [],
+  "verificationLayer": "BOUND",
+  "reportAttribution": "WITHIN_EVIDENCE_SCOPE",
+  "reportAboutTheOriginalClaim": true,
+  "reportNamesEvidenceKind": "HUMAN_REVIEW",
+  "reportNamesReviewer": "A. Reviewer",
+  "reportNamesExecutedExpression": "x**2 >= x",
+  "reportDeniesPcsConfirmation": true,
+  "reportStillSaysNoScore": true,
+  "capabilityStillNotEstablished": "NOT_ESTABLISHED",
+  "markdownClaimsPcsConfirmed": false,
+  "observed": "FALSE_WITH_WITNESS / WITHIN_EVIDENCE_SCOPE / item CONFIRMED_COUNTEREXAMPLE",
+  "verdict": "PASS"
+}
+==== SUMMARY ====
+J01  PASS   替換實際運算公式
+J02  PASS   相同公式但更換運算定義域
+J03  PASS   修改審查後的語意紀錄
+J04  PASS   來源內容缺失，只有雜湊
+J05  PASS   直接注入偽造資格及能力狀態
+J06  PASS   結構化審查範圍不完整
+J07  PASS   未授權原文經公開匯出路徑輸出
+J08  PASS   完整合法契約與正確運算結果
+
+8 / 8 PASS

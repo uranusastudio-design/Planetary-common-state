@@ -126,3 +126,16 @@ absent, `index.html` has no `<form>`, and no module touches
 `localStorage`, `sessionStorage`, IndexedDB or `document.cookie`.
 
 The new sentence is weaker than the old one. It is also true.
+
+---
+
+## Addendum, 2026-12-23: the sentence was not exact
+
+"Zero requests from every action" was wrong, on the live v1 page as well. The
+engine loads when Evaluate is first pressed, which is two requests to this site,
+`expression.mjs` and `decimal.mjs`. The earlier run counted them as page load.
+
+They are plain GETs for fixed files and carry nothing the visitor typed. No other
+action makes a request. Measured on production v1 and on this version:
+`u4-reopen-g-rel-01/raw/privacy-requests.out`. The page now says this, and
+`browser-e2e.test.mjs` fails if it stops being true.

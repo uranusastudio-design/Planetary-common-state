@@ -1,0 +1,13 @@
+source      : RH_Dirichlet_short.tex
+sha256      : 8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723
+extracted   : 2869
+with a declared domain: 67
+
+by domain : {"POSITIVE_REAL":41,"INTEGER":19,"COMPLEX":3,"REAL":4}
+by refusal: {"VARIABLES_UNDECLARED":38,"ROLE_NOT_EVALUABLE":29}
+
+contract satisfied      : 0
+reached a verdict       : 0
+
+CAP-02 third criterion  : NOT MET
+Every formula with a declared domain is still refused. extractFormulas never sets freeVariables and assertCheckable requires it to be an array, so the domain is only half the contract. This is a structural property of the extraction path, not of this paper: no formula extracted by this code can satisfy the contract unaided, whatever its domain.

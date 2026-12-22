@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { analyse } from './build-paper-manifest.mjs';
 import { locateProof } from './audit-statements.mjs';
+import { scopeAudit } from './scope-reading.mjs';
 import { createLayeredGraph, MATCH_METHOD, LAYER } from './dependency-layers.mjs';
 
 const STATEMENT_PREFIXES = ['thm:', 'prop:', 'lem:', 'cor:', 'def:', 'conj:'];
@@ -255,6 +256,25 @@ export function buildLayers({ tex, root }) {
         'Reachability from the root was NOT ESTABLISHED for these, by explicit references or by candidate ones. That is a statement about the parser, not about the paper: it does not assert that they are unreachable under every possible mathematical dependency. It is also not an accusation — a statement the main theorem does not use should be here, and some of these are plainly auxiliary results for other parts of the paper.',
     },
     deferralTargetsFollowed: [...deferralTargets].sort(),
+    /* U7, gap 10. Every arrow below can be correct and the argument still be
+     * broken: a lemma proved for n <= 10^6 supporting a theorem about every
+     * integer records a perfectly accurate L1 edge. The layers say what the
+     * paper refers to. This says whether what it refers to is big enough.
+     *
+     * Read from the statement bodies, over the EXPLICIT edges only. A
+     * candidate edge is a reference the tool guessed at; accusing a paper of
+     * over-reach on the strength of a guessed dependency would be two guesses
+     * stacked. The widenings found here do not alter l1, l2 or l3. */
+    scope: scopeAudit({
+      statements: Object.fromEntries(
+        a.statements.filter((st) => st.label).map((st) => [st.label, st.body]),
+      ),
+      edges: graph.l1.map((e) => ({ from: e.from, to: e.to })),
+    }),
+    scopeNote:
+      'Computed over L1 only, from the statement text. A scope this reader cannot read is '
+      + 'NOT_ESTABLISHED and is listed apart from the widenings: refusing to compare is not '
+      + 'a finding of over-reach.',
     l1: graph.l1,
     l2: graph.l2,
     l3: graph.l3,

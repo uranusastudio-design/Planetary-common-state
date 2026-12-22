@@ -1,0 +1,13 @@
+Implies(x>1, x>2)      SEMANTICS_NOT_ESTABLISHED  reason: LOGICAL_CONNECTIVE_NOT_SUPPORTED   basis: null | scope: null
+Or(x<=1, x>2)          SEMANTICS_NOT_ESTABLISHED  reason: LOGICAL_CONNECTIVE_NOT_SUPPORTED   basis: null | scope: null
+And(x>1, x>2)          SEMANTICS_NOT_ESTABLISHED  reason: LOGICAL_CONNECTIVE_NOT_SUPPORTED   basis: null | scope: null
+Not(x>1)               SEMANTICS_NOT_ESTABLISHED  reason: LOGICAL_CONNECTIVE_NOT_SUPPORTED   basis: null | scope: null
+Eq(x, And(x, x))       SEMANTICS_NOT_ESTABLISHED  reason: LOGICAL_CONNECTIVE_NOT_SUPPORTED   basis: null | scope: null
+Eq(x, Or(x, x))        SEMANTICS_NOT_ESTABLISHED  reason: LOGICAL_CONNECTIVE_NOT_SUPPORTED   basis: null | scope: null
+Eq(1, 2)               FALSE_ON_STATED_DOMAIN     reason: null                               basis: SIMPLIFY_REDUCED_TO_FALSE | scope: CLOSED_STATEMENT_DECIDED_EXACTLY
+Eq(1, 1)               TRUE_ON_STATED_DOMAIN      reason: null                               basis: null | scope: null
+Eq(x, x)               TRUE_ON_STATED_DOMAIN      reason: null                               basis: null | scope: null
+Eq(sqrt(x**2), x)      FALSE_WITH_WITNESS         reason: null                               basis: EXACT_RELATION_FAILS_AT_POINT | scope: null
+x**2 >= x              FALSE_WITH_WITNESS         reason: null                               basis: EXACT_RELATION_FAILS_AT_POINT | scope: null
+x**2+1 >= 2*x          TRUE_ON_STATED_DOMAIN      reason: null                               basis: EMPTY_NEGATION_SOLUTION_SET | scope: null
+Eq((x+1)**2, x**2+1)   FALSE_WITH_WITNESS         reason: null                               basis: EXACT_RELATION_FAILS_AT_POINT | scope: null

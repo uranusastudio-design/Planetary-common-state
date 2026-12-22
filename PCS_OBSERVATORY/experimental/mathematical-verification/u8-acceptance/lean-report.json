@@ -1,0 +1,119 @@
+{
+  "layer1_environmentAvailable": true,
+  "leanVersion": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "layer2_compiled": true,
+  "lakeExit": "0",
+  "sorriesFound": [],
+  "claims": {
+    "PcsVerify.X_mul_X": {
+      "statedInSource": true,
+      "axiomsPrinted": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "interpretation": {
+        "outcomes": [
+          "COMPILED",
+          "THEOREM_KERNEL_CHECKED"
+        ],
+        "extraAxioms": [],
+        "sorries": [],
+        "paperCorrespondence": "NOT_ASSESSED",
+        "paperCorrespondenceMeans": "nothing on its own — this is recorded by a named human reader, never by a tool",
+        "verifiedShorthandIsForbidden": "There is no single \"verified\" field. A caller that wants one must choose which of these outcomes it means and say so."
+      }
+    },
+    "PcsVerify.Z_mul_Z": {
+      "statedInSource": true,
+      "axiomsPrinted": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "interpretation": {
+        "outcomes": [
+          "COMPILED",
+          "THEOREM_KERNEL_CHECKED"
+        ],
+        "extraAxioms": [],
+        "sorries": [],
+        "paperCorrespondence": "NOT_ASSESSED",
+        "paperCorrespondenceMeans": "nothing on its own — this is recorded by a named human reader, never by a tool",
+        "verifiedShorthandIsForbidden": "There is no single \"verified\" field. A caller that wants one must choose which of these outcomes it means and say so."
+      }
+    },
+    "PcsVerify.Z_mul_X_eq_neg_X_mul_Z": {
+      "statedInSource": true,
+      "axiomsPrinted": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "interpretation": {
+        "outcomes": [
+          "COMPILED",
+          "THEOREM_KERNEL_CHECKED"
+        ],
+        "extraAxioms": [],
+        "sorries": [],
+        "paperCorrespondence": "NOT_ASSESSED",
+        "paperCorrespondenceMeans": "nothing on its own — this is recorded by a named human reader, never by a tool",
+        "verifiedShorthandIsForbidden": "There is no single \"verified\" field. A caller that wants one must choose which of these outcomes it means and say so."
+      }
+    },
+    "PcsVerify.Y_eq_I_smul_X_mul_Z": {
+      "statedInSource": true,
+      "axiomsPrinted": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "interpretation": {
+        "outcomes": [
+          "COMPILED",
+          "THEOREM_KERNEL_CHECKED"
+        ],
+        "extraAxioms": [],
+        "sorries": [],
+        "paperCorrespondence": "NOT_ASSESSED",
+        "paperCorrespondenceMeans": "nothing on its own — this is recorded by a named human reader, never by a tool",
+        "verifiedShorthandIsForbidden": "There is no single \"verified\" field. A caller that wants one must choose which of these outcomes it means and say so."
+      }
+    },
+    "PcsVerify.X_mul_Y_eq_I_smul_Z": {
+      "statedInSource": true,
+      "axiomsPrinted": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "interpretation": {
+        "outcomes": [
+          "COMPILED",
+          "THEOREM_KERNEL_CHECKED"
+        ],
+        "extraAxioms": [],
+        "sorries": [],
+        "paperCorrespondence": "NOT_ASSESSED",
+        "paperCorrespondenceMeans": "nothing on its own — this is recorded by a named human reader, never by a tool",
+        "verifiedShorthandIsForbidden": "There is no single \"verified\" field. A caller that wants one must choose which of these outcomes it means and say so."
+      }
+    }
+  },
+  "layerSeparation": {
+    "1_environment": "AVAILABLE",
+    "2_compiles": "YES",
+    "3_kernelChecked": "per claim, above",
+    "4_axiomsWithinStandard": "per claim, above — the standard is propext, Classical.choice, Quot.sound",
+    "5_formalStatementMatchesResearchStatement": "NOT_ESTABLISHED",
+    "6_researchProblemSettled": "NOT_ESTABLISHED",
+    "rule": "A pass at one layer is never promoted to the next. In particular, these five theorems being kernel-checked establishes that the Pauli identities as written in this file are true in mathlib's complex 2x2 matrices. It establishes nothing about any submitted paper, and nothing whatsoever about any Millennium Prize problem.",
+    "whatThisIsFor": "These five relations are also checked by the exact Gaussian-integer engine in pcs-mpli-algebra.js. Checking them here is a second witness with a different trust identity. The two are compared, not merged."
+  }
+}

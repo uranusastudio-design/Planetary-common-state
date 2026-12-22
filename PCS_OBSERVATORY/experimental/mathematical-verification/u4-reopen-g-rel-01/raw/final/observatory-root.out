@@ -1,0 +1,28 @@
+The Observatory's own suite, PCS_OBSERVATORY/*.test.js and *.test.mjs.
+Failure bodies are left out because they print whole source files; names and counts are filtered from the tool output.
+
+== merged release tree
+commit e05554c050f71bf950ef8276f973f4cc2690a68d
+ℹ fail 5
+ℹ pass 3672
+ℹ skipped 1
+ℹ tests 3678
+✖ Deep Space tablet header keeps level, fidelity, epoch and viewport overlays separated
+✖ UI fails closed for missing geometry, uncertainty, and unsupported time evolution
+✖ a rejected transformation also records where it was tried
+✖ distance quality distinguishes model, unresolved literature and unknown
+✖ failing tests:
+✖ outline builder rejects altered input before overwriting admitted artifacts
+
+== clean extraction of origin/main 68f59ecd (no .git directory)
+ℹ fail 6
+ℹ pass 3671
+ℹ skipped 1
+ℹ tests 3678
+✖ Deep Space tablet header keeps level, fidelity, epoch and viewport overlays separated
+✖ UI fails closed for missing geometry, uncertainty, and unsupported time evolution
+✖ a rejected transformation also records where it was tried
+✖ distance quality distinguishes model, unresolved literature and unknown
+✖ failing tests:
+✖ outline builder rejects altered input before overwriting admitted artifacts
+✖ 來源 commit 取自語料庫,不是執行腳本的工作區

@@ -1,0 +1,3538 @@
+{
+  "schemaVersion": "pcs-mvl-dependency-layers-0.2.0",
+  "builtAtUtc": "2026-12-22T12:06:03.154Z",
+  "source": {
+    "sha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+    "bytes": 2653827
+  },
+  "schemaVersionNote": "Schema 0.2.0 replaced every candidate edge's quotedReference with a sourceLocator. Earlier builds of this file published 20,241 characters of the source in 170 quoted phrases; they are removed, the 170 edges are unchanged, and the removal does not reach commits already pushed.",
+  "textWithheld": "No text from the source is recorded anywhere in this file. A candidate edge records where its reference sits — a character range and the source hash — so a reader can open the same place in their own legally obtained copy. The paper carries the arXiv perpetual non-exclusive licence 1.0, which grants arXiv the right to distribute it and grants no third party the right to redistribute it.",
+  "licence": {
+    "source": "arXiv perpetual, non-exclusive licence 1.0 (arxiv.org/licenses/nonexclusive-distrib/1.0)",
+    "verifiedFrom": "the abstract page of arXiv:2611.38136, read 2026-12-19",
+    "redistributionByPcs": "NOT_AUTHORIZED",
+    "correction": "An earlier record of this release stated the paper was CC BY 4.0 and used that to justify keeping quoted excerpts. That was never checked against arXiv and is wrong."
+  },
+  "layerMeanings": {
+    "L1": {
+      "id": "EXPLICIT_REFERENCE",
+      "level": 1,
+      "means": "A \\ref or \\eqref to a labelled statement, inside a statement body, its attached proof, or a section a deferral named.",
+      "establishes": "that the author pointed at this result from here",
+      "doesNotEstablish": "that the argument depends on it. A reference may be background, a comparison, a signpost, or a remark that the reader need not follow.",
+      "machineWritable": true
+    },
+    "L2": {
+      "id": "CANDIDATE_REFERENCE",
+      "level": 2,
+      "means": "A possible reference found some other way: in ordinary section prose outside any statement, written as a hand-typed number, or as an unnamed back-reference such as \"the previous lemma\".",
+      "establishes": "that something here may point at that result",
+      "doesNotEstablish": "anything at all about the paper. A candidate edge is a question for a reader, not a finding. It never becomes L1 and never becomes L3 on its own.",
+      "machineWritable": true
+    },
+    "L3": {
+      "id": "CONFIRMED_LOGICAL_DEPENDENCY",
+      "level": 3,
+      "means": "A person read the argument and recorded that it cannot proceed without the target.",
+      "establishes": "that this step needs that result, as judged by the named reader",
+      "doesNotEstablish": "that either statement is true, or that the step is valid.",
+      "machineWritable": false
+    }
+  },
+  "statistics": {
+    "root": "thm:rh",
+    "statementCount": 80,
+    "L1": {
+      "layer": "EXPLICIT_REFERENCE",
+      "edges": 45,
+      "reachable": 27,
+      "means": "A \\ref or \\eqref to a labelled statement, inside a statement body, its attached proof, or a section a deferral named.",
+      "doesNotEstablish": "that the argument depends on it. A reference may be background, a comparison, a signpost, or a remark that the reader need not follow."
+    },
+    "L2": {
+      "layer": "CANDIDATE_REFERENCE",
+      "edges": 170,
+      "reachableWithCandidates": null,
+      "unreviewed": 170,
+      "means": "A possible reference found some other way: in ordinary section prose outside any statement, written as a hand-typed number, or as an unnamed back-reference such as \"the previous lemma\".",
+      "doesNotEstablish": "anything at all about the paper. A candidate edge is a question for a reader, not a finding. It never becomes L1 and never becomes L3 on its own.",
+      "reachableWithCandidatesMeans": "Not computed, and not zero. Every candidate edge here leaves from a section label, while the walk starts at a statement, so no candidate edge is traversable from the root. The number would say something about the shape of the graph, not about the paper. Attaching these references to the statements near them would be a guess, so the tool does not."
+    },
+    "L3": {
+      "layer": "CONFIRMED_LOGICAL_DEPENDENCY",
+      "edges": 0,
+      "reachable": 1,
+      "means": "A person read the argument and recorded that it cannot proceed without the target.",
+      "doesNotEstablish": "that either statement is true, or that the step is valid."
+    },
+    "combined": null,
+    "combinedMeans": "The layers are not summed and no percentage is offered. A reachability figure is a property of the parsing rules, not a measure of how much of the paper has been verified. Confusing the two is the mistake this structure exists to prevent.",
+    "fullConnectivityIsNotTheGoal": "A statement the main theorem does not use should be unreachable from it. Reaching every node would mean the graph had stopped discriminating."
+  },
+  "reachability": {
+    "L1Only": [
+      "lem:auxiliary-residue-class",
+      "lem:integral-finite-type-projection",
+      "lem:marked-source-freeness",
+      "lem:positive-mellin-criterion",
+      "lem:ramified-short-generators",
+      "lem:terminal-branching-norm",
+      "lem:terminal-class-count",
+      "lem:upper-factorial-sums",
+      "lem:upper-tensor-class-sum",
+      "lem:weighted-lower-equivariance",
+      "prop:cancel",
+      "prop:chain-determinant-height",
+      "prop:common-period-adjoint",
+      "prop:full-orbital-stabilizer-bounds",
+      "prop:marked-completion-vectors",
+      "prop:marked-determinant",
+      "prop:marked-orbital-span",
+      "prop:marked-upper-estimates",
+      "prop:mixed-gram-inequality",
+      "prop:orbital-diagonal-moment",
+      "prop:ramified-source-codimension",
+      "prop:real-prime-remainder",
+      "prop:shortness-normalization",
+      "prop:translated-norm-and-index",
+      "prop:upper-terminal-norm",
+      "prop:zero-free-auxiliary-twist",
+      "thm:rh"
+    ],
+    "addedByCandidates": [],
+    "addedByCandidatesMeans": "Nodes added by candidate edges are NOT reachable in any confirmed sense. They are listed so a reader can see what the candidate layer would change if it were believed, which it should not be until reviewed. An empty list does not mean the candidate layer is worthless: see statistics.L2.",
+    "reachabilityNotEstablished": [
+      "lem:adjacent-eichler-moment",
+      "lem:carrier-uniform-approximation",
+      "lem:circle-mean-peak-estimate",
+      "lem:common-real-slice",
+      "lem:common-torsion-specialization",
+      "lem:continuous-attachment-stable-lattice",
+      "lem:discriminant-pair-lattice",
+      "lem:finite-pivot-null",
+      "lem:formal-degree-weight-comparison",
+      "lem:marked-column-valuation",
+      "lem:marked-compression-determinant",
+      "lem:marked-equal-link-weight",
+      "lem:marked-finite-fixer-mass",
+      "lem:marked-gluing-period-vanishing",
+      "lem:marked-real-frequency-decay",
+      "lem:marked-spherical-annihilation",
+      "lem:normalized-elliptic-jet-base-change",
+      "lem:open-rational-factorization",
+      "lem:period-basis-full-rank",
+      "lem:period-chart-graded-coordinates",
+      "lem:relative-crystalline-sum",
+      "lem:representatives-fixed-lattice",
+      "lem:seesaw-ramified-sandwich",
+      "lem:selmer-relations",
+      "lem:sharp-selmer",
+      "lem:total-local-denominators",
+      "lem:translated-span-dimension",
+      "lem:upper-cm-transport",
+      "lem:upper-gaussian-kernel",
+      "lem:weil-vacuum-composition",
+      "prop:adjacent-paired-unfolding",
+      "prop:chain-determinant-ratio",
+      "prop:clearing-on-original-tests",
+      "prop:crystalline-filtration-cup-exponent",
+      "prop:crystalline-off-level-colength",
+      "prop:first-lift-gram",
+      "prop:four-block-numerator",
+      "prop:joint-norm-selmer-twist",
+      "prop:main-critical-height",
+      "prop:marked-definite-dimension",
+      "prop:marked-frobenius-polynomial",
+      "prop:marked-level-primes",
+      "prop:marked-line-norm",
+      "prop:marked-open-orbital-bound",
+      "prop:marked-petersson-blocks",
+      "prop:marked-real-period",
+      "prop:measured-deep-terminal-period",
+      "prop:measured-seesaw",
+      "prop:normalized-period-exchange",
+      "prop:orbital-mixed-moment",
+      "prop:orbital-truncation-error",
+      "prop:source-hecke-colength",
+      "prop:tame-cup-exponent"
+    ],
+    "reachabilityNotEstablishedMeans": "Reachability from the root was NOT ESTABLISHED for these, by explicit references or by candidate ones. That is a statement about the parser, not about the paper: it does not assert that they are unreachable under every possible mathematical dependency. It is also not an accusation — a statement the main theorem does not use should be here, and some of these are plainly auxiliary results for other parts of the paper."
+  },
+  "deferralTargetsFollowed": [
+    "sec:marked-determinant-assembly",
+    "sec:prime-remainder"
+  ],
+  "scope": {
+    "version": "pcs-mvl-scope-reading-0.1.0",
+    "scopesRead": {
+      "thm:rh": "UNIVERSAL",
+      "lem:auxiliary-residue-class": "NOT_ESTABLISHED",
+      "prop:marked-level-primes": "NOT_ESTABLISHED",
+      "prop:marked-upper-estimates": "NOT_ESTABLISHED",
+      "prop:marked-determinant": "NOT_ESTABLISHED",
+      "prop:cancel": "NOT_ESTABLISHED",
+      "lem:marked-source-freeness": "NOT_ESTABLISHED",
+      "prop:ramified-source-codimension": "NOT_ESTABLISHED",
+      "lem:total-local-denominators": "NOT_ESTABLISHED",
+      "lem:terminal-class-count": "NOT_ESTABLISHED",
+      "lem:integral-finite-type-projection": "NOT_ESTABLISHED",
+      "lem:upper-factorial-sums": "NOT_ESTABLISHED",
+      "lem:ramified-short-generators": "NOT_ESTABLISHED",
+      "lem:upper-cm-transport": "NOT_ESTABLISHED",
+      "lem:upper-gaussian-kernel": "NOT_ESTABLISHED",
+      "prop:upper-terminal-norm": "NOT_ESTABLISHED",
+      "lem:terminal-branching-norm": "NOT_ESTABLISHED",
+      "prop:shortness-normalization": "NOT_ESTABLISHED",
+      "prop:marked-petersson-blocks": "NOT_ESTABLISHED",
+      "prop:full-orbital-stabilizer-bounds": "NOT_ESTABLISHED",
+      "prop:orbital-diagonal-moment": "NOT_ESTABLISHED",
+      "prop:orbital-mixed-moment": "NOT_ESTABLISHED",
+      "prop:marked-definite-dimension": "NOT_ESTABLISHED",
+      "lem:finite-pivot-null": "SINGLE_POINT",
+      "lem:marked-finite-fixer-mass": "NOT_ESTABLISHED",
+      "lem:marked-real-frequency-decay": "NOT_ESTABLISHED",
+      "prop:marked-real-period": "UNIVERSAL",
+      "lem:formal-degree-weight-comparison": "NOT_ESTABLISHED",
+      "lem:open-rational-factorization": "NOT_ESTABLISHED",
+      "prop:marked-open-orbital-bound": "NOT_ESTABLISHED",
+      "prop:orbital-truncation-error": "NOT_ESTABLISHED",
+      "lem:representatives-fixed-lattice": "NOT_ESTABLISHED",
+      "lem:discriminant-pair-lattice": "NOT_ESTABLISHED",
+      "lem:marked-equal-link-weight": "NOT_ESTABLISHED",
+      "lem:translated-span-dimension": "SINGLE_POINT",
+      "prop:marked-orbital-span": "SINGLE_POINT",
+      "lem:weil-vacuum-composition": "SINGLE_POINT",
+      "lem:weighted-lower-equivariance": "NOT_ESTABLISHED",
+      "lem:adjacent-eichler-moment": "NOT_ESTABLISHED",
+      "prop:adjacent-paired-unfolding": "UNIVERSAL",
+      "lem:seesaw-ramified-sandwich": "NOT_ESTABLISHED",
+      "prop:measured-seesaw": "NOT_ESTABLISHED",
+      "lem:marked-column-valuation": "NOT_ESTABLISHED",
+      "prop:source-hecke-colength": "NOT_ESTABLISHED",
+      "lem:upper-tensor-class-sum": "NOT_ESTABLISHED",
+      "prop:translated-norm-and-index": "NOT_ESTABLISHED",
+      "prop:mixed-gram-inequality": "NOT_ESTABLISHED",
+      "lem:selmer-relations": "NOT_ESTABLISHED",
+      "lem:sharp-selmer": "NOT_ESTABLISHED",
+      "lem:common-torsion-specialization": "UNIVERSAL",
+      "prop:marked-frobenius-polynomial": "NOT_ESTABLISHED",
+      "lem:continuous-attachment-stable-lattice": "NOT_ESTABLISHED",
+      "prop:joint-norm-selmer-twist": "NOT_ESTABLISHED",
+      "lem:relative-crystalline-sum": "NOT_ESTABLISHED",
+      "prop:marked-line-norm": "NOT_ESTABLISHED",
+      "lem:marked-spherical-annihilation": "NOT_ESTABLISHED",
+      "prop:clearing-on-original-tests": "NOT_ESTABLISHED",
+      "lem:marked-gluing-period-vanishing": "NOT_ESTABLISHED",
+      "prop:first-lift-gram": "NOT_ESTABLISHED",
+      "lem:common-real-slice": "UNIVERSAL",
+      "prop:normalized-period-exchange": "UNIVERSAL",
+      "lem:normalized-elliptic-jet-base-change": "NOT_ESTABLISHED",
+      "prop:four-block-numerator": "NOT_ESTABLISHED",
+      "prop:main-critical-height": "NOT_ESTABLISHED",
+      "prop:common-period-adjoint": "NOT_ESTABLISHED",
+      "lem:circle-mean-peak-estimate": "NOT_ESTABLISHED",
+      "lem:carrier-uniform-approximation": "UNIVERSAL",
+      "lem:marked-compression-determinant": "SINGLE_POINT",
+      "prop:measured-deep-terminal-period": "NOT_ESTABLISHED",
+      "prop:chain-determinant-ratio": "NOT_ESTABLISHED",
+      "prop:chain-determinant-height": "NOT_ESTABLISHED",
+      "prop:marked-completion-vectors": "NOT_ESTABLISHED",
+      "lem:positive-mellin-criterion": "NOT_ESTABLISHED",
+      "prop:zero-free-auxiliary-twist": "SINGLE_POINT",
+      "prop:real-prime-remainder": "NOT_ESTABLISHED",
+      "lem:period-chart-graded-coordinates": "NOT_ESTABLISHED",
+      "lem:period-basis-full-rank": "NOT_ESTABLISHED",
+      "prop:tame-cup-exponent": "NOT_ESTABLISHED",
+      "prop:crystalline-filtration-cup-exponent": "NOT_ESTABLISHED",
+      "prop:crystalline-off-level-colength": "NOT_ESTABLISHED"
+    },
+    "scopeWidening": [
+      {
+        "conclusion": "thm:rh",
+        "premise": "prop:zero-free-auxiliary-twist",
+        "conclusionScope": "UNIVERSAL",
+        "premiseScope": "SINGLE_POINT",
+        "support": "SCOPE_WIDENING",
+        "means": "The premise was established over a strictly smaller set than the conclusion asserts. The dependency may be recorded correctly and the argument still be broken: a lemma proved to 10^6 does not establish a statement about every integer.",
+        "detail": "one point is offered for an unbounded conclusion"
+      }
+    ],
+    "scopeNotEstablished": [
+      {
+        "conclusion": "thm:rh",
+        "premise": "prop:cancel",
+        "conclusionScope": "UNIVERSAL",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "thm:rh",
+        "premise": "lem:auxiliary-residue-class",
+        "conclusionScope": "UNIVERSAL",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "thm:rh",
+        "premise": "prop:real-prime-remainder",
+        "conclusionScope": "UNIVERSAL",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "thm:rh",
+        "premise": "lem:positive-mellin-criterion",
+        "conclusionScope": "UNIVERSAL",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-upper-estimates",
+        "premise": "prop:marked-orbital-span",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "SINGLE_POINT",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the conclusion's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-upper-estimates",
+        "premise": "prop:translated-norm-and-index",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-upper-estimates",
+        "premise": "prop:shortness-normalization",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-determinant",
+        "premise": "prop:chain-determinant-height",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-determinant",
+        "premise": "prop:marked-completion-vectors",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-determinant",
+        "premise": "prop:common-period-adjoint",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-determinant",
+        "premise": "prop:orbital-diagonal-moment",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-determinant",
+        "premise": "prop:ramified-source-codimension",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-determinant",
+        "premise": "lem:weighted-lower-equivariance",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-determinant",
+        "premise": "prop:translated-norm-and-index",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-determinant",
+        "premise": "prop:mixed-gram-inequality",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:cancel",
+        "premise": "prop:marked-upper-estimates",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:cancel",
+        "premise": "prop:marked-determinant",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:ramified-source-codimension",
+        "premise": "lem:marked-source-freeness",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "lem:integral-finite-type-projection",
+        "premise": "lem:terminal-class-count",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "lem:upper-factorial-sums",
+        "premise": "lem:terminal-branching-norm",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "lem:upper-gaussian-kernel",
+        "premise": "lem:upper-cm-transport",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:upper-terminal-norm",
+        "premise": "lem:upper-tensor-class-sum",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:upper-terminal-norm",
+        "premise": "lem:terminal-branching-norm",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:upper-terminal-norm",
+        "premise": "lem:upper-factorial-sums",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:orbital-diagonal-moment",
+        "premise": "prop:full-orbital-stabilizer-bounds",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:orbital-mixed-moment",
+        "premise": "prop:full-orbital-stabilizer-bounds",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-orbital-span",
+        "premise": "prop:shortness-normalization",
+        "conclusionScope": "SINGLE_POINT",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:translated-norm-and-index",
+        "premise": "lem:upper-tensor-class-sum",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:translated-norm-and-index",
+        "premise": "lem:ramified-short-generators",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:translated-norm-and-index",
+        "premise": "prop:upper-terminal-norm",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:translated-norm-and-index",
+        "premise": "lem:integral-finite-type-projection",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:translated-norm-and-index",
+        "premise": "prop:shortness-normalization",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:translated-norm-and-index",
+        "premise": "prop:marked-orbital-span",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "SINGLE_POINT",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the conclusion's scope could not be read"
+      },
+      {
+        "conclusion": "prop:joint-norm-selmer-twist",
+        "premise": "lem:common-torsion-specialization",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "UNIVERSAL",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the conclusion's scope could not be read"
+      },
+      {
+        "conclusion": "prop:joint-norm-selmer-twist",
+        "premise": "lem:sharp-selmer",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "lem:normalized-elliptic-jet-base-change",
+        "premise": "lem:upper-cm-transport",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-completion-vectors",
+        "premise": "prop:marked-determinant",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-completion-vectors",
+        "premise": "prop:common-period-adjoint",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-completion-vectors",
+        "premise": "prop:orbital-diagonal-moment",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-completion-vectors",
+        "premise": "prop:ramified-source-codimension",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-completion-vectors",
+        "premise": "lem:weighted-lower-equivariance",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-completion-vectors",
+        "premise": "prop:translated-norm-and-index",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:marked-completion-vectors",
+        "premise": "prop:mixed-gram-inequality",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      },
+      {
+        "conclusion": "prop:real-prime-remainder",
+        "premise": "lem:auxiliary-residue-class",
+        "conclusionScope": "NOT_ESTABLISHED",
+        "premiseScope": "NOT_ESTABLISHED",
+        "support": "SCOPE_NOT_ESTABLISHED",
+        "means": "One of the two scopes could not be read, so the comparison was not made. This is not a finding that the scopes agree, and not a finding that they do not. It is the absence of a comparison.",
+        "detail": "the premise's scope could not be read"
+      }
+    ],
+    "scopeNotEstablishedMeans": "Edges whose scope comparison was NOT MADE, because one of the two scopes could not be read. An empty scopeWidening list beside a non-empty list here means no widening was FOUND, not that none exists."
+  },
+  "scopeNote": "Computed over L1 only, from the statement text. A scope this reader cannot read is NOT_ESTABLISHED and is listed apart from the widenings: refusing to compare is not a finding of over-reach.",
+  "l1": [
+    {
+      "from": "thm:rh",
+      "to": "prop:cancel",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52413,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "thm:rh",
+      "to": "lem:auxiliary-residue-class",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52456,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "thm:rh",
+      "to": "prop:zero-free-auxiliary-twist",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52538,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "thm:rh",
+      "to": "prop:real-prime-remainder",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52542,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "thm:rh",
+      "to": "lem:positive-mellin-criterion",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52550,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-upper-estimates",
+      "to": "prop:marked-orbital-span",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 1974,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-upper-estimates",
+      "to": "prop:translated-norm-and-index",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 1976,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-upper-estimates",
+      "to": "prop:shortness-normalization",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 1978,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:chain-determinant-height",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51974,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:marked-completion-vectors",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51975,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:common-period-adjoint",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51991,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:orbital-diagonal-moment",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51996,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:ramified-source-codimension",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 51997,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "lem:weighted-lower-equivariance",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52005,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:translated-norm-and-index",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52043,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-determinant",
+      "to": "prop:mixed-gram-inequality",
+      "matchMethod": "LABEL_IN_DEFERRAL_TARGET",
+      "line": 52048,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:cancel",
+      "to": "prop:marked-upper-estimates",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 2006,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:cancel",
+      "to": "prop:marked-determinant",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 2019,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:ramified-source-codimension",
+      "to": "lem:marked-source-freeness",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 2116,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "lem:integral-finite-type-projection",
+      "to": "lem:terminal-class-count",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 2474,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "lem:upper-factorial-sums",
+      "to": "lem:terminal-branching-norm",
+      "matchMethod": "LABEL_IN_STATEMENT",
+      "line": 2547,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "lem:upper-gaussian-kernel",
+      "to": "lem:upper-cm-transport",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 4003,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:upper-terminal-norm",
+      "to": "lem:upper-tensor-class-sum",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 4116,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:upper-terminal-norm",
+      "to": "lem:terminal-branching-norm",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 4147,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:upper-terminal-norm",
+      "to": "lem:upper-factorial-sums",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 4157,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:orbital-diagonal-moment",
+      "to": "prop:full-orbital-stabilizer-bounds",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 5546,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:orbital-mixed-moment",
+      "to": "prop:full-orbital-stabilizer-bounds",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 5620,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-orbital-span",
+      "to": "prop:shortness-normalization",
+      "matchMethod": "LABEL_IN_STATEMENT",
+      "line": 16169,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "lem:upper-tensor-class-sum",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24051,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "lem:ramified-short-generators",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24136,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "prop:upper-terminal-norm",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24138,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "lem:integral-finite-type-projection",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24139,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "prop:shortness-normalization",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24154,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:translated-norm-and-index",
+      "to": "prop:marked-orbital-span",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 24176,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:joint-norm-selmer-twist",
+      "to": "lem:common-torsion-specialization",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 27963,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:joint-norm-selmer-twist",
+      "to": "lem:sharp-selmer",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 27988,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "lem:normalized-elliptic-jet-base-change",
+      "to": "lem:upper-cm-transport",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 40506,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:marked-determinant",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 51981,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:common-period-adjoint",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 51991,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:orbital-diagonal-moment",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 51995,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:ramified-source-codimension",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 51997,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "lem:weighted-lower-equivariance",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 52005,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:translated-norm-and-index",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 52043,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:marked-completion-vectors",
+      "to": "prop:mixed-gram-inequality",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 52047,
+      "layer": "EXPLICIT_REFERENCE"
+    },
+    {
+      "from": "prop:real-prime-remainder",
+      "to": "lem:auxiliary-residue-class",
+      "matchMethod": "LABEL_IN_ATTACHED_PROOF",
+      "line": 52456,
+      "layer": "EXPLICIT_REFERENCE"
+    }
+  ],
+  "l2": [
+    {
+      "from": "sec:introduction",
+      "to": "thm:rh",
+      "sourceLocator": {
+        "charStart": 3557,
+        "charEnd": 3677,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 90,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:introduction",
+      "to": "prop:marked-completion-vectors",
+      "sourceLocator": {
+        "charStart": 9427,
+        "charEnd": 9547,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 206,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:introduction",
+      "to": "prop:cancel",
+      "sourceLocator": {
+        "charStart": 9921,
+        "charEnd": 10041,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 218,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-scales",
+      "to": "prop:cancel",
+      "sourceLocator": {
+        "charStart": 16372,
+        "charEnd": 16492,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 346,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-automorphic",
+      "to": "prop:shortness-normalization",
+      "sourceLocator": {
+        "charStart": 22039,
+        "charEnd": 22159,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 455,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-theta",
+      "to": "prop:joint-norm-selmer-twist",
+      "sourceLocator": {
+        "charStart": 27945,
+        "charEnd": 28065,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 569,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-theta",
+      "to": "lem:upper-cm-transport",
+      "sourceLocator": {
+        "charStart": 31757,
+        "charEnd": 31877,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 658,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:notation-comparison",
+      "to": "prop:marked-completion-vectors",
+      "sourceLocator": {
+        "charStart": 42006,
+        "charEnd": 42126,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 865,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:proof-outlines",
+      "to": "thm:rh",
+      "sourceLocator": {
+        "charStart": 44446,
+        "charEnd": 44566,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 912,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:proof-outlines",
+      "to": "prop:cancel",
+      "sourceLocator": {
+        "charStart": 44658,
+        "charEnd": 44778,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 916,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-parameters",
+      "to": "prop:marked-upper-estimates",
+      "sourceLocator": {
+        "charStart": 46651,
+        "charEnd": 46771,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 956,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-parameters",
+      "to": "prop:marked-determinant",
+      "sourceLocator": {
+        "charStart": 46689,
+        "charEnd": 46809,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 956,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-orbital",
+      "to": "prop:marked-petersson-blocks",
+      "sourceLocator": {
+        "charStart": 47032,
+        "charEnd": 47152,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 964,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-orbital",
+      "to": "prop:orbital-diagonal-moment",
+      "sourceLocator": {
+        "charStart": 48260,
+        "charEnd": 48380,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 988,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-orbital",
+      "to": "prop:orbital-mixed-moment",
+      "sourceLocator": {
+        "charStart": 48299,
+        "charEnd": 48419,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 989,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-orbital",
+      "to": "prop:measured-seesaw",
+      "sourceLocator": {
+        "charStart": 49098,
+        "charEnd": 49218,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1005,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:measured-seesaw",
+      "sourceLocator": {
+        "charStart": 50126,
+        "charEnd": 50246,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1027,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:shortness-normalization",
+      "sourceLocator": {
+        "charStart": 50683,
+        "charEnd": 50803,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1038,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:translated-norm-and-index",
+      "sourceLocator": {
+        "charStart": 51042,
+        "charEnd": 51162,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1046,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:marked-orbital-span",
+      "sourceLocator": {
+        "charStart": 51133,
+        "charEnd": 51253,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1047,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-upper",
+      "to": "prop:marked-upper-estimates",
+      "sourceLocator": {
+        "charStart": 51237,
+        "charEnd": 51357,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1050,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-congruences",
+      "to": "lem:selmer-relations",
+      "sourceLocator": {
+        "charStart": 52484,
+        "charEnd": 52604,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1079,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-congruences",
+      "to": "lem:sharp-selmer",
+      "sourceLocator": {
+        "charStart": 52693,
+        "charEnd": 52813,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1083,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-congruences",
+      "to": "lem:common-torsion-specialization",
+      "sourceLocator": {
+        "charStart": 53111,
+        "charEnd": 53231,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1094,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-congruences",
+      "to": "prop:clearing-on-original-tests",
+      "sourceLocator": {
+        "charStart": 54906,
+        "charEnd": 55026,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1124,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-lower",
+      "to": "prop:chain-determinant-ratio",
+      "sourceLocator": {
+        "charStart": 56232,
+        "charEnd": 56352,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1148,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-lower",
+      "to": "prop:chain-determinant-height",
+      "sourceLocator": {
+        "charStart": 56369,
+        "charEnd": 56489,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1150,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-lower",
+      "to": "prop:marked-completion-vectors",
+      "sourceLocator": {
+        "charStart": 56496,
+        "charEnd": 56616,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1152,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-lower",
+      "to": "prop:cancel",
+      "sourceLocator": {
+        "charStart": 58455,
+        "charEnd": 58575,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1195,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "prop:cancel",
+      "sourceLocator": {
+        "charStart": 58711,
+        "charEnd": 58831,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1202,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "thm:rh",
+      "sourceLocator": {
+        "charStart": 58845,
+        "charEnd": 58965,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1204,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "prop:real-prime-remainder",
+      "sourceLocator": {
+        "charStart": 59097,
+        "charEnd": 59217,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1213,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "prop:zero-free-auxiliary-twist",
+      "sourceLocator": {
+        "charStart": 59772,
+        "charEnd": 59892,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1226,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:outline-analytic",
+      "to": "lem:positive-mellin-criterion",
+      "sourceLocator": {
+        "charStart": 60300,
+        "charEnd": 60420,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1238,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:datum",
+      "to": "lem:auxiliary-residue-class",
+      "sourceLocator": {
+        "charStart": 63462,
+        "charEnd": 63582,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1312,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:different-additive-character-scales",
+      "to": "lem:auxiliary-residue-class",
+      "sourceLocator": {
+        "charStart": 73121,
+        "charEnd": 73241,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1552,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:different-additive-character-scales",
+      "to": "lem:ramified-short-generators",
+      "sourceLocator": {
+        "charStart": 74256,
+        "charEnd": 74376,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1572,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:joint",
+      "to": "prop:marked-upper-estimates",
+      "sourceLocator": {
+        "charStart": 85963,
+        "charEnd": 86083,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1816,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:joint",
+      "to": "prop:marked-determinant",
+      "sourceLocator": {
+        "charStart": 86001,
+        "charEnd": 86121,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 1817,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:short-normalization",
+      "to": "prop:marked-upper-estimates",
+      "sourceLocator": {
+        "charStart": 99161,
+        "charEnd": 99281,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 2152,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:upper-chain-size",
+      "to": "prop:marked-upper-estimates",
+      "sourceLocator": {
+        "charStart": 113682,
+        "charEnd": 113802,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 2488,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:upper-gaussian-jet",
+      "to": "lem:upper-cm-transport",
+      "sourceLocator": {
+        "charStart": 174334,
+        "charEnd": 174454,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 3859,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:upper-terminal-norm",
+      "to": "lem:upper-factorial-sums",
+      "sourceLocator": {
+        "charStart": 184866,
+        "charEnd": 184986,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 4096,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:upper-terminal-norm",
+      "to": "lem:upper-gaussian-kernel",
+      "sourceLocator": {
+        "charStart": 184901,
+        "charEnd": 185021,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 4097,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:normalized-theta-length-index",
+      "to": "prop:marked-upper-estimates",
+      "sourceLocator": {
+        "charStart": 204756,
+        "charEnd": 204876,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 4517,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:period-petersson-blocks",
+      "to": "lem:marked-source-freeness",
+      "sourceLocator": {
+        "charStart": 232080,
+        "charEnd": 232200,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 5137,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-diagonal-moment",
+      "to": "prop:full-orbital-stabilizer-bounds",
+      "sourceLocator": {
+        "charStart": 249686,
+        "charEnd": 249806,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 5530,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-mixed-moment",
+      "to": "prop:full-orbital-stabilizer-bounds",
+      "sourceLocator": {
+        "charStart": 252511,
+        "charEnd": 252631,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 5604,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compact-floor-haar",
+      "to": "lem:finite-pivot-null",
+      "sourceLocator": {
+        "charStart": 288841,
+        "charEnd": 288961,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 6349,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:real-marked-filling",
+      "to": "prop:marked-real-period",
+      "sourceLocator": {
+        "charStart": 485968,
+        "charEnd": 486088,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 10805,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:real-marked-filling",
+      "to": "lem:marked-real-frequency-decay",
+      "sourceLocator": {
+        "charStart": 488901,
+        "charEnd": 489021,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 10876,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:adelic-nonzero-frequencies",
+      "to": "lem:marked-real-frequency-decay",
+      "sourceLocator": {
+        "charStart": 537096,
+        "charEnd": 537216,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 11957,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:main-identity-moments",
+      "to": "lem:formal-degree-weight-comparison",
+      "sourceLocator": {
+        "charStart": 560570,
+        "charEnd": 560690,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 12514,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-full-to-cut",
+      "to": "lem:marked-source-freeness",
+      "sourceLocator": {
+        "charStart": 575443,
+        "charEnd": 575563,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 12863,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-residue-projection",
+      "to": "lem:marked-source-freeness",
+      "sourceLocator": {
+        "charStart": 584862,
+        "charEnd": 584982,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 13084,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-residue-projection",
+      "to": "lem:marked-finite-fixer-mass",
+      "sourceLocator": {
+        "charStart": 587128,
+        "charEnd": 587248,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 13134,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-labelled-frames",
+      "to": "prop:marked-petersson-blocks",
+      "sourceLocator": {
+        "charStart": 600947,
+        "charEnd": 601067,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 13439,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-labelled-frames",
+      "to": "lem:marked-source-freeness",
+      "sourceLocator": {
+        "charStart": 601217,
+        "charEnd": 601337,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 13444,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-pair-count",
+      "to": "lem:representatives-fixed-lattice",
+      "sourceLocator": {
+        "charStart": 615147,
+        "charEnd": 615267,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 13769,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-pair-weight-sum",
+      "to": "lem:discriminant-pair-lattice",
+      "sourceLocator": {
+        "charStart": 708859,
+        "charEnd": 708979,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 15865,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:dimension-short-comparison",
+      "to": "prop:marked-upper-estimates",
+      "sourceLocator": {
+        "charStart": 716089,
+        "charEnd": 716209,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 16024,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-span-proof",
+      "to": "lem:ramified-short-generators",
+      "sourceLocator": {
+        "charStart": 725420,
+        "charEnd": 725540,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 16254,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-rational-theta",
+      "to": "lem:weil-vacuum-composition",
+      "sourceLocator": {
+        "charStart": 736246,
+        "charEnd": 736366,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 16482,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:paired-lifts-rational-orbits",
+      "to": "lem:adjacent-eichler-moment",
+      "sourceLocator": {
+        "charStart": 774348,
+        "charEnd": 774468,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 17339,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:paired-lifts-projected-tests",
+      "to": "prop:adjacent-paired-unfolding",
+      "sourceLocator": {
+        "charStart": 787037,
+        "charEnd": 787157,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 17613,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:even-stage-coefficients",
+      "to": "prop:adjacent-paired-unfolding",
+      "sourceLocator": {
+        "charStart": 815176,
+        "charEnd": 815296,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 18239,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:even-stage-coefficients",
+      "to": "lem:terminal-branching-norm",
+      "sourceLocator": {
+        "charStart": 825203,
+        "charEnd": 825323,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 18464,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:seesaw-support-representatives",
+      "to": "lem:seesaw-ramified-sandwich",
+      "sourceLocator": {
+        "charStart": 841556,
+        "charEnd": 841676,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 18831,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:measured-finite-sum",
+      "to": "prop:adjacent-paired-unfolding",
+      "sourceLocator": {
+        "charStart": 850362,
+        "charEnd": 850482,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 19022,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:ramified-translation-sum",
+      "to": "prop:measured-seesaw",
+      "sourceLocator": {
+        "charStart": 883733,
+        "charEnd": 883853,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 19795,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:ramified-direct-lift",
+      "to": "lem:terminal-branching-norm",
+      "sourceLocator": {
+        "charStart": 904526,
+        "charEnd": 904646,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 20256,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:ramified-direct-lift",
+      "to": "lem:total-local-denominators",
+      "sourceLocator": {
+        "charStart": 906088,
+        "charEnd": 906208,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 20299,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-integral-sections-ordinary-jets",
+      "to": "lem:weil-vacuum-composition",
+      "sourceLocator": {
+        "charStart": 935299,
+        "charEnd": 935419,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 20762,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-column-gain",
+      "to": "lem:auxiliary-residue-class",
+      "sourceLocator": {
+        "charStart": 954759,
+        "charEnd": 954879,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 21197,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:exceptional-jet-hecke",
+      "to": "prop:source-hecke-colength",
+      "sourceLocator": {
+        "charStart": 994572,
+        "charEnd": 994692,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 22007,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:exceptional-hecke-analysis",
+      "to": "lem:auxiliary-residue-class",
+      "sourceLocator": {
+        "charStart": 1010790,
+        "charEnd": 1010910,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 22335,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:integral-poincare-bounds",
+      "to": "prop:shortness-normalization",
+      "sourceLocator": {
+        "charStart": 1070462,
+        "charEnd": 1070582,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 23666,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-gauge-at-M",
+      "to": "lem:weil-vacuum-composition",
+      "sourceLocator": {
+        "charStart": 1081474,
+        "charEnd": 1081594,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 23906,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:short-images-proved",
+      "to": "prop:shortness-normalization",
+      "sourceLocator": {
+        "charStart": 1084547,
+        "charEnd": 1084667,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 23962,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gram-product-formula",
+      "to": "prop:marked-completion-vectors",
+      "sourceLocator": {
+        "charStart": 1107628,
+        "charEnd": 1107748,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 24471,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gram-product-formula",
+      "to": "prop:chain-determinant-height",
+      "sourceLocator": {
+        "charStart": 1107732,
+        "charEnd": 1107852,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 24472,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gram-product-formula",
+      "to": "prop:marked-determinant",
+      "sourceLocator": {
+        "charStart": 1107909,
+        "charEnd": 1108029,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 24475,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selmer-relations",
+      "to": "lem:selmer-relations",
+      "sourceLocator": {
+        "charStart": 1111855,
+        "charEnd": 1111975,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 24570,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selmer-polynomials",
+      "to": "lem:selmer-relations",
+      "sourceLocator": {
+        "charStart": 1162244,
+        "charEnd": 1162364,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 25749,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selmer-polynomials",
+      "to": "lem:sharp-selmer",
+      "sourceLocator": {
+        "charStart": 1162925,
+        "charEnd": 1163045,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 25765,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:coefficient-hodge-tate-intervals",
+      "to": "lem:auxiliary-residue-class",
+      "sourceLocator": {
+        "charStart": 1291856,
+        "charEnd": 1291976,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 28509,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:coefficient-local-defects",
+      "to": "prop:crystalline-off-level-colength",
+      "sourceLocator": {
+        "charStart": 1303178,
+        "charEnd": 1303298,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 28757,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:coefficient-local-defects",
+      "to": "prop:tame-cup-exponent",
+      "sourceLocator": {
+        "charStart": 1303643,
+        "charEnd": 1303763,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 28769,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:coefficient-local-defects",
+      "to": "prop:marked-level-primes",
+      "sourceLocator": {
+        "charStart": 1303841,
+        "charEnd": 1303961,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 28775,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-ribet-coefficient",
+      "to": "prop:joint-norm-selmer-twist",
+      "sourceLocator": {
+        "charStart": 1424825,
+        "charEnd": 1424945,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 31484,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:bottom-descent-planes",
+      "to": "prop:clearing-on-original-tests",
+      "sourceLocator": {
+        "charStart": 1513418,
+        "charEnd": 1513538,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 33417,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:first-factor-inverse-gram",
+      "to": "lem:terminal-class-count",
+      "sourceLocator": {
+        "charStart": 1577020,
+        "charEnd": 1577140,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 34791,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:original-comparison-fock",
+      "to": "lem:marked-gluing-period-vanishing",
+      "sourceLocator": {
+        "charStart": 1588051,
+        "charEnd": 1588171,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 35037,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:first-lift-sharp-masses",
+      "to": "prop:first-lift-gram",
+      "sourceLocator": {
+        "charStart": 1598730,
+        "charEnd": 1598850,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 35263,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:first-lift-spherical-actions",
+      "to": "prop:first-lift-gram",
+      "sourceLocator": {
+        "charStart": 1621611,
+        "charEnd": 1621731,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 35758,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-square-analytic-pairing",
+      "to": "prop:normalized-period-exchange",
+      "sourceLocator": {
+        "charStart": 1626184,
+        "charEnd": 1626304,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 35860,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selfdual-fourier-factorization",
+      "to": "lem:common-real-slice",
+      "sourceLocator": {
+        "charStart": 1688255,
+        "charEnd": 1688375,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 37203,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-mixed-absolute-summability",
+      "to": "prop:normalized-period-exchange",
+      "sourceLocator": {
+        "charStart": 1719114,
+        "charEnd": 1719234,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 37850,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-mixed-absolute-summability",
+      "to": "lem:common-real-slice",
+      "sourceLocator": {
+        "charStart": 1734314,
+        "charEnd": 1734434,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 38157,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-square-finite-extension",
+      "to": "prop:normalized-period-exchange",
+      "sourceLocator": {
+        "charStart": 1817131,
+        "charEnd": 1817251,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 39903,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:period-finite-fourier-blocks",
+      "to": "prop:normalized-period-exchange",
+      "sourceLocator": {
+        "charStart": 1821199,
+        "charEnd": 1821319,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 39998,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:twelve-coordinate-inert-expansion",
+      "to": "lem:auxiliary-residue-class",
+      "sourceLocator": {
+        "charStart": 1859800,
+        "charEnd": 1859920,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 40868,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:twelve-coordinate-finite-pairing",
+      "to": "lem:normalized-elliptic-jet-base-change",
+      "sourceLocator": {
+        "charStart": 1870815,
+        "charEnd": 1870935,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41106,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:twelve-coordinate-finite-pairing",
+      "to": "lem:upper-gaussian-kernel",
+      "sourceLocator": {
+        "charStart": 1871306,
+        "charEnd": 1871426,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41118,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:rank-one-cm-transport",
+      "to": "lem:upper-cm-transport",
+      "sourceLocator": {
+        "charStart": 1872153,
+        "charEnd": 1872273,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41138,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-derivative",
+      "to": "lem:normalized-elliptic-jet-base-change",
+      "sourceLocator": {
+        "charStart": 1878960,
+        "charEnd": 1879080,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41281,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-class-character",
+      "to": "lem:normalized-elliptic-jet-base-change",
+      "sourceLocator": {
+        "charStart": 1896676,
+        "charEnd": 1896796,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41675,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-class-character",
+      "to": "prop:marked-line-norm",
+      "sourceLocator": {
+        "charStart": 1898362,
+        "charEnd": 1898482,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41713,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-class-character",
+      "to": "lem:terminal-class-count",
+      "sourceLocator": {
+        "charStart": 1902510,
+        "charEnd": 1902630,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41807,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-class-character",
+      "to": "lem:upper-gaussian-kernel",
+      "sourceLocator": {
+        "charStart": 1902886,
+        "charEnd": 1903006,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41813,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-reference-norm",
+      "to": "prop:four-block-numerator",
+      "sourceLocator": {
+        "charStart": 1904607,
+        "charEnd": 1904727,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41853,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:four-block-reference-norm",
+      "to": "prop:marked-line-norm",
+      "sourceLocator": {
+        "charStart": 1907470,
+        "charEnd": 1907590,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 41917,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:common-critical-twist",
+      "to": "prop:joint-norm-selmer-twist",
+      "sourceLocator": {
+        "charStart": 1912693,
+        "charEnd": 1912813,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42040,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:common-critical-twist",
+      "to": "prop:clearing-on-original-tests",
+      "sourceLocator": {
+        "charStart": 1912896,
+        "charEnd": 1913016,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42043,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-signed-systems",
+      "to": "prop:joint-norm-selmer-twist",
+      "sourceLocator": {
+        "charStart": 1915509,
+        "charEnd": 1915629,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42097,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-signed-systems",
+      "to": "prop:marked-line-norm",
+      "sourceLocator": {
+        "charStart": 1922944,
+        "charEnd": 1923064,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42256,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-hecke-systems",
+      "to": "prop:marked-line-norm",
+      "sourceLocator": {
+        "charStart": 1927022,
+        "charEnd": 1927142,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42346,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-hecke-systems",
+      "to": "prop:first-lift-gram",
+      "sourceLocator": {
+        "charStart": 1930081,
+        "charEnd": 1930201,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42404,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-hecke-systems",
+      "to": "lem:continuous-attachment-stable-lattice",
+      "sourceLocator": {
+        "charStart": 1934353,
+        "charEnd": 1934473,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42486,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-common-specialization",
+      "to": "prop:joint-norm-selmer-twist",
+      "sourceLocator": {
+        "charStart": 1937962,
+        "charEnd": 1938082,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42555,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-common-specialization",
+      "to": "lem:common-torsion-specialization",
+      "sourceLocator": {
+        "charStart": 1941297,
+        "charEnd": 1941417,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42619,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-common-specialization",
+      "to": "prop:marked-level-primes",
+      "sourceLocator": {
+        "charStart": 1942640,
+        "charEnd": 1942760,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42643,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-common-specialization",
+      "to": "lem:auxiliary-residue-class",
+      "sourceLocator": {
+        "charStart": 1943540,
+        "charEnd": 1943660,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42662,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-integral-pairings",
+      "to": "prop:clearing-on-original-tests",
+      "sourceLocator": {
+        "charStart": 1947817,
+        "charEnd": 1947937,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42758,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-integral-pairings",
+      "to": "prop:four-block-numerator",
+      "sourceLocator": {
+        "charStart": 1952484,
+        "charEnd": 1952604,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 42857,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-main-value-height",
+      "to": "prop:four-block-numerator",
+      "sourceLocator": {
+        "charStart": 1959006,
+        "charEnd": 1959126,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 43009,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-main-value-height",
+      "to": "prop:marked-line-norm",
+      "sourceLocator": {
+        "charStart": 1961054,
+        "charEnd": 1961174,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 43055,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-exchange-height",
+      "to": "prop:main-critical-height",
+      "sourceLocator": {
+        "charStart": 1963992,
+        "charEnd": 1964112,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 43133,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:critical-exchange-height",
+      "to": "prop:four-block-numerator",
+      "sourceLocator": {
+        "charStart": 1967575,
+        "charEnd": 1967695,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 43212,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-stacked-determinant-transfer",
+      "to": "prop:normalized-period-exchange",
+      "sourceLocator": {
+        "charStart": 1972692,
+        "charEnd": 1972812,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 43327,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gluing-three-exchanges",
+      "to": "prop:normalized-period-exchange",
+      "sourceLocator": {
+        "charStart": 1997836,
+        "charEnd": 1997956,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 43885,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gluing-real-matched-factors",
+      "to": "lem:weil-vacuum-composition",
+      "sourceLocator": {
+        "charStart": 2012998,
+        "charEnd": 2013118,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 44231,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:gluing-real-matched-factors",
+      "to": "prop:normalized-period-exchange",
+      "sourceLocator": {
+        "charStart": 2019985,
+        "charEnd": 2020105,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 44381,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:v2-measured-gluing-adjoint",
+      "to": "lem:weil-vacuum-composition",
+      "sourceLocator": {
+        "charStart": 2023763,
+        "charEnd": 2023883,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 44457,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-period-sharp-level",
+      "to": "prop:marked-level-primes",
+      "sourceLocator": {
+        "charStart": 2041825,
+        "charEnd": 2041945,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 44879,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:reproduction-and-separation",
+      "to": "prop:common-period-adjoint",
+      "sourceLocator": {
+        "charStart": 2084382,
+        "charEnd": 2084502,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 45818,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:reproduction-and-separation",
+      "to": "lem:marked-source-freeness",
+      "sourceLocator": {
+        "charStart": 2086415,
+        "charEnd": 2086535,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 45862,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:peak-coefficients-weights",
+      "to": "lem:carrier-uniform-approximation",
+      "sourceLocator": {
+        "charStart": 2112329,
+        "charEnd": 2112449,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 46434,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:peak-period-injectivity",
+      "to": "lem:circle-mean-peak-estimate",
+      "sourceLocator": {
+        "charStart": 2117566,
+        "charEnd": 2117686,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 46552,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:peak-period-injectivity",
+      "to": "lem:carrier-uniform-approximation",
+      "sourceLocator": {
+        "charStart": 2117606,
+        "charEnd": 2117726,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 46552,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-period-carrier-peak",
+      "to": "lem:circle-mean-peak-estimate",
+      "sourceLocator": {
+        "charStart": 2133671,
+        "charEnd": 2133791,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 46912,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-period-hecke",
+      "to": "prop:common-period-adjoint",
+      "sourceLocator": {
+        "charStart": 2155711,
+        "charEnd": 2155831,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 47407,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-complex-projection",
+      "to": "prop:clearing-on-original-tests",
+      "sourceLocator": {
+        "charStart": 2161413,
+        "charEnd": 2161533,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 47535,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-trivial-norm",
+      "to": "lem:terminal-class-count",
+      "sourceLocator": {
+        "charStart": 2164542,
+        "charEnd": 2164662,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 47602,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-trivial-norm",
+      "to": "prop:clearing-on-original-tests",
+      "sourceLocator": {
+        "charStart": 2169712,
+        "charEnd": 2169832,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 47719,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:compression-local-lattice",
+      "to": "prop:clearing-on-original-tests",
+      "sourceLocator": {
+        "charStart": 2171511,
+        "charEnd": 2171631,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 47750,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:deep-terminal-measure",
+      "to": "lem:marked-source-freeness",
+      "sourceLocator": {
+        "charStart": 2287013,
+        "charEnd": 2287133,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 50286,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-composition",
+      "to": "prop:first-lift-gram",
+      "sourceLocator": {
+        "charStart": 2292555,
+        "charEnd": 2292675,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 50406,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-composition",
+      "to": "prop:normalized-period-exchange",
+      "sourceLocator": {
+        "charStart": 2300392,
+        "charEnd": 2300512,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 50575,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-ratio-height",
+      "to": "prop:chain-determinant-ratio",
+      "sourceLocator": {
+        "charStart": 2312001,
+        "charEnd": 2312121,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 50858,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-ratio-height",
+      "to": "lem:marked-compression-determinant",
+      "sourceLocator": {
+        "charStart": 2312562,
+        "charEnd": 2312682,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 50873,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-ratio-height",
+      "to": "prop:main-critical-height",
+      "sourceLocator": {
+        "charStart": 2314977,
+        "charEnd": 2315097,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 50940,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-chain-completion-bounds",
+      "to": "prop:measured-deep-terminal-period",
+      "sourceLocator": {
+        "charStart": 2318099,
+        "charEnd": 2318219,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 51018,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-terminal-jets",
+      "to": "lem:upper-cm-transport",
+      "sourceLocator": {
+        "charStart": 2329669,
+        "charEnd": 2329789,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 51268,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-terminal-dual",
+      "to": "prop:measured-deep-terminal-period",
+      "sourceLocator": {
+        "charStart": 2339512,
+        "charEnd": 2339632,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 51494,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-outer-generators",
+      "to": "lem:ramified-short-generators",
+      "sourceLocator": {
+        "charStart": 2349958,
+        "charEnd": 2350078,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 51712,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-good-projection",
+      "to": "lem:integral-finite-type-projection",
+      "sourceLocator": {
+        "charStart": 2353404,
+        "charEnd": 2353524,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 51776,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:criterion",
+      "to": "prop:cancel",
+      "sourceLocator": {
+        "charStart": 2367072,
+        "charEnd": 2367192,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 52075,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:twist-zero-free-rectangle",
+      "to": "lem:auxiliary-residue-class",
+      "sourceLocator": {
+        "charStart": 2381241,
+        "charEnd": 2381361,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 52408,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:tame-cup-original-periods",
+      "to": "prop:marked-level-primes",
+      "sourceLocator": {
+        "charStart": 2498026,
+        "charEnd": 2498146,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 55053,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:off-level-coefficient-defect",
+      "to": "prop:crystalline-filtration-cup-exponent",
+      "sourceLocator": {
+        "charStart": 2625086,
+        "charEnd": 2625206,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 57821,
+      "matchMethod": "LABEL_IN_SECTION_PROSE",
+      "ambiguity": "The reference is in section prose, not inside a statement or a proof. It may introduce, summarise or compare rather than depend.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:selmer-polynomials",
+      "to": "UNRESOLVED:Theorem 8.42",
+      "sourceLocator": {
+        "charStart": 1159526,
+        "charEnd": 1159646,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 25689,
+      "matchMethod": "HAND_TYPED_NUMBER",
+      "ambiguity": "A hand-typed number. This document numbers its results automatically, so this most likely names a result in a cited work, not in this paper. Unresolved either way.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:terminal-duality",
+      "to": "UNRESOLVED:Theorem 2.19",
+      "sourceLocator": {
+        "charStart": 1194874,
+        "charEnd": 1194994,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 26476,
+      "matchMethod": "HAND_TYPED_NUMBER",
+      "ambiguity": "A hand-typed number. This document numbers its results automatically, so this most likely names a result in a cited work, not in this paper. Unresolved either way.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:off-level-coefficient-defect",
+      "to": "UNRESOLVED:Theorem 2",
+      "sourceLocator": {
+        "charStart": 2653184,
+        "charEnd": 2653304,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 58471,
+      "matchMethod": "HAND_TYPED_NUMBER",
+      "ambiguity": "A hand-typed number. This document numbers its results automatically, so this most likely names a result in a cited work, not in this paper. Unresolved either way.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:real-position-ball",
+      "to": "UNRESOLVED:The preceding bound",
+      "sourceLocator": {
+        "charStart": 397954,
+        "charEnd": 398074,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 8767,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:orbital-schur-smaller-orbits",
+      "to": "UNRESOLVED:the preceding bound",
+      "sourceLocator": {
+        "charStart": 703642,
+        "charEnd": 703762,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 15750,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:orbital-schur-smaller-orbits",
+      "to": "UNRESOLVED:The last bound",
+      "sourceLocator": {
+        "charStart": 706926,
+        "charEnd": 707046,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 15822,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:marked-period-circle-separation",
+      "to": "UNRESOLVED:the last bound",
+      "sourceLocator": {
+        "charStart": 2033521,
+        "charEnd": 2033641,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 44676,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:reproduction-summability",
+      "to": "UNRESOLVED:the preceding estimate",
+      "sourceLocator": {
+        "charStart": 2066376,
+        "charEnd": 2066496,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 45416,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    },
+    {
+      "from": "sec:completion-terminal-dual-coordinates",
+      "to": "UNRESOLVED:The last bound",
+      "sourceLocator": {
+        "charStart": 2346899,
+        "charEnd": 2347019,
+        "sourceSha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+        "note": "Open the source at this range in your own copy. PCS does not redistribute the text."
+      },
+      "line": 51646,
+      "matchMethod": "UNNAMED_BACK_REFERENCE",
+      "ambiguity": "An unnamed back reference. Resolving it requires reading the surrounding text; guessing the nearest preceding statement would be a fabrication.",
+      "reviewStatus": "UNREVIEWED",
+      "layer": "CANDIDATE_REFERENCE"
+    }
+  ],
+  "l3": [],
+  "l3Note": "Empty by construction. A confirmed logical dependency is written by a reader with a stated reason; no part of this tool can add one.",
+  "limitations": [
+    "An argument that uses a result without referring to it at all is invisible to every layer here.",
+    "Section ownership for a candidate edge is the nearest preceding labelled sectioning command, which attributes a reference to a section rather than to the sentence that made it.",
+    "Hand-typed numbers and unnamed back references are recorded with no target resolved. Resolving them by proximity would invent dependencies.",
+    "An explicit reference inside a proof is still only a reference. Whether the proof needs it is an L3 question and L3 is empty."
+  ]
+}

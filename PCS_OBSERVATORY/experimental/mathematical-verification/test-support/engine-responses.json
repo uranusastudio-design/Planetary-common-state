@@ -1,0 +1,326 @@
+{
+ "x**2 >= x | REAL": {
+  "status": "FALSE_WITH_WITNESS",
+  "witness": {
+   "x": "1/2"
+  },
+  "basis": "EXACT_RELATION_FAILS_AT_POINT",
+  "detail": "an exact candidate makes the claim false, which refutes the universal claim",
+  "simplifyReturned": "x**2 - x >= 0",
+  "witnessLegitimacy": {
+   "legitimate": true,
+   "reason": null,
+   "freeSymbols": [
+    "x"
+   ],
+   "assignmentIsLegal": true,
+   "assignmentIsComplete": true,
+   "unassignedFreeVariables": [],
+   "originalOperationDefinedHere": true,
+   "establishesANumericalWitness": true,
+   "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN",
+   "detail": null
+  },
+  "sides": {
+   "lhs": "1/4",
+   "rhs": "1/2"
+  },
+  "evidence": {
+   "verdict": "FAILS",
+   "relationHead": "Ge",
+   "test": "(lhs - rhs).is_nonnegative",
+   "testResult": false,
+   "sides": {
+    "lhs": "1/4",
+    "rhs": "1/2"
+   }
+  },
+  "relationHead": "Ge",
+  "domain": {
+   "declared": "REAL",
+   "lhs": {
+    "status": "ESTABLISHED",
+    "excluded": [],
+    "unknown": [],
+    "exclusionCompleteness": "NOTHING_EXCLUDED",
+    "excludedUnion": null,
+    "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+   },
+   "rhs": {
+    "status": "ESTABLISHED",
+    "excluded": [],
+    "unknown": [],
+    "exclusionCompleteness": "NOTHING_EXCLUDED",
+    "excludedUnion": null,
+    "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+   },
+   "valid": "ESTABLISHED"
+  },
+  "budget": {
+   "wallClockSeconds": 20,
+   "memoryBytesRequested": 1073741824,
+   "inProcessLimits": {
+    "RLIMIT_AS": "refused: current limit exceeds maximum limit",
+    "RLIMIT_DATA": "refused: current limit exceeds maximum limit"
+   },
+   "memoryEnforcedInProcess": false,
+   "note": "Where no in-process memory limit took, the ceiling is enforced by the parent process measuring RSS and killing the child. A limit that was refused is reported as refused, never as in force."
+  },
+  "semantics": {
+   "sourceText": "x**2 >= x",
+   "parsedForm": "x**2 >= x",
+   "parseable": true,
+   "relationSurvivedParse": true,
+   "semantics": "ESTABLISHED",
+   "roles": {
+    "x": "VARIABLE"
+   },
+   "names": [
+    {
+     "appliedArities": [],
+     "bareOccurrences": 2,
+     "role": "VARIABLE",
+     "name": "x"
+    }
+   ],
+   "problems": []
+  },
+  "parameters": null,
+  "resources": {
+   "wallClockMs": 373,
+   "peakRssBytes": 55705600,
+   "memoryBytesAllowed": 1073741824,
+   "hardDeadlineSeconds": 25,
+   "killedBy": null,
+   "residualProcess": false,
+   "memoryEnforcement": "PARENT_RSS_SAMPLING_THEN_KILL",
+   "memorySampleIntervalMs": 250,
+   "memoryHardLimit": false,
+   "memorySpikeBetweenSamplesGuaranteedCaught": false,
+   "memoryEnforcementNote": "peakRssBytes is the highest value SAMPLED, not the highest value reached. A spike that rises and falls inside one 250 ms interval is not seen and not caught. No in-process hard limit is in force: RLIMIT_AS and RLIMIT_DATA are refused on this platform and RLIMIT_CPU never fires. Treat this as monitoring with termination, never as a guaranteed ceiling.",
+   "wallClockScope": "TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT"
+  }
+ },
+ "x**2 >= x | INTEGER": {
+  "status": "TRUE_ON_STATED_DOMAIN",
+  "basis": "EMPTY_NEGATION_SOLUTION_SET",
+  "solutionSet": "EmptySet",
+  "detail": "the negation has no solution in the declared domain, the solution set is complete, and U1 established the domain; together these establish the claim on the stated domain",
+  "simplifyReturned": "x**2 - x >= 0",
+  "domain": {
+   "declared": "INTEGER",
+   "lhs": {
+    "status": "ESTABLISHED",
+    "excluded": [],
+    "unknown": [],
+    "exclusionCompleteness": "NOTHING_EXCLUDED",
+    "excludedUnion": null,
+    "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+   },
+   "rhs": {
+    "status": "ESTABLISHED",
+    "excluded": [],
+    "unknown": [],
+    "exclusionCompleteness": "NOTHING_EXCLUDED",
+    "excludedUnion": null,
+    "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+   },
+   "valid": "ESTABLISHED"
+  },
+  "budget": {
+   "wallClockSeconds": 20,
+   "memoryBytesRequested": 1073741824,
+   "inProcessLimits": {
+    "RLIMIT_AS": "refused: current limit exceeds maximum limit",
+    "RLIMIT_DATA": "refused: current limit exceeds maximum limit"
+   },
+   "memoryEnforcedInProcess": false,
+   "note": "Where no in-process memory limit took, the ceiling is enforced by the parent process measuring RSS and killing the child. A limit that was refused is reported as refused, never as in force."
+  },
+  "semantics": {
+   "sourceText": "x**2 >= x",
+   "parsedForm": "x**2 >= x",
+   "parseable": true,
+   "relationSurvivedParse": true,
+   "semantics": "ESTABLISHED",
+   "roles": {
+    "x": "VARIABLE"
+   },
+   "names": [
+    {
+     "appliedArities": [],
+     "bareOccurrences": 2,
+     "role": "VARIABLE",
+     "name": "x"
+    }
+   ],
+   "problems": []
+  },
+  "parameters": null,
+  "resources": {
+   "wallClockMs": 219,
+   "peakRssBytes": 0,
+   "memoryBytesAllowed": 1073741824,
+   "hardDeadlineSeconds": 25,
+   "killedBy": null,
+   "residualProcess": false,
+   "memoryEnforcement": "PARENT_RSS_SAMPLING_THEN_KILL",
+   "memorySampleIntervalMs": 250,
+   "memoryHardLimit": false,
+   "memorySpikeBetweenSamplesGuaranteedCaught": false,
+   "memoryEnforcementNote": "peakRssBytes is the highest value SAMPLED, not the highest value reached. A spike that rises and falls inside one 250 ms interval is not seen and not caught. No in-process hard limit is in force: RLIMIT_AS and RLIMIT_DATA are refused on this platform and RLIMIT_CPU never fires. Treat this as monitoring with termination, never as a guaranteed ceiling.",
+   "wallClockScope": "TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT"
+  }
+ },
+ "y**3 >= 7*y | REAL": {
+  "status": "FALSE_WITH_WITNESS",
+  "witness": {
+   "y": "-8"
+  },
+  "basis": "EXACT_RELATION_FAILS_AT_POINT",
+  "detail": "an exact candidate makes the claim false, which refutes the universal claim",
+  "simplifyReturned": "y**3 - 7*y >= 0",
+  "witnessLegitimacy": {
+   "legitimate": true,
+   "reason": null,
+   "freeSymbols": [
+    "y"
+   ],
+   "assignmentIsLegal": true,
+   "assignmentIsComplete": true,
+   "unassignedFreeVariables": [],
+   "originalOperationDefinedHere": true,
+   "establishesANumericalWitness": true,
+   "establishedAgainst": "THE_TWO_SIDES_AS_WRITTEN",
+   "detail": null
+  },
+  "sides": {
+   "lhs": "-512",
+   "rhs": "-56"
+  },
+  "evidence": {
+   "verdict": "FAILS",
+   "relationHead": "Ge",
+   "test": "(lhs - rhs).is_nonnegative",
+   "testResult": false,
+   "sides": {
+    "lhs": "-512",
+    "rhs": "-56"
+   }
+  },
+  "relationHead": "Ge",
+  "domain": {
+   "declared": "REAL",
+   "lhs": {
+    "status": "ESTABLISHED",
+    "excluded": [],
+    "unknown": [],
+    "exclusionCompleteness": "NOTHING_EXCLUDED",
+    "excludedUnion": null,
+    "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+   },
+   "rhs": {
+    "status": "ESTABLISHED",
+    "excluded": [],
+    "unknown": [],
+    "exclusionCompleteness": "NOTHING_EXCLUDED",
+    "excludedUnion": null,
+    "exclusionNote": "Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."
+   },
+   "valid": "ESTABLISHED"
+  },
+  "budget": {
+   "wallClockSeconds": 20,
+   "memoryBytesRequested": 1073741824,
+   "inProcessLimits": {
+    "RLIMIT_AS": "refused: current limit exceeds maximum limit",
+    "RLIMIT_DATA": "refused: current limit exceeds maximum limit"
+   },
+   "memoryEnforcedInProcess": false,
+   "note": "Where no in-process memory limit took, the ceiling is enforced by the parent process measuring RSS and killing the child. A limit that was refused is reported as refused, never as in force."
+  },
+  "semantics": {
+   "sourceText": "y**3 >= 7*y",
+   "parsedForm": "y**3 >= 7*y",
+   "parseable": true,
+   "relationSurvivedParse": true,
+   "semantics": "ESTABLISHED",
+   "roles": {
+    "y": "VARIABLE"
+   },
+   "names": [
+    {
+     "appliedArities": [],
+     "bareOccurrences": 2,
+     "role": "VARIABLE",
+     "name": "y"
+    }
+   ],
+   "problems": []
+  },
+  "parameters": null,
+  "resources": {
+   "wallClockMs": 211,
+   "peakRssBytes": 0,
+   "memoryBytesAllowed": 1073741824,
+   "hardDeadlineSeconds": 25,
+   "killedBy": null,
+   "residualProcess": false,
+   "memoryEnforcement": "PARENT_RSS_SAMPLING_THEN_KILL",
+   "memorySampleIntervalMs": 250,
+   "memoryHardLimit": false,
+   "memorySpikeBetweenSamplesGuaranteedCaught": false,
+   "memoryEnforcementNote": "peakRssBytes is the highest value SAMPLED, not the highest value reached. A spike that rises and falls inside one 250 ms interval is not seen and not caught. No in-process hard limit is in force: RLIMIT_AS and RLIMIT_DATA are refused on this platform and RLIMIT_CPU never fires. Treat this as monitoring with termination, never as a guaranteed ceiling.",
+   "wallClockScope": "TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT"
+  }
+ },
+ "x > 1 >> x > 0 | REAL": {
+  "status": "SEMANTICS_NOT_ESTABLISHED",
+  "reason": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+  "detail": "the parsed statement contains the logical connective Implies (>>). This engine tests one relation at one point and has no inference rules, so a statement built from connectives is not a statement it can decide. A verdict on it would record what SymPy's boolean algebra did, not what the mathematics says. Reported as not established rather than decided.",
+  "semantics": {
+   "sourceText": "x > 1 >> x > 0",
+   "parsedForm": null,
+   "parseable": false,
+   "relationSurvivedParse": null,
+   "semantics": "NOT_ESTABLISHED",
+   "roles": {
+    "x": "VARIABLE"
+   },
+   "names": [
+    {
+     "appliedArities": [],
+     "bareOccurrences": 2,
+     "role": "VARIABLE",
+     "name": "x"
+    }
+   ],
+   "problems": [
+    {
+     "kind": "LOGICAL_CONNECTIVE_NOT_SUPPORTED",
+     "relationHead": null,
+     "name": "Implies (>>)",
+     "sides": {},
+     "parseError": "TypeError: unsupported operand type(s) for >>: 'One' and 'Symbol'",
+     "detail": "the parsed statement contains the logical connective Implies (>>). This engine tests one relation at one point and has no inference rules, so a statement built from connectives is not a statement it can decide. A verdict on it would record what SymPy's boolean algebra did, not what the mathematics says. Reported as not established rather than decided."
+    }
+   ],
+   "establishes": "nothing about the claim. The statement parses, but what it parsed to is not a statement this engine established, so neither an affirmation nor a refutation of it would be about the author's claim."
+  },
+  "parameters": null,
+  "resources": {
+   "wallClockMs": 149,
+   "peakRssBytes": 0,
+   "memoryBytesAllowed": 1073741824,
+   "hardDeadlineSeconds": 25,
+   "killedBy": null,
+   "residualProcess": false,
+   "memoryEnforcement": "PARENT_RSS_SAMPLING_THEN_KILL",
+   "memorySampleIntervalMs": 250,
+   "memoryHardLimit": false,
+   "memorySpikeBetweenSamplesGuaranteedCaught": false,
+   "memoryEnforcementNote": "peakRssBytes is the highest value SAMPLED, not the highest value reached. A spike that rises and falls inside one 250 ms interval is not seen and not caught. No in-process hard limit is in force: RLIMIT_AS and RLIMIT_DATA are refused on this platform and RLIMIT_CPU never fires. Treat this as monitoring with termination, never as a guaranteed ceiling.",
+   "wallClockScope": "TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT"
+  }
+ }
+}

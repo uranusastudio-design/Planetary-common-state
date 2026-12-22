@@ -1,0 +1,45 @@
+
+=== L01 — an algebraic rewrite that is undefined at a point of its own domain
+  status: UNDEFINED_IN_STATED_DOMAIN
+  basis: null
+  domainAnalysis: {"declared":"REAL","lhs":{"status":"DEFECT","excluded":[{"source":"Pow with exponent -1","kind":"NONZERO","argument":"x - 1","violating":"{1}"}],"unknown":[],"exclusionCompleteness":"COMPLETE_FOR_RECORDED_CONSTRAINTS","excludedUnion":"{1}","exclusionNote":"Each `excluded` entry is the evidence from ONE constraint and is NOT the exclusion set. `excludedUnion` is their union, and it is complete for the constraints this module records. An operation with no recorded domain rule would appear in `unknown`, which is empty here."},"rhs":{"status":"ESTABLISHED","excluded":[],"unknown":[],"exclusionCompleteness":"NOTHING_EXCLUDED","excludedUnion":null,"exclusionNote":"Every recorded constraint was satisfied across the declared domain, so nothing is excluded from it."},"valid":"DEFECT"}
+  READS AS: the step is not valid on the domain it was stated over
+
+=== L02 — a sound algebraic rewrite
+  status: TRUE_ON_STATED_DOMAIN
+  basis: null
+  READS AS: this step IS verified, on this domain, under these assumptions
+
+=== L03 — the same step under two domains
+  REAL: FALSE_WITH_WITNESS
+  POSITIVE_REAL: TRUE_ON_STATED_DOMAIN
+  READS AS: a step is valid relative to a domain; the wider one is not reported as true
+
+=== L04 — can a step be REFUTED exactly?
+  status: FALSE_AT_WITNESS
+  sides: {"lhs":"1/4","rhs":"1/2"}
+  witnessLegitimacy: {"legitimate":true,"reason":null,"freeSymbols":["x"],"assignmentIsLegal":true,"assignmentIsComplete":true,"unassignedFreeVariables":[],"originalOperationDefinedHere":true,"establishesANumericalWitness":true,"establishedAgainst":"THE_TWO_SIDES_AS_WRITTEN","detail":null}
+  READS AS: an exact point where the step fails — a finding, not bookkeeping
+
+=== L05 — is an out-of-domain specialisation caught?
+  status: WITNESS_OUTSIDE_DOMAIN
+  witnessLegitimacy: null
+  READS AS: the step may not be instantiated there, and no verdict is produced
+
+=== L06 — a step whose content cannot be read as a definite statement
+  status: SEMANTICS_NOT_ESTABLISHED
+  semantics: {"sourceText":"Eq(f(x), f(x))","parsedForm":null,"parseable":false,"relationSurvivedParse":null,"semantics":"NOT_ESTABLISHED","roles":{"f":"UNKNOWN_FUNCTION","x":"VARIABLE"},"names":[{"appliedArities"
+  READS AS: refusal, not a verdict — the honest answer for an unformalisable step
+
+=== L07 — positive control: a true step must still be confirmed
+  status: TRUE_ON_STATED_DOMAIN
+  reportStatus: ANALYTICAL_PASS
+  READS AS: confirmed — the engine is not simply refusing
+
+=== L08 — the J02 pair, one layer up
+  INTEGER: TRUE_ON_STATED_DOMAIN
+  REAL: FALSE_WITH_WITNESS
+  witness over REAL: {"x":"1/2"}
+  READS AS: a step verified over the integers does not discharge a step asserted over the reals
+
+Every case called the frozen engine. Nothing written, nothing modified.

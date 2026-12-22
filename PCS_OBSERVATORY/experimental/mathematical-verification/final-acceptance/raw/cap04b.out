@@ -1,0 +1,16 @@
+A_correct                    -> NO_FINDING
+                                claim NOT_ESTABLISHED | evidence NOT_ESTABLISHED | scope SCOPE_NOT_ESTABLISHED | U6 NOT_APPLICABLE
+B_hidden_gap                 -> NO_FINDING   (grep would add: Dividing)
+                                claim UNIVERSAL | evidence NOT_ESTABLISHED | scope SCOPE_NOT_ESTABLISHED | U6 NOT_APPLICABLE
+C_numerics_hold_claim_false  -> U6:CONFIRMED_COUNTEREXAMPLE
+                                claim UNIVERSAL | evidence NOT_ESTABLISHED | scope SCOPE_NOT_ESTABLISHED | U6 CONFIRMED_COUNTEREXAMPLE at n=40: 1681 = 41 × 41, recomputed here in integer arithmetic. 1681 is composite.
+
+distinct verdicts by capability : 2 of 3
+   NO_FINDING
+   U6:CONFIRMED_COUNTEREXAMPLE
+distinct verdicts if the grep counted : 3 of 3
+
+CAP-04: PARTIALLY_DEMONSTRATED
+Classes A and B are indistinguishable to every capability PCS has. The hidden gap in class B is a division by a quantity that vanishes under the theorem's own hypothesis, inside proof prose. Nothing in PCS reads proof prose for domain violations: U1 and U3 analyse a stated formula against a stated domain, and no formula here is stated. The grep that appears to separate B matches the word "Dividing" and would find nothing in a proof that said "cancelling the common factor", so it separates a verb, not a gap.
+
+wrote final-acceptance/cap04b-results.json

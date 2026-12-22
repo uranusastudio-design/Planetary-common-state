@@ -145,6 +145,28 @@ export function extractFormulas(tex, { limit = 500 } = {}) {
 }
 
 /* The contract a formula must satisfy before any checker may touch it. */
+/**
+ * U4. Attach a recorded semantic contract to an extracted formula.
+ *
+ * `extractFormulas` reads displays out of LaTeX; the conditions a statement
+ * depends on are in the prose around them, which it does not read. This
+ * attaches what a person wrote down about those conditions and marks the
+ * formula as carrying a semantic record - it does NOT derive anything, and
+ * PCS still has no quantifier parser.
+ */
+export function withSemantics(formula, semantics) {
+  if (!semantics || typeof semantics !== 'object') {
+    throw new ContractError('SEMANTICS_REQUIRED', 'A semantic record from source-contract.mjs is required.');
+  }
+  return Object.freeze({
+    ...formula,
+    semanticContract: semantics,
+    semanticContractIsRecorded: true,
+    semanticContractMeans:
+      'These conditions were recorded by a person, not read out of the paper by PCS. A formula carrying a full record has a full transcription of someone else\u2019s reading of it.',
+  });
+}
+
 export function assertCheckable(formula) {
   const role = FORMULA_ROLE[formula.role];
   if (!role) throw new ContractError('UNKNOWN_ROLE', `Unknown role: ${formula.role}`);

@@ -1,0 +1,177 @@
+# PCS-MVL V2 · FINAL FREEZE RECORD
+
+> **Amendment 1 · 2026-12-23 · refrozen after G-REL-01. This block is current; the
+> record below it is the first freeze, kept as written.**
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> G-REL-01                            = CLOSED
+> BROWSER_ACCEPTANCE                  = PASS
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> RELEASE_SCOPE                       = LIMITED_ENGINEERING_RELEASE
+> DEPLOYMENT_STATUS                   = NOT_DEPLOYED
+> PRODUCTION_ACCEPTANCE               = NOT_ASSESSED
+> ```
+>
+> The first freeze would have replaced a working public page with a dead one, and
+> its 440 passing tests could not see that. U4 was reopened for
+> `source-contract.mjs` and `execution-record.mjs` and is refrozen here; the
+> other 14 of 16 frozen modules are byte-identical. The reasons, diffs and
+> evidence are in `PCS-MVL-V2-G-REL-01-CLOSURE-01.md`.
+>
+> | Check | Result |
+> | --- | --- |
+> | MVL in Node · in Chrome | 449 / 449 · 15 / 15, skipped 0 |
+> | 4D · geometric evolution and 5D · PCS-GEF | 45 / 45 · 139 / 139 · 19 / 19 |
+> | historical controls | 102, 0 differing lines |
+> | mutations of the reopened code | 20 / 20 caught |
+> | U8 Mathlib project | rebuilt from an empty directory, `u8-rebuild-01/` |
+>
+> No capability verdict in section 3 changes. Section 4 changes in one place: the
+> Mathlib project has now been rebuilt. U8 step 4 stays **NOT_COMPLETE**.
+
+**Date:** 2026-12-23 (Asia/Taipei)
+**Branch:** `feature/pcs-mvl-01` · **Worktree:** `pcs-mvl-final`
+**Base of this freeze:** `406ddf5e` · **Development baseline:** `4122d921`
+**Project lead:** Alvin Lin
+
+```
+ENGINEERING_VERSION                 = FROZEN
+SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+RELEASE_CANDIDATE                   = HOLD
+DEPLOYMENT_STATUS                   = NOT_DEPLOYED
+PRODUCTION_ACCEPTANCE               = NOT_ASSESSED
+```
+
+**What Alvin authorized is an engineering release with stated capability limits.
+It is not a lowering of the original scientific acceptance standard.** Those two
+sentences govern how every number below may be quoted.
+
+---
+
+## 1 · What is frozen
+
+Eight implementation units, each with an acceptance document, an evidence
+directory, and verified hashes.
+
+| Unit | Status | Freeze commit |
+| --- | --- | --- |
+| U1 domain and operation legality | IMPLEMENTATION_FROZEN | — |
+| U2 symbolic verification, exact counterexamples | IMPLEMENTATION_FROZEN | — |
+| U3 mathematical semantic fidelity | REFROZEN_AFTER_CONTROLLED_REOPEN | `02260e37` |
+| U4 source and computation evidence contract | IMPLEMENTATION_FROZEN | `2d9e81d5` |
+| U5 multi-step proof and inference chains | IMPLEMENTATION_FROZEN | `5f86f850` |
+| U6 general counterexample search | IMPLEMENTATION_FROZEN | `2ddecce1` |
+| U7 assumptions and load-bearing theorems | IMPLEMENTATION_FROZEN | `187225dd` |
+| U8 Lean formalization integration | IMPLEMENTATION_FROZEN, **step 4 NOT_COMPLETE** | `1d82890c` |
+
+Three controlled reopens of frozen modules happened, each with a before-copy and
+a diff, none silent: `semantic_fidelity.py` + `sympy_check.py` (G-U5-08 root
+cause), `counterexample-search.test.mjs` (two timing-dependent tests), and
+`proof-check.mjs` (one claim about Lean that had become false).
+
+## 2 · Verification at this freeze
+
+| Check | Result |
+| --- | --- |
+| MVL regression | **440 / 440, skipped 0**, 192 s |
+| 4D layered viewer | 45 / 45 |
+| geometric-evolution | 139 / 139 |
+| PCS-GEF | 19 / 19 |
+| frozen module integrity | **16 / 16 byte-identical** to their freeze commits |
+| evidence manifests | 8 manifests, **134 files, all OK** |
+| public input guard | 17 inputs probed, **0 decided** |
+| clean-extraction reproduction | 439 / 439 at `1d82890c`, load 18.53 |
+| Lean `cap04` | built from scratch, 6 theorems, axioms audited |
+
+**Document-only changes after this point do not re-run the full regression**, per
+the closure directive. This freeze's regression was run after the last code
+change (the mutation-m2 test and the virtual-environment path fix).
+
+## 3 · Scientific capability — preserved verbatim, not softened
+
+| | Verdict |
+| --- | --- |
+| CAP-01 | `DEMONSTRATED_WITH_STATED_SCOPE` — and the scope is narrow: no statement kind classified, no formula extracted |
+| CAP-02 | `PARTIALLY_DEMONSTRATED` — **third criterion NOT MET, 0 of 67** |
+| CAP-03 | `DEMONSTRATED` |
+| CAP-04 | `PARTIALLY_DEMONSTRATED` — **`ORIGINAL_ACCEPTANCE_GATE = FAIL`**, prose review **1 of 3** |
+| CAP-05 | `PARTIALLY_DEMONSTRATED` — **1 of 6** reproduction kinds |
+| G-U7-01 | **OPEN / MITIGATED** — mitigation unverified against its real trigger |
+| U8 step 4 | **NOT_COMPLETE** — requires a named human reviewer |
+| full natural-language paper proof verification | **NOT_ESTABLISHED** |
+
+**Two of these moved against us during the closure, and both are corrections to
+what was previously claimed rather than regressions in the code:**
+
+- **CAP-02's third criterion** went from "not measured" to a measured **0 of 67**.
+  Every formula carrying a declared domain was still refused — 38
+  `VARIABLES_UNDECLARED`, 29 `ROLE_NOT_EVALUABLE`. The cause is structural:
+  `extractFormulas` never sets `freeVariables` and `assertCheckable` requires it,
+  so a domain is only half the contract and no formula this path extracts can
+  satisfy it unaided.
+- **CAP-04's prose column** went from a reported 2 of 3 to **1 of 3**. The earlier
+  count credited class C to U6, but that U6 run had a hand-declared index set and
+  predicate — it belonged in the structured column. Prose review separates
+  nothing.
+
+## 4 · Defects carried forward, by name
+
+| Defect | Status |
+| --- | --- |
+| G-U7-01 · two load-dependent tests | **OPEN**. Mitigated by sizing the budget (margins 257× and 63× against the shipped 28× and 7×). No assertion relaxed, `DEFAULT_BUDGET` untouched. **The defect would not reproduce**: an unrepaired control passed at load **109.55**, more than three times the load at which it originally failed — so load average is not the operative variable and `…-TIMING-DEPENDENCY-03`'s attribution is incomplete. Because no run exists in which the control fails and the repair passes, the mitigation is unverified and **the defect level is not downgraded** |
+| the timing-dependency class | **OPEN** — only the two named tests were repaired |
+| layer 5 correspondence | **NOT_ESTABLISHED** everywhere, by design |
+| RSS ceiling | sampling then termination, **not** an OS hard limit |
+| `HISTORICAL_REMEDIATION` | **PENDING_DECISION** — 20 public commits carry removed source fragments |
+
+Two defects were **found and closed during this closure**, both of which had been
+making the suite look healthier than it was:
+
+- **Mutation m2.** A mutation making `createSympyRunner` ignore its options
+  entirely survived the whole suite — and that was precisely the mechanism the
+  G-U7-01 repair relies on, so the repair would have silently reverted to the
+  20 s default with every test green. Closed by a test asserting the overridden
+  wall clock is the deadline actually armed. Re-run against the mutation: caught.
+- **Seven hardcoded virtual-environment paths.** A machine reboot cleared the
+  session scratchpad those paths pointed into, and with it gone every
+  SymPy-dependent test in those seven files went to **SKIP while the suite still
+  reported green**. Six now read `MVL_PYTHON`; the seventh already did. This
+  bears on CAP-05: the 439/439 clean extraction ran with that exact absolute path
+  present, so it was a weaker pass than it looked.
+
+## 5 · What this freeze does not establish
+
+1. **No proof has been verified.** A clean audit means the bookkeeping of an
+   argument is consistent.
+2. **Nothing here bears on any Millennium Prize problem.** The Lean theorems are
+   the qubit Pauli identities and three CAP-04 fixtures, all written by this
+   laboratory.
+3. **PCS does not read natural-language proofs for mathematical error.**
+4. **Lean does not run online.** The toolchain runs on a developer machine and the
+   result comes from a recorded build log. It is not present in the deployed
+   Worker, which has no filesystem to put it on.
+5. **PCS has read 4 of 27 statements** of the one registered paper.
+6. **A test pass rate is a test pass rate.** 440/440 is not a percentage of
+   mathematical verification capability.
+7. **AI review is not independent human expert review.** Nothing here has had the
+   latter.
+8. **Formal-proof code existing is not a formal proof completed.**
+
+## 6 · Development endpoint
+
+U9 is not started. V3 is not started. No feature was extended. Functional
+development stops here.
+
+`DEPLOYMENT_STATUS` and `PRODUCTION_ACCEPTANCE` may only change after a push and
+a live acceptance run have actually happened. **Neither has.** They are not
+marked optimistically and must not be.
+
+Delivery index: `PCS-MVL-V2-FINAL-DELIVERY/MASTER-INDEX.md`.
+Rollback baseline: `4122d921`.
+
+---
+
+Values computed and **UNVALIDATED**. Referred to Alvin Lin for final review.

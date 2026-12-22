@@ -1,0 +1,13 @@
+const MVL = '/private/tmp/claude-501/s/144978169953/scratchpad/mvl/PCS_OBSERVATORY/experimental/mathematical-verification';
+const { checkWithSympy, refuteWithWitness } = await import(`${MVL}/proof-check.mjs`);
+const { createSympyRunner } = await import(`${MVL}/sympy-runner.mjs`);
+const runner = createSympyRunner('/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python');
+const f = { sympy: 'Eq((x**2 - 1)/(x - 1), x + 1)', domain: 'REAL', freeVariables: ['x'], role: 'ASSERTED_IDENTITY', relation: 'Eq' };
+const a = await checkWithSympy(f, { runner });
+console.log('PCS verdict on the stated domain REAL :', a.status);
+console.log('  full result:', JSON.stringify(a).slice(0, 400));
+const b = await refuteWithWitness(f, { x: 1 }, { runner });
+console.log('\nSame claim, witness x = 1            :', b.status, JSON.stringify(b.sides));
+console.log('\nSo PCS answers TRUE and FALSE about the same formula on the same domain,');
+console.log('depending on whether a human supplies the point. Only the second is right:');
+console.log('the left side is undefined at x = 1, which lies in the stated domain.');

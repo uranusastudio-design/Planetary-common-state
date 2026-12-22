@@ -13,6 +13,8 @@
  * text for a GitHub issue; nothing here posts it anywhere.
  */
 import { VERIFICATION_STATUS, STATUS_MEANING } from './verification-status.mjs';
+import { contractVerdict, evidenceProvenance, ATTRIBUTION, LAYER } from './source-contract.mjs';
+import { reportStatusFor, verifyExecutionAgainst, BINDING } from './execution-record.mjs';
 
 export const REPORT_SCHEMA = 'pcs-mvl-verification-report-0.1.0';
 
@@ -39,12 +41,77 @@ function requireItems(items) {
   }
 }
 
-export function buildReport({ subject, source, items, engine, author = null, notes = [] }) {
+/* D-U4-06. An item's status used to be a word the caller chose, translated
+ * from the engine's vocabulary by hand and checked by nobody. When an item
+ * carries an execution record the status is DERIVED from the raw engine
+ * result, and a caller-supplied status that disagrees is refused rather than
+ * quietly corrected - an attempt to upgrade a verdict should be visible.
+ */
+function prepareItems(items, contract) {
+  if (!Array.isArray(items)) return items;
+  return items.map((item, index) => {
+    if (!item || !item.execution) return item;
+    const derived = reportStatusFor(item.execution.rawEngineResult);
+    if (item.status !== undefined && item.status !== derived) {
+      throw new Error(
+        `ITEM_STATUS_NOT_DERIVED: item ${index} ("${item.check}") was given status ${item.status}, `
+        + `and the raw engine result licenses ${derived}. A report status is derived from the engine result `
+        + 'and the engine\u2019s own certification of the witness; it is not the caller\u2019s to choose.',
+      );
+    }
+    const binding = verifyExecutionAgainst(item.execution, {
+      transcription: contract?.transcription ?? null,
+      semantics: contract?.semantics ?? null,
+    });
+    // A confirmed counterexample needs certification evidence. When the status
+    // was derived from an execution, the evidence is the engine's own
+    // witness legitimacy report - the same thing the derivation read.
+    return {
+      ...item,
+      status: derived,
+      binding,
+      certification: item.certification ?? item.execution.rawEngineResult?.witnessLegitimacy ?? null,
+      evidence: item.evidence ?? item.execution.rawEngineResult?.evidence ?? null,
+    };
+  });
+}
+
+export function buildReport({ subject, source, items, engine, author = null, notes = [], contract = null, eligibility = undefined }) {
   if (!subject) throw new Error('MISSING_SUBJECT');
+  // D-U4-01. A finished verdict used to be accepted here, which made every
+  // rule in source-contract.mjs optional: a caller who never called that
+  // module was never bound by it, and could hand this function an attribution
+  // of their choosing with capability claims attached. The parameter is gone.
+  if (eligibility !== undefined) {
+    throw new Error(
+      'ELIGIBILITY_VERDICT_NOT_ACCEPTED: pass `contract: { source, content, extraction, transcription, semantics, licence }` instead. '
+      + 'The attribution is computed here from the records, not accepted as a conclusion.',
+    );
+  }
   if (!source || !source.identifier) {
     throw new Error('MISSING_SOURCE: a report must name the exact document it read, or it cannot be checked.');
   }
+  items = prepareItems(items, contract);
   requireItems(items);
+
+  // Computed, not received. `contractVerdict` refuses a finished verdict and
+  // re-derives every layer from the primary records; see TRUST_BOUNDARY there
+  // for what that does and does not buy.
+  // Every item that carries an execution is checked against the contract, and
+  // an item that carries NONE cannot be evidence about a paper either: an
+  // unbound item is exactly how J01 attributed another formula's result.
+  const itemBindings = items.map((item) => item.binding ?? { binding: BINDING.NO_EXECUTION_RECORD, reasons: ['this item carries no execution record, so nothing shows what was computed for it'] });
+  const unboundItems = items
+    .map((item, index) => ({ index, check: item.check, binding: itemBindings[index] }))
+    .filter((entry) => entry.binding.binding !== BINDING.BOUND);
+
+  const verdict = contract === null ? null : contractVerdict({
+    ...contract,
+    // The contract's own verdict is computed over the FIRST execution offered;
+    // per-item bindings are reported individually below.
+    execution: items.find((item) => item.execution)?.execution ?? contract.execution ?? null,
+  });
+  const provenance = contract === null ? null : evidenceProvenance(contract.transcription ?? null);
 
   const byStatus = {};
   for (const item of items) byStatus[item.status] = (byStatus[item.status] ?? 0) + 1;
@@ -64,6 +131,13 @@ export function buildReport({ subject, source, items, engine, author = null, not
       evidence: i.evidence ?? null,
       certification: i.certification ?? null,
       reproduceWith: i.reproduceWith ?? null,
+      // What was actually executed, named in the report itself. A reader
+      // should not have to trust that the row is about the right formula.
+      executedExpression: i.execution?.actualInput?.expression ?? null,
+      executedDomain: i.execution?.actualInput?.domain ?? null,
+      executionId: i.execution?.executionId ?? null,
+      resultHash: i.execution?.resultHash ?? null,
+      engineStatus: i.execution?.rawEngineResult?.status ?? null,
     })),
     tally: {
       byStatus,
@@ -76,6 +150,57 @@ export function buildReport({ subject, source, items, engine, author = null, not
       COMPLETE: 'COMPLETE is an execution word. It means a computation finished, and nothing more.',
       warning:
         'An execution status describes a computation finishing. No arrangement of execution statuses establishes a theorem.',
+    },
+    // U4. What these results are ABOUT, kept apart from what they say.
+    //
+    // A report that names a paper and prints a verdict reads, to anyone, as a
+    // verdict about that paper. When the source and semantic contract is
+    // incomplete it is a verdict about the TRANSCRIPTION, and the difference
+    // is the whole of U4. `items` above is untouched: the engines' findings
+    // are not weakened by this, only addressed.
+    attribution: verdict ? {
+      verdict: unboundItems.length && verdict.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE
+        ? ATTRIBUTION.HOLD : verdict.attribution,
+      means: unboundItems.length && verdict.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE
+        ? 'The source and semantic contract holds, but at least one result in this report is not bound to the proposition the contract is about. The computations stand; attributing them to the author does not.'
+        : verdict.attributionMeans,
+      unmetLayers: unboundItems.length && !verdict.unmetLayers.includes(LAYER.VERIFICATION)
+        ? [...verdict.unmetLayers, LAYER.VERIFICATION] : verdict.unmetLayers,
+      // D-U4-06. Which result came from computing what, item by item.
+      resultBinding: items.map((item, index) => ({
+        check: item.check,
+        binding: itemBindings[index].binding,
+        executedExpression: itemBindings[index].executedExpression ?? null,
+        executedDomain: itemBindings[index].executedDomain ?? null,
+        reasons: itemBindings[index].reasons ?? [],
+      })),
+      unboundItems: unboundItems.map((entry) => entry.check),
+      aboutTheOriginalClaim: verdict.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE && unboundItems.length === 0,
+      aboutTheInputAsGiven: true,
+      analysisCapability: verdict.analysisCapability,
+      computedBy: verdict.computedBy,
+      trustBoundary: verdict.trustBoundary,
+      // P1-A. Who made the evidence, by what method, within what scope, and
+      // what PCS itself did not do. An attribution without this reads as PCS
+      // having checked the paper, which it has not.
+      evidence: provenance,
+      // Both things can be wrong at once, and a reader needs to be told both:
+      // an incomplete contract and an unbound result are different failures
+      // and one must not silence the other.
+      warning: [
+        unboundItems.length
+          ? `${unboundItems.length} of ${items.length} results are not bound to the reviewed proposition: ${unboundItems.map((e) => e.check).join('; ')}. A result computed from another expression, over another domain, or under other assumptions is not a result about this claim.`
+          : null,
+        verdict.attribution === ATTRIBUTION.WITHIN_EVIDENCE_SCOPE
+          ? `Attribution rests on ${provenance.kind}, recorded by ${provenance.createdBy ?? 'nobody named'}. PCS did not independently confirm that the machine-readable form means what the paper says.`
+          : 'The checks below ran on the machine-readable form. Until every contract layer is met, they establish nothing about what the author wrote, however exact they are.',
+      ].filter(Boolean).join(' '),
+    } : {
+      verdict: 'NOT_APPLICABLE',
+      means: 'No source and semantic contract was supplied with this report, so no claim is made about an original paper. The results are about the inputs as given.',
+      unmetLayers: [],
+      aboutTheOriginalClaim: false,
+      aboutTheInputAsGiven: true,
     },
     publication: PUBLICATION,
     howToDisagree: [
@@ -99,12 +224,54 @@ export function toMarkdown(report) {
   if (report.engine) lines.push(`- Engine: ${report.engine.module ?? 'PCS'} ${report.engine.modelVersion ?? ''}`.trim());
   if (report.author) lines.push(`- Reported by: ${report.author}`);
   lines.push('');
-  lines.push('| Check | Status | Establishes | Does NOT establish |');
-  lines.push('|---|---|---|---|');
+  lines.push('| Check | Executed | Domain | Status | Establishes | Does NOT establish |');
+  lines.push('|---|---|---|---|---|---|');
   for (const item of report.items) {
     lines.push(
-      `| ${escapePipes(item.check)} | \`${item.status}\` | ${escapePipes(item.establishes)} | ${escapePipes(item.doesNotEstablish)} |`,
+      `| ${escapePipes(item.check)} `
+      + `| ${item.executedExpression ? `\`${escapePipes(item.executedExpression)}\`` : '_not recorded_'} `
+      + `| ${item.executedDomain ? `\`${item.executedDomain}\`` : '_not recorded_'} `
+      + `| \`${item.status}\` | ${escapePipes(item.establishes)} | ${escapePipes(item.doesNotEstablish)} |`,
     );
+  }
+  lines.push('');
+  const attribution = report.attribution;
+  lines.push(`## What these results are about: \`${attribution.verdict}\``);
+  lines.push('');
+  lines.push(attribution.means);
+  if (attribution.evidence) {
+    lines.push('');
+    lines.push(`- Evidence: **${attribution.evidence.kind}** - ${attribution.evidence.kindMeans}`);
+    lines.push(`- Recorded by: ${attribution.evidence.createdBy ?? '_nobody named_'}`);
+    lines.push(`- Method: ${attribution.evidence.method ?? '_not stated_'}`);
+    lines.push(`- Review coverage: \`${attribution.evidence.coverage}\``);
+    if (attribution.evidence.scopeAsWritten) lines.push(`- Scope as written: ${escapePipes(attribution.evidence.scopeAsWritten)}`);
+    lines.push(`- Bound to the reviewed text: ${attribution.evidence.locator.boundToContent ? 'yes' : '**no**'}`);
+    // Worded so that no fragment of this line reads as the claim it denies.
+    // "PCS independently confirmed the equivalence: no" contains, verbatim,
+    // the sentence a reader skimming - or a grep - is looking for.
+    lines.push('- Independent confirmation by PCS: **none**');
+    lines.push('');
+    lines.push('PCS did not:');
+    for (const item of attribution.evidence.pcsDidNot) lines.push(`- ${item}`);
+  }
+  if (attribution.resultBinding?.length) {
+    lines.push('');
+    lines.push('Each result, and what it was computed from:');
+    for (const row of attribution.resultBinding) {
+      lines.push(`- ${escapePipes(row.check)}: \`${row.binding}\``
+        + (row.executedExpression ? ` on \`${escapePipes(row.executedExpression)}\`` : '')
+        + (row.executedDomain ? ` over \`${row.executedDomain}\`` : ''));
+      for (const reason of row.reasons) lines.push(`  - ${escapePipes(reason)}`);
+    }
+  }
+  if (attribution.unmetLayers?.length) {
+    lines.push('');
+    lines.push(`Unmet contract layers: ${attribution.unmetLayers.map((l) => `\`${l}\``).join(', ')}.`);
+  }
+  if (attribution.warning) {
+    lines.push('');
+    lines.push(attribution.warning);
   }
   lines.push('');
   lines.push('## This report does not say the paper is correct');

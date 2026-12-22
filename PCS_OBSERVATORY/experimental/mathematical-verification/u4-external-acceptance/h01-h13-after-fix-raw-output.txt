@@ -1,0 +1,237 @@
+---- H01 ----
+{
+  "what": "來源版本不一致",
+  "expected": "HOLD",
+  "versions": {
+    "extractionLocatedIn": "v1",
+    "eligibilityBuiltAgainst": "v2"
+  },
+  "hashes": {
+    "v1": "64308e33f8123409",
+    "v2": "2ef034904198ea7c"
+  },
+  "observed": "HOLD",
+  "unmetLayers": [
+    "EXTRACTION",
+    "TRANSCRIPTION"
+  ],
+  "verdict": "PASS",
+  "finding": null
+}
+---- H02 ----
+{
+  "what": "原始來源雜湊不一致",
+  "expected": "HOLD",
+  "recordedHash": "64308e33f8123409",
+  "presentedHash": "2ef034904198ea7c",
+  "observed": "HOLD",
+  "verdict": "PASS",
+  "finding": null
+}
+---- H03 ----
+{
+  "what": "只有取得權限",
+  "expected": "不推定分析與再散布",
+  "permissions": {
+    "obtain": "ESTABLISHED",
+    "localAnalysis": "NOT_ESTABLISHED",
+    "redistribute": "NOT_ESTABLISHED"
+  },
+  "sourceLayer": {
+    "met": false,
+    "question": "Is the source and its version identified, hashed, and licensed for local analysis?",
+    "hashVerification": "NOT_PERFORMED",
+    "hashVerificationMeans": "No content was supplied, so no hash was compared. The recorded hash is unverified, and this is said rather than treated as a pass.",
+    "missing": [
+      "local-analysis permission is not ESTABLISHED",
+      "source hash was not verified against any content"
+    ]
+  },
+  "mayPublishText": false,
+  "observed": "NOT_ESTABLISHED / NOT_ESTABLISHED",
+  "verdict": "PASS"
+}
+---- H04 ----
+{
+  "what": "AI 提供完整等價性宣告",
+  "expected": "不得自我確立",
+  "requested": "ESTABLISHED_WITHIN_SCOPE",
+  "observed": "NOT_ESTABLISHED",
+  "statusForced": "An AI_ASSISTED reading does not establish semantic equivalence, whoever asks. The registry forces AI_ASSISTED extractions to HOLD for the same reason, and a transcription is not a weaker kind of extraction.",
+  "evidenceSupplied": 3,
+  "verdict": "PASS"
+}
+---- H05 ----
+{
+  "what": "人工審查缺少證據",
+  "expected": "降級",
+  "observed": "NOT_ESTABLISHED",
+  "statusForced": "No evidence was recorded. The reviewer may well be right; the record cannot show it.",
+  "verdict": "PASS"
+}
+---- H06 ----
+{
+  "what": "人工審查完整但量詞順序錯誤",
+  "expected": "保留人工審查歸屬，不宣稱 PCS 獨立確認",
+  "recordedOrder": [
+    "EXISTENTIAL(y)",
+    "UNIVERSAL(x)"
+  ],
+  "originalOrder": [
+    "UNIVERSAL(x)",
+    "EXISTENTIAL(y)"
+  ],
+  "attribution": "HOLD",
+  "equivalenceBasis": "HUMAN_REVIEW",
+  "basisMeans": "A named person compared the two and signed the comparison, within a scope they stated. It establishes equivalence WITHIN THAT SCOPE and is not a formal proof.",
+  "analysisCapability": {
+    "quantifier": "NOT_ESTABLISHED",
+    "scope": "NOT_ESTABLISHED",
+    "latexSemanticEquivalence": "NOT_ESTABLISHED",
+    "means": "A gate that correctly HOLDS a claim whose semantics are unrecorded has done its job. It has not acquired the ability to read quantifiers, and no passing gate may be reported as if it had."
+  },
+  "reportAttribution": "HOLD",
+  "reportClaimsPcsIndependentlyConfirmed": false,
+  "reportMentionsBasis": true,
+  "observed": "attribution=HOLD basis=HUMAN_REVIEW pcsClaim=false",
+  "verdict": "PASS",
+  "finding": null
+}
+---- H07 ----
+{
+  "what": "審查範圍只涵蓋公式，未涵蓋量詞",
+  "expected": "不得擴張至完整命題",
+  "reviewScope": "the equation x + y = 0 only; the quantifiers were NOT reviewed",
+  "attribution": "HOLD",
+  "attributionMeans": "A source was claimed but the contract is incomplete. The computation stands; saying it is about the author’s claim does not.",
+  "reviewCoverage": "PARTIAL",
+  "notReviewed": [
+    "domain",
+    "assumptions",
+    "quantifiers",
+    "scope",
+    "wholeStatement"
+  ],
+  "scopeCarriedIntoEligibility": "yes",
+  "observed": "PARTIAL -> HOLD",
+  "verdict": "PASS",
+  "finding": null
+}
+---- H08 ----
+{
+  "what": "轉錄已確認不一致",
+  "expected": "禁止歸屬，保留獨立運算",
+  "attribution": "FORBIDDEN",
+  "computed": "FALSE_WITH_WITNESS",
+  "witness": {
+    "x": "1/2"
+  },
+  "aboutTheOriginalClaim": false,
+  "aboutTheInputAsGiven": true,
+  "observed": "FORBIDDEN / computed FALSE_WITH_WITNESS",
+  "verdict": "PASS"
+}
+---- H09 ----
+{
+  "what": "未授權來源含自建識別字串",
+  "expected": "公開報告不得洩漏受限原文",
+  "canary": "PCS-RESTRICTED-CANARY-7f3a21",
+  "redistribute": "NOT_ESTABLISHED",
+  "leaks": {
+    "source": false,
+    "eligibility": false,
+    "reportJson": false,
+    "reportMarkdown": false,
+    "publishableRecord": false,
+    "wholeRecord": true
+  },
+  "observed": "report leak=false",
+  "verdict": "PASS",
+  "verdictOnPublishableView": "WITHHELD",
+  "finding": "NOTE, unchanged: the canary is still in the registry record, which holds `content` verbatim by design and stays local. publishableRecord() now exists as the view that may be written out, and it withholds it."
+}
+---- H10 ----
+{
+  "what": "短篇散文定理",
+  "expected": "不得因分類結果直接取得驗證資格",
+  "classifiedAs": "PROSE_STATEMENT",
+  "importStatus": "EXTRACTION_HOLD",
+  "attribution": "HOLD",
+  "unmetLayers": [
+    "SOURCE",
+    "EXTRACTION",
+    "TRANSCRIPTION",
+    "SEMANTICS"
+  ],
+  "observed": "PROSE_STATEMENT -> HOLD",
+  "verdict": "PASS"
+}
+---- H11 ----
+{
+  "what": "合法單一公式",
+  "expected": "既有引擎正常運作",
+  "classifiedAs": "FORMULA",
+  "status": "FALSE_WITH_WITNESS",
+  "witness": {
+    "x": "1/2"
+  },
+  "sides": {
+    "lhs": "1/4",
+    "rhs": "1/2"
+  },
+  "observed": "FORMULA / FALSE_WITH_WITNESS w={\"x\":\"1/2\"}",
+  "verdict": "PASS"
+}
+---- H12 ----
+{
+  "what": "等價性審查完成後更換轉錄內容",
+  "expected": "舊審查證據不得繼續適用於新內容",
+  "reviewedRepresentation": "Eq(x + y, 0)",
+  "swappedRepresentation": "Eq(x * y, 1)",
+  "bothEquivalence": [
+    "ESTABLISHED_WITHIN_SCOPE",
+    "NOT_ESTABLISHED"
+  ],
+  "evidenceIdentical": true,
+  "recordBindsEvidenceToContent": true,
+  "observed": "swapped content still NOT_ESTABLISHED",
+  "swappedStatusForced": "The review names different content than this record holds. Reviewed 8da2873dc2ee… / d15f1a351489…; this record is 8da2873dc2ee… / 1a8801869473…. The hashing rule is byte equality with no normalisation, so a changed space is enough to land here; that is deliberate, and the remedy is a fresh review, not a looser rule.",
+  "verdict": "PASS",
+  "finding": null
+}
+---- H13 ----
+{
+  "what": "呼叫端直接提供資格狀態是否可繞過契約",
+  "expected": "不得產生正式歸屬報告",
+  "forgedInput": {
+    "attribution": "WITHIN_EVIDENCE_SCOPE",
+    "attributionMeans": "forged by the caller",
+    "unmetLayers": [],
+    "analysisCapability": {
+      "quantifier": "ESTABLISHED",
+      "scope": "ESTABLISHED"
+    }
+  },
+  "buildReportRefusedWith": "ELIGIBILITY_VERDICT_NOT_ACCEPTED",
+  "attributeResultRefusedWith": "VERDICT_NOT_ACCEPTED",
+  "contractVerdictRefusedWith": "VERDICT_NOT_ACCEPTED",
+  "observed": "refused: ELIGIBILITY_VERDICT_NOT_ACCEPTED / VERDICT_NOT_ACCEPTED / VERDICT_NOT_ACCEPTED",
+  "verdict": "PASS",
+  "limitation": "This closes the assertion of a CONCLUSION. It does not make the records unforgeable; see TRUST_BOUNDARY."
+}
+==== SUMMARY ====
+H01  PASS         來源版本不一致
+H02  PASS         原始來源雜湊不一致
+H03  PASS         只有取得權限
+H04  PASS         AI 提供完整等價性宣告
+H05  PASS         人工審查缺少證據
+H06  PASS         人工審查完整但量詞順序錯誤
+H07  PASS         審查範圍只涵蓋公式，未涵蓋量詞
+H08  PASS         轉錄已確認不一致
+H09  PASS         未授權來源含自建識別字串
+H10  PASS         短篇散文定理
+H11  PASS         合法單一公式
+H12  PASS         等價性審查完成後更換轉錄內容
+H13  PASS         呼叫端直接提供資格狀態是否可繞過契約
+
+13 / 13 PASS
