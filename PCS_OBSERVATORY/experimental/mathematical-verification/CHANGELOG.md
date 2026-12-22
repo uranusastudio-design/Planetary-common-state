@@ -1,5 +1,22 @@
 # PCS-MVL CHANGELOG
 
+## U4 FREEZE — 2026-12-22 · 正式凍結,不改實作
+
+Alvin 於 2026-12-22 授權正式凍結。GPT 最終技術裁定:
+`U4 ACCEPTANCE = ACCEPTED_WITH_DECLARED_LIMITATIONS`,
+`U4 IMPLEMENTATION BASELINE = 2d9e81d5`,`CAP-04 = NOT_ESTABLISHED`。
+
+本次只新增結案文件 `PCS-MVL-V2-U4-FREEZE-01.md` 並更新 `MODULE-STATUS.md`。
+**`2d9e81d5` 的實作與測試契約一行未改。U1–U3 凍結引擎一行未改。**
+未推送、未部署、未安裝 Lean、未進入 U5。
+
+八個 commit 全數保留,歷史失敗紀錄未被覆寫:`47471533` / `c46a6468` /
+`d1b4f0f0` / `afe65f14` / `9ae12806` / `f97ea762` / `3e901112` / `2d9e81d5`。
+
+回歸:工程 487/487(MVL 329、幾何 139、GEF 19),4D Viewer 45/45 獨立列帳,
+U1–U3 歷史控制 69/69,U4 控制 33/33(G12 + H13 + J8)。
+限制宣告見 `PCS-MVL-V2-U4-FREEZE-01.md`,十一項,逐條寫明。
+
 ## 0.10.0 — 2026-12-22 · U4 第一階段:來源與語意契約
 
 Alvin 於 2026-12-22 授權。設計基線 `d1b4f0f0`,U3 凍結實作 `47471533`。

@@ -22,6 +22,14 @@ module statuses below are U1's and earlier. For U1, U2 and U3 see
 `PCS-MVL-V2-U3-FREEZE-01.md`, which records them as `IMPLEMENTATION_FROZEN`
 with U3 `ACCEPTED_WITH_DECLARED_LIMITATIONS` at baseline `47471533`.
 
+Updated 2026-12-22: U4 is `IMPLEMENTATION_FROZEN` at baseline `2d9e81d5`,
+`ACCEPTED_WITH_DECLARED_LIMITATIONS`; see `PCS-MVL-V2-U4-FREEZE-01.md`. U5 is
+`NOT_STARTED`. U4 added the source-to-attribution evidence chain
+(`source-contract.mjs`, `execution-record.mjs`, and the report's derived
+statuses) and closed seven contract defects, D-U4-01 to D-U4-07, found by
+G01-G12, H01-H13 and J01-J08. `CAP-04` stays `NOT_ESTABLISHED`: the chain
+records what was verified and against which text, and does not verify a proof.
+
 ## FORMULAS — 公式擷取與數學語意契約
 
 `formulas.mjs`. Extracts display mathematics and attaches a contract: role,
