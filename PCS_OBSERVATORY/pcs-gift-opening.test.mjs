@@ -10,6 +10,8 @@ const html = read("./index.html");
 
 // 00:00 on 25 December in Taiwan, wherever the visitor is.
 const MIDNIGHT = Date.UTC(2026, 11, 24, 16);
+// Three months later, 00:00 on 25 March in Taiwan.
+const CLOSES = Date.UTC(2027, 2, 24, 16);
 
 /** Date as the page sees it: `clock.now` can be moved by the test. */
 function dateAt(clock) {
@@ -69,6 +71,8 @@ function visit(now, { entered = false } = {}) {
   const card = {
     href: CHANNEL, title, line, label: "",
     querySelector: () => ({ style: {} }),
+    cloneNode: (deep) => { assert.equal(deep, true); return { href: card.href, title: title.textContent }; },
+    replaceWith: (other) => { card.replacedBy = other; },
     querySelectorAll: () => [title, line],
     setAttribute: (name, value) => { assert.equal(name, "aria-label"); card.label = value; },
   };
@@ -94,10 +98,10 @@ test("until 00:00 on 25 December 2026 in Taiwan, anywhere in the world, there is
     assert.equal(card.href, CHANNEL);
     assert.equal(card.title.textContent, "URANUS A STUDIO");
   }
-  for (const open of [MIDNIGHT, MIDNIGHT + 20 * 3600000, MIDNIGHT + 7 * 86400000]) {
+  for (const open of [MIDNIGHT, MIDNIGHT + 20 * 3600000, MIDNIGHT + 60 * 86400000, CLOSES - 1]) {
     const { seen, card } = visit(open);
     assert.equal(seen.drawn, 1);
-    assert.equal(seen.waits.length, 0);
+    assert.equal(card.replacedBy, undefined);
     assert.equal(card.href, "https://youtube.com/playlist?list=PLXxgm3DIGLN4&si=WqOpKvm61H4ZrZCU");
     assert.equal(card.title.textContent, "Merry X'mas and Happy New Year! 🎁");
     assert.equal(card.line.textContent, "12/25 給地球的禮物 · A Gift to Earth\n地球への贈り物 · 지구에게 보내는 선물");
@@ -117,13 +121,32 @@ test("a page left open turns at midnight: gift and card on the entry page, only 
   seen.waits[1].again();
   assert.equal(seen.drawn, 1);
   assert.match(card.href, /playlist/);
-  assert.equal(seen.waits.length, 2);
 
   const inside = visit(MIDNIGHT - 1000, { entered: true });
   inside.clock.now += 1000;
   inside.seen.waits[0].again();
   assert.equal(inside.seen.drawn, 0);
   assert.match(inside.card.href, /playlist/);
+});
+
+test("after three months there is no gift and the card is the channel again", () => {
+  assert.equal(load().api.CLOSES, CLOSES);
+  for (const late of [CLOSES, CLOSES + 86400000, Date.UTC(2027, 11, 25)]) {
+    const { seen, card } = visit(late);
+    assert.equal(seen.drawn, 0);
+    assert.equal(seen.waits.length, 0);
+    assert.equal(card.href, CHANNEL);
+    assert.equal(card.title.textContent, "URANUS A STUDIO");
+  }
+  // A page still open at that moment gets the original card back.
+  const { seen, clock, card } = visit(CLOSES - 30000);
+  assert.match(card.href, /playlist/);
+  assert.equal(seen.waits[0].delay, 30000);
+  clock.now += 30000;
+  seen.waits[0].again();
+  assert.deepEqual(card.replacedBy, { href: CHANNEL, title: "URANUS A STUDIO" });
+  assert.equal(seen.drawn, 1);
+  assert.equal(seen.waits.length, 1);
 });
 
 test("index.html itself carries the channel card, with the parts the switch writes to", () => {

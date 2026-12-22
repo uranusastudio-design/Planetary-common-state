@@ -10,6 +10,9 @@
  * at that moment too. At the same moment the YouTube card turns from the
  * channel, which is what index.html carries, to the Christmas playlist.
  *
+ * Both stay for three months, to 2027-03-25 00:00 (UTC+8). After that there is
+ * no gift, and the card is the channel again.
+ *
  * Every movement is a transform or an opacity handed to the Web Animations API
  * up front, on one shared clock. The page is loading Cesium at the same moment,
  * and a drawing loop on the main thread would stutter through exactly the part
@@ -21,6 +24,7 @@
   const document = global.document;
   const LANGUAGES = ["zh-TW", "en", "ja", "ko"];
   const OPENS = Date.parse("2026-12-25T00:00:00+08:00");
+  const CLOSES = Date.parse("2027-03-25T00:00:00+08:00");
   const PLAYLIST = Object.freeze({
     href: "https://youtube.com/playlist?list=PLXxgm3DIGLN4&si=WqOpKvm61H4ZrZCU",
     title: "Merry X'mas and Happy New Year! 🎁",
@@ -376,11 +380,13 @@
     watcher.observe(intro.parentNode, { childList: true });
   }
 
+  // Returns what puts the channel card back, exactly as index.html wrote it.
   function turnChannelCard() {
     const card = document.querySelector(".pcs-release-channel");
     const play = card?.querySelector(".pcs-release-video__play");
     const [title, line] = card?.querySelectorAll(".pcs-release-channel__label > *") ?? [];
-    if (!title || !line || !play) return;
+    if (!title || !line || !play) return null;
+    const channel = card.cloneNode(true);
     card.href = PLAYLIST.href;
     card.setAttribute("aria-label", PLAYLIST.label);
     title.textContent = PLAYLIST.title;
@@ -396,6 +402,7 @@
       phrase.lang = language;
       phrase.style.whiteSpace = "nowrap";
     });
+    return () => card.replaceWith(channel);
   }
 
   function openGift() {
@@ -420,18 +427,23 @@
     }));
   }
 
-  function start() {
-    // Too early: look again at midnight, for whoever is waiting on this page.
-    // Never more than a minute at a time, so a computer that slept catches up.
-    const early = OPENS - Date.now();
-    if (early > 0) {
-      global.setTimeout(start, Math.min(early, 60000));
-      return;
-    }
-    turnChannelCard();
-    openGift();
+  // Runs `action` at `moment`, for whoever still has this page open by then.
+  // Never more than a minute at a time, so a computer that slept catches up.
+  function at(moment, action) {
+    const early = moment - Date.now();
+    if (early > 0) global.setTimeout(() => at(moment, action), Math.min(early, 60000));
+    else action();
   }
 
-  global.PCSGiftOpening = Object.freeze({ COPY, TIME, OPENS, PLAYLIST, shouldPlay });
+  function start() {
+    if (Date.now() >= CLOSES) return;
+    at(OPENS, () => {
+      const turnBack = turnChannelCard();
+      if (turnBack) at(CLOSES, turnBack);
+      openGift();
+    });
+  }
+
+  global.PCSGiftOpening = Object.freeze({ COPY, TIME, OPENS, CLOSES, PLAYLIST, shouldPlay });
   start();
 })(window);
