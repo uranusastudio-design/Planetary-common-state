@@ -1,0 +1,45 @@
+# Chrome/159.0.8154.113 against https://planetarycommonstate.org
+▶ the public page in a real browser
+  ✔ the whole module graph loads, from this site only, with nothing on the console (1699.912583ms)
+  ✔ EN and 中文 switch every labelled string, and back (1586.648209ms)
+  ✖ importing: the worked example, identifiers, a formula, prose, and a file from disk (1095.572625ms)
+  ✔ evaluating: the browser gives the digits Node gives, and a witness can be checked by hand (1835.549667ms)
+  ✔ the public input guard refuses what it cannot read, says why, and records nothing (2366.118334ms)
+  ✔ a report is built and exported, and says what it does not establish (1868.24475ms)
+  ✔ nothing typed or opened leaves the page, and the page says exactly what is requested (4712.495875ms)
+  ✔ the limits, the Lean instructions and every link on the page hold up (3442.821667ms)
+  ✔ desktop 1280x900: nothing overflows, every control can be reached and used (2513.54325ms)
+  ✔ mobile 390x844: nothing overflows, every control can be reached and used (2401.26575ms)
+  ✔ the browser and Node return the same bytes for every evidence scenario (3464.3115ms)
+  ﹣ NEGATIVE CONTROL: a static node: import two levels down kills the page, and this harness sees it (0.118875ms) # local only
+  ﹣ NEGATIVE CONTROL: a bare package import two levels down kills the page, and this harness sees it (0.026709ms) # local only
+  ﹣ NEGATIVE CONTROL: a Node global at load time two levels down kills the page, and this harness sees it (0.018ms) # local only
+  ﹣ NEGATIVE CONTROL: a Node global on a refusal path is caught by the byte comparison (0.02125ms) # local only
+✖ the public page in a real browser (28683.304375ms)
+ℹ tests 15
+ℹ suites 1
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 46215.117334
+
+✖ failing tests:
+
+test at browser-e2e.test.mjs:95:3
+✖ importing: the worked example, identifiers, a formula, prose, and a file from disk (1095.572625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /HOLD/. Input:
+  
+  'EXTRACTION_VERIFIED'
+  
+      at TestContext.<anonymous> (file://~/Codex/2026-07-04/github/Planetary-common-state/.claude/worktrees/pcs-mvl-final/PCS_OBSERVATORY/experimental/mathematical-verification/browser-e2e.test.mjs:103:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'EXTRACTION_VERIFIED',
+    expected: /HOLD/,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -28,14 +28,18 @@ Needs Git, Node 26, Python 3.14 and Google Chrome. Other versions may work; a
 difference is a finding.
 
 ```bash
-git clone https://github.com/uranusastudio-design/Planetary-common-state
+git clone --filter=blob:none --sparse https://github.com/uranusastudio-design/Planetary-common-state
 cd Planetary-common-state
+git sparse-checkout set .github PCS_OBSERVATORY/experimental PCS_OBSERVATORY/lean
 python3 -m venv ../mvl-venv
 ../mvl-venv/bin/pip install 'sympy==1.14.0' 'mpmath==1.3.0'
 export MVL_PYTHON="$(cd .. && pwd)/mvl-venv/bin/python"
 cd PCS_OBSERVATORY/experimental/mathematical-verification
 node --test --test-concurrency=1 *.test.mjs
 ```
+
+This fetches only what the tests need, about 31 MB. An ordinary `git clone` also
+works and takes several GB.
 
 Expect 464 tests, 0 failed and **0 skipped**. Skipped tests mean `MVL_PYTHON` is
 not set, and the run does not count.

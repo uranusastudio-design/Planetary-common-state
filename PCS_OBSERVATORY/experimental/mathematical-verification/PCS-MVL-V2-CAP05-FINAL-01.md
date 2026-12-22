@@ -10,8 +10,20 @@
 > were not compiled here. It was the same machine and the same operator. The disk
 > problem in section 5 was avoided by fetching only what `PcsVerify` imports.
 >
-> Kinds 3, 4 and 5 can only be run against a published copy. Their results are
-> added below when they exist. `CAP-05` stays `PARTIALLY_DEMONSTRATED`.
+> **Amendment 2 · 2026-12-23 · after publication.**
+>
+> | Kind | Now | What was run |
+> | --- | --- | --- |
+> | 2 clean worktree | **NOT RUN** | |
+> | 3 clean clone · 4 anonymous public clone | **PASS** | cloned from GitHub at `9dba3ad2` with git configuration and credentials disabled: 464 / 464, skipped 0 |
+> | 5 clean dependency installation | **PASS for the pinned versions** | a new virtual environment with SymPy 1.14.0 and mpmath 1.3.0 downloaded again. The same Node and Python; other versions were not tried |
+> | 6 Lean independent build | **PASS, within the limits above** | |
+>
+> Evidence: `u4-reopen-g-rel-01/raw/production/public-*.out`. The table in
+> section 1 is the state before publication.
+>
+> `CAP-05` stays `PARTIALLY_DEMONSTRATED`. Every run was made by PCS on one
+> computer. Reproduction by someone else has not happened.
 
 **Date:** 2026-12-23 (Asia/Taipei) · FINAL DELIVERY CLOSURE item 6
 **`CAP-05 = PARTIALLY_DEMONSTRATED`** — one kind of reproduction is done, five are not.

@@ -1,0 +1,26 @@
+# Chrome/159.0.8154.113 against https://27f03c42.pcs-observatory.pages.dev
+▶ the public page in a real browser
+  ✔ the whole module graph loads, from this site only, with nothing on the console (3468.513375ms)
+  ✔ EN and 中文 switch every labelled string, and back (842.430792ms)
+  ✔ importing: the worked example, identifiers, a formula, prose, and a file from disk (933.915292ms)
+  ✔ evaluating: the browser gives the digits Node gives, and a witness can be checked by hand (1136.557959ms)
+  ✔ the public input guard refuses what it cannot read, says why, and records nothing (1579.167583ms)
+  ✔ a report is built and exported, and says what it does not establish (984.243375ms)
+  ✔ nothing typed or opened leaves the page, and the page says exactly what is requested (4201.762833ms)
+  ✔ the limits, the Lean instructions and every link on the page hold up (2316.048916ms)
+  ✔ desktop 1280x900: nothing overflows, every control can be reached and used (1483.804209ms)
+  ✔ mobile 390x844: nothing overflows, every control can be reached and used (1801.050375ms)
+  ✔ the browser and Node return the same bytes for every evidence scenario (3435.265875ms)
+  ﹣ NEGATIVE CONTROL: a static node: import two levels down kills the page, and this harness sees it (0.116917ms) # local only
+  ﹣ NEGATIVE CONTROL: a bare package import two levels down kills the page, and this harness sees it (0.027125ms) # local only
+  ﹣ NEGATIVE CONTROL: a Node global at load time two levels down kills the page, and this harness sees it (0.017292ms) # local only
+  ﹣ NEGATIVE CONTROL: a Node global on a refusal path is caught by the byte comparison (0.014625ms) # local only
+✔ the public page in a real browser (23822.328833ms)
+ℹ tests 15
+ℹ suites 1
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 45814.470833

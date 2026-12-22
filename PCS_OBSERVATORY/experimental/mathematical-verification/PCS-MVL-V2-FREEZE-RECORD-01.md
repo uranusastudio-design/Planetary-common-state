@@ -10,9 +10,13 @@
 > SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
 > ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
 > RELEASE_SCOPE                       = LIMITED_ENGINEERING_RELEASE
-> DEPLOYMENT_STATUS                   = NOT_DEPLOYED
-> PRODUCTION_ACCEPTANCE               = NOT_ASSESSED
+> DEPLOYMENT_STATUS                   = DEPLOYED
+> PRODUCTION_ACCEPTANCE               = PASS
 > ```
+>
+> The last two were set after the deployment was checked in a real browser:
+> `PCS-MVL-V2-PRODUCTION-ACCEPTANCE-01.md`. Freeze commit `d365cd03`, deployed as
+> `9dba3ad2`.
 >
 > The first freeze would have replaced a working public page with a dead one, and
 > its 440 passing tests could not see that. U4 was reopened for
@@ -28,8 +32,8 @@
 > | mutations of the reopened code | 20 / 20 caught |
 > | U8 Mathlib project | rebuilt from an empty directory, `u8-rebuild-01/` |
 >
-> No capability verdict in section 3 changes. Section 4 changes in one place: the
-> Mathlib project has now been rebuilt. U8 step 4 stays **NOT_COMPLETE**.
+> No capability verdict in section 3 changes. What changed since: the Mathlib
+> project has been rebuilt, and the suite passes from an anonymous public clone. U8 step 4 stays **NOT_COMPLETE**.
 
 **Date:** 2026-12-23 (Asia/Taipei)
 **Branch:** `feature/pcs-mvl-01` · **Worktree:** `pcs-mvl-final`

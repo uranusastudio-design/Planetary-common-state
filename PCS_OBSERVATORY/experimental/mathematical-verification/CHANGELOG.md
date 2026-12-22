@@ -1,3 +1,12 @@
+## V2 deployed as a limited engineering release (2026-12-23)
+
+Freeze commit `d365cd03`, deployed as `9dba3ad2`. DEPLOYMENT_STATUS = DEPLOYED and
+PRODUCTION_ACCEPTANCE = PASS, set after 11 of 11 browser tests passed on the live
+site, all 378 files matched git, and an anonymous public clone with newly
+installed dependencies passed 464 of 464. The first run failed while Cloudflare
+was still replacing files; it is kept and explained in
+`PCS-MVL-V2-PRODUCTION-ACCEPTANCE-01.md`. `compare-deployment.mjs` is new.
+
 ## G-REL-01 closed — the page runs in a browser, and a browser checks it (2026-12-23)
 
 The public page had been dead in every browser since `2d9e81d5`: U4's evidence

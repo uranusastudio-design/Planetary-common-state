@@ -9,7 +9,7 @@ ENGINEERING_VERSION = FROZEN
 ```
 
 The failure record is `PCS-MVL-V2-RELEASE-BLOCKER-01.md`. It stays as written.
-Whether production passes is recorded in the freeze record, not here.
+Production is recorded in `PCS-MVL-V2-PRODUCTION-ACCEPTANCE-01.md`.
 
 ## 1 · What was wrong
 
