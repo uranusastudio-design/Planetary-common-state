@@ -183,3 +183,16 @@ between "not sampled" and "measured zero" testable. It does not make the
 measurement complete.
 
 U5 is still NOT frozen.
+
+## 2026-12-22 — U5 freeze
+
+    U5  多步證明與推論鏈檢驗   IMPLEMENTATION_FROZEN
+        frozen baseline        a4da0be7
+        acceptance             ACCEPTED_WITH_DECLARED_LIMITATIONS
+        record                 PCS-MVL-V2-U5-FREEZE-01.md
+        regression at freeze   536/536 main + 45/45 4D viewer
+        proofValidity          NOT_ASSESSED
+        CAP-04                 NOT_ESTABLISHED
+
+Authorized by Alvin, 2026-12-22. G-U5-08's root cause in U3 is still
+outstanding and is owed before public-release acceptance; U5 guards it.
