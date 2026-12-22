@@ -357,6 +357,38 @@ def legitimate_refutation(out, claim, candidates):
         )
         out["samplingIsNotAProof"] = True
         return out
+    # G-U5-08, fixed 2026-12-22. Reaching here with no relation head means the
+    # text stated no relation at its outermost level - a logical connective,
+    # typically - and `side_symbols` was empty because there were no sides to
+    # look in, not because the statement is closed. Deciding it here produced
+    # the measured defect: `Implies(x > 1, x > 2)` came back
+    # FALSE_ON_STATED_DOMAIN, scope CLOSED_STATEMENT_DECIDED_EXACTLY, with no
+    # head, no sides and no witness - a confident verdict a reader cannot
+    # check, on a statement containing a free variable the engine had declared
+    # absent.
+    #
+    # What this engine can honestly say about a connective is nothing. It has
+    # no inference rules; `relation_at` tests one relation at one point and a
+    # connective is not one relation. So the verdict is withheld and the
+    # reason is named. U5's expression guard refuses such an expression before
+    # it is ever asked; this is the same refusal at the root, for every other
+    # caller of the engine.
+    if claim.head is None:
+        out["status"] = "UNDECIDED"
+        out["basis"] = "RELATION_HEAD_NOT_READ"
+        out["detail"] = (
+            "the text states no relation at its outermost level, so this engine read no "
+            "relation head and no two sides. A statement with no sides is not a closed "
+            "statement decided by exact evaluation; its structure was not read. This "
+            "engine tests one relation at one point and has no inference rules, so it "
+            "has nothing to say about a logical connective."
+        )[:400]
+        out["establishes"] = (
+            "nothing about the claim. The statement was parsed but its structure was not "
+            "read as a relation, so neither a verdict nor a counterexample is offered. "
+            "This is not evidence that the claim holds and not evidence that it fails."
+        )
+        return out
     out["status"] = "FALSE_ON_STATED_DOMAIN"
     out["witness"] = None
     out["scope"] = "CLOSED_STATEMENT_DECIDED_EXACTLY"

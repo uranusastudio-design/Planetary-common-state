@@ -196,3 +196,25 @@ U5 is still NOT frozen.
 
 Authorized by Alvin, 2026-12-22. G-U5-08's root cause in U3 is still
 outstanding and is owed before public-release acceptance; U5 guards it.
+
+## 2026-12-22 — U3 controlled reopen, G-U5-08 fixed at the root
+
+    U3  數學語意保真               REFROZEN_AFTER_CONTROLLED_REOPEN
+        preserved baseline         47471533 (what was accepted then)
+        reopen reason              G-U5-08, owed before public release
+        scope                      semantic_fidelity.py, sympy_check.py
+        diff                       153 insertions, 0 deletions
+        record                     PCS-MVL-V2-U3-REOPEN-G-U5-08-01.md
+        G-U5-08                    FIXED — both forms
+        regression                 MVL 381/381, main total 539/539
+        102 historical controls    0 differing lines
+        mutation round 4           4/4 caught
+        evidence                   u3-reopen/, SHA256SUMS 20/20
+
+A second form was found while fixing the first: a connective NESTED in a
+relation side. `Eq(x, And(x, x))` returned a confident TRUE_ON_STATED_DOMAIN
+because SymPy reduces And(x, x) to x at parse time. It was not in the original
+G-U5-08 record. Both forms are now refused as LOGICAL_CONNECTIVE_NOT_SUPPORTED.
+
+This is a refusal, not a capability. PCS still cannot decide a logical
+connective; it no longer claims to.

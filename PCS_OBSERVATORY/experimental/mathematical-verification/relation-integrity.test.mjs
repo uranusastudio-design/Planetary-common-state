@@ -230,3 +230,88 @@ test('the recovered point must be a point that matters', { skip }, async () => {
   assert.equal(r.status, CHECK_STATUS.FALSE_ON_STATED_DOMAIN);
   assert.equal(r.witness, null);
 });
+
+/* ---- G-U5-08, fixed at the root 2026-12-22 --------------------------- */
+
+test('a logical connective is refused, not decided', { skip }, async () => {
+  // The defect, measured during U5 and guarded there, now closed where it
+  // lived. Two forms, one cause.
+  //
+  // Outermost: `relation_sides` returns None for a statement that is not a
+  // relation at its top level, so the Statement was built with no head and no
+  // sides, `side_symbols` was empty for want of anywhere to look, and the
+  // engine read that as "a closed statement with no free variable" and
+  // decided it. Implies(x>1, x>2) came back FALSE_ON_STATED_DOMAIN, scope
+  // CLOSED_STATEMENT_DECIDED_EXACTLY, with no head, no sides and no witness.
+  //
+  // Nested: found while testing the fix above. `Eq(x, And(x, x))` reads as a
+  // perfectly ordinary Eq, SymPy reduces And(x, x) to x at parse time, and
+  // the engine returned TRUE_ON_STATED_DOMAIN for a claim that treats a real
+  // variable as a truth value. That was an alternative entry past the same
+  // guard, which FINAL-D forbids leaving open.
+  //
+  // This engine tests one relation at one point and has no inference rules.
+  // A statement built from connectives is not one relation, so the honest
+  // answer is to decline it.
+  const runner = createSympyRunner(VENV);
+  for (const expression of [
+    'Implies(x>1, x>2)', 'Or(x<=1, x>2)', 'And(x>1, x>2)', 'Not(x>1)',
+    'Eq(x, And(x, x))', 'Eq(x, Or(x, x))',
+  ]) {
+    const r = await checkWithSympy(claim(expression), { runner });
+    assert.equal(r.status, CHECK_STATUS.SEMANTICS_NOT_ESTABLISHED, expression);
+    assert.equal(r.reason, 'LOGICAL_CONNECTIVE_NOT_SUPPORTED', expression);
+    assert.equal(r.scope, null, `${expression}: no scope is claimed`);
+    assert.equal(r.witness, null, expression);
+    assert.match(r.semantics.establishes, /nothing about the claim/, expression);
+    assert.match(r.detail, /no inference rules/, expression);
+  }
+});
+
+test('the connective check reads the text, because the parse eats it', { skip }, async () => {
+  // Why the check is on the source text and not on the parsed tree, which is
+  // the opposite of what relation_integrity does everywhere else. SymPy
+  // evaluates a connective away inside its own constructors:
+  //
+  //     Not(x > 1)        ->  x <= 1   a Relational, no connective left
+  //     Eq(x, And(x, x))  ->  True     a BooleanAtom, no connective left
+  //
+  // A tree walk catches Implies, which happens to persist, and misses both of
+  // those. The infix spellings must be caught for the same reason.
+  const runner = createSympyRunner(VENV);
+  for (const expression of ['(x > 1) >> (x > 2)', '~(x > 1)']) {
+    const r = await checkWithSympy(claim(expression), { runner });
+    assert.equal(r.status, CHECK_STATUS.SEMANTICS_NOT_ESTABLISHED, expression);
+    assert.equal(r.reason, 'LOGICAL_CONNECTIVE_NOT_SUPPORTED', expression);
+  }
+});
+
+test('ordinary relations are untouched by the connective refusal', { skip }, async () => {
+  // The positive controls. A refusal that also refuses the engine's ordinary
+  // work is not a fix, and the first attempt at this check did exactly that:
+  // it tested isinstance(node, Boolean), and `Symbol` is a `Boolean` in
+  // SymPy's hierarchy, so every claim containing a variable was refused.
+  const runner = createSympyRunner(VENV);
+
+  const refuted = await checkWithSympy(claim('Eq(sqrt(x**2), x)'), { runner });
+  assert.equal(refuted.status, CHECK_STATUS.FALSE_WITH_WITNESS);
+  assert.equal(refuted.basis, 'EXACT_RELATION_FAILS_AT_POINT');
+
+  const scanned = await checkWithSympy(claim('x**2 >= x'), { runner });
+  assert.equal(scanned.status, CHECK_STATUS.FALSE_WITH_WITNESS);
+  assert.equal(scanned.witness.x, '1/2');
+
+  const held = await checkWithSympy(claim('x**2+1 >= 2*x'), { runner });
+  assert.equal(held.status, CHECK_STATUS.TRUE_ON_STATED_DOMAIN);
+  assert.equal(held.basis, 'EMPTY_NEGATION_SOLUTION_SET');
+
+  // And a genuinely closed statement is still decided, with the same scope it
+  // had before. The fix narrows nothing it should not: 1 = 2 is false.
+  const closed = await checkWithSympy(claim('Eq(1, 2)'), { runner });
+  assert.equal(closed.status, CHECK_STATUS.FALSE_ON_STATED_DOMAIN);
+  assert.equal(closed.scope, 'CLOSED_STATEMENT_DECIDED_EXACTLY');
+  assert.equal(closed.witnessLegitimacy.reason, 'CLAIM_HAS_NO_FREE_VARIABLE');
+
+  const trueClosed = await checkWithSympy(claim('Eq(1, 1)'), { runner });
+  assert.equal(trueClosed.status, CHECK_STATUS.TRUE_ON_STATED_DOMAIN);
+});

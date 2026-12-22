@@ -93,6 +93,19 @@ UNREADABLE = "UNREADABLE"
 #: witness path and the tests all say it the same way.
 NOT_A_FREE_VARIABLE = "NOT_A_FREE_VARIABLE_OF_THE_SIDES"
 RELATION_COLLAPSED = "RELATION_COLLAPSED"
+#: The text states no relation at its outermost level, so this engine read no
+#: head and no two sides. G-U5-08: that is NOT the same fact as "the sides
+#: contain no free variable", and conflating the two is how a logical
+#: connective came to be reported as a closed statement decided exactly. A
+#: statement with no sides has nothing to decide exactly; it has a structure
+#: this engine did not read.
+RELATION_NOT_READ = "RELATION_HEAD_NOT_READ"
+#: The parsed statement contains a logical connective somewhere in its tree.
+#: G-U5-08: this engine tests one relation at one point and has no inference
+#: rules, so a statement built from connectives is not one it can decide. The
+#: nested form is included deliberately - `Eq(x, And(x, x))` reads as an
+#: ordinary Eq and was being decided TRUE.
+LOGICAL_CONNECTIVE_NOT_SUPPORTED = "LOGICAL_CONNECTIVE_NOT_SUPPORTED"
 #: A side of the relation holds an operation SymPy constructed without
 #: establishing that the object exists. See UNESTABLISHED_OPERATIONS.
 OPERATION_NOT_ESTABLISHED = "OPERATION_NOT_ESTABLISHED"
@@ -521,6 +534,67 @@ def _boolean_atom(parsed):
     return isinstance(parsed, sympy.logic.boolalg.BooleanAtom)
 
 
+#: Logical connectives, by the name a claim would write. Not relation heads,
+#: which are the claim's own structure and ARE handled: see RELATION_HEADS.
+CONNECTIVE_NAMES = frozenset({
+    "And", "Or", "Not", "Implies", "Equivalent", "Xor", "Nand", "Nor", "ITE",
+})
+
+#: The infix spellings SymPy accepts for the same operators. A claim that
+#: writes `(x > 1) >> (x > 2)` states an implication as surely as one that
+#: writes `Implies(...)`, so the text check covers both forms.
+_CONNECTIVE_OPERATORS = (
+    (re.compile(r">>"), "Implies (>>)"),
+    (re.compile(r"<<"), "Implies (<<)"),
+    (re.compile(r"(?<![&|^])&(?!&)"), "And (&)"),
+    (re.compile(r"(?<![&|^])\|(?!\|)"), "Or (|)"),
+    (re.compile(r"~"), "Not (~)"),
+)
+
+
+def _logical_connective(text, parsed):
+    """The first logical connective this statement states, or None.
+
+    G-U5-08. Asked of the SOURCE TEXT first, and that is the opposite of what
+    `relation_integrity` does elsewhere, where the check is deliberately on
+    the parsed RESULT. The reason is measured, 2026-12-22:
+
+        Not(x > 1)        parses to   x <= 1        a Relational
+        Eq(x, And(x, x))  parses to   True          a BooleanAtom
+
+    SymPy's constructors evaluate a connective away at parse time, so by the
+    time there is a tree to walk, the connective is no longer in it. Only
+    `Implies` and an irreducible `And`/`Or` survive. Checking the result would
+    therefore catch the one form that happens to persist and miss the rest -
+    and the second line above is the dangerous one: it reads as an ordinary
+    Eq whose sides are both `x`, and the engine returned
+    TRUE_ON_STATED_DOMAIN for a claim that treats a real variable as a truth
+    value.
+
+    This is the same principle as U5's `expression-guard.mjs`, which scans the
+    written expression rather than the parse, and for the same reason. The
+    guard stops U5 from asking; this stops every other caller from asking.
+
+    The parsed tree is still walked afterwards, as a second net, for a
+    connective written in some form the text scan does not recognise.
+    `BooleanFunction` is the class to test: `Symbol` and `Relational` are both
+    `Boolean` in SymPy's hierarchy and neither is a connective.
+    """
+    source = str(text or "")
+    for match in _IDENTIFIER.finditer(source):
+        name = match.group(0)
+        if name in CONNECTIVE_NAMES and _applied(source, match.end()):
+            return name
+    for pattern, name in _CONNECTIVE_OPERATORS:
+        if pattern.search(source):
+            return name
+    if parsed is not None:
+        for node in sympy.preorder_traversal(parsed):
+            if isinstance(node, sympy.logic.boolalg.BooleanFunction):
+                return type(node).__name__
+    return None
+
+
 # ---- the claim as written, shared by both decision paths ----------------
 
 #: What a relation head asserts about (lhs - rhs), asked of SymPy's
@@ -785,6 +859,24 @@ def witness_legitimacy(claim, witness, undefined_at_point=None):
         return {"legitimate": False, "reason": "NO_WITNESS",
                 "detail": "no point was produced, so nothing was shown at a point"}
     free = {str(symbol) for symbol in claim.side_symbols}
+    # G-U5-08, fixed 2026-12-22. This check used to read an empty `free` as
+    # "a closed statement", which is true for `Eq(1, 2)` and false for
+    # `Implies(x > 1, x > 2)`. The second states no relation at its outermost
+    # level, so `relation_sides` returned None, the Statement was built with
+    # no head and no sides, and `side_symbols` was empty for want of anywhere
+    # to look - not for want of a free variable. The caller then concluded
+    # that a statement plainly containing x contained none, and decided it.
+    #
+    # The two facts are now named separately. A missing head is the stronger
+    # objection and is tested first: nothing can be said about a point on a
+    # statement whose structure was never read.
+    if claim.head is None:
+        return {"legitimate": False, "reason": RELATION_NOT_READ,
+                "detail": ("the text states no relation at its outermost level, so this "
+                           "engine read no relation head and no two sides. A point cannot "
+                           "be held against a statement whose structure was not read, and "
+                           "the absence of sides is not the absence of a free variable"),
+                "freeSymbols": []}
     if not free:
         return {"legitimate": False, "reason": "CLAIM_HAS_NO_FREE_VARIABLE",
                 "detail": ("the two sides as written contain no free symbol, so no point "
@@ -867,6 +959,35 @@ def relation_integrity(text, parsed, parse_side, parse_error=None):
     they pass. What is rejected is a Boolean standing where the sides cannot
     be valued at all.
     """
+    # G-U5-08, second half, fixed 2026-12-22. A connective at the OUTERMOST
+    # level is caught by the missing relation head (see witness_legitimacy and
+    # the verdict gate in sympy_check). A connective NESTED inside a side is
+    # not: `Eq(x, And(x, x))` reads as a perfectly ordinary Eq, SymPy reduces
+    # `And(x, x)` to `x`, and the engine returned TRUE_ON_STATED_DOMAIN for a
+    # statement that treats a real variable as a truth value. Measured here,
+    # 2026-12-22, while testing the outermost fix.
+    #
+    # FINAL-D forbids leaving an alternative entry past a guard, and that is
+    # what the nested form was. The scan is over the whole tree for the same
+    # reason U5's guard scans the whole tree: checking only the outermost node
+    # is checking the one place the problem does not have to be.
+    connective = _logical_connective(text, parsed)
+    if connective is not None:
+        return {
+            "kind": LOGICAL_CONNECTIVE_NOT_SUPPORTED,
+            "relationHead": None,
+            "name": connective,
+            "sides": {},
+            "parseError": parse_error,
+            "detail": (
+                f"the parsed statement contains the logical connective {connective}. This "
+                f"engine tests one relation at one point and has no inference rules, so a "
+                f"statement built from connectives is not a statement it can decide. A "
+                f"verdict on it would record what SymPy's boolean algebra did, not what "
+                f"the mathematics says. Reported as not established rather than decided."
+            ),
+        }
+
     written = relation_sides(text)
     if written is None:
         return None
