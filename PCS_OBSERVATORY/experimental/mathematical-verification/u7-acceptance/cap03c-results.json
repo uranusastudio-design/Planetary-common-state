@@ -1,0 +1,94 @@
+{
+  "a_missingDependency": {
+    "refused": true,
+    "code": "MISSING_NODE",
+    "message": "Relation target lem:ghost is not a node."
+  },
+  "b_circular": {
+    "cycles": [
+      [
+        "lem:a",
+        "lem:b",
+        "lem:a"
+      ]
+    ],
+    "detected": true
+  },
+  "c_unprovedAssumption": {
+    "recordedType": "ASSUMPTION_UNCLASSIFIED",
+    "typeAsGiven": "ASSUMPTION",
+    "unrootedChains": [
+      "thm:main",
+      "hyp:unproved"
+    ],
+    "derivationBreaks": [
+      {
+        "node": "thm:main",
+        "premise": "hyp:unproved",
+        "premiseType": "ASSUMPTION_UNCLASSIFIED",
+        "premiseStatus": "NOT_RUN",
+        "relation": "REQUIRES"
+      }
+    ],
+    "clean": false,
+    "caught": true
+  },
+  "d_misattribution": {
+    "refused": true,
+    "code": "MISATTRIBUTION",
+    "message": "Node lem:gap: an AI-generated proof may not be attributed to ORIGINAL_AUTHOR. A gap filled by this laboratory is this laboratory's, not the author's."
+  },
+  "e_finiteToInfinite": {
+    "explicit": [
+      "thm:all -> lem:finite [LABEL_IN_ATTACHED_PROOF]"
+    ],
+    "candidate": [],
+    "scopeWidening": [
+      "thm:all <- lem:finite [BOUNDED -> UNIVERSAL]"
+    ],
+    "scopesRead": {
+      "lem:finite": "BOUNDED",
+      "thm:all": "UNIVERSAL"
+    },
+    "scopeNotCompared": 0,
+    "oldHeuristic_GENERALIZ": false
+  },
+  "f_citationNotDependency": {
+    "explicit": [
+      "thm:y -> lem:x [LABEL_IN_ATTACHED_PROOF]"
+    ],
+    "candidate": [
+      "sec:disc -> lem:x [LABEL_IN_SECTION_PROSE] UNREVIEWED"
+    ],
+    "scopeWidening": [],
+    "scopesRead": {
+      "lem:x": "NOT_ESTABLISHED",
+      "thm:y": "NOT_ESTABLISHED"
+    },
+    "scopeNotCompared": 1,
+    "oldHeuristic_GENERALIZ": false
+  },
+  "g_grantedHypothesis": {
+    "unrootedChains": [],
+    "derivationBreaks": [],
+    "falsePositive": false
+  },
+  "h_dischargedCitation": {
+    "hypothesesUnchecked": [],
+    "unrootedChains": [
+      "lem:compact"
+    ],
+    "cleared": true
+  },
+  "i_uncheckedCitation": {
+    "hypothesesUnchecked": [
+      {
+        "node": "ext:classic",
+        "reason": "HYPOTHESES_NOT_RECORDED",
+        "detail": "this paper depends on a cited result whose hypotheses nobody has written down. An empty list is not a theorem without conditions.",
+        "outstanding": []
+      }
+    ],
+    "caught": true
+  }
+}

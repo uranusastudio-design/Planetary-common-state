@@ -239,3 +239,15 @@ U6 refutes or finds nothing. There is no code path in it that asserts a claim
 is true, and U6-03 tests that absence rather than trusting it. It is not a
 decision procedure over the natural numbers and does not pretend to enumerate
 an unbounded set.
+
+## U7 · assumptions and load-bearing theorems — IMPLEMENTATION_FROZEN
+
+| | |
+| --- | --- |
+| Modules | `scope-reading.mjs` (new), `dependency-graph.mjs`, `build-dependency-layers.mjs` |
+| Tests | `load-bearing.test.mjs`, 29 cases |
+| Evidence | `u7-acceptance/`, SHA256SUMS 25 / 25 |
+| Acceptance | `PCS-MVL-V2-U7-ACCEPTANCE-01.md` |
+| Freeze | `PCS-MVL-V2-U7-FREEZE-01.md` |
+| Basis reachable | `ANALYTICAL_PASS` at best. U7 verifies no proof; it widens what the bookkeeping covers. |
+| Open item | `PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-03.md` (G-U7-01), recorded, not repaired |

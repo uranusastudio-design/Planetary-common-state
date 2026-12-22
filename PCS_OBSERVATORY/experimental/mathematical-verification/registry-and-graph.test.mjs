@@ -127,7 +127,13 @@ test('malformed registrations are refused rather than filled in', () => {
 const sampleGraph = () => {
   const g = createGraph({ paperId: 'TEST-001' });
   g.addNode({ id: 'D1', type: 'DEFINITION', statement: 'L(s, chi) is the Dirichlet L-function.', variables: ['s', 'chi'] });
-  g.addNode({ id: 'A1', type: 'ASSUMPTION', statement: 'chi is a primitive Dirichlet character.' });
+  // U7 reclassified this from the old single `ASSUMPTION` type. "chi is a primitive
+  // Dirichlet character" is a hypothesis the theorem is ENTITLED to: it is the
+  // setting the statement is made in, not a gap. Under U7 a bare `ASSUMPTION` would
+  // be recorded as UNCLASSIFIED and treated as load-bearing, which for this node
+  // would be wrong. The classification was made by reading the statement, and it is
+  // recorded here so a reader can disagree with it.
+  g.addNode({ id: 'A1', type: 'ASSUMPTION_GRANTED', statement: 'chi is a primitive Dirichlet character.' });
   g.addNode({ id: 'L1', type: 'LEMMA', statement: 'A bound holds in the critical strip.', variables: ['s'], verificationStatus: 'NUMERICAL_PASS' });
   g.addNode({ id: 'T1', type: 'THEOREM', statement: 'Every nontrivial zero has real part 1/2.', variables: ['s'], verificationStatus: 'NOT_RUN' });
   g.addRelation({ from: 'L1', to: 'D1', type: 'DEPENDS_ON' });
@@ -136,8 +142,16 @@ const sampleGraph = () => {
   return g;
 };
 
-test('the eleven node types and seven relation types are the declared ones', () => {
-  assert.equal(NODE_TYPES.length, 11);
+test('the thirteen node types and seven relation types are the declared ones', () => {
+  // Eleven before U7. `ASSUMPTION` left and the three ASSUMPTION_* kinds arrived,
+  // because one type could not say whether a paper was entitled to a hypothesis
+  // or owed a proof of it, and a type that cannot say that is the cheapest way
+  // past this module's strongest check.
+  assert.equal(NODE_TYPES.length, 13);
+  assert.ok(!NODE_TYPES.includes('ASSUMPTION'));
+  for (const kind of ['ASSUMPTION_GRANTED', 'ASSUMPTION_LOAD_BEARING', 'ASSUMPTION_UNCLASSIFIED']) {
+    assert.ok(NODE_TYPES.includes(kind), kind);
+  }
   assert.equal(RELATION_TYPES.length, 7);
   const g = createGraph({ paperId: 'P' });
   assert.throws(() => g.addNode({ id: 'x', type: 'GUESS', statement: 's' }), (error) => error.code === 'INVALID_NODE');

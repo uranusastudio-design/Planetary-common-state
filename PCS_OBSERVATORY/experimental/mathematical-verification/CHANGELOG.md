@@ -1,3 +1,53 @@
+## U7 — assumptions, cited hypotheses, and load-bearing scope (2026-12-22)
+
+Gaps 8, 9 and 10 of the capability audit. All three had the same shape: the
+graph recorded the paper accurately and nobody asked the follow-up question.
+
+- **Gap 8.** `ASSUMPTION` was self-standing, so a hard lemma relabelled as one
+  vanished from the audit completely — the cheapest route past this module's
+  strongest check, and it cost one word. `NODE_TYPES` goes 11 -> 13:
+  `ASSUMPTION_GRANTED` (self-standing), `ASSUMPTION_LOAD_BEARING` and
+  `ASSUMPTION_UNCLASSIFIED` (neither). A bare `ASSUMPTION` still parses and is
+  recorded as UNCLASSIFIED, treated exactly as load-bearing — the burden falls
+  on the claim, not on the reader.
+- **Gap 9.** `EXTERNAL_REFERENCE` was self-standing by type, so a cited theorem
+  was accepted with no check that its hypotheses hold in the citing context.
+  It is now self-standing only once every hypothesis is discharged, by a node
+  in the same graph whose status is recomputed here, or by a named human
+  reviewer with a date and stated reasoning. A caller's `discharged: true` is
+  not read. A citation with no hypotheses recorded is not discharged either.
+- **Gap 10.** New `scope-reading.mjs`. Every node carries a scope, declared or
+  read from its statement; a premise established over a strictly smaller set
+  than its conclusion asserts is `SCOPE_WIDENING` and counts against `clean`.
+  An unread scope is `scopeNotEstablished`, reported separately and *not*
+  counted — refusing to compare is not a finding of over-reach.
+
+Two defects were found in U7's own reader by running it on the real submitted
+paper rather than only on fixtures, and both are recorded in the acceptance
+document with before-fix copies:
+
+- a regex alternation whose leading `\b` made the `\mathbb{...}` branch
+  unreachable, so a statement quantified over all of C read as unreadable;
+- a bound anywhere in a statement counted as a bound on its scope, which read
+  **the Riemann Hypothesis as `BOUNDED`** off the critical strip. A bound now
+  counts only if it bounds the quantified variable.
+
+Verification: 29 new cases (U7-01 … U7-29); MVL suite 422 / 422 in 92.6 s at
+load 3.69; nine CAP-03 controls behaving as specified — (c) and (e) now fail
+the paper, four bit-identical, three new controls raising no false positive;
+`layers.json` rebuilt from source with L1/L2/L3 byte-identical and two additive
+keys; 102 historical controls with zero substantive differences; mutation
+16 / 16 after three rounds, the three round-1 survivors being real test gaps.
+
+Honest limit: the scope reader read 13 of 80 statements on the submitted paper
+and compared 1 of 45 dependencies. The capability is real and, on that paper,
+nearly silent.
+
+Also recorded, not repaired: `PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-03.md`
+— two further load-dependent regression tests, found when the same suite scored
+420 / 422 at load 32.78. Both runs are kept with their load averages. No
+assertion was relaxed.
+
 # PCS-MVL CHANGELOG
 
 ## U6 — 2026-12-22 · 宣告索引集上的反例搜尋,依原定規格
