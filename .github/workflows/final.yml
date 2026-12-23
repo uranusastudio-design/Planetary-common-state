@@ -3,7 +3,7 @@ on: { push: { branches: [ci/mvl-v2-live] } }
 permissions: { contents: read }
 concurrency: { group: mvl-final, cancel-in-progress: true }
 env:
-  TARGET: 3352e59c66848c74914b5bad66190b03b313945a
+  TARGET: 6b154b4b6f54d12cc20485e5da0bdd8d1e8febfe
   MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
 defaults: { run: { shell: bash } }
 jobs:
