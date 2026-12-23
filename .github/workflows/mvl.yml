@@ -1,0 +1,51 @@
+name: mvl diagnosis of the frozen release
+on: { push: { branches: [ci/mvl-v2-closure] } }
+permissions: { contents: read }
+env: { TARGET: ae65d454c23ba650f58898a05108d906ec0013cc }
+jobs:
+  diagnose:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, node: 26.7.0, python: '3.14' }
+          - { os: ubuntu-24.04, node: 24.22.1, python: '3.12' }
+          - { os: ubuntu-24.04-arm, node: 26.7.0, python: '3.14' }
+          - { os: macos-15, node: 26.7.0, python: '3.14' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: ci }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.TARGET }}', path: src }
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ matrix.node }}' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ matrix.python }}' }
+      - run: |
+          python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+          echo "MVL_PYTHON=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"
+      - name: machine
+        run: |
+          uname -a; node --version; $MVL_PYTHON --version; git -C src rev-parse HEAD
+          ulimit -a; which google-chrome chromium firefox geckodriver safaridriver ps || true
+          cat /proc/sys/vm/overcommit_memory 2>/dev/null || true
+      - name: the limits themselves
+        run: |
+          for n in RLIMIT_AS RLIMIT_DATA; do for g in 0.0078125 0.25 1 4 1024; do $MVL_PYTHON -I ci/tools/rl.py $n $g; done; done
+          $MVL_PYTHON -I ci/tools/cpu.py
+      - name: verdicts under real memory pressure
+        if: always()
+        run: $MVL_PYTHON ci/tools/pressure.py $MVL_PYTHON $PWD/src/PCS_OBSERVATORY/experimental/mathematical-verification/sympy_check.py
+      - name: verdicts after an injected MemoryError
+        if: always()
+        run: $MVL_PYTHON -I ci/tools/inject.py src/PCS_OBSERVATORY/experimental/mathematical-verification 40 2>/dev/null
+      - name: the test file Muse reported
+        if: always()
+        working-directory: src/PCS_OBSERVATORY/experimental/mathematical-verification
+        run: node --test counterexample-search.test.mjs
+      - name: the browser tests
+        if: always()
+        working-directory: src/PCS_OBSERVATORY/experimental/mathematical-verification
+        run: node --test browser-e2e.test.mjs
