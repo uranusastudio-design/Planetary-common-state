@@ -270,7 +270,8 @@ test('P06 a step report names what was executed and never merges the two finding
   assert.ok('structuralAudit' in report.u5 && 'localMathematics' in report.u5);
   assert.notEqual(report.u5.structuralAudit, undefined);
   assert.match(report.u5.strongestStatement, /OUTSTANDING|OUT_OF_SCOPE/);
-  assert.match(report.u5.composes, /U4-frozen at 2d9e81d5, unmodified/);
+  // It said "unmodified" until CROSS-01 and CROSS-02 reopened that file.
+  assert.match(report.u5.composes, /U4-frozen at 2d9e81d5, reopened on 2026-12-23 for CROSS-01 and CROSS-02/);
   /* The publication whitelist: no expression text leaves. */
   const asText = JSON.stringify(report.u5);
   assert.ok(!asText.includes('x**2+2*x+1'), 'no expression may appear in the report');

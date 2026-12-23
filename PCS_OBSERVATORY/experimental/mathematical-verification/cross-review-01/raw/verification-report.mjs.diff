@@ -1,0 +1,132 @@
+--- cross-review-01/raw/before/verification-report.mjs.before	2026-12-23 16:53:23
++++ verification-report.mjs	2026-12-23 16:53:45
+@@ -14,7 +14,7 @@
+  */
+ import { VERIFICATION_STATUS, STATUS_MEANING } from './verification-status.mjs';
+ import { contractVerdict, evidenceProvenance, ATTRIBUTION, LAYER } from './source-contract.mjs';
+-import { reportStatusFor, verifyExecutionAgainst, BINDING } from './execution-record.mjs';
++import { reportStatusFor, resultText, verifyExecutionAgainst, BINDING } from './execution-record.mjs';
+ 
+ export const REPORT_SCHEMA = 'pcs-mvl-verification-report-0.1.0';
+ 
+@@ -24,13 +24,24 @@
+     'Reports are private by default. Nothing is sent anywhere by producing one. Publishing means you export the file and post it yourself.',
+ });
+ 
++/* CROSS-04. Working out sqrt(2) tests no claim, so it can neither pass nor
++ * fail, and `NUMERICAL_PASS` said it had passed. This is a word for a report
++ * row, not a thirteenth mathematical status: verification-status.mjs lists
++ * what can be established, and a value on its own establishes no claim.
++ */
++export const VALUE_COMPUTED = 'VALUE_COMPUTED';
++const ROW_MEANING = Object.freeze({
++  ...STATUS_MEANING,
++  [VALUE_COMPUTED]: {
++    establishes: 'The expression evaluated to the recorded value at the stated precision.',
++    doesNotEstablish: 'Any claim. No statement was tested here, so nothing passed and nothing failed.',
++  },
++});
++
+ function requireItems(items) {
+-  if (!Array.isArray(items) || !items.length) {
+-    throw new Error('EMPTY_REPORT: a report with no checks in it says nothing, and must not be produced.');
+-  }
+   for (const item of items) {
+     if (!item.check || typeof item.check !== 'string') throw new Error('ITEM_WITHOUT_CHECK');
+-    if (!(item.status in STATUS_MEANING)) {
++    if (!Object.hasOwn(ROW_MEANING, item.status)) {
+       throw new Error(`UNKNOWN_STATUS: ${item.status}`);
+     }
+     if (item.status === VERIFICATION_STATUS.CONFIRMED_COUNTEREXAMPLE && !item.certification) {
+@@ -48,31 +59,54 @@
+  * quietly corrected - an attempt to upgrade a verdict should be visible.
+  */
+ function prepareItems(items, contract) {
+-  if (!Array.isArray(items)) return items;
++  if (!Array.isArray(items) || !items.length) {
++    throw new Error('EMPTY_REPORT: a report with no checks in it says nothing, and must not be produced.');
++  }
+   return items.map((item, index) => {
+-    if (!item || !item.execution) return item;
+-    const derived = reportStatusFor(item.execution.rawEngineResult);
+-    if (item.status !== undefined && item.status !== derived) {
++    // Each field is read once, here. Nothing below sees the caller's object.
++    const { check, status, execution, binding, evidence, certification, reproduceWith } = item ?? {};
++    const row = { check, status, execution, evidence, certification, reproduceWith };
++    // CROSS-01. The word BOUND, written by the caller on an item with no
++    // execution, used to be believed, and attributed a result nobody had
++    // computed to the author. A binding is a finding of this module.
++    if (binding !== undefined) {
+       throw new Error(
+-        `ITEM_STATUS_NOT_DERIVED: item ${index} ("${item.check}") was given status ${item.status}, `
+-        + `and the raw engine result licenses ${derived}. A report status is derived from the engine result `
++        `ITEM_BINDING_NOT_ACCEPTED: item ${index} ("${check}") came with a binding of its own. `
++        + 'Whether a result is bound to the reviewed proposition is worked out here from its execution record. Pass `execution`.',
++      );
++    }
++    if (!execution) {
++      row.binding = { binding: BINDING.NO_EXECUTION_RECORD, reasons: ['this item carries no execution record, so nothing shows what was computed for it'] };
++      return row;
++    }
++    const raw = execution.rawEngineResult;
++    row.status = reportStatusFor(raw);
++    if (status !== undefined && status !== row.status) {
++      throw new Error(
++        `ITEM_STATUS_NOT_DERIVED: item ${index} ("${check}") was given status ${status}, `
++        + `and the raw engine result licenses ${row.status}. A report status is derived from the engine result `
+         + 'and the engine\u2019s own certification of the witness; it is not the caller\u2019s to choose.',
+       );
+     }
+-    const binding = verifyExecutionAgainst(item.execution, {
++    // CROSS-02. The evidence and certification beside a computed result are the
++    // engine's: a confirmed counterexample rests on the engine's own witness
++    // legitimacy report, the same thing the status was derived from. A caller
++    // may repeat them and may not replace them.
++    row.evidence = raw?.evidence ?? null;
++    row.certification = raw?.witnessLegitimacy ?? null;
++    for (const [field, supplied] of Object.entries({ evidence, certification })) {
++      if (supplied != null && resultText(supplied) !== resultText(row[field])) {
++        throw new Error(
++          `ITEM_EVIDENCE_NOT_DERIVED: item ${index} ("${check}") came with ${field} that is not what its execution record holds. `
++          + 'What stands beside a computed result is read from the raw engine result. Say anything else in `notes`.',
++        );
++      }
++    }
++    row.binding = verifyExecutionAgainst(execution, {
+       transcription: contract?.transcription ?? null,
+       semantics: contract?.semantics ?? null,
+     });
+-    // A confirmed counterexample needs certification evidence. When the status
+-    // was derived from an execution, the evidence is the engine's own
+-    // witness legitimacy report - the same thing the derivation read.
+-    return {
+-      ...item,
+-      status: derived,
+-      binding,
+-      certification: item.certification ?? item.execution.rawEngineResult?.witnessLegitimacy ?? null,
+-      evidence: item.evidence ?? item.execution.rawEngineResult?.evidence ?? null,
+-    };
++    return row;
+   });
+ }
+ 
+@@ -100,7 +134,7 @@
+   // Every item that carries an execution is checked against the contract, and
+   // an item that carries NONE cannot be evidence about a paper either: an
+   // unbound item is exactly how J01 attributed another formula's result.
+-  const itemBindings = items.map((item) => item.binding ?? { binding: BINDING.NO_EXECUTION_RECORD, reasons: ['this item carries no execution record, so nothing shows what was computed for it'] });
++  const itemBindings = items.map((item) => item.binding);
+   const unboundItems = items
+     .map((item, index) => ({ index, check: item.check, binding: itemBindings[index] }))
+     .filter((entry) => entry.binding.binding !== BINDING.BOUND);
+@@ -126,8 +160,8 @@
+     items: items.map((i) => ({
+       check: i.check,
+       status: i.status,
+-      establishes: STATUS_MEANING[i.status].establishes,
+-      doesNotEstablish: STATUS_MEANING[i.status].doesNotEstablish,
++      establishes: ROW_MEANING[i.status].establishes,
++      doesNotEstablish: ROW_MEANING[i.status].doesNotEstablish,
+       evidence: i.evidence ?? null,
+       certification: i.certification ?? null,
+       reproduceWith: i.reproduceWith ?? null,

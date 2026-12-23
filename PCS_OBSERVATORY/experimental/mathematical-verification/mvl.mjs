@@ -10,8 +10,8 @@
  * markup. Instructions found inside a document are shown to the visitor as a
  * warning and are never acted on.
  */
-import { importSource, SOURCE_KIND } from './import-paper.mjs';
-import { buildReport, toMarkdown, toJSON } from './verification-report.mjs';
+import { classifyInput, importSource, readPdf, IMPORT_STATUS, SOURCE_KIND } from './import-paper.mjs';
+import { buildReport, toMarkdown, toJSON, VALUE_COMPUTED } from './verification-report.mjs';
 
 const $ = (id) => document.getElementById(id);
 
@@ -46,6 +46,7 @@ const I18N = {
     'report.make': '產生報告',
     'report.json': '下載 JSON',
     'report.md': '下載 Markdown',
+    'report.stale': '這份報告已經過時：產生之後，你又匯入或計算過。請重新產生報告，再下載。',
     'report.publish': '由你自己公開 →',
     'report.publishNote':
       '公開是你的決定與你的動作。這一頁不張貼任何東西。下載報告、讀過它，想公開再貼到 issue。',
@@ -122,6 +123,68 @@ function table(rows) {
 let lastImport = null;
 let lastCompute = null;
 let lastReport = null;
+
+/* CROSS-03. A report describes what had been run when it was built. Once
+ * something else is imported or computed it is an old one, and offering it for
+ * download beside the new result invites a reader to take it for the new one.
+ * The text stays on the page, under a notice.
+ */
+function showReport(report) {
+  lastReport = report;
+  $('dl-json').disabled = !report;
+  $('dl-md').disabled = !report;
+}
+function outdateReport() {
+  if (!lastReport) return;
+  showReport(null);
+  $('report-stale').hidden = false;
+}
+
+function setImport(result) {
+  lastImport = result;
+  renderImport(result);
+  outdateReport();
+}
+
+/* CROSS-05. A long file used to be cut at this length and read as if it were
+ * whole. The beginning of a paper is not the paper: the counts would be wrong
+ * and a missing last section would go unmentioned. So it is held.
+ */
+const MAX_FILE_CHARACTERS = 4_000_000;
+
+function heldForLength(beginning, bytes) {
+  const { kind } = classifyInput(beginning);
+  const held = {
+    kind: [SOURCE_KIND.PDF, SOURCE_KIND.LATEX].includes(kind) ? kind : SOURCE_KIND.UNKNOWN,
+    bytes,
+    tooLong: true,
+    status: IMPORT_STATUS.EXTRACTION_HOLD.id,
+    embeddedInstructionScan: { findings: [], count: null, handling: 'Not scanned: the file was too long to import.' },
+    note: lang === 'zh'
+      ? `這個檔案超過本頁能讀的 ${MAX_FILE_CHARACTERS.toLocaleString('en')} 個字元，所以沒有匯入，也沒有檢查裡面是否有對 AI 下的指令。只讀開頭會數錯陳述，也不會告訴你後面少了什麼。`
+      : `This file is longer than the ${MAX_FILE_CHARACTERS.toLocaleString('en')} characters this page reads, so it was not imported, and it was not checked for instructions to an AI. Reading only the beginning would miscount the statements and say nothing about what was missing.`,
+    privacy: 'Opened in your browser by this page, which sends nothing. This file was not uploaded.',
+  };
+  if (kind === SOURCE_KIND.PDF) return { ...held, ...readPdf() };
+  return {
+    ...held,
+    whatToDoInstead: [lang === 'zh' ? '把檔案分成幾份，或把你要檢查的陳述貼上來。' : 'Split the file, or paste the statements you want checked.'],
+  };
+}
+
+function openFile(file) {
+  // A character takes at most three bytes of UTF-8, so a file this size is too
+  // long whatever is in it. Its beginning is enough to tell what kind it is.
+  const surelyTooLong = file.size > 3 * (MAX_FILE_CHARACTERS + 1);
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result);
+    const whole = !surelyTooLong && text.length <= MAX_FILE_CHARACTERS;
+    $('input').value = whole ? text : '';
+    setImport(whole ? importSource(text) : heldForLength(text.slice(0, 4096), file.size));
+  };
+  reader.readAsText(surelyTooLong ? file.slice(0, 4096) : file);
+}
 
 function renderImport(result) {
   const out = $('import-out');
@@ -224,13 +287,14 @@ async function evaluateExpression() {
     lastCompute = null;
     out.append(el('p', `${error.code ?? 'ERROR'}: ${error.message}`, { class: 'flag' }));
   }
+  outdateReport();
 }
 
 function buildCurrentReport() {
   const items = [];
   if (lastImport) {
     items.push({
-      check: `Import and structure reading (${lastImport.kind})`,
+      check: `Import and structure reading (${lastImport.kind}${lastImport.tooLong ? ', not imported: file too long' : ''})`,
       status: lastImport.status === 'EXTRACTION_VERIFIED' ? 'EXTRACTION_VERIFIED' : 'HOLD',
       evidence: {
         kind: lastImport.kind,
@@ -244,7 +308,7 @@ function buildCurrentReport() {
   if (lastCompute) {
     items.push({
       check: `Evaluate ${lastCompute.source} at ${lastCompute.precision} digits`,
-      status: 'NUMERICAL_PASS',
+      status: VALUE_COMPUTED,
       evidence: { value: lastCompute.value, precision: lastCompute.precision },
       // Runnable as written, from the repository root. A command a reader
       // cannot paste is not a way to contradict anything.
@@ -308,27 +372,16 @@ function wire() {
     button.addEventListener('click', () => applyLanguage(button.dataset.lang));
   }
 
-  $('read').addEventListener('click', () => {
-    lastImport = importSource($('input').value);
-    renderImport(lastImport);
-  });
+  $('read').addEventListener('click', () => setImport(importSource($('input').value)));
 
   $('demo').addEventListener('click', () => {
     $('input').value = DEMO;
-    lastImport = importSource(DEMO);
-    renderImport(lastImport);
+    setImport(importSource(DEMO));
   });
 
   $('file').addEventListener('change', (event) => {
     const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      $('input').value = String(reader.result).slice(0, 4_000_000);
-      lastImport = importSource($('input').value);
-      renderImport(lastImport);
-    };
-    reader.readAsText(file);
+    if (file) openFile(file);
   });
 
   $('evaluate').addEventListener('click', evaluateExpression);
@@ -337,13 +390,12 @@ function wire() {
     const out = $('report-out');
     out.textContent = '';
     out.hidden = false;
+    $('report-stale').hidden = true;
     try {
-      lastReport = buildCurrentReport();
+      showReport(buildCurrentReport());
       out.append(el('pre', toMarkdown(lastReport)));
-      $('dl-json').disabled = false;
-      $('dl-md').disabled = false;
     } catch (error) {
-      lastReport = null;
+      showReport(null);
       out.append(el('p', error.message, { class: 'flag' }));
     }
   });

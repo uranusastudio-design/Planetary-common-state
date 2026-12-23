@@ -53,7 +53,7 @@ function semanticsFor(domain, quantifiers = [{ kind: QUANTIFIER.UNIVERSAL, varia
   });
 }
 
-function completeContract() {
+export function completeContract() {
   const semantics = semanticsFor('REAL');
   const source = {
     id: 'p', version: 'v1', sha256: contentDigest(CONTENT),

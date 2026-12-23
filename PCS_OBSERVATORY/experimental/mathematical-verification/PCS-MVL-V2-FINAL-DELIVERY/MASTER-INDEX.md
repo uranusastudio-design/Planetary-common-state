@@ -4,6 +4,9 @@
 > A to E are the first freeze, kept as written; the current statuses and counts
 > are in `../PCS-MVL-V2-FREEZE-RECORD-01.md`, and the defect list there is
 > continued in `../PCS-MVL-V2-G-REL-01-CLOSURE-01.md` section 6.
+>
+> **Amendment 2 · 2026-12-23.** GPT's cross review, its eight findings and the
+> repair of five are in `../PCS-MVL-V2-CROSS-REVIEW-01.md`.
 
 **Date:** 2026-12-23 (Asia/Taipei) · **Branch:** `feature/pcs-mvl-01`
 **V2 development baseline:** `4122d921` (MVL v1 PRODUCTION_FROZEN, on `origin/main`)

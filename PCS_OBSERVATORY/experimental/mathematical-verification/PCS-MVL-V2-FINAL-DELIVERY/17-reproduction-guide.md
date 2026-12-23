@@ -82,8 +82,8 @@ want it.**
 
 ## Added 2026-12-23
 
-The suite is now **464** tests: 449 in Node and 15 in Chrome, which must be
-installed. Earlier counts in this guide are for the commits they name.
+The suite is now **474** tests: 457 in Node and 17 in Chrome, which must be
+installed (464 before the cross-review repairs). Earlier counts in this guide are for the commits they name.
 
 The Mathlib project no longer needs 11 GB. Fetching only what it imports took
 1.5 GB, and `../u8-rebuild-01/rebuild.py` does it from an empty directory with the

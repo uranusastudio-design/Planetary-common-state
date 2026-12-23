@@ -1,0 +1,47 @@
+no result, run again: control: mvl.mjs unchanged
+no result, run again: before: the page of 8757ad60
+control     verification-report.mjs unchanged: 8 tests pass
+control     mvl.mjs unchanged: 3 tests pass
+
+before: verification-report.mjs of 8757ad60: 6 fail
+  ✖ CROSS-01: an item may not say that it is bound
+  ✖ CROSS-02: the evidence and certification of a computed result cannot be replaced
+  ✖ CROSS-02: an engine that recorded no evidence cannot be given some
+  ✖ an item is read once, so it cannot show one thing to the check and another to the report
+  ✖ CROSS-04: working out a value is its own word, and passes nothing
+  ✖ a status is one of the listed words, and an empty or malformed list is no report
+
+before: the page of 8757ad60: 3 fail
+  ✖ a report is built and exported, and says what it does not establish
+  ✖ CROSS-03: a report built before the last import or computation is marked out of date and cannot be downloaded
+  ✖ CROSS-05: a file is read whole or held, never cut
+
+CAUGHT      01 a binding from the caller is no longer refused  <- CROSS-01: an item may not say that it is bound
+CAUGHT      01 nothing computed counts as bound  <- CROSS-01: without a computation nothing is about the claim, whatever else the it (+1)
+CAUGHT      01 an unbacked item beside a real one is not noticed  <- CROSS-01: without a computation nothing is about the claim, whatever else the it (+1)
+CAUGHT      02 the caller’s evidence is used  <- CROSS-02: the evidence and certification of a computed result cannot be replaced (+1)
+CAUGHT      02 the caller’s certification is used  <- CROSS-02: the evidence and certification of a computed result cannot be replaced
+CAUGHT      02 a replacement is dropped without a word  <- CROSS-02: the evidence and certification of a computed result cannot be replaced (+1)
+CAUGHT      02 an empty replacement slips past  <- CROSS-02: the evidence and certification of a computed result cannot be replaced
+CAUGHT      02 only the evidence is compared  <- CROSS-02: the evidence and certification of a computed result cannot be replaced
+CAUGHT         the status may be chosen again  <- CROSS-04: working out a value is its own word, and passes nothing
+CAUGHT         an item is read twice  <- an item is read once, so it cannot show one thing to the check and another to th
+CAUGHT         any inherited name is a status  <- a status is one of the listed words, and an empty or malformed list is no report
+CAUGHT      04 a value is said to settle something  <- CROSS-04: working out a value is its own word, and passes nothing
+CAUGHT      04 the page says NUMERICAL_PASS again  <- a report is built and exported, and says what it does not establish
+CAUGHT      03 computing leaves the old report current  <- CROSS-03: a report built before the last import or computation is marked out of 
+CAUGHT      03 a refused computation leaves it current  <- CROSS-03: a report built before the last import or computation is marked out of 
+CAUGHT      03 it is marked when computing starts, not when it ends  <- CROSS-03: a report built before the last import or computation is marked out of 
+CAUGHT      03 importing leaves it current  <- CROSS-03: a report built before the last import or computation is marked out of 
+CAUGHT      03 the downloads stay on  <- CROSS-03: a report built before the last import or computation is marked out of 
+CAUGHT      03 one download stays on  <- CROSS-03: a report built before the last import or computation is marked out of 
+CAUGHT      03 nothing is said  <- CROSS-03: a report built before the last import or computation is marked out of 
+CAUGHT      03 the notice outlives the rebuild  <- CROSS-03: a report built before the last import or computation is marked out of 
+CAUGHT      05 the file is cut again  <- CROSS-05: a file is read whole or held, never cut
+CAUGHT      05 a file of exactly the limit is refused  <- CROSS-05: a file is read whole or held, never cut
+CAUGHT      05 bytes are taken for characters  <- CROSS-05: a file is read whole or held, never cut
+CAUGHT      05 the beginning is left in the box  <- CROSS-05: a file is read whole or held, never cut
+CAUGHT      05 the size shown is of the part  <- CROSS-05: a file is read whole or held, never cut
+CAUGHT      05 the report does not mention it  <- CROSS-05: a file is read whole or held, never cut
+
+27 of 27 caught

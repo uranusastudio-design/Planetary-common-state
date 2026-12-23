@@ -4,6 +4,8 @@
  * The report COMPOSES `verification-report.mjs`. It does not extend it.
  * That file is U4-frozen at 2d9e81d5, and revision 2 of the architecture
  * said "extended" - in the same document that records 不修改 U1-U4 凍結實作.
+ * It has since been reopened once, on Alvin's authorization, for CROSS-01 and
+ * CROSS-02 (2026-12-23), so the report below no longer calls it unmodified.
  *
  * Two fields are never merged (§3.4):
  *
@@ -360,7 +362,7 @@ export function buildStepReport({
       publicationNote: includeExpressions === true
         ? 'Expressions were explicitly requested. This report is NOT publishable to the public repository without a licence check: PCS_OBSERVATORY/docs is served.'
         : 'Expressions and source text are withheld. Only the whitelisted fields appear.',
-      composes: 'verification-report.mjs, U4-frozen at 2d9e81d5, unmodified.',
+      composes: 'verification-report.mjs, U4-frozen at 2d9e81d5, reopened on 2026-12-23 for CROSS-01 and CROSS-02.',
     }),
   });
 }

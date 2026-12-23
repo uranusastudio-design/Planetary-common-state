@@ -1,5 +1,10 @@
 # PCS-MVL-V2 — U4 formal acceptance and freeze
 
+> **Amended 2026-12-23.** `verification-report.mjs` was reopened on Alvin's
+> authorization for CROSS-01 and CROSS-02: the report believed a binding, and
+> evidence, written by its caller. See `PCS-MVL-V2-CROSS-REVIEW-01.md`. The record
+> below is kept as written.
+
 Authorized by Alvin on 2026-12-22 (Asia/Taipei), on GPT's final technical
 ruling of the same date. This document is the acceptance record. It does not
 change implementation or test contracts.

@@ -35,6 +35,12 @@ refrozen (`PCS-MVL-V2-G-REL-01-CLOSURE-01.md`); U3 was reopened and refrozen
 earlier. The suite is 449 tests in Node and 15 in a real browser. U8 step 4 is
 `NOT_COMPLETE`. The current statuses are in `PCS-MVL-V2-FREEZE-RECORD-01.md`.
 
+Updated 2026-12-23, after GPT's cross review: `verification-report.mjs` (U4) and
+the page were reopened for CROSS-01 to CROSS-05, and one sentence of
+`proof-audit.mjs` (U5) was corrected. Tested locally, not deployed, not yet
+refrozen (`PCS-MVL-V2-CROSS-REVIEW-01.md`). The suite is 457 tests in Node and 17
+in a real browser.
+
 ## FORMULAS — 公式擷取與數學語意契約
 
 `formulas.mjs`. Extracts display mathematics and attaches a contract: role,

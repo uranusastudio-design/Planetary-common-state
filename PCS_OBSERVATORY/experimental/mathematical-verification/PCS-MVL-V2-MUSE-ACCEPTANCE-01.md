@@ -18,6 +18,7 @@ result that contradicts ours is the most useful thing you can send back.
 | evaluate `40^2+40+41`, then `41*41` | 1681 both times: *n² + n + 41 is always prime* is false at n = 40 |
 | evaluate `x>0 and y>0`, `1/0`, `alert(1)`, or nothing | a refusal with a reason, never a value |
 | **Build report**, then both downloads | the report says it does not establish that a paper is correct |
+| evaluate something else after building a report | the report is marked out of date and cannot be downloaded |
 | a phone | nothing runs off the side |
 
 A counterexample search, SymPy and Lean do **not** run on the website.
@@ -41,7 +42,7 @@ node --test --test-concurrency=1 *.test.mjs
 This fetches only what the tests need, about 31 MB. An ordinary `git clone` also
 works and takes several GB.
 
-Expect 464 tests, 0 failed and **0 skipped**. Skipped tests mean `MVL_PYTHON` is
+Expect 474 tests, 0 failed and **0 skipped**. Skipped tests mean `MVL_PYTHON` is
 not set, and the run does not count.
 
 The same browser tests against the live site:
@@ -50,7 +51,7 @@ The same browser tests against the live site:
 MVL_BASE_URL=https://planetarycommonstate.org node --test browser-e2e.test.mjs
 ```
 
-Expect 11 passed and 4 skipped. The four serve a broken page on purpose, so they
+Expect 13 passed and 4 skipped. The four serve a broken page on purpose, so they
 run only locally.
 
 ## 3 · U8: Lean and Mathlib

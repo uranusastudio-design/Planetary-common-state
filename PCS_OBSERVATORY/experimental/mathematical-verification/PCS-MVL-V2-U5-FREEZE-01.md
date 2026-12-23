@@ -1,5 +1,9 @@
 # PCS-MVL-V2 — U5 formal acceptance and freeze
 
+> **Amended 2026-12-23.** One sentence in `proof-audit.mjs` changed, with its
+> comment: it called `verification-report.mjs` unmodified, and that file has been
+> reopened. See `PCS-MVL-V2-CROSS-REVIEW-01.md`.
+
 Authorized by Alvin on 2026-12-22 (Asia/Taipei): 「完成 U5 回歸驗收及凍結」,
 within the standing authorization to carry PCS-MVL V2 through to U8. This
 document is the acceptance record. It changes no implementation and no test
