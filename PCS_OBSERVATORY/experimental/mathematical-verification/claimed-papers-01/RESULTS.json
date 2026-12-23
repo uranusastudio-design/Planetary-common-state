@@ -1,0 +1,253 @@
+{
+ "means": "How each paper is organised, and whether a few steps transcribed by Claude are arithmetic. Not whether any proof is correct.",
+ "papers": [
+  {
+   "id": "BSD-RANK",
+   "title": "On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over Q",
+   "authors": [
+    "OpenAI"
+   ],
+   "date": "2026-12-19",
+   "home": "https://github.com/openai/math",
+   "licence": "Apache-2.0",
+   "sha256": "aa26ec0068ed70e5c10946955c071b14e724c1193859699f76f7aa595c60e756",
+   "status": "EXTRACTION_VERIFIED",
+   "structure": {
+    "statements": 596,
+    "statementsByType": {
+     "THEOREM": 46,
+     "DEFINITION": 418,
+     "LEMMA": 86,
+     "PROPOSITION": 37,
+     "ASSUMPTION": 1,
+     "COROLLARY": 8
+    },
+    "proofEnvironments": 162,
+    "statementsWithAttachedProof": 161,
+    "numberedEquations": 423,
+    "dependencyEdges": 856,
+    "unresolvedReferences": 0
+   },
+   "proofLocationOfClaims": {
+    "EXTERNAL_THEOREM": 1,
+    "PROOF_ENVIRONMENT": 161,
+    "PROOF_NOT_LOCATED": 15,
+    "INLINE_PROOF": 1
+   },
+   "notLocated": [
+    "u:VF (line 10871)",
+    "u:osc (line 18224)",
+    "u:calibration (line 18368)",
+    "u:fold-hyp (line 22003)",
+    "u:bridge (line 27556)",
+    "u:dc (line 27610)",
+    "u:moreau (line 27676)",
+    "u:vi:theorem (line 27726)",
+    "u:st (line 30714)",
+    "u:motion-transfer (line 31221)",
+    "u:motion-packing (line 31294)",
+    "u:motion-gauge (line 32399)",
+    "u:cal (line 37379)",
+    "u:calibration:return (line 37597)",
+    "st:8.1 (line 44651)"
+   ],
+   "referenceCycles": [
+    "u:bridge -> u:fold-hyp -> u:bridge",
+    "u:fold-transfer -> u:fold-emit -> u:fold-transfer",
+    "u:ab -> u:insert:choice -> u:insert:data -> u:ab",
+    "u:ab -> u:insert:returns -> u:ab"
+   ],
+   "embeddedInstructions": 0,
+   "formulas": {
+    "total": 2110,
+    "withoutHelp": {
+     "ROLE_NOT_EVALUABLE": 1133,
+     "DOMAIN_UNSPECIFIED": 960,
+     "VARIABLES_UNDECLARED": 17
+    }
+   }
+  },
+  {
+   "id": "ERH-DEDEKIND",
+   "title": "The extended Riemann hypothesis for Dedekind zeta functions",
+   "authors": [
+    "OpenAI"
+   ],
+   "date": "2026-12-11",
+   "home": "https://github.com/openai/math",
+   "licence": "Apache-2.0",
+   "sha256": "7231eac3da04b6f8792231b635667fc9b011441e90845778a89990e4068f2916",
+   "status": "EXTRACTION_VERIFIED",
+   "structure": {
+    "statements": 77,
+    "statementsByType": {
+     "THEOREM": 17,
+     "COROLLARY": 9,
+     "DEFINITION": 12,
+     "LEMMA": 36,
+     "PROPOSITION": 3
+    },
+    "proofEnvironments": 60,
+    "statementsWithAttachedProof": 58,
+    "numberedEquations": 120,
+    "dependencyEdges": 201,
+    "unresolvedReferences": 0
+   },
+   "proofLocationOfClaims": {
+    "PROOF_ENVIRONMENT": 58,
+    "PROOF_NOT_LOCATED": 7
+   },
+   "notLocated": [
+    "r:bound (line 2977)",
+    "t:prules (line 4648)",
+    "r:interface (line 5532)",
+    "a:digit (line 7123)",
+    "t:pulse (line 8644)",
+    "t:transfer (line 9390)",
+    "a:upgrade (line 10436)"
+   ],
+   "referenceCycles": [
+    "a:target -> a:oneinterval -> a:target",
+    "r:bose -> r:scalarpressure -> r:bose"
+   ],
+   "embeddedInstructions": 0,
+   "formulas": {
+    "total": 498,
+    "withoutHelp": {
+     "ROLE_NOT_EVALUABLE": 226,
+     "DOMAIN_UNSPECIFIED": 267,
+     "VARIABLES_UNDECLARED": 5
+    }
+   }
+  },
+  {
+   "id": "GRH-DIRICHLET",
+   "title": "On a complete written proof of the Generalized Riemann Hypothesis for Dirichlet L-Functions",
+   "authors": [
+    "Baiying Liu"
+   ],
+   "date": "2026-12-01",
+   "home": "https://arxiv.org/abs/2611.38136v2",
+   "licence": "arXiv nonexclusive-distrib 1.0",
+   "sha256": "8b109d67d37f1e22d9c20a624fb6080af75d964f201aa0a97f16d30edb9f9723",
+   "status": "EXTRACTION_VERIFIED",
+   "structure": {
+    "statements": 80,
+    "statementsByType": {
+     "THEOREM": 1,
+     "LEMMA": 40,
+     "PROPOSITION": 39
+    },
+    "proofEnvironments": 56,
+    "statementsWithAttachedProof": 56,
+    "numberedEquations": 118,
+    "dependencyEdges": 85,
+    "unresolvedReferences": 0
+   },
+   "proofLocationOfClaims": {
+    "PROOF_ENVIRONMENT": 56,
+    "INLINE_PROOF": 24
+   },
+   "notLocated": [],
+   "referenceCycles": [],
+   "embeddedInstructions": 0,
+   "formulas": {
+    "total": 2869,
+    "withoutHelp": {
+     "ROLE_NOT_EVALUABLE": 1289,
+     "VARIABLES_UNDECLARED": 38,
+     "DOMAIN_UNSPECIFIED": 1542
+    }
+   }
+  },
+  {
+   "id": "NAVIER-STOKES",
+   "title": "Finite time blowup for Navier-Stokes",
+   "authors": [
+    "OpenAI"
+   ],
+   "date": "2026-09-08",
+   "home": "https://github.com/openai/NavierStokesAndEuler",
+   "licence": "not stated in the file",
+   "sha256": "0e779481c4da40bd28d1e642e1d8ca57447d129610df28dfa5a11e9af8ae228f",
+   "status": "EXTRACTION_HOLD",
+   "why": "Mathematics extracted from PDF is not reliably the mathematics on the page: glyph runs lose structure, and a superscript, a subscript and a limit can come out identical. PCS will not present a guess as the author’s statement."
+  }
+ ],
+ "steps": [
+  {
+   "id": "NS-1",
+   "what": "Navier-Stokes, Lemma 8.6: (v.k) times its conjugate is q-p squared minus 2p squared",
+   "expression": "Eq(((sqrt(2)-1)*p+q)*((-sqrt(2)-1)*p+q), (q-p)**2-2*p**2)",
+   "domain": "REAL",
+   "status": "TRUE_ON_STATED_DOMAIN",
+   "witness": null
+  },
+  {
+   "id": "NS-2",
+   "what": "the same Lemma: the conjugate is at most (1+sqrt 2)(|p|+|q|)",
+   "expression": "Abs((-sqrt(2)-1)*p+q) <= (1+sqrt(2))*(Abs(p)+Abs(q))",
+   "domain": "REAL",
+   "status": "UNDECIDED",
+   "witness": null
+  },
+  {
+   "id": "NS-3",
+   "what": "the same proof: four extra derivatives against one lost leave exponent -3",
+   "expression": "Eq(m+1-(m+4), -3)",
+   "domain": "REAL",
+   "status": "TRUE_ON_STATED_DOMAIN",
+   "witness": null
+  },
+  {
+   "id": "NS-4",
+   "what": "the same proof: 8n frequencies at distance n, so the series is bounded by 8/(1+n)^2",
+   "expression": "8*n/(1+n)**3 <= 8/(1+n)**2",
+   "domain": "POSITIVE_REAL",
+   "status": "TRUE_ON_STATED_DOMAIN",
+   "witness": null
+  },
+  {
+   "id": "BSD-1",
+   "what": "BSD, discharge of the pool assumption: exponent 1.4 - 1.02 = .38",
+   "expression": "Eq(Rational(14,10)-Rational(102,100), Rational(38,100))",
+   "domain": "REAL",
+   "status": "TRUE_ON_STATED_DOMAIN",
+   "witness": null
+  },
+  {
+   "id": "BSD-2",
+   "what": "the same place: exponent 2 - 1.02 = .98",
+   "expression": "Eq(2-Rational(102,100), Rational(98,100))",
+   "domain": "REAL",
+   "status": "TRUE_ON_STATED_DOMAIN",
+   "witness": null
+  },
+  {
+   "id": "BSD-3",
+   "what": "Sato-Tate density without CM has total mass 1",
+   "expression": "Eq(Integral(2*sin(t)**2/pi, (t,0,pi)), 1)",
+   "domain": "REAL",
+   "status": "SEMANTICS_NOT_ESTABLISHED",
+   "witness": null
+  },
+  {
+   "id": "CONTROL-1",
+   "what": "CONTROL, false on purpose: NS-3 with -4",
+   "expression": "Eq(m+1-(m+4), -4)",
+   "domain": "REAL",
+   "status": "FALSE_WITH_WITNESS",
+   "witness": {
+    "m": -8
+   }
+  },
+  {
+   "id": "CONTROL-2",
+   "what": "CONTROL, false on purpose: BSD-1 with .4",
+   "expression": "Eq(Rational(14,10)-Rational(102,100), Rational(4,10))",
+   "domain": "REAL",
+   "status": "FALSE_ON_STATED_DOMAIN",
+   "witness": null
+  }
+ ]
+}

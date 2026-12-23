@@ -25,7 +25,8 @@ neutral judge of these claims.
 
 `claimed-papers-01/run.mjs` fetches each paper from its authors, refuses it unless
 the SHA-256 is the recorded one, and reads it. It ran on Alvin's Mac and on GitHub
-with the same result. No text of a paper is stored here.
+with the same result, kept in `claimed-papers-01/RESULTS.json`. No text of a paper is
+stored here.
 
 | | Navier–Stokes | Riemann, Dirichlet GRH | Riemann, Dedekind ERH | BSD, rank part |
 | --- | --- | --- | --- | --- |
@@ -87,7 +88,11 @@ good for later in the argument.
 
 ## 4 · The Lean proofs
 
-LEAN_RESULTS
+`IN_PROGRESS`. GitHub is rebuilding two of them from source, with Mathlib's published
+compiled files: Riemann and Dirichlet GRH (`lsernau/grh-lean@72fead10`, `grh-compact`)
+and Navier–Stokes (`openai/NavierStokesAndEuler@f9e8bc5b`). No result is claimed until
+they finish. The Lean text for BSD, 2.09 million lines, is too large for the free
+machines and was not tried.
 
 ## 5 · What was wrong with PCS
 
