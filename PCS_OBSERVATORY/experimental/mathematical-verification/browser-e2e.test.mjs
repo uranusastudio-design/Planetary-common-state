@@ -265,6 +265,29 @@ describe('the public page in a real browser', { skip: executable === 'skip' && '
     await page.close();
   });
 
+  test('PAPER-08: a file the browser cannot read is said to be unread, and the paper before it is not left standing', async () => {
+    const page = await open();
+    await page.click('#demo');
+    assert.equal(await page.text('#import-state'), 'EXTRACTION_VERIFIED');
+    // Moved or deleted between being chosen and being read.
+    await page.setFile('#file', join(scratch, 'was-here-a-moment-ago.tex'));
+    await page.waitFor("document.querySelector('#import-state').textContent !== 'EXTRACTION_VERIFIED'", 'the page to say it could not read the file');
+    assert.equal(await page.text('#import-state'), 'EXTRACTION_HOLD');
+    const out = await page.text('#import-out');
+    assert.match(out, /could not read this file \(Not\w+Error\)/);
+    assert.doesNotMatch(out, /Statements\s+\d/, 'the paper that was open before is still shown as this one');
+    assert.equal(await page.evaluate("document.querySelector('#input').value"), '');
+    await page.click('#make-report');
+    const report = await page.evaluate("document.querySelector('#report-out pre').textContent");
+    assert.match(report, /not imported: file could not be read/);
+    // Choosing the same file again has to count as choosing it.
+    writeFileSync(join(scratch, 'was-here-a-moment-ago.tex'), '\\begin{lemma}Back again.\\end{lemma}\n');
+    await page.setFile('#file', join(scratch, 'was-here-a-moment-ago.tex'));
+    await page.waitFor("document.querySelector('#import-state').textContent === 'EXTRACTION_VERIFIED'", 'the same file, once it can be read');
+    assert.deepEqual(real(page.problems), []);
+    await page.close();
+  });
+
   test('CROSS-05: a file is read whole or held, never cut', async () => {
     const page = await open();
     const LIMIT = 4_000_000;

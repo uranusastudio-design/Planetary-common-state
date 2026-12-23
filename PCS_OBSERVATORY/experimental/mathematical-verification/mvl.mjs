@@ -172,6 +172,26 @@ function heldForLength(beginning, bytes) {
   };
 }
 
+/* PAPER-08. A file can be chosen and then not be readable: moved, deleted, or kept
+ * from the browser by the system. The page used to say nothing, and the paper
+ * opened before stayed on screen as if it were this one.
+ */
+function heldUnread(file, error) {
+  const why = error?.name ?? 'unknown reason';
+  return {
+    kind: SOURCE_KIND.UNKNOWN,
+    bytes: file.size,
+    unread: true,
+    status: IMPORT_STATUS.EXTRACTION_HOLD.id,
+    embeddedInstructionScan: { findings: [], count: null, handling: 'Not scanned: the file could not be read.' },
+    note: lang === 'zh'
+      ? `瀏覽器讀不到這個檔案（${why}），所以沒有匯入任何內容。`
+      : `The browser could not read this file (${why}), so nothing was imported.`,
+    privacy: 'Nothing was read, and this page sends nothing.',
+    whatToDoInstead: [lang === 'zh' ? '確認檔案還在原來的位置、你有權限打開它，再選一次；或把內容貼上來。' : 'Check that the file is still where it was and that you may open it, then choose it again, or paste its text.'],
+  };
+}
+
 function openFile(file) {
   // A character takes at most three bytes of UTF-8, so a file this size is too
   // long whatever is in it. Its beginning is enough to tell what kind it is.
@@ -182,6 +202,11 @@ function openFile(file) {
     const whole = !surelyTooLong && text.length <= MAX_FILE_CHARACTERS;
     $('input').value = whole ? text : '';
     setImport(whole ? importSource(text) : heldForLength(text.slice(0, 4096), file.size));
+  };
+  reader.onerror = () => {
+    $('input').value = '';
+    $('file').value = '';
+    setImport(heldUnread(file, reader.error));
   };
   reader.readAsText(surelyTooLong ? file.slice(0, 4096) : file);
 }
@@ -294,7 +319,7 @@ function buildCurrentReport() {
   const items = [];
   if (lastImport) {
     items.push({
-      check: `Import and structure reading (${lastImport.kind}${lastImport.tooLong ? ', not imported: file too long' : ''})`,
+      check: `Import and structure reading (${lastImport.kind}${lastImport.tooLong ? ', not imported: file too long' : ''}${lastImport.unread ? ', not imported: file could not be read' : ''})`,
       status: lastImport.status === 'EXTRACTION_VERIFIED' ? 'EXTRACTION_VERIFIED' : 'HOLD',
       evidence: {
         kind: lastImport.kind,
