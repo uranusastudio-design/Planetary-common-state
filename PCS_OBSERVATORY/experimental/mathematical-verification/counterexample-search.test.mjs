@@ -12,12 +12,12 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkWithSympy, CHECK_STATUS } from './proof-check.mjs';
 import {
-  createSympyRunner, readRss, isAlive, DEFAULT_BUDGET, memoryEnforcement,
+  createSympyRunner, readRss, readHeld, isAlive, DEFAULT_BUDGET, memoryEnforcement,
 } from './sympy-runner.mjs';
 // A controllable worker process, so the two resource tests below state their
 // own conditions instead of inheriting them from how fast this machine is.
@@ -515,6 +515,40 @@ test('a child ended by somebody else is not an answer, and the signal is named',
   assert.equal(r.resources.killedBy, null);
   assert.equal(r.resources.inProcessMemoryLimit, 'NOT_REPORTED');
   assert.equal(r.resources.residualProcess, false);
+});
+
+test('memory that was compressed or swapped out still counts', { skip }, async () => {
+  // The machine decides when it compresses, so the runner is told a small RSS
+  // here and a large total. That is what a Mac short of memory really showed.
+  const small = 5 * 1024 * 1024; const large = 600 * 1024 * 1024;
+  const run = (held) => checkWithSympy(claim('Eq(x, x)'), { runner: createSympyRunner(
+    launcherFor(VENV, 'allocate', 4, 1), { memoryBytes: 256 * 1024 * 1024, memorySampleMs: 25 }, { rss: () => small, held },
+  ) });
+  const over = await run(async () => ({ bytes: large, measure: 'PHYS_FOOTPRINT' }));
+  assert.equal(over.status, CHECK_STATUS.BUDGET_EXHAUSTED);
+  assert.equal(over.reason, 'MEMORY');
+  assert.equal(over.resources.killedBy, 'MEMORY');
+  assert.equal(over.resources.peakHeldBytes, large);
+  assert.equal(over.resources.peakRssBytes, small, 'the two measures must not be mixed');
+  assert.deepEqual(over.resources.memoryMeasures, ['RSS', 'PHYS_FOOTPRINT']);
+  assert.match(over.resources.memoryEnforcementNote, /all that the process held \(PHYS_FOOTPRINT\) was compared/);
+
+  // Where only RSS can be read, the result says what that misses.
+  const blind = await run(async () => null);
+  assert.equal(blind.resources.killedBy, null);
+  assert.deepEqual(blind.resources.memoryMeasures, ['RSS']);
+  assert.match(blind.resources.memoryEnforcementNote, /only RSS could be read, so more may have been held than was seen/);
+});
+
+test('what a process holds is measured on this platform, however little of it is in memory', async () => {
+  const child = spawn(process.execPath, ['-e', "const b = require('node:crypto').randomBytes(192 * 1024 * 1024); console.log('ready'); setInterval(() => b[0], 1e6)"], { stdio: ['ignore', 'pipe', 'ignore'] });
+  try {
+    await new Promise((resolve, reject) => { child.stdout.once('data', resolve); child.once('exit', reject); });
+    const held = await readHeld(child.pid);
+    assert.equal(held?.measure, { darwin: 'PHYS_FOOTPRINT', linux: 'RSS_PLUS_SWAP' }[process.platform]);
+    assert.ok(held.bytes > 190 * 1024 * 1024 && held.bytes < 400 * 1024 * 1024, `${held.bytes}`);
+  } finally { child.kill('SIGKILL'); }
+  assert.equal(await readHeld(2 ** 22 + 1), null, 'a process that is not there holds nothing that could be read');
 });
 
 test('each state of the in-process limit has its own words, and none borrows another platform', () => {

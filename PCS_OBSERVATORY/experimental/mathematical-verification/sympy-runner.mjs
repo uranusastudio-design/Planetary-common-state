@@ -31,9 +31,10 @@
  * Exhaustion is never a mathematical answer. BUDGET_EXHAUSTED means the run
  * stopped, not that the claim holds and not that it fails.
  */
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, execFile, execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 const SCRIPT = fileURLToPath(new URL('./sympy_check.py', import.meta.url));
 
@@ -63,8 +64,9 @@ export const DEFAULT_BUDGET = Object.freeze({
  *  was killed before it could write one. `memoryHardLimit` is true only when
  *  that child saw the kernel refuse memory at the ceiling. It then covers the
  *  budgeted analysis and nothing before it, which is why a spike is still not
- *  guaranteed to be caught over the whole run. */
-export function memoryEnforcement(sampleIntervalMs, childBudget = null) {
+ *  guaranteed to be caught over the whole run. `measures` names what was read
+ *  in this run and compared with the ceiling. */
+export function memoryEnforcement(sampleIntervalMs, childBudget = null, measures = []) {
   const accepted = Object.values(childBudget?.inProcessLimits ?? {}).includes(true);
   const inProcessMemoryLimit = !childBudget?.inProcessLimits ? 'NOT_REPORTED'
     : childBudget.memoryEnforcedInProcess === true ? 'VERIFIED_IN_FORCE'
@@ -73,6 +75,7 @@ export function memoryEnforcement(sampleIntervalMs, childBudget = null) {
   return {
     memoryEnforcement: 'PARENT_RSS_SAMPLING_THEN_KILL',
     memorySampleIntervalMs: sampleIntervalMs,
+    memoryMeasures: [...measures],
     inProcessMemoryLimit,
     memoryHardLimit: verified,
     memoryHardLimitScope: verified ? 'CHILD_ADDRESS_SPACE_DURING_BUDGETED_ANALYSIS' : null,
@@ -80,10 +83,18 @@ export function memoryEnforcement(sampleIntervalMs, childBudget = null) {
     memoryEnforcementNote:
       'peakRssBytes is the highest value SAMPLED, not the highest value reached. '
       + `A spike that rises and falls inside one ${sampleIntervalMs} ms interval is not `
-      + `seen and not caught. ${IN_PROCESS_NOTE[inProcessMemoryLimit]} `
+      + `seen and not caught. ${measureNote(measures)} ${IN_PROCESS_NOTE[inProcessMemoryLimit]} `
       + 'Treat the sampling as monitoring with termination, never as a guaranteed ceiling.',
   };
 }
+
+const measureNote = (measures) => {
+  const held = measures.find((m) => m !== 'RSS');
+  const missing = 'RSS leaves out memory that the system has compressed or swapped out';
+  if (held) return `${missing}, so all that the process held (${held}) was compared with the ceiling too.`;
+  return measures.length ? `${missing}, and only RSS could be read, so more may have been held than was seen.`
+    : 'No sample was taken in this run.';
+};
 
 const IN_PROCESS_NOTE = Object.freeze({
   VERIFIED_IN_FORCE: 'In this run the kernel also held a limit inside the child, and was seen to '
@@ -94,6 +105,29 @@ const IN_PROCESS_NOTE = Object.freeze({
   REFUSED_BY_PLATFORM: 'No in-process hard limit is in force: this platform refused the one asked for.',
   NOT_REPORTED: 'No in-process hard limit is claimed: the child ended without reporting on one.',
 });
+
+/** What a process holds in all, in bytes, with the name of the measure; null if
+ *  it cannot be read.
+ *
+ *  RSS is only what is in memory at the moment. On 2026-12-24 a Mac short of
+ *  memory showed an RSS of 9 to 88 MiB for a process holding 530 MiB: the rest
+ *  had been compressed. The ceiling was not enforced just when it was needed.
+ *  macOS counts those pages in the `footprint`, Linux lists the swapped ones. */
+export async function readHeld(pid) {
+  try {
+    if (process.platform === 'linux') {
+      const swap = readFileSync(`/proc/${pid}/status`, 'utf8').match(/^VmSwap:\s+(\d+) kB$/m)?.[1];
+      const rss = readRss(pid);
+      return swap && rss !== null ? { bytes: rss + Number(swap) * 1024, measure: 'RSS_PLUS_SWAP' } : null;
+    }
+    if (process.platform === 'darwin') {
+      const { stdout } = await promisify(execFile)('/usr/bin/footprint', ['--noCategories', '-f', 'bytes', '-p', String(pid)], { timeout: 5000 });
+      const bytes = stdout.match(/^\s*phys_footprint: (\d+) B$/m)?.[1];
+      return bytes ? { bytes: Number(bytes), measure: 'PHYS_FOOTPRINT' } : null;
+    }
+  } catch { /* the process is gone, or the tool is missing */ }
+  return null;
+}
 
 /** Resident set size of a process in bytes, or null if it cannot be read. */
 export function readRss(pid) {
@@ -130,7 +164,7 @@ export function isAlive(pid) {
   }
 }
 
-export function createSympyRunner(pythonPath, options = {}) {
+export function createSympyRunner(pythonPath, options = {}, { rss: rssOf = readRss, held: heldOf = readHeld } = {}) {
   const budget = { ...DEFAULT_BUDGET, ...options };
   return (payload) =>
     new Promise((resolve) => {
@@ -141,20 +175,39 @@ export function createSympyRunner(pythonPath, options = {}) {
       let out = '';
       let err = '';
       let peakRss = 0;
+      let peakHeld = 0;
+      const measures = new Set();
       const samples = { attempted: 0, taken: 0 };
       let settled = false;
       let killedBy = null;
 
+      const compare = (bytes) => {
+        // A child that has ended by itself was not ended by the ceiling.
+        if (bytes <= budget.memoryBytes || child.exitCode !== null || child.signalCode !== null) return;
+        killedBy = 'MEMORY';
+        child.kill('SIGKILL');
+      };
+      let asking = false;
       const sampler = setInterval(() => {
         samples.attempted += 1;
-        const rss = readRss(child.pid);
-        if (rss === null) return;
-        samples.taken += 1;
-        if (rss > peakRss) peakRss = rss;
-        if (rss > budget.memoryBytes) {
-          killedBy = 'MEMORY';
-          child.kill('SIGKILL');
+        const rss = rssOf(child.pid);
+        if (rss !== null) {
+          samples.taken += 1;
+          measures.add('RSS');
+          if (rss > peakRss) peakRss = rss;
+          compare(rss);
         }
+        // Asked apart, because on macOS the answer takes a while and must not
+        // hold up the next look at RSS or the deadline.
+        if (asking) return;
+        asking = true;
+        heldOf(child.pid).then((held) => {
+          asking = false;
+          if (!held || settled) return;
+          measures.add(held.measure);
+          if (held.bytes > peakHeld) peakHeld = held.bytes;
+          compare(held.bytes);
+        });
       }, budget.memorySampleMs);
 
       const deadline = setTimeout(() => {
@@ -172,6 +225,7 @@ export function createSympyRunner(pythonPath, options = {}) {
           resources: {
             wallClockMs: Date.now() - startedAt,
             peakRssBytes: peakRss,
+            peakHeldBytes: peakHeld,
             // Attempts with nothing taken mean that nobody watched the memory.
             memorySamples: samples,
             memoryBytesAllowed: budget.memoryBytes,
@@ -180,7 +234,7 @@ export function createSympyRunner(pythonPath, options = {}) {
             // Proof, not assertion: the pid is checked after the child is
             // gone, so a surviving process would show up here.
             residualProcess: isAlive(child.pid),
-            ...memoryEnforcement(budget.memorySampleMs, value.budget),
+            ...memoryEnforcement(budget.memorySampleMs, value.budget, [...measures]),
             // The child's own clock starts only once the interpreter is up
             // and sympy is imported. wallClockMs above covers the whole
             // process; the mathematics gets the smaller of the two.

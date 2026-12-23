@@ -1,0 +1,117 @@
+commit ef17550bf5659c46c5fae3a81a9ddd527bfc1bdc
+cwd PCS_OBSERVATORY/experimental/mathematical-verification
+$ node --test --test-concurrency=1 domain-preservation.test.mjs modules.test.mjs relation-integrity.test.mjs semantic-fidelity.test.mjs
+✔ a cancelled singularity is no longer reported as true (5039.714208ms)
+✔ an identity with no excluded point is still reported as true (12708.184167ms)
+✔ the declared domain decides whether a logarithm is a defect (27473.100667ms)
+✖ an inverse trigonometric bound is an excluded set, not a warning (26612.61025ms)
+✔ an infinite exclusion set gets a verdict, not a shrug (4061.128375ms)
+✔ an undetermined domain is its own verdict, neither true nor defective (1662.770458ms)
+✔ a relation that died in its own constructor is recovered from the source (10176.680125ms)
+✔ the source split refuses anything it is not sure of (1599.803959ms)
+✔ the two domain statuses say different things in words, not just in name (1.805208ms)
+✔ the analyser never reads an undetermined set as an empty one (12.469292ms)
+✔ an undefined point is not reported as a numeric mismatch (2591.212291ms)
+✔ exact witness refutation is unchanged (7670.131667ms)
+✔ BUDGET_EXHAUSTED means the run stopped, never that the claim was settled (0.569167ms)
+✔ the sibling import does not reopen the isolated-interpreter hole (6.655917ms)
+✔ a defect reports the union, not just the first constraint that proved it (2162.51575ms)
+✔ an exclusion found beside an undecided constraint is evidence, not a set (1710.314291ms)
+✔ a supposition is never read as an assertion (10.038167ms)
+✔ the cue window stops at the previous formula (8.733125ms)
+✔ a role cue outranks the shape of the formula (0.587959ms)
+✔ an undetermined role is a normal answer, not an error (0.4015ms)
+✔ nothing may be checked for truth without a domain and variables (7.313916ms)
+✔ the summary does not imply extraction produced checkable formulas (0.643959ms)
+✔ domains are inferred only from stated cues (0.169709ms)
+✔ an absent backend produces no result of any kind (2.527542ms)
+✔ no status this module returns is a proof (1.240833ms)
+✔ each backend records what it cannot do (0.641875ms)
+✔ the five Lean outcomes stay apart (0.235042ms)
+✔ a theorem closed by sorry is never reported as kernel-checked (0.273417ms)
+✔ an added axiom is reported separately and the ambient ones are not (0.478875ms)
+✔ correspondence to the paper is never written by a tool (0.3375ms)
+✔ SymPy answers relative to the domain it was given (6651.221167ms)
+✔ the contract is enforced before the backend runs (6.298125ms)
+✔ the python backend is isolated and keeps the assumptions (10.365125ms)
+✔ there is no way to record that a proof is correct (3.323125ms)
+✔ a reading must name a reader, a date and what was checked (0.382208ms)
+✔ every review leaves proofValidity untouched (0.104959ms)
+✔ the ledger reports counts, never a percentage (0.771833ms)
+✔ the published ledger matches the reading record (1.42625ms)
+✔ the formula census publishes counts, not the author's formulas (0.739791ms)
+✔ the module status record does not claim acceptance or deployment (2.773208ms)
+✔ the acceptance report never fills in production from a local pass (1.92875ms)
+✔ the rollback plan exists and says what it cannot undo (1.321791ms)
+✔ an exact witness refutes what the backend left undecided (4164.797959ms)
+✔ a satisfying point establishes nothing, and an out-of-domain one refutes nothing (5919.072041ms)
+✔ refuting requires a witness (2.78775ms)
+✔ the 53 are REACHABILITY_NOT_ESTABLISHED everywhere they are named (7.242125ms)
+✔ the rollback plan covers all four additions and the cache (2.827792ms)
+✔ the release candidate is fixed, hashed, and claims nothing extra (1.48625ms)
+✔ the acceptance checklist states what acceptance would not mean (1.592375ms)
+✔ the navigation entry describes what the page lets a reader do, and claims nothing more (4.956334ms)
+✔ acceptance of the version is recorded without granting deployment (1.88825ms)
+✔ the production gates are recorded with what they did not establish (1.066875ms)
+✔ the rollback plan no longer claims a withdrawn page 404s (0.247375ms)
+✔ S15: a divergent integral is not refuted by a failed evaluation (9196.674667ms)
+✔ S14: a divergent series is not decided either (4394.616416ms)
+✔ a Boolean is not rejected for being a Boolean (2406.718708ms)
+✔ implicit multiplication and ordinary identities are untouched (999.039625ms)
+✔ an operation SymPy can build is not one whose object exists (862.8225ms)
+✔ parseable and semantics-established are separate fields (696.141708ms)
+✔ a closed false statement is still refuted, without a fabricated point (621.967917ms)
+✔ a genuine witness is kept (881.773458ms)
+✔ a bound variable is not a witness (518.5245ms)
+✔ the witness path records the transformation when it SUCCEEDS too (1375.302125ms)
+✔ an undeclared parameter is reported with the verdict (1588.922584ms)
+✔ a claim with no undeclared parameter reports none (1486.846ms)
+✔ C07: a sound Boolean collapse keeps the witness it earned (793.056ms)
+✔ the recovered point must be a point that matters (642.674458ms)
+✔ a logical connective is refused, not decided (15027.414417ms)
+✔ the connective check reads the text, because the parse eats it (3563.477791ms)
+✔ ordinary relations are untouched by the connective refusal (12338.698375ms)
+✔ C09: a name used as both a function and a factor settles nothing (2412.513792ms)
+✔ the fix is general, not keyed to C09 (892.649583ms)
+✔ a declared function is a function with no assumed properties (978.501458ms)
+✔ multi-argument and composed functions keep their arguments (2830.019167ms)
+✔ an argument count that contradicts the declaration stops the verdict (1715.147ms)
+✔ implicit multiplication is still implicit multiplication (1415.460833ms)
+✔ known functions resolve to SymPy, including the constructor aliases (3541.88825ms)
+✔ an operation on mathematics is not mathematics a paper states (673.612833ms)
+✔ a function cancelled away does not take the claim with it (730.270583ms)
+✔ an undeclared symbol is a parameter, and says its quantifier is unstated (1403.324333ms)
+✔ the transformation record keeps the text, the parse and the roles (1140.855541ms)
+✔ an exact witness refutes nothing when the statement is not established (783.252083ms)
+✔ SEMANTICS_NOT_ESTABLISHED outranks every other status (0.32725ms)
+ℹ tests 83
+ℹ suites 0
+ℹ pass 82
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199604.978125
+
+✖ failing tests:
+
+test at domain-preservation.test.mjs:76:1
+✖ an inverse trigonometric bound is an excluded set, not a warning (26612.61025ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'BUDGET_EXHAUSTED'
+  - 'UNDEFINED_IN_STATED_DOMAIN'
+  
+      at TestContext.<anonymous> (file://~/Codex/2026-07-04/github/Planetary-common-state/.claude/worktrees/pcs-mvl-final/PCS_OBSERVATORY/experimental/mathematical-verification/domain-preservation.test.mjs:79:10)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'BUDGET_EXHAUSTED',
+    expected: 'UNDEFINED_IN_STATED_DOMAIN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1
+load 24.2

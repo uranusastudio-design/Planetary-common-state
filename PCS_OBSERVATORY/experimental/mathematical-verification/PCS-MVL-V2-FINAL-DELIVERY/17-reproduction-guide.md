@@ -85,6 +85,15 @@ want it.**
 The suite is now **474** tests: 457 in Node and 17 in Chrome, which must be
 installed (464 before the cross-review repairs). Earlier counts in this guide are for the commits they name.
 
+**2026-12-24:** the suite is now **498** tests, 478 in Node and 20 in a browser.
+It passes with Node 24.22.1 and 26.7.0, Python 3.12 and 3.14, on macOS and on
+Ubuntu 24.04 (x64 and arm64), in Chrome and Chromium. What ran where is in
+`../PCS-MVL-V2-CROSS-PLATFORM-01.md`. Chromium needs its sandbox: on Ubuntu 24.04
+a Chromium that is not Google's package exits at once unless the machine allows it
+(`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`, on a test
+machine only). Firefox and Safari have their own script,
+`../cross-platform-01/other-browsers.mjs`.
+
 The Mathlib project no longer needs 11 GB. Fetching only what it imports took
 1.5 GB, and `../u8-rebuild-01/rebuild.py` does it from an empty directory with the
 audit and both negative controls. Its record is `../u8-rebuild-01/raw/rebuild.out`.

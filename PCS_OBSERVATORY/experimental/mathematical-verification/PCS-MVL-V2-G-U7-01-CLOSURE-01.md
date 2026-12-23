@@ -4,6 +4,14 @@
 **Final status: OPEN — mitigated, mitigation UNVERIFIED against the real trigger**
 **The defect level is NOT downgraded.**
 
+> **Seen again · 2026-12-24.** In a run of four parallel lanes on the same Mac, at
+> load 24 and with 12 GB swapped out, a third test did it: "an inverse
+> trigonometric bound is an excluded set" (`domain-preservation.test.mjs`) needed
+> 26.6 s against a budget of 20 s and got `BUDGET_EXHAUSTED`. The same commit
+> passed all of its tests on a Linux machine that was not busy. The engine behaved
+> correctly and gave no verdict. The test was not given more time. **Still OPEN.**
+> Output: `cross-platform-01/raw/regression/macos-busy-*.out`.
+
 FINAL DELIVERY CLOSURE item 3. Computed and UNVALIDATED.
 
 ---

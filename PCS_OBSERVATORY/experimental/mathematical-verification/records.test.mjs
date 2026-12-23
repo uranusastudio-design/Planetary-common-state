@@ -7,6 +7,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { DOMAIN, extractFormulas } from './formulas.mjs';
 
@@ -92,4 +93,17 @@ test('no record says that macOS or Linux can never hold a memory limit without a
     if (!/完全無法設定|完全設不起來|remain refused on this platform/.test(text)) continue;
     assert.match(text, /更正 · 2026-12-24|Corrected 2026-12-24/, name);
   }
+});
+
+test('every SHA256SUMS in the laboratory matches the files beside it', () => {
+  const lists = readdirSync(HERE, { recursive: true }).filter((f) => f.endsWith('SHA256SUMS'));
+  assert.ok(lists.length >= 12, `${lists.length} lists`);
+  const wrong = []; let files = 0;
+  for (const list of lists) for (const line of read(list).trim().split('\n')) {
+    const [, hash, name] = /^([0-9a-f]{64})\s+\*?(.+)$/.exec(line) ?? assert.fail(`${list}: ${line}`);
+    const file = new URL(name, new URL(list, HERE)); files += 1;
+    if (!existsSync(file) || createHash('sha256').update(readFileSync(file)).digest('hex') !== hash) wrong.push(`${list}: ${name}`);
+  }
+  assert.ok(files >= 250, `${files} files`);
+  assert.deepEqual(wrong, []);
 });

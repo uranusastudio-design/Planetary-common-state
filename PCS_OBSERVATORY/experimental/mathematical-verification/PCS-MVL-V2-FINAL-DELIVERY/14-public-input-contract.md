@@ -54,8 +54,10 @@ string a person can type.
 
 The engine is spawned with `python -I`: no site packages from the working
 directory, so a `sympy.py` planted beside a downloaded paper cannot run. Wall
-clock and sampled RSS bound every call, on every platform. A spike inside one
-sample interval is neither seen nor caught by sampling.
+clock and sampled memory bound every call, on every platform. A spike inside one
+sample interval is neither seen nor caught by sampling. RSS alone misses memory
+that the system has compressed or swapped out, so on macOS and Linux the total is
+read as well; `resources.memoryMeasures` names what was read.
 
 Whether the operating system also holds a memory limit depends on where this
 runs, so it is measured for every run and reported, not assumed

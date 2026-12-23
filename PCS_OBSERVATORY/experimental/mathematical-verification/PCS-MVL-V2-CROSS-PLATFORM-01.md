@@ -14,6 +14,7 @@ scientific capability is added, and U9 and V3 were not started.
 | --- | --- | --- |
 | Memory limit · P0 | A test expected `memoryHardLimit === false` everywhere. That is true on macOS and false on Linux, where the kernel does hold the limit. The records said a limit "cannot be set at all"; that was one measurement on one Mac. | Each run measures its own limit and reports one of four states. The tests compare that with a measurement of their own. |
 | Memory limit · P0 | **Worse, and found on the way:** when the Linux limit was hit, the analysis swallowed Python's `MemoryError` and answered `UNDECIDED`, `DOMAIN_NOT_ESTABLISHED`, or an ordinary verdict. No case turned a verdict into its opposite. | A refused allocation always ends as `BUDGET_EXHAUSTED`, reason `MEMORY`. |
+| Memory limit · P0 | **Found while testing the repair:** on a Mac short of memory, a process holding 530 MiB showed an RSS of 9 to 88 MiB, because macOS had compressed the rest. RSS was the only thing compared with the ceiling, so the ceiling failed just when it was needed. | The total that the process holds is compared too: the kernel's `footprint` on macOS, RSS plus swap on Linux. If only RSS can be read, the result says so. |
 | CROSS-02 · P0 | **Not fully closed before.** The engine's result was frozen at its surface only, so the evidence of a finished run could still be edited in place, and a report without a contract said nothing. | Records are frozen all the way down. A record not made by this run is marked `NOT_PRODUCED_HERE` in every report. |
 | CROSS-01 · P0 | The word `BOUND` was refused as a field, but a line break in the name of a check could still draw a `BOUND` line, or a whole verdict, in the exported Markdown. | Text from outside stays on its line and cannot take the form of the report's own words. |
 | Browser · P1 | A test compared the room for the document with the size of the window: 1265 against 1280, the difference being a 15-pixel scrollbar. The page was not at fault. | The window, the scrollbar, the room, and real overflow are measured apart. A page wider than the room beside a scrollbar now fails, which the old check could miss. |
@@ -35,7 +36,8 @@ not developed again.
 | `RLIMIT_AS`, `RLIMIT_DATA` at 1 GiB | refused | accepted, and memory beyond it is refused |
 | the same at 512 GiB and more | accepted and enforced: a process starts with about 415 GiB mapped | not relevant |
 | `RLIMIT_CPU` at 1 s (PCS never uses it) | fires after 1.0 s | fires after 1.0 s |
-| parent samples RSS every 250 ms and kills | works | works, with or without `ps` |
+| parent samples every 250 ms and kills | works: RSS and `footprint` | works, with or without `ps`: RSS, and RSS plus swap |
+| what RSS alone would miss | compressed and swapped memory, measured here | swapped memory |
 | wall clock, kill, nothing left behind | works | works |
 | a spike between two samples | not guaranteed to be caught | not guaranteed outside the budgeted analysis |
 
@@ -50,6 +52,7 @@ No assertion was reversed or removed to make a run pass. Changed:
 - `counterexample-search.test.mjs`: three assertions that said "false" now say
   "what an independent measurement finds", with macOS pinned to refused and Linux
   to enforced. One test was renamed because its name stated the wrong claim.
+- The same file: the shipped limits themselves, 1 GiB, 20 s and 250 ms, are unchanged.
 - `browser-e2e.test.mjs`: `clientWidth === 1280` became "the window is 1280, and
   only a scrollbar takes room from it".
 

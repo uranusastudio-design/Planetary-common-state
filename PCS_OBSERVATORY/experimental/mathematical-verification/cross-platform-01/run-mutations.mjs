@@ -46,6 +46,8 @@ const MUTATIONS = [
   ['a spike between samples is said to be caught', 'limits', S, 'memorySpikeBetweenSamplesGuaranteedCaught: false', 'memorySpikeBetweenSamplesGuaranteedCaught: verified'],
   ['accepted and refused share a word', 'limits', S, "accepted ? 'ACCEPTED_NOT_VERIFIED' : 'REFUSED_BY_PLATFORM'", "'REFUSED_BY_PLATFORM'"],
   ['memory is read in the wrong unit', 'limits', S, 'Number(kib) * 1024 : null', 'Number(kib) : null', LINUX],
+  ['compressed memory is not counted, as before', 'limits', S, '          compare(held.bytes);\n', ''],
+  ['what RSS misses is not said', 'limits', S, 'and only RSS could be read, so more may have been held than was seen.', 'and only RSS could be read.'],
   ['a child ended by somebody else is not said to be', 'limits', S, 'child.on(\'close\', (_code, signal) => {', 'child.on(\'close\', (_code) => { const signal = null;'],
 
   ['freezing stops at what is frozen already, as before', 'report', X, '!seen.has(value)', '!seen.has(value) && !Object.isFrozen(value)'],

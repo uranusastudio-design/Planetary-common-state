@@ -67,14 +67,14 @@ export async function launchBrowser(executable) {
 
   const endpoint = await new Promise((resolve, reject) => {
     let text = '';
-    const timer = setTimeout(() => reject(new Error(`BROWSER_DID_NOT_START: ${text.slice(-400)}`)), 30_000);
+    const timer = setTimeout(() => reject(new Error(`BROWSER_DID_NOT_START: ${text.trim().slice(0, 600)}`)), 30_000);
     child.stderr.on('data', (chunk) => {
       text += chunk;
       const match = text.match(/DevTools listening on (ws:\/\/\S+)/);
       if (match) { clearTimeout(timer); resolve(match[1]); }
     });
     child.on('error', (error) => { clearTimeout(timer); reject(error); });
-    child.on('exit', (code) => { clearTimeout(timer); reject(new Error(`BROWSER_EXITED ${code}: ${text.slice(-400)}`)); });
+    child.on('exit', (code, signal) => { clearTimeout(timer); reject(new Error(`BROWSER_EXITED ${code ?? signal}: ${text.trim().slice(0, 600)}`)); });
   });
 
   const socket = new WebSocket(endpoint);

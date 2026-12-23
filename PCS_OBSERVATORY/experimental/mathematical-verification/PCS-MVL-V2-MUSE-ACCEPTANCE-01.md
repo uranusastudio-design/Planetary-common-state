@@ -4,6 +4,13 @@
 frozen; its scientific limits are kept, not solved. Please try to break it. A
 result that contradicts ours is the most useful thing you can send back.
 
+> **For the second run · 2026-12-24.** Your first run, on `ae65d454`, found a real
+> defect in the memory limit and a real fault in a browser test. Both are repaired,
+> and looking into the first uncovered a worse one: see
+> `PCS-MVL-V2-CROSS-PLATFORM-01.md`. The cause was Linux against macOS, not Node 24
+> against 26. Please run everything again on **one** commit, the newest on `main`,
+> and send its hash with the results. Results from two commits cannot be added up.
+
 ## 1 · On the website
 
 <https://planetarycommonstate.org/PCS_OBSERVATORY/experimental/mathematical-verification/>
@@ -25,8 +32,8 @@ A counterexample search, SymPy and Lean do **not** run on the website.
 
 ## 2 · On your own computer
 
-Needs Git, Node 26, Python 3.14 and Google Chrome. Other versions may work; a
-difference is a finding.
+Needs Git, Node, Python, and Chrome or Chromium. Run here: Node 24.22 and 26.7,
+Python 3.12 and 3.14. A difference is a finding.
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/uranusastudio-design/Planetary-common-state
@@ -42,8 +49,11 @@ node --test --test-concurrency=1 *.test.mjs
 This fetches only what the tests need, about 31 MB. An ordinary `git clone` also
 works and takes several GB.
 
-Expect 474 tests, 0 failed and **0 skipped**. Skipped tests mean `MVL_PYTHON` is
-not set, and the run does not count.
+Expect 498 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
+`MVL_PYTHON` is not set, and the run does not count. Cancelled ones mean that no
+browser was found or it could not start: set `MVL_BROWSER` to its path **before**
+the run, so that all of it is one run. The first line of the browser's own error is
+in the output.
 
 The same browser tests against the live site:
 
@@ -51,8 +61,16 @@ The same browser tests against the live site:
 MVL_BASE_URL=https://planetarycommonstate.org node --test browser-e2e.test.mjs
 ```
 
-Expect 13 passed and 4 skipped. The four serve a broken page on purpose, so they
+Expect 16 passed and 4 skipped. The four serve a broken page on purpose, so they
 run only locally.
+
+If your browser cannot get out through a proxy, say **not tested** for this step.
+You can still show that the site serves the files you tested, which is less than
+using the page but not nothing:
+
+```bash
+NODE_USE_ENV_PROXY=1 node compare-deployment.mjs https://planetarycommonstate.org HEAD
+```
 
 ## 3 · U8: Lean and Mathlib
 
@@ -64,11 +82,12 @@ Install Lean once from <https://lean-lang.org/install/>. The pinned version,
 ```bash
 cd PCS_OBSERVATORY/lean/cap04
 lake build
-printf 'import Cap04\n#print axioms Cap04.ClassC.not_all_prime\n' > .lake/audit.lean
-lake env lean .lake/audit.lean
+lake env lean controls/Audit.lean
+lake env lean controls/ClaimedAxiom.lean
 ```
 
-Expect `does not depend on any axioms`.
+Expect six theorems resting on nothing, or on `propext` and `Quot.sound`. The last
+command is a control: it compiles, and must name `two_eq_one_if_claimed`.
 
 **The Mathlib project. About 1.5 GB for the part it imports.**
 
@@ -110,8 +129,8 @@ python3 -I ../experimental/mathematical-verification/u8-rebuild-01/rebuild.py /t
 | --- | --- |
 | CAP-02 | no formula taken from a real paper reached a verdict unaided: 0 of 67 |
 | CAP-04 | reading prose, PCS separated 1 of 3 control arguments. Original gate: **FAIL** |
-| CAP-05 | nobody outside PCS has reproduced this, and no second machine has. **That is what you are being asked to do** |
-| G-U7-01 | two tests that depend on machine load: mitigated, still **OPEN** |
+| CAP-05 | your first run was the first by someone other than its author on another machine, with one failure and the live page not tested. A complete one is what you are being asked for. It is not an outside academic review |
+| G-U7-01 | some tests depend on how busy the machine is: mitigated, still **OPEN** |
 | U8 step 4 | needs a named human reviewer |
 
 PCS has not verified a proof of any research paper, and nothing here bears on

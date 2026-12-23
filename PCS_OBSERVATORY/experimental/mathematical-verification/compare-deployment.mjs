@@ -21,7 +21,7 @@ const release = lines(git('diff', '--name-only', '--diff-filter=AM', base, commi
 const neighbours = lines(git('ls-tree', '-r', '--name-only', commit)).filter((f) =>
   /^PCS_OBSERVATORY\/[^/]+\.(html|js|css)$/.test(f) && !/\.test\.js$/.test(f)
   || /^PCS_OBSERVATORY\/(i18n|tribute\/clay-mathematics-institute)\//.test(f)
-  || /^PCS_OBSERVATORY\/experimental\/(pcs-gef|pcs-4d-layered-viewer)\/([^/]+\/)?[^/]+\.(html|mjs|css)$/.test(f)
+  || /^PCS_OBSERVATORY\/experimental\/(pcs-gef|pcs-4d-layered-viewer|boundary-evolution)\/([^/]+\/)?[^/]+\.(html|mjs|css)$/.test(f)
   || /^PCS_OBSERVATORY\/scientific-cartography\/[^/]+\.(html|js|mjs|css)$/.test(f));
 const INJECTED = /<script[^>]*(?:cloudflareinsights|cdn-cgi)[^>]*><\/script>|<script>\(function\(\)\{function c\(\)[\s\S]*?<\/script>/g;
 const sha = (b) => createHash('sha256').update(b).digest('hex');
