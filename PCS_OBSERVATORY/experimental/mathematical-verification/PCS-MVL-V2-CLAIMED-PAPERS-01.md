@@ -88,11 +88,36 @@ good for later in the argument.
 
 ## 4 · The Lean proofs
 
-`IN_PROGRESS`. GitHub is rebuilding two of them from source, with Mathlib's published
-compiled files: Riemann and Dirichlet GRH (`lsernau/grh-lean@72fead10`, `grh-compact`)
-and Navier–Stokes (`openai/NavierStokesAndEuler@f9e8bc5b`). No result is claimed until
-they finish. The Lean text for BSD, 2.09 million lines, is too large for the free
-machines and was not tried.
+Rebuilt from source on GitHub, run 51436098390, with Mathlib's published compiled
+files. Mathlib itself was not rebuilt.
+
+| | Navier–Stokes | Riemann and Dirichlet GRH |
+| --- | --- | --- |
+| source | `openai/NavierStokesAndEuler@f9e8bc5b` | `lsernau/grh-lean@72fead10`, `grh-compact` |
+| result | **built**, 9,371 jobs, no warning, 26 minutes | `IN_PROGRESS` |
+| `sorry`, `axiom`, `native_decide` in the source | none | none |
+| axioms the theorems rest on | `propext`, `Classical.choice`, `Quot.sound`, the usual three | |
+
+What Lean accepted for Navier–Stokes is this: for every viscosity above zero there
+are a smooth starting velocity and a smooth outside force for which there is no
+solution for all time of the kind the problem asks for, in space and in the periodic
+case. These are alternatives (C) and (D) of the Clay problem. The case without an
+outside force is not claimed. The definitions are those of the challenge file in the
+same repository, line for line; only comments and the two unproved statements differ
+(import lines were not compared).
+
+That is the kernel accepting a statement written in Lean. It does not show that the
+Lean statement says what the Clay problem means, nor that the paper's own argument is
+the one that was checked: arXiv:2610.08144 says that in places it is not. People have
+to judge both. The Clay Mathematics Institute was reported on 2026-09-11 as saying that
+the problem "has apparently been settled", naming nobody; no prize has been awarded.
+
+The first attempt was recorded by GitHub as a failure. The build had ended, but the
+script then searched its log for errors and took finding none for one. The run,
+51430544831, is left as it is.
+
+The Lean text for BSD, 2.09 million lines, is too large for the free machines and was
+not tried.
 
 ## 5 · What was wrong with PCS
 
