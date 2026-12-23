@@ -1,13 +1,30 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 3 · 2026-12-23 · refrozen.** After the repairs were accepted on the
+> live site, Alvin said 「重新凍結」.
+>
+> ```
+> ENGINEERING_VERSION   = FROZEN
+> FROZEN_RELEASE        = 7ff3ee0d
+> ACCEPTANCE_RECORD     = 3bbc01ef
+> ROLLBACK_POINT        = 8757ad60
+> DEPLOYMENT_STATUS     = DEPLOYED
+> PRODUCTION_ACCEPTANCE = PASS
+> ```
+>
+> The suite is 457 tests in Node and 17 in Chrome, 0 skipped. The scientific
+> statuses in Amendment 1 are still the current ones. CROSS-06 to CROSS-08 stay
+> open inside the freeze.
+
 > **Amendment 2 · 2026-12-23 · reopened for CROSS-01 to CROSS-05.** Alvin
 > authorized a controlled reopening after GPT's cross review. The five repairs
 > were deployed as `7ff3ee0d` on his 「推送部署」 and accepted on the live site.
-> Refreezing awaits Alvin. Every scientific status
+> Refrozen since: Amendment 3. Every scientific status
 > below is unchanged. See `PCS-MVL-V2-CROSS-REVIEW-01.md`.
 
-> **Amendment 1 · 2026-12-23 · refrozen after G-REL-01. This block is current; the
-> record below it is the first freeze, kept as written.**
+> **Amendment 1 · 2026-12-23 · refrozen after G-REL-01. Its statuses are
+> current; its test counts are superseded by Amendment 3. The record below it is
+> the first freeze, kept as written.**
 >
 > ```
 > ENGINEERING_VERSION                 = FROZEN

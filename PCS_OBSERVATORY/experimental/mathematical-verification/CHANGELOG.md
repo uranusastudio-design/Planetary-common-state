@@ -1,3 +1,8 @@
+## V2 refrozen (2026-12-23)
+
+Alvin, after the repairs were accepted on the live site: 「重新凍結」. The frozen
+release is `7ff3ee0d`. CROSS-06 to CROSS-08 stay open. No code changed.
+
 ## CROSS-01 to CROSS-05 repaired and deployed (2026-12-23)
 
 GPT's cross review of V2 found five defects, reopened and repaired on Alvin's

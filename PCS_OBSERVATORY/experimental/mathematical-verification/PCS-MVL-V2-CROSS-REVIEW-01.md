@@ -7,12 +7,14 @@ CROSS-01 to CROSS-05  = REPAIRED
 CROSS-06 to CROSS-08  = OPEN
 DEPLOYMENT_STATUS     = DEPLOYED (7ff3ee0d)
 PRODUCTION_ACCEPTANCE = PASS
-REFREEZE              = AWAITING ALVIN
+REFREEZE              = FROZEN (2026-12-23)
 ```
 
 Alvin authorized the reopening on 2026-12-23: 「授權受控重開  修 CROSS-01 到 05」.
 Pushing and deploying were a separate decision, given the same day after the
-results were shown: 「推送部署」.
+results were shown: 「推送部署」. After acceptance on the live site he refroze the
+release: 「重新凍結」. CROSS-06 to CROSS-08 stay open inside the freeze; acting on
+them needs a new instruction from him.
 
 GPT read the published files and used the live page. It did not rerun the Node
 suite, the historical controls, Lean or the browser automation. This is a review

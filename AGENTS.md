@@ -147,9 +147,12 @@ Reference baselines: frontend `3c8b7b6a` (the notice), `81bfebd5` (the scene-tok
 
 User directive recorded 2026-12-23 (Asia/Taipei): 「FINAL任務 凍結」, after V2 was deployed and accepted on production. Units U1 to U8 and the FINAL delivery are frozen as one limited engineering release.
 
+Reopened and refrozen the same day. Alvin authorized a controlled reopening for five findings of GPT's cross review (「授權受控重開  修 CROSS-01 到 05」), then the deployment (「推送部署」), and after production acceptance said 「重新凍結」. The freeze below now covers the repaired release.
+
 - Frozen: `PCS_OBSERVATORY/experimental/mathematical-verification/` (the page, its modules, the SymPy and Lean adapters, tests, recorded evidence, acceptance documents and the 22-item delivery) and `PCS_OBSERVATORY/lean/`.
 - Decided and kept as it stands: `SCIENTIFIC_CAPABILITY = PARTIALLY_DEMONSTRATED`; `ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL`; CAP-02 0 of 67; CAP-05 partial; G-U7-01 open; U8 step 4 `NOT_COMPLETE` until a named human reviewer does it; Lean does not run on the website. The freeze does not turn any of these into a pass, and nothing here verifies a proof of a paper or bears on whether a Millennium Prize problem is solved.
 - Muse's independent acceptance and GPT's cross review read this release; they do not change it. Acting on a finding, repairing a known small defect, or starting U9 or V3 each needs a future explicit user instruction targeting this laboratory.
+- CROSS-06, CROSS-07 and CROSS-08 stay open inside the freeze. They were not part of the reopening, and the refreeze does not close them.
 - Do not edit recorded evidence, including failed runs, and do not remove or weaken these tests to make later changes pass.
 
-Reference baseline: freeze commit `d365cd03`, deployed as `9dba3ad2`, production acceptance recorded in `3505963e`. Rollback point `68f59ecd`. Current statuses are in `PCS-MVL-V2-FREEZE-RECORD-01.md`, Amendment 1. Values are computed and UNVALIDATED.
+Reference baseline: repaired release `7ff3ee0d`, production acceptance recorded in `3bbc01ef`. Rollback point `8757ad60`, the first freeze (`d365cd03`, deployed as `9dba3ad2`). Current statuses are in `PCS-MVL-V2-FREEZE-RECORD-01.md`, Amendments 1 and 3; the findings are in `PCS-MVL-V2-CROSS-REVIEW-01.md`. Values are computed and UNVALIDATED.

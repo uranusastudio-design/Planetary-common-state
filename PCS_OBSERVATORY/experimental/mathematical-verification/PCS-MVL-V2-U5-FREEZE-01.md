@@ -2,7 +2,7 @@
 
 > **Amended 2026-12-23.** One sentence in `proof-audit.mjs` changed, with its
 > comment: it called `verification-report.mjs` unmodified, and that file has been
-> reopened. See `PCS-MVL-V2-CROSS-REVIEW-01.md`.
+> reopened. See `PCS-MVL-V2-CROSS-REVIEW-01.md`. Refrozen the same day.
 
 Authorized by Alvin on 2026-12-22 (Asia/Taipei): 「完成 U5 回歸驗收及凍結」,
 within the standing authorization to carry PCS-MVL V2 through to U8. This
