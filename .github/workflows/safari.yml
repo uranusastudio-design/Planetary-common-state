@@ -1,0 +1,14 @@
+name: how long Safari takes to show a long text
+on: { push: { branches: [ci/claimed-safari-2] } }
+permissions: { contents: read }
+defaults: { run: { shell: bash } }
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - { uses: actions/checkout@v4, with: { path: ci } }
+      - { uses: actions/checkout@v4, with: { ref: ebd0ddbad3ea78b6548c572f25bc42d95bb2dce0, path: src } }
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - run: node src/PCS_OBSERVATORY/experimental/mathematical-verification/claimed-papers-01/run.mjs --fetch "$RUNNER_TEMP/papers"
+      - run: sudo safaridriver --enable && node ci/safari2.mjs "$PWD/src" "$RUNNER_TEMP/papers"
