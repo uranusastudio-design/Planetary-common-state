@@ -4,7 +4,9 @@
 ## Deployed and frozen (2026-12-24)
 
 The cross-platform closure is live as `c8b81a8e` and passed on the live site. V2 is
-frozen again. No code changed after the tests.
+frozen again. Nothing that the page loads changed after the tests. One browser test
+read a download before it was complete, and failed on a very busy Mac; it now waits
+for the browser to say so.
 
 ## Cross-platform closure (2026-12-24)
 

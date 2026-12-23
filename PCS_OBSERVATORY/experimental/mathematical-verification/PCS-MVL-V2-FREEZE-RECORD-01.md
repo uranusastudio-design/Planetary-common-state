@@ -16,6 +16,9 @@
 > U8_STEP_4                           = NOT_COMPLETE
 > ```
 >
+> `FROZEN_RELEASE` is what the page loads. The commit that adds this amendment
+> also repairs one browser test, which read a download before it was complete.
+>
 > Muse has been asked for a second run and has not made it yet. Safari is
 > `NOT_TESTED`.
 

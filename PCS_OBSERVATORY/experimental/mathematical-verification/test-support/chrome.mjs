@@ -82,6 +82,13 @@ export async function launchBrowser(executable) {
   let nextId = 0;
   const pending = new Map();
   const listeners = new Map();
+  // What the browser itself says about its downloads. The folder cannot be asked:
+  // Chrome puts an empty file under the final name there before the full one.
+  const downloadsSeen = new Map();
+  listeners.set(undefined, ({ method, params }) => {
+    if (method === 'Browser.downloadWillBegin') downloadsSeen.set(params.guid, { frame: params.frameId, name: params.suggestedFilename, state: 'inProgress' });
+    if (method === 'Browser.downloadProgress' && downloadsSeen.has(params.guid)) downloadsSeen.get(params.guid).state = params.state;
+  });
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     if (message.id) {
@@ -131,10 +138,21 @@ export async function launchBrowser(executable) {
     await Promise.all(['Page.enable', 'Runtime.enable', 'Log.enable', 'Network.enable', 'DOM.enable'].map((m) => cdp(m)));
     await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 3 : 1, mobile });
     if (mobile) await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
-    if (downloads) await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads, browserContextId });
+    if (downloads) await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads, browserContextId, eventsEnabled: true });
 
     const page = {
       problems, requests, cdp,
+      /** The downloads this page has started, with the state the browser gives. */
+      downloads: () => [...downloadsSeen.values()].filter((d) => d.frame === targetId).map(({ name, state }) => ({ name, state })),
+      async downloaded(name, timeout = 30_000) {
+        const deadline = Date.now() + timeout;
+        for (;;) {
+          const state = page.downloads().findLast((d) => d.name === name)?.state;
+          if (state === 'completed') return;
+          if (state === 'canceled' || Date.now() > deadline) throw new Error(`DOWNLOAD ${name}: ${state ?? 'never started'}`);
+          await sleep(25);
+        }
+      },
       async evaluate(expression) {
         const { result, exceptionDetails } = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
         if (exceptionDetails) throw new Error(`IN_PAGE: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);

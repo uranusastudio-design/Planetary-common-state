@@ -55,6 +55,9 @@ No assertion was reversed or removed to make a run pass. Changed:
 - The same file: the shipped limits themselves, 1 GiB, 20 s and 250 ms, are unchanged.
 - `browser-e2e.test.mjs`: `clientWidth === 1280` became "the window is 1280, and
   only a scrollbar takes room from it".
+- The same file: the report test read a download as soon as its name was in the
+  folder. It now waits until the browser says the download is complete, and the
+  test that an old report cannot be downloaded asks the browser too.
 
 ## 4 · Results
 
@@ -89,7 +92,7 @@ machine. What was compiled is PCS's own Lean code.
 page not tested, Lean as expected. It is not a result for this commit. A second run
 on the released commit has been asked for: `PCS-MVL-V2-MUSE-ACCEPTANCE-01.md`.
 
-**Runs that failed**, all kept in `raw/regression/`:
+**Runs that failed**, all kept, in `raw/regression/` unless named otherwise:
 
 - `failed-1-chromium-*`: on the first candidate, `ef17550b`, Chromium did not start
   on Ubuntu 24.04. That system lets only listed programs build the browser's
@@ -99,6 +102,13 @@ on the released commit has been asked for: `PCS-MVL-V2-MUSE-ACCEPTANCE-01.md`.
 - `macos-busy-*`: `ef17550b` on this Mac at load 24, 493 of 495. One failure was
   the compressed memory of section 1, a real defect. The other is G-U7-01, which is
   **still open**.
+- `raw/release/failed-macos-busy-3352e59c.out`: the records commit after the release,
+  497 of 498 on this Mac at load 58, while it passed in full on all three Ubuntu
+  machines. The report test found an empty file. Chrome puts an empty file under the
+  final name into the folder just before the full one, every time
+  (`raw/downloads/empty-first.out`). The fault was in the test, not in the page, and
+  it is older than this closure. It was repaired by waiting for the browser's own
+  message, not by waiting longer.
 
 The Linux machines are GitHub's, started by PCS. They are other machines, not
 other people. `raw/test-machines.yml.txt` is what they ran.
@@ -112,6 +122,11 @@ The other four put defects back and run only locally.
 The release commit is `c8b81a8e`. Its code is that of `a9cc204f`. It was tested again as
 a whole, on the same machines: 498 of 498 on macOS and on all three Ubuntu
 machines, 0 failed, 0 cancelled, 0 skipped. Output: `raw/release/`.
+
+After it come these records and the repair of the report test. Nothing that the
+page loads was changed. That last commit, the newest of this laboratory on `main`,
+is the one to test: it cannot hold its own results, so they are in the report to
+Alvin and GPT of 2026-12-24.
 
 | <https://planetarycommonstate.org/>, 2026-12-24 | Result |
 | --- | --- |

@@ -188,7 +188,7 @@ describe('the public page in a real browser', { skip: executable === 'skip' && '
     assert.match(shown, /There is no overall score, deliberately/);
 
     const file = async (name) => {
-      for (let i = 0; i < 200 && !(existsSync(downloads) && readdirSync(downloads).includes(name)); i += 1) await new Promise((r) => setTimeout(r, 25));
+      await page.downloaded(name);
       return readFileSync(join(downloads, name), 'utf8');
     };
     await page.click('#dl-json');
@@ -253,6 +253,7 @@ describe('the public page in a real browser', { skip: executable === 'skip' && '
     await page.click('#dl-json'); await page.click('#dl-md');
     await new Promise((r) => setTimeout(r, 400));
     assert.deepEqual(existsSync(downloads) ? readdirSync(downloads) : [], []);
+    assert.deepEqual(page.downloads(), [], 'a download of an old report was started');
 
     await compute(page, '41*41');
     await page.click('#make-report');
