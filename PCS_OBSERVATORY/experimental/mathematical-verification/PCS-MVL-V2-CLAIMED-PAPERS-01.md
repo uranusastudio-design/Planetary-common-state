@@ -1,6 +1,6 @@
 # PCS-MVL · the papers that claim a Millennium problem, read by PCS
 
-**Date:** 2026-12-24 (Asia/Taipei) · **Laboratory:** `ebd0ddba`, on the
+**Date:** 2026-12-24 (Asia/Taipei) · **Laboratory:** `e726ec8e`, on the
 development branch. The frozen release on the site is unchanged.
 
 Alvin asked for this on 2026-12-24: 「跑目前說宣稱解開的論文」, and to keep repairing
@@ -121,7 +121,26 @@ It is the proof of `prop:marked-determinant`. The record therefore shows the two
 depending on each other. They do not: there is no ring in that paper. The file is
 kept as it was written, and this is its correction.
 
-## 6 · Not done
+## 6 · Tests of the repaired laboratory
+
+One commit, `e726ec8e`, on GitHub's machines, run 51437921603:
+
+| | |
+| --- | --- |
+| macOS 15 and three Ubuntu machines | 509 of 509 on each, none skipped |
+| mistakes put in on purpose | 31 of 31 that apply on Linux caught |
+| Firefox | 7 of 7; the eighth check is for Safari only |
+| Safari 27.2 | 8 of 8, **the first time Safari was tested** |
+
+The first Safari run failed. A machine cannot hand Safari a file that a page may
+read, not even one of 26 bytes, and the page said nothing about it, which is
+PAPER-08. In the new test the text reaches the page as a file made there. Whether a
+file that a person picks in Safari's own dialog is read is still `NOT_TESTED`.
+
+Muse reported on 2026-12-24 that the released version, `6b154b4b`, passes 498 of 498,
+with the live site not tested. That is a message; its raw output has not been seen.
+
+## 7 · Not done
 
 - No proof was judged. No human expert took part.
 - The 896 pages of BSD were not read. Only the places named above were.
