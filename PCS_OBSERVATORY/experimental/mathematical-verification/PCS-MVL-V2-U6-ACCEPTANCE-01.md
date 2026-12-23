@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U6 implementation, acceptance and freeze
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Module** U6 — general counterexample search over a declared index set
 **Specification** `PCS-MVL-V2-CAPABILITY-UPDATE-PLAN.md` §U6 (`P3`, gap 7),
 read from the repository and not restated from the directive.

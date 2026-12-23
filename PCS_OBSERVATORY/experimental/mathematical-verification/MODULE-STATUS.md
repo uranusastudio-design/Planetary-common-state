@@ -1,5 +1,9 @@
 # The three engineering modules: completion and acceptance status
 
+> **What is true now is in `PCS-MVL-CURRENT-STATUS.md`.** U1 to U8 are frozen.
+> Below, sections are in the order they were written, and each describes its own
+> day. A later section replaces an earlier one where they differ.
+
 GPT's ruling of 2026-12-18 separated two pipelines: the engineering of MVL and
 the review of arXiv:2611.38136v2. MVL's completion is not gated on a
 58,488-line paper. This records where the three modules stand.

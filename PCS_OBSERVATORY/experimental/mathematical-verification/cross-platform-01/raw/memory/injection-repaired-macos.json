@@ -1,0 +1,59 @@
+{
+ "platform": "darwin",
+ "python": "3.14.7",
+ "claims": [
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 255777,
+   "trials": 60
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "calls": 254139,
+   "trials": 60
+  },
+  {
+   "claim": "x**2 >= x",
+   "normally": "FALSE_WITH_WITNESS",
+   "calls": 229256,
+   "trials": 60
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 99987,
+   "trials": 60
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 1584,
+   "trials": 60
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 90740,
+   "trials": 60
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 395575,
+   "trials": 60
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "normally": "FALSE_WITH_WITNESS",
+   "calls": 253220,
+   "trials": 60
+  }
+ ],
+ "outcomes": {
+  "reported_as_exhaustion": 470,
+  "ignored_in_cleanup": 10
+ },
+ "notReported": []
+}

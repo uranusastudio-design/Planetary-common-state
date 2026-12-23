@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U5 capability inventory, gap analysis and architecture
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 Authorized by Alvin on 2026-12-22 (Asia/Taipei), on GPT's close-out ruling of
 the same date. This is **the inventory only**. Nothing here is implemented.
 U5 implementation needs its own authorization, separately.

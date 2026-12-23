@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U5 mutation closure
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 2026-12-22 (Asia/Taipei). GPT's acceptance requirement: 四類變異測試必須成功
 捕捉錯誤. Each mutation must make a test fail; a mutation that leaves the
 suite green is a finding about the tests.

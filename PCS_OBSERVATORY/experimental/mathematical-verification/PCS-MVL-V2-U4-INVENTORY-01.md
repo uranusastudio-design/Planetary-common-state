@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U4 source and semantic contract: inventory and draft
 
+> **Record of 2026-12-21.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 Read-only. No implementation was changed, U1–U3 stay frozen, no U4 code was
 written, and no mathematical engine was built.
 

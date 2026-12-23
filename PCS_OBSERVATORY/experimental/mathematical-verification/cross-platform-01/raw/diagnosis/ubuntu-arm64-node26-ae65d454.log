@@ -1,0 +1,818 @@
+﻿2026-12-23T17:26:00.5505943Z Current runner version: '2.338.2'
+2026-12-23T17:26:00.5539357Z ##[group]Runner Image Provisioner
+2026-12-23T17:26:00.5540497Z Hosted Compute Agent
+2026-12-23T17:26:00.5541282Z Version: 20261207.648
+2026-12-23T17:26:00.5541979Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-23T17:26:00.5542775Z Build Date: 2026-12-07T12:11:09Z
+2026-12-23T17:26:00.5543664Z Worker ID: {45cd4e57-5860-48a4-ad15-84dc047e14c6}
+2026-12-23T17:26:00.5544456Z Region: centralus
+2026-12-23T17:26:00.5545191Z Cloud: Azure
+2026-12-23T17:26:00.5545742Z ##[endgroup]
+2026-12-23T17:26:00.5547921Z ##[group]Operating System
+2026-12-23T17:26:00.5549212Z Ubuntu
+2026-12-23T17:26:00.5549843Z 24.04.5
+2026-12-23T17:26:00.5550882Z LTS
+2026-12-23T17:26:00.5551430Z ##[endgroup]
+2026-12-23T17:26:00.5552000Z ##[group]Runner Image
+2026-12-23T17:26:00.5552834Z Image: ubuntu-24.04-arm
+2026-12-23T17:26:00.5553529Z Version: 20261213.212.1
+2026-12-23T17:26:00.5555063Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261213.212/images/ubuntu/Ubuntu2404-Arm64-Readme.md
+2026-12-23T17:26:00.5556711Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261213.212
+2026-12-23T17:26:00.5557826Z ##[endgroup]
+2026-12-23T17:26:00.5560495Z ##[group]GITHUB_TOKEN Permissions
+2026-12-23T17:26:00.5564507Z Contents: read
+2026-12-23T17:26:00.5565174Z Metadata: read
+2026-12-23T17:26:00.5565910Z ##[endgroup]
+2026-12-23T17:26:00.5569723Z Secret source: Actions
+2026-12-23T17:26:00.5570762Z Cache mode: write
+2026-12-23T17:26:00.5571819Z Prepare workflow directory
+2026-12-23T17:26:00.6050243Z Prepare all required actions
+2026-12-23T17:26:00.6131969Z Getting action download info
+2026-12-23T17:26:00.9427684Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-23T17:26:01.0553437Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-23T17:26:01.1586695Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-23T17:26:01.3760768Z Complete job name: diagnose (ubuntu-24.04-arm, 26.7.0, 3.14)
+2026-12-23T17:26:01.4801274Z ##[group]Run actions/checkout@v4
+2026-12-23T17:26:01.4802898Z with:
+2026-12-23T17:26:01.4803525Z   path: ci
+2026-12-23T17:26:01.4804375Z   repository: uranusastudio-design/Planetary-common-state
+2026-12-23T17:26:01.4808942Z   token: ***
+2026-12-23T17:26:01.4809529Z   ssh-strict: true
+2026-12-23T17:26:01.4810230Z   ssh-user: git
+2026-12-23T17:26:01.4810838Z   persist-credentials: true
+2026-12-23T17:26:01.4811467Z   clean: true
+2026-12-23T17:26:01.4812244Z   sparse-checkout-cone-mode: true
+2026-12-23T17:26:01.4812920Z   fetch-depth: 1
+2026-12-23T17:26:01.4813560Z   fetch-tags: false
+2026-12-23T17:26:01.4814156Z   show-progress: true
+2026-12-23T17:26:01.4814738Z   lfs: false
+2026-12-23T17:26:01.4815446Z   submodules: false
+2026-12-23T17:26:01.4816052Z   set-safe-directory: true
+2026-12-23T17:26:01.4816754Z   allow-unsafe-pr-checkout: false
+2026-12-23T17:26:01.4818021Z env:
+2026-12-23T17:26:01.4818943Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:26:01.4819974Z ##[endgroup]
+2026-12-23T17:26:01.5880152Z Syncing repository: uranusastudio-design/Planetary-common-state
+2026-12-23T17:26:01.5883186Z ##[group]Getting Git version info
+2026-12-23T17:26:01.5884287Z Working directory is '/home/runner/work/Planetary-common-state/Planetary-common-state/ci'
+2026-12-23T17:26:01.5885905Z [command]/usr/bin/git version
+2026-12-23T17:26:01.5917446Z git version 2.56.1
+2026-12-23T17:26:01.5938273Z ##[endgroup]
+2026-12-23T17:26:01.5949341Z Temporarily overriding HOME='/home/runner/work/_temp/fc7a0782-b170-4e02-a966-7c58c7e2b907' before making global git config changes
+2026-12-23T17:26:01.5950984Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T17:26:01.5971001Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/ci
+2026-12-23T17:26:01.6015564Z ##[group]Initializing the repository
+2026-12-23T17:26:01.6020264Z [command]/usr/bin/git init /home/runner/work/Planetary-common-state/Planetary-common-state/ci
+2026-12-23T17:26:01.6186146Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-23T17:26:01.6188102Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-23T17:26:01.6189720Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-23T17:26:01.6190932Z hint: call:
+2026-12-23T17:26:01.6191835Z hint:
+2026-12-23T17:26:01.6192697Z hint: 	git config --global init.defaultBranch <name>
+2026-12-23T17:26:01.6193783Z hint:
+2026-12-23T17:26:01.6194874Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-23T17:26:01.6196420Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-23T17:26:01.6197566Z hint:
+2026-12-23T17:26:01.6200009Z hint: 	git branch -m <name>
+2026-12-23T17:26:01.6201166Z hint:
+2026-12-23T17:26:01.6202324Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-23T17:26:01.6204127Z Initialized empty Git repository in /home/runner/work/Planetary-common-state/Planetary-common-state/ci/.git/
+2026-12-23T17:26:01.6209198Z [command]/usr/bin/git remote add origin https://github.com/uranusastudio-design/Planetary-common-state
+2026-12-23T17:26:01.6286713Z ##[endgroup]
+2026-12-23T17:26:01.6288256Z ##[group]Disabling automatic garbage collection
+2026-12-23T17:26:01.6309136Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-23T17:26:01.6342307Z ##[endgroup]
+2026-12-23T17:26:01.6343748Z ##[group]Setting up auth
+2026-12-23T17:26:01.6345803Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T17:26:01.6390605Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T17:26:01.6816336Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T17:26:01.6854891Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T17:26:01.7092265Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T17:26:01.7129417Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T17:26:01.7378711Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-23T17:26:01.7431687Z ##[endgroup]
+2026-12-23T17:26:01.7432979Z ##[group]Fetching the repository
+2026-12-23T17:26:01.7440841Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ad9ec6f2374429488f305280272eff370cb20c47:refs/remotes/origin/ci/mvl-v2-closure
+2026-12-23T17:26:02.0526807Z From https://github.com/uranusastudio-design/Planetary-common-state
+2026-12-23T17:26:02.0528157Z  * [new ref]         ad9ec6f2374429488f305280272eff370cb20c47 -> origin/ci/mvl-v2-closure
+2026-12-23T17:26:02.0531150Z ##[endgroup]
+2026-12-23T17:26:02.0532245Z ##[group]Determining the checkout info
+2026-12-23T17:26:02.0533466Z ##[endgroup]
+2026-12-23T17:26:02.0539528Z [command]/usr/bin/git sparse-checkout disable
+2026-12-23T17:26:02.0599703Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-23T17:26:02.0642688Z ##[group]Checking out the ref
+2026-12-23T17:26:02.0648119Z [command]/usr/bin/git checkout --progress --force -B ci/mvl-v2-closure refs/remotes/origin/ci/mvl-v2-closure
+2026-12-23T17:26:02.0775235Z Switched to a new branch 'ci/mvl-v2-closure'
+2026-12-23T17:26:02.0777890Z branch 'ci/mvl-v2-closure' set up to track 'origin/ci/mvl-v2-closure'.
+2026-12-23T17:26:02.0781153Z ##[endgroup]
+2026-12-23T17:26:02.0783194Z [command]/usr/bin/git log -1 --format=%H
+2026-12-23T17:26:02.0790187Z ad9ec6f2374429488f305280272eff370cb20c47
+2026-12-23T17:26:02.1184947Z ##[group]Run actions/checkout@v4
+2026-12-23T17:26:02.1186016Z with:
+2026-12-23T17:26:02.1187019Z   ref: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:26:02.1187948Z   path: src
+2026-12-23T17:26:02.1189220Z   repository: uranusastudio-design/Planetary-common-state
+2026-12-23T17:26:02.1194125Z   token: ***
+2026-12-23T17:26:02.1194891Z   ssh-strict: true
+2026-12-23T17:26:02.1195781Z   ssh-user: git
+2026-12-23T17:26:02.1196522Z   persist-credentials: true
+2026-12-23T17:26:02.1197384Z   clean: true
+2026-12-23T17:26:02.1198221Z   sparse-checkout-cone-mode: true
+2026-12-23T17:26:02.1199475Z   fetch-depth: 1
+2026-12-23T17:26:02.1200415Z   fetch-tags: false
+2026-12-23T17:26:02.1201256Z   show-progress: true
+2026-12-23T17:26:02.1202069Z   lfs: false
+2026-12-23T17:26:02.1203019Z   submodules: false
+2026-12-23T17:26:02.1203870Z   set-safe-directory: true
+2026-12-23T17:26:02.1204833Z   allow-unsafe-pr-checkout: false
+2026-12-23T17:26:02.1205634Z env:
+2026-12-23T17:26:02.1206642Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:26:02.1207620Z ##[endgroup]
+2026-12-23T17:26:02.2019799Z Syncing repository: uranusastudio-design/Planetary-common-state
+2026-12-23T17:26:02.2021872Z ##[group]Getting Git version info
+2026-12-23T17:26:02.2024417Z Working directory is '/home/runner/work/Planetary-common-state/Planetary-common-state/src'
+2026-12-23T17:26:02.2053151Z [command]/usr/bin/git version
+2026-12-23T17:26:02.2110376Z git version 2.56.1
+2026-12-23T17:26:02.2113787Z ##[endgroup]
+2026-12-23T17:26:02.2134082Z Temporarily overriding HOME='/home/runner/work/_temp/edf59c98-35da-4955-b564-23176eee4da9' before making global git config changes
+2026-12-23T17:26:02.2150317Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T17:26:02.2153064Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/src
+2026-12-23T17:26:02.2212940Z ##[group]Initializing the repository
+2026-12-23T17:26:02.2240766Z [command]/usr/bin/git init /home/runner/work/Planetary-common-state/Planetary-common-state/src
+2026-12-23T17:26:02.2243571Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-23T17:26:02.2255581Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-23T17:26:02.2280262Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-23T17:26:02.2281446Z hint: call:
+2026-12-23T17:26:02.2282180Z hint:
+2026-12-23T17:26:02.2283261Z hint: 	git config --global init.defaultBranch <name>
+2026-12-23T17:26:02.2284222Z hint:
+2026-12-23T17:26:02.2285230Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-23T17:26:02.2286489Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-23T17:26:02.2287531Z hint:
+2026-12-23T17:26:02.2288347Z hint: 	git branch -m <name>
+2026-12-23T17:26:02.2289695Z hint:
+2026-12-23T17:26:02.2290789Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-23T17:26:02.2292429Z Initialized empty Git repository in /home/runner/work/Planetary-common-state/Planetary-common-state/src/.git/
+2026-12-23T17:26:02.2295540Z [command]/usr/bin/git remote add origin https://github.com/uranusastudio-design/Planetary-common-state
+2026-12-23T17:26:02.2301738Z ##[endgroup]
+2026-12-23T17:26:02.2303950Z ##[group]Disabling automatic garbage collection
+2026-12-23T17:26:02.2308829Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-23T17:26:02.2352829Z ##[endgroup]
+2026-12-23T17:26:02.2354162Z ##[group]Setting up auth
+2026-12-23T17:26:02.2356431Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T17:26:02.2408874Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T17:26:02.2663097Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T17:26:02.2709004Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T17:26:02.2962674Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T17:26:02.3001980Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T17:26:02.3234796Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-23T17:26:02.3285085Z ##[endgroup]
+2026-12-23T17:26:02.3286480Z ##[group]Fetching the repository
+2026-12-23T17:26:02.3294700Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:26:57.8086884Z From https://github.com/uranusastudio-design/Planetary-common-state
+2026-12-23T17:26:57.8087815Z  * branch              ae65d454c23ba650f58898a05108d906ec0013cc -> FETCH_HEAD
+2026-12-23T17:26:57.8095554Z ##[endgroup]
+2026-12-23T17:26:57.8096370Z ##[group]Determining the checkout info
+2026-12-23T17:26:57.8097108Z ##[endgroup]
+2026-12-23T17:26:57.8100455Z [command]/usr/bin/git sparse-checkout disable
+2026-12-23T17:26:57.8157093Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-23T17:26:57.8196116Z ##[group]Checking out the ref
+2026-12-23T17:26:57.8200894Z [command]/usr/bin/git checkout --progress --force ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:26:58.8617045Z Updating files:   3% (668/16795)
+2026-12-23T17:26:59.0457476Z Updating files:   4% (672/16795)
+2026-12-23T17:26:59.0614871Z Updating files:   5% (840/16795)
+2026-12-23T17:26:59.0718226Z Updating files:   6% (1008/16795)
+2026-12-23T17:26:59.0776760Z Updating files:   7% (1176/16795)
+2026-12-23T17:26:59.0879806Z Updating files:   8% (1344/16795)
+2026-12-23T17:26:59.0959595Z Updating files:   9% (1512/16795)
+2026-12-23T17:26:59.1075595Z Updating files:  10% (1680/16795)
+2026-12-23T17:26:59.1169660Z Updating files:  11% (1848/16795)
+2026-12-23T17:26:59.1410445Z Updating files:  12% (2016/16795)
+2026-12-23T17:26:59.1795493Z Updating files:  13% (2184/16795)
+2026-12-23T17:26:59.2437885Z Updating files:  14% (2352/16795)
+2026-12-23T17:26:59.3426202Z Updating files:  15% (2520/16795)
+2026-12-23T17:26:59.4017658Z Updating files:  16% (2688/16795)
+2026-12-23T17:26:59.4415327Z Updating files:  17% (2856/16795)
+2026-12-23T17:26:59.4912124Z Updating files:  18% (3024/16795)
+2026-12-23T17:26:59.5506057Z Updating files:  19% (3192/16795)
+2026-12-23T17:26:59.5913278Z Updating files:  20% (3359/16795)
+2026-12-23T17:26:59.6275880Z Updating files:  21% (3527/16795)
+2026-12-23T17:26:59.6725133Z Updating files:  22% (3695/16795)
+2026-12-23T17:26:59.7262131Z Updating files:  23% (3863/16795)
+2026-12-23T17:26:59.7654368Z Updating files:  24% (4031/16795)
+2026-12-23T17:26:59.8039676Z Updating files:  25% (4199/16795)
+2026-12-23T17:26:59.8359806Z Updating files:  26% (4367/16795)
+2026-12-23T17:26:59.8514555Z Updating files:  26% (4476/16795)
+2026-12-23T17:26:59.9061108Z Updating files:  27% (4535/16795)
+2026-12-23T17:26:59.9450552Z Updating files:  28% (4703/16795)
+2026-12-23T17:26:59.9840499Z Updating files:  29% (4871/16795)
+2026-12-23T17:27:00.0454997Z Updating files:  30% (5039/16795)
+2026-12-23T17:27:00.0893664Z Updating files:  31% (5207/16795)
+2026-12-23T17:27:00.1303059Z Updating files:  32% (5375/16795)
+2026-12-23T17:27:00.1643320Z Updating files:  33% (5543/16795)
+2026-12-23T17:27:00.2238074Z Updating files:  34% (5711/16795)
+2026-12-23T17:27:00.2704761Z Updating files:  35% (5879/16795)
+2026-12-23T17:27:00.3131575Z Updating files:  36% (6047/16795)
+2026-12-23T17:27:00.3515866Z Updating files:  37% (6215/16795)
+2026-12-23T17:27:00.4195681Z Updating files:  38% (6383/16795)
+2026-12-23T17:27:00.5658088Z Updating files:  39% (6551/16795)
+2026-12-23T17:27:00.8364143Z Updating files:  40% (6718/16795)
+2026-12-23T17:27:00.8556334Z Updating files:  40% (6873/16795)
+2026-12-23T17:27:01.1004768Z Updating files:  41% (6886/16795)
+2026-12-23T17:27:01.2532288Z Updating files:  42% (7054/16795)
+2026-12-23T17:27:01.3014604Z Updating files:  43% (7222/16795)
+2026-12-23T17:27:01.3629452Z Updating files:  44% (7390/16795)
+2026-12-23T17:27:01.4493440Z Updating files:  45% (7558/16795)
+2026-12-23T17:27:01.5087852Z Updating files:  46% (7726/16795)
+2026-12-23T17:27:01.5564602Z Updating files:  47% (7894/16795)
+2026-12-23T17:27:01.5955662Z Updating files:  48% (8062/16795)
+2026-12-23T17:27:01.6368550Z Updating files:  49% (8230/16795)
+2026-12-23T17:27:01.6796313Z Updating files:  50% (8398/16795)
+2026-12-23T17:27:01.7257102Z Updating files:  51% (8566/16795)
+2026-12-23T17:27:01.7600616Z Updating files:  52% (8734/16795)
+2026-12-23T17:27:01.7979297Z Updating files:  53% (8902/16795)
+2026-12-23T17:27:01.8293124Z Updating files:  54% (9070/16795)
+2026-12-23T17:27:01.8355626Z Updating files:  55% (9238/16795)
+2026-12-23T17:27:01.8611762Z Updating files:  55% (9276/16795)
+2026-12-23T17:27:01.9000508Z Updating files:  56% (9406/16795)
+2026-12-23T17:27:01.9483769Z Updating files:  57% (9574/16795)
+2026-12-23T17:27:01.9849064Z Updating files:  58% (9742/16795)
+2026-12-23T17:27:02.0190871Z Updating files:  59% (9910/16795)
+2026-12-23T17:27:02.0497827Z Updating files:  60% (10077/16795)
+2026-12-23T17:27:02.0798323Z Updating files:  61% (10245/16795)
+2026-12-23T17:27:02.1170800Z Updating files:  62% (10413/16795)
+2026-12-23T17:27:02.1651220Z Updating files:  63% (10581/16795)
+2026-12-23T17:27:02.2581724Z Updating files:  64% (10749/16795)
+2026-12-23T17:27:02.3517554Z Updating files:  65% (10917/16795)
+2026-12-23T17:27:02.4534212Z Updating files:  66% (11085/16795)
+2026-12-23T17:27:02.5616623Z Updating files:  67% (11253/16795)
+2026-12-23T17:27:02.6751967Z Updating files:  68% (11421/16795)
+2026-12-23T17:27:02.7884947Z Updating files:  69% (11589/16795)
+2026-12-23T17:27:02.8396874Z Updating files:  70% (11757/16795)
+2026-12-23T17:27:02.8985646Z Updating files:  70% (11816/16795)
+2026-12-23T17:27:03.0290833Z Updating files:  71% (11925/16795)
+2026-12-23T17:27:03.1165261Z Updating files:  72% (12093/16795)
+2026-12-23T17:27:03.3007816Z Updating files:  73% (12261/16795)
+2026-12-23T17:27:03.4422655Z Updating files:  74% (12429/16795)
+2026-12-23T17:27:03.5709669Z Updating files:  75% (12597/16795)
+2026-12-23T17:27:03.6538481Z Updating files:  76% (12765/16795)
+2026-12-23T17:27:03.6967588Z Updating files:  77% (12933/16795)
+2026-12-23T17:27:03.7202013Z Updating files:  78% (13101/16795)
+2026-12-23T17:27:03.8375465Z Updating files:  79% (13269/16795)
+2026-12-23T17:27:04.1562798Z Updating files:  79% (13353/16795)
+2026-12-23T17:27:04.6286320Z Updating files:  80% (13436/16795)
+2026-12-23T17:27:04.8701939Z Updating files:  81% (13604/16795)
+2026-12-23T17:27:05.0004931Z Updating files:  81% (13726/16795)
+2026-12-23T17:27:05.4368962Z Updating files:  82% (13772/16795)
+2026-12-23T17:27:05.8024553Z Updating files:  83% (13940/16795)
+2026-12-23T17:27:05.8354949Z Updating files:  84% (14108/16795)
+2026-12-23T17:27:05.8801193Z Updating files:  84% (14177/16795)
+2026-12-23T17:27:05.9288318Z Updating files:  85% (14276/16795)
+2026-12-23T17:27:05.9655709Z Updating files:  86% (14444/16795)
+2026-12-23T17:27:05.9824423Z Updating files:  87% (14612/16795)
+2026-12-23T17:27:06.0408290Z Updating files:  88% (14780/16795)
+2026-12-23T17:27:06.2207402Z Updating files:  89% (14948/16795)
+2026-12-23T17:27:06.2360101Z Updating files:  90% (15116/16795)
+2026-12-23T17:27:06.2939701Z Updating files:  91% (15284/16795)
+2026-12-23T17:27:06.3443940Z Updating files:  92% (15452/16795)
+2026-12-23T17:27:06.5154525Z Updating files:  93% (15620/16795)
+2026-12-23T17:27:06.6832144Z Updating files:  94% (15788/16795)
+2026-12-23T17:27:06.8365437Z Updating files:  95% (15956/16795)
+2026-12-23T17:27:07.0227681Z Updating files:  95% (16030/16795)
+2026-12-23T17:27:07.1913418Z Updating files:  96% (16124/16795)
+2026-12-23T17:27:07.3700535Z Updating files:  97% (16292/16795)
+2026-12-23T17:27:07.4781040Z Updating files:  98% (16460/16795)
+2026-12-23T17:27:07.5601757Z Updating files:  99% (16628/16795)
+2026-12-23T17:27:07.5602756Z Updating files: 100% (16795/16795)
+2026-12-23T17:27:07.5603497Z Updating files: 100% (16795/16795), done.
+2026-12-23T17:27:07.6101300Z Note: switching to 'ae65d454c23ba650f58898a05108d906ec0013cc'.
+2026-12-23T17:27:07.6101686Z 
+2026-12-23T17:27:07.6102250Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-23T17:27:07.6102791Z changes and commit them, and you can discard any commits you make in this
+2026-12-23T17:27:07.6103290Z state without impacting any branches by switching back to a branch.
+2026-12-23T17:27:07.6103668Z 
+2026-12-23T17:27:07.6103861Z If you want to create a new branch to retain commits you create, you may
+2026-12-23T17:27:07.6104387Z do so (now or later) by using -c with the switch command. Example:
+2026-12-23T17:27:07.6104710Z 
+2026-12-23T17:27:07.6105129Z   git switch -c <new-branch-name>
+2026-12-23T17:27:07.6105356Z 
+2026-12-23T17:27:07.6105481Z Or undo this operation with:
+2026-12-23T17:27:07.6105642Z 
+2026-12-23T17:27:07.6105746Z   git switch -
+2026-12-23T17:27:07.6105922Z 
+2026-12-23T17:27:07.6106161Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-23T17:27:07.6106556Z 
+2026-12-23T17:27:07.6106948Z HEAD is now at ae65d454 feat(deep-space): publish solar boundary and field evolution lab with Observatory, 4D/5D and GEF links
+2026-12-23T17:27:07.6448254Z ##[endgroup]
+2026-12-23T17:27:07.6505870Z [command]/usr/bin/git log -1 --format=%H
+2026-12-23T17:27:07.6534569Z ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:07.7053257Z ##[group]Run actions/setup-node@v4
+2026-12-23T17:27:07.7053634Z with:
+2026-12-23T17:27:07.7053965Z   node-version: 26.7.0
+2026-12-23T17:27:07.7054243Z   always-auth: false
+2026-12-23T17:27:07.7054551Z   check-latest: false
+2026-12-23T17:27:07.7057654Z   token: ***
+2026-12-23T17:27:07.7057942Z env:
+2026-12-23T17:27:07.7058264Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:07.7058874Z ##[endgroup]
+2026-12-23T17:27:07.8345927Z Attempting to download 26.7.0...
+2026-12-23T17:27:07.8462523Z (node:2386) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-23T17:27:08.6666809Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-23T17:27:08.6700146Z Acquiring 26.7.0 - arm64 from https://github.com/actions/node-versions/releases/download/26.7.0-31064755789/node-26.7.0-linux-arm64.tar.gz
+2026-12-23T17:27:09.2591773Z Extracting ...
+2026-12-23T17:27:09.2705037Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/299d2513-787a-43ee-9b3b-ffc7707906cc -f /home/runner/work/_temp/5a531f1f-315a-472a-a1c4-66afa8a8f053
+2026-12-23T17:27:10.3795040Z Adding to the cache ...
+2026-12-23T17:27:15.6554510Z ##[group]Environment details
+2026-12-23T17:27:15.8753194Z node: v26.7.0
+2026-12-23T17:27:15.8753553Z npm: 11.19.0
+2026-12-23T17:27:15.8754060Z yarn: 1.22.22
+2026-12-23T17:27:15.8754692Z ##[endgroup]
+2026-12-23T17:27:15.8963427Z ##[group]Run actions/setup-python@v5
+2026-12-23T17:27:15.8963929Z with:
+2026-12-23T17:27:15.8964172Z   python-version: 3.14
+2026-12-23T17:27:15.8964519Z   check-latest: false
+2026-12-23T17:27:15.8967332Z   token: ***
+2026-12-23T17:27:15.8967673Z   update-environment: true
+2026-12-23T17:27:15.8968035Z   allow-prereleases: false
+2026-12-23T17:27:15.8968296Z   freethreaded: false
+2026-12-23T17:27:15.8969303Z env:
+2026-12-23T17:27:15.8969589Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:15.8969906Z ##[endgroup]
+2026-12-23T17:27:16.0220550Z ##[group]Installed versions
+2026-12-23T17:27:16.0360565Z (node:2423) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-23T17:27:16.0362137Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-23T17:27:16.0362767Z Successfully set up CPython (3.14.11)
+2026-12-23T17:27:16.0363462Z ##[endgroup]
+2026-12-23T17:27:16.0545259Z ##[group]Run python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+2026-12-23T17:27:16.0546247Z [36;1mpython -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0[0m
+2026-12-23T17:27:16.0547049Z [36;1mecho "MVL_PYTHON=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"[0m
+2026-12-23T17:27:16.0609163Z shell: /usr/bin/bash -e {0}
+2026-12-23T17:27:16.0609696Z env:
+2026-12-23T17:27:16.0610070Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:16.0610536Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:16.0611044Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+2026-12-23T17:27:16.0611518Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:16.0612086Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:16.0612611Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:16.0613132Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib
+2026-12-23T17:27:16.0613494Z ##[endgroup]
+2026-12-23T17:27:26.4154264Z 
+2026-12-23T17:27:26.4155676Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-23T17:27:26.4156589Z [notice] To update, run: /home/runner/work/_temp/venv/bin/python -m pip install --upgrade pip
+2026-12-23T17:27:26.4991418Z ##[group]Run uname -a; node --version; $MVL_PYTHON --version; git -C src rev-parse HEAD
+2026-12-23T17:27:26.4992284Z [36;1muname -a; node --version; $MVL_PYTHON --version; git -C src rev-parse HEAD[0m
+2026-12-23T17:27:26.4992937Z [36;1mulimit -a; which google-chrome chromium firefox geckodriver safaridriver ps || true[0m
+2026-12-23T17:27:26.4993515Z [36;1mcat /proc/sys/vm/overcommit_memory 2>/dev/null || true[0m
+2026-12-23T17:27:26.5030372Z shell: /usr/bin/bash -e {0}
+2026-12-23T17:27:26.5030889Z env:
+2026-12-23T17:27:26.5031165Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:26.5031558Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:26.5032096Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+2026-12-23T17:27:26.5032589Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:26.5033101Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:26.5033635Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:26.5034133Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib
+2026-12-23T17:27:26.5034547Z   MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+2026-12-23T17:27:26.5034904Z ##[endgroup]
+2026-12-23T17:27:26.5107143Z Linux runnervm0bzw9 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+2026-12-23T17:27:26.5134908Z v26.7.0
+2026-12-23T17:27:26.5152021Z Python 3.14.11
+2026-12-23T17:27:26.5166308Z ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:26.5167994Z real-time non-blocking time  (microseconds, -R) unlimited
+2026-12-23T17:27:26.5168983Z core file size              (blocks, -c) 0
+2026-12-23T17:27:26.5169439Z data seg size               (kbytes, -d) unlimited
+2026-12-23T17:27:26.5169951Z scheduling priority                 (-e) 0
+2026-12-23T17:27:26.5170486Z file size                   (blocks, -f) unlimited
+2026-12-23T17:27:26.5170958Z pending signals                     (-i) 58304
+2026-12-23T17:27:26.5171501Z max locked memory           (kbytes, -l) 8192
+2026-12-23T17:27:26.5171948Z max memory size             (kbytes, -m) unlimited
+2026-12-23T17:27:26.5172491Z open files                          (-n) 65536
+2026-12-23T17:27:26.5172951Z pipe size                (512 bytes, -p) 8
+2026-12-23T17:27:26.5173392Z POSIX message queues         (bytes, -q) 819200
+2026-12-23T17:27:26.5173910Z real-time priority                  (-r) 0
+2026-12-23T17:27:26.5174838Z stack size                  (kbytes, -s) 16384
+2026-12-23T17:27:26.5175414Z cpu time                   (seconds, -t) unlimited
+2026-12-23T17:27:26.5175872Z max user processes                  (-u) 58304
+2026-12-23T17:27:26.5176307Z virtual memory              (kbytes, -v) unlimited
+2026-12-23T17:27:26.5176860Z file locks                          (-x) unlimited
+2026-12-23T17:27:26.5179099Z /usr/bin/firefox
+2026-12-23T17:27:26.5186137Z /usr/bin/geckodriver
+2026-12-23T17:27:26.5186707Z /usr/bin/ps
+2026-12-23T17:27:26.5199676Z 0
+2026-12-23T17:27:26.5247734Z ##[group]Run for n in RLIMIT_AS RLIMIT_DATA; do for g in 0.0078125 0.25 1 4 1024; do $MVL_PYTHON -I ci/tools/rl.py $n $g; done; done
+2026-12-23T17:27:26.5248937Z [36;1mfor n in RLIMIT_AS RLIMIT_DATA; do for g in 0.0078125 0.25 1 4 1024; do $MVL_PYTHON -I ci/tools/rl.py $n $g; done; done[0m
+2026-12-23T17:27:26.5249504Z [36;1m$MVL_PYTHON -I ci/tools/cpu.py[0m
+2026-12-23T17:27:26.5285733Z shell: /usr/bin/bash -e {0}
+2026-12-23T17:27:26.5286870Z env:
+2026-12-23T17:27:26.5287173Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:26.5287674Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:26.5288158Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+2026-12-23T17:27:26.5288971Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:26.5289477Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:26.5290039Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:26.5290525Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib
+2026-12-23T17:27:26.5290932Z   MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+2026-12-23T17:27:26.5291248Z ##[endgroup]
+2026-12-23T17:27:26.5544400Z RLIMIT_AS 0.0078125GiB before (-1, -1) control-map mapped | set accepted | readback (8388608, -1) | map-after OSError: [Errno 12] Cannot allocate memory OSError: [Errno 12] Cannot allocate memory
+2026-12-23T17:27:26.5666676Z RLIMIT_AS 0.25GiB before (-1, -1) control-map mapped | set accepted | readback (268435456, -1) | map-after OSError: [Errno 12] Cannot allocate memory mapped
+2026-12-23T17:27:26.5788330Z RLIMIT_AS 1GiB before (-1, -1) control-map mapped | set accepted | readback (1073741824, -1) | map-after OSError: [Errno 12] Cannot allocate memory mapped
+2026-12-23T17:27:26.5910110Z RLIMIT_AS 4GiB before (-1, -1) control-map mapped | set accepted | readback (4294967296, -1) | map-after OSError: [Errno 12] Cannot allocate memory mapped
+2026-12-23T17:27:26.6035884Z RLIMIT_AS 1024GiB before (-1, -1) control-map OSError: [Errno 12] Cannot allocate memory | set accepted | readback (1099511627776, -1) | map-after OSError: [Errno 12] Cannot allocate memory OSError: [Errno 12] Cannot allocate memory
+2026-12-23T17:27:26.6160539Z RLIMIT_DATA 0.0078125GiB before (-1, -1) control-map mapped | set accepted | readback (8388608, -1) | map-after OSError: [Errno 12] Cannot allocate memory OSError: [Errno 12] Cannot allocate memory
+2026-12-23T17:27:26.6284327Z RLIMIT_DATA 0.25GiB before (-1, -1) control-map mapped | set accepted | readback (268435456, -1) | map-after OSError: [Errno 12] Cannot allocate memory mapped
+2026-12-23T17:27:26.6411095Z RLIMIT_DATA 1GiB before (-1, -1) control-map mapped | set accepted | readback (1073741824, -1) | map-after OSError: [Errno 12] Cannot allocate memory mapped
+2026-12-23T17:27:26.6535953Z RLIMIT_DATA 4GiB before (-1, -1) control-map mapped | set accepted | readback (4294967296, -1) | map-after OSError: [Errno 12] Cannot allocate memory mapped
+2026-12-23T17:27:26.6663384Z RLIMIT_DATA 1024GiB before (-1, -1) control-map OSError: [Errno 12] Cannot allocate memory | set accepted | readback (1099511627776, -1) | map-after OSError: [Errno 12] Cannot allocate memory OSError: [Errno 12] Cannot allocate memory
+2026-12-23T17:27:27.6692617Z linux RLIMIT_CPU 1 s -> SIGXCPU after 1.00 s of CPU
+2026-12-23T17:27:27.6773715Z ##[group]Run $MVL_PYTHON ci/tools/pressure.py $MVL_PYTHON $PWD/src/PCS_OBSERVATORY/experimental/mathematical-verification/sympy_check.py
+2026-12-23T17:27:27.6775077Z [36;1m$MVL_PYTHON ci/tools/pressure.py $MVL_PYTHON $PWD/src/PCS_OBSERVATORY/experimental/mathematical-verification/sympy_check.py[0m
+2026-12-23T17:27:27.6806384Z shell: /usr/bin/bash -e {0}
+2026-12-23T17:27:27.6806724Z env:
+2026-12-23T17:27:27.6807166Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:27.6807585Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:27.6808144Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+2026-12-23T17:27:27.6808936Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:27.6809373Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:27.6809876Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:27.6810428Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib
+2026-12-23T17:27:27.6810946Z   MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+2026-12-23T17:27:27.6811308Z ##[endgroup]
+2026-12-23T17:27:41.2740511Z linux virtual size after import sympy: 0.057 GiB
+2026-12-23T17:27:41.2741754Z true identity            +None MiB     TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2743237Z true identity            +0 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2746510Z true identity            +1 MiB        NO JSON exit 1                                                  CHANGED | MemoryError named | ['lost sys.stderr']
+2026-12-23T17:27:41.2747615Z true identity            +2 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2748755Z true identity            +3 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2749735Z true identity            +4 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2751132Z true identity            +5 MiB        TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2752726Z true identity            +6 MiB        TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2754283Z true identity            +8 MiB        TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2755772Z true identity            +10 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2757377Z true identity            +12 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2759044Z true identity            +14 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2761153Z true identity            +16 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2762982Z true identity            +20 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2764546Z true identity            +24 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2766057Z true identity            +32 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2767545Z true identity            +48 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2769207Z true identity            +64 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2770789Z true identity            +128 MiB      TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2772316Z undefined at 1           +None MiB     UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2773549Z undefined at 1           +0 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2774440Z undefined at 1           +1 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2775311Z undefined at 1           +2 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2776251Z undefined at 1           +3 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2777219Z undefined at 1           +4 MiB        NO JSON exit 1                                                  CHANGED | MemoryError named | ['lost sys.stderr']
+2026-12-23T17:27:41.2778664Z undefined at 1           +5 MiB        UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2780185Z undefined at 1           +6 MiB        UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2782133Z undefined at 1           +8 MiB        UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2783653Z undefined at 1           +10 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2785178Z undefined at 1           +12 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2787104Z undefined at 1           +14 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2789023Z undefined at 1           +16 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2790621Z undefined at 1           +20 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2792179Z undefined at 1           +24 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2793673Z undefined at 1           +32 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2795224Z undefined at 1           +48 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2796689Z undefined at 1           +64 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2798279Z undefined at 1           +128 MiB      UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2800033Z false between integers   +None MiB     FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2801161Z false between integers   +0 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2802203Z false between integers   +1 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2803113Z false between integers   +2 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2804160Z false between integers   +3 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2805119Z false between integers   +4 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2806330Z false between integers   +5 MiB        FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2808232Z false between integers   +6 MiB        FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2809807Z false between integers   +8 MiB        FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2811337Z false between integers   +10 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2812673Z false between integers   +12 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2814359Z false between integers   +14 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2815863Z false between integers   +16 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2817255Z false between integers   +20 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2818873Z false between integers   +24 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2820258Z false between integers   +32 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2821702Z false between integers   +48 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2823062Z false between integers   +64 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2824442Z false between integers   +128 MiB      FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2825819Z false                    +None MiB     FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2826903Z false                    +0 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2827789Z false                    +1 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2828813Z false                    +2 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2829642Z false                    +3 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2830574Z false                    +4 MiB        UNDECIDED                                                       CHANGED | MemoryError named | MemoryError: 
+2026-12-23T17:27:41.2831645Z false                    +5 MiB        FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2832970Z false                    +6 MiB        FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2834302Z false                    +8 MiB        FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2835602Z false                    +10 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2836886Z false                    +12 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2838157Z false                    +14 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2839960Z false                    +16 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2841408Z false                    +20 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2842717Z false                    +24 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2844023Z false                    +32 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2845291Z false                    +48 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2846653Z false                    +64 MiB       FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2847931Z false                    +128 MiB      FALSE_WITH_WITNESS           EXACT_RELATION_FAILS_AT_POINT      same  | an exact candidate makes the claim false, which refutes the universal claim
+2026-12-23T17:27:41.2849946Z needs solver             +None MiB     TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2851533Z needs solver             +0 MiB        DOMAIN_NOT_ESTABLISHED                                          CHANGED | MemoryError named | simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain
+2026-12-23T17:27:41.2853309Z needs solver             +1 MiB        DOMAIN_NOT_ESTABLISHED                                          CHANGED | MemoryError named | simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain
+2026-12-23T17:27:41.2854999Z needs solver             +2 MiB        DOMAIN_NOT_ESTABLISHED                                          CHANGED | MemoryError named | simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain
+2026-12-23T17:27:41.2856676Z needs solver             +3 MiB        DOMAIN_NOT_ESTABLISHED                                          CHANGED | MemoryError named | simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain
+2026-12-23T17:27:41.2858229Z needs solver             +4 MiB        TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2860365Z needs solver             +5 MiB        TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2861915Z needs solver             +6 MiB        TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2863358Z needs solver             +8 MiB        TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2864903Z needs solver             +10 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2866823Z needs solver             +12 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2868813Z needs solver             +14 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2870429Z needs solver             +16 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2871872Z needs solver             +20 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2873419Z needs solver             +24 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2874906Z needs solver             +32 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2876451Z needs solver             +48 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2877904Z needs solver             +64 MiB       TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2879607Z needs solver             +128 MiB      TRUE_ON_STATED_DOMAIN                                           same  | simplify reduced the relation to True, and every operational requirement of the original expression holds thro
+2026-12-23T17:27:41.2881099Z removable                +None MiB     UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2882651Z removable                +0 MiB        DOMAIN_NOT_ESTABLISHED                                          CHANGED | MemoryError named | simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain
+2026-12-23T17:27:41.2884360Z removable                +1 MiB        DOMAIN_NOT_ESTABLISHED                                          CHANGED | MemoryError named | simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain
+2026-12-23T17:27:41.2886227Z removable                +2 MiB        DOMAIN_NOT_ESTABLISHED                                          CHANGED | MemoryError named | simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain
+2026-12-23T17:27:41.2887915Z removable                +3 MiB        DOMAIN_NOT_ESTABLISHED                                          CHANGED | MemoryError named | simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain
+2026-12-23T17:27:41.2889608Z removable                +4 MiB        UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2891118Z removable                +5 MiB        UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2893159Z removable                +6 MiB        UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2894851Z removable                +8 MiB        UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2896431Z removable                +10 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2897942Z removable                +12 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2899599Z removable                +14 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2901172Z removable                +16 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2902626Z removable                +20 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2904122Z removable                +24 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2905644Z removable                +32 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2907128Z removable                +48 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2909388Z removable                +64 MiB       UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2910905Z removable                +128 MiB      UNDEFINED_IN_STATED_DOMAIN                                      same  | simplify reduced the relation to True, but the original expression is undefined at points of the declared doma
+2026-12-23T17:27:41.2911932Z limits {'RLIMIT_AS': True, 'RLIMIT_DATA': True}
+2026-12-23T17:27:41.3086389Z ##[group]Run $MVL_PYTHON -I ci/tools/inject.py src/PCS_OBSERVATORY/experimental/mathematical-verification 40 2>/dev/null
+2026-12-23T17:27:41.3087276Z [36;1m$MVL_PYTHON -I ci/tools/inject.py src/PCS_OBSERVATORY/experimental/mathematical-verification 40 2>/dev/null[0m
+2026-12-23T17:27:41.3117872Z shell: /usr/bin/bash -e {0}
+2026-12-23T17:27:41.3118102Z env:
+2026-12-23T17:27:41.3118306Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:41.3119003Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:41.3119412Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+2026-12-23T17:27:41.3119815Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:41.3120171Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:41.3120528Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:41.3120974Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib
+2026-12-23T17:27:41.3121324Z   MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+2026-12-23T17:27:41.3121956Z ##[endgroup]
+2026-12-23T17:27:58.2705735Z Eq(sin(x)**2+cos(x)**2, 1)   normal=TRUE_ON_STATED_DOMAIN       calls= 255783 after a MemoryError: {'UNDECIDED': 34, 'DOMAIN_NOT_ESTABLISHED': 3, 'TRUE_ON_STATED_DOMAIN': 2, 'NO_JSON ESCAPED MemoryError': 1}
+2026-12-23T17:27:58.2707366Z Eq((x**2-1)/(x-1), x+1)      normal=UNDEFINED_IN_STATED_DOMAIN  calls= 255970 after a MemoryError: {'UNDECIDED': 32, 'DOMAIN_NOT_ESTABLISHED': 3, 'UNDEFINED_IN_STATED_DOMAIN': 4, 'NO_JSON ESCAPED MemoryError': 1}
+2026-12-23T17:27:58.2708658Z x**2 >= x                    normal=FALSE_WITH_WITNESS          calls= 230293 after a MemoryError: {'UNDECIDED': 35, 'FALSE_WITH_WITNESS': 5}
+2026-12-23T17:27:58.2709860Z Eq(sqrt(x**2), Abs(x))       normal=TRUE_ON_STATED_DOMAIN       calls= 100868 after a MemoryError: {'UNDECIDED': 1, 'DOMAIN_NOT_ESTABLISHED': 37, 'TRUE_ON_STATED_DOMAIN': 1, 'NO_JSON ESCAPED MemoryError': 1}
+2026-12-23T17:27:58.2711276Z x**2 + 1 > 0                 normal=TRUE_ON_STATED_DOMAIN       calls=   1584 after a MemoryError: {'UNDECIDED': 1, 'DOMAIN_NOT_ESTABLISHED': 23, 'TRUE_ON_STATED_DOMAIN': 15, 'NO_JSON ESCAPED MemoryError': 1}
+2026-12-23T17:27:58.2712658Z Eq(log(exp(x)), x)           normal=TRUE_ON_STATED_DOMAIN       calls=  92914 after a MemoryError: {'UNDECIDED': 1, 'DOMAIN_NOT_ESTABLISHED': 30, 'TRUE_ON_STATED_DOMAIN': 8, 'NO_JSON ESCAPED MemoryError': 1}
+2026-12-23T17:27:58.2714311Z x**4 - x**2 + 1 > 0          normal=TRUE_ON_STATED_DOMAIN       calls= 400382 after a MemoryError: {'UNDECIDED': 36, 'TRUE_ON_STATED_DOMAIN': 3, 'NO_JSON ESCAPED MemoryError': 1}
+2026-12-23T17:27:58.2715465Z Eq((x+1)**2, x**2+1)         normal=FALSE_WITH_WITNESS          calls= 254425 after a MemoryError: {'UNDECIDED': 35, 'FALSE_WITH_WITNESS': 4, 'NO_JSON ESCAPED MemoryError': 1}
+2026-12-23T17:27:58.2716653Z TOTAL {'UNDECIDED': 175, 'DOMAIN_NOT_ESTABLISHED': 96, 'TRUE_ON_STATED_DOMAIN': 29, 'NO_JSON ESCAPED MemoryError': 7, 'UNDEFINED_IN_STATED_DOMAIN': 4, 'FALSE_WITH_WITNESS': 9}
+2026-12-23T17:27:58.2717610Z injections reported as something other than exhaustion: 320 | of those, as a verdict or no output: 145
+2026-12-23T17:27:58.2718941Z    ['Eq(sin(x)**2+cos(x)**2, 1)', 6560, 255783, 'TRUE_ON_STATED_DOMAIN', 'DOMAIN_NOT_ESTABLISHED', 'Random.shuffle', 'simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain is not an']
+2026-12-23T17:27:58.2720575Z    ['Eq(sin(x)**2+cos(x)**2, 1)', 13118, 255783, 'TRUE_ON_STATED_DOMAIN', 'DOMAIN_NOT_ESTABLISHED', 'make_property.<locals>.getit', 'simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain is not an']
+2026-12-23T17:27:58.2722125Z    ['Eq(sin(x)**2+cos(x)**2, 1)', 19677, 255783, 'TRUE_ON_STATED_DOMAIN', 'DOMAIN_NOT_ESTABLISHED', 'iter_fields', 'simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain is not an']
+2026-12-23T17:27:58.2724465Z    ['Eq(sin(x)**2+cos(x)**2, 1)', 72145, 255783, 'TRUE_ON_STATED_DOMAIN', 'TRUE_ON_STATED_DOMAIN', 'FactKB.deduce_all_facts.<locals>.<genexpr>', 'simplify reduced the relation to True, and every operational requirement of the original expression holds throughout the']
+2026-12-23T17:27:58.2726236Z    ['Eq(sin(x)**2+cos(x)**2, 1)', 242666, 255783, 'TRUE_ON_STATED_DOMAIN', 'TRUE_ON_STATED_DOMAIN', 'FactKB.deduce_all_facts.<locals>.<genexpr>', 'simplify reduced the relation to True, and every operational requirement of the original expression holds throughout the']
+2026-12-23T17:27:58.2727451Z    ['Eq(sin(x)**2+cos(x)**2, 1)', 255783, 255783, 'TRUE_ON_STATED_DOMAIN', 'NO_JSON ESCAPED MemoryError', 'child.<locals>.x', 'None']
+2026-12-23T17:27:58.2728859Z    ['Eq((x**2-1)/(x-1), x+1)', 6564, 255970, 'UNDEFINED_IN_STATED_DOMAIN', 'DOMAIN_NOT_ESTABLISHED', 'make_property.<locals>.getit', 'simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain is not an']
+2026-12-23T17:27:58.2730428Z    ['Eq((x**2-1)/(x-1), x+1)', 13128, 255970, 'UNDEFINED_IN_STATED_DOMAIN', 'DOMAIN_NOT_ESTABLISHED', 'Pow.base', 'simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain is not an']
+2026-12-23T17:27:58.2732289Z    ['Eq((x**2-1)/(x-1), x+1)', 19691, 255970, 'UNDEFINED_IN_STATED_DOMAIN', 'DOMAIN_NOT_ESTABLISHED', 'make_property.<locals>.getit', 'simplify reduced the relation to True, but the valid common domain could not be established; an unknown domain is not an']
+2026-12-23T17:27:58.2733844Z    ['Eq((x**2-1)/(x-1), x+1)', 26254, 255970, 'UNDEFINED_IN_STATED_DOMAIN', 'UNDEFINED_IN_STATED_DOMAIN', 'edge', 'simplify reduced the relation to True, but the original expression is undefined at points of the declared domain; the si']
+2026-12-23T17:27:58.2735368Z    ['Eq((x**2-1)/(x-1), x+1)', 32818, 255970, 'UNDEFINED_IN_STATED_DOMAIN', 'UNDEFINED_IN_STATED_DOMAIN', 'supercedes', 'simplify reduced the relation to True, but the original expression is undefined at points of the declared domain; the si']
+2026-12-23T17:27:58.2736924Z    ['Eq((x**2-1)/(x-1), x+1)', 39381, 255970, 'UNDEFINED_IN_STATED_DOMAIN', 'UNDEFINED_IN_STATED_DOMAIN', 'Basic.__hash__', 'simplify reduced the relation to True, but the original expression is undefined at points of the declared domain; the si']
+2026-12-23T17:27:58.2738742Z    ['Eq((x**2-1)/(x-1), x+1)', 210027, 255970, 'UNDEFINED_IN_STATED_DOMAIN', 'UNDEFINED_IN_STATED_DOMAIN', 'FactKB.deduce_all_facts.<locals>.<genexpr>', 'simplify reduced the relation to True, but the original expression is undefined at points of the declared domain; the si']
+2026-12-23T17:27:58.2740007Z    ['Eq((x**2-1)/(x-1), x+1)', 255970, 255970, 'UNDEFINED_IN_STATED_DOMAIN', 'NO_JSON ESCAPED MemoryError', 'child.<locals>.x', 'None']
+2026-12-23T17:27:58.3559520Z ##[group]Run node --test counterexample-search.test.mjs
+2026-12-23T17:27:58.3560035Z [36;1mnode --test counterexample-search.test.mjs[0m
+2026-12-23T17:27:58.3583796Z shell: /usr/bin/bash -e {0}
+2026-12-23T17:27:58.3584037Z env:
+2026-12-23T17:27:58.3584276Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:27:58.3584617Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:58.3585021Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+2026-12-23T17:27:58.3585427Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:58.3585787Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:58.3586143Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:27:58.3586508Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib
+2026-12-23T17:27:58.3586860Z   MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+2026-12-23T17:27:58.3587135Z ##[endgroup]
+2026-12-23T17:27:59.3976617Z ✔ an exact integer refutes what simplify would not decide (959.531067ms)
+2026-12-23T17:27:59.8692536Z ✔ a claim true at every integer and false between them is still refuted (472.07542ms)
+2026-12-23T17:28:00.3650973Z ✔ an empty negation solution set can establish a claim, under three conditions (494.851821ms)
+2026-12-23T17:28:00.3652331Z ✔ a solver answer is verified by exact substitution before it is believed (0.691854ms)
+2026-12-23T17:28:00.9674206Z ✔ a silent search establishes nothing, and says so (601.819193ms)
+2026-12-23T17:28:00.9675687Z ✔ a ConditionSet is the question restated and never counts as a solution (0.602762ms)
+2026-12-23T17:28:01.7643985Z ✔ the U1 domain contract is not bypassed by going through a solver (467.711357ms)
+2026-12-23T17:28:01.7644763Z ✔ the deadline survives contact with defensive error handling (328.324733ms)
+2026-12-23T17:28:02.2942296Z ✔ the wall clock ends a run that overruns, and names the stage (529.777325ms)
+2026-12-23T17:28:02.3237518Z ✔ a run that finishes inside its budget is not reported as exhausted (29.544274ms)
+2026-12-23T17:28:04.3334967Z ✔ a child that ignores its deadline is killed, and leaves nothing behind (2010.408553ms)
+2026-12-23T17:28:05.0846201Z ✔ the child ends itself cleanly when its wall clock runs out (750.974464ms)
+2026-12-23T17:28:05.1149399Z ✔ a memory ceiling is enforced from the parent, and the child is killed (30.459846ms)
+2026-12-23T17:28:05.5821751Z ✔ a normal run leaves no residual process (466.614531ms)
+2026-12-23T17:28:07.1413816Z ✔ RSS is measured when the run outlives a sample interval (1559.288439ms)
+2026-12-23T17:28:07.1697183Z ✔ a run shorter than one sample interval reports no sample, not zero memory (28.617457ms)
+2026-12-23T17:28:07.6410842Z ✔ the in-process limits report what took and what was refused (463.563839ms)
+2026-12-23T17:28:07.6412035Z ✔ the measurement helpers answer about a real process (7.09058ms)
+2026-12-23T17:28:07.6413119Z ✔ there is one witness scanner, not two (0.621011ms)
+2026-12-23T17:28:08.1136612Z ✖ the result says the memory ceiling is sampling, not a hard limit (470.804535ms)
+2026-12-23T17:28:08.8126917Z ✔ a budget passed to createSympyRunner is the budget used and reported (700.9631ms)
+2026-12-23T17:28:08.8135923Z ✔ the sampling interval reported is the one actually in force (0.380276ms)
+2026-12-23T17:28:08.8136949Z ✔ BaseException is what makes the deadline survive, and it is pinned (0.437118ms)
+2026-12-23T17:28:08.8137691Z ✔ the launchers this file created are removed (0.640204ms)
+2026-12-23T17:28:08.8222643Z ℹ tests 24
+2026-12-23T17:28:08.8222919Z ℹ suites 0
+2026-12-23T17:28:08.8223130Z ℹ pass 23
+2026-12-23T17:28:08.8223316Z ℹ fail 1
+2026-12-23T17:28:08.8223505Z ℹ cancelled 0
+2026-12-23T17:28:08.8223704Z ℹ skipped 0
+2026-12-23T17:28:08.8223893Z ℹ todo 0
+2026-12-23T17:28:08.8224122Z ℹ duration_ms 10431.89182
+2026-12-23T17:28:08.8231676Z 
+2026-12-23T17:28:08.8232155Z ✖ failing tests:
+2026-12-23T17:28:08.8232291Z 
+2026-12-23T17:28:08.8232530Z test at counterexample-search.test.mjs:382:1
+2026-12-23T17:28:08.8233782Z ✖ the result says the memory ceiling is sampling, not a hard limit (470.804535ms)
+2026-12-23T17:28:08.8234352Z   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-23T17:28:08.8234697Z   
+2026-12-23T17:28:08.8234878Z   true !== false
+2026-12-23T17:28:08.8235057Z   
+2026-12-23T17:28:08.8235904Z       at TestContext.<anonymous> (file:///home/runner/work/Planetary-common-state/Planetary-common-state/src/PCS_OBSERVATORY/experimental/mathematical-verification/counterexample-search.test.mjs:402:12)
+2026-12-23T17:28:08.8236908Z       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-12-23T17:28:08.8237399Z       at async Test.run (node:internal/test_runner/test:1404:7)
+2026-12-23T17:28:08.8237893Z       at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+2026-12-23T17:28:08.8238287Z     generatedMessage: true,
+2026-12-23T17:28:08.8239028Z     code: 'ERR_ASSERTION',
+2026-12-23T17:28:08.8239258Z     actual: true,
+2026-12-23T17:28:08.8239452Z     expected: false,
+2026-12-23T17:28:08.8239663Z     operator: 'strictEqual',
+2026-12-23T17:28:08.8239879Z     diff: 'simple'
+2026-12-23T17:28:08.8240056Z   }
+2026-12-23T17:28:08.8299979Z ##[error]Process completed with exit code 1.
+2026-12-23T17:28:08.8360107Z ##[group]Run node --test browser-e2e.test.mjs
+2026-12-23T17:28:08.8360467Z [36;1mnode --test browser-e2e.test.mjs[0m
+2026-12-23T17:28:08.8383481Z shell: /usr/bin/bash -e {0}
+2026-12-23T17:28:08.8383714Z env:
+2026-12-23T17:28:08.8383921Z   TARGET: ae65d454c23ba650f58898a05108d906ec0013cc
+2026-12-23T17:28:08.8384263Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:28:08.8384667Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+2026-12-23T17:28:08.8385079Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:28:08.8385444Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:28:08.8385807Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/arm64
+2026-12-23T17:28:08.8386171Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/arm64/lib
+2026-12-23T17:28:08.8386520Z   MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+2026-12-23T17:28:08.8386792Z ##[endgroup]
+2026-12-23T17:28:08.9485512Z ▶ the public page in a real browser
+2026-12-23T17:28:08.9488133Z   ✖ the whole module graph loads, from this site only, with nothing on the console
+2026-12-23T17:28:08.9488919Z   ✖ EN and 中文 switch every labelled string, and back
+2026-12-23T17:28:08.9494480Z   ✖ importing: the worked example, identifiers, a formula, prose, and a file from disk
+2026-12-23T17:28:08.9505643Z   ✖ evaluating: the browser gives the digits Node gives, and a witness can be checked by hand
+2026-12-23T17:28:08.9512896Z   ✖ the public input guard refuses what it cannot read, says why, and records nothing
+2026-12-23T17:28:08.9526082Z   ✖ a report is built and exported, and says what it does not establish
+2026-12-23T17:28:08.9528574Z   ✖ CROSS-03: a report built before the last import or computation is marked out of date and cannot be downloaded
+2026-12-23T17:28:08.9532217Z   ✖ CROSS-05: a file is read whole or held, never cut
+2026-12-23T17:28:08.9545683Z   ✖ nothing typed or opened leaves the page, and the page says exactly what is requested
+2026-12-23T17:28:08.9546756Z   ✖ the limits, the Lean instructions and every link on the page hold up
+2026-12-23T17:28:08.9547349Z   ✖ desktop 1280x900: nothing overflows, every control can be reached and used
+2026-12-23T17:28:08.9548149Z   ✖ mobile 390x844: nothing overflows, every control can be reached and used
+2026-12-23T17:28:08.9557311Z   ✖ the browser and Node return the same bytes for every evidence scenario
+2026-12-23T17:28:08.9558154Z   ✖ NEGATIVE CONTROL: a static node: import two levels down kills the page, and this harness sees it
+2026-12-23T17:28:08.9559321Z   ✖ NEGATIVE CONTROL: a bare package import two levels down kills the page, and this harness sees it
+2026-12-23T17:28:08.9561445Z   ✖ NEGATIVE CONTROL: a Node global at load time two levels down kills the page, and this harness sees it
+2026-12-23T17:28:08.9568565Z   ✖ NEGATIVE CONTROL: a Node global on a refusal path is caught by the byte comparison
+2026-12-23T17:28:08.9571780Z ✖ the public page in a real browser (1.584881ms)
+2026-12-23T17:28:08.9679307Z ℹ tests 17
+2026-12-23T17:28:08.9679573Z ℹ suites 1
+2026-12-23T17:28:08.9679776Z ℹ pass 0
+2026-12-23T17:28:08.9679956Z ℹ fail 0
+2026-12-23T17:28:08.9680160Z ℹ cancelled 17
+2026-12-23T17:28:08.9680362Z ℹ skipped 0
+2026-12-23T17:28:08.9680547Z ℹ todo 0
+2026-12-23T17:28:08.9680770Z ℹ duration_ms 99.297028
+2026-12-23T17:28:08.9699458Z 
+2026-12-23T17:28:08.9699978Z ✖ failing tests:
+2026-12-23T17:28:08.9700135Z 
+2026-12-23T17:28:08.9700329Z test at browser-e2e.test.mjs:67:3
+2026-12-23T17:28:08.9700893Z ✖ the whole module graph loads, from this site only, with nothing on the console
+2026-12-23T17:28:08.9701371Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9701603Z 
+2026-12-23T17:28:08.9701743Z test at browser-e2e.test.mjs:81:3
+2026-12-23T17:28:08.9702151Z ✖ EN and 中文 switch every labelled string, and back
+2026-12-23T17:28:08.9702522Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9702747Z 
+2026-12-23T17:28:08.9703627Z test at browser-e2e.test.mjs:95:3
+2026-12-23T17:28:08.9704239Z ✖ importing: the worked example, identifiers, a formula, prose, and a file from disk
+2026-12-23T17:28:08.9704726Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9704957Z 
+2026-12-23T17:28:08.9705101Z test at browser-e2e.test.mjs:121:3
+2026-12-23T17:28:08.9705663Z ✖ evaluating: the browser gives the digits Node gives, and a witness can be checked by hand
+2026-12-23T17:28:08.9706162Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9706388Z 
+2026-12-23T17:28:08.9706525Z test at browser-e2e.test.mjs:133:3
+2026-12-23T17:28:08.9707051Z ✖ the public input guard refuses what it cannot read, says why, and records nothing
+2026-12-23T17:28:08.9707524Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9707746Z 
+2026-12-23T17:28:08.9707882Z test at browser-e2e.test.mjs:157:3
+2026-12-23T17:28:08.9708356Z ✖ a report is built and exported, and says what it does not establish
+2026-12-23T17:28:08.9709483Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9709713Z 
+2026-12-23T17:28:08.9709854Z test at browser-e2e.test.mjs:187:3
+2026-12-23T17:28:08.9710578Z ✖ CROSS-03: a report built before the last import or computation is marked out of date and cannot be downloaded
+2026-12-23T17:28:08.9711138Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9711365Z 
+2026-12-23T17:28:08.9711500Z test at browser-e2e.test.mjs:245:3
+2026-12-23T17:28:08.9711880Z ✖ CROSS-05: a file is read whole or held, never cut
+2026-12-23T17:28:08.9712252Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9712473Z 
+2026-12-23T17:28:08.9712609Z test at browser-e2e.test.mjs:297:3
+2026-12-23T17:28:08.9713146Z ✖ nothing typed or opened leaves the page, and the page says exactly what is requested
+2026-12-23T17:28:08.9713628Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9713854Z 
+2026-12-23T17:28:08.9714006Z test at browser-e2e.test.mjs:323:3
+2026-12-23T17:28:08.9714478Z ✖ the limits, the Lean instructions and every link on the page hold up
+2026-12-23T17:28:08.9714915Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9715138Z 
+2026-12-23T17:28:08.9715274Z test at browser-e2e.test.mjs:344:5
+2026-12-23T17:28:08.9715773Z ✖ desktop 1280x900: nothing overflows, every control can be reached and used
+2026-12-23T17:28:08.9716721Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9716972Z 
+2026-12-23T17:28:08.9717127Z test at browser-e2e.test.mjs:344:5
+2026-12-23T17:28:08.9717727Z ✖ mobile 390x844: nothing overflows, every control can be reached and used
+2026-12-23T17:28:08.9718175Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9719107Z 
+2026-12-23T17:28:08.9719274Z test at browser-e2e.test.mjs:367:3
+2026-12-23T17:28:08.9719807Z ✖ the browser and Node return the same bytes for every evidence scenario
+2026-12-23T17:28:08.9720266Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9720488Z 
+2026-12-23T17:28:08.9720627Z test at browser-e2e.test.mjs:383:5
+2026-12-23T17:28:08.9721234Z ✖ NEGATIVE CONTROL: a static node: import two levels down kills the page, and this harness sees it
+2026-12-23T17:28:08.9721749Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9721976Z 
+2026-12-23T17:28:08.9722113Z test at browser-e2e.test.mjs:383:5
+2026-12-23T17:28:08.9722711Z ✖ NEGATIVE CONTROL: a bare package import two levels down kills the page, and this harness sees it
+2026-12-23T17:28:08.9723229Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9723450Z 
+2026-12-23T17:28:08.9723587Z test at browser-e2e.test.mjs:383:5
+2026-12-23T17:28:08.9724200Z ✖ NEGATIVE CONTROL: a Node global at load time two levels down kills the page, and this harness sees it
+2026-12-23T17:28:08.9724738Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9725360Z 
+2026-12-23T17:28:08.9725548Z test at browser-e2e.test.mjs:393:3
+2026-12-23T17:28:08.9726140Z ✖ NEGATIVE CONTROL: a Node global on a refusal path is caught by the byte comparison
+2026-12-23T17:28:08.9726615Z   'test did not finish before its parent and was cancelled'
+2026-12-23T17:28:08.9726839Z 
+2026-12-23T17:28:08.9726972Z test at browser-e2e.test.mjs:31:1
+2026-12-23T17:28:08.9727349Z ✖ the public page in a real browser (1.584881ms)
+2026-12-23T17:28:08.9727940Z   AssertionError [ERR_ASSERTION]: NO_BROWSER: install Chrome, set MVL_BROWSER to an executable, or set MVL_BROWSER=skip
+2026-12-23T17:28:08.9729421Z       at SuiteContext.<anonymous> (file:///home/runner/work/Planetary-common-state/Planetary-common-state/src/PCS_OBSERVATORY/experimental/mathematical-verification/browser-e2e.test.mjs:34:12)
+2026-12-23T17:28:08.9730292Z       at TestHook.runInAsyncScope (node:async_hooks:226:14)
+2026-12-23T17:28:08.9730692Z       at TestHook.run (node:internal/test_runner/test:1397:25)
+2026-12-23T17:28:08.9731407Z       at TestHook.run (node:internal/test_runner/test:1741:18)
+2026-12-23T17:28:08.9731775Z       at TestHook.run (node:internal/util:581:20)
+2026-12-23T17:28:08.9732141Z       at Suite.runHook (node:internal/test_runner/test:1284:20)
+2026-12-23T17:28:08.9732526Z       at Suite.run (node:internal/test_runner/test:1883:18)
+2026-12-23T17:28:08.9733008Z       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+2026-12-23T17:28:08.9733412Z     generatedMessage: false,
+2026-12-23T17:28:08.9733640Z     code: 'ERR_ASSERTION',
+2026-12-23T17:28:08.9733846Z     actual: null,
+2026-12-23T17:28:08.9734030Z     expected: true,
+2026-12-23T17:28:08.9734218Z     operator: '==',
+2026-12-23T17:28:08.9734408Z     diff: 'simple'
+2026-12-23T17:28:08.9734584Z   }
+2026-12-23T17:28:08.9752046Z ##[error]Process completed with exit code 1.
+2026-12-23T17:28:08.9872968Z Post job cleanup.
+2026-12-23T17:28:09.0699501Z [command]/usr/bin/git version
+2026-12-23T17:28:09.0749419Z git version 2.56.1
+2026-12-23T17:28:09.0791070Z Temporarily overriding HOME='/home/runner/work/_temp/d08914cf-5159-4675-b4d0-10f48e5661cf' before making global git config changes
+2026-12-23T17:28:09.0791886Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T17:28:09.0792711Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/src
+2026-12-23T17:28:09.0826895Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T17:28:09.0863874Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T17:28:09.1143422Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T17:28:09.1165298Z http.https://github.com/.extraheader
+2026-12-23T17:28:09.1175937Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-23T17:28:09.1221846Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T17:28:09.1512138Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T17:28:09.1562236Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T17:28:09.2032520Z Post job cleanup.
+2026-12-23T17:28:09.2849118Z [command]/usr/bin/git version
+2026-12-23T17:28:09.2890563Z git version 2.56.1
+2026-12-23T17:28:09.2930655Z Temporarily overriding HOME='/home/runner/work/_temp/98831d1f-cf93-4c25-b7c6-a93a3c2a2587' before making global git config changes
+2026-12-23T17:28:09.2949820Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T17:28:09.2950888Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/ci
+2026-12-23T17:28:09.2982133Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T17:28:09.3068042Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T17:28:09.3303695Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T17:28:09.3339774Z http.https://github.com/.extraheader
+2026-12-23T17:28:09.3364650Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-23T17:28:09.3410454Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T17:28:09.3676272Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T17:28:09.3719183Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T17:28:09.4116096Z Cleaning up orphan processes
+2026-12-23T17:28:09.4529989Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -42,10 +42,14 @@ export class ExecutionError extends Error {
 }
 const fail = (code, message) => { throw new ExecutionError(code, message); };
 
-const deepFreeze = (value) => {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+/** Also goes into what is frozen already: a frozen object can hold open ones.
+ * checkWithSympy() freezes its result at the top only. The old rule stopped
+ * there, so the evidence of a finished run could still be edited in place. */
+const deepFreeze = (value, seen = new Set()) => {
+  if (value && typeof value === 'object' && !seen.has(value)) {
+    seen.add(value);
     Object.freeze(value);
-    for (const item of Object.values(value)) deepFreeze(item);
+    for (const item of Object.values(value)) deepFreeze(item, seen);
   }
   return value;
 };
@@ -199,6 +203,22 @@ export async function execute({ expression, domain, assumptions = null, operatio
   return record;
 }
 
+/** What, in the record itself, fails to show that it came from a run made here. */
+export function executionRecordProblems(execution) {
+  const problems = [];
+  if (!wasExecutedHere(execution)) {
+    problems.push('the execution record was not produced by execute() in this process; it may have been assembled by the caller rather than by the call that ran the engine');
+  }
+  // The result must be the result of this execution, re-hashed from it.
+  if (contentDigest(resultText(execution.rawEngineResult)) !== execution.resultHash) {
+    problems.push('the raw engine result does not hash to the result hash recorded beside it');
+  }
+  if (contentDigest(inputText(execution.actualInput)) !== execution.inputHash) {
+    problems.push('the recorded input does not hash to the input hash recorded beside it');
+  }
+  return problems;
+}
+
 /* --------------------------------------------- does it match the claim? */
 
 export const BINDING = Object.freeze({
@@ -225,11 +245,10 @@ export function verifyExecutionAgainst(execution, { transcription = null, semant
       producedByThisProcess: false,
     });
   }
-  const reasons = [];
   const producedHere = wasExecutedHere(execution);
-  if (!producedHere) {
-    reasons.push('the execution record was not produced by execute() in this process; it may have been assembled by the caller rather than by the call that ran the engine');
-  }
+  // First where the record came from, last whether it agrees with itself.
+  const problems = executionRecordProblems(execution);
+  const reasons = producedHere ? [] : [problems.shift()];
   if (transcription) {
     const expected = transcription.machineReadableHash;
     const actual = contentDigest(execution.actualInput?.expression ?? '');
@@ -263,13 +282,7 @@ export function verifyExecutionAgainst(execution, { transcription = null, semant
   } else {
     reasons.push('no semantic record was supplied, so the domain and assumptions the computation used are not compared with anything');
   }
-  // The result must be the result of this execution, re-hashed from it.
-  if (contentDigest(resultText(execution.rawEngineResult)) !== execution.resultHash) {
-    reasons.push('the raw engine result does not hash to the result hash recorded beside it');
-  }
-  if (contentDigest(inputText(execution.actualInput)) !== execution.inputHash) {
-    reasons.push('the recorded input does not hash to the input hash recorded beside it');
-  }
+  reasons.push(...problems);
   // The report status must be the one the raw result licenses.
   const derived = reportStatusFor(execution.rawEngineResult);
   if (execution.reportStatus !== derived) {

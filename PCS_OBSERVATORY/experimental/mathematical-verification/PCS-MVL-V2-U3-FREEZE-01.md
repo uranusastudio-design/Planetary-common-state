@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U3 formal acceptance and freeze
 
+> **Record of 2026-12-21.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 Authorized by Alvin on 2026-12-21 (Asia/Taipei). This document is the
 acceptance record. It does not change implementation or test contracts.
 

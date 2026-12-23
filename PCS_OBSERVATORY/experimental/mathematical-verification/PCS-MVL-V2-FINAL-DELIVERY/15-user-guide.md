@@ -21,7 +21,8 @@ Date 2026-12-23 (Asia/Taipei). Computed and UNVALIDATED.
 - **It has verified no proof.** A clean audit means the bookkeeping of an
   argument is consistent.
 - **It will not accept a formula without a domain.** Of 2869 formulas extracted
-  from a real paper, 2802 had no recorded domain, and all 67 that did were still
+  from a real paper, 2802 had no recorded domain. The other 67 had one guessed
+  from nearby words, not declared by the author, and all 67 were still
   refused for want of a declared variable list. You supply those, or nothing
   happens.
 - **It says nothing about any Millennium Prize problem.**

@@ -11,15 +11,12 @@
   simply NOT PROVABLE, and the step the prose glides over has to be written
   down here - and once written down it cannot be taken.
 
-  The false conclusion is recorded as an AXIOM, never as a theorem, so nothing
-  in this file claims to have proved it. `#print axioms` on anything depending
-  on it would name it; the audit shows no theorem does.
+  The false conclusion is not in this library, in any form. Until 2026-12-24 it
+  was recorded here as an axiom that no theorem used. Anyone importing the
+  library could have used it, and from `2 = 1` everything follows. It is now in
+  `controls/ClaimedAxiom.lean`, which nothing imports.
 -/
 namespace Cap04.ClassB
-
-/-- The claim class B's proof reaches. It is false; it is stated so the
-    dependency audit has something to name, and it is NOT proved here. -/
-axiom two_eq_one_if_claimed : (2 : Nat) = 1
 
 /-- The legal part of the argument, which does go through: from `a = b`,
     `(a+b)*(a-b) = b*(a-b)`. Division is not applied. -/

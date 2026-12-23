@@ -1,5 +1,7 @@
 # PCS-MVL V2 · U7 — assumptions, cited hypotheses, and load-bearing scope
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Status:** IMPLEMENTED — acceptance run recorded below
 **Scope:** gaps 8, 9 and 10 of the capability audit
 **Date:** 2026-12-22 (Asia/Taipei)

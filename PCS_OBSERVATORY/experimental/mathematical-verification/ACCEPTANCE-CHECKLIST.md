@@ -1,5 +1,7 @@
 # MVL v1 — what to check, and what accepting it would mean
 
+> **Record of 2026-12-18.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 For Alvin. GPT's ruling of 2026-12-18: 「完成本地驗收後提交 Alvin 實際操作」.
 Ten of twelve gates pass locally; two can only be settled on the live site.
 This is the part a person has to do.

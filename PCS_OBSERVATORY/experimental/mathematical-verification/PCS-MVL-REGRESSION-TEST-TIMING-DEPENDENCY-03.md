@@ -1,5 +1,7 @@
 # G-U7-01 · Two more load-dependent regression tests
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Found:** 2026-12-22 (Asia/Taipei), during the U7 acceptance run
 **Status:** RECORDED — not repaired in U7
 **Class:** the same defect as `PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-02.md`,

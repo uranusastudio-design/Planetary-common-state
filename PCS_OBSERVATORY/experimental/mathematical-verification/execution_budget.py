@@ -12,27 +12,37 @@ So exhaustion is a named outcome. BUDGET_EXHAUSTED says the run stopped
 before reaching a conclusion. It never means the claim holds and never means
 it fails.
 
-What is actually enforceable here, measured rather than assumed
----------------------------------------------------------------
-Measured on this machine (darwin, 2026-12-20):
+What is enforceable depends on the platform, so it is measured in every run
+---------------------------------------------------------------------------
+Corrected 2026-12-24. This file used to say that darwin cannot set RLIMIT_AS
+and RLIMIT_DATA "at all". That was one measurement read too far: the text
+Python prints for the refusal ("current limit exceeds maximum limit") is its
+fixed wording for EINVAL and does not name the cause.
 
-    RLIMIT_AS     cannot be set at all - "current limit exceeds maximum
-                  limit" - and a 512 MiB allocation succeeds under a 256 MiB
-                  cap. Not available.
-    RLIMIT_DATA   same refusal. Not available.
-    RLIMIT_CPU    sets without error and then never fires: five seconds of
-                  CPU under a one-second limit produced no SIGXCPU.
-                  Not reliable.
-    setitimer     fires at 0.50 s for a 0.5 s request. Reliable.
+    macOS 26, arm64   A new process already has about 415 GiB of address
+                      space mapped. The kernel refuses a limit below that, so
+                      the 1 GiB asked for here is refused. A limit above it is
+                      accepted and works, and is of no use as a ceiling.
+    Linux             The limit is accepted, and from then on the kernel
+                      refuses memory beyond it. Python sees a MemoryError.
 
-Only the wall clock is enforceable from inside the process. The memory
-ceiling therefore belongs to the parent, which measures the child's RSS and
-kills it: see `sympy-runner.mjs`. This module still ATTEMPTS the rlimits and
-reports which ones took, because a platform where they work should get them,
-and because a limit that silently did nothing must not be reported as a
-limit that is in force.
+`setitimer` works on both. So on Linux there is a ceiling in the kernel, on
+macOS there is only the parent, which samples the child's RSS and kills it:
+see `sympy-runner.mjs`. The parent does that on every platform.
+
+Being accepted is not being in force, so each limit is tested in the child: a
+mapping of the full size must succeed before the limit is set and fail after.
+Only that is reported as enforced.
+
+A MemoryError is an ordinary Exception, and the analysis code catches those to
+turn a solver's failure into "unknown". Each such handler lets a MemoryError
+through, because a run that ran out of memory has not answered: it ends as
+BUDGET_EXHAUSTED with reason MEMORY, exactly as the wall clock does. Before
+2026-12-24 it became UNDECIDED, or DOMAIN_NOT_ESTABLISHED, or a verdict reached
+without the step that had failed.
 """
 import json
+import mmap
 import resource
 import signal
 import sys
@@ -90,6 +100,24 @@ class BudgetExhausted(BaseException):
         self.stage = stage
 
 
+def memory_refused(budget, stage):
+    """The exhaustion that a MemoryError stands for."""
+    return BudgetExhausted(MEMORY, f"{budget.memory_bytes} bytes", stage)
+
+
+def can_map(size):
+    """Whether the kernel will hand out `size` bytes of address space now.
+
+    Nothing is written to the mapping, so no memory is used by asking.
+    """
+    try:
+        mmap.mmap(-1, size, flags=mmap.MAP_PRIVATE | mmap.MAP_ANON,
+                  prot=mmap.PROT_READ | mmap.PROT_WRITE).close()
+        return True
+    except (OSError, MemoryError, ValueError, OverflowError):
+        return False
+
+
 class Budget:
     """Wall-clock ceiling, plus whatever rlimits this platform will honour.
 
@@ -103,27 +131,52 @@ class Budget:
         self.memory_bytes = int(memory_bytes or DEFAULT_MEMORY_BYTES)
         self.stage = "setup"
         self.applied = {}
+        self.verified = {}
+        self._previous_limits = {}
         self._previous_handler = None
 
-    def apply_memory_limit(self):
-        """Try the in-process memory ceilings; record exactly what took.
+    def _set_limit(self, which):
+        """Lower the soft limit to the ceiling. The hard limit is left alone:
+        an ordinary user may not raise it, and asking to would fail."""
+        soft, hard = resource.getrlimit(which)
+        finite = [n for n in (self.memory_bytes, soft, hard) if n != resource.RLIM_INFINITY]
+        resource.setrlimit(which, (min(finite), hard))
+        return soft, hard
 
-        Returns a dict of limit name -> True if the kernel accepted it, or a
-        short reason string if it did not. A refusal is recorded rather than
-        swallowed: the parent needs to know the ceiling it asked for is not
-        actually in force here.
+    def apply_memory_limit(self):
+        """Try the in-process memory ceilings; record what took and what works.
+
+        `applied` says what the kernel accepted: True, or the refusal in a few
+        words. `verified` says what was then seen to work. A refusal is
+        recorded rather than swallowed: the parent needs to know the ceiling
+        it asked for is not actually in force here.
         """
         for name in ("RLIMIT_AS", "RLIMIT_DATA"):
             which = getattr(resource, name, None)
+            self.verified[name] = False
             if which is None:
                 self.applied[name] = "not present on this platform"
                 continue
+            possible_without = can_map(self.memory_bytes)
             try:
-                resource.setrlimit(which, (self.memory_bytes, resource.RLIM_INFINITY))
-                self.applied[name] = True
+                previous = self._set_limit(which)
             except (ValueError, OSError) as exc:
                 self.applied[name] = f"refused: {exc}"
+                continue
+            self.applied[name] = True
+            self._previous_limits[which] = previous
+            self.verified[name] = possible_without and not can_map(self.memory_bytes)
+            # Lifted again so that the next limit is tested on its own.
+            resource.setrlimit(which, previous)
+        for which in self._previous_limits:
+            self._set_limit(which)
         return self.applied
+
+    def release_memory_limit(self):
+        """Put the previous limits back, so that an exhausted run can report.
+        The parent's sampling stays in force."""
+        for which, previous in self._previous_limits.items():
+            resource.setrlimit(which, previous)
 
     def _on_alarm(self, _signum, _frame):
         raise BudgetExhausted(WALL_CLOCK, f"{self.wall_clock_seconds}s", self.stage)
@@ -149,11 +202,14 @@ class Budget:
         return {
             "wallClockSeconds": self.wall_clock_seconds,
             "memoryBytesRequested": self.memory_bytes,
-            "inProcessLimits": {k: v for k, v in self.applied.items()},
-            "memoryEnforcedInProcess": any(v is True for v in self.applied.values()),
+            "platform": sys.platform,
+            "inProcessLimits": dict(self.applied),
+            "inProcessLimitsVerified": dict(self.verified),
+            "memoryEnforcedInProcess": any(self.verified.values()),
             "note": "Where no in-process memory limit took, the ceiling is enforced by the "
                     "parent process measuring RSS and killing the child. A limit that was "
-                    "refused is reported as refused, never as in force.",
+                    "refused is reported as refused, never as in force, and one that was "
+                    "accepted counts as in force only after it was seen to refuse memory.",
         }
 
 
@@ -168,7 +224,9 @@ def exhausted_result(error, budget, extra=None):
         "reason": error.reason,
         "stage": error.stage,
         "limit": error.limit,
-        "detail": f"the {error.reason} budget ran out during {error.stage}",
+        "detail": (f"a request for memory was refused during {error.stage}"
+                   if error.reason == MEMORY
+                   else f"the {error.reason} budget ran out during {error.stage}"),
         "establishes": "nothing. The run stopped before reaching a conclusion. This is not "
                        "evidence that the claim holds and not evidence that it fails.",
         "budget": budget.report(),

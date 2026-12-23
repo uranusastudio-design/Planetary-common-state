@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U5 architecture, revised three times
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 Design revision 3, 2026-12-22 (Asia/Taipei).
 
 - Revision 1 answered GPT's three design requirements (local mathematical

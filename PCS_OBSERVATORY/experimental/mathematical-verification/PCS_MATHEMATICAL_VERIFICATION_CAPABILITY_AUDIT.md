@@ -1,5 +1,7 @@
 # PCS Mathematical Verification Capability Audit
 
+> **Record of 2026-12-19.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 `PCS-MVL-CAPABILITY-AUDIT-01` · audited commit `4122d921` · 2026-12-19
 
 **Nothing was implemented, fixed or tuned during this audit.** Every result

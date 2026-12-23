@@ -14,7 +14,7 @@
  */
 import { VERIFICATION_STATUS, STATUS_MEANING } from './verification-status.mjs';
 import { contractVerdict, evidenceProvenance, ATTRIBUTION, LAYER } from './source-contract.mjs';
-import { reportStatusFor, resultText, verifyExecutionAgainst, BINDING } from './execution-record.mjs';
+import { reportStatusFor, resultText, executionRecordProblems, verifyExecutionAgainst, BINDING } from './execution-record.mjs';
 
 export const REPORT_SCHEMA = 'pcs-mvl-verification-report-0.1.0';
 
@@ -30,6 +30,8 @@ const PUBLICATION = Object.freeze({
  * what can be established, and a value on its own establishes no claim.
  */
 export const VALUE_COMPUTED = 'VALUE_COMPUTED';
+/** An execution record that this process cannot vouch for. */
+export const NOT_PRODUCED_HERE = 'NOT_PRODUCED_HERE';
 const ROW_MEANING = Object.freeze({
   ...STATUS_MEANING,
   [VALUE_COMPUTED]: {
@@ -102,6 +104,7 @@ function prepareItems(items, contract) {
         );
       }
     }
+    row.recordProblems = executionRecordProblems(execution);
     row.binding = verifyExecutionAgainst(execution, {
       transcription: contract?.transcription ?? null,
       semantics: contract?.semantics ?? null,
@@ -172,6 +175,9 @@ export function buildReport({ subject, source, items, engine, author = null, not
       executionId: i.execution?.executionId ?? null,
       resultHash: i.execution?.resultHash ?? null,
       engineStatus: i.execution?.rawEngineResult?.status ?? null,
+      // Present only when something is wrong, so that a report without a
+      // contract, which binds nothing, still says it.
+      ...(i.recordProblems?.length ? { executionRecord: { status: NOT_PRODUCED_HERE, reasons: i.recordProblems } } : {}),
     })),
     tally: {
       byStatus,
@@ -246,27 +252,44 @@ export function buildReport({ subject, source, items, engine, author = null, not
   };
 }
 
-const escapePipes = (s) => String(s).replace(/\|/g, '\\|');
+/* A report is lines, and each line is read as the report's own word. Text that
+ * came from outside must therefore stay on its line and look like text: a line
+ * break in the name of a check used to be enough to add a row, or a whole
+ * `BOUND` verdict, that no computation stood behind. */
+const oneLine = (s) => String(s).replace(/\s*[\r\n\u2028\u2029\u0085\v\f]+\s*/g, ' ');
+const inert = (s) => oneLine(s).replace(/<(?=[A-Za-z/!?])/g, '\\<');
+const text = (s) => inert(s).replace(/`/g, '\\`');
+const escapePipes = (s) => text(s).replace(/\|/g, '\\|');
+/** Free prose: may use Markdown inside its line, may not start a block. */
+const prose = (s) => inert(s).replace(/^\s*(?=[#>]|```|~~~)/, '\\');
+/** Longer than any run of backticks inside, so the content cannot close it. */
+const ticks = (s, least) => '`'.repeat(Math.max(least, ...[...s.matchAll(/`+/g)].map((m) => m[0].length + 1)));
+const code = (s) => { const line = oneLine(s); const t = ticks(line, 1); return t.length > 1 ? `${t} ${line} ${t}` : `\`${line}\``; };
+const codeCell = (s) => code(s).replace(/\|/g, '\\|');
 
 export function toMarkdown(report) {
   const lines = [];
-  lines.push(`# PCS verification report: ${report.subject}`);
+  lines.push(`# PCS verification report: ${text(report.subject)}`);
   lines.push('');
   lines.push(`- Produced: ${report.producedAtUtc}`);
-  lines.push(`- Source: \`${report.source.identifier}\``);
-  if (report.source.sha256) lines.push(`- Source SHA-256: \`${report.source.sha256}\``);
-  if (report.engine) lines.push(`- Engine: ${report.engine.module ?? 'PCS'} ${report.engine.modelVersion ?? ''}`.trim());
-  if (report.author) lines.push(`- Reported by: ${report.author}`);
+  lines.push(`- Source: ${code(report.source.identifier)}`);
+  if (report.source.sha256) lines.push(`- Source SHA-256: ${code(report.source.sha256)}`);
+  if (report.engine) lines.push(text(`- Engine: ${report.engine.module ?? 'PCS'} ${report.engine.modelVersion ?? ''}`.trim()));
+  if (report.author) lines.push(`- Reported by: ${text(report.author)}`);
   lines.push('');
   lines.push('| Check | Executed | Domain | Status | Establishes | Does NOT establish |');
   lines.push('|---|---|---|---|---|---|');
   for (const item of report.items) {
     lines.push(
       `| ${escapePipes(item.check)} `
-      + `| ${item.executedExpression ? `\`${escapePipes(item.executedExpression)}\`` : '_not recorded_'} `
-      + `| ${item.executedDomain ? `\`${item.executedDomain}\`` : '_not recorded_'} `
+      + `| ${item.executedExpression ? codeCell(item.executedExpression) : '_not recorded_'}${item.executionRecord ? ' (**not run here**)' : ''} `
+      + `| ${item.executedDomain ? codeCell(item.executedDomain) : '_not recorded_'} `
       + `| \`${item.status}\` | ${escapePipes(item.establishes)} | ${escapePipes(item.doesNotEstablish)} |`,
     );
+  }
+  for (const item of report.items.filter((i) => i.executionRecord)) {
+    lines.push('');
+    lines.push(`**${NOT_PRODUCED_HERE}: ${text(item.check)}.** The status in this row was not computed by this run, because ${item.executionRecord.reasons.join('; and ')}.`);
   }
   lines.push('');
   const attribution = report.attribution;
@@ -276,8 +299,8 @@ export function toMarkdown(report) {
   if (attribution.evidence) {
     lines.push('');
     lines.push(`- Evidence: **${attribution.evidence.kind}** - ${attribution.evidence.kindMeans}`);
-    lines.push(`- Recorded by: ${attribution.evidence.createdBy ?? '_nobody named_'}`);
-    lines.push(`- Method: ${attribution.evidence.method ?? '_not stated_'}`);
+    lines.push(`- Recorded by: ${text(attribution.evidence.createdBy ?? '_nobody named_')}`);
+    lines.push(`- Method: ${text(attribution.evidence.method ?? '_not stated_')}`);
     lines.push(`- Review coverage: \`${attribution.evidence.coverage}\``);
     if (attribution.evidence.scopeAsWritten) lines.push(`- Scope as written: ${escapePipes(attribution.evidence.scopeAsWritten)}`);
     lines.push(`- Bound to the reviewed text: ${attribution.evidence.locator.boundToContent ? 'yes' : '**no**'}`);
@@ -294,8 +317,8 @@ export function toMarkdown(report) {
     lines.push('Each result, and what it was computed from:');
     for (const row of attribution.resultBinding) {
       lines.push(`- ${escapePipes(row.check)}: \`${row.binding}\``
-        + (row.executedExpression ? ` on \`${escapePipes(row.executedExpression)}\`` : '')
-        + (row.executedDomain ? ` over \`${row.executedDomain}\`` : ''));
+        + (row.executedExpression ? ` on ${codeCell(row.executedExpression)}` : '')
+        + (row.executedDomain ? ` over ${codeCell(row.executedDomain)}` : ''));
       for (const reason of row.reasons) lines.push(`  - ${escapePipes(reason)}`);
     }
   }
@@ -305,7 +328,7 @@ export function toMarkdown(report) {
   }
   if (attribution.warning) {
     lines.push('');
-    lines.push(attribution.warning);
+    lines.push(prose(attribution.warning));
   }
   lines.push('');
   lines.push('## This report does not say the paper is correct');
@@ -322,15 +345,16 @@ export function toMarkdown(report) {
     lines.push('');
     lines.push('### Commands');
     lines.push('');
-    lines.push('```');
+    const fence = ticks(reproducible.map((item) => String(item.reproduceWith)).join('\n'), 3);
+    lines.push(fence);
     for (const item of reproducible) lines.push(item.reproduceWith);
-    lines.push('```');
+    lines.push(fence);
   }
   if (report.notes.length) {
     lines.push('');
     lines.push('## Notes');
     lines.push('');
-    for (const note of report.notes) lines.push(`- ${note}`);
+    for (const note of report.notes) lines.push(`- ${prose(note)}`);
   }
   lines.push('');
   lines.push(`_${report.publication.means}_`);

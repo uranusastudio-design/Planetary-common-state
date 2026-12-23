@@ -1,5 +1,7 @@
 # RELEASE BLOCKER · the public laboratory page does not run in a browser
 
+> **Record of 2026-12-23.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Date:** 2026-12-23 (Asia/Taipei) · found during FINAL RELEASE step 5 (上線驗收)
 **`G-REL-01 = OPEN`** · **`RELEASE = STOPPED BEFORE PUSH`**
 

@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — Mathematical Capability Update Plan
 
+> **Record of 2026-12-19.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Status:** `PROPOSAL_AWAITING_AUTHORIZATION` · nothing here is implemented,
 nothing is pushed, nothing is deployed, Lean is not installed.
 

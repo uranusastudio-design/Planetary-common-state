@@ -15,7 +15,9 @@ and the fact that the left side is undefined at x = 1 goes with it. Every
 non-witness check now runs `domain_analysis` on the ORIGINAL parsed tree
 first, and the verdict is gated on what it finds. See `domain_analysis.py`.
 """
+import contextlib
 import importlib.util
+import io
 import json
 import pathlib
 import re
@@ -59,6 +61,29 @@ TRANSFORMS = standard_transformations + (implicit_multiplication_application,)
 
 
 def main() -> None:
+    """Run one job. A refused allocation ends it as exhaustion, wherever it happens.
+
+    The output is held until the job is over, so a run that fails while it
+    writes cannot leave half an answer in front of the exhaustion report.
+    """
+    held = io.StringIO()
+    armed = []
+    try:
+        with contextlib.redirect_stdout(held):
+            run_job(armed)
+    except MemoryError:
+        budget = armed[0] if armed else execution_budget.Budget()
+        budget.release_memory_limit()
+        held = io.StringIO()
+        json.dump(execution_budget.exhausted_result(
+            execution_budget.memory_refused(budget, "a step outside the budgeted analysis"),
+            budget), held)
+    finally:
+        sys.stdout.write(held.getvalue())
+
+
+def run_job(armed) -> None:
+    """The job itself. `armed` receives the budget, for a failure after it."""
     job = json.load(sys.stdin)
     domain = job.get("domain", "UNSPECIFIED")
     if job.get("mode") == "WITNESS":
@@ -123,6 +148,8 @@ def main() -> None:
     expr = None
     try:
         expr = parse_expr(job["expression"], local_dict=bindings, transformations=TRANSFORMS)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001 - any parse failure is the same answer
         parse_error = f"{type(exc).__name__}: {exc}"[:300]
 
@@ -161,6 +188,7 @@ def main() -> None:
         wall_clock_seconds=limits.get("wallClockSeconds"),
         memory_bytes=limits.get("memoryBytes"),
     )
+    armed.append(budget)
 
     with budget:
         try:
@@ -203,7 +231,10 @@ def main() -> None:
                 out.setdefault("simplifyReturned", str(verdict)[:200])
                 out = legitimate_refutation(
                     out, claim, counterexample_search.candidates_for(domain))
-        except execution_budget.BudgetExhausted as exhausted:
+        except (execution_budget.BudgetExhausted, MemoryError) as ended:
+            budget.release_memory_limit()  # or the report itself could not be written
+            exhausted = (ended if isinstance(ended, execution_budget.BudgetExhausted)
+                         else execution_budget.memory_refused(budget, budget.stage))
             execution_budget.emit_and_exit(
                 execution_budget.exhausted_result(exhausted, budget,
                                                   {"domain": locals().get("domain_record")}))
@@ -456,6 +487,8 @@ def analyse_domain(job, domain, declared_functions=None):
     try:
         raw = parse_expr(job["expression"], local_dict=plain,
                          transformations=TRANSFORMS, evaluate=False)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001
         return {"declared": domain, "valid": domain_analysis.NOT_ESTABLISHED,
                 "lhs": {"status": domain_analysis.NOT_ESTABLISHED, "excluded": [],
@@ -472,6 +505,8 @@ def analyse_domain(job, domain, declared_functions=None):
             sides = [side_record(text, plain, names, domain) for text in split]
             return domain_analysis.combine(sides[0], sides[1], domain)
         return domain_analysis.analyse(raw, domain)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001
         return {"declared": domain, "valid": domain_analysis.NOT_ESTABLISHED,
                 "lhs": {"status": domain_analysis.NOT_ESTABLISHED, "excluded": [],
@@ -514,6 +549,8 @@ def side_record(text, plain, variable_names, domain):
     """
     try:
         parsed = parse_expr(text, local_dict=plain, transformations=TRANSFORMS, evaluate=False)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001
         return {"status": domain_analysis.NOT_ESTABLISHED, "excluded": [],
                 "unknown": [f"side {text[:40]!r} did not parse: {type(exc).__name__}"]}
@@ -684,6 +721,8 @@ def check_witness(job) -> None:
     expr = None
     try:
         expr = parse_expr(job["expression"], local_dict=bindings, transformations=TRANSFORMS)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001
         parse_error = f"{type(exc).__name__}: {exc}"[:300]
 
@@ -736,6 +775,8 @@ def check_witness(job) -> None:
         return
     try:
         point = {symbols[name]: sympy.sympify(value) for name, value in job["witness"].items()}
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001
         emit({"status": "NOT_PARSED", "detail": f"{type(exc).__name__}: {exc}"[:300]}, expr)
         return
@@ -839,6 +880,8 @@ def find_witness(expr, symbols, candidates=None):
         try:
             if expr.subs(point) is sympy.false:
                 return {n: trial for n in names}
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception:  # noqa: BLE001
             continue
     return None

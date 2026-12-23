@@ -1,5 +1,7 @@
 # PCS-MVL-V2 · U2 正式驗收存證
 
+> **Record of 2026-12-20.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 ```
 PCS-MVL-V2 U2
 IMPLEMENTATION_FROZEN
@@ -196,6 +198,12 @@ python3 -m venv <path>/mvl-venv
    規則的運算落在 `unknown`,此時完整性降級為 `PARTIAL_EVIDENCE_ONLY`。
 10. **`f(x)` 被解析為 `f·x`** —— 未宣告函數遭靜默改寫為乘法,並可導致
     假陽性(C09)。**U3 P0**,本輪未處理。
+
+> **更正 · 2026-12-24。** 第 2、3 項是把一次量測說成了整個平台的行為。重新量測：
+> macOS 26.6.1（arm64）在約 415 GiB 以下拒絕 `RLIMIT_AS`、`RLIMIT_DATA`，512 GiB 起接受並執行；
+> Linux 在 1 GiB 就接受並執行；`RLIMIT_CPU` 設 1 秒，兩個平台都在約 1.0 秒觸發。
+> 當時「永遠不觸發」的原始量測沒有保存，現在無法重現，原因不明。PCS 的程式從未使用 `RLIMIT_CPU`。
+> 證據在 `cross-platform-01/raw/`，現況見 `PCS-MVL-V2-CROSS-PLATFORM-01.md`。
 
 ---
 

@@ -1,5 +1,7 @@
 # Production gates, measured 2026-12-19
 
+> **Record of 2026-12-19.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 Deployed commit `7487437d`. Served assets 7/7 identical to the accepted
 release. Measured against the live site at planetarycommonstate.org.
 

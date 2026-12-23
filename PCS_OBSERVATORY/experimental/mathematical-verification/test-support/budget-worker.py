@@ -45,12 +45,18 @@ Modes (argv[1]):
     complete           arm the real budget, finish inside it, emit a verdict
     ignore-deadline    arm nothing and outlive the parent's hard deadline
     allocate           hold ~`argv[3]` MiB of RSS for `argv[2]` seconds
+    need-more          arm the real budget, then keep taking memory until something
+                       stops it, up to `argv[3]` MiB held for `argv[2]` seconds
+    killed-from-outside  arm nothing and end itself with SIGKILL, as the kernel
+                       does to a process when the machine runs out of memory
 
 argv[2] is a duration in seconds, argv[3] a size in MiB, both mode-dependent.
 """
 import importlib.util
 import json
+import os
 import pathlib
+import signal
 import sys
 import time
 
@@ -124,6 +130,9 @@ def main():
                   sys.stdout)
         return
 
+    if mode == "killed-from-outside":
+        os.kill(os.getpid(), signal.SIGKILL)
+
     budget = execution_budget.Budget(
         wall_clock_seconds=limits.get("wallClockSeconds"),
         memory_bytes=limits.get("memoryBytes"),
@@ -156,11 +165,26 @@ def main():
                            "detail": "the budget did not fire; the loop ran to its end"},
                           sys.stdout)
                 return
+            if mode == "need-more":
+                budget.enter_stage("a stage that needs more memory than it may have")
+                held = []
+                for _ in range(mib // 8):
+                    held.append(bytearray(b"\1") * (8 * 1024 * 1024))
+                time.sleep(seconds)
+                json.dump({"status": "UNDECIDED",
+                           "detail": "nothing stopped it; all the memory was given"},
+                          sys.stdout)
+                return
             budget.enter_stage("a stage that finishes inside its budget")
             if seconds:
                 time.sleep(seconds)
             json.dump(fixed_verdict(budget, "completed inside the budget"), sys.stdout)
             return
+    except MemoryError:
+        budget.release_memory_limit()
+        json.dump(execution_budget.exhausted_result(
+            execution_budget.memory_refused(budget, budget.stage), budget), sys.stdout)
+        return
     except execution_budget.BudgetExhausted as exhausted:
         json.dump(execution_budget.exhausted_result(exhausted, budget), sys.stdout)
         return

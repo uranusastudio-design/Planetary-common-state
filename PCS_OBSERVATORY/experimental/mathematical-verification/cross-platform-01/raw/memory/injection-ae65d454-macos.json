@@ -1,0 +1,3354 @@
+{
+ "platform": "darwin",
+ "python": "3.14.7",
+ "claims": [
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 253558,
+   "trials": 60
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "calls": 253055,
+   "trials": 60
+  },
+  {
+   "claim": "x**2 >= x",
+   "normally": "FALSE_WITH_WITNESS",
+   "calls": 227923,
+   "trials": 60
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 99684,
+   "trials": 60
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 1584,
+   "trials": 60
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 92538,
+   "trials": 60
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 397144,
+   "trials": 60
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "normally": "FALSE_WITH_WITNESS",
+   "calls": 251718,
+   "trials": 60
+  }
+ ],
+ "outcomes": {
+  "UNDECIDED": 270,
+  "DOMAIN_NOT_ESTABLISHED": 153,
+  "ignored_in_cleanup": 10,
+  "UNDEFINED_IN_STATED_DOMAIN": 4,
+  "FALSE_WITH_WITNESS": 6,
+  "TRUE_ON_STATED_DOMAIN": 37
+ },
+ "notReported": [
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 1,
+   "in": "Budget.enter_stage",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 4213,
+   "in": "Pow._eval_is_prime",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 8424,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 12636,
+   "in": "Basic.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 16847,
+   "in": "make_property.<locals>.getit",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 21059,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 25271,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 29482,
+   "in": "<lambda>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 33694,
+   "in": "Random.shuffle",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 37905,
+   "in": "StrPrinter.parenthesize",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 42117,
+   "in": "Basic.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 46329,
+   "in": "preorder_traversal.__iter__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 50540,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 54752,
+   "in": "_make_find_query.<locals>.<lambda>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 58964,
+   "in": "Factors.mul.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 63175,
+   "in": "dmp_zz_mignotte_bound",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 67387,
+   "in": "as_int",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 71598,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 75810,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 80022,
+   "in": "as_property",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 84233,
+   "in": "Quantity.set_global_relative_scale_factor.<locals>.<lambda>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 88445,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 92656,
+   "in": "Basic._sorted_args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 96868,
+   "in": "Number._eval_evalf",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 101080,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 105291,
+   "in": "Prefix.abbrev",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 109503,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 113714,
+   "in": "Printer._get_initial_settings",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 117926,
+   "in": "Symbol.__xnew__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 122138,
+   "in": "Basic.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 126349,
+   "in": "Dict.items",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 130561,
+   "in": "Tuple.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 134773,
+   "in": "Expr._hashable_content",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 138984,
+   "in": "_PrintFunction.__call__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 143196,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 147407,
+   "in": "Basic.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 151619,
+   "in": "Symbol._sanitize",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 155831,
+   "in": "Printer.__init__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 160042,
+   "in": "Prefix.abbrev",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 164254,
+   "in": "Symbol.__xnew__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 168465,
+   "in": "sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 172677,
+   "in": "Tuple.__new__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 176889,
+   "in": "Symbol._hashable_content",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 181100,
+   "in": "Tuple.__eq__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 185312,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 189523,
+   "in": "Basic.replace",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 193735,
+   "in": "_handle_fromlist",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 197947,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 202158,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 206370,
+   "in": "_is_numpy_instance",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 210582,
+   "in": "Basic.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 214793,
+   "in": "_QuantityMapper.set_quantity_scale_factor.<locals>.<lambda>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 219005,
+   "in": "Basic.func",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 223216,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 227428,
+   "in": "Pow.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 231640,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 240063,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 244274,
+   "in": "Basic.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "call": 248486,
+   "in": "AssocOp.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 1,
+   "in": "Budget.enter_stage",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 4204,
+   "in": "Pow.base",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 8408,
+   "in": "AssocOp.__new__.<locals>.<genexpr>",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 12611,
+   "in": "Basic.__sympy__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 16814,
+   "in": "make_property.<locals>.getit",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 21017,
+   "in": "_fuzzy_group",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 25221,
+   "in": "ambiguous",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDEFINED_IN_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 33627,
+   "in": "consistent.<locals>.<genexpr>",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDEFINED_IN_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 37830,
+   "in": "edge",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDEFINED_IN_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 42034,
+   "in": "Interval.__new__.<locals>.<genexpr>",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDEFINED_IN_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 46237,
+   "in": "powsimp.<locals>.recurse",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 50440,
+   "in": "Term.mul",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 54643,
+   "in": "Basic.args",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 58847,
+   "in": "from_int",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 63050,
+   "in": "FactKB._tell",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 67253,
+   "in": "Rational.__eq__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 71456,
+   "in": "_lock_unlock_module",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 75660,
+   "in": "from_man_exp",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 79863,
+   "in": "Basic._hashable_content",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 84066,
+   "in": "Basic._hashable_content",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 88269,
+   "in": "from_man_exp",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 96676,
+   "in": "_PrintFunction.__call__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 100879,
+   "in": "Basic.__new__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 105082,
+   "in": "Printer.__init__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 109286,
+   "in": "_PrintFunction.__call__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 113489,
+   "in": "sstr",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 117692,
+   "in": "Tuple.__new__.<locals>.<genexpr>",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 121895,
+   "in": "Basic.__new__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 126099,
+   "in": "_path_abspath",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 130302,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 134505,
+   "in": "Symbol.__new__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 138708,
+   "in": "Printer._print",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 142912,
+   "in": "Printable.__str__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 147115,
+   "in": "Expr._hashable_content",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 151318,
+   "in": "Printer.__init__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 155521,
+   "in": "Printer.__init__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 159725,
+   "in": "Basic.args",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 163928,
+   "in": "ModuleSpec.parent",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 168131,
+   "in": "Symbol._hashable_content",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 172334,
+   "in": "Symbol._hashable_content",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 176538,
+   "in": "Basic.args",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 180741,
+   "in": "sympify",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 184944,
+   "in": "FactKB._tell",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 189147,
+   "in": "Float.__new__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 197554,
+   "in": "FactKB._tell",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 201757,
+   "in": "FactKB._tell",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 205960,
+   "in": "FactKB._tell",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 210164,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 214367,
+   "in": "_WeakValueDictionary.__init__.<locals>.KeyedRef.__new__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 218570,
+   "in": "Basic.__hash__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 222773,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 226977,
+   "in": "Basic.args",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 235383,
+   "in": "Basic.replace.<locals>.rec_replace",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 239586,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 243790,
+   "in": "_BlockingOnManager.__enter__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "call": 247993,
+   "in": "Integer.__hash__",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 1,
+   "in": "Budget.enter_stage",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 3787,
+   "in": "_find_and_load_unlocked",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 7573,
+   "in": "Random._randbelow_with_getrandbits",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 11358,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 15144,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 18930,
+   "in": "Expr._eval_is_extended_negative",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 22716,
+   "in": "_sympify",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 26502,
+   "in": "ModuleSpec.parent",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 30288,
+   "in": "Basic.class_key",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 41645,
+   "in": "Printer.__init__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 45431,
+   "in": "sstr",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 49217,
+   "in": "Basic.__new__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 53002,
+   "in": "sstr",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 56788,
+   "in": "Symbol._hashable_content",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 60574,
+   "in": "Printer.__init__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 64360,
+   "in": "Tuple.__iter__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 68146,
+   "in": "_node_count",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 71931,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 75717,
+   "in": "Printer.doprint",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 79503,
+   "in": "Printer._get_initial_settings",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 83289,
+   "in": "sstr",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 87075,
+   "in": "Expr._hashable_content",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 90861,
+   "in": "Printer.doprint",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 94646,
+   "in": "_BlockingOnManager.__exit__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 98432,
+   "in": "Printer.__init__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 102218,
+   "in": "Prefix.scale_factor",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 106004,
+   "in": "Basic.__hash__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 109790,
+   "in": "Basic.args",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 113575,
+   "in": "ordered",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 117361,
+   "in": "_node_count",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 121147,
+   "in": "sympify",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 124933,
+   "in": "Basic.class_key",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 128719,
+   "in": "Basic.replace.<locals>.walk",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 132504,
+   "in": "Basic.replace.<locals>.walk",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 136290,
+   "in": "_sympify",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 140076,
+   "in": "Basic.args",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 143862,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 147648,
+   "in": "Rational.__eq__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 151434,
+   "in": "_normalize",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 155219,
+   "in": "NegativeInfinity.__eq__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 159005,
+   "in": "Basic.__sympy__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 162791,
+   "in": "_normalize",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 166577,
+   "in": "Number.__hash__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 170363,
+   "in": "Basic.__hash__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 174148,
+   "in": "Number._eval_evalf",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 177934,
+   "in": "FactKB._tell",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 181720,
+   "in": "mpf_norm",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 185506,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 189292,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 193077,
+   "in": "Basic.replace.<locals>.rec_replace",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 196863,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 200649,
+   "in": "Tuple.__iter__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 204435,
+   "in": "Basic.args",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 208221,
+   "in": "Expr.as_base_exp",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 212007,
+   "in": "Basic.replace.<locals>.rec_replace",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 215792,
+   "in": "make_property.<locals>.getit",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 219578,
+   "in": "SympifyError.__init__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "FALSE_WITH_WITNESS"
+  },
+  {
+   "claim": "x**2 >= x",
+   "call": 223364,
+   "in": "evalf",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "FALSE_WITH_WITNESS"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 1,
+   "in": "Budget.enter_stage",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 1657,
+   "in": "_WeakValueDictionary.__init__.<locals>.KeyedRef.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 3312,
+   "in": "consistent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 4968,
+   "in": "as_property",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 6624,
+   "in": "Integer.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 8280,
+   "in": "Integer.__eq__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 9935,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 11591,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 13247,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 14903,
+   "in": "as_int",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 16558,
+   "in": "Integer.__ne__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 18214,
+   "in": "sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 19870,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 21526,
+   "in": "Permutation.__mul__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 23181,
+   "in": "Cycle.__missing__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 24837,
+   "in": "Cycle.__missing__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 26493,
+   "in": "as_int",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 28149,
+   "in": "as_int",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 29804,
+   "in": "as_int",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 31460,
+   "in": "Cycle.__init__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 33116,
+   "in": "Tuple.__new__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 34772,
+   "in": "BooleanTrue.__bool__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 36427,
+   "in": "Basic.class_key",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 38083,
+   "in": "Integer.__eq__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 39739,
+   "in": "BooleanFalse.__bool__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 41395,
+   "in": "Tuple.__new__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 43050,
+   "in": "iterargs",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 44706,
+   "in": "Permutation.__iter__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 46362,
+   "in": "has_dups.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 48018,
+   "in": "Cycle.__missing__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 49673,
+   "in": "Cycle.__init__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 51329,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 52985,
+   "in": "BooleanTrue.__bool__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 54641,
+   "in": "Tuple.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 56296,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 57952,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 59608,
+   "in": "Tuple.__new__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 61264,
+   "in": "ordered",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 62919,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 64575,
+   "in": "_classify_pyc",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 66231,
+   "in": "as_property",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 67887,
+   "in": "Random.shuffle",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 69542,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 71198,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 72854,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 74510,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 76165,
+   "in": "Random._randbelow_with_getrandbits",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 77821,
+   "in": "make_property.<locals>.getit",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 79477,
+   "in": "Basic.__eq__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 81133,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 82788,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 84444,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 86100,
+   "in": "Random.shuffle",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 87756,
+   "in": "Random._randbelow_with_getrandbits",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 89411,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 91067,
+   "in": "Pow._eval_is_even",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 92723,
+   "in": "Abs._eval_is_real",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 94379,
+   "in": "Random._randbelow_with_getrandbits",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 96034,
+   "in": "Random._randbelow_with_getrandbits",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "call": 97690,
+   "in": "Interval.__new__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1,
+   "in": "Budget.enter_stage",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 27,
+   "in": "namedtuple.<locals>._make",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 54,
+   "in": "_group_parentheses",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 80,
+   "in": "AppliedFunction.__init__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 106,
+   "in": "_group_parentheses",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 132,
+   "in": "untokenize",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 159,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 185,
+   "in": "NodeTransformer.generic_visit",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 211,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 238,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 264,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 290,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 316,
+   "in": "iter_child_nodes",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 343,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 369,
+   "in": "fix_missing_locations.<locals>._fix",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 395,
+   "in": "<module>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 422,
+   "in": "_generate_tokens_from_c_tokenizer",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 448,
+   "in": "implicit_multiplication_application",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 474,
+   "in": "_flatten",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 500,
+   "in": "AppliedFunction.__getitem__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 527,
+   "in": "NodeTransformer.generic_visit",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 553,
+   "in": "NodeTransformer.generic_visit",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 579,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 606,
+   "in": "iter_child_nodes",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 632,
+   "in": "fix_missing_locations.<locals>._fix",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 658,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 684,
+   "in": "fix_missing_locations.<locals>._fix",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 711,
+   "in": "isstring",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 737,
+   "in": "_code",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 763,
+   "in": "Basic.free_symbols",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 790,
+   "in": "preorder_traversal._preorder_traversal",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 816,
+   "in": "Printer.__init__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 842,
+   "in": "Float._new",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 869,
+   "in": "Basic.__eq__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 895,
+   "in": "Rational.as_coeff_Mul",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 921,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 947,
+   "in": "Basic.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 974,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1000,
+   "in": "_is_numpy_instance.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1026,
+   "in": "auto_symbol",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1053,
+   "in": "Basic.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1079,
+   "in": "Pow.as_base_exp",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1105,
+   "in": "Basic.free_symbols",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1131,
+   "in": "iterargs",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1158,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1184,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1210,
+   "in": "Basic.has",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1237,
+   "in": "iterargs",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1263,
+   "in": "iterargs",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1289,
+   "in": "preorder_traversal.__init__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1315,
+   "in": "preorder_traversal._preorder_traversal",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1342,
+   "in": "preorder_traversal._preorder_traversal",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1368,
+   "in": "preorder_traversal.__next__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1394,
+   "in": "generate_tokens",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1421,
+   "in": "_apply_functions",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1447,
+   "in": "Untokenizer.__init__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1473,
+   "in": "iter_fields",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1499,
+   "in": "fix_missing_locations.<locals>._fix",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1526,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "call": 1552,
+   "in": "namedtuple.<locals>._make",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 1,
+   "in": "Budget.enter_stage",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 1538,
+   "in": "Random._randbelow_with_getrandbits",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 3075,
+   "in": "_path_stat",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 4612,
+   "in": "_toposort.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 6149,
+   "in": "PathFinder.find_spec",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 7686,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 9223,
+   "in": "sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 10760,
+   "in": "Cycle.list",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 12297,
+   "in": "sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 13834,
+   "in": "Tuple.__new__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 15372,
+   "in": "iterargs",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 16909,
+   "in": "Basic.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 18446,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 19983,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 21520,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 23057,
+   "in": "Permutation.__call__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 24594,
+   "in": "Cycle.__missing__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 26131,
+   "in": "Cycle.__missing__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 27668,
+   "in": "Cycle.__init__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 29205,
+   "in": "Cycle.__missing__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 30742,
+   "in": "as_int",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 32279,
+   "in": "as_int",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 33816,
+   "in": "Cycle.list",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 35353,
+   "in": "Tuple.__len__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 36890,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 38427,
+   "in": "Integer.__gt__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 39964,
+   "in": "Tuple.__len__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 41501,
+   "in": "Integer.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 43038,
+   "in": "Tuple.__new__.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 44575,
+   "in": "Number.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 46113,
+   "in": "Permutation.__iter__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 47650,
+   "in": "Cycle.list",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 49187,
+   "in": "as_int",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 50724,
+   "in": "has_dups.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 52261,
+   "in": "sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 53798,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 55335,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 56872,
+   "in": "sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 58409,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 59946,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 61483,
+   "in": "_node_count",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 63020,
+   "in": "Tuple.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 64557,
+   "in": "getmro",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 66094,
+   "in": "BuiltinImporter.find_spec",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 67631,
+   "in": "as_property",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 69168,
+   "in": "Expr.is_number",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 70705,
+   "in": "Random.shuffle",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 72242,
+   "in": "Mul._eval_pos_neg",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "DOMAIN_NOT_ESTABLISHED"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 73779,
+   "in": "_handle_fromlist",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 76854,
+   "in": "preorder_traversal._preorder_traversal",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 78391,
+   "in": "consistent.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 79928,
+   "in": "edge",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 81465,
+   "in": "ambiguous",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 83002,
+   "in": "consistent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 84539,
+   "in": "supercedes",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 86076,
+   "in": "edge",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 87613,
+   "in": "ambiguous",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 89150,
+   "in": "consistent.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "call": 90687,
+   "in": "supercedes",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 1,
+   "in": "Budget.enter_stage",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 6598,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 13194,
+   "in": "Factors.mul.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 19791,
+   "in": "_generate_tokens_from_c_tokenizer",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 26387,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 32984,
+   "in": "Basic.replace.<locals>.rec_replace",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 39581,
+   "in": "ordered",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 46177,
+   "in": "_BlockingOnManager.__exit__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 52774,
+   "in": "StrPrinter._print_Symbol",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 59370,
+   "in": "fuzzy_bool",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 65967,
+   "in": "StrPrinter._print_Symbol",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 72564,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 79160,
+   "in": "Symbol._hashable_content",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 85757,
+   "in": "_BlockingOnManager.__exit__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 92354,
+   "in": "_PrintFunction.__call__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 98950,
+   "in": "Symbol._sanitize",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 105547,
+   "in": "_PrintFunction.__call__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 112143,
+   "in": "Prefix.abbrev",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 118740,
+   "in": "Basic.__sympy__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 125337,
+   "in": "_node_count",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 131933,
+   "in": "Basic.__new__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 138530,
+   "in": "Basic.__eq__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 145126,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 151723,
+   "in": "sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 158320,
+   "in": "_cmp_name",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 164916,
+   "in": "sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 171513,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 178109,
+   "in": "ModuleSpec.parent",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 191303,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 197899,
+   "in": "_is_numpy_instance",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 204496,
+   "in": "powsimp.<locals>.bkey",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 211093,
+   "in": "preorder_traversal.__next__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 217689,
+   "in": "_is_numpy_instance",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 224286,
+   "in": "_is_numpy_instance",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 230882,
+   "in": "pslq.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 237479,
+   "in": "isqrt_fast_python",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 244076,
+   "in": "_ask",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 250672,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 257269,
+   "in": "Basic._subs",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 263865,
+   "in": "Rational.from_coprime_ints",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 270462,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "TRUE_ON_STATED_DOMAIN"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 277059,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 283655,
+   "in": "_keep_coeff",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 290252,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 296848,
+   "in": "Integer.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 303445,
+   "in": "iterable",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 310042,
+   "in": "_sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 316638,
+   "in": "preorder_traversal._preorder_traversal",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 323235,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 329832,
+   "in": "supercedes",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 336428,
+   "in": "consistent.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 343025,
+   "in": "Term.quo",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 349621,
+   "in": "Mul.as_coeff_Mul",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 356218,
+   "in": "_sympify",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 362815,
+   "in": "FactKB._tell",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 369411,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 376008,
+   "in": "Basic.args",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 382604,
+   "in": "NegativeInfinity.__eq__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "call": 389201,
+   "in": "Number.__hash__",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 1,
+   "in": "Budget.enter_stage",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 4182,
+   "in": "Basic.args",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "FALSE_WITH_WITNESS"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 8363,
+   "in": "Random._randbelow_with_getrandbits",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "FALSE_WITH_WITNESS"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 12544,
+   "in": "Pow.as_base_exp",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "FALSE_WITH_WITNESS"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 16725,
+   "in": "Add.<lambda>.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "FALSE_WITH_WITNESS"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 25087,
+   "in": "preorder_traversal.__init__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 29268,
+   "in": "Add.class_key",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 33449,
+   "in": "Rational.__eq__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 37630,
+   "in": "FactKB._tell",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 41812,
+   "in": "FactKB._tell",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 45993,
+   "in": "FactKB._tell",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 50174,
+   "in": "Basic.__new__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 54355,
+   "in": "Basic.replace.<locals>.rec_replace",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 58536,
+   "in": "Basic.args",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 62717,
+   "in": "sympify",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 66898,
+   "in": "Rational.__eq__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 71079,
+   "in": "Printer.__init__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 75260,
+   "in": "Printer._print",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 79441,
+   "in": "Printer._print",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 83622,
+   "in": "Quantity.abbrev",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 87803,
+   "in": "_PrintFunction.__call__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 91984,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 96165,
+   "in": "ordered",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 100346,
+   "in": "Tuple.__iter__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 104527,
+   "in": "Expr._hashable_content",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 108708,
+   "in": "StrPrinter._print_Symbol",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 112889,
+   "in": "Prefix.abbrev",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 117070,
+   "in": "Symbol._sanitize",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 121251,
+   "in": "Prefix.scale_factor",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 125433,
+   "in": "_PrintFunction.__call__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 129614,
+   "in": "Printer.__init__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 133795,
+   "in": "Quantity.name",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 137976,
+   "in": "Basic.__new__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 142157,
+   "in": "ModuleSpec.parent",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 146338,
+   "in": "Symbol._hashable_content",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 150519,
+   "in": "Tuple.__new__.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 154700,
+   "in": "Basic.__hash__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 158881,
+   "in": "Basic.replace.<locals>.rec_replace",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 163062,
+   "in": "Basic.args",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 167243,
+   "in": "__cacheit.<locals>.func_wrapper.<locals>.wrapper",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 171424,
+   "in": "Expr._hashable_content",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 175605,
+   "in": "Basic.args",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 179786,
+   "in": "iterargs",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 183967,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 188148,
+   "in": "FactKB._tell",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 192329,
+   "in": "_sympify",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 196510,
+   "in": "Number.__hash__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 200691,
+   "in": "FactKB._tell",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 204872,
+   "in": "Basic.__sympy__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 209054,
+   "in": "Integer.__hash__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 213235,
+   "in": "ModuleSpec.parent",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 217416,
+   "in": "_normalize1",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 221597,
+   "in": "_ModuleLock.release",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 225778,
+   "in": "FactKB.deduce_all_facts.<locals>.<genexpr>",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 229959,
+   "in": "Integer.__mul__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 234140,
+   "in": "_coeff_isneg",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 238321,
+   "in": "Basic.__new__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 242502,
+   "in": "_sympify",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "call": 246683,
+   "in": "Symbol.__new__",
+   "normally": "FALSE_WITH_WITNESS",
+   "reported": "UNDECIDED"
+  }
+ ]
+}

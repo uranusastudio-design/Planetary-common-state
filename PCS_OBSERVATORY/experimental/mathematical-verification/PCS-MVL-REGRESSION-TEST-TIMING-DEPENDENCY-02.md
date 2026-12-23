@@ -1,5 +1,7 @@
 # PCS-MVL · Deterministic Regression Test Repair
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Status** `REPAIRED`
 **Supersedes** `PCS-MVL-REGRESSION-TEST-TIMING-DEPENDENCY-01.md`, which recorded the
 defect and its fix design while the fix itself was `FIX_PENDING_AUTHORIZATION`.
@@ -185,6 +187,9 @@ Running them restored every mutated file; `git diff` over
    that. RLIMIT_AS and RLIMIT_DATA remain refused on this platform, RLIMIT_CPU
    remains ineffective, and a spike that rises and falls inside one sample
    interval is still neither seen nor caught.
+   *Corrected 2026-12-24: the refusal is what macOS does below about 415 GiB.
+   Linux accepts and enforces both at 1 GiB, and `RLIMIT_CPU` fires on both. See
+   `PCS-MVL-V2-CROSS-PLATFORM-01.md`.*
 4. **`peakRssBytes` is still the sampled maximum.** The repair makes the
    distinction testable. It does not make the measurement complete.
 5. **Determinism is argued, not proved.** The margins are twelvefold,

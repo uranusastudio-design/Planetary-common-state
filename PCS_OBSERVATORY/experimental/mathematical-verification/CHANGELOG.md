@@ -1,3 +1,6 @@
+> Newest first. Each entry describes its own day; what is true now is in
+> `PCS-MVL-CURRENT-STATUS.md`.
+
 ## V2 refrozen (2026-12-23)
 
 Alvin, after the repairs were accepted on the live site: 「重新凍結」. The frozen
@@ -17,8 +20,9 @@ Deployed as `7ff3ee0d`; 13 of 13 browser tests passed on the live site.
 Freeze commit `d365cd03`, deployed as `9dba3ad2`. DEPLOYMENT_STATUS = DEPLOYED and
 PRODUCTION_ACCEPTANCE = PASS, set after 11 of 11 browser tests passed on the live
 site, all 378 files matched git, and an anonymous public clone with newly
-installed dependencies passed 464 of 464. The first run failed while Cloudflare
-was still replacing files; it is kept and explained in
+installed dependencies passed 464 of 464. The first run failed while the
+site still served some old files, which is consistent with the failure but was not
+proved to be its cause (CROSS-06); it is kept and explained in
 `PCS-MVL-V2-PRODUCTION-ACCEPTANCE-01.md`. `compare-deployment.mjs` is new.
 
 ## G-REL-01 closed — the page runs in a browser, and a browser checks it (2026-12-23)
@@ -58,7 +62,8 @@ Two measurements moved against us in this closure, and both are corrections to
 what was previously claimed rather than regressions in the code.
 
 CAP-02's third criterion went from "not measured" to a measured 0 of 67. All 67
-formulas carrying a declared domain were put to the contract exactly as
+formulas carrying a domain (guessed from nearby words, not declared by anyone;
+corrected 2026-12-24) were put to the contract exactly as
 extraction produced them, with no condition written in that the paper does not
 provide: 38 refused VARIABLES_UNDECLARED, 29 refused ROLE_NOT_EVALUABLE, none
 reached a verdict. The cause is structural, not a property of this paper -
@@ -987,6 +992,12 @@ darwin 2026-12-20 實際量測:
 所以**只有牆鐘在行程內可強制執行**,記憶體上限必須由父行程量測 RSS 並終止。
 `sympy-runner.mjs` 承擔這一半,並回報是哪個機制動的手。被拒絕的限制回報為
 **被拒絕**,絕不回報為生效中 —— 否則下一個讀者會相信一道不存在的牆。
+
+> **更正 · 2026-12-24。** 上表是把一次量測說成了整個平台的行為。重新量測：
+> macOS 26.6.1（arm64）在約 415 GiB 以下拒絕 `RLIMIT_AS`、`RLIMIT_DATA`，512 GiB 起接受並執行；
+> Linux 在 1 GiB 就接受並執行；`RLIMIT_CPU` 設 1 秒，兩個平台都在約 1.0 秒觸發。
+> 當時「永遠不觸發」的原始量測沒有保存，現在無法重現，原因不明。PCS 的程式從未使用 `RLIMIT_CPU`。
+> 證據在 `cross-platform-01/raw/`，現況見 `PCS-MVL-V2-CROSS-PLATFORM-01.md`。
 
 硬性後援比子行程自己的時鐘更晚落下,所以乾淨路徑優先;真的卡在 Python
 層以下時才 SIGKILL。每條離開路徑都清掉計時器與取樣器,結果附上

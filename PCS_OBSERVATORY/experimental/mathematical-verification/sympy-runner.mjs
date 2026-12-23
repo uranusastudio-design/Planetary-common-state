@@ -10,12 +10,12 @@
  *
  * This file holds the half the child cannot do.
  *
- *   MEMORY. Measured on darwin 2026-12-20: RLIMIT_AS and RLIMIT_DATA cannot
- *   be set at all ("current limit exceeds maximum limit"), and a 512 MiB
- *   allocation succeeds under a 256 MiB cap. RLIMIT_CPU sets without error
- *   and then never fires. So the memory ceiling is enforced from out here,
- *   by sampling the child's RSS and killing it. There is no in-process
- *   fallback to hide behind, and the result says which mechanism acted.
+ *   MEMORY. From out here the ceiling is enforced by sampling the child's RSS
+ *   and killing it, on every platform. Whether the kernel also holds a limit
+ *   inside the child depends on the platform: Linux accepts one, macOS refuses
+ *   one this small (see execution_budget.py, corrected 2026-12-24). The child
+ *   tests its own limits and reports them, and the result repeats what this
+ *   run's child found, never what was once measured on somebody's machine.
  *
  *   THE BACKSTOP. A child that is wedged below the Python level — stuck in a
  *   C extension, or with its signal handler never reached — will not honour
@@ -32,6 +32,7 @@
  * stopped, not that the claim holds and not that it fails.
  */
 import { spawn, execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('./sympy_check.py', import.meta.url));
@@ -54,27 +55,58 @@ export const DEFAULT_BUDGET = Object.freeze({
  *  GPT's ruling of 2026-12-20: sampling RSS every `memorySampleMs` is
  *  monitoring followed by termination. It is NOT an operating-system hard
  *  limit, and it cannot guarantee that the child stayed under the ceiling
- *  between two samples. The in-process rlimits that WOULD be a hard limit are
- *  refused by darwin (see execution_budget.py). So the limit is accepted as
- *  it is and its gap is reported, because a limit that is weaker than it looks
- *  is exactly the kind of thing a later reader must not have to rediscover. */
-export function memoryEnforcement(sampleIntervalMs) {
+ *  between two samples. That gap is reported, because a limit that is weaker
+ *  than it looks is exactly the kind of thing a later reader must not have to
+ *  rediscover.
+ *
+ *  `childBudget` is the budget report of the child of THIS run, or null when it
+ *  was killed before it could write one. `memoryHardLimit` is true only when
+ *  that child saw the kernel refuse memory at the ceiling. It then covers the
+ *  budgeted analysis and nothing before it, which is why a spike is still not
+ *  guaranteed to be caught over the whole run. */
+export function memoryEnforcement(sampleIntervalMs, childBudget = null) {
+  const accepted = Object.values(childBudget?.inProcessLimits ?? {}).includes(true);
+  const inProcessMemoryLimit = !childBudget?.inProcessLimits ? 'NOT_REPORTED'
+    : childBudget.memoryEnforcedInProcess === true ? 'VERIFIED_IN_FORCE'
+      : accepted ? 'ACCEPTED_NOT_VERIFIED' : 'REFUSED_BY_PLATFORM';
+  const verified = inProcessMemoryLimit === 'VERIFIED_IN_FORCE';
   return {
     memoryEnforcement: 'PARENT_RSS_SAMPLING_THEN_KILL',
     memorySampleIntervalMs: sampleIntervalMs,
-    memoryHardLimit: false,
+    inProcessMemoryLimit,
+    memoryHardLimit: verified,
+    memoryHardLimitScope: verified ? 'CHILD_ADDRESS_SPACE_DURING_BUDGETED_ANALYSIS' : null,
     memorySpikeBetweenSamplesGuaranteedCaught: false,
     memoryEnforcementNote:
       'peakRssBytes is the highest value SAMPLED, not the highest value reached. '
       + `A spike that rises and falls inside one ${sampleIntervalMs} ms interval is not `
-      + 'seen and not caught. No in-process hard limit is in force: RLIMIT_AS and '
-      + 'RLIMIT_DATA are refused on this platform and RLIMIT_CPU never fires. '
-      + 'Treat this as monitoring with termination, never as a guaranteed ceiling.',
+      + `seen and not caught. ${IN_PROCESS_NOTE[inProcessMemoryLimit]} `
+      + 'Treat the sampling as monitoring with termination, never as a guaranteed ceiling.',
   };
 }
 
+const IN_PROCESS_NOTE = Object.freeze({
+  VERIFIED_IN_FORCE: 'In this run the kernel also held a limit inside the child, and was seen to '
+    + 'refuse memory at the ceiling. It counts address space, not resident memory, and covers the '
+    + 'budgeted analysis only: interpreter start, imports and parsing had the sampling alone.',
+  ACCEPTED_NOT_VERIFIED: 'The platform accepted a limit inside the child, but it was not seen to '
+    + 'refuse anything, so no in-process hard limit is claimed.',
+  REFUSED_BY_PLATFORM: 'No in-process hard limit is in force: this platform refused the one asked for.',
+  NOT_REPORTED: 'No in-process hard limit is claimed: the child ended without reporting on one.',
+});
+
 /** Resident set size of a process in bytes, or null if it cannot be read. */
 export function readRss(pid) {
+  // Linux: the kernel says it directly. A small container may have no `ps`, or
+  // one without `-p`, and the sampler would then watch nothing without a word.
+  if (process.platform === 'linux') {
+    try {
+      const kib = readFileSync(`/proc/${pid}/status`, 'utf8').match(/^VmRSS:\s+(\d+) kB$/m)?.[1];
+      return kib ? Number(kib) * 1024 : null;
+    } catch {
+      return null;
+    }
+  }
   try {
     const out = execFileSync('ps', ['-o', 'rss=', '-p', String(pid)], {
       encoding: 'utf8', timeout: 2000,
@@ -109,12 +141,15 @@ export function createSympyRunner(pythonPath, options = {}) {
       let out = '';
       let err = '';
       let peakRss = 0;
+      const samples = { attempted: 0, taken: 0 };
       let settled = false;
       let killedBy = null;
 
       const sampler = setInterval(() => {
+        samples.attempted += 1;
         const rss = readRss(child.pid);
         if (rss === null) return;
+        samples.taken += 1;
         if (rss > peakRss) peakRss = rss;
         if (rss > budget.memoryBytes) {
           killedBy = 'MEMORY';
@@ -137,13 +172,15 @@ export function createSympyRunner(pythonPath, options = {}) {
           resources: {
             wallClockMs: Date.now() - startedAt,
             peakRssBytes: peakRss,
+            // Attempts with nothing taken mean that nobody watched the memory.
+            memorySamples: samples,
             memoryBytesAllowed: budget.memoryBytes,
             hardDeadlineSeconds: budget.wallClockSeconds + budget.graceSeconds,
             killedBy,
             // Proof, not assertion: the pid is checked after the child is
             // gone, so a surviving process would show up here.
             residualProcess: isAlive(child.pid),
-            ...memoryEnforcement(budget.memorySampleMs),
+            ...memoryEnforcement(budget.memorySampleMs, value.budget),
             // The child's own clock starts only once the interpreter is up
             // and sympy is imported. wallClockMs above covers the whole
             // process; the mathematics gets the smaller of the two.
@@ -155,7 +192,7 @@ export function createSympyRunner(pythonPath, options = {}) {
       child.stdout.on('data', (d) => { out += d; });
       child.stderr.on('data', (d) => { err += d; });
       child.on('error', (e) => finish({ status: 'BACKEND_NOT_AVAILABLE', detail: e.message }));
-      child.on('close', () => {
+      child.on('close', (_code, signal) => {
         if (killedBy) {
           // The child was killed, so it wrote no verdict. Saying anything
           // mathematical here would be inventing it.
@@ -174,7 +211,13 @@ export function createSympyRunner(pythonPath, options = {}) {
         try {
           finish(JSON.parse(out));
         } catch {
-          finish({ status: 'UNDECIDED', detail: (err || out).slice(0, 300) || 'no output' });
+          finish({
+            status: 'UNDECIDED',
+            detail: signal
+              // On Linux the kernel itself may do this when memory runs out.
+              ? `the child was ended by ${signal}, which this runner did not send, and wrote no answer`
+              : (err || out).slice(0, 300) || 'no output',
+          });
         }
       });
 

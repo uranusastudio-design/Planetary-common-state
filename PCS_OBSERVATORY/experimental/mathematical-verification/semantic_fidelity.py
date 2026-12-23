@@ -268,6 +268,8 @@ def _accepts(function, arity):
     """
     try:
         allowed = function.nargs
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001 - a function without nargs restricts nothing
         return True
     if allowed is None:
@@ -276,6 +278,8 @@ def _accepts(function, arity):
         if allowed.is_empty:
             return True
         return sympy.Integer(arity) in allowed
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001
         return True
 
@@ -517,6 +521,8 @@ def side_value_status(side_expression):
     try:
         comparable = bool(side_expression.is_comparable)
         asked = None
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001 - the failure IS the finding
         comparable = False
         asked = f"{type(exc).__name__}: {exc}"[:200]
@@ -775,6 +781,8 @@ class Statement:
         try:
             left = sympy.simplify(self.lhs.subs(at(self.lhs)))
             right = sympy.simplify(self.rhs.subs(at(self.rhs)))
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception as exc:  # noqa: BLE001
             return {"verdict": NOT_DECIDED, "reason": f"{type(exc).__name__}"}
         for value, label in ((left, "lhs"), (right, "rhs")):
@@ -785,6 +793,8 @@ class Statement:
         attribute, holds_when = _DIFFERENCE_TEST[self.head]
         try:
             answer = getattr(sympy.simplify(left - right), attribute)
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception as exc:  # noqa: BLE001
             return {"verdict": NOT_DECIDED, "reason": f"{type(exc).__name__}"}
         if answer is None:
@@ -824,6 +834,8 @@ def statement(text, parse_side, parsed=None, parse_error=None, parse_side_raw=No
     for source in (left_text, right_text):
         try:
             sides.append(parse_side(source))
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception:  # noqa: BLE001
             sides.append(None)
         if parse_side_raw is None:
@@ -831,6 +843,8 @@ def statement(text, parse_side, parsed=None, parse_error=None, parse_side_raw=No
             continue
         try:
             raws.append(parse_side_raw(source))
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception:  # noqa: BLE001
             raws.append(None)
     return Statement(head, sides[0], sides[1], left_text, right_text,
@@ -997,6 +1011,8 @@ def relation_integrity(text, parsed, parse_side, parse_error=None):
     for label, source in (("lhs", left_text), ("rhs", right_text)):
         try:
             sides[label] = side_value_status(parse_side(source))
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception as exc:  # noqa: BLE001
             sides[label] = {"sourceText": source[:200], "comparable": False,
                             "valueRequestFailed": f"{type(exc).__name__}: {exc}"[:200],

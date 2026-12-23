@@ -85,12 +85,25 @@ export async function launchBrowser(executable) {
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     if (message.id) {
-      const { resolve, reject, method } = pending.get(message.id);
+      const asked = pending.get(message.id);
+      if (!asked) return; // already given up on
+      const { resolve, reject, method } = asked;
       pending.delete(message.id);
       if (message.error) reject(new Error(`${method}: ${message.error.message}`)); else resolve(message.result);
     } else listeners.get(message.sessionId)?.(message);
   };
+  // A browser that dies answers nothing. Without this the caller waited forever,
+  // which is how a run on a machine out of memory hung instead of failing.
+  let dead = null;
+  const died = (why) => {
+    dead ??= new Error(`BROWSER_DIED: ${why}`);
+    for (const { reject } of pending.values()) reject(dead);
+    pending.clear();
+  };
+  child.once('exit', (code, signal) => died(signal ?? `exit code ${code}`));
+  socket.onclose = () => died('its connection closed');
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    if (dead) { reject(dead); return; }
     const id = ++nextId;
     pending.set(id, { resolve, reject, method });
     socket.send(JSON.stringify({ id, method, params, sessionId }));
@@ -180,12 +193,13 @@ export async function launchBrowser(executable) {
   }
 
   return {
-    version, newPage,
+    version, newPage, pid: child.pid,
     async close() {
-      const gone = new Promise((resolve) => child.once('exit', resolve));
+      const over = () => child.exitCode !== null || child.signalCode !== null;
+      const gone = over() ? null : new Promise((resolve) => child.once('exit', resolve));
       await send('Browser.close').catch(() => {});
       await Promise.race([gone, sleep(5000)]);
-      if (child.exitCode === null) child.kill('SIGKILL');
+      if (!over()) child.kill('SIGKILL');
       socket.close();
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     },

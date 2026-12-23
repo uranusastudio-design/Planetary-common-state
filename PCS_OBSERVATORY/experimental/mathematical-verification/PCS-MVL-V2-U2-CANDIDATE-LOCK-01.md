@@ -1,5 +1,7 @@
 # PCS-MVL-V2 · U2 收口候選版本固定記錄
 
+> **Record of 2026-12-20.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 `CANDIDATE_LOCKED` · 2026-12-20 (Asia/Taipei)
 
 Alvin 於 2026-12-20 授權 GPT 提出的「候選版本固定與正式驗收分離」方案。
@@ -174,6 +176,12 @@ wallClockScope: "TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT"
 8. 文字切割是字串手術,不確定就回 `None` 不猜。
 9. **`f(x)` 被解析為 `f·x`** —— 未宣告函數遭靜默改寫成乘法。U1/U2 之前
    就存在,列為 **U3 P0**,本輪未處理。
+
+> **更正 · 2026-12-24。** 第 2、4 項是把一次量測說成了整個平台的行為。重新量測：
+> macOS 26.6.1（arm64）在約 415 GiB 以下拒絕 `RLIMIT_AS`、`RLIMIT_DATA`，512 GiB 起接受並執行；
+> Linux 在 1 GiB 就接受並執行；`RLIMIT_CPU` 設 1 秒，兩個平台都在約 1.0 秒觸發。
+> 當時「永遠不觸發」的原始量測沒有保存，現在無法重現，原因不明。PCS 的程式從未使用 `RLIMIT_CPU`。
+> 證據在 `cross-platform-01/raw/`，現況見 `PCS-MVL-V2-CROSS-PLATFORM-01.md`。
 
 ---
 

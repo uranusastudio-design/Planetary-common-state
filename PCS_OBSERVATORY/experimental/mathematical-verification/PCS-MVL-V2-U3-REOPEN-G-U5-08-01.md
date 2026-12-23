@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U3 controlled reopen · G-U5-08 root cause
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Status** `FIXED`
 **Module** U3, `IMPLEMENTATION_FROZEN` since `47471533`
 **Reopen reason** G-U5-08, a confident wrong verdict on a logical connective.

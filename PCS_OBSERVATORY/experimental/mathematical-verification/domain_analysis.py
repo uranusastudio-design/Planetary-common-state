@@ -108,6 +108,8 @@ def _normalize(node):
     """
     try:
         return sympy.sympify(str(node))
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001
         return node
 
@@ -203,6 +205,8 @@ def _violating_set(kind, argument, variable, declared_name):
             return sympy.solveset(sympy.Abs(argument) >= 1, variable, ambient), None
         if kind == GE_ONE:
             return sympy.solveset(argument < 1, variable, ambient), None
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001 - any solver failure is "unknown"
         return None, f"{type(exc).__name__}: {exc}"[:160]
     return None, f"no rule for constraint {kind}"
@@ -250,10 +254,14 @@ def _inside_declared(violating, declared_set):
     try:
         if violating.is_subset(declared_set) is True:
             return violating, _is_empty(violating)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001
         pass
     try:
         inside = sympy.Intersection(violating, declared_set)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001
         return None, None
     return inside, _is_empty(inside)
@@ -292,6 +300,8 @@ def _exclusion_summary(excluded, violating_sets, unknowns):
     if violating_sets:
         try:
             union = str(sympy.Union(*violating_sets))[:400]
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception:  # noqa: BLE001 - a union that will not form is not a verdict
             union = None
 
@@ -359,6 +369,8 @@ def analyse_side(expr, declared_name):
                     GE_ONE: sympy.Ge(argument, 1),
                 }[kind]
                 settled = sympy.simplify(requirement)
+            except MemoryError:  # not an answer: see execution_budget.py
+                raise
             except Exception as exc:  # noqa: BLE001
                 unknowns.append(f"{source}: {type(exc).__name__}")
                 continue
@@ -405,6 +417,8 @@ def analyse_side(expr, declared_name):
                 excluded.append({"source": "singularities cross-check", "kind": NONZERO,
                                  "argument": str(normalized), "violating": str(inside)[:200]})
                 violating_sets.append(inside)
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception:  # noqa: BLE001 - the cross-check never creates an unknown
             pass
 
@@ -494,6 +508,8 @@ def undefined_at_point(expr, point):
     """
     try:
         substituted = expr.subs(point)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001
         return None
     for node in sympy.preorder_traversal(substituted):

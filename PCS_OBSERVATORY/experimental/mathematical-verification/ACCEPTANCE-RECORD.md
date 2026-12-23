@@ -1,5 +1,7 @@
 # PCS-MVL-V1-ACCEPTANCE-01 — accepted
 
+> **Record of 2026-12-19.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Alvin, 2026-12-19 (Asia/Taipei): 「驗收通過 接受這個版本」.**
 
 Hands-on acceptance of the Mathematical Verification Laboratory, run by

@@ -1,5 +1,7 @@
 # PCS-MVL-01 · PHASE 01 · Architecture Audit
 
+> **Record of 2026-12-18.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 盤點日期 2026-12-18 · 分支 `feature/pcs-mvl-01`(由 `origin/main` `cf885509` 開出)
 作業方式:讀碼 + 實際執行測試,不是讀文件摘要。
 

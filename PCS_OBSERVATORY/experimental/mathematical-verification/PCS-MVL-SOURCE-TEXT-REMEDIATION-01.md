@@ -1,5 +1,7 @@
 # PCS-MVL-SOURCE-TEXT-REMEDIATION-01
 
+> **Record of 2026-12-19.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 The G10 finding, what was wrong underneath it, and what the removal does
 and does not reach.
 

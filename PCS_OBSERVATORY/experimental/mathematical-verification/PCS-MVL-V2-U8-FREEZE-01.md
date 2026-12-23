@@ -1,5 +1,7 @@
 # PCS-MVL V2 · U8 freeze record
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Status:** IMPLEMENTATION_FROZEN
 **Date:** 2026-12-22 (Asia/Taipei)
 **Acceptance:** `PCS-MVL-V2-U8-ACCEPTANCE-01.md`

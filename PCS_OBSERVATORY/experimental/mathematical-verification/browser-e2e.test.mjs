@@ -27,6 +27,28 @@ const executable = findBrowser();
 const responses = JSON.parse(readFileSync(new URL('./test-support/engine-responses.json', import.meta.url), 'utf8'));
 const HAN = /\p{Script=Han}/u;
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844, mobile: true } };
+/* A scrollbar that takes room, as Linux and Windows have. macOS draws its own
+ * over the page, which is how a check that compared the room for the document
+ * with the size of the window passed on a Mac and failed on Linux with
+ * 1265 !== 1280 (Muse, 2026-12-24). With this, a Mac shows both cases. */
+const CLASSIC_SCROLLBAR = '::-webkit-scrollbar { width: 15px; height: 15px }';
+
+/* Four sizes that are easily taken for one another: the window; the scrollbar;
+ * the room left for the document; and how far the document really reaches. */
+const layout = (page) => page.evaluate(`(() => {
+  const root = document.documentElement, ruler = document.createElement('div');
+  ruler.style.cssText = 'position:absolute;top:0;left:0;width:100px;height:100px;overflow:scroll;visibility:hidden';
+  document.body.append(ruler);
+  const scrollbar = ruler.offsetWidth - ruler.clientWidth;
+  ruler.remove();
+  const room = root.clientWidth;
+  return { window: innerWidth, scrollbar: root.scrollHeight > root.clientHeight ? scrollbar : 0, room,
+    sideways: root.scrollWidth - room,
+    outside: [...document.querySelectorAll('main button, main input, main textarea, main h1, main h2, main p, main li, main [data-probe]')]
+      .filter((n) => n.getClientRects().length && (n.getBoundingClientRect().right > room + 1 || n.getBoundingClientRect().left < -1))
+      .map((n) => n.id || n.dataset.i18n || n.tagName) };
+})()`);
+const addStyle = (page, css) => page.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }))`);
 
 describe('the public page in a real browser', { skip: executable === 'skip' && 'MVL_BROWSER=skip' }, () => {
   let browser; let server; let origin; let scratch;
@@ -340,29 +362,69 @@ describe('the public page in a real browser', { skip: executable === 'skip' && '
     await page.close();
   });
 
-  for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+  for (const [name, viewport, css] of [
+    ['desktop', VIEWPORTS.desktop], ['mobile', VIEWPORTS.mobile],
+    ['desktop with a scrollbar that takes room', VIEWPORTS.desktop, CLASSIC_SCROLLBAR],
+  ]) {
     test(`${name} ${viewport.width}x${viewport.height}: nothing overflows, every control can be reached and used`, async () => {
       const page = await open(viewport);
+      if (css) await addStyle(page, css);
       for (const lang of ['zh', 'en']) {
         await page.click(`.langs button[data-lang="${lang}"]`);
         await page.click('#demo');
         assert.equal((await compute(page, '6*7')).value, '42');
         await page.click('#make-report');
         assert.equal(await page.evaluate("document.querySelector('#dl-json').disabled"), false);
-        const overflow = await page.evaluate(`(() => {
-          const width = document.documentElement.clientWidth;
-          return { page: document.documentElement.scrollWidth - width, width,
-            out: [...document.querySelectorAll('main button, main input, main textarea, main h1, main h2, main p, main li')].filter((n) => n.getClientRects().length && n.getBoundingClientRect().right > width + 1).map((n) => n.id || n.dataset.i18n || n.tagName) };
-        })()`);
-        assert.equal(overflow.width, viewport.width, 'the viewport meta tag is not in force');
-        assert.ok(overflow.page <= 1, `${lang}: the page scrolls sideways by ${overflow.page}px`);
-        assert.deepEqual(overflow.out, [], lang);
+        const seen = await layout(page);
+        assert.equal(seen.window, viewport.width, 'the viewport meta tag is not in force');
+        assert.equal(seen.room, viewport.width - seen.scrollbar, 'something other than the scrollbar takes room from the document');
+        if (css) assert.equal(seen.scrollbar, 15, 'this test shows nothing without a scrollbar that takes room');
+        if (viewport.mobile) assert.equal(seen.scrollbar, 0, 'a phone draws its scrollbar over the page');
+        assert.ok(seen.sideways <= 1, `${lang}: the page scrolls sideways by ${seen.sideways}px`);
+        assert.deepEqual(seen.outside, [], lang);
       }
       assert.deepEqual(real(page.problems), []);
-      if (process.env.MVL_SCREENSHOTS) writeFileSync(join(process.env.MVL_SCREENSHOTS, `${name}.png`), await page.screenshot());
+      if (process.env.MVL_SCREENSHOTS) writeFileSync(join(process.env.MVL_SCREENSHOTS, `${name.replaceAll(' ', '-')}.png`), await page.screenshot());
       await page.close();
     });
   }
+
+  test('NEGATIVE CONTROL: what really overflows is reported, also when it is narrower than the window', async () => {
+    const page = await open();
+    const put = (width) => page.evaluate(`(() => {
+      document.querySelector('[data-probe]')?.remove();
+      const probe = Object.assign(document.createElement('div'), { id: 'too-wide' });
+      probe.dataset.probe = ''; probe.style.cssText = 'height:10px;width:${width}px';
+      document.querySelector('main').prepend(probe);
+      probe.style.marginLeft = -probe.getBoundingClientRect().left + 'px'; // from the left edge
+    })()`);
+    await put(1400);
+    let seen = await layout(page);
+    assert.ok(seen.sideways > 100 && seen.outside.includes('too-wide'), JSON.stringify(seen));
+
+    // 1272 px fits the window of 1280 and not the 1265 beside the scrollbar.
+    // Measured against the window, this overflow would go unseen.
+    await addStyle(page, CLASSIC_SCROLLBAR);
+    await put(1272);
+    seen = await layout(page);
+    assert.equal(seen.room, 1265);
+    assert.ok(seen.sideways >= 6 && seen.outside.includes('too-wide'), JSON.stringify(seen));
+
+    await put(1200);
+    seen = await layout(page);
+    assert.ok(seen.sideways <= 1 && seen.outside.length === 0, `a probe that fits is not reported: ${JSON.stringify(seen)}`);
+    await page.close();
+  });
+
+  test('a browser that dies is reported at once, not waited for', async () => {
+    const doomed = await launchBrowser(executable);
+    const page = await doomed.newPage();
+    const waiting = page.waitFor('false', 'something that never comes', 60_000);
+    process.kill(doomed.pid, 'SIGKILL');
+    await assert.rejects(waiting, /BROWSER_DIED/);
+    await assert.rejects(page.evaluate('1'), /BROWSER_DIED/, 'and so is every later question');
+    await doomed.close();
+  });
 
   test('the browser and Node return the same bytes for every evidence scenario', async () => {
     const page = await open();

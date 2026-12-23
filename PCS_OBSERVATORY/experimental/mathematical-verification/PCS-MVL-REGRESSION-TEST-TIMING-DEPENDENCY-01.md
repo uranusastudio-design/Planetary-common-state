@@ -1,5 +1,7 @@
 # REGRESSION_TEST_TIMING_DEPENDENCY
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
     status      KNOWN_TEST_DEFECT / FIX_PENDING_AUTHORIZATION
     found       2026-12-22, during the U5 regression run
     caused by   not U5. Pre-existing, unchanged since the design baseline.

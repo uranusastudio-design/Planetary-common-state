@@ -18,7 +18,9 @@ including of PCS's own papers.
 A formula is checked only if **every** one holds:
 
 1. its role is evaluable (a `DEFINITION` or `HYPOTHESIS` is not checked for truth);
-2. a domain is recorded and is not `UNSPECIFIED`;
+2. a domain is recorded and is not `UNSPECIFIED`. In a formula taken from a file
+   it is a guess from nearby words such as "sufficiently large", not the author's
+   declaration;
 3. the free variables are declared as an array.
 
 Condition 3 is the one that bites. Of 2869 formulas extracted from a real paper,
@@ -52,10 +54,19 @@ string a person can type.
 
 The engine is spawned with `python -I`: no site packages from the working
 directory, so a `sympy.py` planted beside a downloaded paper cannot run. Wall
-clock and sampled RSS bound every call. The RSS ceiling is **monitoring followed
-by termination, not an OS hard limit** — `RLIMIT_AS`/`RLIMIT_DATA` are refused on
-darwin and a spike inside one sample interval is neither seen nor caught. That
-gap is reported in the machine-readable result rather than left in a comment.
+clock and sampled RSS bound every call, on every platform. A spike inside one
+sample interval is neither seen nor caught by sampling.
+
+Whether the operating system also holds a memory limit depends on where this
+runs, so it is measured for every run and reported, not assumed
+(`resources.inProcessMemoryLimit`):
+
+| | At the default ceiling |
+| --- | --- |
+| Linux (Ubuntu 24.04, x64 and arm64) | `VERIFIED_IN_FORCE`: the kernel refuses memory over the limit, inside the Python process |
+| macOS 26 (arm64) | `REFUSED_BY_PLATFORM`: sampling only |
+
+A run that meets either limit says `BUDGET_EXHAUSTED`. It is never an answer.
 
 ## What a submitter should be told
 

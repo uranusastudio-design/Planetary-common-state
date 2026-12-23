@@ -1,5 +1,7 @@
 # PCS-MVL V2 · FINAL acceptance
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Date:** 2026-12-22 (Asia/Taipei)
 **Head:** `1d82890c` · branch `feature/pcs-mvl-01` · **31 commits ahead of `origin/main`, none pushed**
 **Values are computed and UNVALIDATED.** No independent human expert review.

@@ -28,9 +28,10 @@ const made = [];
  * A path usable as `pythonPath`, which runs the worker in `mode`.
  *
  * @param {string} python   the venv interpreter
- * @param {string} mode     overrun | complete | ignore-deadline | allocate
+ * @param {string} mode     overrun | complete | ignore-deadline | allocate |
+ *                          need-more | killed-from-outside
  * @param {number} seconds  duration the mode should last
- * @param {number} mib      resident megabytes, for `allocate`
+ * @param {number} mib      resident megabytes, for `allocate` and `need-more`
  */
 export function launcherFor(python, mode, seconds = 0, mib = 0) {
   const dir = mkdtempSync(join(tmpdir(), 'pcs-mvl-worker-'));

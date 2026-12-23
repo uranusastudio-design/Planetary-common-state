@@ -28,10 +28,12 @@ export class RegistryError extends Error {
 }
 const fail = (code, message) => { throw new RegistryError(code, message); };
 
-const deepFreeze = (value) => {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+/** Also goes into what is frozen already: a frozen object can hold open ones. */
+const deepFreeze = (value, seen = new Set()) => {
+  if (value && typeof value === 'object' && !seen.has(value)) {
+    seen.add(value);
     Object.freeze(value);
-    for (const item of Object.values(value)) deepFreeze(item);
+    for (const item of Object.values(value)) deepFreeze(item, seen);
   }
   return value;
 };

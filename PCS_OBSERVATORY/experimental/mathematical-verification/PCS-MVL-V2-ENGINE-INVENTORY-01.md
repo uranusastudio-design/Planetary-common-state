@@ -1,5 +1,7 @@
 # PCS-MVL-V2 · Existing Engine Inventory (read-only)
 
+> **Record of 2026-12-19.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Scope:** GPT's §4 — re-verify, read-only, whether 4D / 5D / PCS-GEF
 executable engines exist. No branch was checked out, no file written in any
 repository, nothing pushed or deployed.

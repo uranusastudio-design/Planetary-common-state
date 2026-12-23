@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U5 historical regression attribution
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 2026-12-22 (Asia/Taipei). Written on Alvin's authorization, after GPT ruled
 `U5 IMPLEMENTATION REVIEW = CONDITIONALLY ACCEPTED` and required that the
 historical differences be attributed rather than ignored.

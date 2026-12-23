@@ -81,6 +81,8 @@ def _in_domain(value, domain_name):
         return False
     try:
         return declared.contains(value) is sympy.true
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001
         return False
 
@@ -89,6 +91,8 @@ def _negate(expr):
     """The relation that holds exactly where the claim fails."""
     try:
         negated = sympy.Not(expr)
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001
         return None
     if isinstance(negated, sympy.core.relational.Relational):
@@ -105,6 +109,8 @@ def _is_complete(solution):
     try:
         if solution.has(sympy.ConditionSet):
             return False
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception:  # noqa: BLE001
         return False
     return True
@@ -148,6 +154,8 @@ def _exact_point_in(solution, domain_name, seen=0):
             point = sympy.nsimplify(solution.lamda(0))
             if point.is_number and _in_domain(point, domain_name):
                 return point
+        except MemoryError:  # not an answer: see execution_budget.py
+            raise
         except Exception:  # noqa: BLE001
             return None
     return None
@@ -169,6 +177,8 @@ def verify_counterexample(expr, symbol, value, domain_name, undefined_at_point):
         return False, "the expression is undefined at this point"
     try:
         settled = sympy.simplify(expr.subs(point))
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001
         return False, f"substitution did not settle: {type(exc).__name__}"
     if settled is sympy.false:
@@ -234,6 +244,8 @@ def search(expr, symbols, domain_name, domain_established, budget,
 
     try:
         solution = sympy.solveset(negation, variable, DOMAIN_SETS[domain_name])
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
     except Exception as exc:  # noqa: BLE001
         return {
             "status": "UNDECIDED",

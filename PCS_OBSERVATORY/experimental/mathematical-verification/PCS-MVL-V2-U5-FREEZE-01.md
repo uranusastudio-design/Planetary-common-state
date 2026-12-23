@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U5 formal acceptance and freeze
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 > **Amended 2026-12-23.** One sentence in `proof-audit.mjs` changed, with its
 > comment: it called `verification-report.mjs` unmodified, and that file has been
 > reopened. See `PCS-MVL-V2-CROSS-REVIEW-01.md`. Refrozen the same day.

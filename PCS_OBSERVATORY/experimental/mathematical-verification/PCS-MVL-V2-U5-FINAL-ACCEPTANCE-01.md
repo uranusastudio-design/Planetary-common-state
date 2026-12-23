@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U5 final acceptance
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 2026-12-22 (Asia/Taipei). Assembled on Alvin's authorization to preserve the
 evidence, write the closure documents and commit locally — documents and
 acceptance evidence only, no code and no test changes.

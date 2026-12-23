@@ -12,6 +12,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkWithSympy, CHECK_STATUS } from './proof-check.mjs';
@@ -34,6 +35,29 @@ const VENV = process.env.MVL_PYTHON
   ?? '/private/tmp/claude-501/s/144978169953/scratchpad/mvl-venv/bin/python';
 const haveSympy = existsSync(VENV);
 const skip = !haveSympy && 'no local sympy venv';
+
+/** Python with the budget module loaded as `b`; what it prints, parsed. */
+const withBudgetModule = (code) => JSON.parse(execFileSync(VENV, ['-I', '-c', `
+import importlib.util, json, mmap, resource
+spec = importlib.util.spec_from_file_location('b', ${JSON.stringify(fileURLToPath(new URL('./execution_budget.py', import.meta.url)))})
+b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+${code}`], { encoding: 'utf8' }));
+
+/* Whether THIS machine's kernel holds a memory limit of the default size inside
+ * a process. Asked here with four system calls and without the code under test,
+ * so the tests below compare what PCS reports with what is so. They used to
+ * assert the answer of one Mac, `false`, on every machine; Linux says `true`,
+ * and the assertion failed there (Muse, 2026-12-24). */
+const kernelHoldsTheLimit = haveSympy && JSON.parse(execFileSync(VENV, ['-I', '-c', `
+import mmap, resource
+size = ${DEFAULT_BUDGET.memoryBytes}
+def take():
+    try: mmap.mmap(-1, size, flags=mmap.MAP_PRIVATE | mmap.MAP_ANON).close(); return True
+    except OSError: return False
+before = take()
+try: resource.setrlimit(resource.RLIMIT_AS, (size, resource.getrlimit(resource.RLIMIT_AS)[1]))
+except (ValueError, OSError): pass
+print('true' if before and not take() else 'false')`], { encoding: 'utf8' }));
 
 const claim = (expression, domain = 'REAL') => ({
   latex: expression, sympy: expression, domain,
@@ -303,10 +327,11 @@ test('RSS is measured when the run outlives a sample interval', { skip }, async 
     `64 MiB was held and sampled; the peak reported was ${r.resources.peakRssBytes}`,
   );
   assert.equal(r.resources.memorySampleIntervalMs, 25);
+  assert.ok(r.resources.memorySamples.taken > 10, 'the sampler says how often it really looked');
   // What the number is and is not. GPT's ruling of 2026-12-20, carried in the
   // contract itself rather than in a comment a report can paraphrase away.
   assert.equal(r.resources.memoryEnforcement, 'PARENT_RSS_SAMPLING_THEN_KILL');
-  assert.equal(r.resources.memoryHardLimit, false);
+  assert.equal(r.resources.memoryHardLimit, kernelHoldsTheLimit);
   assert.equal(r.resources.memorySpikeBetweenSamplesGuaranteedCaught, false);
   assert.match(r.resources.memoryEnforcementNote, /highest value SAMPLED, not the highest value reached/);
 });
@@ -332,7 +357,8 @@ test('a run shorter than one sample interval reports no sample, not zero memory'
   assert.equal(r.resources.peakRssBytes, 0, 'nothing was sampled, so nothing was recorded');
   assert.ok(r.resources.wallClockMs > 0, 'the process did run, and for a measurable time');
   assert.equal(r.resources.memorySampleIntervalMs, 600000);
-  assert.equal(r.resources.memoryHardLimit, false);
+  assert.deepEqual(r.resources.memorySamples, { attempted: 0, taken: 0 });
+  assert.equal(r.resources.memoryHardLimit, kernelHoldsTheLimit);
   assert.equal(r.resources.memorySpikeBetweenSamplesGuaranteedCaught, false);
   assert.match(r.resources.memoryEnforcementNote, /highest value SAMPLED/);
   // The contract never claims the sampled peak is the real peak, so a zero
@@ -345,18 +371,26 @@ test('the in-process limits report what took and what was refused', { skip }, as
   const runner = createSympyRunner(VENV);
   const r = await checkWithSympy(claim('Eq(sin(x)**2+cos(x)**2, 1)'), { runner });
 
-  // Measured on darwin: both address-space limits are refused outright. A
-  // limit that did nothing must be reported as refused, never as in force,
+  // A limit that did nothing must be reported as refused, never as in force,
   // or the next reader will believe in a ceiling that is not there.
-  assert.equal(typeof r.budget.memoryEnforcedInProcess, 'boolean');
+  assert.equal(r.budget.memoryEnforcedInProcess, kernelHoldsTheLimit);
+  assert.equal(r.budget.platform, process.platform);
   assert.match(r.budget.note, /enforced by the parent process measuring RSS/);
-  for (const value of Object.values(r.budget.inProcessLimits)) {
+  assert.deepEqual(Object.keys(r.budget.inProcessLimits), ['RLIMIT_AS', 'RLIMIT_DATA']);
+  for (const [name, value] of Object.entries(r.budget.inProcessLimits)) {
     assert.ok(value === true || typeof value === 'string');
+    if (value !== true) assert.equal(r.budget.inProcessLimitsVerified[name], false);
   }
+  // Two platforms are known, and pinned. On a third the measurement decides.
+  if (process.platform === 'darwin') assert.equal(kernelHoldsTheLimit, false);
+  if (process.platform === 'linux') assert.equal(kernelHoldsTheLimit, true);
 });
 
 test('the measurement helpers answer about a real process', () => {
-  assert.ok(readRss(process.pid) > 0);
+  // Against Node's own reading of itself, so that a wrong unit is noticed.
+  const ratio = readRss(process.pid) / process.memoryUsage.rss();
+  assert.ok(ratio > 0.5 && ratio < 2, `readRss is off by a factor of ${ratio}`);
+  assert.equal(readRss(0x7ffffff), null);
   assert.equal(isAlive(process.pid), true);
   assert.equal(isAlive(0x7ffffff), false);
   assert.ok(DEFAULT_BUDGET.wallClockSeconds > 0);
@@ -379,7 +413,7 @@ test('there is one witness scanner, not two', () => {
 
 /* ---- U2 close-out: the limit must not read stronger than it is -------- */
 
-test('the result says the memory ceiling is sampling, not a hard limit',
+test('the result says what the memory ceiling is here: sampling everywhere, a kernel limit only where one works',
   { skip }, async () => {
     const runner = createSympyRunner(VENV);
     const r = await checkWithSympy(claim('Eq(sin(x)**2+cos(x)**2, 1)'), { runner });
@@ -389,7 +423,11 @@ test('the result says the memory ceiling is sampling, not a hard limit',
     // cannot mistake it for an OS-enforced ceiling, and so a report cannot
     // paraphrase the gap away.
     assert.equal(r.resources.memoryEnforcement, 'PARENT_RSS_SAMPLING_THEN_KILL');
-    assert.equal(r.resources.memoryHardLimit, false);
+    assert.equal(r.resources.memoryHardLimit, kernelHoldsTheLimit);
+    assert.equal(r.resources.inProcessMemoryLimit, kernelHoldsTheLimit ? 'VERIFIED_IN_FORCE' : 'REFUSED_BY_PLATFORM');
+    assert.equal(r.resources.memoryHardLimitScope,
+      kernelHoldsTheLimit ? 'CHILD_ADDRESS_SPACE_DURING_BUDGETED_ANALYSIS' : null);
+    // Not even a kernel limit covers the interpreter's start and the parse.
     assert.equal(r.resources.memorySpikeBetweenSamplesGuaranteedCaught, false);
     assert.equal(r.resources.memorySampleIntervalMs, DEFAULT_BUDGET.memorySampleMs);
     assert.match(r.resources.memoryEnforcementNote, /highest value SAMPLED, not the highest value reached/);
@@ -399,8 +437,106 @@ test('the result says the memory ceiling is sampling, not a hard limit',
     assert.equal(r.resources.wallClockScope,
       'TOTAL_PROCESS_INCLUDING_INTERPRETER_START_AND_IMPORT');
     assert.equal(r.budget.wallClockSeconds, DEFAULT_BUDGET.wallClockSeconds);
-    assert.equal(r.budget.memoryEnforcedInProcess, false);
+    assert.equal(r.budget.memoryEnforcedInProcess, kernelHoldsTheLimit);
   });
+
+/* ---- 2026-12-24: the same contract on Linux as on macOS ---------------- */
+
+test('needing more memory than allowed ends as MEMORY on every platform, and says what ended it', { skip }, async () => {
+  // Half a gigabyte is wanted against a quarter. Where the kernel holds the
+  // limit the child is refused and says so itself; elsewhere the parent sees it.
+  const runner = createSympyRunner(
+    launcherFor(VENV, 'need-more', 5, 512), { memoryBytes: 256 * 1024 * 1024, memorySampleMs: 25 },
+  );
+  const r = await checkWithSympy(claim('Eq(x, x)'), { runner });
+
+  assert.equal(r.status, CHECK_STATUS.BUDGET_EXHAUSTED);
+  assert.equal(r.reason, 'MEMORY');
+  assert.equal(r.resources.killedBy, kernelHoldsTheLimit ? null : 'MEMORY');
+  assert.equal(r.resources.memoryHardLimit, kernelHoldsTheLimit);
+  assert.equal(r.resources.inProcessMemoryLimit, kernelHoldsTheLimit ? 'VERIFIED_IN_FORCE' : 'NOT_REPORTED');
+  if (kernelHoldsTheLimit) assert.equal(r.stage, 'a stage that needs more memory than it may have');
+  assert.match(r.establishes, /not evidence that the claim holds/);
+  assert.equal(r.resources.residualProcess, false);
+});
+
+test('a refused allocation is never an answer, wherever in the analysis it happens', { skip }, async () => {
+  // Before the repair every one of these came back as UNDECIDED,
+  // DOMAIN_NOT_ESTABLISHED or a verdict. The full run is 480 trials:
+  // cross-platform-01/raw/memory/.
+  const out = await new Promise((resolve, reject) => {
+    execFile(VENV, ['-I', fileURLToPath(new URL('./test-support/inject-memory-error.py', import.meta.url)), '6'],
+      { encoding: 'utf8' }, (error, stdout) => (error ? reject(error) : resolve(JSON.parse(stdout))));
+  });
+  assert.deepEqual(out.notReported, []);
+  assert.ok(out.outcomes.reported_as_exhaustion >= 40, JSON.stringify(out.outcomes));
+  assert.ok(out.claims.every((c) => c.normally !== 'BUDGET_EXHAUSTED' && c.normally !== 'UNDECIDED'),
+    'without an injection every one of these claims is decided');
+});
+
+test('a limit that was accepted but refuses nothing is not reported as in force', { skip }, async () => {
+  // A pebibyte: both systems accept the number, and neither could have handed
+  // out that much anyway, so a refusal proves nothing about the limit.
+  const runner = createSympyRunner(VENV, { memoryBytes: 2 ** 50 });
+  const r = await checkWithSympy(claim('Eq(sin(x)**2+cos(x)**2, 1)'), { runner });
+
+  assert.equal(r.status, CHECK_STATUS.TRUE_ON_STATED_DOMAIN);
+  assert.equal(r.budget.inProcessLimits.RLIMIT_AS, true, 'accepted');
+  assert.equal(r.budget.memoryEnforcedInProcess, false, 'and still not claimed');
+  assert.equal(r.resources.inProcessMemoryLimit, 'ACCEPTED_NOT_VERIFIED');
+  assert.equal(r.resources.memoryHardLimit, false);
+});
+
+test('a limit already set by the machine is respected, not refused', { skip }, () => {
+  // Containers and batch systems set a hard limit. The old call asked to raise
+  // it to infinity, which an ordinary user may not, and so got no limit at all.
+  // The sizes are large because macOS refuses small ones; the rule is the same.
+  const out = withBudgetModule(`
+outer, inner = 2 ** 50, 2 ** 49
+resource.setrlimit(resource.RLIMIT_AS, (outer, outer))
+budget = b.Budget(memory_bytes=inner)
+with budget:
+    during = resource.getrlimit(resource.RLIMIT_AS)
+    budget.release_memory_limit()
+    released = resource.getrlimit(resource.RLIMIT_AS)
+tighter = 2 ** 48
+resource.setrlimit(resource.RLIMIT_AS, (tighter, outer))
+with b.Budget(memory_bytes=inner): kept = resource.getrlimit(resource.RLIMIT_AS)
+print(json.dumps({'applied': budget.applied['RLIMIT_AS'], 'during': during, 'released': released, 'kept': kept}))`);
+  assert.deepEqual(out, {
+    applied: true, during: [2 ** 49, 2 ** 50], released: [2 ** 50, 2 ** 50], kept: [2 ** 48, 2 ** 50],
+  });
+});
+
+test('a child ended by somebody else is not an answer, and the signal is named', { skip }, async () => {
+  const r = await checkWithSympy(claim('Eq(x, x)'), { runner: createSympyRunner(launcherFor(VENV, 'killed-from-outside')) });
+  assert.equal(r.status, CHECK_STATUS.UNDECIDED);
+  assert.match(r.detail, /ended by SIGKILL, which this runner did not send/);
+  assert.equal(r.resources.killedBy, null);
+  assert.equal(r.resources.inProcessMemoryLimit, 'NOT_REPORTED');
+  assert.equal(r.resources.residualProcess, false);
+});
+
+test('each state of the in-process limit has its own words, and none borrows another platform', () => {
+  const report = (limits, enforced) => ({ inProcessLimits: limits, memoryEnforcedInProcess: enforced });
+  const refused = 'refused: current limit exceeds maximum limit';
+  const states = {
+    NOT_REPORTED: [null, false], REFUSED_BY_PLATFORM: [report({ RLIMIT_AS: refused, RLIMIT_DATA: refused }, false), false],
+    ACCEPTED_NOT_VERIFIED: [report({ RLIMIT_AS: true, RLIMIT_DATA: refused }, false), false],
+    VERIFIED_IN_FORCE: [report({ RLIMIT_AS: true, RLIMIT_DATA: true }, true), true],
+  };
+  const notes = new Set();
+  for (const [state, [budget, hard]] of Object.entries(states)) {
+    const m = memoryEnforcement(250, budget);
+    assert.equal(m.inProcessMemoryLimit, state);
+    assert.equal(m.memoryHardLimit, hard, state);
+    assert.equal(m.memorySpikeBetweenSamplesGuaranteedCaught, false, state);
+    assert.match(m.memoryEnforcementNote, /never as a guaranteed ceiling/);
+    assert.equal(/No in-process hard limit is/.test(m.memoryEnforcementNote) || state === 'ACCEPTED_NOT_VERIFIED', !hard, state);
+    notes.add(m.memoryEnforcementNote);
+  }
+  assert.equal(notes.size, 4);
+});
 
 /* FINAL DELIVERY mutation m2. A mutation that made createSympyRunner ignore its
  * options entirely -
@@ -461,4 +597,19 @@ test('BaseException is what makes the deadline survive, and it is pinned', () =>
 test('the launchers this file created are removed', () => {
   cleanupLaunchers();
   assert.ok(true, 'nothing is asserted about the worker here; this is the teardown');
+});
+
+test('every handler that catches everything lets a refused allocation through first', () => {
+  let seen = 0;
+  for (const file of ['sympy_check.py', 'counterexample_search.py', 'domain_analysis.py', 'semantic_fidelity.py']) {
+    const lines = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8').split('\n');
+    for (const [i, line] of lines.entries()) {
+      const indent = /^(\s*)except(?: Exception\b.*| BaseException\b.*|\s*):/.exec(line)?.[1];
+      if (indent === undefined || /^\s*except (?!Exception|BaseException)/.test(line)) continue;
+      seen += 1;
+      const before = lines.slice(0, i).findLast((l) => l.startsWith(indent) && /^(except|try)\b/.test(l.slice(indent.length)));
+      assert.match(before ?? '', /\bexcept .*MemoryError/, `${file}:${i + 1} turns a MemoryError into an ordinary failure`);
+    }
+  }
+  assert.ok(seen >= 30, `${seen} handlers were looked at`);
 });

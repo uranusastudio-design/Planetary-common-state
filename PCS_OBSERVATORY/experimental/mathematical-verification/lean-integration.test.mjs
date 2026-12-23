@@ -153,3 +153,51 @@ test('U8-13 the controls are not part of the library', () => {
   assert.ok(existsSync(`${leanDir}controls/SorryControl.lean`));
   assert.ok(existsSync(`${leanDir}controls/FalseControl.lean`));
 });
+
+/* ---- CROSS-08: a control must not be part of the library it controls -- */
+
+const LEAN = new URL('../../lean/', import.meta.url);
+const leanSource = (path) => readFileSync(new URL(path, LEAN), 'utf8');
+/** The code of a Lean file, without its comments, which may be nested. */
+function leanCode(text) {
+  let out = ''; let depth = 0;
+  for (const part of text.split(/(\/-|-\/)/)) {
+    if (part === '/-') depth += 1;
+    else if (part === '-/') depth -= 1;
+    else if (depth === 0) out += part;
+  }
+  return out.replace(/--.*$/gm, '');
+}
+/** A library's files, found by following its own imports from its root. */
+function library(root, folder) {
+  const files = new Map(); const queue = [root];
+  while (queue.length) {
+    const name = queue.shift();
+    const code = leanCode(leanSource(`${folder}${name.replaceAll('.', '/')}.lean`));
+    files.set(name, code);
+    for (const [, next] of code.matchAll(/^import (\S+)/gm)) if (next.split('.')[0] === root && !files.has(next)) queue.push(next);
+  }
+  return files;
+}
+
+test('CROSS-08: neither Lean library assumes anything of its own', () => {
+  for (const [root, folder, modules] of [['Cap04', 'cap04/', 4], ['PcsVerify', '', 2]]) {
+    const files = library(root, folder);
+    assert.equal(files.size, modules, `${root}: ${[...files.keys()]}`);
+    for (const [name, code] of files) {
+      assert.doesNotMatch(code, /\b(axiom|sorry|admit|native_decide|opaque|unsafe)\b/, name);
+      assert.doesNotMatch(code, /^import .*[Cc]ontrol/m, `${name} imports a control`);
+    }
+  }
+});
+
+test('CROSS-08: the controls still hold what they are there to show', () => {
+  assert.match(leanCode(leanSource('cap04/controls/ClaimedAxiom.lean')), /^axiom two_eq_one_if_claimed : \(2 : Nat\) = 1$/m);
+  assert.match(leanCode(leanSource('controls/SorryControl.lean')), /\bsorry\b/);
+  assert.match(leanCode(leanSource('controls/FalseControl.lean')), /\(1 : Nat\) = 2/);
+  // Every theorem of the library is in the audit, so a new one is not missed.
+  const audited = [...leanSource('cap04/controls/Audit.lean').matchAll(/^#print axioms (\S+)$/gm)].map((m) => m[1]);
+  const declared = [...library('Cap04', 'cap04/')].flatMap(([name, code]) => [...code.matchAll(/^theorem (\S+)/gm)].map((m) => `${name}.${m[1]}`));
+  assert.deepEqual(audited, declared);
+  assert.equal(declared.length, 6);
+});

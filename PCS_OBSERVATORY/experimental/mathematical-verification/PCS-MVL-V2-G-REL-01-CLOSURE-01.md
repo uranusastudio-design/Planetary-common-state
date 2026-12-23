@@ -1,5 +1,7 @@
 # G-REL-01 · closure record
 
+> **Record of 2026-12-23.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Date:** 2026-12-23 (Asia/Taipei) · **Severity:** `P0 / RELEASE_BLOCKER`
 
 ```

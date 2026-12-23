@@ -1,5 +1,7 @@
 # G08 on production: FAIL — the page says "no analytics", and production has analytics
 
+> **Record of 2026-12-19.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 Measured 2026-12-19 against the live site, after deployment, with canary
 `PCSPRODCANARY8H3TQZ62WXNV` placed in a `\label`, a statement body and a
 proof body, then: import → read → evaluate → build report → 中文 → EN →

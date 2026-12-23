@@ -1,5 +1,7 @@
 # PCS-MVL-V2 · Status contract reconciliation 01
 
+> **Record of 2026-12-20.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 Read-only. Answers one line of the PCS-MVL-V2 Technical Ruling §二:
 「上述名稱為候選契約,須核對既有狀態命名,避免重複建立相同語意。」
 

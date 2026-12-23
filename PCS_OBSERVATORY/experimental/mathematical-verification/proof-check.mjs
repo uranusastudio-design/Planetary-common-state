@@ -128,7 +128,7 @@ export const DOMAIN_STATUS_MEANING = Object.freeze({
   DOMAIN_NOT_ESTABLISHED:
     'The valid common domain could not be established. This is not a defect and not a clean bill of health: it is unknown. An undetermined exclusion set is not an empty one.',
   BUDGET_EXHAUSTED:
-    'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. U2 built the mechanism: the child carries its own wall clock and ends itself cleanly, and the parent measures the child RSS and kills it, because on darwin the in-process memory limits cannot be set at all.',
+    'An execution budget ran out before a mathematical conclusion was reached. It establishes neither that the claim holds nor that it fails. U2 built the mechanism: the child carries its own wall clock and ends itself cleanly, and the parent measures the child RSS and kills it. Where the platform holds a memory limit inside the child as well, a refused allocation ends the run the same way.',
   FALSE_ON_STATED_DOMAIN:
     'that the claim fails at EVERY point of a non-empty declared domain, on complete '
     + 'symbolic evidence, or that it is a closed statement decided exactly. The `scope` '

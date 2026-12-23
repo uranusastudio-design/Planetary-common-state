@@ -1,5 +1,7 @@
 # PCS-MVL-V2 — U4 formal acceptance and freeze
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 > **Amended 2026-12-23.** `verification-report.mjs` was reopened on Alvin's
 > authorization for CROSS-01 and CROSS-02: the report believed a binding, and
 > evidence, written by its caller. See `PCS-MVL-V2-CROSS-REVIEW-01.md`. Refrozen the

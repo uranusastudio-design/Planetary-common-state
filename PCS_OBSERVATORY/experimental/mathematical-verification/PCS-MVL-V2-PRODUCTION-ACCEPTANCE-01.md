@@ -1,5 +1,7 @@
 # PCS-MVL V2 · production acceptance
 
+> **Record of 2026-12-23.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Date:** 2026-12-23 (Asia/Taipei) · **Site:** <https://planetarycommonstate.org/>
 
 ```
@@ -31,6 +33,15 @@ In a run against a website, 4 of the 15 browser tests are left out: they serve a
 broken page on purpose and run only locally.
 
 ## The first production run failed, and why
+
+> **Amendment 1 · 2026-12-24 (CROSS-06).** The cause below is stated more strongly
+> than the evidence allows. What was recorded: 119 of 378 files were missing or
+> old at 20:29:24 UTC, and the failed answer is the one the old importer gives.
+> What was not recorded: the bytes that browser received. So the failure is
+> **consistent with** a page loaded from a mixture of old and new modules; that
+> the browser "had received the old module" is an inference, and why the files
+> were mixed was not established. The sentence "for about a minute" describes
+> this one deployment; the next took about three. The rule in bold still holds.
 
 It began seconds after Cloudflare reported success. One browser test failed and
 119 files were missing or old (`production/attempt-1/`). About a minute later all

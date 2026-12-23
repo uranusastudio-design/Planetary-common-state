@@ -1,5 +1,7 @@
 # PCS-MVL V2 · U8 — Lean formalization, actually run
 
+> **Record of 2026-12-22.** Statuses and counts are those of that day. What is true now: `PCS-MVL-CURRENT-STATUS.md`.
+
 **Status:** IMPLEMENTED — the Lean backend is no longer `BACKEND_NOT_AVAILABLE`
 **Date:** 2026-12-22 (Asia/Taipei)
 **Values are computed and UNVALIDATED.** No independent human expert review.
