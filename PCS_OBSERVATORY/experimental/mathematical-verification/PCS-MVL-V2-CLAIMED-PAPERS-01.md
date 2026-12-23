@@ -96,8 +96,8 @@ machines and was not tried.
 
 ## 5 · What was wrong with PCS
 
-The papers found seven defects of the laboratory. All are repaired on the branch,
-each with a test that failed first.
+The papers, and the tests run because of them, found eight defects of the laboratory.
+All are repaired on the branch, each with a test that failed first.
 
 | | Defect | Effect |
 | --- | --- | --- |
@@ -108,9 +108,11 @@ each with a test that failed first.
 | PAPER-05 | a proof headed "Proof of Theorem A" went to the statement that stood before it | 13 proofs of three papers under the wrong statement |
 | PAPER-06 | labels made by a paper's own macros were unknown | 117 references of the BSD paper reported as missing |
 | PAPER-07 | the second name of a statement was unknown | 12 statements of the BSD paper |
+| PAPER-08 | a file the browser could not read was passed over in silence | the page went on showing the paper opened before |
 
-**PAPER-01 is in the release on the site.** The website does not run SymPy, so no
-visitor could meet it there; anyone who runs the laboratory at home could. None of
+**All eight are in the release on the site.** The website does not run SymPy, so no
+visitor could meet PAPER-01 to PAPER-04 there; anyone who runs the laboratory at
+home could. PAPER-08 is on the page itself. None of
 the 31 recorded result files holds a counterexample outside its domain.
 
 **PAPER-05 reached a published record.** In `papers/arxiv-2611.38136v2.proof-audit.json`

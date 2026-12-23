@@ -3,7 +3,7 @@
 
 ## Repaired on the branch, not released (2026-12-24)
 
-Reading three papers that claim a Millennium problem met seven defects of the
+Reading three papers that claim a Millennium problem met eight defects of the
 laboratory. The worst: a claim about positive numbers could be called false because
 of a negative one. All are repaired with tests. No capability status changes, and
 the site still serves the release below. `PCS-MVL-V2-CLAIMED-PAPERS-01.md`.
