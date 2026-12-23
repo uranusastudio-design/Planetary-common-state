@@ -24,6 +24,21 @@
 >
 > `CAP-05` stays `PARTIALLY_DEMONSTRATED`. Every run was made by PCS on one
 > computer. Reproduction by someone else has not happened.
+>
+> **Amendment 3 · 2026-12-24 · other machines.** The last two sentences describe
+> 2026-12-23. Since then:
+>
+> | Who and where | Commit | Result |
+> | --- | --- | --- |
+> | Muse, a separate Linux machine, Node 24.22.1, Python 3.12.3, Chromium | `ae65d454` | **not a complete reproduction**: 456 of 474 passed, 1 failed, 17 cancelled at first for want of a browser; the live page could not be reached; Lean as expected |
+> | PCS, three Ubuntu machines at GitHub, x64 and arm64, two versions of Node and of Python, new dependencies | `a9cc204f` | 498 of 498 on each |
+> | PCS, a new Lean project on Ubuntu x64 | `a9cc204f` | as recorded here, with Mathlib's compiled files from its cache |
+>
+> The failure that Muse found was real and is repaired. PCS's own runs show that
+> the result does not depend on one computer, one processor or one operating
+> system. They were made by the same team. Neither they nor Muse's are an outside
+> academic review, so `CAP-05` stays `PARTIALLY_DEMONSTRATED`. Evidence:
+> `PCS-MVL-V2-CROSS-PLATFORM-01.md`.
 
 **Date:** 2026-12-23 (Asia/Taipei) · FINAL DELIVERY CLOSURE item 6
 **`CAP-05 = PARTIALLY_DEMONSTRATED`** — one kind of reproduction is done, five are not.

@@ -1,5 +1,25 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 4 · 2026-12-24 · the cross-platform closure.** Reopened on Alvin's
+> instruction for defects only, after Muse's run on a second machine and GPT's
+> review. This amendment is part of the new frozen release.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> TESTED_CANDIDATE                    = a9cc204f
+> ROLLBACK_POINT                      = ae65d454
+> DEPLOYMENT_STATUS                   = PENDING
+> PRODUCTION_ACCEPTANCE               = PENDING
+> ```
+>
+> The suite is 498 tests: 478 in Node and 20 in a browser. All pass on macOS and on
+> Ubuntu, x64 and arm64. CROSS-01 to CROSS-08 are repaired. No capability verdict
+> changes. Results and what failed on the way: `PCS-MVL-V2-CROSS-PLATFORM-01.md`.
+
 > **Amendment 3 · 2026-12-23 · refrozen.** After the repairs were accepted on the
 > live site, Alvin said 「重新凍結」.
 >

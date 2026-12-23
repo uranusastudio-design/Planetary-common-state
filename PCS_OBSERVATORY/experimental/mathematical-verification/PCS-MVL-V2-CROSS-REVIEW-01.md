@@ -1,5 +1,11 @@
 # PCS-MVL V2 · cross review by GPT, and the controlled reopening
 
+> **Amendment 1 · 2026-12-24.** All eight findings are now repaired. CROSS-06,
+> CROSS-07 and CROSS-08 were closed in a second controlled reopening. The repairs
+> of CROSS-01 and CROSS-02 below were attacked again and **were not complete**: 13
+> of 38 attacks still got through. None does now. `chrome.mjs`, listed in section 4
+> as waiting without limit, no longer does. See `PCS-MVL-V2-CROSS-PLATFORM-01.md`.
+
 **Date:** 2026-12-23 (Asia/Taipei) · **Reviewed version:** `8757ad60`
 
 ```

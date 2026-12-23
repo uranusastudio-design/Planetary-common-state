@@ -1,6 +1,24 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
+## Cross-platform closure (2026-12-24)
+
+Reopened for defects only, after Muse ran V2 on Linux and GPT asked for a closure.
+All of CROSS-01 to CROSS-08 are now repaired.
+
+- Memory: each run says what limit really holds on its system. A refused
+  allocation is reported as exhaustion, never as an answer. Memory that the system
+  has compressed or swapped out counts towards the ceiling.
+- Reports: 13 of 38 attacks still got through after yesterday's repairs. None does
+  now. A record not made by this run is marked.
+- Browser: the window, a scrollbar and real overflow are measured apart.
+- Lean: a false axiom moved out of the reusable library into a control.
+- Records: one page says what is true now, `PCS-MVL-CURRENT-STATUS.md`.
+
+498 tests pass on macOS and on Ubuntu, x64 and arm64, in Chrome and Chromium.
+G-U7-01 stays open. No capability verdict changes. The failures on the way are kept:
+`PCS-MVL-V2-CROSS-PLATFORM-01.md`.
+
 ## V2 refrozen (2026-12-23)
 
 Alvin, after the repairs were accepted on the live site: 「重新凍結」. The frozen

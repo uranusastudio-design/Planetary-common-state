@@ -58,7 +58,54 @@ No assertion was reversed or removed to make a run pass. Changed:
 
 ## 4 · Results
 
-Pending: this file is part of the candidate that is being tested.
+All of this is one commit, `a9cc204f9df6addedc874933f2871047b477bc71`. The release
+commit after it changes records and evidence only, and is tested again as a whole.
+
+| Where | Node · Python · browser | Laboratory | Failed · cancelled · skipped |
+| --- | --- | --- | --- |
+| macOS 26.6.1, arm64, this Mac | 26.7.0 · 3.14.7 · Chrome 159 | **498 / 498** | 0 · 0 · 0 |
+| Ubuntu 24.04, x64 | 26.7.0 · 3.14.10 · Google Chrome | **498 / 498** | 0 · 0 · 0 |
+| Ubuntu 24.04, x64 | 24.22.1 · 3.12.16 · Chromium 158 | **498 / 498** | 0 · 0 · 0 |
+| Ubuntu 24.04, arm64 | 26.7.0 · 3.14.11 · Chromium 161 | **498 / 498** | 0 · 0 · 0 |
+| Debian container without `ps` | memory and counterexample tests only | 33 / 33 | 0 · 0 · 0 |
+
+| Check | Result |
+| --- | --- |
+| attacks on the report, 38 and 5 controls | 0 got through, on every machine above; 13 did on `ae65d454` |
+| memory refused at 480 places in the analysis | every one that reached the analysis is reported as `BUDGET_EXHAUSTED`; on `ae65d454` none of 470 was |
+| 102 historical controls, macOS and Ubuntu | differ from the record in elapsed milliseconds only |
+| repairs undone one at a time | **32 of 32** noticed by a test: 29 of the 29 that can be seen on macOS, 31 of the 31 on Ubuntu |
+| 4D viewer · geometric evolution · PCS-GEF | 45 / 45 · 139 / 139 · 19 / 19, macOS and Ubuntu |
+| Firefox 161, Ubuntu | 7 / 7 (`other-browsers.mjs`) |
+| Safari | `NOT_TESTED`. No macOS test machine became free, and on this Mac Safari does not accept remote control; switching that on is a security setting that was not touched |
+| Lean 4.35.0, Ubuntu x64, from an empty folder | `Cap04` and `PcsVerify` build; five Pauli theorems rest on `propext`, `Classical.choice`, `Quot.sound`; `SorryControl` names `sorryAx`; `FalseControl` fails; `leanchecker` accepts |
+| legitimate results, old code against new | identical, 91,731 characters |
+
+**Lean, precisely.** The compiled files of Mathlib were downloaded from the
+Mathlib project's cache. They were not rebuilt from source here, nor on Muse's
+machine. What was compiled is PCS's own Lean code.
+
+**Muse's own run** of `ae65d454` stands as recorded: 456 of 474 passed, the live
+page not tested, Lean as expected. It is not a result for this commit. A second run
+on the released commit has been asked for: `PCS-MVL-V2-MUSE-ACCEPTANCE-01.md`.
+
+**Runs that failed**, all kept in `raw/regression/`:
+
+- `failed-1-chromium-*`: on the first candidate, `ef17550b`, Chromium did not start
+  on Ubuntu 24.04. That system lets only listed programs build the browser's
+  sandbox. The setting was changed on the test machine; the test still runs with
+  the sandbox on. 20 browser tests were cancelled in each.
+- `failed-1-no-ps-*`: the container lacked a library that Node needs.
+- `macos-busy-*`: `ef17550b` on this Mac at load 24, 493 of 495. One failure was
+  the compressed memory of section 1, a real defect. The other is G-U7-01, which is
+  **still open**.
+
+The Linux machines are GitHub's, started by PCS. They are other machines, not
+other people. `raw/test-machines.yml.txt` is what they ran.
+
+**Before publishing**, on Cloudflare's preview of `a9cc204f`: 484 of 484 files
+identical to git, the other PCS modules 451 of 451, and 16 of 16 tests in Chrome.
+The other four put defects back and run only locally.
 
 ## 5 · Not defended, not claimed
 

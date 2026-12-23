@@ -39,6 +39,11 @@ refrozen (`PCS-MVL-V2-G-REL-01-CLOSURE-01.md`); U3 was reopened and refrozen
 earlier. The suite is 449 tests in Node and 15 in a real browser. U8 step 4 is
 `NOT_COMPLETE`. The current statuses are in `PCS-MVL-V2-FREEZE-RECORD-01.md`.
 
+Updated 2026-12-24: reopened for defects found on a second machine and in GPT's
+review, and frozen again. The suite is 478 tests in Node and 20 in a browser, on
+macOS and Linux (`PCS-MVL-V2-CROSS-PLATFORM-01.md`). No unit was added, and no
+capability verdict changed.
+
 Updated 2026-12-23, after GPT's cross review: `verification-report.mjs` (U4) and
 the page were reopened for CROSS-01 to CROSS-05, and one sentence of
 `proof-audit.mjs` (U5) was corrected. Deployed as `7ff3ee0d` and
