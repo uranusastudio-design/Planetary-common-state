@@ -24,6 +24,7 @@ import re
 import sys
 
 import sympy
+from sympy.core.assumptions import _assume_defined as KNOWN_ASSUMPTIONS
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application
 
 
@@ -94,9 +95,14 @@ def run_job(armed) -> None:
                    "detail": f"domain {domain} gives nothing to check over"}, sys.stdout)
         return
 
+    extra, refused = declared_assumptions(job)
+    if refused:
+        json.dump({"status": "CONTRACT_REFUSED", "detail": refused}, sys.stdout)
+        return
     assumptions = dict(DOMAIN_ASSUMPTIONS[domain])
     assumptions.update(job.get("assumptions") or {})
     symbols = {name: sympy.Symbol(name, **assumptions) for name in job["freeVariables"]}
+    candidates = counterexample_search.candidates_for(domain, extra)
     declared_functions = job.get("declaredFunctions") or {}
 
     # U3. Read the text BEFORE it becomes a mathematical object. Without this
@@ -193,7 +199,8 @@ def run_job(armed) -> None:
     with budget:
         try:
             budget.enter_stage("domain analysis")
-            domain_record = analyse_domain(job, domain, declared_functions)
+            domain_record = within_assumptions(
+                analyse_domain(job, domain, declared_functions), extra)
 
             budget.enter_stage("simplify")
             verdict = sympy.simplify(expr)
@@ -204,12 +211,10 @@ def run_job(armed) -> None:
                 # Refutation is the stronger result and is not displaced by a
                 # domain finding: a claim shown false is settled.
                 out = {"status": "FALSE_WITH_WITNESS",
-                       "witness": find_witness(expr, symbols,
-                                               counterexample_search.candidates_for(domain)),
+                       "witness": find_witness(expr, symbols, candidates),
                        "basis": "SIMPLIFY_REDUCED_TO_FALSE",
                        "detail": "simplify reduced the relation to False"}
-                out = legitimate_refutation(
-                    out, claim, counterexample_search.candidates_for(domain))
+                out = legitimate_refutation(out, claim, candidates)
             elif domain_record.get("valid") == domain_analysis.DEFECT:
                 # A PROVEN undefined point inside the declared domain is a
                 # finding about the claim as stated, and it does not depend
@@ -227,10 +232,10 @@ def run_job(armed) -> None:
                     expr, symbols, domain,
                     domain_record.get("valid") == domain_analysis.ESTABLISHED,
                     budget, find_witness, domain_analysis.undefined_at_point,
+                    extra,
                 )
                 out.setdefault("simplifyReturned", str(verdict)[:200])
-                out = legitimate_refutation(
-                    out, claim, counterexample_search.candidates_for(domain))
+                out = legitimate_refutation(out, claim, candidates)
         except (execution_budget.BudgetExhausted, MemoryError) as ended:
             budget.release_memory_limit()  # or the report itself could not be written
             exhausted = (ended if isinstance(ended, execution_budget.BudgetExhausted)
@@ -247,6 +252,44 @@ def run_job(armed) -> None:
     out["semantics"] = semantic_fidelity.record(job["expression"], semantic, expr)
     out["parameters"] = semantic_fidelity.parameter_conditions(semantic)
     json.dump(out, sys.stdout)
+
+
+def declared_assumptions(job):
+    """(assumptions beyond the domain, why they cannot be used).
+
+    SymPy accepts any keyword as an assumption and ignores the ones it does
+    not know, so `{"x": "positive"}` used to change nothing and was still
+    reported back as an assumption used. What cannot be applied is refused.
+    """
+    given = job.get("assumptions") or {}
+    if not isinstance(given, dict):
+        return {}, ("assumptions must map a SymPy assumption name to true or false; "
+                    f"got a {type(given).__name__}, which this engine cannot apply")
+    unusable = sorted(str(name) for name, value in given.items()
+                      if name not in KNOWN_ASSUMPTIONS or not isinstance(value, bool))
+    if unusable:
+        return {}, (f"assumption(s) this engine cannot apply: {', '.join(unusable)[:160]}. "
+                    "An assumption that is dropped changes the question, so nothing was run")
+    return dict(given), None
+
+
+def within_assumptions(record, extra):
+    """A domain defect found on the whole domain, under narrower assumptions.
+
+    The analysis runs on the declared domain and does not see `nonzero`. Its
+    ESTABLISHED carries over to any part of that domain; its DEFECT does not,
+    because the undefined point may be one the assumption removed.
+    """
+    if extra and record.get("valid") == domain_analysis.DEFECT:
+        return {**record, "valid": domain_analysis.NOT_ESTABLISHED,
+                "assumptionNote": "undefined points were found on the declared domain; whether "
+                                  "any of them satisfies the declared assumptions was not decided"}
+    return record
+
+
+def witness_value(trial):
+    """A candidate as the record carries it: an integer, or exact text."""
+    return trial if isinstance(trial, int) else str(trial)
 
 
 def witness_on_sides(claim, candidates):
@@ -271,7 +314,7 @@ def witness_on_sides(claim, candidates):
         outcome = claim.relation_at(point, domain_analysis.undefined_at_point)
         if outcome["verdict"] != semantic_fidelity.FAILS:
             continue
-        witness = {str(symbol): trial for symbol in symbols}
+        witness = {str(symbol): witness_value(trial) for symbol in symbols}
         legitimacy = semantic_fidelity.witness_legitimacy(
             claim, witness, domain_analysis.undefined_at_point)
         if not legitimacy["legitimate"]:
@@ -669,6 +712,10 @@ def check_witness(job) -> None:
         json.dump({"status": "CONTRACT_REFUSED",
                    "detail": f"domain {domain} gives nothing to check over"}, sys.stdout)
         return
+    extra, refused = declared_assumptions(job)
+    if refused:
+        json.dump({"status": "CONTRACT_REFUSED", "detail": refused}, sys.stdout)
+        return
     assumptions = dict(DOMAIN_ASSUMPTIONS[domain])
     assumptions.update(job.get("assumptions") or {})
     symbols = {name: sympy.Symbol(name, **assumptions) for name in job["freeVariables"]}
@@ -792,6 +839,11 @@ def check_witness(job) -> None:
             emit({"status": "WITNESS_OUTSIDE_DOMAIN",
                   "detail": f"{value} is not an integer"}, expr)
             return
+        if not counterexample_search.admits(value, domain, extra):
+            emit({"status": "WITNESS_OUTSIDE_DOMAIN",
+                  "detail": f"{value} is not established to lie in {domain} under the "
+                            f"declared assumptions {extra}"}, expr)
+            return
 
     witness_text = {str(k): str(v) for k, v in point.items()}
 
@@ -877,9 +929,14 @@ def find_witness(expr, symbols, candidates=None):
     names = list(symbols)
     for trial in (candidates if candidates is not None else range(-8, 9)):
         point = {symbols[n]: sympy.sympify(trial) for n in names}
+        # A symbol declared nonzero is not asked about at 0.
+        if any(getattr(value, f"is_{name}", None) is not wanted
+               for symbol, value in point.items()
+               for name, wanted in symbol.assumptions0.items()):
+            continue
         try:
             if expr.subs(point) is sympy.false:
-                return {n: trial for n in names}
+                return {n: witness_value(trial) for n in names}
         except MemoryError:  # not an answer: see execution_budget.py
             raise
         except Exception:  # noqa: BLE001

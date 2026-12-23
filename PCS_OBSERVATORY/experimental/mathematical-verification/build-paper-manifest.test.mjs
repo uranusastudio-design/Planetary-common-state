@@ -108,3 +108,75 @@ test('embedded instructions in a paper are reported through the registry, not ac
   // It changes nothing about the extraction: the document is still parsed.
   assert.equal(built.record.extractions.length, 4);
 });
+
+/* ---- what three published papers did that the toy document did not --------
+ * Found 2026-12-24. A proof whose own heading names another statement was
+ * attached to whichever statement happened to stand before it: 13 proofs in
+ * three papers, one of them in the paper PCS had already recorded. */
+
+const FAR = String.raw`
+\newcommand{\readersec}[2]{\section{#2}\hypertarget{sub:#1}{}\label{sub:#1}\ignorespaces}
+\newcommand{\inner}[1]{\label{ch:#1}}
+\newcommand{\mainchapter}[2]{\inner{#1}\section*{#2}}
+\newenvironment{bigpart}[2]{\part*{#1}\label{iii:#2}}{\par}
+\begin{bigpart}{One}{first}
+\mainchapter{4}{Heights}
+\begin{theorem}\label{thm:far}
+Stated here, proved far below; see \Cref{ch:4,iii:first}.
+\end{theorem}
+\begin{theorem}\label{thm:pieces}
+Proved in two pieces.
+\end{theorem}
+\readersec{4.1}{Tools \emph{and} more}
+\begin{lemma}\label{lem:near}
+A lemma nobody proves here; see \Cref{sub:4.1} and \ref{sub:9.9}.
+\end{lemma}
+\begin{proof}[Proof of \Cref{thm:far} from Lemma~\ref{lem:helper}]
+Uses \Cref{lem:helper} and \eqref{u:bound}.
+\end{proof}
+\begin{lemma}\label{lem:helper}
+\begin{equation}\label{u:bound} x \le 1 \end{equation}
+\end{lemma}
+\begin{proof}
+Plain, uses \eqref{u:bound}.
+\end{proof}
+\begin{proof}[Proof of $(1)\Rightarrow(2)$ in Theorem~\ref{thm:pieces}]
+Uses \Cref{lem:helper}.
+\end{proof}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:pieces}]
+Uses \Cref{thm:far}.
+\end{proof}
+\begin{proof}[Proof of \eqref{u:bound}]
+Belongs to no statement.
+\end{proof}
+\end{bigpart}`;
+
+test('a proof that names its statement is attached to that one, however far away', () => {
+  const a = analyse(FAR);
+  assert.match(a.proofFor.get('thm:far').body, /lem:helper/);
+  assert.equal(a.proofFor.get('thm:far').attachedBy, 'NAMED_IN_PROOF_HEADING');
+  // The statement it happened to follow does not get it, and neither does the
+  // one the heading only says it is deduced FROM.
+  assert.equal(a.proofFor.has('lem:near'), false);
+  assert.equal(a.proofFor.get('lem:helper').attachedBy, 'IMMEDIATELY_FOLLOWS');
+  assert.match(a.proofFor.get('lem:helper').body, /^\s*Plain/);
+});
+
+test('a proof given in pieces contributes every piece to the graph', () => {
+  const edges = buildFromTex({ tex: FAR, registration }).graph.edges().filter((e) => e.from === 'thm:pieces').map((e) => e.to);
+  assert.deepEqual(edges.sort(), ['lem:helper', 'thm:far']);
+});
+
+test('labels made by the paper\'s own macros are labels', () => {
+  const a = analyse(FAR);
+  for (const label of ['ch:4', 'sub:4.1', 'iii:first']) assert.ok(a.allLabels.has(label), label);
+  // The template itself is not a label, and a reference to nothing is still
+  // reported: exactly one here, \ref{sub:9.9}.
+  assert.equal([...a.allLabels.keys()].some((x) => x.includes('#')), false);
+  assert.equal(buildFromTex({ tex: FAR, registration }).structure.unresolvedReferences, 1);
+});
+
+test('an equation is known by its environment, not by an eq: prefix', () => {
+  const built = buildFromTex({ tex: FAR, registration });
+  assert.ok(built.graph.edges().some((e) => e.from === 'thm:far' && e.to === 'u:bound'));
+});

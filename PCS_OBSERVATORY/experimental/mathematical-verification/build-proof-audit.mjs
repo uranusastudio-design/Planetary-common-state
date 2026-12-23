@@ -14,7 +14,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { analyse } from './build-paper-manifest.mjs';
+import { analyse, proofText } from './build-paper-manifest.mjs';
 import { locateProof, reachableFrom, PROOF_LOCATION, PROOF_VALIDITY } from './audit-statements.mjs';
 
 const STATEMENT_PREFIXES = ['thm:', 'prop:', 'lem:', 'cor:', 'def:', 'conj:'];
@@ -54,7 +54,7 @@ export function buildAudit({ tex, root }) {
     if (!found) continue;
     located.set(s.label, found);
 
-    let region = s.body + (a.proofFor.get(s.label)?.body ?? '');
+    let region = s.body + proofText(a.proofFor.get(s.label));
     const deferredTo = found.evidence.targetsDefinedInDocument ?? [];
     for (const target of deferredTo) {
       if (!target.startsWith('sec:')) continue;
@@ -70,7 +70,7 @@ export function buildAudit({ tex, root }) {
   const edges = [];
   for (const [label, region] of regionOf) {
     const refs = new Set();
-    for (const m of region.matchAll(/\\(?:ref|eqref)\{([^}]+)\}/g)) {
+    for (const m of region.matchAll(/\\(?:eq|auto|name|c|C)?ref\*?\{([^}]+)\}/g)) {
       for (const part of m[1].split(',')) refs.add(part.trim());
     }
     for (const target of refs) {

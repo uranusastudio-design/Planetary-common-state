@@ -52,6 +52,89 @@ function buildLineIndex(text) {
 const firstLabel = (body) => (body.match(/\\label\{([^}]+)\}/) || [])[1] ?? null;
 const allOf = (body, command) => [...body.matchAll(new RegExp(`\\\\${command}\\{([^}]+)\\}`, 'g'))].flatMap((m) => m[1].split(',').map((x) => x.trim()));
 
+/* A reference to a label, in any of the forms LaTeX and cleveref give it. */
+const REFERENCE = '(?:eq|auto|name|c|C)?ref\\*?';
+
+/** The labels of the statements a proof says, in its own heading, that it is
+ *  the proof OF. `[Proof of Theorem~\ref{a} from Lemma~\ref{b}]` names a and
+ *  only leans on b. null when the heading names nothing. */
+function namedByHeading(proof) {
+  const heading = (proof.body.match(/^\s*\[((?:[^[\]]|\[[^\]]*\])*)\]/) || [])[1];
+  if (!heading) return null;
+  const named = allOf(heading.split(/\b(?:from|assuming|using|given|via|modulo)\b/)[0], REFERENCE);
+  return named.length ? named : null;
+}
+
+/** One balanced {...} at or after `from`, skipping blanks. */
+function argumentAt(text, from) {
+  let i = from;
+  while (/\s/.test(text[i] ?? '')) i++;
+  if (text[i] !== '{') return null;
+  for (let depth = 0, j = i; j < text.length; j++) {
+    if (text[j] === '\\') j++;
+    else if (text[j] === '{') depth++;
+    else if (text[j] === '}' && --depth === 0) return { value: text.slice(i + 1, j), end: j + 1 };
+  }
+  return null;
+}
+
+const argumentsAt = (text, from, count) => {
+  const values = [];
+  for (let at = from; values.length < count;) {
+    const next = argumentAt(text, at);
+    if (!next) return null;
+    values.push(next.value); at = next.end;
+  }
+  return values;
+};
+
+/** Labels the paper makes through its own macros, with their positions.
+ *
+ * `\newcommand{\readersec}[2]{\section{#2}\label{sub:#1}}` puts no literal
+ * `\label{sub:4.1}` anywhere, and every reference to it used to be reported as
+ * unresolved. Conditionals are not evaluated: a macro that labels in one of
+ * two branches is read as able to make either label. */
+function labelsFromMacros(tex) {
+  const macros = new Map();
+  const defined = [];
+  for (const m of tex.matchAll(/\\(?:re)?new(command|environment)\*?\s*(?:\{\s*\\?([A-Za-z@]+)\s*\}|\\([A-Za-z@]+))\s*\[(\d)\]/g)) {
+    const body = argumentAt(tex, m.index + m[0].length);
+    if (!body) continue;
+    defined.push([m.index, body.end]);
+    macros.set(m[2] ?? m[3], { environment: m[1] === 'environment', count: Number(m[4]), body: body.value });
+  }
+  const fill = (template, values) => template.replace(/#(\d)/g, (whole, n) => values[n - 1] ?? whole);
+  const uses = (text, name, macro) => [...text.matchAll(new RegExp(macro.environment ? `\\\\begin\\{${name}\\}` : `\\\\${name}(?![A-Za-z@])`, 'g'))]
+    .map((m) => ({ index: m.index, values: argumentsAt(text, m.index + m[0].length, macro.count) })).filter((u) => u.values);
+  const templates = new Map();
+  const templatesOf = (name, depth = 0) => {
+    if (templates.has(name)) return templates.get(name);
+    if (depth > 8) return [];
+    const { body } = macros.get(name);
+    const found = [...body.matchAll(/\\label\{([^}]*#\d[^}]*)\}/g)].map((m) => m[1]);
+    for (const [other, macro] of macros) {
+      if (other === name || !body.includes(other)) continue;
+      const inner = templatesOf(other, depth + 1);
+      if (inner.length) for (const use of uses(body, other, macro)) found.push(...inner.map((t) => fill(t, use.values)));
+    }
+    if (depth === 0) templates.set(name, found);
+    return found;
+  };
+  const labels = [];
+  for (const [name, macro] of macros) {
+    const made = templatesOf(name);
+    if (!made.length) continue;
+    for (const use of uses(tex, name, macro)) {
+      if (defined.some(([from, to]) => use.index >= from && use.index < to)) continue;
+      for (const template of made) labels.push({ label: fill(template, use.values).trim(), index: use.index });
+    }
+  }
+  return labels;
+}
+
+/** Every piece of a statement's proof, as one text to read references from. */
+export const proofText = (proof) => (proof ? [proof, ...proof.further].map((p) => p.body).join('\n') : '');
+
 export function analyse(tex) {
   // eslint-disable-next-line no-unused-vars
   const statementEnvironments = Object.keys(STATEMENT_ENVIRONMENTS);
@@ -61,8 +144,19 @@ export function analyse(tex) {
 
   // A proof belongs to the statement it immediately follows, if nothing else
   // intervenes. Anything ambiguous is left unattached rather than guessed.
-  const proofFor = new Map();
+  // Except where the proof says whose it is: then its heading decides, near or
+  // far, and the statement it happens to follow gets nothing. Until 2026-12-24
+  // the heading was not read, and in three papers 13 proofs were attached to a
+  // statement they do not prove.
+  const pieces = new Map();
+  const attach = (label, proof, attachedBy) => pieces.set(label, [...(pieces.get(label) ?? []), { ...proof, attachedBy }]);
+  const known = new Set(statements.map((s) => firstLabel(s.body)).filter(Boolean));
   for (const proof of proofs) {
+    const named = namedByHeading(proof);
+    if (named) {
+      for (const label of named) if (known.has(label)) attach(label, proof, 'NAMED_IN_PROOF_HEADING');
+      continue;
+    }
     const before = statements.filter((s) => s.end <= proof.start);
     const candidate = before[before.length - 1];
     if (!candidate) continue;
@@ -73,8 +167,9 @@ export function analyse(tex) {
     // statement environment.
     if (new RegExp(`\\\\begin\\{(${statementEnvironments.join('|')})\\}`).test(between)) continue;
     const label = firstLabel(candidate.body);
-    if (label) proofFor.set(label, proof);
+    if (label) attach(label, proof, 'IMMEDIATELY_FOLLOWS');
   }
+  const proofFor = new Map([...pieces].map(([label, [first, ...further]]) => [label, { ...first, further }]));
 
   const labelled = statements.map((s) => ({ ...s, label: firstLabel(s.body) }));
   const byLabel = new Map(labelled.filter((s) => s.label).map((s) => [s.label, s]));
@@ -83,9 +178,14 @@ export function analyse(tex) {
   // the ones that matter here: this paper carries its argument through
   // \eqref, not through references to lemma names.
   const allLabels = new Map();
-  for (const match of tex.matchAll(/\\label\{([^}]+)\}/g)) allLabels.set(match[1], lineOf(match.index));
+  for (const match of tex.matchAll(/\\label\{([^}]+)\}/g)) if (!match[1].includes('#')) allLabels.set(match[1], lineOf(match.index));
   const equationLabels = new Set([...allLabels.keys()].filter((x) => x.startsWith('eq:')));
+  for (const equation of equations) for (const label of allOf(equation.body, 'label')) equationLabels.add(label);
   const sectionLabels = new Set([...allLabels.keys()].filter((x) => x.startsWith('sec:') || x.startsWith('part:')));
+  for (const { label, index } of labelsFromMacros(tex)) {
+    if (allLabels.has(label)) continue;
+    allLabels.set(label, lineOf(index)); sectionLabels.add(label);
+  }
 
   return { statements: labelled, proofs, equations, proofFor, byLabel, allLabels, equationLabels, sectionLabels, statementEnvironments };
 }
@@ -107,7 +207,7 @@ export function buildFromTex({ tex, registration }) {
       sourceExcerpt: null,
       producedBy: 'ORIGINAL_LATEX',
       status: 'EXTRACTION_VERIFIED',
-      notes: [`line ${statement.line}`, a.proofFor.has(statement.label) ? 'proof environment attached' : 'no proof environment immediately follows'],
+      notes: [`line ${statement.line}`, a.proofFor.has(statement.label) ? 'proof environment attached' : 'no proof environment immediately follows, and none names it'],
     });
   }
 
@@ -129,7 +229,7 @@ export function buildFromTex({ tex, registration }) {
   // External references, one node per cited key actually used.
   const cited = new Set();
   for (const statement of a.statements) {
-    const body = statement.body + (a.proofFor.get(statement.label)?.body ?? '');
+    const body = statement.body + proofText(a.proofFor.get(statement.label));
     for (const key of allOf(body, 'cite')) cited.add(key);
   }
   for (const key of cited) graph.addNode({ id: `cite:${key}`, type: 'EXTERNAL_REFERENCE', statement: `[withheld] bibliography entry ${key}` });
@@ -141,8 +241,8 @@ export function buildFromTex({ tex, registration }) {
   const equationsUsed = new Set();
   for (const statement of a.statements) {
     if (!statement.label) continue;
-    const body = statement.body + (a.proofFor.get(statement.label)?.body ?? '');
-    for (const target of allOf(body, 'eqref')) if (a.equationLabels.has(target)) equationsUsed.add(target);
+    const body = statement.body + proofText(a.proofFor.get(statement.label));
+    for (const target of allOf(body, REFERENCE)) if (a.equationLabels.has(target)) equationsUsed.add(target);
   }
   for (const label of equationsUsed) {
     graph.addNode({ id: label, type: 'EQUATION', statement: `[withheld] numbered equation at line ${a.allLabels.get(label)}`, verificationStatus: 'NOT_RUN' });
@@ -152,9 +252,9 @@ export function buildFromTex({ tex, registration }) {
   for (const statement of a.statements) {
     if (!statement.label) continue;
     const proof = a.proofFor.get(statement.label);
-    const body = statement.body + (proof?.body ?? '');
+    const body = statement.body + proofText(proof);
     const seen = new Set();
-    for (const target of [...allOf(body, 'ref'), ...allOf(body, 'eqref'), ...allOf(body, 'autoref'), ...allOf(body, 'cref'), ...allOf(body, 'Cref')]) {
+    for (const target of allOf(body, REFERENCE)) {
       if (target === statement.label) continue;
       if (a.sectionLabels.has(target)) { sectionRefs++; continue; }   // navigational, not derivational
       if (!a.allLabels.has(target)) { unresolvedRefs++; continue; }

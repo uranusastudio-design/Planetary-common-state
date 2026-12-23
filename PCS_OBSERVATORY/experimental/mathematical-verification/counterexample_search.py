@@ -67,11 +67,26 @@ DOMAIN_SETS = {
 RATIONAL_DOMAINS = ("REAL", "POSITIVE_REAL")
 
 
-def candidates_for(domain_name):
-    """The exact points the scan will try, for this declared domain."""
+def candidates_for(domain_name, assumptions=None):
+    """The exact points the scan will try: only points the claim is about.
+
+    Repaired 2026-12-24. The integers -8..8 used to be offered for every
+    domain, and nothing downstream asked whether the point belonged there, so
+    a claim stated for x > 0 and true for every x > 0 was refuted at x = -8.
+    """
+    points = INTEGER_CANDIDATES
     if domain_name in RATIONAL_DOMAINS:
-        return INTEGER_CANDIDATES + RATIONAL_CANDIDATES
-    return INTEGER_CANDIDATES
+        points = points + RATIONAL_CANDIDATES
+    return tuple(p for p in points if admits(sympy.sympify(p), domain_name, assumptions))
+
+
+def admits(value, domain_name, assumptions=None):
+    """Whether the claim is about this value: in the declared domain, and
+    satisfying every further assumption. Anything short of a definite yes is
+    a no, because a point that may not belong cannot refute."""
+    return _in_domain(value, domain_name) and all(
+        getattr(value, f"is_{name}", None) is wanted
+        for name, wanted in (assumptions or {}).items())
 
 
 def _in_domain(value, domain_name):
@@ -116,7 +131,7 @@ def _is_complete(solution):
     return True
 
 
-def _exact_point_in(solution, domain_name, seen=0):
+def _exact_point_in(solution, domain_name, seen=0, assumptions=None):
     """One exact element of a solution set, or None.
 
     Only shapes with an element that can be named exactly. An Interval gives
@@ -126,7 +141,7 @@ def _exact_point_in(solution, domain_name, seen=0):
         return None
     if isinstance(solution, sympy.FiniteSet):
         for element in solution.args:
-            if element.is_number and _in_domain(element, domain_name):
+            if element.is_number and admits(element, domain_name, assumptions):
                 return element
         return None
     if isinstance(solution, sympy.Interval):
@@ -140,19 +155,19 @@ def _exact_point_in(solution, domain_name, seen=0):
         else:
             point = sympy.Integer(0)
         point = sympy.nsimplify(point)
-        if solution.contains(point) is sympy.true and _in_domain(point, domain_name):
+        if solution.contains(point) is sympy.true and admits(point, domain_name, assumptions):
             return point
         return None
     if isinstance(solution, (sympy.Union, sympy.Complement)):
         for part in solution.args:
-            found = _exact_point_in(part, domain_name, seen + 1)
+            found = _exact_point_in(part, domain_name, seen + 1, assumptions)
             if found is not None:
                 return found
         return None
     if isinstance(solution, sympy.sets.fancysets.ImageSet):
         try:
             point = sympy.nsimplify(solution.lamda(0))
-            if point.is_number and _in_domain(point, domain_name):
+            if point.is_number and admits(point, domain_name, assumptions):
                 return point
         except MemoryError:  # not an answer: see execution_budget.py
             raise
@@ -205,7 +220,7 @@ def applicability(expr, symbols, domain_name):
 
 
 def search(expr, symbols, domain_name, domain_established, budget,
-           find_witness, undefined_at_point):
+           find_witness, undefined_at_point, assumptions=None):
     """The full chain. Returns a result dict, or None to leave the verdict alone.
 
     `find_witness` and `undefined_at_point` are passed in rather than
@@ -227,7 +242,7 @@ def search(expr, symbols, domain_name, domain_established, budget,
         return {
             "status": "UNDECIDED",
             "basis": "SOLVER_NOT_APPLICABLE",
-            "searchedCandidates": len(candidates_for(domain_name)),
+            "searchedCandidates": len(candidates_for(domain_name, assumptions)),
             "detail": f"the candidate scan found nothing and restricted solving was not attempted: {refusal}",
             "establishes": "nothing. A finite scan that finds no counterexample does not establish the claim.",
         }
@@ -293,7 +308,7 @@ def search(expr, symbols, domain_name, domain_established, budget,
         }
 
     budget.enter_stage("counterexample verification")
-    point = _exact_point_in(solution, domain_name)
+    point = _exact_point_in(solution, domain_name, assumptions=assumptions)
     if point is None:
         return {
             "status": "UNDECIDED",

@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checkWithSympy, CHECK_STATUS } from './proof-check.mjs';
+import { checkWithSympy, refuteWithWitness, CHECK_STATUS } from './proof-check.mjs';
 import {
   createSympyRunner, readRss, readHeld, isAlive, DEFAULT_BUDGET, memoryEnforcement,
 } from './sympy-runner.mjs';
@@ -646,4 +646,64 @@ test('every handler that catches everything lets a refused allocation through fi
     }
   }
   assert.ok(seen >= 30, `${seen} handlers were looked at`);
+});
+
+/* ---- a counterexample must lie where the claim was made ------------------
+ * Found 2026-12-24 while checking a step of a published paper: the claim was
+ * stated for positive reals and PCS refuted it at n = -8. The scan offered
+ * the same integers whatever the declared domain was, and nothing after it
+ * asked whether the point belonged there. A correct claim came back FALSE. */
+
+test('a claim is never refuted by a point outside its declared domain', { skip }, async () => {
+  const runner = createSympyRunner(VENV);
+  // True for every x > 0, false at x = -8.
+  const text = 'x/(1+x)**3 <= 1/(1+x)**2';
+  for (const domain of ['POSITIVE_REAL', 'NATURAL']) {
+    const r = await checkWithSympy(claim(text, domain), { runner });
+    assert.notEqual(r.status, CHECK_STATUS.FALSE_WITH_WITNESS, `${domain}: ${JSON.stringify(r.witness)}`);
+  }
+  // Still refuted where it is false: the check became stricter, not blinder.
+  const everywhere = await checkWithSympy(claim('x**3 >= x**2 - x', 'REAL'), { runner });
+  assert.equal(everywhere.status, CHECK_STATUS.FALSE_WITH_WITNESS);
+});
+
+test('a false claim on a positive domain is refuted by a point of that domain', { skip }, async () => {
+  const runner = createSympyRunner(VENV);
+  for (const [text, domain] of [['x**3 < 0', 'POSITIVE_REAL'], ['Eq(x**2+1, 0)', 'POSITIVE_REAL'],
+    ['Eq(x, x+1)', 'NATURAL'], ['Eq(x**2, x)', 'NATURAL']]) {
+    const r = await checkWithSympy(claim(text, domain), { runner });
+    assert.equal(r.status, CHECK_STATUS.FALSE_WITH_WITNESS, text);
+    assert.ok(Number(r.witness.x) > 0, `${text} on ${domain}: ${r.witness.x}`);
+  }
+});
+
+test('a declared assumption binds the counterexample too', { skip }, async () => {
+  const runner = createSympyRunner(VENV);
+  const text = 'x**3 >= x**2 - x';
+  const r = await checkWithSympy({ ...claim(text), assumptions: { nonnegative: true } }, { runner });
+  assert.notEqual(r.status, CHECK_STATUS.FALSE_WITH_WITNESS, JSON.stringify(r.witness));
+  const offered = await refuteWithWitness({ ...claim(text), assumptions: { nonnegative: true } }, { x: '-8' }, { runner });
+  assert.equal(offered.status, 'WITNESS_OUTSIDE_DOMAIN');
+  // 1/x is undefined at 0, and x = 0 is exactly what `nonzero` removed.
+  const removed = await checkWithSympy({ ...claim('Eq(x/x, 1)'), assumptions: { nonzero: true } }, { runner });
+  assert.notEqual(removed.status, 'UNDEFINED_IN_STATED_DOMAIN');
+});
+
+test('an assumption the engine cannot apply is refused, not dropped', { skip }, async () => {
+  const runner = createSympyRunner(VENV);
+  for (const assumptions of [{ x: 'positive' }, { x: { positive: true } }, ['x is positive'], { wobbly: true }]) {
+    const r = await checkWithSympy({ ...claim('Eq(sqrt(x**2), x)'), assumptions }, { runner });
+    assert.equal(r.status, CHECK_STATUS.CONTRACT_REFUSED, JSON.stringify(assumptions));
+    assert.match(r.detail, /assumption/i);
+  }
+});
+
+test('a claim in two variables gets an answer, not a crash', { skip }, async () => {
+  const runner = createSympyRunner(VENV);
+  // True for all x, y > 0. The old scan stepped outside the domain, came back
+  // with an exact rational it could not write down, and the run died.
+  const r = await checkWithSympy({ ...claim('x*y/(1+x)**3 <= y/(1+x)**2', 'POSITIVE_REAL'), freeVariables: ['x', 'y'] }, { runner });
+  assert.doesNotMatch(String(r.detail), /Traceback/);
+  assert.equal(r.status, CHECK_STATUS.UNDECIDED);
+  assert.equal(r.basis, 'SOLVER_NOT_APPLICABLE');
 });

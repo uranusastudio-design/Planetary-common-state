@@ -79,11 +79,11 @@ export function buildLayers({ tex, root }) {
       offset: statement.start,
       method: MATCH_METHOD.LABEL_IN_STATEMENT,
     });
-    if (proof) {
+    for (const piece of proof ? [proof, ...proof.further] : []) {
       explicitRegions.push({
         owner: statement.label,
-        text: proof.body,
-        offset: proof.start,
+        text: piece.body,
+        offset: piece.start,
         method: MATCH_METHOD.LABEL_IN_ATTACHED_PROOF,
       });
     }
