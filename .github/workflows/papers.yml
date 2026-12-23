@@ -1,0 +1,19 @@
+name: papers that claim a Millennium problem
+on: { push: { branches: [ci/claimed-suite] } }
+permissions: { contents: read }
+concurrency: { group: claimed-papers-2, cancel-in-progress: true }
+env:
+  TARGET: ebd0ddbad3ea78b6548c572f25bc42d95bb2dce0
+defaults: { run: { shell: bash } }
+jobs:
+  papers:
+    name: PCS reads the papers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - { uses: actions/checkout@v4, with: { ref: '${{ env.TARGET }}', path: src } }
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - { uses: actions/setup-python@v5, with: { python-version: '3.14' } }
+      - run: python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+      - run: cd src/PCS_OBSERVATORY/experimental/mathematical-verification && node claimed-papers-01/run.mjs --fetch "$RUNNER_TEMP/papers"
+      - run: cd src/PCS_OBSERVATORY/experimental/mathematical-verification && MVL_PYTHON="$RUNNER_TEMP/venv/bin/python" node claimed-papers-01/run.mjs "$RUNNER_TEMP/papers"
