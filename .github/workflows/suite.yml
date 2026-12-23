@@ -1,0 +1,129 @@
+name: laboratory, after the repairs
+on: { push: { branches: [ci/claimed-suite-3] } }
+permissions: { contents: read }
+concurrency: { group: claimed-suite-3, cancel-in-progress: true }
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+defaults: { run: { shell: bash } }
+jobs:
+  suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, node: 26.7.0, python: '3.14', browser: chrome }
+          - { os: ubuntu-24.04, node: 24.22.1, python: '3.12', browser: chromium }
+          - { os: ubuntu-24.04-arm, node: 26.7.0, python: '3.14', browser: playwright }
+          - { os: macos-15, node: 26.7.0, python: '3.14', browser: chrome }
+    name: suite ${{ matrix.os }} node ${{ matrix.node }} ${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - &src { uses: actions/checkout@v4, with: { ref: '${{ env.TARGET }}', path: src, fetch-depth: 0, filter: 'blob:none' } }
+      - { uses: actions/setup-node@v4, with: { node-version: '${{ matrix.node }}' } }
+      - { uses: actions/setup-python@v5, with: { python-version: '${{ matrix.python }}' } }
+      - &venv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+          echo "MVL_PYTHON=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"
+      - name: browser
+        run: |
+          # Ubuntu 24.04 lets only listed programs, such as Google Chrome, make the sandbox.
+          [[ $RUNNER_OS == Linux ]] && sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+          case ${{ matrix.browser }} in
+            chromium) echo "MVL_BROWSER=/usr/bin/chromium" >> "$GITHUB_ENV"; /usr/bin/chromium --version ;;
+            playwright) cd "$RUNNER_TEMP" && npm init -y >/dev/null && npm i -s playwright && npx playwright install --with-deps --no-shell chromium >/dev/null
+              b=$(find ~/.cache/ms-playwright -name chrome -type f | head -1); echo "MVL_BROWSER=$b" >> "$GITHUB_ENV"; "$b" --version ;;
+          esac
+      - name: machine
+        run: uname -a; node --version; $MVL_PYTHON --version; git -C src rev-parse HEAD; git -C src status --short | head
+      - name: Safari
+        if: always() && runner.os == 'macOS'
+        run: sudo safaridriver --enable && cd $MV && MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs
+      - name: MVL
+        if: always()
+        run: cd $MV && node --test
+      - name: attacks on the report
+        if: always()
+        run: cd $MV && node test-support/report-attacks.mjs
+      - name: refused allocations, 480 places
+        if: always()
+        run: cd $MV && $MVL_PYTHON -I test-support/inject-memory-error.py 60
+      - name: the working copy is still the commit
+        if: always()
+        run: test -z "$(git -C src status --porcelain)"
+  neighbours:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *src
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - { uses: actions/setup-python@v5, with: { python-version: '3.14' } }
+      - *venv
+      - name: 4D viewer
+        if: always()
+        run: cd src/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer && node --test *.test.mjs
+      - name: geometric evolution
+        if: always()
+        run: cd src/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/geometric-evolution && node --test *.test.mjs
+      - name: PCS-GEF
+        if: always()
+        run: cd src/PCS_OBSERVATORY/experimental/pcs-gef && node --test *.test.mjs
+      - name: Scientific Cartography freeze
+        if: always()
+        run: cd src && python scripts/verify-cartography-freeze.py
+      - name: every SHA256SUMS in the laboratory
+        if: always()
+        run: cd $MV && for f in $(find . -name SHA256SUMS); do (cd $(dirname $f) && sha256sum -c --quiet SHA256SUMS && echo "ok $(wc -l < SHA256SUMS) $f") || exit 1; done
+      - name: 102 historical controls
+        if: always()
+        run: sudo apt-get -qq install -y zsh >/dev/null && cd $MV && zsh u4-reopen-g-rel-01/run-historical-controls.sh raw/hist-ci && cd u4-reopen-g-rel-01/raw && for f in hist-after/*.out; do echo "$(basename $f) $(diff <(sed -E 's/[0-9.]+ ?ms/T/g' $f) <(sed -E 's/[0-9.]+ ?ms/T/g' hist-ci/$(basename $f)) | grep -c '^[<>]')"; done; diff -r hist-after hist-ci | head -80 || true
+  mutations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - *src
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - { uses: actions/setup-python@v5, with: { python-version: '3.14' } }
+      - *venv
+      - run: cd $MV && node cross-platform-01/run-mutations.mjs
+  other-browsers:
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ os: ubuntu-24.04, driver: /usr/bin/geckodriver }] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - *src
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - run: |
+          [[ ${{ matrix.driver }} == *safari* ]] && sudo safaridriver --enable
+          mkdir -p "$HOME/wd"; cd $MV && MVL_SCRATCH="$HOME/wd" MVL_WEBDRIVER=${{ matrix.driver }} node --test claimed-papers-01/other-browsers.mjs
+  no-ps:
+    runs-on: ubuntu-24.04
+    container: python:3.14-slim
+    timeout-minutes: 12
+    steps:
+      - *src
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - run: |
+          if command -v ps; then echo "this container has ps, so it shows nothing"; exit 1; fi
+          apt-get -qq update && apt-get -qq install -y libatomic1 >/dev/null; if command -v ps; then exit 1; fi
+          python -m venv /tmp/venv && /tmp/venv/bin/pip -q install sympy==1.14.0 mpmath==1.3.0
+          cd $MV && MVL_PYTHON=/tmp/venv/bin/python node --test counterexample-search.test.mjs
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - *src
+      - run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cap04, its audit and its control
+        run: |
+          cd src/PCS_OBSERVATORY/lean/cap04 && lean --version && lake build
+          lake env lean controls/Audit.lean
+          lake env lean controls/ClaimedAxiom.lean | tee /tmp/claimed; grep -q "two_eq_one_if_claimed" /tmp/claimed
+      - name: PcsVerify with Mathlib's published cache, audits and controls
+        run: cd $MV && python3 -I u8-rebuild-01/rebuild.py "$RUNNER_TEMP/lean-rebuild"
