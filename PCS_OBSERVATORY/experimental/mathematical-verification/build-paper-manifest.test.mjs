@@ -180,3 +180,20 @@ test('an equation is known by its environment, not by an eq: prefix', () => {
   const built = buildFromTex({ tex: FAR, registration });
   assert.ok(built.graph.edges().some((e) => e.from === 'thm:far' && e.to === 'u:bound'));
 });
+
+test('a statement with two names is one statement under either', () => {
+  const doc = String.raw`
+\begin{theorem}\label{thm:one}\label{thm:uno}
+Named twice.
+\end{theorem}
+\begin{lemma}\label{lem:uses}
+Uses \Cref{thm:uno}.
+\end{lemma}
+\begin{proof}[Completion of the proof of \Cref{thm:uno}]
+The proof.
+\end{proof}`;
+  const a = analyse(doc);
+  assert.equal(a.proofFor.get('thm:one').attachedBy, 'NAMED_IN_PROOF_HEADING');
+  assert.equal(a.proofFor.has('lem:uses'), false);
+  assert.deepEqual(buildFromTex({ tex: doc, registration }).graph.edges().map((e) => [e.from, e.to]), [['lem:uses', 'thm:one']]);
+});

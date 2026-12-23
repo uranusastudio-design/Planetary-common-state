@@ -150,11 +150,17 @@ export function analyse(tex) {
   // statement they do not prove.
   const pieces = new Map();
   const attach = (label, proof, attachedBy) => pieces.set(label, [...(pieces.get(label) ?? []), { ...proof, attachedBy }]);
-  const known = new Set(statements.map((s) => firstLabel(s.body)).filter(Boolean));
+  // `\label{a}\label{b}` side by side: two names of one statement. The first is
+  // the one recorded, and a reference by either reaches it.
+  const canonical = new Map();
+  for (const { body } of statements) {
+    const run = body.match(/\\label\{[^}]+\}(?:\s*\\label\{[^}]+\})*/)?.[0];
+    if (run) for (const label of allOf(run, 'label')) canonical.set(label, firstLabel(body));
+  }
   for (const proof of proofs) {
     const named = namedByHeading(proof);
     if (named) {
-      for (const label of named) if (known.has(label)) attach(label, proof, 'NAMED_IN_PROOF_HEADING');
+      for (const label of new Set(named.map((x) => canonical.get(x)))) if (label) attach(label, proof, 'NAMED_IN_PROOF_HEADING');
       continue;
     }
     const before = statements.filter((s) => s.end <= proof.start);
@@ -187,7 +193,7 @@ export function analyse(tex) {
     allLabels.set(label, lineOf(index)); sectionLabels.add(label);
   }
 
-  return { statements: labelled, proofs, equations, proofFor, byLabel, allLabels, equationLabels, sectionLabels, statementEnvironments };
+  return { statements: labelled, proofs, equations, proofFor, byLabel, canonical, allLabels, equationLabels, sectionLabels, statementEnvironments };
 }
 
 export function buildFromTex({ tex, registration }) {
@@ -254,7 +260,8 @@ export function buildFromTex({ tex, registration }) {
     const proof = a.proofFor.get(statement.label);
     const body = statement.body + proofText(proof);
     const seen = new Set();
-    for (const target of allOf(body, REFERENCE)) {
+    for (const name of allOf(body, REFERENCE)) {
+      const target = a.canonical.get(name) ?? name;
       if (target === statement.label) continue;
       if (a.sectionLabels.has(target)) { sectionRefs++; continue; }   // navigational, not derivational
       if (!a.allLabels.has(target)) { unresolvedRefs++; continue; }

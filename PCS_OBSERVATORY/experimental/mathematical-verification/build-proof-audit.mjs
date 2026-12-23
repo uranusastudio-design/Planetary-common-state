@@ -71,7 +71,7 @@ export function buildAudit({ tex, root }) {
   for (const [label, region] of regionOf) {
     const refs = new Set();
     for (const m of region.matchAll(/\\(?:eq|auto|name|c|C)?ref\*?\{([^}]+)\}/g)) {
-      for (const part of m[1].split(',')) refs.add(part.trim());
+      for (const part of m[1].split(',')) refs.add(a.canonical.get(part.trim()) ?? part.trim());
     }
     for (const target of refs) {
       if (target === label) continue;
