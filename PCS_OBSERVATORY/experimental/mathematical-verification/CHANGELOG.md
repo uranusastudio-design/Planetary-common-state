@@ -1,9 +1,10 @@
-## CROSS-01 to CROSS-05 repaired — not deployed (2026-12-23)
+## CROSS-01 to CROSS-05 repaired and deployed (2026-12-23)
 
 GPT's cross review of V2 found five defects, reopened and repaired on Alvin's
 authorization. A report no longer believes a binding or evidence its caller wrote;
 an evaluation is `VALUE_COMPUTED`, not a pass; a report is marked out of date once
 something else is run; a file over 4,000,000 characters is held instead of cut.
+Deployed as `7ff3ee0d`; 13 of 13 browser tests passed on the live site.
 `PCS-MVL-V2-CROSS-REVIEW-01.md`.
 
 ## V2 deployed as a limited engineering release (2026-12-23)

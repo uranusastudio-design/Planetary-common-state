@@ -3,14 +3,16 @@
 **Date:** 2026-12-23 (Asia/Taipei) · **Reviewed version:** `8757ad60`
 
 ```
-CROSS-01 to CROSS-05 = REPAIRED, TESTED LOCALLY
-CROSS-06 to CROSS-08 = OPEN
-DEPLOYMENT_STATUS    = NOT_DEPLOYED (the public page is still 9dba3ad2)
-REFREEZE             = AWAITING ALVIN
+CROSS-01 to CROSS-05  = REPAIRED
+CROSS-06 to CROSS-08  = OPEN
+DEPLOYMENT_STATUS     = DEPLOYED (7ff3ee0d)
+PRODUCTION_ACCEPTANCE = PASS
+REFREEZE              = AWAITING ALVIN
 ```
 
 Alvin authorized the reopening on 2026-12-23: 「授權受控重開  修 CROSS-01 到 05」.
-Pushing and deploying are separate decisions and were not part of it.
+Pushing and deploying were a separate decision, given the same day after the
+results were shown: 「推送部署」.
 
 GPT read the published files and used the live page. It did not rerun the Node
 suite, the historical controls, Lean or the browser automation. This is a review
@@ -81,6 +83,17 @@ an 8 GB machine, one died while starting, and the script waited for it until it
 was stopped. It now runs two browsers at a time with a time limit, and a trial
 without a result is repeated, never counted as caught; that happened twice in
 round 2.
+
+### On the live site
+
+| Step | Result | File in `production/` |
+| --- | --- | --- |
+| Cloudflare preview, before `main` moved | Chrome 13 / 13; 426 of 426 files identical to git | `preview-*.out` |
+| Waiting for the site to serve the whole commit | complete on the sixth comparison, about three minutes after the push | `compare-try-1.out` to `-6.out` |
+| planetarycommonstate.org | 426 of 426 files identical; the other PCS modules, 450 of 450, unchanged | `compare-try-6.out` |
+| Chrome on the live page | **13 / 13**; the four negative controls run only locally | `prod-browser.out` |
+
+The page was tested only after every file matched. Rollback point: `8757ad60`.
 
 ## 4 · Left as it is
 

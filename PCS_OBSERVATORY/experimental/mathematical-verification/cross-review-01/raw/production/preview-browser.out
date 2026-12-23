@@ -1,0 +1,28 @@
+# Chrome/159.0.8154.113 against https://3951c09f.pcs-observatory.pages.dev
+▶ the public page in a real browser
+  ✔ the whole module graph loads, from this site only, with nothing on the console (4485.331875ms)
+  ✔ EN and 中文 switch every labelled string, and back (1498.265416ms)
+  ✔ importing: the worked example, identifiers, a formula, prose, and a file from disk (1224.646917ms)
+  ✔ evaluating: the browser gives the digits Node gives, and a witness can be checked by hand (1600.936791ms)
+  ✔ the public input guard refuses what it cannot read, says why, and records nothing (2027.753375ms)
+  ✔ a report is built and exported, and says what it does not establish (2043.528417ms)
+  ✔ CROSS-03: a report built before the last import or computation is marked out of date and cannot be downloaded (3397.59375ms)
+  ✔ CROSS-05: a file is read whole or held, never cut (3935.472333ms)
+  ✔ nothing typed or opened leaves the page, and the page says exactly what is requested (5041.497334ms)
+  ✔ the limits, the Lean instructions and every link on the page hold up (4328.246666ms)
+  ✔ desktop 1280x900: nothing overflows, every control can be reached and used (2042.202541ms)
+  ✔ mobile 390x844: nothing overflows, every control can be reached and used (2778.03125ms)
+  ✔ the browser and Node return the same bytes for every evidence scenario (5282.570833ms)
+  ﹣ NEGATIVE CONTROL: a static node: import two levels down kills the page, and this harness sees it (0.193917ms) # local only
+  ﹣ NEGATIVE CONTROL: a bare package import two levels down kills the page, and this harness sees it (0.037625ms) # local only
+  ﹣ NEGATIVE CONTROL: a Node global at load time two levels down kills the page, and this harness sees it (0.022416ms) # local only
+  ﹣ NEGATIVE CONTROL: a Node global on a refusal path is caught by the byte comparison (0.035125ms) # local only
+✔ the public page in a real browser (42671.794042ms)
+ℹ tests 17
+ℹ suites 1
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 48441.370042

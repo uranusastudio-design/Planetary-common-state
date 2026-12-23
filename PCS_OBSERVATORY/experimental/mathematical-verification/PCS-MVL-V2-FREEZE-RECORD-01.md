@@ -2,8 +2,8 @@
 
 > **Amendment 2 · 2026-12-23 · reopened for CROSS-01 to CROSS-05.** Alvin
 > authorized a controlled reopening after GPT's cross review. The five repairs
-> are tested locally and **not deployed**; the public page is still the release
-> described in Amendment 1. Refreezing awaits Alvin. Every scientific status
+> were deployed as `7ff3ee0d` on his 「推送部署」 and accepted on the live site.
+> Refreezing awaits Alvin. Every scientific status
 > below is unchanged. See `PCS-MVL-V2-CROSS-REVIEW-01.md`.
 
 > **Amendment 1 · 2026-12-23 · refrozen after G-REL-01. This block is current; the
