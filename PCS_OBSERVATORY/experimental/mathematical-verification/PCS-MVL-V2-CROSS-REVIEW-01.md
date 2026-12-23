@@ -71,7 +71,7 @@ Everything is under `cross-review-01/raw/`.
 | Does each repair have a test that notices its absence? | **27 of 27** mutations caught | `mutations-round2.out` |
 | Did any legitimate answer change? | 100,983 characters of scenario output **identical** to `8757ad60` | `scenarios.out` |
 | 102 historical controls | same, apart from elapsed milliseconds | `historical-controls.out` |
-| Full regression on the commit | recorded in the file | `regression.out` |
+| Full regression on `4c719eab` | MVL **474 / 474** (457 Node, 17 Chrome); 4D 45, geometric evolution 139, GEF 19; 0 skipped | `regression.out` |
 | Does it look right? | desktop and mobile, 中文 | `screens/` |
 
 Two runs of the mutation script failed for reasons of their own and count as no
