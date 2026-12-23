@@ -1,5 +1,18 @@
 # MVL v1: how to take it back out
 
+> **To put back the release before this one · 2026-12-24.** The rest of this file is
+> about v1 and removes the laboratory altogether. To return to `ae65d454`, on an
+> up-to-date `main`:
+>
+> ```bash
+> git restore --source=ae65d454 --staged --worktree -- PCS_OBSERVATORY/experimental/mathematical-verification PCS_OBSERVATORY/lean
+> ```
+>
+> Then commit and push, without force. It touches these two folders only, so later
+> work on other PCS modules stays. Tried on 2026-12-24 in a separate clone of
+> `c8b81a8e`: the result was identical to `ae65d454`. Check the site afterwards with
+> `node compare-deployment.mjs https://planetarycommonstate.org HEAD`.
+
 Written before deployment, because a rollback plan composed during an
 incident is not a plan. Gate G12 of `PCS-MVL-V1-ACCEPTANCE-01` failed until
 this file existed, which is the point of having the gate.

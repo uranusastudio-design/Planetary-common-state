@@ -1,5 +1,24 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 5 · 2026-12-24 · deployed, accepted and frozen.** The release of
+> Amendment 4 is on the live site and passed there. This was part of the same
+> instruction from Alvin. The statuses here replace the two that were `PENDING`.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> FROZEN_RELEASE                      = c8b81a8e
+> ROLLBACK_POINT                      = ae65d454
+> DEPLOYMENT_STATUS                   = DEPLOYED
+> PRODUCTION_ACCEPTANCE               = PASS
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> ```
+>
+> Muse has been asked for a second run and has not made it yet. Safari is
+> `NOT_TESTED`.
+
 > **Amendment 4 · 2026-12-24 · the cross-platform closure.** Reopened on Alvin's
 > instruction for defects only, after Muse's run on a second machine and GPT's
 > review. This amendment is part of the new frozen release.

@@ -107,6 +107,22 @@ other people. `raw/test-machines.yml.txt` is what they ran.
 identical to git, the other PCS modules 451 of 451, and 16 of 16 tests in Chrome.
 The other four put defects back and run only locally.
 
+### The release, and the live site
+
+The release commit is `c8b81a8e`. Its code is that of `a9cc204f`. It was tested again as
+a whole, on the same machines: 498 of 498 on macOS and on all three Ubuntu
+machines, 0 failed, 0 cancelled, 0 skipped. Output: `raw/release/`.
+
+| <https://planetarycommonstate.org/>, 2026-12-24 | Result |
+| --- | --- |
+| files of the laboratory against git | 504 of 504 identical |
+| the other PCS modules | 451 of 451 identical |
+| Chrome, desktop and phone size, 中文 and EN, from this Mac and from Ubuntu | 16 of 16 on both; four more put defects back and run only locally |
+| Firefox | 7 of 7, from Ubuntu |
+
+The page was tested only after every file matched. The site can be put back to
+`ae65d454` as `ROLLBACK.md` says; that was not needed. Output: `raw/production/`.
+
 ## 5 · Not defended, not claimed
 
 - Whoever holds an exported report can edit it, as with any text. So can code

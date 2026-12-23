@@ -1,0 +1,429 @@
+﻿2026-12-23T18:25:16.7440615Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {b5a438c5-28ba-4508-a4bf-581b089d4c6a}
+Region: westus2
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Complete job name: mutations
+##[group]Run actions/checkout@v4
+with:
+  ref: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  path: src
+  fetch-depth: 0
+  filter: blob:none
+  repository: uranusastudio-design/Planetary-common-state
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  TARGET: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Syncing repository: uranusastudio-design/Planetary-common-state
+##[group]Getting Git version info
+Working directory is '/home/runner/work/Planetary-common-state/Planetary-common-state/src'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/46eb3823-3121-4d62-a564-e3f2af0731f9' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/src
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/Planetary-common-state/Planetary-common-state/src
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/Planetary-common-state/Planetary-common-state/src/.git/
+[command]/usr/bin/git remote add origin https://github.com/uranusastudio-design/Planetary-common-state
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules --filter=blob:none origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From https://github.com/uranusastudio-design/Planetary-common-state
+ * [new branch]      ci/mvl-v2-closure     -> origin/ci/mvl-v2-closure
+ * [new branch]      claude/4d-viewer-gef-entry -> origin/claude/4d-viewer-gef-entry
+ * [new branch]      claude/5d-menu-selected-label -> origin/claude/5d-menu-selected-label
+ * [new branch]      claude/automation-script-math-solving-fd3352 -> origin/claude/automation-script-math-solving-fd3352
+ * [new branch]      claude/gef-link-bilingual-label -> origin/claude/gef-link-bilingual-label
+ * [new branch]      claude/gpt-document-integration-ec7802 -> origin/claude/gpt-document-integration-ec7802
+ * [new branch]      claude/great-chatterjee-424eb2 -> origin/claude/great-chatterjee-424eb2
+ * [new branch]      claude/laughing-feynman-14214u -> origin/claude/laughing-feynman-14214u
+ * [new branch]      claude/papers-live    -> origin/claude/papers-live
+ * [new branch]      claude/pcs-continuity-independent-review-fa985e -> origin/claude/pcs-continuity-independent-review-fa985e
+ * [new branch]      claude/pcs-gef-geometric-evolution -> origin/claude/pcs-gef-geometric-evolution
+ * [new branch]      claude/pcs-knowledge-acquisition -> origin/claude/pcs-knowledge-acquisition
+ * [new branch]      claude/sleepy-shannon-0afeuk -> origin/claude/sleepy-shannon-0afeuk
+ * [new branch]      claude/vector-field-renderer -> origin/claude/vector-field-renderer
+ * [new branch]      codex/4d-demo-v1-data -> origin/codex/4d-demo-v1-data
+ * [new branch]      codex/4d-halley-orbit -> origin/codex/4d-halley-orbit
+ * [new branch]      codex/4d-viewer-entry -> origin/codex/4d-viewer-entry
+ * [new branch]      codex/5d-custom-celestial-time -> origin/codex/5d-custom-celestial-time
+ * [new branch]      codex/5d-geometric-evolution-lab -> origin/codex/5d-geometric-evolution-lab
+ * [new branch]      codex/cf4-vector-visual-fix -> origin/codex/cf4-vector-visual-fix
+ * [new branch]      codex/dynamic-behavior-map-ui -> origin/codex/dynamic-behavior-map-ui
+ * [new branch]      codex/find-in-pcs-v1  -> origin/codex/find-in-pcs-v1
+ * [new branch]      codex/fix-deep-space-entry -> origin/codex/fix-deep-space-entry
+ * [new branch]      codex/integrated-visual-model-v1 -> origin/codex/integrated-visual-model-v1
+ * [new branch]      codex/local-cosmic-web-v1 -> origin/codex/local-cosmic-web-v1
+ * [new branch]      codex/mathematical-renderers-v1 -> origin/codex/mathematical-renderers-v1
+ * [new branch]      codex/observation-matching-v1 -> origin/codex/observation-matching-v1
+ * [new branch]      codex/pcs-4d-layered-viewer-audit -> origin/codex/pcs-4d-layered-viewer-audit
+ * [new branch]      codex/pcs-papers-models-registry-v1 -> origin/codex/pcs-papers-models-registry-v1
+ * [new branch]      codex/phase10-cross-object-temporal-comparison-20261029 -> origin/codex/phase10-cross-object-temporal-comparison-20261029
+ * [new branch]      codex/phenomenon-profile-v2 -> origin/codex/phenomenon-profile-v2
+ * [new branch]      codex/phenomenon-signature-v1 -> origin/codex/phenomenon-signature-v1
+ * [new branch]      codex/planck-observation-v1 -> origin/codex/planck-observation-v1
+ * [new branch]      codex/research-workspace-v1 -> origin/codex/research-workspace-v1
+ * [new branch]      codex/roman-observation-foundation -> origin/codex/roman-observation-foundation
+ * [new branch]      codex/s5-renderer-completion -> origin/codex/s5-renderer-completion
+ * [new branch]      codex/s5-source-numeric-data-bridge-v1 -> origin/codex/s5-source-numeric-data-bridge-v1
+ * [new branch]      codex/s5-structural-scientific-figures-v1 -> origin/codex/s5-structural-scientific-figures-v1
+ * [new branch]      comms/observatory-og-meta-v2 -> origin/comms/observatory-og-meta-v2
+ * [new branch]      feature/pcs-mvl-01    -> origin/feature/pcs-mvl-01
+ * [new branch]      full-orbit-view       -> origin/full-orbit-view
+ * [new branch]      known-astronomical-objects-phase-a -> origin/known-astronomical-objects-phase-a
+ * [new branch]      known-astronomical-objects-phase-b -> origin/known-astronomical-objects-phase-b
+ * [new branch]      known-astronomical-objects-phase-c -> origin/known-astronomical-objects-phase-c
+ * [new branch]      known-astronomical-objects-phase-d -> origin/known-astronomical-objects-phase-d
+ * [new branch]      known-astronomical-objects-phase-e -> origin/known-astronomical-objects-phase-e
+ * [new branch]      main                  -> origin/main
+ * [new tag]         20260824-worldpop-direct-geotiff-corrective-start -> 20260824-worldpop-direct-geotiff-corrective-start
+ * [new tag]         20260824-worldpop-population-baseline-implementation -> 20260824-worldpop-population-baseline-implementation
+ * [new tag]         20260824-worldpop-population-baseline-start -> 20260824-worldpop-population-baseline-start
+ * [new tag]         20260824-worldpop-renderer-final-start -> 20260824-worldpop-renderer-final-start
+ * [new tag]         checkpoint-data-connection-batch2-frontend -> checkpoint-data-connection-batch2-frontend
+ * [new tag]         v0.1.0                -> v0.1.0
+[command]/usr/bin/git rev-parse --verify --quiet c8b81a8eed20d6590103df700592b0631bd4ba6d^{object}
+c8b81a8eed20d6590103df700592b0631bd4ba6d
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force c8b81a8eed20d6590103df700592b0631bd4ba6d
+Updating files:   0% (1/16858)
+Updating files:   1% (169/16858)
+Updating files:   2% (338/16858)
+Updating files:   2% (438/16858)
+Updating files:   3% (506/16858)
+Updating files:   4% (675/16858)
+Updating files:   5% (843/16858)
+Updating files:   6% (1012/16858)
+Updating files:   7% (1181/16858)
+Updating files:   8% (1349/16858)
+Updating files:   9% (1518/16858)
+Updating files:  10% (1686/16858)
+Updating files:  11% (1855/16858)
+Updating files:  12% (2023/16858)
+Updating files:  13% (2192/16858)
+Updating files:  14% (2361/16858)
+Updating files:  15% (2529/16858)
+Updating files:  15% (2588/16858)
+Updating files:  16% (2698/16858)
+Updating files:  17% (2866/16858)
+Updating files:  18% (3035/16858)
+Updating files:  19% (3204/16858)
+Updating files:  20% (3372/16858)
+Updating files:  21% (3541/16858)
+Updating files:  22% (3709/16858)
+Updating files:  23% (3878/16858)
+Updating files:  24% (4046/16858)
+Updating files:  25% (4215/16858)
+Updating files:  26% (4384/16858)
+Updating files:  27% (4552/16858)
+Updating files:  28% (4721/16858)
+Updating files:  29% (4889/16858)
+Updating files:  30% (5058/16858)
+Updating files:  31% (5226/16858)
+Updating files:  32% (5395/16858)
+Updating files:  33% (5564/16858)
+Updating files:  34% (5732/16858)
+Updating files:  35% (5901/16858)
+Updating files:  36% (6069/16858)
+Updating files:  36% (6106/16858)
+Updating files:  37% (6238/16858)
+Updating files:  38% (6407/16858)
+Updating files:  39% (6575/16858)
+Updating files:  40% (6744/16858)
+Updating files:  41% (6912/16858)
+Updating files:  42% (7081/16858)
+Updating files:  42% (7248/16858)
+Updating files:  43% (7249/16858)
+Updating files:  44% (7418/16858)
+Updating files:  45% (7587/16858)
+Updating files:  46% (7755/16858)
+Updating files:  47% (7924/16858)
+Updating files:  48% (8092/16858)
+Updating files:  49% (8261/16858)
+Updating files:  50% (8429/16858)
+Updating files:  51% (8598/16858)
+Updating files:  52% (8767/16858)
+Updating files:  53% (8935/16858)
+Updating files:  54% (9104/16858)
+Updating files:  55% (9272/16858)
+Updating files:  56% (9441/16858)
+Updating files:  57% (9610/16858)
+Updating files:  58% (9778/16858)
+Updating files:  59% (9947/16858)
+Updating files:  60% (10115/16858)
+Updating files:  61% (10284/16858)
+Updating files:  62% (10452/16858)
+Updating files:  63% (10621/16858)
+Updating files:  64% (10790/16858)
+Updating files:  65% (10958/16858)
+Updating files:  65% (10979/16858)
+Updating files:  66% (11127/16858)
+Updating files:  67% (11295/16858)
+Updating files:  68% (11464/16858)
+Updating files:  69% (11633/16858)
+Updating files:  70% (11801/16858)
+Updating files:  71% (11970/16858)
+Updating files:  72% (12138/16858)
+Updating files:  73% (12307/16858)
+Updating files:  73% (12473/16858)
+Updating files:  74% (12475/16858)
+Updating files:  75% (12644/16858)
+Updating files:  76% (12813/16858)
+Updating files:  77% (12981/16858)
+Updating files:  78% (13150/16858)
+Updating files:  79% (13318/16858)
+Updating files:  80% (13487/16858)
+Updating files:  80% (13537/16858)
+Updating files:  81% (13655/16858)
+Updating files:  81% (13760/16858)
+Updating files:  82% (13824/16858)
+Updating files:  83% (13993/16858)
+Updating files:  84% (14161/16858)
+Updating files:  84% (14198/16858)
+Updating files:  85% (14330/16858)
+Updating files:  86% (14498/16858)
+Updating files:  87% (14667/16858)
+Updating files:  88% (14836/16858)
+Updating files:  89% (15004/16858)
+Updating files:  90% (15173/16858)
+Updating files:  91% (15341/16858)
+Updating files:  92% (15510/16858)
+Updating files:  93% (15678/16858)
+Updating files:  94% (15847/16858)
+Updating files:  94% (15876/16858)
+Updating files:  95% (16016/16858)
+Updating files:  96% (16184/16858)
+Updating files:  96% (16231/16858)
+Updating files:  97% (16353/16858)
+Updating files:  98% (16521/16858)
+Updating files:  99% (16690/16858)
+Updating files: 100% (16858/16858)
+Updating files: 100% (16858/16858), done.
+Note: switching to 'c8b81a8eed20d6590103df700592b0631bd4ba6d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at c8b81a8e docs(mvl): V2 cross-platform closure, frozen release
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+c8b81a8eed20d6590103df700592b0631bd4ba6d
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 26.7.0
+  always-auth: false
+  check-latest: false
+  token: ***
+env:
+  TARGET: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Attempting to download 26.7.0...
+(node:2088) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Acquiring 26.7.0 - x64 from https://github.com/actions/node-versions/releases/download/26.7.0-31064755789/node-26.7.0-linux-x64.tar.gz
+Extracting ...
+[command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/478e8383-ec74-4e4c-9d77-c32bd27cb8c9 -f /home/runner/work/_temp/ba99207b-3562-4bd6-a8de-2767a9811acb
+Adding to the cache ...
+##[group]Environment details
+node: v26.7.0
+npm: 11.19.0
+yarn: 1.22.22
+##[endgroup]
+##[group]Run actions/setup-python@v5
+with:
+  python-version: 3.14
+  check-latest: false
+  token: ***
+  update-environment: true
+  allow-prereleases: false
+  freethreaded: false
+env:
+  TARGET: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+##[group]Installed versions
+(node:2125) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Successfully set up CPython (3.14.10)
+##[endgroup]
+##[group]Run python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+echo "MVL_PYTHON=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+##[endgroup]
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /home/runner/work/_temp/venv/bin/python -m pip install --upgrade pip
+##[group]Run cd $MV && node cross-platform-01/run-mutations.mjs
+cd $MV && node cross-platform-01/run-mutations.mjs
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+##[endgroup]
+linux x64, Node v26.7.0
+passes   control: limits, nothing undone: 14 tests
+passes   control: report, nothing undone: 10 tests
+passes   control: records, nothing undone: 8 tests
+passes   control: lean, nothing undone: 2 tests
+passes   control: layout, nothing undone: 2 tests
+passes   control: dies, nothing undone: 1 tests
+
+CAUGHT         a limit the kernel accepted counts as working  <- a limit that was accepted but refuses nothing is not reported as in force
+CAUGHT         accepted is reported as enforced  <- a limit that was accepted but refuses nothing is not reported as in force
+CAUGHT         the test for a limit is not repeated after setting it  <- a run shorter than one sample interval reports no sample, not zero memory (+3)
+CAUGHT         a limit already set by the machine is raised  <- a limit already set by the machine is respected, not refused
+CAUGHT         the limits are tried and never put in force  <- needing more memory than allowed ends as MEMORY on every platform, and says what (+1)
+CAUGHT         one analysis step swallows a refused allocation  <- a refused allocation is never an answer, wherever in the analysis it happens (+1)
+CAUGHT         another one does  <- every handler that catches everything lets a refused allocation through first
+CAUGHT         a refused allocation becomes UNDECIDED  <- a refused allocation is never an answer, wherever in the analysis it happens (+1)
+NOT_APPLICABLE a hard limit is claimed everywhere  (seen on darwin only)
+CAUGHT         a hard limit is denied everywhere, as before  <- a run shorter than one sample interval reports no sample, not zero memory (+3)
+CAUGHT         a spike between samples is said to be caught  <- a run shorter than one sample interval reports no sample, not zero memory (+2)
+CAUGHT         accepted and refused share a word  <- a limit that was accepted but refuses nothing is not reported as in force (+1)
+CAUGHT         memory is read in the wrong unit  <- a memory ceiling is enforced from the parent, and the child is killed (+2)
+CAUGHT         compressed memory is not counted, as before  <- memory that was compressed or swapped out still counts
+CAUGHT         what RSS misses is not said  <- memory that was compressed or swapped out still counts
+CAUGHT         a child ended by somebody else is not said to be  <- a child ended by somebody else is not an answer, and the signal is named
+CAUGHT         freezing stops at what is frozen already, as before  <- every attack on a report is refused, or leaves it saying that nothing is bound
+CAUGHT         a record made elsewhere is not marked  <- every attack on a report is refused, or leaves it saying that nothing is bound
+CAUGHT         a line break is let through  <- every attack on a report is refused, or leaves it saying that nothing is bound
+CAUGHT         a name can write in the report’s own style  <- every attack on a report is refused, or leaves it saying that nothing is bound
+CAUGHT         a name can open a comment  <- every attack on a report is refused, or leaves it saying that nothing is bound
+CAUGHT         a note can be a heading  <- every attack on a report is refused, or leaves it saying that nothing is bound
+CAUGHT         a command can close its block  <- every attack on a report is refused, or leaves it saying that nothing is bound
+CAUGHT         the science is upgraded  <- the scientific limits stand on the current page, and were not upgraded (+1)
+CAUGHT         a historical record loses its date  <- every record is either named as in force or carries its date and a pointer
+CAUGHT         the cause of the first failure is stated as fact again  <- CROSS-06: the first production failure is described as far as it was observed
+CAUGHT         a guess is called a declaration again  <- CROSS-07: a domain read from the words around a formula is a guess, and is calle
+CAUGHT         the false axiom returns to the library  <- CROSS-08: neither Lean library assumes anything of its own
+CAUGHT         the library imports the control  <- CROSS-08: neither Lean library assumes anything of its own
+CAUGHT         a theorem is left out of the audit  <- CROSS-08: the controls still hold what they are there to show
+CAUGHT         the page is wider than the room beside a scrollbar  <- desktop with a scrollbar that takes room 1280x900: nothing overflows, every cont (+1)
+CAUGHT         a browser that dies is waited for  <- the run had to be stopped after 90 s
+
+31 of 31 applicable here caught, 32 in all
+Post job cleanup.
+(node:5378) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+(node:5386) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/f8be7820-3b89-4365-89bb-fac8456b8beb' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/src
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

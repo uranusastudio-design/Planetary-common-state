@@ -149,10 +149,13 @@ User directive recorded 2026-12-23 (Asia/Taipei): 「FINAL任務 凍結」, afte
 
 Reopened and refrozen the same day. Alvin authorized a controlled reopening for five findings of GPT's cross review (「授權受控重開  修 CROSS-01 到 05」), then the deployment (「推送部署」), and after production acceptance said 「重新凍結」. The freeze below now covers the repaired release.
 
+Reopened a second time on 2026-12-24 for defects only, on Alvin's instruction (「幫忙」, with GPT's directive "PCS-MVL V2 — FINAL CROSS-PLATFORM CLOSURE"), which also ordered the deployment and the new freeze. CROSS-01 to CROSS-08 are now all repaired, and so are three defects found on the way: a refused memory allocation reported as an answer, compressed memory missing from the memory ceiling, and text from outside that could draw a verdict in an exported report.
+
 - Frozen: `PCS_OBSERVATORY/experimental/mathematical-verification/` (the page, its modules, the SymPy and Lean adapters, tests, recorded evidence, acceptance documents and the 22-item delivery) and `PCS_OBSERVATORY/lean/`.
 - Decided and kept as it stands: `SCIENTIFIC_CAPABILITY = PARTIALLY_DEMONSTRATED`; `ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL`; CAP-02 0 of 67; CAP-05 partial; G-U7-01 open; U8 step 4 `NOT_COMPLETE` until a named human reviewer does it; Lean does not run on the website. The freeze does not turn any of these into a pass, and nothing here verifies a proof of a paper or bears on whether a Millennium Prize problem is solved.
 - Muse's independent acceptance and GPT's cross review read this release; they do not change it. Acting on a finding, repairing a known small defect, or starting U9 or V3 each needs a future explicit user instruction targeting this laboratory.
-- CROSS-06, CROSS-07 and CROSS-08 stay open inside the freeze. They were not part of the reopening, and the refreeze does not close them.
+- `PCS-MVL-CURRENT-STATUS.md` is the one page that says what is true now. Every other record is dated and points to it; `records.test.mjs` enforces that.
+- Memory limits differ by operating system. A result reports what was measured in that run; never write one system's measurement as a fixed fact about all of them.
 - Do not edit recorded evidence, including failed runs, and do not remove or weaken these tests to make later changes pass.
 
-Reference baseline: repaired release `7ff3ee0d`, production acceptance recorded in `3bbc01ef`. Rollback point `8757ad60`, the first freeze (`d365cd03`, deployed as `9dba3ad2`). Current statuses are in `PCS-MVL-V2-FREEZE-RECORD-01.md`, Amendments 1 and 3; the findings are in `PCS-MVL-V2-CROSS-REVIEW-01.md`. Values are computed and UNVALIDATED.
+Reference baseline: release `c8b81a8e`, tested as 498 of 498 on macOS and Linux. Rollback point `ae65d454`; earlier releases `7ff3ee0d` and `d365cd03`. Current statuses are in `PCS-MVL-CURRENT-STATUS.md`, the freeze in `PCS-MVL-V2-FREEZE-RECORD-01.md`, Amendment 5, the findings in `PCS-MVL-V2-CROSS-REVIEW-01.md` and `PCS-MVL-V2-CROSS-PLATFORM-01.md`. Values are computed and UNVALIDATED.

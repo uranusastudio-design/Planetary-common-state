@@ -1,6 +1,11 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
+## Deployed and frozen (2026-12-24)
+
+The cross-platform closure is live as `c8b81a8e` and passed on the live site. V2 is
+frozen again. No code changed after the tests.
+
 ## Cross-platform closure (2026-12-24)
 
 Reopened for defects only, after Muse ran V2 on Linux and GPT asked for a closure.

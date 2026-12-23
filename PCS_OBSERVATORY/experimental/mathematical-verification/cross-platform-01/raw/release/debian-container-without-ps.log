@@ -1,0 +1,228 @@
+﻿2026-12-23T18:25:16.6274161Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {4b8fee67-8272-48f8-9673-e2dbd1ec05a3}
+Region: northcentralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Complete job name: no-ps
+##[group]Checking docker version
+##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+'1.48'
+Docker daemon API version: '1.48'
+##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+'1.48'
+Docker client API version: '1.48'
+##[endgroup]
+##[group]Clean up resources from previous jobs
+##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=7c69e9"
+##[command]/usr/bin/docker network prune --force --filter "label=7c69e9"
+##[endgroup]
+##[group]Create local container network
+##[command]/usr/bin/docker network create --label 7c69e9 github_network_cb52a400f0b1451296da08212eee4e4a
+bd7b9be6f0133336f7bd7c7902bbeac1c5cc210d15c560004fca46fca1815e63
+##[endgroup]
+##[group]Starting job container
+##[command]/usr/bin/docker pull python:3.14-slim
+3.14-slim: Pulling from library/python
+95e67d9a68c4: Pulling fs layer
+0106d3b891e0: Pulling fs layer
+a3b198952726: Pulling fs layer
+8641cd5e69a8: Pulling fs layer
+8641cd5e69a8: Waiting
+0106d3b891e0: Verifying Checksum
+0106d3b891e0: Download complete
+a3b198952726: Verifying Checksum
+a3b198952726: Download complete
+95e67d9a68c4: Download complete
+8641cd5e69a8: Verifying Checksum
+8641cd5e69a8: Download complete
+95e67d9a68c4: Pull complete
+0106d3b891e0: Pull complete
+a3b198952726: Pull complete
+8641cd5e69a8: Pull complete
+Digest: sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+Status: Downloaded newer image for python:3.14-slim
+docker.io/library/python:3.14-slim
+##[command]/usr/bin/docker create --name e96fb9be7bcf4427a7bfd55f6e374143_python314slim_0ae5dd --label 7c69e9 --workdir /__w/Planetary-common-state/Planetary-common-state --network github_network_cb52a400f0b1451296da08212eee4e4a  -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/cached/2.338.2/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" python:3.14-slim "-f" "/dev/null"
+3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf
+##[command]/usr/bin/docker start 3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf
+3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf
+##[command]/usr/bin/docker ps --all --filter id=3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf Up Less than a second
+##[command]/usr/bin/docker inspect --format "{{range .Config.Env}}{{println .}}{{end}}" 3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf
+GITHUB_ACTIONS=true
+CI=true
+HOME=/github/home
+PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LANG=C.UTF-8
+PYTHON_VERSION=3.14.11
+PYTHON_SHA256=700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335
+##[endgroup]
+##[group]Waiting for all services to be ready
+##[endgroup]
+##[group]Run actions/checkout@v4
+with:
+  ref: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  path: src
+  fetch-depth: 0
+  filter: blob:none
+  repository: uranusastudio-design/Planetary-common-state
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  TARGET: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+##[command]/usr/bin/docker exec  3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf sh -c "cat /etc/*release | grep ^ID"
+Syncing repository: uranusastudio-design/Planetary-common-state
+##[group]Getting Git version info
+Working directory is '/__w/Planetary-common-state/Planetary-common-state/src'
+##[endgroup]
+The repository will be downloaded using the GitHub REST API
+To create a local Git repository instead, add Git 2.18 or higher to the PATH
+Downloading the archive
+Writing archive to disk
+Extracting the archive
+[command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /__w/Planetary-common-state/Planetary-common-state/src/ec6dad34-7212-404f-b996-ac6c4c1f6d4d -f /__w/Planetary-common-state/Planetary-common-state/src/ec6dad34-7212-404f-b996-ac6c4c1f6d4d.tar.gz
+Resolved version uranusastudio-design-Planetary-common-state-c8b81a8
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 26.7.0
+  always-auth: false
+  check-latest: false
+  token: ***
+env:
+  TARGET: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+##[command]/usr/bin/docker exec  3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf sh -c "cat /etc/*release | grep ^ID"
+Attempting to download 26.7.0...
+(node:43) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Acquiring 26.7.0 - x64 from https://github.com/actions/node-versions/releases/download/26.7.0-31064755789/node-26.7.0-linux-x64.tar.gz
+Extracting ...
+[command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /__w/_temp/5f424d92-5ecb-4581-b265-fb2bf9def3c2 -f /__w/_temp/a695073c-8c10-4f46-a6b1-26006fafca10
+Adding to the cache ...
+##[group]Environment details
+[warning]/__t/node/26.7.0/x64/bin/node: error while loading shared libraries: libatomic.so.1: cannot open shared object file: No such file or directory
+
+[warning]node: error while loading shared libraries: libatomic.so.1: cannot open shared object file: No such file or directory
+
+node: 
+npm: 
+yarn: 
+##[endgroup]
+##[group]Run if command -v ps; then echo "this container has ps, so it shows nothing"; exit 1; fi
+if command -v ps; then echo "this container has ps, so it shows nothing"; exit 1; fi
+apt-get -qq update && apt-get -qq install -y libatomic1 >/dev/null; if command -v ps; then exit 1; fi
+python -m venv /tmp/venv && /tmp/venv/bin/pip -q install sympy==1.14.0 mpmath==1.3.0
+cd $MV && MVL_PYTHON=/tmp/venv/bin/python node --test counterexample-search.test.mjs
+shell: bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: c8b81a8eed20d6590103df700592b0631bd4ba6d
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 1.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+WARNING: The directory '/github/home/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: /tmp/venv/bin/python -m pip install --upgrade pip
+✔ an exact integer refutes what simplify would not decide (1051.998872ms)
+✔ a claim true at every integer and false between them is still refuted (495.741304ms)
+✔ an empty negation solution set can establish a claim, under three conditions (531.820748ms)
+✔ a solver answer is verified by exact substitution before it is believed (0.516504ms)
+✔ a silent search establishes nothing, and says so (608.839301ms)
+✔ a ConditionSet is the question restated and never counts as a solution (0.474099ms)
+✔ the U1 domain contract is not bypassed by going through a solver (508.88855ms)
+✔ the deadline survives contact with defensive error handling (333.560576ms)
+✔ the wall clock ends a run that overruns, and names the stage (536.765336ms)
+✔ a run that finishes inside its budget is not reported as exhausted (34.722257ms)
+✔ a child that ignores its deadline is killed, and leaves nothing behind (2004.949261ms)
+✔ the child ends itself cleanly when its wall clock runs out (866.421119ms)
+✔ a memory ceiling is enforced from the parent, and the child is killed (22.828638ms)
+✔ a normal run leaves no residual process (509.622445ms)
+✔ RSS is measured when the run outlives a sample interval (1580.962792ms)
+✔ a run shorter than one sample interval reports no sample, not zero memory (36.214112ms)
+✔ the in-process limits report what took and what was refused (507.814475ms)
+✔ the measurement helpers answer about a real process (0.481399ms)
+✔ there is one witness scanner, not two (0.563864ms)
+✔ the result says what the memory ceiling is here: sampling everywhere, a kernel limit only where one works (510.230791ms)
+✔ needing more memory than allowed ends as MEMORY on every platform, and says what ended it (160.748331ms)
+✔ a refused allocation is never an answer, wherever in the analysis it happens (7054.568816ms)
+✔ a limit that was accepted but refuses nothing is not reported as in force (506.641333ms)
+✔ a limit already set by the machine is respected, not refused (29.941774ms)
+✔ a child ended by somebody else is not an answer, and the signal is named (31.478248ms)
+✔ memory that was compressed or swapped out still counts (4063.582624ms)
+✔ what a process holds is measured on this platform, however little of it is in memory (158.348882ms)
+✔ each state of the in-process limit has its own words, and none borrows another platform (0.402801ms)
+✔ a budget passed to createSympyRunner is the budget used and reported (751.462776ms)
+✔ the sampling interval reported is the one actually in force (0.355558ms)
+✔ BaseException is what makes the deadline survive, and it is pinned (0.397963ms)
+✔ the launchers this file created are removed (1.017472ms)
+✔ every handler that catches everything lets a refused allocation through first (2.62081ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22992.685794
+Post job cleanup.
+##[command]/usr/bin/docker exec  3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf sh -c "cat /etc/*release | grep ^ID"
+(node:248) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+##[command]/usr/bin/docker exec  3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf sh -c "cat /etc/*release | grep ^ID"
+Stop and remove container: e96fb9be7bcf4427a7bfd55f6e374143_python314slim_0ae5dd
+##[command]/usr/bin/docker rm --force 3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf
+3590f0982c2136d9b4bc4393d812e6e9cbaf89ce899ca913c0ba99b8b4a7c4bf
+Remove container network: github_network_cb52a400f0b1451296da08212eee4e4a
+##[command]/usr/bin/docker network rm github_network_cb52a400f0b1451296da08212eee4e4a
+github_network_cb52a400f0b1451296da08212eee4e4a
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
