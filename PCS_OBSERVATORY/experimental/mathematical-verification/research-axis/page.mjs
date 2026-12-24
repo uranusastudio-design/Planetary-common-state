@@ -76,7 +76,8 @@ const profile = (length, t, n) => Array.from({ length: n }, (_, i) => {
 });
 
 function drawHeat(a, b, t) {
-  const canvas = $('heat'), pen = canvas.getContext('2d'), scale = 180;
+  // Every pixel is written here, none by the graphics card, so ask for a canvas in plain memory.
+  const canvas = $('heat'), pen = canvas.getContext('2d', { willReadFrequently: true }), scale = 180;
   const w = Math.round(a * scale), h = Math.round(b * scale);
   const across = profile(a, t, w), down = profile(b, t, h), peak = Math.max(...across) * Math.max(...down);
   const image = pen.createImageData(w, h);
