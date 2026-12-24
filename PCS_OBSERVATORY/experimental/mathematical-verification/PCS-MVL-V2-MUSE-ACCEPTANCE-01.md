@@ -15,6 +15,11 @@ result that contradicts ours is the most useful thing you can send back.
 > eight more defects were found by reading real papers, and repaired:
 > `PCS-MVL-V2-CLAIMED-PAPERS-01.md`. The newest commit on `main` has 509 tests. Please
 > paste the output itself, not only the counts.
+>
+> **For the fourth run · 2026-12-24.** One page is new, the research axis:
+> `PCS-MVL-V2-RESEARCH-AXIS-01.md`. The newest commit on `main` has 531 tests. Please
+> also read the table of seven problems against its sources, and say where an entry
+> claims more than its source does. That is the part no test can check.
 
 ## 1 · On the website
 
@@ -32,6 +37,7 @@ result that contradicts ours is the most useful thing you can send back.
 | **Build report**, then both downloads | the report says it does not establish that a paper is correct |
 | evaluate something else after building a report | the report is marked out of date and cannot be downloaded |
 | a phone | nothing runs off the side |
+| **Open the research axis** | ten checks computed in your browser, `10 of 10 agree`, and four answers: supported, supported in part, refuted, not established |
 
 A counterexample search, SymPy and Lean do **not** run on the website.
 
@@ -54,7 +60,7 @@ node --test --test-concurrency=1 *.test.mjs
 This fetches only what the tests need, about 31 MB. An ordinary `git clone` also
 works and takes several GB.
 
-Expect 509 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
+Expect 531 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
 `MVL_PYTHON` is not set, and the run does not count. Cancelled ones mean that no
 browser was found or it could not start: set `MVL_BROWSER` to its path **before**
 the run, so that all of it is one run. The first line of the browser's own error is
@@ -66,7 +72,7 @@ The same browser tests against the live site:
 MVL_BASE_URL=https://planetarycommonstate.org node --test browser-e2e.test.mjs
 ```
 
-Expect 17 passed and 4 skipped. The four serve a broken page on purpose, so they
+Expect 18 passed and 4 skipped. The four serve a broken page on purpose, so they
 run only locally.
 
 If your browser cannot get out through a proxy, say **not tested** for this step.

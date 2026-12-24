@@ -1,13 +1,16 @@
 /* The research axis: the checks, a second calculation, the table and the page. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import { AXES, LEVEL, SOURCES, PROBLEMS, CLAY_STATUS, VERDICT, CHECK_TEXT, heatEstablished, judge } from './axis.mjs';
-import { CHECKS, CURVE_11, CURVE_37, EARTH_DATA, balanceTemperature, clauseEnergy, curveCoefficients, eigenvalues, heatOnSurface, heatTrace, readShapeFromHeat, runCheck } from './checks.mjs';
-import { CENSUS } from './official-text-census.mjs';
-import { codeOnly, pageGraph, unguardedNodeGlobals } from '../test-support/page-graph.mjs';
+import { fileURLToPath } from 'node:url';
+import { AXES, LEVEL, SOURCES, PROBLEMS, CLAY_STATUS, VERDICT, CHECK_TEXT, heatEstablished, judge } from './research-axis/axis.mjs';
+import { CHECKS, CURVE_11, CURVE_37, EARTH_DATA, balanceTemperature, clauseEnergy, curveCoefficients, eigenvalues, heatOnSurface, heatTrace, readShapeFromHeat, runCheck } from './research-axis/checks.mjs';
+import { CENSUS } from './research-axis/official-text-census.mjs';
+import { codeOnly, pageGraph, unguardedNodeGlobals } from './test-support/page-graph.mjs';
 
-const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
+const HERE = new URL('./research-axis/', import.meta.url);
+const read = (name) => readFileSync(new URL(name, HERE), 'utf8');
 const outcomes = new Map(Object.keys(CHECKS).map((id) => [id, runCheck(id)]));
 const second = JSON.parse(read('./cross-check-results.json')).results;
 const near = (a, b, within, label) => assert.ok(Math.abs(a - b) <= within, `${label}: ${a} against ${b}`);
@@ -32,6 +35,13 @@ test('a second calculation, sharing no code, finds the same numbers', () => {
       else if (name in mine) near(mine[name], value, 1e-9 * Math.max(1, Math.abs(value)), `${id} ${name}`);
     }
   }
+});
+
+const python = process.env.MVL_PYTHON;
+test('the second calculation, run again here, gives what is recorded', { skip: python ? false : 'no local sympy venv' }, () => {
+  const run = spawnSync(python, [fileURLToPath(new URL('./cross_check.py', HERE))], { encoding: 'utf8', timeout: 120_000 });
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(JSON.parse(run.stdout).results, second);
 });
 
 test('the parts the checks rest on are right where the answer is known', () => {
@@ -105,7 +115,7 @@ test('the Earth keeps the difference between value and data', () => {
 });
 
 test('the page needs nothing from outside and sends nothing', () => {
-  const { modules, unresolvable } = pageGraph(new URL('./page.mjs', import.meta.url));
+  const { modules, unresolvable } = pageGraph(new URL('./page.mjs', HERE));
   assert.deepEqual(unresolvable, []);
   const names = [...modules.keys()].map((href) => href.split('/').pop());
   for (const expected of ['page.mjs', 'axis.mjs', 'checks.mjs', 'official-text-census.mjs', 'engine.mjs', 'special-functions.mjs']) assert.ok(names.includes(expected), expected);
@@ -126,7 +136,7 @@ test('the page can be reached from the laboratory and leads back, in both langua
 });
 
 test('no text of the official documents or papers is kept here', () => {
-  assert.ok(!readdirSync(new URL('./', import.meta.url)).some((name) => /\.(pdf|txt|tex)$/.test(name)));
+  assert.ok(!readdirSync(HERE).some((name) => /\.(pdf|txt|tex)$/.test(name)));
   for (const [id, d] of Object.entries(CENSUS.documents)) {
     assert.match(d.sha256, /^[0-9a-f]{64}$/, id);
     assert.deepEqual(Object.keys(d).sort(), ['author', 'body', 'characters', 'references', 'referencesFound', 'sha256', 'url'], id);

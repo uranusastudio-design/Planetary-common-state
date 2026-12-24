@@ -1,6 +1,7 @@
 # PCS-MVL V2 · The research axis: geometry, time t, temperature T
 
-**2026-12-24.** Developed on `feature/pcs-mvl-01`. Not on the live site.
+**2026-12-24.** Whether it is on the live site is said in the newest amendment of
+`PCS-MVL-V2-FREEZE-RECORD-01.md`.
 
 ## 一般人先看這裡
 
@@ -21,7 +22,8 @@ PCS 沒有證明任何一題，也不判斷哪一題解開了。
 Alvin, 2026-12-24: 「你可以幫忙加嗎」, on a plan worked out with GPT: no U9, no V3,
 keep improving V2; the axis is fixed as geometry, time, temperature, mathematics and
 physics; reuse what PCS has; do not presuppose the conclusion. This is a controlled
-reopening for that work. The frozen release on the live site has not changed.
+reopening for that work. Alvin then ordered the release, its acceptance and a new
+freeze: 「推送 驗收 在凍結」.
 
 ## What was added
 
@@ -32,7 +34,8 @@ reopening for that work. The frozen release on the live site has not changed.
 | `checks.mjs` | ten checks, each with a version made wrong on purpose |
 | `cross_check.py`, `cross-check-results.json` | the same quantities again in SymPy and mpmath, sharing no code |
 | `official_text_census.py`, `official-text-census.mjs` | how often certain words occur in Clay's seven documents: counts and hashes, no text |
-| `research-axis.test.mjs` | 20 tests |
+| `../research-axis.test.mjs` | 21 tests |
+| `other-browsers.mjs` | the page in Firefox and Safari |
 
 The laboratory's front page gained one panel that links there. The checks run on
 engines PCS already had: the 5D geometric-evolution engine and its 50-digit
@@ -90,10 +93,9 @@ formula has no atmosphere, and the page says so.
 ## Status
 
 ```
-RESEARCH_AXIS          = IMPLEMENTED_TESTED
-RESEARCH_AXIS_RELEASED = NO
-SHARED_MECHANISM       = SUPPORTED_IN_PART
-SHARED_ORIGIN          = NOT_ESTABLISHED
+RESEARCH_AXIS    = IMPLEMENTED_TESTED
+SHARED_MECHANISM = SUPPORTED_IN_PART
+SHARED_ORIGIN    = NOT_ESTABLISHED
 ```
 
 Next, if Alvin wants it: a heat-equation entry in the PCS-GEF formula library with its 5D

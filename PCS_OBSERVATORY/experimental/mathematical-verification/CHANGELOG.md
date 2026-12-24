@@ -1,7 +1,7 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
-## The research axis: geometry, time, temperature (2026-12-24, not released)
+## The research axis: geometry, time, temperature (2026-12-24)
 
 A new page, `research-axis/`, sets each of the seven Millennium problems against
 geometry, time t and temperature T, with a source, a check that can be rerun, and what

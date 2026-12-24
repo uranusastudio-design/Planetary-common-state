@@ -1,5 +1,24 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 8 · 2026-12-24 · the research axis.** On Alvin's instruction V2 gains one
+> page, `research-axis/`: geometry, time t and temperature T, set against the seven
+> Millennium problems. It is V2 maintenance, not U9 and not V3. Alvin then ordered the
+> release, its acceptance and a new freeze: 「推送 驗收 在凍結」.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> ROLLBACK_POINT                      = 104274c9
+> DEPLOYMENT_STATUS                   = PENDING
+> PRODUCTION_ACCEPTANCE               = PENDING
+> ```
+>
+> The suite is 531 tests: 509 in Node and 22 in a browser. No capability verdict
+> changes, and PCS judged no proof. `PCS-MVL-V2-RESEARCH-AXIS-01.md`.
+
 > **Amendment 7 · 2026-12-24 · deployed, accepted and frozen.** The release of
 > Amendment 6 is on the live site and passed there. This was part of the same
 > instruction from Alvin. The statuses here replace the two that were `PENDING`.

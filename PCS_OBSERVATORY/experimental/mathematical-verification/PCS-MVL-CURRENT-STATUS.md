@@ -9,8 +9,8 @@ PCS 可以做數學運算、找反例、檢查引用與推論的帳目，也能�
 ```
 ENGINEERING_VERSION                 = FROZEN
 RELEASE_SCOPE                       = LIMITED_ENGINEERING_RELEASE
-DEPLOYMENT_STATUS                   = DEPLOYED
-PRODUCTION_ACCEPTANCE               = PASS
+DEPLOYMENT_STATUS                   = PENDING
+PRODUCTION_ACCEPTANCE               = PENDING
 SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
 ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
 G-REL-01                            = CLOSED
@@ -21,11 +21,11 @@ U8_STEP_4                           = NOT_COMPLETE
 The frozen release, its commit and its rollback point are in the newest amendment
 of `PCS-MVL-V2-FREEZE-RECORD-01.md`.
 
-## In development, not released
+## The research axis
 
-`PCS-MVL-V2-RESEARCH-AXIS-01.md`: the research axis, geometry, time t and
-temperature T, set against the seven Millennium problems. It is V2 maintenance on
-Alvin's instruction, not U9 and not V3. It changes no status above.
+`PCS-MVL-V2-RESEARCH-AXIS-01.md`: geometry, time t and temperature T, set against the
+seven Millennium problems. It is V2 maintenance on Alvin's instruction, not U9 and not
+V3. It changes no status above. That the seven share an origin is `NOT_ESTABLISHED`.
 
 ## Units
 
