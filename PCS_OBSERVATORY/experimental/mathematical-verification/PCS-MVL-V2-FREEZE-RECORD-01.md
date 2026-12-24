@@ -1,5 +1,24 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 7 · 2026-12-24 · deployed, accepted and frozen.** The release of
+> Amendment 6 is on the live site and passed there. This was part of the same
+> instruction from Alvin. The statuses here replace the two that were `PENDING`.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> FROZEN_RELEASE                      = a3bf49ba
+> ROLLBACK_POINT                      = 6b154b4b
+> DEPLOYMENT_STATUS                   = DEPLOYED
+> PRODUCTION_ACCEPTANCE               = PASS
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> ```
+>
+> The commit that adds this amendment changes records only. Muse has not run this
+> release. That a file a person picks in Safari's own dialog is read is `NOT_TESTED`.
+
 > **Amendment 6 · 2026-12-24 · eight defects met by reading real papers.** Alvin had
 > papers that claim a Millennium problem run through PCS, and then ordered the
 > release and a new freeze: 「推上正式站，驗收後重新凍」. For defects only.

@@ -199,7 +199,25 @@ file that a person picks in Safari's own dialog is read is still `NOT_TESTED`.
 Muse reported on 2026-12-24 that the released version, `6b154b4b`, passes 498 of 498,
 with the live site not tested. That is a message; its raw output has not been seen.
 
-## 7 · Not done
+## 7 · Release
+
+The release commit is `a3bf49ba`. Its code is that of `e726ec8e`. It was tested again as
+a whole before it went out, run 51504683659: 509 of 509 on macOS and on all three Ubuntu
+machines, Safari 8 of 8, Firefox 7 of 7, mutations 31 of 31, none skipped but the one
+check that is for Safari only. Then, on <https://planetarycommonstate.org>:
+
+| | |
+| --- | --- |
+| files | 561 of 561 of the laboratory and 451 of 451 of other PCS pages identical to git, two minutes after the push |
+| Chrome, from macOS and from Ubuntu | 17 of 17; four more break the page on purpose and run only locally |
+| Firefox, from Ubuntu | 7 of 7 |
+| Safari 27.2, from a Mac at GitHub | 8 of 8 |
+
+Two comparisons before that found the old files still being served, and are kept. The
+live runs from other machines are run 51505874753. Evidence: `claimed-papers-01/raw/`.
+The way back to the release before this one was rehearsed: `ROLLBACK.md`.
+
+## 8 · Not done
 
 - No proof was judged. No human expert took part.
 - The 896 pages of BSD were not read. Only the places named above were.

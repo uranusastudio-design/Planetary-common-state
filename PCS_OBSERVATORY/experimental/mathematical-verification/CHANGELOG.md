@@ -1,6 +1,11 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
+## Deployed and frozen again (2026-12-24)
+
+The eight repairs below are live as `a3bf49ba` and passed on the live site, in Chrome,
+Firefox and, for the first time, Safari. V2 is frozen again.
+
 ## Eight defects met by reading real papers (2026-12-24)
 
 Reading three papers that claim a Millennium problem met eight defects of the

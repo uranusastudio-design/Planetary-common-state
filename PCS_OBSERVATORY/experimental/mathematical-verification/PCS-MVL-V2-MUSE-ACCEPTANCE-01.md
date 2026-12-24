@@ -66,7 +66,7 @@ The same browser tests against the live site:
 MVL_BASE_URL=https://planetarycommonstate.org node --test browser-e2e.test.mjs
 ```
 
-Expect 16 passed and 4 skipped. The four serve a broken page on purpose, so they
+Expect 17 passed and 4 skipped. The four serve a broken page on purpose, so they
 run only locally.
 
 If your browser cannot get out through a proxy, say **not tested** for this step.

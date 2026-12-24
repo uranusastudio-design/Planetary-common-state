@@ -1,0 +1,372 @@
+﻿2026-12-24T04:04:47.2029890Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261207.648
+Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build Date: 2026-12-07T12:11:09Z
+Worker ID: {b61e1a77-b755-4965-bb70-b2ed61860c53}
+Region: westus
+Cloud: MacCloud
+##[endgroup]
+##[group]Operating System
+macOS
+15.8.3
+24H241
+##[endgroup]
+##[group]Runner Image
+Image: macos-15-arm64
+Version: 20261215.0602.1
+Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261215.0602/images/macos/macos-15-arm64-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261215.0602
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Complete job name: mac
+##[group]Run actions/checkout@v4
+with:
+  ref: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  path: src
+  fetch-depth: 0
+  filter: blob:none
+  repository: uranusastudio-design/Planetary-common-state
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  SITE: https://planetarycommonstate.org
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Syncing repository: uranusastudio-design/Planetary-common-state
+##[group]Getting Git version info
+Working directory is '/Users/runner/work/Planetary-common-state/Planetary-common-state/src'
+[command]/opt/homebrew/bin/git version
+git version 2.56.1
+##[endgroup]
+Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/fcb02210-cf42-452e-8163-46ac9de81631/.gitconfig'
+Temporarily overriding HOME='/Users/runner/work/_temp/fcb02210-cf42-452e-8163-46ac9de81631' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Planetary-common-state/Planetary-common-state/src
+##[group]Initializing the repository
+[command]/opt/homebrew/bin/git init /Users/runner/work/Planetary-common-state/Planetary-common-state/src
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /Users/runner/work/Planetary-common-state/Planetary-common-state/src/.git/
+[command]/opt/homebrew/bin/git remote add origin https://github.com/uranusastudio-design/Planetary-common-state
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/opt/homebrew/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/opt/homebrew/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules --filter=blob:none origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From https://github.com/uranusastudio-design/Planetary-common-state
+ * [new branch]      ci/claimed-lean       -> origin/ci/claimed-lean
+ * [new branch]      ci/claimed-lean-ns2   -> origin/ci/claimed-lean-ns2
+ * [new branch]      ci/claimed-live       -> origin/ci/claimed-live
+ * [new branch]      ci/claimed-papers     -> origin/ci/claimed-papers
+ * [new branch]      ci/claimed-release    -> origin/ci/claimed-release
+ * [new branch]      ci/claimed-safari     -> origin/ci/claimed-safari
+ * [new branch]      ci/claimed-safari-2   -> origin/ci/claimed-safari-2
+ * [new branch]      ci/claimed-suite      -> origin/ci/claimed-suite
+ * [new branch]      ci/claimed-suite-3    -> origin/ci/claimed-suite-3
+ * [new branch]      ci/mvl-v2-closure     -> origin/ci/mvl-v2-closure
+ * [new branch]      ci/mvl-v2-live        -> origin/ci/mvl-v2-live
+ * [new branch]      claude/4d-viewer-gef-entry -> origin/claude/4d-viewer-gef-entry
+ * [new branch]      claude/5d-menu-selected-label -> origin/claude/5d-menu-selected-label
+ * [new branch]      claude/automation-script-math-solving-fd3352 -> origin/claude/automation-script-math-solving-fd3352
+ * [new branch]      claude/gef-link-bilingual-label -> origin/claude/gef-link-bilingual-label
+ * [new branch]      claude/gpt-document-integration-ec7802 -> origin/claude/gpt-document-integration-ec7802
+ * [new branch]      claude/great-chatterjee-424eb2 -> origin/claude/great-chatterjee-424eb2
+ * [new branch]      claude/laughing-feynman-14214u -> origin/claude/laughing-feynman-14214u
+ * [new branch]      claude/papers-live    -> origin/claude/papers-live
+ * [new branch]      claude/pcs-continuity-independent-review-fa985e -> origin/claude/pcs-continuity-independent-review-fa985e
+ * [new branch]      claude/pcs-gef-geometric-evolution -> origin/claude/pcs-gef-geometric-evolution
+ * [new branch]      claude/pcs-knowledge-acquisition -> origin/claude/pcs-knowledge-acquisition
+ * [new branch]      claude/sleepy-shannon-0afeuk -> origin/claude/sleepy-shannon-0afeuk
+ * [new branch]      claude/vector-field-renderer -> origin/claude/vector-field-renderer
+ * [new branch]      codex/4d-demo-v1-data -> origin/codex/4d-demo-v1-data
+ * [new branch]      codex/4d-halley-orbit -> origin/codex/4d-halley-orbit
+ * [new branch]      codex/4d-viewer-entry -> origin/codex/4d-viewer-entry
+ * [new branch]      codex/5d-custom-celestial-time -> origin/codex/5d-custom-celestial-time
+ * [new branch]      codex/5d-geometric-evolution-lab -> origin/codex/5d-geometric-evolution-lab
+ * [new branch]      codex/cf4-vector-visual-fix -> origin/codex/cf4-vector-visual-fix
+ * [new branch]      codex/dynamic-behavior-map-ui -> origin/codex/dynamic-behavior-map-ui
+ * [new branch]      codex/find-in-pcs-v1  -> origin/codex/find-in-pcs-v1
+ * [new branch]      codex/fix-deep-space-entry -> origin/codex/fix-deep-space-entry
+ * [new branch]      codex/integrated-visual-model-v1 -> origin/codex/integrated-visual-model-v1
+ * [new branch]      codex/local-cosmic-web-v1 -> origin/codex/local-cosmic-web-v1
+ * [new branch]      codex/mathematical-renderers-v1 -> origin/codex/mathematical-renderers-v1
+ * [new branch]      codex/observation-matching-v1 -> origin/codex/observation-matching-v1
+ * [new branch]      codex/pcs-4d-layered-viewer-audit -> origin/codex/pcs-4d-layered-viewer-audit
+ * [new branch]      codex/pcs-papers-models-registry-v1 -> origin/codex/pcs-papers-models-registry-v1
+ * [new branch]      codex/phase10-cross-object-temporal-comparison-20261029 -> origin/codex/phase10-cross-object-temporal-comparison-20261029
+ * [new branch]      codex/phenomenon-profile-v2 -> origin/codex/phenomenon-profile-v2
+ * [new branch]      codex/phenomenon-signature-v1 -> origin/codex/phenomenon-signature-v1
+ * [new branch]      codex/planck-observation-v1 -> origin/codex/planck-observation-v1
+ * [new branch]      codex/research-workspace-v1 -> origin/codex/research-workspace-v1
+ * [new branch]      codex/roman-observation-foundation -> origin/codex/roman-observation-foundation
+ * [new branch]      codex/s5-renderer-completion -> origin/codex/s5-renderer-completion
+ * [new branch]      codex/s5-source-numeric-data-bridge-v1 -> origin/codex/s5-source-numeric-data-bridge-v1
+ * [new branch]      codex/s5-structural-scientific-figures-v1 -> origin/codex/s5-structural-scientific-figures-v1
+ * [new branch]      comms/observatory-og-meta-v2 -> origin/comms/observatory-og-meta-v2
+ * [new branch]      feature/pcs-mvl-01    -> origin/feature/pcs-mvl-01
+ * [new branch]      full-orbit-view       -> origin/full-orbit-view
+ * [new branch]      known-astronomical-objects-phase-a -> origin/known-astronomical-objects-phase-a
+ * [new branch]      known-astronomical-objects-phase-b -> origin/known-astronomical-objects-phase-b
+ * [new branch]      known-astronomical-objects-phase-c -> origin/known-astronomical-objects-phase-c
+ * [new branch]      known-astronomical-objects-phase-d -> origin/known-astronomical-objects-phase-d
+ * [new branch]      known-astronomical-objects-phase-e -> origin/known-astronomical-objects-phase-e
+ * [new branch]      main                  -> origin/main
+ * [new tag]         20260824-worldpop-direct-geotiff-corrective-start -> 20260824-worldpop-direct-geotiff-corrective-start
+ * [new tag]         20260824-worldpop-population-baseline-implementation -> 20260824-worldpop-population-baseline-implementation
+ * [new tag]         20260824-worldpop-population-baseline-start -> 20260824-worldpop-population-baseline-start
+ * [new tag]         20260824-worldpop-renderer-final-start -> 20260824-worldpop-renderer-final-start
+ * [new tag]         checkpoint-data-connection-batch2-frontend -> checkpoint-data-connection-batch2-frontend
+ * [new tag]         v0.1.0                -> v0.1.0
+[command]/opt/homebrew/bin/git rev-parse --verify --quiet a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1^{object}
+a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/opt/homebrew/bin/git sparse-checkout disable
+[command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/opt/homebrew/bin/git checkout --progress --force a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+Updating files:   0% (1/16911)
+Updating files:   1% (170/16911)
+Updating files:   2% (339/16911)
+Updating files:   2% (461/16911)
+Updating files:   3% (508/16911)
+Updating files:   4% (677/16911)
+Updating files:   4% (735/16911)
+Updating files:   5% (846/16911)
+Updating files:   6% (1015/16911)
+Updating files:   7% (1184/16911)
+Updating files:   8% (1353/16911)
+Updating files:   9% (1522/16911)
+Updating files:  10% (1692/16911)
+Updating files:  11% (1861/16911)
+Updating files:  12% (2030/16911)
+Updating files:  13% (2199/16911)
+Updating files:  14% (2368/16911)
+Updating files:  15% (2537/16911)
+Updating files:  15% (2678/16911)
+Updating files:  16% (2706/16911)
+Updating files:  17% (2875/16911)
+Updating files:  18% (3044/16911)
+Updating files:  19% (3214/16911)
+Updating files:  20% (3383/16911)
+Updating files:  21% (3552/16911)
+Updating files:  22% (3721/16911)
+Updating files:  22% (3882/16911)
+Updating files:  23% (3890/16911)
+Updating files:  24% (4059/16911)
+Updating files:  25% (4228/16911)
+Updating files:  26% (4397/16911)
+Updating files:  27% (4566/16911)
+Updating files:  28% (4736/16911)
+Updating files:  29% (4905/16911)
+Updating files:  29% (5055/16911)
+Updating files:  30% (5074/16911)
+Updating files:  31% (5243/16911)
+Updating files:  32% (5412/16911)
+Updating files:  33% (5581/16911)
+Updating files:  34% (5750/16911)
+Updating files:  35% (5919/16911)
+Updating files:  36% (6088/16911)
+Updating files:  37% (6258/16911)
+Updating files:  37% (6400/16911)
+Updating files:  38% (6427/16911)
+Updating files:  39% (6596/16911)
+Updating files:  40% (6765/16911)
+Updating files:  40% (6913/16911)
+Updating files:  41% (6934/16911)
+Updating files:  42% (7103/16911)
+Updating files:  42% (7199/16911)
+Updating files:  43% (7272/16911)
+Updating files:  44% (7441/16911)
+Updating files:  45% (7610/16911)
+Updating files:  46% (7780/16911)
+Updating files:  47% (7949/16911)
+Updating files:  48% (8118/16911)
+Updating files:  49% (8287/16911)
+Updating files:  49% (8291/16911)
+Updating files:  50% (8456/16911)
+Updating files:  51% (8625/16911)
+Updating files:  52% (8794/16911)
+Updating files:  53% (8963/16911)
+Updating files:  54% (9132/16911)
+Updating files:  55% (9302/16911)
+Updating files:  56% (9471/16911)
+Updating files:  57% (9640/16911)
+Updating files:  58% (9809/16911)
+Updating files:  58% (9818/16911)
+Updating files:  59% (9978/16911)
+Updating files:  60% (10147/16911)
+Updating files:  61% (10316/16911)
+Updating files:  62% (10485/16911)
+Updating files:  63% (10654/16911)
+Updating files:  64% (10824/16911)
+Updating files:  65% (10993/16911)
+Updating files:  65% (11104/16911)
+Updating files:  66% (11162/16911)
+Updating files:  67% (11331/16911)
+Updating files:  67% (11494/16911)
+Updating files:  68% (11500/16911)
+Updating files:  69% (11669/16911)
+Updating files:  70% (11838/16911)
+Updating files:  71% (12007/16911)
+Updating files:  71% (12111/16911)
+Updating files:  72% (12176/16911)
+Updating files:  73% (12346/16911)
+Updating files:  74% (12515/16911)
+Updating files:  75% (12684/16911)
+Updating files:  75% (12736/16911)
+Updating files:  76% (12853/16911)
+Updating files:  77% (13022/16911)
+Updating files:  78% (13191/16911)
+Updating files:  79% (13360/16911)
+Updating files:  79% (13504/16911)
+Updating files:  80% (13529/16911)
+Updating files:  80% (13678/16911)
+Updating files:  81% (13698/16911)
+Updating files:  82% (13868/16911)
+Updating files:  82% (13971/16911)
+Updating files:  83% (14037/16911)
+Updating files:  84% (14206/16911)
+Updating files:  84% (14316/16911)
+Updating files:  85% (14375/16911)
+Updating files:  86% (14544/16911)
+Updating files:  87% (14713/16911)
+Updating files:  88% (14882/16911)
+Updating files:  89% (15051/16911)
+Updating files:  90% (15220/16911)
+Updating files:  91% (15390/16911)
+Updating files:  92% (15559/16911)
+Updating files:  92% (15725/16911)
+Updating files:  93% (15728/16911)
+Updating files:  94% (15897/16911)
+Updating files:  95% (16066/16911)
+Updating files:  95% (16133/16911)
+Updating files:  96% (16235/16911)
+Updating files:  97% (16404/16911)
+Updating files:  97% (16567/16911)
+Updating files:  98% (16573/16911)
+Updating files:  99% (16742/16911)
+Updating files: 100% (16911/16911)
+Updating files: 100% (16911/16911), done.
+HEAD is now at a3bf49ba docs(mvl): eight defects met by reading real papers, frozen release
+##[endgroup]
+[command]/opt/homebrew/bin/git log -1 --format=%H
+a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 26.7.0
+  always-auth: false
+  check-latest: false
+  token: ***
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  SITE: https://planetarycommonstate.org
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Attempting to download 26.7.0...
+(node:2010) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Acquiring 26.7.0 - arm64 from https://github.com/actions/node-versions/releases/download/26.7.0-31064755789/node-26.7.0-darwin-arm64.tar.gz
+Extracting ...
+[command]/usr/bin/tar xz --strip 1 -C /Users/runner/work/_temp/a03d0bd8-589e-474d-ae26-e75ed8533de4 -f /Users/runner/work/_temp/80a30d24-f060-4f70-9e92-1bfb9dc56504
+Adding to the cache ...
+##[group]Environment details
+node: v26.7.0
+npm: 11.19.0
+yarn: 1.22.22
+##[endgroup]
+##[group]Run sudo safaridriver --enable && cd $MV && MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs
+sudo safaridriver --enable && cd $MV && MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  SITE: https://planetarycommonstate.org
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+# Safari 27.2 on macOS against https://planetarycommonstate.org
+✔ every label switches to 中文 and back (11260.792084ms)
+✔ the digits are the ones Node gives, and what cannot be computed is refused (4391.004375ms)
+✔ text, prose and files are read or held, and a file that is too long is held whole (1665.935667ms)
+✔ a file that cannot be read is said to be unread (274.4175ms)
+✔ a report is built, goes out of date, and is built again (568.8435ms)
+# a desktop window, zh: {"scrollbar":15,"sideways":0,"room":1265,"window":1280}
+# a desktop window, en: {"scrollbar":15,"sideways":0,"room":1265,"window":1280}
+✔ a desktop window: nothing overflows sideways (543.04425ms)
+# a narrow window, zh: {"scrollbar":15,"sideways":0,"room":375,"window":390}
+# a narrow window, en: {"scrollbar":15,"sideways":0,"room":375,"window":390}
+✔ a narrow window: nothing overflows sideways (503.078417ms)
+✔ everything came from this site, and nothing failed (16.76925ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19506.439958
+Post job cleanup.
+(node:2522) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/opt/homebrew/bin/git version
+git version 2.56.1
+Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/c20b43bf-a09d-430d-935e-be7886480e5a/.gitconfig'
+Temporarily overriding HOME='/Users/runner/work/_temp/c20b43bf-a09d-430d-935e-be7886480e5a' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Planetary-common-state/Planetary-common-state/src
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2280) (Safari)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

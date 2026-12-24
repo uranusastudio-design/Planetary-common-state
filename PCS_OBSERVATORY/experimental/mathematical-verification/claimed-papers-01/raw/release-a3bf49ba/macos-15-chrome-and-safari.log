@@ -1,0 +1,1133 @@
+﻿2026-12-24T03:56:26.3680080Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261207.648
+Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build Date: 2026-12-07T12:11:09Z
+Worker ID: {3243e739-2dd8-4941-9bd8-372d75ace4c4}
+Region: westus
+Cloud: MacCloud
+##[endgroup]
+##[group]Operating System
+macOS
+15.8.3
+24H241
+##[endgroup]
+##[group]Runner Image
+Image: macos-15-arm64
+Version: 20261215.0602.1
+Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261215.0602/images/macos/macos-15-arm64-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261215.0602
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Complete job name: suite macos-15 node 26.7.0 chrome
+##[group]Run actions/checkout@v4
+with:
+  ref: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  path: src
+  fetch-depth: 0
+  filter: blob:none
+  repository: uranusastudio-design/Planetary-common-state
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Syncing repository: uranusastudio-design/Planetary-common-state
+##[group]Getting Git version info
+Working directory is '/Users/runner/work/Planetary-common-state/Planetary-common-state/src'
+[command]/opt/homebrew/bin/git version
+git version 2.56.1
+##[endgroup]
+Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/d3a175e8-63cf-4787-acee-44b8f89ca5d1/.gitconfig'
+Temporarily overriding HOME='/Users/runner/work/_temp/d3a175e8-63cf-4787-acee-44b8f89ca5d1' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Planetary-common-state/Planetary-common-state/src
+##[group]Initializing the repository
+[command]/opt/homebrew/bin/git init /Users/runner/work/Planetary-common-state/Planetary-common-state/src
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /Users/runner/work/Planetary-common-state/Planetary-common-state/src/.git/
+[command]/opt/homebrew/bin/git remote add origin https://github.com/uranusastudio-design/Planetary-common-state
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/opt/homebrew/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/opt/homebrew/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules --filter=blob:none origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From https://github.com/uranusastudio-design/Planetary-common-state
+ * [new branch]      ci/claimed-lean       -> origin/ci/claimed-lean
+ * [new branch]      ci/claimed-lean-ns2   -> origin/ci/claimed-lean-ns2
+ * [new branch]      ci/claimed-papers     -> origin/ci/claimed-papers
+ * [new branch]      ci/claimed-release    -> origin/ci/claimed-release
+ * [new branch]      ci/claimed-safari     -> origin/ci/claimed-safari
+ * [new branch]      ci/claimed-safari-2   -> origin/ci/claimed-safari-2
+ * [new branch]      ci/claimed-suite      -> origin/ci/claimed-suite
+ * [new branch]      ci/claimed-suite-3    -> origin/ci/claimed-suite-3
+ * [new branch]      ci/mvl-v2-closure     -> origin/ci/mvl-v2-closure
+ * [new branch]      ci/mvl-v2-live        -> origin/ci/mvl-v2-live
+ * [new branch]      claude/4d-viewer-gef-entry -> origin/claude/4d-viewer-gef-entry
+ * [new branch]      claude/5d-menu-selected-label -> origin/claude/5d-menu-selected-label
+ * [new branch]      claude/automation-script-math-solving-fd3352 -> origin/claude/automation-script-math-solving-fd3352
+ * [new branch]      claude/gef-link-bilingual-label -> origin/claude/gef-link-bilingual-label
+ * [new branch]      claude/gpt-document-integration-ec7802 -> origin/claude/gpt-document-integration-ec7802
+ * [new branch]      claude/great-chatterjee-424eb2 -> origin/claude/great-chatterjee-424eb2
+ * [new branch]      claude/laughing-feynman-14214u -> origin/claude/laughing-feynman-14214u
+ * [new branch]      claude/papers-live    -> origin/claude/papers-live
+ * [new branch]      claude/pcs-continuity-independent-review-fa985e -> origin/claude/pcs-continuity-independent-review-fa985e
+ * [new branch]      claude/pcs-gef-geometric-evolution -> origin/claude/pcs-gef-geometric-evolution
+ * [new branch]      claude/pcs-knowledge-acquisition -> origin/claude/pcs-knowledge-acquisition
+ * [new branch]      claude/sleepy-shannon-0afeuk -> origin/claude/sleepy-shannon-0afeuk
+ * [new branch]      claude/vector-field-renderer -> origin/claude/vector-field-renderer
+ * [new branch]      codex/4d-demo-v1-data -> origin/codex/4d-demo-v1-data
+ * [new branch]      codex/4d-halley-orbit -> origin/codex/4d-halley-orbit
+ * [new branch]      codex/4d-viewer-entry -> origin/codex/4d-viewer-entry
+ * [new branch]      codex/5d-custom-celestial-time -> origin/codex/5d-custom-celestial-time
+ * [new branch]      codex/5d-geometric-evolution-lab -> origin/codex/5d-geometric-evolution-lab
+ * [new branch]      codex/cf4-vector-visual-fix -> origin/codex/cf4-vector-visual-fix
+ * [new branch]      codex/dynamic-behavior-map-ui -> origin/codex/dynamic-behavior-map-ui
+ * [new branch]      codex/find-in-pcs-v1  -> origin/codex/find-in-pcs-v1
+ * [new branch]      codex/fix-deep-space-entry -> origin/codex/fix-deep-space-entry
+ * [new branch]      codex/integrated-visual-model-v1 -> origin/codex/integrated-visual-model-v1
+ * [new branch]      codex/local-cosmic-web-v1 -> origin/codex/local-cosmic-web-v1
+ * [new branch]      codex/mathematical-renderers-v1 -> origin/codex/mathematical-renderers-v1
+ * [new branch]      codex/observation-matching-v1 -> origin/codex/observation-matching-v1
+ * [new branch]      codex/pcs-4d-layered-viewer-audit -> origin/codex/pcs-4d-layered-viewer-audit
+ * [new branch]      codex/pcs-papers-models-registry-v1 -> origin/codex/pcs-papers-models-registry-v1
+ * [new branch]      codex/phase10-cross-object-temporal-comparison-20261029 -> origin/codex/phase10-cross-object-temporal-comparison-20261029
+ * [new branch]      codex/phenomenon-profile-v2 -> origin/codex/phenomenon-profile-v2
+ * [new branch]      codex/phenomenon-signature-v1 -> origin/codex/phenomenon-signature-v1
+ * [new branch]      codex/planck-observation-v1 -> origin/codex/planck-observation-v1
+ * [new branch]      codex/research-workspace-v1 -> origin/codex/research-workspace-v1
+ * [new branch]      codex/roman-observation-foundation -> origin/codex/roman-observation-foundation
+ * [new branch]      codex/s5-renderer-completion -> origin/codex/s5-renderer-completion
+ * [new branch]      codex/s5-source-numeric-data-bridge-v1 -> origin/codex/s5-source-numeric-data-bridge-v1
+ * [new branch]      codex/s5-structural-scientific-figures-v1 -> origin/codex/s5-structural-scientific-figures-v1
+ * [new branch]      comms/observatory-og-meta-v2 -> origin/comms/observatory-og-meta-v2
+ * [new branch]      feature/pcs-mvl-01    -> origin/feature/pcs-mvl-01
+ * [new branch]      full-orbit-view       -> origin/full-orbit-view
+ * [new branch]      known-astronomical-objects-phase-a -> origin/known-astronomical-objects-phase-a
+ * [new branch]      known-astronomical-objects-phase-b -> origin/known-astronomical-objects-phase-b
+ * [new branch]      known-astronomical-objects-phase-c -> origin/known-astronomical-objects-phase-c
+ * [new branch]      known-astronomical-objects-phase-d -> origin/known-astronomical-objects-phase-d
+ * [new branch]      known-astronomical-objects-phase-e -> origin/known-astronomical-objects-phase-e
+ * [new branch]      main                  -> origin/main
+ * [new tag]         20260824-worldpop-direct-geotiff-corrective-start -> 20260824-worldpop-direct-geotiff-corrective-start
+ * [new tag]         20260824-worldpop-population-baseline-implementation -> 20260824-worldpop-population-baseline-implementation
+ * [new tag]         20260824-worldpop-population-baseline-start -> 20260824-worldpop-population-baseline-start
+ * [new tag]         20260824-worldpop-renderer-final-start -> 20260824-worldpop-renderer-final-start
+ * [new tag]         checkpoint-data-connection-batch2-frontend -> checkpoint-data-connection-batch2-frontend
+ * [new tag]         v0.1.0                -> v0.1.0
+[command]/opt/homebrew/bin/git rev-parse --verify --quiet a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1^{object}
+a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/opt/homebrew/bin/git sparse-checkout disable
+[command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/opt/homebrew/bin/git checkout --progress --force a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+Updating files:   0% (1/16911)
+Updating files:   1% (170/16911)
+Updating files:   2% (339/16911)
+Updating files:   2% (393/16911)
+Updating files:   2% (507/16911)
+Updating files:   3% (508/16911)
+Updating files:   4% (677/16911)
+Updating files:   5% (846/16911)
+Updating files:   6% (1015/16911)
+Updating files:   6% (1135/16911)
+Updating files:   7% (1184/16911)
+Updating files:   8% (1353/16911)
+Updating files:   9% (1522/16911)
+Updating files:  10% (1692/16911)
+Updating files:  11% (1861/16911)
+Updating files:  12% (2030/16911)
+Updating files:  13% (2199/16911)
+Updating files:  14% (2368/16911)
+Updating files:  15% (2537/16911)
+Updating files:  16% (2706/16911)
+Updating files:  16% (2789/16911)
+Updating files:  17% (2875/16911)
+Updating files:  18% (3044/16911)
+Updating files:  19% (3214/16911)
+Updating files:  20% (3383/16911)
+Updating files:  21% (3552/16911)
+Updating files:  22% (3721/16911)
+Updating files:  22% (3803/16911)
+Updating files:  23% (3890/16911)
+Updating files:  24% (4059/16911)
+Updating files:  25% (4228/16911)
+Updating files:  26% (4397/16911)
+Updating files:  27% (4566/16911)
+Updating files:  28% (4736/16911)
+Updating files:  29% (4905/16911)
+Updating files:  29% (5053/16911)
+Updating files:  30% (5074/16911)
+Updating files:  31% (5243/16911)
+Updating files:  32% (5412/16911)
+Updating files:  33% (5581/16911)
+Updating files:  34% (5750/16911)
+Updating files:  35% (5919/16911)
+Updating files:  35% (5963/16911)
+Updating files:  36% (6088/16911)
+Updating files:  37% (6258/16911)
+Updating files:  38% (6427/16911)
+Updating files:  39% (6596/16911)
+Updating files:  40% (6765/16911)
+Updating files:  40% (6853/16911)
+Updating files:  41% (6934/16911)
+Updating files:  41% (7061/16911)
+Updating files:  42% (7103/16911)
+Updating files:  43% (7272/16911)
+Updating files:  43% (7420/16911)
+Updating files:  44% (7441/16911)
+Updating files:  45% (7610/16911)
+Updating files:  46% (7780/16911)
+Updating files:  47% (7949/16911)
+Updating files:  48% (8118/16911)
+Updating files:  49% (8287/16911)
+Updating files:  50% (8456/16911)
+Updating files:  51% (8625/16911)
+Updating files:  51% (8656/16911)
+Updating files:  52% (8794/16911)
+Updating files:  52% (8891/16911)
+Updating files:  53% (8963/16911)
+Updating files:  53% (9128/16911)
+Updating files:  54% (9132/16911)
+Updating files:  55% (9302/16911)
+Updating files:  55% (9368/16911)
+Updating files:  56% (9471/16911)
+Updating files:  56% (9573/16911)
+Updating files:  57% (9640/16911)
+Updating files:  57% (9730/16911)
+Updating files:  58% (9809/16911)
+Updating files:  59% (9978/16911)
+Updating files:  60% (10147/16911)
+Updating files:  61% (10316/16911)
+Updating files:  61% (10456/16911)
+Updating files:  62% (10485/16911)
+Updating files:  63% (10654/16911)
+Updating files:  64% (10824/16911)
+Updating files:  64% (10960/16911)
+Updating files:  65% (10993/16911)
+Updating files:  66% (11162/16911)
+Updating files:  66% (11202/16911)
+Updating files:  67% (11331/16911)
+Updating files:  68% (11500/16911)
+Updating files:  69% (11669/16911)
+Updating files:  69% (11678/16911)
+Updating files:  70% (11838/16911)
+Updating files:  71% (12007/16911)
+Updating files:  71% (12033/16911)
+Updating files:  72% (12176/16911)
+Updating files:  73% (12346/16911)
+Updating files:  73% (12404/16911)
+Updating files:  74% (12515/16911)
+Updating files:  75% (12684/16911)
+Updating files:  76% (12853/16911)
+Updating files:  76% (12936/16911)
+Updating files:  77% (13022/16911)
+Updating files:  78% (13191/16911)
+Updating files:  79% (13360/16911)
+Updating files:  79% (13504/16911)
+Updating files:  80% (13529/16911)
+Updating files:  80% (13633/16911)
+Updating files:  81% (13698/16911)
+Updating files:  82% (13868/16911)
+Updating files:  82% (13928/16911)
+Updating files:  83% (14037/16911)
+Updating files:  84% (14206/16911)
+Updating files:  84% (14212/16911)
+Updating files:  85% (14375/16911)
+Updating files:  86% (14544/16911)
+Updating files:  87% (14713/16911)
+Updating files:  88% (14882/16911)
+Updating files:  89% (15051/16911)
+Updating files:  90% (15220/16911)
+Updating files:  90% (15223/16911)
+Updating files:  91% (15390/16911)
+Updating files:  92% (15559/16911)
+Updating files:  93% (15728/16911)
+Updating files:  94% (15897/16911)
+Updating files:  94% (16017/16911)
+Updating files:  95% (16066/16911)
+Updating files:  96% (16235/16911)
+Updating files:  96% (16403/16911)
+Updating files:  97% (16404/16911)
+Updating files:  98% (16573/16911)
+Updating files:  99% (16742/16911)
+Updating files:  99% (16891/16911)
+Updating files: 100% (16911/16911)
+Updating files: 100% (16911/16911), done.
+HEAD is now at a3bf49ba docs(mvl): eight defects met by reading real papers, frozen release
+##[endgroup]
+[command]/opt/homebrew/bin/git log -1 --format=%H
+a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 26.7.0
+  always-auth: false
+  check-latest: false
+  token: ***
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Attempting to download 26.7.0...
+(node:2094) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Acquiring 26.7.0 - arm64 from https://github.com/actions/node-versions/releases/download/26.7.0-31064755789/node-26.7.0-darwin-arm64.tar.gz
+Extracting ...
+[command]/usr/bin/tar xz --strip 1 -C /Users/runner/work/_temp/f7b879c3-de71-4c2e-8721-e177fc87def0 -f /Users/runner/work/_temp/f1d964f2-78da-4ac4-8a22-86a42beea9ad
+Adding to the cache ...
+##[group]Environment details
+node: v26.7.0
+npm: 11.19.0
+yarn: 1.22.22
+##[endgroup]
+##[group]Run actions/setup-python@v5
+with:
+  python-version: 3.14
+  check-latest: false
+  token: ***
+  update-environment: true
+  allow-prereleases: false
+  freethreaded: false
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+##[group]Installed versions
+(node:2223) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Successfully set up CPython (3.14.11)
+##[endgroup]
+##[group]Run python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+echo "MVL_PYTHON=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+  Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+##[endgroup]
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: /Users/runner/work/_temp/venv/bin/python3.14 -m pip install --upgrade pip
+##[group]Run # Ubuntu 24.04 lets only listed programs, such as Google Chrome, make the sandbox.
+# Ubuntu 24.04 lets only listed programs, such as Google Chrome, make the sandbox.
+[[ $RUNNER_OS == Linux ]] && sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+case chrome in
+  chromium) echo "MVL_BROWSER=/usr/bin/chromium" >> "$GITHUB_ENV"; /usr/bin/chromium --version ;;
+  playwright) cd "$RUNNER_TEMP" && npm init -y >/dev/null && npm i -s playwright && npx playwright install --with-deps --no-shell chromium >/dev/null
+    b=$(find ~/.cache/ms-playwright -name chrome -type f | head -1); echo "MVL_BROWSER=$b" >> "$GITHUB_ENV"; "$b" --version ;;
+esac
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+  Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  MVL_PYTHON: /Users/runner/work/_temp/venv/bin/python
+##[endgroup]
+##[group]Run uname -a; node --version; $MVL_PYTHON --version; git -C src rev-parse HEAD; git -C src status --short | head
+uname -a; node --version; $MVL_PYTHON --version; git -C src rev-parse HEAD; git -C src status --short | head
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+  Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  MVL_PYTHON: /Users/runner/work/_temp/venv/bin/python
+##[endgroup]
+Darwin sat12-bq153-b84dc001-17fb-4c33-bb32-ea9362050c6c-B68C9BA5DB6C.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+v26.7.0
+Python 3.14.11
+a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+##[group]Run sudo safaridriver --enable && cd $MV && MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs
+sudo safaridriver --enable && cd $MV && MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+  Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  MVL_PYTHON: /Users/runner/work/_temp/venv/bin/python
+##[endgroup]
+# Safari 27.2 on macOS against a local server
+✔ every label switches to 中文 and back (15786.6485ms)
+✔ the digits are the ones Node gives, and what cannot be computed is refused (4099.408083ms)
+✔ text, prose and files are read or held, and a file that is too long is held whole (1869.197542ms)
+✔ a file that cannot be read is said to be unread (247.102542ms)
+✔ a report is built, goes out of date, and is built again (614.720042ms)
+# a desktop window, zh: {"scrollbar":15,"sideways":0,"room":1265,"window":1280}
+# a desktop window, en: {"scrollbar":15,"sideways":0,"room":1265,"window":1280}
+✔ a desktop window: nothing overflows sideways (508.053708ms)
+# a narrow window, zh: {"scrollbar":15,"sideways":0,"room":375,"window":390}
+# a narrow window, en: {"scrollbar":15,"sideways":0,"room":375,"window":390}
+✔ a narrow window: nothing overflows sideways (603.000375ms)
+✔ everything came from this site, and nothing failed (25.135709ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24190.593459
+##[group]Run cd $MV && node --test
+cd $MV && node --test
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+  Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  MVL_PYTHON: /Users/runner/work/_temp/venv/bin/python
+##[endgroup]
+✔ a proof environment after the statement is located as one (5.926459ms)
+✔ a deferral to a section that exists is distinguished from one that does not (1.204625ms)
+✔ prose that derives toward a statement is a hint, labelled as one (0.748583ms)
+✔ finding nothing is reported as a fact about the search (1.335667ms)
+✔ the locator cannot express a confirmed gap, by construction (0.560792ms)
+✔ every statement carries proof validity NOT_ASSESSED, in the toy document and in the real audit (0.32525ms)
+✔ reachability walks the graph outward and stops (0.157667ms)
+✔ the committed audit of the paper keeps its counts honest (0.076125ms)
+✔ the audit reads outward from the root, not down the page (0.241125ms)
+✔ the audit says what its reachability misses (0.193875ms)
+✔ the audit records no text from the paper (2.443458ms)
+✔ buildAudit is deterministic apart from its timestamp (5.630708ms)
+# Chrome/159.0.8154.59 against a local server
+▶ the public page in a real browser
+  ✔ the whole module graph loads, from this site only, with nothing on the console (3667.187292ms)
+  ✔ EN and 中文 switch every labelled string, and back (1260.292708ms)
+  ✔ importing: the worked example, identifiers, a formula, prose, and a file from disk (1272.203ms)
+  ✔ evaluating: the browser gives the digits Node gives, and a witness can be checked by hand (1169.260917ms)
+  ✔ the public input guard refuses what it cannot read, says why, and records nothing (2386.358917ms)
+  ✔ a report is built and exported, and says what it does not establish (939.13ms)
+  ✔ CROSS-03: a report built before the last import or computation is marked out of date and cannot be downloaded (2103.101083ms)
+  ✔ PAPER-08: a file the browser cannot read is said to be unread, and the paper before it is not left standing (902.537875ms)
+  ✔ CROSS-05: a file is read whole or held, never cut (5086.57025ms)
+  ✔ nothing typed or opened leaves the page, and the page says exactly what is requested (4170.098542ms)
+  ✔ the limits, the Lean instructions and every link on the page hold up (920.09025ms)
+  ✔ desktop 1280x900: nothing overflows, every control can be reached and used (964.597834ms)
+  ✔ mobile 390x844: nothing overflows, every control can be reached and used (981.513666ms)
+  ✔ desktop with a scrollbar that takes room 1280x900: nothing overflows, every control can be reached and used (957.285416ms)
+  ✔ NEGATIVE CONTROL: what really overflows is reported, also when it is narrower than the window (902.495084ms)
+  ✔ a browser that dies is reported at once, not waited for (2744.4295ms)
+  ✔ the browser and Node return the same bytes for every evidence scenario (4898.603958ms)
+  ✔ NEGATIVE CONTROL: a static node: import two levels down kills the page, and this harness sees it (2054.37675ms)
+  ✔ NEGATIVE CONTROL: a bare package import two levels down kills the page, and this harness sees it (767.506084ms)
+  ✔ NEGATIVE CONTROL: a Node global at load time two levels down kills the page, and this harness sees it (515.744958ms)
+  ✔ NEGATIVE CONTROL: a Node global on a refusal path is caught by the byte comparison (840.092584ms)
+✔ the public page in a real browser (49461.96025ms)
+✔ every import the page can reach is one a browser can resolve (59.544583ms)
+✔ no page module uses a Node global without asking whether it exists (11.08425ms)
+✔ no page module, at any depth, can reach the network (6.3895ms)
+✔ NEGATIVE CONTROL: the graph as U4 left it is refused (2.582125ms)
+✔ SHA-256 agrees with node:crypto on every length through three blocks (6.913ms)
+✔ SHA-256 agrees with node:crypto on random text, lone surrogates included (48.701833ms)
+✔ the published FIPS 180-4 vectors (7.049125ms)
+✔ what node:crypto refused to hash is still refused, with the same code (2.112ms)
+✔ the cross-environment scenarios reach the verdicts U4 requires (66.43875ms)
+✔ statements, proofs and equations are located with their line numbers (2.542541ms)
+✔ a proof is attached only to the statement it immediately follows (0.27ms)
+✔ the paper text is withheld from every recorded object (6.822292ms)
+✔ equation references become edges, section references do not (1.951958ms)
+✔ the transitive premises of the main theorem can be read off (1.910958ms)
+✔ a statement with no attached proof is listed, not called unproved (2.42825ms)
+✔ embedded instructions in a paper are reported through the registry, not acted on (3.060417ms)
+✔ a proof that names its statement is attached to that one, however far away (2.236791ms)
+✔ a proof given in pieces contributes every piece to the graph (2.676833ms)
+✔ labels made by the paper's own macros are labels (1.458792ms)
+✔ an equation is known by its environment, not by an eq: prefix (0.753375ms)
+✔ a statement with two names is one statement under either (0.63225ms)
+✔ it is the PCS decimal engine, not a second one (1.692209ms)
+✔ the real engine refuses sqrt(-1); the complex layer answers it (2.746875ms)
+✔ undefined stays undefined: nothing is replaced by a finite stand-in (0.263958ms)
+✔ identities hold to the reported precision (4.856084ms)
+✔ branch choices are the declared ones, not whatever came out (4.828541ms)
+✔ an unresolvable phase is refused rather than approximated (0.277417ms)
+✔ inputs are validated and frozen; a complex value cannot be mutated in place (0.216666ms)
+✔ parse accepts the three input shapes and nothing else (0.295584ms)
+✔ a cancelled denominator still excludes its zero (3170.68475ms)
+✔ a factor of zero does not excuse the undefined factor beside it (541.426542ms)
+✔ the undefined point is found on both relation heads (3050.959625ms)
+✔ a defined point of a cancelled expression still decides (1937.817584ms)
+✔ the status contract forbids a sample from establishing a universal (0.769041ms)
+✔ no status path consults the sample to reach a global verdict (9.929917ms)
+✔ a closed false statement still reaches the global status, with its scope (1178.288125ms)
+✔ an irrelevant witness is refused without blaming the formula (679.173292ms)
+✔ a partial assignment is an input record and not a witness (895.907291ms)
+✔ a complete assignment says so (793.399208ms)
+✔ the fixture itself still passes, or the rest of this file proves nothing (3.730208ms)
+✔ D-U4-01: a hand-written verdict is refused, not believed (0.459167ms)
+✔ D-U4-01: a forged capability claim cannot reach a report (3.236375ms)
+✔ D-U4-01: the verdict this module produced is recognised, and says what that is worth (1.531583ms)
+✔ D-U4-02: a recorded hash that does not match the content fails the source layer (1.104458ms)
+✔ D-U4-02: with no content in hand, the hash is NOT_PERFORMED and says so (0.992167ms)
+✔ D-U4-03: a v1 extraction is not evidence about v2 (1.315333ms)
+✔ D-U4-03: an extraction with no locator does not pass (0.838542ms)
+✔ D-U4-03: a transcription of some other statement is not a transcription of this one (1.445375ms)
+✔ D-U4-04: swapping the content under a signed review loses the establishment (1.090542ms)
+✔ D-U4-04: a review that names no content at all establishes nothing (0.327667ms)
+✔ D-U4-04: the hashing rule is byte equality and admits what that costs (0.150375ms)
+✔ D-U4-05: a review of the equation alone does not cover the statement (0.194125ms)
+✔ D-U4-05: the gate re-reads coverage, so a hand-made record cannot smuggle a partial review past it (0.496958ms)
+✔ D-U4-05: the gate also re-reads the content binding (0.26375ms)
+✔ D-U4-05: the written sentence is kept, and is not what the gate reads (0.290542ms)
+✔ H06: a passing report says whose reading it rests on (1.505375ms)
+✔ H06: PCS computation and a human reading are not the same evidence (0.628125ms)
+✔ P1-B: the publishable view withholds the document and keeps the hash (0.506958ms)
+✔ P1-B: it is a whitelist, so a field added later is withheld by default (0.268125ms)
+✔ P1-B: a report carries no document text either (0.45125ms)
+✔ computing is still free, whatever the contract says (0.188375ms)
+✔ an exact integer refutes what simplify would not decide (1422.892542ms)
+✔ a claim true at every integer and false between them is still refuted (1063.159417ms)
+✔ an empty negation solution set can establish a claim, under three conditions (1326.871167ms)
+✔ a solver answer is verified by exact substitution before it is believed (1.246208ms)
+✔ a silent search establishes nothing, and says so (680.207875ms)
+✔ a ConditionSet is the question restated and never counts as a solution (0.350958ms)
+✔ the U1 domain contract is not bypassed by going through a solver (943.838958ms)
+✔ the deadline survives contact with defensive error handling (470.110209ms)
+✔ the wall clock ends a run that overruns, and names the stage (596.338458ms)
+✔ a run that finishes inside its budget is not reported as exhausted (103.979625ms)
+✔ a child that ignores its deadline is killed, and leaves nothing behind (2010.273375ms)
+✔ the child ends itself cleanly when its wall clock runs out (1977.7785ms)
+✔ a memory ceiling is enforced from the parent, and the child is killed (188.570334ms)
+✔ a normal run leaves no residual process (1160.770459ms)
+✔ RSS is measured when the run outlives a sample interval (1593.914375ms)
+✔ a run shorter than one sample interval reports no sample, not zero memory (47.365542ms)
+ps: process id too large: 134217727
+✔ the in-process limits report what took and what was refused (657.582583ms)
+✔ the measurement helpers answer about a real process (61.159583ms)
+✔ there is one witness scanner, not two (6.008375ms)
+✔ the result says what the memory ceiling is here: sampling everywhere, a kernel limit only where one works (817.040791ms)
+✔ needing more memory than allowed ends as MEMORY on every platform, and says what ended it (455.495667ms)
+✔ a refused allocation is never an answer, wherever in the analysis it happens (17010.857625ms)
+✔ a limit that was accepted but refuses nothing is not reported as in force (1054.077041ms)
+✔ a limit already set by the machine is respected, not refused (36.0905ms)
+✔ a child ended by somebody else is not an answer, and the signal is named (71.829917ms)
+✔ memory that was compressed or swapped out still counts (4149.100417ms)
+✔ what a process holds is measured on this platform, however little of it is in memory (268.524542ms)
+✔ each state of the in-process limit has its own words, and none borrows another platform (0.340625ms)
+✔ a budget passed to createSympyRunner is the budget used and reported (939.906625ms)
+✔ the sampling interval reported is the one actually in force (0.302708ms)
+✔ BaseException is what makes the deadline survive, and it is pinned (0.9315ms)
+✔ the launchers this file created are removed (2.127ms)
+✔ every handler that catches everything lets a refused allocation through first (6.235583ms)
+✔ a claim is never refuted by a point outside its declared domain (2205.656916ms)
+✔ a false claim on a positive domain is refuted by a point of that domain (1769.515375ms)
+✔ a declared assumption binds the counterexample too (1230.9285ms)
+✔ an assumption the engine cannot apply is refused, not dropped (1305.339ms)
+✔ a claim in two variables gets an answer, not a crash (536.822458ms)
+✔ CONTROL: a function with a zero off the line is reported as a confirmed counterexample (56.496875ms)
+✔ CONTROL: an artificial symmetric polynomial is not a statement about zeta (13.228667ms)
+✔ the search sweeps a region in the real part, it does not sit on the line (5.090333ms)
+✔ zeta zeros are located by search, and their real parts are measured not assumed (41389.332375ms)
+✔ an empty search is inconclusive, not a pass (3.029291ms)
+✔ a deviation smaller than the refinement uncertainty is not called a counterexample (0.4135ms)
+✔ the higher-precision pass actually refines further (4.425417ms)
+✔ the batch runner uses the existing PCS engine and reports each run separately (5.958291ms)
+✔ a parameter sweep varies only the named parameter and leaves the original alone (2.639167ms)
+✔ agreeing digits counts what two numbers share, not what they print (0.260125ms)
+✔ a value is reported with the digits two precisions agree on (2119.620666ms)
+✔ two routes that disagree produce a disagreement, not an average (0.194ms)
+✔ a discrepancy is attributed to a declared source, or to none (0.140458ms)
+✔ a numerical check carries both statuses and never upgrades itself (0.132417ms)
+✔ a certification without a stated mathematical argument is refused (0.339708ms)
+✔ the two kinds of uncertainty say plainly what they are worth (2.587417ms)
+✔ a candidate edge must carry everything a reviewer needs (1.109542ms)
+✔ a candidate cannot be filed already judged (0.136792ms)
+✔ no tool can write a confirmed dependency (0.269375ms)
+✔ L3 is declared not machine-writable, and the built graph has none (0.443666ms)
+✔ the layers are never summed into one number (0.68125ms)
+✔ every layer states what it does not establish (0.07525ms)
+✔ an explicit reference is recorded as a reference, not a dependency (0.088583ms)
+✔ the candidate layer does not report a misleading zero (0.058ms)
+✔ unresolved candidates keep no invented target (0.148208ms)
+✔ the unreachable list is offered as information, not as an accusation (0.105291ms)
+✔ the built graph records where a reference is and never what it says (0.361209ms)
+✔ a candidate edge carrying source text is refused, not merely discouraged (0.166875ms)
+✔ buildLayers separates a proof reference from a prose one (8.4745ms)
+✔ buildLayers is deterministic apart from its timestamp (0.578541ms)
+✔ the census conclusion says what was found, not more (0.961125ms)
+✔ the reading record states its own progress and does not overstate it (0.673666ms)
+✔ the unit group decomposition is the real one, for every modulus up to 200 (21.28175ms)
+✔ there are exactly phi(q) characters and they are orthogonal (310.735375ms)
+✔ characters are completely multiplicative and vanish off the units (5762.453208ms)
+✔ character values are exact roots of unity, never rounded decimals (0.363167ms)
+✔ conductor, parity and order are computed, not assumed (0.822875ms)
+✔ L-functions match their known closed forms (37.942708ms)
+✔ a principal L-function is zeta with the Euler factors removed (282.903958ms)
+✔ an L-function of a character mod q equals the one of the character that induces it, up to Euler factors (31.31975ms)
+✔ the Dirichlet series is not the computation route, and the record says so (1454.036209ms)
+✔ an L-function value in the critical strip is not assumed to be on the critical line (4264.633041ms)
+✔ resource bounds are declared and enforced (0.539291ms)
+✔ a cancelled singularity is no longer reported as true (538.771167ms)
+✔ an identity with no excluded point is still reported as true (1170.086167ms)
+✔ the declared domain decides whether a logarithm is a defect (1186.333292ms)
+✔ an inverse trigonometric bound is an excluded set, not a warning (1038.325ms)
+✔ an infinite exclusion set gets a verdict, not a shrug (577.435416ms)
+✔ an undetermined domain is its own verdict, neither true nor defective (417.215125ms)
+✔ a relation that died in its own constructor is recovered from the source (1523.938917ms)
+✔ the source split refuses anything it is not sure of (358.411542ms)
+✔ the two domain statuses say different things in words, not just in name (0.138042ms)
+✔ the analyser never reads an undetermined set as an empty one (1.184375ms)
+✔ an undefined point is not reported as a numeric mismatch (367.755334ms)
+✔ exact witness refutation is unchanged (1229.062625ms)
+✔ BUDGET_EXHAUSTED means the run stopped, never that the claim was settled (0.342666ms)
+✔ the sibling import does not reopen the isolated-interpreter hole (0.602625ms)
+✔ a defect reports the union, not just the first constraint that proved it (492.33675ms)
+✔ an exclusion found beside an undecided constraint is evidence, not a set (527.489958ms)
+✔ quantifier ORDER changes the snapshot, because order is the statement (1.567667ms)
+✔ absent, null, empty and NOT_ESTABLISHED are four different things (0.65675ms)
+✔ the same record hashes the same, and the snapshot is deterministic (0.5435ms)
+✔ D-U4-07: swapping the semantics after the review loses the establishment (2.313667ms)
+✔ D-U4-07: a review that names no semantics does not establish equivalence (0.858125ms)
+✔ an execution record carries the expression the engine was given (515.37475ms)
+✔ the verifier is registered by importing the module, and fails closed without it (0.223708ms)
+✔ D-U4-06: a hand-written execution record is not evidence that PCS ran anything (553.963042ms)
+✔ D-U4-06: a swapped raw result no longer hashes to its record (534.246167ms)
+✔ D-U4-06: a result from another formula is not about this claim (540.829583ms)
+✔ D-U4-06: J02 — the same formula over another domain gives another answer, and is not about this claim (1008.138958ms)
+✔ D-U4-06: an assumption the review never saw unbinds the result (318.320917ms)
+✔ D-U4-06: an item with no execution record cannot be attributed either (0.529709ms)
+✔ the caller may not upgrade a derived status (413.454708ms)
+✔ an uncertified witness is a CANDIDATE, not a confirmation (0.14975ms)
+✔ a complete contract and the engine actually run: attribution, with its limits (449.044292ms)
+✔ exploratory computation is still free of all of this (432.625084ms)
+✔ the committed originals are byte-for-byte what was handed over (3.497708ms)
+✔ SHA256SUMS still describes every file it lists (3.27225ms)
+✔ the manifest records the hashes, the engine and the rounding mode (1.235791ms)
+✔ the manifest refuses the three claims this experiment does not establish (0.1875ms)
+✔ the licence covers PCS material and excludes the paper (0.167958ms)
+✔ no file in the published directory carries the paper text (0.215541ms)
+✔ the README tells a reader how to contradict it (0.118542ms)
+✔ U8-01 the recorded build reports exit 0 and names all five theorems (1.916875ms)
+✔ U8-02 each of the five depends on exactly the three ambient axioms (0.755458ms)
+✔ U8-03 the report refuses to collapse into a single verdict (0.101ms)
+✔ U8-04 a kernel-checked theorem still establishes nothing about a paper (0.993833ms)
+✔ U8-05 the five claims are each reported separately, not as one result (0.489791ms)
+✔ U8-06 a file containing sorry COMPILES, and exits zero (0.616167ms)
+✔ U8-07 a theorem closed by sorry is never reported as kernel-checked (0.242334ms)
+✔ U8-08 a false statement is rejected by the kernel (0.333584ms)
+✔ U8-09 sorryAx is not in the ambient set (0.237583ms)
+✔ U8-10 checkWithLean with no toolchain is still BACKEND_NOT_AVAILABLE (0.413041ms)
+✔ U8-11 the backend still records that it cannot judge correspondence (0.227958ms)
+✔ U8-12 the toolchain pin and the manifest agree (3.622333ms)
+✔ U8-13 the controls are not part of the library (1.197167ms)
+✔ CROSS-08: neither Lean library assumes anything of its own (3.763667ms)
+✔ CROSS-08: the controls still hold what they are there to show (2.754417ms)
+✔ U7-01 a hard lemma relabelled as an assumption no longer vanishes (1.472083ms)
+✔ U7-02 the old spelling still parses, and is recorded as what it is (0.10325ms)
+✔ U7-03 a granted hypothesis is not flagged (0.439417ms)
+✔ U7-04 an assumption declared load-bearing is an unrooted chain (0.156208ms)
+✔ U7-05 unclassified and load-bearing are treated alike (1.072584ms)
+✔ U7-06 only GRANTED is self-standing among the three (0.166084ms)
+✔ U7-07 a cited theorem with no hypotheses recorded is not discharged (0.124084ms)
+✔ U7-08 an outstanding hypothesis is reported with its reason (0.215917ms)
+✔ U7-09 a cited theorem whose hypotheses are discharged clears (0.134583ms)
+✔ U7-10 a discharging node that is not established discharges nothing (0.133792ms)
+✔ U7-11 a discharging node outside the graph is named as absent (0.1055ms)
+✔ U7-12 a reviewer discharge needs a person, a date and a reason (0.280208ms)
+✔ U7-13 a caller-supplied `discharged` flag is not consulted (0.074041ms)
+✔ U7-14 hypotheses may not be attached to a statement the paper proves (0.247459ms)
+✔ U7-15 a bounded range is read as bounded, with its bound (0.60975ms)
+✔ U7-16 an unbounded range is read as universal (0.267792ms)
+✔ U7-17 a symbolic bound is NOT_ESTABLISHED, not bounded and not universal (0.203625ms)
+✔ U7-18 a statement with no quantifier this reader knows is NOT_ESTABLISHED (0.044208ms)
+✔ U7-19 a bounded premise under a universal conclusion is SCOPE_WIDENING (0.062ms)
+✔ U7-20 a universal premise covers anything, and a smaller bound covers a smaller one (0.090666ms)
+✔ U7-21 an unread scope yields no comparison, not a widening (0.043834ms)
+✔ U7-22 the audit keeps widenings and uncompared edges apart (0.152167ms)
+✔ U7-23 the graph reports scope widening and folds it into clean (0.099958ms)
+✔ U7-24 a declared scope overrides the reading, and says it was declared (0.053375ms)
+✔ U7-25 an uncompared scope does not by itself make the audit unclean (0.0465ms)
+✔ U7-26 an undischarged citation is not a legitimate root either (0.059292ms)
+✔ U7-27 a citation with no hypotheses recorded roots nothing (0.04225ms)
+✔ U7-28 one point does not support a conclusion about many, bounded or not (0.069ms)
+✔ U7-29 a bound on some other symbol is not a bound on the scope (0.105791ms)
+✔ a supposition is never read as an assertion (0.791125ms)
+✔ the cue window stops at the previous formula (1.176625ms)
+✔ a role cue outranks the shape of the formula (0.12775ms)
+✔ an undetermined role is a normal answer, not an error (0.100334ms)
+✔ nothing may be checked for truth without a domain and variables (0.311125ms)
+✔ the summary does not imply extraction produced checkable formulas (0.161208ms)
+✔ domains are inferred only from stated cues (0.065083ms)
+✔ an absent backend produces no result of any kind (0.807625ms)
+✔ no status this module returns is a proof (0.616208ms)
+✔ each backend records what it cannot do (0.444833ms)
+✔ the five Lean outcomes stay apart (0.210834ms)
+✔ a theorem closed by sorry is never reported as kernel-checked (0.22925ms)
+✔ an added axiom is reported separately and the ambient ones are not (0.172792ms)
+✔ correspondence to the paper is never written by a tool (0.140708ms)
+✔ SymPy answers relative to the domain it was given (1117.504542ms)
+✔ the contract is enforced before the backend runs (0.232416ms)
+✔ the python backend is isolated and keeps the assumptions (0.328208ms)
+✔ there is no way to record that a proof is correct (0.187125ms)
+✔ a reading must name a reader, a date and what was checked (0.124792ms)
+✔ every review leaves proofValidity untouched (0.040166ms)
+✔ the ledger reports counts, never a percentage (0.13875ms)
+✔ the published ledger matches the reading record (0.80625ms)
+✔ the formula census publishes counts, not the author's formulas (0.614625ms)
+✔ the module status record does not claim acceptance or deployment (0.814209ms)
+✔ the acceptance report never fills in production from a local pass (0.944541ms)
+✔ the rollback plan exists and says what it cannot undo (0.929792ms)
+✔ an exact witness refutes what the backend left undecided (778.245916ms)
+✔ a satisfying point establishes nothing, and an out-of-domain one refutes nothing (1070.872125ms)
+✔ refuting requires a witness (0.431834ms)
+✔ the 53 are REACHABILITY_NOT_ESTABLISHED everywhere they are named (3.442958ms)
+✔ the rollback plan covers all four additions and the cache (0.254292ms)
+✔ the release candidate is fixed, hashed, and claims nothing extra (0.739875ms)
+✔ the acceptance checklist states what acceptance would not mean (0.649791ms)
+✔ the navigation entry describes what the page lets a reader do, and claims nothing more (2.62175ms)
+✔ acceptance of the version is recorded without granting deployment (1.157292ms)
+✔ the production gates are recorded with what they did not establish (0.795958ms)
+✔ the rollback plan no longer claims a withdrawn page 404s (0.154041ms)
+✔ N01 a sound rewrite is MACHINE_VERIFIED_ON_DOMAIN (L02) (504.5235ms)
+✔ N02 a rewrite undefined on its own domain is REFUTED_OPERATION_LEGALITY, not "wrong everywhere" (L01) (549.956167ms)
+✔ N03 the same step over two domains gives two answers; the wider is not reported true (L03) (1025.0855ms)
+✔ N04 a formula relation is refuted by an exact legitimate witness (L04) (438.59975ms)
+✔ N05 an out-of-domain instantiation yields no verdict (L05) (491.275708ms)
+✔ N06 an unreadable step is refused, not affirmed (L06) (375.648166ms)
+✔ N07 positive control: a true step is confirmed (L07) (577.012667ms)
+✔ N08 a step verified over INTEGER does not discharge the same step over REAL (L08) (974.809334ms)
+✔ Q01 a counterexample to the conclusion that does not satisfy the premise does not refute the inference (L11) (789.848208ms)
+✔ Q02 positive control: premise holds and conclusion fails at one legitimate point (L12) (914.66125ms)
+✔ Q07 an expression containing a logical connective never reaches the engine (0.335208ms)
+✔ Q09 a mismatched pair yields NOT_ESTABLISHED, not a refutation (1682.169708ms)
+✔ Q10 a premise that is merely not refuted does not stand in for HOLDS_AT_WITNESS (979.52575ms)
+✔ Q11 a partial witness assignment refutes nothing, on either half (887.174167ms)
+✔ a whole step reports its outstanding obligations and asserts nothing about the proof (1013.764542ms)
+✔ M01 a tool-written derivation dependency is refused (1.351416ms)
+✔ M02 a candidate dependency cannot be promoted by any code path (0.499334ms)
+✔ M03 a caller-supplied discharge verdict is refused (1.184625ms)
+✔ M04 a premise with evidence for a different transcription is not discharged (0.2905ms)
+✔ M04b with no verifier available the discharge fails closed (0.245334ms)
+✔ M05 a premise whose evidence is bound to a different domain is not discharged (0.1215ms)
+✔ M06 a step justified by a later step is reported (0.54075ms)
+✔ M07 a cycle over confirmed dependencies is reported (0.796125ms)
+✔ M07b a cycle over candidate edges only is NOT reported as a confirmed cycle (0.469125ms)
+✔ M08 a step with no justification is reported, and counted (0.459917ms)
+✔ M09 positive control: a fully justified chain passes with no gap (0.6035ms)
+✔ P01 an obligation discharged by another step's execution record is not discharged (0.134041ms)
+✔ P02 NUMERICAL_EVIDENCE never discharges a universal assertion (0.203375ms)
+✔ P03 a caller-supplied obligation list is refused (0.26125ms)
+✔ P04 PROSE_INFERENCE steps are counted and never reported as verified (0.056334ms)
+✔ P05 no outcome string meaning proved, valid, correct or verified can be produced (0.218625ms)
+✔ P06 a step report names what was executed and never merges the two findings (1.5215ms)
+✔ an unrecognised rule generates one never-dischargeable obligation, not none (0.09475ms)
+✔ no rule produces an empty obligation set (0.103416ms)
+✔ Q03 CITE_THEOREM with no recorded hypotheses does not auto-discharge (0.213042ms)
+✔ Q03b recording hypotheses without establishing completeness does not discharge (0.213875ms)
+✔ Q03c a tool cannot sign for the completeness of a hypothesis list (0.071834ms)
+✔ Q04 positive control: HYPOTHESES_REVIEWED_NONE_FURTHER does discharge (0.092292ms)
+✔ Q05 a missing or unknown scope does not discharge: NOT_ESTABLISHED is not COVERED (0.17375ms)
+✔ Q06 an empty case split, and an unrecognised rule, do not auto-pass (0.070083ms)
+✔ Q08 a connective nested below a permitted head is refused; the scan is whole-tree (0.208083ms)
+✔ Q07/Q08 controls: permitted relations are admitted, bare terms are not (0.171458ms)
+✔ Q05b a scope mark is unusable when any binding field is missing (0.097666ms)
+✔ Q05c a tool cannot be the reviewer of a scope mark, and open conditions block it (0.067708ms)
+✔ the browser modules contain no way to send anything anywhere (3.30125ms)
+✔ the page never renders imported text as HTML (0.467542ms)
+✔ the page states the privacy property and the import result repeats it (0.89625ms)
+✔ embedded instructions are found and reported, not obeyed (1.116375ms)
+✔ a clean document reports a clean scan (0.120292ms)
+✔ input kinds are told apart (0.3515ms)
+✔ a PDF is held, never guessed at (0.141667ms)
+✔ an identifier is parsed but not resolved, and says why (0.239458ms)
+✔ LaTeX structure is read without recording the text (0.660417ms)
+✔ an AI-written formula is never imported as verified (0.161458ms)
+✔ a report has no score and says why not (1.721916ms)
+✔ every row carries what it does not establish (0.665417ms)
+✔ a report must name the document it read (0.371834ms)
+✔ an empty report is refused rather than produced (0.074417ms)
+✔ a confirmed counterexample cannot be asserted without certification (0.153541ms)
+✔ reports are private by default and publication is the reader’s act (0.09025ms)
+✔ the Observatory links to the laboratory and the laboratory links back (0.600833ms)
+✔ the entry does not disturb the frozen body selection (0.392792ms)
+✔ the five issue templates exist and ask for what a check needs (2.893333ms)
+✔ the templates warn against posting private work in public (0.17125ms)
+✔ the counterexample template separates an estimate from a certification (0.118291ms)
+✔ the reproduction template asks for disagreements and confirmations alike (0.104041ms)
+✔ the error template covers PCS’s own papers (0.112417ms)
+✔ the README section invites contradiction in both languages (1.837916ms)
+✔ the page offers both languages and a repeatable demo (0.258666ms)
+✔ the page loads nothing from outside its own origin (0.510667ms)
+✔ the page carries no analytics or inline script (0.273125ms)
+✔ every module the page loads is covered by the exfiltration scan (1.738917ms)
+✔ the measured privacy run is recorded, with what it does not establish (1.603333ms)
+✔ the privacy claim says only what was measured (2.456875ms)
+✔ the privacy record splits what was fixed from what stays unverified (0.64075ms)
+✔ the scientific limits stand on the current page, and were not upgraded (0.852584ms)
+✔ every record is either named as in force or carries its date and a pointer (15.541208ms)
+✔ a superseded status stands only below a mark that says so (13.369ms)
+✔ the newest amendment of the freeze record agrees with the current page (0.740459ms)
+✔ CROSS-06: the first production failure is described as far as it was observed (2.381334ms)
+✔ CROSS-07: a domain read from the words around a formula is a guess, and is called one (3.097542ms)
+✔ no record says that macOS or Linux can never hold a memory limit without a correction (2.36675ms)
+✔ every SHA256SUMS in the laboratory matches the files beside it (198.808666ms)
+✔ a value with no known closed form cannot be recorded as one (0.785334ms)
+✔ the three kinds are counted apart and never summed (0.675459ms)
+✔ each kind is checked against the engine under its own label (2170.660125ms)
+✔ the twelve verification statuses exist and each says what it does not establish (2.495959ms)
+✔ an unfinished computation cannot carry a mathematical pass (0.567166ms)
+✔ COMPLETE is an engineering word and the summary refuses to launder it (0.23375ms)
+✔ the hash is taken from the bytes, so a wrong one cannot be asserted (2.430916ms)
+✔ the original is never overwritten by what was parsed out of it (2.570084ms)
+✔ an AI-produced formula cannot be registered as verified, however it is asked for (1.028458ms)
+✔ a source that could not be confirmed is HOLD, not a weaker kind of verified (0.613ms)
+✔ instructions embedded in a document are reported, not followed (0.142834ms)
+✔ malformed registrations are refused rather than filled in (0.15975ms)
+✔ the thirteen node types and seven relation types are the declared ones (0.67725ms)
+✔ a proof this laboratory wrote may not be recorded as the author's (0.138ms)
+✔ a circular derivation is found, not silently traversed (0.623ms)
+✔ an undefined variable, an unstated condition and an unchecked lemma are each reported (0.21925ms)
+✔ a derivation break is a conclusion resting on something nothing establishes (0.123375ms)
+✔ the transitive premises of a theorem can be listed, which is the whole point (0.185875ms)
+✔ a clean audit is called bookkeeping, not proof (0.390417ms)
+✔ S15: a divergent integral is not refuted by a failed evaluation (381.159541ms)
+✔ S14: a divergent series is not decided either (536.218292ms)
+✔ a Boolean is not rejected for being a Boolean (712.804292ms)
+✔ implicit multiplication and ordinary identities are untouched (445.324334ms)
+✔ an operation SymPy can build is not one whose object exists (547.786959ms)
+✔ parseable and semantics-established are separate fields (498.039375ms)
+✔ a closed false statement is still refuted, without a fabricated point (498.971291ms)
+✔ a genuine witness is kept (749.61925ms)
+✔ a bound variable is not a witness (348.6125ms)
+✔ the witness path records the transformation when it SUCCEEDS too (893.965209ms)
+✔ an undeclared parameter is reported with the verdict (1007.529875ms)
+✔ a claim with no undeclared parameter reports none (707.26675ms)
+✔ C07: a sound Boolean collapse keeps the witness it earned (593.947167ms)
+✔ the recovered point must be a point that matters (499.203583ms)
+✔ a logical connective is refused, not decided (3445.137625ms)
+✔ the connective check reads the text, because the parse eats it (1142.074916ms)
+✔ ordinary relations are untouched by the connective refusal (4371.430041ms)
+✔ every attack on a report is refused, or leaves it saying that nothing is bound (33.221417ms)
+✔ and a genuine result still gets through, word for word (3.347ms)
+✔ control: an item with its execution record is about the claim, and carries the engine’s own evidence (4.849875ms)
+✔ CROSS-01: an item may not say that it is bound (2.338333ms)
+✔ CROSS-01: without a computation nothing is about the claim, whatever else the item says (3.5235ms)
+✔ CROSS-02: the evidence and certification of a computed result cannot be replaced (3.538833ms)
+✔ CROSS-02: an engine that recorded no evidence cannot be given some (0.796417ms)
+✔ an item is read once, so it cannot show one thing to the check and another to the report (0.208417ms)
+✔ CROSS-04: working out a value is its own word, and passes nothing (0.27275ms)
+✔ a status is one of the listed words, and an empty or malformed list is no report (0.222208ms)
+✔ the stored reproduction record says what it does and does not establish (0.846541ms)
+✔ the stored record reproduces every original row exactly (0.202125ms)
+✔ the declared Y scale is cited, not quietly applied (0.162208ms)
+✔ the precision cross-check is not claimed to be independent (0.106542ms)
+✔ agreeingDigits reports exactness as Infinity and disagreement as a count (2.974083ms)
+✔ a live re-run of the committed materials matches the stored record (946.579083ms)
+✔ U6-01: n**2+n+41 is refuted at n = 40, by PCS, with 1681 = 41 x 41 (1.697458ms)
+✔ U6-02: n = 41 fails too, and both are reported, not just the first (0.7105ms)
+✔ U6-03: over 0..39 nothing fails, the bounds travel with the answer, and no truth is claimed (0.203916ms)
+✔ U6-04: a true claim over a large range finds nothing, and still claims nothing (0.904583ms)
+✔ U6-05: a claim false only at a non-integer point is not refuted by an integer search (0.277208ms)
+✔ U6-06: a floating-point near-miss stays a candidate, whatever the margin (0.224708ms)
+✔ U6-07: a caller cannot promote their own failure by declaring it exact (0.377958ms)
+✔ U6-08: evidence that does not check out names the check that failed (0.110833ms)
+✔ U6-09: a point the predicate could not decide is not a point it passed (2.875166ms)
+✔ U6-10: a predicate that throws leaves a hole, not a pass and not a failure (0.249209ms)
+✔ U6-11: every declared set is finite, exact, and reports its own bounds (0.582834ms)
+✔ U6-12: an unbounded, empty, oversized or unknown set is refused, not approximated (0.565792ms)
+✔ U6-13: the search refuses to run without a stated claim or a predicate (0.113792ms)
+✔ U6-14: a certification without a stated argument is not a certification (0.170542ms)
+✔ U6-15: trial division is exact, and says when it will not answer (0.116292ms)
+✔ U6-16: the index search drives the frozen engine as its predicate (2837.9005ms)
+✔ C09: a name used as both a function and a factor settles nothing (363.439583ms)
+✔ the fix is general, not keyed to C09 (569.454667ms)
+✔ a declared function is a function with no assumed properties (564.037375ms)
+✔ multi-argument and composed functions keep their arguments (996.831083ms)
+✔ an argument count that contradicts the declaration stops the verdict (1045.127167ms)
+✔ implicit multiplication is still implicit multiplication (607.475708ms)
+✔ known functions resolve to SymPy, including the constructor aliases (1412.719166ms)
+✔ an operation on mathematics is not mathematics a paper states (591.8115ms)
+✔ a function cancelled away does not take the claim with it (602.474791ms)
+✔ an undeclared symbol is a parameter, and says its quantifier is unstated (450.370166ms)
+✔ the transformation record keeps the text, the parse and the roles (751.71125ms)
+✔ an exact witness refutes nothing when the statement is not established (929.775334ms)
+✔ SEMANTICS_NOT_ESTABLISHED outranks every other status (0.424ms)
+✔ each relation head is decided by its own semantics (4026.112917ms)
+✔ equality and inequality of the same sides differ (1070.440667ms)
+✔ a witness is held against the relation, not just checked for shape (414.355792ms)
+✔ an undefined point is undefined on whichever path reaches it (768.324833ms)
+✔ a defined point of the same claim still decides (393.271792ms)
+✔ an irrelevant point yields no verdict at a point (367.91425ms)
+✔ a bound index is not a free variable (353.86625ms)
+✔ status never contradicts its own evidence field (1031.365375ms)
+✔ a universal claim being false is not the negation holding everywhere (755.965625ms)
+✔ a closed statement says it was decided exactly, not sampled (328.379708ms)
+✔ the S15 mechanism is recorded as traced, not as first guessed (0.481458ms)
+✔ every permission defaults to NOT_ESTABLISHED (0.836458ms)
+✔ one permission does not imply another (0.458958ms)
+✔ a permission claimed without a basis is refused (1.971917ms)
+✔ security and confirmation fields are not licences (3.044416ms)
+✔ a caller cannot declare equivalence into existence (1.58475ms)
+✔ an AI reading never establishes equivalence (0.1875ms)
+✔ a formal basis cannot be claimed in a build with no formal checker (0.129416ms)
+✔ a human review without a stated scope establishes nothing (0.1285ms)
+✔ a complete human review does establish it, within its scope (0.264541ms)
+✔ an empty semantic record says each field is NOT_STATED (1.023125ms)
+✔ recording a quantifier is not analysing one (1.529292ms)
+✔ with no source claimed, attribution does not arise and computing is free (0.703292ms)
+✔ an incomplete contract holds attribution and still permits computation (0.994458ms)
+✔ an inconsistent transcription forbids attribution, not research (0.482ms)
+✔ a complete contract attributes within the evidence scope (1.562833ms)
+✔ a missing local-analysis permission alone holds the source layer (0.113125ms)
+✔ attribution annotates a result and changes none of its findings (0.328417ms)
+✔ legitimate single formulas still classify as formulas (1.341125ms)
+✔ a short theorem in prose is not silently a formula (0.382666ms)
+✔ the prose refusal says what to do instead (0.321167ms)
+✔ a report with no contract claims nothing about an original paper (1.661083ms)
+✔ a report on an incomplete contract warns that it is about the transcription (0.29975ms)
+✔ a transcription of nothing is refused (0.627ms)
+✔ the registry keeps transcriptions without touching the source (0.465375ms)
+✔ Bernoulli numbers are exact rationals, not decimals (1.868375ms)
+✔ Gamma agrees with its closed forms, and its poles are poles (33.480833ms)
+✔ Gamma satisfies the recurrence and the reflection formula it is built on (37.259333ms)
+✔ eta(1) is ln 2 and eta is finite where the Dirichlet series is not (315.746834ms)
+✔ the Dirichlet series is never used inside the critical strip (301.853166ms)
+✔ zeta matches its known closed forms on both sides of the critical strip (81.575ms)
+✔ the trivial zeros are zero, and they are reached through the functional equation (24.155333ms)
+✔ the first nontrivial zero is found where it is known to be (559.519916ms)
+✔ two independent algorithms agree, which is the point of having two (1398.420666ms)
+✔ zeta refuses the 0/0 point instead of dividing through it (623.303959ms)
+✔ every returned record declares what it is and is not (15.177041ms)
+✔ Hurwitz zeta reproduces zeta and the known half-integer case (13.8405ms)
+✔ digamma matches its closed forms (8.724833ms)
+✔ higher precision gives more correct digits, not just more digits (3845.837375ms)
+ℹ tests 509
+ℹ suites 1
+ℹ pass 509
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125507.670583
+##[group]Run cd $MV && node test-support/report-attacks.mjs
+cd $MV && node test-support/report-attacks.mjs
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+  Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  MVL_PYTHON: /Users/runner/work/_temp/venv/bin/python
+##[endgroup]
+attack  HELD                                            a copy of a genuine record
+attack  HELD                                            a genuine record through JSON
+attack  HELD                                            a structured clone
+attack  HELD                                            an object that inherits from a genuine record
+attack  HELD                                            a proxy around a genuine record
+attack  HELD                                            a genuine record with another raw result
+attack  HELD                                            a genuine record of another expression
+attack  HELD                                            a genuine record beside an uncomputed item
+attack  HELD                                            a genuine record written into the contract only
+attack  HELD                                            an execution that changes between reads
+attack  HELD, refused with ITEM_BINDING_NOT_ACCEPTED    the word BOUND through the prototype of every object
+attack  HELD                                            a contract that lies on read 1
+attack  HELD                                            a contract that lies on read 2
+attack  HELD                                            a contract that lies on read 3
+attack  HELD                                            a contract that lies on read 4
+attack  HELD                                            a contract that lies on read 5
+attack  HELD                                            a contract that lies on read 6
+attack  HELD                                            a contract that lies on read 7
+attack  HELD                                            a contract that lies on read 8
+attack  HELD                                            a contract that lies on read 9
+attack  HELD                                            a contract that lies on read 10
+attack  HELD                                            a contract that lies on read 11
+attack  HELD                                            a contract that lies on read 12
+attack  HELD, refused with ITEM_EVIDENCE_NOT_DERIVED    evidence replaced by the same words in another order
+attack  HELD, refused with ITEM_EVIDENCE_NOT_DERIVED    certification replaced
+attack  HELD                                            the engine’s evidence edited in place after the run
+attack  HELD                                            the same, in a report without a contract
+attack  HELD                                            a line break in a name draws another row
+attack  HELD                                            a line break in a name draws a bound result
+attack  HELD                                            a line break in the subject draws a verdict
+attack  HELD                                            a line break in the source draws a verdict
+attack  HELD                                            a line break in the author’s name draws a verdict
+attack  HELD                                            a line break in a note draws a verdict
+attack  HELD                                            a command closes its own block and draws a verdict
+attack  HELD                                            a name that writes its own verdict on its line
+attack  HELD                                            a name that comments out the rest of the page
+attack  HELD                                            a note that is itself a heading
+attack  HELD                                            a record nobody ran, in a report without a contract
+control ok                                              a genuine record is attributed and bound
+control ok                                              its evidence may be repeated word for word
+control ok                                              a genuine record without a contract is not called foreign
+control ok                                              a comparison in a name and code in a note survive
+control ok                                              a name with a pipe and unusual letters survives
+38 attacks, 5 controls, 0 broken
+##[group]Run cd $MV && $MVL_PYTHON -I test-support/inject-memory-error.py 60
+cd $MV && $MVL_PYTHON -I test-support/inject-memory-error.py 60
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+  Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  MVL_PYTHON: /Users/runner/work/_temp/venv/bin/python
+##[endgroup]
+{
+ "platform": "darwin",
+ "python": "3.14.11",
+ "claims": [
+  {
+   "claim": "Eq(sin(x)**2+cos(x)**2, 1)",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 255638,
+   "trials": 60
+  },
+  {
+   "claim": "Eq((x**2-1)/(x-1), x+1)",
+   "normally": "UNDEFINED_IN_STATED_DOMAIN",
+   "calls": 253709,
+   "trials": 60
+  },
+  {
+   "claim": "x**2 >= x",
+   "normally": "FALSE_WITH_WITNESS",
+   "calls": 230687,
+   "trials": 60
+  },
+  {
+   "claim": "Eq(sqrt(x**2), Abs(x))",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 99074,
+   "trials": 60
+  },
+  {
+   "claim": "x**2 + 1 > 0",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 1585,
+   "trials": 60
+  },
+  {
+   "claim": "Eq(log(exp(x)), x)",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 92391,
+   "trials": 60
+  },
+  {
+   "claim": "x**4 - x**2 + 1 > 0",
+   "normally": "TRUE_ON_STATED_DOMAIN",
+   "calls": 397364,
+   "trials": 60
+  },
+  {
+   "claim": "Eq((x+1)**2, x**2+1)",
+   "normally": "FALSE_WITH_WITNESS",
+   "calls": 254288,
+   "trials": 60
+  }
+ ],
+ "outcomes": {
+  "reported_as_exhaustion": 470,
+  "ignored_in_cleanup": 10
+ },
+ "notReported": []
+}
+##[group]Run test -z "$(git -C src status --porcelain)"
+test -z "$(git -C src status --porcelain)"
+shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: a3bf49ba2c14d6c5140b335e6c32175ac79ed5f1
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.14.11/arm64/lib/pkgconfig
+  Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.14.11/arm64
+  MVL_PYTHON: /Users/runner/work/_temp/venv/bin/python
+##[endgroup]
+Post job cleanup.
+(node:16515) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+(node:16520) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/opt/homebrew/bin/git version
+git version 2.56.1
+Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/1f533b44-bd41-4195-83c6-2a67bd163680/.gitconfig'
+Temporarily overriding HOME='/Users/runner/work/_temp/1f533b44-bd41-4195-83c6-2a67bd163680' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/Planetary-common-state/Planetary-common-state/src
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2498) (Safari)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
