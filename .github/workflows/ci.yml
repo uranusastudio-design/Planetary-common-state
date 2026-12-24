@@ -2,7 +2,7 @@ name: the live page from other machines
 on: { push: { branches: [ci/mvl-axis-live] } }
 permissions: { contents: read }
 env:
-  TARGET: 6be7c18a99878d75532ca0e8de5b12385b2fd548
+  TARGET: 9aa22c0cd9e0c06eb8ce31456f3b15ce231c3b23
   SITE: https://planetarycommonstate.org
   MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
 defaults: { run: { shell: bash } }
