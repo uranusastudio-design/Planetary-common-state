@@ -218,6 +218,7 @@ export async function launchBrowser(executable) {
       await send('Browser.close').catch(() => {});
       await Promise.race([gone, sleep(5000)]);
       if (!over()) child.kill('SIGKILL');
+      child.stderr.destroy(); // Chrome may start Google's updater, which would keep this pipe, and the test, open
       socket.close();
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     },

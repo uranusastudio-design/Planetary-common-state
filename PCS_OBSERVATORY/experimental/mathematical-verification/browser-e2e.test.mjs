@@ -116,9 +116,12 @@ describe('the public page in a real browser', { skip: executable === 'skip' && '
 
   test('the research axis: reached from this page, all ten checks agree here, both languages, no way out', async () => {
     const page = await open();
-    const href = await page.evaluate("document.querySelector('a[data-i18n=\"axis.link\"]').href");
-    await page.goto(`${href}#HODGE`);
-    await page.waitFor('document.documentElement.dataset.ready !== undefined', 'the checks to finish');
+    const done = () => page.waitFor('document.documentElement.dataset.ready !== undefined', 'the checks to finish', 30_000);
+    await page.click('a[data-i18n="axis.link"]');
+    await done();
+    // The live site answers .../index.html with a redirect to the folder, so ask for the folder.
+    await page.goto(`${origin}${PAGE}research-axis/#HODGE`);
+    await done();
     assert.equal(await page.evaluate('document.documentElement.dataset.ready'), '10');
     assert.equal(await page.evaluate("document.querySelector('#HODGE').open"), true);
     assert.deepEqual(await page.evaluate("[...document.querySelectorAll('#answers li')].map((n) => n.dataset.verdict)"), ['SUPPORTED', 'SUPPORTED_IN_PART', 'REFUTED', 'NOT_ESTABLISHED']);
