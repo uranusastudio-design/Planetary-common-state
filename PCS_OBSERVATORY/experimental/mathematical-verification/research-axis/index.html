@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>千禧年七題 × 幾何、時間、溫度 — PCS</title>
+<meta name="description" content="七個千禧年難題有沒有共同的根？逐題對到幾何、時間與溫度，附出處、可重跑的檢查，和什麼情況算被推翻。 The seven Millennium problems against geometry, time and temperature, with sources, checks you can rerun, and what would refute each entry.">
+<link rel="stylesheet" href="../mvl.css?v=mvl-1">
+<link rel="stylesheet" href="./axis.css?v=axis-1">
+</head>
+<body>
+<a class="skip" href="#main"><span lang="zh-Hant">跳到內容</span><span lang="en">Skip to content</span></a>
+
+<header class="top">
+  <nav class="back" aria-label="Breadcrumb">
+    <a href="../../../index.html">&larr; <span lang="zh-Hant">PCS 天文台</span><span lang="en">PCS Observatory</span></a>
+    <span class="sep">/</span>
+    <a href="../index.html"><span lang="zh-Hant">數學驗證實驗室</span><span lang="en">Mathematical Verification Laboratory</span></a>
+  </nav>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-set-lang="en">EN</button>
+    <button type="button" data-set-lang="zh" class="is-active">中文</button>
+  </div>
+</header>
+
+<main id="main">
+  <h1><span lang="zh-Hant">千禧年七題 × 幾何、時間、溫度</span><span lang="en">The seven Millennium problems × geometry, time, temperature</span></h1>
+  <p class="lede"><span lang="zh-Hant">七個難題有沒有共同的根？這一頁把問題拆開來檢驗。</span><span lang="en">Do the seven share a root? This page takes the question apart and tests it.</span></p>
+  <p class="standard">
+    <span lang="zh-Hant">《千禧年七題不是孤島》是研究方向，不是結論。這裡的工具可以支持它，也可以推翻它。PCS 沒有證明任何一題，這一頁也不判斷哪一題解開了。<strong>t 是時間，T 是溫度。數值是算出來的，數據是觀察來的。</strong></span>
+    <span lang="en">“The seven are not islands” is a direction of research, not a conclusion. The tools here can support it or refute it. PCS has proved none of the seven, and this page does not judge whether any is solved. <strong>t is time and T is temperature. A value is computed; data is observed.</strong></span>
+  </p>
+
+  <section class="panel" aria-labelledby="answers-title">
+    <h2 id="answers-title"><span lang="zh-Hant">四個問題，四個答案</span><span lang="en">Four questions, four answers</span></h2>
+    <p id="answers-state" class="state" role="status"></p>
+    <ol id="answers" class="answers"></ol>
+  </section>
+
+  <section class="panel" aria-labelledby="table-title">
+    <h2 id="table-title"><span lang="zh-Hant">七題逐一對照</span><span lang="en">The seven, one by one</span></h2>
+    <p><span lang="zh-Hant">點題目的名字，看每一格的理由、出處，和什麼情況算被推翻。</span><span lang="en">Choose a problem to see the reason and source for each entry, and what would refute it.</span></p>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="table-title"><table id="matrix" class="matrix"></table></div>
+    <ul id="levels" class="levels"></ul>
+    <div id="problems"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="plate-title">
+    <h2 id="plate-title"><span lang="zh-Hant">自己試：從散熱讀回形狀</span><span lang="en">Try it: read a shape from its heat</span></h2>
+    <p><span lang="zh-Hant">幾何決定熱往哪裡走，時間讓它走，溫度記下結果。換一塊板子，看下面表格的數字怎麼跟著變：它只看散熱，沒有量過板子。</span><span lang="en">Geometry decides where heat can go, time lets it go, temperature records the result. Change the plate and watch the readings in the table below follow. They use the heat alone; the plate is never measured.</span></p>
+    <div class="controls">
+      <label><span lang="zh-Hant">寬</span><span lang="en">Width</span> <output id="wide-out"></output><input type="range" id="wide" min="0.6" max="2" step="0.1" value="1.5"></label>
+      <label><span lang="zh-Hant">高</span><span lang="en">Height</span> <output id="high-out"></output><input type="range" id="high" min="0.6" max="1.4" step="0.1" value="1"></label>
+      <label><span lang="zh-Hant">時間 t</span><span lang="en">Time t</span> <output id="when-out"></output><input type="range" id="when" min="0.002" max="0.1" step="0.002" value="0.01"></label>
+    </div>
+    <div class="plate">
+      <figure>
+        <canvas id="heat" width="400" height="280" role="img" aria-labelledby="heat-caption"></canvas>
+        <figcaption id="heat-caption"><span lang="zh-Hant">在板子中央放一點熱，時間 t 之後的溫度。越亮越熱，邊緣保持在 0。</span><span lang="en">Heat placed at the centre of the plate, after time t. Brighter is hotter; the edges are held at 0.</span></figcaption>
+      </figure>
+      <figure>
+        <div id="curve" class="curve"></div>
+        <figcaption><span lang="zh-Hant">在每一點放一點熱，還留在原處的總量，隨時間下降（縱軸每格十倍）。三個圓點，就是讀回形狀所用的三個時刻。</span><span lang="en">Heat placed at every point: the total still in place, falling with time (each step up is ten times more). The three dots are the moments used to read the shape.</span></figcaption>
+      </figure>
+    </div>
+    <div class="out"><table id="reading"></table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="earth-title">
+    <h2 id="earth-title"><span lang="zh-Hant">放到地球上：數值跟數據差多少</span><span lang="en">On the Earth: how far the value is from the data</span></h2>
+    <div id="earth"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="checks-title">
+    <h2 id="checks-title"><span lang="zh-Hant">十項檢查</span><span lang="en">The ten checks</span></h2>
+    <p><span lang="zh-Hant">全部在你的瀏覽器裡計算，不送出任何東西。每一項都另外算一個故意做錯的版本；錯的版本沒被抓到，那一項就不算過。</span><span lang="en">All computed in your browser; nothing is sent. Each check also computes a version made wrong on purpose, and does not pass unless the wrong version is caught.</span></p>
+    <p class="row"><button type="button" id="again" class="primary"><span lang="zh-Hant">重新計算</span><span lang="en">Compute again</span></button><span id="checks-state" class="state" role="status"></span></p>
+    <div id="checks"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="limits-title">
+    <h2 id="limits-title"><span lang="zh-Hant">這一頁不能做到的事</span><span lang="en">What this page cannot do</span></h2>
+    <ul>
+      <li><span lang="zh-Hant">它不證明任何一題，也不判斷別人的證明對不對。</span><span lang="en">It proves none of the seven and does not judge anyone’s proof.</span></li>
+      <li><span lang="zh-Hant">檢查只在列出的例子上計算。有限次的計算，不能完成一條講無窮多個情況的主張。</span><span lang="en">The checks compute the examples named. Finitely many computations cannot complete a claim about infinitely many cases.</span></li>
+      <li><span lang="zh-Hant">每一格的等級是讀過出處之後的判斷，由 PCS 自己做，還沒有獨立的專家審查過。「沒找到」的意思是沒找到，不是不存在。</span><span lang="en">Each entry’s level is a judgement made by PCS after reading the source. No independent expert has reviewed it. “Not found” means not found, not absent.</span></li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="more-title">
+    <h2 id="more-title"><span lang="zh-Hant">出處與 PCS 的其他工具</span><span lang="en">Sources, and the rest of PCS</span></h2>
+    <ol id="sources" class="sources"></ol>
+    <ul>
+      <li><a href="../../pcs-4d-layered-viewer/"><span lang="zh-Hant">4D／5D 幾何實驗室</span><span lang="en">4D and 5D geometry laboratory</span></a><span lang="zh-Hant">：第一項檢查用的就是它的引擎</span><span lang="en">: the first check runs on its engine</span></li>
+      <li><a href="../../pcs-gef/"><span lang="zh-Hant">幾何演化公式</span><span lang="en">Geometric evolution formulas</span></a></li>
+      <li><a href="https://doi.org/10.5281/zenodo.25589194" rel="noopener"><span lang="zh-Hant">論文《數與數律》</span><span lang="en">Paper: Number and Shulv</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p><span lang="zh-Hant">行星共同狀態 · 實驗中。數值由計算得出，未經獨立驗證。</span><span lang="en">Planetary Common State · experimental. Values are computed and UNVALIDATED.</span></p>
+  <p><a href="../index.html"><span lang="zh-Hant">回到數學驗證實驗室</span><span lang="en">Back to the Mathematical Verification Laboratory</span></a></p>
+</footer>
+
+<script type="module" src="./page.mjs?v=axis-1"></script>
+</body>
+</html>

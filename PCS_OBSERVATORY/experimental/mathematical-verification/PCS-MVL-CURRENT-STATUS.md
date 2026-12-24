@@ -21,6 +21,12 @@ U8_STEP_4                           = NOT_COMPLETE
 The frozen release, its commit and its rollback point are in the newest amendment
 of `PCS-MVL-V2-FREEZE-RECORD-01.md`.
 
+## In development, not released
+
+`PCS-MVL-V2-RESEARCH-AXIS-01.md`: the research axis, geometry, time t and
+temperature T, set against the seven Millennium problems. It is V2 maintenance on
+Alvin's instruction, not U9 and not V3. It changes no status above.
+
 ## Units
 
 U1 to U8 are `IMPLEMENTATION_FROZEN`. U9 and V3 have not been started.
@@ -54,6 +60,7 @@ result is unchanged: 0 of 67.
 | `PCS-MVL-V2-FINAL-DELIVERY/` | the guides, and the index of all 22 items |
 | `PCS-RH-001-STATUS.md` | the review of one paper: 4 of 27 statements read |
 | `PCS-MVL-V2-CLAIMED-PAPERS-01.md` | the papers that claim a Millennium problem: what PCS could and could not say, and the eight defects of PCS they brought to light |
+| `PCS-MVL-V2-RESEARCH-AXIS-01.md` | the research axis: what is supported, what is refuted, what cannot be said |
 | `PCS-MVL-PRIVACY-EXCEPTION-01.md` · `PRIVACY-ACCEPTANCE.md` · `ROLLBACK.md` | privacy, and how to take the page back out |
 | `README.md` · `CHANGELOG.md` · `MODULE-STATUS.md` | overview and history |
 

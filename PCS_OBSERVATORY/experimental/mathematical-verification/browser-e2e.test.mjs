@@ -114,6 +114,27 @@ describe('the public page in a real browser', { skip: executable === 'skip' && '
     await page.close();
   });
 
+  test('the research axis: reached from this page, all ten checks agree here, both languages, no way out', async () => {
+    const page = await open();
+    const href = await page.evaluate("document.querySelector('a[data-i18n=\"axis.link\"]').href");
+    await page.goto(`${href}#HODGE`);
+    await page.waitFor('document.documentElement.dataset.ready !== undefined', 'the checks to finish');
+    assert.equal(await page.evaluate('document.documentElement.dataset.ready'), '10');
+    assert.equal(await page.evaluate("document.querySelector('#HODGE').open"), true);
+    assert.deepEqual(await page.evaluate("[...document.querySelectorAll('#answers li')].map((n) => n.dataset.verdict)"), ['SUPPORTED', 'SUPPORTED_IN_PART', 'REFUTED', 'NOT_ESTABLISHED']);
+    await page.evaluate("(() => { const w = document.querySelector('#wide'); w.value = '0.8'; w.dispatchEvent(new Event('input')); })()");
+    assert.match(await page.text('#reading'), /0\.800\s+0\.800[\s\S]*3\.600\s+3\.600/);
+    for (const lang of ['zh', 'en']) {
+      await page.click(`[data-set-lang="${lang}"]`);
+      assert.equal(HAN.test(await page.evaluate("document.querySelector('main').innerText")), lang === 'zh', lang);
+      const { page: width, window: room } = await page.evaluate('({ page: document.documentElement.scrollWidth, window: innerWidth })');
+      assert.ok(width <= room, `${lang}: ${width} in ${room}`);
+    }
+    assert.deepEqual(real(page.problems), []);
+    assert.deepEqual(page.requests.filter((r) => !r.url.startsWith(origin) && !/^(blob|data):/.test(r.url)).map((r) => r.url), []);
+    await page.close();
+  });
+
   test('importing: the worked example, identifiers, a formula, prose, and a file from disk', async () => {
     const page = await open();
     await page.click('#demo');

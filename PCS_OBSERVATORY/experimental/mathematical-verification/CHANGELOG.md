@@ -1,6 +1,14 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
+## The research axis: geometry, time, temperature (2026-12-24, not released)
+
+A new page, `research-axis/`, sets each of the seven Millennium problems against
+geometry, time t and temperature T, with a source, a check that can be rerun, and what
+would refute the entry. Ten checks, each with a wrong version that must be caught, and
+all ten computed a second time in Python. A shared mechanism, heat flow, is found in
+five of the seven. A shared origin is `NOT_ESTABLISHED`. `PCS-MVL-V2-RESEARCH-AXIS-01.md`.
+
 ## Deployed and frozen again (2026-12-24)
 
 The eight repairs below are live as `a3bf49ba` and passed on the live site, in Chrome,
