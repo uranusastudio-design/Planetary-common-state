@@ -1,0 +1,21 @@
+import { spawn } from 'node:child_process'; import { writeFileSync } from 'node:fs';
+const { startServer } = await import(process.env.MVP + '/test-support/chrome.mjs');
+const server = await startServer(process.env.SRC); const d = spawn('/usr/bin/safaridriver', ['--port', '4555'], { stdio: 'ignore' });
+const wd = async (m, p, b) => (await (await fetch('http://127.0.0.1:4555' + p, { method: m, body: m === 'POST' ? JSON.stringify(b ?? {}) : undefined, headers: { 'content-type': 'application/json' } })).json()).value;
+for (let i = 0; i < 100; i += 1) { try { await fetch('http://127.0.0.1:4555/status'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+const { sessionId: s } = await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } });
+await wd('POST', `/session/${s}/window/rect`, { width: 1280, height: 1000 });
+await wd('POST', `/session/${s}/url`, { url: server.origin + '/PCS_OBSERVATORY/experimental/mathematical-verification/research-axis/index.html' });
+await new Promise((r) => setTimeout(r, 9000));
+const run = (script) => wd('POST', `/session/${s}/execute/sync`, { script, args: [] });
+const pixel = (make) => run(`try { const c = ${make}; const p = c.getContext('2d').getImageData(200, 140, 1, 1).data; return 'ok ' + [...p].join(); } catch (e) { return e.name + ': ' + e.message; }`);
+console.log('page canvas            ', await pixel("document.querySelector('#heat')"));
+console.log('page canvas, again     ', await pixel("document.querySelector('#heat')"));
+const fresh = (options, paint) => `(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 280; const g = c.getContext('2d'${options}); ${paint} return c; })()`;
+const put = 'const i = g.createImageData(270, 180); i.data.fill(200); g.putImageData(i, 65, 50);', fill = "g.fillStyle = '#c86432'; g.fillRect(0, 0, 400, 280);";
+console.log('new, fillRect          ', await pixel(fresh('', fill))); console.log('new, putImageData      ', await pixel(fresh('', put)));
+console.log('new, putImageData, wRF ', await pixel(fresh(', { willReadFrequently: true }', put)));
+console.log('new, nothing drawn     ', await pixel(fresh('', '')));
+await run("document.querySelector('#plate-title').scrollIntoView()"); await new Promise((r) => setTimeout(r, 800));
+writeFileSync('safari.png', Buffer.from(await wd('GET', `/session/${s}/screenshot`), 'base64'));
+await wd('DELETE', `/session/${s}`); d.kill(); await server.close();

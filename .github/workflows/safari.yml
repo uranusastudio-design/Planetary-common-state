@@ -1,0 +1,15 @@
+name: the fixed page in Safari
+on: { push: { branches: [ci/mvl-axis-safari-2] } }
+permissions: { contents: read }
+jobs:
+  safari:
+    strategy: { fail-fast: false, matrix: { os: [macos-14, macos-15, macos-26] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - { uses: actions/checkout@v4, with: { path: ci } }
+      - { uses: actions/checkout@v4, with: { ref: 6be7c18a99878d75532ca0e8de5b12385b2fd548, path: src, fetch-depth: 1, filter: 'blob:none', sparse-checkout: PCS_OBSERVATORY/experimental } }
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - run: sudo safaridriver --enable && SRC=$PWD/src MVP=$PWD/src/PCS_OBSERVATORY/experimental/mathematical-verification node ci/probe.mjs
+      - { if: always(), run: cd src/PCS_OBSERVATORY/experimental/mathematical-verification && MVL_WEBDRIVER=/usr/bin/safaridriver node --test research-axis/other-browsers.mjs }
+      - { uses: actions/upload-artifact@v4, if: always(), with: { name: 'safari-${{ matrix.os }}', path: safari.png } }
