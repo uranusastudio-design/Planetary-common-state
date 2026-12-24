@@ -96,7 +96,9 @@ formula has no atmosphere, and the page says so.
   own Safari was ever affected was not tested.
 - The first run on the live site failed one test in Chrome, on two machines. The test
   asked for `research-axis/index.html`, which the site redirects to the folder, and
-  waited for the old address. The page was right and the test was wrong.
+  waited for the old address. The page was right and the test was wrong. The first repair
+  failed 2 times in 124 on Linux, because it could read the page before it had content;
+  the second failed 0 times in 124.
 
 ## Status
 

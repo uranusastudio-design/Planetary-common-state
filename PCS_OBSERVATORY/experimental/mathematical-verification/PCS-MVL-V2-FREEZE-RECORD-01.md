@@ -1,5 +1,25 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 10 · 2026-12-24 · the repaired test was still not reliable.** Minutes
+> after Amendment 9, a second run of the same commit on GitHub's Linux failed the test
+> that `9aa22c0c` had repaired: it could read the new page in the instant before it had
+> any content. Measured against the live site on five Linux machines, that way of
+> opening the page failed 2 times in 124; the way in `b6f8931f` failed 0 times in 124,
+> and the whole browser test passed 15 times out of 15. What the page loads did not
+> change. Amendment 9 is left as written.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> FROZEN_RELEASE                      = b6f8931f
+> ROLLBACK_POINT                      = 104274c9
+> DEPLOYMENT_STATUS                   = DEPLOYED
+> PRODUCTION_ACCEPTANCE               = PASS
+> ```
+>
+> The commit of Amendment 9 itself never went live: Cloudflare reported its build as
+> failed, for a reason not seen here, and the site stayed on `9aa22c0c`. The scientific
+> statuses are those of Amendment 9.
+
 > **Amendment 9 · 2026-12-24 · deployed, accepted and frozen.** The release of
 > Amendment 8 is on the live site and passed there. Alvin's instruction, after one
 > check had failed in Safari: 「修好 Safari 就推上正式站，然後讓 Muse 去檢測。」 The

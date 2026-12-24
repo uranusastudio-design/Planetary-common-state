@@ -3,10 +3,11 @@
 
 ## The research axis is live, and V2 is frozen again (2026-12-24)
 
-Live as `9aa22c0c`, and passed on the live site in Chrome, Firefox and Safari. Before
+Live as `b6f8931f`, and passed on the live site in Chrome, Firefox and Safari. Before
 the release Safari could not read the heat picture back; it is now drawn in plain
 memory. After it, one browser test failed on the live site because it waited for an
-address the site redirects; the test is repaired, the page did not change.
+address the site redirects. The first repair still failed 2 times in 124 on Linux; the
+second, 0 in 124. The page did not change.
 
 ## The research axis: geometry, time, temperature (2026-12-24)
 
