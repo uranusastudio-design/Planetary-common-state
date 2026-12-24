@@ -89,11 +89,19 @@ formula has no atmosphere, and the page says so.
   classes only.
 - A coefficient came out as −0, met by a test against a product formula.
 - A link to one problem did not open it when the page was already loaded.
+- Safari on GitHub's Mac refused to read the heat picture back (`InvalidStateError`), so
+  one of three Safari tests failed. In the same browser an ordinary canvas failed the
+  same way and one kept in plain memory did not. The picture is now kept in plain
+  memory; Safari passes 3 of 3, and a screenshot shows the plate. Whether a person's
+  own Safari was ever affected was not tested.
+- The first run on the live site failed one test in Chrome, on two machines. The test
+  asked for `research-axis/index.html`, which the site redirects to the folder, and
+  waited for the old address. The page was right and the test was wrong.
 
 ## Status
 
 ```
-RESEARCH_AXIS    = IMPLEMENTED_TESTED
+RESEARCH_AXIS    = IMPLEMENTED_TESTED, on the live site
 SHARED_MECHANISM = SUPPORTED_IN_PART
 SHARED_ORIGIN    = NOT_ESTABLISHED
 ```

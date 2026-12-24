@@ -1,5 +1,27 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 9 · 2026-12-24 · deployed, accepted and frozen.** The release of
+> Amendment 8 is on the live site and passed there. Alvin's instruction, after one
+> check had failed in Safari: 「修好 Safari 就推上正式站，然後讓 Muse 去檢測。」 The
+> statuses here replace the two that were `PENDING`.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> FROZEN_RELEASE                      = 9aa22c0c
+> ROLLBACK_POINT                      = 104274c9
+> DEPLOYMENT_STATUS                   = DEPLOYED
+> PRODUCTION_ACCEPTANCE               = PASS
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> ```
+>
+> The page itself has been live since `6be7c18a`. The first run on the live site failed
+> one of 18 tests in Chrome: the test waited for an address that the site redirects.
+> `9aa22c0c` repairs that test and changes nothing the page loads. The commit that
+> adds this amendment changes records only. Muse has not run this release.
+
 > **Amendment 8 · 2026-12-24 · the research axis.** On Alvin's instruction V2 gains one
 > page, `research-axis/`: geometry, time t and temperature T, set against the seven
 > Millennium problems. It is V2 maintenance, not U9 and not V3. Alvin then ordered the
