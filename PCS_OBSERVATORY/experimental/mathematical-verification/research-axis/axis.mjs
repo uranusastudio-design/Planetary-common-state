@@ -37,6 +37,11 @@ export const SOURCES = Object.freeze({
   CLAY_P_VS_NP: { short: 'Clay · Cook', text: 'S. Cook, The P versus NP Problem, Clay Mathematics Institute', url: 'https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf' },
   CLAY_STATUS: { short: 'Clay, 2026-12-23', text: 'Clay Mathematics Institute, The Millennium Prize Problems (page) and update of 23 December 2026', url: 'https://www.claymath.org/news/millennium-prize-problems-update-2/' },
   PERELMAN: { short: 'Perelman 2002', text: 'G. Perelman, The entropy formula for the Ricci flow and its geometric applications, 2002, §1 and §5', url: 'https://arxiv.org/abs/math/0211159' },
+  PERELMAN_SURGERY: { short: 'Perelman 2003a', text: 'G. Perelman, Ricci flow with surgery on three-manifolds, 2003', url: 'https://arxiv.org/abs/math/0303109' },
+  PERELMAN_EXTINCTION: { short: 'Perelman 2003b', text: 'G. Perelman, Finite extinction time for the solutions to the Ricci flow on certain three-manifolds, 2003', url: 'https://arxiv.org/abs/math/0307245' },
+  HAMILTON: { short: 'Hamilton 1982', text: 'R. S. Hamilton, Three-manifolds with positive Ricci curvature, J. Differential Geom. 17, 1982', url: 'https://doi.org/10.4310/jdg/1214436922' },
+  MORGAN_TIAN: { short: 'Morgan–Tian 2006', text: 'J. Morgan and G. Tian, Ricci Flow and the Poincaré Conjecture, 2006, a detailed proof written out by others', url: 'https://arxiv.org/abs/math/0607607' },
+  THETA: { short: 'Biane–Pitman–Yor 2001', text: 'P. Biane, J. Pitman and M. Yor, Probability laws related to the Jacobi theta and Riemann zeta functions, and Brownian excursions, Bull. Amer. Math. Soc. 38, 2001, §2.1', url: 'https://doi.org/10.1090/S0273-0979-01-00912-0' },
   RODGERS_TAO: { short: 'Rodgers–Tao 2020', text: 'B. Rodgers and T. Tao, The de Bruijn–Newman constant is non-negative, Forum Math. Pi 8, 2020', url: 'https://arxiv.org/abs/1801.05914' },
   PLATT_TRUDGIAN: { short: 'Platt–Trudgian 2021', text: 'D. Platt and T. Trudgian, The Riemann hypothesis is true up to 3·10¹², Bull. London Math. Soc. 53, 2021, Corollary 2', url: 'https://arxiv.org/abs/2004.09765' },
   BOST_CONNES: { short: 'Bost–Connes 1995', text: 'J.-B. Bost and A. Connes, Hecke algebras, type III factors and phase transitions…, Selecta Math. 1, 1995', url: 'https://doi.org/10.1007/BF01589495' },
@@ -46,26 +51,28 @@ export const SOURCES = Object.freeze({
   GORDON_WEBB_WOLPERT: { short: 'Gordon–Webb–Wolpert 1992', text: 'C. Gordon, D. L. Webb and S. Wolpert, One cannot hear the shape of a drum, Bull. Amer. Math. Soc. 27, 1992', url: 'https://doi.org/10.1090/S0273-0979-1992-00289-6' },
   WITTEN: { short: 'Witten 1991', text: 'E. Witten, On quantum gauge theories in two dimensions, Comm. Math. Phys. 141, 1991', url: 'https://doi.org/10.1007/BF02100009' },
   MODULARITY: { short: 'Breuil–Conrad–Diamond–Taylor 2001', text: 'C. Breuil, B. Conrad, F. Diamond and R. Taylor, On the modularity of elliptic curves over Q, J. Amer. Math. Soc. 14, 2001', url: 'https://doi.org/10.1090/S0894-0347-01-00370-8' },
+  ATKIN_LEHNER: { short: 'Atkin–Lehner 1970', text: 'A. O. L. Atkin and J. Lehner, Hecke operators on Γ₀(m), Math. Ann. 185, 1970', url: 'https://doi.org/10.1007/BF01359701' },
   ANNEALING: { short: 'Kirkpatrick–Gelatt–Vecchi 1983', text: 'S. Kirkpatrick, C. D. Gelatt and M. P. Vecchi, Optimization by simulated annealing, Science 220, 1983', url: 'https://doi.org/10.1126/science.220.4598.671' },
   NASA_EARTH: { short: 'NASA Earth Fact Sheet', text: 'NASA, Earth Fact Sheet, last updated 15 November 2024', url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html' },
 });
 
 const cell = (level, zh, en, sources) => ({ level, zh, en, sources });
 
-/** `heat` is the one mechanism asked about in all seven: warmth spreading over a shape as time passes. */
+/** `heat` is the one kind of mechanism asked about in all seven: something spreading out as time passes.
+ *  What spreads differs from problem to problem, so it is a kind, not one and the same thing. */
 export const PROBLEMS = Object.freeze([
   {
     id: 'POINCARE', zh: '龐加萊', en: 'Poincaré', clay: 'SOLVED', check: 'poincare/curvature-flows-like-heat',
-    heat: cell('IN_PROOF', '證明靠的是 Ricci 流：讓曲率像熱一樣擴散、抹平。克雷的官方文件自己就拿「加熱一根冷棒」來解釋。', 'The proof runs on the Ricci flow, which spreads curvature the way heat spreads. Clay’s own description explains it with a cold rod heated at one end.', ['CLAY_POINCARE', 'PERELMAN']),
+    heat: cell('IN_PROOF', '證明靠的是 Ricci 流：讓曲率像熱一樣擴散、抹平。漢米爾頓開的路，佩雷爾曼用三篇論文走完，再由別的數學家把細節寫全。克雷的官方文件自己就拿「加熱一根冷棒」來解釋。', 'The proof runs on the Ricci flow, which spreads curvature the way heat spreads. Hamilton opened the way, Perelman finished it in three papers, and other mathematicians then wrote out the details. Clay’s own description explains it with a cold rod heated at one end.', ['CLAY_POINCARE', 'HAMILTON', 'PERELMAN', 'PERELMAN_SURGERY', 'PERELMAN_EXTINCTION', 'MORGAN_TIAN']),
     geometry: cell('IN_STATEMENT', '題目問的就是三維空間的形狀。', 'The question is about the shape of a three-dimensional space.', ['CLAY_POINCARE']),
-    time: cell('IN_PROOF', '形狀隨流動的時間 t 演化。這是數學上的時間，不是時鐘。', 'The shape evolves with the flow’s time t. It is a mathematical time, not a clock.', ['PERELMAN']),
+    time: cell('IN_PROOF', '形狀隨流動的時間 t 演化。這是數學上的時間，不是時鐘。', 'The shape evolves with the flow’s time t. It is a mathematical time, not a clock.', ['HAMILTON', 'PERELMAN']),
     temperature: cell('SAME_SHAPE', '佩雷爾曼論文第 5 節把流動的參數 τ 叫做溫度，並算出熵。但那一節的標題就叫「統計上的類比」，所以這裡只算長得像。', 'Section 5 of Perelman’s paper calls the flow’s parameter τ the temperature and computes an entropy. The section is titled “A statistical analogy”, so here it counts only as the same shape.', ['PERELMAN']),
     refute: { zh: '找到一段不經過 Ricci 流的完整證明，「一定要靠熱流」就不成立。', en: 'A complete proof that never uses the Ricci flow would show that heat is not necessary.' },
   },
   {
     id: 'RIEMANN', zh: '黎曼', en: 'Riemann', clay: 'ACTIVE', check: 'riemann/zeta-comes-from-heat',
     heat: cell('IN_EQUIVALENT', '黎曼猜想可以改寫成熱方程的問題：讓函數沿熱方程倒著演化，有一個臨界時刻 Λ。猜想成立，等於 Λ ≤ 0。已經發表的結果是 0 ≤ Λ ≤ 0.2。', 'The hypothesis can be restated through the heat equation: evolve a function by the backward heat equation and there is a critical moment Λ. The hypothesis is the same as Λ ≤ 0. The published result is 0 ≤ Λ ≤ 0.2.', ['RODGERS_TAO', 'PLATT_TRUDGIAN']),
-    geometry: cell('NEARBY_THEOREM', 'ζ 的對稱性來自圓上的熱；有限體上曲線的版本已經證明。題目本身講的是零點的位置。', 'The symmetry of ζ comes from heat on a circle, and the version for curves over finite fields is a theorem. The problem itself is about where zeros lie.', ['CLAY_RIEMANN']),
+    geometry: cell('NEARBY_THEOREM', 'ζ 的對稱性可以從圓上的熱推出來。另外，換成有限體上的曲線，同樣的猜想已經由韋伊證明。題目本身講的是零點的位置。', 'The symmetry of ζ can be derived from heat on a circle. And for curves over finite fields the same statement is a theorem, proved by Weil. The problem itself is about where zeros lie.', ['THETA', 'CLAY_RIEMANN']),
     time: cell('IN_EQUIVALENT', 't 是熱方程的時間。題目本身沒有時間。', 't is the time in the heat equation. The problem itself has no time in it.', ['RODGERS_TAO']),
     temperature: cell('NEARBY_THEOREM', '有一個量子統計系統，它的配分函數剛好就是 ζ，變數是溫度的倒數。這個定理沒有談到零點。', 'There is a quantum statistical system whose partition function is exactly ζ, with inverse temperature as the variable. That theorem says nothing about the zeros.', ['BOST_CONNES']),
     refute: { zh: '算出 Λ > 0，黎曼猜想就被推翻。', en: 'Showing Λ > 0 would refute the Riemann hypothesis.' },
@@ -80,7 +87,7 @@ export const PROBLEMS = Object.freeze([
   },
   {
     id: 'BSD', zh: 'BSD', en: 'Birch–Swinnerton-Dyer', clay: 'ACTIVE', check: 'bsd/curve-has-the-same-mirror',
-    heat: cell('SAME_SHAPE', '橢圓曲線的函數有一面「y 變 1/y」的鏡子，跟黎曼那邊熱函數的鏡子長得一樣。但它不是熱方程的解，我們沒找到把這一題變成熱流問題的定理。', 'An elliptic curve’s function has a “y to 1/y” mirror of the same shape as the heat function behind ζ. It does not solve the heat equation, and we found no theorem turning this problem into one about heat.', ['MODULARITY']),
+    heat: cell('SAME_SHAPE', '橢圓曲線的函數有一面「y 變 1/y」的鏡子，跟黎曼那邊熱函數的鏡子長得一樣。但它不是熱方程的解，我們沒找到把這一題變成熱流問題的定理。', 'An elliptic curve’s function has a “y to 1/y” mirror of the same shape as the heat function behind ζ. It does not solve the heat equation, and we found no theorem turning this problem into one about heat.', ['MODULARITY', 'ATKIN_LEHNER']),
     geometry: cell('IN_STATEMENT', '題目講的是橢圓曲線這種幾何物件上的有理點。', 'The problem is about rational points on elliptic curves.', ['CLAY_BSD']),
     time: cell('NOT_FOUND', '官方文件裡一次都沒有出現「時間」。', 'The word “time” does not occur once in the official description.', ['CLAY_BSD']),
     temperature: cell('NOT_FOUND', '官方文件裡沒有溫度，也沒有熱。', 'Neither temperature nor heat occurs in the official description.', ['CLAY_BSD']),
@@ -88,10 +95,10 @@ export const PROBLEMS = Object.freeze([
   },
   {
     id: 'HODGE', zh: '霍奇', en: 'Hodge', clay: 'UNSOLVED', check: 'hodge/heat-counts-holes',
-    heat: cell('NEARBY_THEOREM', '霍奇「定理」可以用熱流證明：讓熱散到不再變化，剩下的就是形狀的洞。霍奇「猜想」問的是其中一種特別的洞（霍奇類），能不能由代數圖形拼出來，熱流沒有回答。', 'Hodge’s theorem can be proved with heat: let it spread until nothing changes, and what remains counts the holes of the shape. Hodge’s conjecture asks whether algebraic pieces build one special kind of them, the Hodge classes, and heat does not answer that.', ['MILGRAM_ROSENBLOOM', 'MCKEAN_SINGER']),
+    heat: cell('NEARBY_THEOREM', '霍奇「定理」可以用熱流證明：讓熱散到不再變化，剩下的數目就等於形狀的洞數（數學上叫貝蒂數）。霍奇「猜想」問的是另一件事：其中特別的一種，叫霍奇類，能不能由代數圖形拼出來。熱流沒有回答。', 'Hodge’s theorem can be proved with heat: let it spread until nothing changes, and the number of things that remain equals the number of holes in the shape (its Betti numbers). Hodge’s conjecture asks something else: whether one special kind, the Hodge classes, can be built from algebraic pieces. Heat does not answer that.', ['MILGRAM_ROSENBLOOM', 'MCKEAN_SINGER']),
     geometry: cell('IN_STATEMENT', '題目講的是代數簇，也就是多項式方程式畫出的形狀。', 'The problem is about algebraic varieties, shapes cut out by polynomial equations.', ['CLAY_HODGE']),
     time: cell('NEARBY_THEOREM', '只在熱流的證明裡有。官方文件裡一次都沒有出現「時間」。', 'Only in the heat-flow proof of the theorem. The word “time” does not occur in the official description.', ['MILGRAM_ROSENBLOOM', 'CLAY_HODGE']),
-    temperature: cell('NEARBY_THEOREM', '散開的量滿足熱方程，可以讀成溫度。官方文件裡沒有溫度。', 'The spreading quantity obeys the heat equation and can be read as a temperature. The official description has none.', ['MILGRAM_ROSENBLOOM', 'CLAY_HODGE']),
+    temperature: cell('SAME_SHAPE', '散開的量跟溫度走同一種方程，所以只算長得像：它是數學上的「微分形式」，不是哪個東西的溫度。官方文件裡沒有溫度。', 'What spreads obeys the same kind of equation a temperature does, so it counts only as the same shape: it is a differential form, not the temperature of anything. The official description has none.', ['MILGRAM_ROSENBLOOM', 'CLAY_HODGE']),
     refute: { zh: '找到一個霍奇類是代數圖形拼不出來的，霍奇猜想就被推翻。熱流的部分是定理，不受影響。', en: 'One Hodge class that no algebraic pieces can build would refute the conjecture. The heat part is a theorem and would stand.' },
   },
   {
@@ -149,8 +156,8 @@ export function judge({ census, passed }) {
     },
     {
       id: 'Q2', verdict: heatChecked.length >= 2 ? (heatChecked.length === PROBLEMS.length ? 'SUPPORTED' : 'SUPPORTED_IN_PART') : 'NOT_ESTABLISHED', count: heatChecked.length,
-      ask: { zh: '有沒有同一個數學機制，出現在七題的好幾題裡？', en: 'Does one mathematical mechanism appear in several of the seven?' },
-      because: { zh: `有。「熱流」在 ${heatChecked.length} 題裡有定理或題目本身作依據。BSD 只是長得像，P vs NP 沒找到。`, en: `Yes. Heat flow is there by theorem, or in the problem itself, for ${heatChecked.length} of the seven. For BSD it only looks alike, and for P vs NP none was found.` },
+      ask: { zh: '有沒有同一類數學機制，出現在七題的好幾題裡？', en: 'Does one kind of mathematical mechanism appear in several of the seven?' },
+      because: { zh: `有。「熱流」這一類方程，在 ${heatChecked.length} 題裡有定理或題目本身作依據。但每一題散開的東西不一樣，方程也不完全一樣，所以是同一類，不是同一個。BSD 只是長得像，P vs NP 沒找到。`, en: `Yes. Equations of the heat-flow kind are there by theorem, or in the problem itself, for ${heatChecked.length} of the seven. What spreads differs each time and so, in part, does the equation: it is one kind, not one and the same thing. For BSD it only looks alike, and for P vs NP none was found.` },
       sources: ['PERELMAN', 'RODGERS_TAO', 'CLAY_NAVIER_STOKES', 'MILGRAM_ROSENBLOOM', 'WITTEN'],
     },
     {
@@ -162,7 +169,7 @@ export function judge({ census, passed }) {
     {
       id: 'Q4', verdict: 'NOT_ESTABLISHED',
       ask: { zh: '七題有共同的數學或物理起源嗎？', en: 'Do the seven share one mathematical or physical origin?' },
-      because: { zh: '還不能說。好幾題用到同一個工具，不等於來自同一個源頭。要支持它，需要一條定理從同一個原理推出其中兩題以上。目前沒有找到。', en: 'It cannot be said. Several problems using one tool is not the same as sharing a source. Support would take a theorem deriving two or more of them from one principle. We found none.' },
+      because: { zh: '還不能說。好幾題用到同一類工具，不等於來自同一個源頭。要支持它，需要一條定理從同一個原理推出其中兩題以上。目前沒有找到。', en: 'It cannot be said. Several problems using one kind of tool is not the same as sharing a source. Support would take a theorem deriving two or more of them from one principle. We found none.' },
       sources: [],
     },
   ]);
@@ -207,7 +214,7 @@ export const CHECK_TEXT = Object.freeze({
     limit: { zh: '這是對稱群自己的間隙，不是四維理論的質量間隙。', en: 'The gap of the symmetry group itself, not the mass gap of the four-dimensional theory.' },
   },
   'hodge/heat-counts-holes': {
-    name: { zh: '熱散完之後，剩下的就是洞', en: 'When the heat has spread, the holes remain' },
+    name: { zh: '熱散完之後，剩下的數目等於洞數', en: 'When the heat has spread, what remains counts the holes' },
     does: { zh: '讓熱在三角形拼成的球面和甜甜圈上散開，數剩下的。', en: 'Lets heat spread on a sphere and a doughnut made of triangles, and counts what remains.' },
     wrong: { zh: '從球面剪掉一個三角形。', en: 'A sphere with one triangle cut out.' },
     limit: { zh: '這是霍奇定理的情況，不是霍奇猜想。', en: 'This is Hodge’s theorem, not Hodge’s conjecture.' },

@@ -1,6 +1,14 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
+## The research axis, repaired after Muse read it (2026-12-24)
+
+Muse read the table of seven problems against its sources and sent seven points. Six led
+to a repair: one level was too high (Hodge, temperature), three entries lacked a source,
+and two sentences said more than they should. The seventh was checked and the page was
+right. No verdict, check or number changed. Two tests hold the repairs.
+`PCS-MVL-V2-RESEARCH-AXIS-01.md`.
+
 ## The research axis is live, and V2 is frozen again (2026-12-24)
 
 Live as `b6f8931f`, and passed on the live site in Chrome, Firefox and Safari. Before

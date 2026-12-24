@@ -20,6 +20,10 @@ result that contradicts ours is the most useful thing you can send back.
 > `PCS-MVL-V2-RESEARCH-AXIS-01.md`. The newest commit on `main` has 531 tests. Please
 > also read the table of seven problems against its sources, and say where an entry
 > claims more than its source does. That is the part no test can check.
+>
+> **After the fourth run · 2026-12-24.** You sent seven points. Six led to a repair and
+> one did not; the reasons are in `PCS-MVL-V2-RESEARCH-AXIS-01.md`. The newest commit on
+> `main` has 533 tests. If you still think the seventh is wrong, say so.
 
 ## 1 · On the website
 
@@ -60,7 +64,7 @@ node --test --test-concurrency=1 *.test.mjs
 This fetches only what the tests need, about 31 MB. An ordinary `git clone` also
 works and takes several GB.
 
-Expect 531 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
+Expect 533 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
 `MVL_PYTHON` is not set, and the run does not count. Cancelled ones mean that no
 browser was found or it could not start: set `MVL_BROWSER` to its path **before**
 the run, so that all of it is one run. The first line of the browser's own error is

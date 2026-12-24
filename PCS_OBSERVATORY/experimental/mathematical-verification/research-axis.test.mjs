@@ -86,6 +86,26 @@ test('“in the problem itself” and “not found” agree with the words count
   }
 });
 
+test('one rule for every row: a temperature counts as established only where a theorem is about a temperature', () => {
+  const established = PROBLEMS.filter((p) => LEVEL[p.temperature.level].established);
+  assert.deepEqual(established.map((p) => [p.id, p.temperature.level, p.temperature.sources]), [['RIEMANN', 'NEARBY_THEOREM', ['BOST_CONNES']]]);
+  // Perelman wrote the word and called it an analogy; Hodge's proof obeys the equation and has no temperature.
+  for (const id of ['POINCARE', 'HODGE', 'P_VS_NP']) assert.equal(PROBLEMS.find((p) => p.id === id).temperature.level, 'SAME_SHAPE', id);
+});
+
+test('what the text says is in the sources beside it, and a kind of mechanism is not called one mechanism', () => {
+  const row = (id) => PROBLEMS.find((p) => p.id === id);
+  for (const source of ['HAMILTON', 'PERELMAN', 'PERELMAN_SURGERY', 'PERELMAN_EXTINCTION', 'MORGAN_TIAN']) assert.ok(row('POINCARE').heat.sources.includes(source), source);
+  assert.deepEqual(row('RIEMANN').geometry.sources, ['THETA', 'CLAY_RIEMANN']);
+  assert.deepEqual(row('BSD').heat.sources, ['MODULARITY', 'ATKIN_LEHNER']);
+  const q2 = judge({ census: CENSUS, passed: () => true }).find((q) => q.id === 'Q2');
+  assert.match(q2.ask.zh, /同一類/); assert.match(q2.ask.en, /one kind/); assert.match(q2.because.zh, /不是同一個/);
+  assert.doesNotMatch(read('./axis.mjs') + read('./page.mjs'), /同一個數學機制|共同的機制|[Oo]ne mathematical mechanism|Shared mechanism|剩下的就是(形狀的)?洞/);
+  // Every source is used somewhere, so the list at the foot of the page holds nothing nobody cites.
+  const cited = new Set([...PROBLEMS.flatMap((p) => ['heat', ...Object.keys(AXES)].flatMap((k) => p[k].sources)), ...judge({ census: CENSUS, passed: () => true }).flatMap((q) => q.sources), CLAY_STATUS.source, 'NASA_EARTH']);
+  assert.deepEqual(Object.keys(SOURCES).filter((key) => !cited.has(key)), []);
+});
+
 test('the verdicts follow the evidence, in both directions', () => {
   const verdicts = (evidence) => Object.fromEntries(judge(evidence).map((q) => [q.id, q.verdict]));
   const passed = (id) => outcomes.get(id).passed;

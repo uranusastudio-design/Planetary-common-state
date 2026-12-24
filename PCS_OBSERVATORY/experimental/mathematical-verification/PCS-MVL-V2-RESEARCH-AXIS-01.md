@@ -11,9 +11,9 @@
 | 問題 | PCS 的答案 | 為什麼 |
 | --- | --- | --- |
 | 幾何、時間、溫度，三者本身是連在一起的嗎？ | **支持** | 這是定理。只看熱怎麼隨時間散掉，就能讀回形狀的面積、周長和角。但讀不回全部。 |
-| 有沒有同一個機制，出現在七題的好幾題裡？ | **部分支持** | 「熱流」在五題裡有定理或題目本身作依據：龐加萊、黎曼、納維—斯托克斯、霍奇、楊—米爾斯。BSD 只是長得像，P vs NP 沒找到。 |
+| 有沒有同一類機制，出現在七題的好幾題裡？ | **部分支持** | 「熱流」這一類方程在五題裡有定理或題目本身作依據：龐加萊、黎曼、納維—斯托克斯、霍奇、楊—米爾斯。每一題散開的東西不一樣，所以是同一類，不是同一個。BSD 只是長得像，P vs NP 沒找到。 |
 | 七題的官方題目，是不是每一題都講到溫度？ | **推翻** | 七份官方文件有六份的正文沒有「溫度」。這不是 Alvin 的主張，是用來測試工具敢不敢說「不」。 |
-| 七題有共同的數學或物理起源嗎？ | **還不能說** | 好幾題用到同一個工具，不等於來自同一個源頭。需要一條定理從同一個原理推出其中兩題以上，目前沒找到。 |
+| 七題有共同的數學或物理起源嗎？ | **還不能說** | 好幾題用到同一類工具，不等於來自同一個源頭。需要一條定理從同一個原理推出其中兩題以上，目前沒找到。 |
 
 PCS 沒有證明任何一題，也不判斷哪一題解開了。
 
@@ -34,7 +34,7 @@ freeze: 「推送 驗收 在凍結」.
 | `checks.mjs` | ten checks, each with a version made wrong on purpose |
 | `cross_check.py`, `cross-check-results.json` | the same quantities again in SymPy and mpmath, sharing no code |
 | `official_text_census.py`, `official-text-census.mjs` | how often certain words occur in Clay's seven documents: counts and hashes, no text |
-| `../research-axis.test.mjs` | 21 tests |
+| `../research-axis.test.mjs` | 23 tests |
 | `other-browsers.mjs` | the page in Firefox and Safari |
 
 The laboratory's front page gained one panel that links there. The checks run on
@@ -99,6 +99,24 @@ formula has no atmosphere, and the page says so.
   waited for the old address. The page was right and the test was wrong. The first repair
   failed 2 times in 124 on Linux, because it could read the page before it had content;
   the second failed 0 times in 124.
+
+## Repaired after Muse read the page against its sources
+
+Muse ran the suite (531 of 531, Linux, Node 24.22.1) and then did what no test can: it
+read the table against the sources and sent seven points. Each was checked here against
+the text it names. Alvin then ordered: 「重開研究軸頁面 修好推上正式站凍結」.
+
+| Point | Found to be | Done |
+| --- | --- | --- |
+| Hodge, temperature: held to a lower bar than Poincaré | right | lowered to "same shape only"; a test now holds every row to one rule |
+| Yang–Mills, time: the source has no such sentence | the page is right | nothing: Jaffe and Witten call the energy the generator of time translation, in sections 3 and 5 |
+| Riemann, geometry: the source has neither the circle nor Weil | half right | Bombieri's section IV has Weil; the circle needed a source, and "comes from" became "can be derived from" |
+| BSD: the mirror has no direct source | right | Atkin–Lehner added beside modularity |
+| Poincaré: Perelman's first paper alone is not the proof | right | Hamilton, Perelman's other two papers, and Morgan–Tian added |
+| Question 2: five kinds of heat are one family, not one mechanism | right | "one mechanism" became "one kind of mechanism" |
+| Hodge, heat: "what remains are the holes" is too loose | right, in Chinese | the number that remains equals the number of holes |
+
+No verdict changed, no check changed, and no number changed.
 
 ## Status
 

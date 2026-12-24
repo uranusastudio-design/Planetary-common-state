@@ -36,7 +36,7 @@ const numbered = Object.keys(SOURCES);
 const cite = (keys) => el('p', { class: 'cite' }, say('出處：', 'Source: '), ...keys.flatMap((key, i) => [
   ...(i ? [' · '] : []), el('a', { href: SOURCES[key].url, rel: 'noopener', title: SOURCES[key].text }, SOURCES[key].short)]));
 const level = (key) => el('span', { class: 'level', 'data-k': key }, both(LEVEL[key]));
-const COLUMNS = [['heat', { zh: '共同的機制：熱流', en: 'Shared mechanism: heat flow' }],
+const COLUMNS = [['heat', { zh: '同一類機制：熱流', en: 'One kind of mechanism: heat flow' }],
   ...Object.entries(AXES).map(([key, axis]) => [key, { zh: axis.zh + (axis.symbol ? ` ${axis.symbol}` : ''), en: axis.en + (axis.symbol ? ` ${axis.symbol}` : '') }])];
 const status = (p) => ({ zh: `克雷：${CLAY_STATUS[p.clay].zh}`, en: `Clay: ${CLAY_STATUS[p.clay].en}` });
 

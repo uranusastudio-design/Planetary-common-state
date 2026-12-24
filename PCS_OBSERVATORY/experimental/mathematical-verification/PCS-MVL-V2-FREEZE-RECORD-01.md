@@ -1,5 +1,25 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 11 · 2026-12-24 · the research axis, repaired after Muse read it.** Muse
+> ran the frozen release, 531 of 531 on Linux, and sent seven points where the page might
+> say more than its sources. Six were right in whole or in part. Alvin's instruction:
+> 「重開研究軸頁面 修好推上正式站凍結」. Only the research axis is reopened.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> ROLLBACK_POINT                      = b6f8931f
+> DEPLOYMENT_STATUS                   = PENDING
+> PRODUCTION_ACCEPTANCE               = PENDING
+> ```
+>
+> The suite is 533 tests: 511 in Node and 22 in a browser. One level went down, none went
+> up. A shared kind of mechanism stays `SUPPORTED_IN_PART` and a shared origin stays
+> `NOT_ESTABLISHED`. `PCS-MVL-V2-RESEARCH-AXIS-01.md`.
+
 > **Amendment 10 · 2026-12-24 · the repaired test was still not reliable.** Minutes
 > after Amendment 9, a second run of the same commit on GitHub's Linux failed the test
 > that `9aa22c0c` had repaired: it could read the new page in the instant before it had
