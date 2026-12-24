@@ -1,0 +1,13 @@
+name: what Safari draws
+on: { push: { branches: [ci/mvl-axis-safari] } }
+permissions: { contents: read }
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - { uses: actions/checkout@v4, with: { path: ci } }
+      - { uses: actions/checkout@v4, with: { ref: d3145647e67671308de140b3fc2659421342176c, path: src, fetch-depth: 1, filter: 'blob:none', sparse-checkout: PCS_OBSERVATORY/experimental } }
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - run: sudo safaridriver --enable && SRC=$PWD/src MVP=$PWD/src/PCS_OBSERVATORY/experimental/mathematical-verification node ci/probe.mjs
+      - { uses: actions/upload-artifact@v4, if: always(), with: { name: safari, path: safari.png } }
