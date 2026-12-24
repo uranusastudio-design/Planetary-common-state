@@ -1,5 +1,5 @@
-name: Safari on the live page
-on: { push: { branches: [ci/mvl-axis-live-3] } }
+name: Safari on the live page, repeated
+on: { push: { branches: [ci/mvl-axis-live-4] } }
 permissions: { contents: read }
 env:
   TARGET: 25fc51341d91dfb50de1b1072894f5dbcfa1e2bb
@@ -8,13 +8,18 @@ env:
 defaults: { run: { shell: bash } }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { os: [macos-15-intel, macos-14, macos-26] } }
-    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
+    runs-on: macos-15-intel
     timeout-minutes: 12
     steps:
       - { uses: actions/checkout@v4, with: { ref: '${{ env.TARGET }}', path: src, fetch-depth: 0, filter: 'blob:none' } }
       - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
-      - { name: files, run: 'cd $MV && git rev-parse HEAD && node compare-deployment.mjs $SITE HEAD' }
-      - { name: version, run: 'sw_vers; defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString; sudo safaridriver --enable' }
-      - { name: safari-papers, if: always(), run: 'cd $MV && MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs' }
-      - { name: safari-axis, if: always(), run: 'cd $MV && MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test research-axis/other-browsers.mjs' }
+      - { name: enable, run: 'sudo safaridriver --enable; cd $MV && git rev-parse HEAD' }
+      - name: the unchanged test, four times, every result kept
+        run: |
+          cd $MV; bad=0
+          for i in 1 2 3 4; do
+            echo "=== RUN ${{ matrix.n }}.$i"
+            if MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs; then echo "RESULT ${{ matrix.n }}.$i PASS"; else echo "RESULT ${{ matrix.n }}.$i FAIL"; bad=$((bad+1)); fi
+          done
+          echo "FAILED $bad OF 4"; test $bad -eq 0
