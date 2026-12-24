@@ -1,5 +1,37 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 12 · 2026-12-25 · deployed, accepted and frozen.** The release of
+> Amendment 11 is on the live site and passed there. It was part of the same
+> instruction: 「重開研究軸頁面 修好推上正式站凍結」. The statuses here replace the two
+> that were `PENDING`.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> FROZEN_RELEASE                      = 25fc5134
+> ROLLBACK_POINT                      = b6f8931f
+> DEPLOYMENT_STATUS                   = DEPLOYED
+> PRODUCTION_ACCEPTANCE               = PASS
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> ```
+>
+> Every file on the live site is the file of that commit. Chrome passed 18 tests and
+> skipped 4; Firefox passed 7 and skipped 1 on the laboratory page, and 3 of 3 on the
+> research axis.
+>
+> Safari is reported in full, because two of its runs were not clean. On the research
+> axis it passed 3 of 3. On the laboratory page the first live run passed 7 of 8: the
+> browser's driver answered "unknown error" when the test first looked for an element.
+> The cause is not known. The same test, unchanged, was then repeated: 12 repeats ran,
+> 11 passed 8 of 8, and in one Safari never started, so no test reached the page. One
+> machine was cancelled by GitHub before it reported and was run again; its 4 repeats
+> are among the 12. In none of these runs did a statement about the page turn out false.
+>
+> The commit that adds this amendment changes records only. Muse has not run this
+> release.
+
 > **Amendment 11 · 2026-12-24 · the research axis, repaired after Muse read it.** Muse
 > ran the frozen release, 531 of 531 on Linux, and sent seven points where the page might
 > say more than its sources. Six were right in whole or in part. Alvin's instruction:

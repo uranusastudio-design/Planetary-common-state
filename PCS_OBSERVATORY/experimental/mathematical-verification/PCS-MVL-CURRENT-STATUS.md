@@ -1,6 +1,6 @@
 # PCS-MVL · current status
 
-**Updated:** 2026-12-24 (Asia/Taipei). This is the one page that says what is true
+**Updated:** 2026-12-25 (Asia/Taipei). This is the one page that says what is true
 now. Every other record describes the day it was written.
 
 PCS 可以做數學運算、找反例、檢查引用與推論的帳目，也能在本機用 Lean 檢查 PCS 自己寫的命題。
@@ -9,8 +9,8 @@ PCS 可以做數學運算、找反例、檢查引用與推論的帳目，也能�
 ```
 ENGINEERING_VERSION                 = FROZEN
 RELEASE_SCOPE                       = LIMITED_ENGINEERING_RELEASE
-DEPLOYMENT_STATUS                   = PENDING
-PRODUCTION_ACCEPTANCE               = PENDING
+DEPLOYMENT_STATUS                   = DEPLOYED
+PRODUCTION_ACCEPTANCE               = PASS
 SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
 ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
 G-REL-01                            = CLOSED

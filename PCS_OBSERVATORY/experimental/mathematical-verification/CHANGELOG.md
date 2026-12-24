@@ -1,6 +1,12 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
+## The repaired research axis is live, and V2 is frozen again (2026-12-25)
+
+Live as `25fc5134`, and passed on the live site in Chrome, Firefox and Safari. Safari was
+not clean every time: one driver error in the first run, and one of 12 repeats in which
+Safari never started. Both are in Amendment 12 of `PCS-MVL-V2-FREEZE-RECORD-01.md`.
+
 ## The research axis, repaired after Muse read it (2026-12-24)
 
 Muse read the table of seven problems against its sources and sent seven points. Six led
