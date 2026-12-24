@@ -12,6 +12,10 @@
 > findings, two findings made on the way, and results on macOS and Linux are in
 > `../PCS-MVL-V2-CROSS-PLATFORM-01.md`, evidence in `../cross-platform-01/`. What is
 > true now is on one page, `../PCS-MVL-CURRENT-STATUS.md`.
+>
+> **Amendment 4 · 2026-12-24.** Papers that claim a Millennium problem, read with PCS,
+> and the eight defects this brought to light: `../PCS-MVL-V2-CLAIMED-PAPERS-01.md`,
+> evidence in `../claimed-papers-01/`.
 
 **Date:** 2026-12-23 (Asia/Taipei) · **Branch:** `feature/pcs-mvl-01`
 **V2 development baseline:** `4122d921` (MVL v1 PRODUCTION_FROZEN, on `origin/main`)

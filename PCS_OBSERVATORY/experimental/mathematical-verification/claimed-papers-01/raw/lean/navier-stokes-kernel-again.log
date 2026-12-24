@@ -1,0 +1,319 @@
+﻿2026-12-24T00:17:12.0716303Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {e47ea9c7-8f63-4cb8-a974-a49c2b86be68}
+Region: centralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Complete job name: ns kernel 0/1
+##[group]Run sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift || true
+sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift || true
+sudo swapoff -a; sudo rm -f /swapfile /mnt/swapfile; sudo fallocate -l 36G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2
+free -g; df -h /
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+##[endgroup]
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          13           0           1          14
+Swap:             35           0          35
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   67G   78G  47% /
+##[group]Run actions/checkout@v4
+with:
+  repository: openai/NavierStokesAndEuler
+  ref: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  path: claim
+  persist-credentials: false
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+##[endgroup]
+Syncing repository: openai/NavierStokesAndEuler
+##[group]Getting Git version info
+Working directory is '/home/runner/work/Planetary-common-state/Planetary-common-state/claim'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/fa6835bf-47e8-4c9d-a4ac-5a3abcfa5d7a' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/claim
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/Planetary-common-state/Planetary-common-state/claim
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/Planetary-common-state/Planetary-common-state/claim/.git/
+[command]/usr/bin/git remote add origin https://github.com/openai/NavierStokesAndEuler
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+From https://github.com/openai/NavierStokesAndEuler
+ * branch            f9e8bc5b38b6e212696e8a30e3e91517af887bbd -> FETCH_HEAD
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+Note: switching to 'f9e8bc5b38b6e212696e8a30e3e91517af887bbd'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at f9e8bc5 .
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+##[group]Removing auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+##[endgroup]
+##[group]Run curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+##[endgroup]
+info: downloading installer
+##[group]Run cd "$DIR" && git rev-parse HEAD && lake exe cache get 2>&1 | tail -1
+cd "$DIR" && git rev-parse HEAD && lake exe cache get 2>&1 | tail -1
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+##[endgroup]
+f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+Already decompressed 8747 file(s)
+##[group]Run actions/cache/restore@v4
+with:
+  path: claim/./.lake/build
+  key: lean-ns-f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  enableCrossOsArchive: false
+  fail-on-cache-miss: false
+  lookup-only: false
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+##[endgroup]
+(node:3117) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Cache not found for input keys: lean-ns-f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+##[group]Run [[ ns == ns ]] || { echo "the kept build is gone"; exit 1; }
+[[ ns == ns ]] || { echo "the kept build is gone"; exit 1; }
+cd "$DIR" && ulimit -s unlimited && lake build $TARGETS > "$RUNNER_TEMP/build.log" 2>&1 && code=0 || code=$?
+echo "lake build ended with $code"; tail -2 "$RUNNER_TEMP/build.log"; exit $code
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+##[endgroup]
+lake build ended with 0
+info: NavierStokes/ComparatorSolution.lean:32:0: 'NavierStokes.Comparator.navier_stokes_breakdown_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (9371 jobs).
+##[group]Run cd "$DIR"; P=$(lake env lean --print-prefix); echo "P=$P" >> "$GITHUB_ENV"; ls "$P/bin" | tr '\n' ' '; echo; "$P/bin/lean" --version
+cd "$DIR"; P=$(lake env lean --print-prefix); echo "P=$P" >> "$GITHUB_ENV"; ls "$P/bin" | tr '\n' ' '; echo; "$P/bin/lean" --version
+mkdir -p "$RUNNER_TEMP/control"; cd "$RUNNER_TEMP/control"
+printf 'import Lean\nopen Lean\nset_option debug.skipKernelTC true in\nrun_cmd Lean.Elab.Command.liftCoreM <| addDecl (.thmDecl { name := `pcsHole, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro })\n#print axioms pcsHole\n' > PcsHole.lean
+printf 'theorem pcsFine : 1 + 1 = 2 := rfl\n' > PcsFine.lean
+for m in PcsHole PcsFine; do "$P/bin/lean" -o $m.olean $m.lean; done
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+##[endgroup]
+cadical clang lake ld.lld lean leanc leanchecker leanir leanmake leantar llvm-ar
+Lean (version 4.34.0-rc2, x86_64-unknown-linux-gnu, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)
+'pcsHole' does not depend on any axioms
+##[group]Run cd "$DIR"
+cd "$DIR"
+if [[ ns == rh ]]; then N='``RiemannHypothesis, ``riemannZeta, ``DirichletCharacter.LFunction, ``DirichletLNonvanishingRightOfHalf, ``riemannHypothesis'; else N='``NavierStokes.Comparator.navier_stokes_breakdown_R3, ``NavierStokes.Comparator.navier_stokes_breakdown_periodic'; fi
+printf 'import %s\nopen Lean\nrun_cmd do\n  let env ← getEnv\n  for n in [%s] do\n    let some i := env.getModuleIdxFor? n | throwError "no module"\n    logInfo m!"{n} is declared in {env.header.moduleNames[i.toNat]!}"\n' "$TOP" "$N" > Origin.lean; lake env lean Origin.lean
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+  P: /home/runner/.elan/toolchains/leanprover--lean4---v4.34.0-rc2
+##[endgroup]
+NavierStokes.Comparator.navier_stokes_breakdown_R3 is declared in NavierStokes.ComparatorSolution
+NavierStokes.Comparator.navier_stokes_breakdown_periodic is declared in NavierStokes.ComparatorSolution
+##[group]Run cd "$DIR"; ulimit -s unlimited; K="$P/bin/leanchecker"; [[ -x $K ]] || { echo "no leanchecker in this Lean"; exit 1; }
+cd "$DIR"; ulimit -s unlimited; K="$P/bin/leanchecker"; [[ -x $K ]] || { echo "no leanchecker in this Lean"; exit 1; }
+LEAN_PATH="$RUNNER_TEMP/control" "$K" PcsFine && echo "control: a true theorem is accepted"
+if LEAN_PATH="$RUNNER_TEMP/control" "$K" PcsHole > "$RUNNER_TEMP/hole" 2>&1; then echo "control: a false theorem was ACCEPTED"; exit 1; else echo "control: a false theorem is refused"; head -3 "$RUNNER_TEMP/hole"; fi
+( cd .lake/build/lib/lean && find . -name '*.olean' | sed -E 's|^\./||; s|\.olean$||; s|/|.|g' | sort ) > "$RUNNER_TEMP/all"
+awk 'NR % 1 == 0' "$RUNNER_TEMP/all" > "$RUNNER_TEMP/mine"
+echo "modules built: $(wc -l < "$RUNNER_TEMP/all"), here: $(wc -l < "$RUNNER_TEMP/mine")"
+export K RUNNER_TEMP; : > "$RUNNER_TEMP/ok"; : > "$RUNNER_TEMP/bad"
+one() { if out=$(lake env "$K" "$1" 2>&1); then echo "$1" >> "$RUNNER_TEMP/ok"; else c=$?; echo "$1 ended with $c" >> "$RUNNER_TEMP/bad"; echo "NOT ACCEPTED $1 ($c): $(printf %s "$out" | head -c 600)"; fi; n=$(cat "$RUNNER_TEMP/ok" "$RUNNER_TEMP/bad" | wc -l); (( n % 25 )) || echo "$(date -u +%H:%M) $n done"; }
+export -f one; xargs -P 3 -I{} bash -c 'one "$1"' _ {} < "$RUNNER_TEMP/mine"
+echo "RESULT ns 0/1: accepted $(wc -l < "$RUNNER_TEMP/ok"), not accepted $(wc -l < "$RUNNER_TEMP/bad"), of $(wc -l < "$RUNNER_TEMP/mine")"; cat "$RUNNER_TEMP/bad"
+[[ ! -s "$RUNNER_TEMP/bad" && $(wc -l < "$RUNNER_TEMP/ok") -eq $(wc -l < "$RUNNER_TEMP/mine") ]]
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  REPO: openai/NavierStokesAndEuler
+  REF: f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+  DIR: claim/.
+  TARGETS: NavierStokes.ComparatorSolution
+  TOP: NavierStokes.ComparatorSolution
+  THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+  P: /home/runner/.elan/toolchains/leanprover--lean4---v4.34.0-rc2
+##[endgroup]
+control: a true theorem is accepted
+control: a false theorem is refused
+leanchecker found a problem in PcsHole
+uncaught exception: while replaying declaration 'pcsHole':
+(kernel) declaration type mismatch, 'pcsHole' has type
+modules built: 609, here: 609
+00:44 25 done
+00:45 50 done
+00:46 75 done
+00:47 100 done
+00:49 125 done
+00:50 150 done
+00:51 175 done
+00:52 200 done
+00:53 225 done
+00:55 250 done
+00:56 275 done
+00:57 300 done
+00:58 325 done
+01:00 350 done
+01:01 375 done
+01:02 400 done
+01:03 425 done
+01:04 450 done
+01:05 475 done
+01:07 500 done
+01:08 525 done
+01:09 550 done
+01:10 575 done
+01:11 600 done
+RESULT ns 0/1: accepted 609, not accepted 0, of 609
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/fa8eab26-1feb-453c-ba34-f52977c07320' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/claim
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

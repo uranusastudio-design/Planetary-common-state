@@ -1,0 +1,50 @@
+name: Navier-Stokes, checked by a second kernel
+on: { push: { branches: [ci/claimed-lean-ns2] } }
+permissions: { contents: read }
+defaults: { run: { shell: bash } }
+jobs:
+  nanoda:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      TOP: NavierStokes.ComparatorSolution
+      THEOREMS: NavierStokes.Comparator.navier_stokes_breakdown_R3 NavierStokes.Comparator.navier_stokes_breakdown_periodic
+    steps:
+      - name: room
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift || true
+          sudo swapoff -a; sudo rm -f /swapfile /mnt/swapfile; sudo fallocate -l 36G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2
+      - { uses: actions/checkout@v4, with: { repository: openai/NavierStokesAndEuler, ref: f9e8bc5b38b6e212696e8a30e3e91517af887bbd, path: claim, persist-credentials: false } }
+      - { uses: actions/checkout@v4, with: { repository: leanprover/lean4export, ref: v4.34.0-rc2, path: export, persist-credentials: false } }
+      - run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: the two tools
+        run: |
+          elan toolchain install leanprover/lean4:v4.35.0 2>&1 | tail -1
+          N="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0/bin/nanoda_bin"; "$N" --help | head -1
+          cd export && git rev-parse HEAD && lake build 2>&1 | tail -1; X=$(find "$PWD/.lake/build/bin" -type f -name 'lean4export*' ! -name '*.*' | head -1); [[ -x $X ]]
+          echo "N=$N" >> "$GITHUB_ENV"; echo "X=$X" >> "$GITHUB_ENV"; echo "$X"
+      - name: controls
+        run: |
+          mkdir -p "$RUNNER_TEMP/control"; cp export/lean-toolchain "$RUNNER_TEMP/control/"; cd "$RUNNER_TEMP/control"
+          printf 'import Lean\nopen Lean\nset_option debug.skipKernelTC true in\nrun_cmd Lean.Elab.Command.liftCoreM <| addDecl (.thmDecl { name := `pcsHole, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro })\n#print axioms pcsHole\n' > PcsHole.lean
+          printf 'theorem pcsFine : 1 + 1 = 2 := rfl\n' > PcsFine.lean
+          cat > conf <<'C'
+          printf '{"export_file_path":"%s","use_stdin":false,"permitted_axioms":["propext","Classical.choice","Quot.sound"],"unpermitted_axiom_hard_error":true,"nat_extension":true,"string_extension":true,"num_threads":%s,"pp_declars":[%s],"pp_to_stdout":true,"print_success_message":true}' "$1" "$2" "$3"
+          C
+          for m in PcsHole PcsFine; do lean -o $m.olean $m.lean; LEAN_PATH="$PWD:$(lean --print-prefix)/lib/lean" "$X" $m -- pcs${m#Pcs} > $m.export; bash conf "$PWD/$m.export" 1 "" > $m.json; done
+          "$N" PcsFine.json | tail -1
+          if "$N" PcsHole.json > hole 2>&1; then echo "control: a false theorem was ACCEPTED"; exit 1; else echo "control: a false theorem is refused"; grep -m2 -i 'assert\|panick' hole; fi
+      - name: build
+        run: |
+          cd claim && lake exe cache get 2>&1 | tail -1; ulimit -s unlimited
+          lake build $TOP > "$RUNNER_TEMP/build.log" 2>&1 && code=0 || code=$?; echo "lake build ended with $code"; tail -1 "$RUNNER_TEMP/build.log"; exit $code
+      - name: a second kernel, written by other people in another language
+        run: |
+          cd claim; ulimit -s unlimited
+          ( while sleep 300; do echo "$(date -u +%H:%M) $(free -g | awk '/Mem/{m=$3} /Swap/{print m" GB used, "$3" GB swapped"}'), $(ls -l "$RUNNER_TEMP/proof.export" 2>/dev/null | awk '{printf "%.1f GB exported", $5/1e9}')"; done ) & beat=$!
+          lake env "$X" "$TOP" -- $THEOREMS > "$RUNNER_TEMP/proof.export" && code=0 || code=$?; echo "export ended with $code, $(wc -c < "$RUNNER_TEMP/proof.export") bytes, $(wc -l < "$RUNNER_TEMP/proof.export") lines"; (( code == 0 ))
+          bash "$RUNNER_TEMP/control/conf" "$RUNNER_TEMP/proof.export" 4 "$(printf '"%s",' $THEOREMS | sed 's/,$//')" > "$RUNNER_TEMP/proof.json"
+          /usr/bin/time -v "$N" "$RUNNER_TEMP/proof.json" > "$RUNNER_TEMP/verdict" 2> "$RUNNER_TEMP/err" && code=0 || code=$?; kill $beat || true
+          echo "RESULT ns nanoda ended with $code"; tail -c 6000 "$RUNNER_TEMP/verdict"; grep -E 'panick|assert|Error|Elapsed|Maximum' "$RUNNER_TEMP/err" | tail -30; exit $code

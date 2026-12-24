@@ -9,8 +9,8 @@ PCS 可以做數學運算、找反例、檢查引用與推論的帳目，也能�
 ```
 ENGINEERING_VERSION                 = FROZEN
 RELEASE_SCOPE                       = LIMITED_ENGINEERING_RELEASE
-DEPLOYMENT_STATUS                   = DEPLOYED
-PRODUCTION_ACCEPTANCE               = PASS
+DEPLOYMENT_STATUS                   = PENDING
+PRODUCTION_ACCEPTANCE               = PENDING
 SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
 ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
 G-REL-01                            = CLOSED
@@ -53,7 +53,7 @@ result is unchanged: 0 of 67.
 | `PCS-MVL-V2-MUSE-ACCEPTANCE-01.md` | how someone else can test this |
 | `PCS-MVL-V2-FINAL-DELIVERY/` | the guides, and the index of all 22 items |
 | `PCS-RH-001-STATUS.md` | the review of one paper: 4 of 27 statements read |
-| `PCS-MVL-V2-CLAIMED-PAPERS-01.md` | the papers that claim a Millennium problem: what PCS could and could not say, and eight defects repaired but not yet released |
+| `PCS-MVL-V2-CLAIMED-PAPERS-01.md` | the papers that claim a Millennium problem: what PCS could and could not say, and the eight defects of PCS they brought to light |
 | `PCS-MVL-PRIVACY-EXCEPTION-01.md` · `PRIVACY-ACCEPTANCE.md` · `ROLLBACK.md` | privacy, and how to take the page back out |
 | `README.md` · `CHANGELOG.md` · `MODULE-STATUS.md` | overview and history |
 

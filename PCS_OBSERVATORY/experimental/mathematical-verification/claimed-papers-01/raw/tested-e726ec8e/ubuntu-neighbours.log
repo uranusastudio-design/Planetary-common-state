@@ -1,0 +1,818 @@
+﻿2026-12-23T21:05:27.6512842Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {4f711e2b-d21f-42df-becf-91f24b847163}
+Region: westus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Complete job name: neighbours
+##[group]Run actions/checkout@v4
+with:
+  ref: e726ec8e2e838aaf955163e87e416c070ae416e5
+  path: src
+  fetch-depth: 0
+  filter: blob:none
+  repository: uranusastudio-design/Planetary-common-state
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Syncing repository: uranusastudio-design/Planetary-common-state
+##[group]Getting Git version info
+Working directory is '/home/runner/work/Planetary-common-state/Planetary-common-state/src'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/11ed6ea6-f1a4-4c9a-bce7-694054c075b9' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/src
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/Planetary-common-state/Planetary-common-state/src
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/Planetary-common-state/Planetary-common-state/src/.git/
+[command]/usr/bin/git remote add origin https://github.com/uranusastudio-design/Planetary-common-state
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules --filter=blob:none origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From https://github.com/uranusastudio-design/Planetary-common-state
+ * [new branch]      ci/claimed-lean       -> origin/ci/claimed-lean
+ * [new branch]      ci/claimed-papers     -> origin/ci/claimed-papers
+ * [new branch]      ci/claimed-safari     -> origin/ci/claimed-safari
+ * [new branch]      ci/claimed-safari-2   -> origin/ci/claimed-safari-2
+ * [new branch]      ci/claimed-suite      -> origin/ci/claimed-suite
+ * [new branch]      ci/claimed-suite-3    -> origin/ci/claimed-suite-3
+ * [new branch]      ci/mvl-v2-closure     -> origin/ci/mvl-v2-closure
+ * [new branch]      ci/mvl-v2-live        -> origin/ci/mvl-v2-live
+ * [new branch]      claude/4d-viewer-gef-entry -> origin/claude/4d-viewer-gef-entry
+ * [new branch]      claude/5d-menu-selected-label -> origin/claude/5d-menu-selected-label
+ * [new branch]      claude/automation-script-math-solving-fd3352 -> origin/claude/automation-script-math-solving-fd3352
+ * [new branch]      claude/gef-link-bilingual-label -> origin/claude/gef-link-bilingual-label
+ * [new branch]      claude/gpt-document-integration-ec7802 -> origin/claude/gpt-document-integration-ec7802
+ * [new branch]      claude/great-chatterjee-424eb2 -> origin/claude/great-chatterjee-424eb2
+ * [new branch]      claude/laughing-feynman-14214u -> origin/claude/laughing-feynman-14214u
+ * [new branch]      claude/papers-live    -> origin/claude/papers-live
+ * [new branch]      claude/pcs-continuity-independent-review-fa985e -> origin/claude/pcs-continuity-independent-review-fa985e
+ * [new branch]      claude/pcs-gef-geometric-evolution -> origin/claude/pcs-gef-geometric-evolution
+ * [new branch]      claude/pcs-knowledge-acquisition -> origin/claude/pcs-knowledge-acquisition
+ * [new branch]      claude/sleepy-shannon-0afeuk -> origin/claude/sleepy-shannon-0afeuk
+ * [new branch]      claude/vector-field-renderer -> origin/claude/vector-field-renderer
+ * [new branch]      codex/4d-demo-v1-data -> origin/codex/4d-demo-v1-data
+ * [new branch]      codex/4d-halley-orbit -> origin/codex/4d-halley-orbit
+ * [new branch]      codex/4d-viewer-entry -> origin/codex/4d-viewer-entry
+ * [new branch]      codex/5d-custom-celestial-time -> origin/codex/5d-custom-celestial-time
+ * [new branch]      codex/5d-geometric-evolution-lab -> origin/codex/5d-geometric-evolution-lab
+ * [new branch]      codex/cf4-vector-visual-fix -> origin/codex/cf4-vector-visual-fix
+ * [new branch]      codex/dynamic-behavior-map-ui -> origin/codex/dynamic-behavior-map-ui
+ * [new branch]      codex/find-in-pcs-v1  -> origin/codex/find-in-pcs-v1
+ * [new branch]      codex/fix-deep-space-entry -> origin/codex/fix-deep-space-entry
+ * [new branch]      codex/integrated-visual-model-v1 -> origin/codex/integrated-visual-model-v1
+ * [new branch]      codex/local-cosmic-web-v1 -> origin/codex/local-cosmic-web-v1
+ * [new branch]      codex/mathematical-renderers-v1 -> origin/codex/mathematical-renderers-v1
+ * [new branch]      codex/observation-matching-v1 -> origin/codex/observation-matching-v1
+ * [new branch]      codex/pcs-4d-layered-viewer-audit -> origin/codex/pcs-4d-layered-viewer-audit
+ * [new branch]      codex/pcs-papers-models-registry-v1 -> origin/codex/pcs-papers-models-registry-v1
+ * [new branch]      codex/phase10-cross-object-temporal-comparison-20261029 -> origin/codex/phase10-cross-object-temporal-comparison-20261029
+ * [new branch]      codex/phenomenon-profile-v2 -> origin/codex/phenomenon-profile-v2
+ * [new branch]      codex/phenomenon-signature-v1 -> origin/codex/phenomenon-signature-v1
+ * [new branch]      codex/planck-observation-v1 -> origin/codex/planck-observation-v1
+ * [new branch]      codex/research-workspace-v1 -> origin/codex/research-workspace-v1
+ * [new branch]      codex/roman-observation-foundation -> origin/codex/roman-observation-foundation
+ * [new branch]      codex/s5-renderer-completion -> origin/codex/s5-renderer-completion
+ * [new branch]      codex/s5-source-numeric-data-bridge-v1 -> origin/codex/s5-source-numeric-data-bridge-v1
+ * [new branch]      codex/s5-structural-scientific-figures-v1 -> origin/codex/s5-structural-scientific-figures-v1
+ * [new branch]      comms/observatory-og-meta-v2 -> origin/comms/observatory-og-meta-v2
+ * [new branch]      feature/pcs-mvl-01    -> origin/feature/pcs-mvl-01
+ * [new branch]      full-orbit-view       -> origin/full-orbit-view
+ * [new branch]      known-astronomical-objects-phase-a -> origin/known-astronomical-objects-phase-a
+ * [new branch]      known-astronomical-objects-phase-b -> origin/known-astronomical-objects-phase-b
+ * [new branch]      known-astronomical-objects-phase-c -> origin/known-astronomical-objects-phase-c
+ * [new branch]      known-astronomical-objects-phase-d -> origin/known-astronomical-objects-phase-d
+ * [new branch]      known-astronomical-objects-phase-e -> origin/known-astronomical-objects-phase-e
+ * [new branch]      main                  -> origin/main
+ * [new tag]         20260824-worldpop-direct-geotiff-corrective-start -> 20260824-worldpop-direct-geotiff-corrective-start
+ * [new tag]         20260824-worldpop-population-baseline-implementation -> 20260824-worldpop-population-baseline-implementation
+ * [new tag]         20260824-worldpop-population-baseline-start -> 20260824-worldpop-population-baseline-start
+ * [new tag]         20260824-worldpop-renderer-final-start -> 20260824-worldpop-renderer-final-start
+ * [new tag]         checkpoint-data-connection-batch2-frontend -> checkpoint-data-connection-batch2-frontend
+ * [new tag]         v0.1.0                -> v0.1.0
+[command]/usr/bin/git rev-parse --verify --quiet e726ec8e2e838aaf955163e87e416c070ae416e5^{object}
+e726ec8e2e838aaf955163e87e416c070ae416e5
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force e726ec8e2e838aaf955163e87e416c070ae416e5
+Updating files:   0% (1/16888)
+Updating files:   1% (169/16888)
+Updating files:   2% (338/16888)
+Updating files:   2% (367/16888)
+Updating files:   3% (507/16888)
+Updating files:   4% (676/16888)
+Updating files:   4% (746/16888)
+Updating files:   5% (845/16888)
+Updating files:   6% (1014/16888)
+Updating files:   7% (1183/16888)
+Updating files:   8% (1352/16888)
+Updating files:   9% (1520/16888)
+Updating files:  10% (1689/16888)
+Updating files:  11% (1858/16888)
+Updating files:  12% (2027/16888)
+Updating files:  13% (2196/16888)
+Updating files:  14% (2365/16888)
+Updating files:  15% (2534/16888)
+Updating files:  16% (2703/16888)
+Updating files:  17% (2871/16888)
+Updating files:  18% (3040/16888)
+Updating files:  19% (3209/16888)
+Updating files:  20% (3378/16888)
+Updating files:  21% (3547/16888)
+Updating files:  22% (3716/16888)
+Updating files:  23% (3885/16888)
+Updating files:  24% (4054/16888)
+Updating files:  25% (4222/16888)
+Updating files:  26% (4391/16888)
+Updating files:  27% (4560/16888)
+Updating files:  27% (4604/16888)
+Updating files:  28% (4729/16888)
+Updating files:  29% (4898/16888)
+Updating files:  30% (5067/16888)
+Updating files:  31% (5236/16888)
+Updating files:  32% (5405/16888)
+Updating files:  33% (5574/16888)
+Updating files:  34% (5742/16888)
+Updating files:  35% (5911/16888)
+Updating files:  36% (6080/16888)
+Updating files:  37% (6249/16888)
+Updating files:  38% (6418/16888)
+Updating files:  39% (6587/16888)
+Updating files:  40% (6756/16888)
+Updating files:  40% (6877/16888)
+Updating files:  41% (6925/16888)
+Updating files:  42% (7093/16888)
+Updating files:  43% (7262/16888)
+Updating files:  44% (7431/16888)
+Updating files:  45% (7600/16888)
+Updating files:  46% (7769/16888)
+Updating files:  47% (7938/16888)
+Updating files:  47% (7982/16888)
+Updating files:  48% (8107/16888)
+Updating files:  49% (8276/16888)
+Updating files:  50% (8444/16888)
+Updating files:  51% (8613/16888)
+Updating files:  52% (8782/16888)
+Updating files:  53% (8951/16888)
+Updating files:  54% (9120/16888)
+Updating files:  55% (9289/16888)
+Updating files:  56% (9458/16888)
+Updating files:  57% (9627/16888)
+Updating files:  58% (9796/16888)
+Updating files:  59% (9964/16888)
+Updating files:  60% (10133/16888)
+Updating files:  61% (10302/16888)
+Updating files:  62% (10471/16888)
+Updating files:  63% (10640/16888)
+Updating files:  64% (10809/16888)
+Updating files:  65% (10978/16888)
+Updating files:  66% (11147/16888)
+Updating files:  66% (11191/16888)
+Updating files:  67% (11315/16888)
+Updating files:  68% (11484/16888)
+Updating files:  69% (11653/16888)
+Updating files:  70% (11822/16888)
+Updating files:  71% (11991/16888)
+Updating files:  72% (12160/16888)
+Updating files:  73% (12329/16888)
+Updating files:  73% (12457/16888)
+Updating files:  74% (12498/16888)
+Updating files:  75% (12666/16888)
+Updating files:  76% (12835/16888)
+Updating files:  77% (13004/16888)
+Updating files:  78% (13173/16888)
+Updating files:  79% (13342/16888)
+Updating files:  79% (13506/16888)
+Updating files:  80% (13511/16888)
+Updating files:  81% (13680/16888)
+Updating files:  82% (13849/16888)
+Updating files:  82% (13856/16888)
+Updating files:  83% (14018/16888)
+Updating files:  84% (14186/16888)
+Updating files:  84% (14310/16888)
+Updating files:  85% (14355/16888)
+Updating files:  86% (14524/16888)
+Updating files:  87% (14693/16888)
+Updating files:  88% (14862/16888)
+Updating files:  89% (15031/16888)
+Updating files:  90% (15200/16888)
+Updating files:  91% (15369/16888)
+Updating files:  92% (15537/16888)
+Updating files:  93% (15706/16888)
+Updating files:  94% (15875/16888)
+Updating files:  95% (16044/16888)
+Updating files:  95% (16105/16888)
+Updating files:  96% (16213/16888)
+Updating files:  97% (16382/16888)
+Updating files:  98% (16551/16888)
+Updating files:  99% (16720/16888)
+Updating files: 100% (16888/16888)
+Updating files: 100% (16888/16888), done.
+Note: switching to 'e726ec8e2e838aaf955163e87e416c070ae416e5'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at e726ec8e test(mvl): Safari, where a file from disk cannot be handed over by a machine
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+e726ec8e2e838aaf955163e87e416c070ae416e5
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 26.7.0
+  always-auth: false
+  check-latest: false
+  token: ***
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Attempting to download 26.7.0...
+(node:2419) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Acquiring 26.7.0 - x64 from https://github.com/actions/node-versions/releases/download/26.7.0-31064755789/node-26.7.0-linux-x64.tar.gz
+Extracting ...
+[command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/4fbc5d97-4431-4a0b-a100-b1822b539ec4 -f /home/runner/work/_temp/8af35015-21a0-4c1d-8185-32879da73762
+Adding to the cache ...
+##[group]Environment details
+node: v26.7.0
+npm: 11.19.0
+yarn: 1.22.22
+##[endgroup]
+##[group]Run actions/setup-python@v5
+with:
+  python-version: 3.14
+  check-latest: false
+  token: ***
+  update-environment: true
+  allow-prereleases: false
+  freethreaded: false
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+##[group]Installed versions
+(node:2454) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Successfully set up CPython (3.14.10)
+##[endgroup]
+##[group]Run python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install sympy==1.14.0 mpmath==1.3.0
+echo "MVL_PYTHON=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+##[endgroup]
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /home/runner/work/_temp/venv/bin/python -m pip install --upgrade pip
+##[group]Run cd src/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer && node --test *.test.mjs
+cd src/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer && node --test *.test.mjs
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+##[endgroup]
+✔ All14 frozen registries preserve218 entries including duplicate product identities (29.974132ms)
+✔ Every registered product loads original documents and every original export is pinned (8045.222268ms)
+✔ All19 DEMO catalogs retain44608 rows, identities, nulls and original provenance (1860.817743ms)
+✔ GCNS native XYZ remains identical to303 source triples; no angular-only catalog depth is invented (24.63978ms)
+✔ Filament vertices and void centers preserve source Mpc/h and do not synthesize radii (322.960711ms)
+✔ All four Moon products remain inspectable but spatial admission rejects the known frame conflict (4.915806ms)
+✔ Metadata-only products use full upstream arrays instead of three diagnostic samplePoints (2.665396ms)
+✔ Kepler Q1–Q17 collections expose every69302 original cadences with exact quality/time metadata (1058.701645ms)
+✔ Planck frequency samples and binary SMICA fields retain distinct source values and masks (15.633842ms)
+✔ Paper composition is a separate supplement with199 linked source rows (3.809377ms)
+✔ Revisiting an evicted record collection verifies its source again and preserves exact rows (318.119053ms)
+✔ Registry/source hash mismatch and missing files fail closed without substitute data (6.25936ms)
+✔ CSV parser preserves quoted commas, embedded line breaks, identifiers and empty cells (0.428692ms)
+✔ all 17 frozen trajectories are accounted for: 16 admitted objects and one explicit Moon frame conflict (124.30339ms)
+✔ tampered source bytes cannot be silently admitted; other products survive (61.777696ms)
+✔ scientific payload hash is separately verified from artifact byte hash (51.82457ms)
+✔ unknown time mapping evidence fails closed for the whole selection (9.440303ms)
+✔ missing source is pending and never replaced by a different body (98.044189ms)
+✔ all 1024 admitted stored positions reproduce from the original UTC-to-TDB evaluator (869.788324ms)
+✔ the original five complete scientific contracts and Earth/Mars comparison results are unchanged (43.736258ms)
+✔ Moon original data is preserved but cannot enter heliocentric comparison under its conflicting label (35.91781ms)
+✔ Sun admission requires unchanged zero origin values, not a fabricated observed trajectory (74.151473ms)
+✔ interstellar source metadata retains unknown acquisition time, observation arc, model limitations and element errors (40.622666ms)
+✔ failed interstellar evidence refuses both affected products without losing the 15 independent objects (42.152278ms)
+✔ an undeclared source family cannot fall through to the dwarf validator (29.822629ms)
+✔ Halley adds 64 provider state vectors without changing any of the original 16 contracts (138.63431ms)
+✔ Earth/Halley comparison uses exact common epochs and source TDB velocities (85.34422ms)
+✔ Halley source failure and byte tampering isolate only Halley; never replace it with static orbit geometry (512.23548ms)
+✔ a re-pinned normalized Halley value still must match the pinned original provider vector (59.822384ms)
+✔ a missing provider coordinate or velocity never becomes zero during CSV parsing (4.38534ms)
+✔ hash validation checks bytes and recursive stable export preserves nested provenance (13.68978ms)
+✔ admission fails closed on identity, source, hash, temporal, units, and finite data (2.159808ms)
+✔ admitted source is deeply immutable and detached from mutable input (0.556681ms)
+✔ unknown acquisition time must be explicit null with matching pinned provenance, never a substituted generation time (1.175167ms)
+✔ TEST-05 incompatible frames, origins, timescales and time representations refuse comparisons (1.759891ms)
+✔ TEST-03 projected crossing with separated Z is not a 3D intersection (1.532385ms)
+✔ projected crossing handles parallel, collinear and zero-length segments explicitly (1.682236ms)
+✔ TEST-04 independent-time geometric minimum differs from simultaneous minimum (0.959694ms)
+✔ temporal local minima are candidates with explicit boundary semantics (0.605092ms)
+✔ TEST-07 missing positions, unmatched epochs and explicit segment gaps are never filled (1.47547ms)
+✔ TEST-06 source velocity, relative direction, inclination and named-plane nodes are consistent (0.91978ms)
+✔ TEST-08 analysis results retain traceability and round-trip without loss or source mutation (1.592328ms)
+✔ velocity derivative timescale is explicit and cannot be mixed across products (0.639816ms)
+✔ selected exact-sample ranges are traceable and cannot claim an out-of-domain interval (0.616604ms)
+✔ shared endpoint projected crossings are counted once with every segment reference retained (0.36889ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11942.457551
+##[group]Run cd src/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/geometric-evolution && node --test *.test.mjs
+cd src/PCS_OBSERVATORY/experimental/pcs-4d-layered-viewer/geometric-evolution && node --test *.test.mjs
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+##[endgroup]
+✔ distance, angle, area, normal and centroid agree with analytic geometry (4.603841ms)
+✔ 3-4-5 distance and tetrahedron analytic volume (7.834578ms)
+✔ degenerate triangle and coplanar tetrahedron have zero measure, undefined normals only when needed (1.352861ms)
+✔ missing, nonfinite or implicit projection coordinates are not coerced to zero (0.833739ms)
+✔ large exact coordinate offsets remain distinct with sufficient precision (6.262195ms)
+✔ finite recurrence distinguishes absolute coordinates and translation (18.497355ms)
+✔ full-rank reflection has identical distances but opposite chirality (5.985508ms)
+✔ proper rotation, uniform scaling and anisotropic stretch are distinct (20.218508ms)
+✔ planar mirror can be a proper 3D rotation while chirality remains underdetermined (4.374705ms)
+✔ near-degenerate orientation and correspondence/resource failures stay explicit (9.85158ms)
+✔ nonuniform rates match quadratic analytic derivatives and retain units (41.438698ms)
+✔ curvature from nonuniform derivatives matches a quadratic trajectory (1.311012ms)
+✔ finite stencil is not labeled analytic even when it fits samples exactly (0.766434ms)
+✔ rates do not bridge invalid gaps, duplicate times or topology changes (3.648085ms)
+✔ asymptotic polynomial and rational limits are verified symbolically without sample time (5.813235ms)
+✔ proof coefficient algebra cannot round away a leading term (1.265196ms)
+✔ simple exponential and sinusoidal limits distinguish decay, divergence and no limit (0.604872ms)
+✔ unsupported or transformed expressions stay inconclusive; undefined domains remain undefined (0.922877ms)
+✔ comparison declares tolerance units and never promotes a 2D projection to 3D equivalence (8.000688ms)
+✔ raw nonliteral parameter definitions are not silently treated as exact rounded constants (0.218589ms)
+✔ numerical range and cancellation cannot manufacture zero geometry or a zero exponential constant (1.301655ms)
+✔ absolute history epochs survive narrowed windows and changed reference epochs (4.157207ms)
+✔ explicit All clears both history bounds while unresolved bounds fail without widening (1.446226ms)
+✔ ordered stored celestial positions reproduce analytic distance, area and tetrahedron volume (83.975773ms)
+✔ source byte-equivalent numeric values, metadata and original contracts remain unchanged (7.669869ms)
+✔ only common exact stored epochs are used and skipped source samples break connections (7.838118ms)
+✔ a missing position remains an explicit undefined epoch and cannot become the origin (9.49532ms)
+✔ explicit source segment changes break temporal geometry even with matching epochs (1.789077ms)
+✔ range and recurrence bounds must be exact stored epochs within admitted selection (15.197182ms)
+✔ unadmitted objects, cloned contracts and unavailable selections fail admission (1.059523ms)
+✔ coordinate frame, origin and time-scale mismatches cannot be compared (1.424745ms)
+✔ measurement and synthetic categories cannot masquerade as ephemeris models (2.314363ms)
+✔ no common epoch is explicit, and mathematical source transforms are forbidden (4.633639ms)
+✔ geometric rates use nominal UTC calendar days and never replace source TDB velocities (6.810101ms)
+✔ nonzero tolerance underflow cannot silently manufacture exact matching (2.637574ms)
+✔ real pinned sources expose 17 bodies including Halley and preserve explicit pending bodies (485.023407ms)
+✔ unknown acquisition dates and original interstellar limitations survive into the laboratory (290.922697ms)
+✔ tampered pinned source cannot enter celestial geometry while independent sources survive (156.323901ms)
+✔ real celestial snapshot creates independent ordered body points and complete initial source metadata (501.440957ms)
+✔ default signed mathematical time preserves initial geometry and never treats source velocities as motion (275.497754ms)
+✔ free transformations evaluate at negative and positive t without modifying source or seed coordinates (54.096886ms)
+✔ huge signed time is independent of astronomical validity and sampling density (40.069523ms)
+✔ high-precision moving geometry retains small separations at a very large finite time (80.937269ms)
+✔ composed rotation and scaling preserve source records and produce the expected geometric quantities (46.86197ms)
+✔ forged or serialized celestial results and invalid frame indices cannot establish seed provenance (10.446904ms)
+✔ missing selected source positions are rejected without dropping a body or substituting the origin (2.225894ms)
+✔ all 17 real bodies fit the experiment budget while preserving missing retrieval metadata and Halley provenance (464.751982ms)
+✔ new epochs and editable copies remain independent of previously created seeds (58.971348ms)
+✔ JSON export and reproduction retain celestial initial conditions without promoting imported metadata to source admission (55.778602ms)
+✔ ten editable experiments compute independently of DOM and leave definitions unchanged (953.608469ms)
+✔ 1e100 finite time is independent of sample count and astronomy epochs (2.019187ms)
+✔ insufficient trigonometric phase precision is reported, not fabricated (1.67865ms)
+✔ singular and unresolved discontinuous intervals produce explicit gaps (2.181411ms)
+✔ adaptive error refinement is bounded and honestly uncertified (16.265259ms)
+✔ true 3D and explicit projection measurements keep separate unit-bearing outputs (16.342013ms)
+✔ finite recurrence cannot prove an infinite period; symbolic infinity is separate (4.528412ms)
+✔ sequence prefix uses explicit recurrence initial conditions and remains reproducible (469.628236ms)
+✔ wrong modes, mixed units, duplicate IDs and unsafe JSON fail admission (1.334356ms)
+✔ many simultaneous objects and high precision retain independent IDs and exact geometry (30.82894ms)
+✔ coarse sampling exposes aliasing; refinement is evidence, not a periodicity proof (23.5083ms)
+✔ finite-difference curvature converges toward the analytic circle value (127.76396ms)
+✔ frequency ratios remain declared-model approximations, not period proofs (14.836166ms)
+✔ expansion evaluates implicit time at every sample instead of reusing static geometry (3.259598ms)
+✔ contraction evaluates implicit time at every sample instead of reusing static geometry (7.542341ms)
+✔ oscillation evaluates implicit time at every sample instead of reusing static geometry (6.302721ms)
+✔ default rotation evaluates implicit time at every sample instead of reusing static geometry (4.512492ms)
+✔ null-angle rotation evaluates implicit time at every sample instead of reusing static geometry (5.954811ms)
+✔ nested composition evaluates implicit time at every sample instead of reusing static geometry (2.998169ms)
+✔ constant nested transforms still safely reuse static geometry (1.568625ms)
+✔ ten independently identified editable constructions declare pure mathematics (2.350127ms)
+✔ editable copies cannot mutate other experiments or the frozen library (0.869707ms)
+✔ time span is independent of sample count, and signed domains are explicit (0.273982ms)
+✔ sequence definition preserves its initial conditions and model-space embedding (1.177893ms)
+✔ editable circle/ellipse and signed helix match analytic positions (10.709566ms)
+✔ rigid triangle preserves area and zero-amplitude tetrahedron restores its initial vertices (26.914812ms)
+✔ geometric growth and golden-ratio construction preserve their mathematical definitions (3.423515ms)
+✔ every non-sequence template evaluates finite 3D geometry across its initial interval (284.532434ms)
+✔ the editable recurrence produces Fibonacci values without JavaScript execution (3.021423ms)
+✔ JSON preserves complete experiment, decimal values, method and layer settings (16.597231ms)
+✔ camera and history style changes do not change scientific hashes (4.103727ms)
+✔ export captures scientific and display data before asynchronous hashing (2.026301ms)
+✔ CSV contains exact coordinate strings, metric status and science hash (2.240262ms)
+✔ SVG uses captured projected commands and embeds all reproducible metadata (3.18386ms)
+✔ invalid numbers or other data modes are rejected, not coerced to zero (1.792253ms)
+✔ verified celestial exports retain exact epochs, source metadata and model-derived status (476.909675ms)
+✔ free geometry exports keep initial source hashes separate from transformed mathematical positions and model years (445.103408ms)
+✔ decimal arithmetic, polynomial precedence, negative powers and right associativity (4.671209ms)
+✔ piecewise conditions and logical operators evaluate only their selected branch (0.885356ms)
+✔ function whitelist covers real arithmetic and rejects domains and singularities (6.815129ms)
+✔ safe parser rejects JavaScript, properties, assignment, unknown calls and accessor parameters (1.883637ms)
+✔ compiled AST is immutable and does not retain prior variables (0.854269ms)
+✔ finite extreme positive and negative times remain decimal values without a fixed time cap (0.382335ms)
+✔ precision loss, numeric range and underflow have explicit statuses (4.51701ms)
+✔ period reduction handles huge exact periods without floating-point phase loss (9.188661ms)
+✔ high precision numerical functions agree with analytic identities to declared tolerance (17.944796ms)
+✔ expression size and nesting budgets fail explicitly (2.197852ms)
+✔ a tangent pole cannot masquerade as a large finite result (2.371487ms)
+✔ two-dimensional fixed and parameterized moving points preserve declared units and inputs (7.072962ms)
+✔ all required primitive families build finite topology without viewing state (148.821514ms)
+✔ translation, rotation about a center and reflection match analytic coordinates (2.568936ms)
+✔ shear, matrix and ordered composition preserve the definition and obey analytic transforms (0.847355ms)
+✔ rotation/reflection preserve tetrahedron volume; scaling multiplies by determinant (4.536146ms)
+✔ deformation, expansion, contraction and oscillation evaluate scientific model coordinates (2.156975ms)
+✔ implicit transform time dependencies are exported even when an object declares STATIC (2.122281ms)
+✔ explicitly constant transforms remain static while unknown dependencies stay conservative (4.700914ms)
+✔ sphere and ellipsoid sampled vertices satisfy analytic implicit equations (375.267501ms)
+✔ degenerate triangles and coplanar tetrahedra retain zero quantities and explicit limitations (1.383659ms)
+✔ a fixed scientific time upper bound is absent; large finite point coordinates remain decimal strings (3.917639ms)
+✔ invalid coordinates, singularities, malformed topology and resource limits fail explicitly (2.032212ms)
+✔ finite parametric samples never bridge unresolved jumps or missed poles (13.382666ms)
+✔ unresolved spatial surface branches suppress faces as well as edges (1.732801ms)
+✔ continuous sampled curves retain topology while discontinuous spatial deformations are flagged (2.747971ms)
+✔ history LOD leaves the complete computation unchanged and fits display budgets (10.391501ms)
+✔ trails never bridge a declared time break or an invalid omitted sample (1.52335ms)
+✔ each history layer applies its own finite time interval (3.21609ms)
+✔ envelope is a sampled AABB with explicit approximate semantics (1.142147ms)
+✔ layer and resource validation does not accept Infinity as a finite bound (0.935841ms)
+✔ decimal normalization displays huge coordinates without Number overflow (1.912629ms)
+✔ large offsets retain a small representable span at the declared precision (0.743962ms)
+✔ display underflow and missing coordinates remain explicit, never zero-filled (1.034074ms)
+✔ closed triangles connect the exact selected same-time coordinates without changing scientific objects (43.803596ms)
+✔ NONE keeps the original result and two points create a single segment (24.164723ms)
+✔ default selection preserves point order and repeated explicit references are not silently removed (23.675797ms)
+✔ relations follow arbitrary computed transformations at each sample, not initial coordinates (27.375761ms)
+✔ display connections preserve decimal strings beyond binary64 range without conversion or zero substitution (18.207088ms)
+✔ missing or invalid selected points remain undefined and history never bridges the gap (15.432251ms)
+✔ invalid selection and ambiguous or nonfinite points cannot be silently substituted (13.851003ms)
+✔ all-pairs topology has an explicit display budget without reducing scientific samples (25.485359ms)
+✔ repeated display augmentation and invalid modes are rejected without overwriting an object (18.405593ms)
+✔ display augmentation leaves original analysis and reproducible scientific export hashes unchanged (37.453158ms)
+✔ display rotation preserves 3D norms, distances, and right-handed quarter turns (3.018064ms)
+✔ celestial-seeded history draws same-time closed outlines and separate reference guides without changing calculated frames (16.88399ms)
+✔ display density and connection options have explicit resource bounds (0.501328ms)
+✔ signed billion and 1e100 spans use fixed independent sample budgets (2.421901ms)
+✔ exact large timestamps retain offsets when precision supports them (2.004931ms)
+✔ logarithmic negative time and explicit signed segments keep boundaries (15.453511ms)
+✔ interval density refuses oversized workloads without enumerating the span (0.441005ms)
+✔ infinity and unrepresentable underflow remain errors, never finite stand-ins (0.424524ms)
+✔ presentation clock reverses/loops/pauses without changing timestamps (40.030851ms)
+ℹ tests 139
+ℹ suites 0
+ℹ pass 139
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2762.832824
+##[group]Run cd src/PCS_OBSERVATORY/experimental/pcs-gef && node --test *.test.mjs
+cd src/PCS_OBSERVATORY/experimental/pcs-gef && node --test *.test.mjs
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+##[endgroup]
+✔ the twelve GEF attributes are fixed and every entry carries all of them (2.505407ms)
+✔ evolution is not only time: the demo set exercises at least five kinds of evolution axis (0.201938ms)
+✔ atlas references point at the 30-figure Geometric Evolution Atlas and stay inside their category (0.323525ms)
+✔ the registry is frozen and engine templates are handed out as copies (0.626712ms)
+✔ linked entries repeat the corpus expression verbatim and the corpus file is not touched (0.688077ms)
+✔ corpus drift is detected rather than silently papered over (0.312615ms)
+✔ entries outside the corpus are NEEDS_SOURCE, never given an invented source (0.280996ms)
+✔ GEF is an exploratory preview: it never claims a scientific figure (0.461243ms)
+✔ extensions beyond corpus conditions are declared on the entry (2.997027ms)
+✔ every Validation item names a real check, and every check passes (19.797508ms)
+✔ every scene renders at the default, minimum and maximum of each control (13.708236ms)
+✔ boundary events are reported where the mathematics changes type (0.845782ms)
+✔ every engine template runs to COMPLETE in the existing 5D engine (3430.432013ms)
+✔ engine vs page: Riemann sums, geometric series, Euler path (570.228916ms)
+✔ engine vs page: determinant area, zeta partial sums, derivative, circle, wave (2684.849454ms)
+✔ the 5D laboratory copy of the templates matches the registry byte for byte (3.430207ms)
+✔ the 5D menu hands out copies, refuses unknown ids and never shadows a built-in experiment (1.445905ms)
+✔ the laboratory menu and the deep link are wired to the copy (0.463527ms)
+✔ the viewer links back to this page: a masthead entry and a per-formula link (0.500226ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6836.53079
+##[group]Run cd src && python scripts/verify-cartography-freeze.py
+cd src && python scripts/verify-cartography-freeze.py
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+##[endgroup]
+{
+  "passed": true,
+  "baselineCommit": "c6d87faa078192ac7175379fc556fc29d02e9ea7",
+  "frozenTree": "a4254c01ccc19fce2d6e67eb9d69bba973b9ac9b",
+  "pinnedExternalInputs": 12,
+  "errors": []
+}
+##[group]Run cd $MV && for f in $(find . -name SHA256SUMS); do (cd $(dirname $f) && sha256sum -c --quiet SHA256SUMS && echo "ok $(wc -l < SHA256SUMS) $f") || exit 1; done
+cd $MV && for f in $(find . -name SHA256SUMS); do (cd $(dirname $f) && sha256sum -c --quiet SHA256SUMS && echo "ok $(wc -l < SHA256SUMS) $f") || exit 1; done
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+##[endgroup]
+ok 60 ./u4-reopen-g-rel-01/SHA256SUMS
+ok 20 ./u3-reopen/SHA256SUMS
+ok 18 ./test-repair/SHA256SUMS
+ok 25 ./u7-acceptance/SHA256SUMS
+ok 13 ./u6-acceptance/SHA256SUMS
+ok 6 ./u8-rebuild-01/SHA256SUMS
+ok 27 ./final-delivery/SHA256SUMS
+ok 13 ./final-acceptance/SHA256SUMS
+ok 10 ./PCS-MVL-V2-FINAL-DELIVERY/SHA256SUMS
+ok 80 ./cross-platform-01/SHA256SUMS
+ok 7 ./experiments/PCS-RH-001/SHA256SUMS
+ok 36 ./cross-review-01/SHA256SUMS
+ok 11 ./u8-acceptance/SHA256SUMS
+ok 12 ./u5-acceptance/SHA256SUMS
+##[group]Run sudo apt-get -qq install -y zsh >/dev/null && cd $MV && zsh u4-reopen-g-rel-01/run-historical-controls.sh raw/hist-ci && cd u4-reopen-g-rel-01/raw && for f in hist-after/*.out; do echo "$(basename $f) $(diff <(sed -E 's/[0-9.]+ ?ms/T/g' $f) <(sed -E 's/[0-9.]+ ?ms/T/g' hist-ci/$(basename $f)) | grep -c '^[<>]')"; done; diff -r hist-after hist-ci | head -80 || true
+sudo apt-get -qq install -y zsh >/dev/null && cd $MV && zsh u4-reopen-g-rel-01/run-historical-controls.sh raw/hist-ci && cd u4-reopen-g-rel-01/raw && for f in hist-after/*.out; do echo "$(basename $f) $(diff <(sed -E 's/[0-9.]+ ?ms/T/g' $f) <(sed -E 's/[0-9.]+ ?ms/T/g' hist-ci/$(basename $f)) | grep -c '^[<>]')"; done; diff -r hist-after hist-ci | head -80 || true
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+  pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+  MVL_PYTHON: /home/runner/work/_temp/venv/bin/python
+##[endgroup]
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+c01-c09 exit=0 lines=320 as-committed
+s01-s18 exit=0 lines=1405 as-committed
+t01-t24 exit=0 lines=1818 as-committed
+v01-v12 exit=0 lines=961 relocated
+f01-f06 exit=0 lines=489 relocated
+g01-g12 exit=0 lines=141 as-committed
+h01-h13 exit=0 lines=237 relocated
+j01-j08 exit=0 lines=202 as-committed
+c01-c09.out 18
+f01-f06.out 12
+g01-g12.out 0
+h01-h13.out 0
+j01-j08.out 0
+s01-s18.out 0
+t01-t24.out 0
+v01-v12.out 0
+diff -r hist-after/c01-c09.out hist-ci/c01-c09.out
+32c32
+<   "wallClockMs": 521,
+---
+>   "wallClockMs": 604,
+70c70
+<   "wallClockMs": 799,
+---
+>   "wallClockMs": 422,
+108c108
+<   "wallClockMs": 655,
+---
+>   "wallClockMs": 536,
+142c142
+<   "wallClockMs": 1021,
+---
+>   "wallClockMs": 536,
+178c178
+<   "wallClockMs": 871,
+---
+>   "wallClockMs": 505,
+212c212
+<   "wallClockMs": 501,
+---
+>   "wallClockMs": 572,
+248c248
+<   "wallClockMs": 194,
+---
+>   "wallClockMs": 420,
+286c286
+<   "wallClockMs": 253,
+---
+>   "wallClockMs": 546,
+305c305
+<   "wallClockMs": 174,
+---
+>   "wallClockMs": 361,
+312,320c312,320
+< C01  UNDEFINED_IN_STATED_DOMAIN  lhs:{2}  [-]  521ms
+< C02  UNDEFINED_IN_STATED_DOMAIN  lhs:{-1, 1} rhs:{-1, 1}  [-]  799ms
+< C03  UNDEFINED_IN_STATED_DOMAIN  lhs:Union(Interval.open(-oo, -1), Interval.open(1, oo)) rhs:Union(Interval.open(-oo, -1), Interval.open(1, oo))  [-]  655ms
+< C04  TRUE_ON_STATED_DOMAIN    [EMPTY_NEGATION_SOLUTION_SET]  1021ms
+< C05  FALSE_WITH_WITNESS w={"x":"-1/2"}    [EXACT_RELATION_FAILS_AT_POINT]  871ms
+< C06  TRUE_ON_STATED_DOMAIN    [EMPTY_NEGATION_SOLUTION_SET]  501ms
+< C07  FALSE_WITH_WITNESS w={"x":-8}    [EXACT_RELATION_FAILS_AT_POINT]  194ms
+< C08  UNDEFINED_IN_STATED_DOMAIN  lhs:Interval.Lopen(0, 2) rhs:Interval.Lopen(0, 2)  [-]  253ms
+< C09  SEMANTICS_NOT_ESTABLISHED    [-]  174ms
+---
+> C01  UNDEFINED_IN_STATED_DOMAIN  lhs:{2}  [-]  604ms
+> C02  UNDEFINED_IN_STATED_DOMAIN  lhs:{-1, 1} rhs:{-1, 1}  [-]  422ms
+> C03  UNDEFINED_IN_STATED_DOMAIN  lhs:Union(Interval.open(-oo, -1), Interval.open(1, oo)) rhs:Union(Interval.open(-oo, -1), Interval.open(1, oo))  [-]  536ms
+> C04  TRUE_ON_STATED_DOMAIN    [EMPTY_NEGATION_SOLUTION_SET]  536ms
+> C05  FALSE_WITH_WITNESS w={"x":"-1/2"}    [EXACT_RELATION_FAILS_AT_POINT]  505ms
+> C06  TRUE_ON_STATED_DOMAIN    [EMPTY_NEGATION_SOLUTION_SET]  572ms
+> C07  FALSE_WITH_WITNESS w={"x":-8}    [EXACT_RELATION_FAILS_AT_POINT]  420ms
+> C08  UNDEFINED_IN_STATED_DOMAIN  lhs:Interval.Lopen(0, 2) rhs:Interval.Lopen(0, 2)  [-]  546ms
+> C09  SEMANTICS_NOT_ESTABLISHED    [-]  361ms
+diff -r hist-after/f01-f06.out hist-ci/f01-f06.out
+7c7
+<   "ms": 197,
+---
+>   "ms": 387,
+81c81
+<   "ms": 189,
+---
+>   "ms": 391,
+161c161
+<   "ms": 184,
+---
+>   "ms": 383,
+235c235
+<   "ms": 184,
+---
+>   "ms": 375,
+306c306
+<   "ms": 236,
+---
+>   "ms": 484,
+392c392
+<   "ms": 249,
+Post job cleanup.
+(node:3234) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+(node:3242) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/50a48795-b958-4bda-899e-41adbc2fe367' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/src
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

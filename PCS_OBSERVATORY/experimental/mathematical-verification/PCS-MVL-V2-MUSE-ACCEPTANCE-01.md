@@ -10,6 +10,11 @@ result that contradicts ours is the most useful thing you can send back.
 > `PCS-MVL-V2-CROSS-PLATFORM-01.md`. The cause was Linux against macOS, not Node 24
 > against 26. Please run everything again on **one** commit, the newest on `main`,
 > and send its hash with the results. Results from two commits cannot be added up.
+>
+> **For the third run · 2026-12-24.** You reported 498 of 498 on `6b154b4b`. Since then
+> eight more defects were found by reading real papers, and repaired:
+> `PCS-MVL-V2-CLAIMED-PAPERS-01.md`. The newest commit on `main` has 509 tests. Please
+> paste the output itself, not only the counts.
 
 ## 1 · On the website
 
@@ -49,7 +54,7 @@ node --test --test-concurrency=1 *.test.mjs
 This fetches only what the tests need, about 31 MB. An ordinary `git clone` also
 works and takes several GB.
 
-Expect 498 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
+Expect 509 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
 `MVL_PYTHON` is not set, and the run does not count. Cancelled ones mean that no
 browser was found or it could not start: set `MVL_BROWSER` to its path **before**
 the run, so that all of it is one run. The first line of the browser's own error is

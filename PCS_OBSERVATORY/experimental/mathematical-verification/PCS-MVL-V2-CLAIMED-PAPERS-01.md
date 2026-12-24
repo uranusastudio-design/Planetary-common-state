@@ -155,7 +155,7 @@ not tried.
 ## 5 · What was wrong with PCS
 
 The papers, and the tests run because of them, found eight defects of the laboratory.
-All are repaired on the branch, each with a test that failed first.
+All are repaired, each with a test that failed first.
 
 | | Defect | Effect |
 | --- | --- | --- |
@@ -168,9 +168,9 @@ All are repaired on the branch, each with a test that failed first.
 | PAPER-07 | the second name of a statement was unknown | 12 statements of the BSD paper |
 | PAPER-08 | a file the browser could not read was passed over in silence | the page went on showing the paper opened before |
 
-**All eight are in the release on the site.** The website does not run SymPy, so no
-visitor could meet PAPER-01 to PAPER-04 there; anyone who runs the laboratory at
-home could. PAPER-08 is on the page itself. None of
+**All eight were in the release before this one**, `c8b81a8e`. The website does not run
+SymPy, so no visitor could meet PAPER-01 to PAPER-04 there; anyone who ran the
+laboratory at home could. PAPER-08 was on the page itself. None of
 the 31 recorded result files holds a counterexample outside its domain.
 
 **PAPER-05 reached a published record.** In `papers/arxiv-2611.38136v2.proof-audit.json`
@@ -181,7 +181,8 @@ kept as it was written, and this is its correction.
 
 ## 6 · Tests of the repaired laboratory
 
-One commit, `e726ec8e`, on GitHub's machines, run 51437921603:
+One commit, `e726ec8e`, on GitHub's machines, run 51437921603. The output of this run
+and of the Lean runs is in `claimed-papers-01/raw/`:
 
 | | |
 | --- | --- |
@@ -203,6 +204,5 @@ with the live site not tested. That is a message; its raw output has not been se
 - No proof was judged. No human expert took part.
 - The 896 pages of BSD were not read. Only the places named above were.
 - Navier–Stokes was not read as a paper: its source text is not published.
-- The repairs are not on `main` and not on the site.
 
 Values computed and **UNVALIDATED**.

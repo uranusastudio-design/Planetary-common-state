@@ -1,12 +1,13 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
-## Repaired on the branch, not released (2026-12-24)
+## Eight defects met by reading real papers (2026-12-24)
 
 Reading three papers that claim a Millennium problem met eight defects of the
 laboratory. The worst: a claim about positive numbers could be called false because
-of a negative one. All are repaired with tests. No capability status changes, and
-the site still serves the release below. `PCS-MVL-V2-CLAIMED-PAPERS-01.md`.
+of a negative one. On the page itself, a file the browser could not read was passed
+over in silence. All are repaired with tests, 509 in all. PCS judged no proof, and no
+capability status changes. `PCS-MVL-V2-CLAIMED-PAPERS-01.md`.
 
 ## Deployed and frozen (2026-12-24)
 

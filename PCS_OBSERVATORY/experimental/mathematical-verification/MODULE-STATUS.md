@@ -44,6 +44,11 @@ review, and frozen again. The suite is 478 tests in Node and 20 in a browser, on
 macOS and Linux (`PCS-MVL-V2-CROSS-PLATFORM-01.md`). No unit was added, and no
 capability verdict changed.
 
+Updated 2026-12-24, later: reopened for eight defects met by reading real papers, in
+the statement and reference reader, the counterexample search, the SymPy adapter and
+the page (`PCS-MVL-V2-CLAIMED-PAPERS-01.md`). The suite is 488 tests in Node and 21 in
+a browser. No unit was added, and no capability verdict changed.
+
 Updated 2026-12-23, after GPT's cross review: `verification-report.mjs` (U4) and
 the page were reopened for CROSS-01 to CROSS-05, and one sentence of
 `proof-audit.mjs` (U5) was corrected. Deployed as `7ff3ee0d` and

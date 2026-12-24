@@ -1,5 +1,25 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 6 · 2026-12-24 · eight defects met by reading real papers.** Alvin had
+> papers that claim a Millennium problem run through PCS, and then ordered the
+> release and a new freeze: 「推上正式站，驗收後重新凍」. For defects only.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> TESTED_CANDIDATE                    = e726ec8e
+> ROLLBACK_POINT                      = 6b154b4b
+> DEPLOYMENT_STATUS                   = PENDING
+> PRODUCTION_ACCEPTANCE               = PENDING
+> ```
+>
+> The suite is 509 tests: 488 in Node and 21 in a browser. All pass on macOS and on
+> Ubuntu, x64 and arm64. PAPER-01 to PAPER-08 are repaired. No capability verdict
+> changes, and PCS judged no proof. `PCS-MVL-V2-CLAIMED-PAPERS-01.md`.
+
 > **Amendment 5 · 2026-12-24 · deployed, accepted and frozen.** The release of
 > Amendment 4 is on the live site and passed there. This was part of the same
 > instruction from Alvin. The statuses here replace the two that were `PENDING`.

@@ -1,0 +1,432 @@
+﻿2026-12-23T21:05:26.4724362Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {76dd2938-f9fb-4af5-96d7-9178e24766c4}
+Region: us-east-1
+Cloud: AWS
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Complete job name: lean
+##[group]Run actions/checkout@v4
+with:
+  ref: e726ec8e2e838aaf955163e87e416c070ae416e5
+  path: src
+  fetch-depth: 0
+  filter: blob:none
+  repository: uranusastudio-design/Planetary-common-state
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+Syncing repository: uranusastudio-design/Planetary-common-state
+##[group]Getting Git version info
+Working directory is '/home/runner/work/Planetary-common-state/Planetary-common-state/src'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/7462b41f-e013-4681-8283-171fd7e2e176' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/src
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/Planetary-common-state/Planetary-common-state/src
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/Planetary-common-state/Planetary-common-state/src/.git/
+[command]/usr/bin/git remote add origin https://github.com/uranusastudio-design/Planetary-common-state
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules --filter=blob:none origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From https://github.com/uranusastudio-design/Planetary-common-state
+ * [new branch]      ci/claimed-lean       -> origin/ci/claimed-lean
+ * [new branch]      ci/claimed-papers     -> origin/ci/claimed-papers
+ * [new branch]      ci/claimed-safari     -> origin/ci/claimed-safari
+ * [new branch]      ci/claimed-safari-2   -> origin/ci/claimed-safari-2
+ * [new branch]      ci/claimed-suite      -> origin/ci/claimed-suite
+ * [new branch]      ci/claimed-suite-3    -> origin/ci/claimed-suite-3
+ * [new branch]      ci/mvl-v2-closure     -> origin/ci/mvl-v2-closure
+ * [new branch]      ci/mvl-v2-live        -> origin/ci/mvl-v2-live
+ * [new branch]      claude/4d-viewer-gef-entry -> origin/claude/4d-viewer-gef-entry
+ * [new branch]      claude/5d-menu-selected-label -> origin/claude/5d-menu-selected-label
+ * [new branch]      claude/automation-script-math-solving-fd3352 -> origin/claude/automation-script-math-solving-fd3352
+ * [new branch]      claude/gef-link-bilingual-label -> origin/claude/gef-link-bilingual-label
+ * [new branch]      claude/gpt-document-integration-ec7802 -> origin/claude/gpt-document-integration-ec7802
+ * [new branch]      claude/great-chatterjee-424eb2 -> origin/claude/great-chatterjee-424eb2
+ * [new branch]      claude/laughing-feynman-14214u -> origin/claude/laughing-feynman-14214u
+ * [new branch]      claude/papers-live    -> origin/claude/papers-live
+ * [new branch]      claude/pcs-continuity-independent-review-fa985e -> origin/claude/pcs-continuity-independent-review-fa985e
+ * [new branch]      claude/pcs-gef-geometric-evolution -> origin/claude/pcs-gef-geometric-evolution
+ * [new branch]      claude/pcs-knowledge-acquisition -> origin/claude/pcs-knowledge-acquisition
+ * [new branch]      claude/sleepy-shannon-0afeuk -> origin/claude/sleepy-shannon-0afeuk
+ * [new branch]      claude/vector-field-renderer -> origin/claude/vector-field-renderer
+ * [new branch]      codex/4d-demo-v1-data -> origin/codex/4d-demo-v1-data
+ * [new branch]      codex/4d-halley-orbit -> origin/codex/4d-halley-orbit
+ * [new branch]      codex/4d-viewer-entry -> origin/codex/4d-viewer-entry
+ * [new branch]      codex/5d-custom-celestial-time -> origin/codex/5d-custom-celestial-time
+ * [new branch]      codex/5d-geometric-evolution-lab -> origin/codex/5d-geometric-evolution-lab
+ * [new branch]      codex/cf4-vector-visual-fix -> origin/codex/cf4-vector-visual-fix
+ * [new branch]      codex/dynamic-behavior-map-ui -> origin/codex/dynamic-behavior-map-ui
+ * [new branch]      codex/find-in-pcs-v1  -> origin/codex/find-in-pcs-v1
+ * [new branch]      codex/fix-deep-space-entry -> origin/codex/fix-deep-space-entry
+ * [new branch]      codex/integrated-visual-model-v1 -> origin/codex/integrated-visual-model-v1
+ * [new branch]      codex/local-cosmic-web-v1 -> origin/codex/local-cosmic-web-v1
+ * [new branch]      codex/mathematical-renderers-v1 -> origin/codex/mathematical-renderers-v1
+ * [new branch]      codex/observation-matching-v1 -> origin/codex/observation-matching-v1
+ * [new branch]      codex/pcs-4d-layered-viewer-audit -> origin/codex/pcs-4d-layered-viewer-audit
+ * [new branch]      codex/pcs-papers-models-registry-v1 -> origin/codex/pcs-papers-models-registry-v1
+ * [new branch]      codex/phase10-cross-object-temporal-comparison-20261029 -> origin/codex/phase10-cross-object-temporal-comparison-20261029
+ * [new branch]      codex/phenomenon-profile-v2 -> origin/codex/phenomenon-profile-v2
+ * [new branch]      codex/phenomenon-signature-v1 -> origin/codex/phenomenon-signature-v1
+ * [new branch]      codex/planck-observation-v1 -> origin/codex/planck-observation-v1
+ * [new branch]      codex/research-workspace-v1 -> origin/codex/research-workspace-v1
+ * [new branch]      codex/roman-observation-foundation -> origin/codex/roman-observation-foundation
+ * [new branch]      codex/s5-renderer-completion -> origin/codex/s5-renderer-completion
+ * [new branch]      codex/s5-source-numeric-data-bridge-v1 -> origin/codex/s5-source-numeric-data-bridge-v1
+ * [new branch]      codex/s5-structural-scientific-figures-v1 -> origin/codex/s5-structural-scientific-figures-v1
+ * [new branch]      comms/observatory-og-meta-v2 -> origin/comms/observatory-og-meta-v2
+ * [new branch]      feature/pcs-mvl-01    -> origin/feature/pcs-mvl-01
+ * [new branch]      full-orbit-view       -> origin/full-orbit-view
+ * [new branch]      known-astronomical-objects-phase-a -> origin/known-astronomical-objects-phase-a
+ * [new branch]      known-astronomical-objects-phase-b -> origin/known-astronomical-objects-phase-b
+ * [new branch]      known-astronomical-objects-phase-c -> origin/known-astronomical-objects-phase-c
+ * [new branch]      known-astronomical-objects-phase-d -> origin/known-astronomical-objects-phase-d
+ * [new branch]      known-astronomical-objects-phase-e -> origin/known-astronomical-objects-phase-e
+ * [new branch]      main                  -> origin/main
+ * [new tag]         20260824-worldpop-direct-geotiff-corrective-start -> 20260824-worldpop-direct-geotiff-corrective-start
+ * [new tag]         20260824-worldpop-population-baseline-implementation -> 20260824-worldpop-population-baseline-implementation
+ * [new tag]         20260824-worldpop-population-baseline-start -> 20260824-worldpop-population-baseline-start
+ * [new tag]         20260824-worldpop-renderer-final-start -> 20260824-worldpop-renderer-final-start
+ * [new tag]         checkpoint-data-connection-batch2-frontend -> checkpoint-data-connection-batch2-frontend
+ * [new tag]         v0.1.0                -> v0.1.0
+[command]/usr/bin/git rev-parse --verify --quiet e726ec8e2e838aaf955163e87e416c070ae416e5^{object}
+e726ec8e2e838aaf955163e87e416c070ae416e5
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force e726ec8e2e838aaf955163e87e416c070ae416e5
+Updating files:   0% (1/16888)
+Updating files:   1% (169/16888)
+Updating files:   2% (338/16888)
+Updating files:   2% (438/16888)
+Updating files:   3% (507/16888)
+Updating files:   4% (676/16888)
+Updating files:   5% (845/16888)
+Updating files:   6% (1014/16888)
+Updating files:   7% (1183/16888)
+Updating files:   8% (1352/16888)
+Updating files:   9% (1520/16888)
+Updating files:  10% (1689/16888)
+Updating files:  11% (1858/16888)
+Updating files:  12% (2027/16888)
+Updating files:  13% (2196/16888)
+Updating files:  14% (2365/16888)
+Updating files:  14% (2448/16888)
+Updating files:  15% (2534/16888)
+Updating files:  16% (2703/16888)
+Updating files:  17% (2871/16888)
+Updating files:  18% (3040/16888)
+Updating files:  19% (3209/16888)
+Updating files:  20% (3378/16888)
+Updating files:  21% (3547/16888)
+Updating files:  22% (3716/16888)
+Updating files:  23% (3885/16888)
+Updating files:  24% (4054/16888)
+Updating files:  25% (4222/16888)
+Updating files:  26% (4391/16888)
+Updating files:  27% (4560/16888)
+Updating files:  28% (4729/16888)
+Updating files:  29% (4898/16888)
+Updating files:  30% (5067/16888)
+Updating files:  31% (5236/16888)
+Updating files:  31% (5284/16888)
+Updating files:  32% (5405/16888)
+Updating files:  33% (5574/16888)
+Updating files:  34% (5742/16888)
+Updating files:  35% (5911/16888)
+Updating files:  36% (6080/16888)
+Updating files:  37% (6249/16888)
+Updating files:  38% (6418/16888)
+Updating files:  39% (6587/16888)
+Updating files:  40% (6756/16888)
+Updating files:  41% (6925/16888)
+Updating files:  41% (6973/16888)
+Updating files:  42% (7093/16888)
+Updating files:  43% (7262/16888)
+Updating files:  44% (7431/16888)
+Updating files:  45% (7600/16888)
+Updating files:  46% (7769/16888)
+Updating files:  47% (7938/16888)
+Updating files:  48% (8107/16888)
+Updating files:  49% (8276/16888)
+Updating files:  50% (8444/16888)
+Updating files:  51% (8613/16888)
+Updating files:  51% (8630/16888)
+Updating files:  52% (8782/16888)
+Updating files:  53% (8951/16888)
+Updating files:  54% (9120/16888)
+Updating files:  55% (9289/16888)
+Updating files:  56% (9458/16888)
+Updating files:  57% (9627/16888)
+Updating files:  58% (9796/16888)
+Updating files:  59% (9964/16888)
+Updating files:  60% (10133/16888)
+Updating files:  61% (10302/16888)
+Updating files:  62% (10471/16888)
+Updating files:  63% (10640/16888)
+Updating files:  64% (10809/16888)
+Updating files:  65% (10978/16888)
+Updating files:  66% (11147/16888)
+Updating files:  67% (11315/16888)
+Updating files:  67% (11424/16888)
+Updating files:  68% (11484/16888)
+Updating files:  69% (11653/16888)
+Updating files:  70% (11822/16888)
+Updating files:  71% (11991/16888)
+Updating files:  72% (12160/16888)
+Updating files:  73% (12329/16888)
+Updating files:  74% (12498/16888)
+Updating files:  74% (12515/16888)
+Updating files:  75% (12666/16888)
+Updating files:  76% (12835/16888)
+Updating files:  77% (13004/16888)
+Updating files:  78% (13173/16888)
+Updating files:  79% (13342/16888)
+Updating files:  79% (13503/16888)
+Updating files:  80% (13511/16888)
+Updating files:  81% (13680/16888)
+Updating files:  81% (13819/16888)
+Updating files:  82% (13849/16888)
+Updating files:  83% (14018/16888)
+Updating files:  83% (14103/16888)
+Updating files:  84% (14186/16888)
+Updating files:  85% (14355/16888)
+Updating files:  86% (14524/16888)
+Updating files:  87% (14693/16888)
+Updating files:  88% (14862/16888)
+Updating files:  89% (15031/16888)
+Updating files:  90% (15200/16888)
+Updating files:  91% (15369/16888)
+Updating files:  92% (15537/16888)
+Updating files:  93% (15706/16888)
+Updating files:  93% (15773/16888)
+Updating files:  94% (15875/16888)
+Updating files:  95% (16044/16888)
+Updating files:  96% (16213/16888)
+Updating files:  97% (16382/16888)
+Updating files:  98% (16551/16888)
+Updating files:  98% (16696/16888)
+Updating files:  99% (16720/16888)
+Updating files: 100% (16888/16888)
+Updating files: 100% (16888/16888), done.
+Note: switching to 'e726ec8e2e838aaf955163e87e416c070ae416e5'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at e726ec8e test(mvl): Safari, where a file from disk cannot be handed over by a machine
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+e726ec8e2e838aaf955163e87e416c070ae416e5
+##[group]Run curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+info: downloading installer
+##[group]Run cd src/PCS_OBSERVATORY/lean/cap04 && lean --version && lake build
+cd src/PCS_OBSERVATORY/lean/cap04 && lean --version && lake build
+lake env lean controls/Audit.lean
+lake env lean controls/ClaimedAxiom.lean | tee /tmp/claimed; grep -q "two_eq_one_if_claimed" /tmp/claimed
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+info: downloading https://releases.lean-lang.org/lean4/v4.35.0/lean-4.35.0-linux.tar.zst
+info: installing /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+✔ [2/6] Built Cap04.ClassA (262ms)
+✔ [3/6] Built Cap04.ClassB (243ms)
+✔ [4/6] Built Cap04.ClassC (282ms)
+✔ [5/6] Built Cap04 (172ms)
+Build completed successfully (6 jobs).
+'Cap04.ClassA.sum_of_evens_is_even' depends on axioms: [propext, Quot.sound]
+'Cap04.ClassB.up_to_the_illegal_step' depends on axioms: [propext]
+'Cap04.ClassB.the_hypothesis_makes_the_divisor_zero' does not depend on any axioms
+'Cap04.ClassC.witness_at_40' does not depend on any axioms
+'Cap04.ClassC.f40_is_composite' does not depend on any axioms
+'Cap04.ClassC.not_all_prime' does not depend on any axioms
+'Cap04Control.three_eq_two' depends on axioms: [Cap04Control.two_eq_one_if_claimed]
+##[group]Run cd $MV && python3 -I u8-rebuild-01/rebuild.py "$RUNNER_TEMP/lean-rebuild"
+cd $MV && python3 -I u8-rebuild-01/rebuild.py "$RUNNER_TEMP/lean-rebuild"
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TARGET: e726ec8e2e838aaf955163e87e416c070ae416e5
+  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+##[endgroup]
+commit e726ec8e2e838aaf955163e87e416c070ae416e5
+started 2026-12-23T21:06:37Z
+free disk 85.7 GB
+
+$ lean --version
+  Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+  exit 0 | 1 s | lowest free disk 85.7 GB
+
+$ lake exe cache get Mathlib.Basic.Complex.Basic Mathlib.Data.Matrix.Basic Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.Notation Mathlib.Tactic.NormNum
+  info: mathlib: materializing new dependency
+  info: mathlib: fetching revision '56a005855ea17e0b0958f73ec801ae140b0a1679' from https://github.com/leanprover-community/mathlib4
+  info: mathlib: checking out revision '56a005855ea17e0b0958f73ec801ae140b0a1679'
+  info: plausible: materializing new dependency
+  info: plausible: fetching revision 'dfa4f38190d07c37e315953e08b90fe2d95b3c24' from https://github.com/leanprover-community/plausible
+  info: plausible: checking out revision 'dfa4f38190d07c37e315953e08b90fe2d95b3c24'
+  info: LeanSearchClient: materializing new dependency
+  info: LeanSearchClient: fetching revision 'd6b4c7be5be75ec4917c873ac50c756dc1436372' from https://github.com/leanprover-community/LeanSearchClient
+  ... 62 lines ...
+  Downloaded: 156 file(s) [attempted 156/1271 = 12%, 2142 KB/s]
+  Downloaded: 271 file(s) [attempted 271/1271 = 21%, 318 KB/s]
+  Downloaded: 444 file(s) [attempted 444/1271 = 34%, 244 KB/s]
+  Downloaded: 609 file(s) [attempted 609/1271 = 47%, 326 KB/s]
+  Downloaded: 790 file(s) [attempted 790/1271 = 62%, 819 KB/s]
+  Downloaded: 967 file(s) [attempted 967/1271 = 76%, 520 KB/s]
+  Downloaded: 1090 file(s) [attempted 1090/1271 = 85%, 314 KB/s]
+  Downloaded: 1260 file(s) [attempted 1260/1271 = 99%, 4616 KB/s]
+  Downloaded: 1271 file(s) [attempted 1271/1271 = 100%, 4616 KB/s]
+  Still decompressing downloaded files...
+  Decompressed 1271 file(s)
+  Already decompressed 1271 file(s)
+  exit 0 | 31 s | lowest free disk 84.4 GB
+
+$ lake build
+  ⚠ [1287/1289] Built PcsVerify.PauliB0 (1.0s)
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.Basic.Complex.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.Data.Matrix.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.Data.Matrix.Mul` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.LinearAlgebra.Matrix.Notation` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  warning: PcsVerify/PauliB0.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+  info: PcsVerify/PauliB0.lean:69:0: 'PcsVerify.X_mul_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+  info: PcsVerify/PauliB0.lean:70:0: 'PcsVerify.Z_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  info: PcsVerify/PauliB0.lean:71:0: 'PcsVerify.Z_mul_X_eq_neg_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  info: PcsVerify/PauliB0.lean:72:0: 'PcsVerify.Y_eq_I_smul_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  info: PcsVerify/PauliB0.lean:73:0: 'PcsVerify.X_mul_Y_eq_I_smul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  ✔ [1288/1289] Built PcsVerify (917ms)
+  Build completed successfully (1289 jobs).
+  exit 0 | 3 s | lowest free disk 84.1 GB
+
+$ lake env lean .lake/audit.lean
+  'PcsVerify.X_mul_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'PcsVerify.Z_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'PcsVerify.Z_mul_X_eq_neg_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'PcsVerify.Y_eq_I_smul_X_mul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'PcsVerify.X_mul_Y_eq_I_smul_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+  exit 0 | 2 s | lowest free disk 84.1 GB
+
+$ lake env lean controls/SorryControl.lean
+  controls/SorryControl.lean:16:8: warning: declaration uses `sorry`
+  'PcsVerifyControl.definitely_not_proved' depends on axioms: [sorryAx]
+  exit 0 | 2 s | lowest free disk 84.1 GB
+
+$ lake env lean controls/FalseControl.lean
+  controls/FalseControl.lean:14:2: error: Tactic `rfl` failed: The left-hand side
+    1
+  is not definitionally equal to the right-hand side
+    2
+  ⊢ 1 = 2
+  exit 1 | 2 s | lowest free disk 84.1 GB
+
+$ lake env leanchecker PcsVerify.PauliB0
+  exit 0 | 3 s | lowest free disk 84.1 GB
+
+manifest unchanged 764feb23fa19c021b602b4fdd5e9aa04af66e8b0fd136229b83b5772f3907044
+directory size 1.6 GB
+REBUILD COMPLETE: 5 theorems built and audited from an empty directory.
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/da7728dc-56f1-4fd2-841a-665b48509c5f' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/Planetary-common-state/Planetary-common-state/src
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
