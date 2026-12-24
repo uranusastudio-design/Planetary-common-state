@@ -97,7 +97,8 @@ files. Mathlib itself was not rebuilt.
 | result | **built**, 9,371 jobs, no warning, 26 minutes | **built**, 9,843 jobs, 299 warnings, none of them about a gap, 3 hours 14 minutes |
 | `sorry`, `axiom`, `native_decide` in the source | none | none |
 | axioms the theorems rest on | `propext`, `Classical.choice`, `Quot.sound`, the usual three | the same three |
-| the compiled proofs checked again from scratch | `IN_PROGRESS` | `IN_PROGRESS` |
+| Lean's kernel, once more from the compiled files | `IN_PROGRESS` | 794 of 794 modules accepted |
+| a second kernel, `nanoda`, written separately in Rust | `IN_PROGRESS` | 209,639 declarations, no error, only the three axioms |
 
 What Lean accepted for Navier–Stokes is this: for every viscosity above zero there
 are a smooth starting velocity and a smooth outside force for which there is no
@@ -133,8 +134,12 @@ first. Claude, which writes this record, is made by Anthropic, where Alpöge wor
 
 The list of axioms is not enough by itself. A false theorem slipped past the kernel on
 purpose is reported by Lean as "does not depend on any axioms". For that reason the
-compiled proofs are sent through the kernel once more, module by module, and that false
-theorem is sent with them and must be refused.
+compiled proofs were sent through the kernel once more, module by module, and through
+`nanoda`. That false theorem went with them each time and was refused each time, and a
+true one was accepted. The first of the two checks trusts Mathlib as published. The
+second does not: it went through everything the five Riemann theorems use, Mathlib's
+share included, from the axioms up. PCS's own Lean adapter runs only its own templates
+and takes no Lean text from outside, so this trick has no way into it. Run 51471500102.
 
 The first attempt was recorded by GitHub as a failure. The build had ended, but the
 script then searched its log for errors and took finding none for one. The run,
