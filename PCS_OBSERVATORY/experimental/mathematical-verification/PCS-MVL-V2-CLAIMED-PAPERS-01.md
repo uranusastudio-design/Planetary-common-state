@@ -97,16 +97,16 @@ files. Mathlib itself was not rebuilt.
 | result | **built**, 9,371 jobs, no warning, 26 minutes | **built**, 9,843 jobs, 299 warnings, none of them about a gap, 3 hours 14 minutes |
 | `sorry`, `axiom`, `native_decide` in the source | none | none |
 | axioms the theorems rest on | `propext`, `Classical.choice`, `Quot.sound`, the usual three | the same three |
-| Lean's kernel, once more from the compiled files | `IN_PROGRESS` | 794 of 794 modules accepted |
-| a second kernel, `nanoda`, written separately in Rust | `IN_PROGRESS` | 209,639 declarations, no error, only the three axioms |
+| Lean's kernel, once more from the compiled files | 609 of 609 modules accepted | 794 of 794 modules accepted |
+| a second kernel, `nanoda`, written separately in Rust | 94,715 declarations, no error, only the three axioms | 209,639 declarations, no error, only the three axioms |
 
 What Lean accepted for Navier–Stokes is this: for every viscosity above zero there
 are a smooth starting velocity and a smooth outside force for which there is no
 solution for all time of the kind the problem asks for, in space and in the periodic
 case. These are alternatives (C) and (D) of the Clay problem. The case without an
 outside force is not claimed. The definitions are those of the challenge file in the
-same repository, line for line; only comments and the two unproved statements differ
-(import lines were not compared).
+same repository, line for line; only comments differ. The two theorems are stated in the
+same words as there, and both files import Mathlib and nothing else.
 
 That is the kernel accepting a statement written in Lean. It does not show that the
 Lean statement says what the Clay problem means, nor that the paper's own argument is
@@ -137,9 +137,13 @@ purpose is reported by Lean as "does not depend on any axioms". For that reason 
 compiled proofs were sent through the kernel once more, module by module, and through
 `nanoda`. That false theorem went with them each time and was refused each time, and a
 true one was accepted. The first of the two checks trusts Mathlib as published. The
-second does not: it went through everything the five Riemann theorems use, Mathlib's
-share included, from the axioms up. PCS's own Lean adapter runs only its own templates
-and takes no Lean text from outside, so this trick has no way into it. Run 51471500102.
+second does not: it went through everything the theorems use, Mathlib's share included,
+from the axioms up. PCS's own Lean adapter runs only its own templates
+and takes no Lean text from outside, so this trick has no way into it.
+
+Runs 51471500102 and 51477155491. In the first, `nanoda` did not start for
+Navier–Stokes: Lean 4.34, which that project uses, does not ship it. The second run took
+it from Lean 4.35 and the export tool from its official source for 4.34.
 
 The first attempt was recorded by GitHub as a failure. The build had ended, but the
 script then searched its log for errors and took finding none for one. The run,
