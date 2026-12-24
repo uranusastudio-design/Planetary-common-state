@@ -1,0 +1,15 @@
+name: old and new way of opening the axis page
+on: { push: { branches: [ci/mvl-axis-race] } }
+permissions: { contents: read }
+jobs:
+  race:
+    strategy: { fail-fast: false, matrix: { shard: [1, 2, 3, 4, 5] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env: { MVL_BROWSER: /usr/bin/google-chrome, MV: src/PCS_OBSERVATORY/experimental/mathematical-verification }
+    steps:
+      - { uses: actions/checkout@v4, with: { path: ci } }
+      - { uses: actions/checkout@v4, with: { ref: b6f8931fd9a26771508f3915249e0428c254f687, path: src, fetch-depth: 1, filter: 'blob:none', sparse-checkout: PCS_OBSERVATORY/experimental } }
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - run: node ci/race.mjs $PWD/$MV/test-support/chrome.mjs 60
+      - { if: always(), run: 'cd $MV && for i in 1 2 3; do MVL_BASE_URL=https://planetarycommonstate.org node --test browser-e2e.test.mjs > out.txt 2>&1; echo "RUN $i exit $? $(grep -E "^ℹ (pass|fail|skipped)" out.txt | tr "\n" " ")"; grep "Error" out.txt || true; done' }
