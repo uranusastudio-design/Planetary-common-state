@@ -94,9 +94,10 @@ files. Mathlib itself was not rebuilt.
 | | Navier–Stokes | Riemann and Dirichlet GRH |
 | --- | --- | --- |
 | source | `openai/NavierStokesAndEuler@f9e8bc5b` | `lsernau/grh-lean@72fead10`, `grh-compact` |
-| result | **built**, 9,371 jobs, no warning, 26 minutes | `IN_PROGRESS` |
+| result | **built**, 9,371 jobs, no warning, 26 minutes | **built**, 9,843 jobs, 299 warnings, none of them about a gap, 3 hours 14 minutes |
 | `sorry`, `axiom`, `native_decide` in the source | none | none |
-| axioms the theorems rest on | `propext`, `Classical.choice`, `Quot.sound`, the usual three | |
+| axioms the theorems rest on | `propext`, `Classical.choice`, `Quot.sound`, the usual three | the same three |
+| the compiled proofs checked again from scratch | `IN_PROGRESS` | `IN_PROGRESS` |
 
 What Lean accepted for Navier–Stokes is this: for every viscosity above zero there
 are a smooth starting velocity and a smooth outside force for which there is no
@@ -111,6 +112,29 @@ Lean statement says what the Clay problem means, nor that the paper's own argume
 the one that was checked: arXiv:2610.08144 says that in places it is not. People have
 to judge both. The Clay Mathematics Institute was reported on 2026-09-11 as saying that
 the problem "has apparently been settled", naming nobody; no prize has been awarded.
+
+What Lean accepted for Riemann is `RiemannHypothesis` as the public library Mathlib
+defines it: every zero of zeta other than -2, -4, -6, … has real part one half. It also
+accepted that L(s, χ) has no zero to the right of one half, for every Dirichlet
+character of every modulus. The project does not redefine any of these words, writes
+no axiom, and uses none of Lean's means of changing its own rules; the word "admit"
+occurs twelve times, each time as English in a comment. The Mathlib version it names is
+in the official history of Mathlib. Its README says that it was written by Claude, that
+it follows the method of the proof by Levent Alpöge, and that many steps are proved in
+another way. So this is not a check of the original proof, which is far longer, nor
+of any paper's own steps.
+
+Others have checked the original. The press reports that on 2026-11-21 the Lean FRO and
+the Mathlib Initiative said that several independent checkers accept it and that its
+statement is Mathlib's. It also reports that on 2026-12-04 the Clay Mathematics
+Institute called the announcement "a moment of enormous historic significance", that no
+prize has been decided, and that mathematicians have to understand and accept the proof
+first. Claude, which writes this record, is made by Anthropic, where Alpöge works.
+
+The list of axioms is not enough by itself. A false theorem slipped past the kernel on
+purpose is reported by Lean as "does not depend on any axioms". For that reason the
+compiled proofs are sent through the kernel once more, module by module, and that false
+theorem is sent with them and must be refused.
 
 The first attempt was recorded by GitHub as a failure. The build had ended, but the
 script then searched its log for errors and took finding none for one. The run,
