@@ -17,6 +17,8 @@ from what the checks wrote:
 
 An entry that fails stays in the list and is marked. `PASSED` is not a proof. No entry says
 whether a Millennium problem is solved. The page holds formulas, our own words and places
-in the sources, no text of a source. It computes nothing and sends nothing.
+in the sources, no text of a source. Its own code computes nothing and sends nothing. The
+site's host, Cloudflare, adds its visit counter to this page, as it does to other pages.
 
 The page is separate from PCS-MVL V2, which is frozen. Tests: `node --test library.test.mjs`.
+Firefox and Safari on the live page: `other-browsers.mjs`.
