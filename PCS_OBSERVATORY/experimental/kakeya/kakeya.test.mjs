@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { SIDE, WAYS, covered, motion, number, say } from './kakeya.mjs';
+
+const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+const ALL = [...Object.values(WAYS).map(([w, c]) => [w, c]), ['point', 0.25], ['point', 0.8], ['point', 1]];
+const near = (a, b, e, m) => assert.ok(Math.abs(a - b) <= e, `${m}: ${a} and ${b}`);
+const N = 900;
+
+/** Moves the needle in small steps. Returns the area swept with overlaps, and the area covered once, counted on a grid. */
+function count(way, c) {
+  const G = 700; const H = 1.3; const grid = new Uint8Array(G * G); let swept = 0; let q = motion(way, 0, c);
+  const fill = (P) => {
+    const ys = P.map((p) => p[1]); const lo = Math.max(0, Math.floor(((Math.min(...ys) + H) / (2 * H)) * G) - 1); const hi = Math.min(G - 1, Math.ceil(((Math.max(...ys) + H) / (2 * H)) * G) + 1);
+    for (let j = lo; j <= hi; j += 1) { const y = ((j + 0.5) / G) * 2 * H - H; const xs = []; for (let i = 0; i < 3; i += 1) { const [p, r] = [P[i], P[(i + 1) % 3]]; if ((p[1] <= y) !== (r[1] <= y)) xs.push(p[0] + ((y - p[1]) / (r[1] - p[1])) * (r[0] - p[0])); }
+      if (xs.length === 2) for (let i = Math.max(0, Math.ceil(((Math.min(...xs) + H) / (2 * H)) * G - 0.5)); i <= Math.min(G - 1, Math.floor(((Math.max(...xs) + H) / (2 * H)) * G - 0.5)); i += 1) grid[j * G + i] = 1; }
+  };
+  const tri = (p, r, s) => Math.abs((r[0] - p[0]) * (s[1] - p[1]) - (r[1] - p[1]) * (s[0] - p[0])) / 2;
+  for (let i = 1; i <= N; i += 1) {
+    const n = motion(way, i / N, c); const K = 40; const on = (m, k) => [m.a[0] + (m.b[0] - m.a[0]) * (k / K), m.a[1] + (m.b[1] - m.a[1]) * (k / K)];
+    for (let k = 0; k < K; k += 1) { const P = [on(q, k), on(q, k + 1), on(n, k + 1), on(n, k)]; swept += tri(P[0], P[1], P[2]) / 2 + tri(P[0], P[2], P[3]) / 2 + tri(P[0], P[1], P[3]) / 2 + tri(P[1], P[2], P[3]) / 2; }
+    fill([q.a, q.b, n.b]); fill([q.a, n.b, n.a]); if (way === 'point') { fill([q.point, q.a, n.a]); fill([q.point, q.b, n.b]); } q = n;
+  }
+  return { swept, once: (grid.reduce((a, b) => a + b, 0) * (2 * H) ** 2) / G ** 2 };
+}
+
+test('the needle is always 1 long, turns by exactly half a turn, and never jumps', () => {
+  for (const [w, c] of ALL) {
+    let q = null; let angle = 0; let d = 0;
+    for (let i = 0; i <= N; i += 1) {
+      const m = motion(w, i / N, c); near(Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]), 1, 1e-9, `${w} ${c} length`);
+      const e = Math.atan2(m.b[1] - m.a[1], m.b[0] - m.a[0]); if (q) { d += Math.atan2(Math.sin(e - angle), Math.cos(e - angle)); near(Math.abs(d), m.turned, 1e-6, `${w} ${c} angle`); assert.ok(Math.hypot(m.a[0] - q.a[0], m.a[1] - q.a[1]) < 0.02, `${w} jumps at ${i}`); }
+      angle = e; q = m;
+    }
+    near(q.turned, Math.PI, 1e-9, `${w} half turn`);
+  }
+});
+
+test('the orange point lies on the needle and does not move sideways', () => {
+  for (const [w, c] of ALL) for (let i = 1; i < 200; i += 1) {
+    const u = i / 200 + 0.0007; const h = 1e-5; const m = motion(w, u, c); const n = motion(w, u + h, c); const s = [m.b[0] - m.a[0], m.b[1] - m.a[1]]; const k = (m.point[0] - m.a[0]) * s[0] + (m.point[1] - m.a[1]) * s[1];
+    near((m.point[0] - m.a[0]) * s[1] - (m.point[1] - m.a[1]) * s[0], 0, 1e-9, `${w} on the line`); assert.ok(k > -1e-9 && k < 1 + 1e-9, `${w} between the ends`);
+    const v = [n.a[0] + (n.b[0] - n.a[0]) * k - m.point[0], n.a[1] + (n.b[1] - n.a[1]) * k - m.point[1]]; near((v[0] * s[1] - v[1] * s[0]) / h, 0, 2e-3, `${w} ${c} sideways at ${u}`);
+  }
+});
+
+test('both areas agree with a separate count', () => {
+  for (const [w, c] of ALL) { const got = count(w, c); near(got.swept, motion(w, 1, c).swept, 0.01, `${w} ${c} swept`); near(got.once, covered(w, c), 0.012, `${w} ${c} covered`); }
+});
+
+test('the numbers written in the text are the numbers computed', () => {
+  assert.deepEqual(Object.values(WAYS).map(([w, c]) => number(covered(w, c))), ['1.571', '0.785', '0.577', '0.393']);
+  const page = read('./index.html'); assert.equal(page.match(/0\.577/g).length, 2); assert.equal(page.match(/0\.393/g).length, 2);
+  near(motion('deltoid', 1).swept / covered('deltoid'), 3, 1e-9, 'three times'); near(SIDE * (Math.sqrt(3) / 2), 1, 1e-12, 'height');
+  for (let c = 0; c <= 1; c += 0.01) assert.ok(covered('point', c) >= covered('point', 0.5) - 1e-12);
+});
+
+test('both proofs are credited to all their authors, in both languages', () => {
+  const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0];
+  assert.match(part('en'), /Hong Wang and Joshua Zahl proved/); assert.match(part('zh'), /王虹（Hong Wang）與 Joshua Zahl 證明了/); assert.match(part('en'), /Larry Guth, Hong Wang and Joshua Zahl/); assert.match(part('zh'), /Larry Guth、王虹與 Joshua Zahl/);
+  for (const id of ['2502.17655', '2601.14411', '2609.40161']) assert.match(page, new RegExp(`https://arxiv.org/abs/${id}`));
+  for (const l of ['en', 'zh']) { const used = [...part(l).matchAll(/href="#(r\d)"/g)].map((m) => m[1]); assert.deepEqual([...new Set(used)].sort(), ['r1', 'r2', 'r3', 'r4', 'r5']); }
+  assert.doesNotMatch(part('en'), /[\p{Script=Han}，。：；]/u); assert.doesNotMatch(page, /假說|不宣稱|hypothes/i);
+});
+
+test('both languages say everything; there is a way in and a way back; the page sends nothing', () => {
+  for (const k of ['play', 'pause', 'turn', 'place', 'ways', 'room', 'turned', 'swept', 'whole', 'times', 'own', 'picture']) assert.ok(say(k, 'en') && say(k, 'zh') && say(k, 'en') !== say(k, 'zh'), k);
+  assert.match(read('../../index.html'), /data-kakeya-entry href="\.\/experimental\/kakeya\/"/); const page = read('./index.html'); assert.match(page, /href="\.\.\/\.\.\/"/);
+  const code = read('./kakeya.mjs'); assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(|innerHTML/); assert.doesNotMatch(page, /src="https?:|<link[^>]+https?:/); assert.doesNotMatch(read('./kakeya.css'), /url\(/);
+  const v = [...page.matchAll(/\?v=([\w-]+)"/g)].map((m) => m[1]); assert.equal(v.length, 2); assert.equal(new Set(v).size, 1);
+});
