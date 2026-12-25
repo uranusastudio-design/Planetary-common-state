@@ -1,0 +1,22 @@
+# PCS Formula Library
+
+The public page of the formula and model library. `data.json` is made by a program in a
+private repository, from the results of its checks:
+
+    python make_site.py <this directory>
+
+Nothing here is edited by hand, and nobody chooses a mark. `verdict.py` there takes it
+from what the checks wrote:
+
+| Mark | Meaning |
+|---|---|
+| `PASSED` | computed, it agrees, and a version with a deliberate mistake was caught |
+| `EXAMPLES` | only examples were computed, and they agree |
+| `OPEN` | not decided: only units, only a rearrangement, or nothing that can be checked |
+| `FAILED` | a check did not agree, or did not catch the wrong version |
+
+An entry that fails stays in the list and is marked. `PASSED` is not a proof. No entry says
+whether a Millennium problem is solved. The page holds formulas, our own words and places
+in the sources, no text of a source. It computes nothing and sends nothing.
+
+The page is separate from PCS-MVL V2, which is frozen. Tests: `node --test library.test.mjs`.
