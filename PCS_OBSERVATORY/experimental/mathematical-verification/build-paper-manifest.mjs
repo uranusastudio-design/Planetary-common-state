@@ -15,12 +15,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { registerPaper, addExtraction, manifest, heldExtractions } from './paper-registry.mjs';
 import { createGraph } from './dependency-graph.mjs';
-
-const STATEMENT_ENVIRONMENTS = Object.freeze({
-  theorem: 'THEOREM', proposition: 'PROPOSITION', lemma: 'LEMMA',
-  corollary: 'COROLLARY', definition: 'DEFINITION', conjecture: 'CONJECTURE',
-  assumption: 'ASSUMPTION', axiom: 'AXIOM',
-});
+import { statementEnvironmentsOf, withoutComments } from './import-paper.mjs';
 
 /** Find every \begin{env}...\end{env} block, with its line number. */
 function blocks(text, environments) {
@@ -50,6 +45,15 @@ function buildLineIndex(text) {
 }
 
 const firstLabel = (body) => (body.match(/\\label\{([^}]+)\}/) || [])[1] ?? null;
+/* What can stand inside a statement and carry a label of its own. */
+const INNER = /\\begin\{(equation|align|alignat|flalign|gather|multline|eqnarray|subequations|enumerate|itemize|description|figure|table)(\*?)\}[\s\S]*?\\end\{\1\2\}/g;
+
+/** The label of a statement: its own, and only if it has none, the first one of
+ *  a formula or an item inside it. `\begin{conjecture}\begin{equation}\label{eq:x}`
+ *  is known by `eq:x`, because the paper calls it by nothing else. */
+const statementLabel = (body) => firstLabel(body.replace(INNER, (inner) => ' '.repeat(inner.length))) ?? firstLabel(body);
+/** A statement without a proof written inside its environment. */
+const withoutProofs = (body) => body.replace(/\\begin\{proof\}[\s\S]*?\\end\{proof\}/g, (inner) => ' '.repeat(inner.length));
 const allOf = (body, command) => [...body.matchAll(new RegExp(`\\\\${command}\\{([^}]+)\\}`, 'g'))].flatMap((m) => m[1].split(',').map((x) => x.trim()));
 
 /* A reference to a label, in any of the forms LaTeX and cleveref give it. */
@@ -64,6 +68,17 @@ function namedByHeading(proof) {
   const named = allOf(heading.split(/\b(?:from|assuming|using|given|via|modulo)\b/)[0], REFERENCE);
   return named.length ? named : null;
 }
+
+/* "Taking m = n-4 proves Theorem~\ref{x}", inside the proof of y: x comes out
+ * of this proof and does not go into it. Not read this way when a word such as
+ * "by" stands between, because then the reference is what the step leans on. */
+const PROVES = `\\b(?:proves|proving|establishes|establishing|(?:completes?|completing|concludes?|concluding|finish(?:es|ing)?)\\s+the\\s+proofs?\\s+of)\\s+(?:(?!(?:by|from|via|using|in|with|as|under|assuming|and|that)\\b)[A-Za-z]+[\\s~]+){0,3}\\\\${REFERENCE}\\{([^}]+)\\}`;
+
+/** Statements a piece of text says it proves, with their positions. */
+export const announced = (text) => [...text.matchAll(new RegExp(PROVES, 'g'))].flatMap((m) => m[1].split(',').map((label) => ({ label: label.trim(), index: m.index })));
+
+/** The same text without those references. */
+const premisesOnly = (text) => text.replace(new RegExp(PROVES, 'g'), (all) => ' '.repeat(all.length));
 
 /** One balanced {...} at or after `from`, skipping blanks. */
 function argumentAt(text, from) {
@@ -132,12 +147,30 @@ function labelsFromMacros(tex) {
   return labels;
 }
 
+/** Where the paper says, away from a statement, that it is proved there.
+ *
+ * In the proof of another statement, in running text ("this completes the proof
+ * of"), or in a heading ("Proof of Theorem 2"). Says where to look, not that the
+ * argument is there. */
+export function announcements(a) {
+  const heading = new RegExp(`\\\\(?:(?:sub)*section|paragraph|textbf|textit|emph)\\*?\\s*\\{\\s*Proofs?\\s+of\\s+((?:[^{}]|\\{[^{}]*\\})*)\\}`, 'g');
+  const said = [
+    ...announced(a.tex),
+    ...[...a.tex.matchAll(heading)].flatMap((m) => allOf(m[1].split(/\b(?:from|assuming|using|given|via|modulo)\b/)[0], REFERENCE).map((label) => ({ label, index: m.index }))),
+  ];
+  const lineOf = buildLineIndex(a.tex);
+  const inside = (index) => { for (const [label, first] of a.proofFor) if ([first, ...first.further].some((p) => index >= p.start && index < p.end)) return label; return null; };
+  return said.map(({ label, index }) => ({ label: a.canonical.get(label) ?? label, line: lineOf(index), insideProofOf: inside(index) }))
+    .filter((x) => a.byLabel.has(x.label) && x.insideProofOf !== x.label);
+}
+
 /** Every piece of a statement's proof, as one text to read references from. */
 export const proofText = (proof) => (proof ? [proof, ...proof.further].map((p) => p.body).join('\n') : '');
 
-export function analyse(tex) {
-  // eslint-disable-next-line no-unused-vars
-  const statementEnvironments = Object.keys(STATEMENT_ENVIRONMENTS);
+export function analyse(source) {
+  const tex = withoutComments(source);
+  const { kinds, notRead } = statementEnvironmentsOf(source);
+  const statementEnvironments = Object.keys(kinds);
   const statements = blocks(tex, statementEnvironments);
   const proofs = blocks(tex, ['proof']);
   const equations = blocks(tex, ['equation', 'align', 'gather', 'multline']);
@@ -154,13 +187,21 @@ export function analyse(tex) {
   // the one recorded, and a reference by either reaches it.
   const canonical = new Map();
   for (const { body } of statements) {
-    const run = body.match(/\\label\{[^}]+\}(?:\s*\\label\{[^}]+\})*/)?.[0];
-    if (run) for (const label of allOf(run, 'label')) canonical.set(label, firstLabel(body));
+    const runs = body.match(/\\label\{[^}]+\}(?:\s*\\label\{[^}]+\})*/g) ?? [];
+    const run = runs.find((x) => allOf(x, 'label').includes(statementLabel(body)));
+    if (run && allOf(run, 'label').includes(statementLabel(body))) for (const label of allOf(run, 'label')) canonical.set(label, statementLabel(body));
   }
   for (const proof of proofs) {
     const named = namedByHeading(proof);
     if (named) {
       for (const label of new Set(named.map((x) => canonical.get(x)))) if (label) attach(label, proof, 'NAMED_IN_PROOF_HEADING');
+      continue;
+    }
+    // Some papers write the proof inside the environment of the statement.
+    const around = statements.filter((s) => s.start < proof.start && proof.end <= s.end).pop();
+    if (around) {
+      const label = statementLabel(withoutProofs(around.body));
+      if (label) attach(label, proof, 'INSIDE_THE_STATEMENT');
       continue;
     }
     const before = statements.filter((s) => s.end <= proof.start);
@@ -169,15 +210,18 @@ export function analyse(tex) {
     const between = tex.slice(candidate.end, proof.start);
     const intervening = proofs.some((p) => p.start >= candidate.end && p.end <= proof.start);
     if (intervening) continue;
+    // Nor across a heading: three sections further on, a proof that names nobody
+    // belongs to whatever that section is about.
+    if (/\\(?:sub)*section\*?\s*[[{]/.test(between)) continue;
     // Allow prose between the statement and its proof, but not another
     // statement environment.
     if (new RegExp(`\\\\begin\\{(${statementEnvironments.join('|')})\\}`).test(between)) continue;
-    const label = firstLabel(candidate.body);
+    const label = statementLabel(candidate.body);
     if (label) attach(label, proof, 'IMMEDIATELY_FOLLOWS');
   }
   const proofFor = new Map([...pieces].map(([label, [first, ...further]]) => [label, { ...first, further }]));
 
-  const labelled = statements.map((s) => ({ ...s, label: firstLabel(s.body) }));
+  const labelled = statements.map((s) => ({ ...s, body: withoutProofs(s.body), type: kinds[s.environment], label: statementLabel(withoutProofs(s.body)) }));
   const byLabel = new Map(labelled.filter((s) => s.label).map((s) => [s.label, s]));
   const lineOf = buildLineIndex(tex);
   // Every label in the document, with the line it sits on. Equation labels are
@@ -193,18 +237,28 @@ export function analyse(tex) {
     allLabels.set(label, lineOf(index)); sectionLabels.add(label);
   }
 
-  return { statements: labelled, proofs, equations, proofFor, byLabel, canonical, allLabels, equationLabels, sectionLabels, statementEnvironments };
+  return { tex, statements: labelled, proofs, equations, proofFor, byLabel, canonical, allLabels, equationLabels, sectionLabels, statementEnvironments, notRead };
 }
 
 export function buildFromTex({ tex, registration }) {
   let record = registerPaper({ ...registration, content: tex });
   const a = analyse(tex);
 
+  // LaTeX warns about a label given twice and goes on, so a paper can have one.
+  // The first keeps the name. The others are listed, and are not in the graph.
+  const repeatedLabels = [];
+  const named = new Set();
+  for (const statement of a.statements) {
+    if (!statement.label) continue;
+    if (named.has(statement.label)) { repeatedLabels.push({ label: statement.label, line: statement.line }); statement.label = null; }
+    else named.add(statement.label);
+  }
+
   for (const statement of a.statements) {
     if (!statement.label) continue;
     record = addExtraction(record, {
       id: statement.label,
-      kind: STATEMENT_ENVIRONMENTS[statement.environment],
+      kind: statement.type,
       // The LaTeX of a statement is the paper's text, so only its length and
       // location are retained here. The source file stays outside the repo.
       latex: `[withheld: ${statement.body.length} characters at line ${statement.line} of the source]`,
@@ -224,8 +278,8 @@ export function buildFromTex({ tex, registration }) {
     const hasProof = a.proofFor.has(statement.label);
     graph.addNode({
       id: statement.label,
-      type: STATEMENT_ENVIRONMENTS[statement.environment],
-      statement: `[withheld] ${STATEMENT_ENVIRONMENTS[statement.environment]} at line ${statement.line}`,
+      type: statement.type,
+      statement: `[withheld] ${statement.type} at line ${statement.line}`,
       page: null,
       verificationStatus: 'NOT_RUN',
       proofAuthorship: hasProof ? 'ORIGINAL_PAPER' : 'ABSENT',
@@ -248,7 +302,7 @@ export function buildFromTex({ tex, registration }) {
   for (const statement of a.statements) {
     if (!statement.label) continue;
     const body = statement.body + proofText(a.proofFor.get(statement.label));
-    for (const target of allOf(body, REFERENCE)) if (a.equationLabels.has(target)) equationsUsed.add(target);
+    for (const target of allOf(body, REFERENCE)) if (a.equationLabels.has(target) && !a.byLabel.has(target)) equationsUsed.add(target);
   }
   for (const label of equationsUsed) {
     graph.addNode({ id: label, type: 'EQUATION', statement: `[withheld] numbered equation at line ${a.allLabels.get(label)}`, verificationStatus: 'NOT_RUN' });
@@ -258,7 +312,7 @@ export function buildFromTex({ tex, registration }) {
   for (const statement of a.statements) {
     if (!statement.label) continue;
     const proof = a.proofFor.get(statement.label);
-    const body = statement.body + proofText(proof);
+    const body = statement.body + premisesOnly(proofText(proof));
     const seen = new Set();
     for (const name of allOf(body, REFERENCE)) {
       const target = a.canonical.get(name) ?? name;
@@ -283,8 +337,10 @@ export function buildFromTex({ tex, registration }) {
       sections: (tex.match(/^\\section\{/gm) || []).length,
       subsections: (tex.match(/^\\subsection\{/gm) || []).length,
       statements: a.statements.length,
-      statementsByType: countBy(a.statements.map((s) => STATEMENT_ENVIRONMENTS[s.environment])),
+      statementsByType: countBy(a.statements.map((s) => s.type)),
       labelledStatements: a.statements.filter((s) => s.label).length,
+      repeatedLabels,
+      statementEnvironmentsNotRead: a.notRead.filter((x) => a.tex.includes(`\\begin{${x.name}}`)),
       proofEnvironments: a.proofs.length,
       statementsWithAttachedProof: a.proofFor.size,
       statementsWithoutAttachedProof: withoutProof.length,
@@ -304,7 +360,7 @@ export function buildFromTex({ tex, registration }) {
         cite: (tex.match(/\\cite\{/g) || []).length,
       },
     },
-    withoutProof: withoutProof.map((s) => ({ label: s.label, type: STATEMENT_ENVIRONMENTS[s.environment], line: s.line })),
+    withoutProof: withoutProof.map((s) => ({ label: s.label, type: s.type, line: s.line })),
   };
 }
 

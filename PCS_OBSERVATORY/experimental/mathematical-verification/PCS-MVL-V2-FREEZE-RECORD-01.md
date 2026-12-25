@@ -1,5 +1,25 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 13 · 2026-12-25 · reopened to read more papers.** Alvin's instruction:
+> 「PCS-MVL V2」「你盡量做 盡量拿AI發表 或是有人發表的論文檢驗 你除錯 完善」. Reopened: the
+> reader of papers (`import-paper.mjs`, `build-paper-manifest.mjs`,
+> `audit-statements.mjs`) and the two Python files that decide a formula
+> (`semantic_fidelity.py`, `sympy_check.py`). Not U9, not V3.
+>
+> ```
+> ENGINEERING_VERSION                 = REOPENED
+> ROLLBACK_POINT                      = 25fc5134
+> DEPLOYMENT_STATUS                   = PENDING
+> PRODUCTION_ACCEPTANCE               = PENDING
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> ```
+>
+> What was found and repaired is in `PCS-MVL-V2-CLAIMED-PAPERS-02.md`. Of the files
+> that changed, the site's page uses `import-paper.mjs` only.
+
 > **Amendment 12 · 2026-12-25 · deployed, accepted and frozen.** The release of
 > Amendment 11 is on the live site and passed there. It was part of the same
 > instruction: 「重開研究軸頁面 修好推上正式站凍結」. The statuses here replace the two

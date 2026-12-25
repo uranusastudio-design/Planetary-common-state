@@ -7,10 +7,10 @@ PCS 可以做數學運算、找反例、檢查引用與推論的帳目，也能�
 **它沒有驗證過任何一篇論文的證明，也不能說明任何千禧年難題是否已經解決。**
 
 ```
-ENGINEERING_VERSION                 = FROZEN
+ENGINEERING_VERSION                 = REOPENED
 RELEASE_SCOPE                       = LIMITED_ENGINEERING_RELEASE
-DEPLOYMENT_STATUS                   = DEPLOYED
-PRODUCTION_ACCEPTANCE               = PASS
+DEPLOYMENT_STATUS                   = PENDING
+PRODUCTION_ACCEPTANCE               = PENDING
 SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
 ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
 G-REL-01                            = CLOSED
@@ -18,8 +18,9 @@ G-U7-01                             = OPEN
 U8_STEP_4                           = NOT_COMPLETE
 ```
 
-The frozen release, its commit and its rollback point are in the newest amendment
-of `PCS-MVL-V2-FREEZE-RECORD-01.md`.
+V2 was reopened on 2026-12-25 to read more papers, and these statuses describe that
+version. It is Amendment 13 of `PCS-MVL-V2-FREEZE-RECORD-01.md`. The release before it,
+`25fc5134`, is deployed, accepted and frozen, as Amendment 12 says.
 
 ## The research axis
 
@@ -54,6 +55,7 @@ result is unchanged: 0 of 67.
 | --- | --- |
 | `PCS-MVL-V2-FREEZE-RECORD-01.md` | the frozen release, newest amendment first |
 | `PCS-MVL-V2-CROSS-REVIEW-01.md` · `PCS-MVL-V2-CROSS-PLATFORM-01.md` | the findings CROSS-01 to CROSS-08 and what was done |
+| `PCS-MVL-V2-CLAIMED-PAPERS-01.md` · `PCS-MVL-V2-CLAIMED-PAPERS-02.md` | the papers PCS has read, and what reading them repaired |
 | `PCS-MVL-V2-CAP04-FINAL-01.md` · `PCS-MVL-V2-CAP05-FINAL-01.md` | the two partial capabilities |
 | `PCS-MVL-V2-G-U7-01-CLOSURE-01.md` · `PCS-MVL-V2-U8-STEP4-01.md` | what is still open |
 | `PCS-MVL-V2-MUSE-ACCEPTANCE-01.md` | how someone else can test this |

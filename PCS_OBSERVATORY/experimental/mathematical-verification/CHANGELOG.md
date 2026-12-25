@@ -1,6 +1,16 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
+## Ten more papers read, by people and by AI, and eleven defects repaired (2026-12-25)
+
+Not live yet. Two steps printed in papers came out false: a determinant that has to be
+constant is not, in a paper its author has withdrawn, and a coefficient printed as 1/16
+is 1/48, which does no harm there. Claude transcribed both steps. Reading the papers met
+nine defects of the reader, and sending Alvin's formula library through PCS met one more,
+the worst: a true formula was called false because of rounding noise. A label given twice
+also stopped the reading. All are repaired with 17 tests. PCS judged no proof, and no
+capability status changes. `PCS-MVL-V2-CLAIMED-PAPERS-02.md`.
+
 ## The repaired research axis is live, and V2 is frozen again (2026-12-25)
 
 Live as `25fc5134`, and passed on the live site in Chrome, Firefox and Safari. Safari was

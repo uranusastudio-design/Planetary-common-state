@@ -54,6 +54,18 @@ export const PROOF_LOCATION = Object.freeze({
     establishes: 'that there is prose that may be the argument',
     doesNotEstablish: 'that it is an argument, or that it is this statement\u2019s argument',
   },
+  ANNOUNCED_ELSEWHERE: {
+    id: 'ANNOUNCED_ELSEWHERE',
+    means: 'Away from the statement, the paper says that this is where it is proved: in the proof of another statement, in running text, or in a heading.',
+    establishes: 'that the author says where the argument is',
+    doesNotEstablish: 'that the argument at that place proves this statement',
+  },
+  NOT_CLAIMED_AS_PROVED: {
+    id: 'NOT_CLAIMED_AS_PROVED',
+    means: 'The paper states it as a conjecture, an assumption or an axiom and gives no proof.',
+    establishes: 'that the author does not claim a proof here',
+    doesNotEstablish: 'that it is true, or that what is built on it holds without it',
+  },
   PROOF_NOT_LOCATED: {
     id: 'PROOF_NOT_LOCATED',
     means: 'This search found no proof environment, no deferral, no citation and no derivation markers.',
@@ -137,7 +149,7 @@ export function collectLabels(tex) {
  * `statement` and `attachedProof` come from the LaTeX analysis, so the
  * environment boundaries are the parser's, not a guess from a label position.
  * Text is read, never recorded. */
-export function locateProof({ tex, label, statement, attachedProof, allLabels }) {
+export function locateProof({ tex, label, statement, attachedProof, allLabels, announcements = [] }) {
   if (!statement) return null;
 
   const after = windowAfter(tex, statement.end);
@@ -153,6 +165,11 @@ export function locateProof({ tex, label, statement, attachedProof, allLabels })
       proofValidity: PROOF_VALIDITY.NOT_ASSESSED,
       evidence: { ...evidence, proofLine: attachedProof.line },
     };
+  }
+
+  // A conjecture without a proof is a conjecture. Its missing proof is not a finding.
+  if (['CONJECTURE', 'ASSUMPTION', 'AXIOM'].includes(statement.type)) {
+    return { label, proofLocation: PROOF_LOCATION.NOT_CLAIMED_AS_PROVED.id, proofValidity: PROOF_VALIDITY.NOT_ASSESSED, evidence };
   }
 
   // 2. A deferral whose target is a label this document defines.
@@ -197,6 +214,17 @@ export function locateProof({ tex, label, statement, attachedProof, allLabels })
         derivationMarkersAfter: markersAfter,
         caution: 'Derivation markers are a hint that prose is arguing. They are not a proof and they are not evidence that the prose argues THIS statement.',
       },
+    };
+  }
+
+  // 5. Another place in the paper says it is the proof of this one.
+  const said = announcements.filter((x) => x.label === label);
+  if (said.length) {
+    return {
+      label,
+      proofLocation: PROOF_LOCATION.ANNOUNCED_ELSEWHERE.id,
+      proofValidity: PROOF_VALIDITY.NOT_ASSESSED,
+      evidence: { ...evidence, announcedAt: said.map(({ line, insideProofOf }) => ({ line, insideProofOf })) },
     };
   }
 

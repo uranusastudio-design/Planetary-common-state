@@ -247,11 +247,34 @@ def run_job(armed) -> None:
             out = {"status": "UNDECIDED", "detail": f"{type(exc).__name__}: {exc}"[:300]}
             domain_record = locals().get("domain_record")
 
+    out = without_borrowed_digits(out, claim)
     out["domain"] = domain_record
     out["budget"] = budget.report()
     out["semantics"] = semantic_fidelity.record(job["expression"], semantic, expr)
     out["parameters"] = semantic_fidelity.parameter_conditions(semantic)
     json.dump(out, sys.stdout)
+
+
+def without_borrowed_digits(out, claim):
+    """No verdict on a closed statement may rest on the sign of a rounding error.
+
+    With free symbols the point is checked by `relation_at`, which refuses
+    this case itself. A closed statement has no point, so it is checked here,
+    for true and for false alike: `Eq(jn(0, 7), sin(7)/7)` was called false,
+    and `Gt(jn(0, 7), sin(7)/7)` is decided by the same digits.
+    """
+    if out.get("status") not in ("FALSE_ON_STATED_DOMAIN", "FALSE_WITH_WITNESS",
+                                 "TRUE_ON_STATED_DOMAIN"):
+        return out
+    if claim.side_symbols or claim.lhs is None or claim.rhs is None:
+        return out
+    if not semantic_fidelity.sides_agree_in_digits(claim.lhs, claim.rhs):
+        return out
+    return {"status": "UNDECIDED", "basis": semantic_fidelity.SIDES_AGREE_IN_DIGITS,
+            "withdrawn": out["status"],
+            "detail": ("the two sides agree to 40 digits and were not shown to be equal, so the "
+                       "answer offered rested on the sign of a rounding error and is withdrawn"),
+            "establishes": "nothing about the claim: neither that the sides are equal nor that they differ."}
 
 
 def declared_assumptions(job):
@@ -420,6 +443,11 @@ def legitimate_refutation(out, claim, candidates):
     # and no global proof engine is added at this stage.
     if claim.side_symbols:
         out["status"] = "UNDECIDED"
+        # A point that was refused is not a witness. It is kept under a name
+        # that says so, because a reader takes `witness` to be one.
+        if out.get("witness") is not None:
+            out["refusedPoint"] = out["witness"]
+            out["witness"] = None
         out["detail"] = (
             f"the parsed form reduced to False, but no legitimate counterexample was "
             f"established, and a finite sample of the domain cannot establish that the "

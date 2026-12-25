@@ -800,6 +800,9 @@ class Statement:
         if answer is None:
             return {"verdict": NOT_DECIDED, "reason": f"{attribute} is undetermined",
                     "sides": {"lhs": str(left)[:120], "rhs": str(right)[:120]}}
+        if sides_agree_in_digits(left, right):
+            return {"verdict": NOT_DECIDED, "reason": SIDES_AGREE_IN_DIGITS,
+                    "sides": {"lhs": str(left)[:120], "rhs": str(right)[:120]}}
         return {
             "verdict": HOLDS if bool(answer) is holds_when else FAILS,
             "relationHead": self.head,
@@ -807,6 +810,43 @@ class Statement:
             "testResult": bool(answer),
             "sides": {"lhs": str(left)[:120], "rhs": str(right)[:120]},
         }
+
+
+SIDES_AGREE_IN_DIGITS = "SIDES_AGREE_TO_40_DIGITS_BUT_WERE_NOT_SHOWN_EQUAL"
+
+
+def sides_agree_in_digits(left, right):
+    """Two numbers equal to 40 digits that nothing has shown to be equal.
+
+    LIB-01, found 2026-12-25 by sending the formula library through this
+    engine. `jn(0, x) = sin(x)/x` came back FALSE_WITH_WITNESS at x = 7, where
+    both sides are 0.0938552283883984... and agree to 170 digits. SymPy 1.14
+    answers `(jn(0, 7) - sin(7)/7).is_zero` with False: it takes the sign of a
+    difference from a value worked out to two digits, and the rounding left
+    over in that value was read as a number that is not zero.
+
+    A refutation cannot stand on that, and neither can a strict inequality.
+    True means that no verdict may rest on the two sides differing or on the
+    sign of their difference. It is not evidence that they are equal either.
+
+    Exact cases are left alone: a difference that is zero, or rational, was
+    settled without digits. The comparison is against the largest term, so a
+    number that is small on its own (sqrt(2)*10**-50 against 0) still counts
+    as different from zero.
+    """
+    try:
+        difference = sympy.simplify(left - right)
+        if not difference.is_number or difference.is_Rational:
+            return False
+        terms = [abs(sympy.N(term, 60)) for term in sympy.Add.make_args(sympy.expand(left - right))]
+        value = abs(sympy.N(difference, 60))
+        if not value.is_Float and value != 0:
+            return False
+        return bool(value <= sympy.Float("1e-40", 60) * max(terms))
+    except MemoryError:  # not an answer: see execution_budget.py
+        raise
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def statement(text, parse_side, parsed=None, parse_error=None, parse_side_raw=None):

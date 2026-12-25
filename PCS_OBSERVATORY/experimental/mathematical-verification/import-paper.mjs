@@ -169,11 +169,43 @@ const STATEMENT_ENVIRONMENTS = {
   axiom: 'AXIOM',
 };
 
+/** The source with its comments blanked out, every position kept.
+ *
+ * A theorem behind a `%` is not in the paper. `\%` is a percent sign. */
+export const withoutComments = (tex) => tex.replace(/(\\[\s\S])|%[^\n]*/g, (all, escaped) => escaped ?? ' '.repeat(all.length));
+
+/** Which environments of this paper are statements, and of what kind.
+ *
+ * `\newtheorem{Th}{Theorem}` makes `Th` a theorem. Until 2026-12-25 only the
+ * English names were known, and a paper that writes `\begin{Th}` was held as if
+ * it stated nothing. The printed title decides. A restatement is not a second
+ * theorem. What the paper declares and PCS does not read is returned too, so that
+ * it can be said and not passed over. */
+export function statementEnvironmentsOf(tex) {
+  const source = withoutComments(tex);
+  const kinds = { ...STATEMENT_ENVIRONMENTS };
+  const notRead = [];
+  const declare = (name, title) => {
+    if (Object.hasOwn(STATEMENT_ENVIRONMENTS, name)) return;
+    const plain = title.replace(/\\[A-Za-z]+\*?|[{}~]/g, ' ').trim();
+    const kind = /restat/i.test(plain) ? null : plain.match(/^(?:(?:main|key|basic|technical|auxiliary)\s+)?(theorem|proposition|lemma|corollary|definition|conjecture|assumption|axiom)\b/i);
+    if (kind) kinds[name] = STATEMENT_ENVIRONMENTS[kind[1].toLowerCase()];
+    else if (!notRead.some((x) => x.name === name)) notRead.push({ name, title: plain });
+  };
+  for (const m of source.matchAll(/\\newtheorem\*?\s*\{([A-Za-z@]+)\*?\}\s*(?:\[[^\]]*\]\s*)?\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g)) declare(m[1], m[2]);
+  for (const m of source.matchAll(/\\declaretheorem\s*(?:\[([^\]]*)\]\s*)?\{([A-Za-z@]+)\}/g)) {
+    declare(m[2], (m[1] ?? '').match(/(?:^|,)\s*(?:name|title|heading)\s*=\s*\{?([^,}]*)/)?.[1] ?? m[2]);
+  }
+  return { kinds, notRead };
+}
+
 /** Structure census of a LaTeX source. Records counts and labels, not text. */
-export function readLatexStructure(tex) {
+export function readLatexStructure(source) {
+  const tex = withoutComments(source);
+  const { kinds, notRead } = statementEnvironmentsOf(source);
   const lineOf = (index) => tex.slice(0, index).split('\n').length;
   const statements = [];
-  const names = Object.keys(STATEMENT_ENVIRONMENTS).join('|');
+  const names = Object.keys(kinds).join('|');
   const re = new RegExp(`\\\\begin\\{(${names})\\}`, 'g');
   let m;
   while ((m = re.exec(tex)) !== null) {
@@ -181,7 +213,7 @@ export function readLatexStructure(tex) {
     const body = end === -1 ? '' : tex.slice(m.index, end);
     const label = body.match(/\\label\{([^}]+)\}/);
     statements.push({
-      type: STATEMENT_ENVIRONMENTS[m[1]],
+      type: kinds[m[1]],
       label: label ? label[1] : null,
       line: lineOf(m.index),
       characters: body.length,
@@ -190,6 +222,11 @@ export function readLatexStructure(tex) {
   const count = (pattern) => (tex.match(pattern) ?? []).length;
   return {
     status: statements.length ? IMPORT_STATUS.EXTRACTION_VERIFIED.id : IMPORT_STATUS.EXTRACTION_HOLD.id,
+    ...(statements.length ? {} : {
+      why: 'This is LaTeX, but it marks no theorem, lemma, proposition, corollary, definition, conjecture, assumption or axiom. Whatever it claims stands in ordinary sentences, and PCS does not pick claims out of sentences.',
+      whatToDoInstead: ['Paste the specific statement or formula you want checked, and say where it comes from.'],
+    }),
+    statementEnvironmentsNotRead: notRead.filter((x) => tex.includes(`\\begin{${x.name}}`)),
     statements,
     statementsByType: statements.reduce((acc, s) => ({ ...acc, [s.type]: (acc[s.type] ?? 0) + 1 }), {}),
     proofEnvironments: count(/\\begin\{proof\}/g),
