@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kakeya: the needle and the point | PCS</title>
 <meta name="description" content="How little room does a needle need to point in every direction? Turn it yourself, and read what Hong Wang and Joshua Zahl proved in three dimensions.">
-<link rel="stylesheet" href="./kakeya.css?v=kak-1">
+<link rel="stylesheet" href="./kakeya.css?v=kak-2">
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="zh">跳到內容</span></a>
@@ -34,6 +34,11 @@
   <article class="text" data-l="en">
     <h2>First there is a point</h2>
     <p>Stand the lead of a mechanical pencil upright. Seen from above, only its end shows, and it is a circle. What turns is that circle, spinning in place. The lead stays upright the whole time and never swings around. The only room it takes is that circle, and that is the least it can take. Kakeya asks the next question: how little room does the lead need to point in every direction?</p>
+    <figure class="lead">
+      <div><b>From the side: upright</b><svg viewBox="0 0 200 170" aria-hidden="true"><path class="ax" d="M100 4V18M100 152V166"/><rect class="body" x="92" y="22" width="16" height="126" rx="2"/><path class="arrow" d="M134 86Q100 110 66 86M69.8 94.2L66 86L75 86.8"/></svg><span>The lead never tips or swings</span></div>
+      <div><b>From above: a circle</b><svg viewBox="0 0 200 170" aria-hidden="true"><circle class="body" cx="100" cy="90" r="40"/><g class="spin"><path class="mark" d="M100 90V55"/></g><circle class="hub" cx="100" cy="90" r="4"/><path class="arrow" d="M53.2 63A54 54 0 0 1 146.8 63M146.8 54L146.8 63L139 58.5"/></svg><span>It spins in place and takes only this circle</span></div>
+      <div><b>Not this: swung around</b><svg viewBox="0 0 200 170" aria-hidden="true"><path class="swept" d="M16 140A84 84 0 0 1 184 140Z"/><path class="swing" d="M100 140H184"/><circle class="pin" cx="100" cy="140" r="5"/></svg><span>Lying flat, about one end, it takes half a large disc</span></div>
+    </figure>
     <p>Points make a line, and a line sweeps out a surface. While the needle turns, there is always one point that acts like the center of a circle and does not move sideways. The farther a part of the needle is from it, the more it sweeps. A needle has no head or tail, so half a turn brings it back to itself. For that point, all the directions close up into a circle.</p>
     <p>What we observe is that the place of this point decides how much is swept. With the point at one end, half a turn sweeps π/2. With the point in the middle, it sweeps π/4, exactly half.</p>
     <h2>Below that, it is overlap that saves room</h2>
@@ -51,6 +56,11 @@
   <article class="text" data-l="zh" lang="zh-Hant">
     <h2>先有一個點</h2>
     <p>把自動鉛筆的筆芯垂直立著，從上往下看，只看得到它的端點，是一個圓。轉的是這個圓，它在原地旋轉；筆芯一直是垂直的，沒有整根甩出去。佔的地方就只有這個圓，這是最小的範圍。掛谷問的是下一步：要讓筆芯指過每一個方向，最少需要多大的地方？</p>
+    <figure class="lead">
+      <div><b>側面看：垂直立著</b><svg viewBox="0 0 200 170" aria-hidden="true"><path class="ax" d="M100 4V18M100 152V166"/><rect class="body" x="92" y="22" width="16" height="126" rx="2"/><path class="arrow" d="M134 86Q100 110 66 86M69.8 94.2L66 86L75 86.8"/></svg><span>整根不倒、不甩</span></div>
+      <div><b>從上往下看：一個圓</b><svg viewBox="0 0 200 170" aria-hidden="true"><circle class="body" cx="100" cy="90" r="40"/><g class="spin"><path class="mark" d="M100 90V55"/></g><circle class="hub" cx="100" cy="90" r="4"/><path class="arrow" d="M53.2 63A54 54 0 0 1 146.8 63M146.8 54L146.8 63L139 58.5"/></svg><span>圓在原地轉，只佔這個圓</span></div>
+      <div><b>不是這樣：整根甩</b><svg viewBox="0 0 200 170" aria-hidden="true"><path class="swept" d="M16 140A84 84 0 0 1 184 140Z"/><path class="swing" d="M100 140H184"/><circle class="pin" cx="100" cy="140" r="5"/></svg><span>躺平繞一端，佔半個大圓</span></div>
+    </figure>
     <p>點連成線，線掃成面。針在轉的時候，每一刻都有一個點像圓心一樣，不往旁邊跑；離它越遠的地方，掃得越多。針不分頭尾，轉半圈就回到原樣。所以對這個點來說，所有的方向剛好接成一個圓。</p>
     <p>我們觀察到的現象是：這個點的位置，決定針掃過多少地方。點停在端點，半圈掃過 π/2；停在正中間，只要 π/4，剛好省一半。</p>
     <h2>再往下省，靠的是重疊</h2>
@@ -74,6 +84,6 @@
     <li id="r5">International Mathematical Union (2026). <a href="https://www.mathunion.org/imu-awards/fields-medal/fields-medals-2026" rel="noopener">Fields Medals 2026</a>.</li>
   </ol>
 </main>
-<script type="module" src="./kakeya.mjs?v=kak-1"></script>
+<script type="module" src="./kakeya.mjs?v=kak-2"></script>
 </body>
 </html>

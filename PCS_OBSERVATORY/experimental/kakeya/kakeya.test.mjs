@@ -70,3 +70,10 @@ test('both languages say everything; there is a way in and a way back; the page 
   const code = read('./kakeya.mjs'); assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(|innerHTML/); assert.doesNotMatch(page, /src="https?:|<link[^>]+https?:/); assert.doesNotMatch(read('./kakeya.css'), /url\(/);
   const v = [...page.matchAll(/\?v=([\w-]+)"/g)].map((m) => m[1]); assert.equal(v.length, 2); assert.equal(new Set(v).size, 1);
 });
+
+test('the pencil lead is drawn in both languages, and stands still for a visitor who asks for less motion', () => {
+  const page = read('./index.html'); const drawn = [...page.matchAll(/<figure class="lead">.*?<\/figure>/gs)].map((m) => m[0]); assert.equal(drawn.length, 2);
+  const pictures = drawn.map((f) => f.match(/<svg.*?<\/svg>/gs)); assert.equal(pictures[0].length, 3); assert.deepEqual(pictures[0], pictures[1]);
+  assert.match(drawn[0], /upright/); assert.match(drawn[1], /垂直立著/);
+  const css = read('./kakeya.css'); assert.doesNotMatch(css.replace(/@media \(prefers-reduced-motion: no-preference\) \{.*\}\n/, ''), /animation:/);
+});
