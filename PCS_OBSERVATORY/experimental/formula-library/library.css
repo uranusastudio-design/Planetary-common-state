@@ -49,3 +49,11 @@ dt { color: var(--dim); } dd { margin: 0; color: var(--ink); overflow-wrap: anyw
 .marks strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; margin-right: .2rem; }
 span.mark { font-size: .88rem; font-weight: 600; white-space: nowrap; }
 .mark.PASSED { color: #6fd39a; } .mark.EXAMPLES { color: #7fbcf5; } .mark.OPEN { color: #b4bfcc; } .mark.FAILED { color: #ff8f85; }
+.try > summary { color: var(--accent); margin-top: .5rem; }
+.desk { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .7rem; margin: .7rem 0; }
+.desk label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; min-width: 0; }
+.desk input { background: var(--bg); font-family: var(--mono); min-width: 0; width: 100%; margin-top: auto; }
+.desk input[aria-invalid="true"] { border-color: #ff8f85; }
+.desk small, .answer small { color: var(--t2); } .answer small { color: var(--dim); }
+.answer { margin: .4rem 0 .8rem; } .answer p { margin: .25rem 0; } .answer .value { font-family: var(--mono); font-size: 1.1rem; overflow-wrap: anywhere; }
+.answer .FITS { color: #6fd39a; font-weight: 600; } .answer .DOES_NOT_FIT { color: #ff8f85; font-weight: 600; }

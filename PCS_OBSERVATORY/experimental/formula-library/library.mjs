@@ -1,5 +1,7 @@
-/* The PCS Formula Library: shows data.json. Nothing is computed here and nothing is sent anywhere.
- * What was checked, and where, was decided before by the library's own programs. */
+/* The PCS Formula Library: shows data.json, and lets a visitor put numbers into a formula. Nothing is sent anywhere.
+ * What was checked, and where, was decided before by the library's own programs. A visitor's numbers never change a mark. */
+import { attempt } from './calc.mjs?v=lib-2';
+
 export const TIERS = { en: ['Basic', 'Intermediate', 'Advanced', 'Deep'], zh: ['基礎', '進階', '高級', '高深'] };
 export const CHECKS = {
   DERIVED: ['derived from other formulas', '由其他公式算出來'],
@@ -27,20 +29,27 @@ const WORDS = {
   observatory: ['PCS Observatory', 'PCS 觀測站'],
   laboratory: ['Mathematical Verification', '數學檢驗實驗室'],
   title: ['PCS Formula Library', 'PCS 公式庫'],
-  how: ['A program gives every mark, not a person. Anything that does not pass stays in the list and is marked. Mistakes found while the list was being written were corrected before it was published. The checks ran on our side; they cannot be run on this page yet.',
-    '每個標記都由程式決定，不看人的喜好。沒有通過的也留在清單裡，照樣標出來；編寫時算出不符的，公開前已先改正。檢驗是在我們這邊跑的，這個網頁還不能重跑。'],
+  how: ['A program gives every mark, not a person. Anything that does not pass stays in the list and is marked. Mistakes found while the list was being written were corrected before it was published. The checks ran on our side. For ${n} formulas you can put in your own numbers here, and your browser works them out.',
+    '每個標記都由程式決定，不看人的喜好。沒有通過的也留在清單裡，照樣標出來；編寫時算出不符的，公開前已先改正。檢驗是在我們這邊跑的。其中 ${n} 條可以在這裡代入你自己的數字，由你的瀏覽器計算。'],
   limits: ['“Passed” is not a proof of a theorem. It holds for the numbers and the range that were computed. Some entries belong to the same subjects as the Millennium problems. None of them says whether a problem is solved.',
     '「通過」不是定理的證明，只對算過的數值和範圍有效。有些條目和千禧年難題同一個領域，但沒有一條能說明難題是否解決。'],
   search: ['Search a name, a field or a code', '搜尋名稱、領域或代號'],
   kinds: [['Formulas and models', 'Formulas', 'Models'], ['公式和模型', '公式', '模型']],
   origins: [['Original and new', 'Original', 'New'], ['原有和新增', '原有', '新增']],
   allTiers: ['All levels', '四級全部'], allFields: ['All fields', '全部領域'],
-  states: [['Any source', 'No source yet'], ['不限出處', '待補出處']],
+  states: [['Everything', 'You can try numbers', 'No source yet'], ['不限', '可以代數字試算', '待補出處']],
+  tryIt: ['Try your own numbers', '代數字試算'], reset: ['Start again', '重設'],
+  leaveBlank: ['leave blank to compute it', '留空就會算出來'], left: ['Left side', '左邊'], right: ['Right side', '右邊'],
+  FITS: ['✓ These numbers fit', '✓ 這組數字相符'], DOES_NOT_FIT: ['✕ These numbers do not fit', '✕ 這組數字不相符'], roundedFit: ['to the digits you wrote', '到你填的位數為止'],
+  off: ['they differ by', '相差'], lost: ['Digits cancel here. Reliable digits, about', '計算時位數互相抵消，可靠的位數大約只有'],
+  MISSING: ['Fill in', '還要填'], NOT_A_NUMBER: ['This is not a number', '這格不是數字'], NO_VALUE: ['There is no real value for these numbers.', '這組數字算不出實數。'],
+  whole: ['should be a whole number', '應該是整數'], positive: ['was checked for positive numbers only', '只驗過正數'], outside: ['was checked only from', '只驗過的範圍是'],
+  onlyThese: ['This is about these numbers only. It does not change the mark above.', '這只說明這一組數字，不會改變上面的標記。'],
   allMarks: ['All marks', '全部標記'],
   total: ['Total', '合計'], more: ['Show 100 more', '再顯示 100 條'], none: ['Nothing matches.', '沒有符合的條目。'],
   check: ['Check', '檢驗'], range: ['Checked for', '驗過的範圍'], given: ['Starting from', '前提'], source: ['Source', '出處'],
-  noSource: ['none found yet', '還沒找到'], record: ['the original record', '原紀錄'], same: ['Same as', '同一件事'], note: ['Note (Chinese)', '說明'],
-  symbols: ['Symbols (Chinese)', '符號'], parameters: ['Parameters (Chinese)', '參數'], result: ['Result', '結果'], limit: ['Holds for (Chinese)', '適用範圍'],
+  noSource: ['none found yet', '還沒找到'], record: ['the original record', '原紀錄'], same: ['Same as', '同一件事'], note: ['Note', '說明'],
+  symbols: ['Symbols', '符號'], parameters: ['Parameters', '參數'], result: ['Result', '結果'], limit: ['Holds for', '適用範圍'],
   got: ['computed', '算出'], expected: ['expected', '應為'], models: ['Models', '模型'],
   sources: ['Sources and their licences', '來源與授權'],
   sourcesNote: ['Only formulas, our own words and places in the sources are kept here, no text of a source.', '這裡只放公式、我們自己的說明和位置，沒有放任何來源的原文。'],
@@ -53,11 +62,19 @@ export const number = (v) => (typeof v !== 'number' ? String(v) : Number.isInteg
 export function select(entries, { q = '', k = '', o = '', t = '', f = '', s = '', j = '' } = {}) {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return entries.filter((x) => (!k || x.k === k) && (o === '' || x.o === +o) && (t === '' || x.t === +t) && (!f || x.F === f)
-    && (!s || x.l === 'NEEDS_SOURCE') && (!j || x.j === j)
+    && (!s || (s === 'try' ? Boolean(x.q) : x.l === 'NEEDS_SOURCE')) && (!j || x.j === j)
     && words.every((w) => `${x.z} ${x.e} ${x.i} ${x.f} ${x.F}`.toLowerCase().includes(w)));
 }
 export const sorted = (entries) => [...entries].sort((a, b) => a.o - b.o || a.k.localeCompare(b.k) || a.t - b.t || a.F.localeCompare(b.F));
 export const counts = (entries) => [['f', 0], ['f', 1], ['m', 0], ['m', 1]].map(([k, o]) => [k, o, [0, 1, 2, 3].map((t) => entries.filter((x) => x.k === k && x.o === o && x.t === t).length)]);
+
+/* which numbers lie outside what was checked: a warning, not a refusal */
+export function warnings(domain, value) {
+  const [kind, lo, hi] = domain.split(' ');
+  if (kind === 'n' && !Number.isInteger(value)) return 'whole';
+  if (lo !== undefined && (value < +lo || value > +hi)) return 'outside';
+  return kind === '+' && value <= 0 ? 'positive' : null;
+}
 
 function start() {
   const $ = (id) => document.getElementById(id);
@@ -73,25 +90,64 @@ function start() {
     const head = el('div', null, { className: 'head' });
     const L = lang === 'zh' ? 1 : 0;
     head.append(el('h3', nameOf(x, lang)), el('span', `${MARKS[x.j][0]} ${MARKS[x.j][1][L]}`, { className: `mark ${x.j}`, title: MARKS[x.j][2][L] }), el('span', TIERS[lang][x.t], { className: `tag t${x.t}` }), el('span', w('origins')[x.o + 1], { className: 'tag' }), el('a', x.i, { className: 'tag', href: `#${x.i}` }));
-    const eq = el('div', x.m ? null : x.x, { className: x.m ? 'eq' : 'eq text', tabIndex: 0 });
+    const eq = el('div', x.m ? null : (lang === 'en' && x.X) || x.x, { className: x.m ? 'eq' : 'eq text', tabIndex: 0 });
     if (x.m) eq.innerHTML = x.m; // typeset by our own program, from our own file
     const facts = el('dl');
     const row = (label, value) => { if (value) facts.append(el('dt', label), el('dd', value)); };
     row(w('check'), CHECKS[x.c][lang === 'zh' ? 1 : 0]);
     if (x.w && x.w.includes('≤')) row(w('range'), x.w);
     row(w('given'), x.g);
-    for (const r of x.R ?? []) row(w('result'), `${r[0]}：${w('got')} ${number(r[1])}，${w('expected')} ${number(r[2])}`);
-    row(x.k === 'm' ? w('limit') : w('note'), x.n);
+    for (const r of x.R ?? []) row(w('result'), L ? `${r[0]}：${w('got')} ${number(r[1])}，${w('expected')} ${number(r[2])}` : `${r[3]}: ${w('got')} ${number(r[1])}, ${w('expected')} ${number(r[2])}`);
+    row(x.k === 'm' ? w('limit') : w('note'), L ? x.n : x.N ?? x.n);
     if (x.r) row(w('same'), x.r);
     if (x.k === 'f') row(w('source'), x.l === 'NEEDS_SOURCE' ? w('noSource') : x.l === 'IN_RECORD' ? w('record') : `${lang === 'zh' ? x.s : x.s.replace(/，PDF 第 (\d+) 頁/, ', PDF page $1').replace(/，第 (.+) 章/, ', chapter $1')} · ${PLACES[x.l][lang === 'zh' ? 1 : 0]}`);
     box.append(head, eq, facts);
     if (x.v?.length) {
       const more = el('details');
-      const list = x.v.map((v) => (x.k === 'm' ? `${v[0]} = ${number(v[1])}${v[2] && v[2] !== '1' ? ` ${v[2]}` : ''}` : `${v[0]}：${v[1]}${v[2] && v[2] !== '1' ? `（${v[2]}）` : ''}`));
-      more.append(el('summary', w(x.k === 'm' ? 'parameters' : 'symbols')), el('p', list.join('；')));
+      const unit = (u) => (u && u !== '1' ? ` ${u}` : '');
+      const list = x.v.map((v) => (x.k === 'm' ? `${v[L]} = ${number(v[2])}${unit(v[3])}` : `${v[5]}${L ? '：' : ': '}${v[L ? 1 : 3]}${v[2] && v[2] !== '1' ? (L ? `（${v[2]}）` : ` (${v[2]})`) : ''}`));
+      more.append(el('summary', w(x.k === 'm' ? 'parameters' : 'symbols')), el('p', list.join(L ? '；' : '; ')));
       box.append(more);
     }
+    if (x.q) {
+      const calc = el('details', null, { className: 'try' }); calc.append(el('summary', w('tryIt')));
+      calc.addEventListener('toggle', () => { if (calc.open && calc.children.length === 1) calc.append(bench(x)); });
+      box.append(calc);
+    }
     return box;
+  }
+
+  function bench(x) {
+    const L = lang === 'zh' ? 1 : 0; const { q } = x; const desk = el('div'); const grid = el('div', null, { className: 'desk' }); const inputs = {};
+    const about = Object.fromEntries(x.v.map((v) => [v[0], v]));
+    for (const k of [...(q.one ? [q.L] : []), ...Object.keys(q.d)]) {
+      const v = about[k]; const label = el('label'); const input = el('input', null, { type: 'text', inputMode: 'text', autocomplete: 'off', spellcheck: false, value: k in q.d ? String(q.d[k]) : '', placeholder: k in q.d ? '' : w('leaveBlank') });
+      label.append(el('span', `${v[5]}${L ? '：' : ': '}${v[L ? 1 : 3]}${v[2] !== '1' ? ` (${v[2]})` : ''}`), input, el('small')); inputs[k] = input; grid.append(label);
+    }
+    const out = el('div', null, { className: 'answer' }); out.setAttribute('role', 'status'); const reset = el('button', w('reset'), { type: 'button' });
+    const show = (v) => (v !== 0 && (Math.abs(v) >= 1e7 || Math.abs(v) < 1e-4) ? v.toExponential(9).replace(/\.?0+e/, 'e') : String(+v.toPrecision(10)));
+    const run = () => {
+      const texts = Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value])); const a = attempt(q, texts); const lines = [];
+      for (const [k, i] of Object.entries(inputs)) {
+        const n = i.value.trim() ? attempt({ L: 0, r: '=', R: k, d: { [k]: 0 } }, { [k]: i.value }) : null; const d = about[k][4]; const what = n?.state === 'NOT_A_NUMBER' ? 'NOT_A_NUMBER' : n && Number.isFinite(n.R) ? warnings(d, n.R) : null;
+        i.parentElement.lastChild.textContent = what ? `${w(what)}${what === 'outside' ? ` ${d.split(' ').slice(1).join(L ? ' 到 ' : ' to ')}` : ''}` : ''; i.setAttribute('aria-invalid', String(what === 'NOT_A_NUMBER'));
+      }
+      if (a.state === 'MISSING') lines.push(el('p', `${w('MISSING')} ${about[a.at][5]}`));
+      else if (a.state === 'NO_VALUE') lines.push(el('p', w('NO_VALUE')));
+      else if (a.state !== 'NOT_A_NUMBER') {
+        if (a.state === 'VALUE') lines.push(el('p', `${about[q.L][5]} = ${show(a.R)}${about[q.L][2] !== '1' ? ` ${about[q.L][2]}` : ''}`, { className: 'value' }));
+        else {
+          lines.push(el('p', `${w('left')} ${show(a.L)}  ${{ '=': '|', '<=': '≤', '>=': '≥' }[q.r]}  ${w('right')} ${show(a.R)}`, { className: 'value' }));
+          const gap = a.state === 'DOES_NOT_FIT' && q.r === '=' ? `${L ? '，' : '; '}${w('off')} ${a.off * 100 < 0.001 ? (a.off * 100).toExponential(1) : +(a.off * 100).toPrecision(3)}%` : '';
+          lines.push(el('p', `${w(a.state)}${a.rounded ? `${L ? '，' : ' '}${w('roundedFit')}` : ''}${gap}`, { className: a.state }));
+        }
+        if (a.digits < 6 && a.L !== 0 && a.R !== 0) lines.push(el('p', `${w('lost')} ${a.digits}`));
+        lines.push(el('small', w('onlyThese')));
+      }
+      out.replaceChildren(...lines);
+    };
+    grid.addEventListener('input', run); reset.addEventListener('click', () => { for (const [k, i] of Object.entries(inputs)) i.value = k in q.d ? String(q.d[k]) : ''; run(); });
+    desk.append(grid, out, reset); run(); return desk;
   }
 
   const filters = () => Object.fromEntries(['q', 'j', 'k', 'o', 't', 'f', 's'].map((id) => [id, $(id).value]));
@@ -112,7 +168,7 @@ function start() {
   function frame() {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
     document.title = w('title');
-    for (const e of document.querySelectorAll('[data-i18n]')) e.textContent = w(e.dataset.i18n);
+    for (const e of document.querySelectorAll('[data-i18n]')) e.textContent = w(e.dataset.i18n).replace('${n}', data ? data.entries.filter((x) => x.q).length.toLocaleString('en') : '…');
     for (const b of document.querySelectorAll('[data-lang]')) { b.classList.toggle('is-active', b.dataset.lang === lang); b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); }
     $('q').placeholder = w('search'); $('more').textContent = w('more');
     if (!data) return;
@@ -128,7 +184,7 @@ function start() {
     fill('t', [['', w('allTiers')], ...TIERS[lang].map((t, i) => [String(i), t])], w('allTiers'));
     const fields = new Map(); for (const x of data.entries) { const f = fields.get(x.F) ?? { name: lang === 'zh' ? x.f : x.F, n: 0 }; f.n += 1; fields.set(x.F, f); }
     fill('f', [['', w('allFields')], ...[...fields].sort((a, b) => a[1].name.localeCompare(b[1].name, lang === 'zh' ? 'zh-Hant' : 'en')).map(([v, f]) => [v, `${f.name} (${f.n})`])], w('allFields'));
-    fill('s', [['', w('states')[0]], ['source', w('states')[1]]], w('states')[0]);
+    fill('s', [['', w('states')[0]], ['try', w('states')[1]], ['source', w('states')[2]]], w('states')[0]);
     const L = lang === 'zh' ? 1 : 0; const per = Object.keys(MARKS).map((m) => [m, data.entries.filter((x) => x.j === m).length]);
     fill('j', [['', w('allMarks')], ...per.map(([m, n]) => [m, `${MARKS[m][0]} ${MARKS[m][1][L]} (${n.toLocaleString('en')})`])], w('allMarks'));
     $('marks').replaceChildren(...per.map(([m, n]) => { const li = el('li'); const b = el('button', null, { type: 'button', className: `mark ${m}` }); b.append(el('strong', n.toLocaleString('en')), document.createTextNode(` ${MARKS[m][0]} ${MARKS[m][1][L]}`)); b.addEventListener('click', () => { $('j').value = m; shown = PAGE; draw(); $('filters').scrollIntoView(); }); li.append(b, el('span', MARKS[m][2][L])); return li; }));
@@ -149,7 +205,7 @@ function start() {
   $('more').addEventListener('click', () => { shown += PAGE; draw(); });
   addEventListener('hashchange', () => data && toHash());
   frame();
-  fetch('./data.json?v=lib-1').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  fetch('./data.json?v=lib-2').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => { data = { ...d, entries: sorted(d.entries) }; frame(); draw(); toHash(); })
     .catch(() => { $('list').replaceChildren(el('p', w('failed'))); });
 }

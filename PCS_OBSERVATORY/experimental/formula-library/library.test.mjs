@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { CHECKS, MARKS, PLACES, TIERS, counts, nameOf, number, select, sorted, say } from './library.mjs';
+import { CHECKS, MARKS, PLACES, TIERS, counts, nameOf, number, select, sorted, say, warnings } from './library.mjs';
 
 const at = (f) => new URL(f, import.meta.url);
 const data = JSON.parse(readFileSync(at('./data.json'), 'utf8'));
@@ -59,7 +59,22 @@ test('both languages say everything; numbers read well', () => {
 test('there is a way in and a way back, and the page sends nothing', () => {
   assert.match(readFileSync(at('../../index.html'), 'utf8'), /data-formula-library-entry href="\.\/experimental\/formula-library\/"/);
   const page = readFileSync(at('./index.html'), 'utf8'); assert.match(page, /href="\.\.\/\.\.\/"/);
-  const code = readFileSync(at('./library.mjs'), 'utf8'); assert.deepEqual([...code.matchAll(/fetch\('([^']+)'/g)].map((m) => m[1]), ['./data.json?v=lib-1']);
+  const code = readFileSync(at('./library.mjs'), 'utf8'); assert.deepEqual([...code.matchAll(/fetch\('([^']+)'/g)].map((m) => m[1]), ['./data.json?v=lib-2']);
   assert.doesNotMatch(code, /XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(/);
   assert.doesNotMatch(page + readFileSync(at('./library.css'), 'utf8'), /(src|href)="https?:|url\(/);
+});
+
+test('the English page has no Chinese left in it', () => {
+  const han = /\p{Script=Han}/u; const left = [];
+  for (const x of E) {
+    const shown = [x.e, x.F, x.g, x.w, x.N ?? x.n, x.m ? '' : x.X ?? x.x, ...(x.R ?? []).map((r) => r[3]), ...(x.v ?? []).map((v) => (x.k === 'm' ? `${v[0]} ${v[3]}` : `${v[0]} ${v[2]} ${v[3]}`)), (x.s ?? '').replace(/，PDF 第 (\d+) 頁/, '').replace(/，第 (.+) 章/, '')];
+    if (!['NEEDS_SOURCE', 'IN_RECORD'].includes(x.l) || x.k === 'm') for (const t of shown) if (t && han.test(t)) left.push([x.i, t]);
+    if (['NEEDS_SOURCE', 'IN_RECORD'].includes(x.l)) for (const t of shown.slice(0, -1)) if (t && han.test(t)) left.push([x.i, t]);
+  }
+  assert.deepEqual(left.slice(0, 10), [], `${left.length}`);
+});
+
+test('a number outside what was checked is pointed out', () => {
+  assert.equal(warnings('+', -1), 'positive'); assert.equal(warnings('+', 2), null); assert.equal(warnings('n', 2.5), 'whole'); assert.equal(warnings('n 1 6', 9), 'outside'); assert.equal(warnings('r -1 1', 0.5), null);
+  assert.ok(select(E, { s: 'try' }).length > 1000 && select(E, { s: 'try' }).every((x) => x.q));
 });

@@ -67,3 +67,26 @@ test('a link to one entry opens it, more can be shown, and nothing runs off the 
     assert.ok(await run('return document.documentElement.scrollWidth - document.documentElement.clientWidth <= 1'), `the page runs off the side at ${width}`);
   }
 });
+
+test('this browser gives the reference values for every formula that can be tried', async () => {
+  await run(`window.tried = null; Promise.all([import('/PCS_OBSERVATORY/experimental/formula-library/calc.mjs?v=lib-2'), fetch('./data.json?v=lib-2').then((r) => r.json()), fetch('./calc-cases.json').then((r) => r.json())]).then(([{ work, attempt }, data, cases]) => {
+    const wrong = []; let values = 0; let formulas = 0;
+    for (const x of data.entries.filter((e) => e.q)) {
+      formulas += 1;
+      for (const [env, L, R] of cases[x.i]) for (const [tree, want] of [[x.q.L, L], [x.q.R, R]]) if (want !== null) { const [v, e] = work(tree, env); values += 1; if (!(Math.abs(v - want) <= Math.max(1e-11 * Math.abs(want), 4 * e))) wrong.push([x.i, v, want]); }
+      const first = attempt(x.q, Object.fromEntries(Object.entries(x.q.d).map(([k, v]) => [k, String(v)]))); if (first.state !== (x.q.one ? 'VALUE' : 'FITS')) wrong.push([x.i, first.state]);
+    }
+    window.tried = { formulas, values, wrong };
+  }).catch((error) => { window.tried = { error: String(error) }; });`);
+  await waitFor('return window.tried !== null', 'the calculations'); const tried = await run('return window.tried');
+  console.log(`# ${tried.formulas} formulas, ${tried.values} values`);
+  assert.deepEqual(tried.wrong, [], JSON.stringify(tried).slice(0, 400)); assert.equal(tried.formulas, E.filter((x) => x.q).length); assert.ok(tried.values > 4000);
+});
+
+test('numbers can be put into a formula, and the English page shows no Chinese', async () => {
+  await set('q', 'CF-DYN-KINETIC-FRICTION'); await run("document.querySelector('.try').open = true"); await waitFor("return document.querySelector('.try .answer') !== null", 'the inputs');
+  const type = (i, v) => run("const e = document.querySelectorAll('.try input')[arguments[0]]; e.value = arguments[1]; e.dispatchEvent(new Event('input', { bubbles: true })); return document.querySelector('.try .answer').textContent", i, v);
+  await type(1, '10'); assert.match(await type(2, '0.3'), /= 3 N/); assert.match(await type(0, '3'), /These numbers fit/); assert.match(await type(0, '4'), /do not fit; they differ by 25%/);
+  await set('q', ''); await run("for (const d of document.querySelectorAll('#list details')) d.open = true"); await sleep(500);
+  assert.deepEqual((await run("return [...document.querySelectorAll('#list article')].map((e) => e.textContent)")).filter((t) => /\p{Script=Han}/u.test(t)).slice(0, 3), []);
+});

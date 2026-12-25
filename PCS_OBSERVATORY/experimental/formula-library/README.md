@@ -17,8 +17,15 @@ from what the checks wrote:
 
 An entry that fails stays in the list and is marked. `PASSED` is not a proof. No entry says
 whether a Millennium problem is solved. The page holds formulas, our own words and places
-in the sources, no text of a source. Its own code computes nothing and sends nothing. The
+in the sources, no text of a source. Its own code sends nothing. The
 site's host, Cloudflare, adds its visit counter to this page, as it does to other pages.
 
-The page is separate from PCS-MVL V2, which is frozen. Tests: `node --test library.test.mjs`.
+A visitor can put numbers into the formulas that need only ordinary functions and finite
+sums. `calc.mjs` works them out in the browser from the steps in `data.json`; it has no
+`eval`. What it says is about those numbers only and never changes a mark.
+`calc-cases.json` holds the values SymPy gave at 40 digits, and `calc.test.mjs` compares
+every formula with them. Formulas with integrals, derivatives, limits, infinite sums or
+special functions cannot be tried here.
+
+The page is separate from PCS-MVL V2, which is frozen. Tests: `node --test library.test.mjs calc.test.mjs`.
 Firefox and Safari on the live page: `other-browsers.mjs`.
