@@ -18,7 +18,8 @@
 > ```
 >
 > What was found and repaired is in `PCS-MVL-V2-CLAIMED-PAPERS-02.md`. Of the files
-> that changed, the site's page uses `import-paper.mjs` only.
+> that changed, the site's page uses `import-paper.mjs` only. The suite is 550 tests: 528
+> in Node and 22 in a browser. All passed on macOS and Linux before the release.
 
 > **Amendment 12 · 2026-12-25 · deployed, accepted and frozen.** The release of
 > Amendment 11 is on the live site and passed there. It was part of the same

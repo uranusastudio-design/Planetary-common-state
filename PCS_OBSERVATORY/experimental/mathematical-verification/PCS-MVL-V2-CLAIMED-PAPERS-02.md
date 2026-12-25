@@ -105,6 +105,10 @@ The three older papers were read again: 845 references for BSD (856 before), 193
 two guard what was already right. `borrowed-digits.test.mjs`, 4 tests: 2 fail on the
 code before, 2 guard that true refutations are kept. Every sample is written here.
 
+The whole suite, 550 tests, ran at `ab5fcf58` on GitHub (run 51713057127): 550 passed and
+none was skipped on macOS and on three Ubuntu machines. Safari passed 8 of 8 and 3 of 3,
+Firefox 7 with 1 skipped and 3 of 3. The mutation run and the neighbouring modules passed.
+
 ## 5 · What this does not show
 
 - PCS judged no proof, and no capability status changes. CAP-02 is still 0 of 67.
