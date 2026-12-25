@@ -1,9 +1,15 @@
 > Newest first. Each entry describes its own day; what is true now is in
 > `PCS-MVL-CURRENT-STATUS.md`.
 
+## The second round of papers is live, and V2 is frozen again (2026-12-25)
+
+Live as `9ee5e26e`, and passed on the live site in Chrome, Firefox and Safari. Two Macs
+of the first run never started, so Safari was measured in a second run, on one Mac.
+Amendment 14 of `PCS-MVL-V2-FREEZE-RECORD-01.md`.
+
 ## Ten more papers read, by people and by AI, and eleven defects repaired (2026-12-25)
 
-Not live yet. Two steps printed in papers came out false: a determinant that has to be
+Two steps printed in papers came out false: a determinant that has to be
 constant is not, in a paper its author has withdrawn, and a coefficient printed as 1/16
 is 1/48, which does no harm there. Claude transcribed both steps. Reading the papers met
 nine defects of the reader, and sending Alvin's formula library through PCS met one more,

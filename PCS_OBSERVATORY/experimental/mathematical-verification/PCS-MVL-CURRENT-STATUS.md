@@ -7,10 +7,10 @@ PCS 可以做數學運算、找反例、檢查引用與推論的帳目，也能�
 **它沒有驗證過任何一篇論文的證明，也不能說明任何千禧年難題是否已經解決。**
 
 ```
-ENGINEERING_VERSION                 = REOPENED
+ENGINEERING_VERSION                 = FROZEN
 RELEASE_SCOPE                       = LIMITED_ENGINEERING_RELEASE
-DEPLOYMENT_STATUS                   = PENDING
-PRODUCTION_ACCEPTANCE               = PENDING
+DEPLOYMENT_STATUS                   = DEPLOYED
+PRODUCTION_ACCEPTANCE               = PASS
 SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
 ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
 G-REL-01                            = CLOSED
@@ -18,9 +18,8 @@ G-U7-01                             = OPEN
 U8_STEP_4                           = NOT_COMPLETE
 ```
 
-V2 was reopened on 2026-12-25 to read more papers, and these statuses describe that
-version. It is Amendment 13 of `PCS-MVL-V2-FREEZE-RECORD-01.md`. The release before it,
-`25fc5134`, is deployed, accepted and frozen, as Amendment 12 says.
+The frozen release, its commit and its rollback point are in the newest amendment
+of `PCS-MVL-V2-FREEZE-RECORD-01.md`.
 
 ## The research axis
 

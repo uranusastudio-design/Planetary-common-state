@@ -1,5 +1,35 @@
 # PCS-MVL V2 · FINAL FREEZE RECORD
 
+> **Amendment 14 · 2026-12-25 · deployed, accepted and frozen.** The release of
+> Amendment 13 is on the live site and passed there. Alvin ordered the deployment with
+> 「推送部署」 and the freeze with 「好 把V2凍結後開始做這一頁」. The page meant there is a
+> separate one, for the formula library. It is not part of V2.
+>
+> ```
+> ENGINEERING_VERSION                 = FROZEN
+> FROZEN_RELEASE                      = 9ee5e26e
+> ROLLBACK_POINT                      = 25fc5134
+> DEPLOYMENT_STATUS                   = DEPLOYED
+> PRODUCTION_ACCEPTANCE               = PASS
+> SCIENTIFIC_CAPABILITY               = PARTIALLY_DEMONSTRATED
+> ORIGINAL_SCIENTIFIC_ACCEPTANCE_GATE = FAIL
+> G-U7-01                             = OPEN
+> U8_STEP_4                           = NOT_COMPLETE
+> ```
+>
+> On the live site every file of this release is the file of that commit, 597 of 597, and
+> so are the 451 of the other modules. On the laboratory page Chrome passed 18 tests and
+> skipped 4 that only work locally, Firefox passed 7 and skipped 1, and Safari passed 8 of
+> 8. On the research axis Firefox and Safari passed 3 of 3.
+>
+> Safari was measured on one Mac, with macOS 15.8.3. The first run (51716980424) shows as
+> failed because its two Macs never started: GitHub no longer offers one of them, and had
+> no free machine for the other. No test ran there, so nothing was found or passed. The
+> result comes from the second run, 51719933478, whose other two Macs were still waiting
+> for a machine when this was written.
+>
+> The commit that adds this amendment changes records only. Muse has not run this release.
+
 > **Amendment 13 · 2026-12-25 · reopened to read more papers.** Alvin's instruction:
 > 「PCS-MVL V2」「你盡量做 盡量拿AI發表 或是有人發表的論文檢驗 你除錯 完善」. Reopened: the
 > reader of papers (`import-paper.mjs`, `build-paper-manifest.mjs`,
