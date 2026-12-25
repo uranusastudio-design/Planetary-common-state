@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { SIDE, WAYS, covered, motion, number, say } from './kakeya.mjs';
+import { FILLED, STEPS, THIN, direction, tell, word } from './ball.mjs';
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const ALL = [...Object.values(WAYS).map(([w, c]) => [w, c]), ['point', 0.25], ['point', 0.8], ['point', 1]];
@@ -67,8 +68,8 @@ test('both proofs are credited to all their authors, in both languages', () => {
 test('both languages say everything; there is a way in and a way back; the page sends nothing', () => {
   for (const k of ['play', 'pause', 'turn', 'place', 'ways', 'room', 'turned', 'swept', 'whole', 'times', 'own', 'picture']) assert.ok(say(k, 'en') && say(k, 'zh') && say(k, 'en') !== say(k, 'zh'), k);
   assert.match(read('../../index.html'), /data-kakeya-entry href="\.\/experimental\/kakeya\/"/); const page = read('./index.html'); assert.match(page, /href="\.\.\/\.\.\/"/);
-  const code = read('./kakeya.mjs'); assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(|innerHTML/); assert.doesNotMatch(page, /src="https?:|<link[^>]+https?:/); assert.doesNotMatch(read('./kakeya.css'), /url\(/);
-  const v = [...page.matchAll(/\?v=([\w-]+)"/g)].map((m) => m[1]); assert.equal(v.length, 2); assert.equal(new Set(v).size, 1);
+  const code = read('./kakeya.mjs') + read('./ball.mjs'); assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(|innerHTML/); assert.doesNotMatch(page, /src="https?:|<link[^>]+https?:/); assert.doesNotMatch(read('./kakeya.css'), /url\(/);
+  const v = [...page.matchAll(/\?v=([\w-]+)"/g)].map((m) => m[1]); assert.equal(v.length, 3); assert.equal(new Set(v).size, 1);
 });
 
 test('the pencil lead is drawn in both languages, and stands still for a visitor who asks for less motion', () => {
@@ -76,4 +77,19 @@ test('the pencil lead is drawn in both languages, and stands still for a visitor
   const pictures = drawn.map((f) => f.match(/<svg.*?<\/svg>/gs)); assert.equal(pictures[0].length, 3); assert.deepEqual(pictures[0], pictures[1]);
   assert.match(drawn[0], /upright/); assert.match(drawn[1], /垂直立著/);
   const css = read('./kakeya.css'); assert.doesNotMatch(css.replace(/@media \(prefers-reduced-motion: no-preference\) \{.*\}\n/, ''), /animation:/);
+});
+
+test('the ball fills up as the page says, counted again with other points', () => {
+  assert.equal(STEPS.length, FILLED.length); assert.deepEqual(direction(0).map((v) => Math.abs(Math.round(v))), [0, 0, 1]); const D = Array.from({ length: STEPS.at(-1) }, (_, i) => direction(i));
+  for (const d of D) near(Math.hypot(...d), 1, 1e-9, 'length'); for (const s of [0, 1, 2]) near(D.reduce((a, d) => a + d[s] * d[s], 0) / D.length, 1 / 3, 1e-3, 'spread evenly');
+  let k = 5; const next = () => { k = (k * 48271) % 2147483647; return (2 * k) / 2147483647 - 1; }; const T = 30000; const first = [];
+  while (first.length < T) { const p = [next(), next(), next()]; const m = p[0] ** 2 + p[1] ** 2 + p[2] ** 2; if (m <= 1) { const i = D.findIndex((d) => m - (p[0] * d[0] + p[1] * d[1] + p[2] * d[2]) ** 2 <= THIN * THIN); first.push(i < 0 ? Infinity : i); } }
+  STEPS.forEach((n, i) => near((100 * first.filter((f) => f < n).length) / T, FILLED[i], 1.4, `${n} leads`));
+});
+
+test('the crossing leads are told in both languages, and Kakeya is not said to be solved by them', () => {
+  const page = read('./index.html'); assert.equal(page.match(/<figure class="ball">/g).length, 2); assert.equal(page.match(new RegExp(`max="${STEPS.length - 1}" step="1" value="0"`, 'g')).length, 2);
+  for (const k of ['stop', 'more', 'again', 'next']) assert.notEqual(word(k, 'en'), word(k, 'zh')); assert.equal(tell(0, 'en'), '1 lead, less than 1% of the ball filled'); assert.equal(tell(STEPS.length - 1, 'zh'), '10,000 根，球填滿 100%'); assert.equal(tell(0, 'zh'), '1 根，球填滿不到 1%'); assert.equal(tell(STEPS.length - 1, 'en'), '10,000 leads, 100% of the ball filled'); assert.match(page, /粗細是長度的 1\/40/); assert.equal(THIN, 1 / 40);
+  assert.match(page, /對原地轉來說，這就是最小的範圍。不過它只指著一個方向。/); assert.match(page, /for spinning in place that is the least it can take\. But it points in only one direction\./);
+  assert.match(page, /換成別的排法，還會是三維嗎？王虹與 Joshua Zahl 證明了，會/); assert.match(page, /with any other arrangement, is it still 3\? Hong Wang and Joshua Zahl proved that it is/); assert.match(read('./ball.mjs'), /prefers-reduced-motion: reduce/);
 });

@@ -9,6 +9,10 @@ Zahl for three dimensions, and closes with a direction of thought by Alvin Lin.
   and counts both areas again on a grid.
 - The three-dimensional theorem, the convex minimum and the "as small as we like" result are
   quoted from the papers listed on the page. Nothing here computes or checks them.
+- `ball.mjs` draws Alvin Lin's picture of leads that cross in one middle point until their ends
+  fill a ball. The leads stay still and only the end circles spin. How full the ball is was
+  counted with random points; the test counts again with other points. It is one arrangement,
+  shown as a picture, and proves nothing about the others.
 - The page sends nothing. The site's host, Cloudflare, adds its visit counter, as elsewhere.
 - It is separate from PCS-MVL V2, which is frozen, and from the Kakeya and rain-field modules.
 
