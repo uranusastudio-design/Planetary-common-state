@@ -23,3 +23,13 @@ test('both languages, nothing off the side, the references are there', async () 
   for (const w of [400, 1280]) { await wd('POST', `/session/${s}/window/rect`, { width: w, height: 900 }).catch(() => {}); assert.ok(await run('return document.documentElement.scrollWidth <= innerWidth + 1'), `${w}`); }
 });
 test('the way in from the observatory', async () => { await go(''); await until("return !!document.querySelector('[data-kakeya-entry]')", 'the link'); assert.match(await run("return document.querySelector('[data-kakeya-entry]').href"), /\/PCS_OBSERVATORY\/experimental\/kakeya\/$/); });
+test('the three drawings of the pencil lead are shown, and the circle is turning', async () => {
+  await go('experimental/kakeya/?lang=zh'); await until("return document.querySelectorAll('.way').length === 4", 'the page');
+  for (const l of ['en', 'zh']) {
+    await run("document.querySelector('[data-lang=' + arguments[0] + ']').click()", l);
+    const seen = await run("return [...document.querySelectorAll('.lead')].filter((e) => e.getClientRects().length).map((f) => [...f.querySelectorAll('svg')].map((g) => Math.round(g.getBoundingClientRect().width)))");
+    assert.equal(seen.length, 1, l); assert.equal(seen[0].length, 3, l); assert.ok(seen[0].every((w) => w >= 90), `${l} ${seen[0]}`); console.log(`#   ${l}: drawings ${seen[0].join(', ')} px wide`);
+  }
+  const turn = "const e = [...document.querySelectorAll('.spin')].find((x) => x.getClientRects().length); return getComputedStyle(e).transform"; const still = await run("return matchMedia('(prefers-reduced-motion: reduce)').matches"); const a = await run(turn); await sleep(700); const b = await run(turn); console.log(`#   less motion asked for: ${still}; ${a} -> ${b}`); assert.equal(a !== b, !still);
+  const c = await run("const s = [...document.querySelectorAll('.lead')].find((e) => e.getClientRects().length); const p = s.querySelector('.pin').getBoundingClientRect(); const w = s.querySelector('.swept').getBoundingClientRect(); return [p.x + p.width / 2 - w.x - w.width / 2, w.bottom - p.y - p.height / 2]"); assert.ok(Math.abs(c[0]) < 2 && Math.abs(c[1]) < 2, `${c}`);
+});
