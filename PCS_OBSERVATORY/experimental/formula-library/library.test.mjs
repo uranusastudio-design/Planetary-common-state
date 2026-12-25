@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { CHECKS, MARKS, PLACES, TIERS, counts, nameOf, number, select, sorted, say, warnings } from './library.mjs';
+import { CHECKS, MARKS, PLACES, TIERS, counts, latin, nameOf, number, place, select, sorted, say, warnings } from './library.mjs';
 
 const at = (f) => new URL(f, import.meta.url);
 const data = JSON.parse(readFileSync(at('./data.json'), 'utf8'));
@@ -59,19 +59,27 @@ test('both languages say everything; numbers read well', () => {
 test('there is a way in and a way back, and the page sends nothing', () => {
   assert.match(readFileSync(at('../../index.html'), 'utf8'), /data-formula-library-entry href="\.\/experimental\/formula-library\/"/);
   const page = readFileSync(at('./index.html'), 'utf8'); assert.match(page, /href="\.\.\/\.\.\/"/);
-  const code = readFileSync(at('./library.mjs'), 'utf8'); assert.deepEqual([...code.matchAll(/fetch\('([^']+)'/g)].map((m) => m[1]), ['./data.json?v=lib-2']);
+  const code = readFileSync(at('./library.mjs'), 'utf8'); assert.deepEqual([...code.matchAll(/fetch\('([^']+)'/g)].map((m) => m[1]), ['./data.json?v=lib-3']);
   assert.doesNotMatch(code, /XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(/);
   assert.doesNotMatch(page + readFileSync(at('./library.css'), 'utf8'), /(src|href)="https?:|url\(/);
 });
 
 test('the English page has no Chinese left in it', () => {
-  const han = /\p{Script=Han}/u; const left = [];
+  const han = /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u; const left = [];
   for (const x of E) {
-    const shown = [x.e, x.F, x.g, x.w, x.N ?? x.n, x.m ? '' : x.X ?? x.x, ...(x.R ?? []).map((r) => r[3]), ...(x.v ?? []).map((v) => (x.k === 'm' ? `${v[0]} ${v[3]}` : `${v[0]} ${v[2]} ${v[3]}`)), (x.s ?? '').replace(/，PDF 第 (\d+) 頁/, '').replace(/，第 (.+) 章/, '')];
-    if (!['NEEDS_SOURCE', 'IN_RECORD'].includes(x.l) || x.k === 'm') for (const t of shown) if (t && han.test(t)) left.push([x.i, t]);
-    if (['NEEDS_SOURCE', 'IN_RECORD'].includes(x.l)) for (const t of shown.slice(0, -1)) if (t && han.test(t)) left.push([x.i, t]);
+    const shown = [x.e, x.F, x.g, x.w, x.N ?? x.n, x.m ?? latin(x.X ?? x.x), ...(x.R ?? []).map((r) => r[3]), ...(x.v ?? []).map((v) => (x.k === 'm' ? `${v[0]} ${v[3]}` : `${v[0]} ${v[2]} ${v[3]}`)), x.s];
+    for (const t of shown) if (t && han.test(t)) left.push([x.i, t]);
   }
   assert.deepEqual(left.slice(0, 10), [], `${left.length}`);
+  assert.ok(data.sources.every((s) => !han.test(JSON.stringify(s))));
+  assert.equal(latin('u = f：∂ₜu = 0，f > 0（實）'.replace('實', 'real')), 'u = f: ∂ₜu = 0, f > 0 (real)');
+});
+
+test('a place in a source reads in the language of the page, and an entry without a source says so', () => {
+  assert.equal(place('A Book, PDF page 12', 'zh'), 'A Book，PDF 第 12 頁'); assert.equal(place('A Book, chapter 6.2', 'zh'), 'A Book，第 6.2 章'); assert.equal(place('A Book, PDF page 12', 'en'), 'A Book, PDF page 12');
+  const none = E.filter((x) => x.l === 'NEEDS_SOURCE'); assert.equal(none.length, 37); assert.ok(none.every((x) => !x.s));
+  for (const x of E.filter((y) => y.l === 'PAGE')) assert.match(x.s, /, PDF page \d+$/, x.i);
+  for (const s of data.sources) assert.match([s.u].flat()[0], /^https?:\/\//, s.t);
 });
 
 test('a number outside what was checked is pointed out', () => {

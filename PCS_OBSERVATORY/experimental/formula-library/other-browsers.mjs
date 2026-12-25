@@ -69,7 +69,7 @@ test('a link to one entry opens it, more can be shown, and nothing runs off the 
 });
 
 test('this browser gives the reference values for every formula that can be tried', async () => {
-  await run(`window.tried = null; Promise.all([import('/PCS_OBSERVATORY/experimental/formula-library/calc.mjs?v=lib-2'), fetch('./data.json?v=lib-2').then((r) => r.json()), fetch('./calc-cases.json').then((r) => r.json())]).then(([{ work, attempt }, data, cases]) => {
+  await run(`window.tried = null; Promise.all([import('/PCS_OBSERVATORY/experimental/formula-library/calc.mjs?v=lib-3'), fetch('./data.json?v=lib-3').then((r) => r.json()), fetch('./calc-cases.json').then((r) => r.json())]).then(([{ work, attempt }, data, cases]) => {
     const wrong = []; let values = 0; let formulas = 0;
     for (const x of data.entries.filter((e) => e.q)) {
       formulas += 1;

@@ -1,7 +1,13 @@
 /* The PCS Formula Library: shows data.json, and lets a visitor put numbers into a formula. Nothing is sent anywhere.
  * What was checked, and where, was decided before by the library's own programs. A visitor's numbers never change a mark. */
-import { attempt } from './calc.mjs?v=lib-2';
+import { attempt } from './calc.mjs?v=lib-3';
 
+/** an equation written with Chinese punctuation, for the English page */
+const WIDE = { '，': ', ', '：': ': ', '；': '; ', '、': ', ', '。': '. ', '（': ' (', '）': ')' };
+export const latin = (s) => s.replace(/\s*([，：；、。（）])\s*/g, (_, c) => WIDE[c]).trim();
+
+/** data.json keeps places in English; the Chinese page says the page or chapter in Chinese. */
+export const place = (s, lang) => (lang === 'zh' ? s.replace(/, PDF page (\d+)$/, '，PDF 第 $1 頁').replace(/, chapter ([^,]+)$/, '，第 $1 章') : s);
 export const TIERS = { en: ['Basic', 'Intermediate', 'Advanced', 'Deep'], zh: ['基礎', '進階', '高級', '高深'] };
 export const CHECKS = {
   DERIVED: ['derived from other formulas', '由其他公式算出來'],
@@ -52,6 +58,7 @@ const WORDS = {
   symbols: ['Symbols', '符號'], parameters: ['Parameters', '參數'], result: ['Result', '結果'], limit: ['Holds for', '適用範圍'],
   got: ['computed', '算出'], expected: ['expected', '應為'], models: ['Models', '模型'],
   sources: ['Sources and their licences', '來源與授權'],
+  newer: ['newer edition', '新版頁面'],
   sourcesNote: ['Only formulas, our own words and places in the sources are kept here, no text of a source.', '這裡只放公式、我們自己的說明和位置，沒有放任何來源的原文。'],
   failed: ['The list could not be loaded. Please reload the page.', '清單沒有載入，請重新整理。'],
 };
@@ -90,7 +97,7 @@ function start() {
     const head = el('div', null, { className: 'head' });
     const L = lang === 'zh' ? 1 : 0;
     head.append(el('h3', nameOf(x, lang)), el('span', `${MARKS[x.j][0]} ${MARKS[x.j][1][L]}`, { className: `mark ${x.j}`, title: MARKS[x.j][2][L] }), el('span', TIERS[lang][x.t], { className: `tag t${x.t}` }), el('span', w('origins')[x.o + 1], { className: 'tag' }), el('a', x.i, { className: 'tag', href: `#${x.i}` }));
-    const eq = el('div', x.m ? null : (lang === 'en' && x.X) || x.x, { className: x.m ? 'eq' : 'eq text', tabIndex: 0 });
+    const eq = el('div', x.m ? null : lang === 'en' ? latin(x.X || x.x) : x.x, { className: x.m ? 'eq' : 'eq text', tabIndex: 0 });
     if (x.m) eq.innerHTML = x.m; // typeset by our own program, from our own file
     const facts = el('dl');
     const row = (label, value) => { if (value) facts.append(el('dt', label), el('dd', value)); };
@@ -100,7 +107,7 @@ function start() {
     for (const r of x.R ?? []) row(w('result'), L ? `${r[0]}：${w('got')} ${number(r[1])}，${w('expected')} ${number(r[2])}` : `${r[3]}: ${w('got')} ${number(r[1])}, ${w('expected')} ${number(r[2])}`);
     row(x.k === 'm' ? w('limit') : w('note'), L ? x.n : x.N ?? x.n);
     if (x.r) row(w('same'), x.r);
-    if (x.k === 'f') row(w('source'), x.l === 'NEEDS_SOURCE' ? w('noSource') : x.l === 'IN_RECORD' ? w('record') : `${lang === 'zh' ? x.s : x.s.replace(/，PDF 第 (\d+) 頁/, ', PDF page $1').replace(/，第 (.+) 章/, ', chapter $1')} · ${PLACES[x.l][lang === 'zh' ? 1 : 0]}`);
+    if (x.k === 'f') row(w('source'), x.l === 'NEEDS_SOURCE' ? w('noSource') : x.l === 'IN_RECORD' ? w('record') : `${place(x.s, lang)} · ${PLACES[x.l][lang === 'zh' ? 1 : 0]}`);
     box.append(head, eq, facts);
     if (x.v?.length) {
       const more = el('details');
@@ -189,7 +196,7 @@ function start() {
     fill('j', [['', w('allMarks')], ...per.map(([m, n]) => [m, `${MARKS[m][0]} ${MARKS[m][1][L]} (${n.toLocaleString('en')})`])], w('allMarks'));
     $('marks').replaceChildren(...per.map(([m, n]) => { const li = el('li'); const b = el('button', null, { type: 'button', className: `mark ${m}` }); b.append(el('strong', n.toLocaleString('en')), document.createTextNode(` ${MARKS[m][0]} ${MARKS[m][1][L]}`)); b.addEventListener('click', () => { $('j').value = m; shown = PAGE; draw(); $('filters').scrollIntoView(); }); li.append(b, el('span', MARKS[m][2][L])); return li; }));
     $('q').setAttribute('aria-label', w('search'));
-    $('sources').replaceChildren(...data.sources.map((s) => { const li = el('li'); const url = Array.isArray(s.u) ? s.u[0] : s.u; li.append(/^https:/.test(url ?? '') ? el('a', s.t, { href: url, rel: 'noopener' }) : el('span', s.t), document.createTextNode(` ${[s.p, s.l].filter(Boolean).join(' · ')}`)); return li; }));
+    $('sources').replaceChildren(...data.sources.map((s) => { const li = el('li'); const url = Array.isArray(s.u) ? s.u[0] : s.u; li.append(/^https?:/.test(url ?? '') ? el('a', s.t, { href: url, rel: 'noopener' }) : el('span', s.t), document.createTextNode(` ${[s.p, s.l].filter(Boolean).join(' · ')}`)); if (s.u2) li.append(' · ', el('a', w('newer'), { href: s.u2, rel: 'noopener' })); return li; }));
   }
 
   function toHash() {
@@ -205,7 +212,7 @@ function start() {
   $('more').addEventListener('click', () => { shown += PAGE; draw(); });
   addEventListener('hashchange', () => data && toHash());
   frame();
-  fetch('./data.json?v=lib-2').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  fetch('./data.json?v=lib-3').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => { data = { ...d, entries: sorted(d.entries) }; frame(); draw(); toHash(); })
     .catch(() => { $('list').replaceChildren(el('p', w('failed'))); });
 }
