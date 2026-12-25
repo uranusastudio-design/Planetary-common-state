@@ -33,3 +33,15 @@ test('the three drawings of the pencil lead are shown, and the circle is turning
   const turn = "const e = [...document.querySelectorAll('.spin')].find((x) => x.getClientRects().length); return getComputedStyle(e).transform"; const still = await run("return matchMedia('(prefers-reduced-motion: reduce)').matches"); const a = await run(turn); await sleep(700); const b = await run(turn); console.log(`#   less motion asked for: ${still}; ${a} -> ${b}`); assert.equal(a !== b, !still);
   const c = await run("const s = [...document.querySelectorAll('.lead')].find((e) => e.getClientRects().length); const p = s.querySelector('.pin').getBoundingClientRect(); const w = s.querySelector('.swept').getBoundingClientRect(); return [p.x + p.width / 2 - w.x - w.width / 2, w.bottom - p.y - p.height / 2]"); assert.ok(Math.abs(c[0]) < 2 && Math.abs(c[1]) < 2, `${c}`);
 });
+test('the leads add up to a ball, the ball stands still and the end circles spin', async () => {
+  await go('experimental/kakeya/?lang=zh'); await until("return document.querySelectorAll('.way').length === 4", 'the page'); const still = await run("return matchMedia('(prefers-reduced-motion: reduce)').matches");
+  for (const l of ['zh', 'en']) {
+    await run("document.querySelector('[data-lang=' + arguments[0] + ']').click(); window.f = [...document.querySelectorAll('figure.ball')].find((e) => e.getClientRects().length); f.scrollIntoView({ block: 'center' })", l); await sleep(400);
+    if (l === 'zh') { const first = await run("return f.querySelector('.count').textContent"); if (still) assert.equal(first, '10,000 根，球填滿 100%'); else await until("return +f.querySelector('input').value >= 2", 'leads to be added'); }
+    const set = (k) => run("const r = f.querySelector('input'); r.value = arguments[0]; r.dispatchEvent(new Event('input')); const c = f.querySelector('canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; let h = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) n += 1; h = (h * 31 + d[i]) >>> 0; } const R = Math.min(c.width, c.height) * 0.47; return [f.querySelector('.count').textContent, n / (Math.PI * R * R), h]", String(k));
+    const few = await set(3); const full = await set(22); console.log(`#   ${l}: ${few[0]} (disc ${few[1].toFixed(2)}); ${full[0]} (disc ${full[1].toFixed(2)})`);
+    assert.equal(full[0], l === 'zh' ? '10,000 根，球填滿 100%' : '10,000 leads, 100% of the ball filled'); assert.ok(few[1] < 0.15 && full[1] > 0.97 && full[1] < 1.03, `${few[1]} ${full[1]}`);
+    await sleep(500); const later = await run("const c = f.querySelector('canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i]) >>> 0; return h"); assert.equal(later !== full[2], !still, `${l} spinning, less motion ${still}`);
+  }
+  console.log(`#   less motion asked for: ${still}`);
+});
