@@ -1,25 +1,29 @@
-name: Safari on the live page, repeated
-on: { push: { branches: [ci/mvl-axis-live-4] } }
+name: the live page, second round of papers
+on: { push: { branches: [ci/mvl-papers2-live] } }
 permissions: { contents: read }
 env:
-  TARGET: 25fc51341d91dfb50de1b1072894f5dbcfa1e2bb
+  TARGET: 9ee5e26ea35f77f6dd6112d08a95fffd66aa82bc
   SITE: https://planetarycommonstate.org
   MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
 defaults: { run: { shell: bash } }
 jobs:
-  mac:
-    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
-    runs-on: macos-15-intel
+  linux:
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - { uses: actions/checkout@v4, with: { ref: '${{ env.TARGET }}', path: src, fetch-depth: 0, filter: 'blob:none' } }
       - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
-      - { name: enable, run: 'sudo safaridriver --enable; cd $MV && git rev-parse HEAD' }
-      - name: the unchanged test, four times, every result kept
-        run: |
-          cd $MV; bad=0
-          for i in 1 2 3 4; do
-            echo "=== RUN ${{ matrix.n }}.$i"
-            if MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs; then echo "RESULT ${{ matrix.n }}.$i PASS"; else echo "RESULT ${{ matrix.n }}.$i FAIL"; bad=$((bad+1)); fi
-          done
-          echo "FAILED $bad OF 4"; test $bad -eq 0
+      - { name: files, run: 'cd $MV && node compare-deployment.mjs $SITE HEAD' }
+      - { name: chrome, if: always(), run: 'cd $MV && MVL_BROWSER=/usr/bin/google-chrome MVL_BASE_URL=$SITE node --test browser-e2e.test.mjs' }
+      - { name: firefox, if: always(), run: 'mkdir -p "$HOME/wd"; cd $MV; MVL_BASE_URL=$SITE MVL_SCRATCH="$HOME/wd" MVL_WEBDRIVER=/usr/bin/geckodriver node --test claimed-papers-01/other-browsers.mjs' }
+      - { name: firefox-axis, if: always(), run: 'cd $MV; MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/geckodriver node --test research-axis/other-browsers.mjs' }
+  mac:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-14] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - { uses: actions/checkout@v4, with: { ref: '${{ env.TARGET }}', path: src, fetch-depth: 0, filter: 'blob:none' } }
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - { name: enable, run: 'sw_vers; sudo safaridriver --enable' }
+      - { name: safari, if: always(), run: 'cd $MV && MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs' }
+      - { name: safari-axis, if: always(), run: 'cd $MV && MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test research-axis/other-browsers.mjs' }
