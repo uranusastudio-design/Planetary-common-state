@@ -24,6 +24,11 @@ result that contradicts ours is the most useful thing you can send back.
 > **After the fourth run · 2026-12-24.** You sent seven points. Six led to a repair and
 > one did not; the reasons are in `PCS-MVL-V2-RESEARCH-AXIS-01.md`. The newest commit on
 > `main` has 533 tests. If you still think the seventh is wrong, say so.
+>
+> **For the fifth run · 2026-12-25.** The reader of papers and the check of formulas were
+> repaired: `PCS-MVL-V2-CLAIMED-PAPERS-02.md`. The newest commit on `main` has 550 tests.
+> Please also try to make PCS call a true formula false, or a false one true. That is the
+> kind of mistake that was found this time.
 
 ## 1 · On the website
 
@@ -64,7 +69,7 @@ node --test --test-concurrency=1 *.test.mjs
 This fetches only what the tests need, about 31 MB. An ordinary `git clone` also
 works and takes several GB.
 
-Expect 533 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
+Expect 550 tests, 0 failed, 0 cancelled and **0 skipped**. Skipped tests mean
 `MVL_PYTHON` is not set, and the run does not count. Cancelled ones mean that no
 browser was found or it could not start: set `MVL_BROWSER` to its path **before**
 the run, so that all of it is one run. The first line of the browser's own error is
