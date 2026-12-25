@@ -1,9 +1,9 @@
-name: laboratory, with the research axis
-on: { push: { branches: [ci/mvl-axis-suite-2] } }
+name: laboratory, second round of papers
+on: { push: { branches: [ci/mvl-papers2-suite] } }
 permissions: { contents: read }
-concurrency: { group: mvl-axis-suite-2, cancel-in-progress: true }
+concurrency: { group: mvl-papers2-suite, cancel-in-progress: true }
 env:
-  TARGET: 25fc51341d91dfb50de1b1072894f5dbcfa1e2bb
+  TARGET: ab5fcf58ea05a664d35e1c1cbf43161452af493c
   MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
 defaults: { run: { shell: bash } }
 jobs:
