@@ -1,7 +1,0 @@
-=== the text scan, which is what catches the nested form ===
-caught   connective names are no longer read from the text — 3 failing: a logical connective is refused, not decided
-caught   the infix spellings are no longer read — 3 failing: the connective check reads the text, because the parse eats it
-=== the refusal itself ===
-caught   the connective is detected and then ignored — 5 failing: a logical connective is refused, not decided
-=== over-refusal: the first attempt's bug, reinstated ===
-caught   the tree walk tests Boolean instead of BooleanFunction — 27 failing: S15: a divergent integral is not refuted by a failed evaluation

@@ -1,0 +1,15 @@
+name: the Kakeya page, live
+on: { push: { branches: [ci/kakeya-live] } }
+permissions: { contents: read }
+env: { SITE: 'https://planetarycommonstate.org' }
+defaults: { run: { shell: bash } }
+jobs:
+  browsers:
+    strategy: { fail-fast: false, matrix: { include: [{ os: ubuntu-24.04, driver: /usr/bin/geckodriver }, { os: macos-15-intel, driver: /usr/bin/safaridriver }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - { uses: actions/checkout@v4 }
+      - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
+      - { name: enable, if: runner.os == 'macOS', run: 'sw_vers; sudo safaridriver --enable' }
+      - { name: page, run: 'DRIVER=${{ matrix.driver }} node --test browser.mjs' }

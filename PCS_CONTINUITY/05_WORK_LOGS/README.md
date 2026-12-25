@@ -1,7 +1,0 @@
-# 05_WORK_LOGS
-
-工作紀錄。
-
-```text
-STATUS: EMPTY — PENDING CONTENT
-```
