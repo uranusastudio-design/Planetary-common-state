@@ -1,19 +1,15 @@
-name: the live page, second round of papers
-on: { push: { branches: [ci/mvl-papers2-live] } }
+name: the formula library page, live
+on: { push: { branches: [ci/formula-library-live] } }
 permissions: { contents: read }
-env:
-  TARGET: 9ee5e26ea35f77f6dd6112d08a95fffd66aa82bc
-  SITE: https://planetarycommonstate.org
-  MV: src/PCS_OBSERVATORY/experimental/mathematical-verification
+env: { TARGET: 1fdc1317d1ff41300780f258148757e271a062fa, LIB_BASE_URL: 'https://planetarycommonstate.org' }
 defaults: { run: { shell: bash } }
 jobs:
-  mac:
-    strategy: { fail-fast: false, matrix: { os: [macos-15-intel, macos-26, macos-15] } }
+  browsers:
+    strategy: { fail-fast: false, matrix: { include: [{ os: ubuntu-24.04, driver: /usr/bin/geckodriver }, { os: macos-15-intel, driver: /usr/bin/safaridriver }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
-      - { uses: actions/checkout@v4, with: { ref: '${{ env.TARGET }}', path: src, fetch-depth: 0, filter: 'blob:none' } }
+      - { uses: actions/checkout@v4, with: { ref: '${{ env.TARGET }}', path: src, filter: 'blob:none', sparse-checkout: PCS_OBSERVATORY/experimental/formula-library } }
       - { uses: actions/setup-node@v4, with: { node-version: 26.7.0 } }
-      - { name: enable, run: 'sw_vers; sudo safaridriver --enable' }
-      - { name: safari, if: always(), run: 'cd $MV && MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test claimed-papers-01/other-browsers.mjs' }
-      - { name: safari-axis, if: always(), run: 'cd $MV && MVL_BASE_URL=$SITE MVL_WEBDRIVER=/usr/bin/safaridriver node --test research-axis/other-browsers.mjs' }
+      - { name: enable, if: runner.os == 'macOS', run: 'sw_vers; sudo safaridriver --enable' }
+      - { name: page, run: 'cd src/PCS_OBSERVATORY/experimental/formula-library && LIB_WEBDRIVER=${{ matrix.driver }} node --test other-browsers.mjs' }
