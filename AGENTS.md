@@ -172,10 +172,12 @@ Reference baseline: release `9ee5e26e`, tested as 550 of 550 on macOS and Linux.
 
 User directive recorded 2026-12-26 (Asia/Taipei): 「凍結」, after the page went live and was checked. The page "Kakeya: the needle and the point" (掛谷：針與點) is frozen.
 
+Reopened and refrozen the same day for one sentence, on Alvin's instruction: 「這一句解凍、改好推上正式站，再重新凍結」. Muse had checked the live page, found no error, and named that sentence the hardest to follow. It now reads 「針在轉的時候，每一刻都有一個點像圓心一樣，不往旁邊跑」 in Chinese, with the same change in English. Nothing else changed.
+
 - Frozen: `PCS_OBSERVATORY/experimental/kakeya/` (page, style, program, tests, README) and its entry button `data-kakeya-entry` in `PCS_OBSERVATORY/index.html`. `index.html` is otherwise shared.
 - Decided and kept as it stands: the four ways to turn the needle and the room each takes (1.571, 0.785, 0.577, 0.393); the credit for three dimensions goes to Hong Wang and Joshua Zahl together, and for the streamlined proof to Larry Guth, Hong Wang and Joshua Zahl; the text speaks of three dimensions only; the direction of thought is signed Alvin Lin, 2026.
 - The areas are computed by the page. The theorem in three dimensions, the convex minimum and the result in the plane are quoted from the papers it lists; PCS did not check those proofs.
 - The page is separate from PCS-MVL V2 and from the Kakeya and rain-field modules, which this record does not freeze.
 - Changing the text, a number, the drawing or a reference, for example when a cited paper is published in a journal, needs a future explicit user instruction targeting this page. Do not remove or weaken its tests to make later changes pass.
 
-Reference baseline: frontend `827d11ab`, rollback point `e4595d05`. Checked on production in Chromium, Firefox 161 and Safari 27.2. SHA-256: `index.html` `c74149423054fcb892c03556aa35641e4ddedcc31679a4bb05454a068a5a1f39`, `kakeya.css` `b8cc524034378aa6b0591bf1a85fa4c24c3ccb0191d764719b48557e34fa65cb`, `kakeya.mjs` `30be8c5b0f5d7421ef2646c86d2cd15a978185cc912e547dda4b2e5e52c2dcd5`.
+Reference baseline: frontend `b69d713c`, rollback point `827d11ab`. The first release, `827d11ab`, was checked on production in Chromium, Firefox 161 and Safari 27.2; the one-sentence change in Chromium. SHA-256: `index.html` `a9bb3dc805c1d1baac529af391a98d6894d94fd82449be1190622c75b975522b`, `kakeya.css` `b8cc524034378aa6b0591bf1a85fa4c24c3ccb0191d764719b48557e34fa65cb`, `kakeya.mjs` `30be8c5b0f5d7421ef2646c86d2cd15a978185cc912e547dda4b2e5e52c2dcd5`.
