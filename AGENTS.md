@@ -167,3 +167,15 @@ Reopened a sixth time on 2026-12-25, to read ten more papers by people and by AI
 - Do not edit recorded evidence, including failed runs, and do not remove or weaken these tests to make later changes pass.
 
 Reference baseline: release `9ee5e26e`, tested as 550 of 550 on macOS and Linux. Rollback point `25fc5134`; earlier releases `b6f8931f`, `104274c9`, `a3bf49ba`, `c8b81a8e`, `7ff3ee0d` and `d365cd03`. Current statuses are in `PCS-MVL-CURRENT-STATUS.md`, the freeze in `PCS-MVL-V2-FREEZE-RECORD-01.md`, Amendments 13 and 14, the research axis in `PCS-MVL-V2-RESEARCH-AXIS-01.md`, the findings in `PCS-MVL-V2-CROSS-REVIEW-01.md`, `PCS-MVL-V2-CROSS-PLATFORM-01.md`, `PCS-MVL-V2-CLAIMED-PAPERS-01.md` and `PCS-MVL-V2-CLAIMED-PAPERS-02.md`. Values are computed and UNVALIDATED.
+
+# Kakeya page freeze
+
+User directive recorded 2026-12-26 (Asia/Taipei): 「凍結」, after the page went live and was checked. The page "Kakeya: the needle and the point" (掛谷：針與點) is frozen.
+
+- Frozen: `PCS_OBSERVATORY/experimental/kakeya/` (page, style, program, tests, README) and its entry button `data-kakeya-entry` in `PCS_OBSERVATORY/index.html`. `index.html` is otherwise shared.
+- Decided and kept as it stands: the four ways to turn the needle and the room each takes (1.571, 0.785, 0.577, 0.393); the credit for three dimensions goes to Hong Wang and Joshua Zahl together, and for the streamlined proof to Larry Guth, Hong Wang and Joshua Zahl; the text speaks of three dimensions only; the direction of thought is signed Alvin Lin, 2026.
+- The areas are computed by the page. The theorem in three dimensions, the convex minimum and the result in the plane are quoted from the papers it lists; PCS did not check those proofs.
+- The page is separate from PCS-MVL V2 and from the Kakeya and rain-field modules, which this record does not freeze.
+- Changing the text, a number, the drawing or a reference, for example when a cited paper is published in a journal, needs a future explicit user instruction targeting this page. Do not remove or weaken its tests to make later changes pass.
+
+Reference baseline: frontend `827d11ab`, rollback point `e4595d05`. Checked on production in Chromium, Firefox 161 and Safari 27.2. SHA-256: `index.html` `c74149423054fcb892c03556aa35641e4ddedcc31679a4bb05454a068a5a1f39`, `kakeya.css` `b8cc524034378aa6b0591bf1a85fa4c24c3ccb0191d764719b48557e34fa65cb`, `kakeya.mjs` `30be8c5b0f5d7421ef2646c86d2cd15a978185cc912e547dda4b2e5e52c2dcd5`.
