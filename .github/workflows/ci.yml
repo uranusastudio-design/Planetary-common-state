@@ -1,7 +1,7 @@
 name: the formula library page, live
 on: { push: { branches: [ci/formula-library-live] } }
 permissions: { contents: read }
-env: { TARGET: 1fdc1317d1ff41300780f258148757e271a062fa, LIB_BASE_URL: 'https://planetarycommonstate.org' }
+env: { TARGET: a1cf54885f39c3617e5aad38645a84bfa8ca862f, LIB_BASE_URL: 'https://planetarycommonstate.org' }
 defaults: { run: { shell: bash } }
 jobs:
   browsers:
