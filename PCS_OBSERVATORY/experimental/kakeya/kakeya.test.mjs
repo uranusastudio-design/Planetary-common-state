@@ -101,3 +101,9 @@ test('directions and places are kept apart, and a bundle in one direction counts
   // ten times thinner, a hundred times as many: directions at least as far apart as the lead is thick, on rings around one half of the sphere
   const many = (thin) => { let n = 1; for (let a = thin; a < Math.PI / 2; a += thin) n += Math.floor((2 * Math.PI * Math.sin(a)) / thin); return n; }; near(many(THIN / 100) / many(THIN / 10), 100, 1, 'ten times thinner');
 });
+
+test('the bundled case is said to have dimension 3, and the way of explaining is signed, in both languages', () => {
+  const page = read('./index.html');
+  assert.match(page, /這種排法也還是三維，是王虹與 Joshua Zahl 先證明的 <a class="c" href="#r6">/); assert.match(page, /still has dimension 3; Hong Wang and Joshua Zahl proved this case first <a class="c" href="#r6">/);
+  assert.match(page, /筆芯與球的講法：Alvin Lin，2026/); assert.match(page, /The leads and the ball as a way to explain Kakeya: Alvin Lin, 2026/);
+});
