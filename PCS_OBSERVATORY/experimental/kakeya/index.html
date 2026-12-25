@@ -46,7 +46,9 @@
       <div class="run"><button type="button"></button><label><span class="sr">How many leads</span><input type="range" min="0" max="22" step="1" value="0"></label></div>
       <figcaption>The ball stays still and no lead tips over. What spins is the small circle at each end. The leads drawn here are 1/40 as thick as they are long. The percentages are counted with random points inside the ball.</figcaption>
     </figure>
-    <p>This ball has dimension 3. The Kakeya conjecture asks: with any other arrangement, is it still 3? Hong Wang and Joshua Zahl proved that it is <a class="c" href="#r1">[1]</a>.</p>
+    <p>Every point on the surface of the ball is a direction, and two opposite points are the two ends of one lead. Once the surface is filled, every direction is there. The thinner the leads, the more finely the directions are told apart: ten times thinner, a hundred times as many. As the leads keep getting thinner, the small circle at each end shrinks to a point.</p>
+    <p>This ball has dimension 3, and all its leads share one center. But Kakeya only fixes the directions; each lead may be moved anywhere. The Kakeya conjecture asks: with any other arrangement, is it still 3? Hong Wang and Joshua Zahl proved that it is <a class="c" href="#r1">[1]</a>. However thin the leads and however they are placed, the volume they fill together can shrink only very slowly, if it shrinks at all.</p>
+    <p>To pack them more tightly, leads can be tied together like a handful of noodles. But any number of leads in the same direction count as one, and to point in different directions they have to fan out. The arrangement in which leads of nearly the same direction also sit close together, with small bundles inside larger ones, is the one that Hong Wang and Joshua Zahl proved first <a class="c" href="#r6">[6]</a>.</p>
     <p>Points make a line, and a line sweeps out a surface. While the needle turns, there is always one point that acts like the center of a circle and does not move sideways. The farther a part of the needle is from it, the more it sweeps. A needle has no head or tail, so half a turn brings it back to itself. For that point, all the directions close up into a circle.</p>
     <p>What we observe is that the place of this point decides how much is swept. With the point at one end, half a turn sweeps π/2. With the point in the middle, it sweeps π/4, exactly half.</p>
     <h2>Below that, it is overlap that saves room</h2>
@@ -76,7 +78,9 @@
       <div class="run"><button type="button"></button><label><span class="sr">加到第幾根</span><input type="range" min="0" max="22" step="1" value="0"></label></div>
       <figcaption>球不動，筆芯也不倒，轉的是每個端點的小圓。圖上的筆芯，粗細是長度的 1/40。填滿的百分比，是在球裡隨機取點數出來的。</figcaption>
     </figure>
-    <p>這顆球是三維的。掛谷猜想問的是：換成別的排法，還會是三維嗎？王虹與 Joshua Zahl 證明了，會 <a class="c" href="#r1">[1]</a>。</p>
+    <p>球面上的每一個點，就是一個方向；相對的兩個點，是同一根筆芯的兩端。球面排滿，方向就到齊了。筆芯越細，方向分得越密：細十倍，能分出的方向就多一百倍。一直細下去，端點的小圓就縮成一個點。</p>
+    <p>這顆球是三維的，每一根都放在同一個中心。不過掛谷只規定方向，位置可以自由移動。掛谷猜想問的是：換成別的排法，還會是三維嗎？王虹與 Joshua Zahl 證明了，會 <a class="c" href="#r1">[1]</a>。不管筆芯縮到多細、怎麼擺，合起來的體積就算變小，也只會變小得很慢。</p>
+    <p>要疊得更密，可以把筆芯捆起來，像一把麵線。但是同一個方向，再多根也只算一個；要指向不同的方向，就得散開。方向相近的也靠在一起，一把裡面還有小把，這種排法是王虹與 Joshua Zahl 先證明的 <a class="c" href="#r6">[6]</a>。</p>
     <p>點連成線，線掃成面。針在轉的時候，每一刻都有一個點像圓心一樣，不往旁邊跑；離它越遠的地方，掃得越多。針不分頭尾，轉半圈就回到原樣。所以對這個點來說，所有的方向剛好接成一個圓。</p>
     <p>我們觀察到的現象是：這個點的位置，決定針掃過多少地方。點停在端點，半圈掃過 π/2；停在正中間，只要 π/4，剛好省一半。</p>
     <h2>再往下省，靠的是重疊</h2>
@@ -98,6 +102,7 @@
     <li id="r3">Christopher D. Sogge (2026). The Work of Hong Wang. <a href="https://arxiv.org/abs/2609.40161" rel="noopener">arXiv:2609.40161</a>, for the proceedings of the International Congress of Mathematicians.</li>
     <li id="r4">Terence Tao (2008). <a href="https://terrytao.wordpress.com/2008/12/31/a-remark-on-the-kakeya-needle-problem/" rel="noopener">A remark on the Kakeya needle problem</a>.</li>
     <li id="r5">International Mathematical Union (2026). <a href="https://www.mathunion.org/imu-awards/fields-medal/fields-medals-2026" rel="noopener">Fields Medals 2026</a>.</li>
+    <li id="r6">Hong Wang, Joshua Zahl (2026). Sticky Kakeya sets and the sticky Kakeya conjecture. <em>J. Amer. Math. Soc.</em> 39, 515–585. <a href="https://arxiv.org/abs/2210.09581" rel="noopener">arXiv:2210.09581</a></li>
   </ol>
 </main>
 <script type="module" src="./kakeya.mjs?v=kak-3"></script>

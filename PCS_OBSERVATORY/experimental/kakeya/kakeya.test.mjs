@@ -60,8 +60,8 @@ test('the numbers written in the text are the numbers computed', () => {
 test('both proofs are credited to all their authors, in both languages', () => {
   const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0];
   assert.match(part('en'), /Hong Wang and Joshua Zahl proved/); assert.match(part('zh'), /王虹（Hong Wang）與 Joshua Zahl 證明了/); assert.match(part('en'), /Larry Guth, Hong Wang and Joshua Zahl/); assert.match(part('zh'), /Larry Guth、王虹與 Joshua Zahl/);
-  for (const id of ['2502.17655', '2601.14411', '2609.40161']) assert.match(page, new RegExp(`https://arxiv.org/abs/${id}`));
-  for (const l of ['en', 'zh']) { const used = [...part(l).matchAll(/href="#(r\d)"/g)].map((m) => m[1]); assert.deepEqual([...new Set(used)].sort(), ['r1', 'r2', 'r3', 'r4', 'r5']); }
+  for (const id of ['2502.17655', '2601.14411', '2609.40161', '2210.09581']) assert.match(page, new RegExp(`https://arxiv.org/abs/${id}`));
+  for (const l of ['en', 'zh']) { const used = [...part(l).matchAll(/href="#(r\d)"/g)].map((m) => m[1]); assert.deepEqual([...new Set(used)].sort(), ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']); }
   assert.doesNotMatch(part('en'), /[\p{Script=Han}，。：；]/u); assert.doesNotMatch(page, /假說|不宣稱|hypothes/i);
 });
 
@@ -92,4 +92,12 @@ test('the crossing leads are told in both languages, and Kakeya is not said to b
   for (const k of ['stop', 'more', 'again', 'next']) assert.notEqual(word(k, 'en'), word(k, 'zh')); assert.equal(tell(0, 'en'), '1 lead, less than 1% of the ball filled'); assert.equal(tell(STEPS.length - 1, 'zh'), '10,000 根，球填滿 100%'); assert.equal(tell(0, 'zh'), '1 根，球填滿不到 1%'); assert.equal(tell(STEPS.length - 1, 'en'), '10,000 leads, 100% of the ball filled'); assert.match(page, /粗細是長度的 1\/40/); assert.equal(THIN, 1 / 40);
   assert.match(page, /對原地轉來說，這就是最小的範圍。不過它只指著一個方向。/); assert.match(page, /for spinning in place that is the least it can take\. But it points in only one direction\./);
   assert.match(page, /換成別的排法，還會是三維嗎？王虹與 Joshua Zahl 證明了，會/); assert.match(page, /with any other arrangement, is it still 3\? Hong Wang and Joshua Zahl proved that it is/); assert.match(read('./ball.mjs'), /prefers-reduced-motion: reduce/);
+});
+
+test('directions and places are kept apart, and a bundle in one direction counts once, in both languages', () => {
+  const page = read('./index.html');
+  assert.match(page, /球面上的每一個點，就是一個方向/); assert.match(page, /Every point on the surface of the ball is a direction/); assert.match(page, /只規定方向，位置可以自由移動/); assert.match(page, /only fixes the directions; each lead may be moved anywhere/);
+  assert.match(page, /同一個方向，再多根也只算一個/); assert.match(page, /any number of leads in the same direction count as one/);
+  // ten times thinner, a hundred times as many: directions at least as far apart as the lead is thick, on rings around one half of the sphere
+  const many = (thin) => { let n = 1; for (let a = thin; a < Math.PI / 2; a += thin) n += Math.floor((2 * Math.PI * Math.sin(a)) / thin); return n; }; near(many(THIN / 100) / many(THIN / 10), 100, 1, 'ten times thinner');
 });
