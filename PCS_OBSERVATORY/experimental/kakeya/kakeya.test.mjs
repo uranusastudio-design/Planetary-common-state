@@ -127,7 +127,8 @@ test('the ball and the star are compared in both languages, as a direction of th
   const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0];
   assert.deepEqual([SEEN.least, SEEN.mean, SEEN.most].map((r) => thick(r).toFixed(2)), ['0.04', '0.11', '0.22']);
   assert.match(part('zh'), /0\.04 到 0\.22 公釐粗的筆芯，平均 0\.11 公釐/); assert.match(part('en'), /0\.04 to 0\.22 mm thick, 0\.11 mm on average/); assert.match(part('zh'), /半徑 500 到 2,500 公里/); assert.match(part('en'), /Radius from 500 to 2,500 km/);
-  for (const l of ['en', 'zh']) { assert.equal(part(l).match(/data-star="(ball|sun)"/g).length, 2, l); assert.equal(part(l).match(/<tr>/g).length, 5, l); }
+  for (const l of ['en', 'zh']) { assert.equal(part(l).match(/data-star="(ball|sun)"/g).length, 2, l); assert.equal(part(l).match(/<tr>/g).length, 6, l); assert.equal(part(l).match(/<b>(plasma|電漿)<\/b>/g).length, 1, l); }
+  assert.match(part('zh'), /漩渦一轉，磁場的管子也跟著轉，把能量從底下往上送 <a class="c" href="#r9">/); assert.match(part('en'), /the magnetic tube turns with it and sends energy from below upward <a class="c" href="#r9">/);
   assert.match(part('zh'), /到這裡，是數學。接下來，我們提出一個思考的方向/); assert.match(part('en'), /Up to here it is mathematics\. Now we offer a direction of thought/); assert.match(part('zh'), /這是圖，不是照片。球與恆星的比對：Alvin Lin，2026/); assert.match(part('en'), /a drawing, not a photograph\. The comparison of the ball with a star: Alvin Lin, 2026/);
   assert.match(read('./star.mjs'), /prefers-reduced-motion: reduce/);
 });
