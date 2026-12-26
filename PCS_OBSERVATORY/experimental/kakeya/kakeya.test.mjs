@@ -117,6 +117,16 @@ test('the film is linked in both languages, with its question and the time it be
   assert.match(part('zh'), /台灣時間 2026 年 12 月 27 日晚上 8 點公開/); assert.match(part('en'), /Public from December 27, 2026, 8 pm in Taiwan/); assert.doesNotMatch(page, /<iframe|<video/);
 });
 
+test('the paper is linked once in both languages, right after the film, and is called a preprint', () => {
+  const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0];
+  for (const [l, word] of [['en', 'preprint on Zenodo'], ['zh', 'Zenodo 預印本']]) {
+    const t = part(l);
+    assert.equal(t.match(/href="https:\/\/doi\.org\/10\.5281\/zenodo\.25664193" rel="noopener"/g).length, 1, l);
+    assert.ok(t.includes(word), l);
+    assert.ok(t.indexOf('zenodo.25664193') > t.indexOf('10eNNrk7V3A'), l);
+  }
+});
+
 test('the whirls are drawn as they were counted on the Sun: sizes, density, both senses, none overlapping', () => {
   const all = whirls(); const n = (SEEN.number / SEEN.area) * FIELD * FIELD; near(all.length, n, 0.5, 'how many'); assert.deepEqual(whirls(), all);
   const r = all.map((o) => o.r); near(Math.min(...r), SEEN.least, 1e-9, 'smallest'); near(Math.max(...r), SEEN.most, 1e-9, 'largest'); near(r.reduce((a, b) => a + b, 0) / r.length, SEEN.mean, 0.06, 'average');
