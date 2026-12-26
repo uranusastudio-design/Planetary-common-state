@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { SIDE, WAYS, covered, motion, number, say } from './kakeya.mjs';
 import { FILLED, STEPS, THIN, direction, tell, word } from './ball.mjs';
 import { FIELD, SEEN, thick, whirls } from './star.mjs';
+import * as glow from './glow.mjs';
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const ALL = [...Object.values(WAYS).map(([w, c]) => [w, c]), ['point', 0.25], ['point', 0.8], ['point', 1]];
@@ -69,8 +70,8 @@ test('both proofs are credited to all their authors, in both languages', () => {
 test('both languages say everything; there is a way in and a way back; the page sends nothing', () => {
   for (const k of ['play', 'pause', 'turn', 'place', 'ways', 'room', 'turned', 'swept', 'whole', 'times', 'own', 'picture']) assert.ok(say(k, 'en') && say(k, 'zh') && say(k, 'en') !== say(k, 'zh'), k);
   assert.match(read('../../index.html'), /data-kakeya-entry href="\.\/experimental\/kakeya\/"/); const page = read('./index.html'); assert.match(page, /href="\.\.\/\.\.\/"/);
-  const code = read('./kakeya.mjs') + read('./ball.mjs') + read('./star.mjs'); assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(|innerHTML/); assert.doesNotMatch(page, /src="https?:|<link[^>]+https?:/); assert.doesNotMatch(read('./kakeya.css'), /url\(/);
-  const v = [...page.matchAll(/\?v=([\w-]+)"/g)].map((m) => m[1]); assert.equal(v.length, 4); assert.equal(new Set(v).size, 1);
+  const code = read('./kakeya.mjs') + read('./ball.mjs') + read('./star.mjs') + read('./glow.mjs'); assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(|innerHTML/); assert.doesNotMatch(page, /src="https?:|<link[^>]+https?:/); assert.doesNotMatch(read('./kakeya.css'), /url\(/);
+  const v = [...page.matchAll(/\?v=([\w-]+)"/g)].map((m) => m[1]); assert.equal(v.length, 5); assert.equal(new Set(v).size, 1);
 });
 
 test('the pencil lead is drawn in both languages, and stands still for a visitor who asks for less motion', () => {
@@ -129,4 +130,23 @@ test('the ball and the star are compared in both languages, as a direction of th
   for (const l of ['en', 'zh']) { assert.equal(part(l).match(/data-star="(ball|sun)"/g).length, 2, l); assert.equal(part(l).match(/<tr>/g).length, 5, l); }
   assert.match(part('zh'), /到這裡，是數學。接下來，我們提出一個思考的方向/); assert.match(part('en'), /Up to here it is mathematics\. Now we offer a direction of thought/); assert.match(part('zh'), /這是圖，不是照片。球與恆星的比對：Alvin Lin，2026/); assert.match(part('en'), /a drawing, not a photograph\. The comparison of the ball with a star: Alvin Lin, 2026/);
   assert.match(read('./star.mjs'), /prefers-reduced-motion: reduce/);
+});
+
+test('thinner leads: the count is of circles that do not overlap, half as thick gives about four times as many, and it agrees with the film', () => {
+  assert.deepEqual(glow.THICK.map(glow.count), [80, 339, 1395, 5555, 22390, 89900, 361256, Infinity]);
+  for (let i = 1; i < 7; i += 1) near(glow.count(glow.THICK[i]) / glow.count(glow.THICK[i - 1]), 4, 0.25, `${glow.THICK[i]} mm`);
+  for (const d of [8, 4]) { const r = glow.rings(d); const all = []; for (let k = 0; k <= r.m; k += 1) for (let j = 0; j < r.holds(k); j += 1) { const c = glow.center(r, k, j); all.push(c, c.map((v) => -v)); }
+    assert.equal(all.length, 2 * glow.count(d)); let least = 9; all.forEach((a, i) => all.slice(i + 1).forEach((b) => { least = Math.min(least, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); })); assert.ok(least * (glow.LONG / 2) > d - 1e-6, `${d} mm: ${least * 30}`);
+    // the nearest lead, looked for again among all of them
+    let far = 0; for (let i = 0; i < 1500; i += 1) { const u = glow.direction(i * 7 + 3).map((v) => (i % 2 ? -v : v)); const found = glow.nearest(u, d); const g = Math.min(...all.map((c) => 2 * Math.asin(Math.min(1, Math.hypot(c[0] - u[0], c[1] - u[1], c[2] - u[2]) / 2)))) * (180 / Math.PI); near(found.angle, g, 1e-6, 'nearest'); far = Math.max(far, g); } near(far * d ** -1, 1.45, 0.25, 'widest gap'); }
+});
+
+test('the two pictures to operate are in both languages, with what is computed and what is only drawn', () => {
+  const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0]; const code = read('./glow.mjs');
+  for (const l of ['en', 'zh']) { assert.equal(part(l).match(/<figure class="try" data-try="(thin|light)">/g).length, 2, l); assert.ok(part(l).includes(`min="0" max="${glow.THICK.length - 1}" step="1" value="0"`)); }
+  assert.equal(glow.tellThin(4, 'zh'), '0.5 公釐粗：22,390 個方向'); assert.equal(glow.tellThin(4, 'en'), '0.5 mm thick: 22,390 directions'); assert.equal(glow.tellThin(7, 'zh'), '只剩一條線：方向數不完'); assert.equal(glow.tellThin(7, 'en'), 'Only a line: directions without end');
+  assert.match(glow.tellNear(0, [0.6, 0, 0.8], 'zh'), /^你選的方向，離最近的一根 \d+\.\d+ 度$/); assert.equal(glow.tellNear(7, [0, 0, 1], 'en'), 'There is a line in the very direction you picked'); for (const v of [0, 50, 100]) assert.notEqual(glow.tellLight(v, 'zh'), glow.tellLight(v, 'en')); for (const k of ['half', 'line', 'back', 'light', 'stop']) assert.notEqual(glow.word(k, 'en'), glow.word(k, 'zh'));
+  assert.match(part('zh'), /不管指著哪裡，那裡都要有一根/); assert.match(part('en'), /wherever you point, there should be a lead/); assert.match(part('zh'), /發亮是我們畫的/); assert.match(part('en'), /The light is our drawing/); assert.match(part('zh'), /這是示意圖。/); assert.match(part('en'), /This is a sketch\./);
+  assert.match(part('zh'), /<b>相等的幾何<\/b>/); assert.match(part('zh'), /<b>不相等的幾何<\/b>/); assert.match(part('en'), /<b>Equal geometry<\/b>/); assert.match(part('en'), /<b>Unequal geometry<\/b>/);
+  assert.match(code, /prefers-reduced-motion: reduce/); assert.match(code, /canvas\.hidden = true/);
 });

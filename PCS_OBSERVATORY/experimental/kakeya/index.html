@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kakeya: the needle and the point | PCS</title>
 <meta name="description" content="How little room does a needle need to point in every direction? Turn it yourself, and read what Hong Wang and Joshua Zahl proved in three dimensions.">
-<link rel="stylesheet" href="./kakeya.css?v=kak-4">
+<link rel="stylesheet" href="./kakeya.css?v=kak-5">
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="zh">跳到內容</span></a>
@@ -58,9 +58,25 @@
     <h2>In three dimensions: Hong Wang and Joshua Zahl</h2>
     <p>A line has dimension 1, a surface 2, space 3. In space, a set can hold a unit segment in every direction and still be so thin that its volume is zero. Does its dimension shrink as well?</p>
     <p>Hong Wang and Joshua Zahl proved that it does not. The dimension is always the full 3 <a class="c" href="#r1">[1]</a>. They worked with very thin tubes in place of infinitely thin lines. When a line becomes a tube, a point becomes a small ball. Larry Guth, Hong Wang and Joshua Zahl later gave a streamlined proof <a class="c" href="#r2">[2]</a>. Hong Wang received the Fields Medal in 2026, and the Kakeya problem in three dimensions is among the work cited <a class="c" href="#r5">[5]</a>.</p>
+    <h2>Down to a line</h2>
+    <p>Now look from the side of the directions. What we look for is every direction there is: wherever you point, there should be a lead. Try it yourself. Keep making the leads thinner, and new directions fit into the gaps between the circles.</p>
+    <figure class="try" data-try="thin">
+      <canvas role="img" aria-label="A ball full of leads. The thinner the leads, the more circles on the ball; when they are lines, the whole ball lights up"></canvas>
+      <p class="count"></p><p class="near"></p>
+      <div class="run"><button type="button"></button><label><span class="sr">Thickness of the leads, thinner to the right</span><input type="range" min="0" max="7" step="1" value="0"></label></div>
+      <figcaption>Drag to look from another side. Tap the ball to pick a direction; the lead nearest to it turns bright cyan. The leads are 60 mm long and all pass through the center. Their circles are set ring by ring without overlapping, and this page computes how many there are. The light is our drawing: lines have no thickness and leave no direction out, so the whole surface becomes one.</figcaption>
+    </figure>
+    <p>With thick leads, the direction you pick often falls into a gap. Each time the leads are half as thick, there are about four times as many directions, and the nearest lead is about half as far away. When there is no thickness left, only a line, every direction is there, more than anyone can count. And look: the ball has not grown at all.</p>
     <h2>What if the center point is a star?</h2>
     <p>Up to here it is mathematics. Now we offer a direction of thought: the center point, where all the leads cross, what if it is a star?</p>
-    <p>What we observe is that the Sun, near its surface, is covered with whirls that spin in place <a class="c" href="#r7">[7]</a>, much like the ends of the leads on the ball. On the ball every circle has the same size: a geometry of equal circles. On the Sun some whirls are small and some are large, and they turn both ways <a class="c" href="#r8">[8]</a>: a geometry of unequal circles.</p>
+    <figure class="try" data-try="light">
+      <canvas role="img" aria-label="The point where the leads cross lights up and slowly grows into a star whose light goes in every direction"></canvas>
+      <p class="count"></p>
+      <div class="run"><button type="button"></button><label><span class="sr">The center point, from a point to a star</span><input type="range" min="0" max="100" step="1" value="0"></label></div>
+      <figcaption>This is a sketch. Pencil lead is mostly carbon, and carbon that is hot enough really glows; the thin thread in early light bulbs was made of carbon. The thought of a star at the center point: Alvin Lin, 2026.</figcaption>
+    </figure>
+    <p>The ball of leads fills every direction one lead at a time. A star has nothing to fill: its light already goes in every direction. Both are about every direction there is.</p>
+    <p>What we observe is that near the surface of the Sun there are many whirls that spin in place <a class="c" href="#r7">[7]</a>, much like the ends of the leads on the ball. On the ball every circle has the same size: a geometry of equal circles. On the Sun some whirls are small and some are large, and they turn both ways <a class="c" href="#r8">[8]</a>: a geometry of unequal circles.</p>
     <figure class="star">
       <div class="pair">
         <div><b>The ball: equal</b><canvas data-star="ball" role="img" aria-label="Ends of leads on the ball, all the same size, each spinning in place"></canvas><span>Every circle is the same size</span></div>
@@ -68,6 +84,8 @@
       </div>
       <figcaption>Both pictures have the same scale, and the circles on the left are as large as the average whirl on the Sun. On the right, sizes and density follow the observed count <a class="c" href="#r7">[7]</a>; the places are random, and this is a drawing, not a photograph. The comparison of the ball with a star: Alvin Lin, 2026.</figcaption>
     </figure>
+    <p><b>Equal geometry</b>: every circle has the same size and every lead the same length. Know one and you know them all. So once the thickness is set, the number of directions can be computed.</p>
+    <p><b>Unequal geometry</b>: the circles are small and large, and knowing one does not tell you the next. They have to be measured one by one, and are told by their average, their smallest and their largest. Equal and unequal here speak of the size of the circles.</p>
     <table class="match">
       <thead><tr><td></td><th scope="col">The ball of leads</th><th scope="col">The Sun</th></tr></thead>
       <tbody>
@@ -111,8 +129,24 @@
     <h2>到了三維：王虹與 Joshua Zahl</h2>
     <p>線的維度是 1，面是 2，空間是 3。在空間裡，一個集合可以包含每一個方向的單位線段，卻薄到體積是零。那它的維度會不會也跟著變小？</p>
     <p>王虹（Hong Wang）與 Joshua Zahl 證明了：不會，維度一定是完整的 3 <a class="c" href="#r1">[1]</a>。他們用很細的管子，代替無限細的線；線變成管子，點就變成小圓球。後來 Larry Guth、王虹與 Joshua Zahl 給出更精簡的證明 <a class="c" href="#r2">[2]</a>。2026 年，王虹獲得菲爾茲獎，掛谷問題在三維的進展是得獎的工作之一 <a class="c" href="#r5">[5]</a>。</p>
+    <h2>細到變成一條線</h2>
+    <p>換到方向這一頭來看。我們找的是全域的方向：不管指著哪裡，那裡都要有一根。你可以自己試：把筆芯一直變細，圓跟圓中間的縫，就放得進新的方向。</p>
+    <figure class="try" data-try="thin">
+      <canvas role="img" aria-label="一顆排滿筆芯的球。筆芯越細，球面上的圓越多；變成一條線，整顆球亮起來"></canvas>
+      <p class="count"></p><p class="near"></p>
+      <div class="run"><button type="button"></button><label><span class="sr">筆芯的粗細，越往右越細</span><input type="range" min="0" max="7" step="1" value="0"></label></div>
+      <figcaption>拖一下，從別的方向看；點一下球面，選一個方向，亮青色的是離它最近的一根。筆芯長 60 公釐，都通過球心，圓一圈一圈排，互不重疊，數目是這一頁算出來的。發亮是我們畫的：線沒有粗細，每一個方向都有，整個球面就連成一片。</figcaption>
+    </figure>
+    <p>筆芯粗的時候，你選的方向常常落在縫裡。每細一半，方向大約變成四倍，離最近的一根也近一半。細到沒有粗細，只剩下一條線，全部的方向就都有了，數也數不完。可是你看，這顆球一點也沒有變大。</p>
     <h2>如果中心點是一顆恆星呢？</h2>
     <p>到這裡，是數學。接下來，我們提出一個思考的方向：所有筆芯交叉的那個中心點，如果是一顆恆星呢？</p>
+    <figure class="try" data-try="light">
+      <canvas role="img" aria-label="筆芯交叉的中心點亮起來，慢慢長成一顆恆星，光往每一個方向走"></canvas>
+      <p class="count"></p>
+      <div class="run"><button type="button"></button><label><span class="sr">中心點，從一個點到一顆恆星</span><input type="range" min="0" max="100" step="1" value="0"></label></div>
+      <figcaption>這是示意圖。筆芯裡主要是碳，碳夠熱，真的會發亮；早期的燈泡，裡面那根細絲就是碳做的。中心點是恆星的想法：Alvin Lin，2026。</figcaption>
+    </figure>
+    <p>筆芯的球，是一根一根把每一個方向排滿。恆星不用排，它的光本來就往每一個方向走。兩個都是全域的方向。</p>
     <p>我們觀察到的現象是：太陽的表面附近，也有很多漩渦在原地轉 <a class="c" href="#r7">[7]</a>，跟球面上筆芯的端點很像。球上的圓，每一個都一樣大，這是相等的幾何。太陽的漩渦有大有小，左轉右轉都有 <a class="c" href="#r8">[8]</a>，這是不相等的幾何。</p>
     <figure class="star">
       <div class="pair">
@@ -121,6 +155,8 @@
       </div>
       <figcaption>兩張圖用同一個比例，左邊的圓跟太陽漩渦的平均一樣大。右邊的大小和疏密照觀測的統計畫 <a class="c" href="#r7">[7]</a>，位置是隨機排的，這是圖，不是照片。球與恆星的比對：Alvin Lin，2026。</figcaption>
     </figure>
+    <p><b>相等的幾何</b>：每一個圓都一樣大，每一根筆芯都一樣長。知道一個，就知道全部。所以粗細定了，方向有幾個，就算得出來。</p>
+    <p><b>不相等的幾何</b>：圓有大有小，知道一個，還不知道下一個。要一個一個去量，再說平均多大、最小多小、最大多大。這裡說的相等和不相等，指的是圓的大小。</p>
     <table class="match">
       <thead><tr><td></td><th scope="col">筆芯的球</th><th scope="col">太陽</th></tr></thead>
       <tbody>
@@ -150,8 +186,9 @@
     <li id="r9">Sven Wedemeyer-Böhm, Eamon Scullion, Oskar Steiner, Luc Rouppe van der Voort, Jaime de la Cruz Rodriguez, Viktor Fedun, Robert Erdélyi (2012). Magnetic tornadoes as energy channels into the solar corona. <em>Nature</em> 486, 505–508. <a href="https://doi.org/10.1038/nature11202" rel="noopener">doi:10.1038/nature11202</a></li>
   </ol>
 </main>
-<script type="module" src="./kakeya.mjs?v=kak-4"></script>
-<script type="module" src="./ball.mjs?v=kak-4"></script>
-<script type="module" src="./star.mjs?v=kak-4"></script>
+<script type="module" src="./kakeya.mjs?v=kak-5"></script>
+<script type="module" src="./ball.mjs?v=kak-5"></script>
+<script type="module" src="./glow.mjs?v=kak-5"></script>
+<script type="module" src="./star.mjs?v=kak-5"></script>
 </body>
 </html>
