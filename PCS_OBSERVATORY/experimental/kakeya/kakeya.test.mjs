@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { SIDE, WAYS, covered, motion, number, say } from './kakeya.mjs';
 import { FILLED, STEPS, THIN, direction, tell, word } from './ball.mjs';
+import { FIELD, SEEN, thick, whirls } from './star.mjs';
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const ALL = [...Object.values(WAYS).map(([w, c]) => [w, c]), ['point', 0.25], ['point', 0.8], ['point', 1]];
@@ -60,16 +61,16 @@ test('the numbers written in the text are the numbers computed', () => {
 test('both proofs are credited to all their authors, in both languages', () => {
   const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0];
   assert.match(part('en'), /Hong Wang and Joshua Zahl proved/); assert.match(part('zh'), /王虹（Hong Wang）與 Joshua Zahl 證明了/); assert.match(part('en'), /Larry Guth, Hong Wang and Joshua Zahl/); assert.match(part('zh'), /Larry Guth、王虹與 Joshua Zahl/);
-  for (const id of ['2502.17655', '2601.14411', '2609.40161', '2210.09581']) assert.match(page, new RegExp(`https://arxiv.org/abs/${id}`));
-  for (const l of ['en', 'zh']) { const used = [...part(l).matchAll(/href="#(r\d)"/g)].map((m) => m[1]); assert.deepEqual([...new Set(used)].sort(), ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']); }
+  for (const id of ['2502.17655', '2601.14411', '2609.40161', '2210.09581', '2205.07720', '1706.05428']) assert.match(page, new RegExp(`https://arxiv.org/abs/${id}`));
+  for (const l of ['en', 'zh']) { const used = [...part(l).matchAll(/href="#(r\d)"/g)].map((m) => m[1]); assert.deepEqual([...new Set(used)].sort(), ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9']); }
   assert.doesNotMatch(part('en'), /[\p{Script=Han}，。：；]/u); assert.doesNotMatch(page, /假說|不宣稱|hypothes/i);
 });
 
 test('both languages say everything; there is a way in and a way back; the page sends nothing', () => {
   for (const k of ['play', 'pause', 'turn', 'place', 'ways', 'room', 'turned', 'swept', 'whole', 'times', 'own', 'picture']) assert.ok(say(k, 'en') && say(k, 'zh') && say(k, 'en') !== say(k, 'zh'), k);
   assert.match(read('../../index.html'), /data-kakeya-entry href="\.\/experimental\/kakeya\/"/); const page = read('./index.html'); assert.match(page, /href="\.\.\/\.\.\/"/);
-  const code = read('./kakeya.mjs') + read('./ball.mjs'); assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(|innerHTML/); assert.doesNotMatch(page, /src="https?:|<link[^>]+https?:/); assert.doesNotMatch(read('./kakeya.css'), /url\(/);
-  const v = [...page.matchAll(/\?v=([\w-]+)"/g)].map((m) => m[1]); assert.equal(v.length, 3); assert.equal(new Set(v).size, 1);
+  const code = read('./kakeya.mjs') + read('./ball.mjs') + read('./star.mjs'); assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|eval\(|innerHTML/); assert.doesNotMatch(page, /src="https?:|<link[^>]+https?:/); assert.doesNotMatch(read('./kakeya.css'), /url\(/);
+  const v = [...page.matchAll(/\?v=([\w-]+)"/g)].map((m) => m[1]); assert.equal(v.length, 4); assert.equal(new Set(v).size, 1);
 });
 
 test('the pencil lead is drawn in both languages, and stands still for a visitor who asks for less motion', () => {
@@ -113,4 +114,19 @@ test('the film is linked in both languages, with its question and the time it be
   for (const l of ['en', 'zh']) assert.equal(part(l).match(/href="https:\/\/youtu\.be\/10eNNrk7V3A" rel="noopener"/g).length, 1, l);
   assert.match(part('zh'), /地方就這麼大，可以有多少方向？/); assert.match(part('en'), /the room is this big, so how many directions can there be\?/);
   assert.match(part('zh'), /台灣時間 2026 年 12 月 27 日晚上 8 點公開/); assert.match(part('en'), /Public from December 27, 2026, 8 pm in Taiwan/); assert.doesNotMatch(page, /<iframe|<video/);
+});
+
+test('the whirls are drawn as they were counted on the Sun: sizes, density, both senses, none overlapping', () => {
+  const all = whirls(); const n = (SEEN.number / SEEN.area) * FIELD * FIELD; near(all.length, n, 0.5, 'how many'); assert.deepEqual(whirls(), all);
+  const r = all.map((o) => o.r); near(Math.min(...r), SEEN.least, 1e-9, 'smallest'); near(Math.max(...r), SEEN.most, 1e-9, 'largest'); near(r.reduce((a, b) => a + b, 0) / r.length, SEEN.mean, 0.06, 'average');
+  near(all.filter((o) => o.sense === 1).length, all.length / 2, 0.5, 'both ways'); all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r)));
+});
+
+test('the ball and the star are compared in both languages, as a direction of thought, with the computed thickness', () => {
+  const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0];
+  assert.deepEqual([SEEN.least, SEEN.mean, SEEN.most].map((r) => thick(r).toFixed(2)), ['0.04', '0.11', '0.22']);
+  assert.match(part('zh'), /0\.04 到 0\.22 公釐粗的筆芯，平均 0\.11 公釐/); assert.match(part('en'), /0\.04 to 0\.22 mm thick, 0\.11 mm on average/); assert.match(part('zh'), /半徑 500 到 2,500 公里/); assert.match(part('en'), /Radius from 500 to 2,500 km/);
+  for (const l of ['en', 'zh']) { assert.equal(part(l).match(/data-star="(ball|sun)"/g).length, 2, l); assert.equal(part(l).match(/<tr>/g).length, 5, l); }
+  assert.match(part('zh'), /到這裡，是數學。接下來，我們提出一個思考的方向/); assert.match(part('en'), /Up to here it is mathematics\. Now we offer a direction of thought/); assert.match(part('zh'), /這是圖，不是照片。球與恆星的比對：Alvin Lin，2026/); assert.match(part('en'), /a drawing, not a photograph\. The comparison of the ball with a star: Alvin Lin, 2026/);
+  assert.match(read('./star.mjs'), /prefers-reduced-motion: reduce/);
 });

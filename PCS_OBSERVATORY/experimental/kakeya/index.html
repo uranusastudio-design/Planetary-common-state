@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kakeya: the needle and the point | PCS</title>
 <meta name="description" content="How little room does a needle need to point in every direction? Turn it yourself, and read what Hong Wang and Joshua Zahl proved in three dimensions.">
-<link rel="stylesheet" href="./kakeya.css?v=kak-3">
+<link rel="stylesheet" href="./kakeya.css?v=kak-4">
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="zh">跳到內容</span></a>
@@ -58,6 +58,26 @@
     <h2>In three dimensions: Hong Wang and Joshua Zahl</h2>
     <p>A line has dimension 1, a surface 2, space 3. In space, a set can hold a unit segment in every direction and still be so thin that its volume is zero. Does its dimension shrink as well?</p>
     <p>Hong Wang and Joshua Zahl proved that it does not. The dimension is always the full 3 <a class="c" href="#r1">[1]</a>. They worked with very thin tubes in place of infinitely thin lines. When a line becomes a tube, a point becomes a small ball. Larry Guth, Hong Wang and Joshua Zahl later gave a streamlined proof <a class="c" href="#r2">[2]</a>. Hong Wang received the Fields Medal in 2026, and the Kakeya problem in three dimensions is among the work cited <a class="c" href="#r5">[5]</a>.</p>
+    <h2>What if the center point is a star?</h2>
+    <p>Up to here it is mathematics. Now we offer a direction of thought: the center point, where all the leads cross, what if it is a star?</p>
+    <p>What we observe is that the Sun, near its surface, is covered with whirls that spin in place <a class="c" href="#r7">[7]</a>, much like the ends of the leads on the ball. On the ball every circle has the same size: a geometry of equal circles. On the Sun some whirls are small and some are large, and they turn both ways <a class="c" href="#r8">[8]</a>: a geometry of unequal circles.</p>
+    <figure class="star">
+      <div class="pair">
+        <div><b>The ball: equal</b><canvas data-star="ball" role="img" aria-label="Ends of leads on the ball, all the same size, each spinning in place"></canvas><span>Every circle is the same size</span></div>
+        <div><b>The Sun: unequal</b><canvas data-star="sun" role="img" aria-label="Whirls on the Sun, small and large, turning both ways, each spinning in place"></canvas><span>Small and large, turning both ways</span></div>
+      </div>
+      <figcaption>Both pictures have the same scale, and the circles on the left are as large as the average whirl on the Sun. On the right, sizes and density follow the observed count <a class="c" href="#r7">[7]</a>; the places are random, and this is a drawing, not a photograph. The comparison of the ball with a star: Alvin Lin, 2026.</figcaption>
+    </figure>
+    <table class="match">
+      <thead><tr><td></td><th scope="col">The ball of leads</th><th scope="col">The Sun</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Size of the circles</th><td>All the same</td><td>Radius from 500 to 2,500 km <a class="c" href="#r7">[7]</a></td></tr>
+        <tr><th scope="row">How they turn</th><td>In place</td><td>In place, both ways <a class="c" href="#r8">[8]</a></td></tr>
+        <tr><th scope="row">How long they turn</th><td>On and on</td><td>About ten minutes, then new ones come <a class="c" href="#r7">[7]</a></td></tr>
+        <tr><th scope="row">Under each circle</th><td>A lead, through the center point</td><td>A tube of magnetic field, from below the surface up into the Sun's atmosphere <a class="c" href="#r9">[9]</a></td></tr>
+      </tbody>
+    </table>
+    <p>Shrink the Sun to a ball 6 cm across, and these whirls are like leads 0.04 to 0.22 mm thick, 0.11 mm on average, finer than the usual 0.5 mm lead. In both, circles spin in place. One we drew; the other nature drew. Whether there is one reason behind both, we are still looking.</p>
     <h2>A direction of thought</h2>
     <p class="thought">We offer a direction of thought. Point, line and surface are not three separate things. First there is a point. A point given a direction becomes a line, and a line taken through every direction opens up surface and space.<cite>Alvin Lin, 2026</cite></p>
     <h2>Where this comes from</h2>
@@ -91,6 +111,26 @@
     <h2>到了三維：王虹與 Joshua Zahl</h2>
     <p>線的維度是 1，面是 2，空間是 3。在空間裡，一個集合可以包含每一個方向的單位線段，卻薄到體積是零。那它的維度會不會也跟著變小？</p>
     <p>王虹（Hong Wang）與 Joshua Zahl 證明了：不會，維度一定是完整的 3 <a class="c" href="#r1">[1]</a>。他們用很細的管子，代替無限細的線；線變成管子，點就變成小圓球。後來 Larry Guth、王虹與 Joshua Zahl 給出更精簡的證明 <a class="c" href="#r2">[2]</a>。2026 年，王虹獲得菲爾茲獎，掛谷問題在三維的進展是得獎的工作之一 <a class="c" href="#r5">[5]</a>。</p>
+    <h2>如果中心點是一顆恆星呢？</h2>
+    <p>到這裡，是數學。接下來，我們提出一個思考的方向：所有筆芯交叉的那個中心點，如果是一顆恆星呢？</p>
+    <p>我們觀察到的現象是：太陽的表面附近，也有很多漩渦在原地轉 <a class="c" href="#r7">[7]</a>，跟球面上筆芯的端點很像。球上的圓，每一個都一樣大，這是相等的幾何。太陽的漩渦有大有小，左轉右轉都有 <a class="c" href="#r8">[8]</a>，這是不相等的幾何。</p>
+    <figure class="star">
+      <div class="pair">
+        <div><b>筆芯的球：相等</b><canvas data-star="ball" role="img" aria-label="球面上筆芯的端點，每個圓一樣大，都在原地轉"></canvas><span>每一個圓都一樣大</span></div>
+        <div><b>太陽：不相等</b><canvas data-star="sun" role="img" aria-label="太陽的漩渦，有大有小，左轉右轉都有，都在原地轉"></canvas><span>有大有小，左轉右轉都有</span></div>
+      </div>
+      <figcaption>兩張圖用同一個比例，左邊的圓跟太陽漩渦的平均一樣大。右邊的大小和疏密照觀測的統計畫 <a class="c" href="#r7">[7]</a>，位置是隨機排的，這是圖，不是照片。球與恆星的比對：Alvin Lin，2026。</figcaption>
+    </figure>
+    <table class="match">
+      <thead><tr><td></td><th scope="col">筆芯的球</th><th scope="col">太陽</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">圓的大小</th><td>每一個都一樣</td><td>半徑 500 到 2,500 公里 <a class="c" href="#r7">[7]</a></td></tr>
+        <tr><th scope="row">怎麼轉</th><td>在原地轉</td><td>在原地轉，左轉右轉都有 <a class="c" href="#r8">[8]</a></td></tr>
+        <tr><th scope="row">轉多久</th><td>一直轉下去</td><td>大約十分鐘，散了又有新的 <a class="c" href="#r7">[7]</a></td></tr>
+        <tr><th scope="row">圓的底下</th><td>一根筆芯，穿過中心點</td><td>一根磁場的管子，從表面底下往上，伸進太陽的大氣 <a class="c" href="#r9">[9]</a></td></tr>
+      </tbody>
+    </table>
+    <p>把太陽縮成一顆 6 公分的球，這些漩渦就像 0.04 到 0.22 公釐粗的筆芯，平均 0.11 公釐，比常用的 0.5 公釐還細。同樣是圓在原地轉，一個是我們畫的，一個是自然畫的。背後是不是同一個道理，我們還在看。</p>
     <h2>一個思考的方向</h2>
     <p class="thought">我們提出一個思考的方向：點、線、面不是三樣分開的東西。先有點，點有了方向，才有線；線轉過所有的方向，才撐出面和空間。<cite>Alvin Lin，2026</cite></p>
     <h2>這些數字和結論從哪裡來</h2>
@@ -105,9 +145,13 @@
     <li id="r4">Terence Tao (2008). <a href="https://terrytao.wordpress.com/2008/12/31/a-remark-on-the-kakeya-needle-problem/" rel="noopener">A remark on the Kakeya needle problem</a>.</li>
     <li id="r5">International Mathematical Union (2026). <a href="https://www.mathunion.org/imu-awards/fields-medal/fields-medals-2026" rel="noopener">Fields Medals 2026</a>.</li>
     <li id="r6">Hong Wang, Joshua Zahl (2026). Sticky Kakeya sets and the sticky Kakeya conjecture. <em>J. Amer. Math. Soc.</em> 39, 515–585. <a href="https://arxiv.org/abs/2210.09581" rel="noopener">arXiv:2210.09581</a></li>
+    <li id="r7">I. Dakanalis, G. Tsiropoula, K. Tziotziou, I. Kontogiannis (2022). Chromospheric swirls I. Automated detection in Hα observations and their statistical properties. <em>Astronomy &amp; Astrophysics</em> 663, A94. <a href="https://arxiv.org/abs/2205.07720" rel="noopener">arXiv:2205.07720</a></li>
+    <li id="r8">Ioannis Giagkiozis, Viktor Fedun, Eamon Scullion, Gary Verth (2017). Vortex flows in the solar atmosphere: automated identification and statistical analysis. <a href="https://arxiv.org/abs/1706.05428" rel="noopener">arXiv:1706.05428</a></li>
+    <li id="r9">Sven Wedemeyer-Böhm, Eamon Scullion, Oskar Steiner, Luc Rouppe van der Voort, Jaime de la Cruz Rodriguez, Viktor Fedun, Robert Erdélyi (2012). Magnetic tornadoes as energy channels into the solar corona. <em>Nature</em> 486, 505–508. <a href="https://doi.org/10.1038/nature11202" rel="noopener">doi:10.1038/nature11202</a></li>
   </ol>
 </main>
-<script type="module" src="./kakeya.mjs?v=kak-3"></script>
-<script type="module" src="./ball.mjs?v=kak-3"></script>
+<script type="module" src="./kakeya.mjs?v=kak-4"></script>
+<script type="module" src="./ball.mjs?v=kak-4"></script>
+<script type="module" src="./star.mjs?v=kak-4"></script>
 </body>
 </html>

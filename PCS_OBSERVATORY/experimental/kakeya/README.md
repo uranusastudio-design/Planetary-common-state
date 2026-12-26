@@ -13,6 +13,9 @@ Zahl for three dimensions, and closes with a direction of thought by Alvin Lin.
   fill a ball. The leads stay still and only the end circles spin. How full the ball is was
   counted with random points; the test counts again with other points. It is one arrangement,
   shown as a picture, and proves nothing about the others.
+- `star.mjs` draws the ends of the leads beside the whirls near the surface of the Sun, at one
+  scale: equal circles and unequal ones. Sizes and density follow a published count of the quiet
+  Sun; the places are random. It is a comparison and a direction of thought, by Alvin Lin.
 - The page sends nothing. The site's host, Cloudflare, adds its visit counter, as elsewhere.
 - It is separate from PCS-MVL V2, which is frozen, and from the Kakeya and rain-field modules.
 
