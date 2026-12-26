@@ -107,3 +107,10 @@ test('the bundled case is said to have dimension 3, and the way of explaining is
   assert.match(page, /這種排法也還是三維，是王虹與 Joshua Zahl 先證明的 <a class="c" href="#r6">/); assert.match(page, /still has dimension 3; Hong Wang and Joshua Zahl proved this case first <a class="c" href="#r6">/);
   assert.match(page, /筆芯與球的講法：Alvin Lin，2026/); assert.match(page, /The leads and the ball as a way to explain Kakeya: Alvin Lin, 2026/);
 });
+
+test('the film is linked in both languages, with its question and the time it becomes public', () => {
+  const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0];
+  for (const l of ['en', 'zh']) assert.equal(part(l).match(/href="https:\/\/youtu\.be\/10eNNrk7V3A" rel="noopener"/g).length, 1, l);
+  assert.match(part('zh'), /地方就這麼大，可以有多少方向？/); assert.match(part('en'), /the room is this big, so how many directions can there be\?/);
+  assert.match(part('zh'), /台灣時間 2026 年 12 月 27 日晚上 8 點公開/); assert.match(part('en'), /Public from December 27, 2026, 8 pm in Taiwan/); assert.doesNotMatch(page, /<iframe|<video/);
+});
