@@ -121,9 +121,9 @@ test('the paper is linked once in both languages, right after the film, and is c
   const page = read('./index.html'); const part = (l) => page.slice(page.indexOf(`<article class="text" data-l="${l}"`)).split('</article>')[0];
   for (const [l, word] of [['en', 'preprint on Zenodo'], ['zh', 'Zenodo 預印本']]) {
     const t = part(l);
-    assert.equal(t.match(/href="https:\/\/doi\.org\/10\.5281\/zenodo\.25664193" rel="noopener"/g).length, 1, l);
+    assert.equal(t.match(/href="https:\/\/doi\.org\/10\.5281\/zenodo\.25664192" rel="noopener"/g).length, 1, l);
     assert.ok(t.includes(word), l);
-    assert.ok(t.indexOf('zenodo.25664193') > t.indexOf('10eNNrk7V3A'), l);
+    assert.ok(t.indexOf('zenodo.25664192') > t.indexOf('10eNNrk7V3A'), l);
   }
 });
 
