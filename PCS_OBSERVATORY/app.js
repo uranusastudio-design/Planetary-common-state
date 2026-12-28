@@ -34,11 +34,23 @@ const LUNAR_IMAGERY_CONFIG = Object.freeze({
   mosaicDate: "Not published by the WMS service",
   attribution: "ASU/NASA via USGS Astrogeology",
   serviceUrl: "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/earth/moon_simp_cyl.map",
+  // The same kind of LROC mosaic at four times the width, served with the page. Tried first; the
+  // two paths above and below it stay as they were.
+  packagedMap: { path: "./assets/planetary-maps/moon-lroc-wac-4096.jpg", product: "LROC WAC Global Morphologic Map 100m, 4096 × 2048" },
 });
+let moonPackagedMapFailed = false;
+// Sharper maps served with the page, tried before the Worker. Provenance and SHA-256 of each file:
+// assets/planetary-maps/manifest.json. Relief is light computed on measured heights, not an observation.
+const PACKAGED_PLANET_MAPS = Object.freeze({
+  mercury: { path: "./assets/planetary-maps/mercury-messenger-loi-relief-4096.jpg", resolution: "4096 × 2048", product: "Mercury MESSENGER MDIS Basemap LOI Global Mosaic 166m, with relief shaded from the MESSENGER global DEM (heights ×5)" },
+  venus: { path: "./assets/planetary-maps/venus-magellan-c3-mdir-relief-4096.jpg", resolution: "4096 × 2048", product: "Venus Magellan C3-MDIR Colorized Topographic Mosaic 6600m, with relief shaded from Magellan topography (heights ×12)" },
+  mars: { path: "./assets/planetary-maps/mars-viking-mola-relief-4096.jpg", resolution: "4096 × 2048", product: "Mars Viking MDIM 2.1 colorized global mosaic, with relief shaded from MOLA/HRSC heights (heights ×6)" },
+});
+const packagedPlanetMapFailures = new Set();
 const PLANET_IMAGERY_CONFIG = Object.freeze({
-  mercury: { id: "mercury", displayName: "Mercury", radius: 2439700, sourceAgency: "NASA / USGS Astrogeology", mission: "MESSENGER", instrument: "MDIS", productName: "Mercury MESSENGER MDIS Global Mosaic 250m", productType: "mission-derived global surface mosaic", textureType: "image/jpeg", projection: "equirectangular", renderMode: "globe-texture", attribution: "NASA MESSENGER / USGS Astrogeology Science Center", fallbackColor: "#8d8780", pcsAvailability: false, supportsRings: false, statusLabel: "Mission-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 1200000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 0 },
-  venus: { id: "venus", displayName: "Venus", radius: 6051800, sourceAgency: "NASA / USGS Astrogeology", mission: "Magellan", instrument: "SAR / GEDR", productName: "Venus Magellan Global C3-MDIR Colorized Topographic Mosaic 6600m", productType: "radar and topography-derived global mosaic", textureType: "image/jpeg", projection: "equirectangular", renderMode: "globe-texture", textureVersion: "venus-mosaic-2", seamBlendColumns: 2, attribution: "NASA Magellan / PDS Geosciences Node / USGS Astrogeology", fallbackColor: "#c89345", pcsAvailability: false, supportsRings: false, statusLabel: "Radar/topography-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 1200000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 177.4 },
-  mars: { id: "mars", displayName: "Mars", radius: 3389500, sourceAgency: "NASA / USGS Astrogeology", mission: "Viking Orbiter", instrument: "VIS", productName: "Mars Viking Global Color Mosaic 925m", productType: "mission-derived global surface mosaic", textureType: "image/jpeg", projection: "simple_cylindrical", renderMode: "globe-texture", attribution: "NASA Viking Orbiter / USGS Astrogeology Science Center", fallbackColor: "#a84f32", pcsAvailability: false, supportsRings: false, statusLabel: "Mission-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 900000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 25.2 },
+  mercury: { id: "mercury", displayName: "Mercury", packagedMap: true, radius: 2439700, sourceAgency: "NASA / USGS Astrogeology", mission: "MESSENGER", instrument: "MDIS", productName: "Mercury MESSENGER MDIS Global Mosaic 250m", productType: "mission-derived global surface mosaic", textureType: "image/jpeg", projection: "equirectangular", renderMode: "globe-texture", attribution: "NASA MESSENGER / USGS Astrogeology Science Center", fallbackColor: "#8d8780", pcsAvailability: false, supportsRings: false, statusLabel: "Mission-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 1200000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 0 },
+  venus: { id: "venus", displayName: "Venus", packagedMap: true, radius: 6051800, sourceAgency: "NASA / USGS Astrogeology", mission: "Magellan", instrument: "SAR / GEDR", productName: "Venus Magellan Global C3-MDIR Colorized Topographic Mosaic 6600m", productType: "radar and topography-derived global mosaic", textureType: "image/jpeg", projection: "equirectangular", renderMode: "globe-texture", textureVersion: "venus-mosaic-2", seamBlendColumns: 2, attribution: "NASA Magellan / PDS Geosciences Node / USGS Astrogeology", fallbackColor: "#c89345", pcsAvailability: false, supportsRings: false, statusLabel: "Radar/topography-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 1200000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 177.4 },
+  mars: { id: "mars", displayName: "Mars", packagedMap: true, radius: 3389500, sourceAgency: "NASA / USGS Astrogeology", mission: "Viking Orbiter", instrument: "VIS", productName: "Mars Viking Global Color Mosaic 925m", productType: "mission-derived global surface mosaic", textureType: "image/jpeg", projection: "simple_cylindrical", renderMode: "globe-texture", attribution: "NASA Viking Orbiter / USGS Astrogeology Science Center", fallbackColor: "#a84f32", pcsAvailability: false, supportsRings: false, statusLabel: "Mission-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 900000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 25.2 },
   jupiter: { id: "jupiter", displayName: "Jupiter", radius: 69911000, sourceAgency: "NASA / JPL Photojournal", mission: "Cassini-Huygens", instrument: "Imaging Science Subsystem", productName: "PIA02873 High Resolution Globe of Jupiter", productType: "atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "observation-disc", attribution: "NASA/JPL/University of Arizona", fallbackColor: "#b58b67", pcsAvailability: false, supportsRings: false, statusLabel: "Observation disc", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 3.1, discRadiusRatio: 0.465 },
   saturn: { id: "saturn", displayName: "Saturn", radius: 58232000, sourceAgency: "NASA / JPL Photojournal", mission: "Cassini-Huygens", instrument: "ISS Narrow Angle Camera", productName: "PIA05389 Saturn and its Rings", productType: "atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL/Space Science Institute", fallbackColor: "#cbb77b", pcsAvailability: false, supportsRings: true, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3500000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 26.7, ringInnerRadius: 1.25, ringOuterRadius: 2.25, ringOpacity: 0.34 },
   uranus: { id: "uranus", displayName: "Uranus", radius: 25362000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Wide Angle Camera", productName: "PIA00143 Uranus - Final Image", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#78b8c4", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 97.8 },
@@ -1447,6 +1459,17 @@ function localPlanetaryFallbackMetadata(config) {
   };
 }
 
+function packagedPlanetMapMetadata(config) {
+  const map = packagedPlanetMapFailures.has(config.id) ? null : PACKAGED_PLANET_MAPS[config.id];
+  if (!map) return null;
+  return {
+    success: true, body: config.id, source: config.sourceAgency, mission: config.mission,
+    instrument: config.instrument || null, product: map.product, product_type: config.productType,
+    projection: config.projection, image_url: map.path, attribution: config.attribution,
+    status: "archival-packaged-map", packaged_map: true,
+  };
+}
+
 function showPlanetImageryFallback(targetId) {
   const config = PLANET_IMAGERY_CONFIG[targetId];
   if (!config || !cesiumViewer) return;
@@ -1838,7 +1861,8 @@ async function loadPlanetImagery(targetId, packagedOnly = false) {
   renderPlanetImageryMetadata(config);
   updateText(selectors.solarSystemStatus, `Loading ${config.displayName} scientific imagery…`);
   try {
-    let metadata = packagedOnly ? localPlanetaryFallbackMetadata(config) : planetImageryCache.get(targetId);
+    let metadata = packagedOnly ? localPlanetaryFallbackMetadata(config)
+      : planetImageryCache.get(targetId) || (config.packagedMap ? packagedPlanetMapMetadata(config) : null);
     if (!metadata) {
       try {
         const versionQuery = config.textureVersion ? `?v=${encodeURIComponent(config.textureVersion)}` : "";
@@ -1902,6 +1926,11 @@ async function loadPlanetImagery(targetId, packagedOnly = false) {
     return true;
   } catch (error) {
     if (error.name === "AbortError" || requestId !== planetImageryRequestId || activeCelestialTargetId !== targetId) return false;
+    if (!packagedOnly && config.packagedMap && !packagedPlanetMapFailures.has(targetId)) {
+      packagedPlanetMapFailures.add(targetId);
+      planetImageryCache.delete(targetId);
+      return loadPlanetImagery(targetId);
+    }
     if (!packagedOnly && LOCAL_PLANETARY_ASSET_FALLBACKS[targetId]) {
       planetImageryCache.delete(targetId);
       return loadPlanetImagery(targetId, true);
@@ -2057,7 +2086,7 @@ async function loadSunVisualization() {
 function renderMoonImageryMetadata(status) {
   const values = {
     source: LUNAR_IMAGERY_CONFIG.source,
-    product: LUNAR_IMAGERY_CONFIG.product,
+    product: LUNAR_IMAGERY_CONFIG.packagedMap && !moonPackagedMapFailed ? LUNAR_IMAGERY_CONFIG.packagedMap.product : LUNAR_IMAGERY_CONFIG.product,
     mosaic_date: LUNAR_IMAGERY_CONFIG.mosaicDate,
     status,
     attribution: LUNAR_IMAGERY_CONFIG.attribution,
@@ -2072,7 +2101,8 @@ async function loadMoonImagery(useProxy = false) {
   clearCelestialImagery();
   renderMoonImageryMetadata("Loading");
   try {
-    const provider = await Cesium.SingleTileImageryProvider.fromUrl(useProxy ? `${ASTRONOMY_PROXY_BASE}/api/astronomy/lunar-image` : LUNAR_IMAGERY_CONFIG.url, {
+    const packagedMap = !useProxy && LUNAR_IMAGERY_CONFIG.packagedMap && !moonPackagedMapFailed ? LUNAR_IMAGERY_CONFIG.packagedMap : null;
+    const provider = await Cesium.SingleTileImageryProvider.fromUrl(useProxy ? `${ASTRONOMY_PROXY_BASE}/api/astronomy/lunar-image` : packagedMap?.path || LUNAR_IMAGERY_CONFIG.url, {
       rectangle: Cesium.Rectangle.fromDegrees(-180, -90, 180, 90),
       credit: `${LUNAR_IMAGERY_CONFIG.attribution} · ${LUNAR_IMAGERY_CONFIG.product}`,
     });
@@ -2091,6 +2121,10 @@ async function loadMoonImagery(useProxy = false) {
     return true;
   } catch {
     if (activeCelestialTargetId !== "moon") return false;
+    if (!useProxy && LUNAR_IMAGERY_CONFIG.packagedMap && !moonPackagedMapFailed) {
+      moonPackagedMapFailed = true;
+      return loadMoonImagery();
+    }
     if (!useProxy) return loadMoonImagery(true);
     renderMoonImageryMetadata("Unavailable — preview sphere active");
     updateMoonStatusMessage();
@@ -2601,6 +2635,32 @@ function renderSatelliteInformation(satellite, textureResult = null) {
   }
 }
 
+// A map much finer than the screen sparkles when every pixel takes one point of it. Each pixel here
+// takes the mean of 16 points spread over the piece of the map that it covers.
+function createEvenImageMaterial(image) {
+  return new Cesium.Material({
+    fabric: {
+      uniforms: { image },
+      source: `czm_material czm_getMaterial(czm_materialInput materialInput) {
+        czm_material material = czm_getDefaultMaterial(materialInput);
+        vec2 st = materialInput.st;
+        vec2 across = dFdx(st);
+        vec2 down = dFdy(st);
+        vec3 sum = vec3(0.0);
+        for (int i = 0; i < 4; i++) {
+          for (int j = 0; j < 4; j++) {
+            sum += texture(image, st + across * ((float(i) - 1.5) / 4.0) + down * ((float(j) - 1.5) / 4.0)).rgb;
+          }
+        }
+        material.diffuse = sum / 16.0;
+        material.alpha = 1.0;
+        return material;
+      }`,
+    },
+    translucent: false,
+  });
+}
+
 async function renderSatellite(satellite) {
   if (!cesiumViewer || !window.Cesium) return false;
   const profile = satellite.renderProfile;
@@ -2617,11 +2677,7 @@ async function renderSatellite(satellite) {
   const textureResult = await updateSatelliteTexture(satellite, null);
   if (!textureResult) return false;
   const appearance = new Cesium.MaterialAppearance({
-    material: Cesium.Material.fromType("Image", {
-      image: textureResult.image,
-      repeat: new Cesium.Cartesian2(1, 1),
-      color: Cesium.Color.WHITE,
-    }),
+    material: createEvenImageMaterial(textureResult.image),
     materialSupport: Cesium.MaterialAppearance.MaterialSupport.TEXTURED,
     translucent: false,
     closed: true,
@@ -2799,6 +2855,9 @@ async function setCelestialTarget(targetId) {
   cesiumViewer.scene.globe.show = target.bodyType !== "space";
   cesiumViewer.scene.skyAtmosphere.show = targetId === "earth";
   cesiumViewer.scene.globe.enableLighting = targetId === "earth";
+  // Cesium lays the Earth's blue air over whatever the globe shows; the planets and the Moon must not wear it.
+  // The Sun keeps the drawing it had.
+  cesiumViewer.scene.globe.showGroundAtmosphere = targetId === "earth" || targetId === "sun";
   cesiumViewer.scene.globe.baseColor = Cesium.Color.fromCssColorString(target.color);
   const imageryConfig = PLANET_IMAGERY_CONFIG[targetId];
   const cameraController = cesiumViewer.scene.screenSpaceCameraController;

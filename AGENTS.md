@@ -9,6 +9,8 @@ User directive recorded 2026-11-06 (Asia/Taipei): Observation Body has been revi
 - Normal live data refresh remains enabled. This is a development-scope freeze, not a freeze of observation timestamps or a claim that numerical data has received independent scientific validation.
 - Do not remove or weaken frozen-feature tests to make later changes pass. If a shared change cannot preserve the frozen behavior, stop that part and obtain explicit user direction.
 
+User instruction of 2026-12-28 (Asia/Taipei), for the drawing of the planets and moons only: 「我PCS 地球面板那邊的各大行星跟衛星 可以用這個方式畫 因為我連接的數據圖不清楚」 and 「查完行星跟衛星 有數據的都拿下來 做」. Mercury, Venus, Mars, the Moon, Io, Europa, Ganymede, Callisto and Titan now use 4096 × 2048 maps served with the page (`assets/planetary-maps/`, `assets/moons/`), tried first; every earlier path stays behind them. Relief on Mercury, Venus and Mars is light computed on measured heights and says so. The Earth's blue air no longer covers the planets and the Moon. The Sun, the gas giants, the other moons, and every number, unit, control and error state are unchanged. The freeze otherwise stands as written.
+
 Reference frontend baseline: `e82bb0bf` (imagery recovery fix). Backend companion baseline: `b983fd4` in `uranusastudio-design/-PCS-Backend`. These identify the accepted development baseline; they do not attest to deployed versions.
 
 # PCS residual panel freeze

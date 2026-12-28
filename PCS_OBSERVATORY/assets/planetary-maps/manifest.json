@@ -1,0 +1,88 @@
+{
+  "schema": "pcs-observatory-packaged-planetary-maps-v1",
+  "purpose": "Sharper global maps served with the page. Built by scripts/planetary-maps/build.mjs from the sources below. Archival products, never live observation.",
+  "assets": [
+    {
+      "bodyId": "mercury",
+      "path": "mercury-messenger-loi-relief-4096.jpg",
+      "product": "Mercury MESSENGER MDIS Basemap LOI Global Mosaic 166m",
+      "sourcePage": "https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_basemap_loi_global_mosaic_166m",
+      "source": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&width=4096&height=2048&format=jpg&hips=CDS/P/Mercury/MESSENGER-MDIS-LOI-166m",
+      "delivery": "CDS (Strasbourg) HiPS CDS/P/Mercury/MESSENGER-MDIS-LOI-166m through hips2fits",
+      "projection": "equirectangular",
+      "resolution": "4096 × 2048",
+      "processing": [
+        "longitude 0° at the left edge",
+        "ground no spacecraft saw (1.6% of the map) left as plain grey",
+        "linear contrast stretch between the 0.5 and 99.5 percentiles",
+        "Relief: light from the northwest, 40° above the horizon, computed on the measured heights; heights exaggerated ×5 and blended at 45%. It is a drawing aid, not an observation."
+      ],
+      "license": "NASA/USGS public resource; credit retained",
+      "accessDate": "2026-12-28",
+      "sha256": "ee333c9bbe8fd003b313458b34f51c2ccdbe77e814147119ee2843e68feab8af",
+      "heights": {
+        "product": "Mercury MESSENGER Global DEM 665m",
+        "source": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&format=fits&hips=CDS/P/Mercury/DEM-665m&width=2048&height=1024",
+        "sourcePage": "https://astrogeology.usgs.gov/search/map/mercury_messenger_global_dem_665m"
+      }
+    },
+    {
+      "bodyId": "venus",
+      "path": "venus-magellan-c3-mdir-relief-4096.jpg",
+      "product": "Venus Magellan Global C3-MDIR Colorized Topographic Mosaic 6600m",
+      "source": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&width=4096&height=2048&format=jpg&hips=CDS/P/Venus/Magellan/C3-MDIR-ClrTopo-6600m-color",
+      "delivery": "CDS (Strasbourg) HiPS CDS/P/Venus/Magellan/C3-MDIR-ClrTopo-6600m-color through hips2fits",
+      "projection": "equirectangular",
+      "resolution": "4096 × 2048",
+      "processing": [
+        "empty seam pixels at longitude 180° filled from both sides",
+        "Relief: light from the northwest, 40° above the horizon, computed on the measured heights; heights exaggerated ×12 and blended at 50%. It is a drawing aid, not an observation.",
+        "no relief where Magellan has no height"
+      ],
+      "license": "NASA/USGS public resource; credit retained",
+      "accessDate": "2026-12-28",
+      "sha256": "c52e3097456d17b789e69878a77fc1a3d7d8ac10a67be1b3b9cba060b008aa77",
+      "heights": {
+        "product": "Venus Magellan Topography 4641m",
+        "source": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&format=fits&hips=CDS/P/Venus/Magellan/Topography-4641m&width=2048&height=1024"
+      }
+    },
+    {
+      "bodyId": "moon",
+      "path": "moon-lroc-wac-4096.jpg",
+      "product": "LROC WAC Global Morphologic Map 100m",
+      "sourcePage": "https://astrogeology.usgs.gov/search/map/moon_lro_lroc_wac_global_morphology_mosaic_100m",
+      "source": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&width=4096&height=2048&format=jpg&hips=CDS/P/Moon/LROC-WAC-100m",
+      "delivery": "CDS (Strasbourg) HiPS CDS/P/Moon/LROC-WAC-100m through hips2fits",
+      "projection": "equirectangular",
+      "resolution": "4096 × 2048",
+      "processing": [
+        "longitude 0° at the left edge"
+      ],
+      "license": "NASA/USGS public resource; credit retained",
+      "accessDate": "2026-12-28",
+      "sha256": "41a10832ea877a1d30621eec0069a212090c1cd21974797bc4511486053f3da9"
+    },
+    {
+      "bodyId": "mars",
+      "path": "mars-viking-mola-relief-4096.jpg",
+      "product": "Mars Viking MDIM 2.1 colorized global mosaic",
+      "sourcePage": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m",
+      "source": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&width=4096&height=2048&format=jpg&hips=CDS/P/Mars/Viking-MDIM21-color",
+      "delivery": "CDS (Strasbourg) HiPS CDS/P/Mars/Viking-MDIM21-color through hips2fits",
+      "projection": "equirectangular",
+      "resolution": "4096 × 2048",
+      "processing": [
+        "Relief: light from the northwest, 40° above the horizon, computed on the measured heights; heights exaggerated ×6 and blended at 75%. It is a drawing aid, not an observation."
+      ],
+      "license": "NASA/USGS public resource; credit retained",
+      "accessDate": "2026-12-28",
+      "sha256": "b3cdc06ad71000518d3f07e98a5b033f5fb397477252dd8bbd313843fd8c073a",
+      "heights": {
+        "product": "Mars MGS MOLA - MEX HRSC Blended DEM Global 200m",
+        "source": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&format=fits&hips=CDS/P/Mars/MOLA-MEX-blended&width=4096&height=2048",
+        "sourcePage": "https://astrogeology.usgs.gov/search/map/mars_mgs_mola_mex_hrsc_blended_dem_global_200m"
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "recordedOn": "2026-12-15",
   "count": 88,
   "assets": {
-    "app.js": "2a316cb8c5e4fdeb06d82ae9ae08078caf7667dff56879c7a7833e57401a849d",
+    "app.js": "6a4b01bd3942ea2d91891d783c659829d17e8e46425de8214494aaf89d49cb5e",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-catalog-layer.js": "7ada3881df340b7f633b8272facf921b763b55ce5f4ef04bba4515cbc2851f00",
@@ -42,7 +42,7 @@
     "milky-way-layer.js": "e2068abed25e23835ed5aa466ec4c888c67b6834f7de02dcdd3e41ce4781688d",
     "milky-way-reference-frame.js": "49d4eae4285d164911de4865d3dac03d228bf34a61ba0dba61b3db714ba9aa0d",
     "milky-way-scientific-model.js": "4741e9dcee0b1f55b3d4aa551c6675eba7def98762caa74c5e22528b22fd8dad",
-    "mission-imagery-registry.js": "21483bcaa3f3cb4d0123ac4e3340cced2c67ba86a53b1fd57aaca576d349f4c4",
+    "mission-imagery-registry.js": "b53d2db88d8a86d6ffef997fa614f14a78b097b1c943bcfec804fd959f479a39",
     "moon-lighting.js": "d5d7fb085eaa9030f77fcd27dae218f7430284040f1d9658f9f22efbe6841b12",
     "nearby-stars.js": "402d7f8b87cf60f24da8383c3afe2621b36e768d314fdcb8422ce608d598f165",
     "observable-universe-layer.js": "cd9023dcbd2c264fb38c274d4075588e0de3e344417156da809529eccaf33b76",
@@ -756,6 +756,35 @@
             "M6 deployment candidate, branch claude/m6-shipping-lifecycle, cut from main at bd566482"
           ],
           "diffstat": "1 file changed, 16 insertions(+)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-12-28",
+      "decision": "CONTROLLED REBASELINE ON THE USER'S INSTRUCTION",
+      "approvedBy": "Alvin, 2026-12-28: 「我PCS 地球面板那邊的各大行星跟衛星 可以用這個方式畫 因為我連接的數據圖不清楚」 and 「查完行星跟衛星 有數據的都拿下來 做」",
+      "lane": "Observation Body: only how Mercury, Venus, Mars, the Moon, Io, Europa, Ganymede, Callisto and Titan are drawn. No number, unit, control, ephemeris value, error state, or other body.",
+      "why": "Mercury and Venus were shown from 1024 x 512 files, Mars as a plain sphere (the Worker answers 503), the Moon at 1024 x 512, and Jupiter's moons at 1440 x 720. Sharper maps of the same kind are now served with the page and tried first; every earlier path stays behind them. Cesium's blue Earth air no longer covers the planets and the Moon. Moon pixels take the mean of 16 map points, so a fine map does not sparkle.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "2a316cb8c5e4fdeb06d82ae9ae08078caf7667dff56879c7a7833e57401a849d",
+          "rebaselinedHash": "6a4b01bd3942ea2d91891d783c659829d17e8e46425de8214494aaf89d49cb5e",
+          "sinceBaselineCommit": "41c08f45",
+          "releaseCommits": [
+            "this commit"
+          ],
+          "diffstat": "1 file changed, 70 insertions(+), 11 deletions(-)"
+        },
+        {
+          "file": "mission-imagery-registry.js",
+          "baselineHash": "21483bcaa3f3cb4d0123ac4e3340cced2c67ba86a53b1fd57aaca576d349f4c4",
+          "rebaselinedHash": "b53d2db88d8a86d6ffef997fa614f14a78b097b1c943bcfec804fd959f479a39",
+          "sinceBaselineCommit": "41c08f45",
+          "releaseCommits": [
+            "this commit"
+          ],
+          "diffstat": "1 file changed, 34 insertions(+), 34 deletions(-)"
         }
       ]
     }
