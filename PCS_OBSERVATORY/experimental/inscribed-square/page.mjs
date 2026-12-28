@@ -1,4 +1,4 @@
-export const SCENES = { 'fourth-point': ['The fourth point', '第四個點'], 'one-circle': ['One circle', '一個圓'], mountain: ['Mountains', '山'], moon: ['The Moon', '月球'], sun: ['The Sun', '太陽'], distant: ['A distant dot', '遠方的光點'] };
+export const SCENES = { 'fourth-point': ['The fourth point', '第四個點'], 'one-circle': ['One circle', '一個圓'], mountain: ['Mountains', '山'], moon: ['The Moon', '月球'], mars: ['Mars', '火星'], sun: ['The Sun', '太陽'], distant: ['A distant dot', '遠方的光點'] };
 export const TITLE = ['Is there a square on every loop? | PCS', '隨便畫一圈，一定找得到正方形嗎？ | PCS'];
 
 if (typeof document !== 'undefined') {
@@ -12,7 +12,7 @@ if (typeof document !== 'undefined') {
   };
   // Only one scene runs at a time: the frame is replaced, so the one before it stops.
   const open = (name) => {
-    scene = name; frame.contentWindow.location.replace(new URL(`./${name}.html?v=sq-2`, location.href)); words();
+    scene = name; frame.contentWindow.location.replace(new URL(`./${name}.html?v=sq-3`, location.href)); words();
     for (const b of document.querySelectorAll('[data-scene]')) press(b, b.dataset.scene === name);
     for (const p of document.querySelectorAll('[data-about]')) p.hidden = p.dataset.about !== name;
   };

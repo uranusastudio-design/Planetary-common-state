@@ -46,10 +46,11 @@ test('a dip that is put into made-up starlight comes back with its size, and oth
   assert.deepEqual([349.16, 719.23], ['2009350155506', '2010355172524'].map((t) => Number(star.ends(`kplr008311864-${t}_llc.fits`).toFixed(2))));
 });
 
-test('the Moon method is byte for byte the one that was locked before the test', () => {
+test('the Moon and Mars methods are byte for byte the ones that were locked before the test', () => {
   const sha = (s) => createHash('sha256').update(s).digest('hex');
   assert.equal(sha(read('./moon.mjs')), '5ff384874dbbe87dd73613c90b9f3e9d6937172bbce5ff73016c8d74234fb3fe');
   assert.equal(sha(read('./moon-three-lights.mjs').replaceAll("'./moon.mjs'", "'./月球.mjs'")), '6181208b93587815675bbeb296fdff90c50ffc7547d52c3484c4982bfb244ee6');
+  assert.equal(sha(read('./mars.mjs').replaceAll("'./moon.mjs'", "'./月球.mjs'").replaceAll("'./moon-three-lights.mjs'", "'./月球三光.mjs'")), 'db88b1e3dd8a77a86fefcf65fff10687cdca5bd8efdbae3d4de4ea65b0ada58d');
 });
 
 test('the page says what is open, keeps the misses, and signs the ideas', () => {

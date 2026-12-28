@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Is there a square on every loop? | PCS</title>
 <meta name="description" content="Draw any loop. Are there always four points on it that make a square? Start from one point, then walk on to mountains, the Moon and the Sun.">
-<link rel="stylesheet" href="./page.css?v=sq-2">
+<link rel="stylesheet" href="./page.css?v=sq-3">
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="zh">跳到內容</span></a>
@@ -15,7 +15,7 @@
 </header>
 <main id="main">
   <h1><span data-l="en">Is there a square on every loop?</span><span data-l="zh" lang="zh-Hant">隨便畫一圈，一定找得到正方形嗎？</span></h1>
-  <p class="lede"><span data-l="en">Start from one point on a loop. Then walk on to mountains, the Moon, the Sun and a distant dot.</span><span data-l="zh" lang="zh-Hant">從圈上的一個點開始，一路走到山、月球、太陽，和遠方的一個光點。</span></p>
+  <p class="lede"><span data-l="en">Start from one point on a loop. Then walk on to mountains, the Moon, Mars, the Sun and a distant dot.</span><span data-l="zh" lang="zh-Hant">從圈上的一個點開始，一路走到山、月球、火星、太陽，和遠方的一個光點。</span></p>
 
   <section class="stage" aria-label="Scenes">
     <div class="tabs" role="group" aria-label="Scenes">
@@ -23,8 +23,9 @@
       <button type="button" data-scene="one-circle"><b>2</b> <span data-l="en">One circle</span><span data-l="zh" lang="zh-Hant">一個圓</span></button>
       <button type="button" data-scene="mountain"><b>3</b> <span data-l="en">Mountains</span><span data-l="zh" lang="zh-Hant">山</span></button>
       <button type="button" data-scene="moon"><b>4</b> <span data-l="en">The Moon</span><span data-l="zh" lang="zh-Hant">月球</span></button>
-      <button type="button" data-scene="sun"><b>5</b> <span data-l="en">The Sun</span><span data-l="zh" lang="zh-Hant">太陽</span></button>
-      <button type="button" data-scene="distant"><b>6</b> <span data-l="en">A distant dot</span><span data-l="zh" lang="zh-Hant">遠方的光點</span></button>
+      <button type="button" data-scene="mars"><b>5</b> <span data-l="en">Mars</span><span data-l="zh" lang="zh-Hant">火星</span></button>
+      <button type="button" data-scene="sun"><b>6</b> <span data-l="en">The Sun</span><span data-l="zh" lang="zh-Hant">太陽</span></button>
+      <button type="button" data-scene="distant"><b>7</b> <span data-l="en">A distant dot</span><span data-l="zh" lang="zh-Hant">遠方的光點</span></button>
     </div>
     <iframe id="scene" title="The fourth point" allow="fullscreen"></iframe>
     <div class="under"><div id="about" aria-live="polite">
@@ -32,6 +33,7 @@
       <p data-about="one-circle"><span data-l="en">One circle can keep changing until it is the loop you want, and it never crosses itself on the way. Green is the largest circle that fits inside; gold is the largest square.</span><span data-l="zh" lang="zh-Hant">一個圓可以一直變，變成你要的圈，中間不會打叉。綠色是裡面放得下的最大的圓，金色是最大的正方形。</span></p>
       <p data-about="mountain"><span data-l="en">The foot of a mountain is a loop as well. Raise a point over the middle of its square: is that the summit? On these three mountains it missed.</span><span data-l="zh" lang="zh-Hant">山腳也是一個圈。從正方形的中心往上，會是山頂嗎？這三座山都沒有對上。</span></p>
       <p data-about="moon"><span data-l="en">Squares of different sizes read light and shadow, and light and shadow tell the slope. Joined together, the slopes become a Moon with craters and cliffs.</span><span data-l="zh" lang="zh-Hant">大小不同的正方形去對齊光影，光影會說出斜坡有多斜。把斜坡接起來，就是有坑有懸崖的月球。</span></p>
+      <p data-about="mars"><span data-l="en">The same squares on another world. The tallest volcano in the Solar System rises, and a canyon as long as a continent opens.</span><span data-l="zh" lang="zh-Hant">同一套正方形，換一顆星球。太陽系最高的火山會站起來，跟一個大陸一樣長的峽谷會裂開。</span></p>
       <p data-about="sun"><span data-l="en">The Sun shines by itself, so it has no shadows to read. Here the squares follow the light of the plasma, at one still moment.</span><span data-l="zh" lang="zh-Hant">太陽自己發光，沒有影子可以讀。這裡的正方形對齊的是電漿的亮暗，是靜止的一刻。</span></p>
       <p data-about="distant"><span data-l="en">Kepler-452b is too far away to see. When it crosses its star, the light dims a little, and from that little the size of the planet follows.</span><span data-l="zh" lang="zh-Hant">開普勒 452b 太遠了，看不到。它從恆星前面走過，光會暗一點點，就靠這一點點，算得出它有多大。</span></p>
     </div><button type="button" id="full"><span data-l="en">Full screen</span><span data-l="zh" lang="zh-Hant">放大看</span></button></div>
@@ -50,6 +52,7 @@
     <h2>From geometry to nature</h2>
     <p><b>Mountains.</b> We wrote down the pass mark first: the middle of the square had to lie within a tenth of the loop's radius from the summit. Mount Fuji, Yushan and Mount Everest all missed. On eight volcanoes, measured to the crater, one passed. A real mountain is not a cone; it is pushed, worn and broken from one side.</p>
     <p><b>The Moon.</b> With light from three directions and 100,000 squares, 97.9% of the Moon comes out within 1 km of the height that NASA measured. The light here is computed from those heights, not taken from a photo. Reading slopes from light is a method that astronomers use; following it with squares of different sizes is the idea tried here.</p>
+    <p><b>Mars.</b> The same method with nothing changed. With 100,000 squares, all of Mars comes out within 1 km of the measured height, to the nearest tenth of a percent. Olympus Mons is 21.1 km high; the squares drew 20.9. Here too the light is computed from the heights, and the photo is only laid on top.</p>
     <p><b>The Sun.</b> The picture is the newest one from the GOES-19 satellite. Bright and dark are the light of the plasma, not high and low. The lines are computed from the places and sizes of today's sunspot groups; which end is north is assumed.</p>
     <p><b>A distant dot.</b> Nobody has seen Kepler-452b, about 1,800 light-years away. We laid the four crossings that the Kepler telescope recorded on top of each other. The starlight is lower by 1.6 parts in 10,000, and at 1,000 sets of other moments it was never lower by as much. A small circle in front of a large one: that makes the planet about 1.5 times as wide as Earth; its discoverers found 1.6. <a href="#r4">[4]</a> Whether it is certainly a planet is still debated. It is not gone. We just cannot see it.</p>
     <p class="by">The steps and the ideas: Alvin Lin, 2026.</p>
@@ -68,6 +71,7 @@
     <h2>從幾何到自然</h2>
     <p><b>山。</b>我們先寫好及格線：正方形的中心，離山頂不能超過那一圈半徑的十分之一。富士山、玉山、珠穆朗瑪峰都沒有對上。另外八座火山改量到火山口，過了一座。真的山不是圓錐，它會被推、被磨，也會從一邊崩掉。</p>
     <p><b>月球。</b>光從三個方向照，用 10 萬個正方形，月球有 97.9% 的地方，畫出來的高低跟 NASA 量到的差不到 1 公里。這裡的光影是用那些高度算出來的，不是照片。從光影讀斜坡，是天文學家在用的方法；用大小不同的正方形去對齊，是這裡試的想法。</p>
+    <p><b>火星。</b>方法一個字都沒改。用 10 萬個正方形，畫出來的高低跟量到的差不到 1 公里的地方，算到小數第一位是 100.0%。最高的火山奧林帕斯山高 21.1 公里，正方形畫出 20.9。這裡的光影一樣是用高度算出來的，照片只是鋪在表面。</p>
     <p><b>太陽。</b>照片是 GOES-19 衛星最新拍到的。亮和暗是電漿的光，不是高和低。線是用當天黑子群的位置和大小算出來的，哪一端是北極，是假設的。</p>
     <p><b>遠方的光點。</b>開普勒 452b 離我們大約 1,800 光年，沒有人看過它。我們把克卜勒望遠鏡記到的四次經過疊在一起，星光少了萬分之 1.6；隨便挑別的時刻，試了 1,000 次，沒有一次少這麼多。小圓擋住大圓，算出來它大約是地球的 1.5 倍大，發現它的人算的是 1.6 倍。<a href="#r4">[4]</a> 它算不算確定的行星，學界還在討論。它不會不見，只是看不到。</p>
     <p class="by">走法與想法：Alvin Lin，2026。</p>
@@ -80,11 +84,12 @@
     <li id="r3">Benjamin Matschke. On the square peg problem and some relatives. <a href="https://arxiv.org/abs/1001.0186" rel="noopener">arXiv:1001.0186</a></li>
     <li id="r4">Jon M. Jenkins et al. (2015). Discovery and validation of Kepler-452b. <em>The Astronomical Journal</em> 150, 56. <a href="https://arxiv.org/abs/1507.06723" rel="noopener">arXiv:1507.06723</a>. Distance and status: <a href="https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-452" rel="noopener">NASA Exoplanet Archive</a>. Starlight: NASA Kepler, KIC 8311864, from the public data of the <a href="https://archive.stsci.edu/missions-and-data/kepler" rel="noopener">MAST archive</a>.</li>
     <li>Moon: heights and photo from the <a href="https://svs.gsfc.nasa.gov/4720" rel="noopener">CGI Moon Kit</a>, NASA's Scientific Visualization Studio (LRO, LOLA and LROC).</li>
+    <li>Mars: MOLA heights (Mars Global Surveyor) and the Viking mosaic, NASA/JPL/USGS, through <a href="https://alasky.cds.unistra.fr/hips-image-services/hips2fits" rel="noopener">hips2fits</a>, CDS, Strasbourg.</li>
     <li>Sun: GOES-19 SUVI images and sunspot groups from the <a href="https://www.swpc.noaa.gov/products/goes-solar-ultraviolet-imager-suvi" rel="noopener">NOAA Space Weather Prediction Center</a>.</li>
     <li>Mountains: <a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener">Terrain Tiles</a> on AWS Open Data; <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" rel="noopener">who measured the terrain</a>.</li>
     <li>Drawn with <a href="https://threejs.org/" rel="noopener">three.js</a>, MIT License.</li>
   </ol>
 </main>
-<script type="module" src="./page.mjs?v=sq-2"></script>
+<script type="module" src="./page.mjs?v=sq-3"></script>
 </body>
 </html>
