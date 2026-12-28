@@ -2,7 +2,7 @@
   "schemaVersion": "pcs-roman-mission-state-v1",
   "mission": "Nancy Grace Roman Space Telescope",
   "canonicalId": "pcs-mission:roman",
-  "asOf": "2026-08-31",
+  "asOf": "2026-12-28",
   "state": "COMMISSIONING",
   "launch": {
     "utc": "2026-08-30T11:26:00Z",
@@ -12,10 +12,11 @@
   "publicAvailability": {
     "testData": "AVAILABLE",
     "simulation": "AVAILABLE",
-    "commissioningData": "NOT_FOUND_IN_PUBLIC_MAST_CAOM_QUERY",
+    "commissioningData": "PUBLIC_SAMPLE_VERIFIED",
     "scienceObservation": "NOT_FOUND_IN_PUBLIC_MAST_CAOM_QUERY",
     "queryDate": "2026-08-31",
-    "queryResultCount": 0
+    "queryResultCount": 0,
+    "queryScope": "Historical 2026-08-31 CAOM search only. See commissioningSnapshot for current WFI sample."
   },
   "allowedStates": [
     "PRE_LAUNCH_TEST_DATA",
@@ -25,15 +26,45 @@
     "DATA_RELEASE_PRODUCT"
   ],
   "instruments": [
-    { "id": "WFI", "name": "Wide Field Instrument", "modes": ["IMAGING", "GRISM", "PRISM"] },
-    { "id": "CGI", "name": "Coronagraph Instrument", "modes": ["HIGH_CONTRAST_IMAGING", "SPECTROSCOPY"] }
+    {
+      "id": "WFI",
+      "name": "Wide Field Instrument",
+      "modes": [
+        "IMAGING",
+        "GRISM",
+        "PRISM"
+      ]
+    },
+    {
+      "id": "CGI",
+      "name": "Coronagraph Instrument",
+      "modes": [
+        "HIGH_CONTRAST_IMAGING",
+        "SPECTROSCOPY"
+      ]
+    }
   ],
   "surveys": [
-    { "id": "HLWAS", "name": "High-Latitude Wide-Area Survey" },
-    { "id": "HLTDS", "name": "High-Latitude Time-Domain Survey" },
-    { "id": "GBTDS", "name": "Galactic Bulge Time-Domain Survey" },
-    { "id": "GAS", "name": "General Astrophysics Survey / Programs" },
-    { "id": "GI", "name": "General Investigator observations" }
+    {
+      "id": "HLWAS",
+      "name": "High-Latitude Wide-Area Survey"
+    },
+    {
+      "id": "HLTDS",
+      "name": "High-Latitude Time-Domain Survey"
+    },
+    {
+      "id": "GBTDS",
+      "name": "Galactic Bulge Time-Domain Survey"
+    },
+    {
+      "id": "GAS",
+      "name": "General Astrophysics Survey / Programs"
+    },
+    {
+      "id": "GI",
+      "name": "General Investigator observations"
+    }
   ],
   "sources": [
     "https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/",
@@ -44,5 +75,14 @@
     "A zero-row public MAST CAOM result is an archive observation, not proof that no commissioning product exists in every Roman service.",
     "Expected publication times are service targets, not guarantees.",
     "Test and simulation products must never be promoted as science observations."
-  ]
+  ],
+  "commissioningSnapshot": {
+    "instrument": "WFI",
+    "classification": "COMMISSIONING",
+    "status": "PUBLIC_SAMPLE_VERIFIED",
+    "program": 1008,
+    "detections": 844,
+    "manifest": "archive-manifest.json",
+    "observedAt": "2026-10-24T06:00:10.244Z"
+  }
 }

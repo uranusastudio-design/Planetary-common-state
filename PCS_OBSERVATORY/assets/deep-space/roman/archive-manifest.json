@@ -1,15 +1,32 @@
 {
   "schemaVersion": "pcs-roman-archive-manifest-v1",
-  "generatedAt": "2026-08-31T00:00:00Z",
+  "generatedAt": "2026-12-28T15:02:00Z",
   "missionStateRef": "mission-state.json",
   "discovery": {
-    "service": "Mast.Caom.Filtered",
-    "endpoint": "https://mast.stsci.edu/api/v0/invoke",
-    "filter": { "obs_collection": ["Roman"] },
-    "queriedAt": "2026-08-31",
-    "status": "COMPLETE",
-    "recordCount": 0,
-    "products": []
+    "service": "MAST Roman WFI",
+    "endpoint": "https://mast.stsci.edu/search/roman_wfi/api/v0.1/list_products?dataset_ids=r01008_p_v01001001001001_082m68x58y32_f213",
+    "scope": "Single skycell, only downloaded L3 coadd and L4 catalogue indexed",
+    "queriedAt": "2026-12-28",
+    "status": "BOUNDED_SAMPLE",
+    "publicFiles": 6,
+    "recordCount": 2,
+    "products": [
+      {
+        "filename": "r01008_p_v01001001001001_082m68x58y32_f213_coadd.asdf",
+        "bytes": 13940017,
+        "sha256": "86fce1742af0bd9dea7d5e2ecbaa2df12eb7e0968befee8a39559b27f26d6494",
+        "classification": "COMMISSIONING",
+        "scienceObservation": false
+      },
+      {
+        "filename": "r01008_p_v01001001001001_082m68x58y32_f213_cat.parquet",
+        "bytes": 414041,
+        "sha256": "f2a36abe8f9bbe83140eb2acd28aaa83155bf6fe19cdebca0e85b6a8a083d5ac",
+        "classification": "COMMISSIONING",
+        "scienceObservation": false
+      }
+    ],
+    "automaticPromotion": false
   },
   "availableDevelopmentResources": [
     {
@@ -34,12 +51,46 @@
     }
   ],
   "productLevels": [
-    { "level": "L0", "classification": "RAW_PACKETIZED", "public": false },
-    { "level": "L1", "classification": "RAW_UNCALIBRATED_OBSERVATION", "suffixes": ["_uncal.asdf", "_wcs.asdf", "_gw.asdf", "_face.asdf"] },
-    { "level": "L2", "classification": "CALIBRATED_OBSERVATION", "suffixes": ["_cal.asdf"] },
-    { "level": "L3", "classification": "PROCESSED_COADDED_OBSERVATION" },
-    { "level": "L4", "classification": "CATALOG_DERIVED", "examples": ["catalog", "segmentation", "1-D spectrum", "light curve"] },
-    { "level": "L5", "classification": "USER_OR_COMMUNITY_PRODUCT" }
+    {
+      "level": "L0",
+      "classification": "RAW_PACKETIZED",
+      "public": false
+    },
+    {
+      "level": "L1",
+      "classification": "RAW_UNCALIBRATED_OBSERVATION",
+      "suffixes": [
+        "_uncal.asdf",
+        "_wcs.asdf",
+        "_gw.asdf",
+        "_face.asdf"
+      ]
+    },
+    {
+      "level": "L2",
+      "classification": "CALIBRATED_OBSERVATION",
+      "suffixes": [
+        "_cal.asdf"
+      ]
+    },
+    {
+      "level": "L3",
+      "classification": "PROCESSED_COADDED_OBSERVATION"
+    },
+    {
+      "level": "L4",
+      "classification": "CATALOG_DERIVED",
+      "examples": [
+        "catalog",
+        "segmentation",
+        "1-D spectrum",
+        "light curve"
+      ]
+    },
+    {
+      "level": "L5",
+      "classification": "USER_OR_COMMUNITY_PRODUCT"
+    }
   ],
   "publicationTargets": {
     "notGuarantees": true,
@@ -50,8 +101,37 @@
   },
   "storagePolicy": {
     "authoritative": "MAST/IPAC and archive-adjacent cloud storage",
-    "git": ["schemas", "code", "manifests", "checksums", "small fixtures", "candidate reports"],
-    "pcsRuntime": ["indexes", "selected validated products", "derived tiles", "on-demand cache"],
-    "forbidden": ["automatic full archive mirror", "raw science files committed blindly", "automatic production promotion"]
+    "git": [
+      "schemas",
+      "code",
+      "manifests",
+      "checksums",
+      "small fixtures",
+      "candidate reports"
+    ],
+    "pcsRuntime": [
+      "indexes",
+      "selected validated products",
+      "derived tiles",
+      "on-demand cache"
+    ],
+    "forbidden": [
+      "automatic full archive mirror",
+      "raw science files committed blindly",
+      "automatic production promotion"
+    ]
+  },
+  "historicalDiscovery": {
+    "service": "Mast.Caom.Filtered",
+    "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+    "filter": {
+      "obs_collection": [
+        "Roman"
+      ]
+    },
+    "queriedAt": "2026-08-31",
+    "status": "COMPLETE",
+    "recordCount": 0,
+    "products": []
   }
 }
