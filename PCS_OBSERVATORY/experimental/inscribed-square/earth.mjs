@@ -1,0 +1,11 @@
+import{W,H,R,tools,adapt,alike}from'./moon.mjs';import{light3,build3,within}from'./moon-three-lights.mjs';
+export const EARTH=6371,K=R/EARTH;const S='https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&hips=';
+export const PHOTO=S+encodeURIComponent('CDS/P/Earth/BlueMarble')+'&width=2048&height=1024&format=jpg';
+// 資料裡有幾十格是空的：連外面一圈一起，用周圍有數字的八格平均，一圈一圈往裡補
+export const patch=h=>{const near=(i,j)=>{const o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((a||b)&&i+a>=0&&i+a<H)o.push((i+a)*W+(j+b+W)%W);return o},bad=[];for(let k=0;k<W*H;k++)if(h[k]!==h[k])bad.push(k);if(bad.length>500)throw new Error('空格太多 '+bad.length);const hole=new Set(bad);for(const k of bad)for(const q of near(k/W|0,k%W))hole.add(q);patch.empty=bad.length;patch.filled=hole.size;for(const k of hole)h[k]=NaN;while(hole.size){const put=[];for(const k of hole){const v=near(k/W|0,k%W).filter(q=>!hole.has(q));if(v.length)put.push([k,v.reduce((s,q)=>s+h[q],0)/v.length])}if(!put.length)throw new Error('補不起來');for(const[k,v]of put){h[k]=v;hole.delete(k)}}return h};
+// 高度（公里，海平面是 0，海底是負的），第一列在北邊，正中間是經度 0
+export const dem=async()=>{const r=await fetch(S+encodeURIComponent('CDS/P/Earth/DEM/elevation')+`&width=${W}&height=${H}&format=fits`);if(!r.ok)throw new Error('地球 '+r.status);const b=await r.arrayBuffer(),t=new TextDecoder('latin1').decode(b.slice(0,28800)),at=(()=>{for(let i=0;i<t.length;i+=80)if(t.slice(i,i+80).trim()==='END')return Math.ceil((i+80)/2880)*2880;throw new Error('FITS')})(),get=k=>{for(let i=0;i<at;i+=80)if(t.slice(i,i+8).trim()===k)return parseFloat(t.slice(i+10,i+30))},bz=get('BZERO')??0,bs=get('BSCALE')??1;if(get('BITPIX')!==-32||get('NAXIS1')!==W||get('NAXIS2')!==H)throw new Error('FITS 格式');const v=new DataView(b,at),h=new Float32Array(W*H);for(let i=0;i<H;i++)for(let j=0;j<W;j++){const q=v.getFloat32((i*W+j)*4)*bs+bz;h[(H-1-i)*W+j]=q>-12000&&q<9000?q/1000:NaN}return patch(h)};
+export const setup=h=>{const I=light3(h.map(x=>x*K));return{I,Q:tools(I)}};
+export const draw=(Q,n)=>{const sq=adapt(Q,n);return{sq,b:build3(Q,sq).map(x=>x/K)}};
+export const cell=(la,lo)=>[Math.round((90-la)/180*H-.5),Math.round((lo+180)/360*W-.5)];
+export{W,H,alike,within};

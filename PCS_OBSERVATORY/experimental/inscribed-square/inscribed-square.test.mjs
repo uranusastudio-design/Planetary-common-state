@@ -10,6 +10,7 @@ import { W, H, tools, adapt, alike } from './moon.mjs';
 import { light3, build3, within } from './moon-three-lights.mjs';
 import * as star from './distant.mjs';
 import * as photo from './photo.mjs';
+import * as earth from './earth.mjs';
 import { SCENES } from './page.mjs';
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -47,11 +48,12 @@ test('a dip that is put into made-up starlight comes back with its size, and oth
   assert.deepEqual([349.16, 719.23], ['2009350155506', '2010355172524'].map((t) => Number(star.ends(`kplr008311864-${t}_llc.fits`).toFixed(2))));
 });
 
-test('the Moon and Mars methods are byte for byte the ones that were locked before the test', () => {
+test('the Moon, Mars and Earth methods are byte for byte the ones that were locked before the test', () => {
   const sha = (s) => createHash('sha256').update(s).digest('hex');
   assert.equal(sha(read('./moon.mjs')), '5ff384874dbbe87dd73613c90b9f3e9d6937172bbce5ff73016c8d74234fb3fe');
   assert.equal(sha(read('./moon-three-lights.mjs').replaceAll("'./moon.mjs'", "'./月球.mjs'")), '6181208b93587815675bbeb296fdff90c50ffc7547d52c3484c4982bfb244ee6');
   assert.equal(sha(read('./mars.mjs').replaceAll("'./moon.mjs'", "'./月球.mjs'").replaceAll("'./moon-three-lights.mjs'", "'./月球三光.mjs'")), 'db88b1e3dd8a77a86fefcf65fff10687cdca5bd8efdbae3d4de4ea65b0ada58d');
+  assert.equal(sha(read('./earth.mjs').replaceAll("'./moon.mjs'", "'./月球.mjs'").replaceAll("'./moon-three-lights.mjs'", "'./月球三光.mjs'")), '62f6bded005260f27d515a899a6cdacb389e135a38381eb87f85cc3df65120e4');
 });
 
 test('the photo tool is the program that was tried, brings back a made-up surface, and carries its mark', () => {
@@ -65,9 +67,15 @@ test('the photo tool is the program that was tried, brings back a made-up surfac
   for (const s of ['None did. The best reached 0.48, the worst 0.01.', '一個都沒有，最好的 0.48，最差的 0.01', '放你的照片（試驗中）', 'Your own photo (on trial)']) assert.ok(read('./index.html').includes(s), s);
 });
 
+test('empty cells in the heights of the Earth are filled from around them, and too many are refused', () => {
+  const n = earth.W * earth.H; const z = Float32Array.from({ length: n }, (_, k) => (k % earth.W) / 1000); for (const k of [0, 5, 200 * earth.W + 300, 200 * earth.W + 301]) z[k] = NaN;
+  const f = earth.patch(z); assert.equal(earth.patch.empty, 4); assert.ok(f.every(Number.isFinite)); assert.ok(Math.abs(f[200 * earth.W + 300] - 0.3) < 0.003); assert.ok(Math.abs(f[300 * earth.W + 7] - 0.007) < 1e-6);
+  assert.throws(() => earth.patch(new Float32Array(n).fill(NaN)));
+});
+
 test('the page says what is open, keeps the misses, and signs the ideas', () => {
   const p = read('./index.html');
-  for (const s of ['nobody knows yet', '到今天還沒有人知道', 'nobody has said yet', 'Mount Fuji, Yushan and Mount Everest all missed', '富士山、玉山、珠穆朗瑪峰都沒有對上', '97.9%', 'not taken from a photo', '不是照片', 'is assumed', '是假設的', 'still debated', '還在討論', 'Alvin Lin, 2026', 'Alvin Lin，2026']) assert.ok(p.includes(s), s);
+  for (const s of ['nobody knows yet', '到今天還沒有人知道', 'nobody has said yet', 'Mount Fuji, Yushan and Mount Everest all missed', '富士山、玉山、珠穆朗瑪峰都沒有對上', '97.9%', '99.99%', 'not where sea level is', '說不出海平面在哪裡', 'not taken from a photo', '不是照片', 'is assumed', '是假設的', 'still debated', '還在討論', 'Alvin Lin, 2026', 'Alvin Lin，2026']) assert.ok(p.includes(s), s);
   assert.ok(!/we (have )?(solved|proved)|我們(解開|證明)了/i.test(p));
 });
 
