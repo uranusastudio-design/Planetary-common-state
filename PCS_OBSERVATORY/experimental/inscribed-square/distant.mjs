@@ -1,0 +1,12 @@
+export const P=384.843,T0=314.985,DUR=10.5/24,RSTAR=1.11,SUN_EARTH=109.08,MID=[0,1,2,3].map(k=>T0+k*P);
+const DIR='https://stpubdata.s3.us-east-1.amazonaws.com/kepler/public/lightcurves/0083/008311864/',FILES=['2009350155506','2010355172524','2012004120508','2013011073258'].map(t=>`kplr008311864-${t}_llc.fits`);
+// 檔名＝那一季結束的時刻（年＋第幾天＋時分秒）→ BKJD（JD − 2454833）
+export const ends=n=>{const m=/-(\d{4})(\d{3})(\d\d)(\d\d)(\d\d)_llc/.exec(n);return(Date.UTC(+m[1],0,1)/864e5+2440587.5-2454833)+(+m[2]-1)+(+m[3]+m[4]/60+m[5]/3600)/24};
+export const fits=buf=>{const v=new DataView(buf),txt=(a,n)=>String.fromCharCode(...new Uint8Array(buf,a,n));let p=0;const head=()=>{const h={};for(;;){for(let i=0;i<36;i++){const c=txt(p+i*80,80);if(c.startsWith('END     ')){p+=2880;return h}if(c[8]==='=')h[c.slice(0,8).trim()]=c.slice(10).split(' /')[0].replace(/'/g,'').trim()}p+=2880}};head();const h=head(),n=+h.NAXIS2,w=+h.NAXIS1,S={D:8,E:4,J:4,I:2,K:8,B:1,A:1},c={};let o=0;for(let i=1;i<=+h.TFIELDS;i++){const f=/^(\d*)([A-Z])/.exec(h['TFORM'+i]);c[h['TTYPE'+i]]=o;o+=(f[1]===''?1:+f[1])*S[f[2]]}const out=[];for(let i=0;i<n;i++){const a=p+i*w,t=v.getFloat64(a+c.TIME),y=v.getFloat32(a+c.PDCSAP_FLUX),q=v.getInt32(a+c.SAP_QUALITY);if(Number.isFinite(t)&&Number.isFinite(y)&&q===0)out.push([t,y])}return out};
+export const load=async()=>{const f=FILES;return Promise.all(MID.map(async t=>{const n=f.find(x=>ends(x)>t),r=await fetch(DIR+n);if(!r.ok)throw new Error('星光 '+r.status);return{name:n,pts:fits(await r.arrayBuffer())}}))};
+// 一次經過：前後 1.5 天，用外面的點畫直線，除掉
+export const flat=(pts,t0)=>{const a=pts.filter(p=>Math.abs(p[0]-t0)<=1.5),o=a.filter(p=>Math.abs(p[0]-t0)>7.5/24);if(o.length<60||!o.some(p=>p[0]<t0)||!o.some(p=>p[0]>t0))return null;let n=0,x=0,y=0,xx=0,xy=0;for(const[t,f]of o){const d=t-t0;n++;x+=d;y+=f;xx+=d*d;xy+=d*f}const b=(n*xy-x*y)/(n*xx-x*x),c=(y-b*x)/n;return a.map(([t,f])=>[t-t0,f/(c+b*(t-t0))])};
+export const depth=sets=>{let n=0,s=0;for(const q of sets)for(const[d,f]of q)if(Math.abs(d)<=4.5/24){n++;s+=f}return{n,ppm:1e6*(1-s/n)}};
+export const real=data=>data.map((d,k)=>flat(d.pts,MID[k]));
+export const fake=(data,R)=>data.map((d,k)=>{const lo=d.pts[0][0],hi=d.pts.at(-1)[0];for(;;){const t=lo+R()*(hi-lo);if(Math.abs(t-MID[k])<2)continue;const q=flat(d.pts,t);if(q&&q.filter(p=>Math.abs(p[0])<=4.5/24).length>=12)return q}});
+export const radius=ppm=>Math.sqrt(ppm/1e6)*RSTAR*SUN_EARTH;

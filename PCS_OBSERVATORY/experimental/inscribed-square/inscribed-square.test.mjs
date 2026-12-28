@@ -8,6 +8,7 @@ import { flow, worm } from './flow.mjs';
 import { inner } from './inner.mjs';
 import { W, H, tools, adapt, alike } from './moon.mjs';
 import { light3, build3, within } from './moon-three-lights.mjs';
+import * as star from './distant.mjs';
 import { SCENES } from './page.mjs';
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -37,6 +38,14 @@ test('squares of different sizes bring back a made-up surface from three lights'
   const Q = tools(light3(h)); const b = build3(Q, adapt(Q, 40000)); assert.ok(alike(b, h) > 0.97, `${alike(b, h)}`); assert.ok(within(b, h) > 0.9, `${within(b, h)}`);
 });
 
+test('a dip that is put into made-up starlight comes back with its size, and other moments show none', () => {
+  const r = dice(5); const noise = () => (r() + r() + r() + r() - 2) * 1e-4;
+  const data = star.MID.map((m) => ({ pts: [...Array(3000)].map((_, i) => { const t = m - 30 + i * 0.0204; return [t, 5000 * (1 + 2e-4 * (t - m)) * (1 + noise() - (Math.abs(t - m) < star.DUR / 2 ? 2e-4 : 0))]; }) }));
+  const d = star.depth(star.real(data)).ppm; assert.ok(d > 150 && d < 250, `${d}`); assert.ok(Math.abs(star.radius(d) - 1.71) < 0.25, `${star.radius(d)}`);
+  for (let i = 0; i < 100; i += 1) assert.ok(star.depth(star.fake(data, r)).ppm < d);
+  assert.deepEqual([349.16, 719.23], ['2009350155506', '2010355172524'].map((t) => Number(star.ends(`kplr008311864-${t}_llc.fits`).toFixed(2))));
+});
+
 test('the Moon method is byte for byte the one that was locked before the test', () => {
   const sha = (s) => createHash('sha256').update(s).digest('hex');
   assert.equal(sha(read('./moon.mjs')), '5ff384874dbbe87dd73613c90b9f3e9d6937172bbce5ff73016c8d74234fb3fe');
@@ -45,7 +54,7 @@ test('the Moon method is byte for byte the one that was locked before the test',
 
 test('the page says what is open, keeps the misses, and signs the ideas', () => {
   const p = read('./index.html');
-  for (const s of ['nobody knows yet', '到今天還沒有人知道', 'nobody has said yet', 'Mount Fuji, Yushan and Mount Everest all missed', '富士山、玉山、珠穆朗瑪峰都沒有對上', '97.9%', 'not taken from a photo', '不是照片', 'is assumed', '是假設的', 'Alvin Lin, 2026', 'Alvin Lin，2026']) assert.ok(p.includes(s), s);
+  for (const s of ['nobody knows yet', '到今天還沒有人知道', 'nobody has said yet', 'Mount Fuji, Yushan and Mount Everest all missed', '富士山、玉山、珠穆朗瑪峰都沒有對上', '97.9%', 'not taken from a photo', '不是照片', 'is assumed', '是假設的', 'still debated', '還在討論', 'Alvin Lin, 2026', 'Alvin Lin，2026']) assert.ok(p.includes(s), s);
   assert.ok(!/we (have )?(solved|proved)|我們(解開|證明)了/i.test(p));
 });
 
