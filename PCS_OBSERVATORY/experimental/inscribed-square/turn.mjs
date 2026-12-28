@@ -1,0 +1,10 @@
+// 從圈上一點 A 出發，找 B、D：AB 和 AD 一樣長、互相垂直，兩個都在圈上。第四點 C＝B＋D−A，不一定在圈上。
+import{squares,crosses}from'./squares.mjs';import{make,der,refine}from'./loops.mjs';import{dist}from'./even.mjs';const{hypot,max,min,abs}=Math;
+const E=(g,[a,s,t])=>{const A=g(a),B=g(s),D=g(t);return[D[0]-A[0]+(B[1]-A[1]),D[1]-A[1]-(B[0]-A[0])]};
+const J=(g,[a,s,t])=>{const A=der(g,a),B=der(g,s),D=der(g,t);return[[-A[0]-A[1],B[1],D[0]],[-A[1]+A[0],-B[0],D[1]]]};
+const cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+const fix=(g,v)=>{for(let i=0;i<14;i++){const f=E(g,v);if(hypot(...f)<1e-12)return v;const[j,k]=J(g,v),a=j[0]*j[0]+j[1]*j[1]+j[2]*j[2],b=j[0]*k[0]+j[1]*k[1]+j[2]*k[2],c=k[0]*k[0]+k[1]*k[1]+k[2]*k[2],D=a*c-b*b;if(abs(D)<1e-14)return null;const p=(f[0]*c-f[1]*b)/D,q=(a*f[1]-b*f[0])/D;v=v.map((x,i)=>x-j[i]*p-k[i]*q)}return hypot(...E(g,v))<1e-9?v:null};
+export const trio=(g,v)=>{const[A,B,D]=v.map(g);return{A,B,D,C:[B[0]+D[0]-A[0],B[1]+D[1]-A[1]]}};
+export const tour=(R=Math.random)=>{for(;;){const g=make(R),N=240,P=[...Array(N)].map((_,k)=>g(k/N));if(crosses(P))continue;const q=squares(P,.2)[0];if(!q)continue;const near=p=>{let b=0,m=9;for(let k=0;k<N*8;k++){const a=g(k/N/8),d=hypot(a[0]-p[0],a[1]-p[1]);if(d<m){m=d;b=k/N/8}}return b},c=q.c,o=[...q.p].sort((a,b)=>Math.atan2(a[1]-c[1],a[0]-c[0])-Math.atan2(b[1]-c[1],b[0]-c[0]));let v=fix(g,[near(o[0]),near(o[1]),near(o[3])]);if(!v)continue;
+ const t0=cr(...J(g,v)),n0=hypot(...t0);let T=t0.map(x=>x/n0),path=[v],s=v,h=.006,closed=false;for(let i=0;i<4000;i++){const p=fix(g,s.map((x,k)=>x+h*T[k]));if(!p||hypot(...p.map((x,k)=>x-s[k]))>2.5*h){h/=2;if(h<1e-6)break;continue}let U=cr(...J(g,p)),m=hypot(...U);if(m<1e-12)break;U=U.map(x=>x/m);if(U[0]*T[0]+U[1]*T[1]+U[2]*T[2]<0)U=U.map(x=>-x);s=p;T=U;h=min(.006,h*1.4);path.push(s);const w=s.map((x,k)=>x-path[0][k]),z=w.map(x=>abs(x-Math.round(x)));if(i>40&&hypot(...z)<.006){closed=true;break}}
+ const S=path.map(v=>dist(P,...trio(g,v).C)),cross=S.filter((x,i)=>i&&x*S[i-1]<0).length,turns=path.at(-1)[0]-path[0][0],small=min(...path.map(v=>{const t=trio(g,v);return hypot(t.A[0]-t.B[0],t.A[1]-t.B[1])}));return{g,P,path,S,closed,cross,turns,small}}};

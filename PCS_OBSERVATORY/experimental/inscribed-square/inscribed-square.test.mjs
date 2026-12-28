@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { squares, crosses } from './squares.mjs';
+import { tour } from './start.mjs';
+import { flow, worm } from './flow.mjs';
+import { inner } from './inner.mjs';
+import { W, H, tools, adapt, alike } from './moon.mjs';
+import { light3, build3, within } from './moon-three-lights.mjs';
+import { SCENES } from './page.mjs';
+
+const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+/** A repeatable source of random numbers. */
+const dice = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const isSquare = (p, e) => { const s = [0, 1, 2, 3].map((i) => Math.hypot(p[i][0] - p[(i + 1) % 4][0], p[i][1] - p[(i + 1) % 4][1])); const d = [0, 1].map((i) => Math.hypot(p[i][0] - p[i + 2][0], p[i][1] - p[i + 2][1])); return Math.max(...s) - Math.min(...s) < e * s[0] && Math.abs(d[0] - d[1]) < e * d[0]; };
+/** The four corners in order around their middle. */
+const around = (q) => [...q.p].sort((a, b) => Math.atan2(a[1] - q.c[1], a[0] - q.c[0]) - Math.atan2(b[1] - q.c[1], b[0] - q.c[0]));
+
+test('from a point picked at random, the fourth point goes both inside and outside, and crosses the line', () => {
+  for (let k = 1; k <= 8; k += 1) { const t = tour(dice(k)); assert.ok(!t.none, `loop ${k} has a full turn`); assert.ok(t.closed); assert.ok(t.cross > 0, `loop ${k}`); assert.ok(Math.min(...t.S) < 0 && Math.max(...t.S) > 0); }
+});
+
+test('a circle changes into a loop without crossing itself, and every step has a square no smaller than the one in the largest inner circle', () => {
+  for (const k of [3, 4]) {
+    const F = flow(worm(dice(k)));
+    for (const i of [0, 0.3, 0.7].map((x) => Math.floor(x * (F.length - 1)))) {
+      const P = F[i]; assert.ok(!crosses(P)); const q = squares(P, 1e-6); assert.ok(q.length > 0); for (const s of q) assert.ok(isSquare(around(s), 1e-6));
+      const side = Math.max(...q.map((s) => { const p = around(s); return Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); })); assert.ok(side >= inner(P)[0] * Math.SQRT2 * 0.999, `${side} ${inner(P)[0]}`);
+    }
+  }
+});
+
+test('squares of different sizes bring back a made-up surface from three lights', () => {
+  const h = new Float32Array(W * H); const r = dice(9); const bumps = [...Array(60)].map(() => [r() * W, H * (0.1 + 0.8 * r()), 8 + 30 * r(), 6 * (r() - 0.5)]);
+  for (let i = 0; i < H; i += 1) for (let j = 0; j < W; j += 1) for (const [x, y, s, a] of bumps) { let d = Math.abs(j - x); d = Math.min(d, W - d); const q = (d * d + (i - y) ** 2) / (s * s); if (q < 12) h[i * W + j] += a * Math.exp(-q); }
+  const Q = tools(light3(h)); const b = build3(Q, adapt(Q, 40000)); assert.ok(alike(b, h) > 0.97, `${alike(b, h)}`); assert.ok(within(b, h) > 0.9, `${within(b, h)}`);
+});
+
+test('the Moon method is byte for byte the one that was locked before the test', () => {
+  const sha = (s) => createHash('sha256').update(s).digest('hex');
+  assert.equal(sha(read('./moon.mjs')), '5ff384874dbbe87dd73613c90b9f3e9d6937172bbce5ff73016c8d74234fb3fe');
+  assert.equal(sha(read('./moon-three-lights.mjs').replaceAll("'./moon.mjs'", "'./月球.mjs'")), '6181208b93587815675bbeb296fdff90c50ffc7547d52c3484c4982bfb244ee6');
+});
+
+test('the page says what is open, keeps the misses, and signs the ideas', () => {
+  const p = read('./index.html');
+  for (const s of ['nobody knows yet', '到今天還沒有人知道', 'nobody has said yet', 'Mount Fuji, Yushan and Mount Everest all missed', '富士山、玉山、珠穆朗瑪峰都沒有對上', '97.9%', 'not taken from a photo', '不是照片', 'is assumed', '是假設的', 'Alvin Lin, 2026', 'Alvin Lin，2026']) assert.ok(p.includes(s), s);
+  assert.ok(!/we (have )?(solved|proved)|我們(解開|證明)了/i.test(p));
+});
+
+test('every scene exists, its files are here, and the observatory leads to the page and back', () => {
+  const p = read('./index.html');
+  for (const s of Object.keys(SCENES)) {
+    assert.ok(p.includes(`data-scene="${s}"`) && p.includes(`data-about="${s}"`), s); const h = read(`./${s}.html`);
+    for (const [, f] of h.matchAll(/(?:from|src=)\s*["']\.?\/?([\w.-]+\.m?js)["']/g)) assert.ok(existsSync(new URL(f, import.meta.url)), `${s} needs ${f}`);
+  }
+  for (const id of p.matchAll(/href="#(r\d)"/g)) assert.ok(p.includes(`id="${id[1]}"`));
+  assert.ok(read('../../index.html').includes('href="./experimental/inscribed-square/"')); assert.ok(p.includes('href="../../"'));
+});
