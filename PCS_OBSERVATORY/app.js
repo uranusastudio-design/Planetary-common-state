@@ -41,20 +41,31 @@ const LUNAR_IMAGERY_CONFIG = Object.freeze({
 let moonPackagedMapFailed = false;
 // Sharper maps served with the page, tried before the Worker. Provenance and SHA-256 of each file:
 // assets/planetary-maps/manifest.json. Relief is light computed on measured heights, not an observation.
+const hubbleMap = (date) => ({
+  source: "NASA / ESA Hubble Space Telescope, MAST", mission: "Hubble OPAL", instrument: "WFC3 / UVIS", product_type: "global cloud map",
+  projection: "equirectangular", observed_at: date, status_label: "Hubble global cloud map",
+  attribution: "NASA, ESA, Hubble OPAL program (A. Simon, NASA GSFC)",
+});
 const PACKAGED_PLANET_MAPS = Object.freeze({
   mercury: { path: "./assets/planetary-maps/mercury-messenger-loi-relief-4096.jpg", resolution: "4096 × 2048", product: "Mercury MESSENGER MDIS Basemap LOI Global Mosaic 166m, with relief shaded from the MESSENGER global DEM (heights ×5)" },
   venus: { path: "./assets/planetary-maps/venus-magellan-c3-mdir-relief-4096.jpg", resolution: "4096 × 2048", product: "Venus Magellan C3-MDIR Colorized Topographic Mosaic 6600m, with relief shaded from Magellan topography (heights ×12)" },
   mars: { path: "./assets/planetary-maps/mars-viking-mola-relief-4096.jpg", resolution: "4096 × 2048", product: "Mars Viking MDIM 2.1 colorized global mosaic, with relief shaded from MOLA/HRSC heights (heights ×6)" },
+  // The giants have no ground: these are the cloud tops as Hubble saw them on the dates given, not a live view.
+  jupiter: { path: "./assets/planetary-maps/jupiter-hubble-opal-2025-3600.jpg", resolution: "3600 × 1800", product: "Jupiter global map, Hubble OPAL Cycle 32 (F631N, F502N, F395N)", about: hubbleMap("2025-12-11") },
+  saturn: { path: "./assets/planetary-maps/saturn-hubble-opal-2026-1800.jpg", resolution: "1800 × 900", product: "Saturn global map, Hubble OPAL Cycle 33 (F631N, F502N, F395N); the band behind the rings and the far north are filled in, not seen", about: hubbleMap("2026-09-14"), viewLatitude: -18 },
+  uranus: { path: "./assets/planetary-maps/uranus-hubble-opal-2025-720.jpg", resolution: "720 × 360", product: "Uranus global map, Hubble OPAL Cycle 33 (F657N, F547M, F467M); the southern half is turned away from Earth and is one plain color", about: hubbleMap("2025-10-23"), viewLatitude: 35 },
+  neptune: { path: "./assets/planetary-maps/neptune-hubble-opal-2026-720.jpg", resolution: "720 × 360", product: "Neptune global map, Hubble OPAL Cycle 33 (F657N, F547M, F467M); the far north is turned away from Earth and is one plain color", about: hubbleMap("2026-08-31"), viewLatitude: -20 },
 });
 const packagedPlanetMapFailures = new Set();
+const packagedGlobeOf = (id) => (packagedPlanetMapFailures.has(id) ? null : PACKAGED_PLANET_MAPS[id] || null);
 const PLANET_IMAGERY_CONFIG = Object.freeze({
   mercury: { id: "mercury", displayName: "Mercury", packagedMap: true, radius: 2439700, sourceAgency: "NASA / USGS Astrogeology", mission: "MESSENGER", instrument: "MDIS", productName: "Mercury MESSENGER MDIS Global Mosaic 250m", productType: "mission-derived global surface mosaic", textureType: "image/jpeg", projection: "equirectangular", renderMode: "globe-texture", attribution: "NASA MESSENGER / USGS Astrogeology Science Center", fallbackColor: "#8d8780", pcsAvailability: false, supportsRings: false, statusLabel: "Mission-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 1200000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 0 },
   venus: { id: "venus", displayName: "Venus", packagedMap: true, radius: 6051800, sourceAgency: "NASA / USGS Astrogeology", mission: "Magellan", instrument: "SAR / GEDR", productName: "Venus Magellan Global C3-MDIR Colorized Topographic Mosaic 6600m", productType: "radar and topography-derived global mosaic", textureType: "image/jpeg", projection: "equirectangular", renderMode: "globe-texture", textureVersion: "venus-mosaic-2", seamBlendColumns: 2, attribution: "NASA Magellan / PDS Geosciences Node / USGS Astrogeology", fallbackColor: "#c89345", pcsAvailability: false, supportsRings: false, statusLabel: "Radar/topography-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 1200000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 177.4 },
   mars: { id: "mars", displayName: "Mars", packagedMap: true, radius: 3389500, sourceAgency: "NASA / USGS Astrogeology", mission: "Viking Orbiter", instrument: "VIS", productName: "Mars Viking Global Color Mosaic 925m", productType: "mission-derived global surface mosaic", textureType: "image/jpeg", projection: "simple_cylindrical", renderMode: "globe-texture", attribution: "NASA Viking Orbiter / USGS Astrogeology Science Center", fallbackColor: "#a84f32", pcsAvailability: false, supportsRings: false, statusLabel: "Mission-derived global mosaic", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 900000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 25.2 },
-  jupiter: { id: "jupiter", displayName: "Jupiter", radius: 69911000, sourceAgency: "NASA / JPL Photojournal", mission: "Cassini-Huygens", instrument: "Imaging Science Subsystem", productName: "PIA02873 High Resolution Globe of Jupiter", productType: "atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "observation-disc", attribution: "NASA/JPL/University of Arizona", fallbackColor: "#b58b67", pcsAvailability: false, supportsRings: false, statusLabel: "Observation disc", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 3.1, discRadiusRatio: 0.465 },
-  saturn: { id: "saturn", displayName: "Saturn", radius: 58232000, sourceAgency: "NASA / JPL Photojournal", mission: "Cassini-Huygens", instrument: "ISS Narrow Angle Camera", productName: "PIA05389 Saturn and its Rings", productType: "atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL/Space Science Institute", fallbackColor: "#cbb77b", pcsAvailability: false, supportsRings: true, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3500000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 26.7, ringInnerRadius: 1.25, ringOuterRadius: 2.25, ringOpacity: 0.34 },
-  uranus: { id: "uranus", displayName: "Uranus", radius: 25362000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Wide Angle Camera", productName: "PIA00143 Uranus - Final Image", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#78b8c4", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 97.8 },
-  neptune: { id: "neptune", displayName: "Neptune", radius: 24622000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Narrow Angle Camera", productName: "PIA00046 Neptune Full Disk", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#4169b1", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 28.3 },
+  jupiter: { id: "jupiter", displayName: "Jupiter", packagedMap: true, radius: 69911000, sourceAgency: "NASA / JPL Photojournal", mission: "Cassini-Huygens", instrument: "Imaging Science Subsystem", productName: "PIA02873 High Resolution Globe of Jupiter", productType: "atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "observation-disc", attribution: "NASA/JPL/University of Arizona", fallbackColor: "#b58b67", pcsAvailability: false, supportsRings: false, statusLabel: "Observation disc", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: false, atmosphereVisibility: false, axialOrientation: 3.1, discRadiusRatio: 0.465 },
+  saturn: { id: "saturn", displayName: "Saturn", packagedMap: true, radius: 58232000, sourceAgency: "NASA / JPL Photojournal", mission: "Cassini-Huygens", instrument: "ISS Narrow Angle Camera", productName: "PIA05389 Saturn and its Rings", productType: "atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL/Space Science Institute", fallbackColor: "#cbb77b", pcsAvailability: false, supportsRings: true, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3500000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 26.7, ringInnerRadius: 1.25, ringOuterRadius: 2.25, ringOpacity: 0.34 },
+  uranus: { id: "uranus", displayName: "Uranus", packagedMap: true, radius: 25362000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Wide Angle Camera", productName: "PIA00143 Uranus - Final Image", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#78b8c4", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 97.8 },
+  neptune: { id: "neptune", displayName: "Neptune", packagedMap: true, radius: 24622000, sourceAgency: "NASA / JPL Photojournal", mission: "Voyager 2", instrument: "VG ISS Narrow Angle Camera", productName: "PIA00046 Neptune Full Disk", productType: "archival atmospheric observation", textureType: "image/jpeg", projection: "observation_disc", renderMode: "scientific-preview", attribution: "NASA/JPL", fallbackColor: "#4169b1", pcsAvailability: false, supportsRings: false, statusLabel: "Scientific observation preview", fallbackMessage: "imagery unavailable — fallback preview active", minimumZoomDistance: 3000000, maximumZoomDistance: 50000000, lighting: true, atmosphereVisibility: false, axialOrientation: 28.3 },
 });
 // Exact local copies of fixed official products. Used only when the Worker
 // cannot deliver the same product; neither asset is live or generated.
@@ -1430,7 +1441,7 @@ function renderPlanetImageryMetadata(config, result = null, unavailable = false)
     date: date ? String(date).slice(0, 10) : "Not published",
     status: unavailable ? "Scientific imagery unavailable" : result?.local_fallback
       ? `Official packaged source asset active — Worker delivery unavailable (${result.local_asset_resolution})`
-      : config.statusLabel,
+      : result?.status_label || config.statusLabel,
     attribution: result?.attribution || config.attribution,
   };
   selectors.planetImageryValues.forEach((element) => {
@@ -1460,13 +1471,13 @@ function localPlanetaryFallbackMetadata(config) {
 }
 
 function packagedPlanetMapMetadata(config) {
-  const map = packagedPlanetMapFailures.has(config.id) ? null : PACKAGED_PLANET_MAPS[config.id];
+  const map = packagedGlobeOf(config.id);
   if (!map) return null;
   return {
     success: true, body: config.id, source: config.sourceAgency, mission: config.mission,
     instrument: config.instrument || null, product: map.product, product_type: config.productType,
     projection: config.projection, image_url: map.path, attribution: config.attribution,
-    status: "archival-packaged-map", packaged_map: true,
+    status: "archival-packaged-map", packaged_map: true, ...map.about,
   };
 }
 
@@ -1656,10 +1667,11 @@ async function validateCelestialTexture(config, metadata, preloadedImage = null)
   const textureWidth = image.naturalWidth || image.width;
   const textureHeight = image.naturalHeight || image.height;
   const aspectRatio = textureWidth / textureHeight;
-  if (config.renderMode === "globe-texture" && !globalProjection) {
+  const wholeGlobe = config.renderMode === "globe-texture" || metadata.packaged_map;
+  if (wholeGlobe && !globalProjection) {
     return { valid: false, reason: "unsupported projection", image, aspectRatio };
   }
-  if (config.renderMode === "globe-texture" && Math.abs(aspectRatio - 2) > 0.02) {
+  if (wholeGlobe && Math.abs(aspectRatio - 2) > 0.02) {
     return { valid: false, reason: "unsupported projection — global texture must be 2:1", image, aspectRatio };
   }
   return { valid: true, image, aspectRatio };
@@ -1691,7 +1703,7 @@ function createRingGeometry(innerRadius, outerRadius, segments = 192) {
   });
 }
 
-function renderPlanetaryRings(config) {
+function renderPlanetaryRings(config, overEquator = false) {
   if (!config.supportsRings || !config.ringInnerRadius || !cesiumViewer) return;
   const normalizedRadius = 6378137;
   const tilt = Cesium.Math.toRadians(config.axialOrientation || 0);
@@ -1710,7 +1722,7 @@ function renderPlanetaryRings(config) {
       geometryInstances: instance,
       appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true, closed: false }),
       asynchronous: false,
-      modelMatrix: Cesium.Matrix4.fromRotationTranslation(Cesium.Matrix3.fromRotationY(tilt)),
+      modelMatrix: Cesium.Matrix4.fromRotationTranslation(Cesium.Matrix3.fromRotationY(overEquator ? Math.PI / 2 : tilt)),
     }));
     celestialRingPrimitives.push(primitive);
   });
@@ -1835,7 +1847,11 @@ async function applyPlanetTexture(config, metadata, requestId, preloadedImage = 
     updateText(selectors.planetImageryStatus, validation.reason);
     return renderScientificPreview(config, metadata, validation.image);
   }
-  if (config.renderMode === "globe-texture") return renderGlobalBodyTexture(config, metadata, validation.image, requestId);
+  if (config.renderMode === "globe-texture" || metadata.packaged_map) {
+    const rendered = await renderGlobalBodyTexture(config, metadata, validation.image, requestId);
+    if (rendered) renderPlanetaryRings(config, true);
+    return rendered;
+  }
   if (config.renderMode === "observation-disc") {
     const rendered = renderObservationDisc(config, validation.image, metadata);
     if (selectors.planetScientificPreview && selectors.planetScientificImage) {
@@ -1919,10 +1935,10 @@ async function loadPlanetImagery(targetId, packagedOnly = false) {
       updateText(selectors.solarSystemStatus,
         `${config.displayName} official packaged source asset active; Worker delivery is unavailable. Source, projection, and SHA-256 are recorded locally.`);
       showObservatoryMessage(`${config.displayName} official source fallback active — not a generated texture.`, "warning");
-    } else if (config.renderMode !== "observation-disc") {
-      updateText(selectors.solarSystemStatus, `${config.statusLabel} active. JPL numerical observations remain separate.`);
+    } else if (config.renderMode !== "observation-disc" || metadata.packaged_map) {
+      updateText(selectors.solarSystemStatus, `${metadata.status_label || config.statusLabel} active. JPL numerical observations remain separate.`);
     }
-    showObservatoryMessage(`${config.displayName} ${config.statusLabel.toLowerCase()} active.`);
+    showObservatoryMessage(`${config.displayName} ${metadata.status_label || config.statusLabel.toLowerCase()} active.`);
     return true;
   } catch (error) {
     if (error.name === "AbortError" || requestId !== planetImageryRequestId || activeCelestialTargetId !== targetId) return false;
@@ -2635,6 +2651,8 @@ function renderSatelliteInformation(satellite, textureResult = null) {
   }
 }
 
+const SATELLITE_VIEW_LATITUDE = Object.freeze({ titania: -45, triton: -30 });
+
 // A map much finer than the screen sparkles when every pixel takes one point of it. Each pixel here
 // takes the mean of 16 points spread over the piece of the map that it covers.
 function createEvenImageMaterial(image) {
@@ -2709,9 +2727,13 @@ async function renderSatellite(satellite) {
   const cameraController = cesiumViewer.scene.screenSpaceCameraController;
   cameraController.minimumZoomDistance = radiusMeters * 1.12;
   cameraController.maximumZoomDistance = radiusMeters * 60;
+  // Look straight at the center with north up. A direction that misses the center by a hair turns the view
+  // upside down. Titania and Triton are seen from the south: Voyager 2 photographed that side only.
+  const viewLatitude = Cesium.Math.toRadians(SATELLITE_VIEW_LATITUDE[satellite.id] ?? 4.4);
+  const outward = new Cesium.Cartesian3(Math.cos(viewLatitude), 0, Math.sin(viewLatitude));
   flyToWithRuntime({
-    destination: new Cesium.Cartesian3(radiusMeters * 4.2, 0, radiusMeters * 0.32),
-    orientation: { direction: new Cesium.Cartesian3(-1, 0, -0.08), up: Cesium.Cartesian3.UNIT_Z },
+    destination: Cesium.Cartesian3.multiplyByScalar(outward, radiusMeters * 4.212, new Cesium.Cartesian3()),
+    orientation: { direction: Cesium.Cartesian3.negate(outward, new Cesium.Cartesian3()), up: Cesium.Cartesian3.UNIT_Z },
     duration: 1.2,
   });
   renderSatelliteInformation(satellite, textureResult);
@@ -2864,12 +2886,14 @@ async function setCelestialTarget(targetId) {
   cameraController.minimumZoomDistance = imageryConfig?.minimumZoomDistance || 100;
   cameraController.maximumZoomDistance = imageryConfig?.maximumZoomDistance || 50000000;
   if (imageryConfig) {
-    cesiumViewer.scene.globe.enableLighting = imageryConfig.lighting;
+    // The night side of the globe follows the Sun over the Earth. On another planet it means nothing, and it
+    // left Mars in the dark for half of every day, so the maps served with the page are shown without it.
+    cesiumViewer.scene.globe.enableLighting = imageryConfig.lighting && !packagedGlobeOf(targetId);
     cesiumViewer.scene.skyAtmosphere.show = imageryConfig.atmosphereVisibility;
   }
   if (!SATELLITE_TARGETS.has(targetId)) {
     const [lon, lat, altitude] = target.cameraDestination;
-    flyToWithRuntime({ destination: Cesium.Cartesian3.fromDegrees(lon, lat, altitude), duration: 1.2 });
+    flyToWithRuntime({ destination: Cesium.Cartesian3.fromDegrees(lon, packagedGlobeOf(targetId)?.viewLatitude ?? lat, altitude), duration: 1.2 });
   }
   if (targetId === "earth") {
     restoreEarthLighting();
@@ -3257,7 +3281,7 @@ async function loadPlanetObservation(body) {
     });
     setObservationBadge(payload.status, payload.stale || payload.status === "stale");
     const imageryConfig = PLANET_IMAGERY_CONFIG[body];
-    if (imageryConfig?.renderMode === "observation-disc") {
+    if (imageryConfig?.renderMode === "observation-disc" && !packagedGlobeOf(body)) {
       const imagery = planetImageryCache.get(body);
       updateText(selectors.solarSystemStatus,
         `${imagery?.product || imageryConfig.productName}. Observation disc — not used as a global texture. JPL ephemeris ${payload.status}; observation time ${formatAstronomyValue(payload.observed_at)}.`);

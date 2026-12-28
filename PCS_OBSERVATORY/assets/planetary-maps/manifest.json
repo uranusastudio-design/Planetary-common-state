@@ -1,6 +1,6 @@
 {
   "schema": "pcs-observatory-packaged-planetary-maps-v1",
-  "purpose": "Sharper global maps served with the page. Built by scripts/planetary-maps/build.mjs from the sources below. Archival products, never live observation.",
+  "purpose": "Sharper global maps served with the page. Built by scripts/planetary-maps/build.mjs and build-giants.mjs from the sources below. Archival products, never live observation.",
   "assets": [
     {
       "bodyId": "mercury",
@@ -83,6 +83,89 @@
         "source": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?projection=CAR&ra=0&dec=0&fov=360&format=fits&hips=CDS/P/Mars/MOLA-MEX-blended&width=4096&height=2048",
         "sourcePage": "https://astrogeology.usgs.gov/search/map/mars_mgs_mola_mex_hrsc_blended_dem_global_200m"
       }
+    },
+    {
+      "bodyId": "jupiter",
+      "path": "jupiter-hubble-opal-2025-3600.jpg",
+      "product": "Jupiter global map, Hubble OPAL Cycle 32 (F631N, F502N, F395N)",
+      "sourcePage": "https://archive.stsci.edu/hlsp/opal/opal-jupiter-cycle-32",
+      "source": "https://archive.stsci.edu/missions/hlsp/opal/cycle32/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2025a_f395n-f502n-f631n_v1_globalmap.tif",
+      "delivery": "Mikulski Archive for Space Telescopes (MAST), Hubble OPAL program",
+      "projection": "equirectangular",
+      "resolution": "3600 × 1800",
+      "observedAt": "2025-12-11",
+      "processing": [
+        "longitude turned by 180° so that 0° is in the middle",
+        "coloured noise at both poles cut and filled with one plain color (0.9% of the globe)",
+        "JPEG quality 90 export"
+      ],
+      "license": "NASA/ESA Hubble public archive; credit retained",
+      "credit": "NASA, ESA, Hubble OPAL program (A. Simon, NASA GSFC)",
+      "accessDate": "2026-12-28",
+      "sha256": "345d9b5367407da5b8b29530ec8dab34e849ff8b87bf367eabdd8e0e7e25bf86"
+    },
+    {
+      "bodyId": "saturn",
+      "path": "saturn-hubble-opal-2026-1800.jpg",
+      "product": "Saturn global map, Hubble OPAL Cycle 33 (F631N, F502N, F395N)",
+      "sourcePage": "https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-33",
+      "source": "https://archive.stsci.edu/missions/hlsp/opal/cycle33/saturn/hlsp_opal_hst_wfc3-uvis_saturn-2026a_f395n-f502n-f631n_v1_globalmap.tif",
+      "delivery": "Mikulski Archive for Space Telescopes (MAST), Hubble OPAL program",
+      "projection": "equirectangular",
+      "resolution": "1800 × 900",
+      "observedAt": "2026-09-14",
+      "processing": [
+        "longitude turned by 180° so that 0° is in the middle",
+        "the far north and the band behind the rings (16.0° N to 1.4° N) were not seen and are filled in smoothly from both sides (13.5% of the globe)",
+        "one gain per color channel (1, 0.7928, 0.7415), so that the mean color is that of the natural-color Cassini photo PIA05389",
+        "JPEG quality 90 export"
+      ],
+      "license": "NASA/ESA Hubble public archive; credit retained",
+      "credit": "NASA, ESA, Hubble OPAL program (A. Simon, NASA GSFC)",
+      "accessDate": "2026-12-28",
+      "sha256": "e928e37cd3d74cd23ec91852e155c035c0af8e7833c0ee21faa7894125d7c3de"
+    },
+    {
+      "bodyId": "uranus",
+      "path": "uranus-hubble-opal-2025-720.jpg",
+      "product": "Uranus global map, Hubble OPAL Cycle 33 (F657N, F547M, F467M)",
+      "sourcePage": "https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-33",
+      "source": "https://archive.stsci.edu/missions/hlsp/opal/cycle33/uranus/hlsp_opal_hst_wfc3-uvis_uranus-2025a_f657n-f547m-f467m_v1_globalmap.tif",
+      "delivery": "Mikulski Archive for Space Telescopes (MAST), Hubble OPAL program",
+      "projection": "equirectangular",
+      "resolution": "720 × 360",
+      "observedAt": "2025-10-23",
+      "processing": [
+        "longitude turned by 180° so that 0° is in the middle",
+        "south of 5° N the planet is turned away from Earth: one plain color (53.9% of the globe)",
+        "one gain per color channel (0.6663, 0.886, 1), so that the mean color between 15° N and 85° N is the brightness Hubble measured in the three filters",
+        "JPEG quality 90 export"
+      ],
+      "license": "NASA/ESA Hubble public archive; credit retained",
+      "credit": "NASA, ESA, Hubble OPAL program (A. Simon, NASA GSFC)",
+      "accessDate": "2026-12-28",
+      "sha256": "80811c1eaf022bc168aa8b85e30b15e116281daf54bd3972b13fbf8d62b675bd"
+    },
+    {
+      "bodyId": "neptune",
+      "path": "neptune-hubble-opal-2026-720.jpg",
+      "product": "Neptune global map, Hubble OPAL Cycle 33 (F657N, F547M, F467M)",
+      "sourcePage": "https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-33",
+      "source": "https://archive.stsci.edu/missions/hlsp/opal/cycle33/neptune/hlsp_opal_hst_wfc3-uvis_neptune-2026a_f467m-f547m-f657n_v1_globalmap.tif",
+      "delivery": "Mikulski Archive for Space Telescopes (MAST), Hubble OPAL program",
+      "projection": "equirectangular",
+      "resolution": "720 × 360",
+      "observedAt": "2026-08-31",
+      "processing": [
+        "longitude turned by 180° so that 0° is in the middle",
+        "the far north is turned away from Earth: colored noise cut, one plain color (13.6% of the globe)",
+        "one gain per color channel (0.8142, 0.6877, 1), so that the mean color between 70° S and 25° N is the brightness Hubble measured in the three filters",
+        "JPEG quality 90 export"
+      ],
+      "license": "NASA/ESA Hubble public archive; credit retained",
+      "credit": "NASA, ESA, Hubble OPAL program (A. Simon, NASA GSFC)",
+      "accessDate": "2026-12-28",
+      "sha256": "4eb54bab5877a6c51342e4ad8d21c8af5b93521f7d343a29766902712ca192ae"
     }
   ]
 }

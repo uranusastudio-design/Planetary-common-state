@@ -3,7 +3,7 @@
   "recordedOn": "2026-12-15",
   "count": 88,
   "assets": {
-    "app.js": "6a4b01bd3942ea2d91891d783c659829d17e8e46425de8214494aaf89d49cb5e",
+    "app.js": "c2baef8cc96d90c2a28abd7f5427ee2a535d2d7639bf6b1de11c30313498464a",
     "astronomical-camera-scale.js": "40665ee8b6ba843d5dd79cf517bf837fa10846e2bd4c8eb28c340cce3ca94f71",
     "astronomical-scientific-fidelity.js": "3495c4acdc4d00ec339f82226931d22a9ed339673484ee15487f56766756110d",
     "canonical-catalog-layer.js": "7ada3881df340b7f633b8272facf921b763b55ce5f4ef04bba4515cbc2851f00",
@@ -42,7 +42,7 @@
     "milky-way-layer.js": "e2068abed25e23835ed5aa466ec4c888c67b6834f7de02dcdd3e41ce4781688d",
     "milky-way-reference-frame.js": "49d4eae4285d164911de4865d3dac03d228bf34a61ba0dba61b3db714ba9aa0d",
     "milky-way-scientific-model.js": "4741e9dcee0b1f55b3d4aa551c6675eba7def98762caa74c5e22528b22fd8dad",
-    "mission-imagery-registry.js": "b53d2db88d8a86d6ffef997fa614f14a78b097b1c943bcfec804fd959f479a39",
+    "mission-imagery-registry.js": "d247878896ad4b0dd2c2a7d9f029064eebbe94c464d65eac91679f068c59d26d",
     "moon-lighting.js": "d5d7fb085eaa9030f77fcd27dae218f7430284040f1d9658f9f22efbe6841b12",
     "nearby-stars.js": "402d7f8b87cf60f24da8383c3afe2621b36e768d314fdcb8422ce608d598f165",
     "observable-universe-layer.js": "cd9023dcbd2c264fb38c274d4075588e0de3e344417156da809529eccaf33b76",
@@ -785,6 +785,35 @@
             "this commit"
           ],
           "diffstat": "1 file changed, 34 insertions(+), 34 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-12-28",
+      "decision": "CONTROLLED REBASELINE ON THE USER'S INSTRUCTION",
+      "approvedBy": "Alvin, 2026-12-28: 「有些是不是可以替換」, 「URANUS 跟 TITANIA」, 「每一顆行星跟衛星盤點驗收」 and 「火星現在沒顯示」",
+      "lane": "Observation Body: only how Jupiter, Saturn, Uranus, Neptune and the ten moons are drawn, and the shadow on Mars. No number, unit, control, ephemeris value or error state.",
+      "why": "Saturn, Uranus and Neptune were plain colored spheres and Jupiter a flat disc; they now carry dated Hubble OPAL maps, with the earlier path behind them. The moons were drawn upside down. The night over the Earth was drawn on Mars and left it dark for part of every day. Enceladus, Titania, Phobos and Deimos have sharper maps.",
+      "assets": [
+        {
+          "file": "app.js",
+          "baselineHash": "6a4b01bd3942ea2d91891d783c659829d17e8e46425de8214494aaf89d49cb5e",
+          "rebaselinedHash": "c2baef8cc96d90c2a28abd7f5427ee2a535d2d7639bf6b1de11c30313498464a",
+          "sinceBaselineCommit": "5f497a5a",
+          "releaseCommits": [
+            "this commit"
+          ],
+          "diffstat": "1 file changed, 44 insertions(+), 20 deletions(-)"
+        },
+        {
+          "file": "mission-imagery-registry.js",
+          "baselineHash": "b53d2db88d8a86d6ffef997fa614f14a78b097b1c943bcfec804fd959f479a39",
+          "rebaselinedHash": "d247878896ad4b0dd2c2a7d9f029064eebbe94c464d65eac91679f068c59d26d",
+          "sinceBaselineCommit": "5f497a5a",
+          "releaseCommits": [
+            "this commit"
+          ],
+          "diffstat": "1 file changed, 34 insertions(+), 31 deletions(-)"
         }
       ]
     }

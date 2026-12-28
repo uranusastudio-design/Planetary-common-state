@@ -12,6 +12,10 @@ export const MAPS = {
   callisto: { turn: 0, stretch: true },
   io: { turn: 0 },
   titan: { turn: 180 },
+  enceladus: { turn: 0, stretch: true },
+  titania: { turn: 0, stretch: true, empty: 50 },
+  phobos: { turn: 0, stretch: true, halves: true },
+  deimos: { turn: 0, stretch: true, halves: true },
 };
 const load = (url) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error(url)); i.src = url; });
 export async function heights(name) {
@@ -43,8 +47,13 @@ export function shade({ h, W, H }, radius, relief) {
   }
   return s;
 }
+// Phobos and Deimos come from the USGS map server as two lossless halves, west and east of longitude 0
+async function join(name) {
+  const canvas = new OffscreenCanvas(4096, 2048); const g = canvas.getContext('2d'); g.imageSmoothingQuality = 'high';
+  g.drawImage(await load(`/_maps/${name}-w.png`), 0, 0, 2048, 2048); g.drawImage(await load(`/_maps/${name}-e.png`), 2048, 0, 2048, 2048); return canvas;
+}
 export async function build(name) {
-  const { turn, dem, radius, relief, strength, stretch, seam } = MAPS[name]; const image = await load(`/_maps/${name}-4096.jpg`);
+  const { turn, dem, radius, relief, strength, stretch, seam, halves, empty = 2 } = MAPS[name]; const image = halves ? await join(name) : await load(`/_maps/${name}-4096.jpg`);
   const W = image.width; const H = image.height; const canvas = new OffscreenCanvas(W, H); const g = canvas.getContext('2d', { willReadFrequently: true });
   const shift = Math.round(turn / 360 * W); g.drawImage(image, shift, 0); if (shift) g.drawImage(image, shift - W, 0);
   const pixels = g.getImageData(0, 0, W, H); const d = pixels.data; let lo = 0; let hi = 255; let blank = 0;
@@ -58,11 +67,11 @@ export async function build(name) {
   // pixels that no spacecraft saw are empty; they get the mean grey of the map, and are counted
   let unseen = 0;
   if (stretch) {
-    let sum = 0; let all = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 2) { sum += d[k]; all += 1; }
-    const grey = Math.round(sum / all); for (let k = 0; k < d.length; k += 4) if (d[k] <= 2) { unseen += 1; d[k] = grey; d[k + 1] = grey; d[k + 2] = grey; }
+    let sum = 0; let all = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > empty) { sum += d[k]; all += 1; }
+    const grey = Math.round(sum / all); for (let k = 0; k < d.length; k += 4) if (d[k] <= empty) { unseen += 1; d[k] = grey; d[k + 1] = grey; d[k + 2] = grey; }
   }
   if (stretch) {
-    const n = new Uint32Array(256); let all = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 2) { n[d[k]] += 1; all += 1; }
+    const n = new Uint32Array(256); let all = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > empty) { n[d[k]] += 1; all += 1; }
     let sum = 0; lo = -1; for (let v = 0; v < 256; v += 1) { sum += n[v]; if (lo < 0 && sum >= all * 0.005) lo = v; if (sum <= all * 0.995) hi = v; }
   }
   let s = null; let map = null; if (dem) { map = await heights(dem); blank = map.blank; s = shade(map, radius, relief); }
