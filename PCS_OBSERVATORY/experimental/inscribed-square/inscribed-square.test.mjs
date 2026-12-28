@@ -9,6 +9,7 @@ import { inner } from './inner.mjs';
 import { W, H, tools, adapt, alike } from './moon.mjs';
 import { light3, build3, within } from './moon-three-lights.mjs';
 import * as star from './distant.mjs';
+import * as photo from './photo.mjs';
 import { SCENES } from './page.mjs';
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -51,6 +52,17 @@ test('the Moon and Mars methods are byte for byte the ones that were locked befo
   assert.equal(sha(read('./moon.mjs')), '5ff384874dbbe87dd73613c90b9f3e9d6937172bbce5ff73016c8d74234fb3fe');
   assert.equal(sha(read('./moon-three-lights.mjs').replaceAll("'./moon.mjs'", "'./月球.mjs'")), '6181208b93587815675bbeb296fdff90c50ffc7547d52c3484c4982bfb244ee6');
   assert.equal(sha(read('./mars.mjs').replaceAll("'./moon.mjs'", "'./月球.mjs'").replaceAll("'./moon-three-lights.mjs'", "'./月球三光.mjs'")), 'db88b1e3dd8a77a86fefcf65fff10687cdca5bd8efdbae3d4de4ea65b0ada58d');
+});
+
+test('the photo tool is the program that was tried, brings back a made-up surface, and carries its mark', () => {
+  assert.equal(createHash('sha256').update(read('./photo.mjs')).digest('hex'), '51dd8e41443163e4d0c48e67e686c421257b1e615628042610990ae2010f26d1');
+  const w = 128; const h = 100; const z = new Float64Array(w * h); const r = dice(3);
+  for (let q = 0; q < 20; q += 1) { const [x, y, s, a] = [r() * w, r() * h, 5 + 9 * r(), 5 * (r() - 0.5)]; for (let i = 0; i < h; i += 1) for (let j = 0; j < w; j += 1) z[i * w + j] += a * Math.exp(-((i - y) ** 2 + (j - x) ** 2) / s / s); }
+  const shot = (t, e) => { const [a, b] = [t, e].map((v) => v * Math.PI / 180); return Float64Array.from(z, (_, k) => { const i = Math.floor(k / w); const j = k % w; const p = (z[i * w + Math.min(w - 1, j + 1)] - z[i * w + Math.max(0, j - 1)]) / 2; const q = (z[Math.min(h - 1, i + 1) * w + j] - z[Math.max(0, i - 1) * w + j]) / 2; return 0.6 * Math.max(0, (-p * Math.cos(b) * Math.cos(a) + q * Math.cos(b) * Math.sin(a) + Math.sin(b)) / Math.sqrt(1 + p * p + q * q)); }); };
+  assert.ok(photo.alike(photo.local(photo.one(shot(180, 35), w, h, 180, 4000).h, w, h), photo.local(z, w, h)) > 0.8);
+  const L = [[90, 40], [210, 40], [330, 40]]; assert.ok(photo.alike(photo.three(L.map((l) => shot(...l)), w, h, L, 4000).h, z) > 0.98);
+  assert.ok(read('./photo.html').includes('還沒及格') && read('./photo.html').includes('has not passed yet'));
+  for (const s of ['None did. The best reached 0.48, the worst 0.01.', '一個都沒有，最好的 0.48，最差的 0.01', '放你的照片（試驗中）', 'Your own photo (on trial)']) assert.ok(read('./index.html').includes(s), s);
 });
 
 test('the page says what is open, keeps the misses, and signs the ideas', () => {

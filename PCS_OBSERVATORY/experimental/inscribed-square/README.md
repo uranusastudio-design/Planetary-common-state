@@ -1,8 +1,8 @@
 # Is there a square on every loop?
 
-A page about the inscribed square question (Toeplitz, 1911), in seven scenes that a visitor
+A page about the inscribed square question (Toeplitz, 1911), in eight scenes that a visitor
 operates: the fourth point, one circle that becomes any loop, mountains, the Moon, Mars,
-the Sun and a distant dot. The steps and the ideas are Alvin Lin's, 2026.
+the Sun, a distant dot and the visitor's own photo. The steps and the ideas are Alvin Lin's, 2026.
 
 - The question is open for loops that are crinkled without end. The page says so. Results by
   others are quoted from the sources listed on the page; nothing here checks those proofs.
@@ -14,6 +14,9 @@ the Sun and a distant dot. The steps and the ideas are Alvin Lin's, 2026.
 - `moon.mjs` and `moon-three-lights.mjs` are the files that were locked before the test, apart
   from the file names. The light is computed from NASA's heights; it is not a photo.
 - `mars.mjs` is the Moon method on MOLA heights, locked before the test as well; only the radius differs.
+- `photo.html` is on trial and says so. `photo.mjs` was locked before it met real photos of the Moon
+  (LROC WAC, six places, light from the left, LOLA heights). Pass mark: 0.60 on four of six. Result:
+  0.17, 0.31, 0.33, 0.36, 0.01, 0.48, so it did not pass. The photo never leaves the visitor's device.
 - `sun.html` draws one still moment. The field lines are computed from sunspot groups with an
   assumed polarity; they are not measured.
 - `distant.mjs` lays the four crossings of Kepler-452b in Kepler's own starlight on top of each
