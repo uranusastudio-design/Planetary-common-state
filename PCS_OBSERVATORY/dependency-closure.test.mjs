@@ -103,7 +103,8 @@ test("a file referenced under more than one token is visible", () => {
 test("the existing frozen guard is not weakened by any of this", () => {
   // Original records plus the two explicitly admitted Deep Space modules,
   // plus pcs-festive.js (2026-11-12, with an additions record).
-  assert.equal(Object.keys(frozen.assets).length, 88);
+  // 2026-12-29: local region module added with its own token and additions record.
+  assert.equal(Object.keys(frozen.assets).length, 89);
   assert.ok(Array.isArray(frozen.rebaselines) && frozen.rebaselines.length >= 1);
   assert.ok(!("exempt" in frozen) && !("ignore" in frozen));
 });
@@ -134,7 +135,8 @@ test("the dynamic record did not disturb the eighty-one or any token", () => {
   // rebaselined in the same change, with commit evidence.
   // 88 since 2026-12-22: pcs-gift-opening.js (the gift over the entry page),
   // admitted with an additions record.
-  assert.equal(Object.keys(frozen.assets).length, 88,
+  // 89 since 2026-12-29: pcs-local-regions.js, admitted with an additions record.
+  assert.equal(Object.keys(frozen.assets).length, 89,
     "the frozen list changed without a record");
   // No file may appear in both records: two baselines for one file is how
   // they drift apart.

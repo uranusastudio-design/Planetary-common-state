@@ -195,9 +195,11 @@ test("the count is what the report says, so the report cannot quietly age", () =
   //   executed           177 -> 178   +1
   //   shared closure      94 ->  94
   //   tracked outside     83 ->  84   +1
-  assert.equal(executed.size, 178);
+  // 2026-12-29: one independently versioned local-region module admitted.
+  // Executed 178 -> 179; shared closure unchanged; individually tracked 84 -> 85.
+  assert.equal(executed.size, 179);
   assert.equal(executed.size - unguarded.length, 94);
-  assert.equal(unguarded.length, 84);
+  assert.equal(unguarded.length, 85);
 });
 
 // ---------------------------------------------------------------------------
