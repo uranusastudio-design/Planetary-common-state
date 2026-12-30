@@ -1,0 +1,1 @@
+SELECT TOP 6 obs_publisher_did,obs_id,member_ous_uid,target_name,s_ra,s_dec,scan_intent,data_rights,band_list,t_min,t_max,t_exptime,s_fov,frequency_support FROM ivoa.obscore WHERE data_rights='Public' AND scan_intent='TARGET' AND target_name='M87' ORDER BY obs_id,t_min

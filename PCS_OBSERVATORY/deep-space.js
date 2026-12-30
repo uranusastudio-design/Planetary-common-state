@@ -370,7 +370,7 @@
   }
   function setMilkyWayModelTime(offsetMyr){if(!cosmicTime)return null;cosmicTime.setPlaying(false);const snapshot=cosmicTime.setOffsetMyr(offsetMyr);applyMilkyWayModelTime(snapshot);return snapshot;}
   function translate(){
-    if(!overlay)return; const c=l(); q("#deep-space-title").textContent=c.title; q("[data-ds-close]").textContent=c.close;
+    if(!overlay)return; refreshAlmaArchiveLabels(); const c=l(); q("#deep-space-title").textContent=c.title; q("[data-ds-close]").textContent=c.close;
     overlay.querySelectorAll("[data-copy]").forEach((el)=>el.textContent=c[el.dataset.copy]);
     overlay.querySelectorAll("[data-planck-copy]").forEach((el)=>el.textContent=Planck.copy()[el.dataset.planckCopy]);
     const romanCopy=global.PCSRomanObservation?.I18N?.[global.PCSI18n?.getLanguage?.()]||global.PCSRomanObservation?.I18N?.en;overlay.querySelectorAll("[data-roman-copy]").forEach(el=>el.textContent=romanCopy?.[el.dataset.romanCopy]||el.dataset.romanCopy);
@@ -452,6 +452,88 @@
       compactTransientLayer.unload();status.textContent=`Catalog layer failed: ${error.message}`;return null;
     }
   }
+  // Archive pointings are independent of physical object routing and its counts.
+  const ALMA_ARCHIVE_URL="./assets/deep-space/alma-archive/alma-archive-public-target-sample-2026-12-30.json";
+  const ALMA_ARCHIVE_COPY={
+    en:["ALMA · Public observation archive","Archive metadata only. This bounded 2026-12-30 sample is not a complete or latest catalogue, a flux measurement, or a 3D position. Spectral windows may share the same pointing.","Open to load the snapshot.","Loading archive metadata…","Archive snapshot unavailable or invalid. No observation count can be inferred.","Retry","Product","Angular pointing (RA / Dec, degrees)","Products","Target names","Member OUS IDs","Archive / source acknowledgement","Observation time (MJD)","Exposure (s)","Field diameter (deg)","Band","Frequency setup (includes noise estimates; not source flux)","Public TARGET rows · source product ID","No value supplied","ALMA Science Archive — Chile"],
+    "zh-TW":["ALMA · 公開觀測資料庫","僅觀測索引。2026-12-30 有限取樣，不是完整或最新目錄、亮度測量或三維位置；多個頻譜視窗可能共用指向。","展開以載入快照。","載入觀測索引中…","快照無法取得或格式無效，不能據此判定觀測數量。","重試","觀測產品","角座標指向（赤經／赤緯，度）","產品筆數","目標名稱數","Member OUS 數","官方資料庫／來源致謝","觀測時間（MJD）","曝光時間（秒）","視場直徑（度）","頻段","頻譜配置（含噪聲估計，並非源亮度）","公開 TARGET 資料列 · 產品識別碼","來源未提供","ALMA 科學資料庫 — 智利"],
+    ja:["ALMA · 公開観測アーカイブ","観測メタデータのみ。2026-12-30 の限定標本であり、完全・最新のカタログ、フラックス測定、3D 位置ではありません。複数のスペクトル窓は同じ指向を共有する場合があります。","展開して読み込む。","メタデータを読み込み中…","スナップショットを取得できないか無効です。観測数は推定できません。","再試行","観測プロダクト","角座標（赤経／赤緯、度）","プロダクト数","天体名の数","Member OUS 数","公式アーカイブ／出典謝辞","観測時刻（MJD）","露光時間（秒）","視野直径（度）","バンド","周波数設定（雑音推定を含む、天体フラックスではない）","公開 TARGET 行 · プロダクト ID","未提供","ALMA Science Archive — チリ"],
+    ko:["ALMA · 공개 관측 아카이브","관측 메타데이터만 표시합니다. 2026-12-30 한정 표본이며 전체 또는 최신 목록, 플럭스 측정, 3D 위치가 아닙니다. 여러 스펙트럼 창이 같은 지향점을 공유할 수 있습니다.","열어서 스냅샷을 불러오세요.","관측 메타데이터 로딩 중…","스냅샷을 가져올 수 없거나 유효하지 않습니다. 관측 수를 추론할 수 없습니다.","다시 시도","관측 제품","각좌표 지향점 (적경 / 적위, 도)","제품 수","대상 이름 수","Member OUS 수","공식 아카이브 / 출처 표기","관측 시간 (MJD)","노출 시간 (초)","시야 지름 (도)","밴드","주파수 설정 (잡음 추정 포함, 천체 플럭스 아님)","공개 TARGET 행 · 제품 ID","제공되지 않음","ALMA Science Archive — 칠레"]
+  };
+  let refreshAlmaArchiveLabels=()=>{};
+  function validAlmaArchive(payload){
+    if(payload?.schema!=="pcs-alma-archive-metadata-v1"||payload.dataKind!=="PUBLIC_ARCHIVE_METADATA"||!Array.isArray(payload.records)||!payload.records.length)return false;
+    const rows=payload.records, ids=new Set(rows.map(r=>r?.productId));
+    const string=v=>typeof v==="string"&&v.length>0;
+    const optional=(v,min,max)=>v===null||(Number.isFinite(v)&&v>=min&&v<=max);
+    return ids.size===rows.length&&payload.productCount===rows.length&&
+      payload.targetCount===new Set(rows.map(r=>r?.targetName)).size&&
+      payload.memberOusCount===new Set(rows.map(r=>r?.memberOusUid)).size&&
+      rows.every(r=>r&&[r.productId,r.publisherId,r.memberOusUid,r.targetName].every(string)&&
+        r.rights==="Public"&&r.scanIntent==="TARGET"&&Number.isFinite(r.raDeg)&&r.raDeg>=0&&r.raDeg<360&&
+        Number.isFinite(r.decDeg)&&r.decDeg>=-90&&r.decDeg<=90&&optional(r.startMjd,-Infinity,Infinity)&&
+        optional(r.endMjd,-Infinity,Infinity)&&(r.startMjd===null||r.endMjd===null||r.startMjd<=r.endMjd)&&
+        optional(r.exposureSeconds,0,Infinity)&&optional(r.fieldOfViewDeg,0,360)&&
+        (r.bandList===null||string(r.bandList))&&(r.frequencySupport===null||string(r.frequencySupport)));
+  }
+  function installAlmaArchiveControls(){
+    const panel=document.createElement("section");
+    panel.className="deep-space-axis-panel";panel.dataset.dsAlmaArchivePanel="";
+    panel.innerHTML='<details data-alma-details><summary data-alma-text="0"></summary><p data-alma-text="1"></p><p data-alma-status role="status" aria-live="polite"></p><button type="button" data-alma-retry data-alma-text="5" hidden></button><div data-alma-body hidden><label><span data-alma-text="6"></span> <select data-alma-product style="width:100%;max-width:100%"></select></label><canvas data-alma-plot width="420" height="220" style="display:block;width:100%;max-width:420px;height:auto;margin:8px 0" role="img"></canvas><p data-alma-pointing></p><dl data-alma-meta style="overflow-wrap:anywhere;font-size:.75rem;line-height:1.45"></dl><details><summary data-alma-text="16"></summary><p data-alma-frequency style="overflow-wrap:anywhere"></p></details></div><p><a href="https://almascience.eso.org/aq/" target="_blank" rel="noopener noreferrer" data-alma-text="19" style="color:#8bd9ed"></a> · <a href="https://help.almascience.org/kb/articles/what-is-the-appropriate-acknowledgement-to-use-in-our-publication" target="_blank" rel="noopener noreferrer" data-alma-text="11" style="color:#8bd9ed"></a></p></details>';
+    q("[data-ds-axis-panel]").after(panel);
+    const get=s=>panel.querySelector(s), select=get("[data-alma-product]"),status=get("[data-alma-status]"),body=get("[data-alma-body]"),retry=get("[data-alma-retry]");
+    let state="idle",data=null;
+    const words=()=>ALMA_ARCHIVE_COPY[global.PCSI18n?.getLanguage?.()]||ALMA_ARCHIVE_COPY.en;
+    function draw(row){
+      const canvas=get("[data-alma-plot]"),ctx=canvas.getContext("2d");
+      canvas.setAttribute("aria-label",words()[7]+": "+row.targetName+" ("+row.raDeg+", "+row.decDeg+")");
+      if(!ctx)return;
+      const w=canvas.width,h=canvas.height,x0=44,y0=12,pw=w-58,ph=h-40;
+      const x=ra=>x0+pw*(1-ra/360),y=dec=>y0+ph*(90-dec)/180;
+      ctx.fillStyle="#0b1521";ctx.fillRect(0,0,w,h);
+      ctx.font="14px sans-serif";ctx.strokeStyle="#334761";ctx.fillStyle="#a1b4cd";ctx.lineWidth=1;
+      for(const ra of [0,90,180,270,360]){ctx.beginPath();ctx.moveTo(x(ra),y0);ctx.lineTo(x(ra),y0+ph);ctx.stroke();ctx.textAlign=ra===0?"right":ra===360?"left":"center";ctx.fillText(ra+"°",x(ra),h-12);}
+      for(const dec of [-90,-45,0,45,90]){ctx.beginPath();ctx.moveTo(x0,y(dec));ctx.lineTo(x0+pw,y(dec));ctx.stroke();ctx.textAlign="right";ctx.fillText(dec+"°",x0-4,y(dec)+4);}
+      for(const r of data.records){ctx.beginPath();ctx.arc(x(r.raDeg),y(r.decDeg),3,0,Math.PI*2);ctx.fillStyle="#6cbad5";ctx.fill();}
+      ctx.beginPath();ctx.arc(x(row.raDeg),y(row.decDeg),6,0,Math.PI*2);ctx.strokeStyle="#ffd28c";ctx.lineWidth=2;ctx.stroke();
+    }
+    function showSelected(){
+      if(!data||state!=="ready")return;
+      const r=data.records[Number(select.value)];if(!r)return;
+      const c=words(),value=v=>v??c[18];
+      get("[data-alma-pointing]").textContent=c[7]+": "+r.raDeg+"°, "+r.decDeg+"°";
+      const meta=get("[data-alma-meta]");meta.replaceChildren();
+      const pairs=[[c[17],r.productId],["ADS / ALMA",r.publisherId],["Member OUS",r.memberOusUid],
+        [c[12],value(r.startMjd)+" – "+value(r.endMjd)],[c[13],value(r.exposureSeconds)],
+        [c[14],value(r.fieldOfViewDeg)],[c[15],value(r.bandList)]];
+      for(const [key,val] of pairs){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=key;dd.textContent=val;dd.style.margin="0 0 .38rem";meta.append(dt,dd);}
+      get("[data-alma-frequency]").textContent=value(r.frequencySupport);draw(r);
+    }
+    function refresh(){
+      const c=words();
+      panel.querySelectorAll("[data-alma-text]").forEach(el=>el.textContent=c[Number(el.dataset.almaText)]);
+      retry.hidden=state!=="error";body.hidden=state!=="ready";
+      status.textContent=state==="ready"?c[8]+": "+data.productCount+" · "+c[9]+": "+data.targetCount+" · "+c[10]+": "+data.memberOusCount:c[{idle:2,loading:3,error:4}[state]];
+      showSelected();
+    }
+    async function load(){
+      if(state==="loading"||state==="ready")return;
+      state="loading";refresh();
+      try{
+        const response=await fetch(ALMA_ARCHIVE_URL);
+        if(!response.ok)throw new Error("archive snapshot HTTP "+response.status);
+        const payload=await response.json();
+        if(!validAlmaArchive(payload))throw new Error("invalid archive snapshot");
+        data=payload;
+        select.replaceChildren(...data.records.map((r,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=r.targetName+" · Band "+(r.bandList||"—")+" · "+r.memberOusUid.split("/").slice(-2).join("/")+" · "+r.productId.split(".").pop();return option;}));
+        state="ready";
+      }catch(_error){data=null;state="error";}
+      refresh();
+    }
+    get("[data-alma-details]").addEventListener("toggle",event=>{if(event.currentTarget.open&&state==="idle")void load();});
+    retry.addEventListener("click",()=>void load());select.addEventListener("change",showSelected);
+    refreshAlmaArchiveLabels=refresh;refresh();
+  }
   function installScientificAxisControls(){const anchor=q("[data-ds-nearby]").closest("section"),section=document.createElement("section");section.className="deep-space-axis-panel";section.dataset.dsAxisPanel="";section.innerHTML=`<h2>THREE-AXIS SCIENTIFIC ROUTING</h2><dl><dt>WHERE · PHYSICAL SCALE</dt><dd data-ds-routing-scale></dd></dl><details open><summary>WHAT · OBJECTS / EVENTS</summary><div class="deep-space-routing-grid" data-ds-object-filters>${Routing.OBJECT_CLASS_IDS.map(id=>{const item=Routing.OBJECT_CLASSES[id],data=Routing.DATASETS[id];return`<label><input type="checkbox" data-ds-object-filter value="${id}"> <span>${item.label}</span><small>${data.status} · ${data.count.toLocaleString()}</small></label>`;}).join("")}</div><section class="neutron-star-eligibility" data-ds-neutron-star-eligibility hidden><h3 data-ns-eligibility="title"></h3><dl>${["confirmed","candidate","catalog","unknown","angular","distance"].map(key=>`<div><dt data-ns-eligibility="${key}"></dt><dd data-ns-eligibility-count="${key}"></dd></div>`).join("")}</dl><p data-ns-eligibility="notice"></p></section><section class="neutron-star-eligibility atnf-eligibility" data-ds-atnf-eligibility hidden><h3 data-atnf-eligibility="title"></h3><dl>${["total","eligible","excluded","pulsar","msp","magnetar","dm","literature","unknown","focus"].map(key=>`<div><dt data-atnf-eligibility="${key}"></dt><dd data-atnf-eligibility-count="${key}"></dd></div>`).join("")}</dl><p data-atnf-eligibility="notice"></p></section></details><details open><summary>HOW · OBSERVATIONS</summary><div class="deep-space-routing-grid" data-ds-observation-filters>${Routing.OBSERVATION_SOURCE_IDS.map(id=>{const item=Routing.OBSERVATION_SOURCES[id];return`<label data-observation-source="${id}"><input type="checkbox" data-ds-observation-filter value="${id}"> <span>${item.label}</span><small>${item.state}</small></label>`;}).join("")}</div></details><fieldset class="deep-space-position-mode"><legend>POSITION MODE</legend><label><input type="radio" name="ds-position-mode" value="PHYSICAL_3D" checked> PHYSICAL 3D</label><label><input type="radio" name="ds-position-mode" value="ANGULAR_SKY"> ANGULAR SKY</label><small data-ds-position-mode-note>Distance-supported objects in their physical display frame.</small></fieldset><form data-ds-routing-search><input type="search" data-ds-routing-search-input aria-label="Search enabled object and event catalogs" placeholder="Search object / event"><button type="submit">Search</button></form><p data-ds-routing-search-status aria-live="polite"></p><p data-ds-routing-status aria-live="polite"></p>`;anchor.after(section);const indicator=document.createElement("div");indicator.className="deep-space-position-indicator";indicator.dataset.dsPositionIndicator="";indicator.dataset.mode=CompactSpatial.MODES.PHYSICAL;indicator.innerHTML="<strong>PHYSICAL 3D</strong><span>Compact objects & events</span>";q("[data-ds-viewport]").append(indicator);section.querySelector("[data-ds-routing-search]").addEventListener("submit",event=>{event.preventDefault();searchRoutingRecords(q("[data-ds-routing-search-input]").value);});section.addEventListener("change",event=>{if(event.target.matches("[data-ds-object-filter],[data-ds-observation-filter],[name=ds-position-mode]")){const angular=q('[name="ds-position-mode"]:checked')?.value===CompactSpatial.MODES.ANGULAR;q("[data-ds-position-mode-note]").textContent=angular?"Observer: Sun · Angular sky projection · Distance not applied.":"Distance-supported objects in their physical display frame.";syncScientificAxisControls();}});}
   function syncNeutronStarEligibility(){const panel=q("[data-ds-neutron-star-eligibility]"),input=q('[data-ds-object-filter][value="NEUTRON_STAR"]');if(!panel||!input)return null;const copy=NEUTRON_STAR_ELIGIBILITY_COPY[global.PCSI18n?.getLanguage?.()]||NEUTRON_STAR_ELIGIBILITY_COPY.en,counts=Routing.DATASETS.NEUTRON_STAR.eligibility;panel.hidden=input.disabled||!input.checked;panel.querySelectorAll("[data-ns-eligibility]").forEach(el=>el.textContent=copy[el.dataset.nsEligibility]);for(const [key,value] of Object.entries({confirmed:counts.confirmedPulsar,candidate:counts.candidate,catalog:counts.catalogIns,unknown:counts.unknown,angular:counts.angularOnly,distance:counts.distanceSupported}))panel.querySelector(`[data-ns-eligibility-count="${key}"]`).textContent=value.toLocaleString();return{hidden:panel.hidden,...counts};}
   function syncAtnfEligibility(){const panel=q("[data-ds-atnf-eligibility]"),pulsar=q('[data-ds-object-filter][value="PULSAR"]'),magnetar=q('[data-ds-object-filter][value="MAGNETAR"]'),source=q('[data-ds-observation-filter][value="ATNF"]');if(!panel||!pulsar||!magnetar||!source)return null;const copy=ATNF_ELIGIBILITY_COPY[global.PCSI18n?.getLanguage?.()]||ATNF_ELIGIBILITY_COPY.en,counts=Routing.DATASETS.PULSAR.eligibility;panel.hidden=source.disabled||!source.checked||!((!pulsar.disabled&&pulsar.checked)||(!magnetar.disabled&&magnetar.checked));panel.querySelectorAll("[data-atnf-eligibility]").forEach(el=>el.textContent=copy[el.dataset.atnfEligibility]);for(const [key,value] of Object.entries({total:counts.total,eligible:counts.angularEligible,excluded:counts.excluded,pulsar:counts.catalogPulsar,msp:counts.millisecondPulsar,magnetar:counts.magnetarSubset,dm:counts.dmModelDistance,literature:counts.unresolvedLiteratureDistance,unknown:counts.noDistance,focus:counts.independentPhysicalFocus}))panel.querySelector(`[data-atnf-eligibility-count="${key}"]`).textContent=value.toLocaleString();return{hidden:panel.hidden,...counts};}
@@ -493,7 +575,7 @@
   async function updatePlanckLayer(){const enabled=q("[data-planck-enable]").checked,family=q("[data-planck-family]").value,status=q("[data-planck-status]"),representativeToggle=q('[data-ds-observable-layer="cmb"]');setPlanckControlVisibility();planckFrequencyLayer?.unload();planckComponentLayer?.unload();planckLayer=null;if(family==="representative"){representativeToggle.checked=enabled;observableUniverseLayer?.setLayer("cmb",enabled);return renderPlanckState(null);}representativeToggle.checked=false;observableUniverseLayer?.setLayer("cmb",false);if(!enabled){status.textContent="Selected numerical sky hidden";return false;}status.textContent=Planck.copy().loading;try{if(family==="frequency"){planckFrequencyLayer.radius=observableUniverseLayer.lastScatteringRadius;planckLayer=planckFrequencyLayer;const result=await planckFrequencyLayer.load(selectedPlanckLayer(),64);return renderPlanckState(result);}planckLayer=planckComponentLayer;const result=await planckComponentLayer.load(selectedPlanckLayer());return renderPlanckState(result);}catch(error){status.textContent=error.message;q("[data-planck-enable]").checked=false;planckLayer?.unload();return false;}}
   function renderPlanckInspector(record){const values=q("[data-planck-inspector]").querySelectorAll("dd"),layer=record.layer,unit=layer.field.unit||"UNIT UNKNOWN";values[0].textContent=`${record.pixel} · Nside ${record.nside} NESTED · l ${record.galacticLongitudeDeg.toFixed(4)}° · b ${record.galacticLatitudeDeg.toFixed(4)}°`;values[1].textContent=`${Number(record.value).toPrecision(7)} ${unit} · ${record.maskStatus} · inpainting ${record.inpaintingStatus}`;values[2].textContent=layer.release;values[3].textContent=layer.method||layer.instrument||"—";}
   function setupOverlay(){
-    overlay=document.createElement("div");overlay.className="deep-space-overlay";overlay.hidden=true;overlay.innerHTML=template();document.body.append(overlay);installLocalCosmicWebControls();installScientificAxisControls();installMagellanicImagePanel();installPlanckControls();installPlanckFrequencyControls();installPlanckCosmologyControls();installRomanControls();viewport=q("[data-ds-viewport]");translate();syncScientificAxisControls();
+    overlay=document.createElement("div");overlay.className="deep-space-overlay";overlay.hidden=true;overlay.innerHTML=template();document.body.append(overlay);installLocalCosmicWebControls();installScientificAxisControls();installAlmaArchiveControls();installMagellanicImagePanel();installPlanckControls();installPlanckFrequencyControls();installPlanckCosmologyControls();installRomanControls();viewport=q("[data-ds-viewport]");translate();syncScientificAxisControls();
     q("[data-ds-close]").addEventListener("click",close);q("[data-ds-collapse]").addEventListener("click",()=>{const collapsed=q("[data-ds-controls]").classList.toggle("is-collapsed");q(".deep-space-shell").classList.toggle("is-controls-collapsed",collapsed);translate();scheduleViewportResize();});overlay.querySelectorAll("[data-ds-object-filter],[data-ds-observation-filter]").forEach(input=>input.addEventListener("change",()=>{input.dataset.userSet="true";}));
     overlay.querySelectorAll("[data-mode]").forEach((b)=>b.addEventListener("click",()=>{mode=b.dataset.mode;if(scaleContext==="nearby")enterNearby(nearbyTier);else if(scaleContext==="milky-way")enterMilkyWay();else if(scaleContext==="local-group")enterLocalGroup();else if(scaleContext==="galaxy-groups")enterGalaxyGroups({selectedId:phase4Selected?.id});else if(scaleContext==="virgo")enterVirgo({selectedId:phase4Selected?.id});else if(scaleContext==="laniakea")enterLaniakea({selectedId:phase4Selected?.id});else if(scaleContext==="local-cosmic-web")enterLocalCosmicWeb({selectedId:phase4Selected?.id});else if(scaleContext==="cosmic-web")enterCosmicWeb({selectedId:phase4Selected?.id});else if(scaleContext==="observable-universe")enterObservableUniverse({selectedId:phase4Selected?.id});else{renderAll();if(smallBodySelected||selected!=="sun")focusSelectedObject();else setCamera("inclined");}}));
     q("[data-planck-enable]").addEventListener("change",updatePlanckLayer);q("[data-planck-method]").addEventListener("change",updatePlanckLayer);q("[data-planck-frequency]").addEventListener("change",updatePlanckLayer);q("[data-planck-family]").addEventListener("change",updatePlanckLayer);q("[data-planck-spectrum]").addEventListener("change",renderPlanckSpectrum);q("[data-planck-panel] details").addEventListener("toggle",event=>{if(event.target.open)renderPlanckSpectrum();});q("[data-ds-zobov-centres]").addEventListener("change",event=>cosmicWebLayer?.setLayer("voids",event.target.checked));

@@ -1,0 +1,74 @@
+column_name,datatype,unit,description
+access_estsize,int,kbyte,Estimated size of datasets in kilobytes
+access_format,char,,Content format of the data
+access_url,char,,URL to download the data
+antenna_arrays,char,,"Blank-separated list of Pad:Antenna pairs, i.e., A109:DV09 J504:DV02 J505:DV05 for antennas DV09, DV02 and DV05 sitting on pads A109, J504, and J505, respectively."
+asdm_uid,char,,UID of the ASDM containing this Field.
+authors,char,,Full list of first author and all co-authors
+band_list,char,,Space delimited list of bands
+bandwidth,double,Hz,Total Bandwidth
+bib_reference,char,,Bibliography code
+calib_level,int,,"calibration level (2 or 3). 2 if product_type = MOUS, 3 if product_type = GOUS"
+collections,char,,Indicates that there are external products
+cont_sensitivity_bandwidth,double,mJy/beam,"Estimated noise in the aggregated continuum bandwidth. Note this is an indication only, it does not include the effects of flagging or dynamic range limitations."
+data_rights,char,,Access to data.
+dataproduct_type,char,,type of product
+em_max,double,m,stop spectral coordinate value
+em_min,double,m,start spectral coordinate value
+em_res_power,double,,typical spectral resolution
+em_resolution,double,m,"Estimated frequency resolution from all the spectral windows, using median values of channel widths."
+em_xel,int,,Number of elements along the spectral axis
+facility_name,char,,telescope name
+first_author,char,,"The first author as provided by <a href=""http://telbib.eso.org"">telbib.eso.org</a>."
+frequency,double,GHz,Observed (tuned) reference frequency on the sky.
+frequency_support,char,GHz,All frequency ranges used by the field
+gal_latitude,double,deg,Galactic latitude of the observation for RA/Dec. Estimated using PyEphem and RA/Dec.
+gal_longitude,double,deg,Galactic longitude of the observation for RA/Dec. Estimated using PyEphem and RA/Dec.
+group_ous_uid,char,,Group OUS ID
+instrument_name,char,,instrument name
+is_mosaic,char,,Flag to indicate if this ASDM represents a mosaic or not.
+lastModified,char,,Time stamp of last modification of the metadata
+member_ous_uid,char,,Member OUS ID
+o_ucd,char,,UCD describing the observable axis (pixel values)
+obs_collection,char,,short name for the data collection
+obs_creator_name,char,,case-insensitive partial match over the full PI name. Wildcards can be used
+obs_id,char,,internal dataset identifier
+obs_publisher_did,char,,publisher dataset identifier
+obs_release_date,char,,timestamp of date the data becomes publicly available
+obs_title,char,,Case-insensitive search over the project title
+pi_name,char,,
+pi_userid,char,,
+pol_states,char,,polarization states present in the data
+pol_xel,int,,Number of polarization samples
+proposal_abstract,char,,Text search on the proposal abstract. Only abstracts will be returned which contain the given text. The search is case-insensitive.
+proposal_authors,char,,Full name of CoIs .
+proposal_id,char,,Identifier of proposal to which NO observation belongs.
+pub_abstract,char,,Case insensitive text search through the abstract of the publication.
+pub_title,char,,Case insensitive search through the title of the publication.
+publication_year,int,,The year the publication did appear in the printed version of the refereed journal.
+pwv,float,mm,Estimated precipitable water vapour from the XML_CALWVR_ENTITIES table.
+qa2_passed,char,,Quality Assessment 2 status: does the Member / Group OUS fulfil the PI's requirements?
+s_dec,double,deg,DEC of central coordinates
+s_fov,double,deg,size of the region covered (~diameter of minimum bounding circle)
+s_ra,double,deg,RA of central coordinates
+s_region,char,,region bounded by observation
+s_resolution,double,arcsec,typical spatial resolution
+s_xel1,int,,Number of elements along the first spatial axis
+s_xel2,int,,Number of elements along the second spatial axis
+scan_intent,char,,Scan intent list for the observed field.
+schedblock_name,char,,Name of the Scheduling Block used as a template for executing the ASDM containing this Field.
+science_keyword,char,,
+science_observation,char,,Flag to indicate whether this is a science observation.
+scientific_category,char,,
+sensitivity_10kms,double,mJy/beam,"Estimated noise in an nominal 10km/s bandwidth. Note this is an indication only, it does not include the effects of flagging or Hanning smoothing, and a 10km/s bandwidth may not be achievable with the data as taken."
+spatial_resolution,double,arcsec,Average of the maximum and minimum spatial resolution values of all spectral windows
+spatial_scale_max,double,arcsec,"Due to the fact that radio antennas can not be placed infinitely close, measurements do have a smallest separation which translates into a maximal angular distance beyond which features can not be resolved reliably any more. Adding observations with the ALMA Total Power array can add those missing largest scales."
+spectral_resolution,double,kHz,
+t_exptime,double,s,exposure time of observation
+t_max,double,d,end time of observation (MJD)
+t_min,double,d,start time of observation (MJD)
+t_resolution,double,s,typical temporal resolution
+t_xel,int,,Number of elements along the time axis
+target_name,char,,name of intended target
+type,char,,Type flags.
+velocity_resolution,double,m/s,"Estimated velocity resolution from all the spectral windows, from frequency resolution."
