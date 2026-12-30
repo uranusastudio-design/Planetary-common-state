@@ -20,11 +20,11 @@
     "deep-space-ephemeris-cache.js": "e809b7e692009c0b95fee98b63a8ba2a02be18bf99b1c582fffe8239fc1b125c",
     "deep-space-ephemeris.js": "de5c130dfbd243d33d4a2e9f5c586904a81e433a05c8df618c037e662a27cb15",
     "deep-space-registry.js": "6299f4b091e051bcd12f01a156590ad808ecffbe3bb59d879a67f8e602ad2cb3",
-    "deep-space-routing.js": "c4732b92495059ab3884be537cc1755c2280d19c512725a1c67edaf0fcc3310b",
+    "deep-space-routing.js": "d3d55299a7af3c1db27e5da2f01df8c802dd4cc5a67961ce8035ee2098f31604",
     "deep-space-temporal-audit.js": "0ac73e966cfd17120dc139df4d6cc3d0b1367ad644321345f3668de527baed0c",
     "deep-space-temporal-evolution.js": "22df42405562e094d41e3d8e4ca46b1885583b93dd6c400d2723ccbc4d89d34d",
     "deep-space-temporal-state.js": "6ea8a14d52fb9068cfd2ef168b7c3846ed5d5abb53e2e6e4f35c96cfa3535331",
-    "deep-space.js": "8e34d967ea8560a0f8b0824ca037b2bde06347ea8f80bb4387e67877dddefb68",
+    "deep-space.js": "3f2432f7c87484abc3985394e339522e44e796c5197d3d5eca9cc14072952d0c",
     "galaxy-groups-layer.js": "df7246d3a44055fa1f6ea001273a4a3c367c8c4759ecbaeed2b3fb23661c95ed",
     "generic-model-workspace.js": "7f78a96ae1bd980a717697647771396e036cd0af41c5cf671f638e9b856efe4a",
     "geographic-markers.js": "d9a167649835079a3a2d972f36962a2a71ca98db5c5d7ea5876ed272c065fe7f",
@@ -832,6 +832,33 @@
             "21c6c774a34714a9e765bf090983eab5c0d9e0c4 2026-12-28 feat(deep-space): add dated Roman, Gaia DR4, Hubble and Webb observations with 4D entry"
           ],
           "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-); source body unchanged in this regional release"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-12-30",
+      "approvedBy": "Alvin request: begin Southern Hemisphere telescope data integration; local Deep Space development only, publication not authorized.",
+      "why": "Add the bounded ASKAP CRAFT ICS 2025 FRB observation subset to existing Deep Space routing; update independent content-derived tokens. Shared scene and all other frozen feature bodies unchanged.",
+      "assets": [
+        {
+          "file": "deep-space-routing.js",
+          "baselineHash": "c4732b92495059ab3884be537cc1755c2280d19c512725a1c67edaf0fcc3310b",
+          "rebaselinedHash": "d3d55299a7af3c1db27e5da2f01df8c802dd4cc5a67961ce8035ee2098f31604",
+          "sinceBaselineCommit": "20373e5656b891bf643c66933b9a237a8102979b",
+          "releaseCommits": [
+            "local staging candidate (not pushed or released)"
+          ],
+          "diffstat": "1 file changed, 4 insertions(+), 2 deletions(-)"
+        },
+        {
+          "file": "deep-space.js",
+          "baselineHash": "8e34d967ea8560a0f8b0824ca037b2bde06347ea8f80bb4387e67877dddefb68",
+          "rebaselinedHash": "3f2432f7c87484abc3985394e339522e44e796c5197d3d5eca9cc14072952d0c",
+          "sinceBaselineCommit": "20373e5656b891bf643c66933b9a237a8102979b",
+          "releaseCommits": [
+            "local staging candidate (not pushed or released)"
+          ],
+          "diffstat": "1 file changed, 19 insertions(+), 7 deletions(-)"
         }
       ]
     }

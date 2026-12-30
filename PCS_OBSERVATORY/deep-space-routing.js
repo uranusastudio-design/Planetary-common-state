@@ -69,7 +69,7 @@
     GRAVITATIONAL_WAVE_EVENT:   [N,N,C,S,S,S,S,P,P,P],
   });
 
-  const OBSERVATION_SOURCE_IDS = Object.freeze(["GAIA", "PLANCK", "ROMAN", "KEPLER", "ATNF", "HEASARC", "SIMBAD", "SWIFT", "FERMI", "CHIME", "GWOSC"]);
+  const OBSERVATION_SOURCE_IDS = Object.freeze(["GAIA", "PLANCK", "ROMAN", "KEPLER", "ATNF", "HEASARC", "SIMBAD", "SWIFT", "FERMI", "CHIME", "ASKAP", "GWOSC"]);
   const OBSERVATION_SOURCES = Object.freeze({
     GAIA: { label: "Gaia", state: "AVAILABLE", scales: ["MILKY_WAY", "GALACTIC_CENTER", "MAGELLANIC_SYSTEM", "LOCAL_GROUP"] },
     PLANCK: { label: "Planck", state: "PARTIAL", scales: ["COSMIC_WEB", "OBSERVABLE_UNIVERSE"], primaryScale: "OBSERVABLE_UNIVERSE", note: "Mission/dataset family; never a physical scale." },
@@ -81,6 +81,7 @@
     SWIFT: { label: "Swift", state: "AVAILABLE", scales: ["LOCAL_GROUP", "NEARBY_GALAXY_GROUPS", "VIRGO_CLUSTER", "LANIAKEA", "LOCAL_COSMIC_WEB", "COSMIC_WEB", "OBSERVABLE_UNIVERSE"] },
     FERMI: { label: "Fermi", state: "AVAILABLE", scales: ["LOCAL_GROUP", "NEARBY_GALAXY_GROUPS", "VIRGO_CLUSTER", "LANIAKEA", "LOCAL_COSMIC_WEB", "COSMIC_WEB", "OBSERVABLE_UNIVERSE"] },
     CHIME: { label: "CHIME", state: "AVAILABLE", scales: ["LOCAL_GROUP", "NEARBY_GALAXY_GROUPS", "VIRGO_CLUSTER", "LANIAKEA", "LOCAL_COSMIC_WEB", "COSMIC_WEB", "OBSERVABLE_UNIVERSE"] },
+    ASKAP: { label: "ASKAP / CRAFT (Australia)", state: "PARTIAL", scales: ["LOCAL_GROUP", "NEARBY_GALAXY_GROUPS", "VIRGO_CLUSTER", "LANIAKEA", "LOCAL_COSMIC_WEB", "COSMIC_WEB", "OBSERVABLE_UNIVERSE"], note: "2025 published observation subset; 12 directions; angular only, no physical 3D distance." },
     GWOSC: { label: "GWOSC", state: "PARTIAL", scales: ["LOCAL_GROUP", "NEARBY_GALAXY_GROUPS", "VIRGO_CLUSTER", "LANIAKEA", "LOCAL_COSMIC_WEB", "COSMIC_WEB", "OBSERVABLE_UNIVERSE"], note: "Event metadata is present; HEALPix probability rendering is not implemented." },
   });
 
@@ -93,7 +94,7 @@
     SUPERNOVA: { count: 21596, path: "assets/deep-space/compact-transient/supernovae.json", source: "SIMBAD supernova query snapshot", status: "PARTIAL" },
     GRB: { count: 5237, path: "assets/deep-space/compact-transient/swift-grb-catalog.json + fermi-grb-catalog.json", source: "Swift/BAT + Fermi/GBM", status: "PARTIAL" },
     TIDAL_DISRUPTION_EVENT: { count: 0, path: null, source: "No Phase 3C candidate passed the complete versioned event/provenance/redistribution contract", status: "SOURCE_GAP", reason: "Candidate and confirmed semantics, discovery/observation time, localization, redshift or distance provenance, stable versioned snapshot, and redistribution terms were not all available from one admitted source." },
-    FRB: { count: 600, path: "assets/deep-space/compact-transient/frb-chime-catalog1.json", source: "CHIME/FRB Catalog 1", status: "PARTIAL" },
+    FRB: { count: 612, path: "assets/deep-space/compact-transient/frb-chime-catalog1.json + frb-askap-craft-ics-2025.json", source: "CHIME/FRB Catalog 1 + ASKAP CRAFT ICS 2025 fixed 12-record subset (source records, not unique FRB sources)", status: "PARTIAL" },
     GRAVITATIONAL_WAVE_EVENT: { count: 391, path: "assets/deep-space/compact-transient/gw-events.json", source: "GWOSC GWTC", status: "PARTIAL" },
   });
 
@@ -133,6 +134,7 @@
     return dataset?.status === "PARTIAL" ? "PARTIAL" : "AVAILABLE";
   }
   function observationAvailability(sourceId, scaleId, positionMode = "PHYSICAL_3D") {
+    if (sourceId === "ASKAP" && OBSERVATION_SOURCES.ASKAP.scales.includes(scaleId)) return positionMode === "ANGULAR_SKY" ? "PARTIAL" : "NO MATCHING OBJECTS";
     return NEARBY_SOURCE_MATCHES[scaleId]?.[positionMode]?.[sourceId] || (OBSERVATION_SOURCES[sourceId]?.scales.includes(scaleId) ? OBSERVATION_SOURCES[sourceId].state : "NOT APPLICABLE AT THIS SCALE");
   }
 
