@@ -1,7 +1,7 @@
 {
   "note": "Baseline content hashes for executable assets that run outside the deploy closure. Hashed with every ?v= normalised out, so re-minting the deploy token does not disturb them. A changed hash fails the deployment check until the file is either brought into the closure or its baseline is deliberately updated. FROZEN is not an exemption from integrity checking. Rebaselining is recorded in `rebaselines`, with the previous hash, the release commits that changed the file and the diffstat; a baseline may not move without that record.",
   "recordedOn": "2026-12-15",
-  "count": 89,
+  "count": 90,
   "assets": {
     "pcs-local-regions.js": "47fb54c40c0f9c782e7e5ce54d2dde7e74b8c7f91c48df9bafdf9f5baf642c84",
     "app.js": "c2baef8cc96d90c2a28abd7f5427ee2a535d2d7639bf6b1de11c30313498464a",
@@ -91,7 +91,8 @@
     "tno-catalog.js": "8297d0ceceb8f708930e635bd5a81df385b17bf0d4fa635afe60679fed9187c7",
     "unified-object-card.js": "e1f6c72146266186b647fd6cc5b0d9209a5a3790d68d4a4b5231e6f96e732666",
     "virgo-cluster-layer.js": "c360e4b708bbb1c565c2d99e10106b97789a556481563ba6efe5d6c333ef8425",
-    "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507"
+    "visualization-palette.js": "2c8c5bc0fa887f2e6661be8ab0bbd6bda28ed55849ce44937dcc23889df34507",
+    "pcs-new-year-2027.js": "0dbc9be6ffb0b14592ef6ea1754802bc726217ffa39c1fad4cb5ec097762ddae"
   },
   "rebaselines": [
     {
@@ -1171,6 +1172,18 @@
           "file": "pcs-local-regions.js",
           "sha256": "47fb54c40c0f9c782e7e5ce54d2dde7e74b8c7f91c48df9bafdf9f5baf642c84",
           "addedBy": "Local candidate 2026-12-29"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-12-31",
+      "phase": "PCS NEW YEAR 2027 local candidate",
+      "reason": "Independent decorative Earth-only overlay with its own content-derived token. Did not re-mint the shared scene token; not added to OFF_GRAPH. No scene graph or existing frozen asset change. No deployment claimed.",
+      "files": [
+        {
+          "file": "pcs-new-year-2027.js",
+          "sha256": "0dbc9be6ffb0b14592ef6ea1754802bc726217ffa39c1fad4cb5ec097762ddae",
+          "addedBy": "local candidate 2026-12-31"
         }
       ]
     }

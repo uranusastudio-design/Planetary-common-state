@@ -1,0 +1,90 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { createHash } = require("node:crypto");
+const path = require("node:path");
+const a = require("./pcs-new-year-2027.js");
+const by = zone => a.regions.find(r=>r[0]===zone)[3]*1000;
+const utc = (s)=>Date.parse(s);
+test("418 distinct geographical reference points / 37 midnight waves",()=>{
+  assert.equal(a.regions.length,418);
+  assert.equal(new Set(a.regions.map(x=>x[0])).size,418);
+  assert.equal(new Set(a.regions.map(x=>x[3])).size,37);
+  for(const r of a.regions)assert.ok(Math.abs(r[1])<=90&&Math.abs(r[2])<=180);
+});
+test("all 418 midnights agree with the generation ICU timezone database",(t)=>{
+  if(process.versions.tz!=="2026e"){t.skip("Exact cross-check requires generation tzdb 2026e; fixed reference cases still run.");return;}
+  for(const [zone,,,t] of a.regions){
+    const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(t*1000).map(x=>[x.type,x.value]));
+    assert.deepEqual([parts.year,parts.month,parts.day,parts.hour,parts.minute,parts.second],["2027","01","01","00","00","00"],zone);
+  }
+});
+test("international date line, DST and fractional offsets",()=>{
+  assert.equal(by("Pacific/Kiritimati"),utc("2026-12-31T10:00:00Z"));
+  assert.equal(by("Pacific/Chatham"),utc("2026-12-31T10:15:00Z"));
+  assert.equal(by("Asia/Tokyo"),utc("2026-12-31T15:00:00Z"));
+  assert.equal(by("Asia/Seoul"),by("Asia/Tokyo"));
+  assert.equal(by("Asia/Taipei"),utc("2026-12-31T16:00:00Z"));
+  assert.equal(by("Australia/Eucla"),utc("2026-12-31T15:15:00Z"));
+  assert.equal(by("Asia/Kathmandu"),utc("2026-12-31T18:15:00Z"));
+  assert.equal(by("America/St_Johns"),utc("2027-01-01T03:30:00Z"));
+  assert.equal(by("Pacific/Pago_Pago"),utc("2027-01-01T11:00:00Z"));
+});
+test("no advance start, replay or late firework for any reference point",()=>{
+  for(const [zone,,,t] of a.regions){
+    const has=ms=>a.activeAt(ms).some(r=>r[0]===zone);
+    assert.equal(has(t*1000-1),false,zone);
+    assert.equal(has(t*1000),true,zone);
+    assert.equal(has(t*1000+a.windowMs-1),true,zone);
+    assert.equal(has(t*1000+a.windowMs),false,zone);
+  }
+  assert.equal(a.activeAt(a.start-1).length,0);
+  assert.equal(a.activeAt(a.end).length,0);
+});
+test("content-derived token and separate integrity admission",()=>{
+  const read=name=>fs.readFileSync(path.join(__dirname,name),"utf8");
+  const name="pcs-new-year-2027.js";
+  const digest=createHash("sha256").update(read(name)).digest("hex");
+  const token="new-year-2027-"+digest.slice(0,12);
+  assert.ok(read("index.html").includes(name+"?v="+token));
+  assert.deepEqual(JSON.parse(read("deploy-cache-tokens.json"))[name],{sha256:digest,token});
+  const f=JSON.parse(read("frozen-assets.json"));
+  assert.equal(f.assets[name],digest);
+  assert.equal(f.additions.at(-1).files[0].sha256,digest);
+  const christmas=createHash("sha256").update(read("pcs-festive.js")).digest("hex");
+  assert.equal(f.assets["pcs-festive.js"],christmas);
+});
+test("isolated DOM / Cesium contract: enter, Earth only, projection, reduced motion, expiry",()=>{
+  const vm=require("node:vm");
+  const source=fs.readFileSync(path.join(__dirname,"pcs-new-year-2027.js"),"utf8");
+  let now=by("Asia/Taipei")+1000,intro=true,planet="earth",visible=true,screenX=100,drawn=[],timer=null,raf=null;
+  let doc,root;
+  const elements=new Map();
+  const ctx={setTransform(){},clearRect(){drawn=[]},beginPath(){},arc(...args){drawn.push(args)},fill(){},stroke(){},moveTo(){},lineTo(){}};
+  const createElement=tag=>({tag,style:{},isConnected:false,setAttribute(){},getContext:()=>ctx,remove(){this.isConnected=false;elements.delete(this.id)}});
+  const host={isConnected:true,clientWidth:390,clientHeight:500,getBoundingClientRect:()=>({width:390,height:500,bottom:500,top:0}),append(...nodes){nodes.forEach(n=>{n.isConnected=true;elements.set(n.id,n)})}};
+  doc={hidden:false,documentElement:{lang:"zh-TW"},querySelector:s=>s==="#pcs-intro"?(intro?{}:null):s==="#cesium-globe"?host:null,createElement,addEventListener(){},removeEventListener(){}};
+  const scene={mode:3,camera:{positionWC:{}},canvas:host};
+  root={document:doc,innerHeight:844,devicePixelRatio:2,matchMedia:()=>({matches:true}),setTimeout(fn){timer=fn;return 1},clearTimeout(){timer=null},requestAnimationFrame(fn){raf=fn;return 1},cancelAnimationFrame(){raf=null},
+    PCSEarthRenderOwnership:{isActive:()=>true,debug:()=>({activeCelestialTargetId:planet})},
+    PCSEarthLayerRuntime:{viewerProvider:()=>({scene})},
+    Cesium:{SceneMode:{SCENE3D:3},Ellipsoid:{WGS84:{}},Cartesian3:{fromDegrees:(lon,lat)=>({lon,lat})},EllipsoidalOccluder:class{isPointVisible(p){return visible&&Math.abs(p.lon-121.5)<1&&Math.abs(p.lat-25)<1}},SceneTransforms:{worldToWindowCoordinates:()=>({x:screenX,y:100})}}};
+  vm.runInNewContext(source,{window:root,Date:{now:()=>now}});
+  assert.equal(elements.size,0);
+  const step=()=>{const f=timer||raf;timer=raf=null;assert.ok(f);f()};
+  intro=false;step();
+  const canvas=elements.get("pcs-new-year-fireworks"),badge=elements.get("pcs-new-year-greeting");
+  assert.equal(canvas.style.pointerEvents,"none");
+  assert.equal(canvas.style.display,"block");
+  assert.equal(canvas.width,780);
+  assert.match(badge.textContent,/新年快樂/);
+  assert.ok(drawn.some(p=>p[0]===100&&p[1]===100));
+  screenX=180;step();assert.ok(drawn.some(p=>p[0]===180));
+  visible=false;step();assert.equal(drawn.length,0);
+  planet="mars";step();assert.equal(canvas.style.display,"none");assert.equal(badge.style.display,"none");
+  planet="earth";visible=true;doc.documentElement.lang="ja";step();assert.match(badge.textContent,/あけまして/);
+  doc.documentElement.lang="ko";step();assert.match(badge.textContent,/새해/);
+  doc.documentElement.lang="en";step();assert.match(badge.textContent,/Happy New Year/);
+  now=by("Asia/Taipei")+a.windowMs;step();assert.equal(canvas.style.display,"none");
+  now=a.end;step();assert.equal(elements.size,0);assert.equal(timer,null);assert.equal(raf,null);
+});
