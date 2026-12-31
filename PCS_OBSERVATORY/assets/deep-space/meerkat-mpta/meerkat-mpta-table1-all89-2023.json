@@ -1,0 +1,4851 @@
+{
+  "schema": "pcs-meerkat-mpta-table1-v2",
+  "dataKind": "PUBLISHED_MEASUREMENT_SUMMARY",
+  "facility": "MeerKAT, South Africa",
+  "survey": "MeerKAT Pulsar Timing Array (MPTA)",
+  "observationSpanYears": "2019–2022",
+  "retrievedOn": "2026-12-30",
+  "source": {
+    "title": "Flux density monitoring of 89 millisecond pulsars with MeerKAT",
+    "authors": "P. Gitika et al. (2023)",
+    "sourceVersion": "arXiv:2309.07564v1, Table 1, pages 4–5",
+    "pdfUrl": "https://arxiv.org/pdf/2309.07564v1",
+    "pdfSha256": "8926ba41cfc4bee6a54aa239183a94ed817f98ef29c4b9c9366a93810978835e",
+    "accessedUrl": "https://arxiv.org/pdf/2309.07564",
+    "publicationDoi": "10.1093/mnras/stad2841",
+    "publishedTable1VerifiedOn": "2026-12-31",
+    "publicationLicense": "https://creativecommons.org/licenses/by/4.0/",
+    "publisherUrl": "https://oup.silverchair-cdn.com/article-minimal/7276629",
+    "publishedTable1ComparedFields": 1157,
+    "publishedTable1Mismatches": 0,
+    "publishedTable1VerificationFile": "raw/published-table1-verification.json",
+    "publishedTable1VerificationSha256": "d7bd5d798f44d0f1255c82d84586d4a3108db1a5d80a7597261654e07729e2de",
+    "attribution": "Adapted from P. Gitika et al., MNRAS 526 (2023) 3370–3385, DOI 10.1093/mnras/stad2841, Table 1, CC BY 4.0. Normalized identifiers and notation with explicit uncertainties; no numerical changes.",
+    "companionDataDoi": "10.26185/6487ea315602c",
+    "companionDataLicense": "CC BY (portal metadata cc-by; exact version unspecified)",
+    "companionDataAccess": "Full 8-band CSV, CKAN metadata and datastore unavailable (HTTP 503); not ingested. DataCite metadata verified; alternate public portal offers reprocessed observation products, not the fixed publication table.",
+    "dataCiteMetadataUrl": "https://api.datacite.org/dois/10.26185/6487ea315602c",
+    "dataCiteMetadataSha256": "a26a6dbac8c7bf3ea9d3537a4d786ae22763b8c840adf17b04c51de5550c4810",
+    "rawFactExtract": "raw/gitika-2023-v1-table1-all89.tsv",
+    "rawFactExtractSha256": "412a4847801c19a3724c1d102076ba1f0ddf0b49632751226ea05ce40af47322"
+  },
+  "scope": "All 89 Table 1 pulsars; three of eight reported sub-bands, not the 8-band file, not per-epoch data, not a current census.",
+  "uncertaintySemantics": "Reported values and parenthetical uncertainty in last displayed digits; no inferred confidence level. Spectral index is the source's power-law fit across all eight sub-bands, not re-fit here.",
+  "placementPolicy": "No exact coordinates, distances or physical 3D positions supplied by this table extract. Names are source identifiers, not astrometric solutions.",
+  "bandFrequenciesMHz": [
+    944,
+    1429,
+    1625
+  ],
+  "sourceReportedPulsarCount": 89,
+  "admittedPulsarCount": 89,
+  "bandMeasurementCount": 267,
+  "records": [
+    {
+      "pulsar": "J0030+0451",
+      "observationCount": 67,
+      "dispersionMeasurePcCm3": 4.3,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.7,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "2.7(2)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 5.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.12,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "1.12(5)"
+          },
+          "modulationIndex": {
+            "value": 0.39,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.39(5)"
+          },
+          "maxToMedianFluxRatio": 2.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.83,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.83(3)"
+          },
+          "modulationIndex": {
+            "value": 0.34,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.34(4)"
+          },
+          "maxToMedianFluxRatio": 2.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.1,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-2.1(1)"
+      }
+    },
+    {
+      "pulsar": "J0101-6422",
+      "observationCount": 39,
+      "dispersionMeasurePcCm3": 11.9,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.5,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.50(10)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.2(4)"
+          },
+          "maxToMedianFluxRatio": 10.6
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.24,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.24(2)"
+          },
+          "modulationIndex": {
+            "value": 0.5,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.5(1)"
+          },
+          "maxToMedianFluxRatio": 2.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.17,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.17(1)"
+          },
+          "modulationIndex": {
+            "value": 0.5,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.5(1)"
+          },
+          "maxToMedianFluxRatio": 2.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.7,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.7(2)"
+      }
+    },
+    {
+      "pulsar": "J0125-2327",
+      "observationCount": 76,
+      "dispersionMeasurePcCm3": 9.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 4.6,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "4.6(4)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 4.6
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 3.2,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "3.2(2)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 3.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 2.5,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "2.5(2)"
+          },
+          "modulationIndex": {
+            "value": 0.61,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.61(9)"
+          },
+          "maxToMedianFluxRatio": 3.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.2,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.2(2)"
+      }
+    },
+    {
+      "pulsar": "J0437-4715",
+      "observationCount": 109,
+      "dispersionMeasurePcCm3": 2.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 265.0,
+            "reportedUncertainty": 11.0,
+            "sourceNotation": "265(11)"
+          },
+          "modulationIndex": {
+            "value": 0.45,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.45(5)"
+          },
+          "maxToMedianFluxRatio": 2.6
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 137.0,
+            "reportedUncertainty": 4.0,
+            "sourceNotation": "137(4)"
+          },
+          "modulationIndex": {
+            "value": 0.3,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.30(3)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 104.0,
+            "reportedUncertainty": 3.0,
+            "sourceNotation": "104(3)"
+          },
+          "modulationIndex": {
+            "value": 0.27,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.27(2)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.76,
+        "reportedUncertainty": 0.07,
+        "sourceNotation": "-1.76(7)"
+      }
+    },
+    {
+      "pulsar": "J0610-2100",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 60.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.05,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "1.05(4)"
+          },
+          "modulationIndex": {
+            "value": 0.35,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.35(4)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.65,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.65(4)"
+          },
+          "modulationIndex": {
+            "value": 0.59,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.59(9)"
+          },
+          "maxToMedianFluxRatio": 4.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.57,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.57(4)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 5.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.1,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.1(1)"
+      }
+    },
+    {
+      "pulsar": "J0613-0200",
+      "observationCount": 71,
+      "dispersionMeasurePcCm3": 38.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 4.5,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "4.5(1)"
+          },
+          "modulationIndex": {
+            "value": 0.28,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.28(3)"
+          },
+          "maxToMedianFluxRatio": 1.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 2.01,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "2.01(9)"
+          },
+          "modulationIndex": {
+            "value": 0.38,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.38(5)"
+          },
+          "maxToMedianFluxRatio": 3.0
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.51,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.51(7)"
+          },
+          "modulationIndex": {
+            "value": 0.41,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.41(5)"
+          },
+          "maxToMedianFluxRatio": 2.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.97,
+        "reportedUncertainty": 0.08,
+        "sourceNotation": "-1.97(8)"
+      }
+    },
+    {
+      "pulsar": "J0614-3329",
+      "observationCount": 88,
+      "dispersionMeasurePcCm3": 37.1,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.48,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.48(7)"
+          },
+          "modulationIndex": {
+            "value": 0.43,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.43(5)"
+          },
+          "maxToMedianFluxRatio": 3.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.66,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.66(6)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 7.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.51,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.51(4)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 5.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.9,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.9(1)"
+      }
+    },
+    {
+      "pulsar": "J0636-3044",
+      "observationCount": 56,
+      "dispersionMeasurePcCm3": 15.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.3,
+            "reportedUncertainty": 0.5,
+            "sourceNotation": "2.3(5)"
+          },
+          "modulationIndex": {
+            "value": 1.6,
+            "reportedUncertainty": 0.5,
+            "sourceNotation": "1.6(5)"
+          },
+          "maxToMedianFluxRatio": 19.9
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.5,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.5(2)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.2(3)"
+          },
+          "maxToMedianFluxRatio": 9.0
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.3,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.3(2)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 7.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -0.9,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-0.9(3)"
+      }
+    },
+    {
+      "pulsar": "J0711-6830",
+      "observationCount": 76,
+      "dispersionMeasurePcCm3": 18.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 6.0,
+            "reportedUncertainty": 0.7,
+            "sourceNotation": "6.0(7)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 7.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 3.2,
+            "reportedUncertainty": 0.6,
+            "sourceNotation": "3.2(6)"
+          },
+          "modulationIndex": {
+            "value": 1.6,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.6(4)"
+          },
+          "maxToMedianFluxRatio": 20.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 2.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "2.1(3)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.3(3)"
+          },
+          "maxToMedianFluxRatio": 11.1
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.6,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.6(3)"
+      }
+    },
+    {
+      "pulsar": "J0900-3144",
+      "observationCount": 76,
+      "dispersionMeasurePcCm3": 75.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 5.84,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "5.84(7)"
+          },
+          "modulationIndex": {
+            "value": 0.098,
+            "reportedUncertainty": 0.009,
+            "sourceNotation": "0.098(9)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 3.67,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "3.67(5)"
+          },
+          "modulationIndex": {
+            "value": 0.11,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.11(1)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 2.94,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "2.94(4)"
+          },
+          "modulationIndex": {
+            "value": 0.12,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.12(1)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.25,
+        "reportedUncertainty": 0.02,
+        "sourceNotation": "-1.25(2)"
+      }
+    },
+    {
+      "pulsar": "J0931-1902",
+      "observationCount": 59,
+      "dispersionMeasurePcCm3": 41.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.5,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.5(1)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 4.6
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.49,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.49(6)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 7.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.4,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.40(6)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.1(3)"
+          },
+          "maxToMedianFluxRatio": 12.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.4,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.4(2)"
+      }
+    },
+    {
+      "pulsar": "J0955-6150",
+      "observationCount": 103,
+      "dispersionMeasurePcCm3": 160.9,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.25,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "2.25(5)"
+          },
+          "modulationIndex": {
+            "value": 0.24,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.24(2)"
+          },
+          "maxToMedianFluxRatio": 1.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.63,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.63(2)"
+          },
+          "modulationIndex": {
+            "value": 0.32,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.32(3)"
+          },
+          "maxToMedianFluxRatio": 2.1
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.4,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.40(2)"
+          },
+          "modulationIndex": {
+            "value": 0.42,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.42(5)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -3.13,
+        "reportedUncertainty": 0.06,
+        "sourceNotation": "-3.13(6)"
+      }
+    },
+    {
+      "pulsar": "J1012-4235",
+      "observationCount": 82,
+      "dispersionMeasurePcCm3": 71.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.42,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.42(1)"
+          },
+          "modulationIndex": {
+            "value": 0.28,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.28(3)"
+          },
+          "maxToMedianFluxRatio": 1.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.27,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.27(1)"
+          },
+          "modulationIndex": {
+            "value": 0.34,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.34(4)"
+          },
+          "maxToMedianFluxRatio": 2.3
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.23,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.23(1)"
+          },
+          "modulationIndex": {
+            "value": 0.42,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.42(5)"
+          },
+          "maxToMedianFluxRatio": 2.8
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.12,
+        "reportedUncertainty": 0.07,
+        "sourceNotation": "-1.12(7)"
+      }
+    },
+    {
+      "pulsar": "J1017-7156",
+      "observationCount": 89,
+      "dispersionMeasurePcCm3": 94.2,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.28,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "2.28(9)"
+          },
+          "modulationIndex": {
+            "value": 0.37,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.37(4)"
+          },
+          "maxToMedianFluxRatio": 2.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.0,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "1.00(5)"
+          },
+          "modulationIndex": {
+            "value": 0.43,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.43(5)"
+          },
+          "maxToMedianFluxRatio": 2.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.73,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.73(4)"
+          },
+          "modulationIndex": {
+            "value": 0.46,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.46(6)"
+          },
+          "maxToMedianFluxRatio": 2.8
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.06,
+        "reportedUncertainty": 0.08,
+        "sourceNotation": "-2.06(8)"
+      }
+    },
+    {
+      "pulsar": "J1022+1001",
+      "observationCount": 71,
+      "dispersionMeasurePcCm3": 10.3,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 6.3,
+            "reportedUncertainty": 0.8,
+            "sourceNotation": "6.3(8)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 8.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 4.2,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "4.2(4)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 5.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 3.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "3.2(3)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 4.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.6,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.6(2)"
+      }
+    },
+    {
+      "pulsar": "J1024-0719",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 6.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.2,
+            "reportedUncertainty": 0.6,
+            "sourceNotation": "3.2(6)"
+          },
+          "modulationIndex": {
+            "value": 1.5,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.5(4)"
+          },
+          "maxToMedianFluxRatio": 23.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.5,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.5(1)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 4.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.14,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "1.14(9)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 3.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.9,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.9(2)"
+      }
+    },
+    {
+      "pulsar": "J1036-8317",
+      "observationCount": 82,
+      "dispersionMeasurePcCm3": 27.1,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.69,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.69(4)"
+          },
+          "modulationIndex": {
+            "value": 0.49,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.49(7)"
+          },
+          "maxToMedianFluxRatio": 2.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.41,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.41(4)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 5.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.32,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.32(3)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 4.0
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.3,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.3(1)"
+      }
+    },
+    {
+      "pulsar": "J1045-4509",
+      "observationCount": 77,
+      "dispersionMeasurePcCm3": 58.1,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 5.8,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "5.8(2)"
+          },
+          "modulationIndex": {
+            "value": 0.26,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.26(3)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 2.35,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "2.35(9)"
+          },
+          "modulationIndex": {
+            "value": 0.33,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.33(4)"
+          },
+          "maxToMedianFluxRatio": 2.1
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.74,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.74(7)"
+          },
+          "modulationIndex": {
+            "value": 0.37,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.37(4)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.19,
+        "reportedUncertainty": 0.07,
+        "sourceNotation": "-2.19(7)"
+      }
+    },
+    {
+      "pulsar": "J1101-6424",
+      "observationCount": 86,
+      "dispersionMeasurePcCm3": 207.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.59,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.59(1)"
+          },
+          "modulationIndex": {
+            "value": 0.17,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.17(2)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.309,
+            "reportedUncertainty": 0.006,
+            "sourceNotation": "0.309(6)"
+          },
+          "modulationIndex": {
+            "value": 0.18,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.18(2)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.243,
+            "reportedUncertainty": 0.006,
+            "sourceNotation": "0.243(6)"
+          },
+          "modulationIndex": {
+            "value": 0.24,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.24(2)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.63,
+        "reportedUncertainty": 0.04,
+        "sourceNotation": "-1.63(4)"
+      }
+    },
+    {
+      "pulsar": "J1103-5403",
+      "observationCount": 78,
+      "dispersionMeasurePcCm3": 103.9,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.02,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.02(7)"
+          },
+          "modulationIndex": {
+            "value": 0.57,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.57(8)"
+          },
+          "maxToMedianFluxRatio": 3.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.39,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.39(2)"
+          },
+          "modulationIndex": {
+            "value": 0.54,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.54(8)"
+          },
+          "maxToMedianFluxRatio": 2.8
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.3,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.30(2)"
+          },
+          "modulationIndex": {
+            "value": 0.61,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.61(9)"
+          },
+          "maxToMedianFluxRatio": 3.8
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.3,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-2.3(1)"
+      }
+    },
+    {
+      "pulsar": "J1125-5825",
+      "observationCount": 77,
+      "dispersionMeasurePcCm3": 124.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.59,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "1.59(4)"
+          },
+          "modulationIndex": {
+            "value": 0.24,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.24(3)"
+          },
+          "maxToMedianFluxRatio": 1.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.97,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.97(3)"
+          },
+          "modulationIndex": {
+            "value": 0.23,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.23(2)"
+          },
+          "maxToMedianFluxRatio": 1.8
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.8,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.80(2)"
+          },
+          "modulationIndex": {
+            "value": 0.22,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.22(2)"
+          },
+          "maxToMedianFluxRatio": 1.6
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.27,
+        "reportedUncertainty": 0.05,
+        "sourceNotation": "-1.27(5)"
+      }
+    },
+    {
+      "pulsar": "J1125-6014",
+      "observationCount": 88,
+      "dispersionMeasurePcCm3": 52.9,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.23,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "2.23(5)"
+          },
+          "modulationIndex": {
+            "value": 0.22,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.22(2)"
+          },
+          "maxToMedianFluxRatio": 1.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.35,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "1.35(5)"
+          },
+          "modulationIndex": {
+            "value": 0.37,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.37(4)"
+          },
+          "maxToMedianFluxRatio": 2.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.05,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "1.05(5)"
+          },
+          "modulationIndex": {
+            "value": 0.42,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.42(5)"
+          },
+          "maxToMedianFluxRatio": 2.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.3,
+        "reportedUncertainty": 0.06,
+        "sourceNotation": "-1.30(6)"
+      }
+    },
+    {
+      "pulsar": "J1216-6410",
+      "observationCount": 77,
+      "dispersionMeasurePcCm3": 47.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.62,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "2.62(5)"
+          },
+          "modulationIndex": {
+            "value": 0.18,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.18(2)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.21,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "1.21(4)"
+          },
+          "modulationIndex": {
+            "value": 0.26,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.26(3)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.86,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.86(3)"
+          },
+          "modulationIndex": {
+            "value": 0.26,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.26(3)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.99,
+        "reportedUncertainty": 0.05,
+        "sourceNotation": "-1.99(5)"
+      }
+    },
+    {
+      "pulsar": "J1231-1411",
+      "observationCount": 49,
+      "dispersionMeasurePcCm3": 8.1,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 8.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.39,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.39(5)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 8.1
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.28,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.28(4)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 8.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.7,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.7(3)"
+      }
+    },
+    {
+      "pulsar": "J1327-0755",
+      "observationCount": 59,
+      "dispersionMeasurePcCm3": 27.9,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.51,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.51(7)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 8.1
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.17,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.17(2)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.1(3)"
+          },
+          "maxToMedianFluxRatio": 8.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.16,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.16(3)"
+          },
+          "modulationIndex": {
+            "value": 1.7,
+            "reportedUncertainty": 0.5,
+            "sourceNotation": "1.7(5)"
+          },
+          "maxToMedianFluxRatio": 18.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.5,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-2.5(3)"
+      }
+    },
+    {
+      "pulsar": "J1421-4409",
+      "observationCount": 74,
+      "dispersionMeasurePcCm3": 54.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.4,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "2.4(1)"
+          },
+          "modulationIndex": {
+            "value": 0.4,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.40(5)"
+          },
+          "maxToMedianFluxRatio": 2.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.33,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.33(7)"
+          },
+          "modulationIndex": {
+            "value": 0.43,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.43(6)"
+          },
+          "maxToMedianFluxRatio": 2.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.95,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.95(5)"
+          },
+          "modulationIndex": {
+            "value": 0.48,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.48(7)"
+          },
+          "maxToMedianFluxRatio": 3.1
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.64,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.64(10)"
+      }
+    },
+    {
+      "pulsar": "J1431-5740",
+      "observationCount": 75,
+      "dispersionMeasurePcCm3": 131.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.58,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.58(2)"
+          },
+          "modulationIndex": {
+            "value": 0.25,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.25(3)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.38,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.38(1)"
+          },
+          "modulationIndex": {
+            "value": 0.26,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.26(3)"
+          },
+          "maxToMedianFluxRatio": 2.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.294,
+            "reportedUncertainty": 0.008,
+            "sourceNotation": "0.294(8)"
+          },
+          "modulationIndex": {
+            "value": 0.24,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.24(3)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.28,
+        "reportedUncertainty": 0.06,
+        "sourceNotation": "-1.28(6)"
+      }
+    },
+    {
+      "pulsar": "J1435-6100",
+      "observationCount": 84,
+      "dispersionMeasurePcCm3": 113.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.524,
+            "reportedUncertainty": 0.008,
+            "sourceNotation": "0.524(8)"
+          },
+          "modulationIndex": {
+            "value": 0.13,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.13(1)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.311,
+            "reportedUncertainty": 0.007,
+            "sourceNotation": "0.311(7)"
+          },
+          "modulationIndex": {
+            "value": 0.2,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.20(2)"
+          },
+          "maxToMedianFluxRatio": 1.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.241,
+            "reportedUncertainty": 0.006,
+            "sourceNotation": "0.241(6)"
+          },
+          "modulationIndex": {
+            "value": 0.23,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.23(2)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.35,
+        "reportedUncertainty": 0.04,
+        "sourceNotation": "-1.35(4)"
+      }
+    },
+    {
+      "pulsar": "J1446-4701",
+      "observationCount": 74,
+      "dispersionMeasurePcCm3": 55.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.91,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.91(6)"
+          },
+          "modulationIndex": {
+            "value": 0.52,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.52(7)"
+          },
+          "maxToMedianFluxRatio": 3.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.37,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.37(3)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 3.8
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.26,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.26(3)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 6.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.1,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.1(2)"
+      }
+    },
+    {
+      "pulsar": "J1455-3330",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 13.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "2.2(3)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.3(3)"
+          },
+          "maxToMedianFluxRatio": 11.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.72,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.72(9)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 9.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.5,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.50(5)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 5.1
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.8,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-2.8(3)"
+      }
+    },
+    {
+      "pulsar": "J1513-2550",
+      "observationCount": 37,
+      "dispersionMeasurePcCm3": 46.9,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.61,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.61(7)"
+          },
+          "modulationIndex": {
+            "value": 0.28,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.28(5)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.36,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.36(1)"
+          },
+          "modulationIndex": {
+            "value": 0.25,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.25(4)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.22,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.22(1)"
+          },
+          "modulationIndex": {
+            "value": 0.33,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.33(6)"
+          },
+          "maxToMedianFluxRatio": 1.6
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -3.65,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-3.65(10)"
+      }
+    },
+    {
+      "pulsar": "J1514-4946",
+      "observationCount": 44,
+      "dispersionMeasurePcCm3": 31.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.27,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.27(3)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 4.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.19,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.19(2)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.8(2)"
+          },
+          "maxToMedianFluxRatio": 4.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.15,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.15(2)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.1(3)"
+          },
+          "maxToMedianFluxRatio": 8.8
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.0,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.0(3)"
+      }
+    },
+    {
+      "pulsar": "J1525-5545",
+      "observationCount": 79,
+      "dispersionMeasurePcCm3": 127.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.72,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.72(1)"
+          },
+          "modulationIndex": {
+            "value": 0.13,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.13(1)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.426,
+            "reportedUncertainty": 0.006,
+            "sourceNotation": "0.426(6)"
+          },
+          "modulationIndex": {
+            "value": 0.13,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.13(1)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.337,
+            "reportedUncertainty": 0.005,
+            "sourceNotation": "0.337(5)"
+          },
+          "modulationIndex": {
+            "value": 0.13,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.13(1)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.4,
+        "reportedUncertainty": 0.03,
+        "sourceNotation": "-1.40(3)"
+      }
+    },
+    {
+      "pulsar": "J1543-5149",
+      "observationCount": 75,
+      "dispersionMeasurePcCm3": 51.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.2,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "3.2(1)"
+          },
+          "modulationIndex": {
+            "value": 0.36,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.36(4)"
+          },
+          "maxToMedianFluxRatio": 2.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.87,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.87(6)"
+          },
+          "modulationIndex": {
+            "value": 0.57,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.57(9)"
+          },
+          "maxToMedianFluxRatio": 4.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.6,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.60(4)"
+          },
+          "modulationIndex": {
+            "value": 0.63,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.63(10)"
+          },
+          "maxToMedianFluxRatio": 4.0
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -3.1,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-3.1(1)"
+      }
+    },
+    {
+      "pulsar": "J1545-4550",
+      "observationCount": 84,
+      "dispersionMeasurePcCm3": 68.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.64,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "1.64(6)"
+          },
+          "modulationIndex": {
+            "value": 0.35,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.35(4)"
+          },
+          "maxToMedianFluxRatio": 2.1
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.03,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "1.03(4)"
+          },
+          "modulationIndex": {
+            "value": 0.38,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.38(4)"
+          },
+          "maxToMedianFluxRatio": 2.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.92,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.92(4)"
+          },
+          "modulationIndex": {
+            "value": 0.44,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.44(5)"
+          },
+          "maxToMedianFluxRatio": 2.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.08,
+        "reportedUncertainty": 0.08,
+        "sourceNotation": "-1.08(8)"
+      }
+    },
+    {
+      "pulsar": "J1547-5709",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 95.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.68,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.68(3)"
+          },
+          "modulationIndex": {
+            "value": 0.36,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.36(4)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.34,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.34(1)"
+          },
+          "modulationIndex": {
+            "value": 0.32,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.32(4)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.26,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.26(1)"
+          },
+          "modulationIndex": {
+            "value": 0.36,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.36(5)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.76,
+        "reportedUncertainty": 0.08,
+        "sourceNotation": "-1.76(8)"
+      }
+    },
+    {
+      "pulsar": "J1600-3053",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 52.3,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.1,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "3.1(1)"
+          },
+          "modulationIndex": {
+            "value": 0.28,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.28(3)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 2.3,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "2.30(8)"
+          },
+          "modulationIndex": {
+            "value": 0.29,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.29(3)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.94,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.94(7)"
+          },
+          "modulationIndex": {
+            "value": 0.32,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.32(4)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -0.88,
+        "reportedUncertainty": 0.07,
+        "sourceNotation": "-0.88(7)"
+      }
+    },
+    {
+      "pulsar": "J1603-7202",
+      "observationCount": 77,
+      "dispersionMeasurePcCm3": 38.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 7.1,
+            "reportedUncertainty": 0.5,
+            "sourceNotation": "7.1(5)"
+          },
+          "modulationIndex": {
+            "value": 0.64,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.64(10)"
+          },
+          "maxToMedianFluxRatio": 5.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 2.6,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "2.6(2)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 4.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.9(2)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 6.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.4,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.4(2)"
+      }
+    },
+    {
+      "pulsar": "J1614-2230",
+      "observationCount": 76,
+      "dispersionMeasurePcCm3": 34.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.6,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "2.6(1)"
+          },
+          "modulationIndex": {
+            "value": 0.36,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.36(5)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.12,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "1.12(6)"
+          },
+          "modulationIndex": {
+            "value": 0.46,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.46(6)"
+          },
+          "maxToMedianFluxRatio": 2.3
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.92,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.92(6)"
+          },
+          "modulationIndex": {
+            "value": 0.56,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.56(8)"
+          },
+          "maxToMedianFluxRatio": 3.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.9,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.9(1)"
+      }
+    },
+    {
+      "pulsar": "J1628-3205",
+      "observationCount": 13,
+      "dispersionMeasurePcCm3": 42.1,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.4,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.4(1)"
+          },
+          "modulationIndex": {
+            "value": 0.4,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.4(1)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.48,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.48(7)"
+          },
+          "modulationIndex": {
+            "value": 0.6,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.6(2)"
+          },
+          "maxToMedianFluxRatio": 2.8
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.39,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.39(7)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "0.7(3)"
+          },
+          "maxToMedianFluxRatio": 3.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.5,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.5(2)"
+      }
+    },
+    {
+      "pulsar": "J1629-6902",
+      "observationCount": 79,
+      "dispersionMeasurePcCm3": 29.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.28,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "2.28(10)"
+          },
+          "modulationIndex": {
+            "value": 0.38,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.38(5)"
+          },
+          "maxToMedianFluxRatio": 2.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.96,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.96(7)"
+          },
+          "modulationIndex": {
+            "value": 0.63,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.63(10)"
+          },
+          "maxToMedianFluxRatio": 4.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.7,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.70(6)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 5.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.1,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-2.1(1)"
+      }
+    },
+    {
+      "pulsar": "J1643-1224",
+      "observationCount": 76,
+      "dispersionMeasurePcCm3": 62.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 9.0,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "9.0(1)"
+          },
+          "modulationIndex": {
+            "value": 0.11,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.11(1)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 3.94,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "3.94(6)"
+          },
+          "modulationIndex": {
+            "value": 0.13,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.13(1)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 2.99,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "2.99(6)"
+          },
+          "modulationIndex": {
+            "value": 0.18,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.18(2)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.0,
+        "reportedUncertainty": 0.03,
+        "sourceNotation": "-2.00(3)"
+      }
+    },
+    {
+      "pulsar": "J1652-4838",
+      "observationCount": 75,
+      "dispersionMeasurePcCm3": 188.2,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.46,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "1.46(3)"
+          },
+          "modulationIndex": {
+            "value": 0.16,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.16(2)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.99,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.99(2)"
+          },
+          "modulationIndex": {
+            "value": 0.17,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.17(2)"
+          },
+          "maxToMedianFluxRatio": 1.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.84,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.84(2)"
+          },
+          "modulationIndex": {
+            "value": 0.21,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.21(2)"
+          },
+          "maxToMedianFluxRatio": 1.6
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.01,
+        "reportedUncertainty": 0.04,
+        "sourceNotation": "-1.01(4)"
+      }
+    },
+    {
+      "pulsar": "J1653-2054",
+      "observationCount": 61,
+      "dispersionMeasurePcCm3": 56.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.35,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "1.35(6)"
+          },
+          "modulationIndex": {
+            "value": 0.38,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.38(5)"
+          },
+          "maxToMedianFluxRatio": 2.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.55,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.55(3)"
+          },
+          "modulationIndex": {
+            "value": 0.38,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.38(5)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.41,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.41(2)"
+          },
+          "modulationIndex": {
+            "value": 0.4,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.40(6)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.17,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-2.17(10)"
+      }
+    },
+    {
+      "pulsar": "J1658-5324",
+      "observationCount": 50,
+      "dispersionMeasurePcCm3": 30.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.2,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.2(1)"
+          },
+          "modulationIndex": {
+            "value": 0.6,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.6(1)"
+          },
+          "maxToMedianFluxRatio": 3.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.59,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.59(9)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.0(3)"
+          },
+          "maxToMedianFluxRatio": 7.9
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.38,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.38(5)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 6.0
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.1,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.1(2)"
+      }
+    },
+    {
+      "pulsar": "J1705-1903",
+      "observationCount": 60,
+      "dispersionMeasurePcCm3": 57.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.15,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "1.15(6)"
+          },
+          "modulationIndex": {
+            "value": 0.39,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.39(6)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.69,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.69(3)"
+          },
+          "modulationIndex": {
+            "value": 0.36,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.36(5)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.54,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.54(2)"
+          },
+          "modulationIndex": {
+            "value": 0.35,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.35(5)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.4,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.40(10)"
+      }
+    },
+    {
+      "pulsar": "J1708-3506",
+      "observationCount": 61,
+      "dispersionMeasurePcCm3": 146.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.46,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "3.46(5)"
+          },
+          "modulationIndex": {
+            "value": 0.11,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.11(1)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.46,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "1.46(2)"
+          },
+          "modulationIndex": {
+            "value": 0.1,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.10(1)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.04,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "1.04(2)"
+          },
+          "modulationIndex": {
+            "value": 0.18,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.18(2)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.16,
+        "reportedUncertainty": 0.03,
+        "sourceNotation": "-2.16(3)"
+      }
+    },
+    {
+      "pulsar": "J1713+0747",
+      "observationCount": 74,
+      "dispersionMeasurePcCm3": 16.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 9.7,
+            "reportedUncertainty": 0.8,
+            "sourceNotation": "9.7(8)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 4.6
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 6.9,
+            "reportedUncertainty": 0.9,
+            "sourceNotation": "6.9(9)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 10.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 5.7,
+            "reportedUncertainty": 0.7,
+            "sourceNotation": "5.7(7)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 10.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.0,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.0(2)"
+      }
+    },
+    {
+      "pulsar": "J1719-1438",
+      "observationCount": 76,
+      "dispersionMeasurePcCm3": 36.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.09,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "1.09(6)"
+          },
+          "modulationIndex": {
+            "value": 0.48,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.48(7)"
+          },
+          "maxToMedianFluxRatio": 3.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.36,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.36(3)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 4.8
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.29,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.29(4)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.3(3)"
+          },
+          "maxToMedianFluxRatio": 14.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.6,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.6(2)"
+      }
+    },
+    {
+      "pulsar": "J1721-2457",
+      "observationCount": 48,
+      "dispersionMeasurePcCm3": 48.2,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.11,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "2.11(8)"
+          },
+          "modulationIndex": {
+            "value": 0.25,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.25(4)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.09,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.09(7)"
+          },
+          "modulationIndex": {
+            "value": 0.43,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.43(7)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.81,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.81(5)"
+          },
+          "modulationIndex": {
+            "value": 0.4,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.40(6)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.67,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.67(10)"
+      }
+    },
+    {
+      "pulsar": "J1730-2304",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 9.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 8.0,
+            "reportedUncertainty": 0.5,
+            "sourceNotation": "8.0(5)"
+          },
+          "modulationIndex": {
+            "value": 0.48,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.48(7)"
+          },
+          "maxToMedianFluxRatio": 3.1
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 3.8,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "3.8(4)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 8.9
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 2.7,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "2.7(4)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.2(3)"
+          },
+          "maxToMedianFluxRatio": 13.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.9,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.9(2)"
+      }
+    },
+    {
+      "pulsar": "J1731-1847",
+      "observationCount": 14,
+      "dispersionMeasurePcCm3": 106.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.02,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "1.02(4)"
+          },
+          "modulationIndex": {
+            "value": 0.14,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.14(3)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.38,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.38(2)"
+          },
+          "modulationIndex": {
+            "value": 0.23,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.23(6)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.3,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.30(2)"
+          },
+          "modulationIndex": {
+            "value": 0.26,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.26(7)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.3,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-2.3(1)"
+      }
+    },
+    {
+      "pulsar": "J1732-5049",
+      "observationCount": 87,
+      "dispersionMeasurePcCm3": 56.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 4.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "4.2(3)"
+          },
+          "modulationIndex": {
+            "value": 0.61,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.61(9)"
+          },
+          "maxToMedianFluxRatio": 4.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 2.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "2.0(2)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.9(1)"
+          },
+          "maxToMedianFluxRatio": 6.0
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.4,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.4(1)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.9(1)"
+          },
+          "maxToMedianFluxRatio": 7.1
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.9,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.9(2)"
+      }
+    },
+    {
+      "pulsar": "J1737-0811",
+      "observationCount": 79,
+      "dispersionMeasurePcCm3": 55.3,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.46,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "2.46(7)"
+          },
+          "modulationIndex": {
+            "value": 0.25,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.25(3)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.1,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "1.10(3)"
+          },
+          "modulationIndex": {
+            "value": 0.26,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.26(3)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.86,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.86(3)"
+          },
+          "modulationIndex": {
+            "value": 0.35,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.35(4)"
+          },
+          "maxToMedianFluxRatio": 2.1
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.99,
+        "reportedUncertainty": 0.06,
+        "sourceNotation": "-1.99(6)"
+      }
+    },
+    {
+      "pulsar": "J1744-1134",
+      "observationCount": 75,
+      "dispersionMeasurePcCm3": 3.1,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 6.5,
+            "reportedUncertainty": 0.8,
+            "sourceNotation": "6.5(8)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 9.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 3.1,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "3.1(4)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 6.0
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 2.5,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "2.5(3)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 6.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.5,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.5(2)"
+      }
+    },
+    {
+      "pulsar": "J1747-4036",
+      "observationCount": 75,
+      "dispersionMeasurePcCm3": 152.9,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.89,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "3.89(9)"
+          },
+          "modulationIndex": {
+            "value": 0.19,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.19(2)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.42,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "1.42(2)"
+          },
+          "modulationIndex": {
+            "value": 0.15,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.15(1)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.98,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.98(3)"
+          },
+          "modulationIndex": {
+            "value": 0.25,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.25(3)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.5,
+        "reportedUncertainty": 0.04,
+        "sourceNotation": "-2.50(4)"
+      }
+    },
+    {
+      "pulsar": "J1751-2857",
+      "observationCount": 74,
+      "dispersionMeasurePcCm3": 42.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.78,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.78(2)"
+          },
+          "modulationIndex": {
+            "value": 0.23,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.23(3)"
+          },
+          "maxToMedianFluxRatio": 1.6
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.47,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.47(1)"
+          },
+          "modulationIndex": {
+            "value": 0.27,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.27(3)"
+          },
+          "maxToMedianFluxRatio": 1.8
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.37,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.37(1)"
+          },
+          "modulationIndex": {
+            "value": 0.31,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.31(4)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.37,
+        "reportedUncertainty": 0.06,
+        "sourceNotation": "-1.37(6)"
+      }
+    },
+    {
+      "pulsar": "J1756-2251",
+      "observationCount": 95,
+      "dispersionMeasurePcCm3": 121.2,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.7,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "1.70(2)"
+          },
+          "modulationIndex": {
+            "value": 0.13,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.13(1)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.03,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "1.03(2)"
+          },
+          "modulationIndex": {
+            "value": 0.19,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.19(2)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.83,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.83(2)"
+          },
+          "modulationIndex": {
+            "value": 0.21,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.21(2)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.3,
+        "reportedUncertainty": 0.03,
+        "sourceNotation": "-1.30(3)"
+      }
+    },
+    {
+      "pulsar": "J1757-5322",
+      "observationCount": 93,
+      "dispersionMeasurePcCm3": 30.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.2,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "3.2(1)"
+          },
+          "modulationIndex": {
+            "value": 0.33,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.33(4)"
+          },
+          "maxToMedianFluxRatio": 2.1
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.7,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "1.70(9)"
+          },
+          "modulationIndex": {
+            "value": 0.49,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.49(6)"
+          },
+          "maxToMedianFluxRatio": 2.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.4,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.4(1)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 8.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.64,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.64(10)"
+      }
+    },
+    {
+      "pulsar": "J1801-1417",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 57.3,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.2,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "3.2(1)"
+          },
+          "modulationIndex": {
+            "value": 0.34,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.34(4)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.62,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.62(7)"
+          },
+          "modulationIndex": {
+            "value": 0.38,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.38(5)"
+          },
+          "maxToMedianFluxRatio": 2.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.26,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "1.26(6)"
+          },
+          "modulationIndex": {
+            "value": 0.41,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.41(5)"
+          },
+          "maxToMedianFluxRatio": 2.6
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.7,
+        "reportedUncertainty": 0.09,
+        "sourceNotation": "-1.70(9)"
+      }
+    },
+    {
+      "pulsar": "J1802-2124",
+      "observationCount": 72,
+      "dispersionMeasurePcCm3": 149.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.06,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "2.06(4)"
+          },
+          "modulationIndex": {
+            "value": 0.16,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.16(2)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.75,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.75(2)"
+          },
+          "modulationIndex": {
+            "value": 0.18,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.18(2)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.53,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.53(1)"
+          },
+          "modulationIndex": {
+            "value": 0.2,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.20(2)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.47,
+        "reportedUncertainty": 0.04,
+        "sourceNotation": "-2.47(4)"
+      }
+    },
+    {
+      "pulsar": "J1804-2717",
+      "observationCount": 36,
+      "dispersionMeasurePcCm3": 24.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.7,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "3.7(3)"
+          },
+          "modulationIndex": {
+            "value": 0.5,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.5(1)"
+          },
+          "maxToMedianFluxRatio": 2.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.8,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.8(4)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.2(4)"
+          },
+          "maxToMedianFluxRatio": 11.0
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.3,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.3(2)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.1(3)"
+          },
+          "maxToMedianFluxRatio": 7.8
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.8,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.8(3)"
+      }
+    },
+    {
+      "pulsar": "J1804-2858",
+      "observationCount": 45,
+      "dispersionMeasurePcCm3": 232.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.38,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "1.38(4)"
+          },
+          "modulationIndex": {
+            "value": 0.18,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.18(2)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.94,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.94(2)"
+          },
+          "modulationIndex": {
+            "value": 0.12,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.12(1)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.66,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.66(2)"
+          },
+          "modulationIndex": {
+            "value": 0.18,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.18(2)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.46,
+        "reportedUncertainty": 0.05,
+        "sourceNotation": "-1.46(5)"
+      }
+    },
+    {
+      "pulsar": "J1811-2405",
+      "observationCount": 119,
+      "dispersionMeasurePcCm3": 60.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.11,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "3.11(6)"
+          },
+          "modulationIndex": {
+            "value": 0.2,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.20(2)"
+          },
+          "maxToMedianFluxRatio": 1.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.44,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "1.44(3)"
+          },
+          "modulationIndex": {
+            "value": 0.22,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.22(2)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.1,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "1.10(3)"
+          },
+          "modulationIndex": {
+            "value": 0.26,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.26(2)"
+          },
+          "maxToMedianFluxRatio": 1.8
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.9,
+        "reportedUncertainty": 0.04,
+        "sourceNotation": "-1.90(4)"
+      }
+    },
+    {
+      "pulsar": "J1825-0319",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 119.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.364,
+            "reportedUncertainty": 0.009,
+            "sourceNotation": "0.364(9)"
+          },
+          "modulationIndex": {
+            "value": 0.21,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.21(2)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.206,
+            "reportedUncertainty": 0.004,
+            "sourceNotation": "0.206(4)"
+          },
+          "modulationIndex": {
+            "value": 0.18,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.18(2)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.162,
+            "reportedUncertainty": 0.005,
+            "sourceNotation": "0.162(5)"
+          },
+          "modulationIndex": {
+            "value": 0.26,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.26(3)"
+          },
+          "maxToMedianFluxRatio": 1.6
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.51,
+        "reportedUncertainty": 0.05,
+        "sourceNotation": "-1.51(5)"
+      }
+    },
+    {
+      "pulsar": "J1832-0836",
+      "observationCount": 54,
+      "dispersionMeasurePcCm3": 28.2,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.8(1)"
+          },
+          "modulationIndex": {
+            "value": 0.49,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.49(8)"
+          },
+          "maxToMedianFluxRatio": 3.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.0,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.0(1)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.8(2)"
+          },
+          "maxToMedianFluxRatio": 6.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.69,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.69(5)"
+          },
+          "modulationIndex": {
+            "value": 0.6,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.6(1)"
+          },
+          "maxToMedianFluxRatio": 3.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.7,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.7(2)"
+      }
+    },
+    {
+      "pulsar": "J1843-1113",
+      "observationCount": 73,
+      "dispersionMeasurePcCm3": 60.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.17,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "1.17(5)"
+          },
+          "modulationIndex": {
+            "value": 0.37,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.37(5)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.55,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.55(3)"
+          },
+          "modulationIndex": {
+            "value": 0.47,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.47(7)"
+          },
+          "maxToMedianFluxRatio": 2.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.47,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.47(4)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 5.6
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.7,
+        "reportedUncertainty": 0.1,
+        "sourceNotation": "-1.7(1)"
+      }
+    },
+    {
+      "pulsar": "J1843-1448",
+      "observationCount": 38,
+      "dispersionMeasurePcCm3": 114.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.99,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.99(1)"
+          },
+          "modulationIndex": {
+            "value": 0.08,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.08(1)"
+          },
+          "maxToMedianFluxRatio": 1.1
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.515,
+            "reportedUncertainty": 0.009,
+            "sourceNotation": "0.515(9)"
+          },
+          "modulationIndex": {
+            "value": 0.11,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.11(1)"
+          },
+          "maxToMedianFluxRatio": 1.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.406,
+            "reportedUncertainty": 0.008,
+            "sourceNotation": "0.406(8)"
+          },
+          "modulationIndex": {
+            "value": 0.13,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.13(2)"
+          },
+          "maxToMedianFluxRatio": 1.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.7,
+        "reportedUncertainty": 0.03,
+        "sourceNotation": "-1.70(3)"
+      }
+    },
+    {
+      "pulsar": "J1902-5105",
+      "observationCount": 78,
+      "dispersionMeasurePcCm3": 36.3,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.29,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "3.29(6)"
+          },
+          "modulationIndex": {
+            "value": 0.15,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.15(2)"
+          },
+          "maxToMedianFluxRatio": 1.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.96,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.96(2)"
+          },
+          "modulationIndex": {
+            "value": 0.19,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.19(2)"
+          },
+          "maxToMedianFluxRatio": 1.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.64,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.64(2)"
+          },
+          "modulationIndex": {
+            "value": 0.23,
+            "reportedUncertainty": 0.02,
+            "sourceNotation": "0.23(2)"
+          },
+          "maxToMedianFluxRatio": 1.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -3.02,
+        "reportedUncertainty": 0.04,
+        "sourceNotation": "-3.02(4)"
+      }
+    },
+    {
+      "pulsar": "J1903-7051",
+      "observationCount": 90,
+      "dispersionMeasurePcCm3": 19.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.9(2)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 5.6
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.9,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.9(1)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 8.8
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.75,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.75(9)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 10.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.8,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.8(2)"
+      }
+    },
+    {
+      "pulsar": "J1909-3744",
+      "observationCount": 192,
+      "dispersionMeasurePcCm3": 10.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.6,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "3.6(2)"
+          },
+          "modulationIndex": {
+            "value": 0.86,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.86(10)"
+          },
+          "maxToMedianFluxRatio": 7.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.9(2)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.3(2)"
+          },
+          "maxToMedianFluxRatio": 18.0
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.6,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.6(2)"
+          },
+          "modulationIndex": {
+            "value": 2.0,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "2.0(4)"
+          },
+          "maxToMedianFluxRatio": 46.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.5,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.5(2)"
+      }
+    },
+    {
+      "pulsar": "J1911-1114",
+      "observationCount": 39,
+      "dispersionMeasurePcCm3": 31.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.6,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "2.6(2)"
+          },
+          "modulationIndex": {
+            "value": 0.6,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.6(1)"
+          },
+          "maxToMedianFluxRatio": 3.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.92,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.92(10)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.7(2)"
+          },
+          "maxToMedianFluxRatio": 3.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.68,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.68(9)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 5.4
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.5,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.5(2)"
+      }
+    },
+    {
+      "pulsar": "J1918-0642",
+      "observationCount": 76,
+      "dispersionMeasurePcCm3": 26.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.5,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "3.5(1)"
+          },
+          "modulationIndex": {
+            "value": 0.27,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.27(3)"
+          },
+          "maxToMedianFluxRatio": 2.2
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.79,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "1.79(8)"
+          },
+          "modulationIndex": {
+            "value": 0.38,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.38(5)"
+          },
+          "maxToMedianFluxRatio": 2.1
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.22,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "1.22(9)"
+          },
+          "modulationIndex": {
+            "value": 0.61,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.61(9)"
+          },
+          "maxToMedianFluxRatio": 4.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.84,
+        "reportedUncertainty": 0.09,
+        "sourceNotation": "-1.84(9)"
+      }
+    },
+    {
+      "pulsar": "J1933-6211",
+      "observationCount": 95,
+      "dispersionMeasurePcCm3": 11.5,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "2.1(3)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.2(2)"
+          },
+          "maxToMedianFluxRatio": 12.9
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.0,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.0(1)"
+          },
+          "modulationIndex": {
+            "value": 1.4,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.4(3)"
+          },
+          "maxToMedianFluxRatio": 18.1
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.3(3)"
+          },
+          "maxToMedianFluxRatio": 12.6
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.8,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.8(3)"
+      }
+    },
+    {
+      "pulsar": "J1946-5403",
+      "observationCount": 75,
+      "dispersionMeasurePcCm3": 23.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.58,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.58(9)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.3(3)"
+          },
+          "maxToMedianFluxRatio": 12.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.3,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.30(5)"
+          },
+          "modulationIndex": {
+            "value": 1.6,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.6(4)"
+          },
+          "maxToMedianFluxRatio": 20.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.27,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.27(4)"
+          },
+          "modulationIndex": {
+            "value": 1.4,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.4(3)"
+          },
+          "maxToMedianFluxRatio": 13.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.3,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.3(3)"
+      }
+    },
+    {
+      "pulsar": "J2010-1323",
+      "observationCount": 77,
+      "dispersionMeasurePcCm3": 22.2,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.32,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "1.32(4)"
+          },
+          "modulationIndex": {
+            "value": 0.28,
+            "reportedUncertainty": 0.03,
+            "sourceNotation": "0.28(3)"
+          },
+          "maxToMedianFluxRatio": 2.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.67,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.67(4)"
+          },
+          "modulationIndex": {
+            "value": 0.46,
+            "reportedUncertainty": 0.06,
+            "sourceNotation": "0.46(6)"
+          },
+          "maxToMedianFluxRatio": 3.2
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.56,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.56(4)"
+          },
+          "modulationIndex": {
+            "value": 0.58,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.58(8)"
+          },
+          "maxToMedianFluxRatio": 3.3
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.59,
+        "reportedUncertainty": 0.09,
+        "sourceNotation": "-1.59(9)"
+      }
+    },
+    {
+      "pulsar": "J2039-3616",
+      "observationCount": 74,
+      "dispersionMeasurePcCm3": 24.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.1,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.1(1)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 11.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.5,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.50(7)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.2(3)"
+          },
+          "maxToMedianFluxRatio": 12.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.4,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.40(7)"
+          },
+          "modulationIndex": {
+            "value": 1.5,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.5(4)"
+          },
+          "maxToMedianFluxRatio": 14.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.7,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.7(3)"
+      }
+    },
+    {
+      "pulsar": "J2124-3358",
+      "observationCount": 77,
+      "dispersionMeasurePcCm3": 4.6,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 11.0,
+            "reportedUncertainty": 1.0,
+            "sourceNotation": "11(1)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 7.1
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 4.9,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "4.9(3)"
+          },
+          "modulationIndex": {
+            "value": 0.57,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.57(8)"
+          },
+          "maxToMedianFluxRatio": 3.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 3.5,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "3.5(2)"
+          },
+          "modulationIndex": {
+            "value": 0.52,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.52(7)"
+          },
+          "maxToMedianFluxRatio": 2.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.2,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.2(2)"
+      }
+    },
+    {
+      "pulsar": "J2129-5721",
+      "observationCount": 81,
+      "dispersionMeasurePcCm3": 31.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 3.8,
+            "reportedUncertainty": 0.5,
+            "sourceNotation": "3.8(5)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 11.3
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.9,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.9(1)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.2(3)"
+          },
+          "maxToMedianFluxRatio": 14.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.58,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.58(10)"
+          },
+          "modulationIndex": {
+            "value": 1.5,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.5(4)"
+          },
+          "maxToMedianFluxRatio": 21.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -3.4,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-3.4(3)"
+      }
+    },
+    {
+      "pulsar": "J2145-0750",
+      "observationCount": 76,
+      "dispersionMeasurePcCm3": 9.0,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 17.0,
+            "reportedUncertainty": 2.0,
+            "sourceNotation": "17(2)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.2(2)"
+          },
+          "maxToMedianFluxRatio": 10.7
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 5.7,
+            "reportedUncertainty": 0.8,
+            "sourceNotation": "5.7(8)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.2(3)"
+          },
+          "maxToMedianFluxRatio": 12.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 4.6,
+            "reportedUncertainty": 0.5,
+            "sourceNotation": "4.6(5)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 7.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.2,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-2.2(3)"
+      }
+    },
+    {
+      "pulsar": "J2150-0326",
+      "observationCount": 70,
+      "dispersionMeasurePcCm3": 20.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.99,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.99(8)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 4.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.37,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.37(5)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 8.4
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.3,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.30(4)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 10.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.3,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.3(2)"
+      }
+    },
+    {
+      "pulsar": "J2222-0137",
+      "observationCount": 74,
+      "dispersionMeasurePcCm3": 3.3,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "2.1(3)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 9.5
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.1,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.10(10)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 4.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.95,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.95(8)"
+          },
+          "modulationIndex": {
+            "value": 0.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.7(1)"
+          },
+          "maxToMedianFluxRatio": 4.2
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.6,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.6(2)"
+      }
+    },
+    {
+      "pulsar": "J2229+2643",
+      "observationCount": 66,
+      "dispersionMeasurePcCm3": 22.7,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.5,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.5(2)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.3(3)"
+          },
+          "maxToMedianFluxRatio": 14.8
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.0,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.0(3)"
+          },
+          "modulationIndex": {
+            "value": 2.0,
+            "reportedUncertainty": 0.7,
+            "sourceNotation": "2.0(7)"
+          },
+          "maxToMedianFluxRatio": 32.1
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.6,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.6(1)"
+          },
+          "modulationIndex": {
+            "value": 1.5,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.5(4)"
+          },
+          "maxToMedianFluxRatio": 14.9
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.3,
+        "reportedUncertainty": 0.4,
+        "sourceNotation": "-1.3(4)"
+      }
+    },
+    {
+      "pulsar": "J2234+0944",
+      "observationCount": 69,
+      "dispersionMeasurePcCm3": 17.8,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 2.7,
+            "reportedUncertainty": 0.5,
+            "sourceNotation": "2.7(5)"
+          },
+          "modulationIndex": {
+            "value": 1.6,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.6(4)"
+          },
+          "maxToMedianFluxRatio": 20.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.6,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.6(2)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.1(3)"
+          },
+          "maxToMedianFluxRatio": 11.6
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.1,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.1(1)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 10.7
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.8,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.8(3)"
+      }
+    },
+    {
+      "pulsar": "J2236-5527",
+      "observationCount": 49,
+      "dispersionMeasurePcCm3": 20.1,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.63,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.63(8)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 5.9
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.25,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.25(4)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.2(3)"
+          },
+          "maxToMedianFluxRatio": 8.1
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.22,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.22(4)"
+          },
+          "modulationIndex": {
+            "value": 1.2,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.2(3)"
+          },
+          "maxToMedianFluxRatio": 7.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.0,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-2.0(3)"
+      }
+    },
+    {
+      "pulsar": "J2241-5236",
+      "observationCount": 84,
+      "dispersionMeasurePcCm3": 11.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 4.9,
+            "reportedUncertainty": 0.6,
+            "sourceNotation": "4.9(6)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.1(2)"
+          },
+          "maxToMedianFluxRatio": 9.4
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 1.7,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "1.7(1)"
+          },
+          "modulationIndex": {
+            "value": 0.61,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.61(9)"
+          },
+          "maxToMedianFluxRatio": 4.3
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 1.16,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "1.16(7)"
+          },
+          "modulationIndex": {
+            "value": 0.54,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.54(7)"
+          },
+          "maxToMedianFluxRatio": 3.8
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.8,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-2.8(2)"
+      }
+    },
+    {
+      "pulsar": "J2317+1439",
+      "observationCount": 68,
+      "dispersionMeasurePcCm3": 21.9,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 1.6,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.6(2)"
+          },
+          "modulationIndex": {
+            "value": 0.8,
+            "reportedUncertainty": 0.1,
+            "sourceNotation": "0.8(1)"
+          },
+          "maxToMedianFluxRatio": 4.6
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.48,
+            "reportedUncertainty": 0.08,
+            "sourceNotation": "0.48(8)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.3(3)"
+          },
+          "maxToMedianFluxRatio": 14.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.4,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.40(9)"
+          },
+          "modulationIndex": {
+            "value": 2.0,
+            "reportedUncertainty": 0.6,
+            "sourceNotation": "2.0(6)"
+          },
+          "maxToMedianFluxRatio": 35.1
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -2.8,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-2.8(3)"
+      }
+    },
+    {
+      "pulsar": "J2322+2057",
+      "observationCount": 55,
+      "dispersionMeasurePcCm3": 13.4,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.7,
+            "reportedUncertainty": 0.09,
+            "sourceNotation": "0.70(9)"
+          },
+          "modulationIndex": {
+            "value": 0.9,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "0.9(2)"
+          },
+          "maxToMedianFluxRatio": 5.9
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.34,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.34(5)"
+          },
+          "modulationIndex": {
+            "value": 1.1,
+            "reportedUncertainty": 0.3,
+            "sourceNotation": "1.1(3)"
+          },
+          "maxToMedianFluxRatio": 9.5
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.26,
+            "reportedUncertainty": 0.05,
+            "sourceNotation": "0.26(5)"
+          },
+          "modulationIndex": {
+            "value": 1.3,
+            "reportedUncertainty": 0.4,
+            "sourceNotation": "1.3(4)"
+          },
+          "maxToMedianFluxRatio": 14.5
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.9,
+        "reportedUncertainty": 0.3,
+        "sourceNotation": "-1.9(3)"
+      }
+    },
+    {
+      "pulsar": "J2322-2650",
+      "observationCount": 71,
+      "dispersionMeasurePcCm3": 6.1,
+      "bands": [
+        {
+          "frequencyMHz": 944,
+          "meanFluxDensityMjy": {
+            "value": 0.38,
+            "reportedUncertainty": 0.04,
+            "sourceNotation": "0.38(4)"
+          },
+          "modulationIndex": {
+            "value": 1.0,
+            "reportedUncertainty": 0.2,
+            "sourceNotation": "1.0(2)"
+          },
+          "maxToMedianFluxRatio": 7.0
+        },
+        {
+          "frequencyMHz": 1429,
+          "meanFluxDensityMjy": {
+            "value": 0.24,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.24(1)"
+          },
+          "modulationIndex": {
+            "value": 0.5,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.50(7)"
+          },
+          "maxToMedianFluxRatio": 2.7
+        },
+        {
+          "frequencyMHz": 1625,
+          "meanFluxDensityMjy": {
+            "value": 0.19,
+            "reportedUncertainty": 0.01,
+            "sourceNotation": "0.19(1)"
+          },
+          "modulationIndex": {
+            "value": 0.5,
+            "reportedUncertainty": 0.07,
+            "sourceNotation": "0.50(7)"
+          },
+          "maxToMedianFluxRatio": 2.8
+        }
+      ],
+      "spectralIndexFit": {
+        "value": -1.3,
+        "reportedUncertainty": 0.2,
+        "sourceNotation": "-1.3(2)"
+      }
+    }
+  ]
+}

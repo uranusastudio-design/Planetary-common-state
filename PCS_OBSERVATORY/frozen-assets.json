@@ -24,7 +24,7 @@
     "deep-space-temporal-audit.js": "0ac73e966cfd17120dc139df4d6cc3d0b1367ad644321345f3668de527baed0c",
     "deep-space-temporal-evolution.js": "22df42405562e094d41e3d8e4ca46b1885583b93dd6c400d2723ccbc4d89d34d",
     "deep-space-temporal-state.js": "6ea8a14d52fb9068cfd2ef168b7c3846ed5d5abb53e2e6e4f35c96cfa3535331",
-    "deep-space.js": "64699a24c7912acd289730db2f7177cd2c1d6f346b9f3fbe91979f2c770d083a",
+    "deep-space.js": "5615fd9624db3915970c4aae05066de9a4fec2a6ff05f0bd7ddc8aa379bcdaf2",
     "galaxy-groups-layer.js": "df7246d3a44055fa1f6ea001273a4a3c367c8c4759ecbaeed2b3fb23661c95ed",
     "generic-model-workspace.js": "7f78a96ae1bd980a717697647771396e036cd0af41c5cf671f638e9b856efe4a",
     "geographic-markers.js": "d9a167649835079a3a2d972f36962a2a71ca98db5c5d7ea5876ed272c065fe7f",
@@ -876,6 +876,23 @@
             "local ALMA staging candidate (not pushed or released)"
           ],
           "diffstat": "1 file changed, 84 insertions(+), 2 deletions(-)"
+        }
+      ]
+    },
+    {
+      "recordedOn": "2026-12-31",
+      "approvedBy": "Alvin request: continue MeerKAT complete data integration, scientific verification and production acceptance only after gates pass. Current partial source remains local.",
+      "why": "Independent MeerKAT MPTA panel for all 89 published Table 1 pulsars and 267 three-band summaries, now cross-checked against Version of Record and attributed CC BY 4.0; complete eight-band source remains HOLD. Existing routing and ALMA/ASKAP/CHIME unchanged.",
+      "assets": [
+        {
+          "file": "deep-space.js",
+          "baselineHash": "64699a24c7912acd289730db2f7177cd2c1d6f346b9f3fbe91979f2c770d083a",
+          "rebaselinedHash": "5615fd9624db3915970c4aae05066de9a4fec2a6ff05f0bd7ddc8aa379bcdaf2",
+          "sinceBaselineCommit": "5d3db9599a764e3b3f6dc271eaffe1e836fbcaaf",
+          "releaseCommits": [
+            "local MeerKAT all-89 Table 1 VOR-verified candidate (not pushed or released)"
+          ],
+          "diffstat": "1 file changed; independent panel and label hooks only"
         }
       ]
     }
