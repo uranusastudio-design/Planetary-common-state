@@ -1,0 +1,524 @@
+{
+  "schema": "pcs-quaia-packed-v1",
+  "recordBytes": 28,
+  "layout": "little-endian uint64 Gaia source_id; int32 RA, Dec, redshift, redshift error, G magnitude; each numeric field scaled by 1e6 exactly to downloaded CSV precision",
+  "coordinateFrame": "ICRS 2016.0",
+  "recordCount": 1295502,
+  "sourceSha256": "aba41cd84481d214bfbea83fb9341320e3878a56f33cad7e543087e85f4313ff",
+  "roundingBoundary": {
+    "sourceId": "631783848086521088",
+    "displayRaDeg": 140.0,
+    "decDeg": 16.590701,
+    "serverRaBin": 27,
+    "serverDecBin": 21,
+    "note": "Official single-source query verifies bin membership prior to CSV rounding."
+  },
+  "shards": [
+    {
+      "raBin": 0,
+      "file": "q-00.bin",
+      "count": 22650,
+      "bytes": 534107,
+      "sha256": "4697db46b86be6e40c22e0bc4dd89700c4c0894ec72b49fa050bf96ae266399f"
+    },
+    {
+      "raBin": 1,
+      "file": "q-01.bin",
+      "count": 22842,
+      "bytes": 540735,
+      "sha256": "9a27b8f832e7abcf4a2244def1856d1e4303562e0ae8e45f0a04570919a109d8"
+    },
+    {
+      "raBin": 2,
+      "file": "q-02.bin",
+      "count": 22453,
+      "bytes": 531726,
+      "sha256": "d229157cff97e2e656603f6cf0b9c97f632eadf13b8eb649d89e1813ae3b9fe9"
+    },
+    {
+      "raBin": 3,
+      "file": "q-03.bin",
+      "count": 22614,
+      "bytes": 537794,
+      "sha256": "d21c176a4bd12908a2573a3b4aa771beb5ab1e66aab8b35ffec4b192f125b497"
+    },
+    {
+      "raBin": 4,
+      "file": "q-04.bin",
+      "count": 22773,
+      "bytes": 544239,
+      "sha256": "42bf2852ab0de566c2179883c7e2a4728776dc940a87459440d00e9bd49b6934"
+    },
+    {
+      "raBin": 5,
+      "file": "q-05.bin",
+      "count": 22428,
+      "bytes": 536201,
+      "sha256": "6b1fa8547f556ef83b94b87ad834f0de78bf837bfcb5bd7a7e682229f7bec4d8"
+    },
+    {
+      "raBin": 6,
+      "file": "q-06.bin",
+      "count": 21948,
+      "bytes": 524619,
+      "sha256": "123ab8492ca331bf114c07ad78f473aaaae97cb283471e1cd42f8d03dbf20d0a"
+    },
+    {
+      "raBin": 7,
+      "file": "q-07.bin",
+      "count": 20875,
+      "bytes": 499065,
+      "sha256": "949a6ce3c150ab31e9c054fbd880fa593fd9a7cf729d97b24f24cd236a8eef24"
+    },
+    {
+      "raBin": 8,
+      "file": "q-08.bin",
+      "count": 19765,
+      "bytes": 472756,
+      "sha256": "60f49a06158846610e118a14316e23194c09209c7bdfeb53bafdce05926f8a04"
+    },
+    {
+      "raBin": 9,
+      "file": "q-09.bin",
+      "count": 17936,
+      "bytes": 429617,
+      "sha256": "6bfcf28a4b3eb284d0aa12b77e5f5a934698d8761f6b5870b5253e1abaa78f2f"
+    },
+    {
+      "raBin": 10,
+      "file": "q-10.bin",
+      "count": 17312,
+      "bytes": 414364,
+      "sha256": "bca67298d5219904cea75b4563475ad42546a890f34e60add2f59ef297c37d83"
+    },
+    {
+      "raBin": 11,
+      "file": "q-11.bin",
+      "count": 16302,
+      "bytes": 391796,
+      "sha256": "e9b8fcdd3a401d18e51fbf9204663673265f955d2ab736c72c0acf57772afec8"
+    },
+    {
+      "raBin": 12,
+      "file": "q-12.bin",
+      "count": 15376,
+      "bytes": 370028,
+      "sha256": "ad679e9fca01c9f168cd15610271369d7efbfb632d4f4e2186027fe238525961"
+    },
+    {
+      "raBin": 13,
+      "file": "q-13.bin",
+      "count": 14604,
+      "bytes": 351569,
+      "sha256": "c92991eef237017c41d06c91456beee9338ca9f887ceac190ca6d39b60f64fff"
+    },
+    {
+      "raBin": 14,
+      "file": "q-14.bin",
+      "count": 15568,
+      "bytes": 374820,
+      "sha256": "6127bfde2b5d2a3a6ce80cc912450bdbd227e3faddf68584054390154d30f105"
+    },
+    {
+      "raBin": 15,
+      "file": "q-15.bin",
+      "count": 14851,
+      "bytes": 357953,
+      "sha256": "3d6b49512c6a890c5fc1dfd4960fe90ae91808506f45b92e266ad93ff0a6990e"
+    },
+    {
+      "raBin": 16,
+      "file": "q-16.bin",
+      "count": 12816,
+      "bytes": 309740,
+      "sha256": "e7b7f4ef84e796ef4a91716c632ea413133121bed553b8e7a6448a76d7ec47cd"
+    },
+    {
+      "raBin": 17,
+      "file": "q-17.bin",
+      "count": 11314,
+      "bytes": 273022,
+      "sha256": "09b402e8f4ba3cc410c619a6ddf2f0b0dbb967532beb0084911d58f06745eea7"
+    },
+    {
+      "raBin": 18,
+      "file": "q-18.bin",
+      "count": 11401,
+      "bytes": 275947,
+      "sha256": "482da20f9012feff83bfdd9a7a850772efb0c97ae547335675c82f012af98ae6"
+    },
+    {
+      "raBin": 19,
+      "file": "q-19.bin",
+      "count": 11366,
+      "bytes": 275513,
+      "sha256": "5ee201dcacfc28294b8cc6199e7f1785831aa3a25df51a80be1c8b53f18bfc5d"
+    },
+    {
+      "raBin": 20,
+      "file": "q-20.bin",
+      "count": 11846,
+      "bytes": 286799,
+      "sha256": "f03154a5dfaa5c4487796c696d38146731886423d49f651a1fe9833324429943"
+    },
+    {
+      "raBin": 21,
+      "file": "q-21.bin",
+      "count": 12986,
+      "bytes": 314267,
+      "sha256": "9622eeb181d5101d04ecce997dd4b5e63053cd8ac4072263116521f220a10383"
+    },
+    {
+      "raBin": 22,
+      "file": "q-22.bin",
+      "count": 13807,
+      "bytes": 333271,
+      "sha256": "35fdecf24dfe62b9bbb604b4e56e3826f37ca00d0975e35e2e5d782cc387f05f"
+    },
+    {
+      "raBin": 23,
+      "file": "q-23.bin",
+      "count": 15410,
+      "bytes": 371354,
+      "sha256": "a26614fb1a9fdce9bade7457cb1ecd029238b970fef55b819cfafc62bb3a8788"
+    },
+    {
+      "raBin": 24,
+      "file": "q-24.bin",
+      "count": 16922,
+      "bytes": 406809,
+      "sha256": "ccc04b069a5d4b7284d4f382ce1aad7d5a64e9220cb24195338ac646d743ad45"
+    },
+    {
+      "raBin": 25,
+      "file": "q-25.bin",
+      "count": 18420,
+      "bytes": 443015,
+      "sha256": "652a676ab08b1f164ca97196006c733f76eeff67fbf98c38e3fb08b24cb8fa85"
+    },
+    {
+      "raBin": 26,
+      "file": "q-26.bin",
+      "count": 19034,
+      "bytes": 456957,
+      "sha256": "306bc8f276c7cc5bbaa824cc4c3cc3f0316dc8864b01e71781290dc235bf093f"
+    },
+    {
+      "raBin": 27,
+      "file": "q-27.bin",
+      "count": 19641,
+      "bytes": 469778,
+      "sha256": "7624822d1d7524cad9575e6b7775db8709e74b86ca05c791383fec32000f3b34"
+    },
+    {
+      "raBin": 28,
+      "file": "q-28.bin",
+      "count": 20512,
+      "bytes": 491301,
+      "sha256": "e373b921da556494966bd6515e462ccaa77e4cc6f6f707be4e21208030f51951"
+    },
+    {
+      "raBin": 29,
+      "file": "q-29.bin",
+      "count": 21084,
+      "bytes": 504773,
+      "sha256": "bcdc050a0cf71cadb0fd59acaef1d8aa83a8bc6b837b88ad8645ccb93cfffe13"
+    },
+    {
+      "raBin": 30,
+      "file": "q-30.bin",
+      "count": 21775,
+      "bytes": 521294,
+      "sha256": "108d4f36bc5ba7f3cea647653cb9e9dae317c58f467a96fc696c949f82e0fa5b"
+    },
+    {
+      "raBin": 31,
+      "file": "q-31.bin",
+      "count": 22362,
+      "bytes": 536270,
+      "sha256": "cde0cfbeef1d8c9b7e23800da39d59189e9da38f27a3936a85ec2e8c98dd792c"
+    },
+    {
+      "raBin": 32,
+      "file": "q-32.bin",
+      "count": 22691,
+      "bytes": 544023,
+      "sha256": "c186dfc14b6279fd012f6c94b39768258bd8762fd5f74ae1c6da9fb857215546"
+    },
+    {
+      "raBin": 33,
+      "file": "q-33.bin",
+      "count": 22914,
+      "bytes": 549220,
+      "sha256": "3a7feed774befae98e7abf7d72e542ddb0317a7f8f093d2471ebeadc9a89fc83"
+    },
+    {
+      "raBin": 34,
+      "file": "q-34.bin",
+      "count": 22902,
+      "bytes": 548766,
+      "sha256": "ca6cbe53c6fd83228a8343cdb74683e04b4f03b92e819b83a7d6a68885aadcc2"
+    },
+    {
+      "raBin": 35,
+      "file": "q-35.bin",
+      "count": 23375,
+      "bytes": 560655,
+      "sha256": "9af105db7bad8ed871603acfbe29e53610d331a1bb9fcd12cab11ec7c2a0b00b"
+    },
+    {
+      "raBin": 36,
+      "file": "q-36.bin",
+      "count": 23024,
+      "bytes": 552382,
+      "sha256": "a31b0acfcf5a1d24abde4513a16d51eece7e0d720efe320c672c7e468b119cbd"
+    },
+    {
+      "raBin": 37,
+      "file": "q-37.bin",
+      "count": 23327,
+      "bytes": 558365,
+      "sha256": "1b1ade4e65778c69642fcef34d081b68ced171f938454e9856b5bfd5e85131f6"
+    },
+    {
+      "raBin": 38,
+      "file": "q-38.bin",
+      "count": 22787,
+      "bytes": 546564,
+      "sha256": "04a2e6c2df1629f9a7830f374d735a347a83775d59370a82cc42cb0398281e6c"
+    },
+    {
+      "raBin": 39,
+      "file": "q-39.bin",
+      "count": 22954,
+      "bytes": 550904,
+      "sha256": "679d88b93d35e181327fa0b91d246f78477c2ed1e59d7f53b2302a0d9a3b411d"
+    },
+    {
+      "raBin": 40,
+      "file": "q-40.bin",
+      "count": 23042,
+      "bytes": 552210,
+      "sha256": "d4025908cc084f3d77af15d5bc1163113339aa25479794fb62b8bd9e2f08ab9f"
+    },
+    {
+      "raBin": 41,
+      "file": "q-41.bin",
+      "count": 22956,
+      "bytes": 550438,
+      "sha256": "8e6b411fe8b56d5e6910eedc1b7c38515dd603cb023ad1c054154b13bc640bc8"
+    },
+    {
+      "raBin": 42,
+      "file": "q-42.bin",
+      "count": 22491,
+      "bytes": 539511,
+      "sha256": "f131a1ed1bfb6e4e974d0ca092a08855edb1a543fe36bb0e9a7221918cf405fe"
+    },
+    {
+      "raBin": 43,
+      "file": "q-43.bin",
+      "count": 21968,
+      "bytes": 527509,
+      "sha256": "a1ae85b2dbc1b963ddfd37748b50c16de9054e5195c0fbd8a0687210fd326ac9"
+    },
+    {
+      "raBin": 44,
+      "file": "q-44.bin",
+      "count": 21327,
+      "bytes": 511909,
+      "sha256": "21517709fb755c2f116f189e73b74b6f90d059eb5afb343ef910bcc7bc69e8da"
+    },
+    {
+      "raBin": 45,
+      "file": "q-45.bin",
+      "count": 20280,
+      "bytes": 487145,
+      "sha256": "4bc6f2c3f1d30e23fd589d118cf8f039e009437d6ff29fa5700bb016e9f2b320"
+    },
+    {
+      "raBin": 46,
+      "file": "q-46.bin",
+      "count": 19041,
+      "bytes": 458192,
+      "sha256": "180cd115c5f03731727e4ecb5e55c90be1266e75dbc061adc31bb0b02f111bc2"
+    },
+    {
+      "raBin": 47,
+      "file": "q-47.bin",
+      "count": 18091,
+      "bytes": 434105,
+      "sha256": "c3e065eab01618a6c8979a14bd4b186c82f8a5cb4c31d72b9882c06ef506a0ce"
+    },
+    {
+      "raBin": 48,
+      "file": "q-48.bin",
+      "count": 17042,
+      "bytes": 410296,
+      "sha256": "cd9225a29510a552f961ea08c018508ff56ad5ec0db9b0ce94b63570e6caaf5c"
+    },
+    {
+      "raBin": 49,
+      "file": "q-49.bin",
+      "count": 15412,
+      "bytes": 370582,
+      "sha256": "2996d0b5d2b12020e1597f7b3f7df6c62678f8bdec60892aa9cfa6a1620a433c"
+    },
+    {
+      "raBin": 50,
+      "file": "q-50.bin",
+      "count": 14440,
+      "bytes": 347530,
+      "sha256": "feac3ee94322f0570774b3582e9f025e7d6f1f41cdeabf807ea3efb02ad72caa"
+    },
+    {
+      "raBin": 51,
+      "file": "q-51.bin",
+      "count": 13400,
+      "bytes": 323157,
+      "sha256": "7dd5d753ab267689c464a4697b678add8c5799e023e4e2a3dc97b42e5b81a37c"
+    },
+    {
+      "raBin": 52,
+      "file": "q-52.bin",
+      "count": 12911,
+      "bytes": 311351,
+      "sha256": "a416e2f18cdc76f0fa7f0c85b6cb9b3807aa40cc86e1c72a31678f35d05fca91"
+    },
+    {
+      "raBin": 53,
+      "file": "q-53.bin",
+      "count": 12090,
+      "bytes": 292142,
+      "sha256": "8ec86c7b1269c1a80cb7fc6b2b1cbb4b5cfc82b99bfcc33dbdb53c84559dc1ff"
+    },
+    {
+      "raBin": 54,
+      "file": "q-54.bin",
+      "count": 11293,
+      "bytes": 272784,
+      "sha256": "b7bd1513ca27a563aa0de2bf027cc0bb99e5042bd45dcf236fbb7e7abdf36635"
+    },
+    {
+      "raBin": 55,
+      "file": "q-55.bin",
+      "count": 10388,
+      "bytes": 251772,
+      "sha256": "3926f617f66cd43412b1cc6e87ab6f62df1c7694e05011f77abca28f53d89861"
+    },
+    {
+      "raBin": 56,
+      "file": "q-56.bin",
+      "count": 9968,
+      "bytes": 242193,
+      "sha256": "5b74cc34cb24c7d48f11441caabfdb5e3808a684232c72cd950537ca60120000"
+    },
+    {
+      "raBin": 57,
+      "file": "q-57.bin",
+      "count": 9846,
+      "bytes": 238985,
+      "sha256": "930baf7d3f7ab749f4bc5cc75edae56acdfae51555e17463c7dd867c09a732e2"
+    },
+    {
+      "raBin": 58,
+      "file": "q-58.bin",
+      "count": 10180,
+      "bytes": 247783,
+      "sha256": "53625bfbb0b76784b745812ea7c41a3b7ea2687f97246b1824723f0614942bdb"
+    },
+    {
+      "raBin": 59,
+      "file": "q-59.bin",
+      "count": 10951,
+      "bytes": 266525,
+      "sha256": "dd9fe27767319ba1009ad4c06bceac727a9189f0711fb67d1d6b04d57793660c"
+    },
+    {
+      "raBin": 60,
+      "file": "q-60.bin",
+      "count": 12192,
+      "bytes": 295757,
+      "sha256": "8aa3ce62de9df936db4b567fffc26e37624db8a4eacb8747726f5542977085a4"
+    },
+    {
+      "raBin": 61,
+      "file": "q-61.bin",
+      "count": 14610,
+      "bytes": 353435,
+      "sha256": "a1535a14a8476834cbf9f4b8d018b5a1f29210574795498dfa3d3707ed99f099"
+    },
+    {
+      "raBin": 62,
+      "file": "q-62.bin",
+      "count": 16014,
+      "bytes": 386354,
+      "sha256": "12b9a08a52af10ea23b69c40ef9bcaefd6ba4d9812d72fb9469d4003474b65f8"
+    },
+    {
+      "raBin": 63,
+      "file": "q-63.bin",
+      "count": 16671,
+      "bytes": 402227,
+      "sha256": "a746fc8a39d2af1500d6b9385820f2d2989f36d48aaa026197cf95bc0a4991ee"
+    },
+    {
+      "raBin": 64,
+      "file": "q-64.bin",
+      "count": 18249,
+      "bytes": 438741,
+      "sha256": "d3551acb414cd6a037bb392c3554e927e1eea85b0d7a1b4fe53070ee7e0ba474"
+    },
+    {
+      "raBin": 65,
+      "file": "q-65.bin",
+      "count": 19057,
+      "bytes": 458481,
+      "sha256": "7e2bebe46e4b7e64e1153fda28f52af73f47d8d094d12bd1acefdf954f67ffb5"
+    },
+    {
+      "raBin": 66,
+      "file": "q-66.bin",
+      "count": 19814,
+      "bytes": 476749,
+      "sha256": "d06b6637ca8f777641697c36c7d39494d442d04d5830d3a8c38fce1cdb2dd053"
+    },
+    {
+      "raBin": 67,
+      "file": "q-67.bin",
+      "count": 20655,
+      "bytes": 495370,
+      "sha256": "22a7cb1daad46c18d172d317c76525d59bd3f0c9c6f8a7b4f9063380dc365994"
+    },
+    {
+      "raBin": 68,
+      "file": "q-68.bin",
+      "count": 20960,
+      "bytes": 503626,
+      "sha256": "4935ba0a470924a1eb56ab1bb032fdf18470f00d21703da2281a09ab5105ed73"
+    },
+    {
+      "raBin": 69,
+      "file": "q-69.bin",
+      "count": 21147,
+      "bytes": 507847,
+      "sha256": "9aa21f43d1882e499e9c985cdeba2c45989039572d9cfe780757cee859ccc590"
+    },
+    {
+      "raBin": 70,
+      "file": "q-70.bin",
+      "count": 21926,
+      "bytes": 526236,
+      "sha256": "4015db02c60e25b1fb4ad8942fde3776c268bc72759797db1c46dead19da90bf"
+    },
+    {
+      "raBin": 71,
+      "file": "q-71.bin",
+      "count": 22123,
+      "bytes": 531422,
+      "sha256": "93103e2e255ebab5afd33187ef38278a533edc87f03f6f7fe592fc1e3bee88e1"
+    }
+  ],
+  "binCrosscheckCount": 2448,
+  "binCrosscheckMismatches": 0
+}
