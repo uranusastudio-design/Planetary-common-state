@@ -50,22 +50,29 @@ test("content-derived token and separate integrity admission",()=>{
   assert.deepEqual(JSON.parse(read("deploy-cache-tokens.json"))[name],{sha256:digest,token});
   const f=JSON.parse(read("frozen-assets.json"));
   assert.equal(f.assets[name],digest);
-  assert.equal(f.additions.at(-1).files[0].sha256,digest);
+  const initial=f.additions.flatMap(e=>e.files).find(x=>x.file===name);
+  assert.equal(initial.sha256,"0dbc9be6ffb0b14592ef6ea1754802bc726217ffa39c1fad4cb5ec097762ddae");
+  let chain=initial.sha256;
+  for(const e of f.rebaselines)for(const x of e.assets)if(x.file===name){
+    assert.equal(x.baselineHash,chain);chain=x.rebaselinedHash;
+  }
+  assert.equal(chain,digest);
   const christmas=createHash("sha256").update(read("pcs-festive.js")).digest("hex");
   assert.equal(f.assets["pcs-festive.js"],christmas);
 });
 test("isolated DOM / Cesium contract: enter, Earth only, projection, reduced motion, expiry",()=>{
   const vm=require("node:vm");
   const source=fs.readFileSync(path.join(__dirname,"pcs-new-year-2027.js"),"utf8");
-  let now=by("Asia/Taipei")+1000,intro=true,planet="earth",visible=true,screenX=100,drawn=[],timer=null,raf=null;
+  let now=by("Asia/Taipei")+1000,intro=true,planet="earth",visible=true,screenX=100,drawn=[],strokes=0,timer=null,raf=null;
+  const motion={matches:true};
   let doc,root;
   const elements=new Map();
-  const ctx={setTransform(){},clearRect(){drawn=[]},beginPath(){},arc(...args){drawn.push(args)},fill(){},stroke(){},moveTo(){},lineTo(){}};
+  const ctx={setTransform(){},clearRect(){drawn=[];strokes=0},beginPath(){},arc(...args){drawn.push(args)},fill(){},stroke(){strokes++},moveTo(){},lineTo(){},save(){},restore(){}};
   const createElement=tag=>({tag,style:{},isConnected:false,setAttribute(){},getContext:()=>ctx,remove(){this.isConnected=false;elements.delete(this.id)}});
   const host={isConnected:true,clientWidth:390,clientHeight:500,getBoundingClientRect:()=>({width:390,height:500,bottom:500,top:0}),append(...nodes){nodes.forEach(n=>{n.isConnected=true;elements.set(n.id,n)})}};
   doc={hidden:false,documentElement:{lang:"zh-TW"},querySelector:s=>s==="#pcs-intro"?(intro?{}:null):s==="#cesium-globe"?host:null,createElement,addEventListener(){},removeEventListener(){}};
   const scene={mode:3,camera:{positionWC:{}},canvas:host};
-  root={document:doc,innerHeight:844,devicePixelRatio:2,matchMedia:()=>({matches:true}),setTimeout(fn){timer=fn;return 1},clearTimeout(){timer=null},requestAnimationFrame(fn){raf=fn;return 1},cancelAnimationFrame(){raf=null},
+  root={document:doc,innerHeight:844,devicePixelRatio:2,matchMedia:()=>motion,setTimeout(fn){timer=fn;return 1},clearTimeout(){timer=null},requestAnimationFrame(fn){raf=fn;return 1},cancelAnimationFrame(){raf=null},
     PCSEarthRenderOwnership:{isActive:()=>true,debug:()=>({activeCelestialTargetId:planet})},
     PCSEarthLayerRuntime:{viewerProvider:()=>({scene})},
     Cesium:{SceneMode:{SCENE3D:3},Ellipsoid:{WGS84:{}},Cartesian3:{fromDegrees:(lon,lat)=>({lon,lat})},EllipsoidalOccluder:class{isPointVisible(p){return visible&&Math.abs(p.lon-121.5)<1&&Math.abs(p.lat-25)<1}},SceneTransforms:{worldToWindowCoordinates:()=>({x:screenX,y:100})}}};
@@ -77,14 +84,23 @@ test("isolated DOM / Cesium contract: enter, Earth only, projection, reduced mot
   assert.equal(canvas.style.pointerEvents,"none");
   assert.equal(canvas.style.display,"block");
   assert.equal(canvas.width,780);
-  assert.match(badge.textContent,/新年快樂/);
+  const allGreetings="2027 新年快樂\nHappy New Year 2027\n2027 あけましておめでとう\n2027 새해 복 많이 받으세요";
+  assert.equal(badge.textContent,allGreetings);
+  assert.equal(badge.style.whiteSpace,"pre-line");
+  assert.equal(badge.style.bottom,"30px");
+  assert.equal(strokes,0);
   assert.ok(drawn.some(p=>p[0]===100&&p[1]===100));
   screenX=180;step();assert.ok(drawn.some(p=>p[0]===180));
-  visible=false;step();assert.equal(drawn.length,0);
+  motion.matches=false;step();
+  assert.equal(strokes,24,"animated firework has 24 visible rays at the geographic point");
+  assert.ok(drawn.some(p=>p[0]===180&&p[1]===100));
+  const frame=JSON.stringify(drawn);
+  now+=900;step();assert.notEqual(JSON.stringify(drawn),frame,"particles animate");
+  visible=false;step();assert.equal(drawn.length,0);assert.equal(strokes,0);
   planet="mars";step();assert.equal(canvas.style.display,"none");assert.equal(badge.style.display,"none");
-  planet="earth";visible=true;doc.documentElement.lang="ja";step();assert.match(badge.textContent,/あけまして/);
-  doc.documentElement.lang="ko";step();assert.match(badge.textContent,/새해/);
-  doc.documentElement.lang="en";step();assert.match(badge.textContent,/Happy New Year/);
+  planet="earth";visible=true;
+  for(const lang of ["zh-TW","en","ja","ko"]){doc.documentElement.lang=lang;step();assert.equal(badge.textContent,allGreetings);}
+  motion.matches=true;step();assert.equal(strokes,0);
   now=by("Asia/Taipei")+a.windowMs;step();assert.equal(canvas.style.display,"none");
   now=a.end;step();assert.equal(elements.size,0);assert.equal(timer,null);assert.equal(raf,null);
 });

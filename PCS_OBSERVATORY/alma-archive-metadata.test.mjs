@@ -52,5 +52,7 @@ test("content-derived script token and frozen content hash are exact",()=>{
  assert.equal(cache.sha256,sha("deep-space.js"));assert.equal(cache.token,"ds-catalog-"+cache.sha256.slice(0,12));
  assert.match(read("index.html"),new RegExp("deep-space\\.js\\?v="+cache.token));
  assert.equal(frozen.assets["deep-space.js"],createHash("sha256").update(js.replace(/\?v=[A-Za-z0-9._-]+/g,"?v=")).digest("hex"));
- assert.equal(frozen.rebaselines.at(-1).assets[0].rebaselinedHash,frozen.assets["deep-space.js"]);
+ const lastDeepSpace=frozen.rebaselines.flatMap(e=>e.assets).filter(a=>a.file==="deep-space.js").at(-1);
+ assert.ok(lastDeepSpace,"Deep Space has a recorded rebaseline");
+ assert.equal(lastDeepSpace.rebaselinedHash,frozen.assets["deep-space.js"]);
 });

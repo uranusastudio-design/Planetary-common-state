@@ -438,12 +438,13 @@
   if (!doc || root.PCSNewYear2027 || Date.now() >= END) return;
   root.PCSNewYear2027 = api;
   const motion = root.matchMedia?.("(prefers-reduced-motion: reduce)");
-  const copy = {
-    en: "Happy New Year 2027 · Celebratory animation",
-    "zh-TW": "2027 新年快樂 · 節慶動畫",
-    ja: "2027 あけましておめでとう · 祝賀アニメーション",
-    ko: "2027 새해 복 많이 받으세요 · 축하 애니메이션"
-  };
+  // All four are visible together, independent of the surrounding UI language.
+  const greeting = [
+    "2027 新年快樂",
+    "Happy New Year 2027",
+    "2027 あけましておめでとう",
+    "2027 새해 복 많이 받으세요"
+  ].join("\n");
   const colors = ["#ffe398","#ff9a78","#9edfff","#e6c0ff","#fff7cb"];
   let canvas = null, ctx = null, badge = null, host = null;
   let timer = 0, raf = 0, stopped = false;
@@ -475,7 +476,8 @@
     ctx = canvas.getContext("2d");
     badge = doc.createElement("div");
     badge.id = "pcs-new-year-greeting";
-    Object.assign(badge.style,{position:"absolute",left:"10px",top:"10px",maxWidth:"calc(100% - 20px)",padding:"5px 9px",borderRadius:"7px",background:"rgba(2,7,18,.84)",color:"#ffe398",font:"600 12px system-ui,sans-serif",zIndex:"6",pointerEvents:"none",display:"none"});
+    badge.textContent = greeting;
+    Object.assign(badge.style,{position:"absolute",left:"10px",bottom:"30px",maxWidth:"calc(100% - 20px)",padding:"8px 11px",border:"1px solid rgba(255,227,152,.35)",borderRadius:"8px",background:"rgba(2,7,18,.89)",color:"#ffe398",font:"650 12px system-ui,sans-serif",lineHeight:"1.55",whiteSpace:"pre-line",boxShadow:"0 0 12px rgba(0,0,0,.4)",zIndex:"6",pointerEvents:"none",display:"none"});
     host.append(canvas,badge);
   }
   function earthView() {
@@ -491,29 +493,35 @@
     if (bounds.width < 40 || bounds.height < 40 || bounds.bottom <= 0 || bounds.top >= root.innerHeight) return null;
     return {target,C,scene};
   }
-  function paintBurst(x,y,elapsed,seed,still) {
-    const phase = ((elapsed / 1000 + seed * .173) % 3.2) / 3.2;
+  function paintBurst(x,y,elapsed,seed,still,scale) {
+    // Brighter, larger bursts, with a continuously visible center; never a
+    // fullscreen flash. The projected reference point remains the center.
+    const phase = ((elapsed / 2400 + seed * .173 + .16) % 1);
     if (still) {
       ctx.fillStyle = "#ffe398";
-      ctx.beginPath(); ctx.arc(x,y,2.8,0,Math.PI*2); ctx.fill(); return;
+      ctx.beginPath(); ctx.arc(x,y,Math.max(3,4*scale),0,Math.PI*2); ctx.fill(); return;
     }
-    if (phase >= .82) return;
-    const grow = Math.min(1,phase/.52);
-    const alpha = Math.min(1, (1-phase/.82)*1.5);
-    const radius = (7 + seed % 8) * grow + 2;
+    const grow = Math.min(1,phase/.49);
+    const alpha = Math.max(.16,Math.min(1,(1-phase)*1.3));
+    const radius = (30 + seed % 10)*scale*grow + 3;
+    ctx.save();
     ctx.globalAlpha = alpha;
-    for (let k=0;k<13;k++) {
-      const a = k*Math.PI*2/13 + seed*.31;
-      const d = radius*(.75 + ((k*17+seed)%7)/20);
-      const dx=Math.cos(a),dy=Math.sin(a);
-      ctx.strokeStyle = colors[(k+seed)%colors.length];
-      ctx.lineWidth = 1.25;
+    for (let k=0;k<24;k++) {
+      const a=k*Math.PI*2/24 + seed*.31;
+      const d=radius*(.64+((k*7)%9)/20), dx=Math.cos(a),dy=Math.sin(a);
+      const c=colors[(k+seed)%colors.length];
+      ctx.strokeStyle=c;ctx.fillStyle=c;ctx.shadowColor=c;
+      ctx.shadowBlur=6*scale;ctx.lineWidth=Math.max(1.2,1.9*scale);ctx.lineCap="round";
       ctx.beginPath();
-      ctx.moveTo(x+dx*d*.66,y+dy*d*.66+grow*grow*3);
-      ctx.lineTo(x+dx*d,y+dy*d+grow*grow*4);
+      ctx.moveTo(x+dx*d*.25,y+dy*d*.25);
+      ctx.lineTo(x+dx*d,y+dy*d+grow*4);
       ctx.stroke();
+      ctx.beginPath();ctx.arc(x+dx*d,y+dy*d+grow*4,Math.max(1,1.25*scale),0,Math.PI*2);ctx.fill();
     }
-    ctx.globalAlpha=1;
+    ctx.globalAlpha=Math.min(1,alpha+.25);
+    ctx.shadowColor="#ffcf66";ctx.shadowBlur=9*scale;ctx.fillStyle="#fff3c8";
+    ctx.beginPath();ctx.arc(x,y,Math.max(1.8,3*scale),0,Math.PI*2);ctx.fill();
+    ctx.restore();
   }
   function draw(view, now) {
     const {target,C,scene}=view;
@@ -526,8 +534,6 @@
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
     canvas.style.display=active.length?"block":"none";
-    const lang = root.PCSI18n?.getLanguage?.() || doc.documentElement.lang;
-    badge.textContent=copy[lang]||copy.en;
     badge.style.display="block";
     if (!active.length) return;
     const occluder=new C.EllipsoidalOccluder(C.Ellipsoid.WGS84,scene.camera.positionWC);
@@ -536,6 +542,8 @@
     const sx=w/(scene.canvas.clientWidth||w),sy=h/(scene.canvas.clientHeight||h);
     const occupied=new Set();
     const still=Boolean(motion?.matches);
+    const scale=Math.min(1.1,Math.max(.66,w/604));
+    const cellSize=Math.max(25,38*scale);
     // Reference points in different regions may project into the same pixels.
     // Coalesce clusters on zoom-out to keep the celebration small and readable.
     for (const [zone,lat,lon,start] of active) {
@@ -545,11 +553,11 @@
       if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
       const x=p.x*sx,y=p.y*sy;
       if(x<0||y<0||x>w||y>h)continue;
-      const cell=Math.floor(x/25)+":"+Math.floor(y/25);
+      const cell=Math.floor(x/cellSize)+":"+Math.floor(y/cellSize);
       if(occupied.has(cell))continue;
       occupied.add(cell);
       const seed=[...zone].reduce((a,c)=>a+c.charCodeAt(0),0);
-      paintBurst(x,y,now-start*1000,seed,still);
+      paintBurst(x,y,now-start*1000,seed,still,scale);
     }
   }
   function tick() {
