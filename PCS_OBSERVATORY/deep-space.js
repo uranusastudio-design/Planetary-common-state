@@ -370,7 +370,7 @@
   }
   function setMilkyWayModelTime(offsetMyr){if(!cosmicTime)return null;cosmicTime.setPlaying(false);const snapshot=cosmicTime.setOffsetMyr(offsetMyr);applyMilkyWayModelTime(snapshot);return snapshot;}
   function translate(){
-    if(!overlay)return; refreshAlmaArchiveLabels(); refreshMeerKatArchiveLabels(); const c=l(); q("#deep-space-title").textContent=c.title; q("[data-ds-close]").textContent=c.close;
+    if(!overlay)return; refreshAlmaArchiveLabels(); refreshMeerKatArchiveLabels(); refreshVltMuseLabels(); const c=l(); q("#deep-space-title").textContent=c.title; q("[data-ds-close]").textContent=c.close;
     overlay.querySelectorAll("[data-copy]").forEach((el)=>el.textContent=c[el.dataset.copy]);
     overlay.querySelectorAll("[data-planck-copy]").forEach((el)=>el.textContent=Planck.copy()[el.dataset.planckCopy]);
     const romanCopy=global.PCSRomanObservation?.I18N?.[global.PCSI18n?.getLanguage?.()]||global.PCSRomanObservation?.I18N?.en;overlay.querySelectorAll("[data-roman-copy]").forEach(el=>el.textContent=romanCopy?.[el.dataset.romanCopy]||el.dataset.romanCopy);
@@ -451,6 +451,77 @@
       if(token!==routingRenderToken)return null;
       compactTransientLayer.unload();status.textContent=`Catalog layer failed: ${error.message}`;return null;
     }
+  }
+  // Independent VLT/MUSE public ObsCore index; no science cube payload or physical routing.
+  const VLT_MUSE_URL="./assets/deep-space/vlt-muse/vlt-muse-public-obscore-2026-12-31.json";
+  const VLT_MUSE_COPY={
+    en:["VLT · MUSE public observation archive","ESO VLT UT4/MUSE · bounded 2026-12-31 index: latest released products and exact-name M87 / NGC 253 samples. SKY_for_ labels are retained, not new objects. Metadata only; wavelength limits are not a spectrum or flux; no 3D positions.","Open to load the snapshot.","Loading public archive metadata…","Snapshot unavailable or invalid; no observation count can be inferred.","Retry","Observation product","Angular pointing (FK5/J2000, RA / Dec in degrees)","Products","Observation IDs","Distinct target labels","SKY_for_ labelled products","Archive product ID","Publisher ID","Observation ID","Observation interval (MJD days)","Integration per pixel (s)","Field of view (deg)","Vacuum wavelength range (nm)","Resolving power (λ/Δλ)","Public release (UTC)","Source query","Latest released sample","M87 name sample","NGC 253 name sample","Unknown","ESO Science Archive Facility","CC BY 4.0 / data policy","SKY_for_ source label (not a new object)"],
+    "zh-TW":["VLT · MUSE 公開觀測資料庫","ESO VLT UT4/MUSE · 2026-12-31 有限索引：最近公開產品與 M87／NGC 253 精確名稱取樣。保留 SKY_for_ 原始標籤，並非新天體。僅索引；波長範圍不是光譜或通量，不代表三維位置。","展開以載入快照。","正在載入公開觀測索引…","快照無法取得或格式無效，不能據此判定觀測數量。","重試","觀測產品","角座標指向（FK5/J2000，赤經／赤緯，度）","產品筆數","觀測 ID 數","不同目標標籤數","SKY_for_ 標籤產品數","原始產品 ID","出版者 ID","觀測 ID","觀測區間（MJD 日）","每像素積分時間（秒）","視野（度）","真空波長範圍（nm）","光譜解析力（λ/Δλ）","公開日期（UTC）","來源查詢","最近公開取樣","M87 名稱取樣","NGC 253 名稱取樣","未知","ESO 科學資料庫","CC BY 4.0／資料政策","SKY_for_ 原始標籤（並非新天體）"],
+    ja:["VLT · MUSE 公開観測アーカイブ","ESO VLT UT4/MUSE · 2026-12-31 の限定索引：最近公開された製品と M87 / NGC 253 の正確な名称標本。SKY_for_ ラベルは原文のままで、新天体ではありません。メタデータのみで、波長範囲はスペクトルやフラックスではなく、3D 位置ではありません。","開いてスナップショットを読み込みます。","公開メタデータを読み込み中…","データを取得できないか無効です。観測数は推定できません。","再試行","観測製品","角座標の指向（FK5/J2000、赤経・赤緯、度）","製品","観測 ID 数","異なる対象ラベル数","SKY_for_ ラベル付き製品","製品 ID","発行者 ID","観測 ID","観測期間（MJD 日）","画素ごとの積分時間（秒）","視野（度）","真空波長範囲（nm）","分解能（λ/Δλ）","公開日（UTC）","取得クエリ","最近公開された標本","M87 名称標本","NGC 253 名称標本","不明","ESO 科学アーカイブ","CC BY 4.0 / データ方針","SKY_for_ 原ラベル（新天体ではない）"],
+    ko:["VLT · MUSE 공개 관측 아카이브","ESO VLT UT4/MUSE · 2026-12-31 한정 색인: 최근 공개 제품과 M87 / NGC 253 정확한 이름 표본. SKY_for_ 원래 라벨을 유지하며 새 천체가 아닙니다. 메타데이터만 제공하며 파장 범위는 스펙트럼이나 플럭스가 아니고 3D 위치가 아닙니다.","열어 스냅샷을 불러오세요.","공개 메타데이터 로딩 중…","스냅샷을 가져올 수 없거나 유효하지 않습니다. 관측 수를 추론할 수 없습니다.","재시도","관측 제품","각좌표 지향 (FK5/J2000, 적경 / 적위, 도)","제품 수","관측 ID 수","고유 대상 라벨 수","SKY_for_ 라벨 제품","제품 ID","발행자 ID","관측 ID","관측 구간 (MJD 일)","픽셀당 적분 시간 (초)","시야 (도)","진공 파장 범위 (nm)","분해능 (λ/Δλ)","공개일 (UTC)","원본 쿼리","최근 공개 표본","M87 이름 표본","NGC 253 이름 표본","알 수 없음","ESO 과학 아카이브","CC BY 4.0 / 데이터 정책","SKY_for_ 원본 라벨 (새 천체 아님)"]
+  };
+  let refreshVltMuseLabels=()=>{};
+  function validVltMuse(payload){
+    if(payload?.schema!=="pcs-vlt-muse-public-obscore-v1"||payload.dataKind!=="PUBLIC_ARCHIVE_METADATA"||
+      payload.license!=="https://creativecommons.org/licenses/by/4.0/"||payload.endpoint!=="https://archive.eso.org/tap_obs/sync"||
+      !Array.isArray(payload.records)||!payload.records.length||!Array.isArray(payload.queries))return false;
+    const rows=payload.records,keys=["latest","m87","ngc253"],cutoff=Date.parse(payload.cutoffUtc);
+    const str=v=>typeof v==="string"&&v.trim().length>0,finite=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max,optional=(v,min,max)=>v===null||finite(v,min,max);
+    const ids=new Set(rows.map(r=>r?.productId));
+    if(!Number.isFinite(cutoff)||ids.size!==rows.length||payload.productCount!==rows.length||
+       payload.distinctObservationIdCount!==new Set(rows.map(r=>r?.observationId)).size||
+       payload.distinctTargetLabelCount!==new Set(rows.map(r=>r?.targetName)).size||
+       payload.skyLabelProductCount!==rows.filter(r=>r?.skyLabel===true).length||
+       payload.queries.length!==keys.length||!payload.queries.every((q,i)=>q?.key===keys[i]&&q.limit===(i===0?12:8)&&q.rowCount===rows.filter(r=>r?.queryKey===q.key).length&&q.rowCount>0&&q.rowCount<=q.limit))return false;
+    if(!rows.every(r=>r&&str(r.productId)&&r.productId.startsWith("ADP.")&&r.publisherId==="ivo://eso.org/ID?"+r.productId&&
+      str(r.observationId)&&str(r.targetName)&&r.facility==="ESO-VLT-U4"&&r.instrument==="MUSE"&&r.collection==="MUSE"&&r.calibrationLevel===2&&r.productType==="cube"&&
+      keys.includes(r.queryKey)&&r.skyLabel===r.targetName.startsWith("SKY_for_")&&str(r.releaseUtc)&&Number.isFinite(Date.parse(r.releaseUtc))&&Date.parse(r.releaseUtc)<cutoff&&
+      (r.queryKey!=="m87"||["M87","M 87","NGC4486","NGC 4486"].includes(r.targetName))&&(r.queryKey!=="ngc253"||["NGC253","NGC 253"].includes(r.targetName))&&
+      finite(r.raDeg,0,360)&&r.raDeg<360&&finite(r.decDeg,-90,90)&&optional(r.fieldOfViewDeg,0,360)&&
+      finite(r.startMjd,-Infinity,Infinity)&&finite(r.endMjd,r.startMjd,Infinity)&&optional(r.integrationSecondsPerPixel,0,Infinity)&&
+      finite(r.wavelengthMinM,Number.MIN_VALUE,Infinity)&&finite(r.wavelengthMaxM,r.wavelengthMinM,Infinity)&&
+      (r.spectralResolvingPower===null||finite(r.spectralResolvingPower,Number.MIN_VALUE,Infinity))&&optional(r.estimatedFileSizeKbyte,0,Infinity)&&
+      (r.bibliographicReference===null||str(r.bibliographicReference))&&(r.title===null||str(r.title))))return false;
+    return Number.isFinite(Date.parse(payload.latestReleaseUtc))&&Date.parse(payload.latestReleaseUtc)===Math.max(...rows.map(r=>Date.parse(r.releaseUtc)));
+  }
+  function installVltMuseControls(){
+    const panel=document.createElement("section");panel.className="deep-space-axis-panel";panel.dataset.dsVltMusePanel="";
+    panel.innerHTML='<details data-vlt-details><summary data-vlt-text="0"></summary><p data-vlt-text="1"></p><p data-vlt-status role="status" aria-live="polite"></p><button type="button" data-vlt-retry data-vlt-text="5" hidden></button><div data-vlt-body hidden><label><span data-vlt-text="6"></span> <select data-vlt-product style="width:100%;max-width:100%"></select></label><canvas data-vlt-plot width="420" height="220" style="display:block;width:100%;max-width:420px;height:auto;margin:8px 0" role="img"></canvas><p data-vlt-pointing></p><p data-vlt-sky hidden data-vlt-text="28"></p><dl data-vlt-meta style="font-size:.75rem;line-height:1.45;overflow-wrap:anywhere"></dl></div><p><a href="https://archive.eso.org/" target="_blank" rel="noopener noreferrer" data-vlt-text="26" style="color:#8bd9ed"></a> · <a href="https://archive.eso.org/cms/eso-data-access-policy.html" target="_blank" rel="noopener noreferrer" data-vlt-text="27" style="color:#8bd9ed"></a></p></details>';
+    q("[data-ds-meerkat-archive-panel]").after(panel);
+    const get=s=>panel.querySelector(s),select=get("[data-vlt-product]"),status=get("[data-vlt-status]"),body=get("[data-vlt-body]"),retry=get("[data-vlt-retry]");
+    const words=()=>VLT_MUSE_COPY[global.PCSI18n?.getLanguage?.()]||VLT_MUSE_COPY.en;
+    let state="idle",data=null;
+    function draw(row){
+      const canvas=get("[data-vlt-plot]"),ctx=canvas.getContext("2d");canvas.setAttribute("aria-label",words()[7]+": "+row.targetName+" ("+row.raDeg+", "+row.decDeg+")");
+      if(!ctx)return;const w=canvas.width,h=canvas.height,x0=44,y0=12,pw=w-58,ph=h-40,x=ra=>x0+pw*(1-ra/360),y=dec=>y0+ph*(90-dec)/180;
+      ctx.fillStyle="#0b1521";ctx.fillRect(0,0,w,h);ctx.font="14px sans-serif";ctx.strokeStyle="#334761";ctx.fillStyle="#a1b4cd";ctx.lineWidth=1;
+      for(const ra of [0,90,180,270,360]){ctx.beginPath();ctx.moveTo(x(ra),y0);ctx.lineTo(x(ra),y0+ph);ctx.stroke();ctx.textAlign=ra===0?"right":ra===360?"left":"center";ctx.fillText(ra+"°",x(ra),h-12);}
+      for(const dec of [-90,-45,0,45,90]){ctx.beginPath();ctx.moveTo(x0,y(dec));ctx.lineTo(x0+pw,y(dec));ctx.stroke();ctx.textAlign="right";ctx.fillText(dec+"°",x0-4,y(dec)+4);}
+      for(const r of data.records){ctx.beginPath();ctx.arc(x(r.raDeg),y(r.decDeg),3,0,Math.PI*2);ctx.fillStyle=r.skyLabel?"#a1a1a1":"#6cbad5";ctx.fill();}
+      ctx.beginPath();ctx.arc(x(row.raDeg),y(row.decDeg),6,0,Math.PI*2);ctx.strokeStyle="#ffd28c";ctx.lineWidth=2;ctx.stroke();
+    }
+    function display(){
+      if(state!=="ready"||!data)return;const r=data.records[Number(select.value)];if(!r)return;
+      const c=words(),value=v=>v??c[25],nm=v=>(v*1e9).toFixed(3);
+      get("[data-vlt-pointing]").textContent=c[7]+": "+r.raDeg+"°, "+r.decDeg+"°";get("[data-vlt-sky]").hidden=!r.skyLabel;
+      const meta=get("[data-vlt-meta]");meta.replaceChildren();
+      const pairs=[[c[12],r.productId],[c[13],r.publisherId],[c[14],r.observationId],[c[15],r.startMjd+" – "+r.endMjd],[c[16],value(r.integrationSecondsPerPixel)],[c[17],value(r.fieldOfViewDeg)],[c[18],nm(r.wavelengthMinM)+" – "+nm(r.wavelengthMaxM)],[c[19],value(r.spectralResolvingPower)],[c[20],r.releaseUtc],[c[21],c[{latest:22,m87:23,ngc253:24}[r.queryKey]]]];
+      for(const [key,val] of pairs){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=key;dd.textContent=val;dd.style.margin="0 0 .38rem";meta.append(dt,dd);}
+      draw(r);
+    }
+    function refresh(){
+      const c=words();panel.querySelectorAll("[data-vlt-text]").forEach(el=>el.textContent=c[Number(el.dataset.vltText)]);
+      retry.hidden=state!=="error";body.hidden=state!=="ready";
+      status.textContent=state==="ready"?c[8]+": "+data.productCount+" · "+c[9]+": "+data.distinctObservationIdCount+" · "+c[10]+": "+data.distinctTargetLabelCount+" · "+c[11]+": "+data.skyLabelProductCount:c[{idle:2,loading:3,error:4}[state]];
+      display();
+    }
+    async function load(){
+      if(state==="loading"||state==="ready")return;state="loading";refresh();
+      try{const response=await fetch(VLT_MUSE_URL);if(!response.ok)throw new Error("Snapshot HTTP "+response.status);const payload=await response.json();if(!validVltMuse(payload))throw new Error("Invalid data");data=payload;select.replaceChildren(...data.records.map((r,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=r.targetName+" · "+r.productId;return option;}));state="ready";}
+      catch(_error){data=null;state="error";}refresh();
+    }
+    get("[data-vlt-details]").addEventListener("toggle",event=>{if(event.currentTarget.open&&state==="idle")void load();});
+    retry.addEventListener("click",()=>void load());select.addEventListener("change",display);refreshVltMuseLabels=refresh;refresh();
   }
   // Archive pointings are independent of physical object routing and its counts.
   const ALMA_ARCHIVE_URL="./assets/deep-space/alma-archive/alma-archive-public-target-sample-2026-12-30.json";
@@ -646,7 +717,7 @@
   async function updatePlanckLayer(){const enabled=q("[data-planck-enable]").checked,family=q("[data-planck-family]").value,status=q("[data-planck-status]"),representativeToggle=q('[data-ds-observable-layer="cmb"]');setPlanckControlVisibility();planckFrequencyLayer?.unload();planckComponentLayer?.unload();planckLayer=null;if(family==="representative"){representativeToggle.checked=enabled;observableUniverseLayer?.setLayer("cmb",enabled);return renderPlanckState(null);}representativeToggle.checked=false;observableUniverseLayer?.setLayer("cmb",false);if(!enabled){status.textContent="Selected numerical sky hidden";return false;}status.textContent=Planck.copy().loading;try{if(family==="frequency"){planckFrequencyLayer.radius=observableUniverseLayer.lastScatteringRadius;planckLayer=planckFrequencyLayer;const result=await planckFrequencyLayer.load(selectedPlanckLayer(),64);return renderPlanckState(result);}planckLayer=planckComponentLayer;const result=await planckComponentLayer.load(selectedPlanckLayer());return renderPlanckState(result);}catch(error){status.textContent=error.message;q("[data-planck-enable]").checked=false;planckLayer?.unload();return false;}}
   function renderPlanckInspector(record){const values=q("[data-planck-inspector]").querySelectorAll("dd"),layer=record.layer,unit=layer.field.unit||"UNIT UNKNOWN";values[0].textContent=`${record.pixel} · Nside ${record.nside} NESTED · l ${record.galacticLongitudeDeg.toFixed(4)}° · b ${record.galacticLatitudeDeg.toFixed(4)}°`;values[1].textContent=`${Number(record.value).toPrecision(7)} ${unit} · ${record.maskStatus} · inpainting ${record.inpaintingStatus}`;values[2].textContent=layer.release;values[3].textContent=layer.method||layer.instrument||"—";}
   function setupOverlay(){
-    overlay=document.createElement("div");overlay.className="deep-space-overlay";overlay.hidden=true;overlay.innerHTML=template();document.body.append(overlay);installLocalCosmicWebControls();installScientificAxisControls();installAlmaArchiveControls();installMeerKatArchiveControls();installMagellanicImagePanel();installPlanckControls();installPlanckFrequencyControls();installPlanckCosmologyControls();installRomanControls();viewport=q("[data-ds-viewport]");translate();syncScientificAxisControls();
+    overlay=document.createElement("div");overlay.className="deep-space-overlay";overlay.hidden=true;overlay.innerHTML=template();document.body.append(overlay);installLocalCosmicWebControls();installScientificAxisControls();installAlmaArchiveControls();installMeerKatArchiveControls();installVltMuseControls();installMagellanicImagePanel();installPlanckControls();installPlanckFrequencyControls();installPlanckCosmologyControls();installRomanControls();viewport=q("[data-ds-viewport]");translate();syncScientificAxisControls();
     q("[data-ds-close]").addEventListener("click",close);q("[data-ds-collapse]").addEventListener("click",()=>{const collapsed=q("[data-ds-controls]").classList.toggle("is-collapsed");q(".deep-space-shell").classList.toggle("is-controls-collapsed",collapsed);translate();scheduleViewportResize();});overlay.querySelectorAll("[data-ds-object-filter],[data-ds-observation-filter]").forEach(input=>input.addEventListener("change",()=>{input.dataset.userSet="true";}));
     overlay.querySelectorAll("[data-mode]").forEach((b)=>b.addEventListener("click",()=>{mode=b.dataset.mode;if(scaleContext==="nearby")enterNearby(nearbyTier);else if(scaleContext==="milky-way")enterMilkyWay();else if(scaleContext==="local-group")enterLocalGroup();else if(scaleContext==="galaxy-groups")enterGalaxyGroups({selectedId:phase4Selected?.id});else if(scaleContext==="virgo")enterVirgo({selectedId:phase4Selected?.id});else if(scaleContext==="laniakea")enterLaniakea({selectedId:phase4Selected?.id});else if(scaleContext==="local-cosmic-web")enterLocalCosmicWeb({selectedId:phase4Selected?.id});else if(scaleContext==="cosmic-web")enterCosmicWeb({selectedId:phase4Selected?.id});else if(scaleContext==="observable-universe")enterObservableUniverse({selectedId:phase4Selected?.id});else{renderAll();if(smallBodySelected||selected!=="sun")focusSelectedObject();else setCamera("inclined");}}));
     q("[data-planck-enable]").addEventListener("change",updatePlanckLayer);q("[data-planck-method]").addEventListener("change",updatePlanckLayer);q("[data-planck-frequency]").addEventListener("change",updatePlanckLayer);q("[data-planck-family]").addEventListener("change",updatePlanckLayer);q("[data-planck-spectrum]").addEventListener("change",renderPlanckSpectrum);q("[data-planck-panel] details").addEventListener("toggle",event=>{if(event.target.open)renderPlanckSpectrum();});q("[data-ds-zobov-centres]").addEventListener("change",event=>cosmicWebLayer?.setLayer("voids",event.target.checked));

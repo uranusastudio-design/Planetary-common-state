@@ -1,0 +1,41 @@
+{
+  "schema": "pcs-vlt-muse-source-receipt-v1",
+  "retrievedOn": "2026-12-31",
+  "cutoffUtc": "2026-12-31T13:12:37Z",
+  "endpoint": "https://archive.eso.org/tap_obs/sync",
+  "sourceTable": "ivoa.ObsCore",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "policy": "https://archive.eso.org/cms/eso-data-access-policy.html",
+  "source": "ESO Science Archive Facility",
+  "queries": [
+    {
+      "key": "latest",
+      "httpStatus": 200,
+      "bytes": 3544,
+      "rowLimit": 12
+    },
+    {
+      "key": "m87",
+      "httpStatus": 200,
+      "bytes": 2324,
+      "rowLimit": 8
+    },
+    {
+      "key": "ngc253",
+      "httpStatus": 200,
+      "bytes": 2346,
+      "rowLimit": 8
+    }
+  ],
+  "schemaHttpStatus": 200,
+  "sha256": {
+    "latest.adql": "ce6c489cc9e6aa66f178032276a5ee3e9753f1268f80dae6bca26f9cc56d55b5",
+    "latest.csv": "6441a5f48971f8173e3a5a4f80ffafa1e5357bbe29a4b26d557ffcb909a4aa9d",
+    "m87.adql": "e65ad5f72c01fb7072587d4357802ae27f46a7089f35ad01d2cd1705068a886f",
+    "m87.csv": "9ebdc0b48633c0b20a4c41c447b7080a1e95339d78ce11afc34f2562f2cfc0d8",
+    "ngc253.adql": "11b20048becff0569a20919a3ea59035562b4152a1fbbe43ff871c28d585fbb3",
+    "ngc253.csv": "23c256d326264fa0f5718dd376d8e474b65209589c6f97f0a4b421730bf4a88c",
+    "schema.adql": "dd40f9fa3cc83591ee5f094c6846253281e970585aed0a7840262f50986fbd76",
+    "schema.csv": "efca180c717502df88c4c39bfa6982ebaf5a43c28b1a38b408138de21ff17428"
+  }
+}
